@@ -128,7 +128,7 @@ Salve e rode de novo:
 
 ```console
 $ grizzly run hello-world.grz
-error: expected `;` after this statement
+error[E0002]: expected `;` after this statement
  --> hello-world.grz:4:30
   |
 4 |     io.println("Olá, mundo!")

@@ -1,0 +1,538 @@
+# Conceitos comuns de programação
+
+No Capítulo 3 você escreveu o `hailstone` usando variáveis, tipos, funções, um comentário, decisões e repetições, com uma frase de explicação para cada coisa. Este capítulo explica todas elas direito.
+
+Nada aqui é exclusivo de Grizzly. Quase toda linguagem tem esses conceitos, e se você já programa vai reconhecer a maioria. Leia mesmo assim, porque é nos detalhes que Grizzly se separa do C: o que acontece quando uma conta estoura, quando dois tipos se misturam, quando uma variável fica sem valor.
+
+## Variáveis
+
+Uma **variável** é um lugar com nome onde o programa guarda um valor. No `hailstone` havia duas:
+
+```c
+u32 n = 27;
+u32 steps = 0;
+```
+
+A declaração tem sempre a mesma forma: o tipo, o nome, o sinal de igual e o valor inicial.
+
+### Toda variável nasce com um valor
+
+Em Grizzly não existe variável sem valor inicial.
+
+**Não compila**
+
+```c
+void main() {
+    u32 n;
+}
+```
+
+```console
+error[E0209]: variable `n` has no initial value
+ --> exemplo.grz:2:9
+```
+
+Em C essa declaração é aceita, e `n` começa com o que por acaso estava naquele pedaço da memória. Ler esse valor é um dos defeitos mais antigos e mais difíceis de achar. Grizzly fecha essa porta na compilação: se você ainda não sabe o valor, diga isso com um zero.
+
+### Variáveis mudam, constantes não
+
+Uma variável pode receber um valor novo a qualquer momento. É o que o nome promete, e é o que `n = next(n);` fazia a cada volta do laço.
+
+Quando um valor não deve mudar, declare-o com `const`:
+
+```c
+const u32 LAST = 10;
+```
+
+Uma constante não pode ser alterada depois de criada.
+
+**Não compila**
+
+```c
+void main() {
+    const u32 LAST = 10;
+    LAST = 20;
+}
+```
+
+```console
+error[E0208]: cannot assign to `LAST`, which is a constant
+ --> exemplo.grz:3:5
+```
+
+Use `const` sempre que puder. Quem lê o programa sabe, sem procurar, que aquele valor é o mesmo do começo ao fim. Por costume, constantes têm nome em maiúsculas.
+
+Uma constante também pode ser declarada fora de qualquer função. Nesse caso ela vale para o arquivo inteiro.
+
+### `auto`
+
+Quando o valor inicial já deixa o tipo claro, você pode pedir ao compilador que o deduza:
+
+```c
+auto steps = count_steps(27);
+```
+
+A função `count_steps` devolve `u32`, e portanto `steps` é `u32`. A variável tem um tipo fixo como qualquer outra; a única diferença é que você não precisou escrevê-lo. `auto` só existe para variáveis dentro de funções.
+
+### Escopo
+
+Uma variável existe da linha em que é declarada até o fim do bloco, isto é, até a chave que fecha o bloco onde ela está. Fora dali o nome não existe.
+
+```c
+void main() {
+    u32 n = 6;
+    if (n % 2 == 0) {
+        u32 half = n / 2;
+        io.println("{}", half);
+    }
+    // Aqui `half` não existe mais, e `n` ainda existe.
+}
+```
+
+Dentro de um mesmo bloco, dois nomes iguais são um erro.
+
+## Tipos de dados
+
+Todo valor em Grizzly tem um **tipo**, e o compilador conhece o tipo de tudo antes de o programa rodar. O tipo diz duas coisas: quanto espaço o valor ocupa e o que se pode fazer com ele.
+
+### Inteiros
+
+Os tipos inteiros têm o tamanho no nome. A letra diz se o tipo aceita números negativos (`i`, de _integer_) ou não (`u`, de _unsigned_), e o número diz quantos bits ele ocupa.
+
+| Tamanho | Com sinal | Sem sinal |
+| --- | --- | --- |
+| 8 bits | `i8` | `u8` |
+| 16 bits | `i16` | `u16` |
+| 32 bits | `i32` | `u32` |
+| 64 bits | `i64` | `u64` |
+
+Um tipo sem sinal de _n_ bits guarda de 0 a 2ⁿ − 1. É por isso que `u8` vai de 0 a 255 e que o 322 do Capítulo 3 não coube. Um tipo com sinal divide a faixa ao meio: `i8` vai de −128 a 127.
+
+Existe ainda o `usize`, um inteiro sem sinal do tamanho de um endereço de memória: 64 bits num computador de mesa, 32 ou menos num microcontrolador. Ele é o tipo das posições e dos tamanhos, como você vai ver nos arrays.
+
+Em C, o tamanho de `int` e de `long` depende do computador. Em Grizzly, `i32` tem 32 bits em qualquer lugar, e um programa se comporta do mesmo jeito no seu computador e num chip de dois dólares.
+
+Um número escrito no programa pode vir em três bases, e aceita `_` para separar grupos de dígitos:
+
+```c
+u32 million = 1_000_000;
+u32 mask = 0xFF00;
+u8 flags = 0b1010_0001;
+```
+
+Um número escrito assim, um **literal**, não tem tipo próprio. Ele assume o tipo que o lugar pede: em `u8 n = 6;` o 6 é `u8`, e em `u32 n = 6;` é `u32`. Se o literal não cabe no tipo pedido, como em `u8 n = 300;`, o erro aparece na compilação. Onde nada indica o tipo, como em `auto x = 6;`, o literal é `i32`.
+
+### Números com vírgula
+
+Para números com parte fracionária existem `f32` e `f64`, de 32 e 64 bits. Na dúvida, use `f64`, que é mais preciso.
+
+```c
+f64 ratio = 0.75;
+```
+
+### Booleanos
+
+O tipo `bool` tem dois valores, `true` e `false`. É o tipo do resultado de uma comparação, e é o único tipo aceito na condição de um `if` ou de um `while`.
+
+### Caracteres e texto
+
+Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A.
+
+Um texto entre aspas duplas tem o tipo `str`. Você tem usado `str` desde o primeiro programa, e ele ganha uma explicação completa no Capítulo 6, porque texto ocupa memória de um jeito diferente dos números.
+
+### Arrays
+
+Um **array** é uma fila de valores do mesmo tipo, de tamanho fixo. O tamanho faz parte do tipo:
+
+```c
+u32[5] primes = { 2, 3, 5, 7, 11 };
+u8[64] buffer = {};
+```
+
+A primeira linha cria um array de cinco `u32`. A segunda cria um array de 64 bytes, todos zero: `{}` quer dizer "tudo zerado". Quando você lista os valores, a lista precisa ter exatamente o tamanho do array.
+
+Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O campo `.len` dá o tamanho do array:
+
+```c
+u32 first = primes[0];
+primes[4] = 13;
+io.println("{}", primes.len);
+```
+
+A posição e o tamanho são do tipo `usize`.
+
+E se a posição não existe? Depende de quando o compilador fica sabendo. Se ela está escrita no programa, o erro é de compilação:
+
+**Não compila**
+
+```c
+u32 sixth = primes[5];
+```
+
+```console
+error[E0401]: index 5 is out of bounds for an array of 5 elements
+```
+
+Se a posição só é conhecida quando o programa roda, a conferência acontece nesse momento:
+
+**Gera trap**
+
+```c
+usize position = io.ask_usize("Posição: ");
+io.println("{}", primes[position]);
+```
+
+```console
+Posição: 9
+trap: bounds at exemplo.grz:6
+```
+
+Em C, as duas versões leriam um pedaço de memória que não pertence ao array, e o programa seguiria com um valor qualquer. Esse é o defeito por trás de boa parte das falhas de segurança já registradas. Em Grizzly ele não existe: ou o programa não compila, ou para com um trap.
+
+## Contas
+
+### Os operadores
+
+| Operador | Significado |
+| --- | --- |
+| `+` `-` `*` | Soma, subtração, multiplicação |
+| `/` | Divisão. Entre inteiros, o resultado é inteiro e a fração é descartada: `7 / 2` é 3 |
+| `%` | Resto da divisão: `7 % 2` é 1 |
+| `==` `!=` | Igual, diferente |
+| `<` `<=` `>` `>=` | Menor, menor ou igual, maior, maior ou igual |
+| `&&` `\|\|` `!` | E, ou, não, entre valores `bool` |
+| `&` `\|` `^` `~` | E, ou, ou exclusivo e inversão, bit a bit |
+| `<<` `>>` | Deslocamento de bits para a esquerda e para a direita |
+
+Cada operador aritmético tem uma forma que atualiza a variável: `steps += 1;` é o mesmo que `steps = steps + 1;`. Existem `+=`, `-=`, `*=`, `/=`, `%=` e os equivalentes para os operadores de bits.
+
+Não existem `++` nem `--`. Escreve-se `i += 1`.
+
+### Overflow
+
+Uma conta cujo resultado não cabe no tipo é um **overflow**, e em Grizzly um overflow é um trap. Você viu isso com o 27 no `hailstone`. A regra vale para os dois lados da faixa: num tipo sem sinal, subtrair além do zero também é overflow.
+
+**Gera trap**
+
+```c
+u32 stock = 3;
+stock -= 5;
+```
+
+Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Para elas existem operadores próprios:
+
+| Operador | Comportamento | `u8` 250 + 10 |
+| --- | --- | --- |
+| `+` | Trap se não couber | trap |
+| `+%` | Dá a volta | 4 |
+| `+\|` | Para no limite do tipo | 255 |
+
+As mesmas três formas existem para a subtração (`-`, `-%`, `-|`) e para a multiplicação (`*`, `*%`, `*|`).
+
+A diferença para o C é de intenção. Lá, dar a volta é o que acontece quando ninguém pensou no assunto. Aqui, é algo que você pede por escrito, e quem lê o programa vê que foi de propósito.
+
+A divisão de um inteiro por zero também é um trap.
+
+### Misturando tipos
+
+Os dois lados de uma conta precisam ter o mesmo tipo. Grizzly faz uma única conversão por conta própria: de um tipo menor para um maior que guarda todos os valores dele. Um `u8` vira `u32` sem que você peça, porque nada se perde.
+
+```c
+u8 small = 200;
+u32 wide = small;
+wide += 100;
+```
+
+No sentido contrário, do maior para o menor, a conversão pode perder informação, e por isso nunca é automática.
+
+**Não compila**
+
+```c
+void main() {
+    u32 wide = 300;
+    u8 small = wide;
+}
+```
+
+```console
+error[E0202]: cannot convert `u32` to `u8` implicitly
+ --> exemplo.grz:3:16
+```
+
+Você escolhe o que fazer, e há duas respostas possíveis:
+
+```c
+u8 checked = u8(wide);
+u8 wrapped = u8.wrap(wide);
+```
+
+`u8(wide)` converte conferindo: se o valor não couber, é um trap. `u8.wrap(wide)` converte cortando: fica com os 8 bits de baixo, e 300 vira 44. A primeira forma é a que você quer quase sempre.
+
+Misturar um tipo com sinal e um sem sinal também não é automático, porque nenhum dos dois guarda todos os valores do outro.
+
+**Não compila**
+
+```c
+void main() {
+    i32 delta = -5;
+    u32 total = 100;
+    u32 sum = total + delta;
+}
+```
+
+```console
+error[E0203]: cannot mix `u32` and `i32` in the same operation
+ --> exemplo.grz:4:15
+```
+
+Em C essa conta compila, converte o −5 num número enorme e devolve um resultado que parece certo por acidente. Aqui você decide para que tipo converter, e a conversão aparece escrita.
+
+### Atribuir não é comparar
+
+`=` guarda um valor. `==` compara dois valores. Em C, trocar um pelo outro dentro de um `if` compila e cria um defeito clássico. Em Grizzly a atribuição é uma instrução, e não um valor, então ela não pode aparecer onde se espera uma condição.
+
+**Não compila**
+
+```c
+if (n = 1) {
+    io.println("um");
+}
+```
+
+```console
+error[E0002]: expected `==`, found `=`
+```
+
+Pelo mesmo motivo, não se escreve `a = b = 0;`. São duas instruções: `a = 0; b = 0;`.
+
+### Ordem das operações
+
+A ordem é a da matemática e a do C: multiplicação e divisão antes de soma e subtração, e parênteses para mudar isso. Há uma diferença em relação ao C, para melhor. Os operadores de bits são calculados antes das comparações, e portanto
+
+```c
+if (n & 1 == 0) {
+```
+
+quer dizer "se o último bit de `n` é zero", que é o que parece. Em C, a mesma linha compara 1 com 0 primeiro e exige parênteses para funcionar.
+
+## Funções
+
+Uma **função** é um trecho de programa com nome, que recebe valores e pode devolver um. Você escreveu três no Capítulo 3. Esta era uma delas:
+
+```c
+u32 next(u32 n) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+    return 3 * n + 1;
+}
+```
+
+A primeira linha é a **assinatura**, e ela diz tudo o que alguém precisa para usar a função: o tipo do valor devolvido, o nome e os **parâmetros**, cada um com o seu tipo. Uma função com mais de um parâmetro os separa com vírgula:
+
+```c
+u32 largest(u32 a, u32 b) {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+```
+
+Para usar a função, você a **chama**, com um valor para cada parâmetro, na mesma ordem: `largest(steps, 100)`. Passar valores a mais, a menos ou do tipo errado é erro de compilação.
+
+### Devolvendo valores
+
+O `return` encerra a função e entrega o valor a quem chamou. Uma função que declara um tipo de retorno precisa devolver um valor em todos os caminhos possíveis.
+
+**Não compila**
+
+```c
+u32 next(u32 n) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+}
+```
+
+```console
+error[E0206]: function `next` does not return a value on every path
+ --> exemplo.grz:1:5
+```
+
+Quando `n` é ímpar, a função chegaria ao fim sem ter o que devolver. Em C isso compila e devolve lixo.
+
+Uma função `void` não devolve nada. Ela termina quando chega à última chave, ou antes, num `return;` sem valor, como o que recusava o zero no `hailstone`.
+
+### Parâmetros são cópias
+
+Quando você chama uma função, cada parâmetro recebe uma cópia do valor que você passou. A função pode mudar o parâmetro à vontade, e nada acontece com a variável original.
+
+```c
+void halve(u32 n) {
+    n = n / 2;
+}
+
+void main() {
+    u32 x = 10;
+    halve(x);
+    io.println("{}", x);
+}
+```
+
+Este programa escreve 10. A função `halve` dividiu a cópia dela, e `x` continuou como estava. Foi por isso que, no Capítulo 3, `next` devolvia o resultado e a `main` escrevia `n = next(n);`.
+
+Existe uma forma de deixar uma função mexer numa variável de quem a chamou. Ela é assunto do Capítulo 6.
+
+### Uma função pode chamar a si mesma
+
+```c
+u32 count_steps(u32 n) {
+    if (n == 1) {
+        return 0;
+    }
+    return 1 + count_steps(next(n));
+}
+```
+
+Esta versão de `count_steps` não tem laço. Ela diz: do 1 até o 1 são zero passos, e de qualquer outro número é um passo a mais do que a partir do número seguinte. Uma função que se chama assim é **recursiva**.
+
+## Comentários
+
+Um comentário é um texto para quem lê o programa. O compilador o ignora. Há duas formas:
+
+```c
+// Vai até o fim da linha.
+
+/* Começa aqui
+   e termina aqui. */
+```
+
+A primeira é a mais usada. Um bom comentário diz o que o código não consegue dizer sozinho: por que algo é feito, e não o que a linha faz.
+
+## Controle de fluxo
+
+Um programa não roda sempre em linha reta. Ele escolhe caminhos e repete trechos.
+
+### `if`
+
+```c
+if (n == 0) {
+    io.println("zero");
+} else if (n % 2 == 0) {
+    io.println("par");
+} else {
+    io.println("ímpar");
+}
+```
+
+As condições são testadas em ordem, e só o primeiro bloco cuja condição é verdadeira é executado. O `else` final, que é opcional, cobre o que sobrou.
+
+Duas regras valem para o `if` e para todos os laços.
+
+A primeira: a condição precisa ser um `bool`. Um número não serve como condição.
+
+**Não compila**
+
+```c
+void main() {
+    u32 n = 3;
+    if (n) {
+        io.println("não é zero");
+    }
+}
+```
+
+```console
+error[E0204]: expected `bool`, found `u32`
+ --> exemplo.grz:3:9
+```
+
+Escreva o que você quer dizer: `if (n != 0)`.
+
+A segunda: as chaves são obrigatórias, mesmo com uma instrução só. Em C, as chaves opcionais permitem acrescentar uma segunda linha recuada que parece estar dentro do `if` e não está. Em Grizzly, `if (n == 0) return;` é um erro de compilação.
+
+### `while`
+
+O `while` repete o bloco enquanto a condição for verdadeira. A condição é testada antes de cada volta, e se já começa falsa o bloco não roda nenhuma vez.
+
+```c
+while (n != 1) {
+    n = next(n);
+}
+```
+
+Dentro de um laço, `break` sai dele na hora e `continue` pula para a próxima volta. Um laço sem fim natural se escreve com `while (true)` e termina com um `break`:
+
+```c
+while (true) {
+    u32 n = io.ask_u32("Número (0 para sair): ");
+    if (n == 0) {
+        break;
+    }
+    io.println("{} passos", count_steps(n));
+}
+```
+
+### `for`
+
+O `for` percorre uma faixa de números:
+
+```c
+for (i in 0..5) {
+    io.println("{}", i);
+}
+```
+
+Este laço escreve 0, 1, 2, 3 e 4. A faixa `a..b` começa em `a` e termina antes de `b`. Parece estranho no começo, mas combina com a contagem a partir de zero: `0..primes.len` passa por todas as posições de um array, sem sobra e sem falta.
+
+```c
+for (i in 0..primes.len) {
+    io.println("{}", primes[i]);
+}
+```
+
+Há mais duas formas. Com `by`, o laço anda em passos maiores que 1. Com `rev`, ele percorre a mesma faixa de trás para a frente.
+
+```c
+for (i in 0..10 by 3) {
+    io.println("{}", i);
+}
+
+for (i in rev 0..4) {
+    io.println("{}", i);
+}
+```
+
+O primeiro escreve 0, 3, 6 e 9. O segundo escreve 3, 2, 1 e 0.
+
+A variável do laço é criada pelo `for`, existe só dentro dele e não pode ser alterada no corpo. O tipo dela vem dos limites da faixa: se um deles é `u32`, como o `LAST` do Capítulo 3, ela é `u32`.
+
+### Para quem vem do C
+
+O `for` do C, com três partes separadas por ponto e vírgula, não existe em Grizzly. Estas são as traduções:
+
+| Em C | Em Grizzly |
+| --- | --- |
+| `for (int i = 0; i < n; i++)` | `for (i in 0..n)` |
+| `for (i = 0; i < n; i += 2)` | `for (i in 0..n by 2)` |
+| `for (i = n - 1; i >= 0; i--)` | `for (i in rev 0..n)` |
+| `for` com várias variáveis ou condição livre | `while (cond) { ... }` |
+
+A troca não é só de aparência. Como a variável do laço não muda no corpo e o compilador conhece a faixa inteira, ele consegue provar que `primes[i]` está sempre dentro do array e dispensa a conferência de limites em cada volta. E o terceiro laço da tabela, em C, nunca termina quando `i` é de um tipo sem sinal, porque `i >= 0` é sempre verdade. Com `rev` esse defeito não tem como ser escrito.
+
+## Resumo
+
+Você agora conhece a base sobre a qual o resto da linguagem se apoia:
+
+- Toda variável tem um tipo e nasce com um valor. O que não muda é `const`.
+- Os inteiros têm tamanho fixo e declarado. Um literal assume o tipo que o lugar pede.
+- Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `+%` ou `+|`.
+- Conversões que podem perder informação são sempre escritas por você.
+- Um array conhece o próprio tamanho, e uma posição inválida nunca é lida.
+- Uma função declara o que recebe e o que devolve, e recebe cópias.
+- Condições são `bool`, chaves são obrigatórias, e o `for` percorre faixas.
+
+Em quase todos esses pontos a regra é a mesma: o que em C é um defeito silencioso, em Grizzly é um erro de compilação ou, quando só dá para saber rodando, um trap.
+
+Até aqui todos os valores foram números pequenos, copiados de um lado para outro sem custo. No Capítulo 5 o programa passa a lidar com texto, que pode ser grande e que não convém copiar. É aí que entra a ideia mais importante da linguagem.

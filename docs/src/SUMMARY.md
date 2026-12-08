@@ -5,6 +5,7 @@
 - [Olá, mundo](ch01-hello-world.md)
 - [Primeiros passos](ch02-primeiros-passos.md)
 - [A sequência de granizo](ch03-hailstone.md)
+- [Conceitos comuns de programação](ch04-conceitos-comuns.md)
 
 ---
 

@@ -76,11 +76,11 @@ msgstr "La syntaxe conserve l'apparence du C (type avant le nom, accolades, poin
 msgid "De C para Grizzly"
 msgstr "De C à Grizzly"
 
-#: src/sintaxe.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/sintaxe.md src/decisoes.md
 msgid "Em C"
 msgstr "En C"
 
-#: src/sintaxe.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/sintaxe.md src/decisoes.md
 msgid "Em Grizzly"
 msgstr "Dans Grizzly"
 
@@ -936,7 +936,7 @@ msgstr "Formater le code dans un style unique"
 msgid "`grizzly bench`"
 msgstr "`grizzly bench`"
 
-#: src/verificacao.md
+#: src/ch04-conceitos-comuns.md src/verificacao.md
 msgid "4"
 msgstr "4"
 
@@ -1640,11 +1640,11 @@ msgstr "Qu'est-ce qui remplace chaque construction C"
 msgid "Por quê"
 msgstr "Pourquoi"
 
-#: src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/decisoes.md
 msgid "`for (int i = 0; i < n; i++)`"
 msgstr "`for (int i = 0; i < n; i++)`"
 
-#: src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/decisoes.md
 msgid "`for (i in 0..n)`"
 msgstr "`for (i in 0..n)`"
 
@@ -1652,11 +1652,11 @@ msgstr "`for (i in 0..n)`"
 msgid "A variável não muda no corpo e o compilador conhece a faixa, o que elimina checagens de índice"
 msgstr "La variable ne change pas dans le corps et le compilateur connaît la plage, ce qui élimine les vérifications d'index"
 
-#: src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/decisoes.md
 msgid "`for (i = 0; i < n; i += 2)`"
 msgstr "`for (i = 0; i < n; i += 2)`"
 
-#: src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/decisoes.md
 msgid "`for (i in 0..n by 2)`"
 msgstr "`for (i in 0..n by 2)`"
 
@@ -1664,11 +1664,11 @@ msgstr "`for (i in 0..n by 2)`"
 msgid "Mesmo motivo"
 msgstr "Même raison"
 
-#: src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/decisoes.md
 msgid "`for (i = n - 1; i >= 0; i--)`"
 msgstr "`for (i = n - 1; i >= 0; i--)`"
 
-#: src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/decisoes.md
 msgid "`for (i in rev 0..n)`"
 msgstr "`for (i in rev 0..n)`"
 
@@ -1680,7 +1680,7 @@ msgstr "En C, cette boucle de type non signé ne se termine jamais"
 msgid "`for` com várias variáveis"
 msgstr "`for` avec plusieurs variables"
 
-#: src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/decisoes.md
 msgid "`while (cond) { ... }`"
 msgstr "`while (cond) { ... }`"
 
@@ -1868,11 +1868,11 @@ msgstr "Une partie importante de l'apprentissage de Grizzly consiste à apprendr
 msgid "Marca"
 msgstr "Marque"
 
-#: src/introducao.md
+#: src/introducao.md src/ch04-conceitos-comuns.md
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -1880,7 +1880,7 @@ msgstr "**Ne compile pas**"
 msgid "O compilador recusa este código."
 msgstr "Le compilateur refuse ce code."
 
-#: src/introducao.md src/ch03-hailstone.md
+#: src/introducao.md src/ch03-hailstone.md src/ch04-conceitos-comuns.md
 msgid "**Gera trap**"
 msgstr "**Génère trap**"
 
@@ -2171,26 +2171,6 @@ msgstr "Ouvrez `hello-world.grz` et supprimez le point-virgule à la fin de la l
 #: src/ch01-hello-world.md
 msgid "Salve e rode de novo:"
 msgstr "Enregistrez et exécutez à nouveau :"
-
-#: src/ch01-hello-world.md
-msgid ""
-"```console\n"
-"$ grizzly run hello-world.grz\n"
-"error: expected `;` after this statement\n"
-" --> hello-world.grz:4:30\n"
-"  |\n"
-"4 |     io.println(\"Olá, mundo!\")\n"
-"  |                              ^ add `;` here\n"
-"```"
-msgstr ""
-"```console\n"
-"$ grizzly run hello-world.grz\n"
-"error: expected `;` after this statement\n"
-" --> hello-world.grz:4:30\n"
-"  |\n"
-"4 |     io.println(\"Olá, mundo!\")\n"
-"  |                              ^ add `;` here\n"
-"```"
 
 #: src/ch01-hello-world.md
 msgid "O compilador se recusou a gerar o executável e explicou por quê. Leia a mensagem de cima para baixo:"
@@ -2580,7 +2560,7 @@ msgstr "**L'ordre.** Dans le fichier, les déclarations peuvent apparaître dans
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Quiconque vient de C s'attendrait à une erreur ici, car `greet` est utilisé avant d'être déclaré. Dans Grizzly, le compilateur lit l'intégralité du fichier avant de vérifier une fonction et il n'y a donc pas de prototypes ni de premières déclarations. Vous organisez le fichier dans un ordre qui le rend facile à lire, généralement avec `main` au début."
 
-#: src/ch02-primeiros-passos.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md
 msgid "Resumo"
 msgstr "Résumé"
 
@@ -2652,7 +2632,7 @@ msgstr "Un pas de la règle"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Créez le fichier `hailstone.grz` dans votre dossier de pratiques et commencez par une seule étape de règle :"
 
-#: src/ch03-hailstone.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -2871,3 +2851,707 @@ msgstr "met trap, qui arrête le programme au lieu de le laisser continuer avec 
 #: src/ch03-hailstone.md
 msgid "O Capítulo 4 retoma cada um desses itens: que tipos existem, o que pode e o que não pode mudar, como as funções trocam valores e todas as formas de decidir e de repetir."
 msgstr "Le chapitre 4 passe en revue chacun de ces éléments : quels types existent, ce qui peut et ne peut pas changer, comment les fonctions échangent des valeurs et toutes les manières de décider et de répéter."
+
+#: src/SUMMARY.md src/ch04-conceitos-comuns.md
+msgid "Conceitos comuns de programação"
+msgstr "Concepts de programmation courants"
+
+#: src/ch01-hello-world.md
+msgid "\"hello-world.grz\""
+msgstr "\"hello-world.grz\""
+
+#: src/ch01-hello-world.md
+msgid ""
+"```console\n"
+"$ grizzly run hello-world.grz\n"
+"error[E0002]: expected `;` after this statement\n"
+" --> hello-world.grz:4:30\n"
+"  |\n"
+"4 |     io.println(\"Olá, mundo!\")\n"
+"  |                              ^ add `;` here\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run hello-world.grz\n"
+"error[E0002]: expected `;` after this statement\n"
+" --> hello-world.grz:4:30\n"
+"  |\n"
+"4 |     io.println(\"Olá, mundo!\")\n"
+"  |                              ^ add `;` here\n"
+"```"
+
+#: src/ch04-conceitos-comuns.md
+msgid "No Capítulo 3 você escreveu o `hailstone` usando variáveis, tipos, funções, um comentário, decisões e repetições, com uma frase de explicação para cada coisa. Este capítulo explica todas elas direito."
+msgstr "Au chapitre 3, vous avez écrit le `hailstone` en utilisant des variables, des types, des fonctions, un commentaire, des décisions et des répétitions, avec une phrase explicative pour chaque élément. Ce chapitre les explique tous bien."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Nada aqui é exclusivo de Grizzly. Quase toda linguagem tem esses conceitos, e se você já programa vai reconhecer a maioria. Leia mesmo assim, porque é nos detalhes que Grizzly se separa do C: o que acontece quando uma conta estoura, quando dois tipos se misturam, quando uma variável fica sem valor."
+msgstr "Rien ici n'est exclusif à Grizzly. Presque tous les langages possèdent ces concepts, et si vous programmez déjà, vous en reconnaîtrez la plupart. Lisez-le quand même, car c'est dans les détails que Grizzly se distingue du C : que se passe-t-il lorsqu'un décompte est épuisé, lorsque deux types se mélangent, lorsqu'une variable n'a aucune valeur."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Variáveis"
+msgstr "Variables"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma **variável** é um lugar com nome onde o programa guarda um valor. No `hailstone` havia duas:"
+msgstr "Une **variable** est un emplacement nommé où le programme stocke une valeur. Dans `hailstone`, il y en avait deux :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A declaração tem sempre a mesma forma: o tipo, o nome, o sinal de igual e o valor inicial."
+msgstr "La déclaration a toujours la même forme : le type, le nom, le signe égal et la valeur initiale."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Toda variável nasce com um valor"
+msgstr "Chaque variable naît avec une valeur"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em Grizzly não existe variável sem valor inicial."
+msgstr "Dans Grizzly il n'y a pas de variable sans valeur initiale."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em C essa declaração é aceita, e `n` começa com o que por acaso estava naquele pedaço da memória. Ler esse valor é um dos defeitos mais antigos e mais difíceis de achar. Grizzly fecha essa porta na compilação: se você ainda não sabe o valor, diga isso com um zero."
+msgstr "En C, cette déclaration est acceptée et `n` commence par ce qui s'est passé dans ce morceau de mémoire. La lecture de cette valeur est l’un des défauts les plus anciens et les plus difficiles à détecter. Grizzly ferme cette porte lors de la compilation : si vous ne connaissez pas déjà la valeur, dites-le avec un zéro."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Variáveis mudam, constantes não"
+msgstr "Les variables changent, les constantes non"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma variável pode receber um valor novo a qualquer momento. É o que o nome promete, e é o que `n = next(n);` fazia a cada volta do laço."
+msgstr "Une variable peut recevoir une nouvelle valeur à tout moment. C'est ce que promet le nom, et c'est ce que `n = next(n);` faisait à chaque tour de nœud coulant."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quando um valor não deve mudar, declare-o com `const`:"
+msgstr "Lorsqu'une valeur ne doit pas changer, déclarez-la avec `const` :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma constante não pode ser alterada depois de criada."
+msgstr "Une constante ne peut pas être modifiée une fois créée."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Use `const` sempre que puder. Quem lê o programa sabe, sem procurar, que aquele valor é o mesmo do começo ao fim. Por costume, constantes têm nome em maiúsculas."
+msgstr "Utilisez `const` chaque fois que vous le pouvez. Quiconque lit le programme sait, sans regarder, que cette valeur est la même du début à la fin. Par coutume, les constantes sont nommées en majuscules."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma constante também pode ser declarada fora de qualquer função. Nesse caso ela vale para o arquivo inteiro."
+msgstr "Une constante peut également être déclarée en dehors de toute fonction. Dans ce cas, cela s'applique à l'ensemble du fichier."
+
+#: src/ch04-conceitos-comuns.md
+msgid "`auto`"
+msgstr "`auto`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quando o valor inicial já deixa o tipo claro, você pode pedir ao compilador que o deduza:"
+msgstr "Lorsque la valeur initiale rend déjà le type clair, vous pouvez demander au compilateur de le déduire :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A função `count_steps` devolve `u32`, e portanto `steps` é `u32`. A variável tem um tipo fixo como qualquer outra; a única diferença é que você não precisou escrevê-lo. `auto` só existe para variáveis dentro de funções."
+msgstr "La fonction `count_steps` renvoie `u32`, et donc `steps` est `u32`. La variable a un type fixe comme les autres ; la seule différence est que vous n'avez pas eu besoin de l'écrire. `auto` n'existe que pour les variables dans les fonctions."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Escopo"
+msgstr "Portée"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma variável existe da linha em que é declarada até o fim do bloco, isto é, até a chave que fecha o bloco onde ela está. Fora dali o nome não existe."
+msgstr "Une variable existe depuis la ligne où elle est déclarée jusqu'à la fin du bloc, c'est-à-dire jusqu'à la clé qui ferme le bloc où elle se trouve. Sinon le nom n'existe pas."
+
+#: src/ch04-conceitos-comuns.md
+msgid "// Aqui `half` não existe mais, e `n` ainda existe.\n"
+msgstr "// Ici, `half` n'existe plus et `n` existe toujours.\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Dentro de um mesmo bloco, dois nomes iguais são um erro."
+msgstr "Au sein d'un même bloc, deux noms identiques constituent une erreur."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Tipos de dados"
+msgstr "Types de données"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Todo valor em Grizzly tem um **tipo**, e o compilador conhece o tipo de tudo antes de o programa rodar. O tipo diz duas coisas: quanto espaço o valor ocupa e o que se pode fazer com ele."
+msgstr "Chaque valeur dans Grizzly a un **type** et le compilateur connaît le type de tout avant l'exécution du programme. Le type indique deux choses : combien d'espace la valeur occupe et ce que vous pouvez en faire."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Inteiros"
+msgstr "Entiers"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Os tipos inteiros têm o tamanho no nome. A letra diz se o tipo aceita números negativos (`i`, de _integer_) ou não (`u`, de _unsigned_), e o número diz quantos bits ele ocupa."
+msgstr "Les types entiers ont leur taille dans le nom. La lettre indique si le type accepte les nombres négatifs (`i`, de _integer_) ou non (`u`, de _unsigned_), et le nombre indique combien de bits il occupe."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Tamanho"
+msgstr "Taille"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Com sinal"
+msgstr "Avec signal"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Sem sinal"
+msgstr "Aucun signal"
+
+#: src/ch04-conceitos-comuns.md
+msgid "8 bits"
+msgstr "8 bits"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`i8`"
+msgstr "`i8`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u8`"
+msgstr "`u8`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "16 bits"
+msgstr "16 bits"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`i16`"
+msgstr "`i16`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u16`"
+msgstr "`u16`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "32 bits"
+msgstr "32 bits"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`i32`"
+msgstr "`i32`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u32`"
+msgstr "`u32`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "64 bits"
+msgstr "64 bits"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`i64`"
+msgstr "`i64`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u64`"
+msgstr "`u64`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um tipo sem sinal de _n_ bits guarda de 0 a 2ⁿ − 1. É por isso que `u8` vai de 0 a 255 e que o 322 do Capítulo 3 não coube. Um tipo com sinal divide a faixa ao meio: `i8` vai de −128 a 127."
+msgstr "Un type _n_ bit non signé contient de 0 à 2ⁿ − 1. C'est pourquoi `u8` va de 0 à 255 et pourquoi 322 du chapitre 3 ne correspondait pas. Un type signé divise la plage en deux : `i8` passe de −128 à 127."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Existe ainda o `usize`, um inteiro sem sinal do tamanho de um endereço de memória: 64 bits num computador de mesa, 32 ou menos num microcontrolador. Ele é o tipo das posições e dos tamanhos, como você vai ver nos arrays."
+msgstr "Il existe également `usize`, un entier non signé de la taille d'une adresse mémoire : 64 bits sur un ordinateur de bureau, 32 ou moins sur un microcontrôleur. C'est le type de positions et de tailles, comme vous le verrez dans les tableaux."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em C, o tamanho de `int` e de `long` depende do computador. Em Grizzly, `i32` tem 32 bits em qualquer lugar, e um programa se comporta do mesmo jeito no seu computador e num chip de dois dólares."
+msgstr "En C, la taille de `int` et `long` dépend de l'ordinateur. Dans Grizzly, `i32` a 32 bits partout, et un programme se comporte de la même manière sur votre ordinateur que sur une puce à deux dollars."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um número escrito no programa pode vir em três bases, e aceita `_` para separar grupos de dígitos:"
+msgstr "Un nombre écrit dans le programme peut se présenter sous trois bases et accepte `_` pour séparer les groupes de chiffres :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um número escrito assim, um **literal**, não tem tipo próprio. Ele assume o tipo que o lugar pede: em `u8 n = 6;` o 6 é `u8`, e em `u32 n = 6;` é `u32`. Se o literal não cabe no tipo pedido, como em `u8 n = 300;`, o erro aparece na compilação. Onde nada indica o tipo, como em `auto x = 6;`, o literal é `i32`."
+msgstr "Un nombre écrit ainsi, un **littéral**, n'a pas son propre type. Il suppose le type requis par le lieu : dans `u8 n = 6;`, le 6 est `u8`, et dans `u32 n = 6;`, il est `u32`. Si le littéral ne correspond pas au type demandé, comme dans `u8 n = 300;`, l'erreur apparaît lors de la compilation. Là où rien n'indique le type, comme dans `auto x = 6;`, le littéral est `i32`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Números com vírgula"
+msgstr "Chiffres avec virgule"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Para números com parte fracionária existem `f32` e `f64`, de 32 e 64 bits. Na dúvida, use `f64`, que é mais preciso."
+msgstr "Pour les nombres à partie fractionnaire, il existe `f32` et `f64`, de 32 et 64 bits. En cas de doute, utilisez `f64`, qui est plus précis."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Booleanos"
+msgstr "Booléens"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O tipo `bool` tem dois valores, `true` e `false`. É o tipo do resultado de uma comparação, e é o único tipo aceito na condição de um `if` ou de um `while`."
+msgstr "Le type `bool` a deux valeurs, `true` et `false`. C'est le type du résultat d'une comparaison, et c'est le seul type accepté dans la condition d'un `if` ou d'un `while`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Caracteres e texto"
+msgstr "Personnages et texte"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A."
+msgstr "Un caractère entouré de guillemets simples est un nombre : `'A'` est `u8` avec la valeur 65, le code de la lettre A."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um texto entre aspas duplas tem o tipo `str`. Você tem usado `str` desde o primeiro programa, e ele ganha uma explicação completa no Capítulo 6, porque texto ocupa memória de um jeito diferente dos números."
+msgstr "Un texte entouré de guillemets doubles est du type `str`. Vous utilisez `str` depuis le premier programme, et il obtient une explication complète au chapitre 6, car le texte occupe de la mémoire d'une manière différente que les nombres."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Arrays"
+msgstr "Tableaux"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um **array** é uma fila de valores do mesmo tipo, de tamanho fixo. O tamanho faz parte do tipo:"
+msgstr "Un **tableau** est une file d'attente de valeurs du même type, de taille fixe. La taille fait partie du type :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A primeira linha cria um array de cinco `u32`. A segunda cria um array de 64 bytes, todos zero: `{}` quer dizer \"tudo zerado\". Quando você lista os valores, a lista precisa ter exatamente o tamanho do array."
+msgstr "La première ligne crée un tableau de cinq `u32`. La seconde crée un tableau de 64 octets, tous nuls : `{}` signifie \"tout zéro\". Lorsque vous listez des valeurs, la liste doit avoir exactement la taille du tableau."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O campo `.len` dá o tamanho do array:"
+msgstr "Chaque élément est atteint par sa position, entre parenthèses, en partant de zéro. Le champ `.len` donne la taille du tableau :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A posição e o tamanho são do tipo `usize`."
+msgstr "La position et la taille sont de type `usize`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "E se a posição não existe? Depende de quando o compilador fica sabendo. Se ela está escrita no programa, o erro é de compilação:"
+msgstr "Et si le poste n'existe pas ? Cela dépend du moment où le compilateur le découvre. Si elle est écrite dans le programme, l'erreur est une erreur de compilation :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Se a posição só é conhecida quando o programa roda, a conferência acontece nesse momento:"
+msgstr "Si la position n'est connue qu'au moment de l'exécution du programme, la conférence a lieu à ce moment-là :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"Posição: \""
+msgstr "\"Posição: \""
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em C, as duas versões leriam um pedaço de memória que não pertence ao array, e o programa seguiria com um valor qualquer. Esse é o defeito por trás de boa parte das falhas de segurança já registradas. Em Grizzly ele não existe: ou o programa não compila, ou para com um trap."
+msgstr "En C, les deux versions liraient un morceau de mémoire qui n'appartient pas au tableau et le programme continuerait avec n'importe quelle valeur. C’est le défaut à l’origine de la plupart des failles de sécurité déjà enregistrées. Dans Grizzly il n'existe pas : soit le programme ne compile pas, soit il s'arrête avec un trap."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Contas"
+msgstr "Comptes"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Os operadores"
+msgstr "Les opérateurs"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Operador"
+msgstr "Opérateur"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`+` `-` `*`"
+msgstr "`+` `-` `*`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Soma, subtração, multiplicação"
+msgstr "Addition, soustraction, multiplication"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`/`"
+msgstr "`/`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Divisão. Entre inteiros, o resultado é inteiro e a fração é descartada: `7 / 2` é 3"
+msgstr "Division. Parmi les entiers, le résultat est un entier et la fraction est ignorée : `7 / 2` vaut 3"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`%`"
+msgstr "`%`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Resto da divisão: `7 % 2` é 1"
+msgstr "Reste de la division : `7 % 2` est 1"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`==` `!=`"
+msgstr "`==` `!=`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Igual, diferente"
+msgstr "Pareil, différent"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`<` `<=` `>` `>=`"
+msgstr "`<` `<=` `>` `>=`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Menor, menor ou igual, maior, maior ou igual"
+msgstr "Inférieur, inférieur ou égal, supérieur, supérieur ou égal"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`&&` `\\|\\|` `!`"
+msgstr "`&&` `\\|\\|` `!`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "E, ou, não, entre valores `bool`"
+msgstr "Et, ou non, entre les valeurs `bool`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`&` `\\|` `^` `~`"
+msgstr "`&` `\\|` `^` `~`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "E, ou, ou exclusivo e inversão, bit a bit"
+msgstr "Et, ou, ou exclusif et inversion, au niveau du bit"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`<<` `>>`"
+msgstr "`<<` `>>`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Deslocamento de bits para a esquerda e para a direita"
+msgstr "Décalage des bits vers la gauche et la droite"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Cada operador aritmético tem uma forma que atualiza a variável: `steps += 1;` é o mesmo que `steps = steps + 1;`. Existem `+=`, `-=`, `*=`, `/=`, `%=` e os equivalentes para os operadores de bits."
+msgstr "Chaque opérateur arithmétique a une forme qui met à jour la variable : `steps += 1;` est identique à `steps = steps + 1;`. Il existe `+=`, `-=`, `*=`, `/=`, `%=` et les équivalents pour les opérateurs de bits."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Não existem `++` nem `--`. Escreve-se `i += 1`."
+msgstr "Il n'y a ni `++` ni `--`. Il est écrit `i += 1`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Overflow"
+msgstr "Débordement"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma conta cujo resultado não cabe no tipo é um **overflow**, e em Grizzly um overflow é um trap. Você viu isso com o 27 no `hailstone`. A regra vale para os dois lados da faixa: num tipo sem sinal, subtrair além do zero também é overflow."
+msgstr "Un compte dont le résultat ne correspond pas au type est un **débordement**, et dans Grizzly un débordement est un trap. Vous avez vu cela avec le 27 dans `hailstone`. La règle s'applique aux deux côtés de la plage : dans un type non signé, la soustraction au-delà de zéro est également un débordement."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Para elas existem operadores próprios:"
+msgstr "There are situations in which going around is exactly what you want, such as a rotating counter or a checksum calculation. Il existe des opérateurs spécifiques pour eux :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Comportamento"
+msgstr "Comportement"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u8` 250 + 10"
+msgstr "`u8` 250 + 10"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`+`"
+msgstr "`+`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Trap se não couber"
+msgstr "Trap si ça ne convient pas"
+
+#: src/ch04-conceitos-comuns.md
+msgid "trap"
+msgstr "trap"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`+%`"
+msgstr "`+%`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Dá a volta"
+msgstr "Faire demi-tour"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`+\\|`"
+msgstr "`+\\|`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Para no limite do tipo"
+msgstr "Pour à la limite du type"
+
+#: src/ch04-conceitos-comuns.md
+msgid "255"
+msgstr "255"
+
+#: src/ch04-conceitos-comuns.md
+msgid "As mesmas três formas existem para a subtração (`-`, `-%`, `-|`) e para a multiplicação (`*`, `*%`, `*|`)."
+msgstr "Les trois mêmes formes existent pour la soustraction (`-`, `-%`, `-|`) et pour la multiplication (`*`, `*%`, `*|`)."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A diferença para o C é de intenção. Lá, dar a volta é o que acontece quando ninguém pensou no assunto. Aqui, é algo que você pede por escrito, e quem lê o programa vê que foi de propósito."
+msgstr "La différence avec C est une question d’intention. Là, se retourner, c’est ce qui arrive quand personne n’y pense. Ici, c'est quelque chose qu'on demande par écrit, et quiconque lit le programme voit que c'était exprès."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A divisão de um inteiro por zero também é um trap."
+msgstr "Diviser un entier par zéro est aussi un trap."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Misturando tipos"
+msgstr "Types de mélange"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Os dois lados de uma conta precisam ter o mesmo tipo. Grizzly faz uma única conversão por conta própria: de um tipo menor para um maior que guarda todos os valores dele. Um `u8` vira `u32` sem que você peça, porque nada se perde."
+msgstr "Les deux faces d'une facture doivent avoir le même type. Grizzly effectue une seule conversion : d'un type plus petit à un type plus grand qui stocke toutes ses valeurs. Un `u8` devient `u32` sans que vous le demandiez, car rien n'est perdu."
+
+#: src/ch04-conceitos-comuns.md
+msgid "No sentido contrário, do maior para o menor, a conversão pode perder informação, e por isso nunca é automática."
+msgstr "Dans le sens inverse, du plus grand vers le plus petit, la conversion peut perdre des informations, et n'est donc jamais automatique."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Você escolhe o que fazer, e há duas respostas possíveis:"
+msgstr "Vous choisissez quoi faire, et il y a deux réponses possibles :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u8(wide)` converte conferindo: se o valor não couber, é um trap. `u8.wrap(wide)` converte cortando: fica com os 8 bits de baixo, e 300 vira 44. A primeira forma é a que você quer quase sempre."
+msgstr "`u8(wide)` convertit en vérifiant : si la valeur ne rentre pas, c'est un trap. `u8.wrap(wide)` convertit par découpage : vous conservez les 8 bits du bas et 300 devient 44. La première méthode est celle que vous souhaitez presque toujours."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Misturar um tipo com sinal e um sem sinal também não é automático, porque nenhum dos dois guarda todos os valores do outro."
+msgstr "Le mélange d'un type signé et d'un type non signé n'est pas non plus automatique, car aucun des deux ne stocke toutes les valeurs de l'autre."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em C essa conta compila, converte o −5 num número enorme e devolve um resultado que parece certo por acidente. Aqui você decide para que tipo converter, e a conversão aparece escrita."
+msgstr "En C, ce compte compile, convertit −5 en un nombre énorme et renvoie un résultat qui semble exact par accident. Ici, vous décidez vers quel type convertir et la conversion apparaît écrite."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Atribuir não é comparar"
+msgstr "Attribuer, ce n'est pas comparer"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`=` guarda um valor. `==` compara dois valores. Em C, trocar um pelo outro dentro de um `if` compila e cria um defeito clássico. Em Grizzly a atribuição é uma instrução, e não um valor, então ela não pode aparecer onde se espera uma condição."
+msgstr "`=` contient une valeur. `==` compare deux valeurs. En C, échanger l'un contre l'autre à l'intérieur d'un `if` compile et crée un défaut classique. Dans Grizzly, l'affectation est une instruction, pas une valeur, elle ne peut donc pas apparaître là où une condition est attendue."
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"um\""
+msgstr "\"um\""
+
+#: src/ch04-conceitos-comuns.md
+msgid "Pelo mesmo motivo, não se escreve `a = b = 0;`. São duas instruções: `a = 0; b = 0;`."
+msgstr "Pour la même raison, `a = b = 0;` n'est pas écrit. Il y a deux instructions : `a = 0; b = 0;`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Ordem das operações"
+msgstr "Ordre des opérations"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A ordem é a da matemática e a do C: multiplicação e divisão antes de soma e subtração, e parênteses para mudar isso. Há uma diferença em relação ao C, para melhor. Os operadores de bits são calculados antes das comparações, e portanto"
+msgstr "L'ordre est celui des mathématiques et du C : multiplication et division avant addition et soustraction, et parenthèses pour changer cela. Il y a une différence par rapport au C, en mieux. Les opérateurs de bits sont calculés avant les comparaisons, et donc"
+
+#: src/ch04-conceitos-comuns.md
+msgid "quer dizer \"se o último bit de `n` é zero\", que é o que parece. Em C, a mesma linha compara 1 com 0 primeiro e exige parênteses para funcionar."
+msgstr "signifie \"si le dernier bit de `n` est zéro\", ce à quoi cela ressemble. En C, la même ligne compare d'abord 1 à 0 et nécessite que les parenthèses fonctionnent."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Funções"
+msgstr "Fonctions"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma **função** é um trecho de programa com nome, que recebe valores e pode devolver um. Você escreveu três no Capítulo 3. Esta era uma delas:"
+msgstr "Une **fonction** est un extrait de programme nommé qui reçoit des valeurs et peut en renvoyer une. Vous en avez écrit trois dans le chapitre 3. Celui-ci en faisait partie :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A primeira linha é a **assinatura**, e ela diz tudo o que alguém precisa para usar a função: o tipo do valor devolvido, o nome e os **parâmetros**, cada um com o seu tipo. Uma função com mais de um parâmetro os separa com vírgula:"
+msgstr "La première ligne est la **signature**, et elle indique tout ce dont quelqu'un a besoin pour utiliser la fonction : le type de la valeur renvoyée, le nom et les **paramètres**, chacun avec son propre type. Une fonction avec plusieurs paramètres les sépare par une virgule :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Para usar a função, você a **chama**, com um valor para cada parâmetro, na mesma ordem: `largest(steps, 100)`. Passar valores a mais, a menos ou do tipo errado é erro de compilação."
+msgstr "Pour utiliser la fonction, vous l'**appelez**, avec une valeur pour chaque paramètre, dans le même ordre : `largest(steps, 100)`. Passer trop ou trop peu de valeurs ou un mauvais type est une erreur de compilation."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Devolvendo valores"
+msgstr "Valeurs de retour"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O `return` encerra a função e entrega o valor a quem chamou. Uma função que declara um tipo de retorno precisa devolver um valor em todos os caminhos possíveis."
+msgstr "Le `return` ferme la fonction et fournit la valeur à l'appelant. Une fonction qui déclare un type de retour doit renvoyer une valeur dans tous les chemins possibles."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quando `n` é ímpar, a função chegaria ao fim sem ter o que devolver. Em C isso compila e devolve lixo."
+msgstr "Lorsque `n` est impair, la fonction se terminerait sans rien avoir à retourner. En C, cela compile et renvoie des déchets."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma função `void` não devolve nada. Ela termina quando chega à última chave, ou antes, num `return;` sem valor, como o que recusava o zero no `hailstone`."
+msgstr "Une fonction `void` ne renvoie rien. Il se termine lorsqu'il atteint la dernière touche, ou plutôt un `return;` sans valeur, comme celui qui a refusé le zéro dans `hailstone`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Parâmetros são cópias"
+msgstr "Les paramètres sont des copies"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quando você chama uma função, cada parâmetro recebe uma cópia do valor que você passou. A função pode mudar o parâmetro à vontade, e nada acontece com a variável original."
+msgstr "Lorsque vous appelez une fonction, chaque paramètre reçoit une copie de la valeur que vous avez transmise. La fonction peut modifier le paramètre à volonté et rien n'arrive à la variable d'origine."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Este programa escreve 10. A função `halve` dividiu a cópia dela, e `x` continuou como estava. Foi por isso que, no Capítulo 3, `next` devolvia o resultado e a `main` escrevia `n = next(n);`."
+msgstr "Ce programme écrit 10. La fonction `halve` a divisé sa copie et `x` est restée telle quelle. C'est pourquoi, au chapitre 3, `next` a renvoyé le résultat et `main` a écrit `n = next(n);`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Existe uma forma de deixar uma função mexer numa variável de quem a chamou. Ela é assunto do Capítulo 6."
+msgstr "Il existe un moyen de laisser une fonction modifier une variable appartenant à la personne qui l'a appelée. C’est l’objet du chapitre 6."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma função pode chamar a si mesma"
+msgstr "Une fonction peut s'appeler"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Esta versão de `count_steps` não tem laço. Ela diz: do 1 até o 1 são zero passos, e de qualquer outro número é um passo a mais do que a partir do número seguinte. Uma função que se chama assim é **recursiva**."
+msgstr "Cette version de `count_steps` n'a pas de boucle. Il dit : de 1 à 1, il n'y a aucun pas, et à partir de tout autre nombre, c'est un pas de plus qu'à partir du nombre suivant. Une fonction appelée ceci est **récursive**."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Comentários"
+msgstr "Commentaires"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um comentário é um texto para quem lê o programa. O compilador o ignora. Há duas formas:"
+msgstr "Un commentaire est un texte destiné à ceux qui lisent le programme. Le compilateur l'ignore. Il existe deux manières :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// Vai até o fim da linha.\n"
+msgstr "// Allez au bout de la ligne.\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid ""
+"/* Começa aqui\n"
+"   e termina aqui. */"
+msgstr ""
+"/* Commencez ici\n"
+"   et se termine ici. */"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A primeira é a mais usada. Um bom comentário diz o que o código não consegue dizer sozinho: por que algo é feito, e não o que a linha faz."
+msgstr "Le premier est le plus utilisé. Un bon commentaire dit ce que le code ne peut pas dire par lui-même : pourquoi quelque chose est fait, pas ce que fait la ligne."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Controle de fluxo"
+msgstr "Contrôle de flux"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um programa não roda sempre em linha reta. Ele escolhe caminhos e repete trechos."
+msgstr "Un programme ne se déroule pas toujours en ligne droite. Il choisit des chemins et répète des sections."
+
+#: src/ch04-conceitos-comuns.md
+msgid "`if`"
+msgstr "`if`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"zero\""
+msgstr "\"zero\""
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"par\""
+msgstr "\"par\""
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"ímpar\""
+msgstr "\"ímpar\""
+
+#: src/ch04-conceitos-comuns.md
+msgid "As condições são testadas em ordem, e só o primeiro bloco cuja condição é verdadeira é executado. O `else` final, que é opcional, cobre o que sobrou."
+msgstr "Les conditions sont testées dans l'ordre, et seul le premier bloc dont la condition est vraie est exécuté. Le `else` final, qui est facultatif, couvre ce qui reste."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Duas regras valem para o `if` e para todos os laços."
+msgstr "Deux règles s'appliquent à `if` et à toutes les égalités."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A primeira: a condição precisa ser um `bool`. Um número não serve como condição."
+msgstr "La première : la condition doit être un `bool`. Un numéro ne sert pas de condition."
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"não é zero\""
+msgstr "\"não é zero\""
+
+#: src/ch04-conceitos-comuns.md
+msgid "Escreva o que você quer dizer: `if (n != 0)`."
+msgstr "Écrivez ce que vous voulez dire : `if (n != 0)`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A segunda: as chaves são obrigatórias, mesmo com uma instrução só. Em C, as chaves opcionais permitem acrescentar uma segunda linha recuada que parece estar dentro do `if` e não está. Em Grizzly, `if (n == 0) return;` é um erro de compilação."
+msgstr "La seconde : les clés sont obligatoires, même avec une seule instruction. En C, les accolades facultatives vous permettent d'ajouter une deuxième ligne en retrait qui semble être à l'intérieur du `if` et ne l'est pas. Dans Grizzly, `if (n == 0) return;` est une erreur de compilation."
+
+#: src/ch04-conceitos-comuns.md
+msgid "`while`"
+msgstr "`while`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O `while` repete o bloco enquanto a condição for verdadeira. A condição é testada antes de cada volta, e se já começa falsa o bloco não roda nenhuma vez."
+msgstr "Le `while` répète le bloc tant que la condition est vraie. La condition est testée avant chaque rotation, et si elle commence par faux, le bloc ne tourne pas une seule fois."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Dentro de um laço, `break` sai dele na hora e `continue` pula para a próxima volta. Um laço sem fim natural se escreve com `while (true)` e termina com um `break`:"
+msgstr "À l'intérieur d'une boucle, `break` en sort immédiatement et `continue` passe à la boucle suivante. Une boucle naturelle sans fin s'écrit avec `while (true)` et se termine par `break` :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"Número (0 para sair): \""
+msgstr "\"Número (0 para sair): \""
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"{} passos\""
+msgstr "\"{} passos\""
+
+#: src/ch04-conceitos-comuns.md
+msgid "`for`"
+msgstr "`for`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O `for` percorre uma faixa de números:"
+msgstr "Le `for` parcourt une plage de nombres :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Este laço escreve 0, 1, 2, 3 e 4. A faixa `a..b` começa em `a` e termina antes de `b`. Parece estranho no começo, mas combina com a contagem a partir de zero: `0..primes.len` passa por todas as posições de um array, sem sobra e sem falta."
+msgstr "Cette boucle écrit 0, 1, 2, 3 et 4. La plage `a..b` commence à `a` et se termine avant `b`. Cela semble étrange au début, mais cela correspond à un comptage à partir de zéro : `0..primes.len` parcourt toutes les positions d'un tableau, sans reste ni manque."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há mais duas formas. Com `by`, o laço anda em passos maiores que 1. Com `rev`, ele percorre a mesma faixa de trás para a frente."
+msgstr "Il existe deux autres façons. Avec `by`, la boucle se déplace par pas supérieurs à 1. Avec `rev`, elle parcourt la même piste d'arrière en avant."
+
+#: src/ch04-conceitos-comuns.md
+msgid "O primeiro escreve 0, 3, 6 e 9. O segundo escreve 3, 2, 1 e 0."
+msgstr "Le premier écrit 0, 3, 6 et 9. Le second écrit 3, 2, 1 et 0."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A variável do laço é criada pelo `for`, existe só dentro dele e não pode ser alterada no corpo. O tipo dela vem dos limites da faixa: se um deles é `u32`, como o `LAST` do Capítulo 3, ela é `u32`."
+msgstr "La variable de boucle est créée par `for`, n'existe qu'à l'intérieur et ne peut pas être modifiée dans le corps. Son type vient des limites de l'aire de répartition : si l'une d'elles est `u32`, comme `LAST` du chapitre 3, elle est `u32`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Para quem vem do C"
+msgstr "Pour ceux qui viennent de C"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O `for` do C, com três partes separadas por ponto e vírgula, não existe em Grizzly. Estas são as traduções:"
+msgstr "Le `for` de C, composé de trois parties séparées par des points-virgules, n'existe pas dans Grizzly. Voici les traductions :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`for` com várias variáveis ou condição livre"
+msgstr "`for` avec plusieurs variables ou condition libre"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A troca não é só de aparência. Como a variável do laço não muda no corpo e o compilador conhece a faixa inteira, ele consegue provar que `primes[i]` está sempre dentro do array e dispensa a conferência de limites em cada volta. E o terceiro laço da tabela, em C, nunca termina quando `i` é de um tipo sem sinal, porque `i >= 0` é sempre verdade. Com `rev` esse defeito não tem como ser escrito."
+msgstr "Le changement n’est pas seulement une question d’apparence. Comme la variable de boucle ne change pas dans le corps et que le compilateur connaît toute la plage, il peut prouver que `primes[i]` est toujours dans le tableau et élimine le besoin de vérifier les limites dans chaque boucle. Et la troisième boucle du tableau, en C, ne se termine jamais lorsque `i` est d'un type non signé, car `i >= 0` est toujours vrai. Avec `rev` ce défaut ne peut pas être écrit."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Você agora conhece a base sobre a qual o resto da linguagem se apoia:"
+msgstr "Vous connaissez désormais les fondations sur lesquelles repose le reste du langage :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Toda variável tem um tipo e nasce com um valor. O que não muda é `const`."
+msgstr "Chaque variable a un type et naît avec une valeur. Ce qui ne change pas, c'est `const`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Os inteiros têm tamanho fixo e declarado. Um literal assume o tipo que o lugar pede."
+msgstr "Les entiers ont une taille fixe et déclarée. Un littéral assume le type que le lieu requiert."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `+%` ou `+|`."
+msgstr "Un compte qui ne correspond pas au type est un trap, sauf si vous demandez un autre comportement avec `+%` ou `+|`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Conversões que podem perder informação são sempre escritas por você."
+msgstr "Les conversions susceptibles de perdre des informations sont toujours écrites par vous."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um array conhece o próprio tamanho, e uma posição inválida nunca é lida."
+msgstr "Un tableau connaît sa taille et une position invalide n'est jamais lue."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma função declara o que recebe e o que devolve, e recebe cópias."
+msgstr "Une fonction déclare ce qu'elle reçoit et renvoie, et reçoit des copies."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Condições são `bool`, chaves são obrigatórias, e o `for` percorre faixas."
+msgstr "Les conditions sont `bool`, les clés sont obligatoires et `for` traverse les plages."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em quase todos esses pontos a regra é a mesma: o que em C é um defeito silencioso, em Grizzly é um erro de compilação ou, quando só dá para saber rodando, um trap."
+msgstr "Sur presque tous ces points, la règle est la même : ce qui en C est un défaut silencieux, en Grizzly c'est une erreur de compilation ou, quand on ne peut le savoir qu'en l'exécutant, un trap."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Até aqui todos os valores foram números pequenos, copiados de um lado para outro sem custo. No Capítulo 5 o programa passa a lidar com texto, que pode ser grande e que não convém copiar. É aí que entra a ideia mais importante da linguagem."
+msgstr "Jusqu'à présent, toutes les valeurs étaient de petits nombres, copiés dans les deux sens sans frais. Au chapitre 5, le programme commence à traiter du texte, qui peut être volumineux et qui ne doit pas être copié. C’est là qu’intervient l’idée la plus importante de langage."
