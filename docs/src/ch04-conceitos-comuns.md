@@ -219,19 +219,27 @@ u32 stock = 3;
 stock -= 5;
 ```
 
-Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Para elas existem operadores próprios:
+Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Em outras, o certo é parar no limite do tipo, como no volume de um som, que não deve passar do máximo. Para as duas existe uma palavra, que envolve a conta:
 
-| Operador | Comportamento | `u8` 250 + 10 |
-| --- | --- | --- |
-| `+` | Trap se não couber | trap |
-| `+%` | Dá a volta | 4 |
-| `+\|` | Para no limite do tipo | 255 |
+```c
+u8 a = 250 + 10;          // trap
+u8 b = wrap(250 + 10);    // dá a volta: 4
+u8 c = sat(250 + 10);     // para no limite: 255
+```
 
-As mesmas três formas existem para a subtração (`-`, `-%`, `-|`) e para a multiplicação (`*`, `*%`, `*|`).
+`wrap` faz o resultado dar a volta, como o hodômetro de um carro que passa de 999999 para 000000. `sat`, de _saturar_, prende o resultado no maior ou no menor valor do tipo.
+
+A regra completa cabe numa frase: toda conta que não cabe no tipo é um trap, exceto as que estão escritas dentro de `wrap(...)` ou de `sat(...)`. Ela vale para qualquer operador e para a expressão inteira de uma vez:
+
+```c
+hash = wrap(hash * 31 + byte);
+```
+
+O efeito alcança só os operadores escritos entre os parênteses. Uma função chamada ali dentro continua com as regras normais.
 
 A diferença para o C é de intenção. Lá, dar a volta é o que acontece quando ninguém pensou no assunto. Aqui, é algo que você pede por escrito, e quem lê o programa vê que foi de propósito.
 
-A divisão de um inteiro por zero também é um trap.
+A divisão de um inteiro por zero é sempre um trap, mesmo dentro de `wrap` ou de `sat`, porque não existe resultado razoável para devolver.
 
 ### Misturando tipos
 
@@ -264,9 +272,10 @@ Você escolhe o que fazer, e há duas respostas possíveis:
 ```c
 u8 checked = u8(wide);
 u8 wrapped = u8.wrap(wide);
+u8 limited = u8.sat(wide);
 ```
 
-`u8(wide)` converte conferindo: se o valor não couber, é um trap. `u8.wrap(wide)` converte cortando: fica com os 8 bits de baixo, e 300 vira 44. A primeira forma é a que você quer quase sempre.
+São as mesmas três escolhas das contas, com as mesmas palavras. `u8(wide)` converte conferindo: se o valor não couber, é um trap. `u8.wrap(wide)` converte dando a volta: fica com os 8 bits de baixo, e 300 vira 44. `u8.sat(wide)` converte parando no limite, e 300 vira 255. A primeira forma é a que você quer quase sempre.
 
 Misturar um tipo com sinal e um sem sinal também não é automático, porque nenhum dos dois guarda todos os valores do outro.
 
@@ -527,7 +536,7 @@ Você agora conhece a base sobre a qual o resto da linguagem se apoia:
 
 - Toda variável tem um tipo e nasce com um valor. O que não muda é `const`.
 - Os inteiros têm tamanho fixo e declarado. Um literal assume o tipo que o lugar pede.
-- Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `+%` ou `+|`.
+- Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`.
 - Conversões que podem perder informação são sempre escritas por você.
 - Um array conhece o próprio tamanho, e uma posição inválida nunca é lida.
 - Uma função declara o que recebe e o que devolve, e recebe cópias.

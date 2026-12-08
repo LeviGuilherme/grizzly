@@ -936,7 +936,7 @@ msgstr "Formatear el código con un estilo único"
 msgid "`grizzly bench`"
 msgstr "`grizzly bench`"
 
-#: src/ch04-conceitos-comuns.md src/verificacao.md
+#: src/verificacao.md
 msgid "4"
 msgstr "4"
 
@@ -3217,60 +3217,8 @@ msgid "Uma conta cujo resultado não cabe no tipo é um **overflow**, e em Grizz
 msgstr "Una cuenta cuyo resultado no se ajusta al tipo es un **desbordamiento**, y en Grizzly un desbordamiento es un trap. Viste esto con el 27 en `hailstone`. La regla se aplica a ambos lados del rango: en un tipo sin signo, restar más allá de cero también es un desbordamiento."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Para elas existem operadores próprios:"
-msgstr "Hay situaciones en las que dar vueltas es exactamente lo que desea, como un contador giratorio o un cálculo de suma de comprobación. Existen operadores específicos para ellos:"
-
-#: src/ch04-conceitos-comuns.md
-msgid "Comportamento"
-msgstr "Comportamiento"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`u8` 250 + 10"
-msgstr "`u8` 250 + 10"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`+`"
-msgstr "`+`"
-
-#: src/ch04-conceitos-comuns.md
-msgid "Trap se não couber"
-msgstr "Trap si no encaja"
-
-#: src/ch04-conceitos-comuns.md
-msgid "trap"
-msgstr "trap"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`+%`"
-msgstr "`+%`"
-
-#: src/ch04-conceitos-comuns.md
-msgid "Dá a volta"
-msgstr "Giro de vuelta"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`+\\|`"
-msgstr "`+\\|`"
-
-#: src/ch04-conceitos-comuns.md
-msgid "Para no limite do tipo"
-msgstr "Para el límite de tipo"
-
-#: src/ch04-conceitos-comuns.md
-msgid "255"
-msgstr "255"
-
-#: src/ch04-conceitos-comuns.md
-msgid "As mesmas três formas existem para a subtração (`-`, `-%`, `-|`) e para a multiplicação (`*`, `*%`, `*|`)."
-msgstr "Existen las mismas tres formas para la resta (`-`, `-%`, `-|`) y para la multiplicación (`*`, `*%`, `*|`)."
-
-#: src/ch04-conceitos-comuns.md
 msgid "A diferença para o C é de intenção. Lá, dar a volta é o que acontece quando ninguém pensou no assunto. Aqui, é algo que você pede por escrito, e quem lê o programa vê que foi de propósito."
 msgstr "La diferencia con C es de intención. Allí, darse la vuelta es lo que sucede cuando nadie pensaba en ello. Aquí es algo que se pide por escrito y cualquiera que lea el programa ve que fue intencionado."
-
-#: src/ch04-conceitos-comuns.md
-msgid "A divisão de um inteiro por zero também é um trap."
-msgstr "Dividir un número entero por cero también es un trap."
 
 #: src/ch04-conceitos-comuns.md
 msgid "Misturando tipos"
@@ -3287,10 +3235,6 @@ msgstr "En sentido contrario, de mayor a menor, la conversión puede perder info
 #: src/ch04-conceitos-comuns.md
 msgid "Você escolhe o que fazer, e há duas respostas possíveis:"
 msgstr "Tú eliges qué hacer y hay dos posibles respuestas:"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`u8(wide)` converte conferindo: se o valor não couber, é um trap. `u8.wrap(wide)` converte cortando: fica com os 8 bits de baixo, e 300 vira 44. A primeira forma é a que você quer quase sempre."
-msgstr "`u8(wide)` convierte comprobando: si el valor no encaja, es un trap. `u8.wrap(wide)` convierte cortando: conservas los 8 bits inferiores y 300 se convierte en 44. La primera forma es la que casi siempre deseas."
 
 #: src/ch04-conceitos-comuns.md
 msgid "Misturar um tipo com sinal e um sem sinal também não é automático, porque nenhum dos dois guarda todos os valores do outro."
@@ -3529,10 +3473,6 @@ msgid "Os inteiros têm tamanho fixo e declarado. Um literal assume o tipo que o
 msgstr "Los números enteros tienen un tamaño fijo y declarado. Un literal asume el tipo que requiere el lugar."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `+%` ou `+|`."
-msgstr "Una cuenta que no se ajusta al tipo es trap, a menos que solicites otro comportamiento con `+%` o `+|`."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Conversões que podem perder informação são sempre escritas por você."
 msgstr "Las conversiones que pueden perder información siempre las escribes tú."
 
@@ -3555,3 +3495,43 @@ msgstr "En casi todos estos puntos la regla es la misma: lo que en C es un defec
 #: src/ch04-conceitos-comuns.md
 msgid "Até aqui todos os valores foram números pequenos, copiados de um lado para outro sem custo. No Capítulo 5 o programa passa a lidar com texto, que pode ser grande e que não convém copiar. É aí que entra a ideia mais importante da linguagem."
 msgstr "Hasta ahora, todos los valores han sido números pequeños, copiados de un lado a otro sin costo alguno. En el Capítulo 5, el programa comienza a trabajar con texto, que puede ser grande y que no debe copiarse. Aquí es donde entra en juego la idea más importante del lenguaje."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Em outras, o certo é parar no limite do tipo, como no volume de um som, que não deve passar do máximo. Para as duas existe uma palavra, que envolve a conta:"
+msgstr "Hay situaciones en las que dar vueltas es exactamente lo que desea, como un contador giratorio o un cálculo de suma de comprobación. En otros, lo mejor es detenerse en el límite del tipo, como por ejemplo el volumen de un sonido, que no debe superar el máximo. Hay una palabra para ambos, que involucra el relato:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// trap\n"
+msgstr "// trap\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// dá a volta: 4\n"
+msgstr "// se da la vuelta: 4\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// para no limite: 255\n"
+msgstr "// se detiene en el límite: 255\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`wrap` faz o resultado dar a volta, como o hodômetro de um carro que passa de 999999 para 000000. `sat`, de _saturar_, prende o resultado no maior ou no menor valor do tipo."
+msgstr "`wrap` hace que el resultado gire, como el odómetro de un coche que va de 999999 a 000000. `sat`, de _saturar_, atrapa el resultado en el valor más alto o más bajo del tipo."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A regra completa cabe numa frase: toda conta que não cabe no tipo é um trap, exceto as que estão escritas dentro de `wrap(...)` ou de `sat(...)`. Ela vale para qualquer operador e para a expressão inteira de uma vez:"
+msgstr "La regla completa cabe en una frase: toda cuenta que no encaje en el tipo es un trap, excepto las escritas dentro de `wrap(...)` o `sat(...)`. Se aplica a cualquier operador y a toda la expresión a la vez:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O efeito alcança só os operadores escritos entre os parênteses. Uma função chamada ali dentro continua com as regras normais."
+msgstr "El efecto sólo afecta a los operadores escritos entre paréntesis. Una función llamada interna continúa con las reglas normales."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A divisão de um inteiro por zero é sempre um trap, mesmo dentro de `wrap` ou de `sat`, porque não existe resultado razoável para devolver."
+msgstr "Dividir un número entero por cero es siempre un trap, incluso dentro de `wrap` o `sat`, porque no hay ningún resultado razonable que devolver."
+
+#: src/ch04-conceitos-comuns.md
+msgid "São as mesmas três escolhas das contas, com as mesmas palavras. `u8(wide)` converte conferindo: se o valor não couber, é um trap. `u8.wrap(wide)` converte dando a volta: fica com os 8 bits de baixo, e 300 vira 44. `u8.sat(wide)` converte parando no limite, e 300 vira 255. A primeira forma é a que você quer quase sempre."
+msgstr "Hay las mismas tres opciones que las cuentas, con las mismas palabras. `u8(wide)` convierte comprobando: si el valor no encaja, es un trap. `u8.wrap(wide)` convierte dando vueltas: mantiene los 8 bits inferiores y 300 se convierte en 44. `u8.sat(wide)` convierte deteniéndose en el límite y 300 se convierte en 255. La primera forma es la que casi siempre desea."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`."
+msgstr "Una cuenta que no se ajusta al tipo es trap, a menos que solicites otro comportamiento con `wrap` o `sat`."

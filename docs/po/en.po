@@ -936,7 +936,7 @@ msgstr "Format code in a unique style"
 msgid "`grizzly bench`"
 msgstr "`grizzly bench`"
 
-#: src/ch04-conceitos-comuns.md src/verificacao.md
+#: src/verificacao.md
 msgid "4"
 msgstr "4"
 
@@ -3217,60 +3217,8 @@ msgid "Uma conta cujo resultado não cabe no tipo é um **overflow**, e em Grizz
 msgstr "An account whose result does not fit the type is an **overflow**, and in Grizzly an overflow is an trap. You saw this with the 27 in `hailstone`. The rule applies to both sides of the range: in an unsigned type, subtracting beyond zero is also overflow."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Para elas existem operadores próprios:"
-msgstr "There are situations in which going around is exactly what you want, such as a rotating counter or a checksum calculation. There are specific operators for them:"
-
-#: src/ch04-conceitos-comuns.md
-msgid "Comportamento"
-msgstr "Behavior"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`u8` 250 + 10"
-msgstr "`u8` 250 + 10"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`+`"
-msgstr "`+`"
-
-#: src/ch04-conceitos-comuns.md
-msgid "Trap se não couber"
-msgstr "Trap if it doesn't fit"
-
-#: src/ch04-conceitos-comuns.md
-msgid "trap"
-msgstr "trap"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`+%`"
-msgstr "`+%`"
-
-#: src/ch04-conceitos-comuns.md
-msgid "Dá a volta"
-msgstr "Turn around"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`+\\|`"
-msgstr "`+\\|`"
-
-#: src/ch04-conceitos-comuns.md
-msgid "Para no limite do tipo"
-msgstr "For at the type limit"
-
-#: src/ch04-conceitos-comuns.md
-msgid "255"
-msgstr "255"
-
-#: src/ch04-conceitos-comuns.md
-msgid "As mesmas três formas existem para a subtração (`-`, `-%`, `-|`) e para a multiplicação (`*`, `*%`, `*|`)."
-msgstr "The same three forms exist for subtraction (`-`, `-%`, `-|`) and for multiplication (`*`, `*%`, `*|`)."
-
-#: src/ch04-conceitos-comuns.md
 msgid "A diferença para o C é de intenção. Lá, dar a volta é o que acontece quando ninguém pensou no assunto. Aqui, é algo que você pede por escrito, e quem lê o programa vê que foi de propósito."
 msgstr "The difference to C is one of intention. There, turning around is what happens when no one thought about it. Here, it's something you ask for in writing, and anyone who reads the program sees that it was on purpose."
-
-#: src/ch04-conceitos-comuns.md
-msgid "A divisão de um inteiro por zero também é um trap."
-msgstr "Dividing an integer by zero is also a trap."
 
 #: src/ch04-conceitos-comuns.md
 msgid "Misturando tipos"
@@ -3287,10 +3235,6 @@ msgstr "In the opposite direction, from largest to smallest, the conversion can 
 #: src/ch04-conceitos-comuns.md
 msgid "Você escolhe o que fazer, e há duas respostas possíveis:"
 msgstr "You choose what to do, and there are two possible answers:"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`u8(wide)` converte conferindo: se o valor não couber, é um trap. `u8.wrap(wide)` converte cortando: fica com os 8 bits de baixo, e 300 vira 44. A primeira forma é a que você quer quase sempre."
-msgstr "`u8(wide)` converts by checking: if the value doesn't fit, it's a trap. `u8.wrap(wide)` converts by cutting: you keep the bottom 8 bits, and 300 becomes 44. The first way is the one you almost always want."
 
 #: src/ch04-conceitos-comuns.md
 msgid "Misturar um tipo com sinal e um sem sinal também não é automático, porque nenhum dos dois guarda todos os valores do outro."
@@ -3529,10 +3473,6 @@ msgid "Os inteiros têm tamanho fixo e declarado. Um literal assume o tipo que o
 msgstr "Integers have a fixed and declared size. A literal assumes the type that the place calls for."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `+%` ou `+|`."
-msgstr "An account that doesn't fit the type is a trap, unless you request other behavior with `+%` or `+|`."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Conversões que podem perder informação são sempre escritas por você."
 msgstr "Conversions that may lose information are always written by you."
 
@@ -3555,3 +3495,43 @@ msgstr "In almost all these points the rule is the same: what in C is a silent d
 #: src/ch04-conceitos-comuns.md
 msgid "Até aqui todos os valores foram números pequenos, copiados de um lado para outro sem custo. No Capítulo 5 o programa passa a lidar com texto, que pode ser grande e que não convém copiar. É aí que entra a ideia mais importante da linguagem."
 msgstr "Until now, all values ​​have been small numbers, copied back and forth at no cost. In Chapter 5 the program starts to deal with text, which can be large and which should not be copied. This is where the most important idea of ​​language comes in."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Em outras, o certo é parar no limite do tipo, como no volume de um som, que não deve passar do máximo. Para as duas existe uma palavra, que envolve a conta:"
+msgstr "There are situations in which going around is exactly what you want, such as a rotating counter or a checksum calculation. In others, it is best to stop at the limit of the type, such as the volume of a sound, which should not exceed the maximum. There is a word for both, which involves the account:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// trap\n"
+msgstr "// trap\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// dá a volta: 4\n"
+msgstr "// turns around: 4\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// para no limite: 255\n"
+msgstr "// stops at limit: 255\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`wrap` faz o resultado dar a volta, como o hodômetro de um carro que passa de 999999 para 000000. `sat`, de _saturar_, prende o resultado no maior ou no menor valor do tipo."
+msgstr "`wrap` makes the result go around, like the odometer of a car that goes from 999999 to 000000. `sat`, from _saturar_, traps the result at the highest or lowest value of the type."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A regra completa cabe numa frase: toda conta que não cabe no tipo é um trap, exceto as que estão escritas dentro de `wrap(...)` ou de `sat(...)`. Ela vale para qualquer operador e para a expressão inteira de uma vez:"
+msgstr "The complete rule fits in one sentence: every account that does not fit into the type is a trap, except those written inside `wrap(...)` or `sat(...)`. It applies to any operator and to the entire expression at once:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O efeito alcança só os operadores escritos entre os parênteses. Uma função chamada ali dentro continua com as regras normais."
+msgstr "The effect only affects operators written between parentheses. A function called inside continues with the normal rules."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A divisão de um inteiro por zero é sempre um trap, mesmo dentro de `wrap` ou de `sat`, porque não existe resultado razoável para devolver."
+msgstr "Dividing an integer by zero is always a trap, even within `wrap` or `sat`, because there is no reasonable result to return."
+
+#: src/ch04-conceitos-comuns.md
+msgid "São as mesmas três escolhas das contas, com as mesmas palavras. `u8(wide)` converte conferindo: se o valor não couber, é um trap. `u8.wrap(wide)` converte dando a volta: fica com os 8 bits de baixo, e 300 vira 44. `u8.sat(wide)` converte parando no limite, e 300 vira 255. A primeira forma é a que você quer quase sempre."
+msgstr "There are the same three choices as the beads, with the same words. `u8(wide)` converts by checking: if the value doesn't fit, it's a trap. `u8.wrap(wide)` converts by going around: it keeps the bottom 8 bits, and 300 becomes 44. `u8.sat(wide)` converts by stopping at the limit, and 300 becomes 255. The first way is the one you almost always want."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`."
+msgstr "An account that doesn't fit the type is a trap, unless you request other behavior with `wrap` or `sat`."
