@@ -118,6 +118,7 @@ HEADING_ID = re.compile(r"\{#[^}]+\}")
 HTML_TAG = re.compile(r"<[^>]+>")
 # Messages taken from code samples: a comment or a string literal.
 CODE_COMMENT = re.compile(r"^(?P<mark>(?://+|/\*+|#)\s*)(?P<text>.*?)(?P<end>\s*)$", re.DOTALL)
+CODE_FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 STRING_LITERAL = re.compile(r'^\s*"[^"]*"\s*$')
 
 
@@ -205,6 +206,8 @@ def translate_message(text: str, target: str, glossary: re.Pattern[str] | None) 
     """Translate one catalog message. Returns None when the result is unusable."""
     if STRING_LITERAL.match(text):
         return text  # string literals taken from code samples stay as written
+    if CODE_FENCE.match(text):
+        return text  # whole code blocks (terminal sessions) stay as written
     comment = CODE_COMMENT.match(text)
     if comment is not None:
         body = translate_prose(comment["text"], target, glossary)
