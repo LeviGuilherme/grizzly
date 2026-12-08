@@ -217,8 +217,12 @@ def translate_message(text: str, target: str, glossary: re.Pattern[str] | None) 
 
 
 def run_mdbook(args: list[str], env: dict[str, str]) -> None:
-    if shutil.which("mdbook") is None:
-        sys.exit("error: mdbook was not found in PATH")
+    for tool in ("mdbook", "mdbook-gettext", "mdbook-xgettext"):
+        if shutil.which(tool) is None:
+            sys.exit(
+                f"error: {tool} was not found in PATH; "
+                "install it with: cargo install mdbook mdbook-i18n-helpers"
+            )
     subprocess.run(["mdbook", *args], cwd=DOCS, env={**os.environ, **env}, check=True)
 
 
