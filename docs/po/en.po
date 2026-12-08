@@ -80,66 +80,6 @@ msgstr "Complete example: serial console"
 msgid "Decisões a confirmar"
 msgstr "Decisions to be confirmed"
 
-#: src/introducao.md
-msgid "Grizzly é uma linguagem de sistemas e embarcados com a sintaxe do C e a segurança de memória e de concorrência do Rust, verificadas na compilação. A meta de projeto é não perder para nenhuma das duas em nada que dependa da linguagem."
-msgstr "Grizzly is an embedded systems language with the syntax of C and the memory and concurrency safety of Rust, verified in compilation. The design goal is not to lose out to either of them in anything that depends on the language."
-
-#: src/introducao.md
-msgid "O nome vem do urso-pardo das Montanhas Rochosas, que é o símbolo da linguagem. Os arquivos-fonte usam a extensão `.grz`. O compilador se chama `grizzly`, e `grz` é um alias com o mesmo comportamento."
-msgstr "The name comes from the Rocky Mountain grizzly bear, which is the symbol of the language. Source files use the `.grz` extension. The compiler is called `grizzly`, and `grz` is an alias with the same behavior."
-
-#: src/introducao.md
-msgid "O alvo são programas limitados por CPU, com pouca memória: firmware, drivers, núcleos de sistema operacional, bases de dados, núcleos numéricos e bibliotecas de baixo nível."
-msgstr "The target is CPU-bound, memory-poor programs: firmware, drivers, operating system cores, databases, numeric cores, and low-level libraries."
-
-#: src/introducao.md
-msgid "Princípios"
-msgstr "Principles"
-
-#: src/introducao.md
-msgid "Seis princípios decidem os casos duvidosos:"
-msgstr "Six principles decide doubtful cases:"
-
-#: src/introducao.md
-msgid "**Paridade com C.** Tudo o que C faz, Grizzly faz com o mesmo custo. No pior caso, dentro de um bloco `unsafe`."
-msgstr "**Parity with C.** Everything C does, Grizzly does at the same cost. In the worst case, inside a `unsafe` block."
-
-#: src/introducao.md
-msgid "**Paridade com Rust.** Código seguro não tem use-after-free, double-free, acesso fora dos limites, ponteiro nulo nem corrida de dados."
-msgstr "**Parity with Rust.** Safe code has no use-after-free, double-free, out-of-bounds access, null pointer or data race."
-
-#: src/introducao.md
-msgid "**Custo zero.** As garantias são provadas na compilação. Uma checagem em execução só existe onde a prova falha, e sempre pode ser vista e evitada."
-msgstr "**Zero cost.** Guarantees are proven in compilation. A running check only exists where the proof fails, and can always be seen and avoided."
-
-#: src/introducao.md
-msgid "**Sem runtime.** Não há coletor de lixo, o heap é opcional e todo alocador é passado explicitamente."
-msgstr "**No runtime.** There is no garbage collector, heap is optional and every allocator is passed explicitly."
-
-#: src/introducao.md
-msgid "**Simplicidade.** A linguagem e o compilador cabem na cabeça de uma pessoa. O caso comum não exige anotações de lifetime."
-msgstr "**Simplicity.** The language and compiler fit in a person's head. The common case does not require lifetime annotations."
-
-#: src/introducao.md
-msgid "**Saída em C.** O compilador gera C11, o que dá otimização, portabilidade e acesso a todas as bibliotecas C."
-msgstr "**Output in C.** The compiler generates C11, which provides optimization, portability and access to all C libraries."
-
-#: src/introducao.md
-msgid "Estado do projeto"
-msgstr "Project status"
-
-#: src/introducao.md
-msgid "A linguagem está especificada, e o compilador ainda não existe. Este livro descreve o desenho completo. O [roteiro](roteiro.md) diz em que etapa cada parte é implementada, e a página [Decisões a confirmar](decisoes.md) lista os pontos ainda não fechados."
-msgstr "The language is specified, and the compiler does not yet exist. This book describes the complete design. The [roadmap](roteiro.md) says at which stage each part is implemented, and the [Decisions to be confirmed](decisoes.md) page lists the points not yet closed."
-
-#: src/introducao.md
-msgid "Como ler"
-msgstr "How to read"
-
-#: src/introducao.md
-msgid "Os capítulos de \"A linguagem\" podem ser lidos em ordem. Quem conhece C pode começar pela [Sintaxe](sintaxe.md) e seguir para [Segurança de memória](memoria.md), que é o capítulo central. O [Exemplo completo](exemplo.md) mostra todas as partes juntas num firmware pequeno."
-msgstr "The chapters of \"Language\" can be read in order. Anyone who knows C can start with [Syntax](sintaxe.md) and go to [Memory Safety](memoria.md), which is the central chapter. The [Full example](exemplo.md) shows all the parts together in a small firmware."
-
 #: src/sintaxe.md
 msgid "A sintaxe mantém a aparência do C (tipo antes do nome, chaves, ponto e vírgula) e remove o que o C tem de irregular: declaradores em espiral, headers, pré-processador, `->` e `switch` com queda."
 msgstr "The syntax maintains the appearance of C (type before the name, braces, semicolons) and removes what is irregular in C: spiral declarators, headers, preprocessor, `->` and `switch` with drop."
@@ -1823,3 +1763,199 @@ msgstr "Accept `i++;` only as an isolated instruction, with no value. It doesn't
 #: src/baixo-nivel.md
 msgid "As condições que o código `unsafe` deve garantir estão em [Verificação](verificacao.md#regras-de-unsafe)."
 msgstr "The conditions that the code `unsafe` must guarantee are in [Verification](verificacao.md#regras-de-unsafe)."
+
+#: src/introducao.md
+msgid "Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas e embarcados que se escreve como C e é verificada como Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados."
+msgstr "Welcome to _The Grizzly Language_, an introductory book about Grizzly. Grizzly is an embedded systems language that is written like C and verified like Rust. Those who program at this level usually have to choose: either they have the total control and simplicity of C and accept the memory defects that come with it, or they have the guarantees of Rust and accept a larger and more difficult to learn language. Grizzly refuses this choice. The code has the appearance and cost of C, and the compiler proves, before the program runs, that it does not access freed memory, does not go outside the bounds of an array and has no data race."
+
+#: src/introducao.md
+msgid "O nome vem do urso-pardo das Montanhas Rochosas, que é o símbolo da linguagem."
+msgstr "The name comes from the Rocky Mountain grizzly bear, which is the symbol of the language."
+
+#: src/introducao.md
+msgid "Para quem é o Grizzly"
+msgstr "Who is Grizzly for"
+
+#: src/introducao.md
+msgid "Grizzly serve a muita gente, por motivos diferentes. Vamos ver os grupos mais importantes."
+msgstr "Grizzly serves a lot of people, for different reasons. Let's see the most important groups."
+
+#: src/introducao.md
+msgid "Equipes de desenvolvedores"
+msgstr "Developer teams"
+
+#: src/introducao.md
+msgid "Código de baixo nível é terreno fértil para defeitos sutis. Na maioria das linguagens, eles só são encontrados com muito teste e com a revisão cuidadosa de quem tem anos de experiência. Em Grizzly, o compilador faz o papel de porteiro: ele se recusa a compilar código com esses defeitos, inclusive os de concorrência. Uma equipe com níveis variados de experiência pode então gastar o tempo de revisão na lógica do programa, e não na caça a um ponteiro solto."
+msgstr "Low-level code is fertile ground for subtle defects. In most languages, they are only found with a lot of testing and careful review by those with years of experience. In Grizzly, the compiler plays the role of gatekeeper: it refuses to compile code with these defects, including concurrency defects. A team with varying levels of experience can then spend review time on program logic rather than hunting for a loose pointer."
+
+#: src/introducao.md
+msgid "O que não pode ser provado fica à vista. O código que precisa contornar as regras vai dentro de blocos `unsafe`, pequenos e fáceis de localizar, e é neles que a revisão se concentra."
+msgstr "What cannot be proven remains visible. The code that needs to bypass the rules goes inside `unsafe` blocks, small and easy to locate, and it is on these that the review focuses."
+
+#: src/introducao.md
+msgid "Grizzly também traz ferramentas atuais para a programação de sistemas, todas no mesmo comando:"
+msgstr "Grizzly also brings current tools for systems programming, all in the same command:"
+
+#: src/introducao.md
+msgid "`grizzly build` compila o projeto e resolve as dependências, sem Makefile e sem headers."
+msgstr "`grizzly build` compiles the project and resolves the dependencies, without Makefile and without headers."
+
+#: src/introducao.md
+msgid "`grizzly fmt` formata o código num estilo único, o que encerra as discussões de estilo."
+msgstr "`grizzly fmt` formats the code in a single style, which ends style discussions."
+
+#: src/introducao.md
+msgid "`grizzly test` roda os testes escritos ao lado do código."
+msgstr "`grizzly test` runs the tests written alongside the code."
+
+#: src/introducao.md
+msgid "`grizzly emit-c` mostra o C que o compilador gera, para quem quer conferir o custo de cada construção."
+msgstr "`grizzly emit-c` shows the C that the compiler generates, for those who want to check the cost of each construction."
+
+#: src/introducao.md
+msgid "Estudantes"
+msgstr "Students"
+
+#: src/introducao.md
+msgid "Grizzly é para estudantes e para quem quer aprender como um computador funciona por baixo: memória, ponteiros, interrupções, sistemas operacionais. A linguagem é pequena o bastante para caber na cabeça de uma pessoa, e as mensagens do compilador explicam o que está errado antes que o erro vire uma falha difícil de reproduzir. Este livro existe para tornar esses assuntos acessíveis a mais gente."
+msgstr "Grizzly is for students and anyone who wants to learn how a computer works underneath: memory, pointers, interrupts, operating systems. The language is small enough to fit inside a person's head, and the compiler messages explain what is wrong before the error becomes a hard-to-reproduce failure. This book exists to make these subjects accessible to more people."
+
+#: src/introducao.md
+msgid "Empresas"
+msgstr "Companies"
+
+#: src/introducao.md
+msgid "Grizzly foi feito para programas limitados por CPU e por memória: firmware, drivers, núcleos de sistema operacional, bancos de dados, núcleos numéricos e bibliotecas de baixo nível. O compilador gera C11, e isso tem duas consequências práticas para quem mantém um produto. A primeira é que Grizzly roda em qualquer lugar onde exista um compilador C, do menor microcontrolador ao servidor. A segunda é que a adoção pode ser gradual: um módulo em Grizzly chama e é chamado por código C já existente, sem camada de adaptação e sem custo em execução."
+msgstr "Grizzly was made for CPU- and memory-bound programs: firmware, drivers, operating system cores, databases, numeric cores, and low-level libraries. The compiler generates C11, and this has two practical consequences for anyone maintaining a product. The first is that Grizzly runs anywhere there is a C compiler, from the smallest microcontroller to the server. The second is that adoption can be gradual: a module in Grizzly calls and is called by already existing C code, with no adaptation layer and no execution cost."
+
+#: src/introducao.md
+msgid "Desenvolvedores de código aberto"
+msgstr "Open source developers"
+
+#: src/introducao.md
+msgid "Grizzly é para quem quer construir a própria linguagem, suas ferramentas, suas bibliotecas e sua comunidade. O compilador, a especificação e este livro são abertos, e contribuições são bem-vindas."
+msgstr "Grizzly is for those who want to build their own language, their tools, their libraries and their community. The compiler, specification, and this book are open, and contributions are welcome."
+
+#: src/introducao.md
+msgid "Pessoas que valorizam velocidade e estabilidade"
+msgstr "People who value speed and stability"
+
+#: src/introducao.md
+msgid "Grizzly é para quem quer velocidade e estabilidade numa linguagem. Velocidade tem aqui dois sentidos: a rapidez com que o programa roda e a rapidez com que se escreve um programa correto. As garantias são provadas na compilação e não custam nada em execução. Não há coletor de lixo nem runtime, o heap é opcional e todo alocador é passado explicitamente. Uma checagem em execução só existe onde a prova não é possível, e sempre pode ser vista e evitada."
+msgstr "Grizzly is for those who want speed and stability in a language. Speed ​​has two meanings here: how quickly the program runs and how quickly you write a correct program. Guarantees are proven in compilation and cost nothing in execution. There is no garbage collector or runtime, heap is optional and every allocator is passed explicitly. A running check only exists where proof is not possible, and can always be seen and avoided."
+
+#: src/introducao.md
+msgid "A estabilidade vem das mesmas verificações. Elas continuam valendo quando o código cresce e é reorganizado, e por isso mudar um programa em Grizzly não dá o medo que dá mexer em código antigo escrito numa linguagem sem essas checagens."
+msgstr "Stability comes from the same checks. They continue to apply when the code grows and is reorganized, and therefore changing a program in Grizzly is not as scary as changing old code written in a language without these checks."
+
+#: src/introducao.md
+msgid "Grizzly espera servir a muitas outras pessoas; os grupos acima são só os mais visíveis. A ambição da linguagem é acabar com uma troca que programadores aceitam há décadas: ter segurança _e_ simplicidade, controle _e_ garantias. Experimente Grizzly e veja se as escolhas dele funcionam para você."
+msgstr "Grizzly hopes to serve many other people; the groups above are just the most visible. The language's ambition is to end a trade-off that programmers have accepted for decades: having security _and_ simplicity, control _and_ guarantees. Try Grizzly and see if his choices work for you."
+
+#: src/introducao.md
+msgid "Para quem é este livro"
+msgstr "Who is this book for"
+
+#: src/introducao.md
+msgid "Este livro supõe que você já programou em alguma linguagem, mas não supõe qual. Quem conhece C vai reconhecer a sintaxe desde a primeira página, e quem conhece Rust vai reconhecer as garantias, mas nenhuma das duas é pré-requisito. Não gastamos tempo explicando o que é programar. Se você nunca programou, vai aproveitar melhor um livro que seja uma introdução à programação."
+msgstr "This book assumes that you have already programmed in some language, but it does not assume which one. Those who know C will recognize the syntax from the first page, and those who know Rust will recognize the guarantees, but neither is a prerequisite. We don't spend time explaining what programming is. If you have never programmed, you will benefit more from a book that is an introduction to programming."
+
+#: src/introducao.md
+msgid "Como usar este livro"
+msgstr "How to use this book"
+
+#: src/introducao.md
+msgid "O livro foi escrito para ser lido em ordem, do começo ao fim. Os capítulos finais se apoiam em conceitos dos primeiros, e os primeiros às vezes deixam um assunto pela metade para retomá-lo mais adiante."
+msgstr "The book was written to be read in order, from beginning to end. The final chapters rely on concepts from the first ones, and the first ones sometimes leave a topic half-finished and return to it later."
+
+#: src/introducao.md
+msgid "Há dois tipos de capítulo: os de conceito e os de projeto. Num capítulo de conceito você aprende um aspecto da linguagem. Num capítulo de projeto construímos juntos um programa pequeno, aplicando o que foi visto até ali. Os capítulos 2, 12 e 21 são de projeto, e os demais são de conceito."
+msgstr "There are two types of chapters: concept chapters and project chapters. In a concept chapter you learn an aspect of the language. In a project chapter, we built a small program together, applying what we had seen so far. Chapters 2, 12 and 21 are about the project, and the others are about the concept."
+
+#: src/introducao.md
+msgid "O **Capítulo 1** explica como instalar Grizzly, como escrever um programa \"Olá, mundo!\" e como usar o comando `grizzly` para criar e compilar um projeto. O **Capítulo 2** é uma introdução prática: nele você escreve um jogo de adivinhação de números. Os conceitos aparecem ali em alto nível, e os capítulos seguintes dão os detalhes. Se você quer pôr a mão na massa logo, comece por ele. Se prefere conhecer cada detalhe antes de avançar, pule para o **Capítulo 3**, que cobre o que Grizzly tem em comum com outras linguagens, e volte ao Capítulo 2 quando quiser aplicar o que aprendeu num projeto."
+msgstr "**Chapter 1** explains how to install Grizzly, how to write a \"Hello, world!\" and how to use the `grizzly` command to create and compile a project. **Chapter 2** is a practical introduction: in it you write a number guessing game. The concepts appear there at a high level, and the following chapters give the details. If you want to get your hands dirty right away, start with him. If you prefer to know every detail before moving forward, skip to **Chapter 3**, which covers what Grizzly has in common with other languages, and return to Chapter 2 when you want to apply what you've learned to a project."
+
+#: src/introducao.md
+msgid "No **Capítulo 4** você aprende a regra do dono único, que é o centro da linguagem. O **Capítulo 5** trata de structs e métodos. O **Capítulo 6** cobre enums, o `switch` exaustivo e os tipos opcionais. Com structs e enums você cria os seus próprios tipos."
+msgstr "In **Chapter 4** you learn the single owner rule, which is the heart of the language. **Chapter 5** deals with structs and methods. **Chapter 6** covers enums, the `switch` exhaustive, and optional types. With structs and enums you create your own types."
+
+#: src/introducao.md
+msgid "No **Capítulo 7** você conhece o sistema de módulos e as regras de visibilidade que organizam o código e a sua interface pública. O **Capítulo 8** apresenta as coleções mais usadas: listas, texto e tabelas de chave e valor. O **Capítulo 9** explora a filosofia e as técnicas de tratamento de erros."
+msgstr "In **Chapter 7** you learn about the module system and the visibility rules that organize the code and its public interface. **Chapter 8** presents the most commonly used collections: lists, text, and key and value tables. **Chapter 9** explores the philosophy and techniques of error handling."
+
+#: src/introducao.md
+msgid "O **Capítulo 10** entra em generics, interfaces e na origem das views, que permitem escrever código válido para vários tipos. O **Capítulo 11** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa. No **Capítulo 12** construímos uma versão reduzida da ferramenta de linha de comando `grep`, que procura texto em arquivos, usando muito do que foi visto nos capítulos anteriores."
+msgstr "**Chapter 10** goes into generics, interfaces and the origin of views, which allow you to write valid code for multiple types. **Chapter 11** is all about testing, which remains necessary even with the guarantees of the language, because the compiler doesn't know if your program's logic is correct. In **Chapter 12** we built a scaled-down version of the `grep` command-line tool, which searches files for text, using much of what was seen in previous chapters."
+
+#: src/introducao.md
+msgid "O **Capítulo 13** explora closures e iteradores, recursos que vêm das linguagens funcionais. No **Capítulo 14** olhamos o comando `grizzly` mais de perto e falamos das boas práticas para compartilhar bibliotecas. O **Capítulo 15** trata de pools, handles e alocadores, que são a forma de Grizzly construir estruturas de dados ligadas sem contagem de referências."
+msgstr "**Chapter 13** explores closures and iterators, features that come from functional languages. In **Chapter 14** we look at the `grizzly` command more closely and talk about best practices for sharing libraries. **Chapter 15** covers pools, handles and allocators, which are the way to Grizzly build linked data structures without reference counting."
+
+#: src/introducao.md
+msgid "No **Capítulo 16** percorremos os modelos de programação concorrente e vemos como Grizzly permite usar várias threads sem medo. O **Capítulo 17** continua o assunto com corrotinas e funções `async`, o modelo leve de concorrência que serve tanto a um servidor quanto a um microcontrolador."
+msgstr "In **Chapter 16** we go through concurrent programming models and see how Grizzly allows you to use multiple threads without fear. **Chapter 17** continues the topic with coroutines and functions `async`, the lightweight concurrency model that serves both a server and a microcontroller."
+
+#: src/introducao.md
+msgid "O **Capítulo 18** compara o jeito de programar em Grizzly com os princípios da orientação a objetos. O **Capítulo 19** é uma referência sobre padrões, que aparecem em toda parte num programa Grizzly. O **Capítulo 20** reúne assuntos avançados: `unsafe`, acesso a hardware, `comptime` e mais sobre tipos, interfaces, funções e closures."
+msgstr "**Chapter 18** compares the way of programming in Grizzly with the principles of object orientation. **Chapter 19** is a reference on patterns, which appear everywhere in a program Grizzly. **Chapter 20** brings together advanced topics: `unsafe`, hardware access, `comptime` and more about types, interfaces, functions and closures."
+
+#: src/introducao.md
+msgid "No **Capítulo 21** completamos um projeto que vai até o metal: o firmware de um console serial."
+msgstr "In **Chapter 21** we completed a project that goes all the way to the metal: the firmware of a serial console."
+
+#: src/introducao.md
+msgid "Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras-chave, o **Apêndice B** os operadores e símbolos, o **Apêndice C** compara Grizzly com C e com Rust, o **Apêndice D** apresenta ferramentas úteis de desenvolvimento, o **Apêndice E** explica como a linguagem e o compilador são verificados, o **Apêndice F** lista as traduções do livro e o **Apêndice G** conta como Grizzly é feito."
+msgstr "Finally, the appendices provide information in reference format. **Appendix A** lists the keywords, **Appendix B** the operators and symbols, **Appendix C** compares Grizzly with C and with Rust, **Appendix D** presents useful development tools, **Appendix E** explains how the language and compiler are checked, **Appendix F** lists the translations of the book, and **Appendix G** tells how Grizzly is done."
+
+#: src/introducao.md
+msgid "Não existe jeito errado de ler este livro. Se quiser pular adiante, pule. Talvez você precise voltar a um capítulo anterior quando algo não fizer sentido, e tudo bem."
+msgstr "There is no wrong way to read this book. If you want to skip ahead, skip. You may need to go back to a previous chapter when something doesn't make sense, and that's okay."
+
+#: src/introducao.md
+msgid "Uma parte importante de aprender Grizzly é aprender a ler as mensagens de erro do compilador, porque são elas que levam você ao código que funciona. Por isso o livro traz muitos exemplos que não compilam, acompanhados da mensagem que o compilador mostra em cada caso. Se você copiar e rodar um exemplo qualquer, ele pode não compilar. Leia o texto em volta para saber se aquele exemplo deveria mesmo dar erro. Uma marca acima do código ajuda a reconhecer os exemplos que não foram feitos para funcionar:"
+msgstr "An important part of learning Grizzly is learning to read compiler error messages, because they are what lead you to code that works. That's why the book contains many examples that don't compile, accompanied by the message that the compiler shows in each case. If you copy and run any example, it may not compile. Read the surrounding text to find out if that example should actually give an error. A mark above the code helps you recognize examples that were not intended to work:"
+
+#: src/introducao.md
+msgid "Marca"
+msgstr "Mark"
+
+#: src/introducao.md
+msgid "Significado"
+msgstr "Meaning"
+
+#: src/introducao.md
+msgid "**Não compila**"
+msgstr "**Does not compile**"
+
+#: src/introducao.md
+msgid "O compilador recusa este código."
+msgstr "The compiler refuses this code."
+
+#: src/introducao.md
+msgid "**Gera trap**"
+msgstr "**Generates trap**"
+
+#: src/introducao.md
+msgid "Este código compila, mas para com um trap ao rodar."
+msgstr "This code compiles, but stops with a trap when running."
+
+#: src/introducao.md
+msgid "**Comportamento indesejado**"
+msgstr "**Unwanted behavior**"
+
+#: src/introducao.md
+msgid "Este código compila e roda, mas não faz o que se queria."
+msgstr "This code compiles and runs, but it doesn't do what you want."
+
+#: src/introducao.md
+msgid "Na maioria dos casos, o texto leva você à versão correta do código que não compila."
+msgstr "In most cases, the text takes you to the correct version of the code that doesn't compile."
+
+#: src/introducao.md
+msgid "Código-fonte"
+msgstr "Source code"
+
+#: src/introducao.md
+msgid "Os arquivos a partir dos quais este livro é gerado estão no [GitHub](https://github.com/LeviGuilherme/grizzly/tree/main/docs/src)."
+msgstr "The files from which this book is generated are on [GitHub](https://github.com/LeviGuilherme/grizzly/tree/main/docs/src)."
