@@ -1,0 +1,12 @@
+{
+  "project_name": "grizzly",
+  "docs": {
+    "user_doc": "README.md"
+  },
+  "devops": {
+    "branching": "integration",
+    "integration_branch": "dev",
+    "production_branch": "main",
+    "version_files": []
+  }
+}

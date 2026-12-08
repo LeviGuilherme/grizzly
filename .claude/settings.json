@@ -1,0 +1,18 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "extraKnownMarketplaces": {
+    "levix-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "Levix-Digital/dev-cycle-protocol"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "dev-skills@levix-agent-skills": true
+  }
+}
