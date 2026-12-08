@@ -888,7 +888,7 @@ msgstr "Un conjunto de programas se escribe en tres versiones: Grizzly con abstr
 msgid "Ferramentas no comando grizzly"
 msgstr "Herramientas al mando grizzly"
 
-#: src/verificacao.md
+#: src/ch02-primeiros-passos.md src/verificacao.md
 msgid "Comando"
 msgstr "Dominio"
 
@@ -924,7 +924,7 @@ msgstr "Ejecutar funciones marcadas como prueba."
 msgid "2"
 msgstr "2"
 
-#: src/verificacao.md
+#: src/ch02-primeiros-passos.md src/verificacao.md
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
@@ -2092,7 +2092,7 @@ msgstr "Dentro de él, crea un archivo llamado `hello-world.grz`. Los archivos d
 msgid "Abra o arquivo no editor e digite o programa:"
 msgstr "Abra el archivo en el editor y escriba el programa:"
 
-#: src/ch01-hello-world.md
+#: src/ch01-hello-world.md src/ch02-primeiros-passos.md
 msgid "\"Olá, mundo!\""
 msgstr "\"Olá, mundo!\""
 
@@ -2247,3 +2247,371 @@ msgstr "provocó un error de compilación y leyó el mensaje."
 #: src/ch01-hello-world.md
 msgid "Ficaram perguntas sem resposta. O que é `import std.io`? Por que `void` antes de `main`? Por que `io.println` e não só `println`? O que mais o comando `grizzly` sabe fazer? O Capítulo 2 responde a todas elas."
 msgstr "Quedaron preguntas sin respuesta. ¿Qué es `import std.io`? ¿Por qué `void` antes de `main`? ¿Por qué `io.println` y no solo `println`? ¿Qué más sabe hacer el comando `grizzly`? El capítulo 2 las responde a todas."
+
+#: src/SUMMARY.md src/ch02-primeiros-passos.md
+msgid "Primeiros passos"
+msgstr "Pinitos"
+
+#: src/ch02-primeiros-passos.md
+msgid "No Capítulo 1 você instalou Grizzly e rodou o `hello-world` sem parar para entender cada parte. Este capítulo volta ao mesmo caminho, agora devagar. Ele explica o que a instalação pôs no seu computador, o que significa cada linha do programa, o que acontece entre o texto que você digita e o programa que roda, e o que o comando `grizzly` sabe fazer."
+msgstr "En el Capítulo 1 instaló Grizzly y ejecutó `hello-world` sin detenerse a comprender cada parte. Este capítulo retoma el mismo camino, ahora lentamente. Explica qué puso la instalación en su computadora, qué significa cada línea del programa, qué sucede entre el texto que escribe y el programa que ejecuta, y qué sabe hacer el comando `grizzly`."
+
+#: src/ch02-primeiros-passos.md
+msgid "Ao final ficaram quatro perguntas. Vamos a elas, e a algumas outras."
+msgstr "Al final hubo cuatro preguntas. Veámoslos a ellos y a algunos otros."
+
+#: src/ch02-primeiros-passos.md
+msgid "A instalação"
+msgstr "La instalación"
+
+#: src/ch02-primeiros-passos.md
+msgid "O comando de instalação do Capítulo 1 baixa um script e o executa. O script faz três coisas:"
+msgstr "El comando de instalación del Capítulo 1 descarga un script y lo ejecuta. El guión hace tres cosas:"
+
+#: src/ch02-primeiros-passos.md
+msgid "Cria a pasta `.grizzly` dentro da sua pasta de usuário."
+msgstr "Crea la carpeta `.grizzly` dentro de su carpeta de usuario."
+
+#: src/ch02-primeiros-passos.md
+msgid "Coloca nela, em `.grizzly/bin`, o programa `grizzly`, que é o compilador e todas as ferramentas num só comando."
+msgstr "Coloca en él, en `.grizzly/bin`, el programa `grizzly`, que es el compilador y todas las herramientas en un solo comando."
+
+#: src/ch02-primeiros-passos.md
+msgid "Acrescenta `.grizzly/bin` ao `PATH`, que é a lista de pastas onde o terminal procura os comandos."
+msgstr "Agrega `.grizzly/bin` a `PATH`, que es la lista de carpetas donde el terminal busca comandos."
+
+#: src/ch02-primeiros-passos.md
+msgid "É por causa do terceiro passo que você precisou fechar e abrir o terminal: um terminal já aberto continua com o `PATH` antigo."
+msgstr "Es por el tercer paso que necesitabas cerrar y abrir la terminal: una terminal ya abierta continúa con la antigua `PATH`."
+
+#: src/ch02-primeiros-passos.md
+msgid "Junto com `grizzly` é instalado o comando `grz`. Os dois são o mesmo programa, e `grz` existe só para digitar menos. Este livro escreve sempre `grizzly`."
+msgstr "Junto con `grizzly` se instala el comando `grz`. Los dos son el mismo programa y `grz` existe solo para escribir menos. Este libro siempre escribe `grizzly`."
+
+#: src/ch02-primeiros-passos.md
+msgid "O compilador C"
+msgstr "El compilador de C"
+
+#: src/ch02-primeiros-passos.md
+msgid "Grizzly precisa de um compilador C instalado. Você viu o motivo no Capítulo 1: o seu programa é traduzido para C, e é um compilador C que gera o executável. O instalador confere se já existe um e avisa quando não encontra."
+msgstr "Grizzly necesita un compilador de C instalado. Viste por qué en el Capítulo 1: tu programa está traducido a C y es un compilador de C el que genera el ejecutable. El instalador comprueba si ya existe uno y le avisa cuando no lo encuentra."
+
+#: src/ch02-primeiros-passos.md
+msgid "**Linux.** Instale o `gcc` ou o `clang` pelo gerenciador de pacotes da sua distribuição. No Ubuntu e no Debian, por exemplo, é `sudo apt install build-essential`."
+msgstr "**Linux.** Instale `gcc` o `clang` desde el administrador de paquetes de su distribución. En Ubuntu y Debian, por ejemplo, es `sudo apt install build-essential`."
+
+#: src/ch02-primeiros-passos.md
+msgid "**macOS.** Rode `xcode-select --install`, que instala o `clang`."
+msgstr "**macOS.** Ejecute `xcode-select --install`, que instala `clang`."
+
+#: src/ch02-primeiros-passos.md
+msgid "**Windows.** Instale as Ferramentas de Build do Visual Studio, com a opção de desenvolvimento em C++, ou o `clang`."
+msgstr "**Windows.** Instale Visual Studio Build Tools, con la opción de desarrollar en C++, o `clang`."
+
+#: src/ch02-primeiros-passos.md
+msgid "Grizzly usa o primeiro compilador C que encontrar no `PATH`. Para escolher outro, ponha o nome dele na variável de ambiente `CC`."
+msgstr "Grizzly utiliza el primer compilador de C que encuentra en `PATH`. Para elegir otro, ponga su nombre en la variable de entorno `CC`."
+
+#: src/ch02-primeiros-passos.md
+msgid "Quando algo dá errado"
+msgstr "Cuando algo sale mal"
+
+#: src/ch02-primeiros-passos.md
+msgid "Se o terminal responde que não conhece o comando `grizzly`, quase sempre o problema é o `PATH`. Feche todos os terminais, abra um novo e tente de novo. Se continuar, confira se a pasta `.grizzly/bin` existe na sua pasta de usuário e se ela aparece no `PATH`:"
+msgstr "Si el terminal responde que no conoce el comando `grizzly`, el problema casi siempre es `PATH`. Cierra todos los terminales, abre uno nuevo y vuelve a intentarlo. Si continúas, comprueba si la carpeta `.grizzly/bin` existe en tu carpeta de usuario y si aparece en `PATH`:"
+
+#: src/ch02-primeiros-passos.md
+msgid "No PowerShell, o comando é `echo $env:Path`."
+msgstr "En PowerShell, el comando es `echo $env:Path`."
+
+#: src/ch02-primeiros-passos.md
+msgid "Se `grizzly --version` funciona, mas `grizzly run` reclama que não achou um compilador C, volte à seção anterior."
+msgstr "Si `grizzly --version` funciona, pero `grizzly run` se queja de que no pudo encontrar un compilador de C, regrese a la sección anterior."
+
+#: src/ch02-primeiros-passos.md
+msgid "Atualizar e remover"
+msgstr "Actualizar y eliminar"
+
+#: src/ch02-primeiros-passos.md
+msgid "Para atualizar, rode de novo o comando de instalação: ele troca a versão antiga pela mais recente. Para remover Grizzly, apague a pasta `.grizzly`. Nada mais é instalado em outro lugar do sistema."
+msgstr "Para actualizar, ejecute nuevamente el comando de instalación: intercambia la versión anterior por la más reciente. Para eliminar Grizzly, elimine la carpeta `.grizzly`. No hay nada más instalado en ninguna otra parte del sistema."
+
+#: src/ch02-primeiros-passos.md
+msgid "Anatomia de um programa"
+msgstr "Anatomía de un programa."
+
+#: src/ch02-primeiros-passos.md
+msgid "Aqui está o `hello-world` outra vez:"
+msgstr "Aquí está `hello-world` de nuevo:"
+
+#: src/ch02-primeiros-passos.md
+msgid "São quatro linhas com conteúdo, e cada uma apresenta uma ideia que vai acompanhar você pelo livro inteiro."
+msgstr "Hay cuatro líneas de contenido y cada una presenta una idea que te acompañará a lo largo del libro."
+
+#: src/ch02-primeiros-passos.md
+msgid "`import std.io;`"
+msgstr "`import std.io;`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Um programa Grizzly é feito de **módulos**. Um módulo é um conjunto de funções e tipos com um nome, e cada arquivo `.grz` é um módulo. Para usar o que está em outro módulo, você o importa."
+msgstr "Un programa Grizzly está hecho de **módulos**. Un módulo es un conjunto de funciones y tipos con un nombre, y cada archivo `.grz` es un módulo. Para usar lo que hay en otro módulo, lo importas."
+
+#: src/ch02-primeiros-passos.md
+msgid "Esta linha importa o módulo `io`, que cuida de entrada e saída: escrever na tela, ler do teclado. Ele fica dentro de `std`, a **biblioteca padrão**, que é o conjunto de módulos que vem com a linguagem."
+msgstr "Esta línea importa el módulo `io`, que se encarga de la entrada y salida: escribir en la pantalla, leer desde el teclado. Está dentro de `std`, la **biblioteca estándar**, que es el conjunto de módulos que vienen con el lenguaje."
+
+#: src/ch02-primeiros-passos.md
+msgid "Depois do `import`, o módulo fica disponível pelo último nome do caminho. Você importou `std.io` e passa a escrever `io`."
+msgstr "Después de `import`, el módulo está disponible por el apellido de la ruta. Importaste `std.io` y ahora escribes `io`."
+
+#: src/ch02-primeiros-passos.md
+msgid "Se você conhece C, repare no que não existe aqui. Não há `#include`, não há arquivos de cabeçalho e não há pré-processador. O compilador lê diretamente o módulo importado e sabe o que ele oferece."
+msgstr "Si conoce C, observe lo que no existe aquí. No hay `#include`, ni archivos de encabezado ni preprocesador. El compilador lee directamente el módulo importado y sabe lo que ofrece."
+
+#: src/ch02-primeiros-passos.md
+msgid "`void main()`"
+msgstr "`void main()`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Esta linha declara uma **função**, que é um trecho de programa com um nome. A declaração tem três partes, nesta ordem:"
+msgstr "Esta línea declara una **función**, que es un fragmento de programa con un nombre. La declaración consta de tres partes, en este orden:"
+
+#: src/ch02-primeiros-passos.md
+msgid "`void` é o tipo do valor que a função devolve. `void` quer dizer que ela não devolve nada."
+msgstr "`void` es el tipo de valor que devuelve la función. `void` significa que ella no da nada a cambio."
+
+#: src/ch02-primeiros-passos.md
+msgid "`main` é o nome da função."
+msgstr "`main` es el nombre de la función."
+
+#: src/ch02-primeiros-passos.md
+msgid "`()` é a lista de parâmetros, que são os valores que a função recebe. Ela está vazia."
+msgstr "`()` es la lista de parámetros, que son los valores que recibe la función. Está vacío."
+
+#: src/ch02-primeiros-passos.md
+msgid "A função `main` é especial: é por ela que o programa começa. Todo programa Grizzly tem exatamente uma `main`, e quando ela termina o programa termina."
+msgstr "La función `main` es especial: es donde inicia el programa. Cada programa Grizzly tiene exactamente un `main`, y cuando finaliza, el programa finaliza."
+
+#: src/ch02-primeiros-passos.md
+msgid "O tipo vem antes do nome, como em C. Essa é a regra em toda a linguagem, e você vai vê-la de novo nas variáveis do Capítulo 4."
+msgstr "El tipo va antes del nombre, como en C. Esta es la regla en todo el lenguaje y la verá nuevamente en las variables del Capítulo 4."
+
+#: src/ch02-primeiros-passos.md
+msgid "As chaves"
+msgstr "Las llaves"
+
+#: src/ch02-primeiros-passos.md
+msgid "O corpo da função, isto é, o que ela faz, fica entre `{` e `}`. Em Grizzly as chaves são obrigatórias em todo bloco, mesmo quando ele tem uma linha só."
+msgstr "El cuerpo de la función, es decir lo que hace, está entre `{` y `}`. En Grizzly las claves son obligatorias en cada bloque, incluso cuando tiene una sola línea."
+
+#: src/ch02-primeiros-passos.md
+msgid "As linhas de dentro são recuadas com quatro espaços. O compilador não exige o recuo, mas quem lê agradece. Você não precisa cuidar disso à mão, como vamos ver adiante com `grizzly fmt`."
+msgstr "Las líneas interiores tienen una sangría de cuatro espacios. El compilador no requiere sangría, pero quien lo lee lo agradece. No es necesario que te ocupes de esto a mano, como veremos más adelante con `grizzly fmt`."
+
+#: src/ch02-primeiros-passos.md
+msgid "`io.println(\"Olá, mundo!\");`"
+msgstr "`io.println(\"Olá, mundo!\");`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Esta é a única linha que faz alguma coisa visível. Ela tem quatro detalhes."
+msgstr "Esta es la única línea que hace que algo sea visible. Tiene cuatro detalles."
+
+#: src/ch02-primeiros-passos.md
+msgid "O primeiro é `io.println`. O ponto diz \"a função `println` que está no módulo `io`\". É por isso que você não escreve só `println`: o nome do módulo vai junto, e quem lê o programa sabe de onde cada função vem sem precisar procurar."
+msgstr "El primero es `io.println`. El punto dice \"la función `println` que está en el módulo `io`\". Por eso no se escribe simplemente `println`: el nombre del módulo va con él, y quien lee el programa sabe de dónde viene cada función sin tener que buscarla."
+
+#: src/ch02-primeiros-passos.md
+msgid "O segundo são os parênteses, que **chamam** a função, entregando a ela o que está dentro deles."
+msgstr "El segundo son los paréntesis, que **llaman** a la función, dándole lo que hay dentro de ellos."
+
+#: src/ch02-primeiros-passos.md
+msgid "O terceiro é `\"Olá, mundo!\"`, um texto entre aspas. Em Grizzly um texto tem o tipo `str` e é guardado em UTF-8, e por isso o `á` funciona sem nenhum cuidado especial. A função `println` escreve o texto e depois pula para a linha seguinte. Existe também `io.print`, que escreve e fica na mesma linha."
+msgstr "El tercero es `\"Olá, mundo!\"`, un texto entre comillas. En Grizzly un texto es del tipo `str` y se guarda en UTF-8, por lo que `á` funciona sin ningún cuidado especial. La función `println` escribe el texto y luego salta a la siguiente línea. También está `io.print`, que escribe y se mantiene en la misma línea."
+
+#: src/ch02-primeiros-passos.md
+msgid "O quarto é o ponto e vírgula. Ele encerra a **instrução**, que é cada passo que o programa executa. Você já sabe o que acontece quando ele falta."
+msgstr "El cuarto es el punto y coma. Finaliza la **instrucción**, que es cada paso que ejecuta el programa. Ya sabes lo que pasa cuando él desaparece."
+
+#: src/ch02-primeiros-passos.md
+msgid "Do texto ao executável"
+msgstr "Del texto al ejecutable"
+
+#: src/ch02-primeiros-passos.md
+msgid "Grizzly é uma linguagem **compilada**. O seu programa passa por uma tradução completa antes de rodar, e o que roda é o resultado dessa tradução. O caminho tem duas etapas:"
+msgstr "Grizzly es un lenguaje **compilado**. Su programa pasa por una traducción completa antes de ejecutarse, y lo que se ejecuta es el resultado de esa traducción. El camino tiene dos pasos:"
+
+#: src/ch02-primeiros-passos.md
+msgid "O compilador do Grizzly lê o arquivo `.grz`, verifica o programa e o traduz para C."
+msgstr "El compilador Grizzly lee el archivo `.grz`, verifica el programa y lo traduce a C."
+
+#: src/ch02-primeiros-passos.md
+msgid "O compilador C transforma esse C num executável, que são instruções do processador do seu computador."
+msgstr "El compilador de C convierte este C en un ejecutable, que son instrucciones para el procesador de su computadora."
+
+#: src/ch02-primeiros-passos.md
+msgid "A primeira etapa é onde a linguagem trabalha por você. É nela que o compilador confere a pontuação, os tipos e, como você vai ver a partir do Capítulo 6, o uso correto da memória. Se alguma verificação falha, a tradução para e nada é gerado. Um erro de Grizzly nunca aparece como erro do compilador C: quando o C é gerado, ele já está certo."
+msgstr "El primer paso es que el lenguaje funcione para usted. Aquí es donde el compilador comprueba la puntuación, los tipos y, como verá en el Capítulo 6, el uso correcto de la memoria. Si falla alguna comprobación, la traducción se detiene y no se genera nada. Un error de Grizzly nunca aparece como un error del compilador de C: cuando se genera C, ya es correcto."
+
+#: src/ch02-primeiros-passos.md
+msgid "A segunda etapa é o motivo de Grizzly rodar em tantos lugares. Existe compilador C para praticamente todo processador, do menor microcontrolador ao maior servidor, e eles sabem gerar código muito rápido."
+msgstr "El segundo paso es por qué Grizzly se ejecuta en tantos lugares. Existe un compilador de C para prácticamente todos los procesadores, desde el microcontrolador más pequeño hasta el servidor más grande, y saben generar código muy rápido."
+
+#: src/ch02-primeiros-passos.md
+msgid "Esse desenho tem uma consequência prática, que você viu no Capítulo 1: o executável não depende de nada. Quem recebe o seu programa não precisa ter Grizzly instalado."
+msgstr "Este diseño tiene una consecuencia práctica, que viste en el Capítulo 1: el ejecutable no depende de nada. Quien reciba su programa no necesita tener Grizzly instalado."
+
+#: src/ch02-primeiros-passos.md
+msgid "O arquivo C intermediário não fica na sua pasta. Ele é criado num lugar temporário e descartado, e você só o vê quando pede, com `grizzly emit-c`."
+msgstr "El archivo C intermedio no está en su carpeta. Se crea en un lugar temporal y se descarta, y solo lo ves cuando lo pides, con `grizzly emit-c`."
+
+#: src/ch02-primeiros-passos.md
+msgid "O comando `grizzly`"
+msgstr "El comando `grizzly`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
+msgstr "Todo lo que haces con el lenguaje pasa por un solo comando. Estos son los subcomandos que ya puedes usar:"
+
+#: src/ch02-primeiros-passos.md
+msgid "O que faz"
+msgstr "Que hace"
+
+#: src/ch02-primeiros-passos.md
+msgid "`grizzly run arquivo.grz`"
+msgstr "`grizzly run arquivo.grz`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Compila e roda o programa"
+msgstr "Compile y ejecute el programa."
+
+#: src/ch02-primeiros-passos.md
+msgid "`grizzly build arquivo.grz`"
+msgstr "`grizzly build arquivo.grz`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Compila e deixa o executável ao lado do arquivo"
+msgstr "Compila y deja el ejecutable al lado del archivo."
+
+#: src/ch02-primeiros-passos.md
+msgid "`grizzly check arquivo.grz`"
+msgstr "`grizzly check arquivo.grz`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Verifica o programa sem gerar nada"
+msgstr "Comprueba el programa sin generar nada."
+
+#: src/ch02-primeiros-passos.md
+msgid "`grizzly emit-c arquivo.grz`"
+msgstr "`grizzly emit-c arquivo.grz`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Mostra o C que o compilador gera"
+msgstr "Muestra el C que genera el compilador."
+
+#: src/ch02-primeiros-passos.md
+msgid "`grizzly fmt arquivo.grz`"
+msgstr "`grizzly fmt arquivo.grz`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Arruma a formatação do arquivo"
+msgstr "Corregir el formato del archivo"
+
+#: src/ch02-primeiros-passos.md
+msgid "`grizzly help`"
+msgstr "`grizzly help`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Lista todos os subcomandos"
+msgstr "Listar todos los subcomandos"
+
+#: src/ch02-primeiros-passos.md
+msgid "`grizzly --version`"
+msgstr "`grizzly --version`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Mostra a versão instalada"
+msgstr "Muestra la versión instalada."
+
+#: src/ch02-primeiros-passos.md
+msgid "Três deles apareceram no Capítulo 1. Vale conhecer os outros dois."
+msgstr "Tres de ellos aparecieron en el Capítulo 1. Vale la pena conocer los otros dos."
+
+#: src/ch02-primeiros-passos.md
+msgid "`grizzly check`"
+msgstr "`grizzly check`"
+
+#: src/ch02-primeiros-passos.md
+msgid "O `check` faz só a primeira etapa da compilação, e só a parte de verificação: ele diz se o programa está certo e para por aí."
+msgstr "`check` solo hace la primera etapa de compilación, y solo la parte de verificación: te dice si el programa es correcto y se detiene allí."
+
+#: src/ch02-primeiros-passos.md
+msgid "Como no `build`, o silêncio quer dizer que está tudo bem. O `check` é bem mais rápido que o `build`, porque não chama o compilador C. Enquanto você escreve, é comum rodar `check` muitas vezes e `run` só quando quer ver o resultado."
+msgstr "Como en `build`, el silencio significa que todo está bien. `check` es mucho más rápido que `build`, porque no llama al compilador de C. Mientras escribes, es común ejecutar `check` muchas veces y `run` solo cuando quieres ver el resultado."
+
+#: src/ch02-primeiros-passos.md
+msgid "O `fmt` reescreve o arquivo no estilo padrão da linguagem: recuo, espaços, quebras de linha. Experimente bagunçar o `hello-world.grz`:"
+msgstr "`fmt` reescribe el archivo en el estilo estándar del lenguaje: sangría, espacios, saltos de línea. Intenta equivocarte `hello-world.grz`:"
+
+#: src/ch02-primeiros-passos.md
+msgid "Esse programa compila e roda, porque o compilador não liga para espaços. Agora rode:"
+msgstr "Este programa compila y se ejecuta porque al compilador no le importan los espacios. Ahora ejecuta:"
+
+#: src/ch02-primeiros-passos.md
+msgid "Abra o arquivo de novo e ele estará como no começo do capítulo. Existe um único estilo, e ele não tem opções. Todo código Grizzly que você encontrar vai ter a mesma aparência, e ninguém precisa discutir onde vai a chave."
+msgstr "Abra el archivo nuevamente y quedará como estaba al principio del capítulo. Sólo hay un estilo y no tiene opciones. Cada código Grizzly que encuentre tendrá el mismo aspecto y nadie tendrá que discutir dónde va la clave."
+
+#: src/ch02-primeiros-passos.md
+msgid "Os arquivos `.grz`"
+msgstr "Los archivos `.grz`"
+
+#: src/ch02-primeiros-passos.md
+msgid "Para terminar, três regras sobre os arquivos em que você escreve."
+msgstr "Finalmente, tres reglas sobre los archivos en los que escribes."
+
+#: src/ch02-primeiros-passos.md
+msgid "**O nome.** O arquivo termina em `.grz`. O nome usa letras minúsculas e números, e as palavras são separadas por hífen: `hello-world.grz`, `ring-buffer.grz`."
+msgstr "**El nombre.** El archivo termina en `.grz`. El nombre utiliza letras minúsculas y números, y las palabras están separadas por guiones: `hello-world.grz`, `ring-buffer.grz`."
+
+#: src/ch02-primeiros-passos.md
+msgid "**O módulo.** Cada arquivo é um módulo, e o nome do módulo é o nome do arquivo com sublinhado no lugar do hífen. O arquivo `hello-world.grz` é o módulo `hello_world`. A troca existe porque, dentro do programa, o hífen é o sinal de menos. Você viu esse nome no Capítulo 1: no C gerado, a sua função `main` aparecia como `hello_world_main`. Os nomes de módulo vão importar a partir do Capítulo 13, quando os programas passarem a ter mais de um arquivo."
+msgstr "**El módulo.** Cada archivo es un módulo y el nombre del módulo es el nombre del archivo con un guión bajo en lugar del guión. El archivo `hello-world.grz` es el módulo `hello_world`. El intercambio existe porque, dentro del programa, el guión es el signo menos. Viste este nombre en el Capítulo 1: en el C generado, tu función `main` apareció como `hello_world_main`. Los nombres de los módulos serán importantes a partir del Capítulo 13, cuando los programas comiencen a tener más de un archivo."
+
+#: src/ch02-primeiros-passos.md
+msgid "**A ordem.** Dentro do arquivo, as declarações podem vir em qualquer ordem. Uma função pode chamar outra que está escrita mais abaixo:"
+msgstr "**El orden.** Dentro del archivo, las declaraciones pueden venir en cualquier orden. Una función puede llamar a otra que se escribe a continuación:"
+
+#: src/ch02-primeiros-passos.md
+msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
+msgstr "Cualquiera que venga de C esperaría un error aquí, porque `greet` se usa antes de ser declarado. En Grizzly el compilador lee el archivo completo antes de verificar cualquier función y, por lo tanto, no hay prototipos ni declaraciones tempranas. El archivo se organiza en un orden que facilite su lectura, normalmente con `main` al principio."
+
+#: src/ch02-primeiros-passos.md
+msgid "Resumo"
+msgstr "Resumen"
+
+#: src/ch02-primeiros-passos.md
+msgid "Você agora sabe:"
+msgstr "Ahora sabes:"
+
+#: src/ch02-primeiros-passos.md
+msgid "o que a instalação colocou no computador, e por que Grizzly precisa de um compilador C;"
+msgstr "qué puso la instalación en la computadora y por qué Grizzly necesita un compilador de C;"
+
+#: src/ch02-primeiros-passos.md
+msgid "que um programa é feito de módulos, que `import` traz um módulo e que `main` é onde tudo começa;"
+msgstr "que un programa se compone de módulos, que `import` contiene un módulo y que `main` es donde comienza todo;"
+
+#: src/ch02-primeiros-passos.md
+msgid "que o programa é verificado e traduzido para C antes de virar um executável independente;"
+msgstr "que el programa sea verificado y traducido a C antes de convertirse en un ejecutable independiente;"
+
+#: src/ch02-primeiros-passos.md
+msgid "usar `run`, `build`, `check`, `emit-c` e `fmt`;"
+msgstr "utilice `run`, `build`, `check`, `emit-c` y `fmt`;"
+
+#: src/ch02-primeiros-passos.md
+msgid "como dar nome a um arquivo e como esse nome vira o nome do módulo."
+msgstr "cómo nombrar un archivo y cómo este nombre se convierte en el nombre del módulo."
+
+#: src/ch02-primeiros-passos.md
+msgid "Até aqui o programa só sabe dizer olá. No Capítulo 3 ele vai fazer contas: você vai escrever o `hailstone`, que recebe um número e calcula uma sequência curiosa, e nele vão aparecer variáveis, tipos, decisões e repetições."
+msgstr "Hasta ahora el programa sólo sabe saludar. En el capítulo 3 hará los cálculos: escribirás `hailstone`, que recibe un número y calcula una secuencia curiosa, y en ella aparecerán variables, tipos, decisiones y repeticiones."

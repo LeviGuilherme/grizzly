@@ -3,6 +3,7 @@
 [Introdução](introducao.md)
 
 - [Olá, mundo](ch01-hello-world.md)
+- [Primeiros passos](ch02-primeiros-passos.md)
 
 ---
 
