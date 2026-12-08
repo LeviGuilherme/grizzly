@@ -9,7 +9,7 @@ changed are translated, so a translation corrected by hand is never overwritten.
 Commands:
     python docs/tools/book.py sync      extract the text, update the catalogs,
                                         translate what is missing
-    python docs/tools/book.py build     build every language into docs/book/
+    python docs/tools/book.py build     build every language into docs/site/
     python docs/tools/book.py all       sync, then build
 
 Requirements: mdbook, mdbook-i18n-helpers and the packages in requirements.txt.
@@ -36,7 +36,8 @@ import polib
 
 DOCS = Path(__file__).resolve().parent.parent
 PO_DIR = DOCS / "po"
-OUT_DIR = DOCS / "book"
+# Not docs/book: that is where `mdbook serve` writes, and it empties the folder.
+OUT_DIR = DOCS / "site"
 GLOSSARY = PO_DIR / "glossary.txt"
 FIXES = PO_DIR / "fixes.toml"
 
