@@ -4,6 +4,16 @@ description = "Especificação e guia da linguagem Grizzly: sintaxe de C, segura
 language = "pt-BR"
 src = "src"
 
+[build]
+extra-watch-dirs = ["po"]
+
+# Traduz o livro com o catálogo po/<idioma>.po. Sem catálogo para o idioma
+# (caso do português, que é a fonte), o texto sai como está em src/.
+[preprocessor.gettext]
+after = ["links"]
+
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "navy"
+additional-css = ["theme/lang.css"]
+additional-js = ["theme/lang.js"]
