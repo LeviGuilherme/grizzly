@@ -36,7 +36,7 @@ msgstr "Memory safety"
 msgid "Pools e handles"
 msgstr "Pools and handles"
 
-#: src/SUMMARY.md src/concorrencia.md
+#: src/SUMMARY.md src/introducao.md src/concorrencia.md
 msgid "Concorrência"
 msgstr "Concurrency"
 
@@ -1865,46 +1865,6 @@ msgid "Como usar este livro"
 msgstr "How to use this book"
 
 #: src/introducao.md
-msgid "O livro foi escrito para ser lido em ordem, do começo ao fim. Os capítulos finais se apoiam em conceitos dos primeiros, e os primeiros às vezes deixam um assunto pela metade para retomá-lo mais adiante."
-msgstr "The book was written to be read in order, from beginning to end. The final chapters rely on concepts from the first ones, and the first ones sometimes leave a topic half-finished and return to it later."
-
-#: src/introducao.md
-msgid "Há dois tipos de capítulo: os de conceito e os de projeto. Num capítulo de conceito você aprende um aspecto da linguagem. Num capítulo de projeto construímos juntos um programa pequeno, aplicando o que foi visto até ali. Os capítulos 2, 12 e 21 são de projeto, e os demais são de conceito."
-msgstr "There are two types of chapters: concept chapters and project chapters. In a concept chapter you learn an aspect of the language. In a project chapter, we built a small program together, applying what we had seen so far. Chapters 2, 12 and 21 are about the project, and the others are about the concept."
-
-#: src/introducao.md
-msgid "O **Capítulo 1** explica como instalar Grizzly, como escrever um programa \"Olá, mundo!\" e como usar o comando `grizzly` para criar e compilar um projeto. O **Capítulo 2** é uma introdução prática: nele você escreve um jogo de adivinhação de números. Os conceitos aparecem ali em alto nível, e os capítulos seguintes dão os detalhes. Se você quer pôr a mão na massa logo, comece por ele. Se prefere conhecer cada detalhe antes de avançar, pule para o **Capítulo 3**, que cobre o que Grizzly tem em comum com outras linguagens, e volte ao Capítulo 2 quando quiser aplicar o que aprendeu num projeto."
-msgstr "**Chapter 1** explains how to install Grizzly, how to write a \"Hello, world!\" and how to use the `grizzly` command to create and compile a project. **Chapter 2** is a practical introduction: in it you write a number guessing game. The concepts appear there at a high level, and the following chapters give the details. If you want to get your hands dirty right away, start with him. If you prefer to know every detail before moving forward, skip to **Chapter 3**, which covers what Grizzly has in common with other languages, and return to Chapter 2 when you want to apply what you've learned to a project."
-
-#: src/introducao.md
-msgid "No **Capítulo 4** você aprende a regra do dono único, que é o centro da linguagem. O **Capítulo 5** trata de structs e métodos. O **Capítulo 6** cobre enums, o `switch` exaustivo e os tipos opcionais. Com structs e enums você cria os seus próprios tipos."
-msgstr "In **Chapter 4** you learn the single owner rule, which is the heart of the language. **Chapter 5** deals with structs and methods. **Chapter 6** covers enums, the `switch` exhaustive, and optional types. With structs and enums you create your own types."
-
-#: src/introducao.md
-msgid "No **Capítulo 7** você conhece o sistema de módulos e as regras de visibilidade que organizam o código e a sua interface pública. O **Capítulo 8** apresenta as coleções mais usadas: listas, texto e tabelas de chave e valor. O **Capítulo 9** explora a filosofia e as técnicas de tratamento de erros."
-msgstr "In **Chapter 7** you learn about the module system and the visibility rules that organize the code and its public interface. **Chapter 8** presents the most commonly used collections: lists, text, and key and value tables. **Chapter 9** explores the philosophy and techniques of error handling."
-
-#: src/introducao.md
-msgid "O **Capítulo 10** entra em generics, interfaces e na origem das views, que permitem escrever código válido para vários tipos. O **Capítulo 11** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa. No **Capítulo 12** construímos uma versão reduzida da ferramenta de linha de comando `grep`, que procura texto em arquivos, usando muito do que foi visto nos capítulos anteriores."
-msgstr "**Chapter 10** goes into generics, interfaces and the origin of views, which allow you to write valid code for multiple types. **Chapter 11** is all about testing, which remains necessary even with the guarantees of the language, because the compiler doesn't know if your program's logic is correct. In **Chapter 12** we built a scaled-down version of the `grep` command-line tool, which searches files for text, using much of what was seen in previous chapters."
-
-#: src/introducao.md
-msgid "O **Capítulo 13** explora closures e iteradores, recursos que vêm das linguagens funcionais. No **Capítulo 14** olhamos o comando `grizzly` mais de perto e falamos das boas práticas para compartilhar bibliotecas. O **Capítulo 15** trata de pools, handles e alocadores, que são a forma de Grizzly construir estruturas de dados ligadas sem contagem de referências."
-msgstr "**Chapter 13** explores closures and iterators, features that come from functional languages. In **Chapter 14** we look at the `grizzly` command more closely and talk about best practices for sharing libraries. **Chapter 15** covers pools, handles and allocators, which are the way to Grizzly build linked data structures without reference counting."
-
-#: src/introducao.md
-msgid "No **Capítulo 16** percorremos os modelos de programação concorrente e vemos como Grizzly permite usar várias threads sem medo. O **Capítulo 17** continua o assunto com corrotinas e funções `async`, o modelo leve de concorrência que serve tanto a um servidor quanto a um microcontrolador."
-msgstr "In **Chapter 16** we go through concurrent programming models and see how Grizzly allows you to use multiple threads without fear. **Chapter 17** continues the topic with coroutines and functions `async`, the lightweight concurrency model that serves both a server and a microcontroller."
-
-#: src/introducao.md
-msgid "O **Capítulo 18** compara o jeito de programar em Grizzly com os princípios da orientação a objetos. O **Capítulo 19** é uma referência sobre padrões, que aparecem em toda parte num programa Grizzly. O **Capítulo 20** reúne assuntos avançados: `unsafe`, acesso a hardware, `comptime` e mais sobre tipos, interfaces, funções e closures."
-msgstr "**Chapter 18** compares the way of programming in Grizzly with the principles of object orientation. **Chapter 19** is a reference on patterns, which appear everywhere in a program Grizzly. **Chapter 20** brings together advanced topics: `unsafe`, hardware access, `comptime` and more about types, interfaces, functions and closures."
-
-#: src/introducao.md
-msgid "No **Capítulo 21** completamos um projeto que vai até o metal: o firmware de um console serial."
-msgstr "In **Chapter 21** we completed a project that goes all the way to the metal: the firmware of a serial console."
-
-#: src/introducao.md
 msgid "Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras-chave, o **Apêndice B** os operadores e símbolos, o **Apêndice C** compara Grizzly com C e com Rust, o **Apêndice D** apresenta ferramentas úteis de desenvolvimento, o **Apêndice E** explica como a linguagem e o compilador são verificados, o **Apêndice F** lista as traduções do livro e o **Apêndice G** conta como Grizzly é feito."
 msgstr "Finally, the appendices provide information in reference format. **Appendix A** lists the keywords, **Appendix B** the operators and symbols, **Appendix C** compares Grizzly with C and with Rust, **Appendix D** presents useful development tools, **Appendix E** explains how the language and compiler are checked, **Appendix F** lists the translations of the book, and **Appendix G** tells how Grizzly is done."
 
@@ -1959,3 +1919,107 @@ msgstr "Source code"
 #: src/introducao.md
 msgid "Os arquivos a partir dos quais este livro é gerado estão no [GitHub](https://github.com/LeviGuilherme/grizzly/tree/main/docs/src)."
 msgstr "The files from which this book is generated are on [GitHub](https://github.com/LeviGuilherme/grizzly/tree/main/docs/src)."
+
+#: src/introducao.md
+msgid "O livro foi escrito para ser lido em ordem, do começo ao fim, e os capítulos andam em pares. O capítulo ímpar é uma **prática**: você digita, compila e roda um programa pequeno, guiado passo a passo. O capítulo par que vem logo depois é o **conceito**: ele explica com calma tudo o que apareceu naquele programa."
+msgstr "The book was written to be read in order, from beginning to end, and the chapters are in pairs. The odd chapter is a **practice**: you type, compile and run a small program, guided step by step. The even chapter that comes right after is the **concept**: it calmly explains everything that appeared in that program."
+
+#: src/introducao.md
+msgid "A ordem é de propósito. Primeiro você vê o programa funcionando, e só depois lê a explicação, já com um exemplo concreto na cabeça. Cada prática usa apenas o que os capítulos anteriores já explicaram e o que o capítulo seguinte vai explicar. Por isso, numa prática, é normal encontrar uma linha que você ainda não entende por completo. Siga em frente: a explicação está a poucas páginas dali."
+msgstr "The order is on purpose. First you see the program working, and only then read the explanation, with a concrete example in your head. Each practice uses only what the previous chapters have already explained and what the next chapter will explain. Therefore, in practice, it is normal to encounter a line that you do not yet fully understand. Go ahead: the explanation is just a few pages away."
+
+#: src/introducao.md
+msgid "Os programas das práticas têm nome, e alguns voltam mais de uma vez ao longo do livro para crescer com os conceitos novos."
+msgstr "The practice programs have names, and some return more than once throughout the book to grow with new concepts."
+
+#: src/introducao.md
+msgid "O começo"
+msgstr "The beginning"
+
+#: src/introducao.md
+msgid "No **Capítulo 1** você escreve, compila e roda o `hello-world`. O **Capítulo 2** explica o que acabou de acontecer: como instalar Grizzly, as partes de um programa, o comando `grizzly` e os arquivos `.grz`."
+msgstr "In **Chapter 1** you write, compile and run `hello-world`. **Chapter 2** explains what just happened: how to install Grizzly, the parts of a program, the `grizzly` command, and the `.grz` files."
+
+#: src/introducao.md
+msgid "No **Capítulo 3** você programa um jogo de adivinhação de números, o `guessing-game`. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo."
+msgstr "In **Chapter 3** you program a number guessing game, `guessing-game`. **Chapter 4** covers concepts that Grizzly have in common with other languages: variables, types, functions, comments, and flow control, as well as what happens when an account overflows the type."
+
+#: src/introducao.md
+msgid "Memória e tipos"
+msgstr "Memory and types"
+
+#: src/introducao.md
+msgid "No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `in` e `inout`, os slices e as views."
+msgstr "In **Chapter 5** you write a word counter, `word-count`, which passes text from one function to another. **Chapter 6** explains the single owner rule, which is the heart of the language: the move, the borrows with `in` and `inout`, the slices and the views."
+
+#: src/introducao.md
+msgid "No **Capítulo 7** você constrói uma fila circular, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos."
+msgstr "In **Chapter 7** you build a circular queue, the `ring-buffer`. **Chapter 8** deals with structs and methods."
+
+#: src/introducao.md
+msgid "No **Capítulo 9** você faz um interpretador de comandos, o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões."
+msgstr "In **Chapter 9** you create a command interpreter, `command-parser`. **Chapter 10** covers enums, the `switch` exhaustive, optional `T?` types, and patterns."
+
+#: src/introducao.md
+msgid "No **Capítulo 11** você escreve um leitor de configuração, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`."
+msgstr "In **Chapter 11** you write a configuration reader, `config-reader`, which needs to deal with malformed files. **Chapter 12** explores error handling: unrecoverable faults, which stop the program with a trap, and recoverable faults, which appear in the type as `T!E`."
+
+#: src/introducao.md
+msgid "Programas maiores"
+msgstr "Bigger programs"
+
+#: src/introducao.md
+msgid "No **Capítulo 13** você volta ao `command-parser` e o divide em vários arquivos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública."
+msgstr "In **Chapter 13** you go back to `command-parser` and split it into several files. **Chapter 14** presents packages and modules, and the visibility rules that organize the code and its public interface."
+
+#: src/introducao.md
+msgid "No **Capítulo 15** você monta um inventário, o `inventory`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor) e os alocadores, que em Grizzly são sempre passados explicitamente."
+msgstr "In **Chapter 15** you set up an inventory, the `inventory`. **Chapter 16** presents the most used collections (lists, text, and key and value tables) and allocators, which in Grizzly are always passed explicitly."
+
+#: src/introducao.md
+msgid "No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `generic-queue`. O **Capítulo 18** entra em generics, interfaces e na origem das views, que permitem escrever código válido para vários tipos."
+msgstr "In **Chapter 17** you write a queue that can be used for any type, the `generic-queue`. **Chapter 18** goes into generics, interfaces and the origin of views, which allow you to write valid code for multiple types."
+
+#: src/introducao.md
+msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa."
+msgstr "In **Chapter 19** you write the `generic-queue` tests. **Chapter 20** is all about testing, which remains necessary even with language guarantees, because the compiler doesn't know if your program's logic is right."
+
+#: src/introducao.md
+msgid "No **Capítulo 21** você constrói o `mini-grep`, uma ferramenta de linha de comando que procura texto em arquivos. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão."
+msgstr "In **Chapter 21** you build `mini-grep`, a command-line tool that searches files for text. **Chapter 22** explores closures and iterators, features that come from functional languages, and shows that they cost the same as a handwritten loop."
+
+#: src/introducao.md
+msgid "No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `drop` e `linear struct`."
+msgstr "In **Chapter 23** you make a list of tasks with dependencies between them, the `task-graph`. **Chapter 24** deals with pools and handles, which are how to Grizzly build linked data structures, and freeing up resources with `drop` and `linear struct`."
+
+#: src/introducao.md
+msgid "No **Capítulo 25** você liga um produtor e um consumidor em threads diferentes, no `sensor-pipeline`. O **Capítulo 26** percorre os modelos de programação concorrente e mostra como Grizzly permite usar várias threads sem medo."
+msgstr "In **Chapter 25** you connect a producer and a consumer on different threads, at `sensor-pipeline`. **Chapter 26** walks through concurrent programming models and shows how Grizzly allows you to use multiple threads without fear."
+
+#: src/introducao.md
+msgid "No **Capítulo 27** você roda vários temporizadores ao mesmo tempo numa única thread, no `async-timers`. O **Capítulo 28** explica corrotinas e funções `async`, o modelo leve de concorrência que serve tanto a um servidor quanto a um microcontrolador."
+msgstr "In **Chapter 27** you run several timers at the same time in a single thread, on `async-timers`. **Chapter 28** explains coroutines and functions `async`, the lightweight concurrency model that serves both a server and a microcontroller."
+
+#: src/introducao.md
+msgid "Até o metal"
+msgstr "Even the metal"
+
+#: src/introducao.md
+msgid "No **Capítulo 29** você faz um LED piscar num microcontrolador, com o `blink-led`. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções."
+msgstr "In **Chapter 29** you make an LED blink on a microcontroller, with `blink-led`. **Chapter 30** covers the low level: `unsafe`, hardware registers, data layout, and interrupts."
+
+#: src/introducao.md
+msgid "No **Capítulo 31** você gera uma tabela de CRC durante a compilação, no `crc-table`. O **Capítulo 32** explica `comptime` e reúne outros recursos avançados da linguagem."
+msgstr "In **Chapter 31** you generate a CRC table during compilation, at `crc-table`. **Chapter 32** explains `comptime` and brings together other advanced features of the language."
+
+#: src/introducao.md
+msgid "No **Capítulo 33** você publica a `generic-queue` como biblioteca. O **Capítulo 34** olha o comando `grizzly` mais de perto e fala das boas práticas para compartilhar código."
+msgstr "In **Chapter 33** you publish `generic-queue` as a library. **Chapter 34** looks at the `grizzly` command more closely and talks about best practices for sharing code."
+
+#: src/introducao.md
+msgid "O **Capítulo 35** é o projeto final e não tem capítulo de conceito depois dele. Nele você junta tudo o que aprendeu para escrever o firmware de um console serial, o `serial-console`."
+msgstr "**Chapter 35** is the final project and there is no concept chapter after it. In it you put together everything you learned to write the firmware for a serial console, the `serial-console`."
+
+#: src/introducao.md
+msgid "Apêndices"
+msgstr "Appendices"

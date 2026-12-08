@@ -47,25 +47,59 @@ Este livro supõe que você já programou em alguma linguagem, mas não supõe q
 
 ## Como usar este livro
 
-O livro foi escrito para ser lido em ordem, do começo ao fim. Os capítulos finais se apoiam em conceitos dos primeiros, e os primeiros às vezes deixam um assunto pela metade para retomá-lo mais adiante.
+O livro foi escrito para ser lido em ordem, do começo ao fim, e os capítulos andam em pares. O capítulo ímpar é uma **prática**: você digita, compila e roda um programa pequeno, guiado passo a passo. O capítulo par que vem logo depois é o **conceito**: ele explica com calma tudo o que apareceu naquele programa.
 
-Há dois tipos de capítulo: os de conceito e os de projeto. Num capítulo de conceito você aprende um aspecto da linguagem. Num capítulo de projeto construímos juntos um programa pequeno, aplicando o que foi visto até ali. Os capítulos 2, 12 e 21 são de projeto, e os demais são de conceito.
+A ordem é de propósito. Primeiro você vê o programa funcionando, e só depois lê a explicação, já com um exemplo concreto na cabeça. Cada prática usa apenas o que os capítulos anteriores já explicaram e o que o capítulo seguinte vai explicar. Por isso, numa prática, é normal encontrar uma linha que você ainda não entende por completo. Siga em frente: a explicação está a poucas páginas dali.
 
-O **Capítulo 1** explica como instalar Grizzly, como escrever um programa "Olá, mundo!" e como usar o comando `grizzly` para criar e compilar um projeto. O **Capítulo 2** é uma introdução prática: nele você escreve um jogo de adivinhação de números. Os conceitos aparecem ali em alto nível, e os capítulos seguintes dão os detalhes. Se você quer pôr a mão na massa logo, comece por ele. Se prefere conhecer cada detalhe antes de avançar, pule para o **Capítulo 3**, que cobre o que Grizzly tem em comum com outras linguagens, e volte ao Capítulo 2 quando quiser aplicar o que aprendeu num projeto.
+Os programas das práticas têm nome, e alguns voltam mais de uma vez ao longo do livro para crescer com os conceitos novos.
 
-No **Capítulo 4** você aprende a regra do dono único, que é o centro da linguagem. O **Capítulo 5** trata de structs e métodos. O **Capítulo 6** cobre enums, o `switch` exaustivo e os tipos opcionais. Com structs e enums você cria os seus próprios tipos.
+### O começo
 
-No **Capítulo 7** você conhece o sistema de módulos e as regras de visibilidade que organizam o código e a sua interface pública. O **Capítulo 8** apresenta as coleções mais usadas: listas, texto e tabelas de chave e valor. O **Capítulo 9** explora a filosofia e as técnicas de tratamento de erros.
+No **Capítulo 1** você escreve, compila e roda o `hello-world`. O **Capítulo 2** explica o que acabou de acontecer: como instalar Grizzly, as partes de um programa, o comando `grizzly` e os arquivos `.grz`.
 
-O **Capítulo 10** entra em generics, interfaces e na origem das views, que permitem escrever código válido para vários tipos. O **Capítulo 11** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa. No **Capítulo 12** construímos uma versão reduzida da ferramenta de linha de comando `grep`, que procura texto em arquivos, usando muito do que foi visto nos capítulos anteriores.
+No **Capítulo 3** você programa um jogo de adivinhação de números, o `guessing-game`. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo.
 
-O **Capítulo 13** explora closures e iteradores, recursos que vêm das linguagens funcionais. No **Capítulo 14** olhamos o comando `grizzly` mais de perto e falamos das boas práticas para compartilhar bibliotecas. O **Capítulo 15** trata de pools, handles e alocadores, que são a forma de Grizzly construir estruturas de dados ligadas sem contagem de referências.
+### Memória e tipos
 
-No **Capítulo 16** percorremos os modelos de programação concorrente e vemos como Grizzly permite usar várias threads sem medo. O **Capítulo 17** continua o assunto com corrotinas e funções `async`, o modelo leve de concorrência que serve tanto a um servidor quanto a um microcontrolador.
+No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `in` e `inout`, os slices e as views.
 
-O **Capítulo 18** compara o jeito de programar em Grizzly com os princípios da orientação a objetos. O **Capítulo 19** é uma referência sobre padrões, que aparecem em toda parte num programa Grizzly. O **Capítulo 20** reúne assuntos avançados: `unsafe`, acesso a hardware, `comptime` e mais sobre tipos, interfaces, funções e closures.
+No **Capítulo 7** você constrói uma fila circular, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos.
 
-No **Capítulo 21** completamos um projeto que vai até o metal: o firmware de um console serial.
+No **Capítulo 9** você faz um interpretador de comandos, o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões.
+
+No **Capítulo 11** você escreve um leitor de configuração, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`.
+
+### Programas maiores
+
+No **Capítulo 13** você volta ao `command-parser` e o divide em vários arquivos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública.
+
+No **Capítulo 15** você monta um inventário, o `inventory`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor) e os alocadores, que em Grizzly são sempre passados explicitamente.
+
+No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `generic-queue`. O **Capítulo 18** entra em generics, interfaces e na origem das views, que permitem escrever código válido para vários tipos.
+
+No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa.
+
+No **Capítulo 21** você constrói o `mini-grep`, uma ferramenta de linha de comando que procura texto em arquivos. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão.
+
+No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `drop` e `linear struct`.
+
+### Concorrência
+
+No **Capítulo 25** você liga um produtor e um consumidor em threads diferentes, no `sensor-pipeline`. O **Capítulo 26** percorre os modelos de programação concorrente e mostra como Grizzly permite usar várias threads sem medo.
+
+No **Capítulo 27** você roda vários temporizadores ao mesmo tempo numa única thread, no `async-timers`. O **Capítulo 28** explica corrotinas e funções `async`, o modelo leve de concorrência que serve tanto a um servidor quanto a um microcontrolador.
+
+### Até o metal
+
+No **Capítulo 29** você faz um LED piscar num microcontrolador, com o `blink-led`. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções.
+
+No **Capítulo 31** você gera uma tabela de CRC durante a compilação, no `crc-table`. O **Capítulo 32** explica `comptime` e reúne outros recursos avançados da linguagem.
+
+No **Capítulo 33** você publica a `generic-queue` como biblioteca. O **Capítulo 34** olha o comando `grizzly` mais de perto e fala das boas práticas para compartilhar código.
+
+O **Capítulo 35** é o projeto final e não tem capítulo de conceito depois dele. Nele você junta tudo o que aprendeu para escrever o firmware de um console serial, o `serial-console`.
+
+### Apêndices
 
 Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras-chave, o **Apêndice B** os operadores e símbolos, o **Apêndice C** compara Grizzly com C e com Rust, o **Apêndice D** apresenta ferramentas úteis de desenvolvimento, o **Apêndice E** explica como a linguagem e o compilador são verificados, o **Apêndice F** lista as traduções do livro e o **Apêndice G** conta como Grizzly é feito.
 
