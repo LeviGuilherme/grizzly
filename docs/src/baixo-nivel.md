@@ -23,7 +23,7 @@ bits struct Status : u32 {
 }
 ```
 
-As condições que o código `unsafe` deve garantir estão em [Verificação](verificacao.md#regras-de-unsafe-e-modo-verificado).
+As condições que o código `unsafe` deve garantir estão em [Verificação](verificacao.md#regras-de-unsafe).
 
 ## Vetorização
 

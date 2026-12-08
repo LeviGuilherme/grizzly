@@ -1,0 +1,18 @@
+# Termos que não são traduzidos, um por linha. Maiúsculas e minúsculas não importam.
+Grizzly
+Grizzly Core
+view
+views
+pool
+pools
+handle
+handles
+slice
+slices
+closure
+closures
+lifetime
+lifetimes
+trap
+heap
+unsafe

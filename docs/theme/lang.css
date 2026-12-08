@@ -1,0 +1,25 @@
+/* Seletor de idioma na barra do livro. */
+#lang-picker {
+    margin: 0 8px;
+    padding: 2px 6px;
+    font: inherit;
+    font-size: 0.8em;
+    line-height: 1.6;
+    vertical-align: middle;
+    color: var(--fg);
+    background-color: var(--bg);
+    border: 1px solid var(--icons);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#lang-picker:hover,
+#lang-picker:focus {
+    border-color: var(--icons-hover);
+}
+
+@media print {
+    #lang-picker {
+        display: none;
+    }
+}
