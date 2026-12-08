@@ -20,63 +20,51 @@ msgstr "Summary"
 msgid "Introdução"
 msgstr "Introduction"
 
-#: src/SUMMARY.md
-msgid "A linguagem"
-msgstr "The language"
-
-#: src/SUMMARY.md src/sintaxe.md src/comparacao.md
+#: src/sintaxe.md src/comparacao.md
 msgid "Sintaxe"
 msgstr "Syntax"
 
-#: src/SUMMARY.md src/memoria.md src/comparacao.md
+#: src/memoria.md src/comparacao.md
 msgid "Segurança de memória"
 msgstr "Memory safety"
 
-#: src/SUMMARY.md src/pools.md
+#: src/pools.md
 msgid "Pools e handles"
 msgstr "Pools and handles"
 
-#: src/SUMMARY.md src/introducao.md src/concorrencia.md
+#: src/introducao.md src/concorrencia.md
 msgid "Concorrência"
 msgstr "Concurrency"
 
-#: src/SUMMARY.md src/generics.md
+#: src/generics.md
 msgid "Generics, interfaces, erros e comptime"
 msgstr "Generics, interfaces, errors and comptime"
 
-#: src/SUMMARY.md src/baixo-nivel.md
+#: src/baixo-nivel.md
 msgid "Baixo nível e embarcados"
 msgstr "Low level and embedded"
 
-#: src/SUMMARY.md
-msgid "O compilador"
-msgstr "The compiler"
-
-#: src/SUMMARY.md src/compilador.md
+#: src/compilador.md
 msgid "Compilador e depuração"
 msgstr "Compiler and debugging"
 
-#: src/SUMMARY.md src/verificacao.md
+#: src/verificacao.md
 msgid "Verificação da linguagem e do compilador"
 msgstr "Language and compiler check"
 
-#: src/SUMMARY.md
-msgid "O projeto"
-msgstr "The project"
-
-#: src/SUMMARY.md src/comparacao.md
+#: src/comparacao.md
 msgid "Comparação com C e Rust"
 msgstr "Comparison with C and Rust"
 
-#: src/SUMMARY.md src/roteiro.md
+#: src/roteiro.md
 msgid "Roteiro de implementação"
 msgstr "Implementation roadmap"
 
-#: src/SUMMARY.md src/exemplo.md
+#: src/exemplo.md
 msgid "Exemplo completo: console serial"
 msgstr "Complete example: serial console"
 
-#: src/SUMMARY.md src/decisoes.md
+#: src/decisoes.md
 msgid "Decisões a confirmar"
 msgstr "Decisions to be confirmed"
 
@@ -1884,7 +1872,7 @@ msgstr "Mark"
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md
+#: src/introducao.md src/ch01-hello-world.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -2023,3 +2011,239 @@ msgstr "In **Chapter 3** you write `hailstone`, which starts from a number you e
 #: src/introducao.md
 msgid "No **Capítulo 21** você constrói o `hex-dump`, uma ferramenta de linha de comando que mostra o conteúdo de um arquivo em hexadecimal. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão."
 msgstr "In **Chapter 21** you build `hex-dump`, a command-line tool that displays the contents of a file in hexadecimal. **Chapter 22** explores closures and iterators, features that come from functional languages, and shows that they cost the same as a handwritten loop."
+
+#: src/SUMMARY.md src/ch01-hello-world.md
+msgid "Olá, mundo"
+msgstr "Hello World"
+
+#: src/SUMMARY.md
+msgid "Sintaxe Segurança de memória Pools e handles Concorrência Generics, interfaces, erros e comptime Baixo nível e embarcados Compilador e depuração Verificação da linguagem e do compilador Comparação com C e Rust Roteiro de implementação Exemplo completo: console serial Decisões a confirmar"
+msgstr "Syntax Memory safety Pools and handles Concurrency Generics, interfaces, errors and comptime Low-level and embedded Compiler and debugging Language and compiler verification Comparison with C and Rust Implementation roadmap Complete example: serial console Decisions to confirm"
+
+#: src/ch01-hello-world.md
+msgid "Este é o primeiro capítulo de prática. Nele você instala Grizzly, escreve um programa de quatro linhas e o vê rodar. Não se preocupe em entender cada palavra do programa agora: o Capítulo 2 volta a tudo o que aparece aqui e explica com calma."
+msgstr "This is the first practice chapter. In it you install Grizzly, write a four-line program and watch it run. Don't worry about understanding every word of the program right now: Chapter 2 goes back to everything that appears here and explains it calmly."
+
+#: src/ch01-hello-world.md
+msgid "O programa se chama `hello-world`, e ele faz o que manda a tradição: escreve uma saudação na tela."
+msgstr "The program is called `hello-world`, and it does what tradition says: writes a greeting on the screen."
+
+#: src/ch01-hello-world.md
+msgid "Preparando o ambiente"
+msgstr "Preparing the environment"
+
+#: src/ch01-hello-world.md
+msgid "Você precisa de um terminal e de um editor de texto. Qualquer editor serve."
+msgstr "You need a terminal and a text editor. Any editor will do."
+
+#: src/ch01-hello-world.md
+msgid "No Linux e no macOS, abra o terminal e rode:"
+msgstr "On Linux and macOS, open the terminal and run:"
+
+#: src/ch01-hello-world.md
+msgid ""
+"```console\n"
+"$ curl -sSf https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.sh | sh\n"
+"```"
+msgstr ""
+"```console\n"
+"$ curl -sSf https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.sh | sh\n"
+"```"
+
+#: src/ch01-hello-world.md
+msgid "No Windows, abra o PowerShell e rode:"
+msgstr "On Windows, open PowerShell and run:"
+
+#: src/ch01-hello-world.md
+msgid ""
+"```console\n"
+"> irm https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.ps1 | iex\n"
+"```"
+msgstr ""
+"```console\n"
+"> irm https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.ps1 | iex\n"
+"```"
+
+#: src/ch01-hello-world.md
+msgid "Nos exemplos deste livro, o `$` e o `>` no começo da linha marcam o que você digita no terminal. Eles não fazem parte do comando. As linhas sem essa marca são o que o computador responde."
+msgstr "In the examples in this book, the `$` and `>` at the beginning of the line mark what you type in the terminal. They are not part of the command. The lines without this mark are what the computer responds to."
+
+#: src/ch01-hello-world.md
+msgid "Quando a instalação terminar, feche o terminal, abra de novo e confira se deu certo:"
+msgstr "When the installation is complete, close the terminal, open it again and check if it worked:"
+
+#: src/ch01-hello-world.md
+msgid "Se aparecer um número de versão no lugar de `x.y.z`, está tudo pronto. Se o terminal disser que não conhece o comando `grizzly`, o Capítulo 2 tem uma seção sobre a instalação que resolve os problemas mais comuns."
+msgstr "If a version number appears in place of `x.y.z`, you're done. If the terminal says it doesn't know the `grizzly` command, Chapter 2 has a section on installation that solves the most common problems."
+
+#: src/ch01-hello-world.md
+msgid "Escrevendo o programa"
+msgstr "Writing the program"
+
+#: src/ch01-hello-world.md
+msgid "Crie uma pasta para guardar os programas deste livro e entre nela:"
+msgstr "Create a folder to store the programs in this book and go into it:"
+
+#: src/ch01-hello-world.md
+msgid "Dentro dela, crie um arquivo chamado `hello-world.grz`. Os arquivos de código Grizzly terminam em `.grz`, e quando o nome tem mais de uma palavra elas são separadas por hífen."
+msgstr "Inside it, create a file called `hello-world.grz`. Code files Grizzly end in `.grz`, and when the name has more than one word they are separated by a hyphen."
+
+#: src/ch01-hello-world.md
+msgid "Abra o arquivo no editor e digite o programa:"
+msgstr "Open the file in the editor and type the program:"
+
+#: src/ch01-hello-world.md
+msgid "\"Olá, mundo!\""
+msgstr "\"Olá, mundo!\""
+
+#: src/ch01-hello-world.md
+msgid "Digite exatamente como está, com as chaves, os parênteses e os pontos e vírgulas. Depois salve o arquivo."
+msgstr "Type exactly as is, with the braces, parentheses and semicolons. Then save the file."
+
+#: src/ch01-hello-world.md
+msgid "Compilando e rodando"
+msgstr "Compiling and running"
+
+#: src/ch01-hello-world.md
+msgid "De volta ao terminal, peça ao Grizzly para rodar o programa:"
+msgstr "Back in the terminal, ask Grizzly to run the program:"
+
+#: src/ch01-hello-world.md
+msgid "Pronto. Você escreveu e rodou o seu primeiro programa em Grizzly."
+msgstr "Ready. You wrote and ran your first program in Grizzly."
+
+#: src/ch01-hello-world.md
+msgid "Aconteceram duas coisas nesse comando. Primeiro o Grizzly **compilou** o programa, isto é, traduziu o texto que você escreveu para um arquivo que o computador sabe executar. Depois ele executou esse arquivo. Se você já programou em C, reconhece os dois passos. Se vem de uma linguagem como Python ou JavaScript, em que o programa roda direto do texto, a diferença vai ficar clara na próxima seção."
+msgstr "Two things happened in this command. First Grizzly **compiled** the program, that is, it translated the text you wrote into a file that the computer knows how to execute. Then he executed this file. If you've ever programmed in C, you recognize both steps. If you come from a language like Python or JavaScript, where the program runs directly from the text, the difference will become clear in the next section."
+
+#: src/ch01-hello-world.md
+msgid "O executável"
+msgstr "The executable"
+
+#: src/ch01-hello-world.md
+msgid "O comando `run` é um atalho para o dia a dia. Para ver os dois passos separados, use `build`, que só compila:"
+msgstr "The `run` command is a shortcut for everyday use. To see the two separate steps, use `build`, which only compiles:"
+
+#: src/ch01-hello-world.md
+msgid "Nada aparece na tela, e isso é bom sinal: o compilador só fala quando tem algo a dizer. Olhe a pasta e você vai encontrar um arquivo novo ao lado do seu programa. Ele se chama `hello-world` no Linux e no macOS, e `hello-world.exe` no Windows. Esse é o **executável**. Rode-o diretamente:"
+msgstr "Nothing appears on the screen, and that's a good sign: the compiler only speaks when it has something to say. Look in the folder and you will find a new file next to your program. It is called `hello-world` on Linux and macOS, and `hello-world.exe` on Windows. This is the **executable**. Run it directly:"
+
+#: src/ch01-hello-world.md
+msgid "No Windows, o comando é `.\\hello-world.exe`."
+msgstr "On Windows, the command is `.\\hello-world.exe`."
+
+#: src/ch01-hello-world.md
+msgid "O executável é independente. Você pode copiá-lo para outro computador com o mesmo sistema e ele roda, mesmo que Grizzly não esteja instalado lá. Não há nada a levar junto: nenhuma biblioteca, nenhum interpretador, nenhum programa auxiliar."
+msgstr "The executable is independent. You can copy it to another computer with the same system and it will run, even if Grizzly is not installed there. There is nothing to take along: no libraries, no interpreters, no helper programs."
+
+#: src/ch01-hello-world.md
+msgid "Espiando por baixo do capô"
+msgstr "Peeking under the hood"
+
+#: src/ch01-hello-world.md
+msgid "O compilador do Grizzly não gera o executável sozinho. Ele traduz o seu programa para a linguagem C e entrega o resultado a um compilador C, que faz o resto. Você pode ver essa etapa intermediária:"
+msgstr "The Grizzly compiler does not generate the executable itself. It translates your program into the C language and delivers the result to a C compiler, which does the rest. You can see this intermediate step:"
+
+#: src/ch01-hello-world.md
+msgid "A resposta é um programa em C parecido com este:"
+msgstr "The answer is a C program that looks like this:"
+
+#: src/ch01-hello-world.md
+msgid "\"grizzly.h\""
+msgstr "\"grizzly.h\""
+
+#: src/ch01-hello-world.md
+msgid "Você não precisa ler C para usar Grizzly, e não vai precisar deste comando no dia a dia. Ele está aqui para mostrar uma coisa: não há mágica entre o que você escreve e o que o computador executa. A sua função `main` virou uma função em C, e a chamada a `io.println` virou uma chamada de função comum. Ao longo do livro vamos voltar a este comando sempre que quisermos conferir quanto custa uma construção da linguagem."
+msgstr "You don't need to read C to use Grizzly, and you won't need this command in everyday life. He's here to show you one thing: there's no magic between what you write and what the computer executes. Your function `main` became a function in C, and the call to `io.println` became a common function call. Throughout the book we will return to this command whenever we want to check how much a language construction costs."
+
+#: src/ch01-hello-world.md
+msgid "Errando de propósito"
+msgstr "Making mistakes on purpose"
+
+#: src/ch01-hello-world.md
+msgid "Programar é, em boa parte, ler mensagens de erro. Vale a pena conhecer uma agora, enquanto o programa é pequeno e o erro é seu por escolha."
+msgstr "Programming is, in large part, reading error messages. It's worth knowing one now, while the program is small and the error is yours by choice."
+
+#: src/ch01-hello-world.md
+msgid "Abra o `hello-world.grz` e apague o ponto e vírgula do fim da linha do `io.println`:"
+msgstr "Open `hello-world.grz` and delete the semicolon at the end of the `io.println` line:"
+
+#: src/ch01-hello-world.md
+msgid "Salve e rode de novo:"
+msgstr "Save and run again:"
+
+#: src/ch01-hello-world.md
+msgid ""
+"```console\n"
+"$ grizzly run hello-world.grz\n"
+"error: expected `;` after this statement\n"
+" --> hello-world.grz:4:30\n"
+"  |\n"
+"4 |     io.println(\"Olá, mundo!\")\n"
+"  |                              ^ add `;` here\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run hello-world.grz\n"
+"error: expected `;` after this statement\n"
+" --> hello-world.grz:4:30\n"
+"  |\n"
+"4 |     io.println(\"Olá, mundo!\")\n"
+"  |                              ^ add `;` here\n"
+"```"
+
+#: src/ch01-hello-world.md
+msgid "O compilador se recusou a gerar o executável e explicou por quê. Leia a mensagem de cima para baixo:"
+msgstr "The compiler refused to generate the executable and explained why. Read the message from top to bottom:"
+
+#: src/ch01-hello-world.md
+msgid "A primeira linha diz qual é o problema: faltou um ponto e vírgula."
+msgstr "The first line tells you what the problem is: a semicolon is missing."
+
+#: src/ch01-hello-world.md
+msgid "A segunda diz onde: no arquivo `hello-world.grz`, linha 4, coluna 30."
+msgstr "The second says where: in file `hello-world.grz`, line 4, column 30."
+
+#: src/ch01-hello-world.md
+msgid "As últimas mostram a sua linha e apontam, com `^`, o lugar exato."
+msgstr "The last ones show their line and point, with `^`, the exact place."
+
+#: src/ch01-hello-world.md
+msgid "Repare que o programa não rodou. Em Grizzly, um programa com erro não roda pela metade nem roda errado: ele simplesmente não é gerado. Você vai ver essa ideia crescer ao longo do livro, porque o compilador verifica muito mais do que pontuação."
+msgstr "Notice that the program did not run. At Grizzly, a buggy program doesn't run halfway or run wrong: it simply isn't generated. You'll see this idea grow throughout the book, because the compiler checks for much more than punctuation."
+
+#: src/ch01-hello-world.md
+msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
+msgstr "Put the semicolon back, save and run one more time to confirm that the greeting is back."
+
+#: src/ch01-hello-world.md
+msgid "O que você fez"
+msgstr "What did you do"
+
+#: src/ch01-hello-world.md
+msgid "Neste capítulo você:"
+msgstr "In this chapter you:"
+
+#: src/ch01-hello-world.md
+msgid "instalou Grizzly e conferiu a instalação;"
+msgstr "installed Grizzly and checked the installation;"
+
+#: src/ch01-hello-world.md
+msgid "escreveu um programa no arquivo `hello-world.grz`;"
+msgstr "wrote a program to file `hello-world.grz`;"
+
+#: src/ch01-hello-world.md
+msgid "compilou e rodou com `grizzly run`, e gerou um executável com `grizzly build`;"
+msgstr "compiled and ran with `grizzly run`, and generated an executable with `grizzly build`;"
+
+#: src/ch01-hello-world.md
+msgid "viu o C que o compilador produz, com `grizzly emit-c`;"
+msgstr "saw the C that the compiler produces, with `grizzly emit-c`;"
+
+#: src/ch01-hello-world.md
+msgid "provocou um erro de compilação e leu a mensagem."
+msgstr "caused a compilation error and read the message."
+
+#: src/ch01-hello-world.md
+msgid "Ficaram perguntas sem resposta. O que é `import std.io`? Por que `void` antes de `main`? Por que `io.println` e não só `println`? O que mais o comando `grizzly` sabe fazer? O Capítulo 2 responde a todas elas."
+msgstr "There were unanswered questions. What is `import std.io`? Why `void` before `main`? Why `io.println` and not just `println`? What else does the command `grizzly` know how to do? Chapter 2 answers them all."
