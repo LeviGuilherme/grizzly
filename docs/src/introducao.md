@@ -57,7 +57,7 @@ Os programas das práticas têm nome, e alguns voltam mais de uma vez ao longo d
 
 No **Capítulo 1** você escreve, compila e roda o `hello-world`. O **Capítulo 2** explica o que acabou de acontecer: como instalar Grizzly, as partes de um programa, o comando `grizzly` e os arquivos `.grz`.
 
-No **Capítulo 3** você programa um jogo de adivinhação de números, o `guessing-game`. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo.
+No **Capítulo 3** você escreve o `hailstone`, que parte de um número digitado por você e calcula a sequência de Collatz: se o número é par, divide por 2; se é ímpar, multiplica por 3 e soma 1, até chegar em 1. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo.
 
 ### Memória e tipos
 
@@ -79,7 +79,7 @@ No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `gene
 
 No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa.
 
-No **Capítulo 21** você constrói o `mini-grep`, uma ferramenta de linha de comando que procura texto em arquivos. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão.
+No **Capítulo 21** você constrói o `hex-dump`, uma ferramenta de linha de comando que mostra o conteúdo de um arquivo em hexadecimal. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão.
 
 No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `drop` e `linear struct`.
 

@@ -1941,10 +1941,6 @@ msgid "No **Capítulo 1** você escreve, compila e roda o `hello-world`. O **Cap
 msgstr "Dans le **Chapitre 1**, vous écrivez, compilez et exécutez `hello-world`. **Le chapitre 2** explique ce qui vient de se passer : comment installer Grizzly, les parties d'un programme, la commande `grizzly` et les fichiers `.grz`."
 
 #: src/introducao.md
-msgid "No **Capítulo 3** você programa um jogo de adivinhação de números, o `guessing-game`. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo."
-msgstr "Dans le **Chapitre 3**, vous programmez un jeu de devinettes, `guessing-game`. **Le chapitre 4** couvre les concepts que Grizzly ont en commun avec d'autres langages : variables, types, fonctions, commentaires et contrôle de flux, ainsi que ce qui se passe lorsqu'un compte dépasse le type."
-
-#: src/introducao.md
 msgid "Memória e tipos"
 msgstr "Mémoire et types"
 
@@ -1985,10 +1981,6 @@ msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capí
 msgstr "Dans le **Chapitre 19**, vous écrivez les tests `generic-queue`. **Le chapitre 20** est consacré aux tests, qui restent nécessaires même avec les garanties du langage, car le compilateur ne sait pas si la logique de votre programme est correcte."
 
 #: src/introducao.md
-msgid "No **Capítulo 21** você constrói o `mini-grep`, uma ferramenta de linha de comando que procura texto em arquivos. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão."
-msgstr "Dans le **Chapitre 21**, vous créez `mini-grep`, un outil de ligne de commande qui recherche du texte dans les fichiers. **Le chapitre 22** explore closures et les itérateurs, des fonctionnalités issues des langages fonctionnels, et montre qu'ils coûtent le même prix qu'une boucle manuscrite."
-
-#: src/introducao.md
 msgid "No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `drop` e `linear struct`."
 msgstr "Dans le **Chapitre 23**, vous dressez une liste de tâches avec des dépendances entre elles, les `task-graph`. **Le chapitre 24** traite de pools et handles, qui expliquent comment Grizzly créer des structures de données liées et libérer des ressources avec `drop` et `linear struct`."
 
@@ -2023,3 +2015,11 @@ msgstr "**Le chapitre 35** est le projet final et il n'y a pas de chapitre conce
 #: src/introducao.md
 msgid "Apêndices"
 msgstr "Annexes"
+
+#: src/introducao.md
+msgid "No **Capítulo 3** você escreve o `hailstone`, que parte de um número digitado por você e calcula a sequência de Collatz: se o número é par, divide por 2; se é ímpar, multiplica por 3 e soma 1, até chegar em 1. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo."
+msgstr "Dans le **Chapitre 3**, vous écrivez `hailstone`, qui part d'un nombre que vous avez saisi et calcule la séquence Collatz : si le nombre est pair, divisez par 2 ; si c'est impair, multipliez par 3 et ajoutez 1, jusqu'à atteindre 1. **Le chapitre 4** couvre les concepts que Grizzly a en commun avec d'autres langages : variables, types, fonctions, commentaires et contrôle de flux, ainsi que ce qui se passe lorsqu'un décompte dépasse le type."
+
+#: src/introducao.md
+msgid "No **Capítulo 21** você constrói o `hex-dump`, uma ferramenta de linha de comando que mostra o conteúdo de um arquivo em hexadecimal. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão."
+msgstr "Dans le **Chapitre 21**, vous créez `hex-dump`, un outil de ligne de commande qui affiche le contenu d'un fichier en hexadécimal. **Le chapitre 22** explore closures et les itérateurs, des fonctionnalités issues des langages fonctionnels, et montre qu'ils coûtent le même prix qu'une boucle manuscrite."

@@ -1941,10 +1941,6 @@ msgid "No **Capítulo 1** você escreve, compila e roda o `hello-world`. O **Cap
 msgstr "En el **Capítulo 1** escribes, compilas y ejecutas `hello-world`. **El Capítulo 2** explica lo que acaba de suceder: cómo instalar Grizzly, las partes de un programa, el comando `grizzly` y los archivos `.grz`."
 
 #: src/introducao.md
-msgid "No **Capítulo 3** você programa um jogo de adivinhação de números, o `guessing-game`. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo."
-msgstr "En el **Capítulo 3** programarás un juego de adivinanzas de números, `guessing-game`. **El Capítulo 4** cubre conceptos que Grizzly tienen en común con otros lenguajes: variables, tipos, funciones, comentarios y control de flujo, así como lo que sucede cuando una cuenta desborda el tipo."
-
-#: src/introducao.md
 msgid "Memória e tipos"
 msgstr "Memoria y tipos"
 
@@ -1985,10 +1981,6 @@ msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capí
 msgstr "En el **Capítulo 19** escribes las pruebas `generic-queue`. **El Capítulo 20** trata sobre pruebas, que siguen siendo necesarias incluso con garantías de lenguaje, porque el compilador no sabe si la lógica de su programa es correcta."
 
 #: src/introducao.md
-msgid "No **Capítulo 21** você constrói o `mini-grep`, uma ferramenta de linha de comando que procura texto em arquivos. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão."
-msgstr "En el **Capítulo 21** construyes `mini-grep`, una herramienta de línea de comandos que busca texto en archivos. **El Capítulo 22** explora closures y los iteradores, características que provienen de lenguajes funcionales, y muestra que cuestan lo mismo que un bucle escrito a mano."
-
-#: src/introducao.md
 msgid "No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `drop` e `linear struct`."
 msgstr "En el **Capítulo 23** haces una lista de tareas con dependencias entre ellas, el `task-graph`. **El Capítulo 24** trata sobre pools y handles, que explican cómo Grizzly construir estructuras de datos vinculados y cómo liberar recursos con `drop` y `linear struct`."
 
@@ -2023,3 +2015,11 @@ msgstr "**El Capítulo 35** es el proyecto final y no hay ningún capítulo conc
 #: src/introducao.md
 msgid "Apêndices"
 msgstr "Apéndices"
+
+#: src/introducao.md
+msgid "No **Capítulo 3** você escreve o `hailstone`, que parte de um número digitado por você e calcula a sequência de Collatz: se o número é par, divide por 2; se é ímpar, multiplica por 3 e soma 1, até chegar em 1. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo."
+msgstr "En el **Capítulo 3** escribes `hailstone`, que comienza con un número que ingresaste y calcula la secuencia de Collatz: si el número es par, divide por 2; si es impar, multiplica por 3 y suma 1, hasta llegar a 1. **El Capítulo 4** cubre los conceptos que Grizzly tiene en común con otros lenguajes: variables, tipos, funciones, comentarios y control de flujo, así como lo que sucede cuando un conteo desborda el tipo."
+
+#: src/introducao.md
+msgid "No **Capítulo 21** você constrói o `hex-dump`, uma ferramenta de linha de comando que mostra o conteúdo de um arquivo em hexadecimal. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão."
+msgstr "En el **Capítulo 21** construyes `hex-dump`, una herramienta de línea de comandos que muestra el contenido de un archivo en hexadecimal. **El Capítulo 22** explora closures y los iteradores, características que provienen de lenguajes funcionales, y muestra que cuestan lo mismo que un bucle escrito a mano."

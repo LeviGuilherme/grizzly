@@ -1941,10 +1941,6 @@ msgid "No **Capítulo 1** você escreve, compila e roda o `hello-world`. O **Cap
 msgstr "In **Chapter 1** you write, compile and run `hello-world`. **Chapter 2** explains what just happened: how to install Grizzly, the parts of a program, the `grizzly` command, and the `.grz` files."
 
 #: src/introducao.md
-msgid "No **Capítulo 3** você programa um jogo de adivinhação de números, o `guessing-game`. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo."
-msgstr "In **Chapter 3** you program a number guessing game, `guessing-game`. **Chapter 4** covers concepts that Grizzly have in common with other languages: variables, types, functions, comments, and flow control, as well as what happens when an account overflows the type."
-
-#: src/introducao.md
 msgid "Memória e tipos"
 msgstr "Memory and types"
 
@@ -1985,10 +1981,6 @@ msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capí
 msgstr "In **Chapter 19** you write the `generic-queue` tests. **Chapter 20** is all about testing, which remains necessary even with language guarantees, because the compiler doesn't know if your program's logic is right."
 
 #: src/introducao.md
-msgid "No **Capítulo 21** você constrói o `mini-grep`, uma ferramenta de linha de comando que procura texto em arquivos. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão."
-msgstr "In **Chapter 21** you build `mini-grep`, a command-line tool that searches files for text. **Chapter 22** explores closures and iterators, features that come from functional languages, and shows that they cost the same as a handwritten loop."
-
-#: src/introducao.md
 msgid "No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `drop` e `linear struct`."
 msgstr "In **Chapter 23** you make a list of tasks with dependencies between them, the `task-graph`. **Chapter 24** deals with pools and handles, which are how to Grizzly build linked data structures, and freeing up resources with `drop` and `linear struct`."
 
@@ -2023,3 +2015,11 @@ msgstr "**Chapter 35** is the final project and there is no concept chapter afte
 #: src/introducao.md
 msgid "Apêndices"
 msgstr "Appendices"
+
+#: src/introducao.md
+msgid "No **Capítulo 3** você escreve o `hailstone`, que parte de um número digitado por você e calcula a sequência de Collatz: se o número é par, divide por 2; se é ímpar, multiplica por 3 e soma 1, até chegar em 1. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo."
+msgstr "In **Chapter 3** you write `hailstone`, which starts from a number you entered and calculates the Collatz sequence: if the number is even, divide by 2; if it is odd, multiply by 3 and add 1, until you reach 1. **Chapter 4** covers the concepts that Grizzly has in common with other languages: variables, types, functions, comments and flow control, as well as what happens when a count overflows the type."
+
+#: src/introducao.md
+msgid "No **Capítulo 21** você constrói o `hex-dump`, uma ferramenta de linha de comando que mostra o conteúdo de um arquivo em hexadecimal. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão."
+msgstr "In **Chapter 21** you build `hex-dump`, a command-line tool that displays the contents of a file in hexadecimal. **Chapter 22** explores closures and iterators, features that come from functional languages, and shows that they cost the same as a handwritten loop."
