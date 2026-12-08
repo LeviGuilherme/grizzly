@@ -1500,7 +1500,7 @@ msgstr "// ---- interrompre la réception ----\n"
 msgid "// ---- separação de argumentos ----\n"
 msgstr "// ---- séparation des arguments ----\n"
 
-#: src/exemplo.md
+#: src/ch05-word-count.md src/exemplo.md
 msgid "' '"
 msgstr "' '"
 
@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2196,11 +2196,11 @@ msgstr "Notez que le programme ne s'est pas exécuté. À Grizzly, un programme 
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Remettez le point-virgule, enregistrez et exécutez une fois de plus pour confirmer que le message d'accueil est de retour."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md
 msgid "O que você fez"
 msgstr "Qu'est-ce que tu as fait"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md
 msgid "Neste capítulo você:"
 msgstr "Dans ce chapitre, vous :"
 
@@ -2808,7 +2808,7 @@ msgstr "Le `for` répète le bloc une fois pour chaque numéro d'une piste, et `
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Remplacez `LAST` par 30 et recherchez 27 dans le tableau."
 
-#: src/ch03-hailstone.md
+#: src/ch03-hailstone.md src/ch05-word-count.md
 msgid "Para experimentar"
 msgstr "Pour essayer"
 
@@ -3535,3 +3535,239 @@ msgstr "Un compte qui ne correspond pas au type est un trap, sauf si vous demand
 #: src/ch04-conceitos-comuns.md
 msgid "Você escolhe o que fazer, e há três respostas possíveis:"
 msgstr "Vous choisissez quoi faire, et il y a trois réponses possibles :"
+
+#: src/SUMMARY.md src/ch05-word-count.md
+msgid "Contando palavras"
+msgstr "Compter les mots"
+
+#: src/ch05-word-count.md
+msgid "Até aqui os programas trabalharam com números soltos. Nesta prática o programa lida com texto: você vai escrever o `word-count`, que lê o que a pessoa digita e responde quantas linhas e quantas palavras ela escreveu, e qual foi a maior palavra."
+msgstr "Jusqu’à présent, les programmes fonctionnaient avec des chiffres vagues. Dans cette pratique, le programme traite du texte : vous écrirez `word-count`, qui lit ce que la personne tape et répond combien de lignes et de mots elle a écrit, et quel est le mot le plus long."
+
+#: src/ch05-word-count.md
+msgid "Texto é diferente de um número em um ponto importante. Um número cabe numa variável e é copiado de um lado para outro sem custo. Um texto ocupa um trecho de memória, e o programa precisa saber, o tempo todo, quem é o responsável por esse trecho e quem está só olhando para ele. É esse o assunto escondido deste capítulo, e o Capítulo 6 vai tratá-lo pelo nome."
+msgstr "Le texte est différent d’un nombre sur un point important. Un nombre tient dans une variable et est copié d’un côté à l’autre sans frais. Un texte occupe une partie de la mémoire et le programme a besoin de savoir à tout moment qui est responsable de cette partie et qui ne fait que le regarder. C’est le sujet caché de ce chapitre, et le chapitre 6 l’abordera nommément."
+
+#: src/ch05-word-count.md
+msgid "Crie o arquivo `word-count.grz` na sua pasta de práticas."
+msgstr "Créez le fichier `word-count.grz` dans votre dossier de pratiques."
+
+#: src/ch05-word-count.md
+msgid "Contando as palavras de uma frase"
+msgstr "Compter les mots dans une phrase"
+
+#: src/ch05-word-count.md
+msgid "Comece com uma frase fixa:"
+msgstr "Commencez par une phrase fixe :"
+
+#: src/ch05-word-count.md
+msgid "\"o rato roeu a roupa do rei de roma\""
+msgstr "\"o rato roeu a roupa do rei de roma\""
+
+#: src/ch05-word-count.md
+msgid "\"{} palavras\""
+msgstr "\"{} palavras\""
+
+#: src/ch05-word-count.md
+msgid "A função percorre o texto byte a byte. A variável `inside` lembra se o programa está no meio de uma palavra, e cada vez que ele sai de um espaço e entra numa palavra, soma um."
+msgstr "La fonction parcourt le texte octet par octet. La variable `inside` se souvient si le programme est au milieu d'un mot, et chaque fois qu'il laisse un espace et entre un mot, il en ajoute un."
+
+#: src/ch05-word-count.md
+msgid "Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len` e cada posição é alcançada com colchetes. Há uma única palavra nova, o `in` antes do parâmetro. Ela quer dizer que a função recebe o texto só para ler. Guarde isso por enquanto."
+msgstr "Vous savez déjà presque tout ici du chapitre 4. Le texte se comporte comme un tableau : il contient `.len` et chaque position est atteinte par des crochets. Il y a un seul nouveau mot, le `in` avant le paramètre. Cela signifie que la fonction reçoit le texte juste pour le lire. Gardez ça pour l'instant."
+
+#: src/ch05-word-count.md
+msgid "Lendo do teclado"
+msgstr "Lecture au clavier"
+
+#: src/ch05-word-count.md
+msgid "Agora o texto vem de quem usa o programa. Troque a `main`:"
+msgstr "Maintenant, le texte vient de ceux qui utilisent le programme. Modifiez le `main` :"
+
+#: src/ch05-word-count.md
+msgid "\"Digite uma frase:\""
+msgstr "\"Digite uma frase:\""
+
+#: src/ch05-word-count.md
+msgid "Leia as duas linhas novas com atenção, porque nelas está a ideia do capítulo."
+msgstr "Lisez attentivement les deux nouvelles lignes, car elles contiennent l'idée du chapitre."
+
+#: src/ch05-word-count.md
+msgid "A primeira cria `buffer`, um array de 256 bytes. O texto digitado precisa ficar em algum lugar, e esse lugar é seu: foi você quem o criou, com o tamanho que escolheu. Em Grizzly nenhuma função arranja memória escondida por você."
+msgstr "Le premier crée `buffer`, un tableau de 256 octets. Le texte tapé doit rester quelque part, et cet endroit vous appartient : vous l'avez créé, avec la taille que vous avez choisie. Dans Grizzly, aucune fonction n'organise la mémoire cachée pour vous."
+
+#: src/ch05-word-count.md
+msgid "A segunda chama `io.read_line`, que lê uma linha do teclado e a guarda no `buffer`. O `&` antes de `buffer` avisa, no lugar da chamada, que a função vai escrever naquela variável. Compare com `count_words(line)`, sem `&`: essa só lê."
+msgstr "Le second appelle `io.read_line`, qui lit une ligne du clavier et la stocke dans `buffer`. Le `&` avant `buffer` avertit, au lieu d'appeler, que la fonction écrira dans cette variable. Comparez avec `count_words(line)`, sans `&` : cela ne fait que lire."
+
+#: src/ch05-word-count.md
+msgid "E o que é `line`? Ela não é uma cópia do que foi digitado. É uma janela para dentro do `buffer`, do tamanho exato da linha lida. O texto está no `buffer`; `line` só aponta para ele."
+msgstr "Et qu'est-ce que `line` ? Ce n'est pas une copie de ce qui a été tapé. C'est une fenêtre sur `buffer`, la taille exacte de la ligne lue. Le texte est en `buffer` ; `line` le souligne simplement."
+
+#: src/ch05-word-count.md
+msgid "Várias linhas"
+msgstr "Plusieurs lignes"
+
+#: src/ch05-word-count.md
+msgid "Um contador de palavras de verdade aceita mais de uma linha. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:"
+msgstr "Un vrai compteur de mots accepte plus d'une ligne. Faites lire le programme jusqu'à ce qu'il reçoive une ligne vide, en ajoutant les totaux dans sa propre fonction :"
+
+#: src/ch05-word-count.md
+msgid "\"Digite o texto. Uma linha vazia termina.\""
+msgstr "\"Digite o texto. Uma linha vazia termina.\""
+
+#: src/ch05-word-count.md
+msgid "\"{} linhas, {} palavras\""
+msgstr "\"{} linhas, {} palavras\""
+
+#: src/ch05-word-count.md
+msgid "No Capítulo 4 você viu que uma função recebe cópias, e que mudar um parâmetro não muda a variável de quem chamou. A função `tally` faz justamente o que parecia impossível: ela altera `lines` e `words`, que pertencem à `main`."
+msgstr "Au chapitre 4, vous avez vu qu'une fonction reçoit des copies et que la modification d'un paramètre ne modifie pas la variable de l'appelant. La fonction `tally` fait précisément ce qui semblait impossible : elle change `lines` et `words`, qui appartiennent à `main`."
+
+#: src/ch05-word-count.md
+msgid "A diferença está na palavra `inout`. Um parâmetro `inout` não é uma cópia: é a própria variável de quem chamou, emprestada à função para ler e escrever. E, como antes, a chamada mostra isso com `&`: em `tally(&lines, &words, line)` você vê, sem abrir a função, quais variáveis podem voltar diferentes."
+msgstr "La différence réside dans le mot `inout`. Un paramètre `inout` n'est pas une copie : c'est la variable propre de l'appelant, prêtée à la fonction pour lire et écrire. Et, comme auparavant, l'appel le montre avec `&` : dans `tally(&lines, &words, line)` vous voyez, sans ouvrir la fonction, quelles variables peuvent renvoyer différentes."
+
+#: src/ch05-word-count.md
+msgid "Repare também que o mesmo `buffer` é usado em todas as voltas do laço. Cada linha nova é escrita por cima da anterior."
+msgstr "Notez également que le même `buffer` est utilisé dans toutes les boucles de la boucle. Chaque nouvelle ligne est écrite par-dessus la précédente."
+
+#: src/ch05-word-count.md
+msgid "A maior palavra"
+msgstr "Le plus grand mot"
+
+#: src/ch05-word-count.md
+msgid "Acrescente uma função que encontra a maior palavra de um texto:"
+msgstr "Ajoutez une fonction qui trouve le mot le plus long dans un texte :"
+
+#: src/ch05-word-count.md
+msgid "A novidade é `text[start..i]`. Com uma faixa entre os colchetes, o resultado não é um byte: é um **pedaço** do texto, da posição `start` até antes da posição `i`. Esse pedaço também é uma janela. Nenhuma letra é copiada; `best` passa a apontar para o trecho de `text` onde está a palavra."
+msgstr "La nouveauté est `text[start..i]`. Avec une plage entre parenthèses, le résultat n'est pas un octet : c'est un **morceau** de texte, de la position `start` à avant la position `i`. Cette pièce est aussi une fenêtre. Aucune parole n'est copiée ; `best` commence à pointer vers la partie de `text` où se trouve le mot."
+
+#: src/ch05-word-count.md
+msgid "A função percorre uma posição além do fim do texto, e trata esse fim como se fosse um espaço, para não esquecer a última palavra."
+msgstr "La fonction parcourt une position au-delà de la fin du texte, et traite cette fin comme s'il s'agissait d'un espace, pour ne pas oublier le dernier mot."
+
+#: src/ch05-word-count.md
+msgid "Para testar, mostre a maior palavra de cada linha. Dentro do laço da `main`, depois da chamada a `tally`, acrescente:"
+msgstr "Pour tester, affichez le mot le plus long sur chaque ligne. Dans la boucle `main`, après l'appel à `tally`, ajoutez :"
+
+#: src/ch05-word-count.md
+msgid "\"  maior palavra: {}\""
+msgstr "\"  maior palavra: {}\""
+
+#: src/ch05-word-count.md
+msgid "A maior palavra de todas"
+msgstr "Le plus grand mot de tous"
+
+#: src/ch05-word-count.md
+msgid "O próximo passo parece pequeno: em vez da maior palavra de cada linha, guardar a maior de todas e mostrá-la no final. A tentativa natural é uma variável `best`, atualizada a cada linha:"
+msgstr "La prochaine étape semble petite : au lieu du plus gros mot sur chaque ligne, enregistrez le plus gros mot et affichez-le à la fin. La tentative naturelle est une variable `best`, mise à jour à chaque ligne :"
+
+#: src/ch05-word-count.md
+msgid "\"\""
+msgstr "\"\""
+
+#: src/ch05-word-count.md
+msgid "\"Maior palavra: {}\""
+msgstr "\"Maior palavra: {}\""
+
+#: src/ch05-word-count.md
+msgid "O compilador recusou o programa, e a mensagem conta a história em três partes. Siga o caminho da palavra:"
+msgstr "Le compilateur a rejeté le programme et le message raconte l'histoire en trois parties. Suivez le chemin du mot :"
+
+#: src/ch05-word-count.md
+msgid "`line` é uma janela para o `buffer`."
+msgstr "`line` est une fenêtre sur `buffer`."
+
+#: src/ch05-word-count.md
+msgid "`word` é um pedaço de `line`, e portanto também é uma janela para o `buffer`."
+msgstr "`word` est un morceau de `line`, et est donc également une fenêtre sur `buffer`."
+
+#: src/ch05-word-count.md
+msgid "Na linha 51, `best = word` faz `best` apontar para esse mesmo lugar."
+msgstr "À la ligne 51, `best = word` fait pointer `best` vers ce même endroit."
+
+#: src/ch05-word-count.md
+msgid "Na volta seguinte do laço, a linha 44 manda `io.read_line` escrever uma linha nova no `buffer`, por cima da antiga."
+msgstr "Au prochain tour de la boucle, la ligne 44 indique à `io.read_line` d'écrire une nouvelle ligne dans `buffer`, au-dessus de l'ancienne."
+
+#: src/ch05-word-count.md
+msgid "Logo depois, na linha 50, o programa usa `best` para comparar os tamanhos. E no final, na linha 56, usa de novo para mostrar a resposta."
+msgstr "Peu de temps après, à la ligne 50, le programme utilise `best` pour comparer les tailles. Et à la fin, à la ligne 56, utilisez-le à nouveau pour afficher la réponse."
+
+#: src/ch05-word-count.md
+msgid "Nesse momento `best` estaria apontando para um trecho do `buffer` que já foi sobrescrito. A \"maior palavra\" seria um pedaço qualquer da última linha digitada."
+msgstr "À ce moment-là, `best` pointerait vers une section de `buffer` qui a déjà été écrasée. Le « mot le plus grand » serait n'importe quelle partie de la dernière ligne saisie."
+
+#: src/ch05-word-count.md
+msgid "Em C esse programa compila sem um aviso, roda e mostra uma resposta errada. É um dos defeitos mais comuns da linguagem, e um dos mais traiçoeiros, porque funciona nos testes com uma linha só. Em Grizzly o compilador acompanha para onde cada janela aponta e não deixa o conteúdo mudar enquanto alguém ainda vai olhar por ela."
+msgstr "En C, ce programme se compile sans avertissement, s'exécute et affiche une mauvaise réponse. C'est l'un des défauts les plus courants du langage, et l'un des plus insidieux, car il fonctionne dans des tests avec une seule ligne. Dans Grizzly, le compilateur garde une trace de l'endroit où pointe chaque fenêtre et ne laisse pas le contenu changer pendant que quelqu'un le parcourt encore."
+
+#: src/ch05-word-count.md
+msgid "Repare no que ele **não** proibiu. A janela `line` também aponta para o `buffer`, e o `buffer` é reescrito a cada volta. Mas `line` não é usada depois disso: a cada volta ela é criada de novo. O problema é só `best`, que atravessa as voltas."
+msgstr "Remarquez ce qu'il **n'a pas** interdit. La fenêtre `line` pointe également vers le `buffer`, et le `buffer` est réécrit à chaque tour. Mais `line` n'est plus utilisé après cela : à chaque tour, il est créé à nouveau. Le problème est juste `best`, qui passe par les tours."
+
+#: src/ch05-word-count.md
+msgid "Guardando uma cópia"
+msgstr "Enregistrer une copie"
+
+#: src/ch05-word-count.md
+msgid "A solução é o programa ter um lugar próprio para a maior palavra e copiar as letras para lá. Acrescente esta função:"
+msgstr "La solution est que le programme ait son propre emplacement pour le plus gros mot et y copie les lettres. Ajoutez cette fonction :"
+
+#: src/ch05-word-count.md
+msgid "Ela copia os bytes de `word` para `space`, até onde couber, e devolve quantos copiou. O tipo `u8[]`, com os colchetes vazios, é um pedaço de um array de bytes de qualquer tamanho."
+msgstr "Il copie les octets de `word` à `space`, autant que possible, et renvoie le nombre qu'il a copié. Le type `u8[]`, avec des crochets vides, est un morceau d'un tableau d'octets de n'importe quelle taille."
+
+#: src/ch05-word-count.md
+msgid "A `main` fica assim:"
+msgstr "Le `main` ressemble à ceci :"
+
+#: src/ch05-word-count.md
+msgid "Agora existem dois lugares na memória, cada um com a sua função. O `buffer` guarda a linha da vez e é reescrito sem cerimônia. O `best` guarda as letras da maior palavra, e ninguém escreve nele a não ser a função `keep`. A janela `word` só vive dentro de uma volta do laço, e o compilador não tem do que reclamar."
+msgstr "Il y a désormais deux emplacements en mémoire, chacun avec sa propre fonction. Le `buffer` conserve la ligne actuelle et est réécrit sans cérémonie. Le `best` contient les lettres du plus grand mot, et personne n'y écrit sauf la fonction `keep`. La fenêtre `word` ne vit que dans une seule boucle et le compilateur n'a rien à redire."
+
+#: src/ch05-word-count.md
+msgid "A cópia custou um array a mais e uma função. Em troca, o programa diz com clareza onde cada dado mora."
+msgstr "La copie coûte un tableau supplémentaire et une fonction. En retour, le programme vous indique clairement où se trouve chaque élément de données."
+
+#: src/ch05-word-count.md
+msgid "Digite uma palavra com mais de 32 letras. O que aparece como maior palavra? Por quê?"
+msgstr "Saisissez un mot de plus de 32 lettres. Quel est le mot le plus long ? Pourquoi?"
+
+#: src/ch05-word-count.md
+msgid "Na versão que não compila, a mensagem aponta a linha 50, que só consulta `best.len`. Por que consultar o tamanho também conta como usar a janela?"
+msgstr "Dans la version qui ne compile pas, le message pointe vers la ligne 50, qui interroge uniquement `best.len`. Pourquoi interroger la taille compte-t-il également comme utilisation de la fenêtre ?"
+
+#: src/ch05-word-count.md
+msgid "Tire o `&` de `tally(&lines, &words, line)` e leia o que o compilador diz."
+msgstr "Retirez le `&` de `tally(&lines, &words, line)` et lisez ce que dit le compilateur."
+
+#: src/ch05-word-count.md
+msgid "Faça o programa contar também o total de letras, sem contar os espaços."
+msgstr "Faites en sorte que le programme compte également le nombre total de lettres, sans compter les espaces."
+
+#: src/ch05-word-count.md
+msgid "criou um array para guardar texto e deixou uma função escrever nele, com `&` na chamada e `inout` no parâmetro;"
+msgstr "créé un tableau pour stocker du texte et laisser une fonction y écrire, avec `&` dans l'appel et `inout` dans le paramètre ;"
+
+#: src/ch05-word-count.md
+msgid "passou texto para funções que só leem, com `in`;"
+msgstr "passé du texte aux fonctions qui lisent uniquement, avec `in`;"
+
+#: src/ch05-word-count.md
+msgid "usou `str` e pedaços de texto como janelas para dados que estão em outro lugar;"
+msgstr "utilisé `str` et des morceaux de texte comme fenêtres sur des données qui se trouvent ailleurs ;"
+
+#: src/ch05-word-count.md
+msgid "viu o compilador recusar um programa em que uma janela sobreviveria ao conteúdo para o qual apontava;"
+msgstr "j'ai vu le compilateur rejeter un programme dans lequel une fenêtre survivrait au contenu auquel elle pointait ;"
+
+#: src/ch05-word-count.md
+msgid "resolveu o problema dando ao dado um lugar próprio."
+msgstr "a résolu le problème en donnant aux données leur propre place."
+
+#: src/ch05-word-count.md
+msgid "Ficaram palavras usadas sem definição: \"responsável\", \"emprestada\", \"janela\". O Capítulo 6 dá a cada uma o seu nome verdadeiro e mostra a regra única por trás de todas elas, que é a ideia central de Grizzly."
+msgstr "Des mots ont été utilisés sans définition : « responsable », « emprunté », « fenêtre ». Le chapitre 6 donne à chacun son vrai nom et montre la règle unique qui les sous-tend tous, qui est l'idée centrale de Grizzly."
