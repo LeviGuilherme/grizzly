@@ -1,0 +1,7 @@
+// expect-error: E0207 @ 6
+struct Point { i32 x; i32 y; }
+
+i32 main() {
+    Point p = { 1, 2 };
+    return p.z;
+}

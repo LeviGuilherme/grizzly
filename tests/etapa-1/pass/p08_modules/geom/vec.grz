@@ -1,0 +1,10 @@
+pub struct Vec2 { i32 x; i32 y; }
+
+pub i32 norm2(Vec2 v) {
+    return square(v.x) + square(v.y);
+}
+
+// Privada: só este módulo enxerga.
+i32 square(i32 n) {
+    return n * n;
+}

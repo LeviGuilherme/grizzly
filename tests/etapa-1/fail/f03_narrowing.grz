@@ -1,0 +1,6 @@
+// expect-error: E0202 @ 4
+i32 main() {
+    u32 wide = 300;
+    u8 small = wide;
+    return 0;
+}

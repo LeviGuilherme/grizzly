@@ -1,0 +1,30 @@
+// expect-exit: 0
+// expect-stdout:
+// 1
+// 2
+// 3
+// 10
+// 20
+
+// Argumentos e operandos são avaliados da esquerda para a direita.
+// Em C essa ordem não é definida.
+i32 show(i32 n) {
+    print_i64(n);
+    return n;
+}
+
+i32 add3(i32 a, i32 b, i32 c) {
+    return a + b + c;
+}
+
+i32 main() {
+    i32 total = add3(show(1), show(2), show(3));
+    if (total != 6) {
+        return 1;
+    }
+    i32 diff = show(10) - show(20);
+    if (diff != -10) {
+        return 2;
+    }
+    return 0;
+}

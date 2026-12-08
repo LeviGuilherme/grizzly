@@ -1,0 +1,4 @@
+// expect-exit: 42
+i32 main() {
+    return 42;
+}

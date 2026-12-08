@@ -1,0 +1,10 @@
+// expect-error: E0206 @ 2
+i32 sign(i32 n) {
+    if (n > 0) {
+        return 1;
+    }
+}
+
+i32 main() {
+    return sign(1);
+}

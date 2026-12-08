@@ -1,0 +1,9 @@
+// expect-trap: convert
+u32 big() {
+    return 300;
+}
+
+i32 main() {
+    u8 x = u8(big());
+    return x;
+}

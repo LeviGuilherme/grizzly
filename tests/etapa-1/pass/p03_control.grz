@@ -1,0 +1,58 @@
+// expect-exit: 0
+// expect-stdout:
+// 45
+// 20
+// 5
+// 2
+// 18
+// 3210
+i32 main() {
+    i32 sum = 0;
+    for (i in 0..10) {
+        sum += i;
+    }
+    print_i64(sum);
+
+    i32 evens = 0;
+    for (i in 0..10) {
+        if (i % 2 == 1) {
+            continue;
+        }
+        evens += i;
+    }
+    print_i64(evens);
+
+    i32 n = 0;
+    while (true) {
+        n += 1;
+        if (n == 5) {
+            break;
+        }
+    }
+    print_i64(n);
+
+    i32 kind = 0;
+    if (n < 3) {
+        kind = 1;
+    } else if (n < 10) {
+        kind = 2;
+    } else {
+        kind = 3;
+    }
+    print_i64(kind);
+
+    // Passo: 0, 3, 6, 9.
+    i32 stepped = 0;
+    for (i in 0..10 by 3) {
+        stepped += i;
+    }
+    print_i64(stepped);
+
+    // Ordem inversa: 3, 2, 1, 0.
+    i32 digits = 0;
+    for (i in rev 0..4) {
+        digits = digits * 10 + i;
+    }
+    print_i64(digits);
+    return 0;
+}

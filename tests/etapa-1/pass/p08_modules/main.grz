@@ -1,0 +1,7 @@
+// expect-exit: 25
+import geom.vec;
+
+i32 main() {
+    vec.Vec2 v = { 3, 4 };
+    return vec.norm2(v);
+}

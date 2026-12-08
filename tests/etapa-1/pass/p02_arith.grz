@@ -1,0 +1,26 @@
+// expect-exit: 0
+// expect-stdout:
+// 14
+// 2
+// 1
+// 6
+// 255
+i32 main() {
+    i32 a = 2 + 3 * 4;
+    i32 b = 17 / 5 - 1;
+    i32 c = 17 % 4;
+    i32 d = a & 7;
+    auto e = 0xFF;
+    print_i64(a);
+    print_i64(b);
+    print_i64(c);
+    print_i64(d);
+    print_i64(e);
+
+    // D1: bit a bit tem precedência maior que comparação.
+    // Em C, a & 1 == 0 seria a & (1 == 0), que é falso.
+    if (a & 1 == 0) {
+        return 0;
+    }
+    return 1;
+}

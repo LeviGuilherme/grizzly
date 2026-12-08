@@ -1,0 +1,4 @@
+// expect-error: E0101 @ 3
+i32 main() {
+    return x;
+}

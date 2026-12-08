@@ -1,0 +1,7 @@
+pub i32 open() {
+    return 2;
+}
+
+i32 secret() {
+    return 1;
+}

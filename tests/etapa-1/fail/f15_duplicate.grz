@@ -1,0 +1,12 @@
+// expect-error: E0102 @ 6
+i32 f() {
+    return 1;
+}
+
+i32 f() {
+    return 2;
+}
+
+i32 main() {
+    return f();
+}

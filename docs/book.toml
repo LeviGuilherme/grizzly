@@ -1,0 +1,9 @@
+[book]
+title = "A Linguagem Grizzly"
+description = "Especificação e guia da linguagem Grizzly: sintaxe de C, segurança verificada na compilação."
+language = "pt-BR"
+src = "src"
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"

@@ -1,0 +1,31 @@
+// expect-exit: 0
+// expect-stdout:
+// 30
+// 5
+// 2
+// 99
+i32 total(i32[5] v) {
+    i32 sum = 0;
+    for (i in 0..v.len) {
+        sum += v[i];
+    }
+    return sum;
+}
+
+i32 main() {
+    i32[5] v = { 2, 4, 6, 8, 10 };
+    print_i64(total(v));
+    print_i64(i64(v.len));
+
+    // Atribuir um array copia o conteúdo.
+    i32[5] w = v;
+    w[0] = 99;
+    print_i64(v[0]);
+    print_i64(w[0]);
+
+    u8[4] zeros = {};
+    if (zeros[3] != 0) {
+        return 1;
+    }
+    return 0;
+}

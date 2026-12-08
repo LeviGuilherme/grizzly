@@ -1,0 +1,15 @@
+// expect-trap: div
+
+// O menor i32 dividido por -1 não cabe em i32.
+// Em C é comportamento indefinido; aqui é trap.
+i32 lowest() {
+    return -2147483647 - 1;
+}
+
+i32 minus_one() {
+    return -1;
+}
+
+i32 main() {
+    return lowest() / minus_one();
+}
