@@ -15,7 +15,7 @@ pip install -r docs/tools/requirements.txt
 | Command | What it does |
 | --- | --- |
 | `python docs/tools/book.py sync` | Translates the Portuguese text that is new or has changed |
-| `python docs/tools/book.py build` | Builds the four languages into `docs/book/` |
+| `python docs/tools/book.py build` | Builds the four languages into `docs/site/` |
 | `python docs/tools/book.py all` | Does both |
 
 Edit only the Portuguese text. A translation can be corrected by hand in its `.po` file, and the correction is kept as long as the Portuguese sentence does not change. Terms listed in `docs/po/glossary.txt` are never translated.
