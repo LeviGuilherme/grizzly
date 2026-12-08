@@ -71,6 +71,28 @@ A segunda chama `io.read_line`, que lê uma linha do teclado e a guarda no `buff
 
 E o que é `line`? Ela não é uma cópia do que foi digitado. É uma janela para dentro do `buffer`, do tamanho exato da linha lida. O texto está no `buffer`; `line` só aponta para ele.
 
+### `read_line` e a família `ask_`
+
+No Capítulo 3 você leu um número com `io.ask_u32`, e não precisou de `buffer` nenhum. Por que agora é diferente?
+
+Porque um número e um texto ocupam a memória de jeitos diferentes. Um `u32` tem sempre 4 bytes, e a função simplesmente devolve uma cópia dele. Um texto pode ter qualquer tamanho, e precisa morar em algum lugar depois que a função termina. Esse lugar é o `buffer` que você entrega.
+
+As duas funções também têm papéis diferentes:
+
+| | `io.ask_u32` e as outras `ask_` | `io.read_line` |
+| --- | --- | --- |
+| Escreve uma pergunta antes | Sim | Não |
+| Confere o que foi digitado | Sim, e pergunta de novo se for inválido | Não, devolve a linha como veio |
+| Devolve | O valor pronto | Um `str` que aponta para o `buffer` |
+
+`io.read_line` é a leitura básica: ela só lê. As funções `ask_` são feitas para conversar com uma pessoa, e existe uma para cada tipo, inclusive para texto. `io.ask_str` escreve a pergunta e lê a resposta, e como a resposta é um texto, ela também pede um `buffer`:
+
+```c
+str line = io.ask_str("Digite uma frase: ", &buffer);
+```
+
+Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lugar de `io.println`. Neste capítulo vamos ficar com `io.read_line`, porque o programa vai ler muitas linhas seguidas, e repetir a pergunta a cada uma só atrapalharia.
+
 ## Várias linhas
 
 Um contador de palavras de verdade aceita mais de uma linha. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:

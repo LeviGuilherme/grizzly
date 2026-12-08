@@ -3771,3 +3771,75 @@ msgstr "solved the problem by giving data its own place."
 #: src/ch05-word-count.md
 msgid "Ficaram palavras usadas sem definição: \"responsável\", \"emprestada\", \"janela\". O Capítulo 6 dá a cada uma o seu nome verdadeiro e mostra a regra única por trás de todas elas, que é a ideia central de Grizzly."
 msgstr "Words were used without definition: \"responsible\", \"borrowed\", \"window\". Chapter 6 gives each one its real name and shows the single rule behind them all, which is the central idea of ​​Grizzly."
+
+#: src/ch05-word-count.md
+msgid "`read_line` e a família `ask_`"
+msgstr "`read_line` and the family `ask_`"
+
+#: src/ch05-word-count.md
+msgid "No Capítulo 3 você leu um número com `io.ask_u32`, e não precisou de `buffer` nenhum. Por que agora é diferente?"
+msgstr "In Chapter 3 you read a number with `io.ask_u32`, and you didn't need any `buffer`. Why is now different?"
+
+#: src/ch05-word-count.md
+msgid "Porque um número e um texto ocupam a memória de jeitos diferentes. Um `u32` tem sempre 4 bytes, e a função simplesmente devolve uma cópia dele. Um texto pode ter qualquer tamanho, e precisa morar em algum lugar depois que a função termina. Esse lugar é o `buffer` que você entrega."
+msgstr "Because a number and a text occupy memory in different ways. A `u32` is always 4 bytes, and the function simply returns a copy of it. A text can be any size, and it needs to live somewhere after the function ends. This place is the `buffer` you deliver."
+
+#: src/ch05-word-count.md
+msgid "As duas funções também têm papéis diferentes:"
+msgstr "The two functions also have different roles:"
+
+#: src/ch05-word-count.md
+msgid "`io.ask_u32` e as outras `ask_`"
+msgstr "`io.ask_u32` and the others `ask_`"
+
+#: src/ch05-word-count.md
+msgid "`io.read_line`"
+msgstr "`io.read_line`"
+
+#: src/ch05-word-count.md
+msgid "Escreve uma pergunta antes"
+msgstr "Write a question first"
+
+#: src/ch05-word-count.md
+msgid "Sim"
+msgstr "Yes"
+
+#: src/ch05-word-count.md
+msgid "Não"
+msgstr "No"
+
+#: src/ch05-word-count.md
+msgid "Confere o que foi digitado"
+msgstr "Check what was typed"
+
+#: src/ch05-word-count.md
+msgid "Sim, e pergunta de novo se for inválido"
+msgstr "Yes, and ask again if it is invalid"
+
+#: src/ch05-word-count.md
+msgid "Não, devolve a linha como veio"
+msgstr "No, return the line as it came"
+
+#: src/ch05-word-count.md
+msgid "Devolve"
+msgstr "Return"
+
+#: src/ch05-word-count.md
+msgid "O valor pronto"
+msgstr "The ready value"
+
+#: src/ch05-word-count.md
+msgid "Um `str` que aponta para o `buffer`"
+msgstr "A `str` that points to the `buffer`"
+
+#: src/ch05-word-count.md
+msgid "`io.read_line` é a leitura básica: ela só lê. As funções `ask_` são feitas para conversar com uma pessoa, e existe uma para cada tipo, inclusive para texto. `io.ask_str` escreve a pergunta e lê a resposta, e como a resposta é um texto, ela também pede um `buffer`:"
+msgstr "`io.read_line` is basic reading: it just reads. The `ask_` functions are designed to chat with a person, and there is one for each type, including text. `io.ask_str` writes the question and reads the answer, and since the answer is a text, it also asks for a `buffer`:"
+
+#: src/ch05-word-count.md
+msgid "\"Digite uma frase: \""
+msgstr "\"Digite uma frase: \""
+
+#: src/ch05-word-count.md
+msgid "Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lugar de `io.println`. Neste capítulo vamos ficar com `io.read_line`, porque o programa vai ler muitas linhas seguidas, e repetir a pergunta a cada uma só atrapalharia."
+msgstr "This line does the same as the two lines in `main` above, with `io.print` in place of `io.println`. In this chapter we will stick with `io.read_line`, because the program will read many lines in a row, and repeating the question after each one would only get in the way."
