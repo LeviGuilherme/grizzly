@@ -1880,7 +1880,7 @@ msgstr "**Does not compile**"
 msgid "O compilador recusa este código."
 msgstr "The compiler refuses this code."
 
-#: src/introducao.md
+#: src/introducao.md src/ch03-hailstone.md
 msgid "**Gera trap**"
 msgstr "**Generates trap**"
 
@@ -1888,7 +1888,7 @@ msgstr "**Generates trap**"
 msgid "Este código compila, mas para com um trap ao rodar."
 msgstr "This code compiles, but stops with a trap when running."
 
-#: src/introducao.md
+#: src/introducao.md src/ch03-hailstone.md
 msgid "**Comportamento indesejado**"
 msgstr "**Unwanted behavior**"
 
@@ -2216,11 +2216,11 @@ msgstr "Notice that the program did not run. At Grizzly, a buggy program doesn't
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Put the semicolon back, save and run one more time to confirm that the greeting is back."
 
-#: src/ch01-hello-world.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md
 msgid "O que você fez"
 msgstr "What did you do"
 
-#: src/ch01-hello-world.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md
 msgid "Neste capítulo você:"
 msgstr "In this chapter you:"
 
@@ -2279,10 +2279,6 @@ msgstr "Place in it, at `.grizzly/bin`, the program `grizzly`, which is the comp
 #: src/ch02-primeiros-passos.md
 msgid "Acrescenta `.grizzly/bin` ao `PATH`, que é a lista de pastas onde o terminal procura os comandos."
 msgstr "Appends `.grizzly/bin` to `PATH`, which is the list of folders where the terminal looks for commands."
-
-#: src/ch02-primeiros-passos.md
-msgid "É por causa do terceiro passo que você precisou fechar e abrir o terminal: um terminal já aberto continua com o `PATH` antigo."
-msgstr "It's because of the third step that you needed to close and open the terminal: an already open terminal continues with the old `PATH`."
 
 #: src/ch02-primeiros-passos.md
 msgid "Junto com `grizzly` é instalado o comando `grz`. Os dois são o mesmo programa, e `grz` existe só para digitar menos. Este livro escreve sempre `grizzly`."
@@ -2615,3 +2611,263 @@ msgstr "how to name a file and how this name becomes the name of the module."
 #: src/ch02-primeiros-passos.md
 msgid "Até aqui o programa só sabe dizer olá. No Capítulo 3 ele vai fazer contas: você vai escrever o `hailstone`, que recebe um número e calcula uma sequência curiosa, e nele vão aparecer variáveis, tipos, decisões e repetições."
 msgstr "So far the program only knows how to say hello. In Chapter 3 he will do the math: you will write `hailstone`, which receives a number and calculates a curious sequence, and variables, types, decisions and repetitions will appear in it."
+
+#: src/SUMMARY.md src/ch03-hailstone.md
+msgid "A sequência de granizo"
+msgstr "The hail sequence"
+
+#: src/ch02-primeiros-passos.md
+msgid "O `PATH` novo só vale para os terminais abertos depois da instalação. Um terminal que já estava aberto continua com o antigo e precisa ser fechado e aberto de novo."
+msgstr "The new `PATH` is only valid for terminals opened after installation. A terminal that was already open remains the old one and needs to be closed and opened again."
+
+#: src/ch03-hailstone.md
+msgid "Nesta prática o programa começa a fazer contas. Você vai escrever o `hailstone`, que recebe um número e aplica a ele uma regra muito simples, repetidas vezes:"
+msgstr "In this practice the program starts to do the math. You will write `hailstone`, which takes a number and applies a very simple rule to it, over and over again:"
+
+#: src/ch03-hailstone.md
+msgid "se o número é par, divide por 2;"
+msgstr "if the number is even, divide by 2;"
+
+#: src/ch03-hailstone.md
+msgid "se é ímpar, multiplica por 3 e soma 1."
+msgstr "if it is odd, multiply by 3 and add 1."
+
+#: src/ch03-hailstone.md
+msgid "O programa para quando chega em 1. Começando em 6, por exemplo, a sequência é 3, 10, 5, 16, 8, 4, 2, 1."
+msgstr "The program stops when it reaches 1. Starting at 6, for example, the sequence is 3, 10, 5, 16, 8, 4, 2, 1."
+
+#: src/ch03-hailstone.md
+msgid "Essa é a sequência de Collatz. Os números sobem e descem sem padrão aparente antes de cair, como uma pedra de granizo dentro de uma nuvem, e daí vem o nome em inglês, _hailstone_. Até hoje ninguém conseguiu provar que ela sempre chega em 1, embora chegue para todo número já testado."
+msgstr "This is the Collatz sequence. The numbers rise and fall with no apparent pattern before falling, like a hailstone within a cloud, hence the English name, _hailstone_. To date, no one has been able to prove that it always reaches 1, although it reaches every number ever tested."
+
+#: src/ch03-hailstone.md
+msgid "Como na prática anterior, digite, rode e observe. O Capítulo 4 explica cada peça."
+msgstr "As in the previous practice, type, run and observe. Chapter 4 explains each part."
+
+#: src/ch03-hailstone.md
+msgid "Um passo da regra"
+msgstr "One step from the rule"
+
+#: src/ch03-hailstone.md
+msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
+msgstr "Create the file `hailstone.grz` in your practices folder and start with a single rule step:"
+
+#: src/ch03-hailstone.md
+msgid "\"{}\""
+msgstr "\"{}\""
+
+#: src/ch03-hailstone.md
+msgid "Rode:"
+msgstr "Rotate:"
+
+#: src/ch03-hailstone.md
+msgid "Seis é par, e a metade de seis é três. Troque o `6` por `7`, rode de novo e a resposta passa a ser 22."
+msgstr "Six is ​​even, and half of six is ​​three. Replace the `6` with `7`, run it again and the answer becomes 22."
+
+#: src/ch03-hailstone.md
+msgid "Há quatro novidades aqui, e por enquanto basta uma frase para cada:"
+msgstr "There are four new features here, and for now one sentence for each is enough:"
+
+#: src/ch03-hailstone.md
+msgid "`u8 n = 6;` cria uma **variável** chamada `n`, que guarda um número, e põe nela o valor 6."
+msgstr "`u8 n = 6;` creates a **variable** called `n`, which stores a number, and puts the value 6 in it."
+
+#: src/ch03-hailstone.md
+msgid "`n % 2` é o resto da divisão de `n` por 2. Quando o resto é zero, o número é par."
+msgstr "`n % 2` is the remainder of dividing `n` by 2. When the remainder is zero, the number is even."
+
+#: src/ch03-hailstone.md
+msgid "`if` e `else` escolhem um de dois caminhos."
+msgstr "`if` and `else` choose one of two paths."
+
+#: src/ch03-hailstone.md
+msgid "Em `io.println(\"{}\", n)`, o `{}` marca o lugar onde o valor de `n` é escrito."
+msgstr "In `io.println(\"{}\", n)`, the `{}` marks the place where the value of `n` is written."
+
+#: src/ch03-hailstone.md
+msgid "Repetindo até chegar em 1"
+msgstr "Repeating until you reach 1"
+
+#: src/ch03-hailstone.md
+msgid "Um passo só não é uma sequência. Envolva a regra num `while`, que repete o bloco enquanto a condição for verdadeira:"
+msgstr "A single step is not a sequence. Wrap the rule num `while`, which repeats the block as long as the condition is true:"
+
+#: src/ch03-hailstone.md
+msgid "O `!=` quer dizer \"diferente de\". O programa repete a regra enquanto `n` for diferente de 1, e escreve o número a cada volta."
+msgstr "The `!=` means \"different from\". The program repeats the rule as long as `n` is different from 1, and writes the number each time."
+
+#: src/ch03-hailstone.md
+msgid "O número que não coube"
+msgstr "The number that didn't fit"
+
+#: src/ch03-hailstone.md
+msgid "Agora troque o número inicial por 27, que tem uma sequência famosa por ser longa:"
+msgstr "Now change the initial number to 27, which has a famously long sequence:"
+
+#: src/ch03-hailstone.md
+msgid "O programa compilou, começou a rodar e parou no meio com uma mensagem. Isso é um **trap**: o programa detectou, enquanto rodava, que ia fazer algo errado, e parou antes de fazer."
+msgstr "The program compiled, started running and stopped in the middle with a message. This is a **trap**: the program detected, while running, that it was going to do something wrong, and stopped before doing it."
+
+#: src/ch03-hailstone.md
+msgid "A mensagem diz o que houve e onde. Um _overflow_ é uma conta cujo resultado não cabe no lugar reservado para ele, e a linha 9 é `n = 3 * n + 1;`. O último número escrito foi 107. O próximo seria 3 × 107 + 1 = 322."
+msgstr "The message says what happened and where. An _overflow_ is an account whose result does not fit in the place reserved for it, and line 9 is `n = 3 * n + 1;`. The last number written was 107. The next would be 3 × 107 + 1 = 322."
+
+#: src/ch03-hailstone.md
+msgid "O problema está no `u8`. Esse é o **tipo** da variável, e ele diz quanto espaço ela ocupa: 8 bits, o suficiente para os números de 0 a 255. O 322 não cabe."
+msgstr "The problem is with `u8`. This is the **type** of the variable, and it tells you how much space it takes up: 8 bits, enough for numbers from 0 to 255. 322 doesn't fit."
+
+#: src/ch03-hailstone.md
+msgid "Vale parar um instante aqui, porque este é um dos comportamentos que definem Grizzly. Em C, a mesma conta daria 66, que são os 8 bits que sobram de 322, e o programa seguiria em frente com um número errado, sem aviso nenhum. Em Grizzly, uma conta que estoura o tipo nunca produz um resultado errado em silêncio. O programa para e aponta a linha."
+msgstr "It's worth stopping for a moment here, because this is one of the behaviors that define Grizzly. In C, the same calculation would give 66, which are the 8 bits left over from 322, and the program would move on with the wrong number, without any warning. In Grizzly, an account that overflows type never produces a silently wrong result. The program stops and points to the line."
+
+#: src/ch03-hailstone.md
+msgid "A correção é dar mais espaço à variável. Troque `u8` por `u32`, que tem 32 bits e guarda números até pouco mais de 4 bilhões:"
+msgstr "The fix is ​​to give the variable more space. Replace `u8` with `u32`, which has 32 bits and stores numbers up to just over 4 billion:"
+
+#: src/ch03-hailstone.md
+msgid "Rode de novo. Agora a sequência vai até o fim: sobe até 9232 antes de cair, e chega em 1 depois de 111 passos."
+msgstr "Rotate again. Now the sequence goes to the end: it goes up to 9232 before falling, and reaches 1 after 111 steps."
+
+#: src/ch03-hailstone.md
+msgid "Contando os passos"
+msgstr "Counting the steps"
+
+#: src/ch03-hailstone.md
+msgid "Cento e onze linhas são muitas para contar com o dedo. Faça o programa contar, com uma segunda variável:"
+msgstr "One hundred and eleven lines are too many to count with your finger. Make the program count, with a second variable:"
+
+#: src/ch03-hailstone.md
+msgid "\"Chegou a 1 em {} passos.\""
+msgstr "\"Chegou a 1 em {} passos.\""
+
+#: src/ch03-hailstone.md
+msgid "A instrução `steps += 1;` soma 1 ao que já estava em `steps`. A última linha da saída passa a ser:"
+msgstr "The instruction `steps += 1;` adds 1 to what was already in `steps`. The last line of the output becomes:"
+
+#: src/ch03-hailstone.md
+msgid "Perguntando o número"
+msgstr "Asking the number"
+
+#: src/ch03-hailstone.md
+msgid "Mudar o programa a cada número novo cansa. Peça o número a quem está usando o programa:"
+msgstr "Changing the program with each new number is tiring. Ask whoever is using the program for the number:"
+
+#: src/ch03-hailstone.md
+msgid "\"Digite um número: \""
+msgstr "\"Digite um número: \""
+
+#: src/ch03-hailstone.md
+msgid "A função `io.ask_u32` escreve a pergunta, espera a pessoa digitar e devolve o número digitado. Se a pessoa digitar algo que não é um número, ela pergunta de novo."
+msgstr "The function `io.ask_u32` writes the question, waits for the person to type and returns the number entered. If the person types something that isn't a number, it asks again."
+
+#: src/ch03-hailstone.md
+msgid "Experimente outros números. Depois experimente o zero:"
+msgstr "Try other numbers. Then try scratch:"
+
+#: src/ch03-hailstone.md
+msgid "O programa não para mais. Zero é par, a metade de zero é zero, e a condição `n != 1` continua verdadeira para sempre. Aperte `Ctrl+C` para interromper."
+msgstr "The program doesn't stop anymore. Zero is even, half of zero is zero, and the condition `n != 1` remains true forever. Press `Ctrl+C` to interrupt."
+
+#: src/ch03-hailstone.md
+msgid "Repare que desta vez o compilador não reclamou e não houve trap. O programa faz exatamente o que você escreveu; o que você escreveu é que não era o que queria. Esse tipo de erro é seu para resolver. Recuse o zero antes de começar:"
+msgstr "Notice that this time the compiler didn't complain and there was no trap. The program does exactly what you wrote; What you wrote was not what you wanted. This type of error is yours to resolve. Refuse zero before starting:"
+
+#: src/ch03-hailstone.md
+msgid "\"O zero não vale: a sequência nunca sairia dele.\""
+msgstr "\"O zero não vale: a sequência nunca sairia dele.\""
+
+#: src/ch03-hailstone.md
+msgid "O `==` compara dois valores, e o `return` encerra a função ali mesmo. Como a função é a `main`, o programa termina."
+msgstr "`==` compares two values, and `return` ends the function right there. As the function is `main`, the program ends."
+
+#: src/ch03-hailstone.md
+msgid "Dando nome à regra"
+msgstr "Naming the rule"
+
+#: src/ch03-hailstone.md
+msgid "A regra da sequência está misturada com o resto do programa. Ela merece uma função própria:"
+msgstr "The sequence rule is mixed in with the rest of the program. It deserves its own function:"
+
+#: src/ch03-hailstone.md
+msgid "// Calcula o termo seguinte da sequência.\n"
+msgstr "// Calculates the next term in the sequence.\n"
+
+#: src/ch03-hailstone.md
+msgid "A função `next` recebe um número e devolve o seguinte. Compare a primeira linha dela com a da `main`: no lugar de `void` está `u32`, que é o tipo do valor devolvido, e entre os parênteses está `u32 n`, o valor que ela recebe. O `return` agora leva um valor junto."
+msgstr "The function `next` takes a number and returns the next one. Compare its first line with that of `main`: in place of `void` is `u32`, which is the type of the returned value, and between the parentheses is `u32 n`, the value it receives. The `return` now takes a value with it."
+
+#: src/ch03-hailstone.md
+msgid "A linha que começa com `//` é um **comentário**. O compilador a ignora; ela está ali para quem lê."
+msgstr "The line starting with `//` is a **comment**. The compiler ignores it; it is there for those who read it."
+
+#: src/ch03-hailstone.md
+msgid "O programa faz o mesmo que antes, mas o laço da `main` ficou mais fácil de ler: calcula o próximo, conta um passo, escreve."
+msgstr "The program does the same as before, but the `main` loop is easier to read: calculates the next step, counts a step, writes."
+
+#: src/ch03-hailstone.md
+msgid "Uma tabela"
+msgstr "A table"
+
+#: src/ch03-hailstone.md
+msgid "Para fechar, uma variação. Em vez de mostrar a sequência de um número, mostre quantos passos leva cada número de 1 a 10. Guarde o programa anterior e troque a `main` por estas duas funções:"
+msgstr "To close, a variation. Instead of showing the sequence of a number, show how many steps each number from 1 to 10 takes. Save the previous program and replace the `main` with these two functions:"
+
+#: src/ch03-hailstone.md
+msgid "// Conta quantos passos a sequência leva para ir de `start` até 1.\n"
+msgstr "// Counts how many steps the sequence takes to go from `start` to 1.\n"
+
+#: src/ch03-hailstone.md
+msgid "\"{} leva {} passos\""
+msgstr "\"{} leva {} passos\""
+
+#: src/ch03-hailstone.md
+msgid "O `for` repete o bloco uma vez para cada número de uma faixa, e `i` é o número da vez. A faixa `1..LAST + 1` começa em 1 e vai até 11, sem incluir o 11. A palavra `const` cria um valor com nome que não muda depois de criado."
+msgstr "The `for` repeats the block once for each number in a track, and `i` is the number of the turn. The range `1..LAST + 1` starts at 1 and goes up to 11, not including 11. The word `const` creates a value with a name that does not change after it is created."
+
+#: src/ch03-hailstone.md
+msgid "Mude `LAST` para 30 e procure o 27 na tabela."
+msgstr "Change `LAST` to 30 and look for 27 in the table."
+
+#: src/ch03-hailstone.md
+msgid "Para experimentar"
+msgstr "To try"
+
+#: src/ch03-hailstone.md
+msgid "Volte à versão que pergunta o número e digite 159487. O que acontece, e em que linha? Que troca resolve?"
+msgstr "Go back to the version that asks for the number and enter 159487. What happens, and on what line? What swap solves it?"
+
+#: src/ch03-hailstone.md
+msgid "Faça o programa mostrar também o maior número que a sequência atingiu. Você vai precisar de mais uma variável e de mais um `if`."
+msgstr "Make the program also show the highest number that the sequence reached. You will need one more variable and one more `if`."
+
+#: src/ch03-hailstone.md
+msgid "Na tabela, troque `1..LAST + 1` por `1..LAST`. Qual linha some?"
+msgstr "In the table, replace `1..LAST + 1` with `1..LAST`. Which line disappears?"
+
+#: src/ch03-hailstone.md
+msgid "guardou números em variáveis e mudou o valor delas;"
+msgstr "stored numbers in variables and changed their value;"
+
+#: src/ch03-hailstone.md
+msgid "escolheu o tipo de uma variável e viu o que acontece quando o número não cabe nele;"
+msgstr "chose the type of a variable and saw what happens when the number doesn't fit into it;"
+
+#: src/ch03-hailstone.md
+msgid "tomou decisões com `if` e `else`, e repetiu com `while` e `for`;"
+msgstr "made decisions with `if` and `else`, and repeated with `while` and `for`;"
+
+#: src/ch03-hailstone.md
+msgid "escreveu funções que recebem e devolvem valores;"
+msgstr "wrote functions that receive and return values;"
+
+#: src/ch03-hailstone.md
+msgid "leu um número do teclado e escreveu números na tela;"
+msgstr "read a number from the keyboard and wrote numbers on the screen;"
+
+#: src/ch03-hailstone.md
+msgid "conheceu o trap, que para o programa em vez de deixá-lo seguir com um valor errado."
+msgstr "met trap, which stops the program instead of letting it continue with the wrong value."
+
+#: src/ch03-hailstone.md
+msgid "O Capítulo 4 retoma cada um desses itens: que tipos existem, o que pode e o que não pode mudar, como as funções trocam valores e todas as formas de decidir e de repetir."
+msgstr "Chapter 4 reviews each of these items: what types exist, what can and cannot change, how functions exchange values ​​and all the ways of deciding and repeating."

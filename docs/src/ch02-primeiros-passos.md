@@ -12,7 +12,7 @@ O comando de instalação do Capítulo 1 baixa um script e o executa. O script f
 2. Coloca nela, em `.grizzly/bin`, o programa `grizzly`, que é o compilador e todas as ferramentas num só comando.
 3. Acrescenta `.grizzly/bin` ao `PATH`, que é a lista de pastas onde o terminal procura os comandos.
 
-É por causa do terceiro passo que você precisou fechar e abrir o terminal: um terminal já aberto continua com o `PATH` antigo.
+O `PATH` novo só vale para os terminais abertos depois da instalação. Um terminal que já estava aberto continua com o antigo e precisa ser fechado e aberto de novo.
 
 Junto com `grizzly` é instalado o comando `grz`. Os dois são o mesmo programa, e `grz` existe só para digitar menos. Este livro escreve sempre `grizzly`.
 
