@@ -3233,10 +3233,6 @@ msgid "No sentido contrário, do maior para o menor, a conversão pode perder in
 msgstr "En sentido contrario, de mayor a menor, la conversión puede perder información y, por tanto, nunca es automática."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Você escolhe o que fazer, e há duas respostas possíveis:"
-msgstr "Tú eliges qué hacer y hay dos posibles respuestas:"
-
-#: src/ch04-conceitos-comuns.md
 msgid "Misturar um tipo com sinal e um sem sinal também não é automático, porque nenhum dos dois guarda todos os valores do outro."
 msgstr "Mezclar un tipo con y sin signo tampoco es automático, porque ninguno almacena todos los valores del otro."
 
@@ -3535,3 +3531,7 @@ msgstr "Hay las mismas tres opciones que las cuentas, con las mismas palabras. `
 #: src/ch04-conceitos-comuns.md
 msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`."
 msgstr "Una cuenta que no se ajusta al tipo es trap, a menos que solicites otro comportamiento con `wrap` o `sat`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Você escolhe o que fazer, e há três respostas possíveis:"
+msgstr "Tú eliges qué hacer y hay tres posibles respuestas:"

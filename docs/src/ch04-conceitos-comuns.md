@@ -267,7 +267,7 @@ error[E0202]: cannot convert `u32` to `u8` implicitly
  --> exemplo.grz:3:16
 ```
 
-Você escolhe o que fazer, e há duas respostas possíveis:
+Você escolhe o que fazer, e há três respostas possíveis:
 
 ```c
 u8 checked = u8(wide);
