@@ -5865,10 +5865,6 @@ msgid "Linhas que começam com `#` costumam ser comentários em arquivos de conf
 msgstr "Las líneas que comienzan con `#` suelen ser comentarios en los archivos de configuración. Haz que `apply_line` los ignore. ¿Es esto un error o un éxito?"
 
 #: src/ch11-config-reader.md
-msgid "Escreva `u32 parse_or(str text, u32 fallback)`, que devolve o número lido ou, em caso de erro, o valor de `fallback`. O `else` do Capítulo 10 também funciona aqui."
-msgstr "Escribe `u32 parse_or(str text, u32 fallback)`, que devuelve el número leído o, en caso de error, el valor de `fallback`. El `else` del Capítulo 10 también funciona aquí."
-
-#: src/ch11-config-reader.md
 msgid "declarou os erros do programa como um `enum`, um deles com dados;"
 msgstr "declaró los errores del programa como un `enum`, uno de ellos con datos;"
 
@@ -6133,10 +6129,6 @@ msgid "`void!E` é o tipo de uma função que não devolve valor, mas pode falha
 msgstr "`void!E` es el tipo de función que no devuelve un valor, pero puede fallar."
 
 #: src/ch12-erros.md
-msgid "Um `T!E` não é um `T`. Para chegar ao valor é preciso decidir o que fazer com o erro, e há quatro maneiras."
-msgstr "Un `T!E` no es un `T`. Para llegar al valor es necesario decidir qué hacer con el error, y hay cuatro formas."
-
-#: src/ch12-erros.md
 msgid "`try`: passar adiante"
 msgstr "`try`: pasar"
 
@@ -6151,14 +6143,6 @@ msgstr "`try` solo es válido en una función que también devuelve un error:"
 #: src/ch12-erros.md
 msgid "\"9600\""
 msgstr "\"9600\""
-
-#: src/ch12-erros.md
-msgid "`else`: um valor no lugar"
-msgstr "`else`: un valor en su lugar"
-
-#: src/ch12-erros.md
-msgid "Se deu erro, o valor depois do `else` é usado. É a mesma forma dos opcionais, e também aceita um bloco, que precisa sair dali:"
-msgstr "Si hubo un error, se utiliza el valor después de `else`. Es la misma forma que los opcionales, y también acepta un bloque, que debe salir de allí:"
 
 #: src/ch12-erros.md
 msgid "\"velocidade inválida\""
@@ -6181,20 +6165,12 @@ msgid "O segundo exemplo mostra que um padrão pode ir fundo: `err ConfigError.T
 msgstr "El segundo ejemplo muestra que un patrón puede ser profundo: `err ConfigError.TooBig` solo coincide con este error específico."
 
 #: src/ch12-erros.md
-msgid "`else` com `panic`: isto não falha"
-msgstr "`else` con `panic`: esto no falla"
-
-#: src/ch12-erros.md
 msgid "Às vezes você sabe que a chamada não tem como falhar, embora o tipo diga que pode:"
 msgstr "A veces sabes que la llamada no puede fallar, aunque el tipo diga que sí:"
 
 #: src/ch12-erros.md
 msgid "\"the built-in limit is not a number\""
 msgstr "\"the built-in limit is not a number\""
-
-#: src/ch12-erros.md
-msgid "O texto está escrito no programa, e se ele não for um número o defeito é do programa. A combinação de `else` com `panic` diz isso com todas as letras. Ela é melhor do que inventar um valor para um caso que não existe."
-msgstr "El texto está escrito en el programa, y ​​si no es un número, el programa está defectuoso. La combinación de `else` con `panic` dice esto en letras completas. Es mejor que inventar un valor para un caso que no existe."
 
 #: src/ch12-erros.md
 msgid "Erros de tipos diferentes"
@@ -6215,10 +6191,6 @@ msgstr "// ...\n"
 #: src/ch12-erros.md
 msgid "`fs.open` devolve um `fs.File!fs.Error`, e `load` devolve um `ConfigError`. O `try` faz a conversão sozinho: quando o tipo de erro da função tem exatamente uma variante que carrega o erro recebido, ele embrulha um no outro. Quem recebe um `ConfigError.File(cause)` sabe que a falha foi no arquivo, e ainda tem a causa original à mão."
 msgstr "`fs.open` devuelve un `fs.File!fs.Error` y `load` devuelve un `ConfigError`. `try` realiza la conversión en sí: cuando el tipo de error de la función tiene exactamente una variante que lleva el error recibido, envuelve una en la otra. Cualquiera que reciba un `ConfigError.File(cause)` sabe que el error estaba en el archivo y aún tiene a mano la causa original."
-
-#: src/ch12-erros.md
-msgid "Quando não há uma variante assim, o `try` não compila, e você converte à mão com `else` ou `switch`."
-msgstr "Cuando no existe tal variante, `try` no se compila y se convierte manualmente con `else` o `switch`."
 
 #: src/ch12-erros.md
 msgid "Erros que chegam à `main`"
@@ -6349,10 +6321,6 @@ msgid "`T!E` é um valor ou um erro. O tipo do erro é declarado por você."
 msgstr "`T!E` es un valor o un error. El tipo de error lo declara usted."
 
 #: src/ch12-erros.md
-msgid "Sai-se de um `T!E` com `try`, com `else`, ou examinando com `is` e `switch`."
-msgstr "Puedes dejar un `T!E` con `try`, con `else`, o examinando con `is` y `switch`."
-
-#: src/ch12-erros.md
 msgid "`try` converte o erro quando o tipo de fora tem uma variante que carrega o de dentro."
 msgstr "`try` convierte el error cuando el tipo exterior tiene una variante que lleva el interior."
 
@@ -6367,3 +6335,39 @@ msgstr "No hay excepciones. Cada salida de una función aparece escrita."
 #: src/ch12-erros.md
 msgid "Os programas das últimas práticas cresceram. O `config-reader` já mistura, num arquivo só, a leitura de números, os erros, a configuração e a conversa com a pessoa. No Capítulo 13 você vai retomar o `command-parser` e dividi-lo em módulos."
 msgstr "Los últimos programas de práctica han crecido. `config-reader` ya mezcla, en un solo archivo, la lectura de números, los errores, la configuración y la conversación con la persona. En el Capítulo 13 volverá a `command-parser` y lo dividirá en módulos."
+
+#: src/ch11-config-reader.md
+msgid "Escreva `u32 parse_or(str text, u32 fallback)`, que devolve o número lido ou, em caso de erro, o valor de `fallback`. Um `try` pode ser seguido de `else`, como um opcional."
+msgstr "Escribe `u32 parse_or(str text, u32 fallback)`, que devuelve el número leído o, en caso de error, el valor de `fallback`. Un `try` puede ir seguido de `else`, como opción."
+
+#: src/ch12-erros.md
+msgid "Um `T!E` não é um `T`. Para chegar ao valor é preciso decidir o que fazer com o erro, e há quatro maneiras. Três delas começam com a palavra `try`, que marca no texto todo lugar em que um erro pode aparecer."
+msgstr "Un `T!E` no es un `T`. Para llegar al valor es necesario decidir qué hacer con el error, y hay cuatro formas. Tres de ellos comienzan con la palabra `try`, que marca cada lugar del texto donde puede aparecer un error."
+
+#: src/ch12-erros.md
+msgid "`try` com `else`: um valor no lugar"
+msgstr "`try` con `else`: un valor en su lugar"
+
+#: src/ch12-erros.md
+msgid "Leia como uma frase: tente ler o número, senão use 9600. Se deu erro, o erro para ali e o valor depois do `else` é usado. O `try` sozinho passa o erro adiante, e o `try` com `else` resolve o erro no lugar."
+msgstr "Léalo como una oración: intente leer el número; de lo contrario, use 9600. Si hubo un error, el error se detiene allí y se usa el valor después de `else`. `try` solo transmite el error y `try` con `else` resuelve el error."
+
+#: src/ch12-erros.md
+msgid "O `else` é o mesmo dos opcionais, com uma diferença na escrita: num opcional não há erro, e por isso não há `try`. Como lá, ele também aceita um bloco, que precisa sair dali:"
+msgstr "El `else` es igual que los opcionales, con una diferencia en la escritura: en un opcional no hay error, y por tanto no hay `try`. Al igual que allí, también acepta un bloque, que debe partir de ahí:"
+
+#: src/ch12-erros.md
+msgid "`try` com `else` e `panic`: isto não falha"
+msgstr "`try` con `else` y `panic`: esto no falla"
+
+#: src/ch12-erros.md
+msgid "O texto está escrito no programa, e se ele não for um número o defeito é do programa. A combinação de `try`, `else` e `panic` diz isso com todas as letras. Ela é melhor do que inventar um valor para um caso que não existe."
+msgstr "El texto está escrito en el programa, y ​​si no es un número, el programa está defectuoso. La combinación de `try`, `else` y `panic` lo dice en letras completas. Es mejor que inventar un valor para un caso que no existe."
+
+#: src/ch12-erros.md
+msgid "Quando não há uma variante assim, o `try` não compila, e você converte à mão com `try ... else` ou `switch`."
+msgstr "Cuando no existe tal variante, `try` no se compila y se convierte manualmente con `try ... else` o `switch`."
+
+#: src/ch12-erros.md
+msgid "Sai-se de um `T!E` com `try`, que passa o erro adiante, com `try ... else`, que o resolve no lugar, ou examinando com `is` e `switch`."
+msgstr "Puedes dejar un `T!E` con `try`, que pasa el error hacia adelante, con `try ... else`, que en su lugar lo resuelve, o examinándolo con `is` y `switch`."

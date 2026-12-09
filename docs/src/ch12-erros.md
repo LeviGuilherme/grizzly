@@ -96,7 +96,7 @@ O tipo do erro é declarado por você, quase sempre como um `enum`, com uma vari
 
 `void!E` é o tipo de uma função que não devolve valor, mas pode falhar.
 
-Um `T!E` não é um `T`. Para chegar ao valor é preciso decidir o que fazer com o erro, e há quatro maneiras.
+Um `T!E` não é um `T`. Para chegar ao valor é preciso decidir o que fazer com o erro, e há quatro maneiras. Três delas começam com a palavra `try`, que marca no texto todo lugar em que um erro pode aparecer.
 
 ### `try`: passar adiante
 
@@ -121,16 +121,18 @@ error[E0605]: `try` needs a function that returns `ConfigError`, and `main` retu
  --> exemplo.grz:2:16
 ```
 
-### `else`: um valor no lugar
+### `try` com `else`: um valor no lugar
 
 ```c
-u32 baud = parse_number(value) else 9600;
+u32 baud = try parse_number(value) else 9600;
 ```
 
-Se deu erro, o valor depois do `else` é usado. É a mesma forma dos opcionais, e também aceita um bloco, que precisa sair dali:
+Leia como uma frase: tente ler o número, senão use 9600. Se deu erro, o erro para ali e o valor depois do `else` é usado. O `try` sozinho passa o erro adiante, e o `try` com `else` resolve o erro no lugar.
+
+O `else` é o mesmo dos opcionais, com uma diferença na escrita: num opcional não há erro, e por isso não há `try`. Como lá, ele também aceita um bloco, que precisa sair dali:
 
 ```c
-u32 baud = parse_number(value) else {
+u32 baud = try parse_number(value) else {
     io.println("velocidade inválida");
     return;
 }
@@ -156,17 +158,17 @@ switch (parse_number(value)) {
 
 O segundo exemplo mostra que um padrão pode ir fundo: `err ConfigError.TooBig` só corresponde a esse erro específico.
 
-### `else` com `panic`: isto não falha
+### `try` com `else` e `panic`: isto não falha
 
 Às vezes você sabe que a chamada não tem como falhar, embora o tipo diga que pode:
 
 ```c
-u32 limit = parse_number("115200") else {
+u32 limit = try parse_number("115200") else {
     panic("the built-in limit is not a number");
 }
 ```
 
-O texto está escrito no programa, e se ele não for um número o defeito é do programa. A combinação de `else` com `panic` diz isso com todas as letras. Ela é melhor do que inventar um valor para um caso que não existe.
+O texto está escrito no programa, e se ele não for um número o defeito é do programa. A combinação de `try`, `else` e `panic` diz isso com todas as letras. Ela é melhor do que inventar um valor para um caso que não existe.
 
 ## Erros de tipos diferentes
 
@@ -189,7 +191,7 @@ void!ConfigError load(ref Settings settings, str path) {
 
 `fs.open` devolve um `fs.File!fs.Error`, e `load` devolve um `ConfigError`. O `try` faz a conversão sozinho: quando o tipo de erro da função tem exatamente uma variante que carrega o erro recebido, ele embrulha um no outro. Quem recebe um `ConfigError.File(cause)` sabe que a falha foi no arquivo, e ainda tem a causa original à mão.
 
-Quando não há uma variante assim, o `try` não compila, e você converte à mão com `else` ou `switch`.
+Quando não há uma variante assim, o `try` não compila, e você converte à mão com `try ... else` ou `switch`.
 
 ## Erros que chegam à `main`
 
@@ -267,7 +269,7 @@ No C gerado, um `T!E` é uma struct pequena, com uma etiqueta e o valor ou o err
 - Um trap para o programa no ponto do defeito, informa o tipo e o lugar, e não pode ser capturado. O tratador de trap é uma função que o programa pode definir.
 - `panic` provoca um trap para um defeito que só o programa sabe reconhecer.
 - `T!E` é um valor ou um erro. O tipo do erro é declarado por você.
-- Sai-se de um `T!E` com `try`, com `else`, ou examinando com `is` e `switch`.
+- Sai-se de um `T!E` com `try`, que passa o erro adiante, com `try ... else`, que o resolve no lugar, ou examinando com `is` e `switch`.
 - `try` converte o erro quando o tipo de fora tem uma variante que carrega o de dentro.
 - `defer` agenda um comando para o fim do bloco, por qualquer saída.
 - Não há exceções. Toda saída de uma função aparece escrita.

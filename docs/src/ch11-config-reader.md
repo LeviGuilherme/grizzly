@@ -302,7 +302,7 @@ Tire o `try` da linha do `baud`:
 ```console
 error[E0604]: `parse_number` may return a `ConfigError`, and it is not handled here
  --> config-reader.grz:57:38
-  note: use `try` to pass the error on, or handle it with `is ok`, `switch` or `else`
+  note: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`
 ```
 
 Um `u32!ConfigError` não é um `u32`, e não pode ser guardado num campo `u32`. Do mesmo modo, chamar `apply_line(&settings, line);` sem olhar o resultado é o erro `E0210` do Capítulo 7, o da resposta ignorada. Não existe um jeito de um erro se perder por distração.
@@ -313,7 +313,7 @@ Um `u32!ConfigError` não é um `u32`, e não pode ser guardado num campo `u32`.
 - Faça o programa aceitar espaços em volta do sinal de igual, como em `baud = 9600`.
 - Linhas que começam com `#` costumam ser comentários em arquivos de configuração. Faça `apply_line` ignorá-las. Isso é um erro ou um sucesso?
 - Mude o campo `bits` de `Settings` para `u8`. O compilador vai recusar a atribuição em `apply_line`. Qual das conversões do Capítulo 4 é a certa ali, e por quê?
-- Escreva `u32 parse_or(str text, u32 fallback)`, que devolve o número lido ou, em caso de erro, o valor de `fallback`. O `else` do Capítulo 10 também funciona aqui.
+- Escreva `u32 parse_or(str text, u32 fallback)`, que devolve o número lido ou, em caso de erro, o valor de `fallback`. Um `try` pode ser seguido de `else`, como um opcional.
 
 ## O que você fez
 
