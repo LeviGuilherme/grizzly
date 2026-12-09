@@ -17,6 +17,7 @@
 - [Dividindo o programa em módulos](ch13-modulos-pratica.md)
 - [Pacotes e módulos](ch14-modulos.md)
 - [Um controle de estoque](ch15-inventory.md)
+- [Coleções e alocadores](ch16-colecoes.md)
 
 ---
 

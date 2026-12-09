@@ -1240,7 +1240,7 @@ msgstr "Contra C"
 msgid "Critério"
 msgstr "Criterio"
 
-#: src/ch12-erros.md src/comparacao.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/comparacao.md
 msgid "Situação"
 msgstr "Situación"
 
@@ -1872,7 +1872,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -2436,7 +2436,7 @@ msgstr "El comando `grizzly`"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Todo lo que haces con el lenguaje pasa por un solo comando. Estos son los subcomandos que ya puedes usar:"
 
-#: src/ch02-primeiros-passos.md src/ch15-inventory.md
+#: src/ch02-primeiros-passos.md src/ch15-inventory.md src/ch16-colecoes.md
 msgid "O que faz"
 msgstr "Que hace"
 
@@ -2548,7 +2548,7 @@ msgstr "**El orden.** Dentro del archivo, las declaraciones pueden venir en cual
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Cualquiera que venga de C esperaría un error aquí, porque `greet` se usa antes de ser declarado. En Grizzly el compilador lee el archivo completo antes de verificar cualquier función y, por lo tanto, no hay prototipos ni declaraciones tempranas. El archivo se organiza en un orden que facilite su lectura, normalmente con `main` al principio."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md
 msgid "Resumo"
 msgstr "Resumen"
 
@@ -3548,7 +3548,7 @@ msgstr "Comience con una frase fija:"
 msgid "\"o rato roeu a roupa do rei de roma\""
 msgstr "\"o rato roeu a roupa do rei de roma\""
 
-#: src/ch05-word-count.md
+#: src/ch05-word-count.md src/ch16-colecoes.md
 msgid "\"{} palavras\""
 msgstr "\"{} palavras\""
 
@@ -3784,7 +3784,7 @@ msgstr "Sí, y vuelve a preguntar si no es válido."
 msgid "Não, devolve a linha como veio"
 msgstr "No, devuelve la línea como vino."
 
-#: src/ch05-word-count.md
+#: src/ch05-word-count.md src/ch16-colecoes.md
 msgid "Devolve"
 msgstr "Devolver"
 
@@ -4112,7 +4112,7 @@ msgstr "Las posiciones de un slice se verifican como las de una matriz. Un rango
 msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
 msgstr "Una función que toma un slice acepta una matriz completa, un fragmento de una matriz u otro slice. Por eso `keep(&best, word)` trabajó con un `u8[32]`: el array pasó a ser un slice que cubre todos sus elementos."
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md
 msgid "`str`"
 msgstr "`str`"
 
@@ -5140,7 +5140,7 @@ msgstr "\"status\""
 msgid "Um opcional não pode ser usado como se fosse o valor. Antes é preciso perguntar se há um valor ali, e a pergunta se escreve com `is some`. Troque a `main`:"
 msgstr "No se puede utilizar un opcional como si fuera el valor. Primero debe preguntar si hay un valor allí y la pregunta se escribe con `is some`. Cambie el `main`:"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md src/ch16-colecoes.md
 msgid "\"> \""
 msgstr "\"> \""
 
@@ -6240,7 +6240,7 @@ msgstr "¿Opcional, error o trap?"
 msgid "Pode não haver valor, e não há o que explicar"
 msgstr "Puede que no haya valor y no haya nada que explicar."
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ch16-colecoes.md
 msgid "`T?`"
 msgstr "`T?`"
 
@@ -6592,7 +6592,7 @@ msgstr "`import`"
 msgid "Um `import` fica no começo do arquivo e torna disponível um nome de outro lugar. O caminho usa pontos no lugar das barras."
 msgstr "Un `import` está al principio del archivo y hace que un nombre esté disponible desde otro lugar. La ruta utiliza puntos en lugar de barras."
 
-#: src/ch14-modulos.md src/ch15-inventory.md
+#: src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md
 msgid "Escrita"
 msgstr "Escribiendo"
 
@@ -6862,7 +6862,7 @@ msgstr "La biblioteca estándar"
 msgid "A biblioteca padrão é um pacote como os outros, com o nome `std`, que acompanha a linguagem e não precisa ser declarado. Você já usou três módulos dela:"
 msgstr "La biblioteca estándar es un paquete como los demás, llamado `std`, que viene con el lenguaje y no necesita ser declarado. Ya has utilizado tres de sus módulos:"
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ch16-colecoes.md
 msgid "Módulo"
 msgstr "Módulo"
 
@@ -7074,7 +7074,7 @@ msgstr "\"item: \""
 msgid "\"quantidade: \""
 msgstr "\"quantidade: \""
 
-#: src/ch15-inventory.md
+#: src/ch15-inventory.md src/ch16-colecoes.md
 msgid "\"{}: {}\""
 msgstr "\"{}: {}\""
 
@@ -7297,3 +7297,795 @@ msgstr "salió a la palestra, para textos y listas sin capacidad fija, que no pu
 #: src/ch15-inventory.md
 msgid "O Capítulo 16 explica o que há por trás: como a lista e o texto são feitos, o que é um alocador, que outras coleções existem, e como escolher entre a capacidade fixa e a arena."
 msgstr "El capítulo 16 explica lo que hay en segundo plano: cómo se crean la lista y el texto, qué es un asignador, qué otras colecciones existen y cómo elegir entre capacidad fija y arena."
+
+#: src/SUMMARY.md src/ch16-colecoes.md
+msgid "Coleções e alocadores"
+msgstr "Colecciones y asignadores"
+
+#: src/ch16-colecoes.md
+msgid "No Capítulo 15 você guardou um estoque numa `List` e o nome de cada item num `Text`, e os dois foram declarados como um array. Este capítulo apresenta as coleções da biblioteca padrão, mostra o que há dentro delas, e explica de onde vem a memória quando a capacidade fixa não serve."
+msgstr "En el Capítulo 15 almacenó una acción en `List` y el nombre de cada artículo en `Text`, y los dos se declararon como una matriz. Este capítulo presenta las colecciones de biblioteca estándar, muestra lo que contienen y explica de dónde viene la memoria cuando la capacidad fija no cabe."
+
+#: src/ch16-colecoes.md
+msgid "Uma **coleção** é um tipo que guarda uma quantidade variável de valores. As três mais usadas são:"
+msgstr "Una **colección** es un tipo que almacena un número variable de valores. Los tres más utilizados son:"
+
+#: src/ch16-colecoes.md
+msgid "Coleção"
+msgstr "Recopilación"
+
+#: src/ch16-colecoes.md
+msgid "Guarda"
+msgstr "Guardia"
+
+#: src/ch16-colecoes.md
+msgid "`List`"
+msgstr "`List`"
+
+#: src/ch16-colecoes.md
+msgid "Valores em sequência"
+msgstr "Valores en secuencia"
+
+#: src/ch16-colecoes.md
+msgid "`std.list`"
+msgstr "`std.list`"
+
+#: src/ch16-colecoes.md
+msgid "`Text`"
+msgstr "`Text`"
+
+#: src/ch16-colecoes.md
+msgid "Letras"
+msgstr "Lírica"
+
+#: src/ch16-colecoes.md
+msgid "`std.text`"
+msgstr "`std.text`"
+
+#: src/ch16-colecoes.md
+msgid "`Map`"
+msgstr "`Map`"
+
+#: src/ch16-colecoes.md
+msgid "Valores encontrados por uma chave"
+msgstr "Valores encontrados por una clave"
+
+#: src/ch16-colecoes.md
+msgid "`std.map`"
+msgstr "`std.map`"
+
+#: src/ch16-colecoes.md
+msgid "Duas formas de cada coleção"
+msgstr "Dos formas de cada colección."
+
+#: src/ch16-colecoes.md
+msgid "Toda coleção existe em duas formas, que se usam do mesmo jeito e diferem em onde os elementos moram."
+msgstr "Cada colección existe en dos formas, que se utilizan de la misma manera y se diferencian en el lugar donde viven los elementos."
+
+#: src/ch16-colecoes.md
+msgid "Com capacidade no tipo"
+msgstr "Con capacidad en el tipo"
+
+#: src/ch16-colecoes.md
+msgid "Com alocador"
+msgstr "Con asignador"
+
+#: src/ch16-colecoes.md
+msgid "Declaração"
+msgstr "Declaración"
+
+#: src/ch16-colecoes.md
+msgid "`list.List<u32, 32> xs = {};`"
+msgstr "`list.List<u32, 32> xs = {};`"
+
+#: src/ch16-colecoes.md
+msgid "`list.List<u32> xs = list.new(arena);`"
+msgstr "`list.List<u32> xs = list.new(arena);`"
+
+#: src/ch16-colecoes.md
+msgid "Onde moram os elementos"
+msgstr "Donde viven los elementos"
+
+#: src/ch16-colecoes.md
+msgid "Dentro da própria variável"
+msgstr "Dentro de la propia variable"
+
+#: src/ch16-colecoes.md
+msgid "Em memória fornecida por um alocador"
+msgstr "En la memoria proporcionada por un asignador"
+
+#: src/ch16-colecoes.md
+msgid "Limite"
+msgstr "Límite"
+
+#: src/ch16-colecoes.md
+msgid "A capacidade escrita no tipo"
+msgstr "La capacidad escrita en el tipo."
+
+#: src/ch16-colecoes.md
+msgid "A memória do alocador"
+msgstr "La memoria del asignador."
+
+#: src/ch16-colecoes.md
+msgid "É uma referência?"
+msgstr "¿Es una referencia?"
+
+#: src/ch16-colecoes.md
+msgid "Não: é um valor comum"
+msgstr "No: es un valor común"
+
+#: src/ch16-colecoes.md
+msgid "Sim: não vive mais que o alocador"
+msgstr "Sí: no sobrevive al asignador"
+
+#: src/ch16-colecoes.md
+msgid "Memória usada"
+msgstr "Memoria utilizada"
+
+#: src/ch16-colecoes.md
+msgid "Sempre a capacidade inteira"
+msgstr "Siempre a plena capacidad"
+
+#: src/ch16-colecoes.md
+msgid "Só o necessário"
+msgstr "Solo lo necesario"
+
+#: src/ch16-colecoes.md
+msgid "A regra prática é a do Capítulo 15: comece pela capacidade no tipo. Ela não depende de nada, o tamanho aparece na declaração, e o valor pode ser devolvido, copiado e guardado em structs sem restrição. Passe para o alocador quando o limite for difícil de escolher ou quando o espaço reservado e não usado pesar."
+msgstr "La regla general es que a partir del Capítulo 15: comience con la capacidad del tipo. No depende de nada, el tamaño aparece en la declaración y el valor se puede devolver, copiar y almacenar en estructuras sin restricciones. Cambie al asignador cuando sea difícil elegir el límite o cuando el espacio reservado y no utilizado pese mucho."
+
+#: src/ch16-colecoes.md
+msgid "Como as duas formas têm as mesmas operações, este capítulo as apresenta com a primeira. A segunda aparece na seção sobre alocadores."
+msgstr "Como ambas formas tienen las mismas operaciones, este capítulo las presenta con la primera. El segundo aparece en la sección de asignadores."
+
+#: src/ch16-colecoes.md
+msgid "Uma `List<T, N>` é um array de `N` elementos e um contador:"
+msgstr "Un `List<T, N>` es una matriz de `N` elementos y un contador:"
+
+#: src/ch16-colecoes.md
+msgid "As posições além de `len` existem na memória, mas não existem para o programa: `xs[2]` é um trap `bounds`, embora o array tenha quatro lugares."
+msgstr "Las posiciones más allá de `len` existen en la memoria, pero no existen para el programa: `xs[2]` es un trap `bounds`, aunque la matriz tenga cuatro lugares."
+
+#: src/ch16-colecoes.md
+msgid "Operação"
+msgstr "Operación"
+
+#: src/ch16-colecoes.md
+msgid "`xs.push(v)`"
+msgstr "`xs.push(v)`"
+
+#: src/ch16-colecoes.md
+msgid "Acrescenta no fim"
+msgstr "Añadir al final"
+
+#: src/ch16-colecoes.md
+msgid "`void!list.Error`"
+msgstr "`void!list.Error`"
+
+#: src/ch16-colecoes.md
+msgid "`xs.pop()`"
+msgstr "`xs.pop()`"
+
+#: src/ch16-colecoes.md
+msgid "Retira do fim"
+msgstr "Quitar del final"
+
+#: src/ch16-colecoes.md
+msgid "`xs.insert(i, v)`"
+msgstr "`xs.insert(i, v)`"
+
+#: src/ch16-colecoes.md
+msgid "Põe na posição `i` e empurra os seguintes"
+msgstr "Ponlo en la posición `i` y presiona lo siguiente"
+
+#: src/ch16-colecoes.md
+msgid "`xs.remove(i)`"
+msgstr "`xs.remove(i)`"
+
+#: src/ch16-colecoes.md
+msgid "Tira da posição `i` e puxa os seguintes"
+msgstr "Retírelo de la posición `i` y tire de lo siguiente"
+
+#: src/ch16-colecoes.md
+msgid "`T`"
+msgstr "`T`"
+
+#: src/ch16-colecoes.md
+msgid "`xs.clear()`"
+msgstr "`xs.clear()`"
+
+#: src/ch16-colecoes.md
+msgid "Esvazia"
+msgstr "Vacío"
+
+#: src/ch16-colecoes.md
+msgid "`xs.len`"
+msgstr "`xs.len`"
+
+#: src/ch16-colecoes.md
+msgid "Quantos elementos há"
+msgstr "Cuantos elementos hay"
+
+#: src/ch16-colecoes.md
+msgid "`usize`"
+msgstr "`usize`"
+
+#: src/ch16-colecoes.md
+msgid "`xs.cap`"
+msgstr "`xs.cap`"
+
+#: src/ch16-colecoes.md
+msgid "Quantos cabem"
+msgstr "Cuantos caben"
+
+#: src/ch16-colecoes.md
+msgid "`xs[i]`"
+msgstr "`xs[i]`"
+
+#: src/ch16-colecoes.md
+msgid "O elemento da posição `i`"
+msgstr "El elemento de posición `i`"
+
+#: src/ch16-colecoes.md
+msgid "`xs[a..b]`"
+msgstr "`xs[a..b]`"
+
+#: src/ch16-colecoes.md
+msgid "Um slice de parte da lista"
+msgstr "Una slice parte de la lista"
+
+#: src/ch16-colecoes.md
+msgid "`const T[]`"
+msgstr "`const T[]`"
+
+#: src/ch16-colecoes.md
+msgid "Os tipos de retorno contam o que pode acontecer. `push` pode não ter lugar, e devolve um erro. `pop` pode não ter o que retirar, e devolve um opcional. `remove` de uma posição que não existe é um defeito do programa, e é um trap."
+msgstr "Los tipos de devolución indican lo que puede suceder. `push` puede no realizarse y devuelve un error. Es posible que `pop` no tenga nada que eliminar y devuelve un valor opcional. `remove` de una posición que no existe es un defecto del programa, y ​​es un trap."
+
+#: src/ch16-colecoes.md
+msgid "Uma lista é aceita onde se espera um slice, como você viu com `find`. É a forma recomendada de escrever funções que só leem: elas servem para arrays, para listas de qualquer capacidade e para as duas formas de lista."
+msgstr "Se acepta una lista donde se espera un slice, como vio con `find`. Es la forma recomendada de escribir funciones que sólo leen: se usan para arrays, para listas de cualquier capacidad y para ambas formas de lista."
+
+#: src/ch16-colecoes.md
+msgid "Alterar enquanto se olha"
+msgstr "Cambiar mientras miras"
+
+#: src/ch16-colecoes.md
+msgid "Um slice de uma lista, ou um `for` sobre ela, é uma referência para os elementos. Enquanto a referência está em uso, a lista fica congelada:"
+msgstr "Un slice de una lista, o un `for` en ella, es una referencia a los elementos. Mientras la referencia está en uso, la lista está congelada:"
+
+#: src/ch16-colecoes.md
+msgid "Em outras linguagens, alterar uma coleção enquanto ela é percorrida é uma fonte clássica de defeitos: o laço pula elementos, repete, ou lê memória que a coleção já abandonou. Aqui é só mais um caso da regra das referências do Capítulo 6. Para alterar durante o percurso, use as posições, que não são referências:"
+msgstr "En otros lenguajes, alterar una colección a medida que se recorre es una fuente clásica de defectos: el bucle omite elementos, repite o lee memoria que la colección ya ha abandonado. Este es solo otro caso de la regla de referencia del Capítulo 6. Para cambiar a lo largo del camino, use posiciones, que no son referencias:"
+
+#: src/ch16-colecoes.md
+msgid "O percurso vai do fim para o começo, para que a retirada de um elemento não desloque os que ainda serão visitados."
+msgstr "El recorrido va desde el final hasta el principio, de modo que al eliminar un elemento no se desplazan los que aún se visitarán."
+
+#: src/ch16-colecoes.md
+msgid "Um `Text<N>` é um texto de até `N` bytes, que carrega as próprias letras. É uma lista de bytes com uma promessa a mais, a mesma do `str`: o conteúdo é sempre UTF-8 válido."
+msgstr "Un `Text<N>` es un texto de hasta `N` bytes, que lleva las letras mismas. Es una lista de bytes con una promesa adicional, igual que `str`: el contenido siempre es UTF-8 válido."
+
+#: src/ch16-colecoes.md
+msgid "\"caixa\""
+msgstr "\"caixa\""
+
+#: src/ch16-colecoes.md
+msgid "Um literal pode dar o valor inicial. O compilador conhece o tamanho dos dois lados, e um literal que não cabe é um erro de compilação:"
+msgstr "Un literal puede dar el valor inicial. El compilador conoce el tamaño de ambos lados y un literal que no encaja es un error de compilación:"
+
+#: src/ch16-colecoes.md
+msgid "\"embalagem\""
+msgstr "\"embalagem\""
+
+#: src/ch16-colecoes.md
+msgid "`t.set(s)`"
+msgstr "`t.set(s)`"
+
+#: src/ch16-colecoes.md
+msgid "Troca o conteúdo por `s`"
+msgstr "Intercambiar contenido por `s`"
+
+#: src/ch16-colecoes.md
+msgid "`void!text.Error`"
+msgstr "`void!text.Error`"
+
+#: src/ch16-colecoes.md
+msgid "`t.append(s)`"
+msgstr "`t.append(s)`"
+
+#: src/ch16-colecoes.md
+msgid "Acrescenta `s` no fim"
+msgstr "Añade `s` al final"
+
+#: src/ch16-colecoes.md
+msgid "`t.format(\"{}-{}\", a, b)`"
+msgstr "`t.format(\"{}-{}\", a, b)`"
+
+#: src/ch16-colecoes.md
+msgid "Troca o conteúdo por um texto montado, como em `io.println`"
+msgstr "Reemplaza el contenido con un texto ensamblado, como en `io.println`"
+
+#: src/ch16-colecoes.md
+msgid "`t.clear()`"
+msgstr "`t.clear()`"
+
+#: src/ch16-colecoes.md
+msgid "`t.len`"
+msgstr "`t.len`"
+
+#: src/ch16-colecoes.md
+msgid "Quantos bytes há"
+msgstr "Cuantos bytes hay"
+
+#: src/ch16-colecoes.md
+msgid "`t.cap`"
+msgstr "`t.cap`"
+
+#: src/ch16-colecoes.md
+msgid "A capacidade é contada em bytes, e não em letras. Em UTF-8, as letras sem acento ocupam um byte e as acentuadas ocupam dois: `\"porca\"` tem 5 bytes, e `\"ação\"` tem 6."
+msgstr "La capacidad se cuenta en bytes, no en letras. En UTF-8, las letras sin acentos ocupan un byte y las letras acentuadas ocupan dos: `\"porca\"` tiene 5 bytes y `\"ação\"` tiene 6."
+
+#: src/ch16-colecoes.md
+msgid "`Text` e `str`"
+msgstr "`Text` y `str`"
+
+#: src/ch16-colecoes.md
+msgid "Os dois tipos de texto têm papéis diferentes, e a escolha é sempre a mesma:"
+msgstr "Los dos tipos de texto tienen funciones diferentes y la elección es siempre la misma:"
+
+#: src/ch16-colecoes.md
+msgid "`Text<N>`"
+msgstr "`Text<N>`"
+
+#: src/ch16-colecoes.md
+msgid "O que é"
+msgstr "Qué es"
+
+#: src/ch16-colecoes.md
+msgid "Uma referência para letras que moram em outro lugar"
+msgstr "Una referencia a letras que viven en otros lugares."
+
+#: src/ch16-colecoes.md
+msgid "O lugar onde as letras moram"
+msgstr "El lugar donde viven las letras."
+
+#: src/ch16-colecoes.md
+msgid "Use para"
+msgstr "Usar para"
+
+#: src/ch16-colecoes.md
+msgid "Parâmetros, e textos que só passam pela função"
+msgstr "Parámetros y textos que solo pasan por la función."
+
+#: src/ch16-colecoes.md
+msgid "Campos de struct, e textos que precisam durar"
+msgstr "Campos estructurales y textos que deben durar"
+
+#: src/ch16-colecoes.md
+msgid "Copiar custa"
+msgstr "Costos de copia"
+
+#: src/ch16-colecoes.md
+msgid "Nada: são um endereço e um tamanho"
+msgstr "Nada: son una dirección y un tamaño"
+
+#: src/ch16-colecoes.md
+msgid "A cópia dos bytes"
+msgstr "Copiando bytes"
+
+#: src/ch16-colecoes.md
+msgid "Um `Text` é aceito onde se espera um `str`. Por isso as funções recebem `str`, e servem para literais, para pedaços de um `buffer` e para um `Text` de qualquer capacidade."
+msgstr "Se acepta un `Text` donde se espera un `str`. Por eso las funciones reciben `str`, y se usan para literales, para piezas de un `buffer` y para un `Text` de cualquier capacidad."
+
+#: src/ch16-colecoes.md
+msgid "O caminho inverso é sempre explícito, com `set`. Guardar um `str` copia as letras, e a cópia aparece escrita no programa."
+msgstr "El camino inverso siempre es explícito, con `set`. Al guardar un `str` se copian las letras y la copia aparece escrita en el programa."
+
+#: src/ch16-colecoes.md
+msgid "Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a partir da chave sem percorrer os pares um a um. O estoque do Capítulo 15 é um caso típico: dado um nome, qual é a quantidade?"
+msgstr "Un `Map<K, V, N>` almacena hasta `N` pares de clave y valor, y encuentra el valor de la clave sin pasar por los pares uno por uno. El inventario del capítulo 15 es un caso típico: dado un nombre, ¿cuál es la cantidad?"
+
+#: src/ch16-colecoes.md
+msgid "\"parafuso\""
+msgstr "\"parafuso\""
+
+#: src/ch16-colecoes.md
+msgid "\"porca\""
+msgstr "\"porca\""
+
+#: src/ch16-colecoes.md
+msgid "\"porca: {}\""
+msgstr "\"porca: {}\""
+
+#: src/ch16-colecoes.md
+msgid "\"arruela\""
+msgstr "\"arruela\""
+
+#: src/ch16-colecoes.md
+msgid "\"arruela: {}\""
+msgstr "\"arruela: {}\""
+
+#: src/ch16-colecoes.md
+msgid "`m.put(k, v)`"
+msgstr "`m.put(k, v)`"
+
+#: src/ch16-colecoes.md
+msgid "Guarda `v` na chave `k`, e substitui o valor se a chave já existe"
+msgstr "Almacena `v` en la clave `k` y reemplaza el valor si la clave ya existe"
+
+#: src/ch16-colecoes.md
+msgid "`void!map.Error`"
+msgstr "`void!map.Error`"
+
+#: src/ch16-colecoes.md
+msgid "`m.get(k)`"
+msgstr "`m.get(k)`"
+
+#: src/ch16-colecoes.md
+msgid "Procura a chave"
+msgstr "Busca la llave"
+
+#: src/ch16-colecoes.md
+msgid "`V?`"
+msgstr "`V?`"
+
+#: src/ch16-colecoes.md
+msgid "`m.has(k)`"
+msgstr "`m.has(k)`"
+
+#: src/ch16-colecoes.md
+msgid "Diz se a chave existe"
+msgstr "Indica si la clave existe."
+
+#: src/ch16-colecoes.md
+msgid "`bool`"
+msgstr "`bool`"
+
+#: src/ch16-colecoes.md
+msgid "`m.remove(k)`"
+msgstr "`m.remove(k)`"
+
+#: src/ch16-colecoes.md
+msgid "Tira a chave"
+msgstr "Saca la llave"
+
+#: src/ch16-colecoes.md
+msgid "`m.len`"
+msgstr "`m.len`"
+
+#: src/ch16-colecoes.md
+msgid "Quantos pares há"
+msgstr "Cuantos pares hay"
+
+#: src/ch16-colecoes.md
+msgid "`for (entry in m)`"
+msgstr "`for (entry in m)`"
+
+#: src/ch16-colecoes.md
+msgid "Percorre os pares, com `entry.key` e `entry.value`"
+msgstr "Pasa por pares, con `entry.key` y `entry.value`"
+
+#: src/ch16-colecoes.md
+msgid "`get` devolve um opcional, porque a chave pode não existir. Não há como ler um valor que não está lá: o `else` e o `is some` do Capítulo 10 são as únicas portas."
+msgstr "`get` devuelve un opcional, porque es posible que la clave no exista. No hay forma de leer un valor que no esté allí: `else` y `is some` del Capítulo 10 son los únicos puertos."
+
+#: src/ch16-colecoes.md
+msgid "O `for` percorre os pares na ordem em que foram guardados. O resultado é o mesmo em toda execução, o que facilita testar o programa."
+msgstr "El `for` recorre los pares en el orden en que se guardaron. El resultado es el mismo cada vez que lo ejecuta, lo que facilita la prueba del programa."
+
+#: src/ch16-colecoes.md
+msgid "Os números, `bool`, `Text` e os enums simples servem de chave. O Capítulo 18 mostra o que um tipo seu precisa oferecer para servir também."
+msgstr "Los números `bool`, `Text` y enumeraciones simples sirven como claves. El capítulo 18 muestra lo que un tipo suyo debe ofrecer para servir también."
+
+#: src/ch16-colecoes.md
+msgid "Alocadores"
+msgstr "Asignadores"
+
+#: src/ch16-colecoes.md
+msgid "As coleções com capacidade no tipo resolvem a maior parte dos programas. Elas têm dois limites. O primeiro é o desperdício: um `Text<64>` ocupa 64 bytes para guardar `\"pá\"`. O segundo é que a capacidade precisa ser escolhida na compilação, e há dados cujo tamanho só se conhece quando o programa roda, como o conteúdo de um arquivo."
+msgstr "Las colecciones con capacidad de tipo resuelven la mayoría de los programas. Tienen dos límites. El primero es el desperdicio: un `Text<64>` necesita 64 bytes para almacenar `\"pá\"`. La segunda es que la capacidad debe elegirse en el momento de la compilación y hay datos cuyo tamaño sólo se conoce cuando se ejecuta el programa, como el contenido de un archivo."
+
+#: src/ch16-colecoes.md
+msgid "Para esses casos, a memória vem de um **alocador**: um valor que administra um bloco de memória e entrega pedaços dele a quem pede. Em Grizzly um alocador nunca é global nem escondido. Ele é um valor como os outros, criado pelo programa e entregue como argumento a quem precisa de memória. Lendo uma função, você sabe se ela aloca: basta ver se ela recebe um alocador."
+msgstr "Para estos casos, la memoria proviene de un **asignador**: un valor que gestiona un bloque de memoria y entrega partes del mismo a quien lo solicite. En Grizzly un asignador nunca es global ni está oculto. Es un valor como los demás, creado por el programa y entregado como argumento a quien necesita memoria. Al leer una función, sabes si asigna: solo mira si recibe un asignador."
+
+#: src/ch16-colecoes.md
+msgid "A arena"
+msgstr "La arena"
+
+#: src/ch16-colecoes.md
+msgid "O alocador mais simples, e o mais usado, é a **arena**. Ela entrega os pedaços um depois do outro, avançando uma marca:"
+msgstr "El asignador más simple y más utilizado es **arena**. Ella entrega las piezas una tras otra, avanzando una marca:"
+
+#: src/ch16-colecoes.md
+msgid "Uma arena não libera pedaços individualmente. Toda a memória volta de uma vez, quando a arena acaba ou é reiniciada. Parece uma limitação, e é a sua maior qualidade:"
+msgstr "Una arena no libera fragmentos individualmente. Toda la memoria vuelve a la vez, cuando la arena termina o se reinicia. Parece una limitación, y es su mayor cualidad:"
+
+#: src/ch16-colecoes.md
+msgid "**É rápida.** Alocar é somar um número à marca."
+msgstr "**Es rápido.** Asignar es agregar un número a la marca."
+
+#: src/ch16-colecoes.md
+msgid "**Não fragmenta.** Não há buracos entre pedaços liberados, e o programa que rodou uma hora se comporta como o que rodou um minuto."
+msgstr "**No se fragmenta.** No hay agujeros entre las piezas liberadas y el programa que se ejecutó durante una hora se comporta como el que se ejecutó durante un minuto."
+
+#: src/ch16-colecoes.md
+msgid "**Não tem como errar.** Sem liberação individual, não existe liberar duas vezes, esquecer de liberar ou usar depois de liberar."
+msgstr "**No puedes equivocarte.** Sin la liberación individual, no existe la liberación dos veces, el olvido de la liberación o el uso después de la liberación."
+
+#: src/ch16-colecoes.md
+msgid "O que se pede a uma arena:"
+msgstr "Qué se le pide a una arena:"
+
+#: src/ch16-colecoes.md
+msgid "O que entrega"
+msgstr "Lo que ofrece"
+
+#: src/ch16-colecoes.md
+msgid "`arena.copy(s)`"
+msgstr "`arena.copy(s)`"
+
+#: src/ch16-colecoes.md
+msgid "Uma cópia do texto `s`"
+msgstr "Una copia del texto `s`"
+
+#: src/ch16-colecoes.md
+msgid "`str!mem.Error`"
+msgstr "`str!mem.Error`"
+
+#: src/ch16-colecoes.md
+msgid "`list.new(arena)`"
+msgstr "`list.new(arena)`"
+
+#: src/ch16-colecoes.md
+msgid "Uma lista vazia que cresce"
+msgstr "Una lista vacía que crece"
+
+#: src/ch16-colecoes.md
+msgid "`list.List<T>`"
+msgstr "`list.List<T>`"
+
+#: src/ch16-colecoes.md
+msgid "`text.new(arena)`"
+msgstr "`text.new(arena)`"
+
+#: src/ch16-colecoes.md
+msgid "Um texto vazio que cresce"
+msgstr "Un texto vacío que crece"
+
+#: src/ch16-colecoes.md
+msgid "`text.Text`"
+msgstr "`text.Text`"
+
+#: src/ch16-colecoes.md
+msgid "`map.new(arena)`"
+msgstr "`map.new(arena)`"
+
+#: src/ch16-colecoes.md
+msgid "Um mapa vazio que cresce"
+msgstr "Un mapa vacío que crece"
+
+#: src/ch16-colecoes.md
+msgid "`map.Map<K, V>`"
+msgstr "`map.Map<K, V>`"
+
+#: src/ch16-colecoes.md
+msgid "`arena.used`"
+msgstr "`arena.used`"
+
+#: src/ch16-colecoes.md
+msgid "Quantos bytes já foram entregues"
+msgstr "¿Cuántos bytes ya se han entregado?"
+
+#: src/ch16-colecoes.md
+msgid "`arena.reset()`"
+msgstr "`arena.reset()`"
+
+#: src/ch16-colecoes.md
+msgid "Devolve tudo, e a arena recomeça vazia"
+msgstr "Devuelve todo y la arena comienza de nuevo vacía."
+
+#: src/ch16-colecoes.md
+msgid "Toda operação que pode precisar de memória devolve um erro. Numa lista com alocador, `push` devolve `void!mem.Error`."
+msgstr "Cada operación que pueda requerir memoria devuelve un error. En una lista con un asignador, `push` devuelve `void!mem.Error`."
+
+#: src/ch16-colecoes.md
+msgid "Por que não há `&` ao pedir memória"
+msgstr "¿Por qué no aparece `&` al pedir memoria?"
+
+#: src/ch16-colecoes.md
+msgid "`list.new(arena)` e `arena.copy(s)` recebem a arena sem `&`, e mesmo assim a marca dela avança. Parece contrariar a regra de que só se altera o que foi entregue com `&`."
+msgstr "`list.new(arena)` y `arena.copy(s)` reciben la arena sin `&`, y su marca aún avanza. Parece contradecir la regla de que sólo se puede cambiar lo que se entregó con `&`."
+
+#: src/ch16-colecoes.md
+msgid "A regra existe para proteger quem está olhando para um dado. Se duas partes do programa têm acesso a uma lista e uma delas a altera, a outra é surpreendida. Com uma arena isso não acontece: pedir um pedaço novo não muda nenhum pedaço já entregue. Quem está usando a arena não tem como perceber que outro também pediu memória."
+msgstr "La regla existe para proteger a quien esté mirando un dato. Si dos partes del programa tienen acceso a una lista y una de ellas la modifica, la otra se sorprende. Esto no sucede con una arena: pedir una pieza nueva no cambia ninguna pieza ya entregada. Quien esté utilizando la arena no tiene forma de darse cuenta de que alguien más también ha pedido memoria."
+
+#: src/ch16-colecoes.md
+msgid "Por isso pedir memória conta como leitura, e uma arena pode servir a várias coleções ao mesmo tempo:"
+msgstr "Por eso pedir memoria cuenta como lectura, y una arena puede servir para varias colecciones al mismo tiempo:"
+
+#: src/ch16-colecoes.md
+msgid "`arena.reset()` é diferente. Ela invalida tudo o que a arena entregou, e exige acesso exclusivo."
+msgstr "`arena.reset()` es diferente. Invalida todo lo que la arena ha entregado y exige acceso exclusivo."
+
+#: src/ch16-colecoes.md
+msgid "Reiniciar uma arena"
+msgstr "Reiniciar una arena"
+
+#: src/ch16-colecoes.md
+msgid "Um uso muito comum da arena é o trabalho em rodadas: a cada linha lida, a cada mensagem recebida, a cada quadro desenhado, o programa precisa de memória temporária, e ao fim da rodada nada daquilo interessa mais."
+msgstr "Un uso muy común de la arena es trabajar en rondas: para cada línea leída, cada mensaje recibido, cada fotograma dibujado, el programa necesita memoria temporal, y al final de la ronda ya nada de eso importa."
+
+#: src/ch16-colecoes.md
+msgid "\"linha longa demais\""
+msgstr "\"linha longa demais\""
+
+#: src/ch16-colecoes.md
+msgid "A cada volta a arena é reiniciada, e o programa pode rodar para sempre com os mesmos 4096 bytes. O que impede o uso de `words` depois do `reset`?"
+msgstr "Con cada vuelta, la arena se reinicia y el programa puede ejecutarse para siempre con los mismos 4096 bytes. ¿Qué impide el uso de `words` después de `reset`?"
+
+#: src/ch16-colecoes.md
+msgid "É a regra de sempre. `words` é uma referência para a arena. `reset` exige a arena travada, e ela não pode ser travada enquanto uma referência a ela ainda vai ser usada. Em C, usar memória de uma arena depois de reiniciá-la é um defeito silencioso e muito difícil de achar."
+msgstr "Es la regla habitual. `words` es una referencia a la arena. `reset` requiere que la arena esté bloqueada y no se puede bloquear mientras se siga utilizando una referencia a ella. En C, usar la memoria de una arena después de reiniciarla es un defecto silencioso y muy difícil de encontrar."
+
+#: src/ch16-colecoes.md
+msgid "Como uma lista cresce"
+msgstr "Cómo crece una lista"
+
+#: src/ch16-colecoes.md
+msgid "Uma lista com alocador começa sem memória nenhuma. No primeiro `push` ela pede um bloco pequeno. Quando o bloco enche, pede outro com o dobro do tamanho, copia os elementos para lá e passa a usar o novo."
+msgstr "Una lista de asignadores comienza sin memoria alguna. En el primer `push` pide un bloque pequeño. Cuando el bloque se llene, pide otro del doble de tamaño, copia los elementos allí y comienza a usar el nuevo."
+
+#: src/ch16-colecoes.md
+msgid "Numa arena, o bloco antigo não é reaproveitado até o próximo `reset`. Uma lista que cresceu de 4 para 64 elementos deixou para trás os blocos de 4, 8, 16 e 32. Quando você tem ideia do tamanho final, peça o espaço de uma vez:"
+msgstr "En una arena, el bloque antiguo no se reutiliza hasta el siguiente `reset`. Una lista que creció de 4 a 64 elementos dejó atrás bloques de 4, 8, 16 y 32. Cuando tengas una idea del tamaño final, pide el espacio de una vez:"
+
+#: src/ch16-colecoes.md
+msgid "Depois do `reserve`, os próximos 64 `push` não pedem memória."
+msgstr "Después de `reserve`, los siguientes 64 `push` no solicitan memoria."
+
+#: src/ch16-colecoes.md
+msgid "Funções que alocam"
+msgstr "Funciones que asignan."
+
+#: src/ch16-colecoes.md
+msgid "Uma função que precisa de memória recebe o alocador como parâmetro:"
+msgstr "Una función que necesita memoria toma el asignador como parámetro:"
+
+#: src/ch16-colecoes.md
+msgid "A lista pode ser devolvida, porque a arena veio de fora e continua existindo depois que a função termina. Pela regra do Capítulo 6, o compilador trata o resultado como uma referência para a arena recebida, e quem chama fica impedido de reiniciar a arena enquanto usar a lista."
+msgstr "La lista se puede devolver, porque la arena vino del exterior y continúa existiendo después de que finaliza la función. Según la regla del Capítulo 6, el compilador trata el resultado como una referencia al campo recibido y se impide que la persona que llama reinicie el campo mientras usa la lista."
+
+#: src/ch16-colecoes.md
+msgid "A assinatura conta tudo: a função aloca, a memória vem de onde quem chama decidir, e pode faltar."
+msgstr "La firma lo dice todo: la función asigna, la memoria viene de donde decide el llamante y puede faltar."
+
+#: src/ch16-colecoes.md
+msgid "A memória do sistema"
+msgstr "Memoria del sistema"
+
+#: src/ch16-colecoes.md
+msgid "Num computador, com sistema operacional, existe um segundo alocador pronto: `mem.heap`, que pede memória ao sistema conforme a necessidade."
+msgstr "En una computadora con sistema operativo, hay un segundo asignador listo: `mem.heap`, que solicita memoria del sistema según sea necesario."
+
+#: src/ch16-colecoes.md
+msgid "Diferente da arena, o `heap` devolve cada bloco individualmente. Uma coleção criada a partir dele devolve a sua memória quando o dono dela acaba, pela regra do dono único. O limite é a memória da máquina, e a coleção pode viver o programa inteiro, porque o `heap` vive o programa inteiro."
+msgstr "A diferencia de la arena, `heap` devuelve cada bloque individualmente. Una colección creada a partir de ella devuelve su memoria cuando su propietario finaliza, de acuerdo con la regla de propietario único. El límite es la memoria de la máquina, y la colección puede vivir todo el programa, porque `heap` vive todo el programa."
+
+#: src/ch16-colecoes.md
+msgid "O `heap` é a escolha natural para ferramentas de linha de comando e programas de computador em geral. Num microcontrolador ele simplesmente não existe, e um programa que o usa não compila para esse alvo."
+msgstr "`heap` es la elección natural para herramientas de línea de comandos y programas informáticos en general. En un microcontrolador simplemente no existe y un programa que lo utiliza no se compila para ese objetivo."
+
+#: src/ch16-colecoes.md
+msgid "Uma função escrita para `mem.Arena` só aceita arenas. O Capítulo 18 mostra como escrever uma função que aceita qualquer alocador."
+msgstr "Una función escrita para `mem.Arena` solo acepta arenas. El Capítulo 18 muestra cómo escribir una función que acepte cualquier asignador."
+
+#: src/ch16-colecoes.md
+msgid "Como escolher"
+msgstr "Como elegir"
+
+#: src/ch16-colecoes.md
+msgid "Escolha"
+msgstr "Elección"
+
+#: src/ch16-colecoes.md
+msgid "Há um limite razoável, conhecido na compilação"
+msgstr "Hay un límite razonable, conocido en la compilación."
+
+#: src/ch16-colecoes.md
+msgid "Capacidade no tipo: `List<T, N>`, `Text<N>`, `Map<K, V, N>`"
+msgstr "Capacidad en tipo: `List<T, N>`, `Text<N>`, `Map<K, V, N>`"
+
+#: src/ch16-colecoes.md
+msgid "O dado vai num campo de struct, ou é devolvido por uma função"
+msgstr "Los datos van a un campo de estructura o son devueltos por una función."
+
+#: src/ch16-colecoes.md
+msgid "Capacidade no tipo"
+msgstr "Capacidad en tipo"
+
+#: src/ch16-colecoes.md
+msgid "Memória temporária, usada numa rodada e descartada"
+msgstr "Memoria temporal, usada en una ronda y descartada."
+
+#: src/ch16-colecoes.md
+msgid "Arena, com `reset` a cada rodada"
+msgstr "Arena, con `reset` cada ronda"
+
+#: src/ch16-colecoes.md
+msgid "Muitos dados de tamanhos muito diferentes, com um total limitado"
+msgstr "Montones de dados de muy distintos tamaños, con un total limitado"
+
+#: src/ch16-colecoes.md
+msgid "Arena sobre um array"
+msgstr "Arena sobre una matriz"
+
+#: src/ch16-colecoes.md
+msgid "Programa de computador, sem limite prático de memória"
+msgstr "Programa informático, sin límite de memoria práctico."
+
+#: src/ch16-colecoes.md
+msgid "`mem.heap`"
+msgstr "`mem.heap`"
+
+#: src/ch16-colecoes.md
+msgid "Estruturas com ligações entre os elementos, como grafos e árvores"
+msgstr "Estructuras con vínculos entre elementos, como gráficos y árboles."
+
+#: src/ch16-colecoes.md
+msgid "Pools, no Capítulo 24"
+msgstr "Pools, en el Capítulo 24"
+
+#: src/ch16-colecoes.md
+msgid "O que isso custa"
+msgstr "¿Cuánto cuesta?"
+
+#: src/ch16-colecoes.md
+msgid "Uma `List<T, N>` no C gerado é uma struct com um array e um inteiro, e `push` é uma comparação, uma escrita e uma soma. Não há ponteiro nem chamada escondida, e o compilador C a trata como trataria o código escrito à mão."
+msgstr "Un `List<T, N>` en C generado es una estructura con una matriz y un número entero, y `push` es una comparación, una escritura y una suma. No hay ningún puntero ni llamada oculta, y el compilador de C lo trata como trataría el código escrito a mano."
+
+#: src/ch16-colecoes.md
+msgid "Uma arena é um ponteiro para o bloco, o tamanho e a marca. Alocar é uma comparação e uma soma."
+msgstr "Una arena es un puntero al bloque, tamaño y etiqueta. Asignar es una comparación y una suma."
+
+#: src/ch16-colecoes.md
+msgid "A verificação de que uma coleção não vive mais que o seu alocador, e de que ninguém a altera enquanto ela é percorrida, é feita na compilação e não deixa rastro no programa."
+msgstr "La verificación de que una colección no sobreviva a su asignador y de que nadie la cambie mientras se recorre se realiza durante la compilación y no deja rastro en el programa."
+
+#: src/ch16-colecoes.md
+msgid "As coleções mais usadas são `List`, `Text` e `Map`."
+msgstr "Las colecciones más utilizadas son `List`, `Text` y `Map`."
+
+#: src/ch16-colecoes.md
+msgid "Cada uma tem duas formas: com a capacidade no tipo, que é um valor comum, e com alocador, que é uma referência para o alocador."
+msgstr "Cada uno tiene dos formas: con capacidad en el tipo, que es un valor común, y con asignador, que es una referencia al asignador."
+
+#: src/ch16-colecoes.md
+msgid "Toda operação que pode não ter espaço devolve um erro, e toda busca que pode não achar devolve um opcional."
+msgstr "Cada operación que no tenga espacio devuelve un error y cada búsqueda que no encuentre devuelve uno opcional."
+
+#: src/ch16-colecoes.md
+msgid "Uma coleção fica congelada enquanto é percorrida ou enquanto um slice dela está em uso."
+msgstr "Una colección se congela mientras se explora o mientras un slice de ella está en uso."
+
+#: src/ch16-colecoes.md
+msgid "`str` é uma referência para um texto, e `Text` é o lugar onde o texto mora. Funções recebem `str`."
+msgstr "`str` es una referencia a un texto y `Text` es donde vive el texto. Las funciones reciben `str`."
+
+#: src/ch16-colecoes.md
+msgid "Um alocador é um valor entregue como argumento. Nenhuma memória é alocada às escondidas."
+msgstr "Un asignador es un valor pasado como argumento. No se asigna ninguna memoria en secreto."
+
+#: src/ch16-colecoes.md
+msgid "A arena entrega pedaços em sequência e devolve tudo de uma vez. Pedir memória não exige `&`, e reiniciar exige."
+msgstr "La arena entrega piezas en secuencia y devuelve todo a la vez. Solicitar memoria no requiere `&` y reiniciar sí."
+
+#: src/ch16-colecoes.md
+msgid "`mem.heap` é a memória do sistema, disponível só onde há um sistema operacional."
+msgstr "`mem.heap` es la memoria del sistema, disponible solo donde hay un sistema operativo."
+
+#: src/ch16-colecoes.md
+msgid "A `List` aceita qualquer tipo de elemento, e você a usou sem saber como isso é possível. No Capítulo 17 você vai escrever a sua própria coleção genérica, a `generic-queue`: a fila circular do Capítulo 7, agora para qualquer tipo e qualquer capacidade."
+msgstr "`List` acepta cualquier tipo de elemento y lo usaste sin saber cómo es posible. En el Capítulo 17 escribirás tu propia colección genérica, la `generic-queue`: la cola circular del Capítulo 7, ahora para cualquier tipo y capacidad."
