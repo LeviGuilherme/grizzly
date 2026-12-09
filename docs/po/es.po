@@ -908,7 +908,7 @@ msgstr "`grizzly build`, `check`, `emit-c`"
 msgid "Compilar, verificar, mostrar o C gerado"
 msgstr "Compilar, verificar, mostrar el C generado"
 
-#: src/verificacao.md
+#: src/ch33-biblioteca.md src/verificacao.md
 msgid "1"
 msgstr "1"
 
@@ -920,7 +920,7 @@ msgstr "`grizzly test`"
 msgid "Rodar funções marcadas como teste"
 msgstr "Ejecutar funciones marcadas como prueba."
 
-#: src/verificacao.md
+#: src/ch33-biblioteca.md src/verificacao.md
 msgid "2"
 msgstr "2"
 
@@ -936,7 +936,7 @@ msgstr "Formatear el código con un estilo único"
 msgid "`grizzly bench`"
 msgstr "`grizzly bench`"
 
-#: src/verificacao.md
+#: src/ch33-biblioteca.md src/verificacao.md
 msgid "4"
 msgstr "4"
 
@@ -2184,11 +2184,11 @@ msgstr "Observe que el programa no se ejecutó. En Grizzly, un programa con erro
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Vuelva a colocar el punto y coma, guarde y ejecute una vez más para confirmar que el saludo ha vuelto."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "O que você fez"
 msgstr "Qué hiciste"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Neste capítulo você:"
 msgstr "En este capítulo usted:"
 
@@ -2792,7 +2792,7 @@ msgstr "El `for` repite el bloque una vez por cada número de una pista, y `i` e
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Cambie `LAST` a 30 y busque 27 en la tabla."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Para experimentar"
 msgstr "Para intentar"
 
@@ -3764,7 +3764,7 @@ msgstr "Escribe una pregunta primero"
 msgid "Sim"
 msgstr "Sí"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Não"
 msgstr "No"
 
@@ -11004,7 +11004,7 @@ msgstr "La consecuencia práctica es agradable: las funciones no toman pool como
 msgid "Handles"
 msgstr "Handles"
 
-#: src/ch24-pools.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch31-heartbeat.md
+#: src/ch24-pools.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Parte"
 msgstr "Parte"
 
@@ -15355,3 +15355,335 @@ msgstr "Pasar por `T.fields` en una plantilla"
 #: src/ch32-compilacao.md
 msgid "Num molde, `T.fields` e `T.variants` permitem percorrer um tipo na compilação. Só se olha, e o `pub` é respeitado."
 msgstr "En una plantilla, `T.fields` y `T.variants` le permiten recorrer un tipo en la compilación. Sólo miras y `pub` es respetado."
+
+#: src/SUMMARY.md src/ch33-biblioteca.md
+msgid "Publicando uma biblioteca"
+msgstr "Publicar una biblioteca"
+
+#: src/ch33-biblioteca.md
+msgid "No Capítulo 17 você escreveu uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver."
+msgstr "En el Capítulo 17 escribiste una cola genérica y en los Capítulos 19 y 20 la cubriste con pruebas. Está listo para un paso que cambia la naturaleza del código: ser utilizado por otras personas, en programas que nunca verás."
+
+#: src/ch33-biblioteca.md
+msgid "Uma biblioteca é uma promessa. Quem a usa confia que ela faz o que diz, e que a próxima versão não vai quebrar o programa que funcionava ontem. Nesta última prática você vai transformar a fila num pacote publicado, e conhecer as ferramentas que ajudam a cumprir essa promessa."
+msgstr "Una biblioteca es una promesa. Quienes lo utilizan confían en que hace lo que dice y en que la próxima versión no romperá el programa que funcionó ayer. En esta última práctica, transformará la cola en un paquete publicado y conocerá las herramientas que ayudan a cumplir esta promesa."
+
+#: src/ch33-biblioteca.md
+msgid "De programa a biblioteca"
+msgstr "Del programa a la biblioteca"
+
+#: src/ch33-biblioteca.md
+msgid "Crie o pacote com `--lib`:"
+msgstr "Crea el paquete con `--lib`:"
+
+#: src/ch33-biblioteca.md
+msgid "No lugar do `main.grz` há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import queue: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`."
+msgstr "En lugar del `main.grz` hay un `lib.grz`, la puerta de entrada a la biblioteca. Lo que sea que contenga `pub` es lo que interesará a los usuarios `import queue: Queue;`. Copie el contenido de `queue.grz`, del Capítulo 17, con las pruebas unitarias al final, y coloque las pruebas de integración del Capítulo 20 en la carpeta `tests`."
+
+#: src/ch33-biblioteca.md
+msgid "Uma biblioteca não tem `main`, e `grizzly run` não se aplica a ela. Os testes são a única forma de vê-la funcionar, o que é mais um motivo para tê-los."
+msgstr "Una biblioteca no tiene `main` y `grizzly run` no se aplica a ella. Las pruebas son la única manera de verlo funcionar, lo cual es una razón más para realizarlas."
+
+#: src/ch33-biblioteca.md
+msgid "A interface pública"
+msgstr "La interfaz pública"
+
+#: src/ch33-biblioteca.md
+msgid "Antes de publicar, olhe para a biblioteca como um usuário a verá:"
+msgstr "Antes de publicar, mire la biblioteca como la verá un usuario:"
+
+#: src/ch33-biblioteca.md
+msgid "Essa lista é a sua promessa. Cada item dela pode estar em uso no programa de alguém, e mudá-lo passa a ter custo. É a hora de aplicar a orientação do Capítulo 28: tudo o que não precisa ser público deixa de ser. Os campos da fila já são privados, e por isso você continua livre para trocar o array por outra coisa."
+msgstr "Esta lista es tu promesa. Cada elemento que contiene puede estar en uso en el programa de alguien y cambiarlo le costará. Es hora de aplicar la guía del Capítulo 28: todo lo que no necesita ser público deja de serlo. Los campos de la cola ya son privados, por lo que aún puedes reemplazar la matriz con otra cosa."
+
+#: src/ch33-biblioteca.md
+msgid "Documentação"
+msgstr "Documentación"
+
+#: src/ch33-biblioteca.md
+msgid "Um comentário que começa com três barras, logo antes de um item, é a **documentação** dele:"
+msgstr "Un comentario que comienza con tres barras, justo antes de un elemento, es su **documentación**:"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"/// Uma fila de capacidade fixa, em que o primeiro valor a entrar é o primeiro a sair.\n"
+"///\n"
+"/// A fila não usa alocador: os `N` lugares fazem parte do próprio valor.\n"
+"///\n"
+"///     Queue<u8, 4> bytes = {};\n"
+"///     try bytes.push(7);\n"
+"///     assert(bytes.pop() is some 7);\n"
+"///     assert(bytes.pop() is none);\n"
+msgstr ""
+"/// Una cola de capacidad fija, donde el primer valor en entrar es el primero en salir.\n"
+"///\n"
+"/// La cola no utiliza un asignador: los lugares `N` son parte del valor en sí.\n"
+"///\n"
+"/// Cola<u8, 4> bytes = {};\n"
+"/// prueba bytes.push(7);\n"
+"/// afirmar(bytes.pop() es unos 7);\n"
+"/// afirmar(bytes.pop() es ninguno);\n"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"/// Põe um valor no fim da fila.\n"
+"    ///\n"
+"    /// Devolve `Error.Full` se os `N` lugares estão ocupados. A fila não muda nesse caso.\n"
+msgstr ""
+"/// Pon un valor al final de la cola.\n"
+"    ///\n"
+"    /// Devuelve `Error.Full` si `N` asientos están ocupados. La cola no cambia en este caso.\n"
+
+#: src/ch33-biblioteca.md
+msgid "/// Retira o valor mais antigo, ou devolve `none` se a fila está vazia.\n"
+msgstr "/// Elimina el valor más antiguo o devuelve `none` si la cola está vacía.\n"
+
+#: src/ch33-biblioteca.md
+msgid "/// Quantos valores há na fila.\n"
+msgstr "/// Cuántos valores hay en la cola.\n"
+
+#: src/ch33-biblioteca.md
+msgid "O texto é escrito em Markdown. A primeira linha é o resumo, que aparece nas listas. `grizzly doc` gera as páginas da biblioteca a partir desses comentários, com as assinaturas, as exigências de cada molde e as anotações do Capítulo 26, como quais funções podem esperar."
+msgstr "El texto está escrito en Markdown. La primera línea es el resumen, que aparece en las listas. `grizzly doc` genera páginas de biblioteca a partir de estos comentarios, con firmas, requisitos para cada patrón y notas del Capítulo 26, como qué funciones esperar."
+
+#: src/ch33-biblioteca.md
+msgid "Exemplos que não envelhecem"
+msgstr "Ejemplos que no envejecen"
+
+#: src/ch33-biblioteca.md
+msgid "As linhas recuadas com quatro espaços dentro de um comentário de documentação são um exemplo de código. O comando de testes compila e roda cada exemplo, como se fosse um teste:"
+msgstr "Las líneas sangradas de cuatro espacios dentro de un comentario de documentación son un ejemplo de código. El comando tests compila y ejecuta cada ejemplo, como si fuera una prueba:"
+
+#: src/ch33-biblioteca.md
+msgid "Documentação desatualizada é pior do que nenhuma, e exemplos são a primeira parte a ficar para trás. Um exemplo que deixa de compilar ou de valer faz os testes falharem, e você fica sabendo no mesmo dia."
+msgstr "La documentación desactualizada es peor que ninguna, y los ejemplos son la primera parte que se queda atrás. Un ejemplo que deja de compilarse o falla hace que las pruebas fallen y lo descubres el mismo día."
+
+#: src/ch33-biblioteca.md
+msgid "Um item público sem documentação é apontado por `grizzly check --docs`."
+msgstr "`grizzly check --docs` señala un elemento público no documentado."
+
+#: src/ch33-biblioteca.md
+msgid "O arquivo de projeto de uma biblioteca"
+msgstr "Un archivo de proyecto de biblioteca"
+
+#: src/ch33-biblioteca.md
+msgid "Quem encontra a biblioteca precisa saber o que ela é e sob quais condições pode usá-la:"
+msgstr "Quien encuentre la biblioteca necesita saber qué es y en qué condiciones puede utilizarla:"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"queue\"\n"
+"version = \"1.0.0\"\n"
+"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
+"license = \"MIT\"\n"
+"repository = \"https://example.com/voce/queue\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"stm32f100rb\"]\n"
+"\n"
+"[options]\n"
+"stats = false\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"queue\"\n"
+"version = \"1.0.0\"\n"
+"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
+"license = \"MIT\"\n"
+"repository = \"https://example.com/voce/queue\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"stm32f100rb\"]\n"
+"\n"
+"[options]\n"
+"stats = false\n"
+"```"
+
+#: src/ch33-biblioteca.md
+msgid "A lista de alvos diz onde a biblioteca promete funcionar. Como a fila não usa `std.io` nem alocador, ela serve a um microcontrolador, e `grizzly check --all-targets` confere isso."
+msgstr "La lista de objetivos le indica dónde promete funcionar la biblioteca. Dado que la cola no utiliza `std.io` ni un asignador, sirve a un microcontrolador y `grizzly check --all-targets` lo verifica."
+
+#: src/ch33-biblioteca.md
+msgid "Uma opção"
+msgstr "Una opción"
+
+#: src/ch33-biblioteca.md
+msgid "A seção `[options]`, do Capítulo 32, permite oferecer algo que nem todo usuário quer pagar. Com `stats` ligada, a fila registra o maior número de valores que já guardou, útil para escolher a capacidade:"
+msgstr "La sección `[options]` del Capítulo 32 le permite ofrecer algo por lo que no todos los usuarios quieren pagar. Con `stats` activado, la cola registra la mayor cantidad de valores que jamás haya almacenado, lo que resulta útil para elegir la capacidad:"
+
+#: src/ch33-biblioteca.md
+msgid "Com a opção desligada, que é o padrão, a comparação não entra no programa. Teste os dois casos com `grizzly check --all-options`."
+msgstr "Con la opción desactivada, que es la predeterminada, la comparación no se incluye en el programa. Pruebe ambos casos con `grizzly check --all-options`."
+
+#: src/ch33-biblioteca.md
+msgid "Versões"
+msgstr "Versiones"
+
+#: src/ch33-biblioteca.md
+msgid "O número de versão tem três partes, e cada uma diz algo a quem usa a biblioteca:"
+msgstr "El número de versión tiene tres partes, y cada una le dice algo a quien usa la biblioteca:"
+
+#: src/ch33-biblioteca.md
+msgid "Em `1.4.2`"
+msgstr "En `1.4.2`"
+
+#: src/ch33-biblioteca.md
+msgid "Sobe quando"
+msgstr "Sube cuando"
+
+#: src/ch33-biblioteca.md
+msgid "O usuário precisa mudar algo"
+msgstr "El usuario necesita cambiar algo."
+
+#: src/ch33-biblioteca.md
+msgid "Principal"
+msgstr "Principal"
+
+#: src/ch33-biblioteca.md
+msgid "Algo que existia mudou ou saiu"
+msgstr "Algo que existía cambió o se fue"
+
+#: src/ch33-biblioteca.md
+msgid "Talvez"
+msgstr "Tal vez"
+
+#: src/ch33-biblioteca.md
+msgid "Secundária"
+msgstr "Secundario"
+
+#: src/ch33-biblioteca.md
+msgid "Algo novo entrou, e nada mudou"
+msgstr "Llegó algo nuevo y nada cambió."
+
+#: src/ch33-biblioteca.md
+msgid "Correção"
+msgstr "Corrección"
+
+#: src/ch33-biblioteca.md
+msgid "Um defeito foi consertado"
+msgstr "Se ha solucionado un defecto"
+
+#: src/ch33-biblioteca.md
+msgid "Quem declara `version = \"1.4\"` como dependência aceita qualquer `1.x` a partir da `1.4`, e nunca recebe a `2.0` sem pedir."
+msgstr "Quien declara `version = \"1.4\"` como dependencia acepta cualquier `1.x` de `1.4`, y nunca recibe `2.0` sin preguntar."
+
+#: src/ch33-biblioteca.md
+msgid "A dificuldade conhecida desse esquema é que ele depende de quem publica perceber o que quebra. Em Grizzly, o comando confere por você."
+msgstr "La dificultad conocida de este esquema es que depende de que el editor se dé cuenta de lo que falla. En Grizzly, el comando comprueba por usted."
+
+#: src/ch33-biblioteca.md
+msgid "Publicando"
+msgstr "Publicación"
+
+#: src/ch33-biblioteca.md
+msgid "Uma biblioteca é publicada no repositório Git dela. Não há um servidor central a que pedir permissão. Guarde o código, e rode:"
+msgstr "Una biblioteca se publica en su repositorio Git. No existe un servidor central para pedir permiso. Guarde el código y ejecute:"
+
+#: src/ch33-biblioteca.md
+msgid "O comando roda tudo o que você rodaria à mão, em todos os alvos e com cada opção, e só então marca a versão no repositório e a envia. Se algo falha, nada é publicado."
+msgstr "El comando ejecuta todo lo que ejecutaría manualmente, en todos los destinos y con cada opción, y solo entonces marca la versión en el repositorio y la envía. Si algo falla, no se publica nada."
+
+#: src/ch33-biblioteca.md
+msgid "A partir daí, qualquer pessoa usa a fila:"
+msgstr "A partir de ahí, cualquiera usa la cola:"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"```console\n"
+"$ grizzly add queue --git https://example.com/voce/queue.git\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly add queue --git https://example.com/voce/queue.git\n"
+"```"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"```toml\n"
+"[dependencies]\n"
+"queue = { git = \"https://example.com/voce/queue.git\", version = \"1.0\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[dependencies]\n"
+"queue = { git = \"https://example.com/voce/queue.git\", version = \"1.0\" }\n"
+"```"
+
+#: src/ch33-biblioteca.md
+msgid "O `grizzly.lock` de quem usa guarda a versão exata e uma impressão digital do código. Se o conteúdo de uma versão publicada mudar depois, a compilação de quem a usa para com um aviso, em vez de aceitar em silêncio um código diferente."
+msgstr "El `grizzly.lock` del usuario conserva la versión exacta y una huella digital del código. Si el contenido de una versión publicada cambia posteriormente, la compilación del usuario se detiene con una advertencia, en lugar de aceptar silenciosamente un código diferente."
+
+#: src/ch33-biblioteca.md
+msgid "Uma mudança que quebra"
+msgstr "Un cambio que rompe"
+
+#: src/ch33-biblioteca.md
+msgid "Semanas depois, você decide que `len` deveria se chamar `count`. Troque o nome, suba a correção para `1.0.1` e tente publicar:"
+msgstr "Semanas después, decides que `len` debería llamarse `count`. Cambia el nombre, sube la corrección a `1.0.1` e intenta publicar:"
+
+#: src/ch33-biblioteca.md
+msgid "O comando comparou a interface pública com a da versão anterior. Tirar uma função quebra quem a chama, e isso pede uma versão principal nova. A comparação olha tudo o que faz parte da promessa: nomes, tipos, exigências dos moldes, e também as anotações do Capítulo 26. Uma função que não esperava e passou a esperar é uma mudança que quebra, mesmo com a assinatura igual, porque um tratador de interrupção que a chamava deixa de compilar."
+msgstr "El comando comparó la interfaz pública con la de la versión anterior. Eliminar una función interrumpe a quien la llama, y ​​eso requiere una nueva versión principal. La comparación analiza todo lo que forma parte de la promesa: nombres, tipos, requisitos de plantilla y también las anotaciones del Capítulo 26. Una función que no se esperaba y que se empezó a esperar es un cambio que se interrumpe, incluso con la misma firma, porque un controlador de interrupciones que la llamó deja de compilar."
+
+#: src/ch33-biblioteca.md
+msgid "Há uma saída melhor do que quebrar. Mantenha a função antiga, avisando que ela vai sair:"
+msgstr "Hay una mejor salida que arruinarse. Mantenga la función anterior, advirtiendo que saldrá:"
+
+#: src/ch33-biblioteca.md
+msgid "\"use `count`\""
+msgstr "\"use `count`\""
+
+#: src/ch33-biblioteca.md
+msgid "Entrou uma função e nenhuma saiu, e a versão certa é a `1.1.0`. Quem usa `len` continua compilando, e recebe um aviso com o texto que você escreveu. Na próxima versão principal, `len` pode sair."
+msgstr "Se ingresó una función y no salió ninguna, y la versión correcta es `1.1.0`. Cualquiera que use `len` continúa compilando y recibe una advertencia con el texto que escribió. En la próxima versión importante, es posible que salga `len`."
+
+#: src/ch33-biblioteca.md
+msgid "Tire o `where N > 0` da struct e tente publicar. Afrouxar uma exigência quebra alguém? E apertar?"
+msgstr "Elimine el `where N > 0` de la estructura e intente publicar. ¿Relajar un requisito rompe a alguien? ¿Y apretar?"
+
+#: src/ch33-biblioteca.md
+msgid "Acrescente uma variante `Closed` ao enum `Error`. Por que isso é uma mudança que quebra? Pense no `switch` de quem usa."
+msgstr "Agregue una variante `Closed` a la enumeración `Error`. ¿Por qué es este un cambio radical? Piense en el `switch` de quienes lo usan."
+
+#: src/ch33-biblioteca.md
+msgid "Escreva um exemplo de documentação errado de propósito, e rode os testes."
+msgstr "Escriba un ejemplo de documentación incorrecto a propósito y ejecute las pruebas."
+
+#: src/ch33-biblioteca.md
+msgid "Use `std.io` dentro de `push` e rode `grizzly check --all-targets`."
+msgstr "Utilice `std.io` dentro de `push` y gire `grizzly check --all-targets`."
+
+#: src/ch33-biblioteca.md
+msgid "Crie um segundo pacote que dependa da fila por `path`, e escreva nele um teste. Depois troque para a dependência por `git`."
+msgstr "Cree un segundo paquete que dependa de la cola para `path` y escriba una prueba en él. Luego cambie a la dependencia con `git`."
+
+#: src/ch33-biblioteca.md
+msgid "criou uma biblioteca, com `lib.grz` no lugar da `main`;"
+msgstr "creó una biblioteca, con `lib.grz` en lugar de `main`;"
+
+#: src/ch33-biblioteca.md
+msgid "listou a interface pública e a tratou como uma promessa;"
+msgstr "enumeró la interfaz pública y la trató como una promesa;"
+
+#: src/ch33-biblioteca.md
+msgid "escreveu documentação com exemplos que rodam como testes;"
+msgstr "escribió documentación con ejemplos que se ejecutan como pruebas;"
+
+#: src/ch33-biblioteca.md
+msgid "descreveu a biblioteca, os alvos e uma opção no arquivo de projeto;"
+msgstr "describió la biblioteca, los objetivos y una opción en el archivo del proyecto;"
+
+#: src/ch33-biblioteca.md
+msgid "publicou uma versão, e viu o comando conferir tudo antes;"
+msgstr "publicó una versión y vio que el comando verificaba todo primero;"
+
+#: src/ch33-biblioteca.md
+msgid "viu uma mudança que quebra ser recusada, e a trocou por uma função marcada com `@deprecated`."
+msgstr "Vi un cambio importante rechazado y lo reemplacé con una función marcada `@deprecated`."
+
+#: src/ch33-biblioteca.md
+msgid "O Capítulo 34 reúne o comando `grizzly` inteiro num lugar só: todos os subcomandos, as opções de cada um, e o arquivo de projeto campo a campo."
+msgstr "El Capítulo 34 reúne todo el comando `grizzly` en un solo lugar: todos los subcomandos, las opciones para cada uno y el archivo de proyecto campo por campo."

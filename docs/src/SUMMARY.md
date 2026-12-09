@@ -34,6 +34,7 @@
 - [Baixo nível](ch30-baixo-nivel.md)
 - [Um programa, dois alvos](ch31-heartbeat.md)
 - [Na compilação](ch32-compilacao.md)
+- [Publicando uma biblioteca](ch33-biblioteca.md)
 
 ---
 
