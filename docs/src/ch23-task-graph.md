@@ -112,55 +112,56 @@ Uma posição é um número como outro qualquer, e é esse o problema:
 
 ## Um pool e os seus handles
 
-A biblioteca padrão tem um tipo feito para valores que apontam uns para os outros, o `Pool`. Ele guarda valores como uma lista, com duas diferenças. Um valor nunca muda de lugar enquanto está no pool. E, ao guardar um valor, o pool entrega um **handle**, do tipo `Id`, que é a única forma de chegar a ele.
+Grizzly tem uma construção feita para valores que apontam uns para os outros, o **pool**. Um pool é declarado fora das funções, com um nome, o tipo dos valores e a capacidade:
 
 ```c
-import std.pool: Id, Pool;
+pool Tasks : Task[16];
 ```
+
+`Tasks` guarda até 16 tarefas. Ele se parece com uma lista, com três diferenças. Um valor nunca muda de lugar enquanto está no pool. Ao guardar um valor, o pool entrega um **handle**, que é a única forma de chegar a ele. E o tipo do handle pertence ao pool: o de `Tasks` se chama `Tasks.Id`.
 
 ```c
-    Pool<Task, 16> tasks = {};
-    Id<Task> boil = try tasks.add({ .name = "ferver água" });
+    Tasks.Id boil = try Tasks.add({ .name = "ferver água" });
 ```
 
-Um `Id<Task>` não é um número. Não aceita contas, não pode ser inventado, e só serve para um pool de `Task`. Com ele, `tasks[boil]` é a tarefa, para ler e para alterar.
+Um `Tasks.Id` não é um número. Não aceita contas, não pode ser inventado, e só serve para o pool `Tasks`. Com ele, `Tasks[boil]` é a tarefa, para ler e para alterar.
 
 Na struct, a lista de dependências passa a guardar handles:
 
 ```c
 struct Task {
     str name;
-    List<Id<Task>, 4> needs;
+    List<Tasks.Id, 4> needs;
     bool done;
 }
 ```
 
-As funções mudam pouco. Onde havia `usize`, entra `Id<Task>`. Onde o laço percorria as posições, ele percorre `tasks.ids()`, um iterador com os handles dos valores que estão no pool:
+As funções ficam mais curtas. Como o pool tem nome e existe uma vez só no programa, ele não precisa ser passado de função em função. Onde havia `usize`, entra `Tasks.Id`. Onde o laço percorria as posições, ele percorre `Tasks.ids()`, um iterador com os handles dos valores que estão no pool:
 
 ```c
-bool ready(const ref Pool<Task, 16> tasks, Id<Task> id) {
-    for (need in tasks[id].needs) {
-        if (!tasks[need].done) {
+bool ready(Tasks.Id id) {
+    for (need in Tasks[id].needs) {
+        if (!Tasks[need].done) {
             return false;
         }
     }
     return true;
 }
 
-Id<Task>? next_ready(const ref Pool<Task, 16> tasks) {
-    for (id in tasks.ids()) {
-        if (!tasks[id].done && ready(tasks, id)) {
+Tasks.Id? next_ready() {
+    for (id in Tasks.ids()) {
+        if (!Tasks[id].done && ready(id)) {
             return id;
         }
     }
     return none;
 }
 
-void run(ref Pool<Task, 16> tasks) {
-    usize left = tasks.len;
-    while (next_ready(tasks) is some id) {
-        io.println("{}", tasks[id].name);
-        tasks[id].done = true;
+void run() {
+    usize left = Tasks.len;
+    while (next_ready() is some id) {
+        io.println("{}", Tasks[id].name);
+        Tasks[id].done = true;
         left -= 1;
     }
     if (left > 0) {
@@ -168,45 +169,68 @@ void run(ref Pool<Task, 16> tasks) {
     }
 }
 
-void!list.Error link(ref Pool<Task, 16> tasks, Id<Task> task, Id<Task> need) {
-    try tasks[task].needs.push(need);
+void!list.Error link(Tasks.Id task, Tasks.Id need) {
+    try Tasks[task].needs.push(need);
 }
 ```
 
-A função `link` registra que uma tarefa depende de outra. Ela existe porque agora há dois tipos de erro em jogo, o do pool cheio e o da lista de dependências cheia, e a `main` junta os dois num enum, como no Capítulo 12:
+A função `link` registra que uma tarefa depende de outra. Agora há dois tipos de erro em jogo, o do pool cheio e o da lista de dependências cheia, e a `main` junta os dois num enum, como no Capítulo 12:
 
 ```c
 enum Error {
-    Pool(pool.Error cause),
+    Pool(Tasks.Error cause),
     List(list.Error cause),
 }
 ```
 
 ```c
 void!Error main() {
-    Pool<Task, 16> tasks = {};
-    Id<Task> boil = try tasks.add({ .name = "ferver água" });
-    Id<Task> grind = try tasks.add({ .name = "moer café" });
-    Id<Task> brew = try tasks.add({ .name = "passar café" });
-    Id<Task> serve = try tasks.add({ .name = "servir" });
-    _ = try tasks.add({ .name = "lavar a xícara" });
+    Tasks.Id boil = try Tasks.add({ .name = "ferver água" });
+    Tasks.Id grind = try Tasks.add({ .name = "moer café" });
+    Tasks.Id brew = try Tasks.add({ .name = "passar café" });
+    Tasks.Id serve = try Tasks.add({ .name = "servir" });
+    _ = try Tasks.add({ .name = "lavar a xícara" });
 
-    try link(&tasks, brew, boil);
-    try link(&tasks, brew, grind);
-    try link(&tasks, serve, brew);
+    try link(brew, boil);
+    try link(brew, grind);
+    try link(serve, brew);
 
-    run(&tasks);
+    run();
 }
 ```
 
-A saída é a mesma do começo. Os handles têm nome, e `link(&tasks, brew, grind)` diz o que faz sem que você precise lembrar qual tarefa está em qual posição.
+A saída é a mesma do começo. Os handles têm nome, e `link(brew, grind)` diz o que faz sem que você precise lembrar qual tarefa está em qual posição.
+
+## Cada pool com o seu handle
+
+O handle pertencer ao pool é o que fecha a primeira porta da lista de problemas. Declare um segundo pool de tarefas, para as que ficam para depois, e tente usar nele um handle do primeiro:
+
+**Não compila**
+
+```c
+pool Later : Task[16];
+```
+
+```c
+    Later[boil].done = true;
+```
+
+```console
+error[E0205]: `Later` is indexed by a `Later.Id`, and this is a `Tasks.Id`
+ --> task-graph.grz:65:11
+   |
+65 |     Later[boil].done = true;
+   |           ^^^^ a handle of the pool `Tasks`
+```
+
+Os dois pools guardam o mesmo tipo de valor, e mesmo assim os handles não se misturam. `Tasks.Id` e `Later.Id` são tipos diferentes, e trocar um pelo outro é um erro de compilação, não uma tarefa errada alterada em silêncio.
 
 ## Removendo uma tarefa
 
-Repita a experiência. Remova a tarefa de moer antes de `run`:
+Repita a experiência da primeira tentativa. Remova a tarefa de moer antes de `run`:
 
 ```c
-    _ = tasks.remove(grind);
+    _ = Tasks.remove(grind);
 ```
 
 **Gera trap**
@@ -214,17 +238,17 @@ Repita a experiência. Remova a tarefa de moer antes de `run`:
 ```console
 $ grizzly run task-graph.grz
 ferver água
-trap: handle at task-graph.grz:18
+trap: handle at task-graph.grz:19
 ```
 
-O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 18, a que lê `tasks[need]`, e o tipo do trap, `handle`, diz o que houve: "passar café" ainda guarda o handle de uma tarefa que saiu do pool.
+O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 19, a que lê `Tasks[need]`, e o tipo do trap, `handle`, diz o que houve: "passar café" ainda guarda o handle de uma tarefa que saiu do pool.
 
 Um handle guarda, além da casa, o número da ocupação daquela casa. Quando um valor é removido, a casa muda de ocupação, e todo handle antigo deixa de combinar. Isso vale mesmo que outra tarefa venha a ocupar o lugar: o handle antigo nunca indica a tarefa nova.
 
 Agora que o defeito ficou visível, a decisão é sua. Aqui, uma dependência que foi removida não precisa mais ser esperada. O método `has` diz se um handle ainda vale:
 
 ```c
-        if (tasks.has(need) && !tasks[need].done) {
+        if (Tasks.has(need) && !Tasks[need].done) {
 ```
 
 ```console
@@ -240,7 +264,7 @@ lavar a xícara
 Handles permitem o que as referências não permitiam: duas tarefas que se apontam. Basta registrar a ligação depois que as duas existem. Diga que ferver a água depende de servir:
 
 ```c
-    try link(&tasks, boil, serve);
+    try link(boil, serve);
 ```
 
 ```console
@@ -249,49 +273,50 @@ lavar a xícara
 3 tarefas presas num ciclo
 ```
 
-Desta vez o ciclo existe: ferver espera servir, que espera passar, que espera ferver. O programa o encontrou sem nenhum cuidado especial, porque um ciclo de handles é só um conjunto de valores com números que se indicam. Nada fica congelado, e nada precisa existir antes de todo o resto.
+Desta vez o ciclo existe: ferver espera servir, que espera passar, que espera ferver. O programa o encontrou sem nenhum cuidado especial, porque um ciclo de handles é só um conjunto de valores que se indicam. Nada fica congelado, e nada precisa existir antes de todo o resto.
 
 ## O programa completo
 
 ```c
 import std.io;
 import std.list: List;
-import std.pool: Id, Pool;
+
+pool Tasks : Task[16];
 
 enum Error {
-    Pool(pool.Error cause),
+    Pool(Tasks.Error cause),
     List(list.Error cause),
 }
 
 struct Task {
     str name;
-    List<Id<Task>, 4> needs;
+    List<Tasks.Id, 4> needs;
     bool done;
 }
 
-bool ready(const ref Pool<Task, 16> tasks, Id<Task> id) {
-    for (need in tasks[id].needs) {
-        if (tasks.has(need) && !tasks[need].done) {
+bool ready(Tasks.Id id) {
+    for (need in Tasks[id].needs) {
+        if (Tasks.has(need) && !Tasks[need].done) {
             return false;
         }
     }
     return true;
 }
 
-Id<Task>? next_ready(const ref Pool<Task, 16> tasks) {
-    for (id in tasks.ids()) {
-        if (!tasks[id].done && ready(tasks, id)) {
+Tasks.Id? next_ready() {
+    for (id in Tasks.ids()) {
+        if (!Tasks[id].done && ready(id)) {
             return id;
         }
     }
     return none;
 }
 
-void run(ref Pool<Task, 16> tasks) {
-    usize left = tasks.len;
-    while (next_ready(tasks) is some id) {
-        io.println("{}", tasks[id].name);
-        tasks[id].done = true;
+void run() {
+    usize left = Tasks.len;
+    while (next_ready() is some id) {
+        io.println("{}", Tasks[id].name);
+        Tasks[id].done = true;
         left -= 1;
     }
     if (left > 0) {
@@ -299,25 +324,24 @@ void run(ref Pool<Task, 16> tasks) {
     }
 }
 
-void!list.Error link(ref Pool<Task, 16> tasks, Id<Task> task, Id<Task> need) {
-    try tasks[task].needs.push(need);
+void!list.Error link(Tasks.Id task, Tasks.Id need) {
+    try Tasks[task].needs.push(need);
 }
 
 void!Error main() {
-    Pool<Task, 16> tasks = {};
-    Id<Task> boil = try tasks.add({ .name = "ferver água" });
-    Id<Task> grind = try tasks.add({ .name = "moer café" });
-    Id<Task> brew = try tasks.add({ .name = "passar café" });
-    Id<Task> serve = try tasks.add({ .name = "servir" });
-    _ = try tasks.add({ .name = "lavar a xícara" });
+    Tasks.Id boil = try Tasks.add({ .name = "ferver água" });
+    Tasks.Id grind = try Tasks.add({ .name = "moer café" });
+    Tasks.Id brew = try Tasks.add({ .name = "passar café" });
+    Tasks.Id serve = try Tasks.add({ .name = "servir" });
+    _ = try Tasks.add({ .name = "lavar a xícara" });
 
-    try link(&tasks, brew, boil);
-    try link(&tasks, brew, grind);
-    try link(&tasks, serve, brew);
+    try link(brew, boil);
+    try link(brew, grind);
+    try link(serve, brew);
 
-    _ = tasks.remove(grind);
+    _ = Tasks.remove(grind);
 
-    run(&tasks);
+    run();
 }
 ```
 
@@ -331,12 +355,12 @@ lavar a xícara
 
 ## Para experimentar
 
-- Tente escrever `tasks[boil + 1]`. O que o compilador diz?
-- Crie um segundo pool, `Pool<u32, 4> numbers`, e tente usar `boil` nele.
-- Depois de remover `grind`, acrescente uma tarefa nova e confira com `tasks.has(grind)` que o handle antigo não passou a valer para ela.
+- Tente escrever `Tasks[boil + 1]`. O que o compilador diz?
+- Depois de remover `grind`, acrescente uma tarefa nova e confira com `Tasks.has(grind)` que o handle antigo não passou a valer para ela.
 - Em vez de ignorar a dependência removida, faça `ready` devolver `false` e veja o que `run` passa a dizer.
 - Acrescente mais de quatro dependências à mesma tarefa. Qual erro chega à `main`, e o que o programa escreve ao terminar?
-- Escreva `usize pending(const ref Pool<Task, 16> tasks)`, que conta as tarefas não feitas, usando `tasks.ids()` e o método `filter` do Capítulo 22.
+- Acrescente dezessete tarefas. Qual erro chega à `main`?
+- Escreva `usize pending()`, que conta as tarefas não feitas, usando `Tasks.ids()` e o método `filter` do Capítulo 22.
 
 ## O que você fez
 
@@ -344,7 +368,8 @@ Neste capítulo você:
 
 - viu por que uma referência não serve para valores que apontam uns para os outros;
 - usou posições numa lista, e viu a resposta ficar errada em silêncio depois de uma remoção;
-- guardou os valores num `Pool` e passou a chegar a eles por handles;
+- declarou um `pool` e passou a chegar aos valores por handles;
+- viu o compilador recusar o handle de um pool usado em outro;
 - viu um handle vencido virar um trap, em vez de indicar o valor errado;
 - conferiu um handle com `has` antes de usá-lo;
 - montou um ciclo de valores, e o programa o encontrou.

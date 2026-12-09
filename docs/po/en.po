@@ -1872,7 +1872,7 @@ msgstr "Mark"
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -10733,40 +10733,12 @@ msgid "Um pool e os seus handles"
 msgstr "A pool and his handles"
 
 #: src/ch23-task-graph.md
-msgid "A biblioteca padrão tem um tipo feito para valores que apontam uns para os outros, o `Pool`. Ele guarda valores como uma lista, com duas diferenças. Um valor nunca muda de lugar enquanto está no pool. E, ao guardar um valor, o pool entrega um **handle**, do tipo `Id`, que é a única forma de chegar a ele."
-msgstr "The standard library has a type made for values ​​that point to each other, `Pool`. It stores values ​​as a list, with two differences. A value never changes location while it is in pool. And, when storing a value, pool delivers a **handle**, of type `Id`, which is the only way to get to it."
-
-#: src/ch23-task-graph.md
-msgid "Um `Id<Task>` não é um número. Não aceita contas, não pode ser inventado, e só serve para um pool de `Task`. Com ele, `tasks[boil]` é a tarefa, para ler e para alterar."
-msgstr "A `Id<Task>` is not a number. It does not accept accounts, cannot be invented, and is only useful for one pool of `Task`. With it, `tasks[boil]` is the task, to read and to change."
-
-#: src/ch23-task-graph.md
 msgid "Na struct, a lista de dependências passa a guardar handles:"
 msgstr "In the struct, the list of dependencies now stores handles:"
 
 #: src/ch23-task-graph.md
-msgid "As funções mudam pouco. Onde havia `usize`, entra `Id<Task>`. Onde o laço percorria as posições, ele percorre `tasks.ids()`, um iterador com os handles dos valores que estão no pool:"
-msgstr "The functions change little. Where there was `usize`, enter `Id<Task>`. Where the loop traverses the positions, it traverses `tasks.ids()`, an iterator with the handles of the values ​​that are in pool:"
-
-#: src/ch23-task-graph.md
-msgid "A função `link` registra que uma tarefa depende de outra. Ela existe porque agora há dois tipos de erro em jogo, o do pool cheio e o da lista de dependências cheia, e a `main` junta os dois num enum, como no Capítulo 12:"
-msgstr "The function `link` records that a task depends on another. It exists because there are now two types of error in play, that of pool full and that of the dependency list full, and `main` combines the two into an enum, as in Chapter 12:"
-
-#: src/ch23-task-graph.md
-msgid "A saída é a mesma do começo. Os handles têm nome, e `link(&tasks, brew, grind)` diz o que faz sem que você precise lembrar qual tarefa está em qual posição."
-msgstr "The output is the same as the beginning. The handles have a name, and `link(&tasks, brew, grind)` tells you what it does without you having to remember which task is in which position."
-
-#: src/ch23-task-graph.md
 msgid "Removendo uma tarefa"
 msgstr "Removing a task"
-
-#: src/ch23-task-graph.md
-msgid "Repita a experiência. Remova a tarefa de moer antes de `run`:"
-msgstr "Repeat the experiment. Remove grind task before `run`:"
-
-#: src/ch23-task-graph.md
-msgid "O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 18, a que lê `tasks[need]`, e o tipo do trap, `handle`, diz o que houve: \"passar café\" ainda guarda o handle de uma tarefa que saiu do pool."
-msgstr "The defect is the same, and this time the program did not respond incorrectly. He stopped at line 18, the one that reads `tasks[need]`, and the guy from trap, `handle`, says what happened: \"passing coffee\" still keeps the handle of a task that came from pool."
 
 #: src/ch23-task-graph.md
 msgid "Um handle guarda, além da casa, o número da ocupação daquela casa. Quando um valor é removido, a casa muda de ocupação, e todo handle antigo deixa de combinar. Isso vale mesmo que outra tarefa venha a ocupar o lugar: o handle antigo nunca indica a tarefa nova."
@@ -10785,22 +10757,6 @@ msgid "Handles permitem o que as referências não permitiam: duas tarefas que s
 msgstr "Handles allow what the references did not: two tasks that point to each other. Just register the connection after both exist. Say that boiling water depends on serving:"
 
 #: src/ch23-task-graph.md
-msgid "Desta vez o ciclo existe: ferver espera servir, que espera passar, que espera ferver. O programa o encontrou sem nenhum cuidado especial, porque um ciclo de handles é só um conjunto de valores com números que se indicam. Nada fica congelado, e nada precisa existir antes de todo o resto."
-msgstr "This time the cycle exists: boiling waits to serve, waiting to pass, waiting to boil. The program found it without any special care, because a cycle of handles is just a set of values ​​with numbers that indicate each other. Nothing stays frozen, and nothing needs to exist before everything else."
-
-#: src/ch23-task-graph.md
-msgid "Tente escrever `tasks[boil + 1]`. O que o compilador diz?"
-msgstr "Try writing `tasks[boil + 1]`. What does the compiler say?"
-
-#: src/ch23-task-graph.md
-msgid "Crie um segundo pool, `Pool<u32, 4> numbers`, e tente usar `boil` nele."
-msgstr "Create a second pool, `Pool<u32, 4> numbers`, and try using `boil` on it."
-
-#: src/ch23-task-graph.md
-msgid "Depois de remover `grind`, acrescente uma tarefa nova e confira com `tasks.has(grind)` que o handle antigo não passou a valer para ela."
-msgstr "After removing `grind`, add a new task and check with `tasks.has(grind)` that the old handle has not become effective for it."
-
-#: src/ch23-task-graph.md
 msgid "Em vez de ignorar a dependência removida, faça `ready` devolver `false` e veja o que `run` passa a dizer."
 msgstr "Instead of ignoring the removed dependency, have `ready` return `false` and see what `run` goes on to say."
 
@@ -10809,20 +10765,12 @@ msgid "Acrescente mais de quatro dependências à mesma tarefa. Qual erro chega 
 msgstr "Add more than four dependencies to the same task. What error arrives at `main`, and what does the program write when finished?"
 
 #: src/ch23-task-graph.md
-msgid "Escreva `usize pending(const ref Pool<Task, 16> tasks)`, que conta as tarefas não feitas, usando `tasks.ids()` e o método `filter` do Capítulo 22."
-msgstr "Write `usize pending(const ref Pool<Task, 16> tasks)`, which counts undone tasks, using `tasks.ids()` and the `filter` method from Chapter 22."
-
-#: src/ch23-task-graph.md
 msgid "viu por que uma referência não serve para valores que apontam uns para os outros;"
 msgstr "saw why a reference is not useful for values ​​that point to each other;"
 
 #: src/ch23-task-graph.md
 msgid "usou posições numa lista, e viu a resposta ficar errada em silêncio depois de uma remoção;"
 msgstr "used positions on a list, and saw the answer silently get wrong after a removal;"
-
-#: src/ch23-task-graph.md
-msgid "guardou os valores num `Pool` e passou a chegar a eles por handles;"
-msgstr "saved the values ​​in a `Pool` and started to reach them through handles;"
 
 #: src/ch23-task-graph.md
 msgid "viu um handle vencido virar um trap, em vez de indicar o valor errado;"
@@ -10839,3 +10787,75 @@ msgstr "set up a cycle of values, and the program found it."
 #: src/ch23-task-graph.md
 msgid "O Capítulo 24 explica os pools por inteiro: como um handle é feito, quanto custa conferi-lo, que outras estruturas se constroem assim, e como um tipo diz o que precisa acontecer quando um valor seu deixa de existir."
 msgstr "Chapter 24 explains pools in full: how a handle is made, how much it costs to check it, what other structures are built like this, and how a type tells what needs to happen when a value of its own ceases to exist."
+
+#: src/ch23-task-graph.md
+msgid "Grizzly tem uma construção feita para valores que apontam uns para os outros, o **pool**. Um pool é declarado fora das funções, com um nome, o tipo dos valores e a capacidade:"
+msgstr "Grizzly has a construction made for values ​​that point to each other, **pool**. A pool is declared outside the functions, with a name, the type of values ​​and the capacity:"
+
+#: src/ch23-task-graph.md
+msgid "`Tasks` guarda até 16 tarefas. Ele se parece com uma lista, com três diferenças. Um valor nunca muda de lugar enquanto está no pool. Ao guardar um valor, o pool entrega um **handle**, que é a única forma de chegar a ele. E o tipo do handle pertence ao pool: o de `Tasks` se chama `Tasks.Id`."
+msgstr "`Tasks` stores up to 16 tasks. It looks like a list, with three differences. A value never changes location while it is in pool. When storing a value, pool delivers a **handle**, which is the only way to get to it. And the type of handle belongs to pool: that of `Tasks` is called `Tasks.Id`."
+
+#: src/ch23-task-graph.md
+msgid "Um `Tasks.Id` não é um número. Não aceita contas, não pode ser inventado, e só serve para o pool `Tasks`. Com ele, `Tasks[boil]` é a tarefa, para ler e para alterar."
+msgstr "A `Tasks.Id` is not a number. It does not accept accounts, cannot be invented, and is only useful for pool `Tasks`. With it, `Tasks[boil]` is the task, to read and to change."
+
+#: src/ch23-task-graph.md
+msgid "As funções ficam mais curtas. Como o pool tem nome e existe uma vez só no programa, ele não precisa ser passado de função em função. Onde havia `usize`, entra `Tasks.Id`. Onde o laço percorria as posições, ele percorre `Tasks.ids()`, um iterador com os handles dos valores que estão no pool:"
+msgstr "Functions become shorter. As pool has a name and exists only once in the program, it does not need to be passed from function to function. Where there was `usize`, enter `Tasks.Id`. Where the loop traverses the positions, it traverses `Tasks.ids()`, an iterator with the handles of the values ​​that are in pool:"
+
+#: src/ch23-task-graph.md
+msgid "A função `link` registra que uma tarefa depende de outra. Agora há dois tipos de erro em jogo, o do pool cheio e o da lista de dependências cheia, e a `main` junta os dois num enum, como no Capítulo 12:"
+msgstr "The function `link` records that a task depends on another. Now there are two types of error in play, that of pool full and that of the dependency list full, and `main` combines the two into an enum, as in Chapter 12:"
+
+#: src/ch23-task-graph.md
+msgid "A saída é a mesma do começo. Os handles têm nome, e `link(brew, grind)` diz o que faz sem que você precise lembrar qual tarefa está em qual posição."
+msgstr "The output is the same as the beginning. The handles have a name, and `link(brew, grind)` tells you what it does without you having to remember which task is in which position."
+
+#: src/ch23-task-graph.md
+msgid "Cada pool com o seu handle"
+msgstr "Each pool with its handle"
+
+#: src/ch23-task-graph.md
+msgid "O handle pertencer ao pool é o que fecha a primeira porta da lista de problemas. Declare um segundo pool de tarefas, para as que ficam para depois, e tente usar nele um handle do primeiro:"
+msgstr "Handle belonging to pool is what closes the first door on the list of problems. Declare a second pool of tasks, for those that are left for later, and try to use a handle of the first in it:"
+
+#: src/ch23-task-graph.md
+msgid "Os dois pools guardam o mesmo tipo de valor, e mesmo assim os handles não se misturam. `Tasks.Id` e `Later.Id` são tipos diferentes, e trocar um pelo outro é um erro de compilação, não uma tarefa errada alterada em silêncio."
+msgstr "The two pools hold the same type of value, and yet the handles do not mix. `Tasks.Id` and `Later.Id` are different types, and swapping one for the other is a compilation error, not a silently changed wrong task."
+
+#: src/ch23-task-graph.md
+msgid "Repita a experiência da primeira tentativa. Remova a tarefa de moer antes de `run`:"
+msgstr "Repeat the experience from the first attempt. Remove grind task before `run`:"
+
+#: src/ch23-task-graph.md
+msgid "O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 19, a que lê `Tasks[need]`, e o tipo do trap, `handle`, diz o que houve: \"passar café\" ainda guarda o handle de uma tarefa que saiu do pool."
+msgstr "The defect is the same, and this time the program did not respond incorrectly. He stopped at line 19, the one that reads `Tasks[need]`, and the guy from trap, `handle`, says what happened: \"passing coffee\" still keeps the handle of a task that came from pool."
+
+#: src/ch23-task-graph.md
+msgid "Desta vez o ciclo existe: ferver espera servir, que espera passar, que espera ferver. O programa o encontrou sem nenhum cuidado especial, porque um ciclo de handles é só um conjunto de valores que se indicam. Nada fica congelado, e nada precisa existir antes de todo o resto."
+msgstr "This time the cycle exists: boiling waits to serve, waiting to pass, waiting to boil. The program found it without any special care, because a cycle of handles is just a set of values ​​that indicate each other. Nothing stays frozen, and nothing needs to exist before everything else."
+
+#: src/ch23-task-graph.md
+msgid "Tente escrever `Tasks[boil + 1]`. O que o compilador diz?"
+msgstr "Try writing `Tasks[boil + 1]`. What does the compiler say?"
+
+#: src/ch23-task-graph.md
+msgid "Depois de remover `grind`, acrescente uma tarefa nova e confira com `Tasks.has(grind)` que o handle antigo não passou a valer para ela."
+msgstr "After removing `grind`, add a new task and check with `Tasks.has(grind)` that the old handle has not become effective for it."
+
+#: src/ch23-task-graph.md
+msgid "Acrescente dezessete tarefas. Qual erro chega à `main`?"
+msgstr "Add seventeen tasks. What error arrives at `main`?"
+
+#: src/ch23-task-graph.md
+msgid "Escreva `usize pending()`, que conta as tarefas não feitas, usando `Tasks.ids()` e o método `filter` do Capítulo 22."
+msgstr "Write `usize pending()`, which counts undone tasks, using `Tasks.ids()` and the `filter` method from Chapter 22."
+
+#: src/ch23-task-graph.md
+msgid "declarou um `pool` e passou a chegar aos valores por handles;"
+msgstr "declared a `pool` and arrived at the values ​​by handles;"
+
+#: src/ch23-task-graph.md
+msgid "viu o compilador recusar o handle de um pool usado em outro;"
+msgstr "saw the compiler refuse the handle of one pool used in another;"
