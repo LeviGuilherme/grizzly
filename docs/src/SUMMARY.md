@@ -29,6 +29,7 @@
 - [Um produtor e um consumidor](ch25-sensor-pipeline.md)
 - [Tarefas, canais e dados divididos](ch26-concorrencia.md)
 - [Um servidor de comandos](ch27-counter-server.md)
+- [Desenhando um programa](ch28-desenho.md)
 
 ---
 

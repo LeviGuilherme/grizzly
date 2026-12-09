@@ -114,6 +114,16 @@ Os tipos inteiros têm o tamanho no nome. A letra diz se o tipo aceita números 
 
 Um tipo sem sinal de _n_ bits guarda de 0 a 2ⁿ − 1. É por isso que `u8` vai de 0 a 255 e que o 322 do Capítulo 3 não coube. Um tipo com sinal divide a faixa ao meio: `i8` vai de −128 a 127.
 
+Os limites de um tipo não precisam ser decorados nem escritos à mão. Todo tipo numérico tem duas constantes, `min` e `max`, com o menor e o maior valor que ele guarda:
+
+```c
+u8 top = u8.max;          // 255
+i8 bottom = i8.min;       // -128
+i32 largest = i32.max;    // 2147483647
+```
+
+Elas existem também em `usize` e nos tipos com vírgula da próxima seção. Em todos, `min` é o menor valor que o tipo guarda. Quem vem do C precisa de atenção num ponto: lá, `FLT_MIN` é o menor número positivo, e não o mais negativo. Aqui, `f32.min` é o mais negativo.
+
 Existe ainda o `usize`, um inteiro sem sinal do tamanho de um endereço de memória: 64 bits num computador de mesa, 32 ou menos num microcontrolador. Ele é o tipo das posições e dos tamanhos, como você vai ver nos arrays.
 
 Em C, o tamanho de `int` e de `long` depende do computador. Em Grizzly, `i32` tem 32 bits em qualquer lugar, e um programa se comporta do mesmo jeito no seu computador e num chip de dois dólares.

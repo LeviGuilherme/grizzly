@@ -1564,7 +1564,7 @@ msgstr "Eight points were decided when detailing stage 1 and are still awaiting 
 msgid "Nº"
 msgstr "No."
 
-#: src/decisoes.md
+#: src/ch28-desenho.md src/decisoes.md
 msgid "Decisão"
 msgstr "Decision"
 
@@ -1872,7 +1872,7 @@ msgstr "Mark"
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -2548,7 +2548,7 @@ msgstr "**The order.** Within the file, statements can come in any order. A func
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Anyone coming from C would expect an error here, because `greet` is used before being declared. In Grizzly the compiler reads the entire file before checking any function, and therefore there are no prototypes or early declarations. You organize the file in an order that makes it easy to read, usually with `main` at the beginning."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch28-desenho.md
 msgid "Resumo"
 msgstr "Summary"
 
@@ -5884,7 +5884,7 @@ msgstr "Traps"
 msgid "Um **trap** interrompe o programa no ponto em que um defeito foi detectado. Você já viu vários:"
 msgstr "A **trap** stops the program at the point where a defect was detected. You've seen several:"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ch28-desenho.md
 msgid "Trap"
 msgstr "Trap"
 
@@ -7742,7 +7742,7 @@ msgstr "Choice"
 msgid "Há um limite razoável, conhecido na compilação"
 msgstr "There is a reasonable limit, known in the compilation"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ch28-desenho.md
 msgid "Capacidade no tipo: `List<T, N>`, `Text<N>`, `Map<K, V, N>`"
 msgstr "Capacity in type: `List<T, N>`, `Text<N>`, `Map<K, V, N>`"
 
@@ -11008,7 +11008,7 @@ msgstr "Handles"
 msgid "Um handle é um valor pequeno, de quatro bytes, que se copia como um número. Por dentro ele tem duas partes:"
 msgstr "A handle is a small, four-byte value that is copied as a number. Inside it has two parts:"
 
-#: src/ch24-pools.md
+#: src/ch24-pools.md src/ch28-desenho.md
 msgid "Parte"
 msgstr "Part"
 
@@ -12751,3 +12751,531 @@ msgstr "saw the program exit along the data path, without an explicit warning."
 #: src/ch27-counter-server.md
 msgid "O Capítulo 28 transforma essas escolhas em orientações: como decidir quem é dono de quê, onde tratar cada erro, o que deixar público, e como reconhecer um desenho que vai dar trabalho."
 msgstr "Chapter 28 turns these choices into guidance: how to decide who owns what, where to address each error, what to leave public, and how to recognize a design that will require work."
+
+#: src/SUMMARY.md src/ch28-desenho.md
+msgid "Desenhando um programa"
+msgstr "Designing a program"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Os limites de um tipo não precisam ser decorados nem escritos à mão. Todo tipo numérico tem duas constantes, `min` e `max`, com o menor e o maior valor que ele guarda:"
+msgstr "The boundaries of a type do not need to be memorized or written by hand. Every numeric type has two constants, `min` and `max`, with the smallest and largest value it stores:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 255\n"
+msgstr "// 255\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// -128\n"
+msgstr "// -128\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 2147483647\n"
+msgstr "// 2147483647\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Elas existem também em `usize` e nos tipos com vírgula da próxima seção. Em todos, `min` é o menor valor que o tipo guarda. Quem vem do C precisa de atenção num ponto: lá, `FLT_MIN` é o menor número positivo, e não o mais negativo. Aqui, `f32.min` é o mais negativo."
+msgstr "They also exist in `usize` and in the comma types in the next section. In all, `min` is the smallest value that the type stores. Those coming from C need to pay attention to one point: there, `FLT_MIN` is the smallest positive number, and not the most negative. Here, `f32.min` is the most negative."
+
+#: src/ch28-desenho.md
+msgid "O compilador de Grizzly recusa muita coisa, e nos capítulos anteriores você viu cada recusa de perto. Com o tempo aparece um padrão: um programa bem desenhado quase não esbarra nessas recusas, e um programa mal desenhado esbarra em todas. As regras da linguagem empurram para certos desenhos, e conhecê-los de antemão poupa a briga."
+msgstr "The Grizzly compiler refuses a lot of things, and in the previous chapters you saw each refusal up close. Over time, a pattern appears: a well-designed program barely encounters these refusals, and a poorly designed program encounters them all. The rules of language push towards certain designs, and knowing them beforehand saves you the fight."
+
+#: src/ch28-desenho.md
+msgid "Este capítulo não traz recurso novo. Ele reúne as escolhas que você fez no `counter-server` e nos programas anteriores, e as transforma em orientações."
+msgstr "This chapter does not contain any new features. It brings together the choices you made in `counter-server` and previous programs, and turns them into walkthroughs."
+
+#: src/ch28-desenho.md
+msgid "Comece pelos dados"
+msgstr "Start with data"
+
+#: src/ch28-desenho.md
+msgid "Antes de pensar em funções, liste os dados do programa e responda, para cada um: **quem é o dono?**"
+msgstr "Before thinking about functions, list the program data and answer, for each one: **who is the owner?**"
+
+#: src/ch28-desenho.md
+msgid "Um dado tem um dono só. Os outros o alcançam por empréstimo, por um tempo curto, ou recebem uma cópia. Num programa bem desenhado isso forma uma árvore: a `main` é dona das peças grandes, cada peça é dona das suas partes, e os empréstimos descem pela árvore junto com as chamadas de função."
+msgstr "A piece of data has only one owner. Others obtain it on loan, for a short time, or receive a copy. In a well-designed program this forms a tree: `main` owns the large pieces, each piece owns its parts, and borrows go down the tree along with function calls."
+
+#: src/ch28-desenho.md
+msgid "Esse é o desenho do Capítulo 27. Cada dado aparece uma vez. Nenhum precisa ser alcançado por dois caminhos ao mesmo tempo."
+msgstr "This is the design for Chapter 27. Each die appears once. None need be reached by two paths at the same time."
+
+#: src/ch28-desenho.md
+msgid "Quando um dado parece precisar de dois donos, quase sempre vale uma destas saídas:"
+msgstr "When a piece of data seems to need two owners, one of these options almost always applies:"
+
+#: src/ch28-desenho.md
+msgid "A situação"
+msgstr "The situation"
+
+#: src/ch28-desenho.md
+msgid "A saída"
+msgstr "The exit"
+
+#: src/ch28-desenho.md
+msgid "Duas partes leem, nenhuma altera"
+msgstr "Two parties read, neither changes"
+
+#: src/ch28-desenho.md
+msgid "Empréstimos para leitura, quantos forem"
+msgstr "Borrows for reading, however many"
+
+#: src/ch28-desenho.md
+msgid "Uma parte usa por pouco tempo"
+msgstr "Some use for a short time"
+
+#: src/ch28-desenho.md
+msgid "Um empréstimo por `ref`, que dura a chamada"
+msgstr "A loan for `ref`, which lasts the call"
+
+#: src/ch28-desenho.md
+msgid "O dado passa de uma parte a outra"
+msgstr "Data passes from one part to another"
+
+#: src/ch28-desenho.md
+msgid "Entrega: o dono muda"
+msgstr "Delivery: owner changes"
+
+#: src/ch28-desenho.md
+msgid "Valores que citam uns aos outros"
+msgstr "Values ​​that cite each other"
+
+#: src/ch28-desenho.md
+msgid "Um `pool`, e handles no lugar das referências"
+msgstr "A `pool`, and handles in place of references"
+
+#: src/ch28-desenho.md
+msgid "Duas tarefas precisam do mesmo dado"
+msgstr "Two tasks need the same data"
+
+#: src/ch28-desenho.md
+msgid "Uma tarefa é a dona, e a outra pede por um canal"
+msgstr "One task is the owner, and the other asks for a channel"
+
+#: src/ch28-desenho.md
+msgid "Um número lido e alterado por várias tarefas"
+msgstr "A number read and changed by multiple tasks"
+
+#: src/ch28-desenho.md
+msgid "`Atomic`"
+msgstr "`Atomic`"
+
+#: src/ch28-desenho.md
+msgid "Nenhuma das anteriores serve"
+msgstr "None of the above works"
+
+#: src/ch28-desenho.md
+msgid "`Mutex`"
+msgstr "`Mutex`"
+
+#: src/ch28-desenho.md
+msgid "A tabela está em ordem de preferência. Quanto mais para baixo, mais o programa depende de conferências feitas ao rodar, e mais difícil fica entender quem altera o quê. Um programa com muitos `Mutex` costuma ser um programa em que ninguém decidiu quem é o dono."
+msgstr "The table is in order of preference. The further down, the more the program depends on conferences made when running, and the more difficult it becomes to understand who changes what. A program with many `Mutex` is usually a program where no one has decided who owns it."
+
+#: src/ch28-desenho.md
+msgid "Faça o tipo dizer a verdade"
+msgstr "Make the guy tell the truth"
+
+#: src/ch28-desenho.md
+msgid "O compilador confere tipos. Tudo o que você conseguir dizer com um tipo passa a ser conferido de graça, em todos os lugares, para sempre."
+msgstr "The compiler checks types. Everything you can say with a guy gets checked out for free, everywhere, forever."
+
+#: src/ch28-desenho.md
+msgid "Estados que não existem não devem caber no tipo"
+msgstr "States that do not exist should not fit into the type"
+
+#: src/ch28-desenho.md
+msgid "Uma porta que pode estar aberta, fechada ou trancada, escrita com dois campos:"
+msgstr "A door that can be open, closed or locked, written with two fields:"
+
+#: src/ch28-desenho.md
+msgid "Dois `bool` dão quatro combinações, e a porta só tem três estados. A quarta, aberta e trancada, é um valor que o tipo aceita e o programa não sabe tratar. Cada função que recebe uma `Door` precisa decidir o que fazer com ela, e alguma vai esquecer."
+msgstr "Two `bool` gives four combinations, and the gate only has three states. The fourth, open and locked, is a value that the type accepts and the program does not know how to handle. Each function that receives a `Door` needs to decide what to do with it, and some will forget."
+
+#: src/ch28-desenho.md
+msgid "Com o enum, o estado impossível não pode ser escrito, e o `switch` exige os três casos."
+msgstr "With the enum, the impossible state cannot be written, and the `switch` requires all three cases."
+
+#: src/ch28-desenho.md
+msgid "Unidades e papéis são tipos"
+msgstr "Units and roles are types"
+
+#: src/ch28-desenho.md
+msgid "Dois números com significados diferentes podem ser trocados por engano, e o compilador não vê diferença entre um `u32` e outro. Uma struct de um campo resolve:"
+msgstr "Two numbers with different meanings can be interchanged by mistake, and the compiler sees no difference between one `u32` and another. A one-field struct resolves:"
+
+#: src/ch28-desenho.md
+msgid "`Millis` e `Seconds` custam o mesmo que um `u32` no programa pronto, e uma espera mil vezes mais curta que a pretendida deixou de ser possível. O handle de um pool é o mesmo princípio aplicado pela linguagem: um `Tasks.Id` não é um número qualquer."
+msgstr "`Millis` and `Seconds` cost the same as `u32` in the ready program, and a wait a thousand times shorter than intended is no longer possible. The handle of a pool is the same principle applied by the language: a `Tasks.Id` is not just any number."
+
+#: src/ch28-desenho.md
+msgid "Confira na entrada, e guarde a prova no tipo"
+msgstr "Check at the entrance, and keep the proof in the type"
+
+#: src/ch28-desenho.md
+msgid "No `counter-server`, o nome de um contador é conferido uma vez, em `to_name`, e dali em diante é um `Text<16>`. Nenhuma outra função pergunta se o nome é curto o bastante, porque o tipo já responde."
+msgstr "In `counter-server`, the name of a counter is checked once, in `to_name`, and from then on it is a `Text<16>`. No other function asks if the name is short enough, because the type already responds."
+
+#: src/ch28-desenho.md
+msgid "Compare com conferir e seguir adiante com o `str` original. A conferência valeria naquele ponto, e todo código posterior teria que confiar que alguém a fez. O desenho robusto transforma o dado bruto num tipo mais restrito logo na entrada do programa, e trabalha só com o tipo restrito."
+msgstr "Compare checking and moving forward with the original `str`. The conference would be valid at that point, and all subsequent code would have to trust that someone did it. The robust design transforms the raw data into a more restricted type as soon as it enters the program, and works only with the restricted type."
+
+#: src/ch28-desenho.md
+msgid "Dado bruto"
+msgstr "Raw data"
+
+#: src/ch28-desenho.md
+msgid "Depois de conferido"
+msgstr "After checking"
+
+#: src/ch28-desenho.md
+msgid "`str` digitado"
+msgstr "`str` typed"
+
+#: src/ch28-desenho.md
+msgid "`Command`"
+msgstr "`Command`"
+
+#: src/ch28-desenho.md
+msgid "`str` de qualquer tamanho"
+msgstr "`str` of any size"
+
+#: src/ch28-desenho.md
+msgid "`Text<16>`"
+msgstr "`Text<16>`"
+
+#: src/ch28-desenho.md
+msgid "`u32` lido de um arquivo"
+msgstr "`u32` read from a file"
+
+#: src/ch28-desenho.md
+msgid "`Baud`, um enum com as velocidades aceitas"
+msgstr "`Baud`, an enum with the accepted speeds"
+
+#: src/ch28-desenho.md
+msgid "Uma posição `usize`"
+msgstr "A position `usize`"
+
+#: src/ch28-desenho.md
+msgid "Um handle"
+msgstr "A handle"
+
+#: src/ch28-desenho.md
+msgid "Fronteiras pequenas"
+msgstr "Small borders"
+
+#: src/ch28-desenho.md
+msgid "Um módulo é uma promessa: o que é `pub` não muda sem aviso, e o resto pode mudar à vontade. Quanto menos é público, mais liberdade sobra para consertar e melhorar."
+msgstr "A module is a promise: what is `pub` does not change without warning, and the rest can change at will. The less it is public, the more freedom there is to fix and improve."
+
+#: src/ch28-desenho.md
+msgid "**Comece com tudo privado.** Torne público o que outro módulo de fato usa, quando ele usar."
+msgstr "**Start with everything private.** Make public what another module actually uses, when it uses it."
+
+#: src/ch28-desenho.md
+msgid "**Campos privados, métodos públicos.** Um campo público é uma promessa sobre como o tipo é feito por dentro. Um método é uma promessa sobre o que ele faz. A `Store` pôde trocar o `Map` por qualquer outra coleção sem que a `main` soubesse."
+msgstr "**Private fields, public methods.** A public field is a promise about how the type is done inside. A method is a promise about what it does. `Store` was able to exchange `Map` for any other collection without `main` knowing."
+
+#: src/ch28-desenho.md
+msgid "**Declare `Zero` só quando o valor zerado é válido.** Se o tipo precisa de algo para funcionar, ofereça uma função que o entrega pronto, e o compilador impede que alguém o crie pela metade."
+msgstr "**Declare `Zero` only when the zero value is valid.** If the type needs something to work, offer a function that delivers it ready-made, and the compiler prevents someone from creating it halfway."
+
+#: src/ch28-desenho.md
+msgid "**Os imports contam uma história.** Um módulo que importa todos os outros é um sinal de que faz coisas demais. Um módulo que é importado por todos deve ser pequeno e estável."
+msgstr "**Imports tell a story.** A module that imports all others is a sign that it does too much. A module that is imported by everyone must be small and stable."
+
+#: src/ch28-desenho.md
+msgid "Onde tratar cada erro"
+msgstr "Where to handle each error"
+
+#: src/ch28-desenho.md
+msgid "O Capítulo 12 separou três tipos de falha. A escolha entre eles é uma decisão de desenho:"
+msgstr "Chapter 12 separated three types of failure. Choosing between them is a design decision:"
+
+#: src/ch28-desenho.md
+msgid "A falha"
+msgstr "The flaw"
+
+#: src/ch28-desenho.md
+msgid "A ferramenta"
+msgstr "The tool"
+
+#: src/ch28-desenho.md
+msgid "A ausência é normal: procurar e não achar"
+msgstr "Absence is normal: looking and not finding"
+
+#: src/ch28-desenho.md
+msgid "Opcional"
+msgstr "Optional"
+
+#: src/ch28-desenho.md
+msgid "Algo de fora deu errado: arquivo, rede, entrada digitada"
+msgstr "Something from outside went wrong: file, network, typed input"
+
+#: src/ch28-desenho.md
+msgid "Erro"
+msgstr "Error"
+
+#: src/ch28-desenho.md
+msgid "O programa está errado: uma conta que nunca deveria estourar"
+msgstr "The program is wrong: a bill that should never be maxed out"
+
+#: src/ch28-desenho.md
+msgid "Sobre essa base, quatro orientações:"
+msgstr "On this basis, four guidelines:"
+
+#: src/ch28-desenho.md
+msgid "**Quem detecta raramente é quem decide.** `to_number` sabe que o texto não é um número, e não sabe o que fazer a respeito. Quem sabe é o leitor, que conhece o usuário. A função de baixo devolve o erro com `try`, e a decisão acontece num lugar só, perto de quem pode agir."
+msgstr "**The one who detects is rarely the one who decides.** `to_number` knows that the text is not a number, and doesn't know what to do about it. Who knows is the reader, who knows the user. The function below returns the error with `try`, and the decision takes place in one place, close to those who can act."
+
+#: src/ch28-desenho.md
+msgid "**Nenhuma entrada de fora gera trap.** Um trap significa defeito no programa. Um texto digitado, um arquivo corrompido ou um pacote de rede malformado não são defeitos do programa, e precisam virar erros. Na prática: contas com dados de fora passam por `checked`, e posições vindas de fora são conferidas antes de usadas."
+msgstr "**No outside input generates trap.** A trap means a defect in the program. A typed text, a corrupted file or a malformed network packet are not program defects, and must become errors. In practice: accounts with outside data go through `checked`, and positions coming from outside are checked before being used."
+
+#: src/ch28-desenho.md
+msgid "**Traduza os erros na fronteira do módulo.** Quem usa o seu módulo não deveria ver `map.Error` se nem sabe que há um `Map` lá dentro. A `Store` traduziu o mapa cheio em `Reply.Full`, e continua livre para trocar a coleção."
+msgstr "**Translate errors at the module boundary.** Whoever uses your module shouldn't see `map.Error` if they don't even know there's a `Map` inside. `Store` translated the full map into `Reply.Full`, and remains free to exchange the collection."
+
+#: src/ch28-desenho.md
+msgid "**Um erro ignorado precisa aparecer no código.** O compilador exige que todo erro seja tratado. Quando a decisão for ignorar, o `_ =` deixa isso escrito, e quem ler depois sabe que foi uma escolha."
+msgstr "**An ignored error must appear in the code.** The compiler requires that every error be handled. When the decision is to ignore, `_ =` leaves it written, and whoever reads it later knows that it was a choice."
+
+#: src/ch28-desenho.md
+msgid "Separe a decisão do efeito"
+msgstr "Separate the decision from the effect"
+
+#: src/ch28-desenho.md
+msgid "`Store.apply` decide o que acontece com um comando e devolve uma `Reply`. Quem escreve na tela é `show`, na `main`. Essa separação aparece em todo programa fácil de testar:"
+msgstr "`Store.apply` decides what happens to a command and returns a `Reply`. The person writing on the screen is `show`, at `main`. This separation appears in every easy-to-test program:"
+
+#: src/ch28-desenho.md
+msgid "Faz"
+msgstr "He does"
+
+#: src/ch28-desenho.md
+msgid "Testa-se"
+msgstr "Test yourself"
+
+#: src/ch28-desenho.md
+msgid "Recebe valores, devolve valores"
+msgstr "Receives values, returns values"
+
+#: src/ch28-desenho.md
+msgid "Com `assert`, sem preparar nada"
+msgstr "With `assert`, without preparing anything"
+
+#: src/ch28-desenho.md
+msgid "Efeito"
+msgstr "Effect"
+
+#: src/ch28-desenho.md
+msgid "Lê, escreve, espera, envia"
+msgstr "Read, write, wait, send"
+
+#: src/ch28-desenho.md
+msgid "Com poucos testes do programa inteiro"
+msgstr "With few tests of the entire program"
+
+#: src/ch28-desenho.md
+msgid "Empurre o máximo de código para a primeira linha. O que sobra na segunda fica fino: ler uma linha, chamar a decisão, escrever a resposta."
+msgstr "Push as much code into the first line. What remains in the second is fine: read a line, call the decision, write the answer."
+
+#: src/ch28-desenho.md
+msgid "O mesmo vale para o tempo e para a memória. Uma função que recebe o instante atual como argumento é testável com qualquer instante. Uma que recebe o alocador pode ser testada com um alocador que falha, como no Capítulo 20."
+msgstr "The same goes for time and memory. A function that takes the current instant as an argument is testable with any instant. One that receives the allocator can be tested with an allocator that fails, as in Chapter 20."
+
+#: src/ch28-desenho.md
+msgid "A memória como parte do desenho"
+msgstr "Memory as part of drawing"
+
+#: src/ch28-desenho.md
+msgid "Em Grizzly a memória de um programa pode ser lida nas declarações, e vale a pena mantê-la assim."
+msgstr "At Grizzly a program's memory can be read into the statements, and it's worth keeping it that way."
+
+#: src/ch28-desenho.md
+msgid "A necessidade"
+msgstr "The need"
+
+#: src/ch28-desenho.md
+msgid "A escolha"
+msgstr "The choice"
+
+#: src/ch28-desenho.md
+msgid "Há um limite razoável e conhecido"
+msgstr "There is a reasonable and known limit"
+
+#: src/ch28-desenho.md
+msgid "Muitos valores usados juntos e descartados juntos"
+msgstr "Many values ​​used together and discarded together"
+
+#: src/ch28-desenho.md
+msgid "Uma arena, esvaziada a cada volta do trabalho"
+msgstr "An arena, emptied at every turn of work"
+
+#: src/ch28-desenho.md
+msgid "Valores que entram e saem enquanto outros os citam"
+msgstr "Values ​​that come and go while others cite them"
+
+#: src/ch28-desenho.md
+msgid "Um `pool`"
+msgstr "A `pool`"
+
+#: src/ch28-desenho.md
+msgid "Dados entre tarefas"
+msgstr "Cross-task data"
+
+#: src/ch28-desenho.md
+msgid "Um canal com capacidade"
+msgstr "A capable channel"
+
+#: src/ch28-desenho.md
+msgid "Todo limite precisa de uma resposta para o dia em que for atingido. A lista cheia devolve um erro, o canal cheio faz o produtor esperar, o pool cheio recusa. Decida o que o programa faz em cada caso enquanto desenha, e não quando acontecer."
+msgstr "Every limit needs an answer for the day it is reached. The full list returns an error, the full channel makes the producer wait, the full pool refuses. Decide what the program does in each case as you draw, not as it happens."
+
+#: src/ch28-desenho.md
+msgid "Sinais de que o desenho vai dar trabalho"
+msgstr "Signs that the drawing will take work"
+
+#: src/ch28-desenho.md
+msgid "O sinal"
+msgstr "The signal"
+
+#: src/ch28-desenho.md
+msgid "O que costuma significar"
+msgstr "What does it usually mean"
+
+#: src/ch28-desenho.md
+msgid "O mesmo erro `E0501` aparece em toda parte"
+msgstr "The same error `E0501` appears everywhere"
+
+#: src/ch28-desenho.md
+msgid "Um dado tem dois donos. Volte à primeira seção"
+msgstr "A die has two owners. Return to the first section"
+
+#: src/ch28-desenho.md
+msgid "Um `ref` atravessa cinco funções sem ser usado"
+msgstr "A `ref` passes through five functions without being used"
+
+#: src/ch28-desenho.md
+msgid "O dado mora longe demais de quem o usa"
+msgstr "The data lives too far from whoever uses it"
+
+#: src/ch28-desenho.md
+msgid "Uma função recebe três `bool`"
+msgstr "A function takes three `bool`"
+
+#: src/ch28-desenho.md
+msgid "Faltam enums, e as chamadas ficaram ilegíveis"
+msgstr "Enums are missing, and calls are unreadable"
+
+#: src/ch28-desenho.md
+msgid "Posições `usize` guardadas para apontar para outra lista"
+msgstr "Positions `usize` saved to point to another list"
+
+#: src/ch28-desenho.md
+msgid "Deveria ser um pool com handles"
+msgstr "It should be a pool with handles"
+
+#: src/ch28-desenho.md
+msgid "Vários `Mutex` pegos em sequência"
+msgstr "Multiple `Mutex` caught in a row"
+
+#: src/ch28-desenho.md
+msgid "Falta uma tarefa dona dos dados"
+msgstr "A task that owns the data is missing"
+
+#: src/ch28-desenho.md
+msgid "Uma struct com campos que só valem em certos estados"
+msgstr "A struct with fields that are only valid in certain states"
+
+#: src/ch28-desenho.md
+msgid "Deveria ser um enum com dados em cada variante"
+msgstr "It should be an enum with data in each variant"
+
+#: src/ch28-desenho.md
+msgid "Um teste precisa de dez linhas de preparação"
+msgstr "One test needs ten lines of preparation"
+
+#: src/ch28-desenho.md
+msgid "A decisão e o efeito estão misturados"
+msgstr "The decision and the effect are mixed"
+
+#: src/ch28-desenho.md
+msgid "`try ... else panic` em dados de fora"
+msgstr "`try ... else panic` in outside data"
+
+#: src/ch28-desenho.md
+msgid "Um erro está sendo tratado como defeito"
+msgstr "An error is being treated as a defect"
+
+#: src/ch28-desenho.md
+msgid "Nenhum desses sinais é proibido pela linguagem. Todos compilam. Eles custam depois, quando o programa cresce."
+msgstr "None of these signs are prohibited by language. Everyone compiles. They cost later, when the program grows."
+
+#: src/ch28-desenho.md
+msgid "Um roteiro"
+msgstr "A script"
+
+#: src/ch28-desenho.md
+msgid "Para um programa novo, esta ordem costuma funcionar:"
+msgstr "For a new program, this order usually works:"
+
+#: src/ch28-desenho.md
+msgid "Escreva os tipos dos dados, com enums para os estados e structs para as unidades."
+msgstr "Write the data types, with enums for states and structs for units."
+
+#: src/ch28-desenho.md
+msgid "Desenhe a árvore de donos. Se houver tarefas, decida qual é dona de quê."
+msgstr "Draw the owner tree. If there are tasks, decide which one owns what."
+
+#: src/ch28-desenho.md
+msgid "Defina as entradas, e o tipo em que cada uma se transforma depois de conferida."
+msgstr "Define the inputs, and the type each one becomes after being checked."
+
+#: src/ch28-desenho.md
+msgid "Escreva as decisões como funções que recebem e devolvem valores, com os testes ao lado."
+msgstr "Write decisions as functions that receive and return values, with tests alongside."
+
+#: src/ch28-desenho.md
+msgid "Escreva os efeitos por último, em volta das decisões."
+msgstr "Write the effects last, around the decisions."
+
+#: src/ch28-desenho.md
+msgid "Para cada limite, decida o que acontece quando ele é atingido."
+msgstr "For each limit, decide what happens when it is reached."
+
+#: src/ch28-desenho.md
+msgid "Todo dado tem um dono, e os donos formam uma árvore. Dois donos para o mesmo dado são a origem da maior parte das dificuldades."
+msgstr "Every piece of data has an owner, and the owners form a tree. Two owners of the same data are the source of most difficulties."
+
+#: src/ch28-desenho.md
+msgid "Prefira, nesta ordem: empréstimo, entrega, pool, tarefa dona com canal, `Atomic`, `Mutex`."
+msgstr "Prefer, in this order: loan, delivery, pool, owner task with channel, `Atomic`, `Mutex`."
+
+#: src/ch28-desenho.md
+msgid "Um estado impossível não deve caber no tipo. Unidades e papéis diferentes são tipos diferentes."
+msgstr "An impossible state must not fit the type. Different units and roles are different types."
+
+#: src/ch28-desenho.md
+msgid "Confira os dados na entrada e transforme-os num tipo mais restrito."
+msgstr "Check the data in the input and transform it into a more restricted type."
+
+#: src/ch28-desenho.md
+msgid "Comece com tudo privado. Campos privados, métodos públicos."
+msgstr "Start with everything private. Private fields, public methods."
+
+#: src/ch28-desenho.md
+msgid "Nenhuma entrada de fora gera trap. Erros são decididos perto de quem pode agir, e traduzidos na fronteira do módulo."
+msgstr "No input from outside generates trap. Errors are decided close to those who can act, and translated at the module boundary."
+
+#: src/ch28-desenho.md
+msgid "Separe a decisão do efeito, e teste a decisão."
+msgstr "Separate the decision from the effect, and test the decision."
+
+#: src/ch28-desenho.md
+msgid "Todo limite de memória tem uma resposta escrita no programa."
+msgstr "Every memory limit has an answer written into the program."
+
+#: src/ch28-desenho.md
+msgid "Até aqui, tudo o que você escreveu foi conferido pelo compilador. O Capítulo 29 desce ao hardware: você vai escrever um driver para um periférico, com registradores em endereços fixos, e encontrar o primeiro `unsafe` do livro."
+msgstr "So far, everything you wrote has been checked by the compiler. Chapter 29 gets down to hardware: you will write a driver for a peripheral, with registers at fixed addresses, and find the first `unsafe` in the book."

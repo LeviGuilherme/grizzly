@@ -269,9 +269,9 @@ test void add_creates_and_sums() {
 test void add_does_not_overflow() {
     Store store = {};
     Text<16> name = "caixas";
-    _ = store.apply(Command.Set(name, 2147483647));
+    _ = store.apply(Command.Set(name, i32.max));
     assert(store.apply(Command.Add(name, 1)) is Reply.Overflow);
-    assert(store.apply(Command.Get(name)) is Reply.Value(2147483647));
+    assert(store.apply(Command.Get(name)) is Reply.Value(i32.max));
 }
 ```
 
