@@ -27,7 +27,7 @@ target = "stm32f100rb"
 
 Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o carrega na placa, se houver uma conectada, ou no emulador.
 
-Num alvo sem sistema operacional, a biblioteca `std` dá lugar à `core`, a parte dela que não depende de nada. O módulo `std.io` não existe, porque não há tela onde escrever. É essa falta que você vai resolver.
+A biblioteca padrão é a mesma em todo alvo, como o Capítulo 14 adiantou. Num alvo sem sistema operacional, os módulos que dependem de um, como `std.io` e `std.fs`, não estão disponíveis, e importá-los é um erro de compilação. Não há tela onde escrever. É essa falta que você vai resolver.
 
 ## O que é um registrador
 
@@ -52,10 +52,10 @@ A linha funciona, e não dá garantia nenhuma. O compilador aceita qualquer núm
 
 ## Descrevendo o periférico
 
-Em Grizzly, um periférico é uma struct comum, cujos campos são registradores. Os tipos vêm do módulo `core.mmio`, da biblioteca. Crie `uart.grz`:
+Em Grizzly, um periférico é uma struct comum, cujos campos são registradores. Os tipos vêm do módulo `std.hardware`, da biblioteca padrão. Crie `uart.grz`:
 
 ```c
-import core.mmio: ReadReg, Reg;
+import std.hardware: ReadReg, Reg;
 
 pub struct Usart {
     @at(0x00) ReadReg<u32> status;
@@ -72,7 +72,7 @@ Um `Reg<u32>` é um registrador de 32 bits, com dois métodos: `read()` e `write
 **Não compila**
 
 ```c
-import core.mmio: ReadReg, Reg;
+import std.hardware: ReadReg, Reg;
 
 pub struct Usart {
     @at(0x00) ReadReg<u32> status;
@@ -99,16 +99,16 @@ A struct descreve o formato de uma porta serial, e não diz onde ela está. O ch
 
 Falta ligar a descrição ao endereço. Uma `Usart` não pode ser criada como um valor comum: um registrador não tem valor zerado, e a porta serial não mora numa variável. O que o programa precisa é de uma referência para a `Usart` que já existe dentro do chip.
 
-Quem entrega essa referência é a função `mmio.at`. Tente usá-la em `main.grz`:
+Quem entrega essa referência é a função `hardware.at`. Tente usá-la em `main.grz`:
 
 **Não compila**
 
 ```c
-import core.mmio;
+import std.hardware;
 import uart: Usart;
 
 void main() {
-    ref Usart serial = mmio.at(0x4001_3800);
+    ref Usart serial = hardware.at(0x4001_3800);
 
     while (true) {
     }
@@ -116,18 +116,18 @@ void main() {
 ```
 
 ```console
-error[E0801]: `mmio.at` is an unsafe function, and this call is not marked
+error[E0801]: `hardware.at` is an unsafe function, and this call is not marked
  --> main.grz:5:24
   |
-5 |     ref Usart serial = mmio.at(0x4001_3800);
-  |                        ^^^^^^^ the compiler cannot check that a `Usart` lives at this address
-  help: write `unsafe mmio.at(0x4001_3800)`, after checking the address in the chip's manual
+5 |     ref Usart serial = hardware.at(0x4001_3800);
+  |                        ^^^^^^^^^^^ the compiler cannot check that a `Usart` lives at this address
+  help: write `unsafe hardware.at(0x4001_3800)`, after checking the address in the chip's manual
 ```
 
-O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `mmio.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**
+O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `hardware.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**
 
 ```c
-    ref Usart serial = unsafe mmio.at(0x4001_3800);
+    ref Usart serial = unsafe hardware.at(0x4001_3800);
 ```
 
 Essa é a função do `unsafe` em Grizzly. Ele não desliga conferências. Ele marca os poucos lugares em que uma garantia vem de você, e não do compilador. Quando algo estranho acontecer na memória, são esses os lugares a reler.
@@ -145,7 +145,7 @@ A partir desta linha, `serial` é uma referência como qualquer outra, e tudo o 
 O driver são métodos da struct, em `uart.grz`, sem nenhum `unsafe`:
 
 ```c
-import core.mmio: ReadReg, Reg;
+import std.hardware: ReadReg, Reg;
 
 const u8 RX_READY = 5;
 const u8 TX_EMPTY = 7;
@@ -189,7 +189,7 @@ Em C, um laço desses tem uma armadilha conhecida. Se o registrador não for dec
 Falta uma etapa que todo chip moderno exige. Para economizar energia, os periféricos nascem desligados, e os pinos nascem sem função. Um módulo `board.grz` cuida disso, com mais dois periféricos:
 
 ```c
-import core.mmio: Reg;
+import std.hardware: Reg;
 
 struct Rcc {
     @at(0x18) Reg<u32> apb2_enable;
@@ -206,8 +206,8 @@ pub const usize USART1 = 0x4001_3800;
 pub const u32 CLOCK_HZ = 8_000_000;
 
 pub void init() {
-    ref Rcc rcc = unsafe mmio.at(0x4002_1000);
-    ref Port port_a = unsafe mmio.at(0x4001_0800);
+    ref Rcc rcc = unsafe hardware.at(0x4002_1000);
+    ref Port port_a = unsafe hardware.at(0x4001_0800);
 
     u32 enable = rcc.apb2_enable.read();
     enable = enable.with_bit(PORT_A_CLOCK, true);
@@ -229,13 +229,13 @@ Repare na forma das duas alterações: ler, mudar os bits que interessam, gravar
 Agora a `main`:
 
 ```c
-import core.mmio;
+import std.hardware;
 import board;
 import uart: Usart;
 
 void main() {
     board.init();
-    ref Usart serial = unsafe mmio.at(board.USART1);
+    ref Usart serial = unsafe hardware.at(board.USART1);
     serial.init(board.CLOCK_HZ, 115_200);
     serial.write_byte('A');
 
@@ -279,13 +279,13 @@ Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acres
 Com envio e recepção, o programa pode responder ao que você digita:
 
 ```c
-import core.mmio;
+import std.hardware;
 import board;
 import uart: Usart;
 
 void main() {
     board.init();
-    ref Usart serial = unsafe mmio.at(board.USART1);
+    ref Usart serial = unsafe hardware.at(board.USART1);
     serial.init(board.CLOCK_HZ, 115_200);
     serial.write("Grizzly pronto\n");
 
@@ -361,7 +361,7 @@ Neste capítulo você:
 
 - compilou um programa para um microcontrolador e o rodou num emulador;
 - descreveu um periférico como uma struct de registradores, com os deslocamentos dados por `@at`;
-- obteve uma referência para um endereço com `unsafe mmio.at`, afirmando o que só o manual confirma;
+- obteve uma referência para um endereço com `unsafe hardware.at`, afirmando o que só o manual confirma;
 - guardou uma referência numa variável local;
 - leu e escreveu registradores com `read` e `write`, e bits com `bit`, `with_bit` e `with_field`;
 - viu o compilador recusar campos sobrepostos e a escrita num registrador de leitura;

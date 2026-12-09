@@ -13553,16 +13553,8 @@ msgid "O Capítulo 30 explica o baixo nível por inteiro: o que mais o `unsafe` 
 msgstr "El Capítulo 30 explica el nivel bajo en su totalidad: qué más permite `unsafe` y qué continúa rechazando, campos de bits con nombre, el formato de las estructuras en la memoria, interrupciones y cómo llamar al código C y ser llamado por él."
 
 #: src/ch29-uart-driver.md
-msgid "Num alvo sem sistema operacional, a biblioteca `std` dá lugar à `core`, a parte dela que não depende de nada. O módulo `std.io` não existe, porque não há tela onde escrever. É essa falta que você vai resolver."
-msgstr "En un objetivo sin sistema operativo, la biblioteca `std` deja paso a la `core`, la parte de ella que no depende de nada. El módulo `std.io` no existe porque no hay pantalla para escribir. Es esta carencia la que resolverás."
-
-#: src/ch29-uart-driver.md
 msgid "Descrevendo o periférico"
 msgstr "Describiendo el periférico"
-
-#: src/ch29-uart-driver.md
-msgid "Em Grizzly, um periférico é uma struct comum, cujos campos são registradores. Os tipos vêm do módulo `core.mmio`, da biblioteca. Crie `uart.grz`:"
-msgstr "En Grizzly, un periférico es una estructura común, cuyos campos son registros. Los tipos provienen del módulo `core.mmio` de la biblioteca. Crear `uart.grz`:"
 
 #: src/ch29-uart-driver.md
 msgid "`@at` é um **atributo**: uma anotação que começa com `@` e diz ao compilador algo sobre o que vem a seguir. `@at(0x08)` põe o campo a 8 bytes do começo da struct. Você copia os deslocamentos do manual, sem depender da ordem dos campos nem contar os espaços entre eles. O compilador confere o que pode:"
@@ -13583,14 +13575,6 @@ msgstr "Una referencia a una dirección."
 #: src/ch29-uart-driver.md
 msgid "Falta ligar a descrição ao endereço. Uma `Usart` não pode ser criada como um valor comum: um registrador não tem valor zerado, e a porta serial não mora numa variável. O que o programa precisa é de uma referência para a `Usart` que já existe dentro do chip."
 msgstr "Queda por vincular la descripción a la dirección. Un `Usart` no se puede crear como un valor común: un registro no tiene un valor cero y el puerto serie no reside en una variable. Lo que el programa necesita es una referencia al `Usart` que ya existe dentro del chip."
-
-#: src/ch29-uart-driver.md
-msgid "Quem entrega essa referência é a função `mmio.at`. Tente usá-la em `main.grz`:"
-msgstr "La función `mmio.at` entrega esta referencia. Intente usarlo en `main.grz`:"
-
-#: src/ch29-uart-driver.md
-msgid "O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `mmio.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**"
-msgstr "El capítulo 6 prometió que cada referencia apunta a un valor que existe. `mmio.at` es donde el compilador no puede cumplir la promesa por sí solo: no tiene forma de saber qué hay en la dirección `0x4001_3800`. Esta información proviene del manual del chip y solo tú puedes consultarla. La palabra `unsafe` es tu firma: **Revisé y respondo por eso.**"
 
 #: src/ch29-uart-driver.md
 msgid "Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço."
@@ -13665,10 +13649,6 @@ msgid "descreveu um periférico como uma struct de registradores, com os desloca
 msgstr "describió un periférico como una estructura de registros, con las compensaciones dadas por `@at`;"
 
 #: src/ch29-uart-driver.md
-msgid "obteve uma referência para um endereço com `unsafe mmio.at`, afirmando o que só o manual confirma;"
-msgstr "obtuvo una referencia a una dirección con `unsafe mmio.at`, indicando lo que sólo el manual confirma;"
-
-#: src/ch29-uart-driver.md
 msgid "guardou uma referência numa variável local;"
 msgstr "almacenó una referencia en una variable local;"
 
@@ -13679,3 +13659,23 @@ msgstr "vio al compilador rechazar campos superpuestos y escribir en un registro
 #: src/ch29-uart-driver.md
 msgid "escreveu um driver de porta serial sem nenhum `unsafe` fora das três linhas que afirmam endereços."
 msgstr "escribió un controlador de puerto serie sin `unsafe` fuera de las tres líneas que indican las direcciones."
+
+#: src/ch29-uart-driver.md
+msgid "A biblioteca padrão é a mesma em todo alvo, como o Capítulo 14 adiantou. Num alvo sem sistema operacional, os módulos que dependem de um, como `std.io` e `std.fs`, não estão disponíveis, e importá-los é um erro de compilação. Não há tela onde escrever. É essa falta que você vai resolver."
+msgstr "La biblioteca estándar es la misma en todos los objetivos, como se explicó en el Capítulo 14. En un destino sin sistema operativo, los módulos que dependen de uno, como `std.io` y `std.fs`, no están disponibles, e importarlos es un error de compilación. No hay pantalla para escribir. Es esta carencia la que resolverás."
+
+#: src/ch29-uart-driver.md
+msgid "Em Grizzly, um periférico é uma struct comum, cujos campos são registradores. Os tipos vêm do módulo `std.hardware`, da biblioteca padrão. Crie `uart.grz`:"
+msgstr "En Grizzly, un periférico es una estructura común, cuyos campos son registros. Los tipos provienen del módulo `std.hardware` de la biblioteca estándar. Crear `uart.grz`:"
+
+#: src/ch29-uart-driver.md
+msgid "Quem entrega essa referência é a função `hardware.at`. Tente usá-la em `main.grz`:"
+msgstr "La función `hardware.at` entrega esta referencia. Intente usarlo en `main.grz`:"
+
+#: src/ch29-uart-driver.md
+msgid "O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `hardware.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**"
+msgstr "El capítulo 6 prometió que cada referencia apunta a un valor que existe. `hardware.at` es donde el compilador no puede cumplir la promesa por sí solo: no tiene forma de saber qué hay en la dirección `0x4001_3800`. Esta información proviene del manual del chip y solo tú puedes consultarla. La palabra `unsafe` es tu firma: **Revisé y respondo por eso.**"
+
+#: src/ch29-uart-driver.md
+msgid "obteve uma referência para um endereço com `unsafe hardware.at`, afirmando o que só o manual confirma;"
+msgstr "obtuvo una referencia a una dirección con `unsafe hardware.at`, indicando lo que sólo el manual confirma;"
