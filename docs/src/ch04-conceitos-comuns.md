@@ -241,6 +241,10 @@ A diferença para o C é de intenção. Lá, dar a volta é o que acontece quand
 
 A divisão de um inteiro por zero é sempre um trap, mesmo dentro de `wrap` ou de `sat`, porque não existe resultado razoável para devolver.
 
+Os deslocamentos de bits têm uma regra própria. Num deslocamento, os bits que saem pela ponta se perdem, e isso é o uso normal do operador, não um overflow: `0b1000_0001 << 1` num `u8` é `0b0000_0010`, sem trap. O que é conferido é a quantidade. Deslocar um `u32` em 32 posições ou mais é um trap, porque quase sempre é um defeito. Dentro de `wrap(...)` o resultado é zero, já que todos os bits saíram.
+
+Quando você quer que o bit que sai por um lado entre pelo outro, a operação é outra, a **rotação**. Todo tipo inteiro tem os métodos `rotl` e `rotr`, que giram os bits para a esquerda e para a direita e nunca falham: `x.rotl(1)` transforma `0b1000_0001` em `0b0000_0011`.
+
 ### Misturando tipos
 
 Os dois lados de uma conta precisam ter o mesmo tipo. Grizzly faz uma única conversão por conta própria: de um tipo menor para um maior que guarda todos os valores dele. Um `u8` vira `u32` sem que você peça, porque nada se perde.
