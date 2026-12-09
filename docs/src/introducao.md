@@ -101,7 +101,7 @@ O **Capítulo 35** é o projeto final e não tem capítulo de conceito depois de
 
 ### Apêndices
 
-Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras-chave, o **Apêndice B** os operadores e símbolos, o **Apêndice C** compara Grizzly com C e com Rust, o **Apêndice D** apresenta ferramentas úteis de desenvolvimento, o **Apêndice E** explica como a linguagem e o compilador são verificados, o **Apêndice F** lista as traduções do livro e o **Apêndice G** conta como Grizzly é feito.
+Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras da linguagem e os tipos básicos, o **Apêndice B** os operadores e símbolos, o **Apêndice C** os códigos de erro e os traps, o **Apêndice D** os atributos e o **Apêndice E** a gramática. O **Apêndice F** é um guia para quem vem do C e quer trazer um projeto que já existe.
 
 Não existe jeito errado de ler este livro. Se quiser pular adiante, pule. Talvez você precise voltar a um capítulo anterior quando algo não fizer sentido, e tudo bem.
 

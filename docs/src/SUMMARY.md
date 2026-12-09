@@ -45,3 +45,4 @@
 [Apêndice C: erros e traps](ap-c-erros.md)
 [Apêndice D: atributos](ap-d-atributos.md)
 [Apêndice E: a gramática](ap-e-gramatica.md)
+[Apêndice F: vindo do C](ap-f-vindo-do-c.md)

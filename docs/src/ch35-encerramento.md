@@ -30,6 +30,34 @@ Três escolhas sustentam isso, e vale levá-las para os seus programas.
 
 E uma quarta, sobre o tamanho da linguagem: o que uma biblioteca pode fazer não vira palavra da linguagem. Canais, travas, listas, registradores e ponteiros são tipos da biblioteca padrão, escritos com as mesmas regras que valem para o seu código.
 
+## Quando escolher Grizzly
+
+A pergunta de quem acaba de conhecer uma linguagem é simples: por que eu aprenderia isto, e onde eu usaria? A resposta curta é que Grizzly serve a programas que falam com hardware ou que ficam muito tempo no ar, escritos por quem quer a clareza do C sem os defeitos que vêm com ele.
+
+| Você quer | O que Grizzly dá | Capítulo |
+| --- | --- | --- |
+| Programar uma placa por gosto, como um ESP32 ou um Arduino de 32 bits | Um comando só para compilar e gravar, a lógica testada no computador antes de ir para a placa, e uma mensagem com arquivo e linha no lugar de uma placa que reinicia sem explicar | 29 e 31 |
+| Firmware de um produto | Memória com tamanho conhecido, pilha de cada tarefa conferida, e nenhuma disputa por dados entre tarefas e interrupções | 26 e 30 |
+| Dividir o trabalho em tarefas sem medo | O compilador recusa o dado dividido sem proteção e confere a ordem das travas | 26 |
+| Um serviço que fica meses no ar | Nenhuma pausa de coletor de memória, e nenhum defeito de memória que só aparece depois de semanas | 16 e 24 |
+| Uma ferramenta de linha de comando | Um executável só, pequeno, que começa na hora | 21 |
+| Melhorar um projeto C que já existe | Trocar um módulo de cada vez, com o resto intocado | 30 e Apêndice F |
+| Aprender como um computador funciona | Uma linguagem pequena, com mensagens de erro que ensinam | 4 e 6 |
+| Código que precisa de certificação | O C gerado é legível e passa pelo compilador C que já está certificado | 30 |
+
+O que essas linhas têm em comum é o que a linguagem promete, e que nenhuma das três vizinhas entrega junto:
+
+- **Do C,** a sintaxe, o controle sobre cada byte e a presença em todo chip que tenha um compilador C.
+- **Do Rust,** as garantias de memória e de concorrência, conferidas antes de o programa rodar.
+- **Do Go,** as tarefas e os canais como forma natural de dividir o trabalho, e um comando só para tudo.
+- **E de nenhuma delas,** as conferências que nunca são desligadas, a pilha de cada tarefa calculada, e a memória sempre com um tamanho que você escolheu.
+
+### Por onde começar
+
+Comece pequeno, e por algo que seja seu. Um projeto de placa feito por gosto é um bom primeiro passo: um sensor, um LED, uma porta serial. O programa cabe na cabeça, o resultado se vê na bancada, e em poucas horas você passa por quase tudo o que diferencia a linguagem: os tipos com tamanho, as referências, os registradores, uma interrupção tratada como tarefa. Um segundo bom começo é uma ferramenta de linha de comando que você já escreveu em outra linguagem.
+
+Depois disso, você sabe do que a linguagem é capaz, e pode julgar se ela serve ao seu trabalho. Se já existe um projeto em C, o Apêndice F mostra como trazê-lo, um módulo de cada vez.
+
 ## Quando escolher outra linguagem
 
 Nenhuma linguagem serve a tudo, e um livro que dissesse o contrário não mereceria confiança. Grizzly foi feito para programas que não podem parar e que têm uma forma conhecida: o firmware de um equipamento, um serviço que fica meses no ar, uma ferramenta de sistema. Fora desse centro, há casos em que outra escolha é melhor.
@@ -57,7 +85,7 @@ Um livro ensina a ler. Escrever se aprende escrevendo. Algumas sugestões, em or
 - **Uma biblioteca pequena e bem acabada.** Um analisador de um formato simples, com documentação, exemplos que rodam e uma versão publicada.
 - **Um serviço com tarefas.** Um servidor que responde a vários clientes, com um grupo de tarefas, canais e um limite de tempo para cada pedido.
 - **Um programa para uma placa.** Um sensor lido por uma interrupção, com os dados enviados pela porta serial. Teste a lógica no computador, como no Capítulo 31.
-- **Um pedaço de um projeto C que já existe.** Troque um módulo por Grizzly, com `@export`, e mantenha o resto. É o caminho real de adoção.
+- **Um pedaço de um projeto C que já existe.** Troque um módulo por Grizzly, com `@export`, e mantenha o resto. É o caminho real de adoção, e o Apêndice F o descreve passo a passo.
 
 ## Quando o compilador disser não
 
@@ -76,5 +104,6 @@ Os apêndices a seguir são para consulta rápida:
 - **C:** os códigos de erro e os traps.
 - **D:** os atributos.
 - **E:** a gramática.
+- **F:** um guia para quem vem do C, com a tradução de cada construção.
 
 Bons programas.

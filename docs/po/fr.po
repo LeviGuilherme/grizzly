@@ -24,11 +24,11 @@ msgstr "Introduction"
 msgid "Concorrência"
 msgstr "Concurrence"
 
-#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md
+#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md src/ap-f-vindo-do-c.md
 msgid "Em C"
 msgstr "En C"
 
-#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md
+#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md src/ap-f-vindo-do-c.md
 msgid "Em Grizzly"
 msgstr "Dans Grizzly"
 
@@ -64,7 +64,7 @@ msgstr "Commande"
 msgid "Função"
 msgstr "Fonction"
 
-#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "1"
 msgstr "1"
 
@@ -72,7 +72,7 @@ msgstr "1"
 msgid "`grizzly test`"
 msgstr "`grizzly test`"
 
-#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md
+#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
 msgid "2"
 msgstr "2"
 
@@ -80,15 +80,15 @@ msgstr "2"
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
-#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "4"
 msgstr "4"
 
-#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "5"
 msgstr "5"
 
-#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "6"
 msgstr "6"
 
@@ -116,19 +116,19 @@ msgstr "'\\n'"
 msgid "Decisão"
 msgstr "Décision"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-f-vindo-do-c.md
 msgid "`for (int i = 0; i < n; i++)`"
 msgstr "`for (int i = 0; i < n; i++)`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-f-vindo-do-c.md
 msgid "`for (i in 0..n)`"
 msgstr "`for (i in 0..n)`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-f-vindo-do-c.md
 msgid "`for (i = 0; i < n; i += 2)`"
 msgstr "`for (i = 0; i < n; i += 2)`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-f-vindo-do-c.md
 msgid "`for (i in 0..n by 2)`"
 msgstr "`for (i in 0..n by 2)`"
 
@@ -136,7 +136,7 @@ msgstr "`for (i in 0..n by 2)`"
 msgid "`for (i = n - 1; i >= 0; i--)`"
 msgstr "`for (i = n - 1; i >= 0; i--)`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-f-vindo-do-c.md
 msgid "`for (i in rev 0..n)`"
 msgstr "`for (i in rev 0..n)`"
 
@@ -247,10 +247,6 @@ msgstr "Ce livre suppose que vous avez déjà programmé dans une langue, mais i
 #: src/introducao.md
 msgid "Como usar este livro"
 msgstr "Comment utiliser ce livre"
-
-#: src/introducao.md
-msgid "Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras-chave, o **Apêndice B** os operadores e símbolos, o **Apêndice C** compara Grizzly com C e com Rust, o **Apêndice D** apresenta ferramentas úteis de desenvolvimento, o **Apêndice E** explica como a linguagem e o compilador são verificados, o **Apêndice F** lista as traduções do livro e o **Apêndice G** conta como Grizzly é feito."
-msgstr "Enfin, les annexes fournissent des informations sous forme de référence. **L'Annexe A** répertorie les mots-clés, **L'Annexe B** les opérateurs et les symboles, **L'Annexe C** compare Grizzly avec C et avec Rust, **L'Annexe D** présente des outils de développement utiles, **L'Annexe E** explique comment le langage et le compilateur sont vérifiés, **L'Annexe F** répertorie les traductions du livre et **L'Annexe G** explique comment Grizzly est effectué."
 
 #: src/introducao.md
 msgid "Não existe jeito errado de ler este livro. Se quiser pular adiante, pule. Talvez você precise voltar a um capítulo anterior quando algo não fizer sentido, e tudo bem."
@@ -2448,7 +2444,7 @@ msgstr "Les positions d'un slice sont vérifiées comme celles d'un tableau. Une
 msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
 msgstr "Une fonction qui prend un slice accepte un tableau entier, un morceau de tableau ou un autre slice. C'est pourquoi `keep(&best, word)` a travaillé avec un `u8[32]` : le tableau est devenu un slice qui couvre tous ses éléments."
 
-#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`str`"
 msgstr "`str`"
 
@@ -4176,7 +4172,7 @@ msgstr "Le monde extérieur"
 msgid "Quem escreveu o programa"
 msgstr "Qui a écrit le programme"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-f-vindo-do-c.md
 msgid "O que fazer"
 msgstr "Ce qu'il faut faire"
 
@@ -5090,7 +5086,7 @@ msgstr "Article"
 msgid "Para que serve"
 msgstr "A quoi ça sert"
 
-#: src/ch14-modulos.md src/ch34-comando.md
+#: src/ch14-modulos.md src/ch34-comando.md src/ap-f-vindo-do-c.md
 msgid "`grizzly.toml`"
 msgstr "`grizzly.toml`"
 
@@ -5154,7 +5150,7 @@ msgstr "Ajouter une valeur à la fin"
 msgid "`items[i]`"
 msgstr "`items[i]`"
 
-#: src/ch15-inventory.md
+#: src/ch15-inventory.md src/ap-f-vindo-do-c.md
 msgid "`for (item in items)`"
 msgstr "`for (item in items)`"
 
@@ -5798,7 +5794,7 @@ msgstr "`m.has(k)`"
 msgid "Diz se a chave existe"
 msgstr "Indique si la clé existe"
 
-#: src/ch16-colecoes.md src/ap-a-palavras.md
+#: src/ch16-colecoes.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`bool`"
 msgstr "`bool`"
 
@@ -6646,7 +6642,7 @@ msgstr "Quoi écrire"
 msgid "O resultado pode vir de qualquer referência recebida"
 msgstr "Le résultat peut provenir de toute référence reçue"
 
-#: src/ch18-generics.md src/ch22-closures-iteradores.md src/ch34-comando.md
+#: src/ch18-generics.md src/ch22-closures-iteradores.md src/ch34-comando.md src/ap-f-vindo-do-c.md
 msgid "Nada"
 msgstr "Rien"
 
@@ -8256,7 +8252,7 @@ msgstr "Dans l'appel, l'argument est le nom d'une fonction avec ce format, sans 
 msgid "A mesma `count` serve para qualquer pergunta que se faça a um byte. Só muda a função entregue."
 msgstr "Le même `count` s'applique à toute question posée à un octet. Seule la fonction a apporté des modifications."
 
-#: src/ch21-hex-dump.md src/ap-b-operadores.md
+#: src/ch21-hex-dump.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
 msgid "Uma closure"
 msgstr "Un closure"
 
@@ -12060,7 +12056,7 @@ msgstr "`struct`"
 msgid "Uma struct com os mesmos campos"
 msgstr "Une structure avec les mêmes champs"
 
-#: src/ch30-baixo-nivel.md src/ap-a-palavras.md
+#: src/ch30-baixo-nivel.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`enum`"
 msgstr "`enum`"
 
@@ -12920,7 +12916,7 @@ msgstr "Utilisez-le pour écrire dans le code les hypothèses qui sont actuellem
 msgid "Nos moldes, a mesma ideia já apareceu no Capítulo 18, com `where N > 0`. O `where` é a afirmação que faz parte da assinatura, e quem usa o molde a vê. O `assert` de módulo é para o que é assunto interno."
 msgstr "Dans le même esprit, la même idée apparaissait déjà au chapitre 18, avec `where N > 0`. Le `where` est la déclaration qui fait partie de la signature, et quiconque utilise le modèle la voit. Le module `assert` concerne ce qui est interne."
 
-#: src/ch32-compilacao.md
+#: src/ch32-compilacao.md src/ap-f-vindo-do-c.md
 msgid "`if` com condição constante"
 msgstr "`if` avec condition constante"
 
@@ -13808,7 +13804,7 @@ msgstr "Les sous-commandes"
 msgid "Subcomando"
 msgstr "Sous-commande"
 
-#: src/ch28-desenho.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md
+#: src/ch28-desenho.md src/ch34-comando.md src/ch35-encerramento.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md src/ap-f-vindo-do-c.md
 msgid "Capítulo"
 msgstr "Chapitre"
 
@@ -14579,10 +14575,6 @@ msgid "**Um programa para uma placa.** Um sensor lido por uma interrupção, com
 msgstr "**Un programme pour une carte.** Un capteur lu par une interruption, avec des données envoyées via le port série. Testez la logique sur l'ordinateur, comme au chapitre 31."
 
 #: src/ch35-encerramento.md
-msgid "**Um pedaço de um projeto C que já existe.** Troque um módulo por Grizzly, com `@export`, e mantenha o resto. É o caminho real de adoção."
-msgstr "**Un morceau d'un projet C qui existe déjà.** Remplacez un module par Grizzly, par `@export`, et conservez le reste. C'est le véritable chemin vers l'adoption."
-
-#: src/ch35-encerramento.md
 msgid "Quando o compilador disser não"
 msgstr "Quand le compilateur dit non"
 
@@ -14658,7 +14650,7 @@ msgstr "`import`, `as`"
 msgid "Trazer um módulo, com outro nome se preciso"
 msgstr "Apporter un module, avec un autre nom si nécessaire"
 
-#: src/ap-a-palavras.md
+#: src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`pub`"
 msgstr "`pub`"
 
@@ -14670,7 +14662,7 @@ msgstr "Rendre un élément visible en dehors du module"
 msgid "Declarar uma constante, ou uma referência só de leitura"
 msgstr "Déclarez une constante ou une référence en lecture seule"
 
-#: src/ap-a-palavras.md
+#: src/ch35-encerramento.md src/ap-a-palavras.md
 msgid "4 e 6"
 msgstr "4 et 6"
 
@@ -14686,7 +14678,7 @@ msgstr "8"
 msgid "Declarar um tipo com variantes"
 msgstr "Déclarer un type avec des variantes"
 
-#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "10"
 msgstr "10"
 
@@ -14698,11 +14690,11 @@ msgstr "`interface`"
 msgid "Declarar o que um tipo precisa oferecer"
 msgstr "Déclarer ce qu'un type doit offrir"
 
-#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "18"
 msgstr "18"
 
-#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "24"
 msgstr "24"
 
@@ -14718,7 +14710,7 @@ msgstr "`fn`"
 msgid "Escrever o tipo de uma função"
 msgstr "Écrire le type d'une fonction"
 
-#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "22"
 msgstr "22"
 
@@ -14758,7 +14750,7 @@ msgstr "Dites d'où vient une référence renvoyée"
 msgid "Marcar uma operação que o compilador não confere"
 msgstr "Marquer une opération que le compilateur ne vérifie pas"
 
-#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md
+#: src/ch35-encerramento.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md src/ap-f-vindo-do-c.md
 msgid "30"
 msgstr "30"
 
@@ -14806,7 +14798,7 @@ msgstr "Choisissez entre les cas"
 msgid "Esperar por várias coisas ao mesmo tempo"
 msgstr "Attendre plusieurs choses en même temps"
 
-#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-c-erros.md src/ap-d-atributos.md
+#: src/ch28-desenho.md src/ch35-encerramento.md src/ap-a-palavras.md src/ap-c-erros.md src/ap-d-atributos.md src/ap-f-vindo-do-c.md
 msgid "26"
 msgstr "26"
 
@@ -14818,7 +14810,7 @@ msgstr "`try`"
 msgid "Repassar um erro a quem chamou"
 msgstr "Transférer une erreur à l'appelant"
 
-#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "12"
 msgstr "12"
 
@@ -14962,7 +14954,7 @@ msgstr "Entiers non signés"
 msgid "Um tamanho ou uma posição"
 msgstr "Une taille ou une position"
 
-#: src/ap-a-palavras.md
+#: src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`f32`, `f64`"
 msgstr "`f32`, `f64`"
 
@@ -15050,7 +15042,7 @@ msgstr "`T.name`, `T.kind`"
 msgid "O nome e a espécie do tipo"
 msgstr "Le nom et l'espèce du type"
 
-#: src/ap-a-palavras.md src/ap-c-erros.md
+#: src/ap-a-palavras.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "32"
 msgstr "32"
 
@@ -15430,7 +15422,7 @@ msgstr "`E0211`"
 msgid "Um texto que não cabe na capacidade do tipo"
 msgstr "Un texte qui ne rentre pas dans la capacité de typographie"
 
-#: src/ap-c-erros.md
+#: src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "16"
 msgstr "16"
 
@@ -15714,7 +15706,7 @@ msgstr "`E0801`"
 msgid "Uma operação insegura sem a marca `unsafe`"
 msgstr "Une opération dangereuse sans la marque `unsafe`"
 
-#: src/ap-c-erros.md src/ap-d-atributos.md
+#: src/ap-c-erros.md src/ap-d-atributos.md src/ap-f-vindo-do-c.md
 msgid "29"
 msgstr "29"
 
@@ -15914,7 +15906,7 @@ msgstr "`-x` `!x` `~x`"
 msgid "`*` `/` `%`"
 msgstr "`*` `/` `%`"
 
-#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
 msgid "3"
 msgstr "3"
 
@@ -16394,7 +16386,7 @@ msgstr "`forbid`"
 msgid "O que o pacote proíbe a si mesmo: `recursion`, `allocator`, `float`, `panic`, `trap`"
 msgstr "Ce que le package s'interdit : `recursion`, `allocator`, `float`, `panic`, `trap`"
 
-#: src/ap-a-palavras.md
+#: src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`type`"
 msgstr "`type`"
 
@@ -17233,10 +17225,6 @@ msgstr "`for`, `in`, `by`, `rev`"
 #: src/ap-a-palavras.md
 msgid "Percorrer uma faixa ou uma coleção, com passo ou de trás para a frente. `in` também pergunta se um valor está numa faixa"
 msgstr "Parcourez une piste ou une collection, par étapes ou en arrière. `in` demande également si une valeur est dans une plage"
-
-#: src/SUMMARY.md
-msgid "Apêndice A: palavras e tipos Apêndice B: operadores e símbolos Apêndice C: erros e traps Apêndice D: atributos Apêndice E: a gramática"
-msgstr "Annexe A : mots et types Annexe B : opérateurs et symboles Annexe C : erreurs et pièges Annexe D : attributs Annexe E : la grammaire"
 
 #: src/ch04-conceitos-comuns.md
 msgid "Numa expressão com vários operadores, os de cima desta tabela são aplicados antes dos de baixo. Operadores da mesma linha são aplicados da esquerda para a direita. As comparações são a exceção, porque não se encadeiam: `a < b < c` e `a < b == c` não compilam, e pedem parênteses."
@@ -18289,3 +18277,791 @@ msgstr "`E0804`"
 #: src/ap-c-erros.md
 msgid "Um campo de bits cujo tipo não cabe na largura"
 msgstr "Un champ de bits dont le type ne rentre pas en largeur"
+
+#: src/SUMMARY.md
+msgid "Apêndice A: palavras e tipos Apêndice B: operadores e símbolos Apêndice C: erros e traps Apêndice D: atributos Apêndice E: a gramática Apêndice F: vindo do C"
+msgstr "Annexe A : mots et types Annexe B : opérateurs et symboles Annexe C : erreurs et pièges Annexe D : les attributs Annexe E : la grammaire Annexe F : venant de C"
+
+#: src/introducao.md
+msgid "Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras da linguagem e os tipos básicos, o **Apêndice B** os operadores e símbolos, o **Apêndice C** os códigos de erro e os traps, o **Apêndice D** os atributos e o **Apêndice E** a gramática. O **Apêndice F** é um guia para quem vem do C e quer trazer um projeto que já existe."
+msgstr "Enfin, les annexes fournissent des informations sous forme de référence. **L'annexe A** répertorie les mots et les types de base du langage, **l'annexe B** les opérateurs et les symboles, **l'annexe C** les codes d'erreur et les pièges, **l'annexe D** les attributs et **l'annexe E** la grammaire. **L'Annexe F** est un guide pour ceux qui viennent du C et souhaitent apporter un projet qui existe déjà."
+
+#: src/ch35-encerramento.md
+msgid "Quando escolher Grizzly"
+msgstr "Quand choisir Grizzly"
+
+#: src/ch35-encerramento.md
+msgid "A pergunta de quem acaba de conhecer uma linguagem é simples: por que eu aprenderia isto, e onde eu usaria? A resposta curta é que Grizzly serve a programas que falam com hardware ou que ficam muito tempo no ar, escritos por quem quer a clareza do C sem os defeitos que vêm com ele."
+msgstr "La question qui se pose à quelqu’un qui vient d’apprendre une langue est simple : pourquoi devrais-je l’apprendre et où pourrais-je l’utiliser ? La réponse courte est que Grizzly est destiné aux programmes qui communiquent avec le matériel ou passent beaucoup de temps dans les airs, écrits par ceux qui veulent la clarté du C sans les défauts qui l'accompagnent."
+
+#: src/ch35-encerramento.md
+msgid "Você quer"
+msgstr "Tu veux"
+
+#: src/ch35-encerramento.md
+msgid "O que Grizzly dá"
+msgstr "Ce que Grizzly donne"
+
+#: src/ch35-encerramento.md
+msgid "Programar uma placa por gosto, como um ESP32 ou um Arduino de 32 bits"
+msgstr "Programmez une carte à votre goût, comme un ESP32 ou un Arduino 32 bits"
+
+#: src/ch35-encerramento.md
+msgid "Um comando só para compilar e gravar, a lógica testada no computador antes de ir para a placa, e uma mensagem com arquivo e linha no lugar de uma placa que reinicia sem explicar"
+msgstr "Une commande juste pour compiler et enregistrer, la logique testée sur l'ordinateur avant de passer sur la carte, et un message avec un fichier et une ligne à la place d'une carte qui redémarre sans explication"
+
+#: src/ch35-encerramento.md
+msgid "29 e 31"
+msgstr "29 et 31"
+
+#: src/ch35-encerramento.md
+msgid "Firmware de um produto"
+msgstr "Firmware d'un produit"
+
+#: src/ch35-encerramento.md
+msgid "Memória com tamanho conhecido, pilha de cada tarefa conferida, e nenhuma disputa por dados entre tarefas e interrupções"
+msgstr "Mémoire de taille connue, pile de chaque tâche vérifiée et aucun conflit de données entre les tâches et les interruptions"
+
+#: src/ch35-encerramento.md
+msgid "26 e 30"
+msgstr "26 et 30"
+
+#: src/ch35-encerramento.md
+msgid "Dividir o trabalho em tarefas sem medo"
+msgstr "Divisez le travail en tâches sans crainte"
+
+#: src/ch35-encerramento.md
+msgid "O compilador recusa o dado dividido sem proteção e confere a ordem das travas"
+msgstr "Le compilateur rejette les données fractionnées sans protection et vérifie l'ordre des verrous"
+
+#: src/ch35-encerramento.md
+msgid "Um serviço que fica meses no ar"
+msgstr "Un service qui reste en ligne pendant des mois"
+
+#: src/ch35-encerramento.md
+msgid "Nenhuma pausa de coletor de memória, e nenhum defeito de memória que só aparece depois de semanas"
+msgstr "Aucune pause du collecteur de mémoire et aucun défaut de mémoire qui n'apparaît qu'après des semaines"
+
+#: src/ch35-encerramento.md
+msgid "16 e 24"
+msgstr "16 et 24"
+
+#: src/ch35-encerramento.md
+msgid "Uma ferramenta de linha de comando"
+msgstr "Un outil en ligne de commande"
+
+#: src/ch35-encerramento.md
+msgid "Um executável só, pequeno, que começa na hora"
+msgstr "Un seul petit exécutable qui démarre immédiatement"
+
+#: src/ch35-encerramento.md
+msgid "21"
+msgstr "21"
+
+#: src/ch35-encerramento.md
+msgid "Melhorar um projeto C que já existe"
+msgstr "Améliorer un projet C qui existe déjà"
+
+#: src/ch35-encerramento.md
+msgid "Trocar um módulo de cada vez, com o resto intocado"
+msgstr "Échangez un module à la fois, sans toucher au reste"
+
+#: src/ch35-encerramento.md
+msgid "30 e Apêndice F"
+msgstr "30 et Annexe F"
+
+#: src/ch35-encerramento.md
+msgid "Aprender como um computador funciona"
+msgstr "Apprenez comment fonctionne un ordinateur"
+
+#: src/ch35-encerramento.md
+msgid "Uma linguagem pequena, com mensagens de erro que ensinam"
+msgstr "Un petit langage, avec des messages d'erreur qui enseignent"
+
+#: src/ch35-encerramento.md
+msgid "Código que precisa de certificação"
+msgstr "Code nécessitant une certification"
+
+#: src/ch35-encerramento.md
+msgid "O C gerado é legível e passa pelo compilador C que já está certificado"
+msgstr "Le C généré est lisible et passe par le compilateur C qui est déjà certifié"
+
+#: src/ch35-encerramento.md
+msgid "O que essas linhas têm em comum é o que a linguagem promete, e que nenhuma das três vizinhas entrega junto:"
+msgstr "Ce que ces lignes ont en commun, c’est ce que promet le langage, et qu’aucun des trois voisins ne tient ensemble :"
+
+#: src/ch35-encerramento.md
+msgid "**Do C,** a sintaxe, o controle sobre cada byte e a presença em todo chip que tenha um compilador C."
+msgstr "**Depuis C,** la syntaxe, le contrôle sur chaque octet et la présence sur chaque puce dotée d'un compilateur C."
+
+#: src/ch35-encerramento.md
+msgid "**Do Rust,** as garantias de memória e de concorrência, conferidas antes de o programa rodar."
+msgstr "**Depuis Rust,** garanties de mémoire et de concurrence, vérifiées avant l'exécution du programme."
+
+#: src/ch35-encerramento.md
+msgid "**Do Go,** as tarefas e os canais como forma natural de dividir o trabalho, e um comando só para tudo."
+msgstr "**Depuis Go**, les tâches et les canaux constituent un moyen naturel de diviser le travail, et une seule commande pour tout."
+
+#: src/ch35-encerramento.md
+msgid "**E de nenhuma delas,** as conferências que nunca são desligadas, a pilha de cada tarefa calculada, e a memória sempre com um tamanho que você escolheu."
+msgstr "**Et aucune d'elles**, les conférences qui ne sont jamais déconnectées, la pile de chaque tâche calculée et la mémoire toujours avec une taille que vous avez choisie."
+
+#: src/ch35-encerramento.md
+msgid "Por onde começar"
+msgstr "Par où commencer"
+
+#: src/ch35-encerramento.md
+msgid "Comece pequeno, e por algo que seja seu. Um projeto de placa feito por gosto é um bom primeiro passo: um sensor, um LED, uma porta serial. O programa cabe na cabeça, o resultado se vê na bancada, e em poucas horas você passa por quase tudo o que diferencia a linguagem: os tipos com tamanho, as referências, os registradores, uma interrupção tratada como tarefa. Um segundo bom começo é uma ferramenta de linha de comando que você já escreveu em outra linguagem."
+msgstr "Commencez petit et avec quelque chose qui vous appartient. Une conception de carte personnalisée est une bonne première étape : un capteur, une LED, un port série. Le programme rentre dans votre tête, le résultat est visible sur le banc, et en quelques heures vous parcourez presque tout ce qui différencie le langage : des types avec taille, des références, des registres, une interruption traitée comme une tâche. Un deuxième bon début est un outil en ligne de commande que vous avez déjà écrit dans un autre langage."
+
+#: src/ch35-encerramento.md
+msgid "Depois disso, você sabe do que a linguagem é capaz, e pode julgar se ela serve ao seu trabalho. Se já existe um projeto em C, o Apêndice F mostra como trazê-lo, um módulo de cada vez."
+msgstr "Après cela, vous savez de quoi le langage est capable et vous pouvez juger si elle sert votre travail. Si un projet C existe déjà, l'Annexe F montre comment l'intégrer, un module à la fois."
+
+#: src/ch35-encerramento.md
+msgid "**Um pedaço de um projeto C que já existe.** Troque um módulo por Grizzly, com `@export`, e mantenha o resto. É o caminho real de adoção, e o Apêndice F o descreve passo a passo."
+msgstr "**Un morceau d'un projet C qui existe déjà.** Remplacez un module par Grizzly, par `@export`, et conservez le reste. Il s'agit du véritable chemin d'adoption, et l'Annexe F le décrit étape par étape."
+
+#: src/ch35-encerramento.md
+msgid "**F:** um guia para quem vem do C, com a tradução de cada construção."
+msgstr "**F:** un guide pour ceux venant de C, avec la traduction de chaque construction."
+
+#: src/ap-f-vindo-do-c.md
+msgid "Apêndice F: vindo do C"
+msgstr "Annexe F : Venant de C"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Este apêndice é para quem tem código C e quer levá-lo para Grizzly. Ele tem quatro partes: o caminho recomendado, a tradução de cada construção, o que não tem tradução direta e pede uma decisão, e um exemplo do começo ao fim."
+msgstr "Cette annexe s'adresse à toute personne possédant du code C et souhaitant l'apporter à Grizzly. Il comporte quatre parties : le chemin recommandé, la traduction de chaque construction, ce qui n'a pas de traduction directe et demande une décision, et un exemple du début à la fin."
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um módulo de cada vez"
+msgstr "Un module à la fois"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Não reescreva tudo. Grizzly gera C e conversa com C nos dois sentidos, e por isso um projeto pode ser metade de cada um pelo tempo que for preciso. O caminho que dá certo é este:"
+msgstr "Ne réécrivez pas tout. Grizzly génère C et communique avec C dans les deux sens, et donc un projet peut être la moitié de chaque aussi longtemps que nécessaire. La façon dont cela fonctionne est la suivante :"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Passo"
+msgstr "Étape"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Onde está explicado"
+msgstr "Où est-ce expliqué"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Crie um pacote Grizzly dentro do projeto, e liste os arquivos C em `c_sources`. O projeto compila como antes, agora pelo comando `grizzly`"
+msgstr "Créez un package Grizzly dans le projet et répertoriez les fichiers C dans `c_sources`. Le projet se compile comme avant, maintenant avec la commande `grizzly`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Capítulo 30"
+msgstr "Chapitre 30"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Escolha um módulo. O melhor candidato é pequeno, tem poucas dependências e costuma dar defeito: um analisador de mensagens, uma fila, um cálculo de verificação"
+msgstr "Choisissez un module. Le meilleur candidat est petit, a peu de dépendances et échoue souvent : un analyseur de messages, une file d'attente, un calcul de contrôle"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Escreva o módulo em Grizzly, com testes. Os casos que você já conhecia de cabeça viram funções `@test`"
+msgstr "Écrivez le module en Grizzly, avec des tests. Les cas que vous connaissiez déjà par cœur deviennent des fonctions `@test`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Capítulo 20"
+msgstr "Chapitre 20"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Ofereça as funções ao resto do projeto com `@export`, com os mesmos nomes de antes. O código C que as chamava não muda"
+msgstr "Proposez les fonctions au reste du projet avec `@export`, avec les mêmes noms que précédemment. Le code C qui les a appelés ne change pas"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Apague o arquivo C antigo, e repita com o módulo seguinte"
+msgstr "Supprimez l'ancien fichier C et répétez avec le module suivant"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Para o que o módulo novo precisa chamar em C, use `import c` com o cabeçalho que já existe. Um arquivo `.bind.toml` descreve uma vez o que o cabeçalho não diz, e as chamadas ficam sem `unsafe`."
+msgstr "Pour ce que le nouveau module doit appeler en C, utilisez `import c` avec l'en-tête qui existe déjà. Un fichier `.bind.toml` décrit une fois ce que l'en-tête ne dit pas, et les appels sont laissés sans `unsafe`."
+
+#: src/ap-f-vindo-do-c.md
+msgid "Se o projeto precisa continuar compilando sem o comando `grizzly`, o caminho inverso também existe: `grizzly build --lib` gera uma biblioteca e um cabeçalho, que entram no Makefile como qualquer outra."
+msgstr "Si le projet doit continuer à compiler sans la commande `grizzly`, le chemin inverse existe également : `grizzly build --lib` génère une bibliothèque et un en-tête, qui entrent dans le Makefile comme les autres."
+
+#: src/ap-f-vindo-do-c.md
+msgid "A ordem que costuma funcionar é de fora para dentro: primeiro o que recebe dados de fora, como analisadores e protocolos, que é onde um buffer estourado vira uma falha de segurança. Por último os drivers, que têm mais `unsafe` e ganham menos."
+msgstr "L'ordre qui fonctionne généralement est celui de l'extérieur vers l'intérieur : d'abord, ce qui reçoit des données de l'extérieur, comme les analyseurs et les protocoles, c'est là qu'un tampon de débordement devient une faille de sécurité. Enfin, les chauffeurs, qui ont plus de `unsafe` et gagnent moins."
+
+#: src/ap-f-vindo-do-c.md
+msgid "A tradução"
+msgstr "La traduction"
+
+#: src/ap-f-vindo-do-c.md
+msgid "A maior parte do C tem uma forma equivalente, e muitas vezes igual."
+msgstr "La plupart des C ont une forme équivalente, et souvent la même."
+
+#: src/ap-f-vindo-do-c.md
+msgid "Tipos e valores"
+msgstr "Types et valeurs"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Observação"
+msgstr "Observation"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`uint8_t`, `int32_t`, `size_t`"
+msgstr "`uint8_t`, `int32_t`, `size_t`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`u8`, `i32`, `usize`"
+msgstr "`u8`, `i32`, `usize`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O tamanho está no nome"
+msgstr "La taille est dans le nom"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`int`, `long`, `char`"
+msgstr "`int`, `long`, `char`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`i32`, `i64`, `u8`"
+msgstr "`i32`, `i64`, `u8`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Escolha o tamanho. Os tipos do C existem como `c.int` e `c.long`, só para chamar C"
+msgstr "Choisissez la taille. Les types C existent sous la forme `c.int` et `c.long`, juste pour appeler C"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`float`, `double`"
+msgstr "`float`, `double`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`int x;`"
+msgstr "`int x;`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`i32 x = 0;`"
+msgstr "`i32 x = 0;`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Toda variável nasce com valor"
+msgstr "Chaque variable naît avec une valeur"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`const int MAX = 10;` e `#define MAX 10`"
+msgstr "`const int MAX = 10;` et `#define MAX 10`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`const i32 MAX = 10;`"
+msgstr "`const i32 MAX = 10;`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`(uint8_t)x`"
+msgstr "`(uint8_t)x`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`u8(x)`, `u8.wrap(x)` ou `u8.sat(x)`"
+msgstr "`u8(x)`, `u8.wrap(x)` ou `u8.sat(x)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Você escolhe o que acontece quando não cabe"
+msgstr "Vous choisissez ce qui se passe quand cela ne convient pas"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`int a[8];`"
+msgstr "`int a[8];`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`i32[8] a = {};`"
+msgstr "`i32[8] a = {};`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O tamanho faz parte do tipo, antes do nome"
+msgstr "La taille fait partie du type, avant le nom"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`sizeof(T)`"
+msgstr "`sizeof(T)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`T.size`"
+msgstr "`T.size`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`typedef`"
+msgstr "`typedef`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`struct point p = { .x = 1 };`"
+msgstr "`struct point p = { .x = 1 };`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`Point p = { .x = 1 };`"
+msgstr "`Point p = { .x = 1 };`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Sem a palavra `struct` no uso"
+msgstr "Sans le mot `struct` utilisé"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Os nomes ficam dentro do tipo: `Color.Red`"
+msgstr "Les noms sont dans le type : `Color.Red`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`char *s` e `\"texto\"`"
+msgstr "`char *s` et `\"texto\"`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um `str` sabe o seu tamanho, e não termina em zero"
+msgstr "Un `str` connaît sa taille et ne se termine pas par zéro"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`bool`, com `stdbool.h`"
+msgstr "`bool`, avec `stdbool.h`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um número não serve de condição: escreva `n != 0`"
+msgstr "Un nombre ne sert pas de condition : écrivez `n != 0`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Comandos"
+msgstr "Commandes"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`for (int i = n - 1; i >= 0; i--)`"
+msgstr "`for (int i = n - 1; i >= 0; i--)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Percorrer um array com índice"
+msgstr "Parcourir un tableau avec index"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`i++`"
+msgstr "`i++`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`i += 1`"
+msgstr "`i += 1`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`while`, `if`, `break`, `continue`, `return`"
+msgstr "`while`, `if`, `break`, `continue`, `return`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Iguais"
+msgstr "Égal"
+
+#: src/ap-f-vindo-do-c.md
+msgid "As chaves são obrigatórias"
+msgstr "Les clés sont obligatoires"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`switch` com `break` em cada caso"
+msgstr "`switch` avec `break` dans chaque cas"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`switch` sem `break`"
+msgstr "`switch` sans `break`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um caso nunca cai no seguinte, e nenhum caso pode faltar"
+msgstr "Un cas ne tombe jamais dans le suivant et aucun cas ne peut manquer"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`x = a ? b : c;`"
+msgstr "`x = a ? b : c;`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`if` e `else` comuns"
+msgstr "`if` et `else` communs"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Não há forma curta"
+msgstr "Il n'y a pas de formulaire abrégé"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`printf(\"%d\\n\", n)`"
+msgstr "`printf(\"%d\\n\", n)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`io.println(\"{}\", n)`"
+msgstr "`io.println(\"{}\", n)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O tipo vem do valor, e não do formato"
+msgstr "Le type vient de la valeur, pas du format"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Organização"
+msgstr "Organisation"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um `.h` e um `.c`"
+msgstr "Un `.h` et un `.c`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um arquivo `.grz`"
+msgstr "Un fichier `.grz`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Não há cabeçalhos nem declarações repetidas"
+msgstr "Il n'y a pas d'en-têtes ni d'instructions répétées"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`#include \"x.h\"`"
+msgstr "`#include \"x.h\"`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`import x;`"
+msgstr "`import x;`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Os nomes são usados como `x.nome`"
+msgstr "Les noms sont utilisés comme `x.nome`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`static`, numa função ou variável global"
+msgstr "`static`, dans une fonction ou une variable globale"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Tudo é privado do arquivo, a não ser o que leva `pub`"
+msgstr "Tout est privé dans le fichier, sauf ce qui prend `pub`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Uma função declarada no cabeçalho"
+msgstr "Une fonction déclarée dans l'en-tête"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Makefile ou CMake"
+msgstr "Makefile ou CMake"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`#ifdef`"
+msgstr "`#ifdef`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Os dois lados são conferidos, e um só entra no programa. Capítulo 32"
+msgstr "Les deux côtés sont vérifiés et un seul entre dans le programme. Chapitre 32"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O que pede uma decisão"
+msgstr "Ce qui appelle une décision"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Aqui não há tradução linha por linha. Cada linha desta tabela é uma pergunta que o C deixava sem resposta, e que Grizzly pede que você responda."
+msgstr "Il n’y a pas de traduction ligne par ligne ici. Chaque ligne de ce tableau est une question à laquelle C est restée sans réponse et à laquelle Grizzly vous demande de répondre."
+
+#: src/ap-f-vindo-do-c.md
+msgid "A pergunta"
+msgstr "La question"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um ponteiro como parâmetro, `T *p`"
+msgstr "Un pointeur en paramètre, `T *p`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "É para ler ou para alterar?"
+msgstr "Est-ce à lire ou à modifier ?"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`const ref T` ou `ref T`"
+msgstr "`const ref T` ou `ref T`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um ponteiro e um tamanho, `T *p, size_t n`"
+msgstr "Un pointeur et une taille, `T *p, size_t n`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um slice, `T[]` ou `const T[]`, que leva o tamanho junto"
+msgstr "Un slice, `T[]` ou `const T[]`, qui prend la taille le long"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um ponteiro que pode ser `NULL`"
+msgstr "Un pointeur qui peut être `NULL`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Pode mesmo faltar?"
+msgstr "Peut-on vraiment le manquer ?"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`T?`, que o compilador obriga a conferir"
+msgstr "`T?`, que le compilateur force à vérifier"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um ponteiro guardado numa struct"
+msgstr "Un pointeur stocké dans une structure"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Quem é o dono do que ele aponta?"
+msgstr "À qui appartient ce qu’il montre ?"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O valor dentro da struct, ou um handle para um pool"
+msgstr "La valeur dans la structure, ou un handle vers un pool"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Uma lista encadeada, uma árvore, um grafo"
+msgstr "Une liste chaînée, un arbre, un graphique"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um pool, com handles no lugar dos ponteiros"
+msgstr "Un pool, avec handles à la place des pointeurs"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`malloc` e `free`"
+msgstr "`malloc` et `free`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Quanta memória há, e quem a devolve?"
+msgstr "Quelle est la quantité de mémoire disponible et qui la restitue ?"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Uma coleção com capacidade fixa, ou uma arena, ou `mem.heap`. O dono devolve sozinho"
+msgstr "Une collection à capacité fixe, ou une arène, ou `mem.heap`. Le propriétaire le rend seul"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Devolver `-1` e consultar `errno`"
+msgstr "Renvoie `-1` et interroge `errno`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Quais são os erros possíveis?"
+msgstr "Quelles sont les erreurs possibles ?"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`T!E`, com `try`"
+msgstr "`T!E`, avec `try`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`goto cleanup;`"
+msgstr "`goto cleanup;`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`defer`, ou um tipo com `Drop`"
+msgstr "`defer`, ou un type avec `Drop`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "12 e 24"
+msgstr "12 et 24"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`union` com um campo que diz o que há dentro"
+msgstr "`union` avec un champ indiquant ce qu'il y a à l'intérieur"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`enum` com dados, e `switch`"
+msgstr "`enum` avec des données et `switch`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Ponteiro de função"
+msgstr "Pointeur de fonction"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um tipo `fn`, ou uma interface"
+msgstr "Un type `fn`, ou une interface"
+
+#: src/ap-f-vindo-do-c.md
+msgid "22 e 18"
+msgstr "22 et 18"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Ponteiro de função com `void *contexto`"
+msgstr "Pointeur de fonction avec `void *contexto`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`void *` para servir a qualquer tipo"
+msgstr "`void *` pour servir n'importe quel type"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um molde, `<T>`"
+msgstr "Un moule, `<T>`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Macro com parâmetros"
+msgstr "Macro avec paramètres"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Uma função, ou um molde quando serve a vários tipos"
+msgstr "Une fonction, ou un moule quand il sert à plusieurs types"
+
+#: src/ap-f-vindo-do-c.md
+msgid "4 e 18"
+msgstr "4 et 18"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Macro que calcula uma tabela"
+msgstr "Macro qui calcule un tableau"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Uma função que roda na compilação"
+msgstr "Une fonction qui s'exécute à la compilation"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Campos de bits"
+msgstr "Champs de bits"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`@as` e `@bits`, com posição fixa"
+msgstr "`@as` et `@bits`, avec position fixe"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`volatile`, para um registrador"
+msgstr "`volatile`, pour un registre"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`Reg<T>`"
+msgstr "`Reg<T>`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Uma variável global alterada por todos"
+msgstr "Une variable globale modifiée par tout le monde"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Quem pode alterar?"
+msgstr "Qui peut changer ?"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um valor da `main` passado por referência, ou um pool"
+msgstr "Une valeur de `main` passée par référence, ou un pool"
+
+#: src/ap-f-vindo-do-c.md
+msgid "28"
+msgstr "28"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Threads com uma trava ao lado dos dados"
+msgstr "Threads avec un verrou à côté des données"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`Mutex<T>`, com os dados dentro da trava, ou um canal"
+msgstr "`Mutex<T>`, avec les données à l'intérieur du verrou, ou un canal"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Uma variável dividida com uma interrupção"
+msgstr "Une variable fractionnée avec une interruption"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`Critical<T>` ou `Atomic<T>`"
+msgstr "`Critical<T>` ou `Atomic<T>`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "A linha que mais custa é a dos ponteiros guardados. Em C, uma struct aponta para outra sem dizer quem é dona de quem, e o programa funciona enquanto todos se lembram. Antes de traduzir, desenhe quem é dono de cada dado. O Capítulo 28 tem as formas habituais, e quase sempre a resposta é uma de três: o valor mora dentro do dono, ou mora num pool e é citado por handle, ou é enviado por um canal."
+msgstr "La ligne qui coûte le plus cher est celle des mains économisées. En C, une structure pointe vers une autre sans dire à qui appartient qui, et le programme fonctionne aussi longtemps que tout le monde s'en souvient. Avant de traduire, dessinez à qui appartient chaque élément de données. Le chapitre 28 a les formes habituelles, et presque toujours la réponse est l'une des trois : la valeur vit chez le propriétaire, ou elle vit dans un pool et est citée par handle, ou elle est envoyée via un canal."
+
+#: src/ap-f-vindo-do-c.md
+msgid "Três coisas não existem, de propósito: a aritmética de ponteiros fora de `unsafe`, as funções com número variável de argumentos e o `goto`."
+msgstr "Trois choses n'existent pas, volontairement : l'arithmétique des pointeurs en dehors de `unsafe`, les fonctions avec un nombre variable d'arguments et `goto`."
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um exemplo"
+msgstr "Un exemple"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Uma função pequena, como as que existem em todo firmware. Ela calcula a média de um conjunto de leituras:"
+msgstr "Une petite fonction, comme celles qu'on retrouve dans tous les firmwares. Il calcule la moyenne d'un ensemble de lectures :"
+
+#: src/ap-f-vindo-do-c.md
+msgid "<stdint.h>"
+msgstr "<stdint.h>"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Ela tem um defeito, e talvez você não o tenha visto: `sum` é um `uint16_t`, e com leituras altas a soma dá a volta em silêncio. A média sai errada, sem aviso nenhum."
+msgstr "Il a un défaut, et peut-être que vous ne l'avez pas vu : `sum` est un `uint16_t`, et avec des lectures élevées, la somme circule silencieusement. La moyenne est fausse, sans aucun avertissement."
+
+#: src/ap-f-vindo-do-c.md
+msgid "A tradução, passo a passo:"
+msgstr "La traduction, étape par étape :"
+
+#: src/ap-f-vindo-do-c.md
+msgid "No C"
+msgstr "Non C"
+
+#: src/ap-f-vindo-do-c.md
+msgid "A decisão"
+msgstr "La décision"
+
+#: src/ap-f-vindo-do-c.md
+msgid "No Grizzly"
+msgstr "À Grizzly"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`samples` e `count`"
+msgstr "`samples` et `count`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Formam um buffer só para leitura"
+msgstr "Former un tampon en lecture seule"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`const u16[] samples`"
+msgstr "`const u16[] samples`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`samples == NULL`"
+msgstr "`samples == NULL`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um slice sempre existe"
+msgstr "Un slice existe toujours"
+
+#: src/ap-f-vindo-do-c.md
+msgid "A conferência some"
+msgstr "La conférence disparaît"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O resultado por ponteiro, e `-1` quando não há leituras"
+msgstr "Le résultat par pointeur, et `-1` lorsqu'il n'y a pas de lecture"
+
+#: src/ap-f-vindo-do-c.md
+msgid "A média pode faltar"
+msgstr "La moyenne peut manquer"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Devolver `u16?`"
+msgstr "Retourner `u16?`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O laço com índice"
+msgstr "La boucle avec index"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`for (sample in samples)`"
+msgstr "`for (sample in samples)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "A função ficou menor, e quem a chama é obrigado a tratar o caso sem leituras. O defeito da soma foi traduzido junto, de propósito. Veja o que acontece no primeiro teste com valores altos:"
+msgstr "La fonction est devenue plus petite et celui qui l'appelle est obligé de gérer le cas sans lecture. Le défaut de somme a été traduit ensemble, volontairement. Voyez ce qui se passe lors du premier test avec des valeurs élevées :"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O que em C era uma média errada no equipamento do cliente aqui é um trap na sua mesa, com o arquivo e a linha. O conserto é somar num tipo maior:"
+msgstr "Ce qui en C était une mauvaise moyenne sur l'équipement du client est maintenant un trap sur votre table, avec le fichier et la ligne. Le correctif consiste à l'ajouter à un type plus grand :"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Isso costuma acontecer numa migração. Código C que roda há anos tem defeitos que nunca foram vistos, e a tradução os traz à tona. Trate cada trap novo como um achado."
+msgstr "Cela se produit généralement lors de la migration. Le code C qui fonctionne depuis des années présente des défauts jamais vus, et la traduction les met en lumière. Traitez chaque nouveau trap comme une trouvaille."
+
+#: src/ap-f-vindo-do-c.md
+msgid "Cuidados"
+msgstr "Soins"
+
+#: src/ap-f-vindo-do-c.md
+msgid "**Traduza o comportamento, e não as linhas.** Um laço com ponteiro que avança vira um `for` sobre um slice. Tentar manter o ponteiro leva ao `unsafe`, e perde o que a migração veio buscar."
+msgstr "**Traduisez le comportement, pas les lignes.** Une boucle avec un pointeur qui avance devient un `for` sur un slice. Essayer de conserver le pointeur mène à `unsafe` et perd le but de la migration."
+
+#: src/ap-f-vindo-do-c.md
+msgid "**Não comece pelo `unsafe`.** Se a tradução de um módulo comum pede `unsafe`, a pergunta sobre o dono ainda não foi respondida."
+msgstr "**Ne commencez pas par `unsafe`.** Si la traduction d'un module commun demande `unsafe`, la question du propriétaire n'a pas encore reçu de réponse."
+
+#: src/ap-f-vindo-do-c.md
+msgid "**Contas que davam a volta de propósito precisam dizer isso.** Somas de verificação, geradores de números e contadores de tempo usam `wrap(...)`. As outras contas passam a ser conferidas."
+msgstr "**Les comptes qui ont circulé volontairement doivent le dire.** Les sommes de contrôle, les générateurs de nombres et les compteurs de temps utilisent `wrap(...)`. Les autres comptes sont désormais vérifiés."
+
+#: src/ap-f-vindo-do-c.md
+msgid "**Um `char` não é um número pequeno.** Para letras, `u8`. Para contas, o tipo do tamanho certo."
+msgstr "**Un `char` n'est pas un petit nombre.** Pour les lettres, `u8`. Pour les perles, le bon type de taille."
+
+#: src/ap-f-vindo-do-c.md
+msgid "**Mantenha os testes antigos rodando.** Enquanto o módulo é chamado pelo C com os mesmos nomes, os testes do projeto continuam valendo, e comparam o módulo novo com o antigo."
+msgstr "**Gardez les anciens tests en cours d'exécution.** Pendant que le module est appelé par C avec les mêmes noms, les tests du projet continuent d'être valides et comparez le nouveau module avec l'ancien."
+
+#: src/ap-f-vindo-do-c.md
+msgid "**Use `grizzly check --unsafe` como medida.** O número de `unsafe` de um projeto migrado deve cair a cada módulo, e ficar concentrado nos drivers e na conversa com C."
+msgstr "**Utilisez `grizzly check --unsafe` comme mesure.** Le nombre de `unsafe` dans un projet migré doit diminuer avec chaque module et rester concentré sur les pilotes et la conversation avec C."
