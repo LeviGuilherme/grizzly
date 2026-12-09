@@ -5101,3 +5101,7 @@ msgstr "La réponse d'une fonction doit être utilisée ou rejetée avec `_ =`."
 #: src/ch08-structs.md
 msgid "Uma struct junta dados que existem todos ao mesmo tempo: um horário tem hora **e** minuto. Falta um tipo para as situações em que o valor é uma coisa **ou** outra, como um comando que pode ser \"ligar\", \"desligar\" ou \"ajustar para tal horário\". No Capítulo 9 você vai escrever um interpretador de comandos, o `command-parser`, e precisar exatamente disso."
 msgstr "Une structure joint des données qui existent toutes en même temps : une heure comporte des heures **et** des minutes. Un type est manquant pour les situations dans lesquelles la valeur est une chose **ou** une autre, comme une commande qui peut être \"on\", \"off\" ou \"définie sur une telle heure\". Au chapitre 9, vous écrirez un interpréteur de commandes, `command-parser`, et c'est exactement cela dont vous aurez besoin."
+
+#: src/ch08-structs.md
+msgid "O ponto antes do nome marca que aquilo é um campo, e espelha o acesso: você cria com `.hour = 12` e depois lê com `lunch.hour`. Quem vem do C reconhece a forma, que é a mesma do C99. Quem vem do Rust conhece a ideia como `Time { hour: 12, minute: 30 }`."
+msgstr "Le point avant le nom indique qu'il s'agit d'un champ et reflète l'accès : vous le créez avec `.hour = 12` puis le lisez avec `lunch.hour`. Ceux qui viennent de C reconnaissent la forme, qui est la même que celle de C99. Ceux qui viennent de Rust connaissent l'idée sous le nom de `Time { hour: 12, minute: 30 }`."

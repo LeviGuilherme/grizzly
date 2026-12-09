@@ -31,6 +31,8 @@ Time noon = { .hour = 12 };
 
 A primeira você já usou: as chaves vazias põem zero em todos os campos. A segunda dá um valor a cada campo, pelo nome, com um ponto na frente. A terceira mistura as duas: os campos citados recebem o valor escrito, e os que ficaram de fora recebem zero.
 
+O ponto antes do nome marca que aquilo é um campo, e espelha o acesso: você cria com `.hour = 12` e depois lê com `lunch.hour`. Quem vem do C reconhece a forma, que é a mesma do C99. Quem vem do Rust conhece a ideia como `Time { hour: 12, minute: 30 }`.
+
 Os campos são sempre dados pelo nome. Escrever `{ 12, 30 }`, contando com a ordem, não compila. A ordem dos campos numa struct muda com o tempo, e um programa que dependesse dela continuaria compilando com os valores trocados.
 
 A mesma forma serve onde o tipo já é conhecido, como no `return` de uma função:

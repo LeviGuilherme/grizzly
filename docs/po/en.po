@@ -5101,3 +5101,7 @@ msgstr "A function's response must be used, or dismissed with `_ =`."
 #: src/ch08-structs.md
 msgid "Uma struct junta dados que existem todos ao mesmo tempo: um horário tem hora **e** minuto. Falta um tipo para as situações em que o valor é uma coisa **ou** outra, como um comando que pode ser \"ligar\", \"desligar\" ou \"ajustar para tal horário\". No Capítulo 9 você vai escrever um interpretador de comandos, o `command-parser`, e precisar exatamente disso."
 msgstr "A struct joins data that all exist at the same time: a time has hours **and** minutes. A type is missing for situations in which the value is one thing **or** another, such as a command that can be \"on\", \"off\" or \"set to such a time\". In Chapter 9 you will write a command interpreter, `command-parser`, and you will need exactly that."
+
+#: src/ch08-structs.md
+msgid "O ponto antes do nome marca que aquilo é um campo, e espelha o acesso: você cria com `.hour = 12` e depois lê com `lunch.hour`. Quem vem do C reconhece a forma, que é a mesma do C99. Quem vem do Rust conhece a ideia como `Time { hour: 12, minute: 30 }`."
+msgstr "The dot before the name marks that it is a field, and mirrors access: you create it with `.hour = 12` and then read it with `lunch.hour`. Those who come from C recognize the shape, which is the same as C99. Those who come from Rust know the idea as `Time { hour: 12, minute: 30 }`."
