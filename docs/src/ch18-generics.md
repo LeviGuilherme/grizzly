@@ -99,10 +99,10 @@ interface Sensor {
 
 ### Satisfazer uma interface
 
-Um tipo satisfaz uma interface quando as funções existem. Não há declaração a fazer:
+Um tipo satisfaz uma interface quando declara isso, depois do nome, e tem as funções pedidas:
 
 ```c
-struct Thermometer {
+struct Thermometer : Sensor {
     u8 pin;
     i32 offset;
 }
@@ -116,7 +116,7 @@ i32 read(ref Thermometer t) {
 }
 ```
 
-`Thermometer` é um `Sensor`, porque tem `name` e `read` com as assinaturas pedidas. Uma função genérica pode exigir a interface e usar o que ela promete:
+`Thermometer` é um `Sensor`, porque declarou e porque tem `name` e `read` com as assinaturas pedidas. Uma função genérica pode exigir a interface e usar o que ela promete:
 
 ```c
 void log<S: Sensor>(ref S sensor) {
@@ -129,16 +129,55 @@ Thermometer probe = { .pin = 3 };
 log(&probe);
 ```
 
-Se você quiser a garantia logo na declaração do tipo, escreva a interface depois do nome. Passa a ser um erro o tipo não a satisfazer, mesmo que ninguém o use como tal:
+A declaração é obrigatória, por dois motivos.
+
+O primeiro é que ter funções com os mesmos nomes não quer dizer ter o mesmo significado. Num programa grande há muitas interfaces pequenas, e nomes como `read`, `name` e `reset` aparecem em todo lugar. Um tipo `Book` com uma função `read` não é um sensor, e sem a declaração ele seria aceito como um por coincidência.
+
+O segundo é que a declaração é conferida no próprio tipo. Se uma função falta, ou tem a assinatura errada, o erro aparece ali, para quem escreveu o tipo, mesmo que ninguém o tenha usado ainda como sensor:
+
+**Não compila**
 
 ```c
-struct Thermometer : Sensor {
+struct Barometer : Sensor {
     u8 pin;
-    i32 offset;
+}
+
+str name(const ref Barometer b) {
+    return "pressão";
 }
 ```
 
-A forma é opcional, e vale a pena nos tipos de uma biblioteca, em que o erro deve aparecer para quem escreve o tipo, e não para quem o usa.
+```console
+error[E0704]: `Barometer` declares `Sensor`, and there is no function `read(ref Barometer)`
+ --> exemplo.grz:1:20
+```
+
+Um tipo pode declarar várias interfaces, separadas por vírgula: `struct Thermometer : Sensor, Show`.
+
+Quem lê a primeira linha de uma struct fica sabendo tudo o que ela se propõe a ser.
+
+### Tipos que já existem
+
+A declaração na struct resolve os tipos que são seus. Para dar uma interface sua a um tipo que você não escreveu, como `u32` ou um tipo de outro pacote, a declaração é feita no módulo da interface, com `extend`:
+
+```c
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+extend u32 : Sensor;
+
+str name(const ref u32 value) {
+    return "constante";
+}
+
+i32 read(ref u32 value) {
+    return i32(value);
+}
+```
+
+Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interface: junto do tipo, ou junto da interface. Um terceiro módulo, que não é dono de nenhum dos dois, não pode. Assim, para saber se um tipo é um `Sensor`, basta olhar dois arquivos.
 
 ### O erro aparece no lugar certo
 
@@ -158,8 +197,7 @@ log(&counter);
 ```console
 error[E0702]: `u32` is not a `Sensor`
  --> main.grz:9:5
-  note: there is no function `name(const ref u32)`
-  note: there is no function `read(ref u32)`
+  note: `u32` does not declare `Sensor`
 ```
 
 A mensagem fala do seu código e diz o que falta. Ela não mostra nenhuma linha de dentro de `log`, porque `log` já foi conferida e está correta.
@@ -185,12 +223,12 @@ Estas interfaces vêm com a linguagem, e os operadores e as coleções se apoiam
 | `Add`, `Sub`, `Mul` | `Self add(Self a, Self b)`, e assim por diante | `+`, `-`, `*` |
 | `Copy` | Nenhuma | Ser copiado em vez de movido |
 
-Os tipos primitivos satisfazem as que fazem sentido para eles. As structs e os enums recebem três delas sem que você escreva nada, pela regra que você viu no Capítulo 8 para o `==`: uma struct é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. É por isso que uma struct só de números já serve de chave num `Map`.
+Os tipos primitivos satisfazem as que fazem sentido para eles. Três delas são a única exceção à declaração obrigatória, porque o compilador as deduz dos campos, pela regra que você viu no Capítulo 8 para o `==`: uma struct ou um enum é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. Elas não dependem de função nenhuma escrita por você, e portanto não há coincidência possível. É por isso que uma struct só de números já serve de chave num `Map`.
 
-As outras você escreve, e com isso os operadores passam a valer para o seu tipo:
+As outras você declara e escreve, e com isso os operadores passam a valer para o seu tipo:
 
 ```c
-struct Task {
+struct Task : Ord {
     u32 wake_at;
     u8 priority;
 }
@@ -227,7 +265,7 @@ i32 peak = probe.hottest(10);
 
 Um tipo pode ter mais de um jeito razoável de ser ordenado. Tarefas podem ser comparadas pela hora ou pela prioridade. Para que a escolha nunca mude em silêncio, a regra é esta:
 
-- A função escrita no módulo do tipo, ou no módulo da interface, é a **canônica**. Ela vale no programa todo, sem anotação.
+- A função que acompanha a declaração, no módulo do tipo ou no módulo da interface, é a **canônica**. Ela vale no programa todo, sem anotação.
 - Outro módulo pode escrever uma alternativa, mas ela nunca é escolhida sozinha. Quem a quer precisa nomeá-la, com `with`:
 
 ```c
@@ -257,7 +295,7 @@ list.List<u32>!mem.Error squares<A: mem.Allocator>(const ref A alloc, u32 count)
 }
 ```
 
-A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando ter as funções que a interface pede.
+A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando declarar a interface e ter as funções que ela pede.
 
 ### Uma versão só, com `dyn`
 
@@ -419,7 +457,7 @@ Um molde usado com uma referência vira uma referência. Uma `Queue<str, 4>` gua
 - Um parâmetro de tipo, `T`, ou de valor, `usize N`, transforma uma struct ou uma função num molde. O compilador gera uma versão para cada uso, sem custo ao rodar.
 - Os parâmetros de uma função são deduzidos pelos argumentos. `where` impõe condições aos parâmetros de valor.
 - Dentro de um molde, um `T` só pode ser guardado e entregue. `take` retira um valor de um lugar e deixa o valor zerado.
-- Uma interface é uma lista de funções. Um tipo a satisfaz quando as funções existem, e `T: Interface` exige isso num molde.
+- Uma interface é uma lista de funções. Um tipo a satisfaz quando a declara, em `struct Nome : Interface` ou com `extend` no módulo da interface, e tem as funções. `T: Interface` exige isso num molde.
 - O erro aparece do lado de quem descumpriu: no molde, se ele usa o que não exigiu, ou no uso, se o tipo não cumpre.
 - Os operadores são chamadas a funções de interface: `==` é `eq`, `<` é `less`.
 - A implementação do módulo do tipo vale sempre. Uma alternativa só vale quando nomeada com `with`.

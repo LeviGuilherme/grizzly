@@ -8427,24 +8427,8 @@ msgid "Satisfazer uma interface"
 msgstr "Satisfaire une interface"
 
 #: src/ch18-generics.md
-msgid "Um tipo satisfaz uma interface quando as funções existem. Não há declaração a fazer:"
-msgstr "Un type satisfait une interface lorsque des fonctions existent. Il n’y a aucune déclaration à faire :"
-
-#: src/ch18-generics.md
 msgid "\"temperatura\""
 msgstr "\"temperatura\""
-
-#: src/ch18-generics.md
-msgid "`Thermometer` é um `Sensor`, porque tem `name` e `read` com as assinaturas pedidas. Uma função genérica pode exigir a interface e usar o que ela promete:"
-msgstr "`Thermometer` est un `Sensor`, car il contient `name` et `read` avec les signatures demandées. Une fonction générique peut nécessiter l'interface et utiliser ce qu'elle promet :"
-
-#: src/ch18-generics.md
-msgid "Se você quiser a garantia logo na declaração do tipo, escreva a interface depois do nome. Passa a ser um erro o tipo não a satisfazer, mesmo que ninguém o use como tal:"
-msgstr "Si vous souhaitez le droit de garantie dans la déclaration de type, écrivez l'interface après le nom. Cela devient une erreur si le type ne le satisfait pas, même si personne ne l'utilise comme tel :"
-
-#: src/ch18-generics.md
-msgid "A forma é opcional, e vale a pena nos tipos de uma biblioteca, em que o erro deve aparecer para quem escreve o tipo, e não para quem o usa."
-msgstr "Le formulaire est facultatif et vaut la peine dans les types de bibliothèques, où l'erreur doit apparaître à celui qui écrit le type, et non à celui qui l'utilise."
 
 #: src/ch18-generics.md
 msgid "O erro aparece no lugar certo"
@@ -8567,14 +8551,6 @@ msgid "Ser copiado em vez de movido"
 msgstr "Être copié au lieu d'être déplacé"
 
 #: src/ch18-generics.md
-msgid "Os tipos primitivos satisfazem as que fazem sentido para eles. As structs e os enums recebem três delas sem que você escreva nada, pela regra que você viu no Capítulo 8 para o `==`: uma struct é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. É por isso que uma struct só de números já serve de chave num `Map`."
-msgstr "Les types primitifs satisfont ceux qui ont un sens pour eux. Les structures et les énumérations en obtiennent trois sans que vous écriviez quoi que ce soit, selon la règle que vous avez vue au chapitre 8 pour `==` : une structure est `Eq`, `Hash` ou `Copy` lorsque tous ses champs le sont. C'est pourquoi une structure composée uniquement de nombres sert déjà de clé dans un `Map`."
-
-#: src/ch18-generics.md
-msgid "As outras você escreve, e com isso os operadores passam a valer para o seu tipo:"
-msgstr "Les autres que vous écrivez, et avec cela les opérateurs deviennent valides pour votre type :"
-
-#: src/ch18-generics.md
 msgid "Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `less(a, b)`."
 msgstr "Désormais, `first < second` compile pour deux tâches et une liste de tâches peut être triée. Il n'existe pas de syntaxe particulière pour définir un opérateur : `a < b` est un appel à `less(a, b)`."
 
@@ -8595,10 +8571,6 @@ msgid "Um tipo pode ter mais de um jeito razoável de ser ordenado. Tarefas pode
 msgstr "Un type peut avoir plusieurs manières raisonnables d’être ordonné. Les tâches peuvent être comparées par temps ou par priorité. Pour que le choix ne change jamais en silence, la règle est la suivante :"
 
 #: src/ch18-generics.md
-msgid "A função escrita no módulo do tipo, ou no módulo da interface, é a **canônica**. Ela vale no programa todo, sem anotação."
-msgstr "La fonction écrite dans le module type, ou dans le module d'interface, est la fonction **canonique**. Il est valable pour l'ensemble du programme, sans annotation."
-
-#: src/ch18-generics.md
 msgid "Outro módulo pode escrever uma alternativa, mas ela nunca é escolhida sozinha. Quem a quer precisa nomeá-la, com `with`:"
 msgstr "Un autre module peut écrire une alternative, mais celle-ci n'est jamais choisie seule. Celui qui le souhaite doit le nommer, avec `with` :"
 
@@ -8613,10 +8585,6 @@ msgstr "N'importe quel allocateur"
 #: src/ch18-generics.md
 msgid "No Capítulo 16, a função `squares` recebia uma `mem.Arena`, e só servia para arenas. Os alocadores da biblioteca satisfazem a interface `mem.Allocator`, e uma função escrita sobre ela aceita todos:"
 msgstr "Au chapitre 16, la fonction `squares` a reçu un `mem.Arena`, et n'était utilisée que pour les arènes. Les allocateurs de la bibliothèque satisfont à l'interface `mem.Allocator`, et une fonction écrite dessus les accepte tous :"
-
-#: src/ch18-generics.md
-msgid "A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando ter as funções que a interface pede."
-msgstr "La même fonction s'exécute avec une arène sur un microcontrôleur et avec `mem.heap` sur un ordinateur. Un allocateur écrit par vous se présente de la même manière, ayant simplement les fonctions requises par l'interface."
 
 #: src/ch18-generics.md
 msgid "Uma versão só, com `dyn`"
@@ -8799,10 +8767,6 @@ msgid "Dentro de um molde, um `T` só pode ser guardado e entregue. `take` retir
 msgstr "Dans un moule, un `T` ne peut être enregistré et livré. `take` supprime une valeur d'un emplacement et laisse la valeur à zéro."
 
 #: src/ch18-generics.md
-msgid "Uma interface é uma lista de funções. Um tipo a satisfaz quando as funções existem, e `T: Interface` exige isso num molde."
-msgstr "Une interface est une liste de fonctions. Un type le satisfait lorsque des fonctions existent et `T: Interface` l'exige dans un modèle."
-
-#: src/ch18-generics.md
 msgid "O erro aparece do lado de quem descumpriu: no molde, se ele usa o que não exigiu, ou no uso, se o tipo não cumpre."
 msgstr "L'erreur apparaît du côté de celui qui n'a pas respecté : dans le moule, s'il utilise ce qu'il n'a pas demandé, ou dans l'usage, si le type n'est pas conforme."
 
@@ -8825,3 +8789,71 @@ msgstr "Le résultat d'une fonction peut provenir de n'importe quelle référenc
 #: src/ch18-generics.md
 msgid "A `generic-queue` está escrita, e o compilador garante muito sobre ela: nenhuma posição fora do array, nenhum tipo trocado, nenhuma referência solta. Ele não garante que a fila devolve os elementos na ordem em que entraram. No Capítulo 19 você vai escrever os testes que conferem isso."
 msgstr "Le `generic-queue` est écrit et le compilateur garantit beaucoup de choses à ce sujet : pas de positions en dehors du tableau, pas de types échangés, pas de références lâches. Cela ne garantit pas que la file d'attente renvoie les éléments dans l'ordre dans lequel ils sont entrés. Au chapitre 19, vous écrirez les tests qui vérifient cela."
+
+#: src/ch18-generics.md
+msgid "Um tipo satisfaz uma interface quando declara isso, depois do nome, e tem as funções pedidas:"
+msgstr "Un type satisfait une interface lorsqu'il déclare ceci, après le nom, et possède les fonctions demandées :"
+
+#: src/ch18-generics.md
+msgid "`Thermometer` é um `Sensor`, porque declarou e porque tem `name` e `read` com as assinaturas pedidas. Uma função genérica pode exigir a interface e usar o que ela promete:"
+msgstr "`Thermometer` est un `Sensor`, car il a déclaré et parce qu'il a `name` et `read` avec les signatures demandées. Une fonction générique peut nécessiter l'interface et utiliser ce qu'elle promet :"
+
+#: src/ch18-generics.md
+msgid "A declaração é obrigatória, por dois motivos."
+msgstr "La déclaration est obligatoire pour deux raisons."
+
+#: src/ch18-generics.md
+msgid "O primeiro é que ter funções com os mesmos nomes não quer dizer ter o mesmo significado. Num programa grande há muitas interfaces pequenas, e nomes como `read`, `name` e `reset` aparecem em todo lugar. Um tipo `Book` com uma função `read` não é um sensor, e sem a declaração ele seria aceito como um por coincidência."
+msgstr "La première est que le fait d’avoir des fonctions portant les mêmes noms ne signifie pas qu’elles ont la même signification. Dans un grand programme, il existe de nombreuses petites interfaces et des noms comme `read`, `name` et `reset` apparaissent partout. Un type `Book` avec une fonction `read` n'est pas un capteur, et sans la déclaration, il serait accepté comme tel par coïncidence."
+
+#: src/ch18-generics.md
+msgid "O segundo é que a declaração é conferida no próprio tipo. Se uma função falta, ou tem a assinatura errada, o erro aparece ali, para quem escreveu o tipo, mesmo que ninguém o tenha usado ainda como sensor:"
+msgstr "La seconde est que la déclaration est vérifiée sur le type lui-même. Si une fonction manque, ou a une mauvaise signature, l'erreur y apparaît, pour celui qui a écrit le type, même si personne ne l'a encore utilisée comme capteur :"
+
+#: src/ch18-generics.md
+msgid "\"pressão\""
+msgstr "\"pressão\""
+
+#: src/ch18-generics.md
+msgid "Um tipo pode declarar várias interfaces, separadas por vírgula: `struct Thermometer : Sensor, Show`."
+msgstr "Un type peut déclarer plusieurs interfaces, séparées par une virgule : `struct Thermometer : Sensor, Show`."
+
+#: src/ch18-generics.md
+msgid "Quem lê a primeira linha de uma struct fica sabendo tudo o que ela se propõe a ser."
+msgstr "Quiconque lit la première ligne d’une structure sait tout ce qu’elle prétend être."
+
+#: src/ch18-generics.md
+msgid "Tipos que já existem"
+msgstr "Types qui existent déjà"
+
+#: src/ch18-generics.md
+msgid "A declaração na struct resolve os tipos que são seus. Para dar uma interface sua a um tipo que você não escreveu, como `u32` ou um tipo de outro pacote, a declaração é feita no módulo da interface, com `extend`:"
+msgstr "La déclaration dans la structure résout les types qui lui sont propres. Pour donner votre interface à un type que vous n'avez pas écrit, comme `u32` ou un type d'un autre package, la déclaration se fait dans le module d'interface, avec `extend` :"
+
+#: src/ch18-generics.md
+msgid "\"constante\""
+msgstr "\"constante\""
+
+#: src/ch18-generics.md
+msgid "Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interface: junto do tipo, ou junto da interface. Um terceiro módulo, que não é dono de nenhum dos dois, não pode. Assim, para saber se um tipo é um `Sensor`, basta olhar dois arquivos."
+msgstr "Il y a donc deux endroits où un type peut être considéré comme satisfaisant une interface : à côté du type, ou à côté de l'interface. Un troisième module, qui ne possède ni l'un ni l'autre, ne le peut. Donc, pour savoir si un type est un `Sensor`, il suffit de regarder deux fichiers."
+
+#: src/ch18-generics.md
+msgid "Os tipos primitivos satisfazem as que fazem sentido para eles. Três delas são a única exceção à declaração obrigatória, porque o compilador as deduz dos campos, pela regra que você viu no Capítulo 8 para o `==`: uma struct ou um enum é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. Elas não dependem de função nenhuma escrita por você, e portanto não há coincidência possível. É por isso que uma struct só de números já serve de chave num `Map`."
+msgstr "Les types primitifs satisfont ceux qui ont un sens pour eux. Trois d'entre eux sont la seule exception à la déclaration obligatoire, car le compilateur les déduit des champs, par la règle que vous avez vue au chapitre 8 pour `==` : une structure ou une énumération est `Eq`, `Hash` ou `Copy` lorsque tous ses champs le sont. Ils ne dépendent d’aucune fonction écrite par vous, et il n’y a donc aucune coïncidence possible. C'est pourquoi une structure composée uniquement de nombres sert déjà de clé dans un `Map`."
+
+#: src/ch18-generics.md
+msgid "As outras você declara e escreve, e com isso os operadores passam a valer para o seu tipo:"
+msgstr "Les autres que vous déclarez et écrivez, et avec cela les opérateurs deviennent valides pour votre type :"
+
+#: src/ch18-generics.md
+msgid "A função que acompanha a declaração, no módulo do tipo ou no módulo da interface, é a **canônica**. Ela vale no programa todo, sem anotação."
+msgstr "La fonction qui accompagne la déclaration, dans le module type ou dans le module interface, est **canonique**. Il est valable pour l'ensemble du programme, sans annotation."
+
+#: src/ch18-generics.md
+msgid "A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando declarar a interface e ter as funções que ela pede."
+msgstr "La même fonction s'exécute avec une arène sur un microcontrôleur et avec `mem.heap` sur un ordinateur. Un allocateur écrit par vous se présente de la même manière, déclarant simplement l'interface et disposant des fonctions dont elle a besoin."
+
+#: src/ch18-generics.md
+msgid "Uma interface é uma lista de funções. Um tipo a satisfaz quando a declara, em `struct Nome : Interface` ou com `extend` no módulo da interface, e tem as funções. `T: Interface` exige isso num molde."
+msgstr "Une interface est une liste de fonctions. Un type le satisfait lorsqu'il le déclare, dans `struct Nome : Interface` ou avec `extend` dans le module d'interface, et possède les fonctions. `T: Interface` l'exige dans un moule."
