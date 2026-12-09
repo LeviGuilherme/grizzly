@@ -219,6 +219,7 @@ Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal
 | `grizzly test pacote texto` | Roda os testes cujo nome contém o texto |
 | `grizzly test arquivo.grz` | Roda os testes de um arquivo só |
 | `grizzly test pacote --list` | Mostra os nomes dos testes, sem rodar |
+| `grizzly test pacote --schedules 1000` | Roda cada teste com tarefas em mil ordens diferentes, como você verá no Capítulo 26 |
 
 O nome completo de um teste é o do módulo seguido do nome da função, como `queue.wraps_around`.
 

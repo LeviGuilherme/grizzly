@@ -27,6 +27,7 @@
 - [Tarefas que dependem de tarefas](ch23-task-graph.md)
 - [Pools, handles e recursos](ch24-pools.md)
 - [Um produtor e um consumidor](ch25-sensor-pipeline.md)
+- [Tarefas, canais e dados divididos](ch26-concorrencia.md)
 
 ---
 

@@ -387,7 +387,7 @@ void main() {
 
 - Tente usar `indoor.place` na `main` depois de `workers.start(indoor)`. Que erro aparece? É um que você conhece do Capítulo 6.
 - Troque a capacidade do canal de 4 para 1. O resultado muda?
-- Apague a linha `workers.stop()`. O programa compila? O que acontece ao rodar? Nem todo defeito entre tarefas é visto pelo compilador, e o Capítulo 26 diz quais são.
+- Apague a linha `workers.stop()`. O programa compila, e ao rodar termina com um trap novo, `deadlock`. Nem todo defeito entre tarefas é visto pelo compilador, e o Capítulo 26 explica quais são e o que acontece com eles.
 - Acrescente um quarto caso ao `select`, com um segundo temporizador de 500 milissegundos que escreve "meio caminho" uma vez.
 - Faça a `main` parar quando chegar a primeira leitura acima de 30, em vez de esperar o prazo.
 - Faça a contagem numa terceira tarefa, criada com `spawn`, que recebe do canal. Do que a closure precisa, e o que sobra para a `main`?

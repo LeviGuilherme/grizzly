@@ -1240,7 +1240,7 @@ msgstr "Against C"
 msgid "Critério"
 msgstr "Criterion"
 
-#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md src/comparacao.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/comparacao.md
 msgid "Situação"
 msgstr "Situation"
 
@@ -1872,7 +1872,7 @@ msgstr "Mark"
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -1880,7 +1880,7 @@ msgstr "**Does not compile**"
 msgid "O compilador recusa este código."
 msgstr "The compiler refuses this code."
 
-#: src/introducao.md src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch11-config-reader.md src/ch23-task-graph.md
+#: src/introducao.md src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch11-config-reader.md src/ch23-task-graph.md src/ch26-concorrencia.md
 msgid "**Gera trap**"
 msgstr "**Generates trap**"
 
@@ -2436,7 +2436,7 @@ msgstr "The `grizzly` command"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Everything you do with the language goes through a single command. These are the subcommands you can already use:"
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md
 msgid "O que faz"
 msgstr "What it does"
 
@@ -2548,7 +2548,7 @@ msgstr "**The order.** Within the file, statements can come in any order. A func
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Anyone coming from C would expect an error here, because `greet` is used before being declared. In Grizzly the compiler reads the entire file before checking any function, and therefore there are no prototypes or early declarations. You organize the file in an order that makes it easy to read, usually with `main` at the beginning."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md
 msgid "Resumo"
 msgstr "Summary"
 
@@ -3760,11 +3760,11 @@ msgstr "`io.read_line`"
 msgid "Escreve uma pergunta antes"
 msgstr "Write a question first"
 
-#: src/ch05-word-count.md src/ch18-generics.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch26-concorrencia.md
 msgid "Sim"
 msgstr "Yes"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md
 msgid "Não"
 msgstr "No"
 
@@ -5236,7 +5236,7 @@ msgstr "\"ligado\""
 msgid "\"desligado\""
 msgstr "\"desligado\""
 
-#: src/ch10-enums.md
+#: src/ch10-enums.md src/ch26-concorrencia.md
 msgid "`default`"
 msgstr "`default`"
 
@@ -7210,7 +7210,7 @@ msgstr "A `List<T, N>` is an array of `N` elements and a counter:"
 msgid "As posições além de `len` existem na memória, mas não existem para o programa: `xs[2]` é um trap `bounds`, embora o array tenha quatro lugares."
 msgstr "Positions beyond `len` exist in memory, but do not exist for the program: `xs[2]` is a trap `bounds`, even though the array has four places."
 
-#: src/ch16-colecoes.md src/ch24-pools.md
+#: src/ch16-colecoes.md src/ch24-pools.md src/ch26-concorrencia.md
 msgid "Operação"
 msgstr "Operation"
 
@@ -8714,7 +8714,7 @@ msgstr "A C program needs tests for two different things. One is logic: does the
 msgid "Em Grizzly, a segunda lista quase desaparece."
 msgstr "At Grizzly, the second list almost disappears."
 
-#: src/ch20-testes.md
+#: src/ch20-testes.md src/ch26-concorrencia.md
 msgid "Defeito"
 msgstr "Defect"
 
@@ -11212,7 +11212,7 @@ msgstr "Arena"
 msgid "Valores que se indicam, ou que entram e saem enquanto outros os citam"
 msgstr "Values ​​that are indicated, or that come and go while others cite them"
 
-#: src/ch24-pools.md
+#: src/ch24-pools.md src/ch26-concorrencia.md
 msgid "`pool`"
 msgstr "`pool`"
 
@@ -11693,10 +11693,6 @@ msgid "Troque a capacidade do canal de 4 para 1. O resultado muda?"
 msgstr "Change the channel capacity from 4 to 1. Does the result change?"
 
 #: src/ch25-sensor-pipeline.md
-msgid "Apague a linha `workers.stop()`. O programa compila? O que acontece ao rodar? Nem todo defeito entre tarefas é visto pelo compilador, e o Capítulo 26 diz quais são."
-msgstr "Delete the line `workers.stop()`. Does the program compile? What happens when running? Not every inter-task defect is seen by the compiler, and Chapter 26 tells what they are."
-
-#: src/ch25-sensor-pipeline.md
 msgid "Acrescente um quarto caso ao `select`, com um segundo temporizador de 500 milissegundos que escreve \"meio caminho\" uma vez."
 msgstr "Add a fourth case to `select`, with a second 500 millisecond timer that writes \"halfway\" once."
 
@@ -11735,3 +11731,707 @@ msgstr "asked the tasks to stop, with `stop`."
 #: src/ch25-sensor-pipeline.md
 msgid "O Capítulo 26 explica o modelo por inteiro: o que pode atravessar de uma tarefa para outra, quanta pilha cada tarefa recebe e como o compilador calcula isso, os atômicos e as travas, e como as mesmas regras chegam às interrupções de um microcontrolador."
 msgstr "Chapter 26 explains the model in full: what can traverse from one task to another, how much stack each task receives and how the compiler calculates this, atomics and latches, and how the same rules arrive at interrupts in a microcontroller."
+
+#: src/SUMMARY.md src/ch26-concorrencia.md
+msgid "Tarefas, canais e dados divididos"
+msgstr "Split tasks, channels, and data"
+
+#: src/ch12-erros.md
+msgid "`stack`"
+msgstr "`stack`"
+
+#: src/ch12-erros.md
+msgid "Uma tarefa que precisou de mais pilha do que tem, como você verá no Capítulo 26"
+msgstr "A task that required more battery than it has, as you will see in Chapter 26"
+
+#: src/ch12-erros.md
+msgid "`deadlock`"
+msgstr "`deadlock`"
+
+#: src/ch12-erros.md
+msgid "Tarefas que esperam umas pelas outras e nunca vão acordar, como você verá no Capítulo 26"
+msgstr "Tasks that wait for each other and will never wake up, as you will see in Chapter 26"
+
+#: src/ch20-testes.md
+msgid "`grizzly test pacote --schedules 1000`"
+msgstr "`grizzly test pacote --schedules 1000`"
+
+#: src/ch20-testes.md
+msgid "Roda cada teste com tarefas em mil ordens diferentes, como você verá no Capítulo 26"
+msgstr "Run each test with tasks in a thousand different orders, as you will see in Chapter 26"
+
+#: src/ch25-sensor-pipeline.md
+msgid "Apague a linha `workers.stop()`. O programa compila, e ao rodar termina com um trap novo, `deadlock`. Nem todo defeito entre tarefas é visto pelo compilador, e o Capítulo 26 explica quais são e o que acontece com eles."
+msgstr "Delete the line `workers.stop()`. The program compiles, and when run it ends with a new trap, `deadlock`. Not all inter-task defects are seen by the compiler, and Chapter 26 explains what they are and what happens to them."
+
+#: src/ch26-concorrencia.md
+msgid "No Capítulo 25 você criou tarefas, ligou-as por um canal, esperou por várias coisas com `select` e pediu que parassem. Este capítulo explica o modelo inteiro: o que o compilador garante, o que ele não garante, e o que acontece nesse segundo caso."
+msgstr "In Chapter 25 you created tasks, linked them through a channel, waited for various things with `select` and asked them to stop. This chapter explains the entire model: what the compiler guarantees, what it doesn't guarantee, and what happens in the second case."
+
+#: src/ch26-concorrencia.md
+msgid "A ideia central vem de uma frase conhecida de quem programa em Go: não divida memória para se comunicar, comunique-se para dividir memória. Grizzly adota a ideia e acrescenta a conferência na compilação."
+msgstr "The central idea comes from a phrase known to those who program in Go: don't share memory to communicate, communicate to share memory. Grizzly adopts the idea and adds the conference to the compilation."
+
+#: src/ch26-concorrencia.md
+msgid "O modelo"
+msgstr "The model"
+
+#: src/ch26-concorrencia.md
+msgid "Uma **tarefa** é uma função rodando ao mesmo tempo que as outras, com a sua própria pilha. Qualquer função serve. Não existe função de um tipo especial, nem palavra a escrever em cada chamada que pode esperar."
+msgstr "A **task** is a function running at the same time as the others, with its own stack. Any function will do. There is no function of a special type, no word to type in every call you can expect."
+
+#: src/ch26-concorrencia.md
+msgid "Toda tarefa pertence a um **grupo**, e o grupo é uma `linear struct`: ele precisa chegar ao `join`, que espera todas as tarefas. Disso saem três consequências:"
+msgstr "Every task belongs to a **group**, and the group is a `linear struct`: it needs to get to `join`, which waits for all tasks. This results in three consequences:"
+
+#: src/ch26-concorrencia.md
+msgid "não existe tarefa solta, que continua rodando depois que quem a criou foi embora;"
+msgstr "there is no loose task that continues running after the person who created it leaves;"
+
+#: src/ch26-concorrencia.md
+msgid "uma tarefa pode usar as variáveis da função que criou o grupo, porque a função não termina antes dela;"
+msgstr "a task can use the variables of the function that created the group, because the function does not finish before it;"
+
+#: src/ch26-concorrencia.md
+msgid "um trap em qualquer tarefa para o programa, como qualquer trap."
+msgstr "a trap in any task for the program, such as any trap."
+
+#: src/ch26-concorrencia.md
+msgid "`task.group()`"
+msgstr "`task.group()`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um grupo, com as pilhas fornecidas pelo sistema operacional"
+msgstr "Creates a group, with the stacks provided by the operating system"
+
+#: src/ch26-concorrencia.md
+msgid "`task.group_in(arena)`"
+msgstr "`task.group_in(arena)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um grupo, com as pilhas tiradas de um alocador"
+msgstr "Creates a group, with stacks taken from an allocator"
+
+#: src/ch26-concorrencia.md
+msgid "`workers.spawn(closure)`"
+msgstr "`workers.spawn(closure)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria uma tarefa que roda a closure, com variáveis emprestadas"
+msgstr "Creates a task that runs at closure, with borrowed variables"
+
+#: src/ch26-concorrencia.md
+msgid "`workers.start(job)`"
+msgstr "`workers.start(job)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria uma tarefa que passa a ser dona de `job` e chama `job.run()`"
+msgstr "Creates a task that becomes the owner of `job` and calls `job.run()`"
+
+#: src/ch26-concorrencia.md
+msgid "`workers.stop()`"
+msgstr "`workers.stop()`"
+
+#: src/ch26-concorrencia.md
+msgid "Avisa as tarefas do grupo de que é hora de terminar"
+msgstr "Notifies group tasks that it is time to finish"
+
+#: src/ch26-concorrencia.md
+msgid "`workers.join()`"
+msgstr "`workers.join()`"
+
+#: src/ch26-concorrencia.md
+msgid "Espera todas terminarem, e encerra o grupo"
+msgstr "Wait for everyone to finish, and close the group"
+
+#: src/ch26-concorrencia.md
+msgid "`task.stopping()`"
+msgstr "`task.stopping()`"
+
+#: src/ch26-concorrencia.md
+msgid "Dentro de uma tarefa, diz se o grupo dela pediu para parar"
+msgstr "Within a task, it says if her group asked to stop"
+
+#: src/ch26-concorrencia.md
+msgid "`task.sleep(ms)`"
+msgstr "`task.sleep(ms)`"
+
+#: src/ch26-concorrencia.md
+msgid "Põe a tarefa para dormir"
+msgstr "Put the task to sleep"
+
+#: src/ch26-concorrencia.md
+msgid "`task.yield()`"
+msgstr "`task.yield()`"
+
+#: src/ch26-concorrencia.md
+msgid "Cede a vez às outras tarefas"
+msgstr "Give way to other tasks"
+
+#: src/ch26-concorrencia.md
+msgid "Num computador, as tarefas são distribuídas entre as threads do sistema operacional, e pode haver muito mais tarefas do que threads. Uma tarefa que espera, por um canal, por um temporizador ou pela rede, cede a thread a outra. Num microcontrolador, o mesmo papel é feito por um escalonador pequeno da biblioteca, e `task.group_in` é a única forma de criar um grupo, porque ali não há sistema operacional para fornecer pilhas."
+msgstr "On a computer, tasks are distributed among operating system threads, and there can be many more tasks than threads. A task that waits, for a channel, a timer or the network, gives the thread to another. On a microcontroller, the same role is performed by a small scheduler from the library, and `task.group_in` is the only way to create a group, because there is no operating system to provide batteries."
+
+#: src/ch26-concorrencia.md
+msgid "O que atravessa de uma tarefa para outra"
+msgstr "What crosses over from one task to another"
+
+#: src/ch26-concorrencia.md
+msgid "Não há regra nova aqui. As duas regras das referências, do Capítulo 6, são suficientes."
+msgstr "There is no new rule here. The two reference rules from Chapter 6 are sufficient."
+
+#: src/ch26-concorrencia.md
+msgid "**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25."
+msgstr "**By loan, with `spawn`.** closure captures variables for reading or writing, and remains in use until `join`. Multiple tasks can read the same variable. Only one can change it, and in that case no one else can even read it. It was the error `E0501` from Chapter 25."
+
+#: src/ch26-concorrencia.md
+msgid "**Por entrega, com `start` ou por um canal.** O valor muda de dono. Quem entregou não pode mais usá-lo, e portanto não sobra ninguém com quem disputar."
+msgstr "**By delivery, with `start` or by a channel.** The value changes owner. Whoever handed it in can no longer use it, and therefore there is no one left to dispute it with."
+
+#: src/ch26-concorrencia.md
+msgid "Um valor entregue pode conter referências, desde que apontem para algo que dure mais que o grupo. O sensor do Capítulo 25 guardava um `const i32[]` para uma tabela, e isso era aceito porque a tabela existia antes do grupo e continuava existindo depois do `join`."
+msgstr "A delivered value can contain references, as long as they point to something that lasts longer than the group. The Chapter 25 sensor stored a `const i32[]` for a table, and this was accepted because the table existed before the group and continued to exist after the `join`."
+
+#: src/ch26-concorrencia.md
+msgid "Pools e tarefas"
+msgstr "Pools and tasks"
+
+#: src/ch26-concorrencia.md
+msgid "Um pool conta como uma variável, e a regra vale para ele. O compilador sabe quais pools cada função altera, como você viu no Capítulo 24, e sabe portanto quais pools cada tarefa altera:"
+msgstr "A pool counts as a variable, and the rule applies to it. The compiler knows which pools each function changes, as you saw in Chapter 24, and therefore knows which pools each task changes:"
+
+#: src/ch26-concorrencia.md
+msgid "A sugestão da mensagem é o desenho mais comum: uma tarefa é a dona do pool, e as outras pedem a ela o que precisam."
+msgstr "The message suggestion is the most common design: one task owns the pool, and the others ask it for what they need."
+
+#: src/ch26-concorrencia.md
+msgid "Arenas e tarefas"
+msgstr "Arenas and tasks"
+
+#: src/ch26-concorrencia.md
+msgid "Uma arena também é uma variável, e distribuir memória a altera. Duas tarefas não podem alocar na mesma arena:"
+msgstr "An arena is also a variable, and distributing memory changes it. Two tasks cannot be allocated to the same arena:"
+
+#: src/ch26-concorrencia.md
+msgid "Canais"
+msgstr "Channels"
+
+#: src/ch26-concorrencia.md
+msgid "Um canal é uma fila de capacidade fixa, com pontas de envio e de recebimento."
+msgstr "A channel is a queue of fixed capacity, with sending and receiving ends."
+
+#: src/ch26-concorrencia.md
+msgid "`Channel<T, N> ch = {};`"
+msgstr "`Channel<T, N> ch = {};`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um canal de até `N` valores"
+msgstr "Creates a channel of up to `N` values"
+
+#: src/ch26-concorrencia.md
+msgid "`ch.sender()`"
+msgstr "`ch.sender()`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria uma ponta de envio. Pode haver várias"
+msgstr "Creates a sending tip. There may be several"
+
+#: src/ch26-concorrencia.md
+msgid "`ch.receiver()`"
+msgstr "`ch.receiver()`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria uma ponta de recebimento. Pode haver várias, e cada valor chega a uma só"
+msgstr "Creates a receiving end. There may be several, and each value reaches only one"
+
+#: src/ch26-concorrencia.md
+msgid "`tx.send(value)`"
+msgstr "`tx.send(value)`"
+
+#: src/ch26-concorrencia.md
+msgid "Põe um valor, esperando se estiver cheio. `false` se ninguém mais vai receber"
+msgstr "Enter a value, waiting if it is full. `false` if no one else will receive"
+
+#: src/ch26-concorrencia.md
+msgid "`tx.try_send(value)`"
+msgstr "`tx.try_send(value)`"
+
+#: src/ch26-concorrencia.md
+msgid "Põe um valor sem esperar. Devolve o valor de volta se não coube"
+msgstr "Enter a value without waiting. Return the value back if it didn't fit"
+
+#: src/ch26-concorrencia.md
+msgid "`rx.receive()`"
+msgstr "`rx.receive()`"
+
+#: src/ch26-concorrencia.md
+msgid "Retira um valor, esperando se estiver vazio. `none` se o canal se encerrou"
+msgstr "Strips a value, waiting if it is empty. `none` if the channel has closed"
+
+#: src/ch26-concorrencia.md
+msgid "`rx.try_receive()`"
+msgstr "`rx.try_receive()`"
+
+#: src/ch26-concorrencia.md
+msgid "Retira um valor sem esperar"
+msgstr "Withdraw an amount without waiting"
+
+#: src/ch26-concorrencia.md
+msgid "Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos."
+msgstr "A channel is not closed by anyone. It ends when the last sending end ceases to exist and the queue empties, and the ends cease to exist at `Drop`. The two classic defects of Go with channels, closing twice and sending to a closed channel, cannot be written down."
+
+#: src/ch26-concorrencia.md
+msgid "A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo."
+msgstr "Fixed capacity is a choice. An unbounded channel hides the problem of a producer faster than the consumer until memory runs out. With limits, the producer waits, and the program finds its rhythm."
+
+#: src/ch26-concorrencia.md
+msgid "`select`"
+msgstr "`select`"
+
+#: src/ch26-concorrencia.md
+msgid "O `select` espera por várias coisas e executa o caso da primeira que puder acontecer. Se mais de uma puder, uma delas é escolhida, sem ordem garantida."
+msgstr "`select` waits for several things and executes the case of the first one that can happen. If more than one can, one of them is chosen, with no guaranteed order."
+
+#: src/ch26-concorrencia.md
+msgid "Caso"
+msgstr "Case"
+
+#: src/ch26-concorrencia.md
+msgid "Acontece quando"
+msgstr "It happens when"
+
+#: src/ch26-concorrencia.md
+msgid "`case rx.receive() is some value`"
+msgstr "`case rx.receive() is some value`"
+
+#: src/ch26-concorrencia.md
+msgid "Chegou um valor"
+msgstr "A value has arrived"
+
+#: src/ch26-concorrencia.md
+msgid "`case rx.receive() is none`"
+msgstr "`case rx.receive() is none`"
+
+#: src/ch26-concorrencia.md
+msgid "O canal se encerrou"
+msgstr "The channel has closed"
+
+#: src/ch26-concorrencia.md
+msgid "`case tx.send(value) is true`"
+msgstr "`case tx.send(value) is true`"
+
+#: src/ch26-concorrencia.md
+msgid "Coube, e o valor foi enviado"
+msgstr "It fit, and the amount was sent"
+
+#: src/ch26-concorrencia.md
+msgid "`case tx.send(value) is false`"
+msgstr "`case tx.send(value) is false`"
+
+#: src/ch26-concorrencia.md
+msgid "Ninguém mais vai receber"
+msgstr "No one else will receive"
+
+#: src/ch26-concorrencia.md
+msgid "`case timer.done()`"
+msgstr "`case timer.done()`"
+
+#: src/ch26-concorrencia.md
+msgid "O temporizador venceu"
+msgstr "The timer expired"
+
+#: src/ch26-concorrencia.md
+msgid "`case task.stopped()`"
+msgstr "`case task.stopped()`"
+
+#: src/ch26-concorrencia.md
+msgid "O grupo pediu para parar"
+msgstr "The group asked to stop"
+
+#: src/ch26-concorrencia.md
+msgid "Nenhum dos outros pode acontecer agora. Com ele, o `select` não espera"
+msgstr "None of the others can happen now. With it, `select` doesn't wait"
+
+#: src/ch26-concorrencia.md
+msgid "Os casos de um mesmo canal vêm em pares, e o compilador exige os dois. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta."
+msgstr "Cases of the same channel come in pairs, and the compiler requires both. It's the `switch` rule about enums: no possible result goes unanswered."
+
+#: src/ch26-concorrencia.md
+msgid "A pilha de cada tarefa"
+msgstr "The stack of each task"
+
+#: src/ch26-concorrencia.md
+msgid "Cada tarefa tem a sua pilha, e a pergunta de sempre é de que tamanho. Pequena demais, ela estoura. Grande demais, mil tarefas não cabem na memória. Em C a resposta é um palpite, e o estouro corrompe a memória vizinha em silêncio."
+msgstr "Each task has its own stack, and the usual question is how big. Too small, it bursts. Too big, a thousand tasks don't fit in memory. In C the answer is a guess, and the overflow corrupts neighboring memory silently."
+
+#: src/ch26-concorrencia.md
+msgid "Em Grizzly o compilador conhece todas as funções do programa, e na maior parte dos casos consegue somar quanto de pilha uma tarefa pode chegar a usar. São três situações:"
+msgstr "In Grizzly the compiler knows all the program's functions, and in most cases it can add up how much stack a task can use. There are three situations:"
+
+#: src/ch26-concorrencia.md
+msgid "A pilha"
+msgstr "The pile"
+
+#: src/ch26-concorrencia.md
+msgid "O compilador calcula o tamanho"
+msgstr "The compiler calculates the size"
+
+#: src/ch26-concorrencia.md
+msgid "Tem o tamanho exato. Não pode estourar, e nada é conferido ao rodar"
+msgstr "It's the exact size. It cannot burst, and nothing is checked when running"
+
+#: src/ch26-concorrencia.md
+msgid "Não calcula, e há sistema operacional"
+msgstr "Does not calculate, and there is operating system"
+
+#: src/ch26-concorrencia.md
+msgid "Cresce sob demanda até um limite. Passar dele é o trap `stack`"
+msgstr "Grows on demand up to a limit. Getting past it is the trap `stack`"
+
+#: src/ch26-concorrencia.md
+msgid "Não calcula, e não há sistema operacional"
+msgstr "Does not calculate, and there is no operating system"
+
+#: src/ch26-concorrencia.md
+msgid "Tem o tamanho que você declarar. Passar dele é o trap `stack`"
+msgstr "It has the size you declare. Getting past it is the trap `stack`"
+
+#: src/ch26-concorrencia.md
+msgid "O cálculo não é possível quando a profundidade das chamadas depende dos dados: uma função que chama a si mesma, uma chamada por um valor `fn`, ou uma função importada do C."
+msgstr "Calculation is not possible when call depth depends on data: a function that calls itself, a call by a value `fn`, or a function imported from C."
+
+#: src/ch26-concorrencia.md
+msgid "No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo."
+msgstr "In the second case, the operating system reserves a range of addresses for the stack and only gives real memory to the parts that are used. The stack grows without changing location, and therefore references to local variables remain valid."
+
+#: src/ch26-concorrencia.md
+msgid "No terceiro caso, o compilador pede o número:"
+msgstr "In the third case, the compiler asks for the number:"
+
+#: src/ch26-concorrencia.md
+msgid "O comando `grizzly build --stacks` mostra o resultado para cada tarefa do programa:"
+msgstr "The command `grizzly build --stacks` shows the result for each task in the program:"
+
+#: src/ch26-concorrencia.md
+msgid "O tamanho exato tem um efeito prático. Uma tarefa simples ocupa algumas centenas de bytes, e não um mínimo fixo de alguns kilobytes. Com `task.group_in`, dez mil tarefas assim cabem numa arena de poucos megabytes, e num microcontrolador o uso de memória de todas as tarefas é conhecido antes de o programa rodar."
+msgstr "The exact size has a practical effect. A simple task takes up a few hundred bytes, not a fixed minimum of a few kilobytes. With `task.group_in`, ten thousand such tasks fit into an arena of a few megabytes, and on a microcontroller the memory usage of all tasks is known before the program runs."
+
+#: src/ch26-concorrencia.md
+msgid "Dados divididos"
+msgstr "Split data"
+
+#: src/ch26-concorrencia.md
+msgid "Canais resolvem a maior parte dos casos. Para o resto há dois tipos em `std.sync`, feitos para serem alterados por várias tarefas. Os métodos deles recebem o valor para leitura, e por isso várias tarefas podem usá-los ao mesmo tempo."
+msgstr "Channels resolve most cases. For the rest there are two types in `std.sync`, made to be changed by various tasks. Their methods receive the value for reading, so multiple tasks can use them at the same time."
+
+#: src/ch26-concorrencia.md
+msgid "`Atomic<T>`"
+msgstr "`Atomic<T>`"
+
+#: src/ch26-concorrencia.md
+msgid "Um atômico guarda um número ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho."
+msgstr "An atomic holds a number or a `bool`, and each operation happens at once, with no middle path."
+
+#: src/ch26-concorrencia.md
+msgid "`get()` e `set(value)`"
+msgstr "`get()` and `set(value)`"
+
+#: src/ch26-concorrencia.md
+msgid "Lê, e grava"
+msgstr "Read and write"
+
+#: src/ch26-concorrencia.md
+msgid "`add(n)` e `sub(n)`"
+msgstr "`add(n)` and `sub(n)`"
+
+#: src/ch26-concorrencia.md
+msgid "Soma e subtrai, devolvendo o valor anterior"
+msgstr "Add and subtract, returning the previous value"
+
+#: src/ch26-concorrencia.md
+msgid "`swap(value)`"
+msgstr "`swap(value)`"
+
+#: src/ch26-concorrencia.md
+msgid "Grava, devolvendo o valor anterior"
+msgstr "Writes, returning the previous value"
+
+#: src/ch26-concorrencia.md
+msgid "`compare_set(expected, value)`"
+msgstr "`compare_set(expected, value)`"
+
+#: src/ch26-concorrencia.md
+msgid "Grava só se o valor atual for o esperado"
+msgstr "Writes only if the current value is as expected"
+
+#: src/ch26-concorrencia.md
+msgid "Cada operação é indivisível. Uma sequência de duas não é:"
+msgstr "Each operation is indivisible. A sequence of two is not:"
+
+#: src/ch26-concorrencia.md
+msgid "Esta linha compila, e está errada. Entre o `get` e o `set`, outra tarefa pode ter somado, e essa soma se perde. Não é uma corrida de dados, porque cada acesso é seguro. É um erro de lógica, e o compilador não enxerga erros de lógica. Aqui a operação certa é `total.add(1)`."
+msgstr "This line compiles, and it is wrong. Between `get` and `set`, another task may have added up, and that sum is lost. It's not a data race, because every access is secure. It's a logic error, and the compiler doesn't see logic errors. Here the right operation is `total.add(1)`."
+
+#: src/ch26-concorrencia.md
+msgid "`Mutex<T>`"
+msgstr "`Mutex<T>`"
+
+#: src/ch26-concorrencia.md
+msgid "Uma **trava** protege um valor de qualquer tipo. O valor só é alcançado dentro de `lock`, que recebe uma closure:"
+msgstr "A **lock** protects a value of any type. The value is only reached within `lock`, which receives a closure:"
+
+#: src/ch26-concorrencia.md
+msgid "`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo."
+msgstr "`lock` waits for the lock to become free, gives closure a reference to the value, and releases the lock when closure finishes. There is no `unlock` to forget. The reference `s` cannot be stored or returned, according to the rule that applies to all references, and therefore there is no way to change the value outside the lock. The two changes above happen together: no other task sees `count` updated and `highest` still old."
+
+#: src/ch26-concorrencia.md
+msgid "Em C, a trava e o dado são duas variáveis, e lembrar de pegar a primeira antes de mexer na segunda é uma convenção. Aqui o dado está dentro da trava."
+msgstr "In C, the lock and the data are two variables, and remembering to get the first before changing the second is a convention. Here the die is inside the lock."
+
+#: src/ch26-concorrencia.md
+msgid "A ordem das travas"
+msgstr "The order of the locks"
+
+#: src/ch26-concorrencia.md
+msgid "O defeito clássico das travas é o **deadlock**: uma tarefa segura a trava A e espera a B, enquanto outra segura a B e espera a A. Nenhuma das duas volta a andar."
+msgstr "The classic defect of locks is the **deadlock**: one task holds lock A and waits for B, while another holds lock B and waits for A. Neither of them moves again."
+
+#: src/ch26-concorrencia.md
+msgid "O compilador registra quais travas cada função pega, e em que ordem, como faz com os pools. Duas ordens opostas no mesmo programa são um erro de compilação:"
+msgstr "The compiler records which locks each function takes, and in what order, as it does with pools. Two opposite orders in the same program are a compilation error:"
+
+#: src/ch26-concorrencia.md
+msgid "O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste. Para travar dois valores do mesmo tipo, como duas contas quaisquer de uma lista, `sync.lock_both(&a, &b, (x, y) => ...)` pega as duas numa ordem fixa."
+msgstr "The error appears even if the two functions have never run at the same time in a test. To lock two values ​​of the same type, such as any two counts from a list, `sync.lock_both(&a, &b, (x, y) => ...)` takes them both in a fixed order."
+
+#: src/ch26-concorrencia.md
+msgid "Variáveis globais"
+msgstr "Global variables"
+
+#: src/ch26-concorrencia.md
+msgid "Uma variável declarada fora das funções é alcançada por todas as tarefas, e por isso só pode ser de um destes tipos:"
+msgstr "A variable declared outside of functions is reached by all tasks, and therefore can only be of one of these types:"
+
+#: src/ch26-concorrencia.md
+msgid "Global"
+msgstr "Global"
+
+#: src/ch26-concorrencia.md
+msgid "Por que é segura"
+msgstr "Why is it safe"
+
+#: src/ch26-concorrencia.md
+msgid "`const`"
+msgstr "`const`"
+
+#: src/ch26-concorrencia.md
+msgid "Ninguém altera"
+msgstr "Nobody changes"
+
+#: src/ch26-concorrencia.md
+msgid "`Atomic<T>`, `Mutex<T>`, `Channel<T, N>`"
+msgstr "`Atomic<T>`, `Mutex<T>`, `Channel<T, N>`"
+
+#: src/ch26-concorrencia.md
+msgid "Feitos para serem divididos"
+msgstr "Made to be shared"
+
+#: src/ch26-concorrencia.md
+msgid "O compilador confere quais tarefas o alteram"
+msgstr "The compiler checks which tasks change it"
+
+#: src/ch26-concorrencia.md
+msgid "Uma global comum, como um `u32 counter` solto no módulo, não compila. Em C ela é a origem da maior parte das corridas de dados."
+msgstr "A common global, like a `u32 counter` loose in the module, does not compile. In C it is the origin of most data races."
+
+#: src/ch26-concorrencia.md
+msgid "As interrupções de um microcontrolador seguem o mesmo modelo: para o compilador, um tratador de interrupção é uma tarefa que pode rodar a qualquer momento. O Capítulo 30 mostra as ferramentas próprias desse caso."
+msgstr "A microcontroller's interrupts follow the same model: for the compiler, an interrupt handler is a task that can run at any time. Chapter 30 shows the tools specific to this case."
+
+#: src/ch26-concorrencia.md
+msgid "O que o compilador não garante"
+msgstr "What the compiler does not guarantee"
+
+#: src/ch26-concorrencia.md
+msgid "Três defeitos continuam possíveis, e para cada um há uma defesa."
+msgstr "Three defects remain possible, and for each there is a defense."
+
+#: src/ch26-concorrencia.md
+msgid "O que acontece"
+msgstr "What happens"
+
+#: src/ch26-concorrencia.md
+msgid "Corrida de dados"
+msgstr "Dice race"
+
+#: src/ch26-concorrencia.md
+msgid "Não compila"
+msgstr "Does not compile"
+
+#: src/ch26-concorrencia.md
+msgid "Tarefa esquecida"
+msgstr "Forgotten task"
+
+#: src/ch26-concorrencia.md
+msgid "Estouro de pilha"
+msgstr "Stack Overflow"
+
+#: src/ch26-concorrencia.md
+msgid "Não compila, ou trap `stack`"
+msgstr "Does not compile, or trap `stack`"
+
+#: src/ch26-concorrencia.md
+msgid "Travas em ordens opostas"
+msgstr "Locks in opposite orders"
+
+#: src/ch26-concorrencia.md
+msgid "Tarefas que esperam umas pelas outras por canais"
+msgstr "Tasks waiting for each other across channels"
+
+#: src/ch26-concorrencia.md
+msgid "Trap `deadlock`"
+msgstr "Trap `deadlock`"
+
+#: src/ch26-concorrencia.md
+msgid "Operações na ordem errada entre tarefas"
+msgstr "Operations in the wrong order between tasks"
+
+#: src/ch26-concorrencia.md
+msgid "Seu teste precisa pegar, e há uma ferramenta para isso"
+msgstr "Your test needs to catch on, and there's a tool for that"
+
+#: src/ch26-concorrencia.md
+msgid "O trap `deadlock`"
+msgstr "The trap `deadlock`"
+
+#: src/ch26-concorrencia.md
+msgid "No Capítulo 25, um dos exercícios era apagar o `workers.stop()`. Os sensores enchem o canal e ficam esperando lugar. A `main` está no `join`, esperando os sensores. Ninguém vai receber:"
+msgstr "In Chapter 25, one of the exercises was to erase the `workers.stop()`. The sensors fill the channel and wait for space. `main` is at `join`, waiting for the sensors. No one will receive:"
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha e a lista de quem esperava o quê."
+msgstr "The scheduler realizes that all the tasks in a group, and whoever waits for them, are stopped, and that nothing outside can wake them up: no timer, no input. Instead of a silent program, you get the line and list of who expected what."
+
+#: src/ch26-concorrencia.md
+msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando."
+msgstr "Detection is by group. A stuck group is found even though the rest of the program continues to work."
+
+#: src/ch26-concorrencia.md
+msgid "Testes com ordens controladas"
+msgstr "Tests with controlled orders"
+
+#: src/ch26-concorrencia.md
+msgid "O defeito mais difícil é o que depende da ordem em que as tarefas se alternam, como o `get` seguido de `set` acima. Ele aparece uma vez em mil execuções, e some quando você tenta observá-lo."
+msgstr "The most difficult defect is the one that depends on the order in which tasks alternate, like `get` followed by `set` above. It appears once in a thousand runs, and disappears when you try to observe it."
+
+#: src/ch26-concorrencia.md
+msgid "Como o escalonador faz parte da biblioteca, o comando de testes pode controlá-lo:"
+msgstr "As the scheduler is part of the library, the tests command can control it:"
+
+#: src/ch26-concorrencia.md
+msgid "Com `--schedules`, cada teste roda muitas vezes, e a cada vez as tarefas se alternam em pontos diferentes, escolhidos a partir de uma semente. Quando uma ordem faz o teste falhar, a semente é mostrada, e `--seed` repete exatamente aquela ordem, quantas vezes você precisar. Um defeito que aparecia por sorte passa a aparecer sempre."
+msgstr "With `--schedules`, each test runs many times, and each time the tasks alternate at different points, chosen from a seed. When an order causes the test to fail, the seed is shown, and `--seed` repeats exactly that order, as many times as you need. A defect that appeared by luck starts to appear again and again."
+
+#: src/ch26-concorrencia.md
+msgid "Comparando"
+msgstr "Comparing"
+
+#: src/ch26-concorrencia.md
+msgid "C"
+msgstr "W"
+
+#: src/ch26-concorrencia.md
+msgid "Go"
+msgstr "Go"
+
+#: src/ch26-concorrencia.md
+msgid "Rust"
+msgstr "Rust"
+
+#: src/ch26-concorrencia.md
+msgid "Grizzly"
+msgstr "Grizzly"
+
+#: src/ch26-concorrencia.md
+msgid "Compila"
+msgstr "Compiles"
+
+#: src/ch26-concorrencia.md
+msgid "Compila, detectada ao rodar com uma ferramenta"
+msgstr "Compiles, detected when running with a tool"
+
+#: src/ch26-concorrencia.md
+msgid "Possível"
+msgstr "Possible"
+
+#: src/ch26-concorrencia.md
+msgid "Corrompe a memória"
+msgstr "Corrupts memory"
+
+#: src/ch26-concorrencia.md
+msgid "A pilha cresce"
+msgstr "The pile grows"
+
+#: src/ch26-concorrencia.md
+msgid "Trap, onde há página de guarda"
+msgstr "Trap, where there is a guard page"
+
+#: src/ch26-concorrencia.md
+msgid "Calculado, ou trap"
+msgstr "Calculated, or trap"
+
+#: src/ch26-concorrencia.md
+msgid "Trava"
+msgstr "Lock"
+
+#: src/ch26-concorrencia.md
+msgid "Funções de dois tipos"
+msgstr "Functions of two types"
+
+#: src/ch26-concorrencia.md
+msgid "Sim, com `async`"
+msgstr "Yes, with `async`"
+
+#: src/ch26-concorrencia.md
+msgid "Roda sem sistema operacional"
+msgstr "Runs without operating system"
+
+#: src/ch26-concorrencia.md
+msgid "A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajustado por muitos anos para servidores com centenas de milhares de conexões, e esse amadurecimento não se obtém com um bom desenho. O que o desenho garante é que os defeitos da tabela não chegam ao programa pronto."
+msgstr "The table has a limit that needs to be said. Go has a mature scheduler, tuned for many years for servers with hundreds of thousands of connections, and this maturity is not achieved with good design. What the design guarantees is that defects in the table do not reach the finished program."
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa é qualquer função rodando com a sua pilha. Toda tarefa pertence a um grupo, e o grupo precisa chegar ao `join`."
+msgstr "A task is any function running on its stack. Every task belongs to a group, and the group needs to reach `join`."
+
+#: src/ch26-concorrencia.md
+msgid "As regras das referências valem entre tarefas, e são elas que impedem a corrida de dados. Pools e arenas contam como variáveis."
+msgstr "The reference rules apply between tasks, and they are what prevent data racing. Pools and arenas count as variables."
+
+#: src/ch26-concorrencia.md
+msgid "Um valor chega a outra tarefa por empréstimo, com `spawn`, ou por entrega, com `start` ou por um canal."
+msgstr "A value reaches another task by borrow, with `spawn`, or by delivery, with `start` or by a channel."
+
+#: src/ch26-concorrencia.md
+msgid "Um canal tem capacidade fixa e se encerra sozinho. O `select` espera por vários, e exige os dois resultados de cada um."
+msgstr "A channel has a fixed capacity and closes itself. `select` waits for several, and requires both results of each."
+
+#: src/ch26-concorrencia.md
+msgid "A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap."
+msgstr "The stack of a task is calculated by the compiler. When it doesn't, it grows on demand or has a declared size, and the overflow is a trap."
+
+#: src/ch26-concorrencia.md
+msgid "`Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`."
+msgstr "`Atomic<T>` is good for a number, and `Mutex<T>` for any value, reached only within `lock`."
+
+#: src/ch26-concorrencia.md
+msgid "Travas pegas em ordens opostas não compilam."
+msgstr "Locks taken in opposite orders do not compile."
+
+#: src/ch26-concorrencia.md
+msgid "Uma global é `const`, um tipo de `std.sync` ou um pool."
+msgstr "A global is `const`, a type of `std.sync` or a pool."
+
+#: src/ch26-concorrencia.md
+msgid "Tarefas que se esperam para sempre são o trap `deadlock`. Erros de ordem são procurados com `grizzly test --schedules`."
+msgstr "Tasks that wait forever are the trap `deadlock`. Order errors are looked for with `grizzly test --schedules`."
