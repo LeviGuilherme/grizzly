@@ -6971,5 +6971,5 @@ msgid "Até aqui, todos os dados dos programas tinham um tamanho conhecido na co
 msgstr "Hasta ahora, todos los datos del programa tenían un tamaño conocido en el momento de la compilación: una matriz de 8 bytes, un `buffer` de 64. En el Capítulo 15 escribirá un control de inventario, el `inventory`, en el que el número de elementos sólo se conoce cuando se ejecuta el programa."
 
 #: src/ch14-modulos.md
-msgid "Para começar um pacote, use `grizzly new`. Ele cria a pasta, o arquivo de projeto e um `main.grz` inicial:"
-msgstr ""
+msgid "Para começar um pacote, use `grizzly new`. Ele cria a pasta, o arquivo de projeto e um primeiro `main.grz`:"
+msgstr "Para iniciar un paquete, utilice `grizzly new`. Crea la carpeta, el archivo del proyecto y un primer `main.grz`:"

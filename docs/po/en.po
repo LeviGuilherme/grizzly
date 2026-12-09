@@ -6971,5 +6971,5 @@ msgid "Até aqui, todos os dados dos programas tinham um tamanho conhecido na co
 msgstr "Until now, all program data had a known size at compilation: an 8-byte array, a `buffer` of 64. In Chapter 15 you will write an inventory control, the `inventory`, in which the number of items is only known when the program runs."
 
 #: src/ch14-modulos.md
-msgid "Para começar um pacote, use `grizzly new`. Ele cria a pasta, o arquivo de projeto e um `main.grz` inicial:"
-msgstr "To start a package, use `grizzly new`. It creates the folder, the project file and an initial `main.grz`:"
+msgid "Para começar um pacote, use `grizzly new`. Ele cria a pasta, o arquivo de projeto e um primeiro `main.grz`:"
+msgstr "To start a package, use `grizzly new`. It creates the folder, the project file and a first `main.grz`:"
