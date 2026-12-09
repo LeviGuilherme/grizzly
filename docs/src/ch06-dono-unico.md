@@ -1,0 +1,341 @@
+# Entendendo o dono único
+
+No Capítulo 5 o compilador recusou um programa que parecia correto. A variável `best` apontava para dentro do `buffer`, o `buffer` ia ser reescrito, e o compilador percebeu antes de você. Este capítulo explica como ele sabe.
+
+A resposta é a ideia mais importante de Grizzly, e a que mais o separa do C. Ela cabe em três regras:
+
+1. Todo valor tem um único **dono**.
+2. Quando o dono deixa de existir, o valor deixa de existir junto.
+3. Quem não é dono pode **pegar emprestado**: vários ao mesmo tempo para ler, ou um só para escrever.
+
+Tudo é verificado na compilação. Nenhuma dessas regras custa uma instrução sequer quando o programa roda.
+
+## O problema que as regras resolvem
+
+Um programa em C lida com a memória por meio de ponteiros, que são endereços. Um ponteiro não sabe se o lugar para onde aponta ainda existe, se mudou de conteúdo ou se outra parte do programa está mexendo ali. Cabe a quem programa lembrar. Quando a pessoa esquece, surgem três defeitos famosos:
+
+- usar um dado depois que ele foi liberado;
+- liberar o mesmo dado duas vezes;
+- guardar um ponteiro para um dado que foi trocado por outro, como o `best` do Capítulo 5.
+
+O que os torna perigosos é o silêncio. O programa compila, costuma passar nos testes e falha meses depois, longe da linha que tem o erro. A maior parte das falhas de segurança graves em sistemas escritos em C vem daí.
+
+Outras linguagens resolvem isso com um coletor de lixo, um programa auxiliar que roda junto com o seu e cuida da memória. Funciona, mas custa tempo e memória, e não cabe num microcontrolador. Grizzly resolve com as três regras acima, conferidas pelo compilador.
+
+## Dono
+
+O **dono** de um valor é a variável que o guarda.
+
+```c
+void main() {
+    u8[256] buffer = {};
+    usize lines = 0;
+}
+```
+
+Aqui `buffer` é a dona de 256 bytes e `lines` é a dona de um número. Pela segunda regra, os dois valores existem enquanto as variáveis existem, e uma variável existe até o fim do bloco em que foi declarada. Quando a `main` chega à chave final, `buffer` e `lines` deixam de existir, e a memória que ocupavam volta a ficar livre.
+
+Você não escreveu nada para reservar essa memória nem para devolvê-la. O escopo que você conheceu no Capítulo 4 é a regra inteira.
+
+## Copiar e mover
+
+O que acontece quando um valor passa de uma variável para outra? Depende do tipo de valor.
+
+### Dados simples são copiados
+
+Números, booleanos e os arrays feitos deles são **dados simples**: o valor é só o conjunto dos seus bytes. Atribuir um dado simples faz uma cópia, e as duas variáveis seguem independentes, cada uma dona da sua.
+
+```c
+u8[4] a = { 1, 2, 3, 4 };
+u8[4] b = a;
+b[0] = 9;
+io.println("{} {}", a[0], b[0]);
+```
+
+Este trecho escreve `1 9`. É também o que acontece quando você passa um valor a uma função: o parâmetro é uma variável nova, dona de uma cópia.
+
+### Recursos são movidos
+
+Nem todo valor é só um conjunto de bytes. Um arquivo aberto, por exemplo, representa algo fora do programa: o sistema operacional está mantendo aquele arquivo aberto para você, e alguém tem que fechá-lo, exatamente uma vez. Um valor assim é um **recurso**.
+
+Copiar um recurso não faz sentido. Se houvesse duas cópias de um arquivo aberto, qual delas o fecharia? As duas, e o arquivo seria fechado duas vezes? Nenhuma, e ele ficaria aberto para sempre?
+
+Por isso um recurso não é copiado: ele é **movido**. Quando você o atribui a outra variável ou o passa a uma função, a posse muda de mãos, e a variável antiga deixa de valer.
+
+O tipo `fs.File`, da biblioteca padrão, é um arquivo aberto. Veja o que acontece com ele:
+
+**Não compila**
+
+```c
+import std.fs;
+
+void finish(fs.File file) {
+    fs.write(&file, "fim\n");
+}
+
+void report(fs.File log) {
+    fs.write(&log, "início\n");
+    finish(log);
+    fs.write(&log, "depois\n");
+}
+```
+
+```console
+error[E0503]: `log` was moved and can no longer be used
+ --> exemplo.grz:10:15
+  note: `log` was moved into `finish` on line 9
+```
+
+Acompanhe o arquivo:
+
+1. A função `report` recebe o arquivo no parâmetro `log`, que é o dono.
+2. Na linha 9, `finish(log)` entrega o arquivo à função `finish`. O dono agora é o parâmetro `file`.
+3. Quando `finish` termina, `file` deixa de existir. Pela segunda regra, o arquivo acaba junto: ele é fechado ali, automaticamente.
+4. Na linha 10, `report` tenta escrever num arquivo que já foi fechado.
+
+Em C, o passo 4 escreveria num arquivo fechado, com resultado imprevisível. Em Grizzly ele não compila.
+
+Repare em como os três defeitos da lista somem de uma vez. O arquivo é fechado, porque o dono sempre acaba. É fechado uma única vez, porque só há um dono. E não é usado depois de fechado, porque a variável antiga deixou de valer.
+
+Uma variável que foi movida pode receber um valor novo, e a partir daí volta a valer.
+
+### Como saber qual é qual
+
+A regra é simples. Um tipo é copiado quando é feito só de dados simples. Um tipo é movido quando precisa de alguma limpeza no fim da vida, como fechar um arquivo ou devolver memória, ou quando contém um valor assim.
+
+Você vai criar os seus próprios tipos no Capítulo 8, e tipos que fazem limpeza no Capítulo 24. Até lá, os únicos valores movidos que você vai encontrar vêm da biblioteca padrão, e a documentação de cada um avisa.
+
+## Emprestar
+
+Se toda chamada de função copiasse ou movesse, programar seria penoso. Copiar um texto grande só para contar palavras é desperdício, e mover um arquivo para uma função que só vai escrever uma linha obrigaria a função a devolvê-lo depois.
+
+Na maior parte do tempo, uma função não quer ser dona de nada. Ela quer usar o valor por um instante e sair. Isso é um **empréstimo**: o dono continua sendo o dono, e a função recebe acesso ao valor enquanto roda.
+
+Há dois tipos de empréstimo, e você usou os dois no Capítulo 5.
+
+### `in`: emprestar para ler
+
+```c
+usize count_words(in str text) {
+```
+
+Um parâmetro `in` é um empréstimo só de leitura. A função enxerga o valor de quem chamou, sem cópia, e não pode alterá-lo.
+
+**Não compila**
+
+```c
+void erase(in u8[] text) {
+    text[0] = 0;
+}
+```
+
+```console
+error[E0505]: cannot change `text`, which was received with `in`
+ --> exemplo.grz:2:5
+```
+
+Na chamada, um empréstimo de leitura não leva marca nenhuma: `count_words(line)`.
+
+### `inout`: emprestar para escrever
+
+```c
+void tally(inout usize lines, inout usize words, in str line) {
+```
+
+Um parâmetro `inout` é um empréstimo de leitura e escrita. A função trabalha diretamente na variável de quem chamou, e o que ela escrever fica lá quando terminar.
+
+Na chamada, um empréstimo de escrita é marcado com `&`: `tally(&lines, &words, line)`. Como você viu no Capítulo 5, a marca é obrigatória quando a função escreve e proibida quando ela só lê. Quem lê uma chamada sabe o que pode mudar sem abrir a função chamada.
+
+### As três formas de passar um valor
+
+| Na função | Na chamada | O que a função recebe | O que ela pode fazer |
+| --- | --- | --- | --- |
+| `u32 n` | `f(x)` | Uma cópia, ou a posse se o valor for um recurso | O que quiser: o valor é dela |
+| `in u32 n` | `f(x)` | O valor de quem chamou, para ler | Só ler |
+| `inout u32 n` | `f(&x)` | O valor de quem chamou, para ler e escrever | Ler e alterar |
+
+Para números pequenos, passar por valor e passar com `in` dão no mesmo, e o costume é passar por valor. O `in` importa para o que é grande, como um array ou um texto, e para o que não pode ser copiado, como um arquivo.
+
+### Vários leitores ou um escritor
+
+A terceira regra do começo do capítulo tem uma condição: vários podem ler ao mesmo tempo, mas quem escreve precisa estar sozinho. Enquanto um valor está emprestado para escrita, ninguém mais pode lê-lo nem escrevê-lo.
+
+A função `keep` do Capítulo 5 copiava um texto para um espaço:
+
+```c
+usize keep(inout u8[] space, in str word) {
+```
+
+Tente usá-la para copiar um array para dentro dele mesmo:
+
+**Não compila**
+
+```c
+best_len = keep(&best, best[0..best_len]);
+```
+
+```console
+error[E0501]: `best` is changed while a view of it is still in use
+```
+
+O primeiro argumento empresta `best` para escrita. O segundo empresta um pedaço do mesmo `best` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve.
+
+Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `inout` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir.
+
+## Slices
+
+Você vem usando dois tipos sem uma apresentação formal: `str` e `u8[]`. Os dois são **slices**.
+
+Um slice é um pedaço de um array que pertence a outro. Ele não guarda os elementos. Guarda duas informações: onde o pedaço começa e quantos elementos tem.
+
+```c
+u32[5] primes = { 2, 3, 5, 7, 11 };
+u32[] middle = primes[1..4];
+```
+
+O tipo `u32[]`, com colchetes vazios, é um slice de `u32`. Aqui `middle` enxerga os elementos 3, 5 e 7, que continuam morando em `primes`. A faixa segue a regra de sempre: começa em 1 e termina antes de 4.
+
+Um slice se usa como um array. Tem `.len`, e cada elemento é alcançado com colchetes:
+
+```c
+io.println("{}", middle.len);
+io.println("{}", middle[0]);
+```
+
+Este trecho escreve 3 e depois 3: o tamanho do slice, e o primeiro elemento dele, que é o segundo de `primes`.
+
+Para percorrer os elementos sem lidar com posições, o `for` aceita um slice ou um array no lugar da faixa:
+
+```c
+for (p in primes) {
+    io.println("{}", p);
+}
+```
+
+As posições de um slice são conferidas como as de um array. Uma faixa que passa do fim, como `primes[3..9]`, é um erro de compilação quando o compilador conhece os números, e um trap quando só os conhece ao rodar.
+
+Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos.
+
+### `str`
+
+O tipo `str` é um slice de bytes, um `u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8.
+
+Um texto escrito entre aspas no programa, como `"Olá, mundo!"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str best = "";` no Capítulo 5, antes de `best` passar a apontar para o `buffer`.
+
+### Slices e C
+
+Em C, um array passado a uma função vira um ponteiro e perde o tamanho. A função recebe um endereço e precisa que alguém lhe diga, à parte, quantos elementos há ali. Se a informação vier errada, a função lê ou escreve fora do array.
+
+Um slice de Grizzly carrega o tamanho consigo. Não há como os dois se separarem, e toda posição pode ser conferida.
+
+## Views
+
+Um slice é um exemplo de algo mais geral. Uma **view** é um valor que aponta para dados que pertencem a outro dono. No Capítulo 5 chamamos isso de janela.
+
+Você já conhece três tipos de view:
+
+- um slice, como `str` e `u8[]`;
+- um parâmetro `in`;
+- um parâmetro `inout`.
+
+Uma view não é dona de nada, e copiá-la não copia os dados: copia a janela. Depois de `str word = line;` existem duas janelas para o mesmo texto.
+
+O compilador acompanha, para cada view, de onde ela veio, a sua **origem**. E garante duas coisas.
+
+### Uma view não vive mais que a origem
+
+**Não compila**
+
+```c
+str make_greeting() {
+    u8[16] local = {};
+    usize n = keep(&local, "Olá");
+    return local[0..n];
+}
+```
+
+```console
+error[E0504]: the returned view points to `local`, which ends with the function
+ --> exemplo.grz:4:12
+```
+
+A função devolve uma janela para `local`. Só que `local` deixa de existir quando a função termina, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo.
+
+A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele.
+
+```c
+str make_greeting(inout u8[] space) {
+    usize n = keep(&space, "Olá");
+    return space[0..n];
+}
+```
+
+Agora a view devolvida aponta para `space`, que pertence a quem chamou e continua existindo depois que a função termina. Foi exatamente o desenho de `io.read_line(&buffer)`.
+
+### Enquanto uma view está em uso, a origem não muda por fora
+
+Esta é a regra que barrou o `word-count`. Enquanto uma view de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma view de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela.
+
+O ponto que torna a regra confortável é o "ainda vai ser usada". O bloqueio não dura até o fim do bloco. Ele termina no último uso da view.
+
+```c
+u8[256] buffer = {};
+str line = io.read_line(&buffer);
+io.println("{}", line.len);
+buffer[0] = 'x';
+```
+
+Este trecho compila. A view `line` é usada pela última vez na terceira linha, e na quarta o `buffer` já está livre para ser alterado. Troque a ordem das duas últimas linhas e ele deixa de compilar, porque `line` seria usada depois da mudança.
+
+Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:
+
+```console
+error[E0501]: `buffer` is changed while a view of it is still in use
+ --> word-count.grz:44:33
+  note: `best` has been a view of `buffer` since line 51
+  note: `best` is used again on line 50
+```
+
+Cada parte tem nome agora. `best` era uma view cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada.
+
+### De onde vem a view que uma função devolve
+
+Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem os parâmetros que a função recebeu emprestados.
+
+```c
+str longest_word(in str text) {
+```
+
+O resultado de `longest_word(line)` é tratado como uma view de `line`, que por sua vez é uma view do `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada.
+
+Quando a função recebe mais de um empréstimo, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só.
+
+## O que você ganhou
+
+Junte as peças e veja o que deixou de ser possível num programa Grizzly:
+
+| Defeito em C | Por que não acontece |
+| --- | --- |
+| Usar um dado depois de liberado | O dado acaba com o dono, e uma view não vive mais que a origem |
+| Liberar duas vezes | Só existe um dono, e um recurso é movido, nunca copiado |
+| Esquecer de liberar | O dono sempre chega ao fim do seu escopo |
+| Ponteiro para um dado que mudou | A origem não muda enquanto uma view dela está em uso |
+| Ler ou escrever fora de um array | Arrays e slices carregam o tamanho, e toda posição é conferida |
+| Ler e escrever o mesmo dado ao mesmo tempo | Quem escreve está sempre sozinho |
+
+Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `in` e um `inout` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação.
+
+Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma view é deduzida da assinatura da função.
+
+## Resumo
+
+- Todo valor tem um único dono, que é a variável que o guarda. Quando o dono chega ao fim do escopo, o valor acaba.
+- Dados simples são copiados. Recursos, como um arquivo aberto, são movidos, e a variável antiga deixa de valer.
+- `in` empresta para ler. `inout` empresta para ler e escrever, e a chamada marca isso com `&`.
+- Vários podem ler ao mesmo tempo, mas quem escreve fica sozinho.
+- Um slice é um pedaço de um array alheio, com o tamanho junto. `str` é um slice de bytes que formam texto.
+- Uma view aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a view ainda vai ser usada.
+
+As regras parecem muitas na primeira leitura, e ficam naturais com o uso. Quase sempre o compilador só confirma o que você já ia fazer. Quando ele reclama, costuma estar apontando um defeito que em C você levaria uma tarde para achar.
+
+Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `best` e um `best_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`.

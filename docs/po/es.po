@@ -272,7 +272,7 @@ msgstr "La regla es la de Rust: varios lectores o un solo escritor, nunca ambos.
 msgid "Como `inout` garante exclusividade, o C gerado usa `restrict` nesses ponteiros."
 msgstr "Dado que `inout` garantiza la unicidad, el C generado usa `restrict` en estos punteros."
 
-#: src/memoria.md
+#: src/ch06-dono-unico.md src/memoria.md
 msgid "Views"
 msgstr "Views"
 
@@ -1872,7 +1872,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -2560,7 +2560,7 @@ msgstr "**El orden.** Dentro del archivo, las declaraciones pueden venir en cual
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Cualquiera que venga de C esperaría un error aquí, porque `greet` se usa antes de ser declarado. En Grizzly el compilador lee el archivo completo antes de verificar cualquier función y, por lo tanto, no hay prototipos ni declaraciones tempranas. El archivo se organiza en un orden que facilite su lectura, normalmente con `main` al principio."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md
 msgid "Resumo"
 msgstr "Resumen"
 
@@ -2632,7 +2632,7 @@ msgstr "A un paso de la regla"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Crea el archivo `hailstone.grz` en tu carpeta de prácticas y comienza con un solo paso de regla:"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -3851,3 +3851,563 @@ msgstr "El compilador sabe que `read_line` escribe en lo que recibe y requiere q
 #: src/ch05-word-count.md
 msgid "Ponha um `&` em `count_words(line)`, onde ele não deveria estar, e leia o que o compilador diz."
 msgstr "Coloque un `&` en `count_words(line)`, donde no debería estar, y lea lo que dice el compilador."
+
+#: src/SUMMARY.md src/ch06-dono-unico.md
+msgid "Entendendo o dono único"
+msgstr "Entendiendo al único dueño"
+
+#: src/ch06-dono-unico.md
+msgid "No Capítulo 5 o compilador recusou um programa que parecia correto. A variável `best` apontava para dentro do `buffer`, o `buffer` ia ser reescrito, e o compilador percebeu antes de você. Este capítulo explica como ele sabe."
+msgstr "En el Capítulo 5, el compilador rechazó un programa que parecía correcto. La variable `best` apuntada dentro de `buffer`, `buffer` iba a ser reescrita y el compilador se dio cuenta antes que usted. Este capítulo explica cómo lo sabe."
+
+#: src/ch06-dono-unico.md
+msgid "A resposta é a ideia mais importante de Grizzly, e a que mais o separa do C. Ela cabe em três regras:"
+msgstr "La respuesta es la idea más importante de Grizzly, y la que más lo separa de C. Se ajusta a tres reglas:"
+
+#: src/ch06-dono-unico.md
+msgid "Todo valor tem um único **dono**."
+msgstr "Cada valor tiene un único **propietario**."
+
+#: src/ch06-dono-unico.md
+msgid "Quando o dono deixa de existir, o valor deixa de existir junto."
+msgstr "Cuando el propietario deja de existir, el valor deja de existir en conjunto."
+
+#: src/ch06-dono-unico.md
+msgid "Quem não é dono pode **pegar emprestado**: vários ao mesmo tempo para ler, ou um só para escrever."
+msgstr "Quienes no los tengan pueden **pedirlos prestados**: varios al mismo tiempo para leer, o solo uno para escribir."
+
+#: src/ch06-dono-unico.md
+msgid "Tudo é verificado na compilação. Nenhuma dessas regras custa uma instrução sequer quando o programa roda."
+msgstr "Todo está comprobado en la compilación. Ninguna de estas reglas cuesta una sola instrucción cuando se ejecuta el programa."
+
+#: src/ch06-dono-unico.md
+msgid "O problema que as regras resolvem"
+msgstr "El problema que resuelven las reglas"
+
+#: src/ch06-dono-unico.md
+msgid "Um programa em C lida com a memória por meio de ponteiros, que são endereços. Um ponteiro não sabe se o lugar para onde aponta ainda existe, se mudou de conteúdo ou se outra parte do programa está mexendo ali. Cabe a quem programa lembrar. Quando a pessoa esquece, surgem três defeitos famosos:"
+msgstr "Un programa en C maneja la memoria mediante punteros, que son direcciones. Un puntero no sabe si el lugar al que apunta todavía existe, si su contenido ha cambiado o si otra parte del programa se está moviendo allí. Depende de quien lo programe para recordar. Cuando una persona olvida aparecen tres famosos defectos:"
+
+#: src/ch06-dono-unico.md
+msgid "usar um dado depois que ele foi liberado;"
+msgstr "utilizar un dado después de haber sido liberado;"
+
+#: src/ch06-dono-unico.md
+msgid "liberar o mesmo dado duas vezes;"
+msgstr "publicar los mismos datos dos veces;"
+
+#: src/ch06-dono-unico.md
+msgid "guardar um ponteiro para um dado que foi trocado por outro, como o `best` do Capítulo 5."
+msgstr "almacene un puntero a un dato que se intercambió por otro, como `best` del Capítulo 5."
+
+#: src/ch06-dono-unico.md
+msgid "O que os torna perigosos é o silêncio. O programa compila, costuma passar nos testes e falha meses depois, longe da linha que tem o erro. A maior parte das falhas de segurança graves em sistemas escritos em C vem daí."
+msgstr "Lo que los hace peligrosos es su silencio. El programa compila, suele pasar las pruebas y falla meses después, lejos de la línea que tiene el error. Los fallos de seguridad más graves en los sistemas escritos en C provienen de ahí."
+
+#: src/ch06-dono-unico.md
+msgid "Outras linguagens resolvem isso com um coletor de lixo, um programa auxiliar que roda junto com o seu e cuida da memória. Funciona, mas custa tempo e memória, e não cabe num microcontrolador. Grizzly resolve com as três regras acima, conferidas pelo compilador."
+msgstr "Otros lenguajes solucionan esto con un recolector de basura, un programa auxiliar que se ejecuta junto al tuyo y se encarga de la memoria. Funciona, pero cuesta tiempo y memoria y no cabe en un microcontrolador. Grizzly se resuelve con las tres reglas anteriores, verificadas por el compilador."
+
+#: src/ch06-dono-unico.md
+msgid "Dono"
+msgstr "Dueño"
+
+#: src/ch06-dono-unico.md
+msgid "O **dono** de um valor é a variável que o guarda."
+msgstr "El **propietario** de un valor es la variable que lo almacena."
+
+#: src/ch06-dono-unico.md
+msgid "Aqui `buffer` é a dona de 256 bytes e `lines` é a dona de um número. Pela segunda regra, os dois valores existem enquanto as variáveis existem, e uma variável existe até o fim do bloco em que foi declarada. Quando a `main` chega à chave final, `buffer` e `lines` deixam de existir, e a memória que ocupavam volta a ficar livre."
+msgstr "Aquí `buffer` es el propietario de 256 bytes y `lines` es el propietario de un número. Según la segunda regla, los dos valores existen mientras existan las variables, y una variable existe hasta el final del bloque en el que fue declarada. Cuando `main` llega a la clave final, `buffer` y `lines` dejan de existir y la memoria que ocupaban vuelve a estar libre."
+
+#: src/ch06-dono-unico.md
+msgid "Você não escreveu nada para reservar essa memória nem para devolvê-la. O escopo que você conheceu no Capítulo 4 é a regra inteira."
+msgstr "No escribiste nada para reservar este recuerdo ni para devolverlo. El alcance que aprendió en el Capítulo 4 es la regla completa."
+
+#: src/ch06-dono-unico.md
+msgid "Copiar e mover"
+msgstr "Copiar y mover"
+
+#: src/ch06-dono-unico.md
+msgid "O que acontece quando um valor passa de uma variável para outra? Depende do tipo de valor."
+msgstr "¿Qué sucede cuando un valor pasa de una variable a otra? Depende del tipo de valor."
+
+#: src/ch06-dono-unico.md
+msgid "Dados simples são copiados"
+msgstr "Se copian datos simples."
+
+#: src/ch06-dono-unico.md
+msgid "Números, booleanos e os arrays feitos deles são **dados simples**: o valor é só o conjunto dos seus bytes. Atribuir um dado simples faz uma cópia, e as duas variáveis seguem independentes, cada uma dona da sua."
+msgstr "Los números, los valores booleanos y las matrices creadas a partir de ellos son **datos simples**: el valor es solo el conjunto de sus bytes. Asignar un simple dato hace una copia, y las dos variables siguen siendo independientes, cada una es dueña de lo suyo."
+
+#: src/ch06-dono-unico.md
+msgid "\"{} {}\""
+msgstr "\"{} {}\""
+
+#: src/ch06-dono-unico.md
+msgid "Este trecho escreve `1 9`. É também o que acontece quando você passa um valor a uma função: o parâmetro é uma variável nova, dona de uma cópia."
+msgstr "Este fragmento escribe `1 9`. Esto también es lo que sucede cuando pasas un valor a una función: el parámetro es una nueva variable, que posee una copia."
+
+#: src/ch06-dono-unico.md
+msgid "Recursos são movidos"
+msgstr "Los recursos se mueven"
+
+#: src/ch06-dono-unico.md
+msgid "Nem todo valor é só um conjunto de bytes. Um arquivo aberto, por exemplo, representa algo fora do programa: o sistema operacional está mantendo aquele arquivo aberto para você, e alguém tem que fechá-lo, exatamente uma vez. Um valor assim é um **recurso**."
+msgstr "No todos los valores son solo un conjunto de bytes. Un archivo abierto, por ejemplo, representa algo externo al programa: el sistema operativo mantiene ese archivo abierto para usted y alguien tiene que cerrarlo, exactamente una vez. Un valor como este es un **recurso**."
+
+#: src/ch06-dono-unico.md
+msgid "Copiar um recurso não faz sentido. Se houvesse duas cópias de um arquivo aberto, qual delas o fecharia? As duas, e o arquivo seria fechado duas vezes? Nenhuma, e ele ficaria aberto para sempre?"
+msgstr "Copiar un recurso no tiene sentido. Si hubiera dos copias de un archivo abiertas, ¿cuál lo cerraría? ¿Ambas cosas y el expediente se cerraría dos veces? Ninguno, ¿permanecería abierto para siempre?"
+
+#: src/ch06-dono-unico.md
+msgid "Por isso um recurso não é copiado: ele é **movido**. Quando você o atribui a outra variável ou o passa a uma função, a posse muda de mãos, e a variável antiga deixa de valer."
+msgstr "Por eso un recurso no se copia: se **mueve**. Cuando la asigna a otra variable o la pasa a una función, la propiedad cambia de manos y la variable anterior ya no es válida."
+
+#: src/ch06-dono-unico.md
+msgid "O tipo `fs.File`, da biblioteca padrão, é um arquivo aberto. Veja o que acontece com ele:"
+msgstr "El tipo `fs.File`, de la biblioteca estándar, es un archivo abierto. Mira lo que le pasa:"
+
+#: src/ch06-dono-unico.md
+msgid "\"fim\\n\""
+msgstr "\"fim\\n\""
+
+#: src/ch06-dono-unico.md
+msgid "\"início\\n\""
+msgstr "\"início\\n\""
+
+#: src/ch06-dono-unico.md
+msgid "\"depois\\n\""
+msgstr "\"depois\\n\""
+
+#: src/ch06-dono-unico.md
+msgid "Acompanhe o arquivo:"
+msgstr "Sigue el archivo:"
+
+#: src/ch06-dono-unico.md
+msgid "A função `report` recebe o arquivo no parâmetro `log`, que é o dono."
+msgstr "La función `report` recibe el archivo en el parámetro `log`, que es el propietario."
+
+#: src/ch06-dono-unico.md
+msgid "Na linha 9, `finish(log)` entrega o arquivo à função `finish`. O dono agora é o parâmetro `file`."
+msgstr "En la línea 9, `finish(log)` entrega el archivo para que funcione `finish`. El propietario ahora es el parámetro `file`."
+
+#: src/ch06-dono-unico.md
+msgid "Quando `finish` termina, `file` deixa de existir. Pela segunda regra, o arquivo acaba junto: ele é fechado ali, automaticamente."
+msgstr "Cuando `finish` finaliza, `file` deja de existir. Según la segunda regla, el archivo acaba junto: se cierra allí automáticamente."
+
+#: src/ch06-dono-unico.md
+msgid "Na linha 10, `report` tenta escrever num arquivo que já foi fechado."
+msgstr "En la línea 10, `report` intenta escribir en un archivo que ya ha sido cerrado."
+
+#: src/ch06-dono-unico.md
+msgid "Em C, o passo 4 escreveria num arquivo fechado, com resultado imprevisível. Em Grizzly ele não compila."
+msgstr "En C, el paso 4 escribiría en un archivo cerrado, con resultados impredecibles. En Grizzly no se compila."
+
+#: src/ch06-dono-unico.md
+msgid "Repare em como os três defeitos da lista somem de uma vez. O arquivo é fechado, porque o dono sempre acaba. É fechado uma única vez, porque só há um dono. E não é usado depois de fechado, porque a variável antiga deixou de valer."
+msgstr "Observe cómo los tres defectos de la lista desaparecen a la vez. El expediente está cerrado, porque el propietario siempre se acaba. Se cierra una sola vez, porque sólo hay un propietario. Y no se usa después de cerrarlo, porque la variable anterior ya no es válida."
+
+#: src/ch06-dono-unico.md
+msgid "Uma variável que foi movida pode receber um valor novo, e a partir daí volta a valer."
+msgstr "Una variable que ha sido movida puede recibir un nuevo valor, y a partir de ese momento vuelve a ser válida."
+
+#: src/ch06-dono-unico.md
+msgid "Como saber qual é qual"
+msgstr "Como saber cual es cual"
+
+#: src/ch06-dono-unico.md
+msgid "A regra é simples. Um tipo é copiado quando é feito só de dados simples. Um tipo é movido quando precisa de alguma limpeza no fim da vida, como fechar um arquivo ou devolver memória, ou quando contém um valor assim."
+msgstr "La regla es sencilla. Un tipo se copia cuando se compone únicamente de datos simples. Un tipo se mueve cuando necesita alguna limpieza al final de su vida útil, como cerrar un archivo o devolver memoria, o cuando contiene dicho valor."
+
+#: src/ch06-dono-unico.md
+msgid "Você vai criar os seus próprios tipos no Capítulo 8, e tipos que fazem limpeza no Capítulo 24. Até lá, os únicos valores movidos que você vai encontrar vêm da biblioteca padrão, e a documentação de cada um avisa."
+msgstr "Creará sus propios tipos en el Capítulo 8 y tipos de limpieza en el Capítulo 24. Hasta entonces, los únicos valores movidos que encontrará provienen de la biblioteca estándar y la documentación de cada uno de ellos le advertirá."
+
+#: src/ch06-dono-unico.md
+msgid "Emprestar"
+msgstr "Para prestar"
+
+#: src/ch06-dono-unico.md
+msgid "Se toda chamada de função copiasse ou movesse, programar seria penoso. Copiar um texto grande só para contar palavras é desperdício, e mover um arquivo para uma função que só vai escrever uma linha obrigaria a função a devolvê-lo depois."
+msgstr "Si cada llamada a función se copiara o moviera, la programación sería dolorosa. Copiar texto grande solo para contar palabras es un desperdicio, y mover un archivo a una función que solo escribirá una línea obligaría a la función a devolverlo más tarde."
+
+#: src/ch06-dono-unico.md
+msgid "Na maior parte do tempo, uma função não quer ser dona de nada. Ela quer usar o valor por um instante e sair. Isso é um **empréstimo**: o dono continua sendo o dono, e a função recebe acesso ao valor enquanto roda."
+msgstr "La mayoría de las veces, una función no quiere poseer nada. Quiere usar el valor por un momento e irse. Este es un **préstamo**: el propietario sigue siendo el propietario y la función recibe acceso al valor mientras se ejecuta."
+
+#: src/ch06-dono-unico.md
+msgid "Há dois tipos de empréstimo, e você usou os dois no Capítulo 5."
+msgstr "Hay dos tipos de préstamos y utilizó ambos en el Capítulo 5."
+
+#: src/ch06-dono-unico.md
+msgid "`in`: emprestar para ler"
+msgstr "`in`: pedir prestado para leer"
+
+#: src/ch06-dono-unico.md
+msgid "Um parâmetro `in` é um empréstimo só de leitura. A função enxerga o valor de quem chamou, sem cópia, e não pode alterá-lo."
+msgstr "Un parámetro `in` es un préstamo de solo lectura. La función ve el valor de la persona que llama, sin copiarlo, y no puede cambiarlo."
+
+#: src/ch06-dono-unico.md
+msgid "Na chamada, um empréstimo de leitura não leva marca nenhuma: `count_words(line)`."
+msgstr "En la llamada, un préstamo leído no lleva marca: `count_words(line)`."
+
+#: src/ch06-dono-unico.md
+msgid "`inout`: emprestar para escrever"
+msgstr "`inout`: pedir prestado para escribir"
+
+#: src/ch06-dono-unico.md
+msgid "Um parâmetro `inout` é um empréstimo de leitura e escrita. A função trabalha diretamente na variável de quem chamou, e o que ela escrever fica lá quando terminar."
+msgstr "Un parámetro `inout` es un préstamo de lectura-escritura. La función funciona directamente en la variable de la persona que llama y todo lo que escribe permanece allí cuando termina."
+
+#: src/ch06-dono-unico.md
+msgid "Na chamada, um empréstimo de escrita é marcado com `&`: `tally(&lines, &words, line)`. Como você viu no Capítulo 5, a marca é obrigatória quando a função escreve e proibida quando ela só lê. Quem lê uma chamada sabe o que pode mudar sem abrir a função chamada."
+msgstr "En la convocatoria, un préstamo escrito se marca con `&`: `tally(&lines, &words, line)`. Como vio en el Capítulo 5, la etiqueta es obligatoria cuando la función escribe y está prohibida cuando solo lee. Cualquiera que lea una llamada sabe qué puede cambiar sin abrir la función llamada."
+
+#: src/ch06-dono-unico.md
+msgid "As três formas de passar um valor"
+msgstr "Las tres formas de pasar un valor."
+
+#: src/ch06-dono-unico.md
+msgid "Na função"
+msgstr "En funcion"
+
+#: src/ch06-dono-unico.md
+msgid "Na chamada"
+msgstr "De guardia"
+
+#: src/ch06-dono-unico.md
+msgid "O que a função recebe"
+msgstr "Lo que recibe la función"
+
+#: src/ch06-dono-unico.md
+msgid "O que ela pode fazer"
+msgstr "¿Qué puede hacer ella?"
+
+#: src/ch06-dono-unico.md
+msgid "`u32 n`"
+msgstr "`u32 n`"
+
+#: src/ch06-dono-unico.md
+msgid "`f(x)`"
+msgstr "`f(x)`"
+
+#: src/ch06-dono-unico.md
+msgid "Uma cópia, ou a posse se o valor for um recurso"
+msgstr "Una copia, o posesión si el valor es un recurso."
+
+#: src/ch06-dono-unico.md
+msgid "O que quiser: o valor é dela"
+msgstr "Lo que ella quiera: el valor es suyo"
+
+#: src/ch06-dono-unico.md
+msgid "`in u32 n`"
+msgstr "`in u32 n`"
+
+#: src/ch06-dono-unico.md
+msgid "O valor de quem chamou, para ler"
+msgstr "El valor de la persona que llama, para leer."
+
+#: src/ch06-dono-unico.md
+msgid "Só ler"
+msgstr "Solo lee"
+
+#: src/ch06-dono-unico.md
+msgid "`inout u32 n`"
+msgstr "`inout u32 n`"
+
+#: src/ch06-dono-unico.md
+msgid "`f(&x)`"
+msgstr "`f(&x)`"
+
+#: src/ch06-dono-unico.md
+msgid "O valor de quem chamou, para ler e escrever"
+msgstr "El valor de la persona que llama, para leer y escribir."
+
+#: src/ch06-dono-unico.md
+msgid "Ler e alterar"
+msgstr "Leer y cambiar"
+
+#: src/ch06-dono-unico.md
+msgid "Para números pequenos, passar por valor e passar com `in` dão no mesmo, e o costume é passar por valor. O `in` importa para o que é grande, como um array ou um texto, e para o que não pode ser copiado, como um arquivo."
+msgstr "Para números pequeños, pasar por valor y pasar con `in` da como resultado lo mismo, y la costumbre es pasar por valor. El `in` importa para lo que es grande, como una matriz o texto, y para lo que no se puede copiar, como un archivo."
+
+#: src/ch06-dono-unico.md
+msgid "Vários leitores ou um escritor"
+msgstr "Varios lectores o un escritor"
+
+#: src/ch06-dono-unico.md
+msgid "A terceira regra do começo do capítulo tem uma condição: vários podem ler ao mesmo tempo, mas quem escreve precisa estar sozinho. Enquanto um valor está emprestado para escrita, ninguém mais pode lê-lo nem escrevê-lo."
+msgstr "La tercera regla al inicio del capítulo tiene una condición: varias personas pueden leer al mismo tiempo, pero quien escriba debe estar solo. Si bien se toma prestado un valor para escribir, nadie más puede leerlo ni escribirlo."
+
+#: src/ch06-dono-unico.md
+msgid "A função `keep` do Capítulo 5 copiava um texto para um espaço:"
+msgstr "La función `keep` del Capítulo 5 copió texto en un espacio:"
+
+#: src/ch06-dono-unico.md
+msgid "Tente usá-la para copiar um array para dentro dele mesmo:"
+msgstr "Intente usarlo para copiar una matriz en sí misma:"
+
+#: src/ch06-dono-unico.md
+msgid "O primeiro argumento empresta `best` para escrita. O segundo empresta um pedaço do mesmo `best` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve."
+msgstr "El primer argumento presta `best` para escribir. El segundo presta un trozo del mismo `best` para leer al mismo tiempo. La función leería los bytes mientras los sobrescribía."
+
+#: src/ch06-dono-unico.md
+msgid "Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `inout` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir."
+msgstr "Esta condición lo protege de un defecto y, a su vez, hace que el programa sea más rápido. Debido a que el compilador sabe que `inout` nunca se superpone a otro parámetro, se lo dice al compilador de C, que puede organizar las instrucciones de maneras que de otro modo no serían seguras. En C, esta garantía tendría que prometerse a mano, función por función, y sin que nadie la comprobara."
+
+#: src/ch06-dono-unico.md
+msgid "Slices"
+msgstr "Slices"
+
+#: src/ch06-dono-unico.md
+msgid "Você vem usando dois tipos sem uma apresentação formal: `str` e `u8[]`. Os dois são **slices**."
+msgstr "Has estado utilizando dos tipos sin presentación formal: `str` y `u8[]`. Ambos son **slices**."
+
+#: src/ch06-dono-unico.md
+msgid "Um slice é um pedaço de um array que pertence a outro. Ele não guarda os elementos. Guarda duas informações: onde o pedaço começa e quantos elementos tem."
+msgstr "Un slice es una parte de una matriz que pertenece a otra. No guarda los elementos. Almacena dos datos: dónde comienza el fragmento y cuántos elementos tiene."
+
+#: src/ch06-dono-unico.md
+msgid "O tipo `u32[]`, com colchetes vazios, é um slice de `u32`. Aqui `middle` enxerga os elementos 3, 5 e 7, que continuam morando em `primes`. A faixa segue a regra de sempre: começa em 1 e termina antes de 4."
+msgstr "El tipo `u32[]`, con corchetes vacíos, es un slice de `u32`. Aquí `middle` ve los elementos 3, 5 y 7, que continúan viviendo en `primes`. El track sigue la regla habitual: empieza en la 1 y termina antes de las 4."
+
+#: src/ch06-dono-unico.md
+msgid "Um slice se usa como um array. Tem `.len`, e cada elemento é alcançado com colchetes:"
+msgstr "Un slice se utiliza como matriz. Tiene `.len`, y cada elemento se alcanza entre corchetes:"
+
+#: src/ch06-dono-unico.md
+msgid "Este trecho escreve 3 e depois 3: o tamanho do slice, e o primeiro elemento dele, que é o segundo de `primes`."
+msgstr "Este fragmento escribe 3 y luego 3: el tamaño de slice y su primer elemento, que es el segundo de `primes`."
+
+#: src/ch06-dono-unico.md
+msgid "Para percorrer os elementos sem lidar com posições, o `for` aceita um slice ou um array no lugar da faixa:"
+msgstr "Para recorrer elementos sin tener que lidiar con posiciones, `for` acepta un slice o una matriz en lugar del rango:"
+
+#: src/ch06-dono-unico.md
+msgid "As posições de um slice são conferidas como as de um array. Uma faixa que passa do fim, como `primes[3..9]`, é um erro de compilação quando o compilador conhece os números, e um trap quando só os conhece ao rodar."
+msgstr "Las posiciones de un slice se verifican como las de una matriz. Un rango que va más allá del final, como `primes[3..9]`, es un error de compilación cuando el compilador conoce los números, y un trap cuando solo los conoce cuando se ejecuta."
+
+#: src/ch06-dono-unico.md
+msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
+msgstr "Una función que toma un slice acepta una matriz completa, un fragmento de una matriz u otro slice. Por eso `keep(&best, word)` trabajó con un `u8[32]`: el array pasó a ser un slice que cubre todos sus elementos."
+
+#: src/ch06-dono-unico.md
+msgid "`str`"
+msgstr "`str`"
+
+#: src/ch06-dono-unico.md
+msgid "O tipo `str` é um slice de bytes, um `u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8."
+msgstr "El tipo `str` es un slice de bytes, un `u8[]`, con una promesa adicional: los bytes forman texto en UTF-8."
+
+#: src/ch06-dono-unico.md
+msgid "Um texto escrito entre aspas no programa, como `\"Olá, mundo!\"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str best = \"\";` no Capítulo 5, antes de `best` passar a apontar para o `buffer`."
+msgstr "Un texto escrito entre comillas en el programa, como `\"Olá, mundo!\"`, es un `str` que apunta a bytes almacenados dentro del propio ejecutable. Estos bytes existen desde el principio hasta el final del programa y nunca cambian, por lo que uno de estos `str` se puede almacenar en cualquier lugar sin preocupaciones. Este fue el caso de `str best = \"\";` en el Capítulo 5, antes de que `best` comenzara a señalar `buffer`."
+
+#: src/ch06-dono-unico.md
+msgid "Slices e C"
+msgstr "Slices y C"
+
+#: src/ch06-dono-unico.md
+msgid "Em C, um array passado a uma função vira um ponteiro e perde o tamanho. A função recebe um endereço e precisa que alguém lhe diga, à parte, quantos elementos há ali. Se a informação vier errada, a função lê ou escreve fora do array."
+msgstr "En C, una matriz pasada a una función se convierte en un puntero y pierde su tamaño. La función recibe una dirección y necesita que alguien le diga, por separado, cuántos elementos hay. Si la información es incorrecta, la función lee o escribe fuera de la matriz."
+
+#: src/ch06-dono-unico.md
+msgid "Um slice de Grizzly carrega o tamanho consigo. Não há como os dois se separarem, e toda posição pode ser conferida."
+msgstr "Un slice de Grizzly lleva consigo el tamaño. No hay forma de separar los dos y se puede verificar cada posición."
+
+#: src/ch06-dono-unico.md
+msgid "Um slice é um exemplo de algo mais geral. Uma **view** é um valor que aponta para dados que pertencem a outro dono. No Capítulo 5 chamamos isso de janela."
+msgstr "Un slice es un ejemplo de algo más general. Un **view** es un valor que apunta a datos que pertenecen a otro propietario. En el Capítulo 5 lo llamamos ventana."
+
+#: src/ch06-dono-unico.md
+msgid "Você já conhece três tipos de view:"
+msgstr "Ya conoces tres tipos de view:"
+
+#: src/ch06-dono-unico.md
+msgid "um slice, como `str` e `u8[]`;"
+msgstr "un slice, como `str` y `u8[]`;"
+
+#: src/ch06-dono-unico.md
+msgid "um parâmetro `in`;"
+msgstr "un parámetro `in`;"
+
+#: src/ch06-dono-unico.md
+msgid "um parâmetro `inout`."
+msgstr "un parámetro `inout`."
+
+#: src/ch06-dono-unico.md
+msgid "Uma view não é dona de nada, e copiá-la não copia os dados: copia a janela. Depois de `str word = line;` existem duas janelas para o mesmo texto."
+msgstr "Un view no posee nada y copiarlo no copia los datos: copia la ventana. Después de `str word = line;` hay dos ventanas para el mismo texto."
+
+#: src/ch06-dono-unico.md
+msgid "O compilador acompanha, para cada view, de onde ela veio, a sua **origem**. E garante duas coisas."
+msgstr "El compilador realiza un seguimiento, para cada view, de dónde viene y su **origen**. Y garantiza dos cosas."
+
+#: src/ch06-dono-unico.md
+msgid "Uma view não vive mais que a origem"
+msgstr "Un view no vive más que su origen"
+
+#: src/ch06-dono-unico.md
+msgid "\"Olá\""
+msgstr "\"Olá\""
+
+#: src/ch06-dono-unico.md
+msgid "A função devolve uma janela para `local`. Só que `local` deixa de existir quando a função termina, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
+msgstr "La función devuelve una ventana para `local`. Pero `local` deja de existir cuando termina la función, y quien recibió la ventana miraría un lugar que ya no pertenece a nadie. En C, este código compila y devuelve un puntero a la basura."
+
+#: src/ch06-dono-unico.md
+msgid "A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele."
+msgstr "El resultado es el mismo que en el Capítulo 5: quien necesite los datos después de la función debe ser el propietario del lugar. La función recibe el espacio prestado y escribe en él."
+
+#: src/ch06-dono-unico.md
+msgid "Agora a view devolvida aponta para `space`, que pertence a quem chamou e continua existindo depois que a função termina. Foi exatamente o desenho de `io.read_line(&buffer)`."
+msgstr "Ahora el view devuelto apunta a `space`, que pertenece a la persona que llama y continúa existiendo después de que finaliza la función. Era exactamente el diseño de `io.read_line(&buffer)`."
+
+#: src/ch06-dono-unico.md
+msgid "Enquanto uma view está em uso, a origem não muda por fora"
+msgstr "Mientras un view está en uso, el origen no cambia fuera"
+
+#: src/ch06-dono-unico.md
+msgid "Esta é a regra que barrou o `word-count`. Enquanto uma view de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma view de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela."
+msgstr "Esta es la regla que detuvo a `word-count`. Si bien se seguirá utilizando una lectura view, la fuente está **congelada**: se puede leer, pero no cambiar. Si bien se seguirá usando la escritura view, el origen está **bloqueado**: ya nadie lo toca."
+
+#: src/ch06-dono-unico.md
+msgid "O ponto que torna a regra confortável é o \"ainda vai ser usada\". O bloqueio não dura até o fim do bloco. Ele termina no último uso da view."
+msgstr "El punto que hace que la regla sea cómoda es que \"seguirá utilizándose\". El bloqueo no dura hasta el final del bloque. Termina con el último uso de view."
+
+#: src/ch06-dono-unico.md
+msgid "'x'"
+msgstr "'incógnita'"
+
+#: src/ch06-dono-unico.md
+msgid "Este trecho compila. A view `line` é usada pela última vez na terceira linha, e na quarta o `buffer` já está livre para ser alterado. Troque a ordem das duas últimas linhas e ele deixa de compilar, porque `line` seria usada depois da mudança."
+msgstr "Este fragmento se compila. El view `line` se usa por última vez en la tercera línea, y en la cuarta el `buffer` ya se puede cambiar libremente. Cambie el orden de las dos últimas líneas y dejará de compilar, porque `line` se usaría después del cambio."
+
+#: src/ch06-dono-unico.md
+msgid "Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:"
+msgstr "Ahora regrese al error del Capítulo 5 y lea el mensaje nuevamente:"
+
+#: src/ch06-dono-unico.md
+msgid "Cada parte tem nome agora. `best` era uma view cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada."
+msgstr "Cada parte tiene ahora un nombre. `best` era un view cuyo origen era el `buffer`. Todavía se iba a utilizar y, por lo tanto, `buffer` estaba congelado. La convocatoria `io.read_line(&buffer)` solicitaba un préstamo escrito sobre origen congelado."
+
+#: src/ch06-dono-unico.md
+msgid "De onde vem a view que uma função devolve"
+msgstr "¿De dónde viene el view que devuelve una función?"
+
+#: src/ch06-dono-unico.md
+msgid "Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem os parâmetros que a função recebeu emprestados."
+msgstr "Cuando una función devuelve un view, el compilador necesita conocer su origen sin mirar dentro de la función. La regla es sencilla: el view devuelto tiene como origen los parámetros que la función recibió tomados prestados."
+
+#: src/ch06-dono-unico.md
+msgid "O resultado de `longest_word(line)` é tratado como uma view de `line`, que por sua vez é uma view do `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada."
+msgstr "El resultado de `longest_word(line)` se trata como un view de `line`, que a su vez es un view de `buffer`. Así es como la fuente atraviesa las llamadas a funciones sin que usted escriba nada."
+
+#: src/ch06-dono-unico.md
+msgid "Quando a função recebe mais de um empréstimo, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só."
+msgstr "Cuando la función recibe más de un préstamo, el compilador asume el caso más cauteloso, en el que el resultado podría provenir de cualquiera de ellos. El capítulo 18 muestra cómo decir que viene de uno."
+
+#: src/ch06-dono-unico.md
+msgid "O que você ganhou"
+msgstr "¿Qué ganaste?"
+
+#: src/ch06-dono-unico.md
+msgid "Junte as peças e veja o que deixou de ser possível num programa Grizzly:"
+msgstr "Junte las piezas y vea lo que ya no es posible en un programa Grizzly:"
+
+#: src/ch06-dono-unico.md
+msgid "Defeito em C"
+msgstr "Defecto en C"
+
+#: src/ch06-dono-unico.md
+msgid "Por que não acontece"
+msgstr "¿Por qué no sucede?"
+
+#: src/ch06-dono-unico.md
+msgid "Usar um dado depois de liberado"
+msgstr "Utilice un dado después de su lanzamiento."
+
+#: src/ch06-dono-unico.md
+msgid "O dado acaba com o dono, e uma view não vive mais que a origem"
+msgstr "El dado termina con el propietario y un view no sobrevive a su origen."
+
+#: src/ch06-dono-unico.md
+msgid "Liberar duas vezes"
+msgstr "Soltar dos veces"
+
+#: src/ch06-dono-unico.md
+msgid "Só existe um dono, e um recurso é movido, nunca copiado"
+msgstr "Solo hay un propietario y un recurso se mueve, nunca se copia"
+
+#: src/ch06-dono-unico.md
+msgid "Esquecer de liberar"
+msgstr "Olvídate de liberar"
+
+#: src/ch06-dono-unico.md
+msgid "O dono sempre chega ao fim do seu escopo"
+msgstr "El propietario siempre llega al final de su alcance."
+
+#: src/ch06-dono-unico.md
+msgid "Ponteiro para um dado que mudou"
+msgstr "Puntero a datos que han cambiado"
+
+#: src/ch06-dono-unico.md
+msgid "A origem não muda enquanto uma view dela está em uso"
+msgstr "El origen no cambia mientras uno view está en uso"
+
+#: src/ch06-dono-unico.md
+msgid "Ler ou escrever fora de um array"
+msgstr "Leer o escribir fuera de una matriz"
+
+#: src/ch06-dono-unico.md
+msgid "Arrays e slices carregam o tamanho, e toda posição é conferida"
+msgstr "Las matrices y slices llevan el tamaño, y se verifica cada posición"
+
+#: src/ch06-dono-unico.md
+msgid "Ler e escrever o mesmo dado ao mesmo tempo"
+msgstr "Leer y escribir los mismos datos al mismo tiempo."
+
+#: src/ch06-dono-unico.md
+msgid "Quem escreve está sempre sozinho"
+msgstr "Quien escribe siempre está solo"
+
+#: src/ch06-dono-unico.md
+msgid "Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `in` e um `inout` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação."
+msgstr "Nada de esto requirió un recolector de basura y nada de eso ralentizó el programa. En C generado, un `in` y un `inout` son ​​punteros ordinarios, y un slice es un puntero con un tamaño al lado. Las reglas sólo existen en la compilación."
+
+#: src/ch06-dono-unico.md
+msgid "Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma view é deduzida da assinatura da função."
+msgstr "Quienes conocen Rust reconocieron la mayoría de estas ideas y es posible que se hayan perdido una cosa: las anotaciones de por vida. En Grizzly el caso común no los necesita, porque el origen de un view se deduce de la firma de la función."
+
+#: src/ch06-dono-unico.md
+msgid "Todo valor tem um único dono, que é a variável que o guarda. Quando o dono chega ao fim do escopo, o valor acaba."
+msgstr "Cada valor tiene un único dueño, que es la variable que lo almacena. Cuando el propietario llega al final del alcance, el valor finaliza."
+
+#: src/ch06-dono-unico.md
+msgid "Dados simples são copiados. Recursos, como um arquivo aberto, são movidos, e a variável antiga deixa de valer."
+msgstr "Se copian datos simples. Los recursos, como un archivo abierto, se mueven y la variable anterior ya no es válida."
+
+#: src/ch06-dono-unico.md
+msgid "`in` empresta para ler. `inout` empresta para ler e escrever, e a chamada marca isso com `&`."
+msgstr "`in` prestado para leer. `inout` toma prestado para leer y escribir, y la llamada lo marca con `&`."
+
+#: src/ch06-dono-unico.md
+msgid "Vários podem ler ao mesmo tempo, mas quem escreve fica sozinho."
+msgstr "Varios pueden leer al mismo tiempo, pero el que escribe está solo."
+
+#: src/ch06-dono-unico.md
+msgid "Um slice é um pedaço de um array alheio, com o tamanho junto. `str` é um slice de bytes que formam texto."
+msgstr "Un slice es una parte de una matriz no relacionada, con el tamaño adjunto. `str` es un slice de bytes que forman texto."
+
+#: src/ch06-dono-unico.md
+msgid "Uma view aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a view ainda vai ser usada."
+msgstr "Un view apunta a datos de otro propietario. No vive más que el origen y el origen no cambia en el exterior mientras view todavía se use."
+
+#: src/ch06-dono-unico.md
+msgid "As regras parecem muitas na primeira leitura, e ficam naturais com o uso. Quase sempre o compilador só confirma o que você já ia fazer. Quando ele reclama, costuma estar apontando um defeito que em C você levaria uma tarde para achar."
+msgstr "Las reglas parecen muchas a primera vista y se vuelven naturales con el uso. Casi siempre el compilador solo confirma lo que ya ibas a hacer. Cuando se queja, suele señalar un defecto que en C tardaría una tarde en encontrar."
+
+#: src/ch06-dono-unico.md
+msgid "Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `best` e um `best_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`."
+msgstr "Hasta ahora, cada dato del programa vivía en una variable suelta: un `buffer` aquí, un `best` y un `best_len` allá. En el Capítulo 7 unirás datos que van juntos en un solo tipo, creando una cola circular, la `ring-buffer`."
