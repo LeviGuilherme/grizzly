@@ -10,7 +10,7 @@ Uma constante é um valor que o compilador conhece. Ela vai para a parte do exec
 
 ```c
 const u32 BAUD = 115_200;
-const u32 DIVIDER = 8_000_000 / BAUD;
+const u32 DIVIDER = 40_000_000 / BAUD;
 const Preset[3] PRESETS = { ... };
 ```
 
@@ -155,7 +155,7 @@ O módulo `std.target` descreve para onde o programa está sendo compilado:
 | `target.arch` | `Arch.X64`, `Arch.Arm64`, `Arch.Arm32`, `Arch.RiscV32`, `Arch.Xtensa`, e outras |
 | `target.endian` | `Endian.Little`, `Endian.Big` |
 | `target.pointer_bits` | 16, 32 ou 64 |
-| `target.name` | O nome do alvo, como `"stm32f100rb"` |
+| `target.name` | O nome do alvo, como `"esp32s3"` |
 
 Um `switch` sobre `target.os` é obrigado a tratar todos os sistemas, como qualquer `switch` sobre um enum. No dia em que a linguagem ganhar um sistema novo, o compilador aponta cada lugar que precisa de uma decisão. Um `#ifdef` esquecido não avisa ninguém.
 

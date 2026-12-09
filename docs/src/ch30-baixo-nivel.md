@@ -29,7 +29,7 @@ Em todo o livro, o compilador conferiu as garantias sozinho. Existem alguns pouc
 A palavra vai antes de uma expressão, como o `try`:
 
 ```c
-    ref Usart serial = unsafe hardware.at(0x4001_3800);
+    ref Uart serial = unsafe hardware.at(0x6000_0000);
 ```
 
 Ela permite exatamente três coisas:
@@ -57,9 +57,9 @@ O desenho recomendado é o do Capítulo 29: uma linha `unsafe` no ponto em que o
 
 ```console
 $ grizzly check --unsafe uart-driver
-board.grz:18   unsafe hardware.at(0x4002_1000)
-board.grz:19   unsafe hardware.at(0x4001_0800)
-main.grz:7     unsafe hardware.at(board.USART1)
+board.grz:20   unsafe hardware.at(0x600C_0000)
+board.grz:21   unsafe hardware.at(0x6000_9000)
+main.grz:7     unsafe hardware.at(board.UART0)
 
 3 unsafe expressions in 1 package
 ```
@@ -93,43 +93,41 @@ Você raramente vai escrever `Ptr` num programa. Ele aparece em três lugares: n
 
 ## Bits com nome
 
-No Capítulo 29, os bits dos registradores eram constantes soltas, usadas com `bit` e `with_bit`. Funciona, e deixa um engano possível: usar a constante de um registrador em outro. Um registrador de bits pode ser descrito como uma struct:
+No Capítulo 29, as posições dos bits eram constantes soltas, usadas com `field` e `with_field`. Funciona, e deixa um engano possível: usar a constante de um registrador em outro. Um registrador de bits pode ser descrito como uma struct:
 
 ```c
 @as(u32)
 struct Status {
-    @bits(5, 1) bool rx_ready;
-    @bits(7, 1) bool tx_empty;
+    @bits(0, 10) u16 rx_count;
+    @bits(16, 10) u16 tx_count;
 }
 
 @as(u32)
-struct Control {
-    @bits(2, 1) bool rx_on;
-    @bits(3, 1) bool tx_on;
-    @bits(5, 1) bool rx_interrupt;
-    @bits(13, 1) bool enable;
+struct Interrupts {
+    @bits(0, 1) bool rx_full;
+    @bits(8, 1) bool rx_timeout;
 }
 
-pub struct Usart {
-    @at(0x00) ReadReg<Status> status;
-    @at(0x04) Reg<u32> data;
-    @at(0x08) Reg<u32> baud;
-    @at(0x0C) Reg<Control> control;
+pub struct Uart {
+    @at(0x00) Reg<u32> data;
+    @at(0x0C) Reg<Interrupts> interrupt_enable;
+    @at(0x14) Reg<u32> divider;
+    @at(0x1C) ReadReg<Status> status;
+    @at(0x78) Reg<u32> clock;
 }
 ```
 
-`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(5, 1)` é um `bool` no bit 5, e `@bits(4, 3) u8 mode` são três bits a partir do bit 4. Os bits não citados ficam em zero.
+`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(8, 1)` é um `bool` no bit 8, e `@bits(16, 10) u16 tx_count` são dez bits a partir do bit 16. Os bits não citados ficam em zero. Por isso o registrador do relógio continua um `u32` alterado com `with_field`: os outros bits dele precisam ser mantidos.
 
 Com isso o driver deixa de ter números soltos:
 
 ```c
-    pub void init(ref Self uart, u32 clock_hz, u32 rate) {
-        uart.baud.write(clock_hz / rate);
-        uart.control.write({ .rx_on = true, .tx_on = true, .enable = true });
+    pub void enable_rx_interrupt(ref Self uart) {
+        uart.interrupt_enable.write({ .rx_full = true, .rx_timeout = true });
     }
 
     pub void write_byte(ref Self uart, u8 byte) {
-        while (!uart.status.read().tx_empty) {
+        while (uart.status.read().tx_count >= FIFO_SIZE) {
         }
         uart.data.write(byte);
     }
@@ -265,7 +263,7 @@ Um tratador é um valor que declara `task.Handler`, entregue a um grupo:
 
 ```c
 struct SerialHandler : task.Handler {
-    ref Usart uart;
+    ref Uart uart;
     Sender<u8> received;
 
     void handle(ref Self handler) {
@@ -280,7 +278,7 @@ struct SerialHandler : task.Handler {
 ```c
 void main() {
     board.init();
-    ref Usart serial = unsafe hardware.at(board.USART1);
+    ref Uart serial = unsafe hardware.at(board.UART0);
     serial.init(board.CLOCK_HZ, 115_200);
     serial.enable_rx_interrupt();
 
@@ -290,21 +288,21 @@ void main() {
     SerialHandler handler = { .uart = serial, .received = bytes.sender() };
 
     task.Group workers = task.group_in(arena);
-    workers.interrupt(stm32f1.Irq.Usart1, handler);
+    workers.interrupt(esp32s3.Irq.Uart0, handler);
 
-    ref Port port_c = unsafe hardware.at(board.PORT_C);
+    ref Gpio pins = unsafe hardware.at(board.GPIO);
     Receiver<u8> input = bytes.receiver();
     while (true) {
         if (input.receive() is some byte && byte == '\n') {
-            port_c.toggle(board.LED_PIN);
+            pins.toggle(board.LED_PIN);
         }
     }
 }
 ```
 
-O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida.
+O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica.
 
-`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `stm32f1.Irq.Usart1` vem do pacote de alvo, que sabe em que posição da tabela de interrupções daquele chip o tratador precisa entrar. Um número de interrupção que o chip não tem não pode ser escrito.
+`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `esp32s3.Irq.Uart0` vem do pacote de alvo, que sabe como aquele chip leva a interrupção até o tratador. Um número de interrupção que o chip não tem não pode ser escrito.
 
 Acompanhe quem é dono de quê, como no Capítulo 28. A referência `serial` foi entregue ao tratador, e a `main` não pode mais usá-la: a porta serial tem um dono só. O LED fica com a `main`. Entre os dois há um canal. É o desenho do `counter-server`, e o compilador o confere do mesmo jeito.
 
@@ -324,7 +322,7 @@ Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por
 
 ```c
 struct SerialHandler : task.Handler {
-    ref Usart uart;
+    ref Uart uart;
     Sender<u8> received;
 
     void handle(ref Self handler) {
@@ -366,7 +364,7 @@ O canal resolve a maior parte dos casos. Para o resto valem as ferramentas do Ca
 O driver do Capítulo 29 esperava o chip com um laço sem fim:
 
 ```c
-        while (!uart.status.read().tx_empty) {
+        while (uart.status.read().tx_count >= FIFO_SIZE) {
         }
 ```
 
@@ -376,7 +374,7 @@ Se o chip nunca responder, por um fio solto ou um relógio que não foi ligado, 
 
 ```c
     pub void!Error write_byte(ref Self uart, u8 byte) {
-        if (!hardware.wait_until(() => uart.status.read().tx_empty, time.ms(10))) {
+        if (!hardware.wait_until(() => uart.status.read().tx_count < FIFO_SIZE, time.ms(10))) {
             return Error.Timeout;
         }
         uart.data.write(byte);
@@ -485,27 +483,27 @@ Esses setores têm mais uma exigência: o compilador precisa ser certificado, e 
 Os Capítulos 29 e 31 usaram um pacote de alvo pronto. Para um chip que ainda não tem um, você escreve o seu. É um pacote como os outros, com uma seção a mais no arquivo de projeto:
 
 ```text
-stm32f100rb/
+esp32s3/
 ├── grizzly.toml
 ├── start.c
 ├── memory.ld
 └── src/
     ├── lib.grz
     ├── irq.grz
-    └── usart.grz
+    └── uart.grz
 ```
 
 ```toml
 [package]
-name = "stm32f100rb"
+name = "esp32s3"
 version = "1.0.0"
 
 [target]
-arch = "arm"
-cpu = "cortex-m3"
+arch = "xtensa"
+cpu = "esp32s3"
 os = "none"
 pointer_bits = 32
-c_flags = ["-mthumb"]
+c_flags = ["-mlongcalls"]
 c_sources = ["start.c"]
 link_script = "memory.ld"
 run = "tools/flash"
@@ -514,18 +512,19 @@ run = "tools/flash"
 | Peça | O que é |
 | --- | --- |
 | `[target]` | O que o compilador C precisa saber do processador, e o que `std.target` informa ao programa |
-| `start.c` | A partida: prepara a memória e chama o programa. É C ou assembly, porque roda antes de existir pilha |
+| `start.c` | A partida: prepara a memória, desliga os cães de guarda que o chip liga sozinho e chama o programa. É C ou assembly, porque roda antes de existir pilha |
 | `memory.ld` | O mapa de memória do chip: onde fica o código, e onde ficam os dados |
 | `run` | O programa que `grizzly run` chama para gravar na placa ou para emular |
 | `irq.grz` | A lista das interrupções do chip |
-| `usart.grz` e os outros | As structs de registradores dos periféricos, como a do Capítulo 29 |
+| `uart.grz` e os outros | As structs de registradores dos periféricos, como a do Capítulo 29 |
 
 A lista de interrupções é um enum com os números que o fabricante definiu:
 
 ```c
 pub enum Irq : u8 {
-    Timer2 = 28,
-    Usart1 = 37,
+    Gpio = 16,
+    Uart0 = 27,
+    Uart1 = 28,
 }
 ```
 
@@ -540,6 +539,24 @@ Falta o contrato com a biblioteca padrão. As tarefas, o tempo e as esperas são
 | Esperar por uma interrupção | É a função de espera da seção das interrupções, chamada quando ninguém tem o que fazer |
 
 Com essas três, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C.
+
+Um chip com mais de um processador, como o ESP32-S3, que tem dois, pede uma quarta função: a que acorda os outros processadores. Sem ela, o programa roda num só, e os demais ficam parados. Com ela, as tarefas de um grupo se dividem entre todos, e as regras do Capítulo 26 já valiam para esse caso.
+
+### Chips pequenos
+
+Um chip de 8 bits como o do Arduino Uno tem 2 KB de memória de trabalho e 32 KB para o programa. A linguagem é a mesma nele. O que muda é o que o pacote de alvo escolhe, para que as garantias caibam:
+
+| O que ocuparia espaço | O que um alvo pequeno faz |
+| --- | --- |
+| O texto das mensagens de trap | O trap guarda só um número e a linha. O comando `grizzly` os traduz no computador |
+| O escalonador e as pilhas das tarefas | Só entra no programa o que é usado. Sem tarefas, não há escalonador, e os tratadores de interrupção rodam na pilha da `main` |
+| Constantes e tabelas | Ficam na memória de programa, e não na de trabalho |
+| Endereços e tamanhos | `usize` tem 16 bits, e `target.pointer_bits` informa isso |
+| Contas em tipos grandes | Nada. Os tipos têm o tamanho no nome, e num chip desses você escolhe `u8` e `u16` |
+
+As conferências de posição e de estouro ficam, como em todo alvo. Na maior parte dos laços o compilador prova que elas não são necessárias e as dispensa, e as que sobram custam uma comparação cada.
+
+Para um chip assim, `forbid` é um bom aliado. Um pacote que proíbe alocador e recursão tem o tamanho da pilha conhecido na compilação, e o comando avisa se ela não cabe na memória do chip.
 
 ## Convivendo com C
 
@@ -659,7 +676,7 @@ Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slic
 
 ## Resumo
 
-- A linguagem e a biblioteca padrão servem a todo hardware. O que é de um chip fica no pacote de alvo.
+- A linguagem e a biblioteca padrão servem a todo hardware. O que é de um chip fica no pacote de alvo, que também ajusta o tamanho das garantias a chips pequenos.
 - `unsafe` vai antes de uma expressão e é a sua assinatura para um fato que o compilador não pode conferir. Ele permite chamar funções `unsafe`, seguir ponteiros crus e chamar C, e não desliga nenhuma conferência.
 - `grizzly check --unsafe` lista todos os `unsafe` do programa e das dependências, e um pacote precisa declarar que os contém.
 - `Ptr<T>` é o ponteiro cru, da biblioteca. Nunca é nulo, e só ler e escrever por ele exige `unsafe`.

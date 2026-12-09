@@ -27,7 +27,7 @@ Quando a diferença mostra um defeito do livro, corrige-se o livro. Quando mostr
 | 5. Pacotes e ferramentas | 13, 14, 19 e 20 | `grizzly.toml`, a pasta `src`, dependências e `grizzly.lock`, `vendor`, testes de integração, `--fuzz`, `grizzly doc`, `grizzly lsp`, `grizzly fix`, `--watch` | O programa do Capítulo 13 como pacote, e os testes do Capítulo 19 |
 | 6. Closures e pools | 21 a 24 | Tipos `fn`, closures, `Closure<F, N>`, iteradores, pools de módulo, que crescem e de struct, handles, `Drop`, `Linear` | `hex-dump`, `task-graph` |
 | 7. Tarefas | 25 a 28 | Grupos, `spawn` e `start`, canais, `select`, `Atomic`, `Mutex`, ordem das travas, análise de pilha, trap `deadlock`, grupos supervisionados, `--schedules` | `sensor-pipeline`, `counter-server` |
-| 8. Hardware e C | 29 a 32 | `unsafe`, `std.hardware`, atributos de formato, `import c` e o arquivo `.bind.toml`, `@export`, vários alvos, funções que rodam na compilação, reflexão de tipos, `[options]`, `forbid`, `check --traps` | `uart-driver`, `heartbeat` |
+| 8. Hardware e C | 29 a 32 | Alvos ESP32-S3 e Arduino Uno, `unsafe`, `std.hardware`, atributos de formato, `import c` e o arquivo `.bind.toml`, `@export`, vários alvos, funções que rodam na compilação, reflexão de tipos, `[options]`, `forbid`, `check --traps` | `uart-driver`, `heartbeat` |
 | 9. Biblioteca e publicação | 33 e 34 | `grizzly publish`, `@deprecated`, `grizzly bench`, `std.net`, `std.tls`, `std.http`, `std.crypto`, `std.vector`, `std.json` | Uma biblioteca publicada, e um servidor de rede |
 
 Os capítulos 13 e 14 aparecem em duas etapas. Os módulos de um programa simples, com `import` e `pub`, são da etapa 1. Os pacotes, com arquivo de projeto e dependências, são da etapa 5.
@@ -44,17 +44,18 @@ Os capítulos 13 e 14 aparecem em duas etapas. Os módulos de um programa simple
 
 ## O protótipo de risco
 
-Quatro promessas do livro só o compilador pronto prova. Três delas sustentam etapas tardias, e descobrir um impedimento na etapa 7 custaria caro. Por isso, logo depois da etapa 2, há um protótipo curto e descartável, que responde a três perguntas:
+Algumas promessas do livro só o compilador pronto prova. Quatro delas sustentam etapas tardias, e descobrir um impedimento na etapa 7 custaria caro. Por isso, logo depois da etapa 2, há um protótipo curto e descartável, que responde a quatro perguntas:
 
 | Pergunta | Como se responde | O que acontece se a resposta for ruim |
 | --- | --- | --- |
 | Quanto custam as conferências sempre ligadas? | Medir programas das etapas 1 e 2 contra o mesmo código em C | Rever o que a eliminação de conferências por faixa precisa alcançar |
 | Dá para deduzir os pools que cada função altera? | Um analisador pequeno sobre um subconjunto com pools e chamadas, inclusive por `fn` e por interface | Rever a regra dos Capítulos 24 e 26, antes da etapa 6 |
+| Quanto ocupa um programa num chip pequeno? | Um pisca-LED e um eco de porta serial para o Arduino Uno, comparados com o mesmo programa em C | Rever o que o Capítulo 30 promete sobre chips pequenos |
 | A análise de pilha fecha? | O mesmo analisador, com recursão e chamadas indiretas | Rever o que o Capítulo 26 promete sobre o trap `stack` |
 
-A quarta promessa, o trap `deadlock`, depende do escalonador e só se mede na etapa 7.
+Outra promessa, o trap `deadlock`, depende do escalonador e só se mede na etapa 7.
 
-O protótipo não vira parte do compilador. O que ele entrega é um relatório curto com as três respostas, e as mudanças no livro que elas pedirem, decididas pelo autor.
+O protótipo não vira parte do compilador. O que ele entrega é um relatório curto com as quatro respostas, e as mudanças no livro que elas pedirem, decididas pelo autor.
 
 ## Depois da etapa 9
 

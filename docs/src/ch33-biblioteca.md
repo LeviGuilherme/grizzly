@@ -121,7 +121,7 @@ license = "MIT"
 repository = "https://example.com/voce/queue"
 
 [build]
-targets = ["host", "stm32f100rb"]
+targets = ["host", "esp32s3"]
 
 [options]
 stats = false

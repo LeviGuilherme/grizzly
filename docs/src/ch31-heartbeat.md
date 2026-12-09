@@ -2,7 +2,7 @@
 
 O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. Uma biblioteca útil serve aos dois.
 
-Nesta prática você vai escrever o `heartbeat`, um programa que a cada segundo escreve há quanto tempo está ligado. No computador ele escreve na tela. No STM32 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só.
+Nesta prática você vai escrever o `heartbeat`, um programa que a cada segundo escreve há quanto tempo está ligado. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só.
 
 Em C isso se faz com o pré-processador, e os blocos `#ifdef` espalhados pelo código têm a fama que merecem. Grizzly não tem pré-processador. A ferramenta é o `if` que você conhece desde o Capítulo 4.
 
@@ -28,7 +28,7 @@ name = "heartbeat"
 version = "0.1.0"
 
 [build]
-targets = ["host", "stm32f100rb"]
+targets = ["host", "esp32s3"]
 ```
 
 `host` é o computador em que você está. O primeiro alvo da lista é o padrão de `grizzly run` e `grizzly build`, e os outros são escolhidos com `--target`.
@@ -106,10 +106,10 @@ pub struct Screen : Zero, Output {
 }
 ```
 
-No microcontrolador, é a porta serial. Copie `uart.grz` e `board.grz` do Capítulo 29, e faça a `Usart` declarar a interface, com mais um método:
+No microcontrolador, é a porta serial. Copie `uart.grz` e `board.grz` do Capítulo 29, e faça a `Uart` declarar a interface, com mais um método:
 
 ```c
-pub struct Usart : Output {
+pub struct Uart : Output {
     ...
 
     pub void line(ref Self uart, str text) {
@@ -134,7 +134,7 @@ import std.time;
 import board;
 import output: Output;
 import screen: Screen;
-import uart: Usart;
+import uart: Uart;
 import uptime;
 
 void beat<O: Output>(ref O out, u32 count) {
@@ -151,7 +151,7 @@ void beat<O: Output>(ref O out, u32 count) {
 void main() {
     if (target.os == target.Os.None) {
         board.init();
-        ref Usart serial = unsafe hardware.at(board.USART1);
+        ref Uart serial = unsafe hardware.at(board.UART0);
         serial.init(board.CLOCK_HZ, 115_200);
         beat(serial, u32.max);
         while (true) {
@@ -173,7 +173,7 @@ ligado há 4 s
 ```
 
 ```console
-$ grizzly run heartbeat --target stm32f100rb
+$ grizzly run heartbeat --target esp32s3
 ligado há 0 s
 ligado há 1 s
 ligado há 2 s
@@ -199,7 +199,7 @@ Isso deixa uma armadilha: um erro no ramo do chip só apareceria quando alguém 
 ```console
 $ grizzly check --all-targets
 host ... ok
-stm32f100rb ... ok
+esp32s3 ... ok
 ```
 
 O comando confere o programa uma vez para cada alvo da lista do `grizzly.toml`. Rode-o antes de guardar o código, e na integração contínua.
@@ -218,8 +218,8 @@ Tente escrever na tela de dentro de `beat`, que roda nos dois alvos:
 ```console
 $ grizzly check --all-targets
 host ... ok
-stm32f100rb ...
-error[E0305]: `std.io` does not exist for the target `stm32f100rb`
+esp32s3 ...
+error[E0305]: `std.io` does not exist for the target `esp32s3`
  --> main.grz:20:9
    |
 20 |         io.println("batida {seconds}");

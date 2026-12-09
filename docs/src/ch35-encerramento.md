@@ -36,7 +36,7 @@ A pergunta de quem acaba de conhecer uma linguagem é simples: por que eu aprend
 
 | Você quer | O que Grizzly dá | Capítulo |
 | --- | --- | --- |
-| Programar uma placa por gosto, como um ESP32 ou um Arduino de 32 bits | Um comando só para compilar e gravar, a lógica testada no computador antes de ir para a placa, e uma mensagem com arquivo e linha no lugar de uma placa que reinicia sem explicar | 29 e 31 |
+| Programar uma placa por gosto, como um ESP32 ou um Arduino | Um comando só para compilar e gravar, a lógica testada no computador antes de ir para a placa, e uma mensagem com arquivo e linha no lugar de uma placa que reinicia sem explicar | 29 e 31 |
 | Firmware de um produto | Memória com tamanho conhecido, pilha de cada tarefa conferida, e nenhuma disputa por dados entre tarefas e interrupções | 26 e 30 |
 | Dividir o trabalho em tarefas sem medo | O compilador recusa o dado dividido sem proteção e confere a ordem das travas | 26 |
 | Um serviço que fica meses no ar | Nenhuma pausa de coletor de memória, e nenhum defeito de memória que só aparece depois de semanas | 16 e 24 |
@@ -65,7 +65,7 @@ Nenhuma linguagem serve a tudo, e um livro que dissesse o contrário não merece
 | O projeto | A escolha | Por quê |
 | --- | --- | --- |
 | O núcleo de um sistema operacional, um alocador, código que seria quase todo `unsafe` | C | As garantias de Grizzly ficam de fora justamente onde está o trabalho |
-| Um chip de 8 bits, com poucos bytes de memória | C | Os traps e o escalonador ocupam um espaço que ali faz falta |
+| Um chip sem um compilador C completo, como alguns de 8 bits mais antigos | C, com o compilador do fabricante | Grizzly gera C11, e depende de um compilador que o aceite |
 | Estruturas de dados muito livres, como as de um navegador ou de um motor de jogos | Rust | As anotações de tempo de vida expressam ligações que os pools não expressam |
 | Contas em que cada ciclo do processador conta | Rust ou C | Elas permitem desligar as conferências num trecho medido |
 | Código gerado em grande quantidade durante a compilação | Rust | Grizzly não tem macros, de propósito |

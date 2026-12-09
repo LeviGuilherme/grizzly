@@ -11337,32 +11337,8 @@ msgid "A placa"
 msgstr "Le conseil"
 
 #: src/ch29-uart-driver.md
-msgid "O exemplo usa um microcontrolador STM32F100, de uma família muito comum, com núcleo ARM Cortex-M3. Você não precisa ter a placa: o comando `grizzly` roda o programa num emulador."
-msgstr "L'exemple utilise un microcontrôleur STM32F100, issu d'une famille très courante, avec un cœur ARM Cortex-M3. Vous n'avez pas besoin d'avoir la carte : la commande `grizzly` exécute le programme dans un émulateur."
-
-#: src/ch29-uart-driver.md
 msgid "Crie o pacote e diga para que chip ele é compilado, no `grizzly.toml`:"
 msgstr "Créez le package et indiquez pour quelle puce il est compilé, le `grizzly.toml` :"
-
-#: src/ch29-uart-driver.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"uart-driver\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[build]\n"
-"target = \"stm32f100rb\"\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"uart-driver\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[build]\n"
-"target = \"stm32f100rb\"\n"
-"```"
 
 #: src/ch29-uart-driver.md
 msgid "Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o carrega na placa, se houver uma conectada, ou no emulador."
@@ -11377,10 +11353,6 @@ msgid "Um periférico é controlado por **registradores**: posições de memóri
 msgstr "Un périphérique est contrôlé par des **registres** : des positions mémoire à adresses fixes, qui ne stockent pas les données du programme. Écrire dans un registre, c'est donner un ordre à la puce, et lire, c'est lui demander quelque chose. Le manuel de la puce répertorie les adresses et la signification de chaque bit."
 
 #: src/ch29-uart-driver.md
-msgid "Para a porta serial USART1 do STM32F100, o manual diz que os registradores começam no endereço `0x4001_3800`:"
-msgstr "Pour le port série USART1 du STM32F100, le manuel indique que les registres démarrent à l'adresse `0x4001_3800` :"
-
-#: src/ch29-uart-driver.md
 msgid "Deslocamento"
 msgstr "Déplacement"
 
@@ -11391,50 +11363,6 @@ msgstr "Nom dans le manuel"
 #: src/ch29-uart-driver.md
 msgid "`0x00`"
 msgstr "`0x00`"
-
-#: src/ch29-uart-driver.md
-msgid "SR"
-msgstr "M"
-
-#: src/ch29-uart-driver.md
-msgid "Estado. O bit 5 diz que chegou um byte, e o bit 7 que há lugar para enviar"
-msgstr "État. Le bit 5 indique qu'un octet est arrivé et le bit 7 qu'il y a de la place pour envoyer"
-
-#: src/ch29-uart-driver.md
-msgid "`0x04`"
-msgstr "`0x04`"
-
-#: src/ch29-uart-driver.md
-msgid "DR"
-msgstr "RD"
-
-#: src/ch29-uart-driver.md
-msgid "Dado. Escrever envia um byte, e ler entrega o byte recebido"
-msgstr "Donné. L'écriture envoie un octet et la lecture envoie l'octet reçu"
-
-#: src/ch29-uart-driver.md
-msgid "`0x08`"
-msgstr "`0x08`"
-
-#: src/ch29-uart-driver.md
-msgid "BRR"
-msgstr "BRR"
-
-#: src/ch29-uart-driver.md
-msgid "Velocidade, como um divisor do relógio do chip"
-msgstr "Vitesse, comme diviseur d'horloge à puce"
-
-#: src/ch29-uart-driver.md
-msgid "`0x0C`"
-msgstr "`0x0C`"
-
-#: src/ch29-uart-driver.md
-msgid "CR1"
-msgstr "CR1"
-
-#: src/ch29-uart-driver.md
-msgid "Controle. O bit 13 liga a porta, o 3 liga o envio e o 2 a recepção"
-msgstr "Contrôle. Le bit 13 active le port, 3 active l'envoi et 2 active la réception"
 
 #: src/ch29-uart-driver.md
 msgid "Em C, o caminho habitual é transformar o número num ponteiro:"
@@ -11461,14 +11389,6 @@ msgid "O primeiro byte"
 msgstr "Le premier octet"
 
 #: src/ch29-uart-driver.md
-msgid "Os bits têm nome, em constantes, e são lidos e alterados com os métodos do Capítulo 4, `bit` e `with_bit`."
-msgstr "Les bits ont des noms, sous forme de constantes, et sont lus et modifiés avec les méthodes du chapitre 4, `bit` et `with_bit`."
-
-#: src/ch29-uart-driver.md
-msgid "`init` grava a velocidade e liga a porta. `write_byte` espera o bit `TX_EMPTY` dizer que há lugar, e então escreve o byte no registrador de dados. O `while` de corpo vazio é uma **espera ocupada**: o programa fica perguntando até a resposta mudar. Num computador isso seria desperdício. Aqui, por enquanto, não há mais nada para fazer."
-msgstr "`init` enregistre la vitesse et allume le port. `write_byte` attend le bit `TX_EMPTY` pour indiquer qu'il y a de la place, puis écrit l'octet dans le registre de données. Le `while` avec un corps vide est une **attente occupée** : le programme continue de demander jusqu'à ce que la réponse change. Sur un ordinateur, ce serait du gaspillage. Ici, pour l’instant, il n’y a plus rien à faire."
-
-#: src/ch29-uart-driver.md
 msgid "Em C, um laço desses tem uma armadilha conhecida. Se o registrador não for declarado `volatile`, o compilador conclui que o valor não muda, lê uma vez só, e o laço nunca termina. Com `Reg` não existe essa escolha: toda chamada a `read()` é uma leitura de verdade."
 msgstr "En C, une telle boucle possède un piège connu. Si le registre n'est pas déclaré `volatile`, le compilateur conclut que la valeur ne change pas, ne la lit qu'une seule fois et la boucle ne se termine jamais. Avec `Reg`, ce choix n'existe pas : chaque appel à `read()` est une vraie lecture."
 
@@ -11477,24 +11397,8 @@ msgid "Ligando a placa"
 msgstr "Connecter la carte"
 
 #: src/ch29-uart-driver.md
-msgid "Falta uma etapa que todo chip moderno exige. Para economizar energia, os periféricos nascem desligados, e os pinos nascem sem função. Um módulo `board.grz` cuida disso, com mais dois periféricos:"
-msgstr "Il manque une étape dont chaque puce moderne a besoin. Pour économiser de l'énergie, les périphériques sont éteints et les broches restent sans fonction. Un module `board.grz` s'en charge, avec deux périphériques supplémentaires :"
-
-#: src/ch29-uart-driver.md
-msgid "`init` liga o relógio da porta serial e o do grupo de pinos A, e configura o pino 9 como saída da porta serial. O pino 9 ocupa 4 bits a partir do bit 4 do registrador, e o valor `0b1011` vem do manual. É o `with_field` do Capítulo 4."
-msgstr "`init` connecte l'horloge du port série et le groupe de broches A, et configure la broche 9 comme sortie du port série. La broche 9 occupe 4 bits du bit 4 du registre et la valeur `0b1011` provient du manuel. C'est le `with_field` du chapitre 4."
-
-#: src/ch29-uart-driver.md
-msgid "Repare na forma das duas alterações: ler, mudar os bits que interessam, gravar. Os outros bits do registrador pertencem a outros pinos e a outros periféricos, e precisam continuar como estavam."
-msgstr "Remarquez la forme des deux changements : lire, modifier les bits importants, écrire. Les autres bits du registre appartiennent à d'autres broches et à d'autres périphériques, et doivent rester tels quels."
-
-#: src/ch29-uart-driver.md
 msgid "Agora a `main`:"
 msgstr "Passons maintenant à `main` :"
-
-#: src/ch29-uart-driver.md
-msgid "O emulador mostra no terminal o que sai pela porta serial. Uma letra parece pouco, e é o passo mais difícil de qualquer placa nova: relógio, pinos, velocidade e porta precisam estar todos certos para que ela apareça."
-msgstr "L'émulateur affiche dans le terminal ce qui sort via le port série. Une lettre ne semble pas grand-chose, et c'est l'étape la plus difficile sur toute nouvelle carte : l'horloge, les broches, la vitesse et le port doivent tous être corrects pour qu'elle apparaisse."
 
 #: src/ch29-uart-driver.md
 msgid "A `main` termina num laço sem fim. Num microcontrolador não existe para onde voltar, e o compilador exige que a `main` de um alvo sem sistema operacional nunca retorne."
@@ -11503,10 +11407,6 @@ msgstr "`main` se termine par une boucle sans fin. Dans un microcontrôleur, il 
 #: src/ch29-uart-driver.md
 msgid "Textos"
 msgstr "Textes"
-
-#: src/ch29-uart-driver.md
-msgid "`read_byte` não espera. Se há um byte, ela o entrega, e se não há, devolve `none`. A decisão de esperar ou fazer outra coisa fica com quem chama. O registrador de dados tem 32 bits e o byte recebido está nos 8 de baixo, e `u8.wrap` fica com eles."
-msgstr "`read_byte` n'attendez pas. S'il y a un octet, il le délivre, et s'il n'y en a pas, il renvoie `none`. La décision d’attendre ou de faire autre chose appartient à l’appelant. Le registre de données a 32 bits et l'octet reçu se trouve dans les 8 derniers, et `u8.wrap` reste avec eux."
 
 #: src/ch29-uart-driver.md
 msgid "Eco"
@@ -11519,10 +11419,6 @@ msgstr "Avec l'envoi et la réception, le programme peut répondre à ce que vou
 #: src/ch29-uart-driver.md
 msgid "\"Grizzly pronto\\n\""
 msgstr "\"Grizzly pronto\\n\""
-
-#: src/ch29-uart-driver.md
-msgid "O que você digita no terminal entra pela porta serial do emulador, o programa lê cada byte e o envia de volta, e é esse eco que aparece na tela."
-msgstr "Ce que vous tapez dans le terminal entre dans le port série de l'émulateur, le programme lit chaque octet et le renvoie, et c'est cet écho qui apparaît à l'écran."
 
 #: src/ch29-uart-driver.md
 msgid "O laço pergunta sem parar se chegou algo. Funciona, e tem dois problemas: o processador nunca descansa, e um byte que chegue enquanto o programa está ocupado com outra coisa pode se perder. A solução são as interrupções, em que o chip avisa o programa, e elas estão no Capítulo 30."
@@ -11565,20 +11461,8 @@ msgid "São três palavras `unsafe` no programa inteiro, uma por periférico, e 
 msgstr "Il y a trois mots `unsafe` dans l'ensemble du programme, un par périphérique, et chacun se trouve à côté de l'adresse qu'il revendique."
 
 #: src/ch29-uart-driver.md
-msgid "Troque `TX_EMPTY` de 7 para 32. O que o compilador diz? E com 6, o que acontece ao rodar?"
-msgstr "Remplacez `TX_EMPTY` de 7 par 32. Que dit le compilateur ? Et avec 6, que se passe-t-il quand il tourne ?"
-
-#: src/ch29-uart-driver.md
-msgid "Apague a chamada a `board.init()`. O programa compila? O que aparece no emulador, e numa placa de verdade?"
-msgstr "Effacez l'appel à `board.init()`. Le programme compile-t-il ? Qu'est-ce qui apparaît dans l'émulateur et sur une vraie carte ?"
-
-#: src/ch29-uart-driver.md
 msgid "Monte uma linha num `Text<32>` até chegar um `'\\n'`, e responda com o tamanho dela. Você vai precisar de `format`, do Capítulo 16."
 msgstr "Créez un numéro de ligne `Text<32>` jusqu'à ce que vous atteigniez `'\\n'` et répondez avec sa taille. Vous aurez besoin de `format`, du chapitre 16."
-
-#: src/ch29-uart-driver.md
-msgid "compilou um programa para um microcontrolador e o rodou num emulador;"
-msgstr "compilé un programme pour un microcontrôleur et l'a exécuté sur un émulateur ;"
 
 #: src/ch29-uart-driver.md
 msgid "leu e escreveu registradores com `read` e `write`, e bits com `bit`, `with_bit` e `with_field`;"
@@ -11593,32 +11477,16 @@ msgid "Descrevendo o periférico"
 msgstr "Décrire le périphérique"
 
 #: src/ch29-uart-driver.md
-msgid "`@at` é um **atributo**: uma anotação que começa com `@` e diz ao compilador algo sobre o que vem a seguir. `@at(0x08)` põe o campo a 8 bytes do começo da struct. Você copia os deslocamentos do manual, sem depender da ordem dos campos nem contar os espaços entre eles. O compilador confere o que pode:"
-msgstr "`@at` est un **attribut** : une annotation qui commence par `@` et indique au compilateur quelque chose sur ce qui va suivre. `@at(0x08)` place le champ à 8 octets du début de la structure. Vous copiez les décalages du manuel, sans dépendre de l'ordre des champs ni compter les espaces entre eux. Le compilateur vérifie ce qu'il peut :"
-
-#: src/ch29-uart-driver.md
 msgid "O atributo não é exclusivo de periféricos. Ele serve a qualquer struct cujo formato é ditado por algo de fora do programa, como o cabeçalho de um arquivo ou de um pacote de rede."
 msgstr "L'attribut n'est pas exclusif aux périphériques. Il sert toute structure dont le format est dicté par quelque chose en dehors du programme, comme l'en-tête d'un fichier ou un paquet réseau."
-
-#: src/ch29-uart-driver.md
-msgid "A struct descreve o formato de uma porta serial, e não diz onde ela está. O chip tem três portas iguais em endereços diferentes, e a mesma `Usart` serve para todas."
-msgstr "La structure décrit la forme d'un port série et ne précise pas où il se trouve. La puce possède trois ports identiques à des adresses différentes, et le même `Usart` fonctionne pour chacun d'eux."
 
 #: src/ch29-uart-driver.md
 msgid "Uma referência para um endereço"
 msgstr "Une référence à une adresse"
 
 #: src/ch29-uart-driver.md
-msgid "Falta ligar a descrição ao endereço. Uma `Usart` não pode ser criada como um valor comum: um registrador não tem valor zerado, e a porta serial não mora numa variável. O que o programa precisa é de uma referência para a `Usart` que já existe dentro do chip."
-msgstr "Reste à lier la description à l'adresse. Un `Usart` ne peut pas être créé comme valeur commune : un registre n'a pas de valeur nulle et le port série ne réside pas dans une variable. Ce dont le programme a besoin, c'est d'une référence au `Usart` qui existe déjà à l'intérieur de la puce."
-
-#: src/ch29-uart-driver.md
 msgid "Uma referência numa variável"
 msgstr "Une référence à une variable"
-
-#: src/ch29-uart-driver.md
-msgid "Esta linha traz mais uma novidade. Até aqui, toda referência era criada com `&` e entregue na hora a uma função. `ref Usart serial` é uma variável local que guarda uma referência. Ela segue as regras de um parâmetro `ref`: enquanto estiver em uso, é o único caminho para alterar o valor."
-msgstr "Cette ligne apporte une autre nouveauté. Jusqu'à présent, chaque référence était créée avec `&` et immédiatement transmise à une fonction. `ref Usart serial` est une variable locale qui contient une référence. Il suit les règles d'un paramètre `ref` : pendant son utilisation, c'est le seul moyen de modifier la valeur."
 
 #: src/ch29-uart-driver.md
 msgid "A partir desta linha, `serial` é uma referência como qualquer outra, e tudo o que você fizer com ela é conferido."
@@ -11627,10 +11495,6 @@ msgstr "À partir de cette ligne, `serial` est une référence comme une autre, 
 #: src/ch29-uart-driver.md
 msgid "O driver são métodos da struct, em `uart.grz`, sem nenhum `unsafe`:"
 msgstr "Le pilote est constitué de méthodes struct, dans `uart.grz`, sans aucun `unsafe` :"
-
-#: src/ch29-uart-driver.md
-msgid "Destes dois periféricos o programa só usa um registrador de cada, e as structs descrevem só esses. `@at` dispensa declarar os outros."
-msgstr "Parmi ces deux périphériques, le programme n'utilise qu'un seul registre chacun, et les structures ne décrivent que ceux-ci. `@at` pas besoin de déclarer les autres."
 
 #: src/ch29-uart-driver.md
 msgid "Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acrescente dois métodos à struct:"
@@ -11661,14 +11525,6 @@ msgid "Você, copiando do manual"
 msgstr "Vous, en copiant le manuel"
 
 #: src/ch29-uart-driver.md
-msgid "Tente criar uma porta serial com `Usart fake = {};`. Que erro aparece? É um que você viu no Capítulo 22."
-msgstr "Essayez de créer un port série avec `Usart fake = {};`. Quelle erreur apparaît ? C'est celui que vous avez vu au chapitre 22."
-
-#: src/ch29-uart-driver.md
-msgid "A USART2 do mesmo chip fica em `0x4000_4400`. O que é preciso escrever para usá-la? Quanto do driver você precisou repetir?"
-msgstr "L'USART2 de la même puce est à `0x4000_4400`. Que dois-je écrire pour l’utiliser ? Quelle partie du pilote avez-vous dû répéter ?"
-
-#: src/ch29-uart-driver.md
 msgid "Escreva o método `write_line`, que envia o texto e depois `\"\\r\\n\"`."
 msgstr "Écrivez la méthode `write_line`, qui envoie le texte puis `\"\\r\\n\"`."
 
@@ -11695,10 +11551,6 @@ msgstr "Dans Grizzly, un périphérique est une structure commune, dont les cham
 #: src/ch29-uart-driver.md
 msgid "Quem entrega essa referência é a função `hardware.at`. Tente usá-la em `main.grz`:"
 msgstr "La fonction `hardware.at` délivre cette référence. Essayez de l'utiliser dans `main.grz` :"
-
-#: src/ch29-uart-driver.md
-msgid "O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `hardware.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**"
-msgstr "Le chapitre 6 promettait que chaque référence pointe vers une valeur qui existe. `hardware.at` est l'endroit où le compilateur ne peut pas remplir la promesse seul : ​​il n'a aucun moyen de savoir ce qui se trouve à l'adresse `0x4001_3800`. Ces informations proviennent du manuel de la puce et vous seul pouvez les vérifier. Le mot `unsafe` est votre signature : **J'ai vérifié et j'en réponds.**"
 
 #: src/ch29-uart-driver.md
 msgid "obteve uma referência para um endereço com `unsafe hardware.at`, afirmando o que só o manual confirma;"
@@ -11865,10 +11717,6 @@ msgid "Bits com nome"
 msgstr "Bits nommés"
 
 #: src/ch30-baixo-nivel.md
-msgid "No Capítulo 29, os bits dos registradores eram constantes soltas, usadas com `bit` e `with_bit`. Funciona, e deixa um engano possível: usar a constante de um registrador em outro. Um registrador de bits pode ser descrito como uma struct:"
-msgstr "Au chapitre 29, les bits de registre étaient des constantes lâches, utilisées avec `bit` et `with_bit`. Cela fonctionne et laisse une erreur possible : utiliser la constante d'un registre dans un autre. Un registre de bits peut être décrit comme une structure :"
-
-#: src/ch30-baixo-nivel.md
 msgid "Com isso o driver deixa de ter números soltos:"
 msgstr "Cela signifie que le conducteur n'a plus de numéros en vrac :"
 
@@ -11947,10 +11795,6 @@ msgstr "Le chapitre 26 a déjà expliqué comment Grizzly le voit : un gestionn
 #: src/ch30-baixo-nivel.md
 msgid "Um tratador é um valor que declara `task.Handler`, entregue a um grupo:"
 msgstr "Un gestionnaire est une valeur déclarant `task.Handler`, transmise à un groupe :"
-
-#: src/ch30-baixo-nivel.md
-msgid "O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida."
-msgstr "Le programme fait écho à chaque octet dans le gestionnaire et `main` inverse une LED pour chaque ligne reçue."
 
 #: src/ch30-baixo-nivel.md
 msgid "Acompanhe quem é dono de quê, como no Capítulo 28. A referência `serial` foi entregue ao tratador, e a `main` não pode mais usá-la: a porta serial tem um dono só. O LED fica com a `main`. Entre os dois há um canal. É o desenho do `counter-server`, e o compilador o confere do mesmo jeito."
@@ -12465,10 +12309,6 @@ msgid "Como Grizzly gera C, um pacote de alvo pode existir para qualquer chip qu
 msgstr "Puisque Grizzly génère du C, un package cible peut exister pour n'importe quelle puce dotée d'un compilateur C."
 
 #: src/ch30-baixo-nivel.md
-msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(5, 1)` é um `bool` no bit 5, e `@bits(4, 3) u8 mode` são três bits a partir do bit 4. Os bits não citados ficam em zero."
-msgstr "`@as(u32)` indique que la structure entière est enregistrée en tant que `u32`. `@bits(start, width)` place un champ dans une plage de bits, avec le même ordre d'arguments que la méthode `field` du chapitre 4 : `@bits(5, 1)` est un `bool` dans le bit 5, et `@bits(4, 3) u8 mode` est à trois bits du bit 4. Les bits non cités sont mis à zéro."
-
-#: src/ch30-baixo-nivel.md
 msgid "Guarda a struct num inteiro"
 msgstr "Stocker la structure dans un entier"
 
@@ -12479,10 +12319,6 @@ msgstr "`@bits(start, width)` dans un champ"
 #: src/ch30-baixo-nivel.md
 msgid "Põe o campo numa faixa de bits de uma struct `@as`"
 msgstr "Placez le champ dans une plage de bits d'une structure `@as`"
-
-#: src/ch30-baixo-nivel.md
-msgid "`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `stm32f1.Irq.Usart1` vem do pacote de alvo, que sabe em que posição da tabela de interrupções daquele chip o tratador precisa entrar. Um número de interrupção que o chip não tem não pode ser escrito."
-msgstr "`workers.interrupt` provient de la bibliothèque standard et fonctionne de la même manière sur chaque cible. Ce qui change d’une puce à l’autre, c’est le premier argument. `stm32f1.Irq.Usart1` provient du package cible, qui sait quelle position dans la table d'interruption de cette puce le gestionnaire doit entrer. Un numéro d'interruption que la puce ne possède pas ne peut pas être écrit."
 
 #: src/ch30-baixo-nivel.md
 msgid "Esperas com limite"
@@ -12517,10 +12353,6 @@ msgid "`T *`"
 msgstr "`T *`"
 
 #: src/ch30-baixo-nivel.md
-msgid "A linguagem e a biblioteca padrão servem a todo hardware. O que é de um chip fica no pacote de alvo."
-msgstr "Le langage et la bibliothèque standard servent tout le matériel. Ce qui appartient à une puce reste dans le package cible."
-
-#: src/ch30-baixo-nivel.md
 msgid "Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa."
 msgstr "Une attente matérielle a une limite, avec `hardware.wait_until`, et le chien de garde est la dernière défense."
 
@@ -12539,10 +12371,6 @@ msgstr "Un programme informatique ordinaire ne peut pas utiliser `std.hardware`.
 #: src/ch31-heartbeat.md
 msgid "O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. Uma biblioteca útil serve aos dois."
 msgstr "Le pilote du chapitre 29 ne fonctionne que sur le microcontrôleur et les programmes précédents ne fonctionnent que sur l'ordinateur. En pratique, les deux mondes se mélangent. La logique d'un appareil est testée sur l'ordinateur, où tout est plus rapide, puis s'exécute sur la puce. Une bibliothèque utile sert les deux."
-
-#: src/ch31-heartbeat.md
-msgid "Nesta prática você vai escrever o `heartbeat`, um programa que a cada segundo escreve há quanto tempo está ligado. No computador ele escreve na tela. No STM32 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
-msgstr "Dans cet exercice pratique, vous écrirez `heartbeat`, un programme qui écrit chaque seconde depuis combien de temps il est actif. Sur l'ordinateur, il écrit sur l'écran. Dans le STM32 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
 
 #: src/ch31-heartbeat.md
 msgid "Em C isso se faz com o pré-processador, e os blocos `#ifdef` espalhados pelo código têm a fama que merecem. Grizzly não tem pré-processador. A ferramenta é o `if` que você conhece desde o Capítulo 4."
@@ -12583,26 +12411,6 @@ msgstr "Uniquement au départ"
 #: src/ch31-heartbeat.md
 msgid "Crie o pacote e diga para quais alvos ele é feito:"
 msgstr "Créez le package et indiquez pour quelles cibles il est conçu :"
-
-#: src/ch31-heartbeat.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"heartbeat\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[build]\n"
-"targets = [\"host\", \"stm32f100rb\"]\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"heartbeat\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[build]\n"
-"targets = [\"host\", \"stm32f100rb\"]\n"
-"```"
 
 #: src/ch31-heartbeat.md
 msgid "`host` é o computador em que você está. O primeiro alvo da lista é o padrão de `grizzly run` e `grizzly build`, e os outros são escolhidos com `--target`."
@@ -12651,10 +12459,6 @@ msgstr "Sur l’ordinateur, la place est l’écran. Dans `screen.grz` :"
 #: src/ch31-heartbeat.md src/ch32-compilacao.md
 msgid "\"{text}\""
 msgstr "\"{text}\""
-
-#: src/ch31-heartbeat.md
-msgid "No microcontrolador, é a porta serial. Copie `uart.grz` e `board.grz` do Capítulo 29, e faça a `Usart` declarar a interface, com mais um método:"
-msgstr "Dans le microcontrôleur, c'est le port série. Copiez `uart.grz` et `board.grz` du chapitre 29 et faites en sorte que `Usart` déclare l'interface, avec une autre méthode :"
 
 #: src/ch31-heartbeat.md
 msgid "\"\\r\\n\""
@@ -12719,34 +12523,6 @@ msgstr "Essayez d'écrire sur l'écran à l'intérieur de `beat`, qui s'exécute
 #: src/ch31-heartbeat.md
 msgid "\"batida {seconds}\""
 msgstr "\"batida {seconds}\""
-
-#: src/ch31-heartbeat.md
-msgid ""
-"```console\n"
-"$ grizzly check --all-targets\n"
-"host ... ok\n"
-"stm32f100rb ...\n"
-"error[E0305]: `std.io` does not exist for the target `stm32f100rb`\n"
-" --> main.grz:20:9\n"
-"   |\n"
-"20 |         io.println(\"batida {seconds}\");\n"
-"   |         ^^ used here, in code that is kept for this target\n"
-"  note: this target has no operating system\n"
-"  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`\n"
-"```"
-msgstr ""
-"```console\n"
-"$ grizzly check --all-targets\n"
-"host ... ok\n"
-"stm32f100rb ...\n"
-"error[E0305]: `std.io` does not exist for the target `stm32f100rb`\n"
-" --> main.grz:20:9\n"
-"   |\n"
-"20 |         io.println(\"batida {seconds}\");\n"
-"   |         ^^ used here, in code that is kept for this target\n"
-"  note: this target has no operating system\n"
-"  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`\n"
-"```"
 
 #: src/ch31-heartbeat.md
 msgid "O programa para o computador está certo. O do chip não, e a mensagem diz para qual alvo o erro vale. Importar `std.io` não é o problema: um `import` cujos usos ficaram todos de fora é descartado junto. O problema é usar o módulo em código que aquele alvo mantém."
@@ -12975,10 +12751,6 @@ msgstr "16, 32 ou 64"
 #: src/ch32-compilacao.md
 msgid "`target.name`"
 msgstr "`target.name`"
-
-#: src/ch32-compilacao.md
-msgid "O nome do alvo, como `\"stm32f100rb\"`"
-msgstr "Le nom de la cible, tel que `\"stm32f100rb\"`"
 
 #: src/ch32-compilacao.md
 msgid "Um `switch` sobre `target.os` é obrigado a tratar todos os sistemas, como qualquer `switch` sobre um enum. No dia em que a linguagem ganhar um sistema novo, o compilador aponta cada lugar que precisa de uma decisão. Um `#ifdef` esquecido não avisa ninguém."
@@ -13501,38 +13273,6 @@ msgstr "Un fichier projet de bibliothèque"
 #: src/ch33-biblioteca.md
 msgid "Quem encontra a biblioteca precisa saber o que ela é e sob quais condições pode usá-la:"
 msgstr "Celui qui trouve la bibliothèque doit savoir de quoi il s’agit et dans quelles conditions il peut l’utiliser :"
-
-#: src/ch33-biblioteca.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"queue\"\n"
-"version = \"1.0.0\"\n"
-"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
-"license = \"MIT\"\n"
-"repository = \"https://example.com/voce/queue\"\n"
-"\n"
-"[build]\n"
-"targets = [\"host\", \"stm32f100rb\"]\n"
-"\n"
-"[options]\n"
-"stats = false\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"queue\"\n"
-"version = \"1.0.0\"\n"
-"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
-"license = \"MIT\"\n"
-"repository = \"https://example.com/voce/queue\"\n"
-"\n"
-"[build]\n"
-"targets = [\"host\", \"stm32f100rb\"]\n"
-"\n"
-"[options]\n"
-"stats = false\n"
-"```"
 
 #: src/ch33-biblioteca.md
 msgid "A lista de alvos diz onde a biblioteca promete funcionar. Como a fila não usa `std.io` nem alocador, ela serve a um microcontrolador, e `grizzly check --all-targets` confere isso."
@@ -17969,14 +17709,6 @@ msgid "As garantias de Grizzly ficam de fora justamente onde está o trabalho"
 msgstr "Les garanties de Grizzly sont laissées de côté précisément là où l'ouvrage est réalisé"
 
 #: src/ch35-encerramento.md
-msgid "Um chip de 8 bits, com poucos bytes de memória"
-msgstr "Une puce 8 bits, avec quelques octets de mémoire"
-
-#: src/ch35-encerramento.md
-msgid "Os traps e o escalonador ocupam um espaço que ali faz falta"
-msgstr "Les pièges et le détartreur occupent l'espace nécessaire"
-
-#: src/ch35-encerramento.md
 msgid "Estruturas de dados muito livres, como as de um navegador ou de um motor de jogos"
 msgstr "Structures de données très lâches, comme celles d'un navigateur ou d'un moteur de jeu"
 
@@ -18133,40 +17865,6 @@ msgid "Os Capítulos 29 e 31 usaram um pacote de alvo pronto. Para um chip que a
 msgstr "Les chapitres 29 et 31 utilisaient un package cible prêt à l'emploi. Pour une puce qui n’en possède pas déjà une, vous écrivez la vôtre. C'est un package comme les autres, avec une section supplémentaire dans le fichier projet :"
 
 #: src/ch30-baixo-nivel.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"stm32f100rb\"\n"
-"version = \"1.0.0\"\n"
-"\n"
-"[target]\n"
-"arch = \"arm\"\n"
-"cpu = \"cortex-m3\"\n"
-"os = \"none\"\n"
-"pointer_bits = 32\n"
-"c_flags = [\"-mthumb\"]\n"
-"c_sources = [\"start.c\"]\n"
-"link_script = \"memory.ld\"\n"
-"run = \"tools/flash\"\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"stm32f100rb\"\n"
-"version = \"1.0.0\"\n"
-"\n"
-"[target]\n"
-"arch = \"arm\"\n"
-"cpu = \"cortex-m3\"\n"
-"os = \"none\"\n"
-"pointer_bits = 32\n"
-"c_flags = [\"-mthumb\"]\n"
-"c_sources = [\"start.c\"]\n"
-"link_script = \"memory.ld\"\n"
-"run = \"tools/flash\"\n"
-"```"
-
-#: src/ch30-baixo-nivel.md
 msgid "`[target]`"
 msgstr "`[target]`"
 
@@ -18177,10 +17875,6 @@ msgstr "Ce que le compilateur C doit savoir sur le processeur et ce que `std.tar
 #: src/ch30-baixo-nivel.md
 msgid "`start.c`"
 msgstr "`start.c`"
-
-#: src/ch30-baixo-nivel.md
-msgid "A partida: prepara a memória e chama o programa. É C ou assembly, porque roda antes de existir pilha"
-msgstr "Démarrage : prépare la mémoire et appelle le programme. C'est C ou assembly, car il s'exécute avant qu'il y ait une pile"
 
 #: src/ch30-baixo-nivel.md
 msgid "`memory.ld`"
@@ -18201,10 +17895,6 @@ msgstr "`irq.grz`"
 #: src/ch30-baixo-nivel.md
 msgid "A lista das interrupções do chip"
 msgstr "La liste des interruptions de puce"
-
-#: src/ch30-baixo-nivel.md
-msgid "`usart.grz` e os outros"
-msgstr "`usart.grz` et autres"
 
 #: src/ch30-baixo-nivel.md
 msgid "As structs de registradores dos periféricos, como a do Capítulo 29"
@@ -18301,10 +17991,6 @@ msgstr "Tu veux"
 #: src/ch35-encerramento.md
 msgid "O que Grizzly dá"
 msgstr "Ce que Grizzly donne"
-
-#: src/ch35-encerramento.md
-msgid "Programar uma placa por gosto, como um ESP32 ou um Arduino de 32 bits"
-msgstr "Programmez une carte à votre goût, comme un ESP32 ou un Arduino 32 bits"
 
 #: src/ch35-encerramento.md
 msgid "Um comando só para compilar e gravar, a lógica testada no computador antes de ir para a placa, e uma mensagem com arquivo e linha no lugar de uma placa que reinicia sem explicar"
@@ -19065,3 +18751,393 @@ msgstr "**Gardez les anciens tests en cours d'exécution.** Pendant que le modul
 #: src/ap-f-vindo-do-c.md
 msgid "**Use `grizzly check --unsafe` como medida.** O número de `unsafe` de um projeto migrado deve cair a cada módulo, e ficar concentrado nos drivers e na conversa com C."
 msgstr "**Utilisez `grizzly check --unsafe` comme mesure.** Le nombre de `unsafe` dans un projet migré doit diminuer avec chaque module et rester concentré sur les pilotes et la conversation avec C."
+
+#: src/ch29-uart-driver.md
+msgid "O exemplo usa um ESP32-S3, numa placa de desenvolvimento como a ESP32-S3-DevKitC, que é barata e fácil de achar. Ligue o cabo na entrada USB marcada como UART, que leva a porta serial 0 do chip até o computador. Você não precisa ter a placa: sem ela, o comando `grizzly` roda o programa num emulador."
+msgstr "L'exemple utilise un ESP32-S3, sur une carte de développement comme l'ESP32-S3-DevKitC, qui est bon marché et facile à trouver. Connectez le câble à l'entrée USB marquée UART, qui amène le port série 0 de la puce à l'ordinateur. Vous n'avez pas besoin d'avoir la carte : sans elle, la commande `grizzly` exécute le programme dans un émulateur."
+
+#: src/ch29-uart-driver.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"uart-driver\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[build]\n"
+"target = \"esp32s3\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"uart-driver\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[build]\n"
+"target = \"esp32s3\"\n"
+"```"
+
+#: src/ch29-uart-driver.md
+msgid "Para a porta serial 0 do ESP32-S3, que o manual chama de UART0, os registradores começam no endereço `0x6000_0000`. São mais de trinta, e este capítulo usa quatro:"
+msgstr "Pour le port série 0 de l'ESP32-S3, que le manuel appelle UART0, les registres commencent à l'adresse `0x6000_0000`. Il y en a plus de trente, et ce chapitre en utilise quatre :"
+
+#: src/ch29-uart-driver.md
+msgid "FIFO"
+msgstr "FIFO"
+
+#: src/ch29-uart-driver.md
+msgid "Dado. Escrever põe um byte na fila de envio, e ler tira um byte da fila de recepção"
+msgstr "Donné. L'écriture place un octet dans la file d'attente d'envoi et la lecture retire un octet de la file d'attente de réception"
+
+#: src/ch29-uart-driver.md
+msgid "`0x14`"
+msgstr "`0x14`"
+
+#: src/ch29-uart-driver.md
+msgid "CLKDIV"
+msgstr "CLKDIV"
+
+#: src/ch29-uart-driver.md
+msgid "Velocidade, como um divisor do relógio da porta"
+msgstr "Vitesse, comme un diviseur d'horloge de porte"
+
+#: src/ch29-uart-driver.md
+msgid "`0x1C`"
+msgstr "`0x1C`"
+
+#: src/ch29-uart-driver.md
+msgid "STATUS"
+msgstr "STATUT"
+
+#: src/ch29-uart-driver.md
+msgid "Estado. Os bits 0 a 9 dizem quantos bytes recebidos esperam, e os bits 16 a 25 quantos esperam o envio"
+msgstr "État. Les bits 0 à 9 vous indiquent le nombre d'octets reçus à attendre, et les bits 16 à 25 combien d'octets doivent être envoyés."
+
+#: src/ch29-uart-driver.md
+msgid "`0x78`"
+msgstr "`0x78`"
+
+#: src/ch29-uart-driver.md
+msgid "CLK_CONF"
+msgstr "CLK_CONF"
+
+#: src/ch29-uart-driver.md
+msgid "Relógio. Os bits 20 e 21 escolhem de onde ele vem"
+msgstr "Horloge. Les bits 20 et 21 choisissent d'où il vient"
+
+#: src/ch29-uart-driver.md
+msgid "A porta tem duas filas de 128 bytes dentro do chip, uma para cada sentido. O programa conversa com as filas, e o chip cuida de pôr e tirar os bits do fio."
+msgstr "Le port comporte deux rangées de 128 octets à l'intérieur de la puce, une pour chaque direction. Le programme communique avec les files d'attente et la puce se charge d'insérer et de retirer les bits du fil."
+
+#: src/ch29-uart-driver.md
+msgid "`@at` é um **atributo**: uma anotação que começa com `@` e diz ao compilador algo sobre o que vem a seguir. `@at(0x14)` põe o campo a 20 bytes do começo da struct. Você copia os deslocamentos do manual, sem depender da ordem dos campos nem contar os espaços entre eles. O compilador confere o que pode:"
+msgstr "`@at` est un **attribut** : une annotation qui commence par `@` et indique au compilateur quelque chose sur ce qui va suivre. `@at(0x14)` place le champ à 20 octets du début de la structure. Vous copiez les décalages du manuel, sans dépendre de l'ordre des champs ni compter les espaces entre eux. Le compilateur vérifie ce qu'il peut :"
+
+#: src/ch29-uart-driver.md
+msgid "A struct descreve o formato de uma porta serial, e não diz onde ela está. O chip tem três portas iguais em endereços diferentes, e a mesma `Uart` serve para todas."
+msgstr "La structure décrit la forme d'un port série et ne précise pas où il se trouve. La puce possède trois ports identiques à des adresses différentes, et le même `Uart` fonctionne pour chacun d'eux."
+
+#: src/ch29-uart-driver.md
+msgid "Falta ligar a descrição ao endereço. Uma `Uart` não pode ser criada como um valor comum: um registrador não tem valor zerado, e a porta serial não mora numa variável. O que o programa precisa é de uma referência para a `Uart` que já existe dentro do chip."
+msgstr "Reste à lier la description à l'adresse. Un `Uart` ne peut pas être créé comme valeur commune : un registre n'a pas de valeur nulle et le port série ne réside pas dans une variable. Ce dont le programme a besoin, c'est d'une référence au `Uart` qui existe déjà à l'intérieur de la puce."
+
+#: src/ch29-uart-driver.md
+msgid "O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `hardware.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x6000_0000`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**"
+msgstr "Le chapitre 6 promettait que chaque référence pointe vers une valeur qui existe. `hardware.at` est l'endroit où le compilateur ne peut pas remplir la promesse seul : ​​il n'a aucun moyen de savoir ce qui se trouve à l'adresse `0x6000_0000`. Ces informations proviennent du manuel de la puce et vous seul pouvez les vérifier. Le mot `unsafe` est votre signature : **J'ai vérifié et j'en réponds.**"
+
+#: src/ch29-uart-driver.md
+msgid "Esta linha traz mais uma novidade. Até aqui, toda referência era criada com `&` e entregue na hora a uma função. `ref Uart serial` é uma variável local que guarda uma referência. Ela segue as regras de um parâmetro `ref`: enquanto estiver em uso, é o único caminho para alterar o valor."
+msgstr "Cette ligne apporte une autre nouveauté. Jusqu'à présent, chaque référence était créée avec `&` et immédiatement transmise à une fonction. `ref Uart serial` est une variable locale qui contient une référence. Il suit les règles d'un paramètre `ref` : pendant son utilisation, c'est le seul moyen de modifier la valeur."
+
+#: src/ch29-uart-driver.md
+msgid "As posições dos bits têm nome, em constantes, e os grupos de bits são lidos e alterados com os métodos do Capítulo 4, `field` e `with_field`."
+msgstr "Les positions des bits sont nommées, sous forme de constantes, et les groupes de bits sont lus et modifiés à l'aide des méthodes du chapitre 4, `field` et `with_field`."
+
+#: src/ch29-uart-driver.md
+msgid "`init` escolhe o cristal da placa como relógio da porta e grava o divisor que dá a velocidade pedida. A alteração do relógio tem uma forma que você vai ver sempre: ler, mudar os bits que interessam, gravar. Os outros bits do registrador têm outras funções, e precisam continuar como estavam. `write_byte` espera haver lugar na fila de envio, e então escreve o byte no registrador de dados. O `while` de corpo vazio é uma **espera ocupada**: o programa fica perguntando até a resposta mudar. Num computador isso seria desperdício. Aqui, por enquanto, não há mais nada para fazer."
+msgstr "`init` choisit le cristal de la carte comme horloge du port et enregistre le diviseur qui donne la vitesse demandée. Changer l'horloge a une forme que vous verrez toujours : lire, modifier les bits qui comptent, écrire. Les autres bits du registre ont d'autres fonctions et doivent rester tels quels. `write_byte` attend de l'espace dans la file d'attente d'envoi, puis écrit l'octet dans le registre de données. Le `while` avec un corps vide est une **attente occupée** : le programme continue de demander jusqu'à ce que la réponse change. Sur un ordinateur, ce serait du gaspillage. Ici, pour l’instant, il n’y a plus rien à faire."
+
+#: src/ch29-uart-driver.md
+msgid "Falta uma etapa que todo chip moderno exige. Para economizar energia, um periférico só funciona depois que o seu relógio é ligado, e cada pino serve a várias funções, das quais uma precisa ser escolhida. Um módulo `board.grz` cuida disso, com mais dois periféricos:"
+msgstr "Il manque une étape dont chaque puce moderne a besoin. Pour économiser de l'énergie, un périphérique ne fonctionne qu'après la mise sous tension de votre montre et chaque broche remplit plusieurs fonctions, dont une doit être choisie. Un module `board.grz` s'en charge, avec deux périphériques supplémentaires :"
+
+#: src/ch29-uart-driver.md
+msgid "Destes dois periféricos o programa só usa um ou dois registradores de cada, e as structs descrevem só esses. `@at` dispensa declarar os outros."
+msgstr "Parmi ces deux périphériques, le programme n'utilise qu'un ou deux registres de chacun, et les structures ne décrivent que ceux-ci. `@at` pas besoin de déclarer les autres."
+
+#: src/ch29-uart-driver.md
+msgid "`init` liga o relógio da porta serial, e entrega a ela os pinos 43 e 44, que nesta placa são o envio e a recepção. A função de um pino ocupa 3 bits a partir do bit 12 do registrador dele, e o valor 0 vem do manual. O pino de recepção também é marcado como entrada."
+msgstr "`init` active l'horloge du port série et lui donne les broches 43 et 44, qui sur cette carte envoient et reçoivent. La fonction d'une broche occupe 3 bits du bit 12 de son registre, et la valeur 0 vient du manuel. La broche de réception est également marquée comme entrée."
+
+#: src/ch29-uart-driver.md
+msgid "Neste chip, a porta 0 já nasce pronta, porque o programa gravado na fábrica a usa para as mensagens de partida. O módulo faz tudo assim mesmo: o programa não depende do que rodou antes dele, e as outras duas portas do chip pedem exatamente estes passos."
+msgstr "Sur cette puce, le port 0 est prêt à l'emploi, car le programme écrit en usine l'utilise pour les messages de démarrage. Le module fait tout de la même manière : le programme ne dépend pas de ce qui a été exécuté avant lui, et les deux autres ports de la puce nécessitent exactement ces étapes."
+
+#: src/ch29-uart-driver.md
+msgid "O comando mostra no terminal o que sai pela porta serial, venha ela da placa ou do emulador. Uma letra parece pouco, e é o passo mais difícil de qualquer placa nova: relógio, pinos, velocidade e porta precisam estar todos certos para que ela apareça."
+msgstr "La commande affiche dans le terminal ce qui sort via le port série, qu'il provienne de la carte ou de l'émulateur. Une lettre ne semble pas grand-chose, et c'est l'étape la plus difficile sur toute nouvelle carte : l'horloge, les broches, la vitesse et le port doivent tous être corrects pour qu'elle apparaisse."
+
+#: src/ch29-uart-driver.md
+msgid "`read_byte` não espera. Se há um byte na fila de recepção, ela o entrega, e se não há, devolve `none`. A decisão de esperar ou fazer outra coisa fica com quem chama. O registrador de dados tem 32 bits e o byte recebido está nos 8 de baixo, e `u8.wrap` fica com eles."
+msgstr "`read_byte` n'attendez pas. S'il y a un octet dans la file d'attente de réception, il le délivre, et s'il n'y en a pas, il renvoie `none`. La décision d’attendre ou de faire autre chose appartient à l’appelant. Le registre de données a 32 bits et l'octet reçu se trouve dans les 8 derniers, et `u8.wrap` reste avec eux."
+
+#: src/ch29-uart-driver.md
+msgid "O que você digita no terminal entra pela porta serial, o programa lê cada byte e o envia de volta, e é esse eco que aparece na tela."
+msgstr "Ce que vous tapez dans le terminal passe par le port série, le programme lit chaque octet et le renvoie, et c'est cet écho qui apparaît à l'écran."
+
+#: src/ch29-uart-driver.md
+msgid "Troque `TX_COUNT` de 16 para 30. O que o compilador diz? E com 15, o que acontece ao rodar?"
+msgstr "Remplacez `TX_COUNT` de 16 à 30. Que dit le compilateur ? Et avec 15, que se passe-t-il quand il fonctionne ?"
+
+#: src/ch29-uart-driver.md
+msgid "Troque `CLOCK_HZ` para `80_000_000`. O programa compila? O que aparece no terminal, e por quê?"
+msgstr "Remplacez `CLOCK_HZ` par `80_000_000`. Le programme compile-t-il ? Qu'est-ce qui apparaît dans le terminal et pourquoi ?"
+
+#: src/ch29-uart-driver.md
+msgid "Tente criar uma porta serial com `Uart fake = {};`. Que erro aparece? É um que você viu no Capítulo 22."
+msgstr "Essayez de créer un port série avec `Uart fake = {};`. Quelle erreur apparaît ? C'est celui que vous avez vu au chapitre 22."
+
+#: src/ch29-uart-driver.md
+msgid "A UART1 do mesmo chip fica em `0x6001_0000`, e o relógio dela é o bit 5. O que é preciso escrever para usá-la? Quanto do driver você precisou repetir?"
+msgstr "UART1 sur la même puce est à `0x6001_0000` et son horloge est au bit 5. Que dois-je écrire pour l'utiliser ? Quelle partie du pilote avez-vous dû répéter ?"
+
+#: src/ch29-uart-driver.md
+msgid "compilou um programa para um microcontrolador e o rodou na placa ou num emulador;"
+msgstr "compilé un programme pour un microcontrôleur et l'a exécuté sur la carte ou dans un émulateur ;"
+
+#: src/ch30-baixo-nivel.md
+msgid "No Capítulo 29, as posições dos bits eram constantes soltas, usadas com `field` e `with_field`. Funciona, e deixa um engano possível: usar a constante de um registrador em outro. Um registrador de bits pode ser descrito como uma struct:"
+msgstr "Au chapitre 29, les positions des bits étaient des constantes lâches, utilisées avec `field` et `with_field`. Cela fonctionne et laisse une erreur possible : utiliser la constante d'un registre dans un autre. Un registre de bits peut être décrit comme une structure :"
+
+#: src/ch30-baixo-nivel.md
+msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(8, 1)` é um `bool` no bit 8, e `@bits(16, 10) u16 tx_count` são dez bits a partir do bit 16. Os bits não citados ficam em zero. Por isso o registrador do relógio continua um `u32` alterado com `with_field`: os outros bits dele precisam ser mantidos."
+msgstr "`@as(u32)` indique que la structure entière est enregistrée en tant que `u32`. `@bits(start, width)` place un champ dans une plage de bits, avec le même ordre d'arguments que la méthode `field` du chapitre 4 : `@bits(8, 1)` est un `bool` dans le bit 8, et `@bits(16, 10) u16 tx_count` sont dix bits du bit 16. Les bits non cités sont mis à zéro. C'est pourquoi le registre d'horloge reste un `u32` modifié par `with_field` : ses autres bits doivent être conservés."
+
+#: src/ch30-baixo-nivel.md
+msgid "O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica."
+msgstr "Le programme fait écho à chaque octet dans le gestionnaire et `main` inverse une LED pour chaque ligne reçue. La LED est une LED commune, connectée à une broche libre sur la carte, ce que `board.LED_PIN` indique."
+
+#: src/ch30-baixo-nivel.md
+msgid "`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `esp32s3.Irq.Uart0` vem do pacote de alvo, que sabe como aquele chip leva a interrupção até o tratador. Um número de interrupção que o chip não tem não pode ser escrito."
+msgstr "`workers.interrupt` provient de la bibliothèque standard et fonctionne de la même manière sur chaque cible. Ce qui change d’une puce à l’autre, c’est le premier argument. `esp32s3.Irq.Uart0` provient du package cible, qui sait comment cette puce transmet l'interruption au gestionnaire. Un numéro d'interruption que la puce ne possède pas ne peut pas être écrit."
+
+#: src/ch30-baixo-nivel.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"esp32s3\"\n"
+"version = \"1.0.0\"\n"
+"\n"
+"[target]\n"
+"arch = \"xtensa\"\n"
+"cpu = \"esp32s3\"\n"
+"os = \"none\"\n"
+"pointer_bits = 32\n"
+"c_flags = [\"-mlongcalls\"]\n"
+"c_sources = [\"start.c\"]\n"
+"link_script = \"memory.ld\"\n"
+"run = \"tools/flash\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"esp32s3\"\n"
+"version = \"1.0.0\"\n"
+"\n"
+"[target]\n"
+"arch = \"xtensa\"\n"
+"cpu = \"esp32s3\"\n"
+"os = \"none\"\n"
+"pointer_bits = 32\n"
+"c_flags = [\"-mlongcalls\"]\n"
+"c_sources = [\"start.c\"]\n"
+"link_script = \"memory.ld\"\n"
+"run = \"tools/flash\"\n"
+"```"
+
+#: src/ch30-baixo-nivel.md
+msgid "A partida: prepara a memória, desliga os cães de guarda que o chip liga sozinho e chama o programa. É C ou assembly, porque roda antes de existir pilha"
+msgstr "Le début : prépare la mémoire, désactive les chiens de garde que la puce allume toute seule et appelle le programme. C'est C ou assembly, car il s'exécute avant qu'il y ait une pile"
+
+#: src/ch30-baixo-nivel.md
+msgid "`uart.grz` e os outros"
+msgstr "`uart.grz` et autres"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um chip com mais de um processador, como o ESP32-S3, que tem dois, pede uma quarta função: a que acorda os outros processadores. Sem ela, o programa roda num só, e os demais ficam parados. Com ela, as tarefas de um grupo se dividem entre todos, e as regras do Capítulo 26 já valiam para esse caso."
+msgstr "Une puce dotée de plus d'un processeur, comme l'ESP32-S3, qui en possède deux, nécessite une quatrième fonction : celle qui réveille les autres processeurs. Sans cela, le programme ne fonctionne que sur un seul et les autres restent au point mort. Avec lui, les tâches d'un groupe sont réparties entre tous, et les règles du chapitre 26 étaient déjà valables dans ce cas."
+
+#: src/ch30-baixo-nivel.md
+msgid "Chips pequenos"
+msgstr "Petits éclats"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um chip de 8 bits como o do Arduino Uno tem 2 KB de memória de trabalho e 32 KB para o programa. A linguagem é a mesma nele. O que muda é o que o pacote de alvo escolhe, para que as garantias caibam:"
+msgstr "Une puce 8 bits comme l'Arduino Uno dispose de 2 Ko de mémoire de travail et de 32 Ko pour le programme. Le langage y est la même. Ce qui change, c'est ce que choisit le package cible, afin que les garanties correspondent :"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que ocuparia espaço"
+msgstr "Qu'est-ce qui prendrait de la place"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que um alvo pequeno faz"
+msgstr "Ce que fait une petite cible"
+
+#: src/ch30-baixo-nivel.md
+msgid "O texto das mensagens de trap"
+msgstr "Le texte des messages de trap"
+
+#: src/ch30-baixo-nivel.md
+msgid "O trap guarda só um número e a linha. O comando `grizzly` os traduz no computador"
+msgstr "Trap stocke uniquement un numéro et la ligne. La commande `grizzly` les traduit sur l'ordinateur"
+
+#: src/ch30-baixo-nivel.md
+msgid "O escalonador e as pilhas das tarefas"
+msgstr "Le planificateur et les piles de tâches"
+
+#: src/ch30-baixo-nivel.md
+msgid "Só entra no programa o que é usado. Sem tarefas, não há escalonador, e os tratadores de interrupção rodam na pilha da `main`"
+msgstr "Seul ce qui est utilisé entre dans le programme. Sans tâches, il n'y a pas de planificateur et les gestionnaires d'interruptions s'exécutent sur la pile `main`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Constantes e tabelas"
+msgstr "Constantes et tableaux"
+
+#: src/ch30-baixo-nivel.md
+msgid "Ficam na memória de programa, e não na de trabalho"
+msgstr "Ils sont dans la mémoire programme, pas dans la mémoire de travail"
+
+#: src/ch30-baixo-nivel.md
+msgid "Endereços e tamanhos"
+msgstr "Adresses et tailles"
+
+#: src/ch30-baixo-nivel.md
+msgid "`usize` tem 16 bits, e `target.pointer_bits` informa isso"
+msgstr "`usize` est de 16 bits et `target.pointer_bits` le signale"
+
+#: src/ch30-baixo-nivel.md
+msgid "Contas em tipos grandes"
+msgstr "Comptes de grande taille"
+
+#: src/ch30-baixo-nivel.md
+msgid "Nada. Os tipos têm o tamanho no nome, e num chip desses você escolhe `u8` e `u16`"
+msgstr "Rien. Les types ont la taille dans le nom, et sur une puce comme celle-ci, vous choisissez `u8` et `u16`"
+
+#: src/ch30-baixo-nivel.md
+msgid "As conferências de posição e de estouro ficam, como em todo alvo. Na maior parte dos laços o compilador prova que elas não são necessárias e as dispensa, e as que sobram custam uma comparação cada."
+msgstr "Les contrôles de position et d'éclatement restent, comme pour toutes les cibles. Dans la plupart des boucles, le compilateur prouve qu'elles ne sont pas nécessaires et les rejette, et les boucles restantes coûtent chacune une comparaison."
+
+#: src/ch30-baixo-nivel.md
+msgid "Para um chip assim, `forbid` é um bom aliado. Um pacote que proíbe alocador e recursão tem o tamanho da pilha conhecido na compilação, e o comando avisa se ela não cabe na memória do chip."
+msgstr "Pour une puce comme celle-ci, `forbid` est un bon allié. Un package qui interdit l'allocateur et la récursion a la taille de la pile connue lors de la compilation, et la commande avertit si elle ne rentre pas dans la mémoire de la puce."
+
+#: src/ch30-baixo-nivel.md
+msgid "A linguagem e a biblioteca padrão servem a todo hardware. O que é de um chip fica no pacote de alvo, que também ajusta o tamanho das garantias a chips pequenos."
+msgstr "Le langage et la bibliothèque standard servent tout le matériel. Ce qui appartient à une puce reste dans le package cible, ce qui ajuste également la taille des garanties pour les petites puces."
+
+#: src/ch31-heartbeat.md
+msgid "Nesta prática você vai escrever o `heartbeat`, um programa que a cada segundo escreve há quanto tempo está ligado. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
+msgstr "Dans cet exercice pratique, vous écrirez `heartbeat`, un programme qui écrit chaque seconde depuis combien de temps il est actif. Sur l'ordinateur, il écrit sur l'écran. Sur l'ESP32-S3 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
+
+#: src/ch31-heartbeat.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"heartbeat\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"esp32s3\"]\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"heartbeat\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"esp32s3\"]\n"
+"```"
+
+#: src/ch31-heartbeat.md
+msgid "No microcontrolador, é a porta serial. Copie `uart.grz` e `board.grz` do Capítulo 29, e faça a `Uart` declarar a interface, com mais um método:"
+msgstr "Dans le microcontrôleur, c'est le port série. Copiez `uart.grz` et `board.grz` du chapitre 29 et faites en sorte que `Uart` déclare l'interface, avec une autre méthode :"
+
+#: src/ch31-heartbeat.md
+msgid ""
+"```console\n"
+"$ grizzly check --all-targets\n"
+"host ... ok\n"
+"esp32s3 ...\n"
+"error[E0305]: `std.io` does not exist for the target `esp32s3`\n"
+" --> main.grz:20:9\n"
+"   |\n"
+"20 |         io.println(\"batida {seconds}\");\n"
+"   |         ^^ used here, in code that is kept for this target\n"
+"  note: this target has no operating system\n"
+"  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly check --all-targets\n"
+"host ... ok\n"
+"esp32s3 ...\n"
+"error[E0305]: `std.io` does not exist for the target `esp32s3`\n"
+" --> main.grz:20:9\n"
+"   |\n"
+"20 |         io.println(\"batida {seconds}\");\n"
+"   |         ^^ used here, in code that is kept for this target\n"
+"  note: this target has no operating system\n"
+"  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`\n"
+"```"
+
+#: src/ch32-compilacao.md
+msgid "O nome do alvo, como `\"esp32s3\"`"
+msgstr "Le nom de la cible, tel que `\"esp32s3\"`"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"queue\"\n"
+"version = \"1.0.0\"\n"
+"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
+"license = \"MIT\"\n"
+"repository = \"https://example.com/voce/queue\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"esp32s3\"]\n"
+"\n"
+"[options]\n"
+"stats = false\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"queue\"\n"
+"version = \"1.0.0\"\n"
+"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
+"license = \"MIT\"\n"
+"repository = \"https://example.com/voce/queue\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"esp32s3\"]\n"
+"\n"
+"[options]\n"
+"stats = false\n"
+"```"
+
+#: src/ch35-encerramento.md
+msgid "Programar uma placa por gosto, como um ESP32 ou um Arduino"
+msgstr "Programmez une carte à votre goût, comme une ESP32 ou un Arduino"
+
+#: src/ch35-encerramento.md
+msgid "Um chip sem um compilador C completo, como alguns de 8 bits mais antigos"
+msgstr "Une puce sans compilateur C complet, comme certaines anciennes puces 8 bits"
+
+#: src/ch35-encerramento.md
+msgid "C, com o compilador do fabricante"
+msgstr "C, avec le compilateur du constructeur"
+
+#: src/ch35-encerramento.md
+msgid "Grizzly gera C11, e depende de um compilador que o aceite"
+msgstr "Grizzly génère C11 et dépend d'un compilateur qui l'accepte"
