@@ -27,10 +27,11 @@ A linha do trap merece uma observação. Um trap impede o estrago, mas acontece 
 
 ## A anatomia de um teste
 
-Um teste é uma função marcada com o atributo `@test`, sem parâmetros:
+Um teste é uma função marcada com o atributo `@test`, na linha anterior, e sem parâmetros:
 
 ```c
-@test void starts_empty() {
+@test
+void starts_empty() {
     Queue<u8, 4> queue = {};
     assert(queue.len() == 0);
 }
@@ -64,7 +65,8 @@ assert(total == expected, "total de {} itens: {}", items.len(), total);
 Um teste pode ter o tipo `void!E`. Com isso ele usa `try` nas chamadas que não são o assunto do teste, e um erro inesperado vira uma falha, com o nome do erro:
 
 ```c
-@test void!Error keeps_the_order() {
+@test
+void!Error keeps_the_order() {
     Queue<u8, 4> queue = {};
     try queue.push(1);
     try queue.push(2);
@@ -84,7 +86,8 @@ Quando o erro é o assunto do teste, ele é conferido com um padrão:
 
 ```c
 @trap(bounds)
-@test void rejects_a_bad_position() {
+@test
+void rejects_a_bad_position() {
     List<u8, 4> xs = {};
     _ = xs.remove(2);
 }
@@ -113,7 +116,8 @@ Os testes de unidade ficam no fim de `queue.grz`, e os de integração, em `test
 Ficam no próprio módulo, depois do código. Conferem uma função ou um tipo de cada vez, e por estarem dentro do módulo enxergam o que é privado:
 
 ```c
-@test void!Error head_returns_to_zero() {
+@test
+void!Error head_returns_to_zero() {
     Queue<u8, 4> queue = {};
     for (i in 0..4) {
         try queue.push(1);
@@ -132,7 +136,8 @@ Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um pri
 ```c
 import queue: Queue;
 
-@test void!queue.Error works_from_outside() {
+@test
+void!queue.Error works_from_outside() {
     Queue<u32, 8> jobs = {};
     try jobs.push(10);
     assert(jobs.len() == 1);
@@ -154,7 +159,8 @@ Queue<u8, 4>!Error filled(u8 count) {
     return queue;
 }
 
-@test void!Error full_queue_refuses() {
+@test
+void!Error full_queue_refuses() {
     Queue<u8, 4> queue = try filled(4);
     assert(queue.push(9) is err Error.Full);
 }
@@ -172,7 +178,8 @@ struct Case {
     u32 expected;
 }
 
-@test void parses_valid_numbers() {
+@test
+void parses_valid_numbers() {
     Case[4] cases = {
         { .input = "0", .expected = 0 },
         { .input = "7", .expected = 7 },
@@ -195,7 +202,8 @@ Vale fazer uma segunda tabela para as entradas que devem ser recusadas, com o er
 Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. Um teste que recebe um slice de bytes deixa o comando procurar por elas:
 
 ```c
-@test void parse_survives_anything(const u8[] data) {
+@test
+void parse_survives_anything(const u8[] data) {
     _ = config.parse_number(data);
 }
 ```
@@ -220,7 +228,8 @@ Todo código que lê o que vem de fora merece um teste assim: analisadores de te
 O caminho em que a memória acaba é um dos menos testados em qualquer linguagem, porque é difícil de provocar. Aqui é simples, e não exige nada de especial: como o alocador é um argumento, o teste entrega um que tem pouca memória.
 
 ```c
-@test void reports_out_of_memory() {
+@test
+void reports_out_of_memory() {
     u8[16] space = {};
     mem.Arena arena = mem.arena(&space);
 
@@ -245,7 +254,8 @@ Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela l
 ```c
 import std.bench;
 
-@bench void parses_a_number(ref bench.Run run) {
+@bench
+void parses_a_number(ref bench.Run run) {
     str input = "115200";
     while (run.next()) {
         bench.keep(parse_number(input));

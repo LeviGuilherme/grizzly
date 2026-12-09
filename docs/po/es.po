@@ -15823,10 +15823,6 @@ msgid "Apêndice D: atributos"
 msgstr "Apéndice D: atributos"
 
 #: src/ap-d-atributos.md
-msgid "Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos."
-msgstr "Un atributo se escribe antes de una declaración, con `@`, y cambia la forma en que lo trata el compilador. La lista está cerrada: un programa no crea atributos."
-
-#: src/ap-d-atributos.md
 msgid "Onde"
 msgstr "Dónde"
 
@@ -17583,10 +17579,6 @@ msgid "escreveu funções `@test`, no mesmo módulo do código que elas conferem
 msgstr "escribió funciones `@test`, en el mismo módulo que el código que verifican;"
 
 #: src/ch20-testes.md
-msgid "Um teste é uma função marcada com o atributo `@test`, sem parâmetros:"
-msgstr "Una prueba es una función marcada con el atributo `@test`, sin parámetros:"
-
-#: src/ch20-testes.md
 msgid "Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `@bench` no lugar de `@test`:"
 msgstr "Una prueba le dice si la función es correcta. Una **medición** te indica cuánto tiempo lleva y te avisa cuando un cambio lo ha ralentizado. Está escrito como una prueba, con `@bench` en lugar de `@test`:"
 
@@ -17967,3 +17959,11 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/ch20-testes.md
+msgid "Um teste é uma função marcada com o atributo `@test`, na linha anterior, e sem parâmetros:"
+msgstr "Una prueba es una función marcada con el atributo `@test`, en la línea anterior, y sin parámetros:"
+
+#: src/ap-d-atributos.md
+msgid "Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos. O atributo de uma função, de uma struct ou de um enum ocupa a sua própria linha, antes da declaração. O de um campo fica na mesma linha que ele. `grizzly fmt` arruma os dois casos."
+msgstr "Un atributo se escribe antes de una declaración, con `@`, y cambia la forma en que lo trata el compilador. La lista está cerrada: un programa no crea atributos. El atributo de una función, una estructura o un enum ocupa su propia línea, antes de la declaración. El que está en un campo está en la misma línea que él. `grizzly fmt` soluciona ambos casos."

@@ -482,7 +482,8 @@ O defeito mais difícil é o que depende da ordem em que as tarefas se alternam,
 Como o escalonador faz parte da biblioteca, o comando de testes pode controlá-lo:
 
 ```c
-@test void counts_every_reading() {
+@test
+void counts_every_reading() {
     Atomic<u32> total = {};
     task.Group workers = task.group();
     workers.spawn(() => total.set(total.get() + 1));
@@ -500,7 +501,7 @@ test contador.counts_every_reading ... FAILED
 failures:
 
 contador.counts_every_reading
-    assertion failed at contador.grz:7
+    assertion failed at contador.grz:8
     schedule 37 of 1000, seed 4821
 
 $ grizzly test contador --seed 4821

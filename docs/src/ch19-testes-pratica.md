@@ -9,7 +9,8 @@ O que o compilador não sabe, você confere com **testes**: pequenos trechos de 
 Um teste é uma função marcada com o atributo `@test`. Abra `queue.grz` e acrescente no fim do arquivo:
 
 ```c
-@test void starts_empty() {
+@test
+void starts_empty() {
     Queue<u8, 4> queue = {};
     assert(queue.len() == 0);
     assert(queue.pop() is none);
@@ -36,7 +37,8 @@ O teste foi escrito no próprio módulo da fila. É o costume, por dois motivos.
 Agora a propriedade que define uma fila:
 
 ```c
-@test void!Error keeps_the_order() {
+@test
+void!Error keeps_the_order() {
     Queue<u8, 4> queue = {};
     try queue.push(1);
     try queue.push(2);
@@ -57,7 +59,8 @@ A segunda é o padrão `some 1`. Você conhece `is some value`, que dá um nome 
 Um bom teste confere também o caminho em que as coisas dão errado:
 
 ```c
-@test void!Error refuses_when_full() {
+@test
+void!Error refuses_when_full() {
     Queue<u8, 2> queue = {};
     try queue.push(1);
     try queue.push(2);
@@ -75,7 +78,8 @@ Como a capacidade é um parâmetro, o teste usa uma fila de 2 lugares. Testar o 
 A parte delicada de uma fila circular é a volta: o momento em que a posição passa do fim do array e recomeça do zero. Um teste que só enche e esvazia a fila uma vez nunca passa por ali.
 
 ```c
-@test void!Error wraps_around() {
+@test
+void!Error wraps_around() {
     Queue<u8, 3> queue = {};
     for (round in 0..10) {
         try queue.push(1);
@@ -94,7 +98,8 @@ Dez rodadas de dois elementos numa fila de três lugares fazem a posição dar a
 O último teste é para `contains`:
 
 ```c
-@test void!Error finds_only_what_is_inside() {
+@test
+void!Error finds_only_what_is_inside() {
     Queue<u8, 4> queue = {};
     assert(!queue.contains(0));
     try queue.push(7);
@@ -175,7 +180,8 @@ struct Point {
     i16 y;
 }
 
-@test void!Error holds_structs() {
+@test
+void!Error holds_structs() {
     Queue<Point, 2> queue = {};
     Point a = { .x = 1, .y = 2 };
     Point b = { .x = -3, .y = 4 };

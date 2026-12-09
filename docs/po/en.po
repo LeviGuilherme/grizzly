@@ -15823,10 +15823,6 @@ msgid "Apêndice D: atributos"
 msgstr "Appendix D: attributes"
 
 #: src/ap-d-atributos.md
-msgid "Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos."
-msgstr "An attribute is written before a declaration, with `@`, and changes how the compiler treats it. The list is closed: a program does not create attributes."
-
-#: src/ap-d-atributos.md
 msgid "Onde"
 msgstr "Where"
 
@@ -17583,10 +17579,6 @@ msgid "escreveu funções `@test`, no mesmo módulo do código que elas conferem
 msgstr "wrote functions `@test`, in the same module as the code they check;"
 
 #: src/ch20-testes.md
-msgid "Um teste é uma função marcada com o atributo `@test`, sem parâmetros:"
-msgstr "A test is a function marked with the `@test` attribute, without parameters:"
-
-#: src/ch20-testes.md
 msgid "Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `@bench` no lugar de `@test`:"
 msgstr "A test tells you if the function is right. A **measurement** tells you how long it takes, and warns you when a change has slowed it down. It is written as a test, with `@bench` instead of `@test`:"
 
@@ -17967,3 +17959,11 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/ch20-testes.md
+msgid "Um teste é uma função marcada com o atributo `@test`, na linha anterior, e sem parâmetros:"
+msgstr "A test is a function marked with the attribute `@test`, on the previous line, and without parameters:"
+
+#: src/ap-d-atributos.md
+msgid "Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos. O atributo de uma função, de uma struct ou de um enum ocupa a sua própria linha, antes da declaração. O de um campo fica na mesma linha que ele. `grizzly fmt` arruma os dois casos."
+msgstr "An attribute is written before a declaration, with `@`, and changes how the compiler treats it. The list is closed: a program does not create attributes. The attribute of a function, a struct or an enum occupies its own line, before the declaration. The one in a field is on the same line as it. `grizzly fmt` fixes both cases."

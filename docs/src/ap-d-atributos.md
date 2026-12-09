@@ -1,6 +1,6 @@
 # Apêndice D: atributos
 
-Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos.
+Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos. O atributo de uma função, de uma struct ou de um enum ocupa a sua própria linha, antes da declaração. O de um campo fica na mesma linha que ele. `grizzly fmt` arruma os dois casos.
 
 | Atributo | Onde | O que faz | Capítulo |
 | --- | --- | --- | --- |
