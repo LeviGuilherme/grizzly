@@ -4108,7 +4108,7 @@ msgstr "The positions of a slice are checked like those of an array. A range tha
 msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
 msgstr "A function that takes a slice accepts an entire array, a chunk of an array, or another slice. That's why `keep(&best, word)` worked with a `u8[32]`: the array became a slice that covers all its elements."
 
-#: src/ch06-dono-unico.md src/ch16-colecoes.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md
 msgid "`str`"
 msgstr "`str`"
 
@@ -5136,7 +5136,7 @@ msgstr "Enums, `switch` and optional"
 msgid "No Capítulo 9 você usou três ferramentas novas: o `enum`, para um valor que é uma coisa ou outra, o `switch`, para decidir o que fazer com ele, e o opcional `T?`, para um valor que pode não existir. Este capítulo explica cada uma, e mostra que as três se apoiam numa ideia só: um dado só fica ao seu alcance no lugar em que ele com certeza existe."
 msgstr "In Chapter 9 you used three new tools: the `enum`, for a value that is one thing or another, the `switch`, to decide what to do with it, and the optional `T?`, for a value that may not exist. This chapter explains each one, and shows that the three are based on a single idea: a piece of data is only available to you in the place where it certainly exists."
 
-#: src/ch10-enums.md
+#: src/ch10-enums.md src/ch32-compilacao.md
 msgid "Enums"
 msgstr "Enums"
 
@@ -7402,7 +7402,7 @@ msgstr "The two types of text have different roles, and the choice is always the
 msgid "`Text<N>`"
 msgstr "`Text<N>`"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ch32-compilacao.md
 msgid "O que é"
 msgstr "What is it"
 
@@ -11476,7 +11476,7 @@ msgstr "\"{total}\""
 msgid "Um canal"
 msgstr "One channel"
 
-#: src/ch25-sensor-pipeline.md
+#: src/ch25-sensor-pipeline.md src/ch32-compilacao.md
 msgid "\"sala\""
 msgstr "\"sala\""
 
@@ -11492,7 +11492,7 @@ msgstr "`readings.receiver()` is the receiving end, and is an iterator. The `for
 msgid "Mais um sensor"
 msgstr "Another sensor"
 
-#: src/ch25-sensor-pipeline.md
+#: src/ch25-sensor-pipeline.md src/ch32-compilacao.md
 msgid "\"rua\""
 msgstr "\"rua\""
 
@@ -14053,10 +14053,6 @@ msgid "`Critical<T>` protege dados divididos com um tratador."
 msgstr "`Critical<T>` protects data split with a handler."
 
 #: src/ch30-baixo-nivel.md
-msgid "`import c \"arquivo.h\"` lê um cabeçalho C, e as funções dele são `unsafe`. `@export` oferece uma função ao C."
-msgstr "`import c \"arquivo.h\"` reads a C header, and its functions are `unsafe`. `@export` offers a function to C."
-
-#: src/ch30-baixo-nivel.md
 msgid "O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação."
 msgstr "Chapter 31 returns to practice: the same program that runs on the computer and the microcontroller, with the parts that change from one to the other chosen in the compilation."
 
@@ -14352,7 +14348,7 @@ msgstr "Layer"
 msgid "O que tem"
 msgstr "What has"
 
-#: src/ch30-baixo-nivel.md
+#: src/ch30-baixo-nivel.md src/ch32-compilacao.md
 msgid "Vale para"
 msgstr "Valid for"
 
@@ -15119,3 +15115,243 @@ msgstr "There is no preprocessor or macros."
 #: src/ch32-compilacao.md
 msgid "O Capítulo 33 volta à prática pela última vez: você vai transformar a fila do Capítulo 17 numa biblioteca, com documentação, versão e opções, e publicá-la para que outros a usem."
 msgstr "Chapter 33 goes back to practice for the last time: you will turn the Chapter 17 queue into a library, with documentation, version, and options, and publish it for others to use."
+
+#: src/ch30-baixo-nivel.md
+msgid "Descrevendo o que o cabeçalho não diz"
+msgstr "Describing what the header doesn't say"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um cabeçalho C informa os tipos e deixa de fora o que mais importa para a segurança: que um ponteiro e um número formam juntos um buffer, que um ponteiro nunca é nulo, quem deve liberar o que uma função devolve. Essa informação mora no manual da biblioteca, e na cabeça de quem a usa."
+msgstr "A C header informs the types and leaves out what matters most for security: that a pointer and a number together form a buffer, that a pointer is never null, who should release what a function returns. This information lives in the library manual, and in the heads of whoever uses it."
+
+#: src/ch30-baixo-nivel.md
+msgid "Ela pode ser escrita uma vez, num arquivo ao lado do cabeçalho, com o mesmo nome e a terminação `.bind.toml`:"
+msgstr "It can be written once, in a file next to the header, with the same name and the ending `.bind.toml`:"
+
+#: src/ch30-baixo-nivel.md
+msgid ""
+"```toml\n"
+"# crc.bind.toml\n"
+"\n"
+"[crc32_update]\n"
+"data = \"slice(len)\"\n"
+"\n"
+"[crc_open]\n"
+"return = \"owned(crc_close)\"\n"
+"\n"
+"[crc_name]\n"
+"return = \"text, not_null\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"# crc.bind.toml\n"
+"\n"
+"[crc32_update]\n"
+"data = \"slice(len)\"\n"
+"\n"
+"[crc_open]\n"
+"return = \"owned(crc_close)\"\n"
+"\n"
+"[crc_name]\n"
+"return = \"text, not_null\"\n"
+"```"
+
+#: src/ch30-baixo-nivel.md
+msgid "Descrição"
+msgstr "Description"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que afirma"
+msgstr "What does it say"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que a função passa a receber ou devolver"
+msgstr "What the function starts to receive or return"
+
+#: src/ch30-baixo-nivel.md
+msgid "`slice(len)`"
+msgstr "`slice(len)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O ponteiro e o parâmetro `len` formam um buffer"
+msgstr "The pointer and parameter `len` form a buffer"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um slice, no lugar dos dois"
+msgstr "One slice, instead of both"
+
+#: src/ch30-baixo-nivel.md
+msgid "`not_null`"
+msgstr "`not_null`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O ponteiro nunca é nulo"
+msgstr "The pointer is never null"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr<T>`, sem o opcional"
+msgstr "`Ptr<T>`, without the optional"
+
+#: src/ch30-baixo-nivel.md
+msgid "`text`"
+msgstr "`text`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O ponteiro é um texto terminado em zero"
+msgstr "The pointer is zero-terminated text"
+
+#: src/ch30-baixo-nivel.md
+msgid "`owned(f)`"
+msgstr "`owned(f)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Quem recebe o valor precisa entregá-lo a `f`"
+msgstr "Whoever receives the amount needs to deliver it to `f`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um recurso com `Drop`, que chama `f`"
+msgstr "A resource with `Drop`, which calls `f`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Com a descrição, o compilador gera a função segura, e o `import` a entrega pronta:"
+msgstr "With the description, the compiler generates the safe function, and `import` delivers it ready:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Não há `unsafe` na chamada. A afirmação mudou de lugar: cada linha do arquivo de descrição é uma assinatura sua, do mesmo valor de um `unsafe`, e aparece em `grizzly check --unsafe`. A diferença é que ela é feita uma vez por função, e não uma vez por chamada, e quem usa a biblioteca não tem como passar um tamanho errado ou esquecer de liberar."
+msgstr "There is no `unsafe` in the call. The statement has changed place: each line of the description file is your signature, with the same value as a `unsafe`, and appears in `grizzly check --unsafe`. The difference is that it is done once per function, not once per call, and whoever uses the library cannot pass the wrong size or forget to release it."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função sem descrição continua disponível, como função `unsafe`."
+msgstr "A function without description is still available, such as function `unsafe`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Vale saber o limite. A descrição torna segura a fronteira, e não o interior. Um defeito dentro da biblioteca C continua sendo um defeito de C. As conferências de Grizzly dependem de informações que o código C não tem, sobre donos, tamanhos e tempos de vida, e por isso nenhuma ferramenta transforma sozinha uma biblioteca C em código conferido. O que os testes oferecem é rodar o C com os detectores de erro de memória ligados, como no Capítulo 20."
+msgstr "It's worth knowing the limit. The description makes the border, not the interior, safe. A defect within the C library remains a C defect. Grizzly conferences depend on information that the C code does not have, about owners, sizes and lifetimes, and therefore no tool alone transforms a C library into checked code. What the tests offer is to run C with the memory error detectors turned on, as in Chapter 20."
+
+#: src/ch30-baixo-nivel.md
+msgid "`import c \"arquivo.h\"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras. `@export` oferece uma função ao C."
+msgstr "`import c \"arquivo.h\"` reads a C header, and its functions are `unsafe`. A `.bind.toml` file describes what the header doesn't say, and the compiler generates safe functions. `@export` offers a function to C."
+
+#: src/ch32-compilacao.md
+msgid "Olhando para dentro de um tipo"
+msgstr "Looking inside a type"
+
+#: src/ch32-compilacao.md
+msgid "Há um tipo de código que se repete para cada struct do programa: escrevê-la na tela, gravá-la num arquivo, convertê-la para JSON, compará-la campo a campo num teste. O texto muda pouco de uma struct para outra, e precisa ser atualizado a cada campo novo."
+msgstr "There is a type of code that is repeated for each struct in the program: writing it on the screen, writing it to a file, converting it to JSON, comparing it field by field in a test. The text changes little from one struct to another, and needs to be updated with each new field."
+
+#: src/ch32-compilacao.md
+msgid "Num molde, o compilador conhece o tipo `T`, e deixa você percorrer os campos dele:"
+msgstr "In a template, the compiler knows the type `T`, and lets you loop through its fields:"
+
+#: src/ch32-compilacao.md
+msgid "\"{T.name}\""
+msgstr "\"{T.name}\""
+
+#: src/ch32-compilacao.md
+msgid "\"  {field.name} = {}\""
+msgstr "\"  {field.name} = {}\""
+
+#: src/ch32-compilacao.md
+msgid "`T.fields` é a lista dos campos do tipo. Um `for` sobre ela é desenrolado na compilação: para `Reading`, o corpo do laço aparece três vezes no programa, uma para cada campo, com o tipo certo em cada uma. `value.get(field)` é o campo daquele valor, e `value.set(field, x)` o altera. No programa pronto não sobra laço nem lista, só três chamadas a `println`."
+msgstr "`T.fields` is the list of fields of the type. A `for` over it is unrolled at compilation: for `Reading`, the body of the loop appears three times in the program, once for each field, with the right type in each time. `value.get(field)` is the field of that value, and `value.set(field, x)` changes it. In the finished program there are no loops or lists left, just three calls to `println`."
+
+#: src/ch32-compilacao.md
+msgid "`T.name`"
+msgstr "`T.name`"
+
+#: src/ch32-compilacao.md
+msgid "O nome do tipo, como texto"
+msgstr "The type name, as text"
+
+#: src/ch32-compilacao.md
+msgid "Todo tipo"
+msgstr "All kind"
+
+#: src/ch32-compilacao.md
+msgid "`T.kind`"
+msgstr "`T.kind`"
+
+#: src/ch32-compilacao.md
+msgid "O que o tipo é: `Kind.Int`, `Kind.Struct`, `Kind.Enum`, e os demais"
+msgstr "What the type is: `Kind.Int`, `Kind.Struct`, `Kind.Enum`, and the rest"
+
+#: src/ch32-compilacao.md
+msgid "`T.fields`"
+msgstr "`T.fields`"
+
+#: src/ch32-compilacao.md
+msgid "Os campos, cada um com `name` e `kind`"
+msgstr "The fields, each with `name` and `kind`"
+
+#: src/ch32-compilacao.md
+msgid "Structs"
+msgstr "Structures"
+
+#: src/ch32-compilacao.md
+msgid "`T.variants`"
+msgstr "`T.variants`"
+
+#: src/ch32-compilacao.md
+msgid "As variantes, cada uma com `name`"
+msgstr "The variants, each with `name`"
+
+#: src/ch32-compilacao.md
+msgid "`T.size`, `T.align`"
+msgstr "`T.size`, `T.align`"
+
+#: src/ch32-compilacao.md
+msgid "O tamanho e o alinhamento, em bytes"
+msgstr "The size and alignment, in bytes"
+
+#: src/ch32-compilacao.md
+msgid "Com `T.kind` num `switch`, uma função trata números de um jeito, textos de outro, e chama a si mesma para os campos que são structs. É assim que o módulo `std.json` converte qualquer struct sem que você escreva nada por tipo:"
+msgstr "With `T.kind` num `switch`, a function treats numbers one way, texts another, and calls itself for fields that are structs. This is how the `std.json` module converts any struct without you writing anything by type:"
+
+#: src/ch32-compilacao.md
+msgid "Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a função faz com ele, o erro aparece na compilação, e diz qual campo:"
+msgstr "Each usage is checked with the type of truth. If a field is not suitable for what the function does with it, the error appears in the compilation, and says which field:"
+
+#: src/ch32-compilacao.md
+msgid ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:8:5\n"
+"  |\n"
+"8 |     dump(&probe);\n"
+"  |     ^^^^ the field `test` is a `fn(u8) bool`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:8:5\n"
+"  |\n"
+"8 |     dump(&probe);\n"
+"  |     ^^^^ the field `test` is a `fn(u8) bool`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+
+#: src/ch32-compilacao.md
+msgid "Duas regras mantêm a ferramenta sob controle."
+msgstr "Two rules keep the tool in check."
+
+#: src/ch32-compilacao.md
+msgid "**Só se olha, não se cria.** O programa pode percorrer os campos de um tipo, e não pode inventar tipos, campos nem funções. Continua valendo que o código que você lê é o código que existe."
+msgstr "**You only look, you don't create.** The program can cycle through the fields of a type, and cannot invent types, fields or functions. It remains the case that the code you read is the code that exists."
+
+#: src/ch32-compilacao.md
+msgid "**O `pub` é respeitado.** De fora do módulo de um tipo, `T.fields` só traz os campos públicos. Uma struct de campos privados não tem o seu interior exposto por uma função genérica de outro pacote. Se ela quiser ser gravada ou convertida, o módulo dela oferece o método."
+msgstr "**The `pub` is respected.** From outside the module of a type, `T.fields` only brings in the public fields. A struct with private fields does not have its interior exposed by a generic function from another package. If it wants to be recorded or converted, its module offers the method."
+
+#: src/ch32-compilacao.md
+msgid "Macros que escrevem o mesmo código para cada struct"
+msgstr "Macros that write the same code for each struct"
+
+#: src/ch32-compilacao.md
+msgid "Percorrer `T.fields` num molde"
+msgstr "Cycle through `T.fields` in a template"
+
+#: src/ch32-compilacao.md
+msgid "Num molde, `T.fields` e `T.variants` permitem percorrer um tipo na compilação. Só se olha, e o `pub` é respeitado."
+msgstr "In a template, `T.fields` and `T.variants` allow you to traverse a type in compilation. You just look, and `pub` is respected."

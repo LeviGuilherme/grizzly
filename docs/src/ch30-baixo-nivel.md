@@ -373,6 +373,48 @@ Os arquivos C do projeto são listados no `grizzly.toml`, e compilados junto:
 c_sources = ["vendor/crc.c"]
 ```
 
+### Descrevendo o que o cabeçalho não diz
+
+Um cabeçalho C informa os tipos e deixa de fora o que mais importa para a segurança: que um ponteiro e um número formam juntos um buffer, que um ponteiro nunca é nulo, quem deve liberar o que uma função devolve. Essa informação mora no manual da biblioteca, e na cabeça de quem a usa.
+
+Ela pode ser escrita uma vez, num arquivo ao lado do cabeçalho, com o mesmo nome e a terminação `.bind.toml`:
+
+```toml
+# crc.bind.toml
+
+[crc32_update]
+data = "slice(len)"
+
+[crc_open]
+return = "owned(crc_close)"
+
+[crc_name]
+return = "text, not_null"
+```
+
+| Descrição | O que afirma | O que a função passa a receber ou devolver |
+| --- | --- | --- |
+| `slice(len)` | O ponteiro e o parâmetro `len` formam um buffer | Um slice, no lugar dos dois |
+| `not_null` | O ponteiro nunca é nulo | `Ptr<T>`, sem o opcional |
+| `text` | O ponteiro é um texto terminado em zero | `str` |
+| `owned(f)` | Quem recebe o valor precisa entregá-lo a `f` | Um recurso com `Drop`, que chama `f` |
+
+Com a descrição, o compilador gera a função segura, e o `import` a entrega pronta:
+
+```c
+import c "crc.h" as crc: crc32_update;
+
+pub u32 checksum(const u8[] data) {
+    return crc32_update(0, data);
+}
+```
+
+Não há `unsafe` na chamada. A afirmação mudou de lugar: cada linha do arquivo de descrição é uma assinatura sua, do mesmo valor de um `unsafe`, e aparece em `grizzly check --unsafe`. A diferença é que ela é feita uma vez por função, e não uma vez por chamada, e quem usa a biblioteca não tem como passar um tamanho errado ou esquecer de liberar.
+
+Uma função sem descrição continua disponível, como função `unsafe`.
+
+Vale saber o limite. A descrição torna segura a fronteira, e não o interior. Um defeito dentro da biblioteca C continua sendo um defeito de C. As conferências de Grizzly dependem de informações que o código C não tem, sobre donos, tamanhos e tempos de vida, e por isso nenhuma ferramenta transforma sozinha uma biblioteca C em código conferido. O que os testes oferecem é rodar o C com os detectores de erro de memória ligados, como no Capítulo 20.
+
 ### Sendo chamado por C
 
 O caminho contrário usa um atributo. `@export` dá a uma função o nome que o C vai enxergar:
@@ -398,6 +440,6 @@ Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slic
 - Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar.
 - `Critical<T>` protege dados divididos com um tratador.
 - Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa.
-- `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. `@export` oferece uma função ao C.
+- `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras. `@export` oferece uma função ao C.
 
 O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação.

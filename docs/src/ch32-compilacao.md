@@ -248,6 +248,89 @@ pub usize per_block<T>() {
 
 As condições disponíveis são as constantes do tipo, `T.size` e `T.align`, e `T is Interface`, que diz se o tipo declara uma interface, como em `if (T is Copy)`. Cada cópia do molde fica só com o lado que vale para o seu tipo.
 
+## Olhando para dentro de um tipo
+
+Há um tipo de código que se repete para cada struct do programa: escrevê-la na tela, gravá-la num arquivo, convertê-la para JSON, compará-la campo a campo num teste. O texto muda pouco de uma struct para outra, e precisa ser atualizado a cada campo novo.
+
+Num molde, o compilador conhece o tipo `T`, e deixa você percorrer os campos dele:
+
+```c
+import std.io;
+
+struct Reading {
+    str place;
+    i32 value;
+    bool valid;
+}
+
+void dump<T>(const ref T value) {
+    io.println("{T.name}");
+    for (field in T.fields) {
+        io.println("  {field.name} = {}", value.get(field));
+    }
+}
+
+void main() {
+    Reading reading = { .place = "sala", .value = 21, .valid = true };
+    dump(&reading);
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+Reading
+  place = sala
+  value = 21
+  valid = true
+```
+
+`T.fields` é a lista dos campos do tipo. Um `for` sobre ela é desenrolado na compilação: para `Reading`, o corpo do laço aparece três vezes no programa, uma para cada campo, com o tipo certo em cada uma. `value.get(field)` é o campo daquele valor, e `value.set(field, x)` o altera. No programa pronto não sobra laço nem lista, só três chamadas a `println`.
+
+| Constante | O que é | Vale para |
+| --- | --- | --- |
+| `T.name` | O nome do tipo, como texto | Todo tipo |
+| `T.kind` | O que o tipo é: `Kind.Int`, `Kind.Struct`, `Kind.Enum`, e os demais | Todo tipo |
+| `T.fields` | Os campos, cada um com `name` e `kind` | Structs |
+| `T.variants` | As variantes, cada uma com `name` | Enums |
+| `T.size`, `T.align` | O tamanho e o alinhamento, em bytes | Todo tipo |
+
+Com `T.kind` num `switch`, uma função trata números de um jeito, textos de outro, e chama a si mesma para os campos que são structs. É assim que o módulo `std.json` converte qualquer struct sem que você escreva nada por tipo:
+
+```c
+    try json.write(&out, reading);
+```
+
+Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a função faz com ele, o erro aparece na compilação, e diz qual campo:
+
+**Não compila**
+
+```c
+struct Probe {
+    str place;
+    fn(u8) bool test;
+}
+
+void main() {
+    Probe probe = { .place = "rua", .test = b => b > 0 };
+    dump(&probe);
+}
+```
+
+```console
+error[E0702]: `dump` cannot be used with `Probe`
+ --> exemplo.grz:8:5
+  |
+8 |     dump(&probe);
+  |     ^^^^ the field `test` is a `fn(u8) bool`, which cannot be written with `{}`
+  note: required by `io.println("  {field.name} = {}", value.get(field))` in `dump`
+```
+
+Duas regras mantêm a ferramenta sob controle.
+
+**Só se olha, não se cria.** O programa pode percorrer os campos de um tipo, e não pode inventar tipos, campos nem funções. Continua valendo que o código que você lê é o código que existe.
+
+**O `pub` é respeitado.** De fora do módulo de um tipo, `T.fields` só traz os campos públicos. Uma struct de campos privados não tem o seu interior exposto por uma função genérica de outro pacote. Se ela quiser ser gravada ou convertida, o módulo dela oferece o método.
+
 ## Mantendo as condições sob controle
 
 O `if` constante resolve o problema técnico do `#ifdef`, e o problema de legibilidade continua sendo seu. Um programa com condições de alvo em cem lugares é difícil de ler em qualquer linguagem.
@@ -265,6 +348,7 @@ O `if` constante resolve o problema técnico do `#ifdef`, e o problema de legibi
 | Macros com parâmetros | Funções e moldes |
 | Tabelas geradas por scripts | Funções que rodam na compilação |
 | `static_assert` | `assert` fora das funções |
+| Macros que escrevem o mesmo código para cada struct | Percorrer `T.fields` num molde |
 | Macros que criam código novo | Não há |
 
 A última linha é uma escolha. Macros que geram código são poderosas, e cobram um preço: o que você lê deixa de ser o que é compilado, as mensagens de erro apontam para código que ninguém escreveu, e as ferramentas param de entender o programa. Em Grizzly, o código que você lê é o código que existe.
@@ -277,6 +361,7 @@ A última linha é uma escolha. Macros que geram código são poderosas, e cobra
 - Um `if` com condição constante fica com um lado só. As condições vêm de `std.target`, de `std.build`, das opções do pacote e, num molde, do tipo.
 - Nenhum modo de compilação desliga conferências.
 - As opções de um pacote são declaradas no `grizzly.toml`, têm tipo, e são lidas pelo módulo `options`.
+- Num molde, `T.fields` e `T.variants` permitem percorrer um tipo na compilação. Só se olha, e o `pub` é respeitado.
 - Não há pré-processador nem macros.
 
 O Capítulo 33 volta à prática pela última vez: você vai transformar a fila do Capítulo 17 numa biblioteca, com documentação, versão e opções, e publicá-la para que outros a usem.
