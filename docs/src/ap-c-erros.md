@@ -35,6 +35,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0212` | Um `{}` para um tipo sem valor zero | 22 |
 | `E0213` | Um caso de `select` sem o `else` do canal fechado | 25 |
 | `E0214` | Um valor que não cumpre um contrato ou uma faixa | 12 |
+| `E0215` | Uma closure que carrega mais do que o seu `Closure<F, N>` guarda | 22 |
 
 ### E03: módulos e visibilidade
 

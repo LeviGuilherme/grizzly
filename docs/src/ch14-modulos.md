@@ -325,6 +325,15 @@ De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes 
 
 Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código.
 
+Um repositório pode sair do ar, e um programa não deveria deixar de compilar por isso. Há duas proteções. `grizzly vendor` copia o código das dependências para a pasta `vendor` do projeto, e dali em diante a compilação não precisa da rede. E um espelho, declarado no arquivo de projeto, é um segundo lugar de onde baixar:
+
+```toml
+[mirror]
+url = "https://mirror.example.com"
+```
+
+O conteúdo vindo de um espelho é conferido contra o `grizzly.lock`, e por isso um espelho não precisa ser de confiança.
+
 O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la. O Capítulo 34 percorre o comando `grizzly` inteiro, com todos os subcomandos e as opções de cada um.
 
 ## A biblioteca padrão

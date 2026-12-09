@@ -4,7 +4,7 @@ No Capítulo 23 você declarou um pool, guardou tarefas nele e chegou a elas por
 
 ## Pools
 
-Um **pool** é um conjunto de valores do mesmo tipo, com capacidade fixa, em que cada valor tem um lugar que não muda. Ele é declarado fora das funções:
+Um **pool** é um conjunto de valores do mesmo tipo, em que cada valor tem um lugar que não muda. A forma mais comum tem capacidade fixa e é declarada fora das funções:
 
 ```c
 pool Tasks : Task[16];
@@ -32,7 +32,53 @@ Essa é a garantia central. Um `Tasks.Id` só pode ter saído de `Tasks`, porque
 
 A consequência prática é agradável: as funções não recebem o pool como parâmetro. Quem tem um `Tasks.Id` já sabe onde procurar.
 
-A escolha tem um preço, e convém conhecê-lo. Um pool existe uma vez no programa. Não dá para criar um pool por conexão, nem guardar um pool dentro de outro tipo. Quando cada conexão precisa dos seus próprios valores ligados, eles vão todos para o mesmo pool, e cada conexão guarda os handles dos seus.
+Um pool declarado assim existe uma vez no programa e tem um tamanho escolhido na compilação. Isso serve à maior parte dos programas, e a todos os de microcontrolador. As duas seções seguintes tratam dos casos em que não serve: quando não há um limite razoável, e quando cada valor de um tipo precisa do seu próprio pool.
+
+### Pools que crescem
+
+A árvore de um documento, o grafo lido de um arquivo, os nós que um compilador cria: nesses casos o tamanho só se conhece com o programa rodando. Um pool sem número entre os colchetes cresce conforme a necessidade, e diz de onde vem a memória:
+
+```c
+pool Nodes : Node[] in mem.heap;
+```
+
+Tudo o mais é igual: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. O `add` só falha quando a memória acaba.
+
+Aqui aparece uma vantagem dos handles sobre os ponteiros. Quando o pool cresce, os valores mudam de lugar na memória, e os handles continuam valendo, porque guardam a casa e não o endereço. Em C e em C++, crescer um vetor invalida todo ponteiro para dentro dele, e esse é um defeito clássico. Uma referência obtida com `Nodes[id]` não sobrevive a um `add`, e isso o compilador já recusa, pela regra do Capítulo 6.
+
+Num pool que cresce, o handle continua com oito bytes, divididos de outro modo: 32 bits para a casa e 32 para a ocupação. Cabem mais de quatro bilhões de valores.
+
+O alocador de um pool de módulo precisa durar o programa inteiro, e por isso é o `mem.heap`. Num alvo sem sistema operacional, só os pools de capacidade fixa existem.
+
+### Um pool por valor
+
+Às vezes um pool só não basta. Um editor com vários documentos abertos quer liberar os nós de um documento de uma vez, quando ele fecha. Um servidor quer que cada conexão tenha os seus dados, para que duas tarefas não disputem o mesmo pool. Nesses casos, o pool é declarado dentro de uma struct:
+
+```c
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    Nodes.Id? root;
+
+    void!Nodes.Error add_child(ref Document doc, Nodes.Id parent, Node child) {
+        Nodes.Id id = try doc.Nodes.add(child);
+        doc.Nodes[parent].last_child = id;
+    }
+}
+```
+
+Cada `Document` tem o seu pool, que nasce e acaba com ele. O acesso passa pelo valor, `doc.Nodes[id]`, e as funções que mexem nos nós recebem o documento. Fora da struct, o tipo do handle se escreve `Document.Nodes.Id`.
+
+A garantia dos handles muda de natureza, e convém saber como. Dois documentos têm handles do mesmo tipo, e o compilador não distingue um do outro. Por isso o handle de um pool de struct carrega também o número do pool de onde saiu, e ocupa dezesseis bytes. Usar num documento o handle de outro é um trap `handle`: o engano não passa, mas é pego ao rodar, e não na compilação.
+
+| | Pool de módulo | Pool de struct |
+| --- | --- | --- |
+| Quantos existem | Um | Um por valor da struct |
+| Quem recebe o pool | Ninguém, o nome basta | As funções recebem o valor |
+| Handle de outro pool | Erro de compilação | Trap `handle` |
+| Tamanho do handle | 8 bytes | 16 bytes |
+| Entre tarefas | Uma tarefa altera por vez | Cada tarefa pode ser dona do seu |
+
+Uma struct com um pool não é copiada, só movida, como as que têm `Drop`. Comece pelo pool de módulo, que é mais simples e pega mais na compilação, e passe para o de struct quando precisar de vários.
 
 ## Handles
 
@@ -366,6 +412,8 @@ Os números de ocupação começam em 1, e é por isso que um handle zerado nunc
 ## Resumo
 
 - `pool Nome : Tipo[N];` declara um pool, que existe uma vez no programa, com capacidade fixa e memória reservada na compilação.
+- `pool Nome : Tipo[] in mem.heap;` declara um pool que cresce. Os handles continuam valendo quando ele cresce.
+- Um pool declarado dentro de uma struct existe uma vez por valor. O handle de outro valor é um trap `handle`.
 - O handle `Nome.Id` pertence ao pool. Ele não aceita contas, não tem valor zerado e não serve em outro pool.
 - Um handle tem a casa e o número da ocupação. Um handle vencido é o trap `handle`, e `has` confere antes.
 - A conferência é uma comparação, dispensada quando o pool nunca perde valores ou quando o handle vem do iterador.

@@ -151,6 +151,12 @@ $ grizzly fmt hello-world.grz
 
 Abra o arquivo de novo e ele estará como no começo do capítulo. Existe um único estilo, e ele não tem opções. Todo código Grizzly que você encontrar vai ter a mesma aparência, e ninguém precisa discutir onde vai a chave.
 
+### No editor
+
+O comando também conversa com o seu editor. `grizzly lsp` é um servidor de linguagem, o protocolo que os editores atuais usam para entender um programa. Você não o roda à mão: a extensão de Grizzly do editor o inicia.
+
+Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável e renomeia um item em todos os arquivos. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam.
+
 ## Os arquivos `.grz`
 
 Para terminar, três regras sobre os arquivos em que você escreve.

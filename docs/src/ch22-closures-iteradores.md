@@ -172,6 +172,59 @@ struct Adder {
 
 Uma closure que não captura nada é uma função comum. Ela não se refere a nada, e não tem restrição nenhuma: pode ser devolvida e guardada numa tabela constante.
 
+### Closures que são guardadas
+
+Há casos em que escrever uma struct para cada comportamento pesa: a ação de um botão, o que fazer quando um temporizador vence, uma tabela de comandos montada com o programa rodando. Para eles existe a closure que leva os seus dados consigo.
+
+Uma lista entre colchetes, antes dos parâmetros, diz o que a closure **copia** para dentro de si:
+
+```c
+import std.closure: Closure;
+
+Closure<u32 fn(u32), 4> adder(u32 n) {
+    return [n] x => x + n;
+}
+
+void main() {
+    Closure<u32 fn(u32), 4> add5 = adder(5);
+    io.println("{}", add5(10));
+}
+```
+
+Este programa escreve 15. A closure não se refere mais ao `n` da função, que acabou. Ela tem a sua cópia.
+
+O tipo `Closure<F, N>` vem da biblioteca, e segue a ideia do `Text<N>` e da `List<T, N>`: guarda uma função do tipo `F` e até `N` bytes de dados copiados, dentro do próprio valor. Nada é alocado. O valor pode ser devolvido, guardado num campo, posto numa lista ou num pool, e é aceito onde se espera um `F`.
+
+O que não cabe é recusado na compilação:
+
+**Não compila**
+
+```c
+import std.closure: Closure;
+
+Closure<u32 fn(u32), 4> scaler(u32 a, u32 b) {
+    return [a, b] x => x * a + b;
+}
+```
+
+```console
+error[E0215]: this closure carries 8 bytes, and a `Closure<u32 fn(u32), 4>` holds 4
+ --> exemplo.grz:4:12
+  |
+4 |     return [a, b] x => x * a + b;
+  |            ^^^^^^^^^^^^^^^^^^^^^ `a` and `b` are 4 bytes each
+  help: use a `Closure<u32 fn(u32), 8>` or larger
+```
+
+As regras de sempre continuam valendo. O que vai nos colchetes é copiado, ou movido quando o tipo não é copiável. Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool.
+
+| | Closure comum | Com colchetes |
+| --- | --- | --- |
+| Captura | Empresta as variáveis | Copia as que estão nos colchetes |
+| Vive | Até o fim do bloco | Enquanto o valor existir |
+| Tipo | `F` | `Closure<F, N>` |
+| Serve para | Entregar a uma função que a usa e retorna | Guardar e chamar mais tarde |
+
 ### `fn` como tipo e como exigência
 
 Um parâmetro do tipo `bool fn(u8)` recebe dois endereços: o do código e o das variáveis capturadas. A chamada passa por esse endereço, como um ponteiro para função em C. Há uma versão só da função que recebe, e cada chamada à closure custa um salto indireto.
@@ -400,6 +453,7 @@ Não há alocação, nem tabela de funções, nem chamada indireta. É por isso 
 
 ## Resumo
 
+- Uma closure com colchetes, como `[n] x => x + n`, copia o que captura e pode ser guardada num `Closure<F, N>`.
 - `bool fn(u8)` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo.
 - Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos vêm do `fn` esperado no lugar.
 - Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências. A que captura para escrita não é copiada.

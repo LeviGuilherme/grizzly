@@ -314,6 +314,32 @@ A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a 
 
 A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo.
 
+## Contas em vetores
+
+Os processadores atuais fazem a mesma conta sobre vários números de uma vez. Em C isso se alcança com funções próprias de cada processador, e o código deixa de servir aos outros. O módulo `std.vector` oferece a ideia de forma portátil:
+
+```c
+import std.vector: Vector;
+
+f32 dot(const f32[] a, const f32[] b) where a.len() == b.len() {
+    Vector<f32, 8> total = {};
+    usize i = 0;
+    while (i + 8 <= a.len()) {
+        total += Vector<f32, 8>.load(a[i..i + 8]) * Vector<f32, 8>.load(b[i..i + 8]);
+        i += 8;
+    }
+    f32 sum = total.sum();
+    for (k in i..a.len()) {
+        sum += a[k] * b[k];
+    }
+    return sum;
+}
+```
+
+Um `Vector<T, N>` são `N` números do tipo `T`, e as contas entre dois vetores são feitas posição a posição. Num processador com instruções de vetor, cada conta é uma instrução. Num que não as tem, é um laço comum. O resultado é o mesmo nos dois.
+
+As conferências continuam valendo dentro dos vetores, e `wrap` e `sat` servem a eles como servem aos números.
+
 ## Pacotes com restrições
 
 Um programa que controla um freio ou um marca-passo segue regras mais duras do que as da linguagem. As normas dessas áreas proíbem, por exemplo, a recursão e a memória pedida com o programa rodando. Em C, essas regras são conferidas por ferramentas à parte.
@@ -340,6 +366,8 @@ A última é a mais forte. Com ela, o pacote só compila se a lista de `grizzly 
 Usar o que foi proibido é o erro `E0905`, e a mensagem diz qual restrição do arquivo de projeto foi quebrada.
 
 As restrições valem para o código do pacote. `grizzly doc` mostra as que cada dependência declarou, e você escolhe as suas com esse dado.
+
+Esses setores têm mais uma exigência: o compilador precisa ser certificado, e os certificados são compiladores C. É o que costuma manter linguagens novas fora deles. Grizzly entra pelo caminho que já existe. O C que ele gera é legível, segue um conjunto fixo e pequeno de construções, e pode ser compilado pelo compilador C certificado que a empresa já usa, escolhido com a variável `CC`.
 
 ## Convivendo com C
 
@@ -467,6 +495,7 @@ Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slic
 - Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar.
 - `Critical<T>` protege dados divididos com um tratador.
 - Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa.
+- `std.vector` faz a mesma conta sobre vários números de uma vez, de forma portátil.
 - `forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, `panic` ou qualquer trap, e o compilador confere.
 - `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras. `@export` oferece uma função ao C.
 

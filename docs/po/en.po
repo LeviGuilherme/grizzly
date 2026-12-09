@@ -980,7 +980,7 @@ msgstr "One step from the rule"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Create the file `hailstone.grz` in your practices folder and start with a single rule step:"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md src/ch18-generics.md src/ch23-task-graph.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md src/ch18-generics.md src/ch22-closures-iteradores.md src/ch23-task-graph.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -4994,7 +4994,7 @@ msgstr "The standard library"
 msgid "A biblioteca padrão é um pacote como os outros, com o nome `std`, que acompanha a linguagem e não precisa ser declarado. Você já usou três módulos dela:"
 msgstr "The standard library is a package like the others, named `std`, which comes with the language and does not need to be declared. You have already used three of its modules:"
 
-#: src/ch14-modulos.md src/ch16-colecoes.md src/ch31-heartbeat.md
+#: src/ch14-modulos.md src/ch16-colecoes.md src/ch26-concorrencia.md src/ch31-heartbeat.md
 msgid "Módulo"
 msgstr "Module"
 
@@ -9145,10 +9145,6 @@ msgid "Pools"
 msgstr "Pools"
 
 #: src/ch24-pools.md
-msgid "Um **pool** é um conjunto de valores do mesmo tipo, com capacidade fixa, em que cada valor tem um lugar que não muda. Ele é declarado fora das funções:"
-msgstr "A **pool** is a set of values ​​of the same type, with fixed capacity, where each value has a place that does not change. It is declared outside of functions:"
-
-#: src/ch24-pools.md
 msgid "A declaração cria três coisas de uma vez: o pool `Tasks`, o tipo de handle `Tasks.Id` e o tipo de erro `Tasks.Error`. O pool existe uma vez só, do começo ao fim do programa, e começa vazio. A memória dele é reservada na compilação, fora da pilha, e nunca é pedida a um alocador."
 msgstr "The declaration creates three things at once: the pool `Tasks`, the handle `Tasks.Id` type, and the `Tasks.Error` error type. pool exists only once, from the beginning to the end of the program, and starts empty. Its memory is reserved at compilation, outside the stack, and is never requested from an allocator."
 
@@ -9588,7 +9584,7 @@ msgstr "Nothing happens"
 msgid "O `drop` roda"
 msgstr "`drop` runs"
 
-#: src/ch24-pools.md
+#: src/ch22-closures-iteradores.md src/ch24-pools.md
 msgid "Serve para"
 msgstr "Serves for"
 
@@ -12209,10 +12205,6 @@ msgid "Pegar uma trava que ficou marcada pela falha de outra tarefa, como você 
 msgstr "Pick up a lock that was marked by the failure of another task, as you will see in Chapter 26"
 
 #: src/ch24-pools.md
-msgid "A escolha tem um preço, e convém conhecê-lo. Um pool existe uma vez no programa. Não dá para criar um pool por conexão, nem guardar um pool dentro de outro tipo. Quando cada conexão precisa dos seus próprios valores ligados, eles vão todos para o mesmo pool, e cada conexão guarda os handles dos seus."
-msgstr "Choice has a price, and it is worth knowing it. A pool exists once in the program. You cannot create a pool per connection, nor store a pool inside another type. When each connection needs its own linked values, they all go to the same pool, and each connection stores the handles of its own."
-
-#: src/ch24-pools.md
 msgid "Um handle é um valor pequeno, de oito bytes, que se copia como um número. Por dentro ele tem duas partes:"
 msgstr "A handle is a small, eight-byte value that is copied as a number. Inside it has two parts:"
 
@@ -13961,10 +13953,6 @@ msgid "33"
 msgstr "33"
 
 #: src/ch34-comando.md
-msgid "`add`, `remove`, `update`"
-msgstr "`add`, `remove`, `update`"
-
-#: src/ch34-comando.md
 msgid "Cuidam das dependências"
 msgstr "Take care of dependencies"
 
@@ -14189,10 +14177,6 @@ msgid "Abre o resultado no navegador"
 msgstr "Open the result in the browser"
 
 #: src/ch34-comando.md
-msgid "`grizzly add`, `remove` e `update`"
-msgstr "`grizzly add`, `remove` and `update`"
-
-#: src/ch34-comando.md
 msgid ""
 "```console\n"
 "$ grizzly add queue --git https://example.com/voce/queue.git\n"
@@ -14207,10 +14191,6 @@ msgstr ""
 "$ grizzly remove ansi\n"
 "$ grizzly update\n"
 "```"
-
-#: src/ch34-comando.md
-msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas."
-msgstr "`add` and `remove` edit section `[dependencies]` of the project file. `update` looks for newer versions within what the project file supports, and rewrites `grizzly.lock`. Without `update`, versions never change on their own."
 
 #: src/ch34-comando.md
 msgid "`grizzly publish`"
@@ -14801,10 +14781,6 @@ msgstr "Declare what a type needs to offer"
 #: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "18"
 msgstr "18"
-
-#: src/ap-a-palavras.md
-msgid "Declarar um pool"
-msgstr "Declare a pool"
 
 #: src/ap-a-palavras.md src/ap-c-erros.md
 msgid "24"
@@ -16913,3 +16889,383 @@ msgstr "In a test"
 #: src/ap-d-atributos.md
 msgid "O teste passa se parar com aquele trap"
 msgstr "The test passes if it stops with that trap"
+
+#: src/ch02-primeiros-passos.md
+msgid "No editor"
+msgstr "In the editor"
+
+#: src/ch02-primeiros-passos.md
+msgid "O comando também conversa com o seu editor. `grizzly lsp` é um servidor de linguagem, o protocolo que os editores atuais usam para entender um programa. Você não o roda à mão: a extensão de Grizzly do editor o inicia."
+msgstr "The command also talks to your editor. `grizzly lsp` is a language server, the protocol that current editors use to understand a program. You don't run it by hand: the Grizzly editor extension starts it."
+
+#: src/ch02-primeiros-passos.md
+msgid "Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável e renomeia um item em todos os arquivos. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam."
+msgstr "With it, the editor shows errors as you type, with the same compilation messages, completes names, leads to the definition of a function, shows the type of a variable and renames an item in all files. Since the server is the compiler itself, the editor and the compilation never disagree."
+
+#: src/ch14-modulos.md
+msgid "Um repositório pode sair do ar, e um programa não deveria deixar de compilar por isso. Há duas proteções. `grizzly vendor` copia o código das dependências para a pasta `vendor` do projeto, e dali em diante a compilação não precisa da rede. E um espelho, declarado no arquivo de projeto, é um segundo lugar de onde baixar:"
+msgstr "A repository can go offline, and a program should not stop compiling because of this. There are two protections. `grizzly vendor` copies the dependencies code to the project's `vendor` folder, and from then on the compilation does not need the network. And a mirror, declared in the project file, is a second place to download from:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[mirror]\n"
+"url = \"https://mirror.example.com\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[mirror]\n"
+"url = \"https://mirror.example.com\"\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "O conteúdo vindo de um espelho é conferido contra o `grizzly.lock`, e por isso um espelho não precisa ser de confiança."
+msgstr "Content coming from a mirror is checked against `grizzly.lock`, and therefore a mirror does not need to be trusted."
+
+#: src/ch22-closures-iteradores.md
+msgid "Closures que são guardadas"
+msgstr "Closures that are saved"
+
+#: src/ch22-closures-iteradores.md
+msgid "Há casos em que escrever uma struct para cada comportamento pesa: a ação de um botão, o que fazer quando um temporizador vence, uma tabela de comandos montada com o programa rodando. Para eles existe a closure que leva os seus dados consigo."
+msgstr "There are cases in which writing a struct for each behavior is important: the action of a button, what to do when a timer expires, a table of commands assembled with the program running. For them there is closure that takes their data with it."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma lista entre colchetes, antes dos parâmetros, diz o que a closure **copia** para dentro de si:"
+msgstr "A list in square brackets, before the parameters, tells what closure **copies** into itself:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Este programa escreve 15. A closure não se refere mais ao `n` da função, que acabou. Ela tem a sua cópia."
+msgstr "This program writes 15. The closure no longer refers to the `n` of the function, which is gone. She has your copy."
+
+#: src/ch22-closures-iteradores.md
+msgid "O tipo `Closure<F, N>` vem da biblioteca, e segue a ideia do `Text<N>` e da `List<T, N>`: guarda uma função do tipo `F` e até `N` bytes de dados copiados, dentro do próprio valor. Nada é alocado. O valor pode ser devolvido, guardado num campo, posto numa lista ou num pool, e é aceito onde se espera um `F`."
+msgstr "The type `Closure<F, N>` comes from the library, and follows the idea of ​​`Text<N>` and `List<T, N>`: it stores a function of type `F` and up to `N` bytes of copied data, within the value itself. Nothing is allocated. The value can be returned, stored in a field, put in a list or in a pool, and is accepted where a `F` is expected."
+
+#: src/ch22-closures-iteradores.md
+msgid "O que não cabe é recusado na compilação:"
+msgstr "What doesn't fit is rejected in the compilation:"
+
+#: src/ch22-closures-iteradores.md
+msgid "As regras de sempre continuam valendo. O que vai nos colchetes é copiado, ou movido quando o tipo não é copiável. Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool."
+msgstr "The usual rules still apply. What goes in the brackets is copied, or moved when the type is not copyable. A reference can only go in square brackets if it points to something that lasts the entire program, like a struct stored in pool."
+
+#: src/ch22-closures-iteradores.md
+msgid "Closure comum"
+msgstr "Closure common"
+
+#: src/ch22-closures-iteradores.md
+msgid "Com colchetes"
+msgstr "With brackets"
+
+#: src/ch22-closures-iteradores.md
+msgid "Empresta as variáveis"
+msgstr "Borrow the variables"
+
+#: src/ch22-closures-iteradores.md
+msgid "Copia as que estão nos colchetes"
+msgstr "Copy the ones in the brackets"
+
+#: src/ch22-closures-iteradores.md
+msgid "Vive"
+msgstr "Live"
+
+#: src/ch22-closures-iteradores.md
+msgid "Até o fim do bloco"
+msgstr "Until the end of the block"
+
+#: src/ch22-closures-iteradores.md
+msgid "Enquanto o valor existir"
+msgstr "As long as the value exists"
+
+#: src/ch22-closures-iteradores.md
+msgid "`F`"
+msgstr "`F`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`Closure<F, N>`"
+msgstr "`Closure<F, N>`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Entregar a uma função que a usa e retorna"
+msgstr "Hand it to a function that uses and returns it"
+
+#: src/ch22-closures-iteradores.md
+msgid "Guardar e chamar mais tarde"
+msgstr "Save and recall later"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure com colchetes, como `[n] x => x + n`, copia o que captura e pode ser guardada num `Closure<F, N>`."
+msgstr "A closure with square brackets, like `[n] x => x + n`, copies what it captures and can be saved in a `Closure<F, N>`."
+
+#: src/ch24-pools.md
+msgid "Um **pool** é um conjunto de valores do mesmo tipo, em que cada valor tem um lugar que não muda. A forma mais comum tem capacidade fixa e é declarada fora das funções:"
+msgstr "A **pool** is a set of values ​​of the same type, where each value has a place that does not change. The most common form has fixed capacity and is declared outside functions:"
+
+#: src/ch24-pools.md
+msgid "Um pool declarado assim existe uma vez no programa e tem um tamanho escolhido na compilação. Isso serve à maior parte dos programas, e a todos os de microcontrolador. As duas seções seguintes tratam dos casos em que não serve: quando não há um limite razoável, e quando cada valor de um tipo precisa do seu próprio pool."
+msgstr "A pool declared like this exists once in the program and has a size chosen at compilation. This applies to most programs, and all microcontroller programs. The next two sections deal with cases where it doesn't work: when there is no reasonable limit, and when each value of a type needs its own pool."
+
+#: src/ch24-pools.md
+msgid "Pools que crescem"
+msgstr "Pools that grow"
+
+#: src/ch24-pools.md
+msgid "A árvore de um documento, o grafo lido de um arquivo, os nós que um compilador cria: nesses casos o tamanho só se conhece com o programa rodando. Um pool sem número entre os colchetes cresce conforme a necessidade, e diz de onde vem a memória:"
+msgstr "The tree of a document, the graph read from a file, the nodes that a compiler creates: in these cases the size is only known when the program is running. A pool without a number between the brackets grows as needed, and says where the memory comes from:"
+
+#: src/ch24-pools.md
+msgid "Tudo o mais é igual: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. O `add` só falha quando a memória acaba."
+msgstr "Everything else is the same: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. `add` only fails when memory runs out."
+
+#: src/ch24-pools.md
+msgid "Aqui aparece uma vantagem dos handles sobre os ponteiros. Quando o pool cresce, os valores mudam de lugar na memória, e os handles continuam valendo, porque guardam a casa e não o endereço. Em C e em C++, crescer um vetor invalida todo ponteiro para dentro dele, e esse é um defeito clássico. Uma referência obtida com `Nodes[id]` não sobrevive a um `add`, e isso o compilador já recusa, pela regra do Capítulo 6."
+msgstr "Here appears an advantage of handles over pointers. When pool grows, the values ​​change places in memory, and handles continue to be valid, because they store the house and not the address. In C and C++, growing a vector invalidates every pointer into it, and this is a classic defect. A reference obtained with `Nodes[id]` does not survive a `add`, and the compiler already rejects this, according to the rule in Chapter 6."
+
+#: src/ch24-pools.md
+msgid "Num pool que cresce, o handle continua com oito bytes, divididos de outro modo: 32 bits para a casa e 32 para a ocupação. Cabem mais de quatro bilhões de valores."
+msgstr "In a pool that grows, handle continues with eight bytes, divided in another way: 32 bits for the house and 32 for the occupation. More than four billion values ​​fit."
+
+#: src/ch24-pools.md
+msgid "O alocador de um pool de módulo precisa durar o programa inteiro, e por isso é o `mem.heap`. Num alvo sem sistema operacional, só os pools de capacidade fixa existem."
+msgstr "The allocator of a pool module needs to last the entire program, and so it is the `mem.heap`. On a target without an operating system, only pools fixed capacity ones exist."
+
+#: src/ch24-pools.md
+msgid "Um pool por valor"
+msgstr "One pool per value"
+
+#: src/ch24-pools.md
+msgid "Às vezes um pool só não basta. Um editor com vários documentos abertos quer liberar os nós de um documento de uma vez, quando ele fecha. Um servidor quer que cada conexão tenha os seus dados, para que duas tarefas não disputem o mesmo pool. Nesses casos, o pool é declarado dentro de uma struct:"
+msgstr "Sometimes a pool just isn't enough. An editor with multiple documents open wants to release the nodes in a document all at once when it closes. A server wants each connection to have its data, so that no two tasks compete for the same pool. In these cases, pool is declared inside a struct:"
+
+#: src/ch24-pools.md
+msgid "Cada `Document` tem o seu pool, que nasce e acaba com ele. O acesso passa pelo valor, `doc.Nodes[id]`, e as funções que mexem nos nós recebem o documento. Fora da struct, o tipo do handle se escreve `Document.Nodes.Id`."
+msgstr "Each `Document` has its pool, which is born and ends with it. Access passes through the value, `doc.Nodes[id]`, and the functions that affect the nodes receive the document. Outside the struct, the type of handle is written `Document.Nodes.Id`."
+
+#: src/ch24-pools.md
+msgid "A garantia dos handles muda de natureza, e convém saber como. Dois documentos têm handles do mesmo tipo, e o compilador não distingue um do outro. Por isso o handle de um pool de struct carrega também o número do pool de onde saiu, e ocupa dezesseis bytes. Usar num documento o handle de outro é um trap `handle`: o engano não passa, mas é pego ao rodar, e não na compilação."
+msgstr "The guarantee of handles changes its nature, and it is important to know how. Two documents have handles of the same type, and the compiler does not distinguish one from the other. That's why the handle of a pool struct also carries the number of the pool from which it came, and occupies sixteen bytes. Using another's handle in one document is a trap `handle`: the mistake does not pass, but is caught when running, and not during compilation."
+
+#: src/ch24-pools.md
+msgid "Pool de módulo"
+msgstr "Pool of module"
+
+#: src/ch24-pools.md
+msgid "Pool de struct"
+msgstr "Pool of struct"
+
+#: src/ch24-pools.md
+msgid "Quantos existem"
+msgstr "How many are there"
+
+#: src/ch24-pools.md
+msgid "Um"
+msgstr "One"
+
+#: src/ch24-pools.md
+msgid "Um por valor da struct"
+msgstr "One per struct value"
+
+#: src/ch24-pools.md
+msgid "Quem recebe o pool"
+msgstr "Who gets the pool"
+
+#: src/ch24-pools.md
+msgid "Ninguém, o nome basta"
+msgstr "Nobody, the name is enough"
+
+#: src/ch24-pools.md
+msgid "As funções recebem o valor"
+msgstr "Functions receive the value"
+
+#: src/ch24-pools.md
+msgid "Handle de outro pool"
+msgstr "Handle from another pool"
+
+#: src/ch24-pools.md
+msgid "Trap `handle`"
+msgstr "Trap `handle`"
+
+#: src/ch24-pools.md
+msgid "Tamanho do handle"
+msgstr "Size of handle"
+
+#: src/ch24-pools.md
+msgid "8 bytes"
+msgstr "8 bytes"
+
+#: src/ch24-pools.md
+msgid "16 bytes"
+msgstr "16 bytes"
+
+#: src/ch24-pools.md
+msgid "Entre tarefas"
+msgstr "Between tasks"
+
+#: src/ch24-pools.md
+msgid "Uma tarefa altera por vez"
+msgstr "One task changes at a time"
+
+#: src/ch24-pools.md
+msgid "Cada tarefa pode ser dona do seu"
+msgstr "Each task can own its own"
+
+#: src/ch24-pools.md
+msgid "Uma struct com um pool não é copiada, só movida, como as que têm `Drop`. Comece pelo pool de módulo, que é mais simples e pega mais na compilação, e passe para o de struct quando precisar de vários."
+msgstr "A struct with a pool is not copied, only moved, like those with `Drop`. Start with the pool module, which is simpler and requires more compilation, and move on to the struct one when you need several."
+
+#: src/ch24-pools.md
+msgid "`pool Nome : Tipo[] in mem.heap;` declara um pool que cresce. Os handles continuam valendo quando ele cresce."
+msgstr "`pool Nome : Tipo[] in mem.heap;` declares a pool that grows. The handles remain valid when he grows up."
+
+#: src/ch24-pools.md
+msgid "Um pool declarado dentro de uma struct existe uma vez por valor. O handle de outro valor é um trap `handle`."
+msgstr "A pool declared within a struct exists once per value. The handle of another value is a trap `handle`."
+
+#: src/ch26-concorrencia.md
+msgid "Rede"
+msgstr "Network"
+
+#: src/ch26-concorrencia.md
+msgid "As tarefas foram desenhadas para programas que esperam por muitas coisas ao mesmo tempo, e o exemplo maior disso é um servidor. A biblioteca padrão traz a rede pronta, sobre o mesmo modelo:"
+msgstr "Tasks were designed for programs that wait for many things at once, and the best example of this is a server. The standard library brings the network ready, using the same model:"
+
+#: src/ch26-concorrencia.md
+msgid "O que oferece"
+msgstr "What it offers"
+
+#: src/ch26-concorrencia.md
+msgid "`std.net`"
+msgstr "`std.net`"
+
+#: src/ch26-concorrencia.md
+msgid "Conexões TCP e pacotes UDP, endereços e nomes"
+msgstr "TCP connections and UDP packets, addresses and names"
+
+#: src/ch26-concorrencia.md
+msgid "`std.tls`"
+msgstr "`std.tls`"
+
+#: src/ch26-concorrencia.md
+msgid "Conexões cifradas"
+msgstr "Encrypted connections"
+
+#: src/ch26-concorrencia.md
+msgid "`std.http`"
+msgstr "`std.http`"
+
+#: src/ch26-concorrencia.md
+msgid "Cliente e servidor HTTP"
+msgstr "HTTP client and server"
+
+#: src/ch26-concorrencia.md
+msgid "`std.crypto`"
+msgstr "`std.crypto`"
+
+#: src/ch26-concorrencia.md
+msgid "Resumos, assinaturas e números aleatórios seguros"
+msgstr "Secure summaries, signatures, and random numbers"
+
+#: src/ch26-concorrencia.md
+msgid "Um servidor que devolve o que recebe cabe em poucas linhas:"
+msgstr "A server that returns what it receives fits in a few lines:"
+
+#: src/ch26-concorrencia.md
+msgid "\"0.0.0.0:7000\""
+msgstr "\"0.0.0.0:7000\""
+
+#: src/ch26-concorrencia.md
+msgid "Cada conexão é uma tarefa, dona da sua `net.Stream`. O código de cada uma é escrito em linha reta: ler, conferir, escrever. Quando `read` não tem dados, a tarefa espera e cede a thread a outra, e dez mil conexões paradas não ocupam dez mil threads."
+msgstr "Each connection is a task, owned by its `net.Stream`. The code for each is written in a straight line: read, check, write. When `read` has no data, the task waits and gives the thread to another, and ten thousand stopped connections do not occupy ten thousand threads."
+
+#: src/ch26-concorrencia.md
+msgid "Não há uma segunda forma de escrever funções para isso. Em outras linguagens, o código que espera pela rede precisa ser marcado, com `async`, e só pode ser chamado por código também marcado. Aqui `read` é uma função comum, e a mesma função serve dentro e fora de uma tarefa."
+msgstr "There is no second way to write functions for this. In other languages, code that waits for the network needs to be marked, with `async`, and can only be called by code that is also marked. Here `read` is a common function, and the same function serves inside and outside a task."
+
+#: src/ch26-concorrencia.md
+msgid "A `net.Stream` tem `Drop`, e a conexão se fecha quando a tarefa termina, por qualquer caminho. Uma leitura vazia quer dizer que o outro lado fechou."
+msgstr "A `net.Stream` has `Drop`, and the connection closes when the task ends, by any path. An empty reading means the other side has closed."
+
+#: src/ch26-concorrencia.md
+msgid "`std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial."
+msgstr "`std.net`, `std.tls`, `std.http` and `std.crypto` bring the network over the same model, without special type functions."
+
+#: src/ch30-baixo-nivel.md
+msgid "Contas em vetores"
+msgstr "Accounts in vectors"
+
+#: src/ch30-baixo-nivel.md
+msgid "Os processadores atuais fazem a mesma conta sobre vários números de uma vez. Em C isso se alcança com funções próprias de cada processador, e o código deixa de servir aos outros. O módulo `std.vector` oferece a ideia de forma portátil:"
+msgstr "Current processors do the same math on several numbers at once. In C, this is achieved with functions specific to each processor, and the code stops serving others. The `std.vector` module offers the idea in a portable way:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um `Vector<T, N>` são `N` números do tipo `T`, e as contas entre dois vetores são feitas posição a posição. Num processador com instruções de vetor, cada conta é uma instrução. Num que não as tem, é um laço comum. O resultado é o mesmo nos dois."
+msgstr "A `Vector<T, N>` are `N` numbers of type `T`, and the calculations between two vectors are done position by position. In a processor with vector instructions, each count is an instruction. In one who doesn't have them, it's a common bond. The result is the same for both."
+
+#: src/ch30-baixo-nivel.md
+msgid "As conferências continuam valendo dentro dos vetores, e `wrap` e `sat` servem a eles como servem aos números."
+msgstr "The conferences continue to be valid within the vectors, and `wrap` and `sat` serve them as they serve numbers."
+
+#: src/ch30-baixo-nivel.md
+msgid "Esses setores têm mais uma exigência: o compilador precisa ser certificado, e os certificados são compiladores C. É o que costuma manter linguagens novas fora deles. Grizzly entra pelo caminho que já existe. O C que ele gera é legível, segue um conjunto fixo e pequeno de construções, e pode ser compilado pelo compilador C certificado que a empresa já usa, escolhido com a variável `CC`."
+msgstr "These sectors have one more requirement: the compiler needs to be certified, and the certificates are C compilers. This is what usually keeps new languages ​​out of them. Grizzly enters through the path that already exists. The C it generates is readable, follows a fixed and small set of constructs, and can be compiled by the certified C compiler that the company already uses, chosen with the variable `CC`."
+
+#: src/ch30-baixo-nivel.md
+msgid "`std.vector` faz a mesma conta sobre vários números de uma vez, de forma portátil."
+msgstr "`std.vector` does the same calculation on several numbers at once, in a portable way."
+
+#: src/ch34-comando.md
+msgid "`add`, `remove`, `update`, `vendor`"
+msgstr "`add`, `remove`, `update`, `vendor`"
+
+#: src/ch34-comando.md
+msgid "`lsp`"
+msgstr "`lsp`"
+
+#: src/ch34-comando.md
+msgid "Serve ao editor: erros ao digitar, completar, ir à definição"
+msgstr "Serves the editor: errors when typing, completing, going to definition"
+
+#: src/ch34-comando.md
+msgid "A compilação de desenvolvimento não otimiza o C, e por isso é rápida. Com `--release`, o C é otimizado, e a compilação demora mais. As conferências são as mesmas nas duas."
+msgstr "Development compilation does not optimize C, so it is fast. With `--release`, C is optimized, and compilation takes longer. The conferences are the same in both."
+
+#: src/ch34-comando.md
+msgid "`grizzly add`, `remove`, `update` e `vendor`"
+msgstr "`grizzly add`, `remove`, `update` and `vendor`"
+
+#: src/ch34-comando.md
+msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede."
+msgstr "`add` and `remove` edit section `[dependencies]` of the project file. `update` looks for newer versions within what the project file supports, and rewrites `grizzly.lock`. Without `update`, versions never change on their own. `vendor` copies the dependencies to the project's `vendor` folder, and the compilation becomes network-independent."
+
+#: src/ch34-comando.md
+msgid "`[mirror]`"
+msgstr "`[mirror]`"
+
+#: src/ch34-comando.md
+msgid "O campo `url` dá um segundo lugar de onde baixar as dependências. O conteúdo é conferido contra o `grizzly.lock`."
+msgstr "The `url` field gives a second place to download dependencies from. The content is checked against `grizzly.lock`."
+
+#: src/ap-a-palavras.md
+msgid "Declarar um pool, num módulo ou numa struct"
+msgstr "Declare a pool, in a module or in a struct"
+
+#: src/ap-b-operadores.md
+msgid "`[a, b] x => expressão`"
+msgstr "`[a, b] x => expressão`"
+
+#: src/ap-b-operadores.md
+msgid "Onde se guarda uma função"
+msgstr "Where is a function stored?"
+
+#: src/ap-b-operadores.md
+msgid "Uma closure que copia `a` e `b`"
+msgstr "A closure that copies `a` and `b`"
+
+#: src/ap-c-erros.md
+msgid "`E0215`"
+msgstr "`E0215`"
+
+#: src/ap-c-erros.md
+msgid "Uma closure que carrega mais do que o seu `Closure<F, N>` guarda"
+msgstr "A closure that carries more than its `Closure<F, N>` guard"

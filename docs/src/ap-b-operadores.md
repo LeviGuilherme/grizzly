@@ -45,6 +45,7 @@ Pedem parênteses: operadores de bits diferentes entre si, um operador de bits c
 | `{ .campo = valor }` | Numa declaração | Um valor de struct, campo a campo | 8 |
 | `.nome = valor` | Numa chamada | Um argumento com nome | 8 |
 | `x => expressão` | Onde se espera uma função | Uma closure | 22 |
+| `[a, b] x => expressão` | Onde se guarda uma função | Uma closure que copia `a` e `b` | 22 |
 | `T?` | Num tipo | Opcional | 10 |
 | `T!E` | Num tipo | Valor ou erro | 12 |
 | `<T>` | Depois de um nome | Parâmetros de um molde | 17 |

@@ -29,10 +29,11 @@ Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:
 | `test` | Roda os testes | 19 e 20 |
 | `fmt` | Arruma a formatação | 2 |
 | `doc` | Gera a documentação | 33 |
-| `add`, `remove`, `update` | Cuidam das dependências | 14 |
+| `add`, `remove`, `update`, `vendor` | Cuidam das dependências | 14 |
 | `publish` | Publica uma versão de uma biblioteca | 33 |
 | `emit-c` | Mostra o C gerado | 1 |
 | `clean` | Apaga o que a compilação gerou | |
+| `lsp` | Serve ao editor: erros ao digitar, completar, ir à definição | 2 |
 | `help` | Explica um subcomando ou um código de erro | |
 
 ### Opções comuns
@@ -79,6 +80,8 @@ Compila o pacote. O resultado vai para a pasta `build`, na raiz do pacote, que o
 
 O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro.
 
+A compilação de desenvolvimento não otimiza o C, e por isso é rápida. Com `--release`, o C é otimizado, e a compilação demora mais. As conferências são as mesmas nas duas.
+
 O compilador guarda um resumo da interface pública de cada módulo. Uma mudança dentro de uma função recompila só o módulo dela, e os módulos são compilados ao mesmo tempo, um por núcleo do processador.
 
 ### `grizzly run`
@@ -123,7 +126,7 @@ Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos 
 | `--list` | Escreve a interface pública no terminal, sem gerar páginas |
 | `--open` | Abre o resultado no navegador |
 
-### `grizzly add`, `remove` e `update`
+### `grizzly add`, `remove`, `update` e `vendor`
 
 ```console
 $ grizzly add queue --git https://example.com/voce/queue.git
@@ -132,7 +135,7 @@ $ grizzly remove ansi
 $ grizzly update
 ```
 
-`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas.
+`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede.
 
 ### `grizzly publish`
 
@@ -192,6 +195,10 @@ queue = { git = "https://example.com/voce/queue.git", version = "1.2", options =
 | `git` | O endereço de um repositório |
 | `version` | A versão aceita. `"1.2"` aceita qualquer `1.x` a partir da `1.2` |
 | `options` | Valores para as opções da dependência |
+
+### `[mirror]`
+
+O campo `url` dá um segundo lugar de onde baixar as dependências. O conteúdo é conferido contra o `grizzly.lock`.
 
 ### `[options]`
 

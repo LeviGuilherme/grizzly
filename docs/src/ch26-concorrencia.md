@@ -143,6 +143,58 @@ O `select` espera por várias coisas e executa o caso da primeira que puder acon
 
 Uma espera num canal tem dois resultados, e o compilador exige o `else`. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta.
 
+## Rede
+
+As tarefas foram desenhadas para programas que esperam por muitas coisas ao mesmo tempo, e o exemplo maior disso é um servidor. A biblioteca padrão traz a rede pronta, sobre o mesmo modelo:
+
+| Módulo | O que oferece |
+| --- | --- |
+| `std.net` | Conexões TCP e pacotes UDP, endereços e nomes |
+| `std.tls` | Conexões cifradas |
+| `std.http` | Cliente e servidor HTTP |
+| `std.crypto` | Resumos, assinaturas e números aleatórios seguros |
+
+Um servidor que devolve o que recebe cabe em poucas linhas:
+
+```c
+import std.net;
+import std.task;
+
+struct Echo : task.Job {
+    net.Stream stream;
+
+    void run(Self job) {
+        u8[1024] buffer = {};
+        while (true) {
+            const u8[] data = try job.stream.read(&buffer) else {
+                break;
+            }
+            if (data.len() == 0) {
+                break;
+            }
+            _ = job.stream.write(data);
+        }
+    }
+}
+
+void!net.Error main() {
+    net.Listener listener = try net.listen("0.0.0.0:7000");
+    task.Group workers = task.group();
+    while (listener.accept() is ok stream) {
+        Echo job = { .stream = stream };
+        workers.start(job);
+    }
+    workers.stop();
+    workers.join();
+}
+```
+
+Cada conexão é uma tarefa, dona da sua `net.Stream`. O código de cada uma é escrito em linha reta: ler, conferir, escrever. Quando `read` não tem dados, a tarefa espera e cede a thread a outra, e dez mil conexões paradas não ocupam dez mil threads.
+
+Não há uma segunda forma de escrever funções para isso. Em outras linguagens, o código que espera pela rede precisa ser marcado, com `async`, e só pode ser chamado por código também marcado. Aqui `read` é uma função comum, e a mesma função serve dentro e fora de uma tarefa.
+
+A `net.Stream` tem `Drop`, e a conexão se fecha quando a tarefa termina, por qualquer caminho. Uma leitura vazia quer dizer que o outro lado fechou.
+
 ## A pilha de cada tarefa
 
 Cada tarefa tem a sua pilha, e a pergunta de sempre é de que tamanho. Pequena demais, ela estoura. Grande demais, mil tarefas não cabem na memória. Em C a resposta é um palpite, e o estouro corrompe a memória vizinha em silêncio.
@@ -475,6 +527,7 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - Uma tarefa é qualquer função rodando com a sua pilha. Toda tarefa pertence a um grupo, e o grupo precisa chegar ao `join`.
 - As regras das referências valem entre tarefas, e são elas que impedem a corrida de dados. Pools e arenas contam como variáveis.
 - Um valor chega a outra tarefa por empréstimo, com `spawn`, ou por entrega, com `start` ou por um canal.
+- `std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial.
 - Um canal tem capacidade fixa e se encerra sozinho. O `select` espera por vários, e exige os dois resultados de cada um.
 - A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap.
 - `Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`.
