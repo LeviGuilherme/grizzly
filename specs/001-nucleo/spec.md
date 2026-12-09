@@ -13,7 +13,7 @@ Quem programa escreve um arquivo Grizzly com funções, variáveis, expressões 
 
 **Why this priority**: sem isso não existe linguagem. É a menor fatia que entrega valor.
 
-**Independent Test**: `tests/etapa-1/pass/p01` a `p04` e `p09` passam.
+**Independent Test**: `tests/etapa-1/pass/p01` a `p04`, `p09`, `p11` e `p12`, e `trap/t04` a `t06` passam.
 
 **Acceptance Scenarios**:
 
@@ -21,6 +21,8 @@ Quem programa escreve um arquivo Grizzly com funções, variáveis, expressões 
 2. **Given** um programa que usa uma função declarada mais abaixo no arquivo, **When** é compilado, **Then** compila sem erro.
 3. **Given** a expressão `a & 1 == 0`, **When** é avaliada, **Then** vale `(a & 1) == 0`.
 4. **Given** a expressão `1 << bit + 1`, **When** é compilada, **Then** `E0004`, porque a mistura pede parênteses.
+5. **Given** um `u8` que vale 107 e a conta `3 * n + 1`, **When** é executada, **Then** trap `overflow` com código de saída 101.
+6. **Given** um `u8` que vale 250 e as contas `wrap(n + 10)` e `sat(n + 10)`, **When** são executadas, **Then** valem 4 e 255.
 
 ---
 
@@ -37,6 +39,7 @@ Quem programa comete um erro (nome não declarado, tipos incompatíveis, falta d
 1. **Given** um programa que usa uma variável não declarada, **When** é compilado, **Then** o compilador sai com código 1 e reporta `E0101` na linha do uso.
 2. **Given** um programa com dois erros independentes, **When** é compilado, **Then** os dois são reportados na mesma execução.
 3. **Given** `if (x = 1)`, **When** é compilado, **Then** é erro de sintaxe.
+4. **Given** `a < b == c`, **When** é compilado, **Then** `E0004`, porque as comparações não se encadeiam.
 
 ---
 
@@ -91,7 +94,9 @@ Quem programa coloca um ponto de parada numa linha do fonte Grizzly e o depurado
 ### Edge Cases
 
 - Importações circulares entre módulos são permitidas.
-- Divisão inteira por zero gera trap `div`.
+- Divisão inteira por zero gera trap `div`, também dentro de `wrap` e de `sat`.
+- Subtrair além do zero num tipo sem sinal gera trap `overflow`.
+- Uma função chamada dentro de `wrap(...)` continua com as regras normais.
 - Deslocamento com contagem maior ou igual à largura do tipo gera trap `shift`.
 - Variável declarada e não usada não pode gerar aviso no compilador C.
 - Função `void` não precisa de `return`.
@@ -128,7 +133,23 @@ O livro em `docs/src/` foi escrito depois desta especificação e passou a defin
 - D16. Todo tipo numérico tem `T.min` e `T.max`, e a conversão `T.sat(expr)` (Capítulo 4).
 - D17. O tamanho de um array é dado por `.len()`, com parênteses, como em todas as coleções. Substitui o campo `.len` de D6 (Capítulo 4).
 
-A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...)` e `sat(...)` nos Capítulos 3 e 4, e este documento os mantém na etapa 2. O mesmo vale para `str` como tipo, que aqui aparece só como texto de formato.
+### Session 2026-12-09, depois da revisão geral da linguagem
+
+O autor decidiu o que estava pendente, e a revisão geral do livro trouxe regras novas. O que mudou nesta feature:
+
+- D18. O trap `overflow` entra nesta feature: uma conta inteira cujo resultado não cabe no tipo para o programa (Capítulos 3 e 4). Sem ele, a etapa 1 geraria contas que estouram em silêncio, que é o que a linguagem proíbe.
+- D19. As formas `wrap(conta)` e `sat(conta)` entram junto, porque são a única saída escrita para o trap de D18 (Capítulo 4). Elas alcançam só os operadores escritos entre os parênteses, e não as funções chamadas ali dentro.
+- D20. `str` como tipo continua na etapa 2, com os slices, porque é um slice por dentro. Aqui o texto só existe como literal de formato.
+- D21. As comparações não se encadeiam: `a < b == c` pede parênteses (Capítulo 4 e Apêndice E). É a quarta mistura de D9.
+- D22. A forma do código segue a gramática do Apêndice E, em `docs/grammar/grizzly.lark`, na parte que esta feature cobre.
+- D23. Uma pasta sem `grizzly.toml` é um programa simples, com `main.grz` e os módulos direto nela (Capítulo 14). A pasta `src` pertence aos pacotes, que chegam com o `grizzly.toml`.
+- D24. `checked(conta)` continua na etapa 2, porque devolve um opcional. As rotações `rotl` e `rotr` também.
+
+Pontos que o livro não fixa, e que esta feature decide do modo mais conservador:
+
+- O menor valor de um inteiro com sinal dividido por -1 é trap `div` também dentro de `wrap` e de `sat`, como a divisão por zero.
+- Uma conta só com literais que não cabe no tipo, como `u8 a = 250 + 10;`, é trap `overflow` ao rodar, como o livro mostra. O compilador pode avisar, mas os testes não exigem.
+- O trap `overflow` vale para os tipos inteiros. Em `f32` e `f64` as contas seguem a norma de ponto flutuante.
 
 ## Requirements *(mandatory)*
 
@@ -141,7 +162,7 @@ A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...
 - **FR-002**: `grizzly emit-c <entrada>` MUST escrever o C gerado na saída padrão.
 - **FR-003**: `grizzly check <entrada>` MUST verificar sem gerar C.
 - **FR-004**: O código de saída MUST ser 0 em sucesso e 1 quando há erro de compilação.
-- **FR-005**: Quando a entrada é um diretório, o ponto de entrada MUST ser `main.grz`.
+- **FR-005**: Quando a entrada é um diretório, o ponto de entrada MUST ser o `main.grz` que está direto nele.
 - **FR-060**: `grz` MUST ser um alias de `grizzly`, com os mesmos comandos e o mesmo comportamento.
 
 **Léxico**
@@ -172,6 +193,7 @@ A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...
 - **FR-020**: Aritmética `+ - * / %`, comparação `== != < <= > >=`, lógica `&& || !`, bit a bit `& | ^ ~ << >>`.
 - **FR-021**: Precedência, da maior para a menor: unários `- ! ~`; `* / %`; `+ -`; bit a bit `<< >> & ^ |`; comparações; `&&`; `||`. Operadores do mesmo nível associam à esquerda.
 - **FR-064**: Misturar sem parênteses operadores de bits diferentes entre si, um operador de bits com um aritmético, ou `&&` com `||` MUST gerar `E0004`.
+- **FR-066**: Duas comparações seguidas sem parênteses, como `a < b == c`, MUST gerar `E0004`.
 - **FR-022**: Atribuições compostas `+= -= *= /= %= &= |= ^= <<= >>=`.
 - **FR-023**: Os operandos de um operador binário MUST ter o mesmo tipo depois do alargamento implícito. Caso contrário, `E0201`.
 - **FR-024**: Alargamento implícito só quando todo valor da origem cabe no destino.
@@ -180,7 +202,10 @@ A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...
 - **FR-027**: `T(expr)` converte com checagem. Se o valor não couber, trap `convert`.
 - **FR-028**: `T.wrap(expr)` converte truncando. `T.sat(expr)` converte parando no limite do tipo.
 - **FR-065**: Todo tipo numérico MUST oferecer as constantes `T.min` e `T.max`.
-- **FR-029**: Divisão inteira por zero MUST gerar trap `div`.
+- **FR-029**: Divisão inteira por zero MUST gerar trap `div`, também dentro de `wrap` e de `sat`.
+- **FR-067**: Uma soma, subtração, multiplicação ou negação de inteiros cujo resultado não cabe no tipo MUST gerar trap `overflow`. Vale para as atribuições compostas e para tipos com e sem sinal.
+- **FR-068**: `wrap(expr)` MUST fazer os operadores aritméticos escritos entre os parênteses darem a volta. `sat(expr)` MUST prendê-los em `T.min` e `T.max`. O efeito não alcança o corpo das funções chamadas ali dentro. O tipo da expressão segue as regras normais.
+- **FR-069**: Dentro de `wrap(...)`, um deslocamento com contagem maior ou igual à largura do tipo MUST valer zero. Fora dele, é trap `shift`.
 
 **Controle de fluxo**
 
@@ -222,6 +247,7 @@ A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...
 - **FR-053**: Nenhum comportamento indefinido alcançável por código Grizzly. O emissor MUST seguir o perfil de emissão de `docs/archive/verificacao.md`:
   - só tipos inteiros de largura fixa, com conversões explícitas em toda operação;
   - aritmética com sinal feita em tipos sem sinal;
+  - estouro de soma, subtração, multiplicação e negação checado antes de o resultado ser guardado;
   - divisor zero e o menor valor dividido por -1 checados antes da divisão;
   - contagem de deslocamento checada, e valor deslocado sempre sem sinal;
   - toda subexpressão com efeito em variável temporária própria;
@@ -230,14 +256,14 @@ A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...
   - toda variável inicializada na declaração;
   - sem arrays de tamanho variável, `alloca`, `goto` ou identificadores reservados.
 - **FR-061**: Operandos e argumentos MUST ser avaliados da esquerda para a direita.
-- **FR-062**: O menor valor de um inteiro com sinal dividido por -1 MUST gerar trap `div`.
+- **FR-062**: O menor valor de um inteiro com sinal dividido por -1 MUST gerar trap `div`, também dentro de `wrap` e de `sat`.
 
 **Diagnósticos e traps**
 
 - **FR-054**: Formato do livro: a linha `error[E0000]: mensagem`, a linha ` --> arquivo:linha:coluna`, o trecho do fonte com a marca sob o ponto do erro, e as linhas `note:` e `help:` quando houver. As mensagens são em inglês.
 - **FR-055**: Erros independentes MUST ser reportados numa só execução.
 - **FR-056**: Nenhum programa aceito provoca erro no compilador C.
-- **FR-057**: Um trap escreve `trap: <tipo> at arquivo:linha` na saída de erro e termina com código 101. Tipos: `bounds`, `convert`, `div`, `shift`.
+- **FR-057**: Um trap escreve `trap: <tipo> at arquivo:linha` na saída de erro e termina com código 101. Tipos: `bounds`, `convert`, `div`, `shift`, `overflow`.
 
 **Estrutura para paralelismo**
 
@@ -278,13 +304,13 @@ A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...
 
 ### Fora de escopo
 
-Slices, `str` como tipo, `T?`, `T!E`, `enum`, `switch`, overflow com trap, `wrap`, `sat` e `checked` (etapa 2). Dono único, referências `ref` e `const ref`, `Drop` (etapas 3 e 4). `unsafe`, `std.hardware`, `std.pointer` (etapa 5). Moldes, interfaces, pools, pacotes e `grizzly.toml` (etapa 6). Contas na compilação, closures (etapa 7). Tarefas, canais e travas (etapas 8 e 9). Os nomes seguem o livro, e o roteiro original está em `docs/archive/roteiro.md`. Nesta feature todo valor é copiado na atribuição e na passagem de parâmetro.
+Slices, `str` como tipo, `T?`, `T!E`, `enum`, `switch`, `checked`, `rotl` e `rotr` (etapa 2). Dono único, referências `ref` e `const ref`, `Drop` (etapas 3 e 4). `unsafe`, `std.hardware`, `std.pointer` (etapa 5). Moldes, interfaces, pools, pacotes e `grizzly.toml` (etapa 6). Contas na compilação, closures (etapa 7). Tarefas, canais e travas (etapas 8 e 9). Os atributos, os testes com `@test`, os contratos, os tipos com faixa e as ferramentas `fix`, `bench`, `lsp`, `vendor` e `--watch` ainda não têm etapa, e entram quando o roteiro for refeito. Os nomes seguem o livro, e o roteiro original está em `docs/archive/roteiro.md`. Nesta feature todo valor é copiado na atribuição e na passagem de parâmetro.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Os 32 casos de `tests/etapa-1/` passam com `cargo test`.
+- **SC-001**: Os 38 casos de `tests/etapa-1/` passam com `cargo test`.
 - **SC-006**: Todo caso de `pass/` e de `trap/` roda sem nenhum relato quando o C gerado é compilado com `-fsanitize=address,undefined`.
 - **SC-002**: Todo caso de `pass/` compila com `-std=c11 -Wall -Wextra -Werror`.
 - **SC-003**: Nenhum caso de `fail/` chega a chamar o compilador C.

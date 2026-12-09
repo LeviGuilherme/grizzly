@@ -1,0 +1,9 @@
+// expect-error: E0004 @ 8
+
+// As comparações não se encadeiam.
+void main() {
+    i32 a = 1;
+    i32 b = 2;
+    bool same = true;
+    bool first = a < b == same;
+}

@@ -11,7 +11,7 @@ Formato: `[ID] [P?] [Story] Descrição`. `[P]` marca tarefas que podem rodar em
 - [ ] T002 [P] Configurar `cargo fmt` e `cargo clippy -- -D warnings`
 - [ ] T003 Implementar o executor da suíte em `tests/suite.rs`, conforme `tests/README.md`
 
-**Checkpoint**: `cargo test` roda os 32 casos e todos falham por "não implementado", sem erro do executor.
+**Checkpoint**: `cargo test` roda os 38 casos e todos falham por "não implementado", sem erro do executor.
 
 ## Phase 2: Foundational
 
@@ -24,7 +24,7 @@ Formato: `[ID] [P?] [Story] Descrição`. `[P]` marca tarefas que podem rodar em
 
 ## Phase 3: User Story 1 - Compilar e executar um programa (P1)
 
-**Independent Test**: `pass/p01` a `p04`
+**Independent Test**: `pass/p01` a `p04`, `p09`, `p11`, `p12`, `trap/t04` a `t06`
 
 - [ ] T008 [US1] Menor programa de ponta a ponta: `void main()` com `io.println` e texto de formato (FR-039, FR-040). Passa: `pass/p01_hello.grz`
 - [ ] T009 [US1] Expressões com Pratt em `src/parser.rs`, com a precedência de FR-021 e a exigência de parênteses de FR-064 (FR-020 a FR-022). Passa: `fail/f18`
@@ -32,6 +32,8 @@ Formato: `[ID] [P?] [Story] Descrição`. `[P]` marca tarefas que podem rodar em
 - [ ] T011 [US1] Controle de fluxo, incluindo as três formas de `for` (FR-030, FR-033). Passa: `pass/p03_control.grz`
 - [ ] T012 [US1] Fase de assinaturas em `src/sigs.rs` e chamadas de função (FR-034, FR-035, FR-038, FR-058, FR-059). Passa: `pass/p04_functions.grz`
 - [ ] T012a [US1] Ordem de avaliação da esquerda para a direita, com temporários na emissão (FR-061). Passa: `pass/p09_eval_order.grz`
+- [ ] T012b [US1] Trap `overflow` em soma, subtração, multiplicação e negação de inteiros, no runtime e na emissão (FR-067). Passa: `trap/t04_overflow.grz`, `trap/t05_unsigned_underflow.grz`
+- [ ] T012c [US1] `wrap(expr)` e `sat(expr)`: a checagem marca os operadores escritos dentro, e a emissão escolhe a variante do runtime (FR-068, FR-069). Passa: `pass/p11_wrap_sat.grz`, `trap/t06_wrap_stops_at_calls.grz`
 
 **Checkpoint**: US1 funciona sozinha.
 
@@ -42,6 +44,7 @@ Formato: `[ID] [P?] [Story] Descrição`. `[P]` marca tarefas que podem rodar em
 - [ ] T013 [US2] Erros de nomes: `E0101`, `E0102` (FR-018). Passa: `fail/f01`, `fail/f15`
 - [ ] T014 [P] [US2] Erros de tipos e variáveis: `E0201`, `E0208`, `E0209` (FR-016, FR-017, FR-023). Passa: `fail/f02`, `fail/f10`, `fail/f11`
 - [ ] T015 [P] [US2] Erros de sintaxe e controle: `E0002`, `E0003`, `E0004`, `E0204` (FR-031, FR-032). Passa: `fail/f05`, `fail/f06`, `fail/f14`
+- [ ] T015a [US2] Comparações que não se encadeiam (FR-066). Passa: `fail/f20_chained_comparison.grz`, `pass/p12_comparisons.grz`
 - [ ] T016 [US2] Erros de função: `E0205`, `E0206` (FR-036, FR-037). Passa: `fail/f07`, `fail/f08`
 - [ ] T017 [US2] Recuperação de erros no parser e na checagem, para reportar vários erros por execução (FR-055)
 

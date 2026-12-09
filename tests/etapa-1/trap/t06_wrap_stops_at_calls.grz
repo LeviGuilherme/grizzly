@@ -1,0 +1,11 @@
+// expect-trap: overflow
+
+// wrap alcança só os operadores escritos entre os parênteses.
+// A conta dentro de next continua com a regra normal.
+u8 next(u8 n) {
+    return 3 * n + 1;
+}
+
+void main() {
+    u8 n = wrap(next(107));
+}

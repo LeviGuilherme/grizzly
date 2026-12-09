@@ -1,0 +1,10 @@
+// expect-trap: overflow
+
+// O passo do hailstone do Capítulo 3: 3 * 107 + 1 é 322, e não cabe em u8.
+u8 next(u8 n) {
+    return 3 * n + 1;
+}
+
+void main() {
+    u8 n = next(107);
+}

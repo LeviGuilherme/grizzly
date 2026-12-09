@@ -6,8 +6,8 @@ import std.io;
 
 void main() {
     i32 answer = 42;
-    bool ok = true;
+    bool ready = true;
     io.println("{}", answer);
     io.print("total: {answer}, ");
-    io.println("ok: {}", ok);
+    io.println("ok: {}", ready);
 }
