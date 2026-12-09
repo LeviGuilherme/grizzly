@@ -1500,7 +1500,7 @@ msgstr "// ---- interrompre la réception ----\n"
 msgid "// ---- separação de argumentos ----\n"
 msgstr "// ---- séparation des arguments ----\n"
 
-#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/exemplo.md
+#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/exemplo.md
 msgid "' '"
 msgstr "' '"
 
@@ -1520,7 +1520,7 @@ msgstr "\"temp\""
 msgid "\"uso: led on|off\\n\""
 msgstr "\"uso: led on|off\\n\""
 
-#: src/ch09-command-parser.md src/ch11-config-reader.md src/exemplo.md
+#: src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/exemplo.md
 msgid "\"on\""
 msgstr "\"on\""
 
@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2188,11 +2188,11 @@ msgstr "Notez que le programme ne s'est pas exécuté. À Grizzly, un programme 
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Remettez le point-virgule, enregistrez et exécutez une fois de plus pour confirmer que le message d'accueil est de retour."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
 msgid "O que você fez"
 msgstr "Qu'est-ce que tu as fait"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
 msgid "Neste capítulo você:"
 msgstr "Dans ce chapitre, vous :"
 
@@ -2800,7 +2800,7 @@ msgstr "Le `for` répète le bloc une fois pour chaque numéro d'une piste, et `
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Remplacez `LAST` par 30 et recherchez 27 dans le tableau."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
 msgid "Para experimentar"
 msgstr "Pour essayer"
 
@@ -5088,11 +5088,11 @@ msgstr "Une liste fermée de commandes"
 msgid "Comece pela lâmpada e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:"
 msgstr "Commencez par la lampe et les trois commandes. Un `enum` crée un type dont les valeurs sont celles d'une liste écrite par vos soins, et uniquement elles :"
 
-#: src/ch09-command-parser.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"ligada em {}%\""
 msgstr "\"ligada em {}%\""
 
-#: src/ch09-command-parser.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"desligada\""
 msgstr "\"desligada\""
 
@@ -5128,15 +5128,15 @@ msgstr "Les commandes arriveront sous forme de texte tapé. Une fonction doit tr
 msgid "Em C, o costume é reservar um valor especial para dizer \"nada\", como −1 ou um ponteiro nulo, e confiar que quem chama vai lembrar de conferir. Grizzly tem um tipo para isso. `Command?`, com um ponto de interrogação, é um **opcional**: um valor que ou é um `Command`, ou é `none`."
 msgstr "En C, la coutume est de réserver une valeur spéciale pour dire « rien », comme -1 ou un pointeur nul, et d'espérer que l'appelant se souviendra de vérifier. Grizzly a un type pour ça. `Command?`, avec un point d'interrogation, est un **facultatif** : une valeur qui est soit un `Command`, soit un `none`."
 
-#: src/ch09-command-parser.md src/ch11-config-reader.md
+#: src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
 msgid "\"off\""
 msgstr "\"off\""
 
-#: src/ch09-command-parser.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"toggle\""
 msgstr "\"toggle\""
 
-#: src/ch09-command-parser.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"status\""
 msgstr "\"status\""
 
@@ -5144,11 +5144,11 @@ msgstr "\"status\""
 msgid "Um opcional não pode ser usado como se fosse o valor. Antes é preciso perguntar se há um valor ali, e a pergunta se escreve com `is some`. Troque a `main`:"
 msgstr "Un facultatif ne peut pas être utilisé comme s’il s’agissait de la valeur. Vous devez d’abord demander s’il y a une valeur, et la question est écrite avec `is some`. Modifiez le `main` :"
 
-#: src/ch09-command-parser.md src/ch10-enums.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md
 msgid "\"> \""
 msgstr "\"> \""
 
-#: src/ch09-command-parser.md src/ch10-enums.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md
 msgid "\"não entendi: {}\""
 msgstr "\"não entendi: {}\""
 
@@ -5200,7 +5200,7 @@ msgstr "Chaque caractère est un nombre, comme vous l'avez vu au chapitre 4, et 
 msgid "Agora `parse` separa o nome do comando e decide:"
 msgstr "Maintenant, `parse` sépare le nom de la commande et décide :"
 
-#: src/ch09-command-parser.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"level\""
 msgstr "\"level\""
 
@@ -6184,7 +6184,7 @@ msgstr "Un vrai programme comporte plusieurs types d’erreurs. La lecture d'un 
 msgid "A solução é dar ao erro de fora uma variante que carrega o erro de dentro:"
 msgstr "La solution est de donner à l’erreur extérieure une variante qui porte l’erreur intérieure :"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ch13-modulos-pratica.md
 msgid "// ...\n"
 msgstr "// ...\n"
 
@@ -6371,3 +6371,179 @@ msgstr "Lorsqu'il n'existe pas de variante de ce type, `try` ne compile pas et v
 #: src/ch12-erros.md
 msgid "Sai-se de um `T!E` com `try`, que passa o erro adiante, com `try ... else`, que o resolve no lugar, ou examinando com `is` e `switch`."
 msgstr "Vous pouvez laisser un `T!E` avec `try`, qui transmet l'erreur, avec `try ... else`, qui la résout à la place, ou en l'examinant avec `is` et `switch`."
+
+#: src/SUMMARY.md src/ch13-modulos-pratica.md
+msgid "Dividindo o programa em módulos"
+msgstr "Diviser le programme en modules"
+
+#: src/ch13-modulos-pratica.md
+msgid "O `command-parser` do Capítulo 9 cabe num arquivo, mas já mistura três assuntos: a lâmpada, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
+msgstr "Le `command-parser` du chapitre 9 tient dans un fichier, mais il mélange déjà trois sujets : la lampe, les commandes et la lecture de texte. Dans un programme réel, chacun d'eux grandit et un fichier devient simplement un endroit où tout voit tout et où tout changement peut tout casser."
+
+#: src/ch13-modulos-pratica.md
+msgid "Nesta prática você não vai escrever nenhuma função nova. Vai pegar o programa que já funciona e dividi-lo em **módulos**, cada um com o seu assunto e com uma fronteira clara entre o que oferece aos outros e o que guarda para si. O Capítulo 14 explica as regras em detalhe."
+msgstr "Dans cet exercice pratique, vous n’écrirez aucune nouvelle fonction. Vous prendrez le programme qui fonctionne déjà et le diviserez en **modules**, chacun avec son propre sujet et avec une frontière claire entre ce qu'il propose aux autres et ce qu'il garde pour lui. Le chapitre 14 explique les règles en détail."
+
+#: src/ch13-modulos-pratica.md
+msgid "De um arquivo para uma pasta"
+msgstr "D'un fichier à un dossier"
+
+#: src/ch13-modulos-pratica.md
+msgid "Até aqui cada programa era um arquivo. Um programa com vários módulos é uma pasta, e o arquivo por onde ele começa se chama `main.grz`."
+msgstr "Jusqu'à présent, chaque programme était un fichier. Un programme comportant plusieurs modules est un dossier et le fichier dans lequel il démarre s'appelle `main.grz`."
+
+#: src/ch13-modulos-pratica.md
+msgid "Crie a pasta `command-parser` na sua pasta de práticas e mova para dentro dela o arquivo do Capítulo 9, com o nome novo:"
+msgstr "Créez le dossier `command-parser` dans votre dossier de pratiques et déplacez-y le fichier du chapitre 9, avec le nouveau nom :"
+
+#: src/ch13-modulos-pratica.md
+msgid "Para rodar, você passa a pasta no lugar do arquivo:"
+msgstr "Pour exécuter, vous passez le dossier à la place du fichier :"
+
+#: src/ch13-modulos-pratica.md
+msgid "Nada mudou no programa. O compilador recebeu uma pasta, procurou o `main.grz` dentro dela e começou por ali."
+msgstr "Rien n'a changé dans le programme. Le compilateur a reçu un dossier, a recherché le `main.grz` à l'intérieur et a démarré là-bas."
+
+#: src/ch13-modulos-pratica.md
+msgid "O primeiro módulo"
+msgstr "Le premier module"
+
+#: src/ch13-modulos-pratica.md
+msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela lâmpada: crie `lamp.grz` ao lado de `main.grz` e mova para lá a struct `Lamp` e a função `show`."
+msgstr "Vous savez depuis le chapitre 2 que chaque fichier `.grz` est un module. Créer un module, c'est créer un fichier. Commencez par l'ampoule : créez `lamp.grz` à côté de `main.grz` et déplacez-y la structure `Lamp` et la fonction `show`."
+
+#: src/ch13-modulos-pratica.md
+msgid "No começo de `main.grz`, importe o tipo:"
+msgstr "Au début de `main.grz`, importez le type :"
+
+#: src/ch13-modulos-pratica.md
+msgid "O caminho de um `import` pode terminar num módulo, como `std.io`, ou num item de dentro de um módulo, como `lamp.Lamp`. Nos dois casos o que fica disponível é o último nome: `io` no primeiro, `Lamp` no segundo."
+msgstr "Le chemin d'un `import` peut se terminer par un module, comme `std.io`, ou par un élément dans un module, comme `lamp.Lamp`. Dans les deux cas, ce qui est disponible est le nom de famille : `io` dans le premier, `Lamp` dans le second."
+
+#: src/ch13-modulos-pratica.md
+msgid "Rode o programa:"
+msgstr "Exécutez le programme :"
+
+#: src/ch13-modulos-pratica.md
+msgid "Esta é a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:"
+msgstr "C'est la règle centrale des modules. Tout ce qu'un module déclare est **privé** : seul le module lui-même le voit. Pour offrir quelque chose aux autres, vous marquez la déclaration avec `pub`, pour le public :"
+
+#: src/ch13-modulos-pratica.md
+msgid "Agora compila. Os campos de uma struct pública são públicos também, e é por isso que a `main` pode continuar escrevendo `{ .level = 100 }`."
+msgstr "Maintenant, compilez. Les champs d'une structure publique sont également publics, c'est pourquoi `main` peut continuer à écrire `{ .level = 100 }`."
+
+#: src/ch13-modulos-pratica.md
+msgid "O módulo dos comandos"
+msgstr "Le module de commande"
+
+#: src/ch13-modulos-pratica.md
+msgid "Crie `command.grz` e mova para lá o `enum Command` e as três funções que tratam de texto: `word_end`, `parse_percent` e `parse`. Marque com `pub` só o que alguém de fora precisa:"
+msgstr "Créez `command.grz` et déplacez-y le `enum Command` et les trois fonctions qui traitent le texte : `word_end`, `parse_percent` et `parse`. Marquez avec `pub` uniquement ce dont un étranger a besoin :"
+
+#: src/ch13-modulos-pratica.md
+msgid "O corpo das funções é o mesmo do Capítulo 9. O que mudou é quem pode chamá-las. De fora, o módulo `command` oferece duas coisas: o tipo `Command` e a função `parse`. As funções `word_end` e `parse_percent` são detalhes de como `parse` trabalha, e ficaram privadas."
+msgstr "Le corps des fonctions est le même que celui du chapitre 9. Ce qui a changé, c'est qui peut les appeler. De l'extérieur, le module `command` propose deux choses : le type `Command` et la fonction `parse`. Les fonctions `word_end` et `parse_percent` détaillent le fonctionnement de `parse` et ont été laissées privées."
+
+#: src/ch13-modulos-pratica.md
+msgid "Essa escolha tem consequência prática. Enquanto uma função é privada, você pode mudá-la, trocar o nome dela ou apagá-la sabendo que nenhum outro arquivo depende dela. O que é público é uma promessa feita ao resto do programa."
+msgstr "Ce choix a des conséquences pratiques. Tant qu'une fonction est privée, vous pouvez la modifier, la renommer ou la supprimer en sachant qu'aucun autre fichier n'en dépend. Ce qui est public est une promesse faite au reste du programme."
+
+#: src/ch13-modulos-pratica.md
+msgid "Um módulo que usa outro"
+msgstr "Un module qui en utilise un autre"
+
+#: src/ch13-modulos-pratica.md
+msgid "Falta a função `apply`, que altera a lâmpada conforme o comando. Ela pertence à lâmpada, e vai para `lamp.grz`. Só que ela precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:"
+msgstr "Il manque la fonction `apply` qui change la lampe selon la commande. Il appartient à la lampe et va à `lamp.grz`. Mais il a besoin du type `Command`, qui réside désormais dans un autre module. Un module en importe un autre de la même manière que `main` :"
+
+#: src/ch13-modulos-pratica.md
+msgid "Com isso a `main` ficou só com o que é dela, a conversa com a pessoa:"
+msgstr "En conséquence, il ne restait à `main` que ce qui lui appartenait, la conversation avec la personne :"
+
+#: src/ch13-modulos-pratica.md
+msgid "Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo inteiro, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import lamp.Lamp;` traz um item só, que passa a ser usado diretamente."
+msgstr "Deux façons d'utiliser un module apparaissent ici. `import command;` affiche le module entier et ses éléments sont atteints avec le nom du module devant, comme dans `command.parse(line)`. `import lamp.Lamp;` apporte un seul élément, qui peut être utilisé directement."
+
+#: src/ch13-modulos-pratica.md
+msgid "Repare em `light.apply(cmd)`. A `main` não importou a função `apply`, e mesmo assim a chamada com ponto funciona. Um método é procurado no módulo em que o tipo foi declarado: como `light` é uma `Lamp`, e `Lamp` mora em `lamp`, o compilador acha `apply` lá. Quem importa um tipo recebe junto os métodos públicos dele."
+msgstr "Remarquez `light.apply(cmd)`. `main` n'a pas importé la fonction `apply`, et malgré tout l'appel avec dot fonctionne. Une méthode est recherchée dans le module où le type a été déclaré : puisque `light` est un `Lamp`, et que `Lamp` réside dans `lamp`, le compilateur y trouve `apply`. Celui qui importe un type reçoit avec lui ses méthodes publiques."
+
+#: src/ch13-modulos-pratica.md
+msgid "Uma pasta dentro da pasta"
+msgstr "Un dossier dans un dossier"
+
+#: src/ch13-modulos-pratica.md
+msgid "As funções `word_end` e `parse_percent` não têm nada de específico dos comandos. Elas tratam de texto, e outro programa poderia aproveitá-las. Módulos de uso geral costumam ganhar uma pasta própria. Crie a pasta `util` e, dentro dela, o arquivo `text.grz`, com as duas funções, agora públicas:"
+msgstr "Les fonctions `word_end` et `parse_percent` n'ont rien de spécifique aux commandes. Ils traitent du texte et un autre programme pourrait en profiter. Les modules à usage général ont généralement leur propre dossier. Créez le dossier `util` et, à l'intérieur, le fichier `text.grz`, avec les deux fonctions, désormais publiques :"
+
+#: src/ch13-modulos-pratica.md
+msgid "Em `command.grz`, apague as duas funções e importe o módulo novo. O caminho do `import` segue o caminho das pastas, com um ponto no lugar da barra:"
+msgstr "À `command.grz`, supprimez les deux fonctions et importez le nouveau module. Le chemin `import` suit le chemin des dossiers, avec un point à la place de la barre oblique :"
+
+#: src/ch13-modulos-pratica.md
+msgid "O programa terminou assim:"
+msgstr "Le programme s'est terminé ainsi :"
+
+#: src/ch13-modulos-pratica.md
+msgid "O comportamento é idêntico ao do Capítulo 9. O que mudou é a forma. Cada arquivo trata de um assunto, e a primeira linha de cada um diz de quem ele depende: a `main` conhece os comandos e a lâmpada, a lâmpada conhece os comandos, os comandos conhecem o módulo de texto, e o módulo de texto não conhece ninguém."
+msgstr "Le comportement est identique à celui du chapitre 9. Ce qui a changé, c'est la forme. Chaque fichier traite d'un sujet, et la première ligne de chacun dit de qui il dépend : le `main` connaît les commandes et la lampe, la lampe connaît les commandes, les commandes connaissent le module texte, et le module texte ne connaît personne."
+
+#: src/ch13-modulos-pratica.md
+msgid "A fronteira funciona"
+msgstr "La frontière fonctionne"
+
+#: src/ch13-modulos-pratica.md
+msgid "Para ver a fronteira em ação, tire o `pub` da função `parse`, em `command.grz`:"
+msgstr "Pour voir la limite en action, retirez le `pub` de la fonction `parse`, dans `command.grz` :"
+
+#: src/ch13-modulos-pratica.md
+msgid "A mensagem aponta o uso, em `main.grz`, e não a declaração. O módulo `command` continua correto por si só. Quem ficou errado foi o arquivo que contava com algo que deixou de ser oferecido."
+msgstr "Le message pointe vers l'utilisation, dans `main.grz`, et non vers la déclaration. Le module `command` reste correct par lui-même. Ce qui n'allait pas, c'était le fichier qui contenait quelque chose qui n'était plus proposé."
+
+#: src/ch13-modulos-pratica.md
+msgid "Se você conhece C, compare com o que seria necessário lá: um arquivo de cabeçalho para cada módulo, com as declarações repetidas à mão, um `#include` em cada lugar, a palavra `static` em cada função privada, e proteções contra incluir o mesmo cabeçalho duas vezes. Aqui há um arquivo por módulo, e uma palavra, `pub`, para o que é público."
+msgstr "Si vous connaissez le C, comparez-le à ce qui y serait nécessaire : un fichier d'en-tête pour chaque module, avec les déclarations répétées à la main, un `#include` à chaque endroit, le mot `static` dans chaque fonction privée et des protections contre l'inclusion deux fois du même en-tête. Ici, il y a un fichier par module et un mot, `pub`, pour ce qui est public."
+
+#: src/ch13-modulos-pratica.md
+msgid "Erre o nome de um módulo, como em `import comand;`, e leia o que o compilador diz."
+msgstr "Obtenez un nom de module erroné, comme dans `import comand;`, et lisez ce que dit le compilateur."
+
+#: src/ch13-modulos-pratica.md
+msgid "Tire o `pub` da função `show`. O programa ainda compila? Por quê?"
+msgstr "Supprimez le `pub` de la fonction `show`. Le programme compile-t-il toujours ? Pourquoi?"
+
+#: src/ch13-modulos-pratica.md
+msgid "Na `main`, troque `import lamp.Lamp;` por `import lamp;`. O que mais precisa mudar no arquivo?"
+msgstr "Dans `main`, remplacez `import lamp.Lamp;` par `import lamp;`. Qu'est-ce qui doit être modifié d'autre dans le fichier ?"
+
+#: src/ch13-modulos-pratica.md
+msgid "Peça o C gerado com `grizzly emit-c command-parser`. Como ficaram os nomes das funções de cada módulo?"
+msgstr "Demandez le C généré avec `grizzly emit-c command-parser`. Quels sont les noms des fonctions de chaque module ?"
+
+#: src/ch13-modulos-pratica.md
+msgid "Crie o módulo `util/number.grz` e mova `parse_percent` para lá. Quantos arquivos você precisou alterar?"
+msgstr "Créez le module `util/number.grz` et déplacez-y `parse_percent`. Combien de fichiers avez-vous dû modifier ?"
+
+#: src/ch13-modulos-pratica.md
+msgid "transformou um programa de um arquivo numa pasta com um `main.grz`;"
+msgstr "transformé un programme d'un fichier en un dossier avec un `main.grz` ;"
+
+#: src/ch13-modulos-pratica.md
+msgid "criou módulos, um por arquivo, e um deles dentro de uma subpasta;"
+msgstr "modules créés, un par fichier et un dans un sous-dossier ;"
+
+#: src/ch13-modulos-pratica.md
+msgid "importou um módulo inteiro e um item de um módulo;"
+msgstr "importé un module entier et un élément d'un module ;"
+
+#: src/ch13-modulos-pratica.md
+msgid "separou o que é público, com `pub`, do que é privado;"
+msgstr "séparé ce qui est public, avec `pub`, de ce qui est privé ;"
+
+#: src/ch13-modulos-pratica.md
+msgid "viu o compilador barrar o uso de um item privado."
+msgstr "a vu le compilateur interdire l'utilisation d'un élément privé."
+
+#: src/ch13-modulos-pratica.md
+msgid "O Capítulo 14 explica as regras completas: como os caminhos de `import` são resolvidos, o que pode ser público, como dois módulos podem depender um do outro, e como um programa usa módulos escritos por outras pessoas."
+msgstr "Le chapitre 14 explique les règles complètes : comment les chemins `import` sont résolus, ce qui peut être public, comment deux modules peuvent dépendre l'un de l'autre et comment un programme utilise des modules écrits par d'autres personnes."
