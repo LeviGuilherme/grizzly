@@ -83,6 +83,9 @@ void report(fs.File log) {
 ```console
 error[E0503]: `log` was moved and can no longer be used
  --> exemplo.grz:10:15
+   |
+10 |     fs.write(&log, "depois\n");
+   |               ^^^ used here, after the move
   note: `log` was moved into `finish` on line 9
 ```
 
@@ -144,6 +147,10 @@ void erase(const ref u8[16] text) {
 ```console
 error[E0505]: cannot change `text`, which is a `const ref`
  --> exemplo.grz:2:5
+  |
+2 |     text[0] = 0;
+  |     ^^^^ `text` can only be read
+  help: declare the parameter as `ref` to change it
 ```
 
 Na chamada, um empréstimo de leitura não leva marca nenhuma: `highest(samples)`.
@@ -182,6 +189,11 @@ best_len = keep(&best, best[0..best_len]);
 
 ```console
 error[E0501]: `best` is changed while a reference to it is still in use
+ --> exemplo.grz:1:24
+  |
+1 | best_len = keep(&best, best[0..best_len]);
+  |                        ^^^^^^^^^^^^^^^^^ a reference to `best` for reading
+  note: `&best`, in the same call, lends `best` for writing
 ```
 
 O primeiro argumento empresta `best` para escrita. O segundo empresta um pedaço do mesmo `best` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve.
@@ -278,6 +290,9 @@ str make_greeting() {
 ```console
 error[E0504]: the returned reference points to `local`, which ends with the function
  --> exemplo.grz:4:12
+  |
+4 |     return local[0..n];
+  |            ^^^^^^^^^^^ a slice of `local`
 ```
 
 A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve nela, emprestada, e não muda isso. Quando `make_greeting` chega ao `return`, ela devolve uma janela para `local`, e logo em seguida termina. Com isso `local` deixa de existir, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo.
@@ -313,6 +328,9 @@ Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:
 ```console
 error[E0501]: `buffer` is changed while a reference to it is still in use
  --> word-count.grz:44:33
+   |
+44 |         str line = io.read_line(&buffer);
+   |                                 ^^^^^^^ `buffer` is changed here
   note: `best` has been a reference to `buffer` since line 51
   note: `best` is used again on line 50
 ```

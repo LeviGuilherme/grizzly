@@ -68,9 +68,16 @@ Rode o programa:
 $ grizzly run command-parser
 error[E0302]: `Lamp` is private to the module `lamp`
  --> main.grz:2:14
+  |
+2 | import lamp: Lamp;
+  |              ^^^^ not marked with `pub`
+  help: add `pub` to `struct Lamp` in `lamp.grz`
 
 error[E0103]: unknown type `Command`
  --> lamp.grz:15:31
+   |
+15 |     void apply(ref Lamp lamp, Command cmd) {
+   |                               ^^^^^^^ no type with this name is visible in `lamp.grz`
 ```
 
 São dois erros. O segundo aparece porque o tipo `Command` ficou na `main`, e será resolvido daqui a pouco, quando os comandos ganharem o seu módulo. O primeiro mostra a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:
@@ -272,6 +279,10 @@ Para ver a fronteira em ação, tire o `pub` da função `parse`, em `command.gr
 $ grizzly run command-parser
 error[E0302]: `parse` is private to the module `command`
  --> main.grz:14:21
+   |
+14 |         if (command.parse(line) is some cmd) {
+   |                     ^^^^^ not marked with `pub`
+  help: add `pub` to `parse` in `command.grz`
 ```
 
 A mensagem aponta o uso, em `main.grz`, e não a declaração. O módulo `command` continua correto por si só. Quem ficou errado foi o arquivo que contava com algo que deixou de ser oferecido.

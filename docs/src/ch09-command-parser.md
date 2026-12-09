@@ -84,6 +84,10 @@ enum Command {
 $ grizzly run command-parser.grz
 error[E0601]: this `switch` does not handle `Command.Toggle`
  --> command-parser.grz:23:9
+   |
+23 |         switch (cmd) {
+   |         ^^^^^^ `Command.Toggle` has no `case`
+  help: add `case Command.Toggle:`, or a `default:`
 ```
 
 Você mudou só a lista, e o compilador apontou o lugar que ficou para trás. Um `switch` precisa tratar todos os valores possíveis. Num programa grande, com o mesmo `enum` usado em dez lugares, essa mensagem aparece dez vezes, uma para cada `switch` que precisa da sua atenção.

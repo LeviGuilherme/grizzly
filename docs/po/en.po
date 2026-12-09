@@ -2436,7 +2436,7 @@ msgstr "The `grizzly` command"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Everything you do with the language goes through a single command. These are the subcommands you can already use:"
 
-#: src/ch02-primeiros-passos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md
 msgid "O que faz"
 msgstr "What it does"
 
@@ -5479,10 +5479,6 @@ msgstr "You don't need to declare anything in the type for this to work. The com
 #: src/ch08-structs.md
 msgid "Quando o texto precisa durar mais do que o lugar de onde veio, a saída é a do Capítulo 5: a struct passa a ser a dona de um lugar para ele. Ela ganha um array e um tamanho, e o texto é copiado para lá."
 msgstr "When the text needs to last longer than the place it came from, the solution is that of Chapter 5: the struct becomes the owner of a place for it. It gets an array and a size, and the text is copied there."
-
-#: src/ch08-structs.md
-msgid "Structs podem conter outras structs e ser elementos de arrays. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem."
-msgstr "Structs can contain other structs and be elements of arrays. A struct that holds a reference follows the rules of references: it does not outlive its origin."
 
 #: src/ch09-command-parser.md
 msgid "O `switch` olha para um valor e executa o `case` que corresponde a ele, e só esse. Depois dos dois-pontos vem um único comando, e em seguida o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte."
@@ -9513,3 +9509,269 @@ msgstr "Functions for all types of an interface"
 #: src/ch18-generics.md
 msgid "Uma função genérica escrita sobre uma interface serve a todos os tipos que a satisfazem, inclusive os que ainda não existem:"
 msgstr "A generic function written over an interface serves all types that satisfy it, including those that do not yet exist:"
+
+#: src/ch01-hello-world.md
+msgid "Toda mensagem do compilador tem essa forma. Algumas trazem mais uma ou duas linhas no fim: `note:` acrescenta um fato que ajuda a entender o problema, como o outro lugar do programa envolvido, e `help:` sugere a correção."
+msgstr "Every compiler message has this form. Some have one or two more lines at the end: `note:` adds a fact that helps to understand the problem, such as the other part of the program involved, and `help:` suggests the correction."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Bits pelo nome"
+msgstr "Bits by name"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em C, ler ou alterar alguns bits de um número é feito com máscaras e deslocamentos escritos à mão, como `(status >> 4) & 0x7`. Um número errado numa linha dessas passa despercebido. Todo tipo inteiro tem quatro métodos que fazem o mesmo trabalho pelo nome:"
+msgstr "In C, reading or changing some bits of a number is done with handwritten masks and offsets, such as `(status >> 4) & 0x7`. A wrong number on a line like that goes unnoticed. Every integer type has four methods that do the same job by name:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Método"
+msgstr "Method"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.bit(3)`"
+msgstr "`x.bit(3)`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Diz se o bit 3 está ligado, com um `bool`"
+msgstr "Tells if bit 3 is on, with a `bool`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.with_bit(3, true)`"
+msgstr "`x.with_bit(3, true)`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Devolve `x` com o bit 3 ligado ou desligado"
+msgstr "Returns `x` with bit 3 on or off"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.field(4, 3)`"
+msgstr "`x.field(4, 3)`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Devolve os 3 bits que começam no bit 4, como um número"
+msgstr "Returns the 3 bits starting at bit 4, as a number"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.with_field(4, 3, 5)`"
+msgstr "`x.with_field(4, 3, 5)`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Devolve `x` com esses 3 bits trocados por 5"
+msgstr "Returns `x` with these 3 bits exchanged for 5"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O bit 0 é o de menor valor."
+msgstr "Bit 0 is the lowest value."
+
+#: src/ch04-conceitos-comuns.md
+msgid "// true\n"
+msgstr "// true\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 5\n"
+msgstr "// 5\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 0b0010_0010\n"
+msgstr "// 0b0010_0010\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "As posições são conferidas como as de um array. Uma posição que o tipo não tem, como `status.bit(8)` num `u8`, é um erro de compilação quando está escrita no programa e um trap quando só é conhecida ao rodar. Um valor que não cabe no campo, como 9 em três bits, segue a mesma regra."
+msgstr "Positions are checked like those in an array. A position that the type does not have, such as `status.bit(8)` num `u8`, is a compilation error when it is written in the program and a trap when it is only known when running. A value that doesn't fit in the field, such as 9 in three bits, follows the same rule."
+
+#: src/ch04-conceitos-comuns.md
+msgid "No C gerado, cada método vira a máscara e o deslocamento que você escreveria à mão. Os operadores `&`, `|`, `^` e `<<` continuam disponíveis para os outros casos. O Capítulo 30 mostra como dar nome aos campos de um registrador de hardware."
+msgstr "In the generated C, each method becomes the mask and offset that you would write by hand. The operators `&`, `|`, `^` and `<<` remain available for other cases. Chapter 30 shows how to name fields in a hardware register."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Bits são lidos e alterados pelo nome, com `bit`, `field`, `with_bit` e `with_field`, e a posição é conferida."
+msgstr "Bits are read and changed by name, with `bit`, `field`, `with_bit` and `with_field`, and the position is checked."
+
+#: src/ch06-dono-unico.md
+msgid ""
+"```console\n"
+"error[E0503]: `log` was moved and can no longer be used\n"
+" --> exemplo.grz:10:15\n"
+"   |\n"
+"10 |     fs.write(&log, \"depois\\n\");\n"
+"   |               ^^^ used here, after the move\n"
+"  note: `log` was moved into `finish` on line 9\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0503]: `log` was moved and can no longer be used\n"
+" --> exemplo.grz:10:15\n"
+"   |\n"
+"10 |     fs.write(&log, \"depois\\n\");\n"
+"   |               ^^^ used here, after the move\n"
+"  note: `log` was moved into `finish` on line 9\n"
+"```"
+
+#: src/ch08-structs.md
+msgid ""
+"```console\n"
+"error[E0207]: `Time` has no field named `second`\n"
+" --> exemplo.grz:3:28\n"
+"  |\n"
+"3 |     io.println(\"{}\", lunch.second);\n"
+"  |                            ^^^^^^ `Time` has the fields `hour` and `minute`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0207]: `Time` has no field named `second`\n"
+" --> exemplo.grz:3:28\n"
+"  |\n"
+"3 |     io.println(\"{}\", lunch.second);\n"
+"  |                            ^^^^^^ `Time` has the fields `hour` and `minute`\n"
+"```"
+
+#: src/ch08-structs.md
+msgid "Tabelas constantes"
+msgstr "Constant tables"
+
+#: src/ch08-structs.md
+msgid "Um array de structs declarado com `const`, fora das funções, é uma tabela pronta para consulta:"
+msgstr "An array of structs declared with `const`, outside of functions, is a table ready for querying:"
+
+#: src/ch08-structs.md
+msgid "\"cedo\""
+msgstr "\"cedo\""
+
+#: src/ch08-structs.md
+msgid "\"almoço\""
+msgstr "\"almoço\""
+
+#: src/ch08-structs.md
+msgid "\"noite\""
+msgstr "\"noite\""
+
+#: src/ch08-structs.md
+msgid "\"{}: {}:{}\""
+msgstr "\"{}: {}:{}\""
+
+#: src/ch08-structs.md
+msgid "A tabela é montada na compilação. Ela não custa nenhuma instrução quando o programa começa, e num microcontrolador fica na memória só de leitura, sem ocupar RAM."
+msgstr "The table is assembled at compilation. It does not cost any instructions when the program starts, and in a microcontroller it remains in read-only memory, without taking up RAM."
+
+#: src/ch08-structs.md
+msgid "O compilador confere a tabela inteira. O tipo declara três linhas, e escrever duas ou quatro é um erro. Um campo com o nome errado também é. Quem vem do C reconhece o `static const` com os campos dados pelo nome, que lá é opcional e aqui é a única forma."
+msgstr "The compiler checks the entire table. The type declares three lines, and writing two or four is an error. So is a field with the wrong name. Those who come from C recognize `static const` with the fields given by name, which is optional there and here is the only way."
+
+#: src/ch08-structs.md
+msgid "Structs podem conter outras structs e ser elementos de arrays. Um array `const` de structs é uma tabela montada na compilação. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem."
+msgstr "Structs can contain other structs and be elements of arrays. An array `const` of structs is a table assembled at compilation. A struct that holds a reference follows the rules of references: it does not outlive its origin."
+
+#: src/ch11-config-reader.md
+msgid ""
+"```console\n"
+"error[E0604]: `parse_number` may return a `ConfigError`, and it is not handled here\n"
+" --> config-reader.grz:57:38\n"
+"   |\n"
+"57 |         case \"baud\": settings.baud = parse_number(value);\n"
+"   |                                      ^^^^^^^^^^^^^^^^^^^ the error is dropped here\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0604]: `parse_number` may return a `ConfigError`, and it is not handled here\n"
+" --> config-reader.grz:57:38\n"
+"   |\n"
+"57 |         case \"baud\": settings.baud = parse_number(value);\n"
+"   |                                      ^^^^^^^^^^^^^^^^^^^ the error is dropped here\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"```"
+
+#: src/ch12-erros.md
+msgid ""
+"```console\n"
+"error[E0605]: `try` needs a function that returns `ConfigError`, and `main` returns `void`\n"
+" --> exemplo.grz:2:16\n"
+"  |\n"
+"2 |     u32 baud = try parse_number(\"9600\");\n"
+"  |                ^^^ `main` has nowhere to pass the error\n"
+"  help: declare `void!ConfigError main()`, or handle the error with `try ... else`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0605]: `try` needs a function that returns `ConfigError`, and `main` returns `void`\n"
+" --> exemplo.grz:2:16\n"
+"  |\n"
+"2 |     u32 baud = try parse_number(\"9600\");\n"
+"  |                ^^^ `main` has nowhere to pass the error\n"
+"  help: declare `void!ConfigError main()`, or handle the error with `try ... else`\n"
+"```"
+
+#: src/ch15-inventory.md
+msgid ""
+"```console\n"
+"$ grizzly run inventory.grz\n"
+"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
+" --> inventory.grz:21:9\n"
+"   |\n"
+"21 |         items.push(item);\n"
+"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> inventory.grz:14:41\n"
+"   |\n"
+"14 |         str name = io.ask_str(\"item: \", &buffer);\n"
+"   |                                         ^^^^^^^ `buffer` is changed here\n"
+"  note: `items` has held a reference to `buffer` since line 21\n"
+"  note: `items` is used again on line 21\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run inventory.grz\n"
+"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
+" --> inventory.grz:21:9\n"
+"   |\n"
+"21 |         items.push(item);\n"
+"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> inventory.grz:14:41\n"
+"   |\n"
+"14 |         str name = io.ask_str(\"item: \", &buffer);\n"
+"   |                                         ^^^^^^^ `buffer` is changed here\n"
+"  note: `items` has held a reference to `buffer` since line 21\n"
+"  note: `items` is used again on line 21\n"
+"```"
+
+#: src/ch16-colecoes.md
+msgid ""
+"```console\n"
+"error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8\n"
+" --> exemplo.grz:1:16\n"
+"  |\n"
+"1 | Text<8> unit = \"embalagem\";\n"
+"  |                ^^^^^^^^^^^ 9 bytes\n"
+"  help: use a `Text<9>` or larger\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8\n"
+" --> exemplo.grz:1:16\n"
+"  |\n"
+"1 | Text<8> unit = \"embalagem\";\n"
+"  |                ^^^^^^^^^^^ 9 bytes\n"
+"  help: use a `Text<9>` or larger\n"
+"```"
+
+#: src/ch17-generic-queue.md
+msgid ""
+"```console\n"
+"error[E0205]: `push` expects a `u8` here, and this is a `str`\n"
+" --> main.grz:7:16\n"
+"  |\n"
+"7 |     bytes.push(\"texto\");\n"
+"  |                ^^^^^^^ this is a `str`\n"
+"  note: `T` is `u8` because `bytes` is a `Queue<u8, 4>`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0205]: `push` expects a `u8` here, and this is a `str`\n"
+" --> main.grz:7:16\n"
+"  |\n"
+"7 |     bytes.push(\"texto\");\n"
+"  |                ^^^^^^^ this is a `str`\n"
+"  note: `T` is `u8` because `bytes` is a `Queue<u8, 4>`\n"
+"```"

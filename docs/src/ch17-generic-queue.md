@@ -177,6 +177,9 @@ Em `bytes.push(next)` não há nada a dizer sobre tipos. `bytes` é uma `Queue<u
 ```console
 error[E0205]: `push` expects a `u8` here, and this is a `str`
  --> main.grz:7:16
+  |
+7 |     bytes.push("texto");
+  |                ^^^^^^^ this is a `str`
   note: `T` is `u8` because `bytes` is a `Queue<u8, 4>`
 ```
 
@@ -226,7 +229,10 @@ Agora um método que diz se um valor está na fila. Acrescente-o depois de `len`
 ```console
 error[E0701]: `==` is used on a `T`, and not every type can be compared
  --> queue.grz:36:32
-  note: add `where T: Eq` to accept only types that can be compared
+   |
+36 |             if (queue.data[at] == value) {
+   |                                ^^ `T` may not have `==`
+  help: add `where T: Eq` to accept only types that can be compared
 ```
 
 O compilador recusou o método antes de alguém chamá-lo. `push` e `pop` só guardam e devolvem valores, e isso todo tipo permite. `contains` compara, e nem todo tipo tem comparação. Um arquivo aberto, por exemplo, não tem.

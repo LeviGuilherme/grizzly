@@ -76,6 +76,9 @@ for (x in xs) {
 ```console
 error[E0501]: `xs` is changed while a reference to it is still in use
  --> exemplo.grz:3:13
+  |
+3 |         try xs.push(x / 2);
+  |             ^^ `xs` is changed here
   note: the `for` on line 1 uses `xs` until line 5
 ```
 
@@ -111,7 +114,11 @@ Text<8> unit = "embalagem";
 
 ```console
 error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8
- --> exemplo.grz:1:21
+ --> exemplo.grz:1:16
+  |
+1 | Text<8> unit = "embalagem";
+  |                ^^^^^^^^^^^ 9 bytes
+  help: use a `Text<9>` or larger
 ```
 
 | Operação | O que faz | Devolve |
@@ -287,6 +294,9 @@ A cada volta a arena é reiniciada, e o programa pode rodar para sempre com os m
 ```console
 error[E0501]: `arena` is changed while a reference to it is still in use
  --> exemplo.grz:17:5
+   |
+17 |     arena.reset();
+   |     ^^^^^ `arena` is changed here
   note: `words` has held a reference to `arena` since line 11
   note: `words` is used again on line 18
 ```

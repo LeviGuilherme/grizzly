@@ -85,6 +85,9 @@ Queue<u8, 0> empty = {};
 ```console
 error[E0703]: `Queue<u8, 0>` does not meet `N > 0`
  --> main.grz:4:5
+  |
+4 |     Queue<u8, 0> empty = {};
+  |     ^^^^^^^^^^^^ `N` is 0
 ```
 
 O defeito deixou de ser um trap ao rodar e passou a ser um erro de compilação, no lugar em que foi cometido.
@@ -173,6 +176,9 @@ struct Barometer : Sensor {
 ```console
 error[E0704]: `Barometer` declares `Sensor`, and `read(ref Self)` is missing from the struct
  --> exemplo.grz:1:20
+  |
+1 | struct Barometer : Sensor {
+  |                    ^^^^^^ `Sensor` requires `read`
 ```
 
 Um tipo pode declarar várias interfaces, separadas por vírgula: `struct Thermometer : Sensor, Show`.
@@ -236,7 +242,10 @@ log(&counter);
 
 ```console
 error[E0702]: `u32` is not a `Sensor`
- --> main.grz:9:5
+ --> main.grz:9:9
+  |
+9 |     log(&counter);
+  |         ^^^^^^^^ this is a `u32`
   note: `u32` does not declare `Sensor`
 ```
 
@@ -402,6 +411,9 @@ io.println("{}", word);
 ```console
 error[E0501]: `marks` is changed while a reference to it is still in use
  --> exemplo.grz:3:1
+  |
+3 | marks[3] = '.';
+  | ^^^^^ `marks` is changed here
   note: `word` may be a reference to `marks` since line 2
   note: `word` is used again on line 4
 ```
@@ -427,6 +439,9 @@ str first_word(str text, str separators) from(text) {
 ```console
 error[E0506]: the result is declared to come from `text`, and this comes from `separators`
  --> exemplo.grz:2:12
+  |
+2 |     return separators;
+  |            ^^^^^^^^^^ this comes from `separators`
 ```
 
 Quem conhece Rust reconhece aqui o papel dos parâmetros de lifetime. A informação é a mesma. A diferença é que em Grizzly ela só é escrita quando a regra padrão é cautelosa demais, e é escrita com os nomes dos parâmetros, sem uma segunda família de nomes para aprender.
@@ -452,7 +467,10 @@ void!mem.Error add(ref List<Item> items, const ref mem.Arena arena, str name, u3
 ```console
 error[E0508]: a reference to `arena` is stored in `items`, and the signature does not say so
  --> exemplo.grz:8:20
-  note: write `from(items: arena)` to declare it
+  |
+8 |     try items.push(item);
+  |                    ^^^^ `item.name` refers to `arena`
+  help: write `from(items: arena)` to declare it
 ```
 
 Sem saber disso, quem chama poderia reiniciar a arena e continuar usando a lista, com os nomes apontando para memória devolvida. A assinatura precisa contar:

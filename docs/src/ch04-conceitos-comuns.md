@@ -30,6 +30,9 @@ void main() {
 ```console
 error[E0209]: variable `n` has no initial value
  --> exemplo.grz:2:9
+  |
+2 |     u32 n;
+  |         ^ give it a value, as in `u32 n = 0;`
 ```
 
 Em C essa declaração é aceita, e `n` começa com o que por acaso estava naquele pedaço da memória. Ler esse valor é um dos defeitos mais antigos e mais difíceis de achar. Grizzly fecha essa porta na compilação: se você ainda não sabe o valor, diga isso com um zero.
@@ -58,6 +61,9 @@ void main() {
 ```console
 error[E0208]: cannot assign to `LAST`, which is a constant
  --> exemplo.grz:3:5
+  |
+3 |     LAST = 20;
+  |     ^^^^ `LAST` is declared with `const`
 ```
 
 Use `const` sempre que puder. Quem lê o programa sabe, sem procurar, que aquele valor é o mesmo do começo ao fim. Por costume, constantes têm nome em maiúsculas.
@@ -171,6 +177,10 @@ u32 sixth = primes[5];
 
 ```console
 error[E0401]: index 5 is out of bounds for an array of 5 elements
+ --> exemplo.grz:1:20
+  |
+1 | u32 sixth = primes[5];
+  |                    ^ `primes` has positions 0 to 4
 ```
 
 Se a posição só é conhecida quando o programa roda, a conferência acontece nesse momento:
@@ -245,6 +255,30 @@ Os deslocamentos de bits têm uma regra própria. Num deslocamento, os bits que 
 
 Quando você quer que o bit que sai por um lado entre pelo outro, a operação é outra, a **rotação**. Todo tipo inteiro tem os métodos `rotl` e `rotr`, que giram os bits para a esquerda e para a direita e nunca falham: `x.rotl(1)` transforma `0b1000_0001` em `0b0000_0011`.
 
+### Bits pelo nome
+
+Em C, ler ou alterar alguns bits de um número é feito com máscaras e deslocamentos escritos à mão, como `(status >> 4) & 0x7`. Um número errado numa linha dessas passa despercebido. Todo tipo inteiro tem quatro métodos que fazem o mesmo trabalho pelo nome:
+
+| Método | O que faz |
+| --- | --- |
+| `x.bit(3)` | Diz se o bit 3 está ligado, com um `bool` |
+| `x.with_bit(3, true)` | Devolve `x` com o bit 3 ligado ou desligado |
+| `x.field(4, 3)` | Devolve os 3 bits que começam no bit 4, como um número |
+| `x.with_field(4, 3, 5)` | Devolve `x` com esses 3 bits trocados por 5 |
+
+O bit 0 é o de menor valor.
+
+```c
+u8 status = 0b0101_0010;
+bool ready = status.bit(1);            // true
+u8 mode = status.field(4, 3);          // 5
+status = status.with_field(4, 3, 2);   // 0b0010_0010
+```
+
+As posições são conferidas como as de um array. Uma posição que o tipo não tem, como `status.bit(8)` num `u8`, é um erro de compilação quando está escrita no programa e um trap quando só é conhecida ao rodar. Um valor que não cabe no campo, como 9 em três bits, segue a mesma regra.
+
+No C gerado, cada método vira a máscara e o deslocamento que você escreveria à mão. Os operadores `&`, `|`, `^` e `<<` continuam disponíveis para os outros casos. O Capítulo 30 mostra como dar nome aos campos de um registrador de hardware.
+
 ### Misturando tipos
 
 Os dois lados de uma conta precisam ter o mesmo tipo. Grizzly faz uma única conversão por conta própria: de um tipo menor para um maior que guarda todos os valores dele. Um `u8` vira `u32` sem que você peça, porque nada se perde.
@@ -269,6 +303,10 @@ void main() {
 ```console
 error[E0202]: cannot convert `u32` to `u8` implicitly
  --> exemplo.grz:3:16
+  |
+3 |     u8 small = wide;
+  |                ^^^^ this is a `u32`
+  help: choose a conversion: `u8(wide)`, `u8.wrap(wide)` or `u8.sat(wide)`
 ```
 
 Você escolhe o que fazer, e há três respostas possíveis:
@@ -296,6 +334,10 @@ void main() {
 ```console
 error[E0203]: cannot mix `u32` and `i32` in the same operation
  --> exemplo.grz:4:15
+  |
+4 |     u32 sum = total + delta;
+  |               ^^^^^^^^^^^^^ `total` is a `u32` and `delta` is an `i32`
+  help: convert one of them, as in `i32(total) + delta`
 ```
 
 Em C essa conta compila, converte o −5 num número enorme e devolve um resultado que parece certo por acidente. Aqui você decide para que tipo converter, e a conversão aparece escrita.
@@ -314,6 +356,11 @@ if (n = 1) {
 
 ```console
 error[E0002]: expected `==`, found `=`
+ --> exemplo.grz:1:7
+  |
+1 | if (n = 1) {
+  |       ^ `=` assigns a value
+  help: write `==` to compare
 ```
 
 Pelo mesmo motivo, não se escreve `a = b = 0;`. São duas instruções: `a = 0; b = 0;`.
@@ -373,6 +420,9 @@ u32 next(u32 n) {
 ```console
 error[E0206]: function `next` does not return a value on every path
  --> exemplo.grz:1:5
+  |
+1 | u32 next(u32 n) {
+  |     ^^^^ one path reaches the end without a `return`
 ```
 
 Quando `n` é ímpar, a função chegaria ao fim sem ter o que devolver. Em C isso compila e devolve lixo.
@@ -461,6 +511,10 @@ void main() {
 ```console
 error[E0204]: expected `bool`, found `u32`
  --> exemplo.grz:3:9
+  |
+3 |     if (n) {
+  |         ^ this is a `u32`
+  help: write a comparison, as in `n != 0`
 ```
 
 Escreva o que você quer dizer: `if (n != 0)`.
@@ -544,6 +598,7 @@ Você agora conhece a base sobre a qual o resto da linguagem se apoia:
 - Os inteiros têm tamanho fixo e declarado. Um literal assume o tipo que o lugar pede.
 - Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`.
 - Conversões que podem perder informação são sempre escritas por você.
+- Bits são lidos e alterados pelo nome, com `bit`, `field`, `with_bit` e `with_field`, e a posição é conferida.
 - Um array conhece o próprio tamanho, e uma posição inválida nunca é lida.
 - Uma função declara o que recebe e o que devolve, e recebe cópias.
 - Condições são `bool`, chaves são obrigatórias, e o `for` percorre faixas.

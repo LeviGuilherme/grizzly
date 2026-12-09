@@ -80,6 +80,9 @@ O `&` não é enfeite nem é opcional. Se você o esquecer, o programa não comp
 ```console
 error[E0502]: `read_line` changes this argument, so it must be passed as `&buffer`
  --> word-count.grz:21:29
+   |
+21 |     str line = io.read_line(buffer);
+   |                             ^^^^^^ write `&buffer`
 ```
 
 O compilador sabe que `read_line` escreve no que recebe, e exige que isso esteja à vista de quem lê a chamada. O contrário também é erro: pôr `&` num argumento que a função só lê.
@@ -223,6 +226,9 @@ void main() {
 $ grizzly run word-count.grz
 error[E0501]: `buffer` is changed while a reference to it is still in use
  --> word-count.grz:44:33
+   |
+44 |         str line = io.read_line(&buffer);
+   |                                 ^^^^^^^ `buffer` is changed here
   note: `best` has been a reference to `buffer` since line 51
   note: `best` is used again on line 50
 ```

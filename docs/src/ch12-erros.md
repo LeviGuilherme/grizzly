@@ -121,6 +121,10 @@ void main() {
 ```console
 error[E0605]: `try` needs a function that returns `ConfigError`, and `main` returns `void`
  --> exemplo.grz:2:16
+  |
+2 |     u32 baud = try parse_number("9600");
+  |                ^^^ `main` has nowhere to pass the error
+  help: declare `void!ConfigError main()`, or handle the error with `try ... else`
 ```
 
 ### `try` com `else`: um valor no lugar

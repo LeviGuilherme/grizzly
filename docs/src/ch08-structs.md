@@ -71,6 +71,9 @@ void main() {
 ```console
 error[E0207]: `Time` has no field named `second`
  --> exemplo.grz:3:28
+  |
+3 |     io.println("{}", lunch.second);
+  |                            ^^^^^^ `Time` has the fields `hour` and `minute`
 ```
 
 Uma struct declarada com `const` não muda, e isso vale para cada campo dela:
@@ -88,6 +91,9 @@ void main() {
 ```console
 error[E0208]: cannot assign to `NOON`, which is a constant
  --> exemplo.grz:4:5
+  |
+4 |     NOON.minute = 30;
+  |     ^^^^ `NOON` is declared with `const`
 ```
 
 ## Structs são copiadas
@@ -155,6 +161,33 @@ for (a in alarms) {
 
 O array nasce com quatro despertadores zerados: horário 0:00, desligados e com o nome vazio.
 
+### Tabelas constantes
+
+Um array de structs declarado com `const`, fora das funções, é uma tabela pronta para consulta:
+
+```c
+struct Preset {
+    str name;
+    Time at;
+}
+
+const Preset[3] PRESETS = {
+    { .name = "cedo", .at = { .hour = 6 } },
+    { .name = "almoço", .at = { .hour = 12, .minute = 30 } },
+    { .name = "noite", .at = { .hour = 22 } },
+};
+```
+
+```c
+for (p in PRESETS) {
+    io.println("{}: {}:{}", p.name, p.at.hour, p.at.minute);
+}
+```
+
+A tabela é montada na compilação. Ela não custa nenhuma instrução quando o programa começa, e num microcontrolador fica na memória só de leitura, sem ocupar RAM.
+
+O compilador confere a tabela inteira. O tipo declara três linhas, e escrever duas ou quatro é um erro. Um campo com o nome errado também é. Quem vem do C reconhece o `static const` com os campos dados pelo nome, que lá é opcional e aqui é a única forma.
+
 ### Campos que são referências
 
 O campo `label` é um `str`, e um `str` é uma referência. Uma struct pode guardar referências, e quando guarda passa a se comportar como uma: ela tem uma origem e segue as duas regras do Capítulo 6.
@@ -184,6 +217,9 @@ Alarm make_alarm() {
 ```console
 error[E0504]: the returned value holds a reference to `buffer`, which ends with the function
  --> exemplo.grz:5:12
+  |
+5 |     return wake;
+  |            ^^^^ `wake.label` refers to `buffer`
 ```
 
 Você não precisa declarar nada no tipo para que isso funcione. O compilador sabe quais campos são referências e acompanha a origem de cada um. Um texto escrito entre aspas, como o `"Acordar"` que `wake` recebeu antes, existe do começo ao fim do programa e não prende a struct a nada.
@@ -356,7 +392,7 @@ Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de 
 - Um valor é criado com `{}`, que zera tudo, ou com os campos dados pelo nome, como em `{ .hour = 12 }`. Os campos não citados recebem zero.
 - Um campo é alcançado com ponto. Numa struct `const`, nenhum campo muda.
 - Uma struct feita de dados simples é copiada. Uma struct que contém um recurso é movida.
-- Structs podem conter outras structs e ser elementos de arrays. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem.
+- Structs podem conter outras structs e ser elementos de arrays. Um array `const` de structs é uma tabela montada na compilação. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem.
 - Um método é uma função escrita dentro da struct, e só ele é chamado com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`.
 - Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Uma função solta é chamada pelo nome.
 - A resposta de uma função precisa ser usada, ou dispensada com `_ =`.

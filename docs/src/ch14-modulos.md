@@ -51,7 +51,10 @@ import screen.text;
 ```console
 error[E0102]: the name `text` is already in use
  --> main.grz:2:15
-  note: give one of them another name with `as`
+  |
+2 | import screen.text;
+  |               ^^^^ the second module named `text`
+  help: give one of them another name with `as`
 ```
 
 ### Como o caminho é resolvido
@@ -74,7 +77,11 @@ import comand;
 ```console
 error[E0301]: module `comand` was not found
  --> main.grz:2:8
+  |
+2 | import comand;
+  |        ^^^^^^ not found
   note: there is no `comand.grz` in this package and no dependency with that name
+  help: did you mean `command`?
 ```
 
 Um `import` nunca muda o comportamento do código. Ele só torna um nome visível. Isso parece óbvio, mas é uma garantia: acrescentar ou retirar um `import` faz o programa compilar ou deixar de compilar, e nunca o faz compilar com outro significado.
@@ -147,6 +154,9 @@ void main() {
 ```console
 error[E0303]: the field `count` of `Ring` is private to the module `ring`
  --> main.grz:5:11
+  |
+5 |     queue.count = 99;
+  |           ^^^^^ a private field
 ```
 
 Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelos métodos dela.
@@ -172,7 +182,11 @@ pub struct Entry {
 
 ```console
 error[E0507]: a `pub struct` that holds references must be declared `pub ref struct`
- --> exemplo.grz:2:5
+ --> exemplo.grz:2:9
+  |
+2 |     pub str key;
+  |         ^^^ `str` is a reference
+  help: write `pub ref struct Entry`
 ```
 
 ```c

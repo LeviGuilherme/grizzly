@@ -302,7 +302,10 @@ Tire o `try` da linha do `baud`:
 ```console
 error[E0604]: `parse_number` may return a `ConfigError`, and it is not handled here
  --> config-reader.grz:57:38
-  note: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`
+   |
+57 |         case "baud": settings.baud = parse_number(value);
+   |                                      ^^^^^^^^^^^^^^^^^^^ the error is dropped here
+  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`
 ```
 
 Um `u32!ConfigError` não é um `u32`, e não pode ser guardado num campo `u32`. Do mesmo modo, chamar `apply_line(&settings, line);` sem olhar o resultado é o erro `E0210` do Capítulo 7, o da resposta ignorada. Não existe um jeito de um erro se perder por distração.

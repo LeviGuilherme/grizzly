@@ -86,9 +86,15 @@ void main() {
 $ grizzly run inventory.grz
 error[E0604]: this call can fail with `list.Error`, and the error is not handled
  --> inventory.grz:21:9
-  note: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`
+   |
+21 |         items.push(item);
+   |         ^^^^^^^^^^^^^^^^ the error is dropped here
+  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`
 error[E0501]: `buffer` is changed while a reference to it is still in use
  --> inventory.grz:14:41
+   |
+14 |         str name = io.ask_str("item: ", &buffer);
+   |                                         ^^^^^^^ `buffer` is changed here
   note: `items` has held a reference to `buffer` since line 21
   note: `items` is used again on line 21
 ```
@@ -300,6 +306,9 @@ List<u32> make() {
 ```console
 error[E0504]: the returned value holds a reference to `arena`
  --> exemplo.grz:5:12
+  |
+5 |     return numbers;
+  |            ^^^^^^^ `arena` ends with the function
 ```
 
 Quando a função termina, `space` deixa de existir, e o compilador não deixa nada que dependa dele escapar.

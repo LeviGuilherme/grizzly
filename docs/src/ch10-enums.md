@@ -151,6 +151,9 @@ void apply(ref Lamp lamp, Command cmd) {
 ```console
 error[E0603]: this `case` is never reached
  --> exemplo.grz:4:9
+  |
+4 |         case Command.Level(0): lamp.on = false;
+  |         ^^^^^^^^^^^^^^^^^^^^^ never reached
   note: the `case` on line 3 already handles every `Command.Level`
 ```
 
@@ -203,7 +206,10 @@ void main() {
 ```console
 error[E0602]: `level` is a `u8?` and may be `none`
  --> exemplo.grz:3:15
-  note: check it with `is some`, or give it a default with `else`
+  |
+3 |     u8 half = level / 2;
+  |               ^^^^^ may be `none`
+  help: check it with `is some`, or give it a default with `else`
 ```
 
 E um tipo sem o ponto de interrogação nunca é `none`. Um `str` sempre aponta para um texto, e um `Time` sempre é um horário. Não existe referência nula em Grizzly.

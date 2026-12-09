@@ -141,6 +141,8 @@ O compilador se recusou a gerar o executável e explicou por quê. Leia a mensag
 - A segunda diz onde: no arquivo `hello-world.grz`, linha 4, coluna 30.
 - As últimas mostram a sua linha e apontam, com `^`, o lugar exato.
 
+Toda mensagem do compilador tem essa forma. Algumas trazem mais uma ou duas linhas no fim: `note:` acrescenta um fato que ajuda a entender o problema, como o outro lugar do programa envolvido, e `help:` sugere a correção.
+
 Repare que o programa não rodou. Em Grizzly, um programa com erro não roda pela metade nem roda errado: ele simplesmente não é gerado. Você vai ver essa ideia crescer ao longo do livro, porque o compilador verifica muito mais do que pontuação.
 
 Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou.

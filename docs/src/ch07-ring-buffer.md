@@ -96,11 +96,17 @@ Agora rode o programa:
 $ grizzly run ring-buffer.grz
 error[E0210]: the result of `push` is not used
  --> ring-buffer.grz:21:5
-  note: write `_ = push(...)` to discard it on purpose
+   |
+21 |     push(&ring, 10);
+   |     ^^^^^^^^^^^^^^^ returns a `bool`
+  help: write `_ = push(...)` to discard it on purpose
 
 error[E0210]: the result of `push` is not used
  --> ring-buffer.grz:22:5
-  note: write `_ = push(...)` to discard it on purpose
+   |
+22 |     push(&ring, 20);
+   |     ^^^^^^^^^^^^^^^ returns a `bool`
+  help: write `_ = push(...)` to discard it on purpose
 ```
 
 São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo.
