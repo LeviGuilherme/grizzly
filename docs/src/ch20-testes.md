@@ -98,8 +98,9 @@ Há dois lugares, com papéis diferentes.
 ```text
 generic-queue/
 ├── grizzly.toml
-├── lib.grz
-├── queue.grz
+├── src/
+│   ├── lib.grz
+│   └── queue.grz
 └── tests/
     └── usage.grz
 ```

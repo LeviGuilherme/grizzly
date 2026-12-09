@@ -19,12 +19,13 @@ queue/
 ├── README.md
 ├── grizzly.toml
 ├── grizzly.lock
-├── lib.grz
+├── src/
+│   └── lib.grz
 └── tests/
     └── example.grz
 ```
 
-No lugar do `main.grz` há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import queue: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`.
+Na pasta `src`, no lugar do `main.grz`, há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import queue: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`.
 
 ```console
 $ grizzly test

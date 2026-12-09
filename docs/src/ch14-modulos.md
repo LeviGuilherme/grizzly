@@ -258,7 +258,8 @@ inventory/
 ├── README.md
 ├── grizzly.toml
 ├── grizzly.lock
-├── main.grz
+├── src/
+│   └── main.grz
 └── tests/
     └── example.grz
 ```
@@ -267,12 +268,14 @@ inventory/
 | --- | --- |
 | `grizzly.toml` | O arquivo de projeto |
 | `grizzly.lock` | As versões exatas das dependências, explicadas a seguir |
-| `main.grz` | Um primeiro programa, que já roda |
+| `src/` | A pasta do código, com o `main.grz`, um primeiro programa que já roda |
 | `README.md` | A apresentação do projeto, com o nome e os comandos para compilar, rodar e testar |
 | `tests/` | A pasta dos testes, com um primeiro teste que já passa. Os testes são o assunto dos Capítulos 19 e 20 |
 | `.git/` e `.gitignore` | Um repositório Git novo, que ignora os arquivos gerados pela compilação |
 
-Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `lib.grz` no lugar do `main.grz`.
+O código fica separado dos arquivos do projeto. Num pacote com arquivo de projeto, os módulos moram na pasta `src`, e é a partir dela que os caminhos de `import` e das mensagens do compilador são contados: `src/util/text.grz` continua sendo o módulo `util.text`. A raiz fica para o que descreve o projeto. Uma pasta sem `grizzly.toml`, como a do Capítulo 13, continua valendo como um programa simples, com os módulos direto nela.
+
+Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `src/lib.grz` no lugar do `src/main.grz`.
 
 Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly` e um compilador C:
 

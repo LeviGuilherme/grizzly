@@ -6770,13 +6770,9 @@ msgstr "`grizzly.lock`"
 msgid "As versões exatas das dependências, explicadas a seguir"
 msgstr "Les versions exactes des dépendances, expliquées ci-dessous"
 
-#: src/ch14-modulos.md src/ch27-counter-server.md src/ch31-heartbeat.md
+#: src/ch27-counter-server.md src/ch31-heartbeat.md
 msgid "`main.grz`"
 msgstr "`main.grz`"
-
-#: src/ch14-modulos.md
-msgid "Um primeiro programa, que já roda"
-msgstr "Un premier programme, déjà opérationnel"
 
 #: src/ch14-modulos.md
 msgid "`.git/` e `.gitignore`"
@@ -6785,10 +6781,6 @@ msgstr "`.git/` et `.gitignore`"
 #: src/ch14-modulos.md
 msgid "Um repositório Git novo, que ignora os arquivos gerados pela compilação"
 msgstr "Un nouveau dépôt Git, qui ignore les fichiers générés par le build"
-
-#: src/ch14-modulos.md
-msgid "Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `lib.grz` no lugar do `main.grz`."
-msgstr "Si le dossier se trouve déjà dans un référentiel Git, la commande n'en crée pas un autre. Avec `--lib`, il crée une bibliothèque, avec un `lib.grz` au lieu de `main.grz`."
 
 #: src/ch14-modulos.md
 msgid "Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly` e um compilador C:"
@@ -15377,10 +15369,6 @@ msgid "Crie o pacote com `--lib`:"
 msgstr "Créez le package avec `--lib` :"
 
 #: src/ch33-biblioteca.md
-msgid "No lugar do `main.grz` há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import queue: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`."
-msgstr "A la place du `main.grz` se trouve un `lib.grz`, la porte d'entrée de la bibliothèque. Quel que soit le contenu de `pub`, c'est ce qui intéressera les utilisateurs `import queue: Queue;`. Copiez le contenu de `queue.grz`, du chapitre 17, avec les tests unitaires à la fin, et placez les tests d'intégration du chapitre 20 dans le dossier `tests`."
-
-#: src/ch33-biblioteca.md
 msgid "Uma biblioteca não tem `main`, e `grizzly run` não se aplica a ela. Os testes são a única forma de vê-la funcionar, o que é mais um motivo para tê-los."
 msgstr "Une bibliothèque n'a pas `main` et `grizzly run` ne s'applique pas à elle. Les tests sont le seul moyen de voir que cela fonctionne, raison de plus pour les avoir."
 
@@ -15687,3 +15675,23 @@ msgstr "a vu un changement radical rejeté et l'a remplacé par une fonction mar
 #: src/ch33-biblioteca.md
 msgid "O Capítulo 34 reúne o comando `grizzly` inteiro num lugar só: todos os subcomandos, as opções de cada um, e o arquivo de projeto campo a campo."
 msgstr "Le chapitre 34 rassemble l'intégralité de la commande `grizzly` en un seul endroit : toutes les sous-commandes, les options de chacune et le fichier projet champ par champ."
+
+#: src/ch14-modulos.md
+msgid "`src/`"
+msgstr "`src/`"
+
+#: src/ch14-modulos.md
+msgid "A pasta do código, com o `main.grz`, um primeiro programa que já roda"
+msgstr "Le dossier code, avec `main.grz`, un premier programme qui s'exécute déjà"
+
+#: src/ch14-modulos.md
+msgid "O código fica separado dos arquivos do projeto. Num pacote com arquivo de projeto, os módulos moram na pasta `src`, e é a partir dela que os caminhos de `import` e das mensagens do compilador são contados: `src/util/text.grz` continua sendo o módulo `util.text`. A raiz fica para o que descreve o projeto. Uma pasta sem `grizzly.toml`, como a do Capítulo 13, continua valendo como um programa simples, com os módulos direto nela."
+msgstr "Le code est séparé des fichiers du projet. Dans un package avec un fichier projet, les modules vivent dans le dossier `src`, et c'est à partir de là que sont comptés les chemins de `import` et les messages du compilateur : `src/util/text.grz` reste le module `util.text`. La racine est ce qui décrit le projet. Un dossier sans `grizzly.toml`, comme celui du chapitre 13, est toujours valable comme un simple programme, avec les modules directement dedans."
+
+#: src/ch14-modulos.md
+msgid "Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `src/lib.grz` no lugar do `src/main.grz`."
+msgstr "Si le dossier se trouve déjà dans un référentiel Git, la commande n'en crée pas un autre. Avec `--lib`, il crée une bibliothèque, avec un `src/lib.grz` au lieu de `src/main.grz`."
+
+#: src/ch33-biblioteca.md
+msgid "Na pasta `src`, no lugar do `main.grz`, há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import queue: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`."
+msgstr "Dans le dossier `src`, à la place de `main.grz`, se trouve un `lib.grz`, la passerelle de la bibliothèque. Quel que soit le contenu de `pub`, c'est ce qui intéressera les utilisateurs `import queue: Queue;`. Copiez le contenu de `queue.grz`, du chapitre 17, avec les tests unitaires à la fin, et placez les tests d'intégration du chapitre 20 dans le dossier `tests`."
