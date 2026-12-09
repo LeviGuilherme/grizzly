@@ -2184,11 +2184,11 @@ msgstr "Notez que le programme ne s'est pas exécuté. À Grizzly, un programme 
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Remettez le point-virgule, enregistrez et exécutez une fois de plus pour confirmer que le message d'accueil est de retour."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md
 msgid "O que você fez"
 msgstr "Qu'est-ce que tu as fait"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md
 msgid "Neste capítulo você:"
 msgstr "Dans ce chapitre, vous :"
 
@@ -2796,7 +2796,7 @@ msgstr "Le `for` répète le bloc une fois pour chaque numéro d'une piste, et `
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Remplacez `LAST` par 30 et recherchez 27 dans le tableau."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md
 msgid "Para experimentar"
 msgstr "Pour essayer"
 
@@ -8865,3 +8865,219 @@ msgstr "La même fonction s'exécute avec une arène sur un microcontrôleur et 
 #: src/ch18-generics.md
 msgid "Uma interface é uma lista de funções. Um tipo a satisfaz quando a declara, em `struct Nome : Interface` ou com `extend` no módulo da interface, e traz as funções dentro das chaves. `T: Interface` exige isso num molde."
 msgstr "Une interface est une liste de fonctions. Un type le satisfait lorsqu'il le déclare, dans `struct Nome : Interface` ou avec `extend` dans le module d'interface, et amène les fonctions entre accolades. `T: Interface` l'exige dans un moule."
+
+#: src/SUMMARY.md src/ch19-testes-pratica.md
+msgid "Testando a fila"
+msgstr "Tester la file d'attente"
+
+#: src/ch18-generics.md
+msgid "Interfaces com condição"
+msgstr "Interfaces avec condition"
+
+#: src/ch18-generics.md
+msgid "Um tipo genérico às vezes só pode cumprir uma interface quando o seu parâmetro também cumpre. Um par só pode ser escrito na tela se os seus dois valores puderem. A condição vai na declaração, com `if`:"
+msgstr "Un type générique ne peut parfois remplir une interface que lorsque son paramètre le fait également. Une paire ne peut être écrite à l'écran que si ses deux valeurs le peuvent. La condition va dans la déclaration, avec `if` :"
+
+#: src/ch18-generics.md
+msgid "\"({}, {})\""
+msgstr "\"({}, {})\""
+
+#: src/ch18-generics.md
+msgid "Um `Pair<u32>` é `Show`, e pode aparecer num `io.println`. Um `Pair<fs.File>` não é, e continua sendo um tipo válido para todo o resto."
+msgstr "Un `Pair<u32>` est `Show` et peut apparaître dans un `io.println`. Un `Pair<fs.File>` ne l'est pas et reste un type valide pour tout le reste."
+
+#: src/ch19-testes-pratica.md
+msgid "A `generic-queue` do Capítulo 17 compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito."
+msgstr "Le `generic-queue` du chapitre 17 compile, et cela en dit long : aucune position en dehors du tableau, aucun type échangé, aucune erreur ignorée. Cela ne veut pas dire qu'elle a raison. Le compilateur ne sait pas qu'une file d'attente doit renvoyer les éléments dans l'ordre dans lequel ils sont entrés. Si `pop` renvoyait toujours le dernier, le programme serait compilé de la même manière."
+
+#: src/ch19-testes-pratica.md
+msgid "O que o compilador não sabe, você confere com **testes**: pequenos trechos de código que usam a fila e verificam o resultado. Nesta prática você vai escrever os testes da `generic-queue` e ver um deles pegar um defeito. O Capítulo 20 explica o assunto em detalhe."
+msgstr "Ce que le compilateur ne sait pas, vous vérifiez avec **tests** : de petits extraits de code qui utilisent la file d'attente et vérifiez le résultat. Dans cette pratique, vous écrirez des tests `generic-queue` et verrez l'un d'entre eux détecter un défaut. Le chapitre 20 explique le sujet en détail."
+
+#: src/ch19-testes-pratica.md
+msgid "O primeiro teste"
+msgstr "Le premier essai"
+
+#: src/ch19-testes-pratica.md
+msgid "Um teste é uma função marcada com a palavra `test`. Abra `queue.grz` e acrescente no fim do arquivo:"
+msgstr "Un test est une fonction marquée du mot `test`. Ouvrez `queue.grz` et ajoutez à la fin du fichier :"
+
+#: src/ch19-testes-pratica.md
+msgid "O teste cria uma fila e faz duas afirmações sobre ela, com `assert`. Uma afirmação recebe uma condição. Se a condição é verdadeira, nada acontece. Se é falsa, o teste falha naquele ponto."
+msgstr "Le test crée une file d'attente et fait deux assertions à son sujet, avec `assert`. Une instruction reçoit une condition. Si la condition est vraie, rien ne se passe. Si c'est faux, le test échoue à ce stade."
+
+#: src/ch19-testes-pratica.md
+msgid "Os testes não são rodados com `grizzly run`. Eles têm um comando próprio:"
+msgstr "Les tests ne sont pas exécutés avec `grizzly run`. Ils ont leur propre commande :"
+
+#: src/ch19-testes-pratica.md
+msgid "O comando procura as funções `test` de todos os módulos do pacote, roda cada uma e mostra o resultado. Uma função `test` não tem parâmetros, não é chamada por ninguém e não entra no programa: `grizzly build` e `grizzly run` a ignoram."
+msgstr "La commande recherche les fonctions `test` dans tous les modules du package, exécute chacun d'entre eux et affiche le résultat. Une fonction `test` n'a aucun paramètre, n'est appelée par personne et n'entre pas dans le programme : `grizzly build` et `grizzly run` l'ignorent."
+
+#: src/ch19-testes-pratica.md
+msgid "O teste foi escrito no próprio módulo da fila. É o costume, por dois motivos. O teste fica ao lado do código que confere, e é atualizado junto com ele. E, estando dentro do módulo, ele enxerga o que é privado."
+msgstr "Le test a été écrit dans le module de file d'attente lui-même. C'est la coutume, pour deux raisons. Le test se trouve à côté du code de vérification et est mis à jour avec lui. Et étant à l’intérieur du module, il voit ce qui est privé."
+
+#: src/ch19-testes-pratica.md
+msgid "A ordem dos elementos"
+msgstr "L'ordre des éléments"
+
+#: src/ch19-testes-pratica.md
+msgid "Agora a propriedade que define uma fila:"
+msgstr "Maintenant la propriété qui définit une file d'attente :"
+
+#: src/ch19-testes-pratica.md
+msgid "Há duas novidades. A primeira é o tipo do teste, `void!Error`. Um teste pode devolver um erro, e com isso pode usar `try`. Se um dos `push` falhar, o erro sai do teste e o teste falha, sem que você precise tratar cada chamada."
+msgstr "Il y a deux nouvelles fonctionnalités. Le premier est le type de test, `void!Error`. Un test peut renvoyer une erreur et peut donc utiliser `try`. Si l'un des `push` échoue, l'erreur quitte le test et le test échoue, sans que vous ayez à gérer chaque appel."
+
+#: src/ch19-testes-pratica.md
+msgid "A segunda é o padrão `some 1`. Você conhece `is some value`, que dá um nome ao valor. No lugar do nome pode ir um valor fixo, e o padrão passa a exigir aquele valor. `queue.pop() is some 1` é verdadeiro quando `pop` devolveu um valor e esse valor é 1."
+msgstr "Le second est le modèle `some 1`. Vous connaissez `is some value`, qui donne un nom à la valeur. Une valeur fixe peut être remplacée par le nom, et la norme exigera désormais cette valeur. `queue.pop() is some 1` est vrai lorsque `pop` a renvoyé une valeur et que cette valeur est 1."
+
+#: src/ch19-testes-pratica.md
+msgid "A fila cheia"
+msgstr "La file d'attente est pleine"
+
+#: src/ch19-testes-pratica.md
+msgid "Um bom teste confere também o caminho em que as coisas dão errado:"
+msgstr "Un bon test vérifie également la manière dont les choses se passent mal :"
+
+#: src/ch19-testes-pratica.md
+msgid "O terceiro `push` precisa falhar, e com o erro certo. A última linha confere que a tentativa recusada não estragou nada: a fila continua com dois elementos."
+msgstr "Le troisième `push` doit échouer et avec la bonne erreur. La dernière ligne confirme que la tentative rejetée n'a rien gâché : la file d'attente continue avec deux éléments."
+
+#: src/ch19-testes-pratica.md
+msgid "Como a capacidade é um parâmetro, o teste usa uma fila de 2 lugares. Testar o limite de uma fila de 64 daria o mesmo resultado com muito mais linhas."
+msgstr "La capacité étant un paramètre, le test utilise une file d’attente de 2 places. Tester la limite d'une file d'attente de 64 donnerait le même résultat avec beaucoup plus de lignes."
+
+#: src/ch19-testes-pratica.md
+msgid "A volta no array"
+msgstr "Autour du tableau"
+
+#: src/ch19-testes-pratica.md
+msgid "A parte delicada de uma fila circular é a volta: o momento em que a posição passa do fim do array e recomeça do zero. Um teste que só enche e esvazia a fila uma vez nunca passa por ali."
+msgstr "La partie délicate d'une file d'attente circulaire est le tournant : le moment où la position dépasse la fin du tableau et repart à zéro. Un test qui ne remplit et ne vide la file d’attente qu’une seule fois ne passe jamais."
+
+#: src/ch19-testes-pratica.md
+msgid "Dez rodadas de dois elementos numa fila de três lugares fazem a posição dar a volta várias vezes."
+msgstr "Dix tours de deux éléments dans une rangée de trois places font faire plusieurs tours de position."
+
+#: src/ch19-testes-pratica.md
+msgid "Um teste que falha"
+msgstr "Un test qui échoue"
+
+#: src/ch19-testes-pratica.md
+msgid "O último teste é para `contains`:"
+msgstr "Le dernier test concerne `contains` :"
+
+#: src/ch19-testes-pratica.md
+msgid "Todos passam. Para ver o que acontece quando um defeito aparece, ponha um na função `contains`. Troque o limite do laço, de `queue.count` para `N`:"
+msgstr "Tout le monde passe. Pour voir ce qui se passe lorsqu'un défaut apparaît, mettez un dans la fonction `contains`. Modifiez la limite de boucle, de `queue.count` à `N` :"
+
+#: src/ch19-testes-pratica.md
+msgid "A mudança parece inofensiva, e o programa compila. É um defeito fácil de cometer: em vez de olhar só os elementos que estão na fila, a função olha o array inteiro, inclusive as posições vazias."
+msgstr "Le changement semble inoffensif et le programme se compile. C'est une erreur facile à commettre : au lieu de regarder uniquement les éléments de la file d'attente, la fonction regarde l'ensemble du tableau, y compris les positions vides."
+
+#: src/ch19-testes-pratica.md
+msgid "O teste falhou na primeira afirmação. Uma fila vazia disse que contém o zero, porque as posições vazias do array valem zero. A mensagem traz o arquivo, a linha e a condição que não se cumpriu."
+msgstr "Le test a échoué sur la première assertion. On dit qu’une file d’attente vide contient zéro, car les positions vides du tableau valent zéro. Le message contient le fichier, la ligne et la condition qui n'a pas été remplie."
+
+#: src/ch19-testes-pratica.md
+msgid "Repare também no que não aconteceu. A falha de um teste não interrompeu os outros: cada teste roda isolado, e o resumo final conta todos."
+msgstr "Notez également ce qui ne s'est pas produit. L'échec d'un test n'a pas interrompu les autres : chaque test s'exécute de manière isolée, et le résumé final les compte tous."
+
+#: src/ch19-testes-pratica.md
+msgid "Desfaça a mudança e rode de novo, para ver os cinco passarem."
+msgstr "Annulez le changement et faites tourner à nouveau pour voir les cinq passer."
+
+#: src/ch19-testes-pratica.md
+msgid "Quando um teste para num trap"
+msgstr "Lorsqu'un test s'arrête à trap"
+
+#: src/ch19-testes-pratica.md
+msgid "Um defeito pode provocar um trap em vez de uma afirmação falsa. Em `pop`, tire o `% N` da linha que avança a posição:"
+msgstr "Un défaut peut déclencher un trap au lieu d'une fausse déclaration. Dans `pop`, supprimez le `% N` de la ligne qui avance la position :"
+
+#: src/ch19-testes-pratica.md
+msgid "Sem a volta, a posição passou do fim do array, e a verificação de limites parou o teste. Em C, o mesmo defeito leria e escreveria na memória vizinha, e o teste talvez passasse."
+msgstr "Sans la boucle, la position dépassait la fin du tableau et la vérification des limites arrêtait le test. En C, le même bug lirait et écrirait dans la mémoire voisine, et le test pourrait réussir."
+
+#: src/ch19-testes-pratica.md
+msgid "Só o teste da volta pegou o defeito. Os outros nunca chegam ao fim do array. É por isso que ele foi escrito: um defeito que nenhum teste exercita passa por todos eles. Desfaça a mudança."
+msgstr "Seul le test au tour a détecté le défaut. Les autres n’arrivent jamais au bout du tableau. C'est pour cela qu'il a été écrit : un défaut qu'aucun exercice de test ne surmonte tous. Annulez la modification."
+
+#: src/ch19-testes-pratica.md
+msgid "Uma fila de outro tipo"
+msgstr "Une file d'attente d'un autre genre"
+
+#: src/ch19-testes-pratica.md
+msgid "Os testes até aqui usaram bytes. A fila é genérica, e vale conferir um tipo que não seja um número:"
+msgstr "Jusqu'à présent, les tests ont utilisé des octets. La file d'attente est générique et il vaut la peine de vérifier un type qui n'est pas un nombre :"
+
+#: src/ch19-testes-pratica.md
+msgid "A struct `Point` existe só para o teste. Como ela não é `pub` e só é usada por uma função `test`, também não entra no programa."
+msgstr "La structure `Point` existe uniquement à des fins de test. Comme il n'est pas `pub` et n'est utilisé que par une fonction `test`, il n'entre pas non plus dans le programme."
+
+#: src/ch19-testes-pratica.md
+msgid "A última linha combina o padrão com uma comparação: se `pop` devolveu um valor, ele ganha o nome `first`, e esse nome já pode ser usado do outro lado do `&&`."
+msgstr "La dernière ligne combine le modèle avec une comparaison : si `pop` renvoie une valeur, il obtient le nom `first`, et ce nom peut désormais être utilisé de l'autre côté de `&&`."
+
+#: src/ch19-testes-pratica.md
+msgid "Rodar só alguns"
+msgstr "Faites pivoter quelques-uns seulement"
+
+#: src/ch19-testes-pratica.md
+msgid "Com muitos testes, você nem sempre quer rodar todos. Um texto depois do nome do pacote escolhe os testes cujo nome o contém:"
+msgstr "Avec de nombreux tests, vous ne souhaitez pas toujours tous les exécuter. Un texte après le nom du package choisit les tests dont le nom le contient :"
+
+#: src/ch19-testes-pratica.md
+msgid "Em `push`, troque `queue.count == N` por `queue.count > N`. Quais testes falham, e com que mensagem?"
+msgstr "Dans `push`, remplacez `queue.count == N` par `queue.count > N`. Quels tests échouent et avec quel message ?"
+
+#: src/ch19-testes-pratica.md
+msgid "Escreva um teste para a função `peek` que você fez no Capítulo 17."
+msgstr "Écrivez un test pour la fonction `peek` que vous avez effectué au chapitre 17."
+
+#: src/ch19-testes-pratica.md
+msgid "Escreva um teste que enche a fila, esvazia e enche de novo, conferindo a ordem na segunda vez."
+msgstr "Écrivez un test qui remplit la file d'attente, la vide et la remplit à nouveau, en vérifiant l'ordre une deuxième fois."
+
+#: src/ch19-testes-pratica.md
+msgid "Escreva um teste com uma `Queue<str, 2>`, guardando textos literais."
+msgstr "Écrivez un test avec un `Queue<str, 2>`, en enregistrant les textes littéraux."
+
+#: src/ch19-testes-pratica.md
+msgid "Faça um teste devolver um erro de propósito, com `return Error.Full;`. Como o resultado aparece?"
+msgstr "Faire en sorte qu'un test renvoie volontairement une erreur, avec `return Error.Full;`. Comment apparaît le résultat ?"
+
+#: src/ch19-testes-pratica.md
+msgid "Dentro de um teste, leia o campo privado `queue.head` depois de três `push` e três `pop` numa fila de 4. Que valor ele deve ter?"
+msgstr "Dans un test, lisez le champ privé `queue.head` après trois `push` et trois `pop` à la suite de 4. Quelle valeur doit-il avoir ?"
+
+#: src/ch19-testes-pratica.md
+msgid "escreveu funções `test`, no mesmo módulo do código que elas conferem;"
+msgstr "a écrit des fonctions `test`, dans le même module que le code qu'elles vérifient ;"
+
+#: src/ch19-testes-pratica.md
+msgid "usou `assert` para afirmar o que deve ser verdade;"
+msgstr "utilisé `assert` pour affirmer ce qui doit être vrai ;"
+
+#: src/ch19-testes-pratica.md
+msgid "rodou os testes com `grizzly test`, todos ou só alguns;"
+msgstr "exécuté les tests avec `grizzly test`, tout ou seulement certains ;"
+
+#: src/ch19-testes-pratica.md
+msgid "escreveu testes que devolvem erro, para usar `try`;"
+msgstr "a écrit des tests qui renvoient une erreur, pour utiliser `try` ;"
+
+#: src/ch19-testes-pratica.md
+msgid "testou o caminho de erro e o caso delicado, além do caso comum;"
+msgstr "testé le chemin d'erreur et le cas délicat en plus du cas commun ;"
+
+#: src/ch19-testes-pratica.md
+msgid "viu um teste falhar numa afirmação e outro parar num trap, sem interromper os demais."
+msgstr "j'ai vu un test échouer à une assertion et un autre s'arrêter à trap, sans interrompre les autres."
+
+#: src/ch19-testes-pratica.md
+msgid "O Capítulo 20 trata de testes por inteiro: o que vale a pena testar, como organizar os testes de um pacote, como testar um programa pelo lado de fora e o que os testes ganham das garantias da linguagem."
+msgstr "Le chapitre 20 couvre les tests dans leur intégralité : ce qui vaut la peine d'être testé, comment organiser les tests d'un package, comment tester un programme de l'extérieur et ce que les tests tirent des garanties linguistiques."

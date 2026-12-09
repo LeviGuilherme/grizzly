@@ -183,6 +183,23 @@ extend u32 : Sensor {
 
 Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interface: junto do tipo, ou junto da interface. Um terceiro módulo, que não é dono de nenhum dos dois, não pode. Assim, para saber se um tipo é um `Sensor`, basta olhar dois arquivos.
 
+### Interfaces com condição
+
+Um tipo genérico às vezes só pode cumprir uma interface quando o seu parâmetro também cumpre. Um par só pode ser escrito na tela se os seus dois valores puderem. A condição vai na declaração, com `if`:
+
+```c
+struct Pair<T> : Show if T: Show {
+    T first;
+    T second;
+
+    void show(const ref Self pair, ref io.Writer out) {
+        out.print("({}, {})", pair.first, pair.second);
+    }
+}
+```
+
+Um `Pair<u32>` é `Show`, e pode aparecer num `io.println`. Um `Pair<fs.File>` não é, e continua sendo um tipo válido para todo o resto.
+
 ### O erro aparece no lugar certo
 
 Uma interface é um contrato com dois lados, e o compilador confere cada um no seu lugar.
