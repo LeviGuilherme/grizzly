@@ -1520,7 +1520,7 @@ msgstr "\"temp\""
 msgid "\"uso: led on|off\\n\""
 msgstr "\"uso: led on|off\\n\""
 
-#: src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/exemplo.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/exemplo.md
 msgid "\"on\""
 msgstr "\"on\""
 
@@ -5012,7 +5012,7 @@ msgstr "Los comandos llegarán como texto escrito. Una función necesita transfo
 msgid "Em C, o costume é reservar um valor especial para dizer \"nada\", como −1 ou um ponteiro nulo, e confiar que quem chama vai lembrar de conferir. Grizzly tem um tipo para isso. `Command?`, com um ponto de interrogação, é um **opcional**: um valor que ou é um `Command`, ou é `none`."
 msgstr "En C, la costumbre es reservar un valor especial para decir \"nada\", como −1 o un puntero nulo, y confiar en que la persona que llama recordará comprobarlo. Grizzly tiene un tipo para eso. `Command?`, con un signo de interrogación, es **opcional**: un valor que es `Command` o `none`."
 
-#: src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
 msgid "\"off\""
 msgstr "\"off\""
 
@@ -5084,7 +5084,7 @@ msgstr "Cada carácter es un número, como vio en el Capítulo 4, y `ch - '0'` c
 msgid "Agora `parse` separa o nome do comando e decide:"
 msgstr "Ahora `parse` separa el nombre del comando y decide:"
 
-#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md
 msgid "\"level\""
 msgstr "\"level\""
 
@@ -9275,10 +9275,6 @@ msgid "Método ou função"
 msgstr "Método o función"
 
 #: src/ch08-structs.md
-msgid "A regra para escolher é uma só. Uma função que existe para servir a um tipo é um método, e vai dentro da struct. Uma função que não pertence a nenhum tipo, como `make_time` ou `swap`, fica solta no módulo e é chamada pelo nome: `make_time(750)`."
-msgstr "Sólo hay una regla para elegir. Una función que existe para servir a un tipo es un método y va dentro de la estructura. Una función que no pertenece a ningún tipo, como `make_time` o `swap`, se deja en el módulo y se llama por su nombre: `make_time(750)`."
-
-#: src/ch08-structs.md
 msgid "As duas chamadas não se misturam. Só um método é chamado com ponto, e um método só é chamado com ponto. Por isso, quem lê `now.advance(25)` sabe onde está a função: na declaração de `Time`."
 msgstr "Las dos convocatorias no se mezclan. Solo se llama a un método con un punto y solo se llama a un método con un punto. Por tanto, quien lea `now.advance(25)` sabe dónde está la función: en la declaración de `Time`."
 
@@ -9775,3 +9771,59 @@ msgstr ""
 "  |                ^^^^^^^ this is a `str`\n"
 "  note: `T` is `u8` because `bytes` is a `Queue<u8, 4>`\n"
 "```"
+
+#: src/ch08-structs.md
+msgid "Uma struct não aponta para si mesma"
+msgstr "Una estructura no apunta a sí misma."
+
+#: src/ch08-structs.md
+msgid "Há uma referência que uma struct não pode guardar: a que aponta para um campo dela mesma."
+msgstr "Hay una referencia que una estructura no puede almacenar: la que apunta a un campo de sí misma."
+
+#: src/ch08-structs.md
+msgid "O motivo é a cópia. Uma struct é copiada, devolvida e guardada em arrays, e a cada vez o `buffer` vai para um lugar novo enquanto `current` continuaria apontando para o antigo. Em C isso compila e falha longe dali. Rust também recusa, e as saídas que oferece são complicadas."
+msgstr "El motivo es copiar. Una estructura se copia, devuelve y almacena en matrices, y cada vez `buffer` va a un nuevo lugar mientras que `current` continúa apuntando al anterior. En C esto se compila y falla muy lejos. Rust también se niega y las soluciones que ofrece son complicadas."
+
+#: src/ch08-structs.md
+msgid "A saída aqui é simples. Guarde a posição e o tamanho, que são números e acompanham qualquer cópia, e peça o trecho na hora de usar:"
+msgstr "La salida aquí es sencilla. Guarde la posición y el tamaño, que son números y acompañan a cualquier copia, y solicite el extracto cuando utilice:"
+
+#: src/ch08-structs.md
+msgid "A regra para escolher é uma só. Uma função que existe para servir a um tipo é um método, e vai dentro da struct. Uma função que não pertence a nenhum tipo, como `swap`, fica solta no módulo e é chamada pelo nome: `swap(&a, &b)`."
+msgstr "Sólo hay una regla para elegir. Una función que existe para servir a un tipo es un método y va dentro de la estructura. Una función que no pertenece a ningún tipo, como por ejemplo `swap`, se deja en el módulo y se llama por su nombre: `swap(&a, &b)`."
+
+#: src/ch08-structs.md
+msgid "Funções chamadas no tipo"
+msgstr "Funciones llamadas en tipo"
+
+#: src/ch08-structs.md
+msgid "Uma função pode morar dentro da struct sem receber a struct. É o caso das que criam um valor, como `from_minutes`, que é a `make_time` do começo do capítulo no lugar a que pertence. Como ainda não há um valor para pôr antes do ponto, ela é chamada no nome do tipo:"
+msgstr "Una función puede vivir dentro de una estructura sin recibir la estructura. Este es el caso de los que crean un valor, como `from_minutes`, que es el `make_time` al inicio del capítulo en el lugar que le corresponde. Como todavía no hay ningún valor para poner antes del punto, se llama en el nombre del tipo:"
+
+#: src/ch08-structs.md
+msgid "A regra olha só o primeiro parâmetro. Se ele é o próprio tipo, a função é chamada num valor, como `now.advance(25)`. Se não é, ela é chamada no tipo, como `Time.from_minutes(750)`. Você já usou essa segunda forma em `u8.wrap(x)`."
+msgstr "La regla sólo analiza el primer parámetro. Si es el tipo en sí, la función se llama con un valor, como `now.advance(25)`. Si no es así, se llama en el tipo, como `Time.from_minutes(750)`. Ya has utilizado esta segunda forma en `u8.wrap(x)`."
+
+#: src/ch08-structs.md
+msgid "Uma função de dentro da struct que não a recebe é chamada no tipo: `Time.from_minutes(750)`."
+msgstr "Una función dentro de la estructura que no la recibe se llama en el tipo: `Time.from_minutes(750)`."
+
+#: src/ch08-structs.md
+msgid "Uma struct não guarda referência para um campo dela mesma. Guarde a posição e o tamanho."
+msgstr "Una estructura no almacena una referencia a un campo propio. Guarde la posición y el tamaño."
+
+#: src/ch10-enums.md
+msgid "Métodos de um enum"
+msgstr "Métodos de una enumeración"
+
+#: src/ch10-enums.md
+msgid "Um enum tem métodos como uma struct. Eles vêm dentro das chaves, depois das variantes, e seguem as mesmas regras do Capítulo 8:"
+msgstr "Una enumeración tiene métodos como una estructura. Vienen dentro de las claves, después de las variantes, y siguen las mismas reglas que en el Capítulo 8:"
+
+#: src/ch10-enums.md
+msgid "Este trecho escreve `level`. Uma função de dentro do enum que não o recebe é chamada no tipo, como `Command.parse(line)`."
+msgstr "Este fragmento escribe `level`. Una función dentro de la enumeración que no la recibe se llama según el tipo, como `Command.parse(line)`."
+
+#: src/ch10-enums.md
+msgid "Um enum tem métodos, escritos dentro das chaves, depois das variantes."
+msgstr "Una enumeración tiene métodos, escritos entre llaves, después de las variantes."

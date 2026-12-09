@@ -181,6 +181,33 @@ if (event is Event.Key(code) && code >= '0' && code <= '9') {
 }
 ```
 
+## Métodos de um enum
+
+Um enum tem métodos como uma struct. Eles vêm dentro das chaves, depois das variantes, e seguem as mesmas regras do Capítulo 8:
+
+```c
+enum Command {
+    On,
+    Off,
+    Level(u8 percent),
+
+    str name(Command cmd) {
+        switch (cmd) {
+            case Command.On: return "on";
+            case Command.Off: return "off";
+            case Command.Level(_): return "level";
+        }
+    }
+}
+```
+
+```c
+Command cmd = Command.Level(40);
+io.println("{}", cmd.name());
+```
+
+Este trecho escreve `level`. Uma função de dentro do enum que não o recebe é chamada no tipo, como `Command.parse(line)`.
+
 ## Opcionais
 
 Em C, a ausência de um valor é representada por um valor combinado: um ponteiro nulo, um −1, um zero. O problema é que o combinado mora na cabeça de quem programa. Nada no tipo diz que aquele ponteiro pode ser nulo, e nada obriga a conferir antes de usar. É a origem de uma das falhas mais comuns em programas C.
@@ -328,6 +355,7 @@ A diferença para o C escrito à mão não está no resultado, e sim em quem con
 - O `switch` executa um único caso, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis.
 - Um padrão pode ter nomes, valores fixos e `_`. Os casos são testados em ordem.
 - `is` testa um valor contra um padrão só, em qualquer condição.
+- Um enum tem métodos, escritos dentro das chaves, depois das variantes.
 - `T?` é um valor de `T` ou `none`. Um tipo sem `?` nunca é `none`.
 - Chega-se ao valor de um opcional com `is some`, com `else` ou com `switch`.
 

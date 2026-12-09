@@ -235,6 +235,49 @@ struct Alarm {
 }
 ```
 
+### Uma struct não aponta para si mesma
+
+Há uma referência que uma struct não pode guardar: a que aponta para um campo dela mesma.
+
+**Não compila**
+
+```c
+struct Parser {
+    u8[64] buffer;
+    str current;
+}
+
+void main() {
+    Parser p = {};
+    p.current = p.buffer[0..4];
+}
+```
+
+```console
+error[E0509]: `p.current` cannot refer to `p.buffer`, a field of the same struct
+ --> exemplo.grz:8:17
+  |
+8 |     p.current = p.buffer[0..4];
+  |                 ^^^^^^^^^^^^^^ a reference into `p` itself
+  help: store the position and the length, and take the slice when it is needed
+```
+
+O motivo é a cópia. Uma struct é copiada, devolvida e guardada em arrays, e a cada vez o `buffer` vai para um lugar novo enquanto `current` continuaria apontando para o antigo. Em C isso compila e falha longe dali. Rust também recusa, e as saídas que oferece são complicadas.
+
+A saída aqui é simples. Guarde a posição e o tamanho, que são números e acompanham qualquer cópia, e peça o trecho na hora de usar:
+
+```c
+struct Parser {
+    u8[64] buffer;
+    usize start;
+    usize len;
+}
+```
+
+```c
+str current = p.buffer[p.start..p.start + p.len];
+```
+
 ## Structs e funções
 
 Uma struct é passada a uma função pelas três formas que você viu no Capítulo 6, e a escolha segue o mesmo raciocínio.
@@ -277,6 +320,10 @@ struct Time {
     u8 hour;
     u8 minute;
 
+    Time from_minutes(u32 total) {
+        return { .hour = u8(total / 60 % 24), .minute = u8(total % 60) };
+    }
+
     u32 minutes(Time t) {
         return u32(t.hour) * 60 + t.minute;
     }
@@ -287,7 +334,7 @@ struct Time {
 
     void advance(ref Time t, u32 amount) {
         u32 total = (t.minutes() + amount) % (24 * 60);
-        t = make_time(total);
+        t = Time.from_minutes(total);
     }
 }
 ```
@@ -319,9 +366,19 @@ Duas consequências da regra do `ref` continuam valendo com o ponto. Um método 
 
 ### Método ou função
 
-A regra para escolher é uma só. Uma função que existe para servir a um tipo é um método, e vai dentro da struct. Uma função que não pertence a nenhum tipo, como `make_time` ou `swap`, fica solta no módulo e é chamada pelo nome: `make_time(750)`.
+A regra para escolher é uma só. Uma função que existe para servir a um tipo é um método, e vai dentro da struct. Uma função que não pertence a nenhum tipo, como `swap`, fica solta no módulo e é chamada pelo nome: `swap(&a, &b)`.
 
 As duas chamadas não se misturam. Só um método é chamado com ponto, e um método só é chamado com ponto. Por isso, quem lê `now.advance(25)` sabe onde está a função: na declaração de `Time`.
+
+### Funções chamadas no tipo
+
+Uma função pode morar dentro da struct sem receber a struct. É o caso das que criam um valor, como `from_minutes`, que é a `make_time` do começo do capítulo no lugar a que pertence. Como ainda não há um valor para pôr antes do ponto, ela é chamada no nome do tipo:
+
+```c
+Time lunch = Time.from_minutes(750);
+```
+
+A regra olha só o primeiro parâmetro. Se ele é o próprio tipo, a função é chamada num valor, como `now.advance(25)`. Se não é, ela é chamada no tipo, como `Time.from_minutes(750)`. Você já usou essa segunda forma em `u8.wrap(x)`.
 
 ### `Self`
 
@@ -395,6 +452,8 @@ Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de 
 - Structs podem conter outras structs e ser elementos de arrays. Um array `const` de structs é uma tabela montada na compilação. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem.
 - Um método é uma função escrita dentro da struct, e só ele é chamado com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`.
 - Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Uma função solta é chamada pelo nome.
+- Uma função de dentro da struct que não a recebe é chamada no tipo: `Time.from_minutes(750)`.
+- Uma struct não guarda referência para um campo dela mesma. Guarde a posição e o tamanho.
 - A resposta de uma função precisa ser usada, ou dispensada com `_ =`.
 
 Uma struct junta dados que existem todos ao mesmo tempo: um horário tem hora **e** minuto. Falta um tipo para as situações em que o valor é uma coisa **ou** outra, como um comando que pode ser "ligar", "desligar" ou "ajustar para tal horário". No Capítulo 9 você vai escrever um interpretador de comandos, o `command-parser`, e precisar exatamente disso.
