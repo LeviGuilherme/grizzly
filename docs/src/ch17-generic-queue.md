@@ -39,6 +39,8 @@ pub u8? pop(ref Queue queue) {
 }
 ```
 
+A palavra `opaque` é a do Capítulo 14. Ela deixa o nome `Queue` visível para os outros módulos e esconde os campos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila.
+
 Leia o código procurando o que depende de os elementos serem bytes. São só três lugares: o tipo do array, o parâmetro `value` de `push` e o que `pop` devolve. Nenhuma conta, nenhuma comparação. A lógica da fila não quer saber o que está guardando.
 
 ## Um tipo no lugar de um nome

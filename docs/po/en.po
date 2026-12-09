@@ -8297,3 +8297,7 @@ msgstr "required a capability of the type with an interface, `T: Eq`."
 #: src/ch17-generic-queue.md
 msgid "O Capítulo 18 explica os generics por inteiro: como declarar as suas próprias interfaces, como um tipo passa a satisfazer uma, e como dizer ao compilador de onde vem uma referência devolvida por uma função."
 msgstr "Chapter 18 explains generics in full: how to declare your own interfaces, how a type comes to satisfy one, and how to tell the compiler where a reference returned by a function comes from."
+
+#: src/ch17-generic-queue.md
+msgid "A palavra `opaque` é a do Capítulo 14. Ela deixa o nome `Queue` visível para os outros módulos e esconde os campos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila."
+msgstr "The word `opaque` is from Chapter 14. It leaves the name `Queue` visible to other modules and hides the fields: from the outside, no one reads or changes `data`, `head` or `count`, and the queue only changes for `push` and `pop`. It's what stops another module from writing `queue.count = 99` and breaking the queue."
