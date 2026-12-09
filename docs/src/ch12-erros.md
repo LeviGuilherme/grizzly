@@ -33,6 +33,7 @@ Um **trap** interrompe o programa no ponto em que um defeito foi detectado. Voc�
 | `stack` | Uma tarefa que precisou de mais pilha do que tem, como você verá no Capítulo 26 |
 | `deadlock` | Tarefas que esperam umas pelas outras e nunca vão acordar, como você verá no Capítulo 26 |
 | `poisoned` | Pegar uma trava que ficou marcada pela falha de outra tarefa, como você verá no Capítulo 26 |
+| `contract` | Uma chamada que não cumpre o que a função exige, como você verá em "Contratos" |
 | `panic` | Um pedido do próprio programa, como você verá a seguir |
 
 Num computador, o trap escreve uma linha na saída de erros, com o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101:
@@ -83,6 +84,21 @@ void on_trap(trap.Info info) {
 O tratador é a função `on_trap` do módulo principal. O nome é uma convenção, como `main`: assim como o programa começa pela `main`, um trap chama a `on_trap`, se ela existir. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar.
 
 Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. O Capítulo 30 mostra como.
+
+### Onde um programa ainda pode parar
+
+O compilador prova que muitas conferências nunca vão falhar, e as tira do programa. As que sobram são os lugares em que um trap ainda é possível. Você pode pedir a lista:
+
+```console
+$ grizzly check --traps config-reader
+config.grz:31   overflow   value * 10 + digit
+config.grz:58   bounds     line[i]
+main.grz:12     panic      the built-in limit is not a number
+
+3 places can trap, 41 were proven safe
+```
+
+Cada linha é uma pergunta: este caso pode acontecer? Se pode, ele merece um erro, ou um teste. Se não pode, o compilador só precisa de ajuda para enxergar, com uma faixa mais precisa ou com um dos contratos do fim deste capítulo. Num programa que não pode parar, o objetivo é uma lista vazia.
 
 ## Erros como valores
 
@@ -220,7 +236,11 @@ Se o erro chegar até o fim, o programa o escreve na saída de erros e termina c
 
 ```console
 error: ConfigError.File(fs.Error.NotFound)
+  at config.grz:52 in load
+  at main.grz:9 in main
 ```
+
+As linhas depois da primeira são o caminho do erro: cada `try` por onde ele passou, do lugar em que nasceu até a `main`. O caminho é registrado na compilação de desenvolvimento e não custa nada na otimizada, que escreve só a primeira linha.
 
 É suficiente para programas pequenos e ferramentas. Num programa feito para outras pessoas, trate o erro na `main` e escreva uma mensagem que elas entendam.
 
@@ -246,6 +266,108 @@ A lâmpada é marcada como ocupada no começo. A linha do `defer` garante que a 
 
 Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está.
 
+## Contratos
+
+Muitas funções só fazem sentido para parte dos valores que o tipo aceita. Uma porcentagem é um `u8`, mas 150 não é uma porcentagem. Em C essa regra mora num comentário, e quem chama pode nunca lê-lo.
+
+Um **contrato** escreve a regra na assinatura, com a palavra `where`:
+
+```c
+u8 double(u8 percent) where percent <= 100 {
+    return percent * 2;
+}
+```
+
+O contrato vale nas duas direções.
+
+**Quem chama precisa cumpri-lo.** Quando o compilador conhece o valor, ele confere na compilação:
+
+**Não compila**
+
+```c
+u8 double(u8 percent) where percent <= 100 {
+    return percent * 2;
+}
+
+void main() {
+    u8 result = double(150);
+}
+```
+
+```console
+error[E0214]: `double` requires `percent <= 100`, and this is 150
+ --> exemplo.grz:6:24
+  |
+6 |     u8 result = double(150);
+  |                        ^^^ does not meet the contract
+  note: the contract is declared at exemplo.grz:1
+```
+
+Quando o valor só é conhecido com o programa rodando, a conferência é feita na entrada da função. Se falhar, é um trap `contract`, e a mensagem aponta para a linha da chamada, que é onde está o defeito.
+
+**Quem escreve a função pode contar com ele.** Dentro de `double`, o compilador sabe que `percent` vai até 100. A conta `percent * 2` vai até 200, cabe num `u8`, e a conferência de overflow some. Um contrato costuma tirar mais conferências do que põe.
+
+A condição pode usar os parâmetros, constantes e funções que poderiam rodar na compilação, as do Capítulo 32. Várias condições são ligadas com `&&`.
+
+Um contrato não substitui um erro. Ele é para o que só acontece se o programa estiver errado. Um valor digitado por uma pessoa ou lido de um arquivo pode estar fora da faixa sem que haja defeito nenhum, e para isso existe o `T!E`.
+
+### Tipos com faixa
+
+Quando a mesma regra acompanha um valor por todo o programa, ela pode fazer parte do tipo:
+
+```c
+type Percent = u8 in 0..101;
+type Hour = u8 in 0..24;
+```
+
+Um `Percent` é um `u8` que só guarda de 0 a 100. A regra é conferida uma vez, quando o valor nasce, e depois disso todo `Percent` do programa está na faixa.
+
+**Não compila**
+
+```c
+type Percent = u8 in 0..101;
+
+void main() {
+    Percent done = 150;
+}
+```
+
+```console
+error[E0214]: 150 is outside `Percent`, which holds 0 to 100
+ --> exemplo.grz:4:20
+  |
+4 |     Percent done = 150;
+  |                    ^^^ does not fit
+```
+
+| Operação | O que acontece |
+| --- | --- |
+| `Percent done = 50;` | Conferido na compilação |
+| `Percent(x)` | Converte conferindo, como `u8(x)`. Fora da faixa, é um trap `convert` |
+| `Percent.sat(x)` | Converte parando no limite da faixa |
+| `u8 n = done;` | Aceito sem conversão, porque todo `Percent` cabe num `u8` |
+| `done + 1` | A conta é feita em `u8`, e o resultado é um `u8` |
+
+Com o tipo, a função do começo da seção dispensa o contrato, porque a assinatura já diz tudo:
+
+```c
+u8 double(Percent percent) {
+    return percent * 2;
+}
+```
+
+As faixas rendem mais nas posições. Uma posição de um tipo com a faixa do array nunca está fora dele, e a conferência de `bounds` deixa de existir:
+
+```c
+type Slot = usize in 0..8;
+
+u32 read(const ref u32[8] table, Slot slot) {
+    return table[slot];
+}
+```
+
+Um tipo cuja faixa não inclui o zero não tem valor zero, e segue a regra do Capítulo 8: precisa sempre receber um valor, e as chaves vazias são recusadas.
+
 ## Opcional, erro ou trap?
 
 | Situação | Ferramenta | Exemplo |
@@ -253,6 +375,7 @@ Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos
 | Pode não haver valor, e não há o que explicar | `T?` | Retirar de uma fila vazia |
 | Pode falhar, e o motivo importa | `T!E` | Ler uma configuração |
 | Só acontece se o programa estiver errado | Trap | Posição fora do array |
+| Quem chama é que estaria errado | Contrato, com `where` | Uma porcentagem acima de 100 |
 
 Passar de uma para outra é simples. Um opcional vira erro com `else`, como você fez com `checked` no Capítulo 11:
 
@@ -283,6 +406,8 @@ No C gerado, um `T!E` é uma struct pequena, com uma etiqueta e o valor ou o err
 - Sai-se de um `T!E` com `try`, que passa o erro adiante, com `try ... else`, que o resolve no lugar, ou examinando com `is` e `switch`.
 - `try` converte o erro quando o tipo de fora tem uma variante que carrega o de dentro.
 - `defer` agenda um comando para o fim do bloco, por qualquer saída.
+- Um contrato, com `where`, escreve na assinatura o que a função exige de quem chama. Um tipo com faixa, como `type Percent = u8 in 0..101;`, leva a regra junto com o valor.
+- `grizzly check --traps` lista os lugares em que o programa ainda pode parar.
 - Não há exceções. Toda saída de uma função aparece escrita.
 
 Os programas das últimas práticas cresceram. O `config-reader` já mistura, num arquivo só, a leitura de números, os erros, a configuração e a conversa com a pessoa. No Capítulo 13 você vai retomar o `command-parser` e dividi-lo em módulos.

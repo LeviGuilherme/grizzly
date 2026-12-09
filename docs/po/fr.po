@@ -649,26 +649,6 @@ msgid "O compilador C"
 msgstr "Le compilateur C"
 
 #: src/ch02-primeiros-passos.md
-msgid "Grizzly precisa de um compilador C instalado. Você viu o motivo no Capítulo 1: o seu programa é traduzido para C, e é um compilador C que gera o executável. O instalador confere se já existe um e avisa quando não encontra."
-msgstr "Grizzly nécessite l'installation d'un compilateur C. Vous avez vu pourquoi au chapitre 1 : votre programme est traduit en C, et c'est un compilateur C qui génère l'exécutable. Le programme d'installation vérifie s'il en existe déjà un et vous avertit lorsqu'il n'est pas trouvé."
-
-#: src/ch02-primeiros-passos.md
-msgid "**Linux.** Instale o `gcc` ou o `clang` pelo gerenciador de pacotes da sua distribuição. No Ubuntu e no Debian, por exemplo, é `sudo apt install build-essential`."
-msgstr "**Linux.** Installez `gcc` ou `clang` à partir du gestionnaire de packages de votre distribution. Sur Ubuntu et Debian, par exemple, c'est `sudo apt install build-essential`."
-
-#: src/ch02-primeiros-passos.md
-msgid "**macOS.** Rode `xcode-select --install`, que instala o `clang`."
-msgstr "**macOS.** Exécutez `xcode-select --install`, qui installe `clang`."
-
-#: src/ch02-primeiros-passos.md
-msgid "**Windows.** Instale as Ferramentas de Build do Visual Studio, com a opção de desenvolvimento em C++, ou o `clang`."
-msgstr "**Windows.** Installez Visual Studio Build Tools, avec la possibilité de développer en C++ ou `clang`."
-
-#: src/ch02-primeiros-passos.md
-msgid "Grizzly usa o primeiro compilador C que encontrar no `PATH`. Para escolher outro, ponha o nome dele na variável de ambiente `CC`."
-msgstr "Grizzly utilise le premier compilateur C trouvé dans `PATH`. Pour en choisir un autre, mettez son nom dans la variable d'environnement `CC`."
-
-#: src/ch02-primeiros-passos.md
 msgid "Quando algo dá errado"
 msgstr "Quand quelque chose ne va pas"
 
@@ -679,10 +659,6 @@ msgstr "Si le terminal répond qu'il ne connaît pas la commande `grizzly`, le p
 #: src/ch02-primeiros-passos.md
 msgid "No PowerShell, o comando é `echo $env:Path`."
 msgstr "Dans PowerShell, la commande est `echo $env:Path`."
-
-#: src/ch02-primeiros-passos.md
-msgid "Se `grizzly --version` funciona, mas `grizzly run` reclama que não achou um compilador C, volte à seção anterior."
-msgstr "Si `grizzly --version` fonctionne, mais que `grizzly run` se plaint de ne pas avoir trouvé de compilateur C, revenez à la section précédente."
 
 #: src/ch02-primeiros-passos.md
 msgid "Atualizar e remover"
@@ -947,10 +923,6 @@ msgstr "Résumé"
 #: src/ch02-primeiros-passos.md
 msgid "Você agora sabe:"
 msgstr "Vous savez maintenant :"
-
-#: src/ch02-primeiros-passos.md
-msgid "o que a instalação colocou no computador, e por que Grizzly precisa de um compilador C;"
-msgstr "ce que l'installation a mis sur l'ordinateur et pourquoi Grizzly a besoin d'un compilateur C ;"
 
 #: src/ch02-primeiros-passos.md
 msgid "que um programa é feito de módulos, que `import` traz um módulo e que `main` é onde tudo começa;"
@@ -4324,7 +4296,7 @@ msgstr "`shift`"
 msgid "Um deslocamento de bits maior ou igual ao tamanho do tipo"
 msgstr "Un peu de décalage supérieur ou égal à la taille du caractère"
 
-#: src/ch12-erros.md src/ap-c-erros.md
+#: src/ch12-erros.md src/ch30-baixo-nivel.md src/ap-c-erros.md
 msgid "`panic`"
 msgstr "`panic`"
 
@@ -5175,10 +5147,6 @@ msgid "Um repositório Git novo, que ignora os arquivos gerados pela compilaçã
 msgstr "Un nouveau dépôt Git, qui ignore les fichiers générés par le build"
 
 #: src/ch14-modulos.md
-msgid "Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly` e um compilador C:"
-msgstr "Avec `--container`, la commande ajoute le dossier `.devcontainer`, avec la recette d'une image Linux qui possède déjà la commande `grizzly` et un compilateur C :"
-
-#: src/ch14-modulos.md
 msgid "Com essa pasta, qualquer pessoa abre o projeto num ambiente idêntico ao seu, sem instalar nada além de um programa de containers, e os editores que conhecem o formato fazem isso sozinhos. Vale a pena em projetos de equipe e em projetos para microcontroladores, que dependem de ferramentas difíceis de instalar."
 msgstr "Avec ce dossier, n'importe qui peut ouvrir le projet dans un environnement identique au sien, sans rien installer d'autre qu'un programme conteneur, et les éditeurs connaissant le format le font eux-mêmes. Cela vaut la peine dans les projets d'équipe et dans les projets de microcontrôleurs, qui reposent sur des outils difficiles à installer."
 
@@ -5594,7 +5562,7 @@ msgstr "Un `List<T, N>` est un tableau d'éléments `N` et un compteur :"
 msgid "As posições além de `len` existem na memória, mas não existem para o programa: `xs[2]` é um trap `bounds`, embora o array tenha quatro lugares."
 msgstr "Les positions au-delà de `len` existent en mémoire, mais n'existent pas pour le programme : `xs[2]` est un trap `bounds`, même si le tableau comporte quatre places."
 
-#: src/ch16-colecoes.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "Operação"
 msgstr "Opération"
 
@@ -10596,7 +10564,7 @@ msgstr "Ce que le compilateur ne garantit pas"
 msgid "Três defeitos continuam possíveis, e para cada um há uma defesa."
 msgstr "Trois défauts restent possibles, et pour chacun il y a une défense."
 
-#: src/ch26-concorrencia.md
+#: src/ch12-erros.md src/ch26-concorrencia.md
 msgid "O que acontece"
 msgstr "Ce qui se produit"
 
@@ -15123,10 +15091,6 @@ msgid "`where`"
 msgstr "`where`"
 
 #: src/ap-a-palavras.md
-msgid "Exigir algo dos parâmetros de um molde"
-msgstr "Exigez quelque chose des paramètres d'un moule"
-
-#: src/ap-a-palavras.md
 msgid "`from`"
 msgstr "`from`"
 
@@ -15161,10 +15125,6 @@ msgstr "Répéter pendant qu'une condition est remplie"
 #: src/ap-a-palavras.md
 msgid "`for`, `in`, `by`"
 msgstr "`for`, `in`, `by`"
-
-#: src/ap-a-palavras.md
-msgid "Percorrer uma faixa ou uma coleção"
-msgstr "Parcourir un morceau ou une collection"
 
 #: src/ap-a-palavras.md
 msgid "`break`, `continue`"
@@ -16429,3 +16389,427 @@ msgstr "`E0004`"
 #: src/ap-c-erros.md
 msgid "Uma mistura de operadores que pede parênteses"
 msgstr "Un mélange d'opérateurs qui appelle des parenthèses"
+
+#: src/ch02-primeiros-passos.md
+msgid "Você viu no Capítulo 1 que o seu programa é traduzido para C, e que é um compilador C que gera o executável. Esse compilador C vem junto com o Grizzly. Não há mais nada para instalar, em nenhum sistema."
+msgstr "Vous avez vu au chapitre 1 que votre programme est traduit en C, et que c'est un compilateur C qui génère l'exécutable. Ce compilateur C est fourni avec Grizzly. Il n'y a rien d'autre à installer, sur n'importe quel système."
+
+#: src/ch02-primeiros-passos.md
+msgid "É também o que permite compilar para outros alvos. O mesmo comando que gera um programa para o seu computador gera um para outro sistema ou para um microcontrolador, como você verá no Capítulo 31."
+msgstr "C'est aussi ce qui permet de compiler pour d'autres cibles. La même commande qui génère un programme pour votre ordinateur en génère un pour un autre système ou pour un microcontrôleur, comme vous le verrez au chapitre 31."
+
+#: src/ch02-primeiros-passos.md
+msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`."
+msgstr "Si vous devez utiliser un autre compilateur C, mettez son nom dans la variable d'environnement `CC`."
+
+#: src/ch02-primeiros-passos.md
+msgid "o que a instalação colocou no computador, e por que Grizzly traz um compilador C;"
+msgstr "ce que l'installation a mis sur l'ordinateur et pourquoi Grizzly apporte un compilateur C ;"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A mesma faixa serve numa condição. `hour in 0..24` é verdadeiro quando `hour` está na faixa, e diz o mesmo que `hour >= 0 && hour < 24` com menos chance de errar um dos lados."
+msgstr "Le même groupe remplit une condition. `hour in 0..24` est vrai lorsque `hour` est à portée et dit la même chose que `hour >= 0 && hour < 24` avec moins de chances de manquer un côté."
+
+#: src/ch08-structs.md
+msgid "Argumentos com nome"
+msgstr "Arguments nommés"
+
+#: src/ch08-structs.md
+msgid "Veja esta chamada:"
+msgstr "Voir cet appel :"
+
+#: src/ch08-structs.md
+msgid "O despertador é para as 7h30 ou para as 30h07? A função espera a hora e depois o minuto, e a chamada os deu trocados. Os dois são `u8`, e o compilador não tem como perceber. É um defeito antigo, que nenhuma conferência de tipos pega."
+msgstr "Le réveil est-il réglé à 7h30 ou à 30h07 ? La fonction attend l'heure puis la minute, et l'appel leur rend la monnaie. Les deux sont `u8` et le compilateur n'a aucun moyen de le remarquer. C'est un vieux défaut qu'aucune conférence de type ne détecte."
+
+#: src/ch08-structs.md
+msgid "A forma que dá nome aos campos de uma struct também dá nome aos argumentos de uma chamada:"
+msgstr "La façon dont les champs d'une structure sont nommés nomme également les arguments d'un appel :"
+
+#: src/ch08-structs.md
+msgid "Agora a chamada diz o que cada valor é, e a ordem deixa de importar: `.minute = 30, .hour = 7` é a mesma chamada. Os argumentos sem nome vêm primeiro, na ordem da função, e os com nome vêm depois."
+msgstr "Désormais, l'appel indique ce qu'est chaque valeur, et l'ordre n'a plus d'importance : `.minute = 30, .hour = 7` est le même appel. Les arguments sans nom viennent en premier, dans l’ordre des fonctions, et les arguments nommés viennent en deuxième."
+
+#: src/ch08-structs.md
+msgid "Um nome errado não compila:"
+msgstr "Un mauvais nom ne compile pas :"
+
+#: src/ch08-structs.md
+msgid "Dar nome é uma escolha de quem chama. Use quando dois argumentos vizinhos têm o mesmo tipo, e quando um valor solto, como `true` ou `0`, não diz o que significa. Como os nomes aparecem nas chamadas, o nome de um parâmetro de uma função pública faz parte do que ela promete."
+msgstr "La dénomination est un choix de l'appelant. À utiliser lorsque deux arguments voisins ont le même type et lorsqu'une valeur vague, comme `true` ou `0`, ne dit pas ce qu'elle signifie. Étant donné que les noms apparaissent dans les appels, le nom d'un paramètre de fonction publique fait partie de ce qu'il promet."
+
+#: src/ch08-structs.md
+msgid "Uma chamada pode dar nome aos argumentos, como em `set_alarm(&clock, .hour = 7, .minute = 30)`."
+msgstr "Un appel peut nommer des arguments, comme dans `set_alarm(&clock, .hour = 7, .minute = 30)`."
+
+#: src/ch12-erros.md src/ap-c-erros.md
+msgid "`contract`"
+msgstr "`contract`"
+
+#: src/ch12-erros.md
+msgid "Uma chamada que não cumpre o que a função exige, como você verá em \"Contratos\""
+msgstr "Un appel qui ne répond pas à ce que le rôle exige, comme vous le verrez dans « Contrats »"
+
+#: src/ch12-erros.md
+msgid "Onde um programa ainda pode parar"
+msgstr "Où un programme peut encore s'arrêter"
+
+#: src/ch12-erros.md
+msgid "O compilador prova que muitas conferências nunca vão falhar, e as tira do programa. As que sobram são os lugares em que um trap ainda é possível. Você pode pedir a lista:"
+msgstr "Le compilateur prouve que de nombreuses conférences n'échoueront jamais et les supprime du programme. Ceux qui restent sont les endroits où un trap est encore possible. Vous pouvez demander la liste :"
+
+#: src/ch12-erros.md
+msgid "Cada linha é uma pergunta: este caso pode acontecer? Se pode, ele merece um erro, ou um teste. Se não pode, o compilador só precisa de ajuda para enxergar, com uma faixa mais precisa ou com um dos contratos do fim deste capítulo. Num programa que não pode parar, o objetivo é uma lista vazia."
+msgstr "Chaque ligne est une question : ce cas peut-il se produire ? S’il le peut, il mérite une erreur ou un test. Si ce n'est pas le cas, le compilateur a juste besoin d'aide pour le voir, avec une piste plus précise ou avec l'un des contrats à la fin de ce chapitre. Dans un programme qui ne peut pas s'arrêter, le but est une liste vide."
+
+#: src/ch12-erros.md
+msgid "As linhas depois da primeira são o caminho do erro: cada `try` por onde ele passou, do lugar em que nasceu até a `main`. O caminho é registrado na compilação de desenvolvimento e não custa nada na otimizada, que escreve só a primeira linha."
+msgstr "Les lignes après la première sont le chemin de l'erreur : chaque `try` qu'il a traversé, depuis son lieu de naissance jusqu'à `main`. Le chemin est enregistré dans la compilation de développement et ne coûte rien dans la compilation optimisée, qui n'écrit que la première ligne."
+
+#: src/ch12-erros.md
+msgid "Contratos"
+msgstr "Contrats"
+
+#: src/ch12-erros.md
+msgid "Muitas funções só fazem sentido para parte dos valores que o tipo aceita. Uma porcentagem é um `u8`, mas 150 não é uma porcentagem. Em C essa regra mora num comentário, e quem chama pode nunca lê-lo."
+msgstr "De nombreuses fonctions n'ont de sens que pour une partie des valeurs acceptées par le type. Un pourcentage est un `u8`, mais 150 n'est pas un pourcentage. En C, cette règle réside dans un commentaire et l'appelant ne peut jamais la lire."
+
+#: src/ch12-erros.md
+msgid "Um **contrato** escreve a regra na assinatura, com a palavra `where`:"
+msgstr "Un **contrat** écrit la règle dans la signature, avec le mot `where` :"
+
+#: src/ch12-erros.md
+msgid "O contrato vale nas duas direções."
+msgstr "Le contrat est valable dans les deux sens."
+
+#: src/ch12-erros.md
+msgid "**Quem chama precisa cumpri-lo.** Quando o compilador conhece o valor, ele confere na compilação:"
+msgstr "**Celui qui l'appelle doit s'y conformer.** Lorsque le compilateur connaît la valeur, il la vérifie lors de la compilation :"
+
+#: src/ch12-erros.md
+msgid "Quando o valor só é conhecido com o programa rodando, a conferência é feita na entrada da função. Se falhar, é um trap `contract`, e a mensagem aponta para a linha da chamada, que é onde está o defeito."
+msgstr "Lorsque la valeur n'est connue qu'avec le programme en cours d'exécution, la vérification s'effectue à l'entrée de la fonction. S'il échoue, il s'agit d'un trap `contract` et le message pointe vers la ligne d'appel, où se trouve le défaut."
+
+#: src/ch12-erros.md
+msgid "**Quem escreve a função pode contar com ele.** Dentro de `double`, o compilador sabe que `percent` vai até 100. A conta `percent * 2` vai até 200, cabe num `u8`, e a conferência de overflow some. Um contrato costuma tirar mais conferências do que põe."
+msgstr "**Celui qui écrit la fonction peut compter dessus.** Dans `double`, le compilateur sait que `percent` va jusqu'à 100. Le compte `percent * 2` va jusqu'à 200, s'inscrit dans `u8` et le contrôle de débordement disparaît. Un contrat supprime généralement plus de conférences qu’il n’en met."
+
+#: src/ch12-erros.md
+msgid "A condição pode usar os parâmetros, constantes e funções que poderiam rodar na compilação, as do Capítulo 32. Várias condições são ligadas com `&&`."
+msgstr "La condition peut utiliser les paramètres, constantes et fonctions qui pourraient s'exécuter dans la compilation, ceux du chapitre 32. Plusieurs conditions sont liées à `&&`."
+
+#: src/ch12-erros.md
+msgid "Um contrato não substitui um erro. Ele é para o que só acontece se o programa estiver errado. Um valor digitado por uma pessoa ou lido de um arquivo pode estar fora da faixa sem que haja defeito nenhum, e para isso existe o `T!E`."
+msgstr "Un contrat ne remplace pas une erreur. C'est ce qui n'arrive que si le programme est erroné. Une valeur saisie par une personne ou lue dans un fichier peut être hors plage sans aucun défaut, et pour cela il y a `T!E`."
+
+#: src/ch12-erros.md
+msgid "Tipos com faixa"
+msgstr "Types avec bande"
+
+#: src/ch12-erros.md
+msgid "Quando a mesma regra acompanha um valor por todo o programa, ela pode fazer parte do tipo:"
+msgstr "Lorsqu'une même règle suit une valeur tout au long du programme, elle peut faire partie du type :"
+
+#: src/ch12-erros.md
+msgid "Um `Percent` é um `u8` que só guarda de 0 a 100. A regra é conferida uma vez, quando o valor nasce, e depois disso todo `Percent` do programa está na faixa."
+msgstr "Un `Percent` est un `u8` qui stocke uniquement de 0 à 100. La règle est vérifiée une fois, lorsque la valeur est née, et après cela, l'intégralité du `Percent` du programme est dans la plage."
+
+#: src/ch12-erros.md
+msgid "`Percent done = 50;`"
+msgstr "`Percent done = 50;`"
+
+#: src/ch12-erros.md
+msgid "Conferido na compilação"
+msgstr "Compilation vérifiée"
+
+#: src/ch12-erros.md
+msgid "`Percent(x)`"
+msgstr "`Percent(x)`"
+
+#: src/ch12-erros.md
+msgid "Converte conferindo, como `u8(x)`. Fora da faixa, é um trap `convert`"
+msgstr "Convertit en vérifiant, comme `u8(x)`. Hors de portée, c'est un trap `convert`"
+
+#: src/ch12-erros.md
+msgid "`Percent.sat(x)`"
+msgstr "`Percent.sat(x)`"
+
+#: src/ch12-erros.md
+msgid "Converte parando no limite da faixa"
+msgstr "Convertissez-vous en vous arrêtant au bord de la voie"
+
+#: src/ch12-erros.md
+msgid "`u8 n = done;`"
+msgstr "`u8 n = done;`"
+
+#: src/ch12-erros.md
+msgid "Aceito sem conversão, porque todo `Percent` cabe num `u8`"
+msgstr "J'accepte sans conversion, car chaque `Percent` rentre dans un `u8`"
+
+#: src/ch12-erros.md
+msgid "`done + 1`"
+msgstr "`done + 1`"
+
+#: src/ch12-erros.md
+msgid "A conta é feita em `u8`, e o resultado é um `u8`"
+msgstr "Le calcul se fait en `u8`, et le résultat est un `u8`"
+
+#: src/ch12-erros.md
+msgid "Com o tipo, a função do começo da seção dispensa o contrato, porque a assinatura já diz tudo:"
+msgstr "Avec le type, la fonction de début de section élimine le besoin de contrat, car la signature dit tout :"
+
+#: src/ch12-erros.md
+msgid "As faixas rendem mais nas posições. Uma posição de um tipo com a faixa do array nunca está fora dele, e a conferência de `bounds` deixa de existir:"
+msgstr "Les pistes rapportent plus en positions. Une position d'un type dans la plage du tableau n'est jamais en dehors de celle-ci, et la vérification `bounds` cesse d'exister :"
+
+#: src/ch12-erros.md
+msgid "Um tipo cuja faixa não inclui o zero não tem valor zero, e segue a regra do Capítulo 8: precisa sempre receber um valor, e as chaves vazias são recusadas."
+msgstr "Un type dont la plage n'inclut pas zéro n'a pas de valeur zéro et suit la règle du chapitre 8 : il faut toujours lui attribuer une valeur et les clés vides sont rejetées."
+
+#: src/ch12-erros.md
+msgid "Quem chama é que estaria errado"
+msgstr "Celui qui appelle aurait tort"
+
+#: src/ch12-erros.md
+msgid "Contrato, com `where`"
+msgstr "Contrat, avec `where`"
+
+#: src/ch12-erros.md
+msgid "Uma porcentagem acima de 100"
+msgstr "Un pourcentage supérieur à 100"
+
+#: src/ch12-erros.md
+msgid "Um contrato, com `where`, escreve na assinatura o que a função exige de quem chama. Um tipo com faixa, como `type Percent = u8 in 0..101;`, leva a regra junto com o valor."
+msgstr "Un contrat, avec `where`, écrit dans la signature ce que le rôle exige de l'appelant. Un type à distance, tel que `type Percent = u8 in 0..101;`, prend la règle avec la valeur."
+
+#: src/ch12-erros.md
+msgid "`grizzly check --traps` lista os lugares em que o programa ainda pode parar."
+msgstr "`grizzly check --traps` répertorie les endroits où le programme peut encore s'arrêter."
+
+#: src/ch14-modulos.md
+msgid "Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly`:"
+msgstr "Avec `--container`, la commande ajoute le dossier `.devcontainer`, avec la recette d'une image Linux qui possède déjà la commande `grizzly` :"
+
+#: src/ch20-testes.md
+msgid "Entradas que ninguém pensou"
+msgstr "Des entrées auxquelles personne n'a pensé"
+
+#: src/ch20-testes.md
+msgid "Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. Um teste que recebe um slice de bytes deixa o comando procurar por elas:"
+msgstr "Un tableau de cas vérifie les entrées auxquelles vous avez pensé. Les défauts vivent généralement chez les autres. Un test qui reçoit un slice d'octets permet à la commande de les rechercher :"
+
+#: src/ch20-testes.md
+msgid "O teste não diz qual é a resposta certa. Ele afirma algo mais simples e mais forte: para qualquer entrada, a função devolve um valor ou um erro, e nunca para com um trap."
+msgstr "Le test ne vous dit pas quelle est la bonne réponse. Cela dit quelque chose de plus simple et de plus fort : pour toute entrée, la fonction renvoie une valeur ou une erreur, et ne s'arrête jamais à un trap."
+
+#: src/ch20-testes.md
+msgid "O comando gera entradas sem parar, e observa quais caminhos do código cada uma percorre para escolher as próximas. Quando uma derruba o teste, ele a reduz à menor entrada que ainda falha e a guarda numa pasta. Dali em diante, todo `grizzly test` roda o teste com as entradas guardadas, e o defeito encontrado uma vez não volta sem ser visto. Guarde a pasta junto com o código."
+msgstr "La commande génère des entrées sans arrêt et observe les chemins de code que chacun emprunte pour choisir les suivants. Lorsqu'on abandonne le test, il le réduit à la plus petite entrée qui échoue encore et le stocke dans un dossier. À partir de ce moment-là, chaque `grizzly test` exécute le test avec les entrées enregistrées, et le défaut trouvé une fois ne revient pas inaperçu. Enregistrez le dossier avec le code."
+
+#: src/ch20-testes.md
+msgid "Sem `--fuzz`, um teste desses roda só com as entradas guardadas e com a entrada vazia, e leva o tempo de um teste comum. Com `--seconds`, a procura tem hora para acabar, o que serve à integração contínua."
+msgstr "Sans `--fuzz`, un tel test s'exécute uniquement avec les entrées enregistrées et avec l'entrée vide, et prend le temps d'un test commun. Avec `--seconds`, la recherche a un temps pour se terminer, ce qui sert une intégration continue."
+
+#: src/ch20-testes.md
+msgid "Todo código que lê o que vem de fora merece um teste assim: analisadores de texto, leitores de formatos, protocolos."
+msgstr "Tout code qui lit ce qui vient de l'extérieur mérite un test comme celui-ci : analyseurs de texte, lecteurs de formats, protocoles."
+
+#: src/ch20-testes.md
+msgid "`grizzly test pacote --fuzz nome`"
+msgstr "`grizzly test pacote --fuzz nome`"
+
+#: src/ch20-testes.md src/ch34-comando.md
+msgid "Procura entradas que derrubam um teste que recebe bytes"
+msgstr "Recherche les entrées qui font planter un test qui reçoit des octets"
+
+#: src/ch30-baixo-nivel.md
+msgid "Pacotes com restrições"
+msgstr "Forfaits avec restrictions"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um programa que controla um freio ou um marca-passo segue regras mais duras do que as da linguagem. As normas dessas áreas proíbem, por exemplo, a recursão e a memória pedida com o programa rodando. Em C, essas regras são conferidas por ferramentas à parte."
+msgstr "Un programme qui contrôle un frein ou un stimulateur cardiaque suit des règles plus strictes que celles du langage. Les normes dans ces domaines interdisent, par exemple, la récursivité et la mémoire demandée pendant l'exécution du programme. En C, ces règles sont vérifiées par des outils distincts."
+
+#: src/ch30-baixo-nivel.md
+msgid "Aqui, o pacote declara o que proíbe a si mesmo, e o compilador confere:"
+msgstr "Ici, le package déclare ce qu'il s'interdit, et le compilateur le vérifie :"
+
+#: src/ch30-baixo-nivel.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"brake-controller\"\n"
+"version = \"1.0.0\"\n"
+"forbid = [\"recursion\", \"allocator\", \"trap\"]\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"brake-controller\"\n"
+"version = \"1.0.0\"\n"
+"forbid = [\"recursion\", \"allocator\", \"trap\"]\n"
+"```"
+
+#: src/ch30-baixo-nivel.md
+msgid "Restrição"
+msgstr "Restriction"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que o pacote deixa de poder fazer"
+msgstr "Ce que le forfait ne peut plus faire"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que se ganha"
+msgstr "Ce qui est gagné"
+
+#: src/ch30-baixo-nivel.md
+msgid "`recursion`"
+msgstr "`recursion`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função chamar a si mesma, direta ou indiretamente"
+msgstr "Une fonction s'appelle, directement ou indirectement"
+
+#: src/ch30-baixo-nivel.md
+msgid "A pilha é sempre calculada"
+msgstr "La pile est toujours calculée"
+
+#: src/ch30-baixo-nivel.md
+msgid "`allocator`"
+msgstr "`allocator`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Usar um alocador"
+msgstr "Utiliser un allocateur"
+
+#: src/ch30-baixo-nivel.md
+msgid "Toda a memória é conhecida na compilação"
+msgstr "Toute la mémoire est connue à la compilation"
+
+#: src/ch30-baixo-nivel.md
+msgid "`float`"
+msgstr "`float`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Usar `f32` e `f64`"
+msgstr "Utilisez `f32` et `f64`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O programa serve a chips sem essas contas"
+msgstr "Le programme sert des jetons sans ces comptes"
+
+#: src/ch30-baixo-nivel.md
+msgid "Chamar `panic`"
+msgstr "Appeler `panic`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Nenhuma parada pedida pelo próprio código"
+msgstr "Aucun arrêt demandé par le code lui-même"
+
+#: src/ch30-baixo-nivel.md
+msgid "`trap`"
+msgstr "`trap`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Ter um lugar em que um trap seja possível"
+msgstr "Avoir un endroit où un trap est possible"
+
+#: src/ch30-baixo-nivel.md
+msgid "O programa não para"
+msgstr "Le programme ne s'arrête pas"
+
+#: src/ch30-baixo-nivel.md
+msgid "A última é a mais forte. Com ela, o pacote só compila se a lista de `grizzly check --traps`, do Capítulo 12, estiver vazia. Cada conta, cada posição e cada conversão precisa ser provada, com os tipos com faixa e os contratos, ou tratada com `checked`, `wrap` ou `sat`. Dá trabalho, e é o trabalho que esse tipo de programa exige de qualquer forma."
+msgstr "Le dernier est le plus fort. Avec lui, le package ne compile que si la liste des `grizzly check --traps`, du chapitre 12, est vide. Chaque compte, chaque position et chaque conversion doit être prouvé, avec des types et des contrats variés, ou traité avec `checked`, `wrap` ou `sat`. C'est du travail, et c'est du travail que ce type de programme nécessite de toute façon."
+
+#: src/ch30-baixo-nivel.md
+msgid "Usar o que foi proibido é o erro `E0905`, e a mensagem diz qual restrição do arquivo de projeto foi quebrada."
+msgstr "L'utilisation de ce qui était interdit est l'erreur `E0905` et le message indique quelle restriction dans le fichier projet a été rompue."
+
+#: src/ch30-baixo-nivel.md
+msgid "As restrições valem para o código do pacote. `grizzly doc` mostra as que cada dependência declarou, e você escolhe as suas com esse dado."
+msgstr "Les restrictions s'appliquent au code du package. `grizzly doc` montre celles déclarées par chaque dépendance, et vous choisissez la vôtre avec ces données."
+
+#: src/ch30-baixo-nivel.md
+msgid "`forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, `panic` ou qualquer trap, e o compilador confere."
+msgstr "`forbid` dans le fichier projet interdit la récursion du package, l'allocateur, `panic` ou tout trap, et le compilateur vérifie."
+
+#: src/ch34-comando.md
+msgid "`--traps`"
+msgstr "`--traps`"
+
+#: src/ch34-comando.md
+msgid "Lista os lugares em que o programa ainda pode parar com um trap"
+msgstr "Répertorie les endroits où le programme peut encore s'arrêter avec un trap"
+
+#: src/ch34-comando.md
+msgid "O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro."
+msgstr "Le compilateur C est fourni avec la commande, et c'est ce qui vous permet de compiler pour n'importe quelle cible sans rien installer d'autre. La variable d'environnement `CC` en choisit une autre."
+
+#: src/ch34-comando.md
+msgid "`--fuzz nome`"
+msgstr "`--fuzz nome`"
+
+#: src/ch34-comando.md
+msgid "`--seconds n`"
+msgstr "`--seconds n`"
+
+#: src/ch34-comando.md
+msgid "Limita o tempo de `--fuzz`"
+msgstr "Limite le temps de `--fuzz`"
+
+#: src/ch34-comando.md
+msgid "`forbid`"
+msgstr "`forbid`"
+
+#: src/ch34-comando.md
+msgid "O que o pacote proíbe a si mesmo: `recursion`, `allocator`, `float`, `panic`, `trap`"
+msgstr "Ce que le package s'interdit : `recursion`, `allocator`, `float`, `panic`, `trap`"
+
+#: src/ap-a-palavras.md
+msgid "`type`"
+msgstr "`type`"
+
+#: src/ap-a-palavras.md
+msgid "Declarar um tipo com faixa"
+msgstr "Déclarer un type avec une plage"
+
+#: src/ap-a-palavras.md
+msgid "Exigir algo dos argumentos de uma função, ou dos parâmetros de um molde"
+msgstr "Exiger quelque chose des arguments d'une fonction ou des paramètres d'un modèle"
+
+#: src/ap-a-palavras.md
+msgid "12 e 18"
+msgstr "12 et 18"
+
+#: src/ap-a-palavras.md
+msgid "Percorrer uma faixa ou uma coleção. `in` também pergunta se um valor está numa faixa"
+msgstr "Faites défiler une piste ou une collection. `in` demande également si une valeur est dans une plage"
+
+#: src/ap-b-operadores.md
+msgid "`.nome = valor`"
+msgstr "`.nome = valor`"
+
+#: src/ap-b-operadores.md
+msgid "Um argumento com nome"
+msgstr "Un argument nommé"
+
+#: src/ap-c-erros.md
+msgid "`E0214`"
+msgstr "`E0214`"
+
+#: src/ap-c-erros.md
+msgid "Um valor que não cumpre um contrato ou uma faixa"
+msgstr "Une valeur qui ne correspond pas à un contrat ou à une plage"
+
+#: src/ap-c-erros.md
+msgid "`E0905`"
+msgstr "`E0905`"
+
+#: src/ap-c-erros.md
+msgid "Algo que o pacote proibiu a si mesmo com `forbid`"
+msgstr "Quelque chose que le paquet s'est interdit avec `forbid`"
+
+#: src/ap-c-erros.md
+msgid "Uma chamada que não cumpre o contrato da função"
+msgstr "Un appel qui ne remplit pas le contrat de rôle"

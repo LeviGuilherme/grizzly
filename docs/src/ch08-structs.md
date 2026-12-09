@@ -407,6 +407,50 @@ struct Time {
 
 Os números, os textos e os tipos de outros módulos não foram declarados por você, e não há onde escrever um método para eles. Para esses, escreva uma função comum: a `count_words(str text)` do Capítulo 5 é chamada como `count_words(line)`.
 
+## Argumentos com nome
+
+Veja esta chamada:
+
+```c
+set_alarm(&clock, 30, 7);
+```
+
+O despertador é para as 7h30 ou para as 30h07? A função espera a hora e depois o minuto, e a chamada os deu trocados. Os dois são `u8`, e o compilador não tem como perceber. É um defeito antigo, que nenhuma conferência de tipos pega.
+
+A forma que dá nome aos campos de uma struct também dá nome aos argumentos de uma chamada:
+
+```c
+set_alarm(&clock, .hour = 7, .minute = 30);
+```
+
+Agora a chamada diz o que cada valor é, e a ordem deixa de importar: `.minute = 30, .hour = 7` é a mesma chamada. Os argumentos sem nome vêm primeiro, na ordem da função, e os com nome vêm depois.
+
+Um nome errado não compila:
+
+**Não compila**
+
+```c
+void set_alarm(ref Clock clock, u8 hour, u8 minute) {
+    clock.alarm = { .hour = hour, .minute = minute };
+}
+
+void main() {
+    Clock clock = {};
+    set_alarm(&clock, .hour = 7, .minutes = 30);
+}
+```
+
+```console
+error[E0205]: `set_alarm` has no parameter named `minutes`
+ --> exemplo.grz:7:34
+  |
+7 |     set_alarm(&clock, .hour = 7, .minutes = 30);
+  |                                  ^^^^^^^^ unknown name
+  help: there is a parameter named `minute`
+```
+
+Dar nome é uma escolha de quem chama. Use quando dois argumentos vizinhos têm o mesmo tipo, e quando um valor solto, como `true` ou `0`, não diz o que significa. Como os nomes aparecem nas chamadas, o nome de um parâmetro de uma função pública faz parte do que ela promete.
+
 ## Respostas que não podem ser ignoradas
 
 No Capítulo 7 o compilador recusou esta linha:
@@ -456,6 +500,7 @@ Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de 
 - Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Uma função solta é chamada pelo nome.
 - Uma função de dentro da struct que não a recebe é chamada no tipo: `Time.from_minutes(750)`.
 - Uma struct não guarda referência para um campo dela mesma. Guarde a posição e o tamanho.
+- Uma chamada pode dar nome aos argumentos, como em `set_alarm(&clock, .hour = 7, .minute = 30)`.
 - A resposta de uma função precisa ser usada, ou dispensada com `_ =`.
 
 Uma struct junta dados que existem todos ao mesmo tempo: um horário tem hora **e** minuto. Falta um tipo para as situações em que o valor é uma coisa **ou** outra, como um comando que pode ser "ligar", "desligar" ou "ajustar para tal horário". No Capítulo 9 você vai escrever um interpretador de comandos, o `command-parser`, e precisar exatamente disso.

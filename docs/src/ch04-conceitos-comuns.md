@@ -630,6 +630,8 @@ O primeiro escreve 0, 3, 6 e 9. O segundo escreve 3, 2, 1 e 0.
 
 A variável do laço é criada pelo `for`, existe só dentro dele e não pode ser alterada no corpo. O tipo dela vem dos limites da faixa: se um deles é `u32`, como o `LAST` do Capítulo 3, ela é `u32`.
 
+A mesma faixa serve numa condição. `hour in 0..24` é verdadeiro quando `hour` está na faixa, e diz o mesmo que `hour >= 0 && hour < 24` com menos chance de errar um dos lados.
+
 ### Para quem vem do C
 
 O `for` do C, com três partes separadas por ponto e vírgula, não existe em Grizzly. Estas são as traduções:

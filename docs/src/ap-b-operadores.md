@@ -43,6 +43,7 @@ Pedem parênteses: operadores de bits diferentes entre si, um operador de bits c
 | `T(x)` | Com o nome de um tipo | Conversão conferida | 4 |
 | `{}` | Numa declaração | O valor zero do tipo | 8 |
 | `{ .campo = valor }` | Numa declaração | Um valor de struct, campo a campo | 8 |
+| `.nome = valor` | Numa chamada | Um argumento com nome | 8 |
 | `x => expressão` | Onde se espera uma função | Uma closure | 22 |
 | `T?` | Num tipo | Opcional | 10 |
 | `T!E` | Num tipo | Valor ou erro | 12 |

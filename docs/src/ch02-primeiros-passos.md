@@ -18,13 +18,11 @@ Junto com `grizzly` é instalado o comando `grz`. Os dois são o mesmo programa,
 
 ### O compilador C
 
-Grizzly precisa de um compilador C instalado. Você viu o motivo no Capítulo 1: o seu programa é traduzido para C, e é um compilador C que gera o executável. O instalador confere se já existe um e avisa quando não encontra.
+Você viu no Capítulo 1 que o seu programa é traduzido para C, e que é um compilador C que gera o executável. Esse compilador C vem junto com o Grizzly. Não há mais nada para instalar, em nenhum sistema.
 
-- **Linux.** Instale o `gcc` ou o `clang` pelo gerenciador de pacotes da sua distribuição. No Ubuntu e no Debian, por exemplo, é `sudo apt install build-essential`.
-- **macOS.** Rode `xcode-select --install`, que instala o `clang`.
-- **Windows.** Instale as Ferramentas de Build do Visual Studio, com a opção de desenvolvimento em C++, ou o `clang`.
+É também o que permite compilar para outros alvos. O mesmo comando que gera um programa para o seu computador gera um para outro sistema ou para um microcontrolador, como você verá no Capítulo 31.
 
-Grizzly usa o primeiro compilador C que encontrar no `PATH`. Para escolher outro, ponha o nome dele na variável de ambiente `CC`.
+Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`.
 
 ### Quando algo dá errado
 
@@ -35,8 +33,6 @@ $ echo $PATH
 ```
 
 No PowerShell, o comando é `echo $env:Path`.
-
-Se `grizzly --version` funciona, mas `grizzly run` reclama que não achou um compilador C, volte à seção anterior.
 
 ### Atualizar e remover
 
@@ -183,7 +179,7 @@ Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser decla
 
 Você agora sabe:
 
-- o que a instalação colocou no computador, e por que Grizzly precisa de um compilador C;
+- o que a instalação colocou no computador, e por que Grizzly traz um compilador C;
 - que um programa é feito de módulos, que `import` traz um módulo e que `main` é onde tudo começa;
 - que o programa é verificado e traduzido para C antes de virar um executável independente;
 - usar `run`, `build`, `check`, `emit-c` e `fmt`;

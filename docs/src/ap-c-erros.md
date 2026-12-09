@@ -34,6 +34,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0211` | Um texto que não cabe na capacidade do tipo | 16 |
 | `E0212` | Um `{}` para um tipo sem valor zero | 22 |
 | `E0213` | Um `select` sem o caso do canal fechado | 25 |
+| `E0214` | Um valor que não cumpre um contrato ou uma faixa | 12 |
 
 ### E03: módulos e visibilidade
 
@@ -104,6 +105,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0902` | Uma constante cuja conta termina em trap | 32 |
 | `E0903` | Um `assert` de módulo que é falso | 32 |
 | `E0904` | Uma opção de pacote que não existe | 32 |
+| `E0905` | Algo que o pacote proibiu a si mesmo com `forbid` | 30 |
 
 ## Traps
 
@@ -121,4 +123,5 @@ Um trap interrompe o programa no ponto em que um defeito foi detectado. Num comp
 | `stack` | Uma tarefa que precisou de mais pilha do que tem | 26 |
 | `deadlock` | Tarefas que esperam umas pelas outras | 26 |
 | `poisoned` | Uma trava marcada pela falha de outra tarefa | 26 |
+| `contract` | Uma chamada que não cumpre o contrato da função | 12 |
 | `panic` | Um pedido do próprio programa | 12 |

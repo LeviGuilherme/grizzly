@@ -189,6 +189,31 @@ O texto no `assert` diz qual linha da tabela falhou. Acrescentar um caso é acre
 
 Vale fazer uma segunda tabela para as entradas que devem ser recusadas, com o erro esperado em cada uma. Os casos que mais rendem ficam nas bordas: o vazio, o zero, o maior valor que cabe e o primeiro que não cabe.
 
+## Entradas que ninguém pensou
+
+Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. Um teste que recebe um slice de bytes deixa o comando procurar por elas:
+
+```c
+test void parse_survives_anything(const u8[] data) {
+    _ = config.parse_number(data);
+}
+```
+
+O teste não diz qual é a resposta certa. Ele afirma algo mais simples e mais forte: para qualquer entrada, a função devolve um valor ou um erro, e nunca para com um trap.
+
+```console
+$ grizzly test config-reader --fuzz parse_survives_anything
+fuzzing config.parse_survives_anything ... 184302 inputs
+trap: overflow at config.grz:31
+  input saved to tests/inputs/parse_survives_anything/001
+```
+
+O comando gera entradas sem parar, e observa quais caminhos do código cada uma percorre para escolher as próximas. Quando uma derruba o teste, ele a reduz à menor entrada que ainda falha e a guarda numa pasta. Dali em diante, todo `grizzly test` roda o teste com as entradas guardadas, e o defeito encontrado uma vez não volta sem ser visto. Guarde a pasta junto com o código.
+
+Sem `--fuzz`, um teste desses roda só com as entradas guardadas e com a entrada vazia, e leva o tempo de um teste comum. Com `--seconds`, a procura tem hora para acabar, o que serve à integração contínua.
+
+Todo código que lê o que vem de fora merece um teste assim: analisadores de texto, leitores de formatos, protocolos.
+
 ## Testar a falta de memória
 
 O caminho em que a memória acaba é um dos menos testados em qualquer linguagem, porque é difícil de provocar. Aqui é simples, e não exige nada de especial: como o alocador é um argumento, o teste entrega um que tem pouca memória.
@@ -221,6 +246,7 @@ Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal
 | `grizzly test arquivo.grz` | Roda os testes de um arquivo só |
 | `grizzly test pacote --list` | Mostra os nomes dos testes, sem rodar |
 | `grizzly test pacote --schedules 1000` | Roda cada teste com tarefas em mil ordens diferentes, como você verá no Capítulo 26 |
+| `grizzly test pacote --fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
 
 O nome completo de um teste é o do módulo seguido do nome da função, como `queue.wraps_around`.
 

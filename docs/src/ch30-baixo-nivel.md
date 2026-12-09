@@ -314,6 +314,33 @@ A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a 
 
 A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo.
 
+## Pacotes com restrições
+
+Um programa que controla um freio ou um marca-passo segue regras mais duras do que as da linguagem. As normas dessas áreas proíbem, por exemplo, a recursão e a memória pedida com o programa rodando. Em C, essas regras são conferidas por ferramentas à parte.
+
+Aqui, o pacote declara o que proíbe a si mesmo, e o compilador confere:
+
+```toml
+[package]
+name = "brake-controller"
+version = "1.0.0"
+forbid = ["recursion", "allocator", "trap"]
+```
+
+| Restrição | O que o pacote deixa de poder fazer | O que se ganha |
+| --- | --- | --- |
+| `recursion` | Uma função chamar a si mesma, direta ou indiretamente | A pilha é sempre calculada |
+| `allocator` | Usar um alocador | Toda a memória é conhecida na compilação |
+| `float` | Usar `f32` e `f64` | O programa serve a chips sem essas contas |
+| `panic` | Chamar `panic` | Nenhuma parada pedida pelo próprio código |
+| `trap` | Ter um lugar em que um trap seja possível | O programa não para |
+
+A última é a mais forte. Com ela, o pacote só compila se a lista de `grizzly check --traps`, do Capítulo 12, estiver vazia. Cada conta, cada posição e cada conversão precisa ser provada, com os tipos com faixa e os contratos, ou tratada com `checked`, `wrap` ou `sat`. Dá trabalho, e é o trabalho que esse tipo de programa exige de qualquer forma.
+
+Usar o que foi proibido é o erro `E0905`, e a mensagem diz qual restrição do arquivo de projeto foi quebrada.
+
+As restrições valem para o código do pacote. `grizzly doc` mostra as que cada dependência declarou, e você escolhe as suas com esse dado.
+
 ## Convivendo com C
 
 Nenhum programa de sistema começa do zero. Há bibliotecas do fabricante do chip, pilhas de rede, décadas de código testado. Como Grizzly gera C, a ligação é direta.
@@ -440,6 +467,7 @@ Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slic
 - Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar.
 - `Critical<T>` protege dados divididos com um tratador.
 - Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa.
+- `forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, `panic` ou qualquer trap, e o compilador confere.
 - `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras. `@export` oferece uma função ao C.
 
 O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação.

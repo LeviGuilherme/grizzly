@@ -64,6 +64,7 @@ Confere o programa e para. É o comando mais rápido, porque não chama o compil
 | --- | --- |
 | `--all-targets` | Confere uma vez para cada alvo do arquivo de projeto |
 | `--all-options` | Confere cada opção booleana ligada e desligada |
+| `--traps` | Lista os lugares em que o programa ainda pode parar com um trap |
 | `--unsafe` | Lista cada `unsafe` do programa e das dependências, e cada linha dos arquivos `.bind.toml` |
 | `--docs` | Aponta os itens públicos sem documentação |
 
@@ -75,6 +76,8 @@ Compila o pacote. O resultado vai para a pasta `build`, na raiz do pacote, que o
 | --- | --- |
 | `--stacks` | Mostra a pilha calculada para cada tarefa |
 | `--lib` | Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export` |
+
+O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro.
 
 O compilador guarda um resumo da interface pública de cada módulo. Uma mudança dentro de uma função recompila só o módulo dela, e os módulos são compilados ao mesmo tempo, um por núcleo do processador.
 
@@ -101,6 +104,8 @@ Um texto depois do pacote escolhe os testes cujo nome o contém.
 | `--list` | Mostra os nomes dos testes, sem rodar |
 | `--schedules n` | Roda cada teste com as tarefas em `n` ordens diferentes |
 | `--seed n` | Repete a ordem de tarefas que fez um teste falhar |
+| `--fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
+| `--seconds n` | Limita o tempo de `--fuzz` |
 | `--checked` | Acompanha cada ponteiro cru e acusa o uso errado |
 
 Os exemplos da documentação rodam junto com os testes. O C gerado é compilado com os detectores de erro de memória do compilador C.
@@ -160,6 +165,7 @@ O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não con
 | `license` | A licença | Para publicar |
 | `repository` | O endereço do repositório | Para publicar |
 | `unsafe` | `true` se o pacote contém `unsafe`. O padrão é `false` | Não |
+| `forbid` | O que o pacote proíbe a si mesmo: `recursion`, `allocator`, `float`, `panic`, `trap` | Não |
 
 ### `[build]`
 

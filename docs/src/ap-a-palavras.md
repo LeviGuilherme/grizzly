@@ -13,6 +13,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `const` | Declarar uma constante, ou uma referência só de leitura | 4 e 6 |
 | `struct` | Declarar um tipo com campos | 8 |
 | `enum` | Declarar um tipo com variantes | 10 |
+| `type` | Declarar um tipo com faixa | 12 |
 | `interface` | Declarar o que um tipo precisa oferecer | 18 |
 | `pool` | Declarar um pool | 24 |
 | `test` | Declarar um teste | 20 |
@@ -20,7 +21,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `ref` | Declarar uma referência, ou uma `ref struct` | 6 e 14 |
 | `dyn` | Usar uma interface sem molde | 18 |
 | `linear` | Declarar uma struct que precisa ser consumida | 24 |
-| `where` | Exigir algo dos parâmetros de um molde | 18 |
+| `where` | Exigir algo dos argumentos de uma função, ou dos parâmetros de um molde | 12 e 18 |
 | `from` | Dizer de onde vem uma referência devolvida | 18 |
 | `unsafe` | Marcar uma operação que o compilador não confere | 30 |
 
@@ -30,7 +31,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | --- | --- | --- |
 | `if`, `else` | Decidir | 4 |
 | `while` | Repetir enquanto uma condição vale | 4 |
-| `for`, `in`, `by` | Percorrer uma faixa ou uma coleção | 4 |
+| `for`, `in`, `by` | Percorrer uma faixa ou uma coleção. `in` também pergunta se um valor está numa faixa | 4 |
 | `break`, `continue` | Sair de um laço, ou pular para a próxima volta | 4 |
 | `return` | Devolver um valor | 4 |
 | `switch`, `case`, `default` | Escolher entre casos | 10 |
