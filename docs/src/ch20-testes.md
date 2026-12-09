@@ -1,0 +1,250 @@
+# Testes
+
+No Capítulo 19 você escreveu seis testes para a `generic-queue` e viu dois deles pegarem defeitos que o compilador aceitou. Este capítulo organiza o assunto: o que as garantias da linguagem tiram da sua lista de testes, o que continua nela, e as ferramentas que o comando `grizzly test` oferece.
+
+## O que o compilador já conferiu
+
+Um programa em C precisa de testes para duas coisas diferentes. Uma é a lógica: o programa faz o que deveria? A outra é a integridade: o programa mexe só na memória que é dele? Boa parte do esforço de testar C, com ferramentas como sanitizadores e analisadores de memória, vai para a segunda.
+
+Em Grizzly, a segunda lista quase desaparece.
+
+| Defeito | Quem confere |
+| --- | --- |
+| Usar um valor depois de liberado, ou liberar duas vezes | O compilador |
+| Referência para um dado que deixou de existir | O compilador |
+| Alterar uma coleção enquanto ela é percorrida | O compilador |
+| Erro devolvido e ignorado | O compilador |
+| Caso esquecido num `switch` | O compilador |
+| Valor ausente usado como se existisse | O compilador |
+| Posição fora de um array, conta que não cabe | Um trap, no ponto do defeito |
+| A fila devolve os elementos na ordem errada | **Um teste** |
+| O desconto é calculado sobre o valor errado | **Um teste** |
+| A mensagem de erro não corresponde ao erro | **Um teste** |
+
+O que sobra para os testes é o que só você sabe: o que o programa deveria fazer. É a parte interessante, e os testes ficam menores e mais diretos por não precisarem vigiar o resto.
+
+A linha do trap merece uma observação. Um trap impede o estrago, mas acontece quando o programa roda. Um teste que passa pelo caminho com defeito transforma o trap de amanhã, no equipamento do cliente, num teste que falha hoje, na sua mesa.
+
+## A anatomia de um teste
+
+Um teste é uma função marcada com `test`, sem parâmetros:
+
+```c
+test void starts_empty() {
+    Queue<u8, 4> queue = {};
+    assert(queue.len() == 0);
+}
+```
+
+Um teste passa quando chega ao fim. Ele falha de três maneiras:
+
+| Falha | Mensagem |
+| --- | --- |
+| Um `assert` recebe uma condição falsa | `assert failed at queue.grz:46: queue.len() == 0` |
+| O teste devolve um erro | `returned Error.Full` |
+| O teste provoca um trap | `trap: bounds at queue.grz:24` |
+
+### `assert`
+
+`assert(condição)` afirma que a condição é verdadeira. A mensagem de falha traz o texto da condição, e isso costuma bastar. Quando não basta, acrescente um texto, com a mesma forma de `io.println`:
+
+```c
+assert(total == expected, "total de {} itens: {}", items.len, total);
+```
+
+```console
+    assert failed at stock.grz:88: total == expected
+      total de 3 itens: 140
+```
+
+`assert` não é exclusivo dos testes. Numa função comum, ele é um `panic` com a condição no lugar da mensagem, e serve para registrar o que a função supõe ser verdade.
+
+### Testes que devolvem erro
+
+Um teste pode ter o tipo `void!E`. Com isso ele usa `try` nas chamadas que não são o assunto do teste, e um erro inesperado vira uma falha, com o nome do erro:
+
+```c
+test void!Error keeps_the_order() {
+    Queue<u8, 4> queue = {};
+    try queue.push(1);
+    try queue.push(2);
+    assert(queue.pop() is some 1);
+}
+```
+
+Quando o erro é o assunto do teste, ele é conferido com um padrão:
+
+```c
+    assert(queue.push(3) is err Error.Full);
+```
+
+### Testes que esperam um trap
+
+Às vezes o comportamento correto é parar. Uma função que recebe uma posição inválida deve provocar um trap, e isso também se testa. O trap esperado vai entre parênteses, depois de `test`:
+
+```c
+test(trap: bounds) void rejects_a_bad_position() {
+    list.List<u8, 4> xs = {};
+    _ = xs.remove(2);
+}
+```
+
+Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo.
+
+## Onde ficam os testes
+
+Há dois lugares, com papéis diferentes.
+
+```text
+generic-queue/
+├── grizzly.toml
+├── lib.grz
+├── queue.grz
+└── tests/
+    └── usage.grz
+```
+
+Os testes de unidade ficam no fim de `queue.grz`, e os de integração, em `tests/usage.grz`.
+
+### Testes de unidade
+
+Ficam no próprio módulo, depois do código. Conferem uma função ou um tipo de cada vez, e por estarem dentro do módulo enxergam o que é privado:
+
+```c
+test void!Error head_returns_to_zero() {
+    Queue<u8, 4> queue = {};
+    for (i in 0..4) {
+        try queue.push(1);
+        _ = queue.pop();
+    }
+    assert(queue.head == 0);
+}
+```
+
+Use o acesso ao que é privado com parcimônia. Um teste que confere `queue.head` quebra quando você reorganiza o interior da fila, mesmo que ela continue correta. Prefira afirmar o que se vê de fora, e deixe o interior para os casos em que não há outro jeito de chegar ao defeito.
+
+### Testes de integração
+
+Ficam na pasta `tests`, na raiz do pacote. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:
+
+```c
+import queue.Queue;
+
+test void!queue.Error works_from_outside() {
+    Queue<u32, 8> jobs = {};
+    try jobs.push(10);
+    assert(jobs.len() == 1);
+}
+```
+
+Esses testes conferem a interface. Se um deles não compila porque uma função deixou de ser pública, você descobriu, antes dos seus usuários, que quebrou uma promessa.
+
+### Código de apoio
+
+Não há mecanismo especial para preparar um teste. O que vários testes têm em comum vai para uma função comum:
+
+```c
+Queue<u8, 4>!Error filled(u8 count) {
+    Queue<u8, 4> queue = {};
+    for (i in 0..count) {
+        try queue.push(i);
+    }
+    return queue;
+}
+
+test void!Error full_queue_refuses() {
+    Queue<u8, 4> queue = try filled(4);
+    assert(queue.push(9) is err Error.Full);
+}
+```
+
+Uma função, uma struct ou uma constante que só é usada por testes não entra no programa compilado. Você não precisa marcá-las.
+
+## Muitos casos, um teste
+
+Funções que transformam uma entrada numa saída pedem muitos exemplos. Em vez de um teste por exemplo, ponha os exemplos numa tabela. Para o `parse_number` do Capítulo 11:
+
+```c
+struct Case {
+    str input;
+    u32 expected;
+}
+
+test void parses_valid_numbers() {
+    Case[4] cases = {
+        { .input = "0", .expected = 0 },
+        { .input = "7", .expected = 7 },
+        { .input = "9600", .expected = 9600 },
+        { .input = "4294967295", .expected = 4294967295 },
+    };
+
+    for (c in cases) {
+        assert(parse_number(c.input) is ok value && value == c.expected, "entrada: {}", c.input);
+    }
+}
+```
+
+O texto no `assert` diz qual linha da tabela falhou. Acrescentar um caso é acrescentar uma linha.
+
+Vale fazer uma segunda tabela para as entradas que devem ser recusadas, com o erro esperado em cada uma. Os casos que mais rendem ficam nas bordas: o vazio, o zero, o maior valor que cabe e o primeiro que não cabe.
+
+## Testar a falta de memória
+
+O caminho em que a memória acaba é um dos menos testados em qualquer linguagem, porque é difícil de provocar. Aqui é simples, e não exige nada de especial: como o alocador é um argumento, o teste entrega um que tem pouca memória.
+
+```c
+test void reports_out_of_memory() {
+    u8[16] space = {};
+    mem.Arena arena = mem.arena(&space);
+
+    assert(squares(arena, 1000) is err mem.Error.OutOfMemory);
+}
+```
+
+A função `squares` do Capítulo 16 foi testada no caminho de falha sem que ela soubesse que era um teste. É uma consequência direta de não haver memória alocada às escondidas.
+
+O mesmo raciocínio vale para tudo o que uma função recebe por uma interface. Uma função escrita para `<S: Sensor>` é testada com um sensor de mentira, uma struct de três linhas que devolve os valores que o teste quer.
+
+## Testar um programa inteiro
+
+Uma função `main` que lê do teclado e escreve na tela é difícil de testar. A saída é manter a `main` fina. O `config-reader` do Capítulo 11 já tinha essa forma: `parse_number`, `parse_switch` e `apply_line` recebem textos e devolvem valores ou erros, e a `main` só lê as linhas e mostra os resultados. Todas as decisões estão em funções que um teste chama diretamente.
+
+Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal de que o programa está mal dividido, e o teste só foi o primeiro a notar.
+
+## O comando `grizzly test`
+
+| Comando | O que faz |
+| --- | --- |
+| `grizzly test pacote` | Roda todos os testes do pacote |
+| `grizzly test pacote texto` | Roda os testes cujo nome contém o texto |
+| `grizzly test arquivo.grz` | Roda os testes de um arquivo só |
+| `grizzly test pacote --list` | Mostra os nomes dos testes, sem rodar |
+
+O nome completo de um teste é o do módulo seguido do nome da função, como `queue.wraps_around`.
+
+Três comportamentos valem para todos:
+
+- **Cada teste roda isolado.** Uma falha ou um trap num teste não afeta os outros.
+- **Os testes rodam em paralelo**, e em nenhuma ordem garantida. Um teste não pode depender de outro ter rodado antes.
+- **O código de saída conta o resultado.** O comando termina com 0 quando todos passam e com 1 quando algum falha. É o que permite a uma ferramenta de integração contínua barrar uma mudança que quebra um teste.
+
+Durante os testes, o C gerado é compilado com os sanitizadores de memória e de comportamento indefinido do compilador C ligados. Num programa sem código `unsafe`, eles nunca deveriam ter o que dizer. Se um deles acusar algo, o defeito é do Grizzly, e não do seu programa. O Capítulo 30 mostra o modo de teste próprio para código `unsafe`.
+
+## O que os testes custam
+
+No programa final, nada. Funções `test`, e tudo o que só elas usam, não são compiladas por `grizzly build`. O executável de um pacote com mil testes é idêntico ao do mesmo pacote sem nenhum.
+
+Por isso não há motivo para economizar. Escreva o teste ao lado da função, no momento em que a escreve, enquanto você ainda lembra quais são os casos difíceis.
+
+## Resumo
+
+- O compilador confere a integridade do programa. Os testes conferem se ele faz o que deveria.
+- Um teste é uma função `test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap.
+- `assert` aceita um texto para explicar a falha. `test(trap: tipo)` espera um trap.
+- Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público.
+- O código de apoio são funções comuns, e o que só os testes usam fica fora do programa.
+- Uma tabela de casos e um laço substituem muitos testes parecidos.
+- Com o alocador e as dependências entregues como argumentos, os caminhos de falha se testam sem artifícios.
+- `grizzly test` roda os testes isolados e em paralelo, e termina com 1 se algum falha.
+
+Você já conhece os tipos, os erros, os módulos, as coleções, os generics e os testes. O Capítulo 21 traz uma ferramenta clássica, o `hex-dump`, que mostra o conteúdo de um arquivo byte a byte e serve de pretexto para as closures e os iteradores.

@@ -191,7 +191,7 @@ Os números, `bool`, `Text` e os enums simples servem de chave. O Capítulo 18 m
 
 As coleções com capacidade no tipo resolvem a maior parte dos programas. Elas têm dois limites. O primeiro é o desperdício: um `Text<64>` ocupa 64 bytes para guardar `"pá"`. O segundo é que a capacidade precisa ser escolhida na compilação, e há dados cujo tamanho só se conhece quando o programa roda, como o conteúdo de um arquivo.
 
-Para esses casos, a memória vem de um **alocador**: um valor que administra um bloco de memória e entrega pedaços dele a quem pede. Em Grizzly um alocador nunca é global nem escondido. Ele é um valor como os outros, criado pelo programa e entregue como argumento a quem precisa de memória. Lendo uma função, você sabe se ela aloca: basta ver se ela recebe um alocador.
+Para esses casos, a memória vem de um **alocador**: um valor que administra um bloco de memória e entrega pedaços dele a quem pede. Em Grizzly um alocador nunca é usado às escondidas. Ele é um valor como os outros, entregue como argumento a quem precisa de memória. Lendo uma função, você sabe se ela aloca: basta ver se ela recebe um alocador.
 
 ### A arena
 

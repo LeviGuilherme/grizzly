@@ -888,7 +888,7 @@ msgstr "Un conjunto de programas se escribe en tres versiones: Grizzly con abstr
 msgid "Ferramentas no comando grizzly"
 msgstr "Herramientas al mando grizzly"
 
-#: src/ch02-primeiros-passos.md src/verificacao.md
+#: src/ch02-primeiros-passos.md src/ch20-testes.md src/verificacao.md
 msgid "Comando"
 msgstr "Dominio"
 
@@ -2436,7 +2436,7 @@ msgstr "El comando `grizzly`"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Todo lo que haces con el lenguaje pasa por un solo comando. Estos son los subcomandos que ya puedes usar:"
 
-#: src/ch02-primeiros-passos.md src/ch15-inventory.md src/ch16-colecoes.md
+#: src/ch02-primeiros-passos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md
 msgid "O que faz"
 msgstr "Que hace"
 
@@ -2548,7 +2548,7 @@ msgstr "**El orden.** Dentro del archivo, las declaraciones pueden venir en cual
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Cualquiera que venga de C esperaría un error aquí, porque `greet` se usa antes de ser declarado. En Grizzly el compilador lee el archivo completo antes de verificar cualquier función y, por lo tanto, no hay prototipos ni declaraciones tempranas. El archivo se organiza en un orden que facilite su lectura, normalmente con `main` al principio."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md
 msgid "Resumo"
 msgstr "Resumen"
 
@@ -6136,7 +6136,7 @@ msgstr "Si funcionó, el valor pasa a `baud`. Si hubo un error, la función actu
 msgid "O `try` só vale numa função que também devolve um erro:"
 msgstr "`try` solo es válido en una función que también devuelve un error:"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ch20-testes.md
 msgid "\"9600\""
 msgstr "\"9600\""
 
@@ -7783,10 +7783,6 @@ msgid "As coleções com capacidade no tipo resolvem a maior parte dos programas
 msgstr "Las colecciones con capacidad de tipo resuelven la mayoría de los programas. Tienen dos límites. El primero es el desperdicio: un `Text<64>` necesita 64 bytes para almacenar `\"pá\"`. La segunda es que la capacidad debe elegirse en el momento de la compilación y hay datos cuyo tamaño sólo se conoce cuando se ejecuta el programa, como el contenido de un archivo."
 
 #: src/ch16-colecoes.md
-msgid "Para esses casos, a memória vem de um **alocador**: um valor que administra um bloco de memória e entrega pedaços dele a quem pede. Em Grizzly um alocador nunca é global nem escondido. Ele é um valor como os outros, criado pelo programa e entregue como argumento a quem precisa de memória. Lendo uma função, você sabe se ela aloca: basta ver se ela recebe um alocador."
-msgstr "Para estos casos, la memoria proviene de un **asignador**: un valor que gestiona un bloque de memoria y entrega partes del mismo a quien lo solicite. En Grizzly un asignador nunca es global ni está oculto. Es un valor como los demás, creado por el programa y entregado como argumento a quien necesita memoria. Al leer una función, sabes si asigna: solo mira si recibe un asignador."
-
-#: src/ch16-colecoes.md
 msgid "A arena"
 msgstr "La arena"
 
@@ -9081,3 +9077,395 @@ msgstr "Vi una prueba fallar en una afirmación y otra detenerse en trap, sin in
 #: src/ch19-testes-pratica.md
 msgid "O Capítulo 20 trata de testes por inteiro: o que vale a pena testar, como organizar os testes de um pacote, como testar um programa pelo lado de fora e o que os testes ganham das garantias da linguagem."
 msgstr "El capítulo 20 cubre las pruebas en su totalidad: qué vale la pena probar, cómo organizar las pruebas de un paquete, cómo probar un programa desde el exterior y qué ventajas obtienen las pruebas de las garantías del lenguaje."
+
+#: src/SUMMARY.md src/ch20-testes.md
+msgid "Testes"
+msgstr "Pruebas"
+
+#: src/ch16-colecoes.md
+msgid "Para esses casos, a memória vem de um **alocador**: um valor que administra um bloco de memória e entrega pedaços dele a quem pede. Em Grizzly um alocador nunca é usado às escondidas. Ele é um valor como os outros, entregue como argumento a quem precisa de memória. Lendo uma função, você sabe se ela aloca: basta ver se ela recebe um alocador."
+msgstr "Para estos casos, la memoria proviene de un **asignador**: un valor que gestiona un bloque de memoria y entrega partes del mismo a quien lo solicite. En Grizzly un asignador nunca se usa de forma encubierta. Es un valor como los demás, dado como argumento a quienes necesitan memoria. Al leer una función, sabes si asigna: solo mira si recibe un asignador."
+
+#: src/ch20-testes.md
+msgid "No Capítulo 19 você escreveu seis testes para a `generic-queue` e viu dois deles pegarem defeitos que o compilador aceitou. Este capítulo organiza o assunto: o que as garantias da linguagem tiram da sua lista de testes, o que continua nela, e as ferramentas que o comando `grizzly test` oferece."
+msgstr "En el Capítulo 19 escribiste seis pruebas para `generic-queue` y viste que dos de ellas detectaban defectos que el compilador aceptó. Este capítulo organiza el tema: qué idioma garantiza sacar de su lista de prueba, qué queda en ella y las herramientas que proporciona el comando `grizzly test`."
+
+#: src/ch20-testes.md
+msgid "O que o compilador já conferiu"
+msgstr "Lo que el compilador ya ha comprobado"
+
+#: src/ch20-testes.md
+msgid "Um programa em C precisa de testes para duas coisas diferentes. Uma é a lógica: o programa faz o que deveria? A outra é a integridade: o programa mexe só na memória que é dele? Boa parte do esforço de testar C, com ferramentas como sanitizadores e analisadores de memória, vai para a segunda."
+msgstr "Un programa en C necesita pruebas para dos cosas diferentes. Una es la lógica: ¿el programa hace lo que se supone que debe hacer? La otra es la integridad: ¿el programa sólo toca su memoria? Gran parte del esfuerzo para probar C, con herramientas como desinfectantes y analizadores de memoria, se destina al segundo."
+
+#: src/ch20-testes.md
+msgid "Em Grizzly, a segunda lista quase desaparece."
+msgstr "En Grizzly, la segunda lista casi desaparece."
+
+#: src/ch20-testes.md
+msgid "Defeito"
+msgstr "Defecto"
+
+#: src/ch20-testes.md
+msgid "Quem confere"
+msgstr "Quien controla"
+
+#: src/ch20-testes.md
+msgid "Usar um valor depois de liberado, ou liberar duas vezes"
+msgstr "Utilice un valor después de su publicación o libérelo dos veces"
+
+#: src/ch20-testes.md
+msgid "O compilador"
+msgstr "El compilador"
+
+#: src/ch20-testes.md
+msgid "Referência para um dado que deixou de existir"
+msgstr "Referencia a datos que ya no existen"
+
+#: src/ch20-testes.md
+msgid "Alterar uma coleção enquanto ela é percorrida"
+msgstr "Cambiar una colección a medida que se navega"
+
+#: src/ch20-testes.md
+msgid "Erro devolvido e ignorado"
+msgstr "Error devuelto e ignorado"
+
+#: src/ch20-testes.md
+msgid "Caso esquecido num `switch`"
+msgstr "Caso olvidado en un `switch`"
+
+#: src/ch20-testes.md
+msgid "Valor ausente usado como se existisse"
+msgstr "Valor faltante utilizado como si existiera"
+
+#: src/ch20-testes.md
+msgid "Posição fora de um array, conta que não cabe"
+msgstr "Posición fuera de una matriz, la cuenta no encaja"
+
+#: src/ch20-testes.md
+msgid "Um trap, no ponto do defeito"
+msgstr "A trap, en el punto del defecto"
+
+#: src/ch20-testes.md
+msgid "A fila devolve os elementos na ordem errada"
+msgstr "La cola devuelve elementos en el orden incorrecto"
+
+#: src/ch20-testes.md
+msgid "**Um teste**"
+msgstr "**Una prueba**"
+
+#: src/ch20-testes.md
+msgid "O desconto é calculado sobre o valor errado"
+msgstr "El descuento se calcula sobre una cantidad incorrecta."
+
+#: src/ch20-testes.md
+msgid "A mensagem de erro não corresponde ao erro"
+msgstr "El mensaje de error no coincide con el error."
+
+#: src/ch20-testes.md
+msgid "O que sobra para os testes é o que só você sabe: o que o programa deveria fazer. É a parte interessante, e os testes ficam menores e mais diretos por não precisarem vigiar o resto."
+msgstr "Lo que queda por probar es lo que sólo usted sabe: qué debe hacer el programa. Esa es la parte interesante, y las pruebas se vuelven más pequeñas y directas porque no necesitas monitorear el resto."
+
+#: src/ch20-testes.md
+msgid "A linha do trap merece uma observação. Um trap impede o estrago, mas acontece quando o programa roda. Um teste que passa pelo caminho com defeito transforma o trap de amanhã, no equipamento do cliente, num teste que falha hoje, na sua mesa."
+msgstr "La línea trap merece observación. Un trap previene el daño, pero ocurre cuando se ejecuta el programa. Una prueba que pasa por la ruta fallida convierte el trap del mañana en el equipo de su cliente en una prueba que falla hoy en su escritorio."
+
+#: src/ch20-testes.md
+msgid "A anatomia de um teste"
+msgstr "La anatomía de una prueba."
+
+#: src/ch20-testes.md
+msgid "Um teste é uma função marcada com `test`, sem parâmetros:"
+msgstr "Una prueba es una función marcada con `test`, sin parámetros:"
+
+#: src/ch20-testes.md
+msgid "Um teste passa quando chega ao fim. Ele falha de três maneiras:"
+msgstr "Una prueba pasa cuando llega a su fin. Falla de tres maneras:"
+
+#: src/ch20-testes.md
+msgid "Falha"
+msgstr "Falla"
+
+#: src/ch20-testes.md
+msgid "Mensagem"
+msgstr "Mensaje"
+
+#: src/ch20-testes.md
+msgid "Um `assert` recebe uma condição falsa"
+msgstr "Un `assert` recibe una condición falsa"
+
+#: src/ch20-testes.md
+msgid "`assert failed at queue.grz:46: queue.len() == 0`"
+msgstr "`assert failed at queue.grz:46: queue.len() == 0`"
+
+#: src/ch20-testes.md
+msgid "O teste devolve um erro"
+msgstr "La prueba devuelve un error."
+
+#: src/ch20-testes.md
+msgid "`returned Error.Full`"
+msgstr "`returned Error.Full`"
+
+#: src/ch20-testes.md
+msgid "O teste provoca um trap"
+msgstr "La prueba provoca un trap"
+
+#: src/ch20-testes.md
+msgid "`trap: bounds at queue.grz:24`"
+msgstr "`trap: bounds at queue.grz:24`"
+
+#: src/ch20-testes.md
+msgid "`assert`"
+msgstr "`assert`"
+
+#: src/ch20-testes.md
+msgid "`assert(condição)` afirma que a condição é verdadeira. A mensagem de falha traz o texto da condição, e isso costuma bastar. Quando não basta, acrescente um texto, com a mesma forma de `io.println`:"
+msgstr "`assert(condição)` indica que la condición es verdadera. El mensaje de error contiene el texto de la condición y esto suele ser suficiente. Cuando esto no sea suficiente, agregue texto, con la misma forma que `io.println`:"
+
+#: src/ch20-testes.md
+msgid "\"total de {} itens: {}\""
+msgstr "\"total de {} itens: {}\""
+
+#: src/ch20-testes.md
+msgid "`assert` não é exclusivo dos testes. Numa função comum, ele é um `panic` com a condição no lugar da mensagem, e serve para registrar o que a função supõe ser verdade."
+msgstr "`assert` no es exclusivo de las pruebas. En una función común, es un `panic` con la condición en lugar del mensaje y sirve para registrar lo que la función supone que es verdadero."
+
+#: src/ch20-testes.md
+msgid "Testes que devolvem erro"
+msgstr "Pruebas que devuelven un error."
+
+#: src/ch20-testes.md
+msgid "Um teste pode ter o tipo `void!E`. Com isso ele usa `try` nas chamadas que não são o assunto do teste, e um erro inesperado vira uma falha, com o nome do erro:"
+msgstr "Una prueba puede tener tipo `void!E`. Esto usa `try` en llamadas que no son objeto de la prueba, y un error inesperado se convierte en falla, con el nombre del error:"
+
+#: src/ch20-testes.md
+msgid "Quando o erro é o assunto do teste, ele é conferido com um padrão:"
+msgstr "Cuando el error es objeto de prueba, se compara con un patrón:"
+
+#: src/ch20-testes.md
+msgid "Testes que esperam um trap"
+msgstr "Pruebas que esperan un trap"
+
+#: src/ch20-testes.md
+msgid "Às vezes o comportamento correto é parar. Uma função que recebe uma posição inválida deve provocar um trap, e isso também se testa. O trap esperado vai entre parênteses, depois de `test`:"
+msgstr "A veces el comportamiento correcto es detenerse. Una función que recibe una posición no válida debe activar un trap, y esto también se prueba. El esperado trap va entre paréntesis, después de `test`:"
+
+#: src/ch20-testes.md
+msgid "Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo."
+msgstr "Esta prueba pasa si se detiene con un trap `bounds` y falla si llega al final o se detiene por otro motivo."
+
+#: src/ch20-testes.md
+msgid "Onde ficam os testes"
+msgstr "Donde estan las pruebas"
+
+#: src/ch20-testes.md
+msgid "Há dois lugares, com papéis diferentes."
+msgstr "Hay dos lugares, con roles diferentes."
+
+#: src/ch20-testes.md
+msgid "Os testes de unidade ficam no fim de `queue.grz`, e os de integração, em `tests/usage.grz`."
+msgstr "Las pruebas unitarias están al final de `queue.grz` y las pruebas de integración están en `tests/usage.grz`."
+
+#: src/ch20-testes.md
+msgid "Testes de unidade"
+msgstr "Pruebas unitarias"
+
+#: src/ch20-testes.md
+msgid "Ficam no próprio módulo, depois do código. Conferem uma função ou um tipo de cada vez, e por estarem dentro do módulo enxergam o que é privado:"
+msgstr "Están en el propio módulo, después del código. Verifican una función o tipo a la vez y, como están dentro del módulo, ven lo que es privado:"
+
+#: src/ch20-testes.md
+msgid "Use o acesso ao que é privado com parcimônia. Um teste que confere `queue.head` quebra quando você reorganiza o interior da fila, mesmo que ela continue correta. Prefira afirmar o que se vê de fora, e deixe o interior para os casos em que não há outro jeito de chegar ao defeito."
+msgstr "Utilice el acceso a lo privado con moderación. Una prueba que verifica `queue.head` se rompe cuando reorganiza el interior de la cola, aunque sigue siendo correcta. Prefiere expresar lo que ves desde fuera, y dejar el interior para los casos en los que no haya otra forma de llegar al defecto."
+
+#: src/ch20-testes.md
+msgid "Testes de integração"
+msgstr "Pruebas de integración"
+
+#: src/ch20-testes.md
+msgid "Ficam na pasta `tests`, na raiz do pacote. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:"
+msgstr "Están ubicados en la carpeta `tests`, en la raíz del paquete. Cada archivo tiene un módulo separado, que importa el paquete como lo haría cualquier usuario y solo ve qué es `pub`:"
+
+#: src/ch20-testes.md
+msgid "Esses testes conferem a interface. Se um deles não compila porque uma função deixou de ser pública, você descobriu, antes dos seus usuários, que quebrou uma promessa."
+msgstr "Estas pruebas comprueban la interfaz. Si uno de ellos no se compila porque una función ya no es pública, habrá descubierto, antes que sus usuarios, que ha incumplido una promesa."
+
+#: src/ch20-testes.md
+msgid "Código de apoio"
+msgstr "Código de soporte"
+
+#: src/ch20-testes.md
+msgid "Não há mecanismo especial para preparar um teste. O que vários testes têm em comum vai para uma função comum:"
+msgstr "No existe ningún mecanismo especial para preparar una prueba. Lo que varias pruebas tienen en común se convierte en una función común:"
+
+#: src/ch20-testes.md
+msgid "Uma função, uma struct ou uma constante que só é usada por testes não entra no programa compilado. Você não precisa marcá-las."
+msgstr "Una función, una estructura o una constante que solo se utiliza en las pruebas no ingresa al programa compilado. No es necesario marcarlos."
+
+#: src/ch20-testes.md
+msgid "Muitos casos, um teste"
+msgstr "Muchos casos, una prueba"
+
+#: src/ch20-testes.md
+msgid "Funções que transformam uma entrada numa saída pedem muitos exemplos. Em vez de um teste por exemplo, ponha os exemplos numa tabela. Para o `parse_number` do Capítulo 11:"
+msgstr "Las funciones que transforman una entrada en una salida requieren muchos ejemplos. En lugar de una prueba, por ejemplo, ponga los ejemplos en una tabla. Para el `parse_number` del Capítulo 11:"
+
+#: src/ch20-testes.md
+msgid "\"0\""
+msgstr "\"0\""
+
+#: src/ch20-testes.md
+msgid "\"7\""
+msgstr "\"7\""
+
+#: src/ch20-testes.md
+msgid "\"4294967295\""
+msgstr "\"4294967295\""
+
+#: src/ch20-testes.md
+msgid "\"entrada: {}\""
+msgstr "\"entrada: {}\""
+
+#: src/ch20-testes.md
+msgid "O texto no `assert` diz qual linha da tabela falhou. Acrescentar um caso é acrescentar uma linha."
+msgstr "El texto en `assert` dice qué fila de la tabla falló. Agregar un caso es agregar una línea."
+
+#: src/ch20-testes.md
+msgid "Vale fazer uma segunda tabela para as entradas que devem ser recusadas, com o erro esperado em cada uma. Os casos que mais rendem ficam nas bordas: o vazio, o zero, o maior valor que cabe e o primeiro que não cabe."
+msgstr "Vale la pena crear una segunda tabla para las entradas que se deben rechazar, con el error esperado en cada una. Los casos que más rinden están en los bordes: el vacío, el cero, el valor más alto que encaja y el primero que no encaja."
+
+#: src/ch20-testes.md
+msgid "Testar a falta de memória"
+msgstr "Prueba de falta de memoria."
+
+#: src/ch20-testes.md
+msgid "O caminho em que a memória acaba é um dos menos testados em qualquer linguagem, porque é difícil de provocar. Aqui é simples, e não exige nada de especial: como o alocador é um argumento, o teste entrega um que tem pouca memória."
+msgstr "El camino en el que termina la memoria es uno de los menos probados en cualquier idioma, porque es difícil de provocar. Aquí es simple y no requiere nada especial: como el asignador es un argumento, la prueba entrega uno que tiene poca memoria."
+
+#: src/ch20-testes.md
+msgid "A função `squares` do Capítulo 16 foi testada no caminho de falha sem que ela soubesse que era um teste. É uma consequência direta de não haver memória alocada às escondidas."
+msgstr "La función `squares` del Capítulo 16 se probó en la ruta de falla sin saber que era una prueba. Es una consecuencia directa de que no haya memoria asignada en secreto."
+
+#: src/ch20-testes.md
+msgid "O mesmo raciocínio vale para tudo o que uma função recebe por uma interface. Uma função escrita para `<S: Sensor>` é testada com um sensor de mentira, uma struct de três linhas que devolve os valores que o teste quer."
+msgstr "El mismo razonamiento se aplica a todo lo que recibe una función a través de una interfaz. Una función escrita para `<S: Sensor>` se prueba con un sensor de mentiras, una estructura de tres líneas que devuelve los valores que desea la prueba."
+
+#: src/ch20-testes.md
+msgid "Testar um programa inteiro"
+msgstr "Probar un programa completo"
+
+#: src/ch20-testes.md
+msgid "Uma função `main` que lê do teclado e escreve na tela é difícil de testar. A saída é manter a `main` fina. O `config-reader` do Capítulo 11 já tinha essa forma: `parse_number`, `parse_switch` e `apply_line` recebem textos e devolvem valores ou erros, e a `main` só lê as linhas e mostra os resultados. Todas as decisões estão em funções que um teste chama diretamente."
+msgstr "Es difícil probar una función `main` que lee desde el teclado y escribe en la pantalla. La solución es mantener `main` delgado. El `config-reader` del Capítulo 11 ya tenía esta forma: `parse_number`, `parse_switch` y `apply_line` reciben textos y devuelven valores o errores, y `main` solo lee las líneas y muestra los resultados. Todas las decisiones están en funciones que una prueba llama directamente."
+
+#: src/ch20-testes.md
+msgid "Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal de que o programa está mal dividido, e o teste só foi o primeiro a notar."
+msgstr "Cuando separar la lógica de entrada y salida se vuelve difícil, generalmente es una señal de que el programa está mal dividido y la prueba fue solo la primera en notarlo."
+
+#: src/ch20-testes.md
+msgid "O comando `grizzly test`"
+msgstr "El comando `grizzly test`"
+
+#: src/ch20-testes.md
+msgid "`grizzly test pacote`"
+msgstr "`grizzly test pacote`"
+
+#: src/ch20-testes.md
+msgid "Roda todos os testes do pacote"
+msgstr "Ejecute todas las pruebas en el paquete."
+
+#: src/ch20-testes.md
+msgid "`grizzly test pacote texto`"
+msgstr "`grizzly test pacote texto`"
+
+#: src/ch20-testes.md
+msgid "Roda os testes cujo nome contém o texto"
+msgstr "Ejecutar pruebas cuyo nombre contenga el texto."
+
+#: src/ch20-testes.md
+msgid "`grizzly test arquivo.grz`"
+msgstr "`grizzly test arquivo.grz`"
+
+#: src/ch20-testes.md
+msgid "Roda os testes de um arquivo só"
+msgstr "Ejecute pruebas desde un solo archivo"
+
+#: src/ch20-testes.md
+msgid "`grizzly test pacote --list`"
+msgstr "`grizzly test pacote --list`"
+
+#: src/ch20-testes.md
+msgid "Mostra os nomes dos testes, sem rodar"
+msgstr "Muestra los nombres de las pruebas, sin ejecutar."
+
+#: src/ch20-testes.md
+msgid "O nome completo de um teste é o do módulo seguido do nome da função, como `queue.wraps_around`."
+msgstr "El nombre completo de una prueba es el nombre del módulo seguido del nombre de la función, como `queue.wraps_around`."
+
+#: src/ch20-testes.md
+msgid "Três comportamentos valem para todos:"
+msgstr "Tres comportamientos se aplican a todos:"
+
+#: src/ch20-testes.md
+msgid "**Cada teste roda isolado.** Uma falha ou um trap num teste não afeta os outros."
+msgstr "**Cada prueba se ejecuta de forma aislada.** Una falla o un trap en una prueba no afecta a las demás."
+
+#: src/ch20-testes.md
+msgid "**Os testes rodam em paralelo**, e em nenhuma ordem garantida. Um teste não pode depender de outro ter rodado antes."
+msgstr "**Las pruebas se realizan en paralelo** y sin orden garantizado. Una prueba no puede depender de que se haya ejecutado otra antes."
+
+#: src/ch20-testes.md
+msgid "**O código de saída conta o resultado.** O comando termina com 0 quando todos passam e com 1 quando algum falha. É o que permite a uma ferramenta de integração contínua barrar uma mudança que quebra um teste."
+msgstr "**El código de salida cuenta el resultado.** El comando termina en 0 cuando todos pasan y en 1 cuando ninguno falla. Esto es lo que permite que una herramienta de integración continua bloquee un cambio que rompa una prueba."
+
+#: src/ch20-testes.md
+msgid "Durante os testes, o C gerado é compilado com os sanitizadores de memória e de comportamento indefinido do compilador C ligados. Num programa sem código `unsafe`, eles nunca deveriam ter o que dizer. Se um deles acusar algo, o defeito é do Grizzly, e não do seu programa. O Capítulo 30 mostra o modo de teste próprio para código `unsafe`."
+msgstr "Durante las pruebas, el C generado se compila con la memoria del compilador de C y los desinfectantes de comportamiento indefinido activados. En un programa sin código `unsafe`, nunca deberían tener nada que decir. Si uno de ellos acusa algo, el defecto es de Grizzly, y no de tu programa. El capítulo 30 muestra el modo de prueba para el código `unsafe`."
+
+#: src/ch20-testes.md
+msgid "O que os testes custam"
+msgstr "¿Cuánto cuestan las pruebas?"
+
+#: src/ch20-testes.md
+msgid "No programa final, nada. Funções `test`, e tudo o que só elas usam, não são compiladas por `grizzly build`. O executável de um pacote com mil testes é idêntico ao do mesmo pacote sem nenhum."
+msgstr "En el programa final, nada. Las funciones `test`, y todo lo que utilizan, no son compiladas por `grizzly build`. El ejecutable de un paquete con mil pruebas es idéntico al del mismo paquete sin ninguna."
+
+#: src/ch20-testes.md
+msgid "Por isso não há motivo para economizar. Escreva o teste ao lado da função, no momento em que a escreve, enquanto você ainda lembra quais são os casos difíceis."
+msgstr "Entonces no hay razón para ahorrar. Escriba la prueba junto a la función, mientras la escribe, mientras aún recuerda cuáles son los casos difíciles."
+
+#: src/ch20-testes.md
+msgid "O compilador confere a integridade do programa. Os testes conferem se ele faz o que deveria."
+msgstr "El compilador verifica la integridad del programa. Las pruebas comprueban si hace lo que debería."
+
+#: src/ch20-testes.md
+msgid "Um teste é uma função `test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap."
+msgstr "Una prueba es una función `test`. Falla con un `assert` falso, un error devuelto o un trap."
+
+#: src/ch20-testes.md
+msgid "`assert` aceita um texto para explicar a falha. `test(trap: tipo)` espera um trap."
+msgstr "`assert` acepta texto para explicar el error. `test(trap: tipo)` espera un trap."
+
+#: src/ch20-testes.md
+msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público."
+msgstr "Las pruebas unitarias permanecen en el módulo y ven qué es privado. Las pruebas de integración permanecen en `tests/` y solo ven lo que es público."
+
+#: src/ch20-testes.md
+msgid "O código de apoio são funções comuns, e o que só os testes usam fica fora do programa."
+msgstr "El código de soporte son funciones comunes, y lo que solo usan las pruebas se deja fuera del programa."
+
+#: src/ch20-testes.md
+msgid "Uma tabela de casos e um laço substituem muitos testes parecidos."
+msgstr "Una tabla de casos y un bucle reemplazan muchas pruebas similares."
+
+#: src/ch20-testes.md
+msgid "Com o alocador e as dependências entregues como argumentos, os caminhos de falha se testam sem artifícios."
+msgstr "Con el asignador y las dependencias presentados como argumentos, las rutas de falla se prueban a sí mismas sin trucos."
+
+#: src/ch20-testes.md
+msgid "`grizzly test` roda os testes isolados e em paralelo, e termina com 1 se algum falha."
+msgstr "`grizzly test` ejecuta las pruebas de forma aislada y en paralelo, y finaliza con 1 si alguna falla."
+
+#: src/ch20-testes.md
+msgid "Você já conhece os tipos, os erros, os módulos, as coleções, os generics e os testes. O Capítulo 21 traz uma ferramenta clássica, o `hex-dump`, que mostra o conteúdo de um arquivo byte a byte e serve de pretexto para as closures e os iteradores."
+msgstr "Ya conoces los tipos, errores, módulos, colecciones, genéricos y pruebas. El Capítulo 21 trae una herramienta clásica, `hex-dump`, que muestra el contenido de un archivo byte a byte y sirve como pretexto para closures y los iteradores."
