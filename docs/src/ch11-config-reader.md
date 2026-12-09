@@ -301,7 +301,7 @@ Tire o `try` da linha do `baud`:
 
 ```console
 error[E0604]: `parse_number` may return a `ConfigError`, and it is not handled here
- --> config-reader.grz:58:38
+ --> config-reader.grz:57:38
   note: use `try` to pass the error on, or handle it with `is ok`, `switch` or `else`
 ```
 
