@@ -3073,10 +3073,6 @@ msgid "Caracteres e texto"
 msgstr "Personnages et texte"
 
 #: src/ch04-conceitos-comuns.md
-msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A."
-msgstr "Un caractère entouré de guillemets simples est un nombre : `'A'` est `u8` avec la valeur 65, le code de la lettre A."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Um texto entre aspas duplas tem o tipo `str`. Você tem usado `str` desde o primeiro programa, e ele ganha uma explicação completa no Capítulo 6, porque texto ocupa memória de um jeito diferente dos números."
 msgstr "Un texte entouré de guillemets doubles est du type `str`. Vous utilisez `str` depuis le premier programme, et il obtient une explication complète au chapitre 6, car le texte occupe de la mémoire d'une manière différente que les nombres."
 
@@ -5581,10 +5577,6 @@ msgid "As regras de dono, de empréstimo e de referência são conferidas na com
 msgstr "Les règles de propriétaire, de prêt et de référence sont cochées dans la compilation et disparaissent. Le programme qui s'exécute n'a pas de compteurs, de marques ou de contrôles à cause d'eux."
 
 #: src/ch06-dono-unico.md
-msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e você tem como evitá-las onde o desempenho aperta. Um `for (p in primes)` percorre os elementos sem conferir posição nenhuma, porque ali não há posição para errar. Uma conta dentro de `wrap(...)` não confere overflow."
-msgstr "Deux contrôles ont lieu pendant l'exécution du programme : celui de la position dans un tableau ou slice, et celui du débordement dans les comptes, que vous avez vu au chapitre 4. Chacun d'entre eux est une comparaison. Le compilateur les supprime chaque fois qu'il peut prouver qu'ils ne sont pas nécessaires, et vous pouvez les éviter lorsque les performances sont limitées. Un `for (p in primes)` parcourt les éléments sans vérifier aucune position, car il n'y a pas de position pour se tromper. Un compte dans `wrap(...)` n'entraîne pas de débordement."
-
-#: src/ch06-dono-unico.md
 msgid "Quando uma dessas conferências falha, o resultado é um trap. Um trap chama uma função do programa. Num computador, a função padrão escreve a mensagem e encerra. Num microcontrolador é você quem a define, para reiniciar o equipamento ou levá-lo a um estado seguro. O Capítulo 12 trata disso."
 msgstr "Lorsqu'une de ces conférences échoue, le résultat est un trap. Un trap appelle une fonction de programme. Sur un ordinateur, la fonction standard écrit le message et se termine. Dans un microcontrôleur, vous le définissez pour redémarrer l'équipement ou le mettre dans un état sûr. Le chapitre 12 aborde ce sujet."
 
@@ -5915,3 +5907,19 @@ msgstr "Remplacez le champ `bits` de `Settings` par `u8`. Le compilateur refuser
 #: src/ch11-config-reader.md
 msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto com `checked`;"
 msgstr "j'ai vu un trap signaler un cas que le programme avait oublié et l'avoir transformé en une erreur prédite avec `checked` ;"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `' '` é a quebra de linha, `' '` é o byte zero, `'\\'` é a própria barra e `'''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
+msgstr "Un caractère entouré de guillemets simples est un nombre : `'A'` est `u8` avec la valeur 65, le code de la lettre A. Certains caractères sont écrits avec une barre oblique inverse : `' '` est le saut de ligne, `' '` est l'octet zéro, `'\\'` est la barre oblique elle-même et `'''` est le guillemet simple. Les mêmes formes s'appliquent dans le texte entre guillemets doubles."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
+msgstr "Il existe une deuxième différence, qui n’apparaît pas dans le texte du programme. Les parties d'un compte et les arguments d'un appel sont toujours calculés de gauche à droite. À `f(a(), b())`, la fonction `a` s'exécute avant `b`. En C, cet ordre est à la discrétion du compilateur, et un programme qui en dépend peut modifier les résultats d'une machine à l'autre."
+
+#: src/ch06-dono-unico.md
+msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e há três situações em que ele sempre consegue. A primeira é quando uma condição anterior já garantiu a faixa, como um `if (i < primes.len)`. A segunda é quando a posição passou por uma máscara, como em `data[i & 63]` num array de 64 posições. A terceira é um `for (p in primes)`, que percorre os elementos sem posição nenhuma para errar. Para o overflow, uma conta dentro de `wrap(...)` não é conferida."
+msgstr "Deux contrôles ont lieu pendant l'exécution du programme : celui de la position dans un tableau ou slice, et celui du débordement dans les comptes, que vous avez vu au chapitre 4. Chacun d'entre eux est une comparaison. Le compilateur les supprime chaque fois qu'il peut prouver qu'ils ne sont pas nécessaires, et il existe toujours trois situations dans lesquelles il réussit. La première est lorsqu'une condition précédente a déjà garanti la plage, comme un `if (i < primes.len)`. La seconde est lorsque la position passe à travers un masque, comme dans `data[i & 63]` dans un tableau de 64 positions. Le troisième est un `for (p in primes)`, qui parcourt les éléments sans aucune position permettant de commettre des erreurs. En cas de débordement, un compte dans `wrap(...)` n'est pas vérifié."
+
+#: src/ch07-ring-buffer.md
+msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
+msgstr "Il y a deux erreurs, une pour chaque appel. Le compilateur rapporte tout ce qu'il trouve en même temps, vous n'avez donc pas besoin de corriger une erreur pour découvrir la suivante."

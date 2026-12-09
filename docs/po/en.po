@@ -3073,10 +3073,6 @@ msgid "Caracteres e texto"
 msgstr "Characters and text"
 
 #: src/ch04-conceitos-comuns.md
-msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A."
-msgstr "A character enclosed in single quotes is a number: `'A'` is `u8` with value 65, the code for the letter A."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Um texto entre aspas duplas tem o tipo `str`. Você tem usado `str` desde o primeiro programa, e ele ganha uma explicação completa no Capítulo 6, porque texto ocupa memória de um jeito diferente dos números."
 msgstr "A text enclosed in double quotes has the type `str`. You have been using `str` since the first program, and it gets a full explanation in Chapter 6, because text takes up memory in a different way than numbers."
 
@@ -5581,10 +5577,6 @@ msgid "As regras de dono, de empréstimo e de referência são conferidas na com
 msgstr "The owner, loan and reference rules are checked in the compilation and disappear. The program that runs has no counters, marks or checks because of them."
 
 #: src/ch06-dono-unico.md
-msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e você tem como evitá-las onde o desempenho aperta. Um `for (p in primes)` percorre os elementos sem conferir posição nenhuma, porque ali não há posição para errar. Uma conta dentro de `wrap(...)` não confere overflow."
-msgstr "Two checks happen while the program runs: the one for the position in an array or slice, and the one for overflow in the accounts, which you saw in Chapter 4. Each one is a comparison. The compiler removes them whenever it can prove that they are not necessary, and you can avoid them where performance is tight. A `for (p in primes)` goes through the elements without checking any position, because there is no position to make a mistake. An account within `wrap(...)` does not result in overflow."
-
-#: src/ch06-dono-unico.md
 msgid "Quando uma dessas conferências falha, o resultado é um trap. Um trap chama uma função do programa. Num computador, a função padrão escreve a mensagem e encerra. Num microcontrolador é você quem a define, para reiniciar o equipamento ou levá-lo a um estado seguro. O Capítulo 12 trata disso."
 msgstr "When one of these conferences fails, the result is a trap. A trap calls a program function. On a computer, the standard function writes the message and exits. In a microcontroller, you define it, to restart the equipment or take it to a safe state. Chapter 12 addresses this."
 
@@ -5915,3 +5907,19 @@ msgstr "Change the field `bits` from `Settings` to `u8`. The compiler will refus
 #: src/ch11-config-reader.md
 msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto com `checked`;"
 msgstr "saw a trap point out a case that the program had forgotten, and turned it into an error predicted with `checked`;"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `' '` é a quebra de linha, `' '` é o byte zero, `'\\'` é a própria barra e `'''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
+msgstr "A character enclosed in single quotes is a number: `'A'` is `u8` with value 65, the code for the letter A. Some characters are written with a backslash: `' '` is the line break, `' '` is the zero byte, `'\\'` is the slash itself and `'''` is the single quote. The same forms apply within text between double quotation marks."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
+msgstr "There is a second difference, which is not seen in the program text. The parts of an account and the arguments of a call are always calculated from left to right. At `f(a(), b())`, the function `a` runs before `b`. In C, this order is at the discretion of the compiler, and a program that depends on it can change results from one machine to another."
+
+#: src/ch06-dono-unico.md
+msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e há três situações em que ele sempre consegue. A primeira é quando uma condição anterior já garantiu a faixa, como um `if (i < primes.len)`. A segunda é quando a posição passou por uma máscara, como em `data[i & 63]` num array de 64 posições. A terceira é um `for (p in primes)`, que percorre os elementos sem posição nenhuma para errar. Para o overflow, uma conta dentro de `wrap(...)` não é conferida."
+msgstr "Two checks happen while the program runs: the one for the position in an array or slice, and the one for overflow in the accounts, which you saw in Chapter 4. Each one is a comparison. The compiler removes them whenever it can prove that they are not necessary, and there are three situations in which it always succeeds. The first is when a previous condition has already guaranteed the range, such as a `if (i < primes.len)`. The second is when the position passed through a mask, as in `data[i & 63]` in an array of 64 positions. The third is a `for (p in primes)`, which cycles through the elements without any position to make mistakes. For overflow, an account within `wrap(...)` is not checked."
+
+#: src/ch07-ring-buffer.md
+msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
+msgstr "There are two errors, one for each call. The compiler reports everything it finds at once, so you don't have to fix one error to discover the next one."

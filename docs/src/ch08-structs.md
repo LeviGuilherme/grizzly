@@ -69,7 +69,7 @@ void main() {
 ```
 
 ```console
-error[E0302]: `Time` has no field named `second`
+error[E0207]: `Time` has no field named `second`
  --> exemplo.grz:3:28
 ```
 

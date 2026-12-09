@@ -352,7 +352,7 @@ Nada disso exigiu um coletor de lixo. No C gerado, um `const ref` e um `ref` sã
 
 As regras de dono, de empréstimo e de referência são conferidas na compilação e desaparecem. O programa que roda não tem contadores, marcas nem verificações por causa delas.
 
-Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e você tem como evitá-las onde o desempenho aperta. Um `for (p in primes)` percorre os elementos sem conferir posição nenhuma, porque ali não há posição para errar. Uma conta dentro de `wrap(...)` não confere overflow.
+Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e há três situações em que ele sempre consegue. A primeira é quando uma condição anterior já garantiu a faixa, como um `if (i < primes.len)`. A segunda é quando a posição passou por uma máscara, como em `data[i & 63]` num array de 64 posições. A terceira é um `for (p in primes)`, que percorre os elementos sem posição nenhuma para errar. Para o overflow, uma conta dentro de `wrap(...)` não é conferida.
 
 Quando uma dessas conferências falha, o resultado é um trap. Um trap chama uma função do programa. Num computador, a função padrão escreve a mensagem e encerra. Num microcontrolador é você quem a define, para reiniciar o equipamento ou levá-lo a um estado seguro. O Capítulo 12 trata disso.
 

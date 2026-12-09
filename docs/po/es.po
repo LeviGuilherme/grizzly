@@ -3073,10 +3073,6 @@ msgid "Caracteres e texto"
 msgstr "Personajes y texto"
 
 #: src/ch04-conceitos-comuns.md
-msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A."
-msgstr "Un carácter entre comillas simples es un número: `'A'` es `u8` con valor 65, el código de la letra A."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Um texto entre aspas duplas tem o tipo `str`. Você tem usado `str` desde o primeiro programa, e ele ganha uma explicação completa no Capítulo 6, porque texto ocupa memória de um jeito diferente dos números."
 msgstr "Un texto entre comillas dobles tiene el tipo `str`. Ha estado usando `str` desde el primer programa y obtendrá una explicación completa en el Capítulo 6, porque el texto ocupa memoria de una manera diferente a los números."
 
@@ -5581,10 +5577,6 @@ msgid "As regras de dono, de empréstimo e de referência são conferidas na com
 msgstr "El propietario, el préstamo y las reglas de referencia se verifican en la compilación y desaparecen. El programa que se ejecuta no tiene contadores, marcas o cheques debido a ellos."
 
 #: src/ch06-dono-unico.md
-msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e você tem como evitá-las onde o desempenho aperta. Um `for (p in primes)` percorre os elementos sem conferir posição nenhuma, porque ali não há posição para errar. Uma conta dentro de `wrap(...)` não confere overflow."
-msgstr "Se realizan dos comprobaciones mientras se ejecuta el programa: la de la posición en una matriz o slice, y la del desbordamiento en las cuentas, que viste en el Capítulo 4. Cada una es una comparación. El compilador los elimina siempre que puede demostrar que no son necesarios y usted puede evitarlos cuando el rendimiento es limitado. Un `for (p in primes)` recorre los elementos sin comprobar ninguna posición, porque no hay ninguna posición para equivocarse. Una cuenta dentro de `wrap(...)` no genera desbordamiento."
-
-#: src/ch06-dono-unico.md
 msgid "Quando uma dessas conferências falha, o resultado é um trap. Um trap chama uma função do programa. Num computador, a função padrão escreve a mensagem e encerra. Num microcontrolador é você quem a define, para reiniciar o equipamento ou levá-lo a um estado seguro. O Capítulo 12 trata disso."
 msgstr "Cuando una de estas conferencias falla, el resultado es un trap. Un trap llama a una función de programa. En una computadora, la función estándar escribe el mensaje y sale. En un microcontrolador, tú lo defines, para reiniciar el equipo o llevarlo a un estado seguro. El capítulo 12 aborda esto."
 
@@ -5915,3 +5907,19 @@ msgstr "Cambie el campo `bits` de `Settings` a `u8`. El compilador rechazará la
 #: src/ch11-config-reader.md
 msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto com `checked`;"
 msgstr "vi un trap señalar un caso que el programa había olvidado, y lo convirtió en un error predicho con `checked`;"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `' '` é a quebra de linha, `' '` é o byte zero, `'\\'` é a própria barra e `'''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
+msgstr "Un carácter entre comillas simples es un número: `'A'` es `u8` con valor 65, el código de la letra A. Algunos caracteres se escriben con una barra invertida: `' '` es el salto de línea, `' '` es el byte cero, `'\\'` es la barra diagonal misma y `'''` es la comilla simple. Las mismas formas se aplican dentro del texto entre comillas dobles."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
+msgstr "Hay una segunda diferencia, que no se ve en el texto del programa. Las partes de una cuenta y los argumentos de una convocatoria siempre se calculan de izquierda a derecha. En `f(a(), b())`, la función `a` se ejecuta antes de `b`. En C, este orden queda a discreción del compilador, y un programa que dependa de él puede cambiar los resultados de una máquina a otra."
+
+#: src/ch06-dono-unico.md
+msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e há três situações em que ele sempre consegue. A primeira é quando uma condição anterior já garantiu a faixa, como um `if (i < primes.len)`. A segunda é quando a posição passou por uma máscara, como em `data[i & 63]` num array de 64 posições. A terceira é um `for (p in primes)`, que percorre os elementos sem posição nenhuma para errar. Para o overflow, uma conta dentro de `wrap(...)` não é conferida."
+msgstr "Mientras se ejecuta el programa se realizan dos comprobaciones: la de la posición en una matriz o slice, y la del desbordamiento en las cuentas, que viste en el Capítulo 4. Cada una es una comparación. El compilador los elimina siempre que puede demostrar que no son necesarios, y hay tres situaciones en las que siempre lo consigue. La primera es cuando una condición previa ya ha garantizado el rango, como por ejemplo un `if (i < primes.len)`. La segunda es cuando la posición pasa a través de una máscara, como en `data[i & 63]` en una matriz de 64 posiciones. El tercero es un `for (p in primes)`, que recorre los elementos sin ninguna posición para cometer errores. En caso de desbordamiento, no se marca una cuenta dentro de `wrap(...)`."
+
+#: src/ch07-ring-buffer.md
+msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
+msgstr "Hay dos errores, uno por cada llamada. El compilador informa todo lo que encuentra a la vez, por lo que no es necesario corregir un error para descubrir el siguiente."
