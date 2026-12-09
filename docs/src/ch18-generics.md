@@ -67,7 +67,7 @@ Uma função que exige do tipo mais do que a struct exige pode dizer isso com `w
 Uma `Queue<u8, 0>` não faz sentido, e o código do Capítulo 17 dividiria por zero ao usá-la. Uma cláusula `where` impõe uma condição aos parâmetros de valor:
 
 ```c
-pub opaque struct Queue<T, usize N> where N > 0 {
+pub struct Queue<T, usize N> where N > 0 {
     T[N] data;
     usize head;
     usize count;
@@ -301,24 +301,23 @@ i32 hottest<S: Sensor>(ref S sensor, u32 samples) {
 i32 peak = probe.hottest(10);
 ```
 
-### Quando há mais de uma implementação
+### Uma implementação por tipo
 
-Um tipo pode ter mais de um jeito razoável de ser ordenado. Tarefas podem ser comparadas pela hora ou pela prioridade. Para que a escolha nunca mude em silêncio, a regra é esta:
+Um tipo cumpre cada interface de um jeito só, o que foi escrito junto da declaração. Não há como outro módulo trocar a comparação de `Task` às escondidas, e acrescentar um `import` nunca muda a função que um `<` chama.
 
-- A função que acompanha a declaração, dentro da struct ou do `extend`, é a **canônica**. Ela vale no programa todo, sem anotação.
-- Outro módulo pode escrever uma alternativa, mas ela nunca é escolhida sozinha. Quem a quer precisa nomeá-la, com `with`:
+Às vezes um tipo tem mais de um jeito razoável de ser ordenado. Tarefas podem ser comparadas pela hora ou pela prioridade. A segunda ordem ganha um tipo próprio, que embrulha o primeiro:
 
 ```c
-bool by_priority(const ref Task a, const ref Task b) {
-    return a.priority > b.priority;
-}
+struct ByPriority : Ord {
+    Task task;
 
-void reorder(ref List<Task, 16> tasks) {
-    sort<Task with by_priority>(&tasks);
+    bool less(const ref Self a, const ref Self b) {
+        return a.task.priority > b.task.priority;
+    }
 }
 ```
 
-Acrescentar um `import` nunca troca a função que uma comparação chama. Quem vem do Rust reconhece o problema que a regra de coerência resolve lá, com uma saída a mais: a implementação alternativa é permitida, desde que apareça escrita no uso.
+Uma lista de `ByPriority` é ordenada pela prioridade, e o nome do tipo diz isso a quem lê. A struct com um campo só não custa nada: na memória, ela é o próprio `Task`.
 
 ### Um alocador qualquer
 
@@ -432,21 +431,6 @@ error[E0506]: the result is declared to come from `text`, and this comes from `s
 
 Quem conhece Rust reconhece aqui o papel dos parâmetros de lifetime. A informação é a mesma. A diferença é que em Grizzly ela só é escrita quando a regra padrão é cautelosa demais, e é escrita com os nomes dos parâmetros, sem uma segunda família de nomes para aprender.
 
-### Structs com mais de uma referência
-
-Quando o resultado é uma struct com referências, cada campo pode ter a sua origem. O `from` aceita o nome do campo:
-
-```c
-struct Entry {
-    str key;
-    str value;
-}
-
-Entry split(str line, str fallback) from(.key: line, .value: line, fallback) {
-```
-
-O campo `key` vem de `line`, e o campo `value` pode vir de `line` ou de `fallback`.
-
 ### Guardar uma referência num parâmetro
 
 Falta o caso que ficou em aberto no Capítulo 15: uma função que recebe uma coleção e guarda nela uma referência.
@@ -500,7 +484,7 @@ Um molde usado com uma referência vira uma referência. Uma `Queue<str, 4>` gua
 - Uma interface é uma lista de funções. Um tipo a satisfaz quando a declara, em `struct Nome : Interface` ou com `extend` no módulo da interface, e traz as funções dentro das chaves. `T: Interface` exige isso num molde.
 - O erro aparece do lado de quem descumpriu: no molde, se ele usa o que não exigiu, ou no uso, se o tipo não cumpre.
 - Os operadores são chamadas a funções de interface: `==` é `eq`, `<` é `less`.
-- A implementação do módulo do tipo vale sempre. Uma alternativa só vale quando nomeada com `with`.
+- Um tipo cumpre cada interface de um jeito só. Uma segunda ordem ou comparação ganha um tipo próprio, que embrulha o primeiro.
 - `dyn Interface` troca uma cópia por tipo por uma versão só, ao custo de uma leitura de tabela por chamada.
 - O resultado de uma função pode vir de qualquer referência recebida. `from` restringe a origem, e declara quando uma referência é guardada num parâmetro.
 

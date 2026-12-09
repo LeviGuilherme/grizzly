@@ -68,14 +68,14 @@ Um trap chama uma função, o **tratador de trap**. Num computador, o tratador p
 ```c
 import std.trap;
 
-trap void on_trap(trap.Info info) {
+void on_trap(trap.Info info) {
     led_on();
     while (true) {
     }
 }
 ```
 
-A palavra `trap` antes da função a registra como tratador. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar.
+O tratador é a função `on_trap` do módulo principal. O nome é uma convenção, como `main`: assim como o programa começa pela `main`, um trap chama a `on_trap`, se ela existir. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar.
 
 Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. O Capítulo 30 mostra como.
 
@@ -105,6 +105,8 @@ u32 baud = try parse_number(value);
 ```
 
 Se deu certo, o valor segue para `baud`. Se deu erro, a função atual retorna naquele ponto, devolvendo o mesmo erro a quem a chamou. É a escolha certa quando a função não sabe o que fazer com a falha e quem a chamou talvez saiba.
+
+Um `try` vale para a expressão inteira que vem depois dele. Em `try fs.open(path).read_line(&buffer)`, há duas chamadas que podem falhar, e um `try` só: a que falhar primeiro faz a função retornar com o erro.
 
 O `try` só vale numa função que também devolve um erro:
 

@@ -6,14 +6,14 @@ A `List` do Capítulo 15 mostrou que há outro caminho: `List<Item, 32>` e `List
 
 ## O ponto de partida
 
-Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e a struct é opaca, para que só o módulo mexa nos campos.
+Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles.
 
 ```c
 pub enum Error {
     Full,
 }
 
-pub opaque struct Queue {
+pub struct Queue {
     u8[8] data;
     usize head;
     usize count;
@@ -39,7 +39,7 @@ pub u8? pop(ref Queue queue) {
 }
 ```
 
-A palavra `opaque` é a do Capítulo 14. Ela deixa o nome `Queue` visível para os outros módulos e esconde os campos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila.
+A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila.
 
 Leia o código procurando o que depende de os elementos serem bytes. São só três lugares: o tipo do array, o parâmetro `value` de `push` e o que `pop` devolve. Nenhuma conta, nenhuma comparação. A lógica da fila não quer saber o que está guardando.
 
@@ -48,7 +48,7 @@ Leia o código procurando o que depende de os elementos serem bytes. São só tr
 Para dizer isso ao compilador, troque `u8` por um nome que representa "algum tipo", e declare esse nome entre `<` e `>`:
 
 ```c
-pub opaque struct Queue<T> {
+pub struct Queue<T> {
     T[8] data;
     usize head;
     usize count;
@@ -89,7 +89,7 @@ Em `pop` mudou uma palavra. Com bytes, ler uma posição do array era copiar. Um
 O número 8 aparece quatro vezes no módulo, e uma fila de leituras pode precisar de 64 lugares. Um parâmetro também pode ser um valor, desde que conhecido na compilação. Ele é declarado com o seu tipo:
 
 ```c
-pub opaque struct Queue<T, usize N> {
+pub struct Queue<T, usize N> {
     T[N] data;
     usize head;
     usize count;
@@ -101,7 +101,7 @@ pub opaque struct Queue<T, usize N> {
 As funções agora teriam que repetir os dois parâmetros, cada uma: `push<T, usize N>(ref Queue<T, N> queue, T value)`. Para uma struct genérica há uma forma melhor, que é escrever as funções dentro dela. Lá dentro, `T` e `N` já são conhecidos, e `Self` é a própria struct, com os parâmetros que ela tiver:
 
 ```c
-pub opaque struct Queue<T, usize N> {
+pub struct Queue<T, usize N> {
     T[N] data;
     usize head;
     usize count;
@@ -164,7 +164,7 @@ fila cheia, 6 ficou de fora
 
 Duas coisas merecem atenção.
 
-A fila é opaca, e mesmo assim nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade.
+Os campos da fila são privados, e mesmo assim ela nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade.
 
 Em `bytes.push(next)` você não escreveu `push<u8, 4>`. O compilador deduz os parâmetros pelos argumentos: `bytes` é uma `Queue<u8, 4>`, e portanto `T` é `u8` e `N` é 4. A dedução também confere. Guardar outra coisa numa fila de bytes não compila:
 
@@ -252,7 +252,7 @@ pub enum Error {
     Full,
 }
 
-pub opaque struct Queue<T, usize N> {
+pub struct Queue<T, usize N> {
     T[N] data;
     usize head;
     usize count;

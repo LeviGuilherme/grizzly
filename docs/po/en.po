@@ -2649,10 +2649,6 @@ msgid "`if` e `else` escolhem um de dois caminhos."
 msgstr "`if` and `else` choose one of two paths."
 
 #: src/ch03-hailstone.md
-msgid "Em `io.println(\"{}\", n)`, o `{}` marca o lugar onde o valor de `n` é escrito."
-msgstr "In `io.println(\"{}\", n)`, the `{}` marks the place where the value of `n` is written."
-
-#: src/ch03-hailstone.md
 msgid "Repetindo até chegar em 1"
 msgstr "Repeating until you reach 1"
 
@@ -6101,10 +6097,6 @@ msgid "Um trap chama uma função, o **tratador de trap**. Num computador, o tra
 msgstr "A trap calls a function, the **handler of trap**. On a computer, the default handler is the one that writes the message and closes it. In a microcontroller there is no screen or operating system to return to, and it is the program that defines the handler:"
 
 #: src/ch12-erros.md
-msgid "A palavra `trap` antes da função a registra como tratador. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar."
-msgstr "The word `trap` before the function registers it as handler. It receives the type of trap, the file and the line, and decides what to do: turn on an LED, record the cause in a memory that survives restart, restart the equipment or take it to a safe state. The only thing she can't do is return."
-
-#: src/ch12-erros.md
 msgid "Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. O Capítulo 30 mostra como."
 msgstr "Saving the name of each file takes up space, and on a small microcontroller this space is needed. In this case, the compiler can replace the file and line with a number, and separately generate the table that translates each number back. Chapter 30 shows how."
 
@@ -6425,10 +6417,6 @@ msgid "Esta é a regra central dos módulos. Tudo o que um módulo declara é **
 msgstr "This is the central rule of modules. Everything a module declares is **private**: only the module itself sees it. To offer something to others, you mark the statement with `pub`, for public:"
 
 #: src/ch13-modulos-pratica.md
-msgid "Agora compila. Os campos de uma struct pública são públicos também, e é por isso que a `main` pode continuar escrevendo `{ .level = 100 }`."
-msgstr "Now compile. The fields of a public struct are public too, which is why `main` can continue writing `{ .level = 100 }`."
-
-#: src/ch13-modulos-pratica.md
 msgid "O módulo dos comandos"
 msgstr "The command module"
 
@@ -6709,10 +6697,6 @@ msgid "Visibilidade"
 msgstr "Visibility"
 
 #: src/ch14-modulos.md
-msgid "Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, enums e constantes:"
-msgstr "Everything a module declares is private unless marked with `pub`. The mark applies to functions, structs, enums and constants:"
-
-#: src/ch14-modulos.md
 msgid "O conjunto do que é público forma a **interface** do módulo. É a parte que os outros módulos enxergam, e portanto a parte que você não pode mudar sem olhar para eles."
 msgstr "The set of what is public forms the **interface** of the module. It's the part that other modules see, and therefore the part that you can't change without looking at them."
 
@@ -6727,26 +6711,6 @@ msgstr "A public function cannot expose a private type in the signature. If `par
 #: src/ch14-modulos.md
 msgid "Tipos com o interior escondido"
 msgstr "Types with hidden interior"
-
-#: src/ch14-modulos.md
-msgid "Os campos de uma struct pública são públicos. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, é o que se quer."
-msgstr "The fields of a public struct are public. For a type that is just a grouping of data, like `Time` or `Lamp`, this is what you want."
-
-#: src/ch14-modulos.md
-msgid "Para outros tipos, é um risco. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. As funções `push` e `pop` garantem isso. Mas se os campos forem públicos, qualquer módulo pode escrever `ring.count = 99;`, e a garantia acaba."
-msgstr "For other types, it is a risk. Think about `Ring` from Chapter 7. It only works if `count` never exceeds 8 and if `head` is always inside the array. The functions `push` and `pop` guarantee this. But if the fields are public, any module can write `ring.count = 99;`, and the guarantee ends."
-
-#: src/ch14-modulos.md
-msgid "A palavra `opaque` resolve isso. Uma struct pública e opaca tem o nome visível para todos e os campos visíveis só para o próprio módulo:"
-msgstr "The word `opaque` solves this. A public and opaque struct has the name visible to everyone and the fields visible only to the module itself:"
-
-#: src/ch14-modulos.md
-msgid "De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:"
-msgstr "From the outside, a `Ring` can be stored, passed on and used by public methods. It just cannot be opened:"
-
-#: src/ch14-modulos.md
-msgid "Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust conhece o mesmo efeito com campos privados."
-msgstr "Those who come from C know the idea as an opaque type, made there with a pointer to an undefined struct. The difference is that here the struct continues to be a common value, which lives on the stack or inside another struct, without a pointer and without allocation. Anyone coming from Rust knows the same effect with private fields."
 
 #: src/ch14-modulos.md
 msgid "Structs públicas com referências"
@@ -6933,10 +6897,6 @@ msgstr "The path is looked for in the package itself, then in the dependencies, 
 #: src/ch14-modulos.md
 msgid "Tudo é privado, a menos que marcado com `pub`. O que é público é uma promessa."
 msgstr "Everything is private unless marked with `pub`. What is public is a promise."
-
-#: src/ch14-modulos.md
-msgid "Os campos de uma struct pública são públicos. Uma `pub opaque struct` esconde os campos e garante que só o módulo cria e altera os valores."
-msgstr "The fields of a public struct are public. A `pub opaque struct` hides the fields and ensures that only the module creates and changes the values."
 
 #: src/ch14-modulos.md
 msgid "Uma struct pública que guarda referências é declarada como `pub ref struct`."
@@ -8067,10 +8027,6 @@ msgid "O ponto de partida"
 msgstr "The starting point"
 
 #: src/ch17-generic-queue.md
-msgid "Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e a struct é opaca, para que só o módulo mexa nos campos."
-msgstr "Create the folder `generic-queue`, with an empty `main.grz` for now and a module `queue.grz`. Start with the Chapter 7 queue, with three improvements that the following chapters taught: `push` returns an error, `pop` returns an optional, and the struct is opaque, so that only the module can change the fields."
-
-#: src/ch17-generic-queue.md
 msgid "Leia o código procurando o que depende de os elementos serem bytes. São só três lugares: o tipo do array, o parâmetro `value` de `push` e o que `pop` devolve. Nenhuma conta, nenhuma comparação. A lógica da fila não quer saber o que está guardando."
 msgstr "Read the code looking for what depends on the elements being bytes. There are only three places: the type of the array, the parameter `value` of `push` and what `pop` returns. No counting, no comparison. The queue logic doesn't care what it's holding."
 
@@ -8117,10 +8073,6 @@ msgstr "\"fila cheia, {} ficou de fora\""
 #: src/ch17-generic-queue.md
 msgid "Duas coisas merecem atenção."
 msgstr "Two things deserve attention."
-
-#: src/ch17-generic-queue.md
-msgid "A fila é opaca, e mesmo assim nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade."
-msgstr "The queue is opaque, and even so it starts with `{}`, the value is zero. A zero queue is an empty queue, and the module was written to make this true."
 
 #: src/ch17-generic-queue.md
 msgid "Em `bytes.push(next)` você não escreveu `push<u8, 4>`. O compilador deduz os parâmetros pelos argumentos: `bytes` é uma `Queue<u8, 4>`, e portanto `T` é `u8` e `N` é 4. A dedução também confere. Guardar outra coisa numa fila de bytes não compila:"
@@ -8229,10 +8181,6 @@ msgstr "required a capability of the type with an interface, `T: Eq`."
 #: src/ch17-generic-queue.md
 msgid "O Capítulo 18 explica os generics por inteiro: como declarar as suas próprias interfaces, como um tipo passa a satisfazer uma, e como dizer ao compilador de onde vem uma referência devolvida por uma função."
 msgstr "Chapter 18 explains generics in full: how to declare your own interfaces, how a type comes to satisfy one, and how to tell the compiler where a reference returned by a function comes from."
-
-#: src/ch17-generic-queue.md
-msgid "A palavra `opaque` é a do Capítulo 14. Ela deixa o nome `Queue` visível para os outros módulos e esconde os campos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila."
-msgstr "The word `opaque` is from Chapter 14. It leaves the name `Queue` visible to other modules and hides the fields: from the outside, no one reads or changes `data`, `head` or `count`, and the queue only changes for `push` and `pop`. It's what stops another module from writing `queue.count = 99` and breaking the queue."
 
 #: src/SUMMARY.md src/ch18-generics.md
 msgid "Generics, interfaces e a origem das referências"
@@ -8491,22 +8439,6 @@ msgid "Uma função genérica pode ser chamada com ponto, como qualquer outra. E
 msgstr "A generic function can be called with a dot, like any other. Written on an interface, it becomes a method of all types that satisfy it, including those that do not yet exist:"
 
 #: src/ch18-generics.md
-msgid "Quando há mais de uma implementação"
-msgstr "When there is more than one implementation"
-
-#: src/ch18-generics.md
-msgid "Um tipo pode ter mais de um jeito razoável de ser ordenado. Tarefas podem ser comparadas pela hora ou pela prioridade. Para que a escolha nunca mude em silêncio, a regra é esta:"
-msgstr "A type can have more than one reasonable way of being ordered. Tasks can be compared by time or priority. So that the choice never changes in silence, the rule is this:"
-
-#: src/ch18-generics.md
-msgid "Outro módulo pode escrever uma alternativa, mas ela nunca é escolhida sozinha. Quem a quer precisa nomeá-la, com `with`:"
-msgstr "Another module may write an alternative, but it is never chosen alone. Whoever wants it needs to name it, with `with`:"
-
-#: src/ch18-generics.md
-msgid "Acrescentar um `import` nunca troca a função que uma comparação chama. Quem vem do Rust reconhece o problema que a regra de coerência resolve lá, com uma saída a mais: a implementação alternativa é permitida, desde que apareça escrita no uso."
-msgstr "Adding a `import` never changes the function that a comparison calls. Those who come from Rust recognize the problem that the coherence rule solves there, with an additional solution: alternative implementation is allowed, as long as it appears written in use."
-
-#: src/ch18-generics.md
 msgid "Um alocador qualquer"
 msgstr "Any allocator"
 
@@ -8615,18 +8547,6 @@ msgid "Quem conhece Rust reconhece aqui o papel dos parâmetros de lifetime. A i
 msgstr "Those who know Rust recognize the role of lifetime parameters here. The information is the same. The difference is that in Grizzly it is only written when the default rule is too cautious, and it is written with the parameter names, without a second family of names to learn."
 
 #: src/ch18-generics.md
-msgid "Structs com mais de uma referência"
-msgstr "Structs with more than one reference"
-
-#: src/ch18-generics.md
-msgid "Quando o resultado é uma struct com referências, cada campo pode ter a sua origem. O `from` aceita o nome do campo:"
-msgstr "When the result is a struct with references, each field can have its own origin. `from` accepts the field name:"
-
-#: src/ch18-generics.md
-msgid "O campo `key` vem de `line`, e o campo `value` pode vir de `line` ou de `fallback`."
-msgstr "The field `key` comes from `line`, and the field `value` can come from `line` or `fallback`."
-
-#: src/ch18-generics.md
 msgid "Guardar uma referência num parâmetro"
 msgstr "Saving a reference in a parameter"
 
@@ -8703,10 +8623,6 @@ msgid "Os operadores são chamadas a funções de interface: `==` é `eq`, `<` �
 msgstr "The operators are calls to interface functions: `==` is `eq`, `<` is `less`."
 
 #: src/ch18-generics.md
-msgid "A implementação do módulo do tipo vale sempre. Uma alternativa só vale quando nomeada com `with`."
-msgstr "The implementation of the type module is always valid. An alternative is only valid when named with `with`."
-
-#: src/ch18-generics.md
 msgid "`dyn Interface` troca uma cópia por tipo por uma versão só, ao custo de uma leitura de tabela por chamada."
 msgstr "`dyn Interface` exchanges one copy per type for a single version, at the cost of one table read per call."
 
@@ -8777,10 +8693,6 @@ msgstr "`Thermometer` is a `Sensor`. A generic function can require the interfac
 #: src/ch18-generics.md
 msgid "A declaração na struct resolve os tipos que são seus. Para dar uma interface sua a um tipo que você não escreveu, como `u32` ou um tipo de outro pacote, a declaração é feita no módulo da interface, com `extend`. A forma é a mesma, com as funções dentro das chaves:"
 msgstr "The declaration in the struct resolves the types that are its own. To give your interface to a type you didn't write, such as `u32` or a type from another package, the declaration is made in the interface module, with `extend`. The form is the same, with the functions inside the braces:"
-
-#: src/ch18-generics.md
-msgid "A função que acompanha a declaração, dentro da struct ou do `extend`, é a **canônica**. Ela vale no programa todo, sem anotação."
-msgstr "The function that accompanies the declaration, within the struct or `extend`, is **canonical**. It is valid for the entire program, without annotation."
 
 #: src/ch18-generics.md
 msgid "A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando declarar a interface e escrever na struct as funções que ela pede."
@@ -9505,3 +9417,79 @@ msgstr "A function written inside a struct is a function like the others: it can
 #: src/ch20-testes.md
 msgid "`trap: bounds at queue.grz:23`"
 msgstr "`trap: bounds at queue.grz:23`"
+
+#: src/ch03-hailstone.md
+msgid "Em `io.println(\"{}\", n)`, o `{}` marca o lugar onde o valor de `n` é escrito. O nome também pode ir dentro das chaves: `io.println(\"{n}\")` escreve a mesma coisa. Dentro das chaves cabe o nome de uma variável ou de um campo, como `{item.name}`, e o compilador confere que ele existe."
+msgstr "In `io.println(\"{}\", n)`, the `{}` marks the place where the value of `n` is written. The name can also go inside the braces: `io.println(\"{n}\")` writes the same thing. The name of a variable or field fits inside the curly braces, such as `{item.name}`, and the compiler checks that it exists."
+
+#: src/ch12-erros.md
+msgid "O tratador é a função `on_trap` do módulo principal. O nome é uma convenção, como `main`: assim como o programa começa pela `main`, um trap chama a `on_trap`, se ela existir. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar."
+msgstr "The handler is the `on_trap` function of the main module. The name is a convention, like `main`: just as the program starts with `main`, a trap calls `on_trap`, if it exists. It receives the type of trap, the file and the line, and decides what to do: turn on an LED, record the cause in a memory that survives restart, restart the equipment or take it to a safe state. The only thing she can't do is return."
+
+#: src/ch12-erros.md
+msgid "Um `try` vale para a expressão inteira que vem depois dele. Em `try fs.open(path).read_line(&buffer)`, há duas chamadas que podem falhar, e um `try` só: a que falhar primeiro faz a função retornar com o erro."
+msgstr "A `try` is valid for the entire expression that comes after it. In `try fs.open(path).read_line(&buffer)`, there are two calls that can fail, and only one `try`: the one that fails first causes the function to return with the error."
+
+#: src/ch13-modulos-pratica.md
+msgid "Agora compila. Repare que os campos também foram marcados. O `pub` na struct torna o tipo visível, e o `pub` em cada campo torna o campo visível. A `main` escreve `{ .level = 100 }`, e para isso precisa enxergar `level`."
+msgstr "Now compile. Note that the fields have also been marked. The `pub` in the struct makes the type visible, and the `pub` in each field makes the field visible. `main` writes `{ .level = 100 }`, and to do so she needs to see `level`."
+
+#: src/ch14-modulos.md
+msgid "Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, campos de struct, enums e constantes:"
+msgstr "Everything a module declares is private unless marked with `pub`. The mark applies to functions, structs, struct fields, enums and constants:"
+
+#: src/ch14-modulos.md
+msgid "A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, você marca os campos, e qualquer módulo os lê e altera."
+msgstr "The rule for fields is the same as for everything else: a field without `pub` is private, visible only to the struct module. For a type that is just a grouping of data, like `Time` or `Lamp`, you mark the fields, and any module reads and changes them."
+
+#: src/ch14-modulos.md
+msgid "Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. As funções `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria."
+msgstr "For other types, leaving the fields private is what keeps them correct. Think about `Ring` from Chapter 7. It only works if `count` never exceeds 8 and if `head` is always inside the array. The functions `push` and `pop` guarantee this. If the fields were public, any module could write `ring.count = 99;`, and the guarantee would be gone."
+
+#: src/ch14-modulos.md
+msgid "O tipo é público, e os campos não. De fora, uma `Ring` pode ser guardada, passada adiante e usada pelas funções públicas. Só não pode ser aberta:"
+msgstr "The type is public, and the fields are not. From the outside, a `Ring` can be saved, passed on and used by public functions. It just cannot be opened:"
+
+#: src/ch14-modulos.md
+msgid "A escolha é feita campo a campo. Uma struct pode expor alguns campos e guardar outros."
+msgstr "The choice is made field by field. A struct can expose some fields and store others."
+
+#: src/ch14-modulos.md
+msgid "Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust ou do C# reconhece os campos privados."
+msgstr "Those who come from C know the idea as an opaque type, made there with a pointer to an undefined struct. The difference is that here the struct continues to be a common value, which lives on the stack or inside another struct, without a pointer and without allocation. Those who come from Rust or C# recognize private fields."
+
+#: src/ch14-modulos.md
+msgid "Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é criada e alterada pelo próprio módulo."
+msgstr "A struct field is also private without `pub`. A public struct with private fields is only created and modified by the module itself."
+
+#: src/ch17-generic-queue.md
+msgid "Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
+msgstr "Create the folder `generic-queue`, with an empty `main.grz` for now and a module `queue.grz`. Start with the Chapter 7 queue, with three improvements that the following chapters taught: `push` returns an error, `pop` returns an optional, and the struct fields are private, so that only the module can change them."
+
+#: src/ch17-generic-queue.md
+msgid "A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila."
+msgstr "The struct has `pub`, and the fields do not, as you saw in Chapter 14. The name `Queue` is visible to other modules and the fields are hidden: from the outside, no one reads or changes `data`, `head` or `count`, and the queue only changes for `push` and `pop`. It's what stops another module from writing `queue.count = 99` and breaking the queue."
+
+#: src/ch17-generic-queue.md
+msgid "Os campos da fila são privados, e mesmo assim ela nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade."
+msgstr "The queue's fields are private, and even so it starts with `{}`, the value is zero. A zero queue is an empty queue, and the module was written to make this true."
+
+#: src/ch18-generics.md
+msgid "Uma implementação por tipo"
+msgstr "One implementation per type"
+
+#: src/ch18-generics.md
+msgid "Um tipo cumpre cada interface de um jeito só, o que foi escrito junto da declaração. Não há como outro módulo trocar a comparação de `Task` às escondidas, e acrescentar um `import` nunca muda a função que um `<` chama."
+msgstr "A type fulfills each interface in only one way, which was written next to the declaration. There is no way for another module to change the comparison of `Task` on the sly, and adding a `import` never changes the function that a `<` calls."
+
+#: src/ch18-generics.md
+msgid "Às vezes um tipo tem mais de um jeito razoável de ser ordenado. Tarefas podem ser comparadas pela hora ou pela prioridade. A segunda ordem ganha um tipo próprio, que embrulha o primeiro:"
+msgstr "Sometimes a type has more than one reasonable way of being ordered. Tasks can be compared by time or priority. The second order gets its own type, which wraps the first:"
+
+#: src/ch18-generics.md
+msgid "Uma lista de `ByPriority` é ordenada pela prioridade, e o nome do tipo diz isso a quem lê. A struct com um campo só não custa nada: na memória, ela é o próprio `Task`."
+msgstr "A list of `ByPriority` is ordered by priority, and the type name tells the reader this. A struct with just one field costs nothing: in memory, it is `Task`."
+
+#: src/ch18-generics.md
+msgid "Um tipo cumpre cada interface de um jeito só. Uma segunda ordem ou comparação ganha um tipo próprio, que embrulha o primeiro."
+msgstr "A type fulfills each interface in a unique way. A second order or comparison gains its own type, which wraps up the first."

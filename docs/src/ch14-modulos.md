@@ -88,14 +88,14 @@ Que seja possível não quer dizer que seja bom. Dois módulos que dependem um d
 
 ## Visibilidade
 
-Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, enums e constantes:
+Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, campos de struct, enums e constantes:
 
 ```c
 pub const u8 MAX_LEVEL = 100;
 
 pub struct Lamp {
-    bool on;
-    u8 level;
+    pub bool on;
+    pub u8 level;
 }
 
 pub enum Command {
@@ -114,14 +114,12 @@ Uma função pública não pode expor um tipo privado na assinatura. Se `parse` 
 
 ### Tipos com o interior escondido
 
-Os campos de uma struct pública são públicos. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, é o que se quer.
+A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, você marca os campos, e qualquer módulo os lê e altera.
 
-Para outros tipos, é um risco. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. As funções `push` e `pop` garantem isso. Mas se os campos forem públicos, qualquer módulo pode escrever `ring.count = 99;`, e a garantia acaba.
-
-A palavra `opaque` resolve isso. Uma struct pública e opaca tem o nome visível para todos e os campos visíveis só para o próprio módulo:
+Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. As funções `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria.
 
 ```c
-pub opaque struct Ring {
+pub struct Ring {
     u8[8] data;
     usize head;
     usize count;
@@ -132,7 +130,7 @@ pub bool push(ref Ring ring, u8 value) {
 }
 ```
 
-De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:
+O tipo é público, e os campos não. De fora, uma `Ring` pode ser guardada, passada adiante e usada pelas funções públicas. Só não pode ser aberta:
 
 **Não compila**
 
@@ -152,7 +150,9 @@ error[E0303]: the field `count` of `Ring` is private to the module `ring`
 
 Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelas funções do módulo.
 
-Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust conhece o mesmo efeito com campos privados.
+A escolha é feita campo a campo. Uma struct pode expor alguns campos e guardar outros.
+
+Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust ou do C# reconhece os campos privados.
 
 ### Structs públicas com referências
 
@@ -164,8 +164,8 @@ Num tipo público, ela seria uma armadilha. Trocar um campo de `u8[16]` para `st
 
 ```c
 pub struct Entry {
-    str key;
-    str value;
+    pub str key;
+    pub str value;
 }
 ```
 
@@ -176,8 +176,8 @@ error[E0507]: a `pub struct` that holds references must be declared `pub ref str
 
 ```c
 pub ref struct Entry {
-    str key;
-    str value;
+    pub str key;
+    pub str value;
 }
 ```
 
@@ -313,7 +313,7 @@ A organização em módulos também é o que torna a compilação rápida.
 - `import` traz um módulo ou um item de um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`.
 - O caminho é procurado no próprio pacote, depois nas dependências, depois em `std`.
 - Tudo é privado, a menos que marcado com `pub`. O que é público é uma promessa.
-- Os campos de uma struct pública são públicos. Uma `pub opaque struct` esconde os campos e garante que só o módulo cria e altera os valores.
+- Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é criada e alterada pelo próprio módulo.
 - Uma struct pública que guarda referências é declarada como `pub ref struct`.
 - As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`.
 - Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só.

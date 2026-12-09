@@ -43,7 +43,7 @@ Há quatro novidades aqui, e por enquanto basta uma frase para cada:
 - `u8 n = 6;` cria uma **variável** chamada `n`, que guarda um número, e põe nela o valor 6.
 - `n % 2` é o resto da divisão de `n` por 2. Quando o resto é zero, o número é par.
 - `if` e `else` escolhem um de dois caminhos.
-- Em `io.println("{}", n)`, o `{}` marca o lugar onde o valor de `n` é escrito.
+- Em `io.println("{}", n)`, o `{}` marca o lugar onde o valor de `n` é escrito. O nome também pode ir dentro das chaves: `io.println("{n}")` escreve a mesma coisa. Dentro das chaves cabe o nome de uma variável ou de um campo, como `{item.name}`, e o compilador confere que ele existe.
 
 ## Repetindo até chegar em 1
 

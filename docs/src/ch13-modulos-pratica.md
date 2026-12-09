@@ -70,14 +70,14 @@ Esta é a regra central dos módulos. Tudo o que um módulo declara é **privado
 
 ```c
 pub struct Lamp {
-    bool on;
-    u8 level;
+    pub bool on;
+    pub u8 level;
 }
 
 pub void show(Lamp lamp) {
 ```
 
-Agora compila. Os campos de uma struct pública são públicos também, e é por isso que a `main` pode continuar escrevendo `{ .level = 100 }`.
+Agora compila. Repare que os campos também foram marcados. O `pub` na struct torna o tipo visível, e o `pub` em cada campo torna o campo visível. A `main` escreve `{ .level = 100 }`, e para isso precisa enxergar `level`.
 
 ## O módulo dos comandos
 
@@ -118,8 +118,8 @@ import std.io;
 import command.Command;
 
 pub struct Lamp {
-    bool on;
-    u8 level;
+    pub bool on;
+    pub u8 level;
 }
 
 pub void show(Lamp lamp) {
