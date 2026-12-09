@@ -368,7 +368,7 @@ msgstr "Structures with cycles (doubly linked lists, graphs, trees with a pointe
 msgid "Nível"
 msgstr "Level"
 
-#: src/pools.md
+#: src/ch08-structs.md src/pools.md
 msgid "Quando usar"
 msgstr "When to use"
 
@@ -1872,7 +1872,7 @@ msgstr "Mark"
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -2552,7 +2552,7 @@ msgstr "**The order.** Within the file, statements can come in any order. A func
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Anyone coming from C would expect an error here, because `greet` is used before being declared. In Grizzly the compiler reads the entire file before checking any function, and therefore there are no prototypes or early declarations. You organize the file in an order that makes it easy to read, usually with `main` at the beginning."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md
 msgid "Resumo"
 msgstr "Summary"
 
@@ -2624,7 +2624,7 @@ msgstr "One step from the rule"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Create the file `hailstone.grz` in your practices folder and start with a single rule step:"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -3916,7 +3916,7 @@ msgstr "Simple data is copied"
 msgid "Números, booleanos e os arrays feitos deles são **dados simples**: o valor é só o conjunto dos seus bytes. Atribuir um dado simples faz uma cópia, e as duas variáveis seguem independentes, cada uma dona da sua."
 msgstr "Numbers, booleans and the arrays made from them are **simple data**: the value is just the set of their bytes. Assigning a simple piece of data makes a copy, and the two variables remain independent, each one owns its own."
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch08-structs.md
 msgid "\"{} {}\""
 msgstr "\"{} {}\""
 
@@ -4016,11 +4016,11 @@ msgstr "Most of the time, a function doesn't want to own anything. She wants to 
 msgid "As três formas de passar um valor"
 msgstr "The three ways to pass a value"
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch08-structs.md
 msgid "Na função"
 msgstr "In function"
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch08-structs.md
 msgid "Na chamada"
 msgstr "On call"
 
@@ -4388,7 +4388,7 @@ msgstr "A struct"
 msgid "Uma `struct` cria um tipo novo, formado por outros tipos. Cada parte tem um nome e se chama **campo**."
 msgstr "A `struct` creates a new type, made up of other types. Each part has a name and is called **field**."
 
-#: src/ch07-ring-buffer.md
+#: src/ch07-ring-buffer.md src/ch08-structs.md
 msgid "\"{} de {}\""
 msgstr "\"{} de {}\""
 
@@ -4711,3 +4711,393 @@ msgstr "Those who know Rust recognized most of these ideas, and may have missed 
 #: src/ch06-dono-unico.md
 msgid "Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada."
 msgstr "A reference points to data from another owner. It does not live longer than the origin, and the origin does not change from the outside while the reference will still be used."
+
+#: src/SUMMARY.md src/ch08-structs.md
+msgid "Structs e métodos"
+msgstr "Structures and methods"
+
+#: src/ch08-structs.md
+msgid "No Capítulo 7 você juntou um array e dois números num tipo chamado `Ring`, e escreveu funções que trabalham com ele. Este capítulo volta a cada peça com calma: como se declara uma struct, as formas de criar um valor, o que acontece quando ela é copiada ou emprestada, e o que é de fato um método."
+msgstr "In Chapter 7 you combined an array and two numbers into a type called `Ring`, and wrote functions that work with it. This chapter takes its time returning to each piece: how to declare a struct, the ways to create a value, what happens when it is copied or borrowed, and what a method actually is."
+
+#: src/ch08-structs.md
+msgid "Os exemplos usam um tipo pequeno, um horário do dia:"
+msgstr "The examples use a small type, a time of day:"
+
+#: src/ch08-structs.md
+msgid "Definindo uma struct"
+msgstr "Defining a struct"
+
+#: src/ch08-structs.md
+msgid "Uma `struct` descreve um tipo novo a partir de tipos que já existem. Entre as chaves vem a lista de **campos**, cada um com o seu tipo e o seu nome, terminado por ponto e vírgula."
+msgstr "A `struct` describes a new type from types that already exist. Between the keys comes the list of **fields**, each with its type and name, ending with a semicolon."
+
+#: src/ch08-structs.md
+msgid "A declaração fica fora das funções, e pode vir antes ou depois de quem a usa, como acontece com as funções. O nome de um tipo começa com letra maiúscula, e é assim que você distingue `Time`, o tipo, de `time`, uma variável."
+msgstr "The declaration is outside the functions, and can come before or after whoever uses it, as with functions. The name of a type starts with a capital letter, and that's how you distinguish `Time`, the type, from `time`, a variable."
+
+#: src/ch08-structs.md
+msgid "Um campo pode ter qualquer tipo: um número, um `bool`, um array, e também outra struct."
+msgstr "A field can have any type: a number, a `bool`, an array, and also another struct."
+
+#: src/ch08-structs.md
+msgid "Criando valores"
+msgstr "Creating values"
+
+#: src/ch08-structs.md
+msgid "Uma variável de um tipo struct segue a regra de todas as variáveis: nasce com um valor. Há três formas de escrevê-lo."
+msgstr "A variable of a struct type follows the rule of all variables: it is born with a value. There are three ways to write it."
+
+#: src/ch08-structs.md
+msgid "A primeira você já usou: as chaves vazias põem zero em todos os campos. A segunda dá um valor a cada campo, pelo nome, com um ponto na frente. A terceira mistura as duas: os campos citados recebem o valor escrito, e os que ficaram de fora recebem zero."
+msgstr "You've already used the first one: empty keys put zero in all fields. The second gives a value to each field, by name, with a dot in front. The third mixes the two: the fields mentioned receive the written value, and those left out receive zero."
+
+#: src/ch08-structs.md
+msgid "Os campos são sempre dados pelo nome. Escrever `{ 12, 30 }`, contando com a ordem, não compila. A ordem dos campos numa struct muda com o tempo, e um programa que dependesse dela continuaria compilando com os valores trocados."
+msgstr "Fields are always given by name. Writing `{ 12, 30 }`, relying on the order, does not compile. The order of fields in a struct changes over time, and a program that depended on it would continue to compile with the changed values."
+
+#: src/ch08-structs.md
+msgid "A mesma forma serve onde o tipo já é conhecido, como no `return` de uma função:"
+msgstr "The same form works where the type is already known, as in the `return` of a function:"
+
+#: src/ch08-structs.md
+msgid "A função recebe uma quantidade de minutos contada desde a meia-noite e devolve o horário correspondente. `make_time(750)` é 12:30."
+msgstr "The function receives a number of minutes counted from midnight and returns the corresponding time. `make_time(750)` is 12:30."
+
+#: src/ch08-structs.md
+msgid "Lendo e alterando campos"
+msgstr "Reading and changing fields"
+
+#: src/ch08-structs.md
+msgid "Um campo é alcançado com um ponto depois do nome da variável, e se comporta como uma variável do tipo dele:"
+msgstr "A field is reached with a dot after the variable name, and behaves like a variable of its type:"
+
+#: src/ch08-structs.md
+msgid "\"{}:{}\""
+msgstr "\"{}:{}\""
+
+#: src/ch08-structs.md
+msgid "Este trecho escreve `12:45`."
+msgstr "This snippet writes `12:45`."
+
+#: src/ch08-structs.md
+msgid "Pedir um campo que não existe é um erro de compilação:"
+msgstr "Asking for a field that doesn't exist is a compilation error:"
+
+#: src/ch08-structs.md
+msgid "Uma struct declarada com `const` não muda, e isso vale para cada campo dela:"
+msgstr "A struct declared with `const` does not change, and this applies to each field in it:"
+
+#: src/ch08-structs.md
+msgid "Structs são copiadas"
+msgstr "Structs are copied"
+
+#: src/ch08-structs.md
+msgid "No Capítulo 6 você viu que dados simples são copiados e recursos são movidos. Uma struct segue os seus campos. `Time` é feita de dois números, logo é um dado simples, e atribuí-la faz uma cópia:"
+msgstr "In Chapter 6 you saw that simple data is copied and resources are moved. A struct follows its fields. `Time` is made of two numbers, so it is simple data, and assigning it makes a copy:"
+
+#: src/ch08-structs.md
+msgid "Este trecho escreve `9 10`. As duas variáveis são independentes, cada uma dona do seu horário. O mesmo vale para a `Ring` do Capítulo 7: copiá-la copia o array inteiro que está dentro dela."
+msgstr "This snippet writes `9 10`. The two variables are independent, each one owns its own schedule. The same goes for `Ring` from Chapter 7: copying it copies the entire array inside it."
+
+#: src/ch08-structs.md
+msgid "Uma struct que tenha entre os campos um recurso, como um arquivo aberto, passa a ser um recurso também. Ela é movida, e não copiada, pelos motivos que você já conhece."
+msgstr "A struct that has a resource among its fields, such as an open file, becomes a resource as well. It is moved, not copied, for reasons you already know."
+
+#: src/ch08-structs.md
+msgid "Duas structs do mesmo tipo podem ser comparadas com `==` e `!=`. Elas são iguais quando todos os campos são iguais:"
+msgstr "Two structs of the same type can be compared with `==` and `!=`. They are equal when all fields are equal:"
+
+#: src/ch08-structs.md
+msgid "\"mesmo horário\""
+msgstr "\"mesmo horário\""
+
+#: src/ch08-structs.md
+msgid "Structs dentro de structs"
+msgstr "Structs within structs"
+
+#: src/ch08-structs.md
+msgid "Um campo pode ser outra struct. Um despertador tem um horário, um interruptor e um nome:"
+msgstr "A field can be another struct. An alarm clock has a time, a switch and a name:"
+
+#: src/ch08-structs.md
+msgid "Os valores se escrevem um dentro do outro, e os pontos se encadeiam para alcançar um campo de dentro:"
+msgstr "The values ​​are written one inside the other, and the points are chained to reach an inner field:"
+
+#: src/ch08-structs.md
+msgid "\"Acordar\""
+msgstr "\"Acordar\""
+
+#: src/ch08-structs.md
+msgid "\"{} às {}:{}\""
+msgstr "\"{} às {}:{}\""
+
+#: src/ch08-structs.md
+msgid "Este trecho escreve `Acordar às 6:50`."
+msgstr "This snippet writes `Acordar às 6:50`."
+
+#: src/ch08-structs.md
+msgid "Structs também podem ser elementos de um array. Tudo o que você sabe sobre arrays continua valendo:"
+msgstr "Structs can also be elements of an array. Everything you know about arrays still applies:"
+
+#: src/ch08-structs.md
+msgid "O array nasce com quatro despertadores zerados: horário 0:00, desligados e com o nome vazio."
+msgstr "The array is born with four alarm clocks reset: time 0:00, turned off and with an empty name."
+
+#: src/ch08-structs.md
+msgid "Campos que são referências"
+msgstr "Fields that are references"
+
+#: src/ch08-structs.md
+msgid "O campo `label` é um `str`, e um `str` é uma referência. Isso pede um cuidado. Uma struct pode ser guardada por muito tempo, copiada e passada adiante, e uma referência dentro dela iria junto, apontando para um dado que pode acabar antes."
+msgstr "The field `label` is a `str`, and a `str` is a reference. This calls for caution. A struct can be stored for a long time, copied and passed on, and a reference within it would go along with it, pointing to data that could end earlier."
+
+#: src/ch08-structs.md
+msgid "Por isso, numa struct comum, um campo que é referência só aceita dados que existem do começo ao fim do programa. Um texto escrito entre aspas é o caso mais comum, e foi o que `wake` recebeu. Um texto lido do teclado não serve:"
+msgstr "Therefore, in a common struct, a field that is a reference only accepts data that exists from the beginning to the end of the program. A text written in quotation marks is the most common case, and that's what `wake` received. A text read from the keyboard is useless:"
+
+#: src/ch08-structs.md
+msgid ""
+"```console\n"
+"error[E0506]: a field of a `struct` cannot hold a reference to `buffer`\n"
+" --> exemplo.grz:4:18\n"
+"  note: only data that lasts for the whole program, like \"text\", can be stored here\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0506]: a field of a `struct` cannot hold a reference to `buffer`\n"
+" --> exemplo.grz:4:18\n"
+"  note: only data that lasts for the whole program, like \"text\", can be stored here\n"
+"```"
+
+#: src/ch08-structs.md
+msgid "A saída é a do Capítulo 5: quem precisa guardar o texto deve ser o dono de um lugar para ele. A struct ganha um array e um tamanho, e o texto é copiado para lá."
+msgstr "The solution is that of Chapter 5: whoever needs to store the text must own a place for it. The struct gets an array and a size, and the text is copied there."
+
+#: src/ch08-structs.md
+msgid "Existe um tipo de struct feito para carregar referências, com as mesmas garantias das referências soltas. Ele aparece no Capítulo 18."
+msgstr "There is a type of struct made to load references, with the same guarantees as loose references. He appears in Chapter 18."
+
+#: src/ch08-structs.md
+msgid "Structs e funções"
+msgstr "Structures and functions"
+
+#: src/ch08-structs.md
+msgid "Uma struct é passada a uma função pelas três formas que você viu no Capítulo 6, e a escolha segue o mesmo raciocínio."
+msgstr "A struct is passed to a function in the three ways you saw in Chapter 6, and the choice follows the same reasoning."
+
+#: src/ch08-structs.md
+msgid "`Time t`"
+msgstr "`Time t`"
+
+#: src/ch08-structs.md
+msgid "`f(now)`"
+msgstr "`f(now)`"
+
+#: src/ch08-structs.md
+msgid "A struct é pequena e a função só precisa do valor"
+msgstr "The struct is small and the function only needs the value"
+
+#: src/ch08-structs.md
+msgid "`const ref Ring ring`"
+msgstr "`const ref Ring ring`"
+
+#: src/ch08-structs.md
+msgid "`f(ring)`"
+msgstr "`f(ring)`"
+
+#: src/ch08-structs.md
+msgid "A função só lê, e copiar seria desperdício"
+msgstr "The function only reads, and copying would be wasteful"
+
+#: src/ch08-structs.md
+msgid "`ref Ring ring`"
+msgstr "`ref Ring ring`"
+
+#: src/ch08-structs.md
+msgid "`f(&ring)`"
+msgstr "`f(&ring)`"
+
+#: src/ch08-structs.md
+msgid "A função altera a struct de quem chamou"
+msgstr "The function changes the struct of the caller"
+
+#: src/ch08-structs.md
+msgid "Uma `Time` tem dois bytes, e copiá-la custa menos do que emprestá-la. Uma `Ring` carrega um array, e copiá-la a cada chamada seria trabalho jogado fora. Não há uma linha exata entre as duas. Na dúvida, `const ref` nunca está errado."
+msgstr "A `Time` is two bytes, and copying it costs less than lending it. A `Ring` carries an array, and copying it with each call would be wasted work. There is no exact line between the two. When in doubt, `const ref` is never wrong."
+
+#: src/ch08-structs.md
+msgid "Uma função também pode devolver uma struct, como fez `make_time`. O valor é entregue a quem chamou, que passa a ser o dono dele."
+msgstr "A function can also return a struct, as `make_time` did. The value is delivered to the person who called it, who becomes its owner."
+
+#: src/ch08-structs.md
+msgid "Emprestando um campo"
+msgstr "Borrowing a field"
+
+#: src/ch08-structs.md
+msgid "Um campo pode ser emprestado sozinho, sem emprestar a struct inteira. E o compilador acompanha cada campo em separado: emprestar dois campos diferentes para escrita, ao mesmo tempo, é permitido."
+msgstr "A field can be borrowed alone, without borrowing the entire struct. And the compiler tracks each field separately: borrowing two different fields for writing at the same time is allowed."
+
+#: src/ch08-structs.md
+msgid "A regra de que quem escreve fica sozinho continua valendo, e ela é respeitada: `t.hour` e `t.minute` são lugares diferentes. Já `swap(&t.hour, &t.hour)` não compila, com o erro `E0501` que você conhece."
+msgstr "The rule that whoever writes is alone continues to apply, and it is respected: `t.hour` and `t.minute` are different places. Now `swap(&t.hour, &t.hour)` does not compile, with the error `E0501` that you know."
+
+#: src/ch08-structs.md
+msgid "Métodos"
+msgstr "Methods"
+
+#: src/ch08-structs.md
+msgid "Um **método** é uma função chamada com ponto. Não existe uma declaração especial para ele: toda função pode ser chamada assim, e o valor antes do ponto vira o primeiro argumento."
+msgstr "A **method** is a function called with a dot. There is no special declaration for it: every function can be called like this, and the value before the dot becomes the first argument."
+
+#: src/ch08-structs.md
+msgid "Cada chamada com ponto tem uma forma equivalente sem ponto:"
+msgstr "Every call with a dot has an equivalent form without a dot:"
+
+#: src/ch08-structs.md
+msgid "Com ponto"
+msgstr "With dot"
+
+#: src/ch08-structs.md
+msgid "Sem ponto"
+msgstr "No point"
+
+#: src/ch08-structs.md
+msgid "Primeiro parâmetro"
+msgstr "First parameter"
+
+#: src/ch08-structs.md
+msgid "`now.minutes()`"
+msgstr "`now.minutes()`"
+
+#: src/ch08-structs.md
+msgid "`minutes(now)`"
+msgstr "`minutes(now)`"
+
+#: src/ch08-structs.md
+msgid "`ring.show()`"
+msgstr "`ring.show()`"
+
+#: src/ch08-structs.md
+msgid "`show(ring)`"
+msgstr "`show(ring)`"
+
+#: src/ch08-structs.md
+msgid "`now.advance(25)`"
+msgstr "`now.advance(25)`"
+
+#: src/ch08-structs.md
+msgid "`advance(&now, 25)`"
+msgstr "`advance(&now, 25)`"
+
+#: src/ch08-structs.md
+msgid "`ref Time t`"
+msgstr "`ref Time t`"
+
+#: src/ch08-structs.md
+msgid "Na terceira linha está a única coisa que o ponto faz além de mudar a ordem: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Quem escreve `now.advance(25)` já está dizendo que a operação é sobre `now`. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`."
+msgstr "In the third line is the only thing the dot does besides changing the order: when the first parameter is `ref`, the dot gives `&`. Whoever writes `now.advance(25)` is already saying that the operation is about `now`. The remaining arguments follow the usual rule and take their own `&`, as in `ring.pop(&value)`."
+
+#: src/ch08-structs.md
+msgid "Duas consequências da regra do `ref` continuam valendo com o ponto. Um método que altera não pode ser chamado numa constante: `NOON.advance(5)` é o erro `E0208`. E não pode ser chamado enquanto houver uma referência em uso para a mesma variável."
+msgstr "Two consequences of the `ref` rule continue to apply to the point. A method that alters cannot be called on a constant: `NOON.advance(5)` is the error `E0208`. And it cannot be called while there is a reference in use to the same variable."
+
+#: src/ch08-structs.md
+msgid "As duas formas são sempre válidas, e você escolhe a que lê melhor. O costume é usar o ponto quando a função existe para servir àquele tipo, como `ring.push(value)`, e a forma comum quando ela apenas recebe o tipo entre outros argumentos."
+msgstr "Both ways are always valid, and you choose the one that reads best. The custom is to use the dot when the function exists to serve that type, such as `ring.push(value)`, and the common form when it just receives the type among other arguments."
+
+#: src/ch08-structs.md
+msgid "O mesmo nome para tipos diferentes"
+msgstr "Same name for different types"
+
+#: src/ch08-structs.md
+msgid "No Capítulo 7 existia uma função `show` para a `Ring`. Um programa com filas e horários vai querer um `show` para cada um. Isso é permitido: duas funções podem ter o mesmo nome desde que o tipo do primeiro parâmetro seja diferente."
+msgstr "In Chapter 7 there was a function `show` for `Ring`. A program with queues and schedules will want a `show` for each. This is allowed: two functions can have the same name as long as the type of the first parameter is different."
+
+#: src/ch08-structs.md
+msgid "O compilador escolhe pelo tipo do primeiro argumento: `ring.show()` chama a primeira, e `now.show()` chama a segunda. Só o primeiro parâmetro conta. Duas funções `show` que recebessem uma `Time` seriam um erro, mesmo com os outros parâmetros diferentes."
+msgstr "The compiler chooses the type of the first argument: `ring.show()` calls the first, and `now.show()` calls the second. Only the first parameter counts. Two functions `show` receiving one `Time` would be an error, even with the other parameters different."
+
+#: src/ch08-structs.md
+msgid "Métodos em qualquer tipo"
+msgstr "Methods of any type"
+
+#: src/ch08-structs.md
+msgid "A chamada com ponto não é exclusiva das structs. Ela vale para qualquer tipo, inclusive os números e os textos. A função `count_words(str text)` do Capítulo 5 também pode ser chamada como `line.count_words()`."
+msgstr "The dot call is not exclusive to structs. It applies to any type, including numbers and texts. The function `count_words(str text)` from Chapter 5 can also be called as `line.count_words()`."
+
+#: src/ch08-structs.md
+msgid "Respostas que não podem ser ignoradas"
+msgstr "Answers that cannot be ignored"
+
+#: src/ch08-structs.md
+msgid "No Capítulo 7 o compilador recusou esta linha:"
+msgstr "In Chapter 7 the compiler rejected this line:"
+
+#: src/ch08-structs.md
+msgid "A regra é geral. Quando uma função devolve um valor, quem chama precisa fazer algo com ele: guardar numa variável, usar numa conta ou numa condição, ou passar adiante. Deixar a resposta cair no chão é o erro `E0210`."
+msgstr "The rule is general. When a function returns a value, the caller needs to do something with it: store it in a variable, use it in an account or a condition, or pass it on. Letting the answer fall to the ground is the mistake `E0210`."
+
+#: src/ch08-structs.md
+msgid "O motivo é o uso mais comum de um valor devolvido, que é avisar se a operação deu certo. Em C, ignorar esse aviso não exige esforço nenhum, e é assim que programas seguem em frente depois de uma falha, como se nada tivesse acontecido."
+msgstr "The reason is the most common use of a returned value, which is to notify whether the operation was successful. In C, ignoring this warning takes no effort at all, and this is how programs move on after a failure, as if nothing had happened."
+
+#: src/ch08-structs.md
+msgid "Quando a resposta realmente não interessa, você diz isso por escrito:"
+msgstr "When the answer doesn't really matter, you say it in writing:"
+
+#: src/ch08-structs.md
+msgid "O `_` não é uma variável. Ele é um lugar que aceita qualquer valor e o descarta. Quem ler o programa depois vê que a resposta foi dispensada de propósito, e não esquecida."
+msgstr "The `_` is not a variable. It is a place that accepts any value and discards it. Anyone who reads the program later will see that the answer was left out on purpose, not forgotten."
+
+#: src/ch08-structs.md
+msgid "A regra não se aplica a funções `void`, que não devolvem nada."
+msgstr "The rule does not apply to functions `void`, which do not return anything."
+
+#: src/ch08-structs.md
+msgid "No C gerado"
+msgstr "In the generated C"
+
+#: src/ch08-structs.md
+msgid "Uma struct de Grizzly vira uma struct de C com os mesmos campos, na mesma ordem. Os métodos viram funções comuns, e um parâmetro `ref` ou `const ref` vira um ponteiro:"
+msgstr "A Grizzly struct becomes a C struct with the same fields, in the same order. Methods become common functions, and a parameter `ref` or `const ref` becomes a pointer:"
+
+#: src/ch08-structs.md
+msgid "Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de funções. Uma `Time` ocupa dois bytes, como ocuparia em C. A chamada com ponto é resolvida na compilação e não custa nada quando o programa roda."
+msgstr "There is nothing hidden inside the struct: no extra fields, no function table. A `Time` occupies two bytes, as it would in C. The call with a period is resolved in compilation and costs nothing when the program runs."
+
+#: src/ch08-structs.md
+msgid "Uma `struct` cria um tipo novo com campos nomeados. O nome do tipo começa com maiúscula."
+msgstr "A `struct` creates a new type with named fields. The type name starts with a capital letter."
+
+#: src/ch08-structs.md
+msgid "Um valor é criado com `{}`, que zera tudo, ou com os campos dados pelo nome, como em `{ .hour = 12 }`. Os campos não citados recebem zero."
+msgstr "A value is created with `{}`, which resets everything, or with the fields given by name, as in `{ .hour = 12 }`. Fields not mentioned receive zero."
+
+#: src/ch08-structs.md
+msgid "Um campo é alcançado com ponto. Numa struct `const`, nenhum campo muda."
+msgstr "A field is reached with point. In a struct `const`, no fields change."
+
+#: src/ch08-structs.md
+msgid "Uma struct feita de dados simples é copiada. Uma struct que contém um recurso é movida."
+msgstr "A struct made of simple data is copied. A struct that contains a resource is moved."
+
+#: src/ch08-structs.md
+msgid "Structs podem conter outras structs e ser elementos de arrays. Um campo que é referência só aceita dados que duram o programa inteiro."
+msgstr "Structs can contain other structs and be elements of arrays. A field that is a reference only accepts data that lasts the entire program."
+
+#: src/ch08-structs.md
+msgid "Um método é uma função chamada com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`."
+msgstr "A method is a function called with a dot. The value before the dot is the first argument, and the dot gives the `&` when the parameter is `ref`."
+
+#: src/ch08-structs.md
+msgid "Duas funções podem ter o mesmo nome quando o tipo do primeiro parâmetro é diferente."
+msgstr "Two functions can have the same name when the type of the first parameter is different."
+
+#: src/ch08-structs.md
+msgid "A resposta de uma função precisa ser usada, ou dispensada com `_ =`."
+msgstr "A function's response must be used, or dismissed with `_ =`."
+
+#: src/ch08-structs.md
+msgid "Uma struct junta dados que existem todos ao mesmo tempo: um horário tem hora **e** minuto. Falta um tipo para as situações em que o valor é uma coisa **ou** outra, como um comando que pode ser \"ligar\", \"desligar\" ou \"ajustar para tal horário\". No Capítulo 9 você vai escrever um interpretador de comandos, o `command-parser`, e precisar exatamente disso."
+msgstr "A struct joins data that all exist at the same time: a time has hours **and** minutes. A type is missing for situations in which the value is one thing **or** another, such as a command that can be \"on\", \"off\" or \"set to such a time\". In Chapter 9 you will write a command interpreter, `command-parser`, and you will need exactly that."

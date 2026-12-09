@@ -1,0 +1,339 @@
+# Structs e métodos
+
+No Capítulo 7 você juntou um array e dois números num tipo chamado `Ring`, e escreveu funções que trabalham com ele. Este capítulo volta a cada peça com calma: como se declara uma struct, as formas de criar um valor, o que acontece quando ela é copiada ou emprestada, e o que é de fato um método.
+
+Os exemplos usam um tipo pequeno, um horário do dia:
+
+```c
+struct Time {
+    u8 hour;
+    u8 minute;
+}
+```
+
+## Definindo uma struct
+
+Uma `struct` descreve um tipo novo a partir de tipos que já existem. Entre as chaves vem a lista de **campos**, cada um com o seu tipo e o seu nome, terminado por ponto e vírgula.
+
+A declaração fica fora das funções, e pode vir antes ou depois de quem a usa, como acontece com as funções. O nome de um tipo começa com letra maiúscula, e é assim que você distingue `Time`, o tipo, de `time`, uma variável.
+
+Um campo pode ter qualquer tipo: um número, um `bool`, um array, e também outra struct.
+
+## Criando valores
+
+Uma variável de um tipo struct segue a regra de todas as variáveis: nasce com um valor. Há três formas de escrevê-lo.
+
+```c
+Time start = {};
+Time lunch = { .hour = 12, .minute = 30 };
+Time noon = { .hour = 12 };
+```
+
+A primeira você já usou: as chaves vazias põem zero em todos os campos. A segunda dá um valor a cada campo, pelo nome, com um ponto na frente. A terceira mistura as duas: os campos citados recebem o valor escrito, e os que ficaram de fora recebem zero.
+
+Os campos são sempre dados pelo nome. Escrever `{ 12, 30 }`, contando com a ordem, não compila. A ordem dos campos numa struct muda com o tempo, e um programa que dependesse dela continuaria compilando com os valores trocados.
+
+A mesma forma serve onde o tipo já é conhecido, como no `return` de uma função:
+
+```c
+Time make_time(u32 total) {
+    return { .hour = u8(total / 60 % 24), .minute = u8(total % 60) };
+}
+```
+
+A função recebe uma quantidade de minutos contada desde a meia-noite e devolve o horário correspondente. `make_time(750)` é 12:30.
+
+## Lendo e alterando campos
+
+Um campo é alcançado com um ponto depois do nome da variável, e se comporta como uma variável do tipo dele:
+
+```c
+Time lunch = { .hour = 12, .minute = 30 };
+lunch.minute += 15;
+io.println("{}:{}", lunch.hour, lunch.minute);
+```
+
+Este trecho escreve `12:45`.
+
+Pedir um campo que não existe é um erro de compilação:
+
+**Não compila**
+
+```c
+void main() {
+    Time lunch = { .hour = 12, .minute = 30 };
+    io.println("{}", lunch.second);
+}
+```
+
+```console
+error[E0302]: `Time` has no field named `second`
+ --> exemplo.grz:3:28
+```
+
+Uma struct declarada com `const` não muda, e isso vale para cada campo dela:
+
+**Não compila**
+
+```c
+const Time NOON = { .hour = 12 };
+
+void main() {
+    NOON.minute = 30;
+}
+```
+
+```console
+error[E0208]: cannot assign to `NOON`, which is a constant
+ --> exemplo.grz:4:5
+```
+
+## Structs são copiadas
+
+No Capítulo 6 você viu que dados simples são copiados e recursos são movidos. Uma struct segue os seus campos. `Time` é feita de dois números, logo é um dado simples, e atribuí-la faz uma cópia:
+
+```c
+Time a = { .hour = 9, .minute = 15 };
+Time b = a;
+b.hour = 10;
+io.println("{} {}", a.hour, b.hour);
+```
+
+Este trecho escreve `9 10`. As duas variáveis são independentes, cada uma dona do seu horário. O mesmo vale para a `Ring` do Capítulo 7: copiá-la copia o array inteiro que está dentro dela.
+
+Uma struct que tenha entre os campos um recurso, como um arquivo aberto, passa a ser um recurso também. Ela é movida, e não copiada, pelos motivos que você já conhece.
+
+Duas structs do mesmo tipo podem ser comparadas com `==` e `!=`. Elas são iguais quando todos os campos são iguais:
+
+```c
+if (a == b) {
+    io.println("mesmo horário");
+}
+```
+
+## Structs dentro de structs
+
+Um campo pode ser outra struct. Um despertador tem um horário, um interruptor e um nome:
+
+```c
+struct Alarm {
+    Time at;
+    bool on;
+    str label;
+}
+```
+
+Os valores se escrevem um dentro do outro, e os pontos se encadeiam para alcançar um campo de dentro:
+
+```c
+Alarm wake = {
+    .at = { .hour = 6, .minute = 45 },
+    .on = true,
+    .label = "Acordar",
+};
+
+wake.at.minute = 50;
+io.println("{} às {}:{}", wake.label, wake.at.hour, wake.at.minute);
+```
+
+Este trecho escreve `Acordar às 6:50`.
+
+Structs também podem ser elementos de um array. Tudo o que você sabe sobre arrays continua valendo:
+
+```c
+Alarm[4] alarms = {};
+alarms[0] = wake;
+
+for (a in alarms) {
+    if (a.on) {
+        io.println("{}", a.label);
+    }
+}
+```
+
+O array nasce com quatro despertadores zerados: horário 0:00, desligados e com o nome vazio.
+
+### Campos que são referências
+
+O campo `label` é um `str`, e um `str` é uma referência. Isso pede um cuidado. Uma struct pode ser guardada por muito tempo, copiada e passada adiante, e uma referência dentro dela iria junto, apontando para um dado que pode acabar antes.
+
+Por isso, numa struct comum, um campo que é referência só aceita dados que existem do começo ao fim do programa. Um texto escrito entre aspas é o caso mais comum, e foi o que `wake` recebeu. Um texto lido do teclado não serve:
+
+**Não compila**
+
+```c
+void main() {
+    u8[32] buffer = {};
+    Alarm wake = {};
+    wake.label = io.read_line(&buffer);
+}
+```
+
+```console
+error[E0506]: a field of a `struct` cannot hold a reference to `buffer`
+ --> exemplo.grz:4:18
+  note: only data that lasts for the whole program, like "text", can be stored here
+```
+
+A saída é a do Capítulo 5: quem precisa guardar o texto deve ser o dono de um lugar para ele. A struct ganha um array e um tamanho, e o texto é copiado para lá.
+
+```c
+struct Alarm {
+    Time at;
+    bool on;
+    u8[16] label;
+    usize label_len;
+}
+```
+
+Existe um tipo de struct feito para carregar referências, com as mesmas garantias das referências soltas. Ele aparece no Capítulo 18.
+
+## Structs e funções
+
+Uma struct é passada a uma função pelas três formas que você viu no Capítulo 6, e a escolha segue o mesmo raciocínio.
+
+| Na função | Na chamada | Quando usar |
+| --- | --- | --- |
+| `Time t` | `f(now)` | A struct é pequena e a função só precisa do valor |
+| `const ref Ring ring` | `f(ring)` | A função só lê, e copiar seria desperdício |
+| `ref Ring ring` | `f(&ring)` | A função altera a struct de quem chamou |
+
+Uma `Time` tem dois bytes, e copiá-la custa menos do que emprestá-la. Uma `Ring` carrega um array, e copiá-la a cada chamada seria trabalho jogado fora. Não há uma linha exata entre as duas. Na dúvida, `const ref` nunca está errado.
+
+Uma função também pode devolver uma struct, como fez `make_time`. O valor é entregue a quem chamou, que passa a ser o dono dele.
+
+### Emprestando um campo
+
+Um campo pode ser emprestado sozinho, sem emprestar a struct inteira. E o compilador acompanha cada campo em separado: emprestar dois campos diferentes para escrita, ao mesmo tempo, é permitido.
+
+```c
+void swap(ref u8 a, ref u8 b) {
+    u8 old = a;
+    a = b;
+    b = old;
+}
+
+void main() {
+    Time t = { .hour = 7, .minute = 30 };
+    swap(&t.hour, &t.minute);
+}
+```
+
+A regra de que quem escreve fica sozinho continua valendo, e ela é respeitada: `t.hour` e `t.minute` são lugares diferentes. Já `swap(&t.hour, &t.hour)` não compila, com o erro `E0501` que você conhece.
+
+## Métodos
+
+Um **método** é uma função chamada com ponto. Não existe uma declaração especial para ele: toda função pode ser chamada assim, e o valor antes do ponto vira o primeiro argumento.
+
+```c
+u32 minutes(Time t) {
+    return u32(t.hour) * 60 + t.minute;
+}
+
+bool is_before(Time a, Time b) {
+    return a.minutes() < b.minutes();
+}
+
+void advance(ref Time t, u32 amount) {
+    u32 total = (t.minutes() + amount) % (24 * 60);
+    t = make_time(total);
+}
+```
+
+```c
+void main() {
+    Time now = { .hour = 23, .minute = 50 };
+    now.advance(25);
+    io.println("{}:{}", now.hour, now.minute);
+}
+```
+
+```console
+$ grizzly run clock.grz
+0:15
+```
+
+Cada chamada com ponto tem uma forma equivalente sem ponto:
+
+| Com ponto | Sem ponto | Primeiro parâmetro |
+| --- | --- | --- |
+| `now.minutes()` | `minutes(now)` | `Time t` |
+| `ring.show()` | `show(ring)` | `const ref Ring ring` |
+| `now.advance(25)` | `advance(&now, 25)` | `ref Time t` |
+
+Na terceira linha está a única coisa que o ponto faz além de mudar a ordem: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Quem escreve `now.advance(25)` já está dizendo que a operação é sobre `now`. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`.
+
+Duas consequências da regra do `ref` continuam valendo com o ponto. Um método que altera não pode ser chamado numa constante: `NOON.advance(5)` é o erro `E0208`. E não pode ser chamado enquanto houver uma referência em uso para a mesma variável.
+
+As duas formas são sempre válidas, e você escolhe a que lê melhor. O costume é usar o ponto quando a função existe para servir àquele tipo, como `ring.push(value)`, e a forma comum quando ela apenas recebe o tipo entre outros argumentos.
+
+### O mesmo nome para tipos diferentes
+
+No Capítulo 7 existia uma função `show` para a `Ring`. Um programa com filas e horários vai querer um `show` para cada um. Isso é permitido: duas funções podem ter o mesmo nome desde que o tipo do primeiro parâmetro seja diferente.
+
+```c
+void show(const ref Ring ring) {
+    io.println("{} de {}", ring.count, ring.data.len);
+}
+
+void show(Time t) {
+    io.println("{}:{}", t.hour, t.minute);
+}
+```
+
+O compilador escolhe pelo tipo do primeiro argumento: `ring.show()` chama a primeira, e `now.show()` chama a segunda. Só o primeiro parâmetro conta. Duas funções `show` que recebessem uma `Time` seriam um erro, mesmo com os outros parâmetros diferentes.
+
+### Métodos em qualquer tipo
+
+A chamada com ponto não é exclusiva das structs. Ela vale para qualquer tipo, inclusive os números e os textos. A função `count_words(str text)` do Capítulo 5 também pode ser chamada como `line.count_words()`.
+
+## Respostas que não podem ser ignoradas
+
+No Capítulo 7 o compilador recusou esta linha:
+
+```c
+    push(&ring, 10);
+```
+
+A regra é geral. Quando uma função devolve um valor, quem chama precisa fazer algo com ele: guardar numa variável, usar numa conta ou numa condição, ou passar adiante. Deixar a resposta cair no chão é o erro `E0210`.
+
+O motivo é o uso mais comum de um valor devolvido, que é avisar se a operação deu certo. Em C, ignorar esse aviso não exige esforço nenhum, e é assim que programas seguem em frente depois de uma falha, como se nada tivesse acontecido.
+
+Quando a resposta realmente não interessa, você diz isso por escrito:
+
+```c
+    _ = ring.push(10);
+```
+
+O `_` não é uma variável. Ele é um lugar que aceita qualquer valor e o descarta. Quem ler o programa depois vê que a resposta foi dispensada de propósito, e não esquecida.
+
+A regra não se aplica a funções `void`, que não devolvem nada.
+
+## No C gerado
+
+Uma struct de Grizzly vira uma struct de C com os mesmos campos, na mesma ordem. Os métodos viram funções comuns, e um parâmetro `ref` ou `const ref` vira um ponteiro:
+
+```c
+typedef struct {
+    uint8_t hour;
+    uint8_t minute;
+} clock_Time;
+
+uint32_t clock_minutes(clock_Time t);
+void clock_advance(clock_Time *t, uint32_t amount);
+```
+
+Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de funções. Uma `Time` ocupa dois bytes, como ocuparia em C. A chamada com ponto é resolvida na compilação e não custa nada quando o programa roda.
+
+## Resumo
+
+- Uma `struct` cria um tipo novo com campos nomeados. O nome do tipo começa com maiúscula.
+- Um valor é criado com `{}`, que zera tudo, ou com os campos dados pelo nome, como em `{ .hour = 12 }`. Os campos não citados recebem zero.
+- Um campo é alcançado com ponto. Numa struct `const`, nenhum campo muda.
+- Uma struct feita de dados simples é copiada. Uma struct que contém um recurso é movida.
+- Structs podem conter outras structs e ser elementos de arrays. Um campo que é referência só aceita dados que duram o programa inteiro.
+- Um método é uma função chamada com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`.
+- Duas funções podem ter o mesmo nome quando o tipo do primeiro parâmetro é diferente.
+- A resposta de uma função precisa ser usada, ou dispensada com `_ =`.
+
+Uma struct junta dados que existem todos ao mesmo tempo: um horário tem hora **e** minuto. Falta um tipo para as situações em que o valor é uma coisa **ou** outra, como um comando que pode ser "ligar", "desligar" ou "ajustar para tal horário". No Capítulo 9 você vai escrever um interpretador de comandos, o `command-parser`, e precisar exatamente disso.

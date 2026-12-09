@@ -9,6 +9,7 @@
 - [Contando palavras](ch05-word-count.md)
 - [Entendendo o dono único](ch06-dono-unico.md)
 - [Uma fila circular](ch07-ring-buffer.md)
+- [Structs e métodos](ch08-structs.md)
 
 ---
 
