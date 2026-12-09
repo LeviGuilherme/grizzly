@@ -13333,10 +13333,6 @@ msgid "Com um `target` no arquivo de projeto, `grizzly build` gera o programa pa
 msgstr "Con un `target` en el archivo del proyecto, `grizzly build` genera el programa para el chip y `grizzly run` lo carga en la placa, si hay una conectada, o en el emulador."
 
 #: src/ch29-uart-driver.md
-msgid "Num alvo sem sistema operacional, o módulo `std.io` não existe. Não há tela onde escrever. É essa falta que você vai resolver."
-msgstr "En un objetivo sin sistema operativo, el módulo `std.io` no existe. No hay pantalla para escribir. Es esta carencia la que resolverás."
-
-#: src/ch29-uart-driver.md
 msgid "O que é um registrador"
 msgstr "¿Qué es un registrador?"
 
@@ -13417,28 +13413,8 @@ msgid "A linha funciona, e não dá garantia nenhuma. O compilador aceita qualqu
 msgstr "La línea funciona y no hay garantía. El compilador acepta cualquier número allí. Un dígito modificado se escribe en otro periférico o en una parte de la memoria del programa y no se advierte nada."
 
 #: src/ch29-uart-driver.md
-msgid "Em Grizzly, um número não vira referência. O Capítulo 6 prometeu que toda referência aponta para um valor que existe, e essa promessa não sobreviveria. O que a linguagem oferece é uma declaração."
-msgstr "En Grizzly, un número no se convierte en una referencia. El capítulo 6 prometió que toda referencia apunta a un valor que existe y que esa promesa no sobreviviría. Lo que el lenguaje ofrece es una declaración."
-
-#: src/ch29-uart-driver.md
-msgid "Declarando o periférico"
-msgstr "Declarando el periférico"
-
-#: src/ch29-uart-driver.md
-msgid "Crie `uart.grz` e descreva os registradores como o manual os descreve:"
-msgstr "Cree `uart.grz` y describa los registros como los describe el manual:"
-
-#: src/ch29-uart-driver.md
-msgid "O compilador não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**"
-msgstr "El compilador no tiene forma de saber qué hay en la dirección `0x4001_3800`. Esta información proviene del manual del chip y solo tú puedes consultarla. La palabra `unsafe` es tu firma: **Revisé y respondo por eso.**"
-
-#: src/ch29-uart-driver.md
 msgid "Essa é a função do `unsafe` em Grizzly. Ele não desliga conferências. Ele marca os poucos lugares em que uma garantia vem de você, e não do compilador. Quando algo estranho acontecer na memória, são esses os lugares a reler."
 msgstr "Esta es la función de `unsafe` en Grizzly. No apaga las conferencias. Marca los pocos lugares donde la garantía proviene de usted y no del compilador. Cuando sucede algo extraño en tu memoria, estos son los lugares para releer."
-
-#: src/ch29-uart-driver.md
-msgid "O resto da declaração o compilador confere. Cada registrador tem o seu deslocamento escrito, copiado do manual, e dois registradores no mesmo lugar são um erro:"
-msgstr "El compilador verifica el resto de la declaración. Cada registro tiene su offset escrito, copiado del manual, y dos registros en el mismo lugar es un error:"
 
 #: src/ch29-uart-driver.md
 msgid "Um `Reg<u32>` é um registrador de 32 bits, com dois métodos: `read()` e `write(value)`. Um `ReadReg<u32>` só tem `read()`. Não há outra forma de mexer num registrador, e por isso cada acesso ao hardware aparece no código, com nome."
@@ -13447,10 +13423,6 @@ msgstr "Un `Reg<u32>` es un registro de 32 bits, con dos métodos: `read()` y `w
 #: src/ch29-uart-driver.md
 msgid "O primeiro byte"
 msgstr "El primer byte"
-
-#: src/ch29-uart-driver.md
-msgid "Com o periférico declarado, o resto do driver é código comum, sem nenhum `unsafe`:"
-msgstr "Con el periférico declarado, el resto del controlador es código normal, sin ningún `unsafe`:"
 
 #: src/ch29-uart-driver.md
 msgid "Os bits têm nome, em constantes, e são lidos e alterados com os métodos do Capítulo 4, `bit` e `with_bit`."
@@ -13497,10 +13469,6 @@ msgid "Textos"
 msgstr "Textos"
 
 #: src/ch29-uart-driver.md
-msgid "Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acrescente a `uart.grz`:"
-msgstr "Un `str` es una secuencia de bytes y enviarlo es enviar uno a la vez. Añadir a `uart.grz`:"
-
-#: src/ch29-uart-driver.md
 msgid "`read_byte` não espera. Se há um byte, ela o entrega, e se não há, devolve `none`. A decisão de esperar ou fazer outra coisa fica com quem chama. O registrador de dados tem 32 bits e o byte recebido está nos 8 de baixo, e `u8.wrap` fica com eles."
 msgstr "`read_byte` no esperes. Si hay un byte lo entrega, y si no lo hay devuelve `none`. La decisión de esperar o hacer otra cosa recae en la persona que llama. El registro de datos tiene 32 bits y el byte recibido está entre los 8 inferiores, y `u8.wrap` se queda con ellos."
 
@@ -13525,10 +13493,6 @@ msgid "O laço pergunta sem parar se chegou algo. Funciona, e tem dois problemas
 msgstr "El lazo pregunta continuamente si ha llegado algo. Funciona y tiene dos problemas: el procesador nunca descansa y un byte que llega mientras el programa está ocupado con otra cosa se puede perder. La solución son las interrupciones, en las que el chip avisa al programa, y ​​están en el Capítulo 30."
 
 #: src/ch29-uart-driver.md
-msgid "O que o tipo impede"
-msgstr "¿Qué previene el tipo?"
-
-#: src/ch29-uart-driver.md
 msgid "O registrador de estado foi declarado como `ReadReg`. Tente escrever nele:"
 msgstr "El registrador estatal fue declarado como `ReadReg`. Intenta escribir en él:"
 
@@ -13545,16 +13509,8 @@ msgid "Quem garante"
 msgstr "Quien garantiza"
 
 #: src/ch29-uart-driver.md
-msgid "Os endereços `0x4001_3800`, `0x4002_1000` e `0x4001_0800`"
-msgstr "Las direcciones `0x4001_3800`, `0x4002_1000` y `0x4001_0800`"
-
-#: src/ch29-uart-driver.md
 msgid "Você, com `unsafe`"
 msgstr "Tú, con `unsafe`"
-
-#: src/ch29-uart-driver.md
-msgid "Os deslocamentos não se sobrepõem"
-msgstr "Los desplazamientos no se superponen"
 
 #: src/ch29-uart-driver.md
 msgid "Só se lê de um registrador de leitura"
@@ -13563,14 +13519,6 @@ msgstr "Leer solo desde un registro de lectura"
 #: src/ch29-uart-driver.md
 msgid "Os bits pedidos existem num `u32`"
 msgstr "Los bits solicitados existen en un `u32`"
-
-#: src/ch29-uart-driver.md
-msgid "O significado de cada bit"
-msgstr "El significado de cada bit."
-
-#: src/ch29-uart-driver.md
-msgid "Você, pelos nomes das constantes"
-msgstr "Tú, por los nombres de las constantes."
 
 #: src/ch29-uart-driver.md
 msgid "Todo o resto do programa"
@@ -13589,45 +13537,145 @@ msgid "Apague a chamada a `board.init()`. O programa compila? O que aparece no e
 msgstr "Borrar la llamada a `board.init()`. ¿Se compila el programa? ¿Qué aparece en el emulador y en una tarjeta real?"
 
 #: src/ch29-uart-driver.md
-msgid "Escreva `uart.write_line(str text)`, que envia o texto e depois `\"\\r\\n\"`."
-msgstr "Escribe `uart.write_line(str text)`, que envía el texto y luego `\"\\r\\n\"`."
-
-#: src/ch29-uart-driver.md
-msgid "Faça o eco devolver as letras em maiúsculas."
-msgstr "Haga letras de retorno de eco en mayúsculas."
-
-#: src/ch29-uart-driver.md
 msgid "Monte uma linha num `Text<32>` até chegar um `'\\n'`, e responda com o tamanho dela. Você vai precisar de `format`, do Capítulo 16."
 msgstr "Crea un número de línea `Text<32>` hasta llegar a `'\\n'` y responde con su tamaño. Necesitará `format`, del Capítulo 16."
-
-#: src/ch29-uart-driver.md
-msgid "Use o `parse` do Capítulo 9 para aceitar os comandos `on` e `off`, e imagine o que falta para acender um LED no pino 8 da porta C."
-msgstr "Utilice `parse` del Capítulo 9 para aceptar los comandos `on` y `off`, e imagine lo que se necesita para encender un LED en el pin 8 del puerto C."
 
 #: src/ch29-uart-driver.md
 msgid "compilou um programa para um microcontrolador e o rodou num emulador;"
 msgstr "compiló un programa para un microcontrolador y lo ejecutó en un emulador;"
 
 #: src/ch29-uart-driver.md
-msgid "declarou um periférico com `unsafe device`, afirmando um endereço que só o manual confirma;"
-msgstr "declarado periférico con `unsafe device`, indicando una dirección que sólo el manual confirma;"
-
-#: src/ch29-uart-driver.md
 msgid "leu e escreveu registradores com `read` e `write`, e bits com `bit`, `with_bit` e `with_field`;"
 msgstr "leer y escribir registros con `read` y `write`, y bits con `bit`, `with_bit` y `with_field`;"
 
 #: src/ch29-uart-driver.md
-msgid "viu o compilador recusar registradores sobrepostos e a escrita num registrador de leitura;"
-msgstr "vio al compilador rechazar registros superpuestos y escribir en un registro de lectura;"
-
-#: src/ch29-uart-driver.md
-msgid "ligou o relógio e os pinos de um periférico;"
-msgstr "conectó el reloj y los pines de un periférico;"
-
-#: src/ch29-uart-driver.md
-msgid "escreveu um driver de porta serial sem nenhum `unsafe` fora das declarações."
-msgstr "escribió un controlador de puerto serie sin ningún `unsafe` fuera de las declaraciones."
-
-#: src/ch29-uart-driver.md
 msgid "O Capítulo 30 explica o baixo nível por inteiro: o que mais o `unsafe` permite e o que ele continua proibindo, campos de bits com nome, o formato das structs na memória, as interrupções, e como chamar código C e ser chamado por ele."
 msgstr "El Capítulo 30 explica el nivel bajo en su totalidad: qué más permite `unsafe` y qué continúa rechazando, campos de bits con nombre, el formato de las estructuras en la memoria, interrupciones y cómo llamar al código C y ser llamado por él."
+
+#: src/ch29-uart-driver.md
+msgid "Num alvo sem sistema operacional, a biblioteca `std` dá lugar à `core`, a parte dela que não depende de nada. O módulo `std.io` não existe, porque não há tela onde escrever. É essa falta que você vai resolver."
+msgstr "En un objetivo sin sistema operativo, la biblioteca `std` deja paso a la `core`, la parte de ella que no depende de nada. El módulo `std.io` no existe porque no hay pantalla para escribir. Es esta carencia la que resolverás."
+
+#: src/ch29-uart-driver.md
+msgid "Descrevendo o periférico"
+msgstr "Describiendo el periférico"
+
+#: src/ch29-uart-driver.md
+msgid "Em Grizzly, um periférico é uma struct comum, cujos campos são registradores. Os tipos vêm do módulo `core.mmio`, da biblioteca. Crie `uart.grz`:"
+msgstr "En Grizzly, un periférico es una estructura común, cuyos campos son registros. Los tipos provienen del módulo `core.mmio` de la biblioteca. Crear `uart.grz`:"
+
+#: src/ch29-uart-driver.md
+msgid "`@at` é um **atributo**: uma anotação que começa com `@` e diz ao compilador algo sobre o que vem a seguir. `@at(0x08)` põe o campo a 8 bytes do começo da struct. Você copia os deslocamentos do manual, sem depender da ordem dos campos nem contar os espaços entre eles. O compilador confere o que pode:"
+msgstr "`@at` es un **atributo**: una anotación que comienza con `@` y le dice al compilador algo sobre lo que viene a continuación. `@at(0x08)` coloca el campo a 8 bytes del comienzo de la estructura. Copias los desplazamientos del manual, sin depender del orden de los campos ni contar los espacios entre ellos. El compilador comprueba lo que puede:"
+
+#: src/ch29-uart-driver.md
+msgid "O atributo não é exclusivo de periféricos. Ele serve a qualquer struct cujo formato é ditado por algo de fora do programa, como o cabeçalho de um arquivo ou de um pacote de rede."
+msgstr "El atributo no es exclusivo de los periféricos. Sirve cualquier estructura cuyo formato esté dictado por algo externo al programa, como el encabezado de un archivo o un paquete de red."
+
+#: src/ch29-uart-driver.md
+msgid "A struct descreve o formato de uma porta serial, e não diz onde ela está. O chip tem três portas iguais em endereços diferentes, e a mesma `Usart` serve para todas."
+msgstr "La estructura describe la forma de un puerto serie y no dice dónde está. El chip tiene tres puertos idénticos en diferentes direcciones y el mismo `Usart` funciona para todos ellos."
+
+#: src/ch29-uart-driver.md
+msgid "Uma referência para um endereço"
+msgstr "Una referencia a una dirección."
+
+#: src/ch29-uart-driver.md
+msgid "Falta ligar a descrição ao endereço. Uma `Usart` não pode ser criada como um valor comum: um registrador não tem valor zerado, e a porta serial não mora numa variável. O que o programa precisa é de uma referência para a `Usart` que já existe dentro do chip."
+msgstr "Queda por vincular la descripción a la dirección. Un `Usart` no se puede crear como un valor común: un registro no tiene un valor cero y el puerto serie no reside en una variable. Lo que el programa necesita es una referencia al `Usart` que ya existe dentro del chip."
+
+#: src/ch29-uart-driver.md
+msgid "Quem entrega essa referência é a função `mmio.at`. Tente usá-la em `main.grz`:"
+msgstr "La función `mmio.at` entrega esta referencia. Intente usarlo en `main.grz`:"
+
+#: src/ch29-uart-driver.md
+msgid "O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `mmio.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**"
+msgstr "El capítulo 6 prometió que cada referencia apunta a un valor que existe. `mmio.at` es donde el compilador no puede cumplir la promesa por sí solo: no tiene forma de saber qué hay en la dirección `0x4001_3800`. Esta información proviene del manual del chip y solo tú puedes consultarla. La palabra `unsafe` es tu firma: **Revisé y respondo por eso.**"
+
+#: src/ch29-uart-driver.md
+msgid "Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço."
+msgstr "Al firmar esta línea garantizas dos cosas: que en esa dirección hay un puerto serie con ese formato, y que ninguna otra parte del programa te pedirá una referencia a la misma dirección."
+
+#: src/ch29-uart-driver.md
+msgid "Uma referência numa variável"
+msgstr "Una referencia a una variable."
+
+#: src/ch29-uart-driver.md
+msgid "Esta linha traz mais uma novidade. Até aqui, toda referência era criada com `&` e entregue na hora a uma função. `ref Usart serial` é uma variável local que guarda uma referência. Ela segue as regras de um parâmetro `ref`: enquanto estiver em uso, é o único caminho para alterar o valor."
+msgstr "Esta línea trae otra novedad. Hasta ahora, cada referencia se creaba con `&` y se pasaba inmediatamente a una función. `ref Usart serial` es una variable local que contiene una referencia. Sigue las reglas de un parámetro `ref`: mientras está en uso, es la única forma de cambiar el valor."
+
+#: src/ch29-uart-driver.md
+msgid "A partir desta linha, `serial` é uma referência como qualquer outra, e tudo o que você fizer com ela é conferido."
+msgstr "A partir de esta línea, `serial` es una referencia como cualquier otra, y se comprueba todo lo que hagas con ella."
+
+#: src/ch29-uart-driver.md
+msgid "O driver são métodos da struct, em `uart.grz`, sem nenhum `unsafe`:"
+msgstr "El controlador son métodos de estructura, en `uart.grz`, sin ningún `unsafe`:"
+
+#: src/ch29-uart-driver.md
+msgid "Destes dois periféricos o programa só usa um registrador de cada, e as structs descrevem só esses. `@at` dispensa declarar os outros."
+msgstr "De estos dos periféricos, el programa sólo utiliza un registro cada uno, y las estructuras sólo los describen. `@at` no es necesario declarar los demás."
+
+#: src/ch29-uart-driver.md
+msgid "Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acrescente dois métodos à struct:"
+msgstr "Un `str` es una secuencia de bytes y enviarlo es enviar uno a la vez. Agregue dos métodos a la estructura:"
+
+#: src/ch29-uart-driver.md
+msgid "O que os tipos impedem"
+msgstr "¿Qué tipos previenen?"
+
+#: src/ch29-uart-driver.md
+msgid "Há uma segunda garantia, que você não precisou pedir. `serial` é uma referência de escrita, e as regras do Capítulo 6 valem para ela. Duas tarefas não conseguem escrever na mesma porta ao mesmo tempo, pela mesma razão que não conseguem alterar a mesma variável."
+msgstr "Hay una segunda garantía, que no era necesario pedir. `serial` es una referencia escrita y se le aplican las reglas del Capítulo 6. Dos tareas no pueden escribir en el mismo puerto al mismo tiempo, por la misma razón que no pueden cambiar la misma variable."
+
+#: src/ch29-uart-driver.md
+msgid "Os três endereços, e que cada um é pedido uma vez só"
+msgstr "Las tres direcciones, y cada una se solicita una sola vez."
+
+#: src/ch29-uart-driver.md
+msgid "Os campos não se sobrepõem"
+msgstr "Los campos no se superponen"
+
+#: src/ch29-uart-driver.md
+msgid "Um periférico tem um caminho de escrita só"
+msgstr "Un periférico tiene sólo una ruta de escritura"
+
+#: src/ch29-uart-driver.md
+msgid "O significado de cada bit e de cada deslocamento"
+msgstr "El significado de cada bit y cada turno."
+
+#: src/ch29-uart-driver.md
+msgid "Você, copiando do manual"
+msgstr "Tú, copiando del manual."
+
+#: src/ch29-uart-driver.md
+msgid "Tente criar uma porta serial com `Usart fake = {};`. Que erro aparece? É um que você viu no Capítulo 22."
+msgstr "Intente crear un puerto serie con `Usart fake = {};`. ¿Qué error aparece? Es uno que viste en el Capítulo 22."
+
+#: src/ch29-uart-driver.md
+msgid "A USART2 do mesmo chip fica em `0x4000_4400`. O que é preciso escrever para usá-la? Quanto do driver você precisou repetir?"
+msgstr "El USART2 del mismo chip está en `0x4000_4400`. ¿Qué necesito escribir para usarlo? ¿Cuánto del conductor tuviste que repetir?"
+
+#: src/ch29-uart-driver.md
+msgid "Escreva o método `write_line`, que envia o texto e depois `\"\\r\\n\"`."
+msgstr "Escribe el método `write_line`, que envía el texto y luego `\"\\r\\n\"`."
+
+#: src/ch29-uart-driver.md
+msgid "descreveu um periférico como uma struct de registradores, com os deslocamentos dados por `@at`;"
+msgstr "describió un periférico como una estructura de registros, con las compensaciones dadas por `@at`;"
+
+#: src/ch29-uart-driver.md
+msgid "obteve uma referência para um endereço com `unsafe mmio.at`, afirmando o que só o manual confirma;"
+msgstr "obtuvo una referencia a una dirección con `unsafe mmio.at`, indicando lo que sólo el manual confirma;"
+
+#: src/ch29-uart-driver.md
+msgid "guardou uma referência numa variável local;"
+msgstr "almacenó una referencia en una variable local;"
+
+#: src/ch29-uart-driver.md
+msgid "viu o compilador recusar campos sobrepostos e a escrita num registrador de leitura;"
+msgstr "vio al compilador rechazar campos superpuestos y escribir en un registro de lectura;"
+
+#: src/ch29-uart-driver.md
+msgid "escreveu um driver de porta serial sem nenhum `unsafe` fora das três linhas que afirmam endereços."
+msgstr "escribió un controlador de puerto serie sin `unsafe` fuera de las tres líneas que indican las direcciones."

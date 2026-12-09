@@ -27,7 +27,7 @@ target = "stm32f100rb"
 
 Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o carrega na placa, se houver uma conectada, ou no emulador.
 
-Num alvo sem sistema operacional, o módulo `std.io` não existe. Não há tela onde escrever. É essa falta que você vai resolver.
+Num alvo sem sistema operacional, a biblioteca `std` dá lugar à `core`, a parte dela que não depende de nada. O módulo `std.io` não existe, porque não há tela onde escrever. É essa falta que você vai resolver.
 
 ## O que é um registrador
 
@@ -50,75 +50,102 @@ Em C, o caminho habitual é transformar o número num ponteiro:
 
 A linha funciona, e não dá garantia nenhuma. O compilador aceita qualquer número ali. Um dígito trocado escreve em outro periférico, ou num pedaço da memória do programa, e nada avisa.
 
-Em Grizzly, um número não vira referência. O Capítulo 6 prometeu que toda referência aponta para um valor que existe, e essa promessa não sobreviveria. O que a linguagem oferece é uma declaração.
+## Descrevendo o periférico
 
-## Declarando o periférico
-
-Crie `uart.grz` e descreva os registradores como o manual os descreve:
-
-**Não compila**
+Em Grizzly, um periférico é uma struct comum, cujos campos são registradores. Os tipos vêm do módulo `core.mmio`, da biblioteca. Crie `uart.grz`:
 
 ```c
-device Usart1 at 0x4001_3800 {
-    ReadReg<u32> status at 0x00;
-    Reg<u32> data at 0x04;
-    Reg<u32> baud at 0x08;
-    Reg<u32> control at 0x0C;
+import core.mmio: ReadReg, Reg;
+
+pub struct Usart {
+    @at(0x00) ReadReg<u32> status;
+    @at(0x04) Reg<u32> data;
+    @at(0x08) Reg<u32> baud;
+    @at(0x0C) Reg<u32> control;
 }
 ```
 
-```console
-error[E0801]: a `device` declaration must be marked `unsafe`
- --> uart.grz:1:1
-  |
-1 | device Usart1 at 0x4001_3800 {
-  | ^^^^^^ the compiler cannot check that address 0x4001_3800 holds these registers
-  help: write `unsafe device Usart1 at 0x4001_3800`, after checking the address in the chip's manual
-```
+Um `Reg<u32>` é um registrador de 32 bits, com dois métodos: `read()` e `write(value)`. Um `ReadReg<u32>` só tem `read()`. Não há outra forma de mexer num registrador, e por isso cada acesso ao hardware aparece no código, com nome.
 
-O compilador não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**
-
-```c
-unsafe device Usart1 at 0x4001_3800 {
-```
-
-Essa é a função do `unsafe` em Grizzly. Ele não desliga conferências. Ele marca os poucos lugares em que uma garantia vem de você, e não do compilador. Quando algo estranho acontecer na memória, são esses os lugares a reler.
-
-O resto da declaração o compilador confere. Cada registrador tem o seu deslocamento escrito, copiado do manual, e dois registradores no mesmo lugar são um erro:
+`@at` é um **atributo**: uma anotação que começa com `@` e diz ao compilador algo sobre o que vem a seguir. `@at(0x08)` põe o campo a 8 bytes do começo da struct. Você copia os deslocamentos do manual, sem depender da ordem dos campos nem contar os espaços entre eles. O compilador confere o que pode:
 
 **Não compila**
 
 ```c
-unsafe device Usart1 at 0x4001_3800 {
-    ReadReg<u32> status at 0x00;
-    Reg<u32> data at 0x04;
-    Reg<u32> baud at 0x04;
-    Reg<u32> control at 0x0C;
+import core.mmio: ReadReg, Reg;
+
+pub struct Usart {
+    @at(0x00) ReadReg<u32> status;
+    @at(0x04) Reg<u32> data;
+    @at(0x04) Reg<u32> baud;
+    @at(0x0C) Reg<u32> control;
 }
 ```
 
 ```console
 error[E0802]: `baud` overlaps `data`: both are at offset 0x04
- --> uart.grz:4:22
+ --> uart.grz:6:9
   |
-4 |     Reg<u32> baud at 0x04;
-  |                      ^^^^ second register at this offset
-  note: `data` was declared at 0x04 on line 3
+6 |     @at(0x04) Reg<u32> baud;
+  |         ^^^^ second field at this offset
+  note: `data` was placed at 0x04 on line 5
 ```
 
-Um `Reg<u32>` é um registrador de 32 bits, com dois métodos: `read()` e `write(value)`. Um `ReadReg<u32>` só tem `read()`. Não há outra forma de mexer num registrador, e por isso cada acesso ao hardware aparece no código, com nome.
+O atributo não é exclusivo de periféricos. Ele serve a qualquer struct cujo formato é ditado por algo de fora do programa, como o cabeçalho de um arquivo ou de um pacote de rede.
+
+A struct descreve o formato de uma porta serial, e não diz onde ela está. O chip tem três portas iguais em endereços diferentes, e a mesma `Usart` serve para todas.
+
+## Uma referência para um endereço
+
+Falta ligar a descrição ao endereço. Uma `Usart` não pode ser criada como um valor comum: um registrador não tem valor zerado, e a porta serial não mora numa variável. O que o programa precisa é de uma referência para a `Usart` que já existe dentro do chip.
+
+Quem entrega essa referência é a função `mmio.at`. Tente usá-la em `main.grz`:
+
+**Não compila**
+
+```c
+import core.mmio;
+import uart: Usart;
+
+void main() {
+    ref Usart serial = mmio.at(0x4001_3800);
+
+    while (true) {
+    }
+}
+```
+
+```console
+error[E0801]: `mmio.at` is an unsafe function, and this call is not marked
+ --> main.grz:5:24
+  |
+5 |     ref Usart serial = mmio.at(0x4001_3800);
+  |                        ^^^^^^^ the compiler cannot check that a `Usart` lives at this address
+  help: write `unsafe mmio.at(0x4001_3800)`, after checking the address in the chip's manual
+```
+
+O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `mmio.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**
+
+```c
+    ref Usart serial = unsafe mmio.at(0x4001_3800);
+```
+
+Essa é a função do `unsafe` em Grizzly. Ele não desliga conferências. Ele marca os poucos lugares em que uma garantia vem de você, e não do compilador. Quando algo estranho acontecer na memória, são esses os lugares a reler.
+
+Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço.
+
+### Uma referência numa variável
+
+Esta linha traz mais uma novidade. Até aqui, toda referência era criada com `&` e entregue na hora a uma função. `ref Usart serial` é uma variável local que guarda uma referência. Ela segue as regras de um parâmetro `ref`: enquanto estiver em uso, é o único caminho para alterar o valor.
+
+A partir desta linha, `serial` é uma referência como qualquer outra, e tudo o que você fizer com ela é conferido.
 
 ## O primeiro byte
 
-Com o periférico declarado, o resto do driver é código comum, sem nenhum `unsafe`:
+O driver são métodos da struct, em `uart.grz`, sem nenhum `unsafe`:
 
 ```c
-unsafe device Usart1 at 0x4001_3800 {
-    ReadReg<u32> status at 0x00;
-    Reg<u32> data at 0x04;
-    Reg<u32> baud at 0x08;
-    Reg<u32> control at 0x0C;
-}
+import core.mmio: ReadReg, Reg;
 
 const u8 RX_READY = 5;
 const u8 TX_EMPTY = 7;
@@ -127,20 +154,27 @@ const u8 RX_ON = 2;
 const u8 TX_ON = 3;
 const u8 ENABLE = 13;
 
-pub void init(u32 clock_hz, u32 rate) {
-    Usart1.baud.write(clock_hz / rate);
+pub struct Usart {
+    @at(0x00) ReadReg<u32> status;
+    @at(0x04) Reg<u32> data;
+    @at(0x08) Reg<u32> baud;
+    @at(0x0C) Reg<u32> control;
 
-    u32 control = 0;
-    control = control.with_bit(RX_ON, true);
-    control = control.with_bit(TX_ON, true);
-    control = control.with_bit(ENABLE, true);
-    Usart1.control.write(control);
-}
+    pub void init(ref Self uart, u32 clock_hz, u32 rate) {
+        uart.baud.write(clock_hz / rate);
 
-pub void write_byte(u8 byte) {
-    while (!Usart1.status.read().bit(TX_EMPTY)) {
+        u32 control = 0;
+        control = control.with_bit(RX_ON, true);
+        control = control.with_bit(TX_ON, true);
+        control = control.with_bit(ENABLE, true);
+        uart.control.write(control);
     }
-    Usart1.data.write(byte);
+
+    pub void write_byte(ref Self uart, u8 byte) {
+        while (!uart.status.read().bit(TX_EMPTY)) {
+        }
+        uart.data.write(byte);
+    }
 }
 ```
 
@@ -155,30 +189,38 @@ Em C, um laço desses tem uma armadilha conhecida. Se o registrador não for dec
 Falta uma etapa que todo chip moderno exige. Para economizar energia, os periféricos nascem desligados, e os pinos nascem sem função. Um módulo `board.grz` cuida disso, com mais dois periféricos:
 
 ```c
-unsafe device Rcc at 0x4002_1000 {
-    Reg<u32> apb2_enable at 0x18;
+import core.mmio: Reg;
+
+struct Rcc {
+    @at(0x18) Reg<u32> apb2_enable;
 }
 
-unsafe device GpioA at 0x4001_0800 {
-    Reg<u32> config_high at 0x04;
+struct Port {
+    @at(0x04) Reg<u32> config_high;
 }
 
-const u8 GPIOA_CLOCK = 2;
+const u8 PORT_A_CLOCK = 2;
 const u8 USART1_CLOCK = 14;
 
+pub const usize USART1 = 0x4001_3800;
 pub const u32 CLOCK_HZ = 8_000_000;
 
 pub void init() {
-    u32 enable = Rcc.apb2_enable.read();
-    enable = enable.with_bit(GPIOA_CLOCK, true);
-    enable = enable.with_bit(USART1_CLOCK, true);
-    Rcc.apb2_enable.write(enable);
+    ref Rcc rcc = unsafe mmio.at(0x4002_1000);
+    ref Port port_a = unsafe mmio.at(0x4001_0800);
 
-    u32 pins = GpioA.config_high.read();
+    u32 enable = rcc.apb2_enable.read();
+    enable = enable.with_bit(PORT_A_CLOCK, true);
+    enable = enable.with_bit(USART1_CLOCK, true);
+    rcc.apb2_enable.write(enable);
+
+    u32 pins = port_a.config_high.read();
     pins = pins.with_field(4, 4, 0b1011);
-    GpioA.config_high.write(pins);
+    port_a.config_high.write(pins);
 }
 ```
+
+Destes dois periféricos o programa só usa um registrador de cada, e as structs descrevem só esses. `@at` dispensa declarar os outros.
 
 `init` liga o relógio da porta serial e o do grupo de pinos A, e configura o pino 9 como saída da porta serial. O pino 9 ocupa 4 bits a partir do bit 4 do registrador, e o valor `0b1011` vem do manual. É o `with_field` do Capítulo 4.
 
@@ -187,13 +229,15 @@ Repare na forma das duas alterações: ler, mudar os bits que interessam, gravar
 Agora a `main`:
 
 ```c
+import core.mmio;
 import board;
-import uart;
+import uart: Usart;
 
 void main() {
     board.init();
-    uart.init(board.CLOCK_HZ, 115_200);
-    uart.write_byte('A');
+    ref Usart serial = unsafe mmio.at(board.USART1);
+    serial.init(board.CLOCK_HZ, 115_200);
+    serial.write_byte('A');
 
     while (true) {
     }
@@ -211,22 +255,21 @@ A `main` termina num laço sem fim. Num microcontrolador não existe para onde v
 
 ## Textos
 
-Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acrescente a `uart.grz`:
+Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acrescente dois métodos à struct:
 
 ```c
-
-pub void write(str text) {
-    for (byte in text) {
-        write_byte(byte);
+    pub void write(ref Self uart, str text) {
+        for (byte in text) {
+            uart.write_byte(byte);
+        }
     }
-}
 
-pub u8? read_byte() {
-    if (!Usart1.status.read().bit(RX_READY)) {
-        return none;
+    pub u8? read_byte(ref Self uart) {
+        if (!uart.status.read().bit(RX_READY)) {
+            return none;
+        }
+        return u8.wrap(uart.data.read());
     }
-    return u8.wrap(Usart1.data.read());
-}
 ```
 
 `read_byte` não espera. Se há um byte, ela o entrega, e se não há, devolve `none`. A decisão de esperar ou fazer outra coisa fica com quem chama. O registrador de dados tem 32 bits e o byte recebido está nos 8 de baixo, e `u8.wrap` fica com eles.
@@ -236,17 +279,19 @@ pub u8? read_byte() {
 Com envio e recepção, o programa pode responder ao que você digita:
 
 ```c
+import core.mmio;
 import board;
-import uart;
+import uart: Usart;
 
 void main() {
     board.init();
-    uart.init(board.CLOCK_HZ, 115_200);
-    uart.write("Grizzly pronto\n");
+    ref Usart serial = unsafe mmio.at(board.USART1);
+    serial.init(board.CLOCK_HZ, 115_200);
+    serial.write("Grizzly pronto\n");
 
     while (true) {
-        if (uart.read_byte() is some byte) {
-            uart.write_byte(byte);
+        if (serial.read_byte() is some byte) {
+            serial.write_byte(byte);
         }
     }
 }
@@ -262,38 +307,41 @@ O que você digita no terminal entra pela porta serial do emulador, o programa l
 
 O laço pergunta sem parar se chegou algo. Funciona, e tem dois problemas: o processador nunca descansa, e um byte que chegue enquanto o programa está ocupado com outra coisa pode se perder. A solução são as interrupções, em que o chip avisa o programa, e elas estão no Capítulo 30.
 
-## O que o tipo impede
+## O que os tipos impedem
 
 O registrador de estado foi declarado como `ReadReg`. Tente escrever nele:
 
 **Não compila**
 
 ```c
-pub void clear() {
-    Usart1.status.write(0);
-}
+    pub void clear(ref Self uart) {
+        uart.status.write(0);
+    }
 ```
 
 ```console
 error[E0205]: `status` is a `ReadReg<u32>`, which can only be read
- --> uart.grz:46:19
+ --> uart.grz:46:21
    |
-46 |     Usart1.status.write(0);
-   |                   ^^^^^ no `write` on a read-only register
-  note: declared as `ReadReg<u32> status at 0x00` on line 2
+46 |         uart.status.write(0);
+   |                     ^^^^^ no `write` on a read-only register
+  note: declared as `ReadReg<u32> status` on line 11
 ```
 
 O manual diz quais registradores aceitam escrita, e a declaração guarda essa informação. Um engano que em C só apareceria como um comportamento estranho do chip vira um erro de compilação.
+
+Há uma segunda garantia, que você não precisou pedir. `serial` é uma referência de escrita, e as regras do Capítulo 6 valem para ela. Duas tarefas não conseguem escrever na mesma porta ao mesmo tempo, pela mesma razão que não conseguem alterar a mesma variável.
 
 Compare o que cada parte do programa garante:
 
 | Parte | Quem garante |
 | --- | --- |
-| Os endereços `0x4001_3800`, `0x4002_1000` e `0x4001_0800` | Você, com `unsafe` |
-| Os deslocamentos não se sobrepõem | O compilador |
+| Os três endereços, e que cada um é pedido uma vez só | Você, com `unsafe` |
+| Os campos não se sobrepõem | O compilador |
 | Só se lê de um registrador de leitura | O compilador |
 | Os bits pedidos existem num `u32` | O compilador |
-| O significado de cada bit | Você, pelos nomes das constantes |
+| Um periférico tem um caminho de escrita só | O compilador |
+| O significado de cada bit e de cada deslocamento | Você, copiando do manual |
 | Todo o resto do programa | O compilador |
 
 São três palavras `unsafe` no programa inteiro, uma por periférico, e cada uma está ao lado do endereço que ela afirma.
@@ -302,20 +350,21 @@ São três palavras `unsafe` no programa inteiro, uma por periférico, e cada um
 
 - Troque `TX_EMPTY` de 7 para 32. O que o compilador diz? E com 6, o que acontece ao rodar?
 - Apague a chamada a `board.init()`. O programa compila? O que aparece no emulador, e numa placa de verdade?
-- Escreva `uart.write_line(str text)`, que envia o texto e depois `"\r\n"`.
-- Faça o eco devolver as letras em maiúsculas.
+- Tente criar uma porta serial com `Usart fake = {};`. Que erro aparece? É um que você viu no Capítulo 22.
+- A USART2 do mesmo chip fica em `0x4000_4400`. O que é preciso escrever para usá-la? Quanto do driver você precisou repetir?
+- Escreva o método `write_line`, que envia o texto e depois `"\r\n"`.
 - Monte uma linha num `Text<32>` até chegar um `'\n'`, e responda com o tamanho dela. Você vai precisar de `format`, do Capítulo 16.
-- Use o `parse` do Capítulo 9 para aceitar os comandos `on` e `off`, e imagine o que falta para acender um LED no pino 8 da porta C.
 
 ## O que você fez
 
 Neste capítulo você:
 
 - compilou um programa para um microcontrolador e o rodou num emulador;
-- declarou um periférico com `unsafe device`, afirmando um endereço que só o manual confirma;
+- descreveu um periférico como uma struct de registradores, com os deslocamentos dados por `@at`;
+- obteve uma referência para um endereço com `unsafe mmio.at`, afirmando o que só o manual confirma;
+- guardou uma referência numa variável local;
 - leu e escreveu registradores com `read` e `write`, e bits com `bit`, `with_bit` e `with_field`;
-- viu o compilador recusar registradores sobrepostos e a escrita num registrador de leitura;
-- ligou o relógio e os pinos de um periférico;
-- escreveu um driver de porta serial sem nenhum `unsafe` fora das declarações.
+- viu o compilador recusar campos sobrepostos e a escrita num registrador de leitura;
+- escreveu um driver de porta serial sem nenhum `unsafe` fora das três linhas que afirmam endereços.
 
 O Capítulo 30 explica o baixo nível por inteiro: o que mais o `unsafe` permite e o que ele continua proibindo, campos de bits com nome, o formato das structs na memória, as interrupções, e como chamar código C e ser chamado por ele.
