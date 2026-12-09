@@ -310,6 +310,8 @@ i32 hottest<S: Sensor>(ref S sensor, u32 samples) {
 i32 peak = hottest(&probe, 10);
 ```
 
+Uma interface também pode trazer métodos prontos, escritos dentro dela com corpo, que todo tipo que a satisfaz recebe. O Capítulo 22 mostra essa forma com os iteradores.
+
 ### Uma implementação por tipo
 
 Um tipo cumpre cada interface de um jeito só, o que foi escrito junto da declaração. Não há como outro módulo trocar a comparação de `Task` às escondidas, e acrescentar um `import` nunca muda a função que um `<` chama.
@@ -482,13 +484,16 @@ void!mem.Error add(ref List<Item> items, const ref mem.Arena arena, str name, u3
 
 `from(items: arena)` declara que, depois da chamada, `items` pode guardar referências para `arena`. Quem chama passa a ser conferido: a arena fica congelada enquanto a lista for usada. Repare que `name` não aparece na anotação. O texto recebido é copiado, e não guardado, e o `buffer` de quem chamou fica livre.
 
-A regra completa cabe em três linhas:
+A regra completa cabe em quatro linhas:
 
 | Situação | O que escrever |
 | --- | --- |
 | O resultado pode vir de qualquer referência recebida | Nada |
 | O resultado vem só de alguns parâmetros | `from(a)` ou `from(a, b)` |
+| O resultado vem do lugar para onde aponta um campo de um parâmetro | `from(it.rest)` |
 | A função guarda num parâmetro uma referência a outro | `from(destino: origem)` |
+
+A forma com o campo aparece no Capítulo 22, com os iteradores.
 
 ### Generics e referências
 

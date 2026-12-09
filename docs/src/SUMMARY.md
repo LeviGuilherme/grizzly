@@ -24,6 +24,7 @@
 - [Testes](ch20-testes.md)
 - [Um visualizador de bytes](ch21-hex-dump.md)
 - [Closures e iteradores](ch22-closures-iteradores.md)
+- [Tarefas que dependem de tarefas](ch23-task-graph.md)
 
 ---
 

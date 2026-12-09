@@ -1880,7 +1880,7 @@ msgstr "**No compila**"
 msgid "O compilador recusa este código."
 msgstr "El compilador rechaza este código."
 
-#: src/introducao.md src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch11-config-reader.md
+#: src/introducao.md src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch11-config-reader.md src/ch23-task-graph.md
 msgid "**Gera trap**"
 msgstr "**Genera trap**"
 
@@ -2184,11 +2184,11 @@ msgstr "Observe que el programa no se ejecutó. En Grizzly, un programa con erro
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Vuelva a colocar el punto y coma, guarde y ejecute una vez más para confirmar que el saludo ha vuelto."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md
 msgid "O que você fez"
 msgstr "Qué hiciste"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md
 msgid "Neste capítulo você:"
 msgstr "En este capítulo usted:"
 
@@ -2620,7 +2620,7 @@ msgstr "A un paso de la regla"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Crea el archivo `hailstone.grz` en tu carpeta de prácticas y comienza con un solo paso de regla:"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md src/ch18-generics.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md src/ch18-generics.md src/ch23-task-graph.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -2792,7 +2792,7 @@ msgstr "El `for` repite el bloque una vez por cada número de una pista, y `i` e
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Cambie `LAST` a 30 y busque 27 en la tabla."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md
 msgid "Para experimentar"
 msgstr "Para intentar"
 
@@ -5664,7 +5664,7 @@ msgstr "La variante `OutOfRange(5, 8)` carga datos. Un error es un `enum` como c
 msgid "O `try` só pode ser usado numa função que também devolve um erro, e do mesmo tipo. É o que permite passá-lo adiante."
 msgstr "`try` solo se puede usar en una función que también devuelva un error y del mismo tipo. Esto es lo que te permite transmitirlo."
 
-#: src/ch11-config-reader.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch21-hex-dump.md
+#: src/ch11-config-reader.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch21-hex-dump.md src/ch23-task-graph.md
 msgid "O programa completo"
 msgstr "El programa completo"
 
@@ -8346,10 +8346,6 @@ msgstr "Sin saber esto, la persona que llama podría reiniciar la arena y contin
 msgid "`from(items: arena)` declara que, depois da chamada, `items` pode guardar referências para `arena`. Quem chama passa a ser conferido: a arena fica congelada enquanto a lista for usada. Repare que `name` não aparece na anotação. O texto recebido é copiado, e não guardado, e o `buffer` de quem chamou fica livre."
 msgstr "`from(items: arena)` declara que, después de la llamada, `items` puede almacenar referencias a `arena`. La persona que llama ahora está marcada: la arena se congela mientras se usa la lista. Tenga en cuenta que `name` no aparece en la anotación. El texto recibido se copia, no se guarda, y el `buffer` de la persona que llama es gratuito."
 
-#: src/ch18-generics.md
-msgid "A regra completa cabe em três linhas:"
-msgstr "La regla completa se divide en tres líneas:"
-
 #: src/ch18-generics.md src/ch22-closures-iteradores.md
 msgid "O que escrever"
 msgstr "Que escribir"
@@ -10603,3 +10599,243 @@ msgstr "Un elemento que es referencia es válido hasta el próximo `next`, a men
 #: src/ch22-closures-iteradores.md
 msgid "Até aqui, toda estrutura de dados do livro era uma fila ou uma tabela: valores lado a lado. No Capítulo 23 você vai escrever o `task-graph`, uma lista de tarefas em que uma depende da outra, e descobrir que valores que apontam uns para os outros pedem uma ideia nova."
 msgstr "Hasta ahora, cada estructura de datos del libro ha sido una fila o una tabla: valores uno al lado del otro. En el Capítulo 23 escribirás el `task-graph`, una lista de tareas que dependen unas de otras, y descubrirás que los valores que apuntan entre sí requieren una nueva idea."
+
+#: src/SUMMARY.md src/ch23-task-graph.md
+msgid "Tarefas que dependem de tarefas"
+msgstr "Tareas que dependen de tareas."
+
+#: src/ch12-erros.md
+msgid "`handle`"
+msgstr "`handle`"
+
+#: src/ch12-erros.md
+msgid "Usar o handle de um valor que já saiu de um pool, como você verá no Capítulo 23"
+msgstr "Utilice el handle de un valor que ya provenga de un pool, como verá en el Capítulo 23."
+
+#: src/ch18-generics.md
+msgid "Uma interface também pode trazer métodos prontos, escritos dentro dela com corpo, que todo tipo que a satisfaz recebe. O Capítulo 22 mostra essa forma com os iteradores."
+msgstr "Una interfaz también puede tener métodos ya preparados, escritos en su interior con un cuerpo, que recibe cada tipo que la satisface. El Capítulo 22 muestra este modo con los iteradores."
+
+#: src/ch18-generics.md
+msgid "A regra completa cabe em quatro linhas:"
+msgstr "La regla completa se divide en cuatro líneas:"
+
+#: src/ch18-generics.md
+msgid "O resultado vem do lugar para onde aponta um campo de um parâmetro"
+msgstr "El resultado proviene del lugar donde apunta un campo de parámetro."
+
+#: src/ch18-generics.md
+msgid "`from(it.rest)`"
+msgstr "`from(it.rest)`"
+
+#: src/ch18-generics.md
+msgid "A forma com o campo aparece no Capítulo 22, com os iteradores."
+msgstr "El formulario con el campo aparece en el Capítulo 22, con iteradores."
+
+#: src/ch23-task-graph.md
+msgid "Até aqui, as estruturas de dados do livro foram filas e tabelas: valores lado a lado, cada um independente dos outros. Muitos problemas não têm essa forma. Numa lista de tarefas, uma tarefa espera por outras. Numa árvore, cada nó conhece os filhos. Num mapa de rede, cada equipamento conhece os vizinhos. São valores que **apontam uns para os outros**."
+msgstr "Hasta ahora, las estructuras de datos del libro han sido filas y tablas: valores uno al lado del otro, cada uno independiente de los demás. Muchos problemas no tienen esta forma. En una lista de tareas pendientes, una tarea espera a otras. En un árbol, cada nodo conoce a sus hijos. En un mapa de red, cada dispositivo conoce a sus vecinos. Son valores que **apuntan entre sí**."
+
+#: src/ch23-task-graph.md
+msgid "Nesta prática você vai escrever o `task-graph`, que recebe tarefas com dependências e diz em que ordem fazê-las. O programa em si é pequeno. O assunto é como um valor se refere a outro, e por que a resposta de Grizzly não é um ponteiro nem uma referência. O Capítulo 24 explica as regras."
+msgstr "En esta práctica escribirás `task-graph`, que recibe tareas con dependencias y te dice en qué orden hacerlas. El programa en sí es pequeño. La cuestión es cómo un valor se refiere a otro y por qué la respuesta de Grizzly no es ni un puntero ni una referencia. El capítulo 24 explica las reglas."
+
+#: src/ch23-task-graph.md
+msgid "Crie o arquivo `task-graph.grz` na sua pasta de práticas."
+msgstr "Crea el archivo `task-graph.grz` en tu carpeta de prácticas."
+
+#: src/ch23-task-graph.md
+msgid "Por que não uma referência"
+msgstr "¿Por qué no una referencia?"
+
+#: src/ch23-task-graph.md
+msgid "Em C, cada tarefa teria um ponteiro para as tarefas de que depende. Funciona até o dia em que uma tarefa é apagada, ou o array que as guarda muda de lugar, e os ponteiros das outras continuam apontando para onde ela estava."
+msgstr "En C, cada tarea tendría un puntero a las tareas de las que depende. Funciona hasta el día en que se elimina una tarea, o el array que las almacena cambia de ubicación, y los punteros de las demás siguen apuntando a donde estaba."
+
+#: src/ch23-task-graph.md
+msgid "As referências de Grizzly não deixam isso acontecer, e é justamente por isso que não servem aqui. Uma referência para dentro de uma lista congela a lista enquanto existir, pela regra do Capítulo 6. Se cada tarefa guardasse referências para outras tarefas da mesma lista, a lista nunca mais poderia receber, perder ou alterar uma tarefa. E as tarefas não poderiam formar um ciclo, porque alguém teria que existir primeiro."
+msgstr "Las referencias de Grizzly no permiten que esto suceda, y es precisamente por eso que no son útiles aquí. Una referencia a una lista congela la lista mientras exista, según la regla del Capítulo 6. Si cada tarea mantuviera referencias a otras tareas en la misma lista, la lista nunca podría recibir, perder o cambiar una tarea nuevamente. Y las tareas no podrían formar un ciclo, porque alguien tendría que existir primero."
+
+#: src/ch23-task-graph.md
+msgid "O compilador está certo em recusar. O que precisa mudar é a forma de apontar."
+msgstr "El compilador tiene razón al negarse. Lo que hay que cambiar es la forma de señalar."
+
+#: src/ch23-task-graph.md
+msgid "Primeira tentativa: a posição"
+msgstr "Primer intento: la posición"
+
+#: src/ch23-task-graph.md
+msgid "A saída que todo programador encontra é guardar a **posição** da outra tarefa na lista, que é só um número:"
+msgstr "La solución que encuentra todo programador es guardar la **posición** de la otra tarea en la lista, que es solo un número:"
+
+#: src/ch23-task-graph.md
+msgid "\"{left} tarefas presas num ciclo\""
+msgstr "\"{left} tarefas presas num ciclo\""
+
+#: src/ch23-task-graph.md
+msgid "\"ferver água\""
+msgstr "\"ferver água\""
+
+#: src/ch23-task-graph.md
+msgid "\"moer café\""
+msgstr "\"moer café\""
+
+#: src/ch23-task-graph.md
+msgid "\"passar café\""
+msgstr "\"passar café\""
+
+#: src/ch23-task-graph.md
+msgid "\"servir\""
+msgstr "\"servir\""
+
+#: src/ch23-task-graph.md
+msgid "\"lavar a xícara\""
+msgstr "\"lavar a xícara\""
+
+#: src/ch23-task-graph.md
+msgid "Cada tarefa tem uma lista com as posições das tarefas de que depende. `ready` diz se todas as dependências de uma tarefa já foram feitas. `next_ready` procura a primeira tarefa pendente que está pronta. `run` repete a busca, mostra a tarefa e a marca como feita, até não achar mais nenhuma. Se sobrarem tarefas, é porque uma espera pela outra em círculo."
+msgstr "Cada tarea tiene una lista de las posiciones de las tareas de las que depende. `ready` indica si ya se han realizado todas las dependencias de una tarea. `next_ready` busca la primera tarea pendiente que esté lista. `run` repite la búsqueda, muestra la tarea y la marca como realizada, hasta que no encuentra más. Si sobran tareas es porque uno espera al otro en círculo."
+
+#: src/ch23-task-graph.md
+msgid "Repare que uma `Task` não poderia conter outra `Task`, que conteria outra, sem fim. Conter a posição de outra não tem problema: é um número de tamanho fixo."
+msgstr "Tenga en cuenta que un `Task` no podría contener otro `Task`, que contendría otro, sin fin. Contener la posición de otro no es problema: es un número de tamaño fijo."
+
+#: src/ch23-task-graph.md
+msgid "O programa funciona. O defeito aparece quando a lista muda. Você comprou café já moído, e a tarefa de moer saiu da lista. Acrescente esta linha antes de `run`:"
+msgstr "El programa funciona. El defecto aparece cuando cambia la lista. Compraste café premolido y la tarea de molerlo está fuera de la lista. Agregue esta línea antes de `run`:"
+
+#: src/ch23-task-graph.md
+msgid "Não houve erro de compilação nem trap, e a resposta está errada. Não existe ciclo nenhum. Ao remover a posição 1, a lista puxou as tarefas seguintes uma casa para trás, e os números guardados continuaram os mesmos. \"Passar café\" foi para a posição 1 e continua dependendo das posições 0 e 1, ou seja, de si mesma. \"Servir\" foi para a posição 2 e depende da posição 2."
+msgstr "No hubo error de compilación ni trap y la respuesta es incorrecta. No hay ningún ciclo. Al eliminar la posición 1, la lista movió las siguientes tareas hacia atrás un lugar y los números guardados siguieron siendo los mismos. \"Pasar café\" pasó a la posición 1 y sigue dependiendo de las posiciones 0 y 1, es decir, de sí mismo. El \"saque\" pasó a la posición 2 y depende de la posición 2."
+
+#: src/ch23-task-graph.md
+msgid "Uma posição é um número como outro qualquer, e é esse o problema:"
+msgstr "Una posición es un número como cualquier otro, y ese es el problema:"
+
+#: src/ch23-task-graph.md
+msgid "nada impede somar 1 a ela, ou usá-la numa lista que não é a de tarefas;"
+msgstr "No hay nada que le impida agregarle 1 o usarlo en una lista que no sea una lista de tareas pendientes;"
+
+#: src/ch23-task-graph.md
+msgid "quando a lista muda, ela passa a indicar outro elemento, em silêncio;"
+msgstr "cuando la lista cambia, pasa a indicar otro elemento, en silencio;"
+
+#: src/ch23-task-graph.md
+msgid "se a lista reaproveitasse a casa vazia em vez de puxar as outras, a posição antiga indicaria a tarefa nova que ocupou o lugar."
+msgstr "Si la lista reutilizara el espacio vacío en lugar de tirar de los demás, la posición anterior indicaría la nueva tarea que ocupó su lugar."
+
+#: src/ch23-task-graph.md
+msgid "É o defeito do ponteiro solto do C, de volta com outro nome."
+msgstr "Es el defecto del puntero suelto de la C, de vuelta con otro nombre."
+
+#: src/ch23-task-graph.md
+msgid "Um pool e os seus handles"
+msgstr "Un pool y su handles"
+
+#: src/ch23-task-graph.md
+msgid "A biblioteca padrão tem um tipo feito para valores que apontam uns para os outros, o `Pool`. Ele guarda valores como uma lista, com duas diferenças. Um valor nunca muda de lugar enquanto está no pool. E, ao guardar um valor, o pool entrega um **handle**, do tipo `Id`, que é a única forma de chegar a ele."
+msgstr "La biblioteca estándar tiene un tipo creado para valores que apuntan entre sí, `Pool`. Almacena valores como una lista, con dos diferencias. Un valor nunca cambia de ubicación mientras está en pool. Y, al almacenar un valor, pool entrega un **handle**, de tipo `Id`, que es la única forma de llegar a él."
+
+#: src/ch23-task-graph.md
+msgid "Um `Id<Task>` não é um número. Não aceita contas, não pode ser inventado, e só serve para um pool de `Task`. Com ele, `tasks[boil]` é a tarefa, para ler e para alterar."
+msgstr "Un `Id<Task>` no es un número. No acepta cuentas, no se puede inventar y sólo es útil para uno pool de `Task`. Con él, `tasks[boil]` es la tarea, leer y cambiar."
+
+#: src/ch23-task-graph.md
+msgid "Na struct, a lista de dependências passa a guardar handles:"
+msgstr "En la estructura, la lista de dependencias ahora almacena handles:"
+
+#: src/ch23-task-graph.md
+msgid "As funções mudam pouco. Onde havia `usize`, entra `Id<Task>`. Onde o laço percorria as posições, ele percorre `tasks.ids()`, um iterador com os handles dos valores que estão no pool:"
+msgstr "Las funciones cambian poco. Donde estaba `usize`, ingrese `Id<Task>`. Donde el bucle recorre las posiciones, recorre `tasks.ids()`, un iterador con el handles de los valores que están en pool:"
+
+#: src/ch23-task-graph.md
+msgid "A função `link` registra que uma tarefa depende de outra. Ela existe porque agora há dois tipos de erro em jogo, o do pool cheio e o da lista de dependências cheia, e a `main` junta os dois num enum, como no Capítulo 12:"
+msgstr "La función `link` registra que una tarea depende de otra. Existe porque ahora hay dos tipos de error en juego, el de pool completo y el de la lista de dependencias completa, y `main` combina los dos en una enumeración, como en el Capítulo 12:"
+
+#: src/ch23-task-graph.md
+msgid "A saída é a mesma do começo. Os handles têm nome, e `link(&tasks, brew, grind)` diz o que faz sem que você precise lembrar qual tarefa está em qual posição."
+msgstr "El resultado es el mismo que el principio. El handles tiene un nombre y el `link(&tasks, brew, grind)` te dice lo que hace sin que tengas que recordar qué tarea está en qué posición."
+
+#: src/ch23-task-graph.md
+msgid "Removendo uma tarefa"
+msgstr "Eliminar una tarea"
+
+#: src/ch23-task-graph.md
+msgid "Repita a experiência. Remova a tarefa de moer antes de `run`:"
+msgstr "Repita el experimento. Eliminar tarea de molienda antes de `run`:"
+
+#: src/ch23-task-graph.md
+msgid "O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 18, a que lê `tasks[need]`, e o tipo do trap, `handle`, diz o que houve: \"passar café\" ainda guarda o handle de uma tarefa que saiu do pool."
+msgstr "El defecto es el mismo y esta vez el programa no respondió incorrectamente. Se detuvo en la línea 18, la que dice `tasks[need]`, y el chico de trap, `handle`, dice lo sucedido: \"pasar café\" aún conserva el handle de una tarea que vino de pool."
+
+#: src/ch23-task-graph.md
+msgid "Um handle guarda, além da casa, o número da ocupação daquela casa. Quando um valor é removido, a casa muda de ocupação, e todo handle antigo deixa de combinar. Isso vale mesmo que outra tarefa venha a ocupar o lugar: o handle antigo nunca indica a tarefa nova."
+msgstr "Un handle guarda, además de la casa, el número de ocupación de esa casa. Cuando se elimina un valor, la casa cambia de ocupación y todos los handle antiguos ya no coinciden. Esto se aplica incluso si otra tarea ocupa su lugar: el antiguo handle nunca indica la nueva tarea."
+
+#: src/ch23-task-graph.md
+msgid "Agora que o defeito ficou visível, a decisão é sua. Aqui, uma dependência que foi removida não precisa mais ser esperada. O método `has` diz se um handle ainda vale:"
+msgstr "Ahora que el defecto se ha hecho visible, la decisión es tuya. Aquí ya no es de esperar una dependencia eliminada. El método `has` le indica si un handle sigue siendo válido:"
+
+#: src/ch23-task-graph.md
+msgid "Um ciclo de verdade"
+msgstr "Un verdadero ciclo"
+
+#: src/ch23-task-graph.md
+msgid "Handles permitem o que as referências não permitiam: duas tarefas que se apontam. Basta registrar a ligação depois que as duas existem. Diga que ferver a água depende de servir:"
+msgstr "Handles permite lo que las referencias no permitían: dos tareas que se apuntan entre sí. Simplemente registre la conexión después de que ambas existan. Decir que hervir el agua depende del servicio:"
+
+#: src/ch23-task-graph.md
+msgid "Desta vez o ciclo existe: ferver espera servir, que espera passar, que espera ferver. O programa o encontrou sem nenhum cuidado especial, porque um ciclo de handles é só um conjunto de valores com números que se indicam. Nada fica congelado, e nada precisa existir antes de todo o resto."
+msgstr "Esta vez el ciclo existe: hervir espera a servir, espera a pasar, espera a hervir. El programa lo encontró sin ningún cuidado especial, porque un ciclo de handles es solo un conjunto de valores con números que se indican entre sí. Nada permanece congelado y nada necesita existir antes que todo lo demás."
+
+#: src/ch23-task-graph.md
+msgid "Tente escrever `tasks[boil + 1]`. O que o compilador diz?"
+msgstr "Intente escribir `tasks[boil + 1]`. ¿Qué dice el compilador?"
+
+#: src/ch23-task-graph.md
+msgid "Crie um segundo pool, `Pool<u32, 4> numbers`, e tente usar `boil` nele."
+msgstr "Cree un segundo pool, `Pool<u32, 4> numbers` e intente usar `boil` en él."
+
+#: src/ch23-task-graph.md
+msgid "Depois de remover `grind`, acrescente uma tarefa nova e confira com `tasks.has(grind)` que o handle antigo não passou a valer para ela."
+msgstr "Después de eliminar `grind`, agregue una nueva tarea y verifique con `tasks.has(grind)` que la antigua handle no se haya vuelto efectiva para ella."
+
+#: src/ch23-task-graph.md
+msgid "Em vez de ignorar a dependência removida, faça `ready` devolver `false` e veja o que `run` passa a dizer."
+msgstr "En lugar de ignorar la dependencia eliminada, haga que `ready` devuelva `false` y vea qué continúa diciendo `run`."
+
+#: src/ch23-task-graph.md
+msgid "Acrescente mais de quatro dependências à mesma tarefa. Qual erro chega à `main`, e o que o programa escreve ao terminar?"
+msgstr "Agregue más de cuatro dependencias a la misma tarea. ¿Qué error llega a `main` y qué escribe el programa cuando termina?"
+
+#: src/ch23-task-graph.md
+msgid "Escreva `usize pending(const ref Pool<Task, 16> tasks)`, que conta as tarefas não feitas, usando `tasks.ids()` e o método `filter` do Capítulo 22."
+msgstr "Escriba `usize pending(const ref Pool<Task, 16> tasks)`, que cuenta las tareas deshechas, usando `tasks.ids()` y el método `filter` del Capítulo 22."
+
+#: src/ch23-task-graph.md
+msgid "viu por que uma referência não serve para valores que apontam uns para os outros;"
+msgstr "vi por qué una referencia no es útil para valores que apuntan entre sí;"
+
+#: src/ch23-task-graph.md
+msgid "usou posições numa lista, e viu a resposta ficar errada em silêncio depois de uma remoção;"
+msgstr "usé posiciones en una lista y vi que la respuesta silenciosamente fallaba después de una eliminación;"
+
+#: src/ch23-task-graph.md
+msgid "guardou os valores num `Pool` e passou a chegar a eles por handles;"
+msgstr "guardé los valores en un `Pool` y comencé a llegar a ellos a través de handles;"
+
+#: src/ch23-task-graph.md
+msgid "viu um handle vencido virar um trap, em vez de indicar o valor errado;"
+msgstr "vio un handle caducado convertirse en un trap, en lugar de indicar el valor incorrecto;"
+
+#: src/ch23-task-graph.md
+msgid "conferiu um handle com `has` antes de usá-lo;"
+msgstr "marcó un handle con `has` antes de usarlo;"
+
+#: src/ch23-task-graph.md
+msgid "montou um ciclo de valores, e o programa o encontrou."
+msgstr "configuró un ciclo de valores y el programa lo encontró."
+
+#: src/ch23-task-graph.md
+msgid "O Capítulo 24 explica os pools por inteiro: como um handle é feito, quanto custa conferi-lo, que outras estruturas se constroem assim, e como um tipo diz o que precisa acontecer quando um valor seu deixa de existir."
+msgstr "El capítulo 24 explica pools en su totalidad: cómo se fabrica un handle, cuánto cuesta verificarlo, qué otras estructuras se construyen como esta y cómo un tipo dice qué debe suceder cuando un valor propio deja de existir."
