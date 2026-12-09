@@ -222,9 +222,11 @@ As posições de um slice são conferidas como as de um array. Uma faixa que pas
 
 Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos.
 
+Um slice também serve para alterar os elementos, e aqui vale de novo a regra do `const`. Um `u32[]` permite ler e alterar: depois de `middle[0] = 13;`, o segundo elemento de `primes` é 13. Um `const u32[]` só permite ler. Num parâmetro, a função que só lê recebe `const u32[]`, e a que altera recebe `ref u32[]`, com o `&` na chamada.
+
 ### `str`
 
-O tipo `str` é um slice de bytes, um `u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8.
+O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8.
 
 Um texto escrito entre aspas no programa, como `"Olá, mundo!"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str best = "";` no Capítulo 5, antes de `best` passar a apontar para o `buffer`.
 
