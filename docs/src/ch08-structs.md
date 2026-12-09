@@ -234,20 +234,25 @@ A regra de que quem escreve fica sozinho continua valendo, e ela é respeitada: 
 
 ## Métodos
 
-Um **método** é uma função chamada com ponto. Não existe uma declaração especial para ele: toda função pode ser chamada assim, e o valor antes do ponto vira o primeiro argumento.
+Um **método** é uma função escrita dentro da struct, que recebe a própria struct como primeiro parâmetro. Ele é chamado com ponto, e o valor antes do ponto vira o primeiro argumento.
 
 ```c
-u32 minutes(Time t) {
-    return u32(t.hour) * 60 + t.minute;
-}
+struct Time {
+    u8 hour;
+    u8 minute;
 
-bool is_before(Time a, Time b) {
-    return a.minutes() < b.minutes();
-}
+    u32 minutes(Time t) {
+        return u32(t.hour) * 60 + t.minute;
+    }
 
-void advance(ref Time t, u32 amount) {
-    u32 total = (t.minutes() + amount) % (24 * 60);
-    t = make_time(total);
+    bool is_before(Time a, Time b) {
+        return a.minutes() < b.minutes();
+    }
+
+    void advance(ref Time t, u32 amount) {
+        u32 total = (t.minutes() + amount) % (24 * 60);
+        t = make_time(total);
+    }
 }
 ```
 
@@ -264,39 +269,48 @@ $ grizzly run clock.grz
 0:15
 ```
 
-Cada chamada com ponto tem uma forma equivalente sem ponto:
+O primeiro parâmetro diz como o método recebe o valor, pelas mesmas três formas das funções:
 
-| Com ponto | Sem ponto | Primeiro parâmetro |
+| Chamada | Primeiro parâmetro | O que o método recebe |
 | --- | --- | --- |
-| `now.minutes()` | `minutes(now)` | `Time t` |
-| `ring.show()` | `show(ring)` | `const ref Ring ring` |
-| `now.advance(25)` | `advance(&now, 25)` | `ref Time t` |
+| `now.minutes()` | `Time t` | Uma cópia |
+| `ring.show()` | `const ref Ring ring` | O valor, só para leitura |
+| `now.advance(25)` | `ref Time t` | O valor, para alterar |
 
-Na terceira linha está a única coisa que o ponto faz além de mudar a ordem: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Esta é uma regra da linguagem, e vale guardá-la: o `&` marca os argumentos, e o valor antes do ponto pode ser alterado pelo método. Ele é o sujeito da operação, e é para ele que quem lê `now.advance(25)` já está olhando. Rust, Swift e C# fazem a mesma escolha. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`. Quem preferir a marca à vista escreve `advance(&now, 25)`.
+Na terceira linha está a única coisa que o ponto faz além de entregar o valor: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Esta é uma regra da linguagem, e vale guardá-la: o `&` marca os argumentos, e o valor antes do ponto pode ser alterado pelo método. Ele é o sujeito da operação, e é para ele que quem lê `now.advance(25)` já está olhando. Rust, Swift e C# fazem a mesma escolha. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`.
 
 Duas consequências da regra do `ref` continuam valendo com o ponto. Um método que altera não pode ser chamado numa constante: `NOON.advance(5)` é o erro `E0208`. E não pode ser chamado enquanto houver uma referência em uso para a mesma variável.
 
-As duas formas são sempre válidas, e você escolhe a que lê melhor. O costume é usar o ponto quando a função existe para servir àquele tipo, como `ring.push(value)`, e a forma comum quando ela apenas recebe o tipo entre outros argumentos.
+### Método ou função
 
-### O mesmo nome para tipos diferentes
+A regra para escolher é uma só. Uma função que existe para servir a um tipo é um método, e vai dentro da struct. Uma função que não pertence a nenhum tipo, como `make_time` ou `swap`, fica solta no módulo e é chamada pelo nome: `make_time(750)`.
 
-No Capítulo 7 existia uma função `show` para a `Ring`. Um programa com filas e horários vai querer um `show` para cada um. Isso é permitido: duas funções podem ter o mesmo nome desde que o tipo do primeiro parâmetro seja diferente.
+As duas chamadas não se misturam. Só um método é chamado com ponto, e um método só é chamado com ponto. Por isso, quem lê `now.advance(25)` sabe onde está a função: na declaração de `Time`.
+
+### `Self`
+
+Dentro de uma struct, `Self` é outro nome para o tipo dela. Em `Time`, `void advance(ref Self t, u32 amount)` é o mesmo que `void advance(ref Time t, u32 amount)`. As duas escritas valem. `Self` poupa repetição quando o nome do tipo é longo, e você vai vê-lo bastante a partir do Capítulo 17.
+
+### O mesmo nome em tipos diferentes
+
+Cada struct tem os seus métodos. A `Ring` do Capítulo 7 tem um `show`, e `Time` pode ter outro:
 
 ```c
-void show(const ref Ring ring) {
-    io.println("{} de {}", ring.count, ring.data.len);
-}
+struct Time {
+    u8 hour;
+    u8 minute;
 
-void show(Time t) {
-    io.println("{}:{}", t.hour, t.minute);
+    void show(Time t) {
+        io.println("{}:{}", t.hour, t.minute);
+    }
 }
 ```
 
-O compilador escolhe pelo tipo do primeiro argumento: `ring.show()` chama a primeira, e `now.show()` chama a segunda. Só o primeiro parâmetro conta. Duas funções `show` que recebessem uma `Time` seriam um erro, mesmo com os outros parâmetros diferentes.
+`ring.show()` chama o método da `Ring`, e `now.show()`, o de `Time`. Os nomes não colidem, porque cada um mora dentro do seu tipo. Já duas funções soltas com o mesmo nome, no mesmo módulo, são um erro.
 
-### Métodos em qualquer tipo
+### Tipos que não são seus
 
-A chamada com ponto não é exclusiva das structs. Ela vale para qualquer tipo, inclusive os números e os textos. A função `count_words(str text)` do Capítulo 5 também pode ser chamada como `line.count_words()`.
+Os números, os textos e os tipos de outros módulos não foram declarados por você, e não há onde escrever um método para eles. Para esses, escreva uma função comum: a `count_words(str text)` do Capítulo 5 é chamada como `count_words(line)`.
 
 ## Respostas que não podem ser ignoradas
 
@@ -322,7 +336,7 @@ A regra não se aplica a funções `void`, que não devolvem nada.
 
 ## No C gerado
 
-Uma struct de Grizzly vira uma struct de C com os mesmos campos, na mesma ordem. Os métodos viram funções comuns, e um parâmetro `ref` ou `const ref` vira um ponteiro:
+Uma struct de Grizzly vira uma struct de C com os mesmos campos, na mesma ordem. Os métodos viram funções comuns, com o nome do tipo na frente, e um parâmetro `ref` ou `const ref` vira um ponteiro:
 
 ```c
 typedef struct {
@@ -330,8 +344,8 @@ typedef struct {
     uint8_t minute;
 } clock_Time;
 
-uint32_t clock_minutes(clock_Time t);
-void clock_advance(clock_Time *t, uint32_t amount);
+uint32_t clock_Time_minutes(clock_Time t);
+void clock_Time_advance(clock_Time *t, uint32_t amount);
 ```
 
 Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de funções. Uma `Time` ocupa dois bytes, como ocuparia em C. A chamada com ponto é resolvida na compilação e não custa nada quando o programa roda.
@@ -343,8 +357,8 @@ Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de 
 - Um campo é alcançado com ponto. Numa struct `const`, nenhum campo muda.
 - Uma struct feita de dados simples é copiada. Uma struct que contém um recurso é movida.
 - Structs podem conter outras structs e ser elementos de arrays. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem.
-- Um método é uma função chamada com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`.
-- Duas funções podem ter o mesmo nome quando o tipo do primeiro parâmetro é diferente.
+- Um método é uma função escrita dentro da struct, e só ele é chamado com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`.
+- Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Uma função solta é chamada pelo nome.
 - A resposta de uma função precisa ser usada, ou dispensada com `_ =`.
 
 Uma struct junta dados que existem todos ao mesmo tempo: um horário tem hora **e** minuto. Falta um tipo para as situações em que o valor é uma coisa **ou** outra, como um comando que pode ser "ligar", "desligar" ou "ajustar para tal horário". No Capítulo 9 você vai escrever um interpretador de comandos, o `command-parser`, e precisar exatamente disso.

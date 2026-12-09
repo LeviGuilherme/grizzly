@@ -128,7 +128,7 @@ Use o acesso ao que é privado com parcimônia. Um teste que confere `queue.head
 Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:
 
 ```c
-import queue.Queue;
+import queue: Queue;
 
 test void!queue.Error works_from_outside() {
     Queue<u32, 8> jobs = {};

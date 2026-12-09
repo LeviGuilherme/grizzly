@@ -43,9 +43,9 @@ Para cada combinação de argumentos que o programa usa, o compilador gera uma c
 
 A consequência boa é que um molde não custa nada ao rodar. O código gerado é o que você escreveria à mão para aquele tipo. A consequência a vigiar é o tamanho do programa: vinte usos diferentes são vinte cópias. Mais adiante neste capítulo você verá a alternativa, para quando o espaço importa mais.
 
-### Funções dentro de uma struct genérica
+### Métodos de uma struct genérica
 
-As funções de uma struct genérica podem ser escritas dentro dela. Ali, os parâmetros da struct já são conhecidos, e `Self` é a struct com os parâmetros que tiver:
+Os métodos de uma struct genérica não declaram os parâmetros de novo. Dentro da struct eles já são conhecidos, e `Self` é a struct com os parâmetros que tiver:
 
 ```c
 struct Pair<T> {
@@ -58,9 +58,11 @@ struct Pair<T> {
 }
 ```
 
-Fora da struct, a mesma função teria que declarar tudo de novo: `Pair<T> swapped<T>(Pair<T> pair)`. Numa struct com dois ou três parâmetros, e dez funções, a diferença é grande. As duas formas produzem a mesma função, chamada do mesmo jeito.
+Um método que exige do tipo mais do que a struct exige diz isso com `where`. Foi o caso de `contains` no Capítulo 17, que só existe nas filas cujo `T` pode ser comparado:
 
-Uma função que exige do tipo mais do que a struct exige pode dizer isso com `where`, ou ser escrita fora, com os seus próprios parâmetros. Foi o caso de `contains` no Capítulo 17.
+```c
+    pub bool contains(const ref Self queue, T value) where T: Eq {
+```
 
 ### Condições sobre valores
 
@@ -118,7 +120,7 @@ interface Sensor {
 
 ### Satisfazer uma interface
 
-Um tipo satisfaz uma interface quando declara isso, depois do nome, e traz dentro das chaves as funções pedidas:
+Um tipo satisfaz uma interface quando declara isso, depois do nome, e traz entre os seus métodos as funções pedidas:
 
 ```c
 struct Thermometer : Sensor {
@@ -135,9 +137,7 @@ struct Thermometer : Sensor {
 }
 ```
 
-A declaração e as funções ficam no mesmo lugar. Quem lê a struct vê o que ela promete ser e, logo abaixo dos campos, como cumpre a promessa. Dentro da struct, `Self` é a própria struct.
-
-Uma função escrita dentro da struct é uma função como as outras: pode ser chamada como `probe.read()` ou como `read(&probe)`. Só o lugar muda. Numa struct sem parâmetros, só as funções das interfaces declaradas vão ali dentro. As demais continuam fora, como em todos os capítulos até aqui. A struct genérica é a exceção que você já viu, porque nela escrever dentro evita repetir os parâmetros.
+A declaração e os métodos ficam no mesmo lugar. Quem lê a struct vê o que ela promete ser e, logo abaixo dos campos, como cumpre a promessa.
 
 `Thermometer` é um `Sensor`. Uma função genérica pode exigir a interface e usar o que ela promete:
 
@@ -278,11 +278,11 @@ struct Task : Ord {
 }
 ```
 
-Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `less(a, b)`.
+Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`.
 
-### Métodos para todos os tipos de uma interface
+### Funções para todos os tipos de uma interface
 
-Uma função genérica pode ser chamada com ponto, como qualquer outra. Escrita sobre uma interface, ela vira um método de todos os tipos que a satisfazem, inclusive os que ainda não existem:
+Uma função genérica escrita sobre uma interface serve a todos os tipos que a satisfazem, inclusive os que ainda não existem:
 
 ```c
 i32 hottest<S: Sensor>(ref S sensor, u32 samples) {
@@ -298,7 +298,7 @@ i32 hottest<S: Sensor>(ref S sensor, u32 samples) {
 ```
 
 ```c
-i32 peak = probe.hottest(10);
+i32 peak = hottest(&probe, 10);
 ```
 
 ### Uma implementação por tipo

@@ -17,29 +17,29 @@ pub struct Queue {
     u8[8] data;
     usize head;
     usize count;
-}
 
-pub void!Error push(ref Queue queue, u8 value) {
-    if (queue.count == 8) {
-        return Error.Full;
+    pub void!Error push(ref Self queue, u8 value) {
+        if (queue.count == 8) {
+            return Error.Full;
+        }
+        usize tail = (queue.head + queue.count) % 8;
+        queue.data[tail] = value;
+        queue.count += 1;
     }
-    usize tail = (queue.head + queue.count) % 8;
-    queue.data[tail] = value;
-    queue.count += 1;
-}
 
-pub u8? pop(ref Queue queue) {
-    if (queue.count == 0) {
-        return none;
+    pub u8? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        u8 value = queue.data[queue.head];
+        queue.head = (queue.head + 1) % 8;
+        queue.count -= 1;
+        return value;
     }
-    u8 value = queue.data[queue.head];
-    queue.head = (queue.head + 1) % 8;
-    queue.count -= 1;
-    return value;
 }
 ```
 
-A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila.
+A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila. Nos métodos, `Self` é o nome da própria struct, como no Capítulo 8.
 
 Leia o código procurando o que depende de os elementos serem bytes. São só três lugares: o tipo do array, o parâmetro `value` de `push` e o que `pop` devolve. Nenhuma conta, nenhuma comparação. A lógica da fila não quer saber o que está guardando.
 
@@ -57,30 +57,30 @@ pub struct Queue<T> {
 
 `T` é um **parâmetro de tipo**. A struct deixou de ser um tipo e passou a ser um molde: `Queue<u8>` é uma fila de bytes, `Queue<u32>` é uma fila de números, e cada uma é um tipo diferente.
 
-As funções ganham o mesmo parâmetro, declarado depois do nome:
+O parâmetro vale para tudo o que está entre as chaves da struct, e isso inclui os métodos. Troque `u8` por `T` neles também:
 
 ```c
-pub void!Error push<T>(ref Queue<T> queue, T value) {
-    if (queue.count == 8) {
-        return Error.Full;
+    pub void!Error push(ref Self queue, T value) {
+        if (queue.count == 8) {
+            return Error.Full;
+        }
+        usize tail = (queue.head + queue.count) % 8;
+        queue.data[tail] = value;
+        queue.count += 1;
     }
-    usize tail = (queue.head + queue.count) % 8;
-    queue.data[tail] = value;
-    queue.count += 1;
-}
 
-pub T? pop<T>(ref Queue<T> queue) {
-    if (queue.count == 0) {
-        return none;
+    pub T? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        T value = take(queue.data[queue.head]);
+        queue.head = (queue.head + 1) % 8;
+        queue.count -= 1;
+        return value;
     }
-    T value = take(queue.data[queue.head]);
-    queue.head = (queue.head + 1) % 8;
-    queue.count -= 1;
-    return value;
-}
 ```
 
-Leia a primeira linha de `push` assim: para qualquer tipo `T`, `push` recebe uma fila de `T` e um valor do tipo `T`. O corpo não mudou.
+Leia a primeira linha de `push` assim: para qualquer tipo `T`, `push` recebe uma fila de `T` e um valor do tipo `T`. O corpo não mudou. O `Self` passou a significar `Queue<T>`, sem que você precisasse escrever isso.
 
 Em `pop` mudou uma palavra. Com bytes, ler uma posição do array era copiar. Um `T` pode ser um tipo que não se copia, como um arquivo aberto, e por isso o valor é retirado com `take`, que entrega o valor e deixa a posição zerada. O Capítulo 18 explica.
 
@@ -98,7 +98,7 @@ pub struct Queue<T, usize N> {
 
 `Queue<u8, 4>` é uma fila de até 4 bytes, e `Queue<u8, 64>`, de até 64.
 
-As funções agora teriam que repetir os dois parâmetros, cada uma: `push<T, usize N>(ref Queue<T, N> queue, T value)`. Para uma struct genérica há uma forma melhor, que é escrever as funções dentro dela. Lá dentro, `T` e `N` já são conhecidos, e `Self` é a própria struct, com os parâmetros que ela tiver:
+Troque também o 8 por `N` dentro dos métodos. O módulo fica assim:
 
 ```c
 pub struct Queue<T, usize N> {
@@ -127,7 +127,7 @@ pub struct Queue<T, usize N> {
 }
 ```
 
-Dentro das funções, `N` é usado como uma constante. Os parâmetros são escritos uma vez, na primeira linha, e valem para tudo o que está entre as chaves. As funções continuam sendo chamadas como antes, com o ponto. É assim que a `List<T, N>` da biblioteca padrão é declarada.
+Dentro dos métodos, `N` é usado como uma constante. Os parâmetros são escritos uma vez, na primeira linha, e valem para tudo o que está entre as chaves: os campos, os métodos e o `Self`, que aqui é `Queue<T, N>`. É assim que a `List<T, N>` da biblioteca padrão é declarada.
 
 ## Usando a fila
 
@@ -135,7 +135,7 @@ Em `main.grz`:
 
 ```c
 import std.io;
-import queue.Queue;
+import queue: Queue;
 
 void main() {
     Queue<u8, 4> bytes = {};
@@ -166,7 +166,7 @@ Duas coisas merecem atenção.
 
 Os campos da fila são privados, e mesmo assim ela nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade.
 
-Em `bytes.push(next)` você não escreveu `push<u8, 4>`. O compilador deduz os parâmetros pelos argumentos: `bytes` é uma `Queue<u8, 4>`, e portanto `T` é `u8` e `N` é 4. A dedução também confere. Guardar outra coisa numa fila de bytes não compila:
+Em `bytes.push(next)` não há nada a dizer sobre tipos. `bytes` é uma `Queue<u8, 4>`, e portanto, dentro de `push`, `T` é `u8` e `N` é 4. E isso é conferido. Guardar outra coisa numa fila de bytes não compila:
 
 **Não compila**
 
@@ -197,7 +197,7 @@ struct Reading {
     try readings.push(first) else { return; }
 ```
 
-Acrescente, dentro da struct, uma função que diz quantos elementos há, já que o campo `count` é privado:
+Acrescente, dentro da struct, um método que diz quantos elementos há, já que o campo `count` é privado:
 
 ```c
     pub usize len(const ref Self queue) {
@@ -207,37 +207,37 @@ Acrescente, dentro da struct, uma função que diz quantos elementos há, já qu
 
 ## O que se pode fazer com um `T`
 
-Agora uma função que diz se um valor está na fila. Escreva esta fora da struct, depois dela:
+Agora um método que diz se um valor está na fila. Acrescente-o depois de `len`:
 
 **Não compila**
 
 ```c
-pub bool contains<T, usize N>(const ref Queue<T, N> queue, T value) {
-    for (i in 0..queue.count) {
-        usize at = (queue.head + i) % N;
-        if (queue.data[at] == value) {
-            return true;
+    pub bool contains(const ref Self queue, T value) {
+        for (i in 0..queue.count) {
+            usize at = (queue.head + i) % N;
+            if (queue.data[at] == value) {
+                return true;
+            }
         }
+        return false;
     }
-    return false;
-}
 ```
 
 ```console
 error[E0701]: `==` is used on a `T`, and not every type can be compared
- --> queue.grz:37:28
-  note: write `T: Eq` to accept only types that can be compared
+ --> queue.grz:36:32
+  note: add `where T: Eq` to accept only types that can be compared
 ```
 
-O compilador recusou a função antes de alguém chamá-la. `push` e `pop` só guardam e devolvem valores, e isso todo tipo permite. `contains` compara, e nem todo tipo tem comparação. Um arquivo aberto, por exemplo, não tem.
+O compilador recusou o método antes de alguém chamá-lo. `push` e `pop` só guardam e devolvem valores, e isso todo tipo permite. `contains` compara, e nem todo tipo tem comparação. Um arquivo aberto, por exemplo, não tem.
 
-Dentro de uma função genérica, só se pode fazer com um `T` o que a declaração promete. Para comparar, a declaração precisa exigir essa capacidade:
+Dentro de um molde, só se pode fazer com um `T` o que a declaração promete. Para comparar, o método precisa exigir essa capacidade, com `where`:
 
 ```c
-pub bool contains<T: Eq, usize N>(const ref Queue<T, N> queue, T value) {
+    pub bool contains(const ref Self queue, T value) where T: Eq {
 ```
 
-Foi por isso que `contains` ficou fora da struct. A fila serve para qualquer tipo, e só esta função pede mais do que isso. Escrita fora, ela declara os próprios parâmetros, com a exigência que só ela tem.
+A fila continua servindo para qualquer tipo. Só este método pede mais, e ele só existe nas filas cujo `T` pode ser comparado. Numa fila de arquivos abertos, `push` e `pop` funcionam, e chamar `contains` é um erro de compilação.
 
 `T: Eq` lê-se "qualquer tipo `T` que possa ser comparado com `==`". `Eq` é uma **interface**, o nome de uma capacidade que um tipo pode ter. Os números, `bool`, os textos e os enums a têm. Uma struct a tem quando todos os campos a têm, pela regra do Capítulo 8. Por isso a `Reading` serve, sem que você tenha escrito nada a mais.
 
@@ -279,16 +279,16 @@ pub struct Queue<T, usize N> {
     pub usize len(const ref Self queue) {
         return queue.count;
     }
-}
 
-pub bool contains<T: Eq, usize N>(const ref Queue<T, N> queue, T value) {
-    for (i in 0..queue.count) {
-        usize at = (queue.head + i) % N;
-        if (queue.data[at] == value) {
-            return true;
+    pub bool contains(const ref Self queue, T value) where T: Eq {
+        for (i in 0..queue.count) {
+            usize at = (queue.head + i) % N;
+            if (queue.data[at] == value) {
+                return true;
+            }
         }
+        return false;
     }
-    return false;
 }
 ```
 
@@ -296,7 +296,7 @@ E o `main.grz`:
 
 ```c
 import std.io;
-import queue.Queue;
+import queue: Queue;
 
 struct Reading {
     u16 sensor;
@@ -352,19 +352,19 @@ Não há ponteiro genérico nem conversão ao rodar, como numa fila de `void *` 
 - Escreva, dentro da struct, `pub bool is_full(const ref Self queue)`.
 - Escreva `pub T? peek(const ref Self queue) where T: Copy`, que devolve o primeiro elemento sem retirá-lo. Por que ela precisa de `Copy`?
 - Escreva `pub void clear(ref Self queue)`.
-- Tire o `: Eq` de `contains` e chame a função com uma fila de `Reading`. O erro aparece em `queue.grz` ou em `main.grz`?
+- Tire o `where T: Eq` de `contains` e chame o método com uma fila de `Reading`. O erro aparece em `queue.grz` ou em `main.grz`?
 - Declare uma `Queue<u8, 0>` e tente guardar um valor. O que acontece? O Capítulo 18 mostra como impedir isso na compilação.
 
 ## O que você fez
 
 Neste capítulo você:
 
-- transformou uma struct e as suas funções em moldes, com um parâmetro de tipo;
+- transformou uma struct e os seus métodos num molde, com um parâmetro de tipo;
 - acrescentou um parâmetro de valor, para a capacidade;
-- escreveu as funções dentro da struct genérica, sem repetir os parâmetros;
+- usou `T`, `N` e `Self` dentro dos métodos, sem declarar nada de novo;
 - usou o mesmo módulo com um tipo primitivo e com uma struct sua;
 - viu o compilador deduzir os parâmetros pelos argumentos;
 - viu o compilador recusar, na definição, uma operação que nem todo tipo permite;
-- exigiu uma capacidade do tipo com uma interface, `T: Eq`.
+- exigiu uma capacidade do tipo com uma interface, em `where T: Eq`.
 
 O Capítulo 18 explica os generics por inteiro: como declarar as suas próprias interfaces, como um tipo passa a satisfazer uma, e como dizer ao compilador de onde vem uma referência devolvida por uma função.

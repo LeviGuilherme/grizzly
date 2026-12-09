@@ -4364,7 +4364,7 @@ msgstr "Una estructura"
 msgid "Uma `struct` cria um tipo novo, formado por outros tipos. Cada parte tem um nome e se chama **campo**."
 msgstr "Un `struct` crea un nuevo tipo, compuesto por otros tipos. Cada parte tiene un nombre y se llama **campo**."
 
-#: src/ch07-ring-buffer.md src/ch08-structs.md
+#: src/ch07-ring-buffer.md
 msgid "\"{} de {}\""
 msgstr "\"{} de {}\""
 
@@ -4437,28 +4437,8 @@ msgid "No Capítulo 10 você vai conhecer um jeito melhor de devolver \"um valor
 msgstr "En el Capítulo 10 aprenderá una mejor manera de devolver \"un valor o nada\". Por ahora, `bool` con un parámetro `ref` funciona."
 
 #: src/ch07-ring-buffer.md
-msgid "Chamando com ponto"
-msgstr "Llamando con punto"
-
-#: src/ch07-ring-buffer.md
-msgid "As funções `push` e `pop` existem para trabalhar com uma `Ring`. Grizzly deixa você escrever isso de um jeito mais direto. Quando o primeiro parâmetro de uma função é uma struct, a chamada pode ser feita com ponto:"
-msgstr "Las funciones `push` y `pop` existen para trabajar con un `Ring`. Grizzly te permite escribir esto de una manera más directa. Cuando el primer parámetro de una función es una estructura, la llamada se puede realizar con punto:"
-
-#: src/ch07-ring-buffer.md
-msgid "`ring.push(value)` é exatamente o mesmo que `push(&ring, value)`. A variável antes do ponto vira o primeiro argumento, e o `&` dela fica por conta do ponto. Os outros argumentos continuam como eram, e é por isso que `&value` permanece em `ring.pop(&value)`."
-msgstr "`ring.push(value)` es exactamente igual que `push(&ring, value)`. La variable antes del punto se convierte en el primer argumento y su `&` se debe al punto. Los demás argumentos siguen como estaban, por lo que `&value` permanece en `ring.pop(&value)`."
-
-#: src/ch07-ring-buffer.md
-msgid "Uma função chamada assim se chama **método**. Não há nada de especial na declaração dela: é uma função comum, e as duas formas de chamar valem sempre."
-msgstr "Una función llamada de esta manera se llama **método**. No hay nada especial en su declaración: es una función común y ambas formas de llamarla siempre son válidas."
-
-#: src/ch07-ring-buffer.md
 msgid "Olhando sem alterar"
 msgstr "Mirando sin cambiar"
-
-#: src/ch07-ring-buffer.md
-msgid "Nem toda função que recebe a fila precisa mudá-la. Uma função que só mostra o conteúdo recebe a fila com `const ref`:"
-msgstr "No todas las funciones que reciben la cola necesitan cambiarla. Una función que solo muestra el contenido recibe la cola con `const ref`:"
 
 #: src/ch07-ring-buffer.md
 msgid "\"[\""
@@ -4473,10 +4453,6 @@ msgid "\" ] {} de {}\""
 msgstr "\" ] {} de {}\""
 
 #: src/ch07-ring-buffer.md
-msgid "A função percorre os valores do mais antigo ao mais novo, usando a mesma conta com `%` para dar a volta no array. Ela também pode ser chamada com ponto: `ring.show()`."
-msgstr "La función recorre los valores del más antiguo al más nuevo, utilizando el mismo recuento con `%` para recorrer la matriz. También se puede llamar con un punto: `ring.show()`."
-
-#: src/ch07-ring-buffer.md
 msgid "Agora dá para ver a fila dando a volta. Encha a fila, retire três valores e coloque três novos:"
 msgstr "Ahora puedes ver la línea que lo rodea. Llene la cola, elimine tres valores y agregue tres nuevos:"
 
@@ -4487,10 +4463,6 @@ msgstr "\"{} \""
 #: src/ch07-ring-buffer.md
 msgid "As duas primeiras linhas mostram a fila como quem a usa enxerga: os valores em ordem de chegada. A terceira mostra o array por dentro. Os valores 90, 100 e 110 foram parar nas três primeiras posições, que tinham ficado livres quando 10, 20 e 30 saíram. O campo `head` vale 3, e é a partir dali que a fila começa."
 msgstr "Las dos primeras líneas muestran la cola como la ve quien la usa: los valores en orden de llegada. El tercero muestra la matriz del interior. Los valores 90, 100 y 110 acabaron en las tres primeras posiciones, que quedaron libres cuando se marcharon 10, 20 y 30. El campo `head` vale 3 y ahí es donde comienza la cola."
-
-#: src/ch07-ring-buffer.md
-msgid "Quem usa `push`, `pop` e `show` não precisa saber nada disso. A struct e as suas funções escondem a volta."
-msgstr "Cualquiera que utilice `push`, `pop` y `show` no necesita saber nada de esto. La estructura y sus funciones ocultan el bucle."
 
 #: src/ch07-ring-buffer.md
 msgid "Quando a fila enche"
@@ -4529,18 +4501,6 @@ msgid "Mude o array para `u8[16]`. O que mais você precisou alterar no programa
 msgstr "Cambie la matriz a `u8[16]`. ¿Qué más necesitabas cambiar en el programa? ¿Por qué?"
 
 #: src/ch07-ring-buffer.md
-msgid "Escreva `bool peek(const ref Ring ring, ref u8 value)`, que entrega o valor mais antigo sem retirá-lo."
-msgstr "Escriba `bool peek(const ref Ring ring, ref u8 value)`, que devuelve el valor más antiguo sin eliminarlo."
-
-#: src/ch07-ring-buffer.md
-msgid "Escreva `void clear(ref Ring ring)`, que esvazia a fila. Ela precisa mexer no array?"
-msgstr "Escribe `void clear(ref Ring ring)`, lo que vacía la cola. ¿Necesita cambiar la matriz?"
-
-#: src/ch07-ring-buffer.md
-msgid "Troque `ref Ring ring` por `const ref Ring ring` na função `push` e leia o que o compilador diz."
-msgstr "Cambie `ref Ring ring` por `const ref Ring ring` en la función `push` y lea lo que dice el compilador."
-
-#: src/ch07-ring-buffer.md
 msgid "Mude a fila para que, quando cheia, um `push` descarte o valor mais antigo em vez de recusar o novo. É assim que se guardam \"as últimas oito leituras\"."
 msgstr "Cambie la cola para que cuando esté llena, un `push` descarte el valor más antiguo en lugar de rechazar el nuevo. Así se almacenan \"las últimas ocho lecturas\"."
 
@@ -4555,10 +4515,6 @@ msgstr "creó una variable de este tipo y llegó a los campos con puntos;"
 #: src/ch07-ring-buffer.md
 msgid "escreveu funções que alteram a struct, com `ref`, e uma que só a lê, com `const ref`;"
 msgstr "escribió funciones que alteran la estructura, con `ref`, y una que solo la lee, con `const ref`;"
-
-#: src/ch07-ring-buffer.md
-msgid "chamou essas funções com ponto, como métodos;"
-msgstr "llamó a estas funciones con punto, como métodos;"
 
 #: src/ch07-ring-buffer.md
 msgid "viu o compilador exigir que a resposta de uma função seja usada, ou dispensada com `_ =`."
@@ -4888,25 +4844,9 @@ msgstr "Se puede tomar prestado un campo solo, sin tomar prestada la estructura 
 msgid "A regra de que quem escreve fica sozinho continua valendo, e ela é respeitada: `t.hour` e `t.minute` são lugares diferentes. Já `swap(&t.hour, &t.hour)` não compila, com o erro `E0501` que você conhece."
 msgstr "La regla de que quien escribe está solo sigue vigente, y se respeta: `t.hour` y `t.minute` son ​​lugares diferentes. Ahora `swap(&t.hour, &t.hour)` no compila, con el error `E0501` que ya conoces."
 
-#: src/ch08-structs.md
+#: src/ch07-ring-buffer.md src/ch08-structs.md
 msgid "Métodos"
 msgstr "Métodos"
-
-#: src/ch08-structs.md
-msgid "Um **método** é uma função chamada com ponto. Não existe uma declaração especial para ele: toda função pode ser chamada assim, e o valor antes do ponto vira o primeiro argumento."
-msgstr "Un **método** es una función llamada con un punto. No existe una declaración especial para ello: cada función se puede llamar así y el valor antes del punto se convierte en el primer argumento."
-
-#: src/ch08-structs.md
-msgid "Cada chamada com ponto tem uma forma equivalente sem ponto:"
-msgstr "Cada llamada con punto tiene una forma equivalente sin punto:"
-
-#: src/ch08-structs.md
-msgid "Com ponto"
-msgstr "Con punto"
-
-#: src/ch08-structs.md
-msgid "Sem ponto"
-msgstr "No tiene sentido"
 
 #: src/ch08-structs.md
 msgid "Primeiro parâmetro"
@@ -4917,24 +4857,12 @@ msgid "`now.minutes()`"
 msgstr "`now.minutes()`"
 
 #: src/ch08-structs.md
-msgid "`minutes(now)`"
-msgstr "`minutes(now)`"
-
-#: src/ch08-structs.md
 msgid "`ring.show()`"
 msgstr "`ring.show()`"
 
 #: src/ch08-structs.md
-msgid "`show(ring)`"
-msgstr "`show(ring)`"
-
-#: src/ch08-structs.md
 msgid "`now.advance(25)`"
 msgstr "`now.advance(25)`"
-
-#: src/ch08-structs.md
-msgid "`advance(&now, 25)`"
-msgstr "`advance(&now, 25)`"
 
 #: src/ch08-structs.md
 msgid "`ref Time t`"
@@ -4943,30 +4871,6 @@ msgstr "`ref Time t`"
 #: src/ch08-structs.md
 msgid "Duas consequências da regra do `ref` continuam valendo com o ponto. Um método que altera não pode ser chamado numa constante: `NOON.advance(5)` é o erro `E0208`. E não pode ser chamado enquanto houver uma referência em uso para a mesma variável."
 msgstr "Dos consecuencias de la regla `ref` continúan aplicándose hasta este punto. Un método que modifica no se puede invocar en una constante: `NOON.advance(5)` es el error `E0208`. Y no se puede llamar mientras haya una referencia en uso a la misma variable."
-
-#: src/ch08-structs.md
-msgid "As duas formas são sempre válidas, e você escolhe a que lê melhor. O costume é usar o ponto quando a função existe para servir àquele tipo, como `ring.push(value)`, e a forma comum quando ela apenas recebe o tipo entre outros argumentos."
-msgstr "Ambas formas siempre son válidas y tú eliges la que mejor se lee. La costumbre es usar el punto cuando la función existe para servir ese tipo, como `ring.push(value)`, y la forma común cuando solo recibe el tipo entre otros argumentos."
-
-#: src/ch08-structs.md
-msgid "O mesmo nome para tipos diferentes"
-msgstr "Mismo nombre para diferentes tipos"
-
-#: src/ch08-structs.md
-msgid "No Capítulo 7 existia uma função `show` para a `Ring`. Um programa com filas e horários vai querer um `show` para cada um. Isso é permitido: duas funções podem ter o mesmo nome desde que o tipo do primeiro parâmetro seja diferente."
-msgstr "En el Capítulo 7 había una función `show` para `Ring`. Un programa con colas y horarios querrá un `show` para cada uno. Esto está permitido: dos funciones pueden tener el mismo nombre siempre que el tipo del primer parámetro sea diferente."
-
-#: src/ch08-structs.md
-msgid "O compilador escolhe pelo tipo do primeiro argumento: `ring.show()` chama a primeira, e `now.show()` chama a segunda. Só o primeiro parâmetro conta. Duas funções `show` que recebessem uma `Time` seriam um erro, mesmo com os outros parâmetros diferentes."
-msgstr "El compilador elige el tipo del primer argumento: `ring.show()` llama al primero y `now.show()` llama al segundo. Sólo cuenta el primer parámetro. Dos funciones `show` recibiendo una `Time` sería un error, incluso con los demás parámetros diferentes."
-
-#: src/ch08-structs.md
-msgid "Métodos em qualquer tipo"
-msgstr "Métodos de cualquier tipo."
-
-#: src/ch08-structs.md
-msgid "A chamada com ponto não é exclusiva das structs. Ela vale para qualquer tipo, inclusive os números e os textos. A função `count_words(str text)` do Capítulo 5 também pode ser chamada como `line.count_words()`."
-msgstr "La llamada de punto no es exclusiva de las estructuras. Se aplica a cualquier tipo, incluidos números y textos. La función `count_words(str text)` del Capítulo 5 también se puede llamar como `line.count_words()`."
 
 #: src/ch08-structs.md
 msgid "Respostas que não podem ser ignoradas"
@@ -5001,10 +4905,6 @@ msgid "No C gerado"
 msgstr "En el C generado"
 
 #: src/ch08-structs.md
-msgid "Uma struct de Grizzly vira uma struct de C com os mesmos campos, na mesma ordem. Os métodos viram funções comuns, e um parâmetro `ref` ou `const ref` vira um ponteiro:"
-msgstr "Una estructura Grizzly se convierte en una estructura C con los mismos campos, en el mismo orden. Los métodos se convierten en funciones comunes y un parámetro `ref` o `const ref` se convierte en un puntero:"
-
-#: src/ch08-structs.md
 msgid "Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de funções. Uma `Time` ocupa dois bytes, como ocuparia em C. A chamada com ponto é resolvida na compilação e não custa nada quando o programa roda."
 msgstr "No hay nada oculto dentro de la estructura: ni campos adicionales, ni tabla de funciones. Un `Time` ocupa dos bytes, como lo haría en C. La llamada con punto se resuelve en compilación y no cuesta nada cuando se ejecuta el programa."
 
@@ -5023,14 +4923,6 @@ msgstr "Se llega a un campo con punto. En una estructura `const`, ningún campo 
 #: src/ch08-structs.md
 msgid "Uma struct feita de dados simples é copiada. Uma struct que contém um recurso é movida."
 msgstr "Se copia una estructura hecha de datos simples. Se mueve una estructura que contiene un recurso."
-
-#: src/ch08-structs.md
-msgid "Um método é uma função chamada com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`."
-msgstr "Un método es una función llamada con un punto. El valor antes del punto es el primer argumento y el punto proporciona `&` cuando el parámetro es `ref`."
-
-#: src/ch08-structs.md
-msgid "Duas funções podem ter o mesmo nome quando o tipo do primeiro parâmetro é diferente."
-msgstr "Dos funciones pueden tener el mismo nombre cuando el tipo del primer parámetro es diferente."
 
 #: src/ch08-structs.md
 msgid "A resposta de uma função precisa ser usada, ou dispensada com `_ =`."
@@ -5441,10 +5333,6 @@ msgid "\"número inválido\""
 msgstr "\"número inválido\""
 
 #: src/ch10-enums.md
-msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, ela devolve as duas informações de uma vez:"
-msgstr "Funciona bajo cualquier condición, incluida la de un `while`. Esto es lo que le faltaba a la función `pop` del Capítulo 7, que devolvía un `bool` y entregaba el valor a través de un parámetro `ref`. Con un opcional, devuelve ambas informaciones a la vez:"
-
-#: src/ch10-enums.md
 msgid "E o laço que esvazia a fila fica assim:"
 msgstr "Y el bucle que vacía la cola se ve así:"
 
@@ -5591,10 +5479,6 @@ msgstr "No es necesario declarar nada en el tipo para que esto funcione. El comp
 #: src/ch08-structs.md
 msgid "Quando o texto precisa durar mais do que o lugar de onde veio, a saída é a do Capítulo 5: a struct passa a ser a dona de um lugar para ele. Ela ganha um array e um tamanho, e o texto é copiado para lá."
 msgstr "Cuando el texto necesita durar más que el lugar de donde proviene, la solución es la del Capítulo 5: la estructura se convierte en dueña de un lugar para él. Obtiene una matriz y un tamaño, y el texto se copia allí."
-
-#: src/ch08-structs.md
-msgid "Na terceira linha está a única coisa que o ponto faz além de mudar a ordem: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Esta é uma regra da linguagem, e vale guardá-la: o `&` marca os argumentos, e o valor antes do ponto pode ser alterado pelo método. Ele é o sujeito da operação, e é para ele que quem lê `now.advance(25)` já está olhando. Rust, Swift e C# fazem a mesma escolha. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`. Quem preferir a marca à vista escreve `advance(&now, 25)`."
-msgstr "En la tercera línea está lo único que hace el punto además de cambiar el orden: cuando el primer parámetro es `ref`, el punto da `&`. Esta es una regla del lenguaje y vale la pena tenerla en cuenta: `&` marca los argumentos y el método puede cambiar el valor antes del punto. Él es el sujeto de la operación, y es a él a quien ya mira quien lee `now.advance(25)`. Rust, Swift y C# toman la misma decisión. Los argumentos restantes siguen la regla habitual y toman sus propios `&`, como en `ring.pop(&value)`. Quien prefiere la marca a la vista escribe `advance(&now, 25)`."
 
 #: src/ch08-structs.md
 msgid "Structs podem conter outras structs e ser elementos de arrays. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem."
@@ -6397,24 +6281,12 @@ msgid "O primeiro módulo"
 msgstr "El primer módulo"
 
 #: src/ch13-modulos-pratica.md
-msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela lâmpada: crie `lamp.grz` ao lado de `main.grz` e mova para lá a struct `Lamp` e a função `show`."
-msgstr "Sabes por el Capítulo 2 que cada archivo `.grz` es un módulo. Crear un módulo es crear un archivo. Comience con la bombilla: cree `lamp.grz` junto a `main.grz` y mueva la estructura `Lamp` y la función `show` allí."
-
-#: src/ch13-modulos-pratica.md
 msgid "No começo de `main.grz`, importe o tipo:"
 msgstr "Al comienzo de `main.grz`, importe el tipo:"
 
 #: src/ch13-modulos-pratica.md
-msgid "O caminho de um `import` pode terminar num módulo, como `std.io`, ou num item de dentro de um módulo, como `lamp.Lamp`. Nos dois casos o que fica disponível é o último nome: `io` no primeiro, `Lamp` no segundo."
-msgstr "La ruta de un `import` puede terminar en un módulo, como `std.io`, o en un elemento dentro de un módulo, como `lamp.Lamp`. En ambos casos lo que está disponible es el apellido: `io` en el primero, `Lamp` en el segundo."
-
-#: src/ch13-modulos-pratica.md
 msgid "Rode o programa:"
 msgstr "Ejecute el programa:"
-
-#: src/ch13-modulos-pratica.md
-msgid "Esta é a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:"
-msgstr "Esta es la regla central de los módulos. Todo lo que declara un módulo es **privado**: sólo el módulo lo ve. Para ofrecer algo a otros, marca la declaración con `pub`, para público:"
 
 #: src/ch13-modulos-pratica.md
 msgid "O módulo dos comandos"
@@ -6437,20 +6309,8 @@ msgid "Um módulo que usa outro"
 msgstr "Un módulo que utiliza otro."
 
 #: src/ch13-modulos-pratica.md
-msgid "Falta a função `apply`, que altera a lâmpada conforme o comando. Ela pertence à lâmpada, e vai para `lamp.grz`. Só que ela precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:"
-msgstr "Falta la función `apply` que cambia la lámpara según el comando. Pertenece a la lámpara y va a `lamp.grz`. Pero necesita el tipo `Command`, que ahora se encuentra en otro módulo. Un módulo importa otro de la misma manera que lo hace `main`:"
-
-#: src/ch13-modulos-pratica.md
 msgid "Com isso a `main` ficou só com o que é dela, a conversa com a pessoa:"
 msgstr "Como resultado, `main` se quedó solo con lo que era suyo, la conversación con la persona:"
-
-#: src/ch13-modulos-pratica.md
-msgid "Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo inteiro, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import lamp.Lamp;` traz um item só, que passa a ser usado diretamente."
-msgstr "Aquí aparecen dos formas de utilizar un módulo. `import command;` muestra el módulo completo y sus elementos se acceden con el nombre del módulo al frente, como en `command.parse(line)`. `import lamp.Lamp;` trae un solo elemento, que se puede usar directamente."
-
-#: src/ch13-modulos-pratica.md
-msgid "Repare em `light.apply(cmd)`. A `main` não importou a função `apply`, e mesmo assim a chamada com ponto funciona. Um método é procurado no módulo em que o tipo foi declarado: como `light` é uma `Lamp`, e `Lamp` mora em `lamp`, o compilador acha `apply` lá. Quem importa um tipo recebe junto os métodos públicos dele."
-msgstr "Aviso `light.apply(cmd)`. `main` no importó la función `apply`, y aun así la llamada con punto funciona. Se busca un método en el módulo donde se declaró el tipo: como `light` es un `Lamp`, y `Lamp` vive en `lamp`, el compilador encuentra `apply` allí. Quien importa un tipo recibe sus métodos públicos junto con él."
 
 #: src/ch13-modulos-pratica.md
 msgid "Uma pasta dentro da pasta"
@@ -6491,14 +6351,6 @@ msgstr "Si conoce C, compárelo con lo que se necesitaría allí: un archivo de 
 #: src/ch13-modulos-pratica.md
 msgid "Erre o nome de um módulo, como em `import comand;`, e leia o que o compilador diz."
 msgstr "Obtenga un nombre de módulo incorrecto, como en `import comand;`, y lea lo que dice el compilador."
-
-#: src/ch13-modulos-pratica.md
-msgid "Tire o `pub` da função `show`. O programa ainda compila? Por quê?"
-msgstr "Elimine el `pub` de la función `show`. ¿El programa todavía se compila? ¿Por qué?"
-
-#: src/ch13-modulos-pratica.md
-msgid "Na `main`, troque `import lamp.Lamp;` por `import lamp;`. O que mais precisa mudar no arquivo?"
-msgstr "En `main`, reemplace `import lamp.Lamp;` con `import lamp;`. ¿Qué más hay que cambiar en el archivo?"
 
 #: src/ch13-modulos-pratica.md
 msgid "Peça o C gerado com `grizzly emit-c command-parser`. Como ficaram os nomes das funções de cada módulo?"
@@ -6617,14 +6469,6 @@ msgid "`text.word_end(line)`"
 msgstr "`text.word_end(line)`"
 
 #: src/ch14-modulos.md
-msgid "`import lamp.Lamp;`"
-msgstr "`import lamp.Lamp;`"
-
-#: src/ch14-modulos.md
-msgid "Um item do módulo"
-msgstr "Un elemento del módulo"
-
-#: src/ch14-modulos.md
 msgid "`Lamp`"
 msgstr "`Lamp`"
 
@@ -6639,10 +6483,6 @@ msgstr "El módulo, con otro nombre"
 #: src/ch14-modulos.md
 msgid "`words.word_end(line)`"
 msgstr "`words.word_end(line)`"
-
-#: src/ch14-modulos.md
-msgid "O que fica disponível é sempre o último nome do caminho, ou o nome dado depois de `as`."
-msgstr "Lo que siempre está disponible es el apellido de la ruta, o el nombre dado después de `as`."
 
 #: src/ch14-modulos.md
 msgid "A forma com `as` existe para resolver colisões. Dois módulos chamados `text`, em pastas diferentes, não podem ser importados com o mesmo nome:"
@@ -6885,10 +6725,6 @@ msgstr "Es otra razón más para mantener la interfaz pequeña. Lo que es privad
 #: src/ch14-modulos.md
 msgid "Um módulo é um arquivo. Um pacote é uma pasta de módulos, com um `main.grz` se for um programa ou um `lib.grz` se for uma biblioteca."
 msgstr "Un módulo es un archivo. Un paquete es una carpeta de módulos, con un `main.grz` si es un programa o un `lib.grz` si es una biblioteca."
-
-#: src/ch14-modulos.md
-msgid "`import` traz um módulo ou um item de um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`."
-msgstr "`import` muestra un módulo o un elemento de un módulo, utilizado por el último nombre de la ruta o por el nombre dado con `as`."
 
 #: src/ch14-modulos.md
 msgid "O caminho é procurado no próprio pacote, depois nas dependências, depois em `std`."
@@ -8010,10 +7846,6 @@ msgstr "`List` acepta cualquier tipo de elemento y lo usaste sin saber cómo es 
 msgid "Uma fila para qualquer tipo"
 msgstr "Una cola para cualquier tipo."
 
-#: src/ch14-modulos.md
-msgid "Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelas funções do módulo."
-msgstr "Dado que los campos no son visibles, los externos tampoco pueden valorarlos al crear un `Ring`: `{ .count = 99 }` se rechaza de la misma manera. Desde fuera, un `Ring` sólo nace con `{}`, el valor cero que tiene todo tipo. Depende del módulo hacer que el valor cero sea un estado válido, y para `Ring` es: una cola vacía. Por lo tanto, todo el `Ring` del programa es válido y solo cambia debido a las funciones del módulo."
-
 #: src/ch17-generic-queue.md
 msgid "A fila circular do Capítulo 7 guardava bytes, e exatamente oito. Um programa de verdade precisa de filas de leituras de sensor, de comandos, de mensagens, cada uma com o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares."
 msgstr "La cola circular del Capítulo 7 contenía bytes, y exactamente ocho. Un programa real necesita colas de lecturas de sensores, comandos y mensajes, cada uno con su propio tamaño. Copiar la estructura y las funciones para cada caso funciona y deja que el mismo defecto se solucione en cinco lugares."
@@ -8043,14 +7875,6 @@ msgid "`T` é um **parâmetro de tipo**. A struct deixou de ser um tipo e passou
 msgstr "`T` es un **parámetro de tipo**. La estructura dejó de ser un tipo y se convirtió en una plantilla: `Queue<u8>` es una fila de bytes, `Queue<u32>` es una fila de números y cada uno es de un tipo diferente."
 
 #: src/ch17-generic-queue.md
-msgid "As funções ganham o mesmo parâmetro, declarado depois do nome:"
-msgstr "Las funciones reciben el mismo parámetro, declarado después del nombre:"
-
-#: src/ch17-generic-queue.md
-msgid "Leia a primeira linha de `push` assim: para qualquer tipo `T`, `push` recebe uma fila de `T` e um valor do tipo `T`. O corpo não mudou."
-msgstr "Lea la primera línea de `push` así: para cualquier tipo `T`, `push` recibe una fila de `T` y un valor de tipo `T`. El cuerpo no ha cambiado."
-
-#: src/ch17-generic-queue.md
 msgid "A capacidade também"
 msgstr "La capacidad también"
 
@@ -8075,10 +7899,6 @@ msgid "Duas coisas merecem atenção."
 msgstr "Dos cosas merecen atención."
 
 #: src/ch17-generic-queue.md
-msgid "Em `bytes.push(next)` você não escreveu `push<u8, 4>`. O compilador deduz os parâmetros pelos argumentos: `bytes` é uma `Queue<u8, 4>`, e portanto `T` é `u8` e `N` é 4. A dedução também confere. Guardar outra coisa numa fila de bytes não compila:"
-msgstr "En `bytes.push(next)` no escribiste `push<u8, 4>`. El compilador deduce los parámetros mediante los argumentos: `bytes` es un `Queue<u8, 4>` y, por lo tanto, `T` es `u8` y `N` es 4. La deducción también verifica. Almacenar algo más en una cola de bytes no se compila:"
-
-#: src/ch17-generic-queue.md
 msgid "\"texto\""
 msgstr "\"texto\""
 
@@ -8093,14 +7913,6 @@ msgstr "El mismo módulo se utiliza para su propio tipo, sin cambiar una línea 
 #: src/ch17-generic-queue.md
 msgid "O que se pode fazer com um `T`"
 msgstr "¿Qué puedes hacer con un `T`"
-
-#: src/ch17-generic-queue.md
-msgid "O compilador recusou a função antes de alguém chamá-la. `push` e `pop` só guardam e devolvem valores, e isso todo tipo permite. `contains` compara, e nem todo tipo tem comparação. Um arquivo aberto, por exemplo, não tem."
-msgstr "El compilador rechazó la función antes de que alguien la llamara. `push` y `pop` solo almacenan y devuelven valores, y cada tipo lo permite. `contains` compara, y no todos los tipos tienen una comparación. Un archivo abierto, por ejemplo, no."
-
-#: src/ch17-generic-queue.md
-msgid "Dentro de uma função genérica, só se pode fazer com um `T` o que a declaração promete. Para comparar, a declaração precisa exigir essa capacidade:"
-msgstr "Dentro de una función genérica, sólo puedes hacer con un `T` lo que promete la declaración. Para comparar, la declaración debe requerir esta capacidad:"
 
 #: src/ch17-generic-queue.md
 msgid "`T: Eq` lê-se \"qualquer tipo `T` que possa ser comparado com `==`\". `Eq` é uma **interface**, o nome de uma capacidade que um tipo pode ter. Os números, `bool`, os textos e os enums a têm. Uma struct a tem quando todos os campos a têm, pela regra do Capítulo 8. Por isso a `Reading` serve, sem que você tenha escrito nada a mais."
@@ -8147,16 +7959,8 @@ msgid "Crie uma `Queue<str, 4>` e guarde nela três textos literais. Depois tent
 msgstr "Crea un `Queue<str, 4>` y almacena tres textos literales en él. Luego intente almacenar una línea leída `io.ask_str`, en un bucle. ¿Qué dice el compilador y por qué?"
 
 #: src/ch17-generic-queue.md
-msgid "Tire o `: Eq` de `contains` e chame a função com uma fila de `Reading`. O erro aparece em `queue.grz` ou em `main.grz`?"
-msgstr "Saque el `: Eq` de `contains` y llame a la función con una cola de `Reading`. ¿El error aparece en `queue.grz` o `main.grz`?"
-
-#: src/ch17-generic-queue.md
 msgid "Declare uma `Queue<u8, 0>` e tente guardar um valor. O que acontece? O Capítulo 18 mostra como impedir isso na compilação."
 msgstr "Declare un `Queue<u8, 0>` e intente almacenar un valor. ¿Lo que sucede? El Capítulo 18 muestra cómo evitar esto en la compilación."
-
-#: src/ch17-generic-queue.md
-msgid "transformou uma struct e as suas funções em moldes, com um parâmetro de tipo;"
-msgstr "transformó una estructura y sus funciones en plantillas, con un parámetro de tipo;"
 
 #: src/ch17-generic-queue.md
 msgid "acrescentou um parâmetro de valor, para a capacidade;"
@@ -8173,10 +7977,6 @@ msgstr "vi al compilador deducir parámetros de los argumentos;"
 #: src/ch17-generic-queue.md
 msgid "viu o compilador recusar, na definição, uma operação que nem todo tipo permite;"
 msgstr "vio al compilador rechazar, en la definición, una operación que no todos los tipos permiten;"
-
-#: src/ch17-generic-queue.md
-msgid "exigiu uma capacidade do tipo com uma interface, `T: Eq`."
-msgstr "requería una capacidad del tipo con una interfaz, `T: Eq`."
 
 #: src/ch17-generic-queue.md
 msgid "O Capítulo 18 explica os generics por inteiro: como declarar as suas próprias interfaces, como um tipo passa a satisfazer uma, e como dizer ao compilador de onde vem uma referência devolvida por uma função."
@@ -8427,18 +8227,6 @@ msgid "Ser copiado em vez de movido"
 msgstr "Ser copiado en lugar de movido"
 
 #: src/ch18-generics.md
-msgid "Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `less(a, b)`."
-msgstr "Ahora `first < second` compila para dos tareas y se puede ordenar una lista de tareas. No existe una sintaxis especial para definir un operador: `a < b` es una llamada a `less(a, b)`."
-
-#: src/ch18-generics.md
-msgid "Métodos para todos os tipos de uma interface"
-msgstr "Métodos para todo tipo de interfaz."
-
-#: src/ch18-generics.md
-msgid "Uma função genérica pode ser chamada com ponto, como qualquer outra. Escrita sobre uma interface, ela vira um método de todos os tipos que a satisfazem, inclusive os que ainda não existem:"
-msgstr "Una función genérica se puede llamar con un punto, como cualquier otra. Escrito en una interfaz, se convierte en un método de todos los tipos que lo satisfacen, incluidos los que aún no existen:"
-
-#: src/ch18-generics.md
 msgid "Um alocador qualquer"
 msgstr "Cualquier asignador"
 
@@ -8677,14 +8465,6 @@ msgstr "Los tipos primitivos satisfacen aquellos que tienen sentido para ellos. 
 #: src/ch18-generics.md
 msgid "As outras você declara e escreve, e com isso os operadores passam a valer para o seu tipo:"
 msgstr "Los demás los declaras y escribes, y con eso los operadores se vuelven válidos para tu tipo:"
-
-#: src/ch18-generics.md
-msgid "Um tipo satisfaz uma interface quando declara isso, depois do nome, e traz dentro das chaves as funções pedidas:"
-msgstr "Un tipo satisface una interfaz cuando declara esto, después del nombre, y trae las funciones solicitadas entre llaves:"
-
-#: src/ch18-generics.md
-msgid "A declaração e as funções ficam no mesmo lugar. Quem lê a struct vê o que ela promete ser e, logo abaixo dos campos, como cumpre a promessa. Dentro da struct, `Self` é a própria struct."
-msgstr "La declaración y las funciones están en el mismo lugar. Quien lee la estructura ve lo que promete ser y, justo debajo de los campos, cómo cumple la promesa. Dentro de la estructura, `Self` es la estructura misma."
 
 #: src/ch18-generics.md
 msgid "`Thermometer` é um `Sensor`. Uma função genérica pode exigir a interface e usar o que ela promete:"
@@ -9319,14 +9099,6 @@ msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com
 msgstr "Se encuentran en la carpeta `tests`, en la raíz del paquete, que `grizzly new` ya crea con una primera prueba. Cada archivo tiene un módulo separado, que importa el paquete como lo haría cualquier usuario y solo ve lo que es `pub`:"
 
 #: src/ch15-inventory.md
-msgid "O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `lamp.Lamp`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:"
-msgstr "El `import` trae el tipo `List` por nombre, en la forma que usó en el Capítulo 13 con `lamp.Lamp`. Entre `<` y `>` están el tipo de elementos y la capacidad: esta lista almacena hasta 32 valores de tipo `Item`. Se declara y se restablece como una matriz y se usa casi como:"
-
-#: src/ch15-inventory.md
-msgid "Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`, e por isso o módulo `list` também foi importado:"
-msgstr "Un campo proporciona un lugar para texto de cualquier tamaño y para una lista que crece mientras haya espacio. La función que crea esta lista es `list.new`, por lo que también se importó el módulo `list`:"
-
-#: src/ch15-inventory.md
 msgid "Escreva uma função que devolve uma `List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?"
 msgstr "Escribe una función que devuelva un `List<u32, 8>` con los primeros ocho números pares. ¿Por qué se compila y `make` no?"
 
@@ -9337,10 +9109,6 @@ msgstr "`List<u32, 32> xs = {};`"
 #: src/ch16-colecoes.md
 msgid "`List<u32> xs = list.new(arena);`"
 msgstr "`List<u32> xs = list.new(arena);`"
-
-#: src/ch16-colecoes.md
-msgid "Os exemplos importam cada tipo pelo nome, como em `import std.list.List;`, e escrevem só `List`. O módulo, `list`, aparece quando se usa uma função dele, como `list.new`, ou um erro, como `list.Error`."
-msgstr "Los ejemplos importan cada tipo por nombre, como en `import std.list.List;`, y simplemente escriben `List`. El módulo, `list`, aparece cuando se usa una función del mismo, como `list.new`, o un error, como `list.Error`."
 
 #: src/ch16-colecoes.md
 msgid "`List<T>`"
@@ -9355,26 +9123,6 @@ msgid "`Queue<u8, 4>` é uma fila de até 4 bytes, e `Queue<u8, 64>`, de até 64
 msgstr "`Queue<u8, 4>` es una cola de hasta 4 bytes y `Queue<u8, 64>` de hasta 64."
 
 #: src/ch17-generic-queue.md
-msgid "As funções agora teriam que repetir os dois parâmetros, cada uma: `push<T, usize N>(ref Queue<T, N> queue, T value)`. Para uma struct genérica há uma forma melhor, que é escrever as funções dentro dela. Lá dentro, `T` e `N` já são conhecidos, e `Self` é a própria struct, com os parâmetros que ela tiver:"
-msgstr "Las funciones ahora tendrían que repetir ambos parámetros cada uno: `push<T, usize N>(ref Queue<T, N> queue, T value)`. Para una estructura genérica hay una mejor manera, que es escribir las funciones dentro de ella. Dentro, `T` y `N` ya son conocidos, y `Self` es la estructura en sí, con los parámetros que tiene:"
-
-#: src/ch17-generic-queue.md
-msgid "Dentro das funções, `N` é usado como uma constante. Os parâmetros são escritos uma vez, na primeira linha, e valem para tudo o que está entre as chaves. As funções continuam sendo chamadas como antes, com o ponto. É assim que a `List<T, N>` da biblioteca padrão é declarada."
-msgstr "Dentro de las funciones, `N` se utiliza como constante. Los parámetros se escriben una vez, en la primera línea, y son válidos para todo lo que esté entre llaves. Las funciones se siguen llamando como antes, con el punto. Así se declara el `List<T, N>` de la biblioteca estándar."
-
-#: src/ch17-generic-queue.md
-msgid "Acrescente, dentro da struct, uma função que diz quantos elementos há, já que o campo `count` é privado:"
-msgstr "Agrega, dentro de la estructura, una función que te diga cuántos elementos hay, ya que el campo `count` es privado:"
-
-#: src/ch17-generic-queue.md
-msgid "Agora uma função que diz se um valor está na fila. Escreva esta fora da struct, depois dela:"
-msgstr "Ahora una función que te dice si un valor está en la cola. Escribe esto fuera de la estructura, después:"
-
-#: src/ch17-generic-queue.md
-msgid "Foi por isso que `contains` ficou fora da struct. A fila serve para qualquer tipo, e só esta função pede mais do que isso. Escrita fora, ela declara os próprios parâmetros, com a exigência que só ela tem."
-msgstr "Es por eso que `contains` quedó fuera de la estructura. La cola se puede utilizar para cualquier tipo y sólo esta función requiere más que eso. Por escrito, ella declara sus propios parámetros, con los requisitos que sólo ella tiene."
-
-#: src/ch17-generic-queue.md
 msgid "Escreva, dentro da struct, `pub bool is_full(const ref Self queue)`."
 msgstr "Escribe, dentro de la estructura, `pub bool is_full(const ref Self queue)`."
 
@@ -9386,33 +9134,9 @@ msgstr "Escriba `pub T? peek(const ref Self queue) where T: Copy`, que devuelve 
 msgid "Escreva `pub void clear(ref Self queue)`."
 msgstr "Escribe `pub void clear(ref Self queue)`."
 
-#: src/ch17-generic-queue.md
-msgid "escreveu as funções dentro da struct genérica, sem repetir os parâmetros;"
-msgstr "escribió las funciones dentro de la estructura genérica, sin repetir los parámetros;"
-
-#: src/ch18-generics.md
-msgid "Funções dentro de uma struct genérica"
-msgstr "Funciones dentro de una estructura genérica"
-
-#: src/ch18-generics.md
-msgid "As funções de uma struct genérica podem ser escritas dentro dela. Ali, os parâmetros da struct já são conhecidos, e `Self` é a struct com os parâmetros que tiver:"
-msgstr "Las funciones de una estructura genérica se pueden escribir dentro de ella. Ahí ya se conocen los parámetros de la struct, y `Self` es la struct con los parámetros que tiene:"
-
-#: src/ch18-generics.md
-msgid "Fora da struct, a mesma função teria que declarar tudo de novo: `Pair<T> swapped<T>(Pair<T> pair)`. Numa struct com dois ou três parâmetros, e dez funções, a diferença é grande. As duas formas produzem a mesma função, chamada do mesmo jeito."
-msgstr "Fuera de la estructura, la misma función tendría que declarar todo nuevamente: `Pair<T> swapped<T>(Pair<T> pair)`. En una estructura con dos o tres parámetros y diez funciones, la diferencia es grande. Ambas formas producen la misma función, llamada de la misma manera."
-
-#: src/ch18-generics.md
-msgid "Uma função que exige do tipo mais do que a struct exige pode dizer isso com `where`, ou ser escrita fora, com os seus próprios parâmetros. Foi o caso de `contains` no Capítulo 17."
-msgstr "Una función que requiere más tipo del que requiere la estructura puede decirlo con `where`, o escribirse fuera, con sus propios parámetros. Este fue el caso de `contains` en el Capítulo 17."
-
 #: src/ch18-generics.md
 msgid "`take` retira o valor de um lugar e deixa ali o valor zerado do tipo. O dono passa a ser quem recebeu, e a posição do array continua válida. Para os tipos simples, é uma cópia e uma escrita de zeros. `take` faz parte da linguagem, como `wrap` e `checked`, e serve fora dos moldes também. O Capítulo 24 mostra o que é o valor zerado de um recurso."
 msgstr "`take` elimina el valor de un lugar y deja allí el valor cero del tipo. El propietario se convierte en la persona que lo recibió y la posición de la matriz sigue siendo válida. Para tipos simples, es una copia y escritura de ceros. `take` es parte del lenguaje, como `wrap` y `checked`, y también sirve fuera del molde. El capítulo 24 muestra cuál es el valor cero de un recurso."
-
-#: src/ch18-generics.md
-msgid "Uma função escrita dentro da struct é uma função como as outras: pode ser chamada como `probe.read()` ou como `read(&probe)`. Só o lugar muda. Numa struct sem parâmetros, só as funções das interfaces declaradas vão ali dentro. As demais continuam fora, como em todos os capítulos até aqui. A struct genérica é a exceção que você já viu, porque nela escrever dentro evita repetir os parâmetros."
-msgstr "Una función escrita dentro de una estructura es una función como las demás: se puede llamar como `probe.read()` o como `read(&probe)`. Sólo cambia el lugar. En una estructura sin parámetros, solo entran las funciones de las interfaces declaradas. El resto queda fuera, como en todos los capítulos hasta el momento. La estructura genérica es la excepción que has visto, porque escribir dentro evita repetir los parámetros."
 
 #: src/ch20-testes.md
 msgid "`trap: bounds at queue.grz:23`"
@@ -9430,25 +9154,9 @@ msgstr "El controlador es la función `on_trap` del módulo principal. El nombre
 msgid "Um `try` vale para a expressão inteira que vem depois dele. Em `try fs.open(path).read_line(&buffer)`, há duas chamadas que podem falhar, e um `try` só: a que falhar primeiro faz a função retornar com o erro."
 msgstr "Un `try` es válido para toda la expresión que le sigue. En `try fs.open(path).read_line(&buffer)`, hay dos llamadas que pueden fallar, y solo una `try`: la que falla primero hace que la función regrese con el error."
 
-#: src/ch13-modulos-pratica.md
-msgid "Agora compila. Repare que os campos também foram marcados. O `pub` na struct torna o tipo visível, e o `pub` em cada campo torna o campo visível. A `main` escreve `{ .level = 100 }`, e para isso precisa enxergar `level`."
-msgstr "Ahora compila. Tenga en cuenta que los campos también han sido marcados. El `pub` en la estructura hace visible el tipo y el `pub` en cada campo hace visible el campo. `main` escribe `{ .level = 100 }`, y para hacerlo necesita ver `level`."
-
-#: src/ch14-modulos.md
-msgid "Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, campos de struct, enums e constantes:"
-msgstr "Todo lo que declara un módulo es privado a menos que esté marcado con `pub`. La marca se aplica a funciones, estructuras, campos de estructura, enumeraciones y constantes:"
-
 #: src/ch14-modulos.md
 msgid "A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, você marca os campos, e qualquer módulo os lê e altera."
 msgstr "La regla para los campos es la misma que para todo lo demás: un campo sin `pub` es privado, visible sólo para el módulo de estructura. Para un tipo que es solo una agrupación de datos, como `Time` o `Lamp`, usted marca los campos y cualquier módulo los lee y cambia."
-
-#: src/ch14-modulos.md
-msgid "Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. As funções `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria."
-msgstr "Para otros tipos, dejar los campos privados es lo que los mantiene correctos. Piense en `Ring` del Capítulo 7. Sólo funciona si `count` nunca excede 8 y si `head` siempre está dentro de la matriz. Las funciones `push` y `pop` lo garantizan. Si los campos fueran públicos, cualquier módulo podría escribir `ring.count = 99;` y la garantía desaparecería."
-
-#: src/ch14-modulos.md
-msgid "O tipo é público, e os campos não. De fora, uma `Ring` pode ser guardada, passada adiante e usada pelas funções públicas. Só não pode ser aberta:"
-msgstr "El tipo es público y los campos no. Desde el exterior, un `Ring` puede ser guardado, transmitido y utilizado por funciones públicas. Simplemente no se puede abrir:"
 
 #: src/ch14-modulos.md
 msgid "A escolha é feita campo a campo. Uma struct pode expor alguns campos e guardar outros."
@@ -9465,10 +9173,6 @@ msgstr "Un campo de estructura también es privado sin `pub`. Una estructura pú
 #: src/ch17-generic-queue.md
 msgid "Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
 msgstr "Crea la carpeta `generic-queue`, con un `main.grz` vacío por ahora y un módulo `queue.grz`. Comience con la cola del Capítulo 7, con tres mejoras que enseñaron los siguientes capítulos: `push` devuelve un error, `pop` devuelve un opcional y los campos de estructura son privados, de modo que solo el módulo puede cambiarlos."
-
-#: src/ch17-generic-queue.md
-msgid "A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila."
-msgstr "La estructura tiene `pub`, y los campos no, como vio en el Capítulo 14. El nombre `Queue` es visible para otros módulos y los campos están ocultos: desde afuera, nadie lee ni cambia `data`, `head` o `count`, y la cola solo cambia para `push` y `pop`. Es lo que impide que otro módulo escriba `queue.count = 99` y rompa la cola."
 
 #: src/ch17-generic-queue.md
 msgid "Os campos da fila são privados, e mesmo assim ela nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade."
@@ -9493,3 +9197,319 @@ msgstr "Una lista de `ByPriority` está ordenada por prioridad y el nombre del t
 #: src/ch18-generics.md
 msgid "Um tipo cumpre cada interface de um jeito só. Uma segunda ordem ou comparação ganha um tipo próprio, que embrulha o primeiro."
 msgstr "Un tipo cumple con cada interfaz de una manera única. Un segundo orden o comparación adquiere su propio tipo, que concluye el primero."
+
+#: src/ch07-ring-buffer.md
+msgid "As funções `push` e `pop` existem para trabalhar com uma `Ring`. Em Grizzly, o lugar de uma função assim é dentro da struct, depois dos campos. Mova as duas para lá:"
+msgstr "Las funciones `push` y `pop` existen para trabajar con un `Ring`. En Grizzly, el lugar de una función como esta está dentro de la estructura, después de los campos. Muévelos a ambos allí:"
+
+#: src/ch07-ring-buffer.md
+msgid "O corpo das funções não mudou, só o lugar. Uma função escrita dentro da struct se chama **método**, e é chamada com um ponto depois do valor:"
+msgstr "El cuerpo de funciones no ha cambiado, sólo la ubicación. Una función escrita dentro de la estructura se llama **método** y se llama con un punto después del valor:"
+
+#: src/ch07-ring-buffer.md
+msgid "Em `ring.push(value)`, a variável antes do ponto vira o primeiro argumento, e o `&` dela fica por conta do ponto. Os outros argumentos continuam como eram, e é por isso que `&value` permanece em `ring.pop(&value)`."
+msgstr "En `ring.push(value)`, la variable antes del punto se convierte en el primer argumento y su `&` se debe al punto. Los demás argumentos quedan como estaban, por lo que `&value` permanece en `ring.pop(&value)`."
+
+#: src/ch07-ring-buffer.md
+msgid "A struct agora diz num lugar só o que a fila guarda e o que se pode fazer com ela. A forma anterior, `push(&ring, value)`, deixa de valer: um método é sempre chamado com ponto."
+msgstr "La estructura ahora dice en un solo lugar qué contiene la cola y qué se puede hacer con ella. La forma anterior, `push(&ring, value)`, ya no es válida: un método siempre se llama con un punto."
+
+#: src/ch07-ring-buffer.md
+msgid "Nem todo método precisa mudar a fila. Um método que só mostra o conteúdo a recebe com `const ref`. Acrescente este dentro da struct:"
+msgstr "No todos los métodos necesitan cambiar la cola. Un método que solo muestra el contenido lo recibe con `const ref`. Agregue esto dentro de la estructura:"
+
+#: src/ch07-ring-buffer.md
+msgid "O método percorre os valores do mais antigo ao mais novo, usando a mesma conta com `%` para dar a volta no array. A chamada é `ring.show()`."
+msgstr "El método recorre los valores del más antiguo al más nuevo, utilizando la misma cuenta con `%` para recorrer la matriz. La llamada es `ring.show()`."
+
+#: src/ch07-ring-buffer.md
+msgid "Quem usa `push`, `pop` e `show` não precisa saber nada disso. A struct e os seus métodos escondem a volta."
+msgstr "Cualquiera que utilice `push`, `pop` y `show` no necesita saber nada de esto. La estructura y sus métodos ocultan el bucle."
+
+#: src/ch07-ring-buffer.md
+msgid "Escreva o método `bool peek(const ref Ring ring, ref u8 value)`, que entrega o valor mais antigo sem retirá-lo."
+msgstr "Escribe el método `bool peek(const ref Ring ring, ref u8 value)`, que devuelve el valor más antiguo sin eliminarlo."
+
+#: src/ch07-ring-buffer.md
+msgid "Escreva o método `void clear(ref Ring ring)`, que esvazia a fila. Ele precisa mexer no array?"
+msgstr "Escribe el método `void clear(ref Ring ring)`, que vacía la cola. ¿Necesita cambiar la matriz?"
+
+#: src/ch07-ring-buffer.md
+msgid "Troque `ref Ring ring` por `const ref Ring ring` no método `push` e leia o que o compilador diz."
+msgstr "Cambie `ref Ring ring` por `const ref Ring ring` en el método `push` y lea lo que dice el compilador."
+
+#: src/ch07-ring-buffer.md
+msgid "moveu essas funções para dentro da struct e as chamou com ponto, como métodos;"
+msgstr "movió estas funciones a la estructura y las llamó con un punto, como métodos;"
+
+#: src/ch08-structs.md
+msgid "Um **método** é uma função escrita dentro da struct, que recebe a própria struct como primeiro parâmetro. Ele é chamado com ponto, e o valor antes do ponto vira o primeiro argumento."
+msgstr "Un **método** es una función escrita dentro de la estructura, que recibe la propia estructura como primer parámetro. Se llama con un punto y el valor antes del punto se convierte en el primer argumento."
+
+#: src/ch08-structs.md
+msgid "O primeiro parâmetro diz como o método recebe o valor, pelas mesmas três formas das funções:"
+msgstr "El primer parámetro indica cómo el método recibe el valor, de las mismas tres formas que las funciones:"
+
+#: src/ch08-structs.md
+msgid "Chamada"
+msgstr "Llamar"
+
+#: src/ch08-structs.md
+msgid "O que o método recebe"
+msgstr "Lo que recibe el método"
+
+#: src/ch08-structs.md
+msgid "Uma cópia"
+msgstr "Una copia"
+
+#: src/ch08-structs.md
+msgid "O valor, só para leitura"
+msgstr "El valor, solo lectura"
+
+#: src/ch08-structs.md
+msgid "O valor, para alterar"
+msgstr "El valor, para cambiar."
+
+#: src/ch08-structs.md
+msgid "Na terceira linha está a única coisa que o ponto faz além de entregar o valor: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Esta é uma regra da linguagem, e vale guardá-la: o `&` marca os argumentos, e o valor antes do ponto pode ser alterado pelo método. Ele é o sujeito da operação, e é para ele que quem lê `now.advance(25)` já está olhando. Rust, Swift e C# fazem a mesma escolha. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`."
+msgstr "En la tercera línea está lo único que hace el punto además de entregar el valor: cuando el primer parámetro es `ref`, el punto proporciona `&`. Esta es una regla del lenguaje y vale la pena tenerla en cuenta: `&` marca los argumentos y el método puede cambiar el valor antes del punto. Él es el sujeto de la operación, y es a él a quien ya mira quien lee `now.advance(25)`. Rust, Swift y C# toman la misma decisión. Los argumentos restantes siguen la regla habitual y toman sus propios `&`, como en `ring.pop(&value)`."
+
+#: src/ch08-structs.md
+msgid "Método ou função"
+msgstr "Método o función"
+
+#: src/ch08-structs.md
+msgid "A regra para escolher é uma só. Uma função que existe para servir a um tipo é um método, e vai dentro da struct. Uma função que não pertence a nenhum tipo, como `make_time` ou `swap`, fica solta no módulo e é chamada pelo nome: `make_time(750)`."
+msgstr "Sólo hay una regla para elegir. Una función que existe para servir a un tipo es un método y va dentro de la estructura. Una función que no pertenece a ningún tipo, como `make_time` o `swap`, se deja en el módulo y se llama por su nombre: `make_time(750)`."
+
+#: src/ch08-structs.md
+msgid "As duas chamadas não se misturam. Só um método é chamado com ponto, e um método só é chamado com ponto. Por isso, quem lê `now.advance(25)` sabe onde está a função: na declaração de `Time`."
+msgstr "Las dos convocatorias no se mezclan. Solo se llama a un método con un punto y solo se llama a un método con un punto. Por tanto, quien lea `now.advance(25)` sabe dónde está la función: en la declaración de `Time`."
+
+#: src/ch08-structs.md
+msgid "`Self`"
+msgstr "`Self`"
+
+#: src/ch08-structs.md
+msgid "Dentro de uma struct, `Self` é outro nome para o tipo dela. Em `Time`, `void advance(ref Self t, u32 amount)` é o mesmo que `void advance(ref Time t, u32 amount)`. As duas escritas valem. `Self` poupa repetição quando o nome do tipo é longo, e você vai vê-lo bastante a partir do Capítulo 17."
+msgstr "Dentro de una estructura, `Self` es otro nombre para su tipo. En `Time`, `void advance(ref Self t, u32 amount)` es lo mismo que `void advance(ref Time t, u32 amount)`. Ambos escritos son válidos. `Self` ahorra repeticiones cuando el nombre del tipo es largo, y lo verás mucho a partir del Capítulo 17."
+
+#: src/ch08-structs.md
+msgid "O mesmo nome em tipos diferentes"
+msgstr "Mismo nombre en diferentes tipos"
+
+#: src/ch08-structs.md
+msgid "Cada struct tem os seus métodos. A `Ring` do Capítulo 7 tem um `show`, e `Time` pode ter outro:"
+msgstr "Cada estructura tiene sus métodos. El `Ring` del Capítulo 7 tiene un `show`, y el `Time` puede tener otro:"
+
+#: src/ch08-structs.md
+msgid "`ring.show()` chama o método da `Ring`, e `now.show()`, o de `Time`. Os nomes não colidem, porque cada um mora dentro do seu tipo. Já duas funções soltas com o mesmo nome, no mesmo módulo, são um erro."
+msgstr "`ring.show()` llama al método de `Ring`, y `now.show()`, al de `Time`. Los nombres no chocan, porque cada uno vive dentro de su propio tipo. Dos funciones sueltas con el mismo nombre, en el mismo módulo, son un error."
+
+#: src/ch08-structs.md
+msgid "Tipos que não são seus"
+msgstr "Tipos que no son el tuyo"
+
+#: src/ch08-structs.md
+msgid "Os números, os textos e os tipos de outros módulos não foram declarados por você, e não há onde escrever um método para eles. Para esses, escreva uma função comum: a `count_words(str text)` do Capítulo 5 é chamada como `count_words(line)`."
+msgstr "Los números, textos y tipos de otros módulos no fueron declarados por usted y no hay lugar para escribir un método para ellos. Para estos, escriba una función común: el `count_words(str text)` del Capítulo 5 se llama `count_words(line)`."
+
+#: src/ch08-structs.md
+msgid "Uma struct de Grizzly vira uma struct de C com os mesmos campos, na mesma ordem. Os métodos viram funções comuns, com o nome do tipo na frente, e um parâmetro `ref` ou `const ref` vira um ponteiro:"
+msgstr "Una estructura Grizzly se convierte en una estructura C con los mismos campos, en el mismo orden. Los métodos se convierten en funciones comunes, con el nombre del tipo al frente y un parámetro `ref` o `const ref` se convierte en un puntero:"
+
+#: src/ch08-structs.md
+msgid "Um método é uma função escrita dentro da struct, e só ele é chamado com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`."
+msgstr "Un método es una función escrita dentro de la estructura y solo se llama con un punto. El valor antes del punto es el primer argumento y el punto proporciona `&` cuando el parámetro es `ref`."
+
+#: src/ch08-structs.md
+msgid "Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Uma função solta é chamada pelo nome."
+msgstr "Cada estructura tiene sus métodos y dos tipos pueden tener métodos con el mismo nombre. Una función flexible se llama por su nombre."
+
+#: src/ch10-enums.md
+msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, o método devolve as duas informações de uma vez:"
+msgstr "Funciona bajo cualquier condición, incluida la de un `while`. Esto es lo que le faltaba a la función `pop` del Capítulo 7, que devolvía un `bool` y entregaba el valor a través de un parámetro `ref`. Con un opcional, el método devuelve ambas informaciones a la vez:"
+
+#: src/ch13-modulos-pratica.md
+msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela lâmpada: crie `lamp.grz` ao lado de `main.grz` e mova para lá a struct `Lamp`, com os métodos `show` e `apply`."
+msgstr "Sabes por el Capítulo 2 que cada archivo `.grz` es un módulo. Crear un módulo es crear un archivo. Comience con la lámpara: cree `lamp.grz` al lado de `main.grz` y mueva la estructura `Lamp` allí, con los métodos `show` y `apply`."
+
+#: src/ch13-modulos-pratica.md
+msgid "Um `import` traz um módulo, como `std.io`. Depois de dois pontos vêm os itens do módulo que você quer usar direto pelo nome, sem o módulo na frente. Aqui é o tipo `Lamp`."
+msgstr "Un `import` trae un módulo, como `std.io`. Después de los dos puntos vienen los elementos del módulo que desea usar directamente por nombre, sin el módulo al frente. Este es el tipo `Lamp`."
+
+#: src/ch13-modulos-pratica.md
+msgid "São dois erros. O segundo aparece porque o tipo `Command` ficou na `main`, e será resolvido daqui a pouco, quando os comandos ganharem o seu módulo. O primeiro mostra a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:"
+msgstr "Hay dos errores. El segundo aparece porque el tipo `Command` quedó en `main`, y se solucionará en breve, cuando los comandos ganen su módulo. El primero muestra la regla central de los módulos. Todo lo que declara un módulo es **privado**: sólo el módulo lo ve. Para ofrecer algo a otros, se marca la declaración con `pub`, para público:"
+
+#: src/ch13-modulos-pratica.md
+msgid "O primeiro erro some. Repare que cada campo e cada método também foi marcado. O `pub` na struct torna o tipo visível, e o `pub` de dentro torna visível cada parte dele. A `main` escreve `{ .level = 100 }`, e para isso precisa enxergar `level`."
+msgstr "El primer error desaparece. Observe que cada campo y cada método también han sido marcados. El `pub` en la estructura hace visible el tipo y el `pub` en el interior hace visible cada parte. `main` escribe `{ .level = 100 }`, y para hacerlo necesita ver `level`."
+
+#: src/ch13-modulos-pratica.md
+msgid "Falta o erro que ficou em `lamp.grz`. O método `apply` precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:"
+msgstr "Falta el error dejado en `lamp.grz`. El método `apply` necesita el tipo `Command`, que ahora se encuentra en otro módulo. Un módulo importa otro de la misma manera que lo hace `main`:"
+
+#: src/ch13-modulos-pratica.md
+msgid "Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import lamp: Lamp;` traz também o tipo `Lamp`, que passa a ser usado diretamente."
+msgstr "Aquí aparecen dos formas de utilizar un módulo. `import command;` abre el módulo y se accede a sus elementos con el nombre del módulo al frente, como en `command.parse(line)`. `import lamp: Lamp;` también incluye el tipo `Lamp`, que ahora se usa directamente."
+
+#: src/ch13-modulos-pratica.md
+msgid "Repare em `light.apply(cmd)`. A `main` não importou nada chamado `apply`, e a chamada funciona. Um método faz parte do tipo: quem importa `Lamp` recebe junto os métodos públicos dela."
+msgstr "Aviso `light.apply(cmd)`. `main` no importó nada llamado `apply` y la llamada funciona. Un método es parte del tipo: quien importa `Lamp` recibe sus métodos públicos junto con él."
+
+#: src/ch13-modulos-pratica.md
+msgid "Tire o `pub` do método `show`. O programa ainda compila? Por quê?"
+msgstr "Elimine el `pub` del método `show`. ¿El programa todavía se compila? ¿Por qué?"
+
+#: src/ch13-modulos-pratica.md
+msgid "Na `main`, troque `import lamp: Lamp;` por `import lamp;`. O que mais precisa mudar no arquivo?"
+msgstr "En `main`, reemplace `import lamp: Lamp;` con `import lamp;`. ¿Qué más hay que cambiar en el archivo?"
+
+#: src/ch14-modulos.md
+msgid "`import lamp: Lamp;`"
+msgstr "`import lamp: Lamp;`"
+
+#: src/ch14-modulos.md
+msgid "O módulo e um item dele"
+msgstr "El módulo es un elemento del mismo."
+
+#: src/ch14-modulos.md
+msgid "`import queue: Queue, Error;`"
+msgstr "`import queue: Queue, Error;`"
+
+#: src/ch14-modulos.md
+msgid "O módulo e vários itens"
+msgstr "El módulo y varios elementos."
+
+#: src/ch14-modulos.md
+msgid "`Queue`, `Error`"
+msgstr "`Queue`, `Error`"
+
+#: src/ch14-modulos.md
+msgid "O caminho leva sempre a um módulo, que fica disponível pelo último nome do caminho, ou pelo nome dado depois de `as`. Os nomes depois dos dois pontos são itens desse módulo, que passam a ser usados diretamente. O módulo continua disponível: com `import lamp: Lamp;` você escreve `Lamp` e também `lamp.MAX_LEVEL`."
+msgstr "La ruta siempre conduce a un módulo, que está disponible por el apellido de la ruta o por el nombre indicado después de `as`. Los nombres después de los dos puntos son elementos de este módulo, que ahora se utilizan directamente. El módulo aún está disponible: con `import lamp: Lamp;` escribes `Lamp` y también `lamp.MAX_LEVEL`."
+
+#: src/ch14-modulos.md
+msgid "Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, campos e métodos de struct, enums e constantes:"
+msgstr "Todo lo que declara un módulo es privado a menos que esté marcado con `pub`. La marca se aplica a funciones, estructuras, campos y métodos de estructura, enumeraciones y constantes:"
+
+#: src/ch14-modulos.md
+msgid "Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. Os métodos `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria."
+msgstr "Para otros tipos, dejar los campos privados es lo que los mantiene correctos. Piense en `Ring` del Capítulo 7. Sólo funciona si `count` nunca excede 8 y si `head` siempre está dentro de la matriz. Los métodos `push` y `pop` garantizan esto. Si los campos fueran públicos, cualquier módulo podría escribir `ring.count = 99;` y la garantía desaparecería."
+
+#: src/ch14-modulos.md
+msgid "O tipo e o método são públicos, e os campos não. De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:"
+msgstr "El tipo y el método son públicos y los campos no. Desde el exterior, un `Ring` puede almacenarse, transmitirse y utilizarse mediante métodos públicos. Simplemente no se puede abrir:"
+
+#: src/ch14-modulos.md
+msgid "Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelos métodos dela."
+msgstr "Dado que los campos no son visibles, los externos tampoco pueden valorarlos al crear un `Ring`: `{ .count = 99 }` se rechaza de la misma manera. Desde fuera, un `Ring` sólo nace con `{}`, el valor cero que tiene todo tipo. Depende del módulo hacer que el valor cero sea un estado válido, y para `Ring` es: una cola vacía. Entonces todo el `Ring` del programa nace válido y solo cambia a través de sus métodos."
+
+#: src/ch14-modulos.md
+msgid "`import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import lamp: Lamp;`."
+msgstr "`import` muestra un módulo, utilizado por el último nombre de la ruta o por el nombre dado con `as`. Después de dos puntos, también tiene elementos por nombre: `import lamp: Lamp;`."
+
+#: src/ch15-inventory.md
+msgid "O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `import lamp: Lamp;`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:"
+msgstr "El `import` trae el tipo `List` por nombre, en la forma que usó en el Capítulo 13 con `import lamp: Lamp;`. Entre `<` y `>` están el tipo de elementos y la capacidad: esta lista almacena hasta 32 valores de tipo `Item`. Se declara y se restablece como una matriz y se usa casi como:"
+
+#: src/ch15-inventory.md
+msgid "Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`. O módulo `list` já está disponível, porque veio com o `import std.list: List;` do começo:"
+msgstr "Un campo proporciona un lugar para texto de cualquier tamaño y para una lista que crece mientras haya espacio. La función que crea esta lista es `list.new`. El módulo `list` ya está disponible, porque venía con el `import std.list: List;` desde el principio:"
+
+#: src/ch16-colecoes.md
+msgid "Os exemplos importam cada tipo pelo nome, como em `import std.list: List;`, e escrevem só `List`. O mesmo `import` traz o módulo, `list`, que aparece quando se usa uma função dele, como `list.new`, ou um erro, como `list.Error`."
+msgstr "Los ejemplos importan cada tipo por nombre, como en `import std.list: List;`, y simplemente escriben `List`. Lo mismo `import` trae el módulo, `list`, que aparece al usar una función del mismo, como `list.new`, o un error, como `list.Error`."
+
+#: src/ch17-generic-queue.md
+msgid "A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila. Nos métodos, `Self` é o nome da própria struct, como no Capítulo 8."
+msgstr "La estructura tiene `pub`, y los campos no, como vio en el Capítulo 14. El nombre `Queue` es visible para otros módulos y los campos están ocultos: desde afuera, nadie lee ni cambia `data`, `head` o `count`, y la cola solo cambia para `push` y `pop`. Es lo que impide que otro módulo escriba `queue.count = 99` y rompa la cola. En los métodos, `Self` es el nombre de la estructura misma, como en el Capítulo 8."
+
+#: src/ch17-generic-queue.md
+msgid "O parâmetro vale para tudo o que está entre as chaves da struct, e isso inclui os métodos. Troque `u8` por `T` neles também:"
+msgstr "El parámetro se aplica a todo lo que se encuentra entre las llaves de la estructura, y esto incluye los métodos. Intercambia `u8` por `T` en ellos también:"
+
+#: src/ch17-generic-queue.md
+msgid "Leia a primeira linha de `push` assim: para qualquer tipo `T`, `push` recebe uma fila de `T` e um valor do tipo `T`. O corpo não mudou. O `Self` passou a significar `Queue<T>`, sem que você precisasse escrever isso."
+msgstr "Lea la primera línea de `push` así: para cualquier tipo `T`, `push` recibe una fila de `T` y un valor de tipo `T`. El cuerpo no ha cambiado. El `Self` pasó a significar `Queue<T>`, sin que tengas que escribirlo."
+
+#: src/ch17-generic-queue.md
+msgid "Troque também o 8 por `N` dentro dos métodos. O módulo fica assim:"
+msgstr "También cambie el 8 a `N` dentro de los métodos. El módulo se ve así:"
+
+#: src/ch17-generic-queue.md
+msgid "Dentro dos métodos, `N` é usado como uma constante. Os parâmetros são escritos uma vez, na primeira linha, e valem para tudo o que está entre as chaves: os campos, os métodos e o `Self`, que aqui é `Queue<T, N>`. É assim que a `List<T, N>` da biblioteca padrão é declarada."
+msgstr "Dentro de los métodos, `N` se utiliza como constante. Los parámetros se escriben una vez, en la primera línea, y son válidos para todo lo que está entre llaves: los campos, los métodos y `Self`, que aquí es `Queue<T, N>`. Así se declara el `List<T, N>` de la biblioteca estándar."
+
+#: src/ch17-generic-queue.md
+msgid "Em `bytes.push(next)` não há nada a dizer sobre tipos. `bytes` é uma `Queue<u8, 4>`, e portanto, dentro de `push`, `T` é `u8` e `N` é 4. E isso é conferido. Guardar outra coisa numa fila de bytes não compila:"
+msgstr "En `bytes.push(next)` no hay nada que decir sobre los tipos. `bytes` es un `Queue<u8, 4>`, y por lo tanto, dentro de `push`, `T` es `u8` y `N` es 4. Y esto se comprueba. Almacenar algo más en una cola de bytes no se compila:"
+
+#: src/ch17-generic-queue.md
+msgid "Acrescente, dentro da struct, um método que diz quantos elementos há, já que o campo `count` é privado:"
+msgstr "Agrega, dentro de la estructura, un método que te diga cuántos elementos hay, ya que el campo `count` es privado:"
+
+#: src/ch17-generic-queue.md
+msgid "Agora um método que diz se um valor está na fila. Acrescente-o depois de `len`:"
+msgstr "Ahora un método que te dice si un valor está en la cola. Agréguelo después de `len`:"
+
+#: src/ch17-generic-queue.md
+msgid "O compilador recusou o método antes de alguém chamá-lo. `push` e `pop` só guardam e devolvem valores, e isso todo tipo permite. `contains` compara, e nem todo tipo tem comparação. Um arquivo aberto, por exemplo, não tem."
+msgstr "El compilador rechazó el método antes de que alguien lo llamara. `push` y `pop` solo almacenan y devuelven valores, y cada tipo lo permite. `contains` compara, y no todos los tipos tienen una comparación. Un archivo abierto, por ejemplo, no."
+
+#: src/ch17-generic-queue.md
+msgid "Dentro de um molde, só se pode fazer com um `T` o que a declaração promete. Para comparar, o método precisa exigir essa capacidade, com `where`:"
+msgstr "Dentro de un molde, sólo puedes hacer con un `T` lo que promete la declaración. Para comparar, el método debe requerir esta capacidad, con `where`:"
+
+#: src/ch17-generic-queue.md
+msgid "A fila continua servindo para qualquer tipo. Só este método pede mais, e ele só existe nas filas cujo `T` pode ser comparado. Numa fila de arquivos abertos, `push` e `pop` funcionam, e chamar `contains` é um erro de compilação."
+msgstr "La cola sigue atendiendo cualquier tipo. Solo este método solicita más y solo existe en colas cuyo `T` se puede comparar. En una cola de archivos abiertos, `push` y `pop` funcionan, y llamar a `contains` es un error de compilación."
+
+#: src/ch17-generic-queue.md
+msgid "Tire o `where T: Eq` de `contains` e chame o método com uma fila de `Reading`. O erro aparece em `queue.grz` ou em `main.grz`?"
+msgstr "Saque el `where T: Eq` de `contains` y llame al método con una cola de `Reading`. ¿El error aparece en `queue.grz` o `main.grz`?"
+
+#: src/ch17-generic-queue.md
+msgid "transformou uma struct e os seus métodos num molde, com um parâmetro de tipo;"
+msgstr "transformó una estructura y sus métodos en una plantilla, con un parámetro de tipo;"
+
+#: src/ch17-generic-queue.md
+msgid "usou `T`, `N` e `Self` dentro dos métodos, sem declarar nada de novo;"
+msgstr "usó `T`, `N` y `Self` dentro de los métodos, sin declarar nada nuevo;"
+
+#: src/ch17-generic-queue.md
+msgid "exigiu uma capacidade do tipo com uma interface, em `where T: Eq`."
+msgstr "requería una capacidad del tipo con una interfaz, en `where T: Eq`."
+
+#: src/ch18-generics.md
+msgid "Métodos de uma struct genérica"
+msgstr "Métodos de una estructura genérica."
+
+#: src/ch18-generics.md
+msgid "Os métodos de uma struct genérica não declaram os parâmetros de novo. Dentro da struct eles já são conhecidos, e `Self` é a struct com os parâmetros que tiver:"
+msgstr "Los métodos de una estructura genérica no vuelven a declarar parámetros. Dentro de la estructura ya se conocen, y `Self` es la estructura con los parámetros que tiene:"
+
+#: src/ch18-generics.md
+msgid "Um método que exige do tipo mais do que a struct exige diz isso com `where`. Foi o caso de `contains` no Capítulo 17, que só existe nas filas cujo `T` pode ser comparado:"
+msgstr "Un método que requiere más del tipo de lo que requiere la estructura lo dice con `where`. Este fue el caso de `contains` en el Capítulo 17, que solo existe en las colas cuyos `T` se pueden comparar:"
+
+#: src/ch18-generics.md
+msgid "Um tipo satisfaz uma interface quando declara isso, depois do nome, e traz entre os seus métodos as funções pedidas:"
+msgstr "Un tipo satisface una interfaz cuando la declara, después del nombre, y trae las funciones solicitadas entre sus métodos:"
+
+#: src/ch18-generics.md
+msgid "A declaração e os métodos ficam no mesmo lugar. Quem lê a struct vê o que ela promete ser e, logo abaixo dos campos, como cumpre a promessa."
+msgstr "La declaración y los métodos están en el mismo lugar. Quien lee la estructura ve lo que promete ser y, justo debajo de los campos, cómo cumple la promesa."
+
+#: src/ch18-generics.md
+msgid "Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`."
+msgstr "Ahora `first < second` compila para dos tareas y se puede ordenar una lista de tareas. No existe una sintaxis especial para definir un operador: `a < b` es una llamada a `a.less(b)`."
+
+#: src/ch18-generics.md
+msgid "Funções para todos os tipos de uma interface"
+msgstr "Funciones para todo tipo de interfaz."
+
+#: src/ch18-generics.md
+msgid "Uma função genérica escrita sobre uma interface serve a todos os tipos que a satisfazem, inclusive os que ainda não existem:"
+msgstr "Una función genérica escrita sobre una interfaz sirve para todos los tipos que la satisfacen, incluidos aquellos que aún no existen:"

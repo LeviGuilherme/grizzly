@@ -33,10 +33,11 @@ Um `import` fica no começo do arquivo e torna disponível um nome de outro luga
 | --- | --- | --- |
 | `import command;` | O módulo | `command.parse(line)` |
 | `import util.text;` | O módulo, numa subpasta | `text.word_end(line)` |
-| `import lamp.Lamp;` | Um item do módulo | `Lamp` |
+| `import lamp: Lamp;` | O módulo e um item dele | `Lamp` |
+| `import queue: Queue, Error;` | O módulo e vários itens | `Queue`, `Error` |
 | `import util.text as words;` | O módulo, com outro nome | `words.word_end(line)` |
 
-O que fica disponível é sempre o último nome do caminho, ou o nome dado depois de `as`.
+O caminho leva sempre a um módulo, que fica disponível pelo último nome do caminho, ou pelo nome dado depois de `as`. Os nomes depois dos dois pontos são itens desse módulo, que passam a ser usados diretamente. O módulo continua disponível: com `import lamp: Lamp;` você escreve `Lamp` e também `lamp.MAX_LEVEL`.
 
 A forma com `as` existe para resolver colisões. Dois módulos chamados `text`, em pastas diferentes, não podem ser importados com o mesmo nome:
 
@@ -88,7 +89,7 @@ Que seja possível não quer dizer que seja bom. Dois módulos que dependem um d
 
 ## Visibilidade
 
-Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, campos de struct, enums e constantes:
+Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, campos e métodos de struct, enums e constantes:
 
 ```c
 pub const u8 MAX_LEVEL = 100;
@@ -103,7 +104,7 @@ pub enum Command {
     Off,
 }
 
-pub void show(Lamp lamp) {
+pub Command? parse(str line) {
 ```
 
 O conjunto do que é público forma a **interface** do módulo. É a parte que os outros módulos enxergam, e portanto a parte que você não pode mudar sem olhar para eles.
@@ -116,26 +117,26 @@ Uma função pública não pode expor um tipo privado na assinatura. Se `parse` 
 
 A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, você marca os campos, e qualquer módulo os lê e altera.
 
-Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. As funções `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria.
+Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. Os métodos `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria.
 
 ```c
 pub struct Ring {
     u8[8] data;
     usize head;
     usize count;
-}
 
-pub bool push(ref Ring ring, u8 value) {
-    // ...
+    pub bool push(ref Ring ring, u8 value) {
+        // ...
+    }
 }
 ```
 
-O tipo é público, e os campos não. De fora, uma `Ring` pode ser guardada, passada adiante e usada pelas funções públicas. Só não pode ser aberta:
+O tipo e o método são públicos, e os campos não. De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:
 
 **Não compila**
 
 ```c
-import ring.Ring;
+import ring: Ring;
 
 void main() {
     Ring queue = {};
@@ -148,7 +149,7 @@ error[E0303]: the field `count` of `Ring` is private to the module `ring`
  --> main.grz:5:11
 ```
 
-Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelas funções do módulo.
+Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelos métodos dela.
 
 A escolha é feita campo a campo. Uma struct pode expor alguns campos e guardar outros.
 
@@ -310,7 +311,7 @@ A organização em módulos também é o que torna a compilação rápida.
 ## Resumo
 
 - Um módulo é um arquivo. Um pacote é uma pasta de módulos, com um `main.grz` se for um programa ou um `lib.grz` se for uma biblioteca.
-- `import` traz um módulo ou um item de um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`.
+- `import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import lamp: Lamp;`.
 - O caminho é procurado no próprio pacote, depois nas dependências, depois em `std`.
 - Tudo é privado, a menos que marcado com `pub`. O que é público é uma promessa.
 - Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é criada e alterada pelo próprio módulo.

@@ -23,7 +23,7 @@ porca: 250
 Um array tem sempre o mesmo número de elementos. Uma `List` começa vazia e recebe elementos um a um, até um limite que você escolhe:
 
 ```c
-import std.list.List;
+import std.list: List;
 
 struct Item {
     str name;
@@ -35,7 +35,7 @@ struct Item {
     List<Item, 32> items = {};
 ```
 
-O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `lamp.Lamp`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:
+O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `import lamp: Lamp;`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:
 
 | Escrita | O que faz |
 | --- | --- |
@@ -52,7 +52,7 @@ Com isso dá para escrever o programa inteiro:
 
 ```c
 import std.io;
-import std.list.List;
+import std.list: List;
 
 struct Item {
     str name;
@@ -119,7 +119,7 @@ Em C, este programa compila, roda, e mostra um estoque em que tudo se chama igua
 A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `best`, um contador `best_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:
 
 ```c
-import std.text.Text;
+import std.text: Text;
 
 struct Item {
     Text<16> name;
@@ -163,7 +163,7 @@ O `==` entre dois textos compara as letras, byte por byte, e não os endereços.
 No laço, a busca vem antes de montar o item:
 
 ```c
-        if (items.find(name) is some i) {
+        if (find(items, name) is some i) {
             items[i].quantity += quantity;
             continue;
         }
@@ -173,8 +173,8 @@ No laço, a busca vem antes de montar o item:
 
 ```c
 import std.io;
-import std.list.List;
-import std.text.Text;
+import std.list: List;
+import std.text: Text;
 
 struct Item {
     Text<16> name;
@@ -210,7 +210,7 @@ void main() {
         }
         u32 quantity = io.ask_u32("quantidade: ");
 
-        if (items.find(name) is some i) {
+        if (find(items, name) is some i) {
             items[i].quantity += quantity;
             continue;
         }
@@ -226,7 +226,7 @@ void main() {
         }
     }
 
-    items.report();
+    report(items);
 }
 ```
 
@@ -267,7 +267,6 @@ Como não guarda referência nenhuma, uma `List<Item, 32>` é um valor comum. Po
 O preço dessa simplicidade é o espaço reservado. Cada item ocupa 16 bytes de nome, mesmo que se chame `pá`, e a lista ocupa 32 lugares mesmo com dois itens. Para a maioria dos programas é um bom negócio. Para os outros, a biblioteca tem a **arena**: um bloco de memória que é distribuído em pedaços do tamanho pedido, um depois do outro.
 
 ```c
-import std.list;
 import std.mem;
 ```
 
@@ -278,7 +277,7 @@ import std.mem;
 
 `mem.arena(&space)` cria uma arena sobre um array comum. De novo não há memória escondida: tudo o que a arena distribui está em `space`, com um tamanho que você escolheu.
 
-Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`, e por isso o módulo `list` também foi importado:
+Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`. O módulo `list` já está disponível, porque veio com o `import std.list: List;` do começo:
 
 ```c
     str kept = try arena.copy(name);

@@ -27,21 +27,21 @@ enum Command {
 struct Lamp {
     bool on;
     u8 level;
-}
 
-void show(Lamp lamp) {
-    if (lamp.on) {
-        io.println("ligada em {}%", lamp.level);
-    } else {
-        io.println("desligada");
+    void show(Lamp lamp) {
+        if (lamp.on) {
+            io.println("ligada em {}%", lamp.level);
+        } else {
+            io.println("desligada");
+        }
     }
-}
 
-void apply(ref Lamp lamp, Command cmd) {
-    switch (cmd) {
-        case Command.On: lamp.on = true;
-        case Command.Off: lamp.on = false;
-        case Command.Status: lamp.show();
+    void apply(ref Lamp lamp, Command cmd) {
+        switch (cmd) {
+            case Command.On: lamp.on = true;
+            case Command.Off: lamp.on = false;
+            case Command.Status: lamp.show();
+        }
     }
 }
 
@@ -83,7 +83,7 @@ enum Command {
 ```console
 $ grizzly run command-parser.grz
 error[E0601]: this `switch` does not handle `Command.Toggle`
- --> command-parser.grz:24:5
+ --> command-parser.grz:23:9
 ```
 
 Você mudou só a lista, e o compilador apontou o lugar que ficou para trás. Um `switch` precisa tratar todos os valores possíveis. Num programa grande, com o mesmo `enum` usado em dez lugares, essa mensagem aparece dez vezes, uma para cada `switch` que precisa da sua atenção.

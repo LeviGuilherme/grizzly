@@ -222,18 +222,18 @@ if (parse_percent(text) is some percent) {
 }
 ```
 
-Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, ela devolve as duas informações de uma vez:
+Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, o método devolve as duas informações de uma vez:
 
 ```c
-u8? pop(ref Ring ring) {
-    if (ring.count == 0) {
-        return none;
+    u8? pop(ref Ring ring) {
+        if (ring.count == 0) {
+            return none;
+        }
+        u8 value = ring.data[ring.head];
+        ring.head = (ring.head + 1) % ring.data.len;
+        ring.count -= 1;
+        return value;
     }
-    u8 value = ring.data[ring.head];
-    ring.head = (ring.head + 1) % ring.data.len;
-    ring.count -= 1;
-    return value;
-}
 ```
 
 E o laço que esvazia a fila fica assim:

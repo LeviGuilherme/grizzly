@@ -28,7 +28,7 @@ Nada mudou no programa. O compilador recebeu uma pasta, procurou o `main.grz` de
 
 ## O primeiro módulo
 
-Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela lâmpada: crie `lamp.grz` ao lado de `main.grz` e mova para lá a struct `Lamp` e a função `show`.
+Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela lâmpada: crie `lamp.grz` ao lado de `main.grz` e mova para lá a struct `Lamp`, com os métodos `show` e `apply`.
 
 ```c
 import std.io;
@@ -36,13 +36,17 @@ import std.io;
 struct Lamp {
     bool on;
     u8 level;
-}
 
-void show(Lamp lamp) {
-    if (lamp.on) {
-        io.println("ligada em {}%", lamp.level);
-    } else {
-        io.println("desligada");
+    void show(Lamp lamp) {
+        if (lamp.on) {
+            io.println("ligada em {}%", lamp.level);
+        } else {
+            io.println("desligada");
+        }
+    }
+
+    void apply(ref Lamp lamp, Command cmd) {
+        // ...
     }
 }
 ```
@@ -51,10 +55,10 @@ No começo de `main.grz`, importe o tipo:
 
 ```c
 import std.io;
-import lamp.Lamp;
+import lamp: Lamp;
 ```
 
-O caminho de um `import` pode terminar num módulo, como `std.io`, ou num item de dentro de um módulo, como `lamp.Lamp`. Nos dois casos o que fica disponível é o último nome: `io` no primeiro, `Lamp` no segundo.
+Um `import` traz um módulo, como `std.io`. Depois de dois pontos vêm os itens do módulo que você quer usar direto pelo nome, sem o módulo na frente. Aqui é o tipo `Lamp`.
 
 Rode o programa:
 
@@ -63,21 +67,30 @@ Rode o programa:
 ```console
 $ grizzly run command-parser
 error[E0302]: `Lamp` is private to the module `lamp`
- --> main.grz:2:13
+ --> main.grz:2:14
+
+error[E0103]: unknown type `Command`
+ --> lamp.grz:15:31
 ```
 
-Esta é a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:
+São dois erros. O segundo aparece porque o tipo `Command` ficou na `main`, e será resolvido daqui a pouco, quando os comandos ganharem o seu módulo. O primeiro mostra a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:
 
 ```c
 pub struct Lamp {
     pub bool on;
     pub u8 level;
-}
 
-pub void show(Lamp lamp) {
+    pub void show(Lamp lamp) {
+        // ...
+    }
+
+    pub void apply(ref Lamp lamp, Command cmd) {
+        // ...
+    }
+}
 ```
 
-Agora compila. Repare que os campos também foram marcados. O `pub` na struct torna o tipo visível, e o `pub` em cada campo torna o campo visível. A `main` escreve `{ .level = 100 }`, e para isso precisa enxergar `level`.
+O primeiro erro some. Repare que cada campo e cada método também foi marcado. O `pub` na struct torna o tipo visível, e o `pub` de dentro torna visível cada parte dele. A `main` escreve `{ .level = 100 }`, e para isso precisa enxergar `level`.
 
 ## O módulo dos comandos
 
@@ -111,32 +124,32 @@ Essa escolha tem consequência prática. Enquanto uma função é privada, você
 
 ## Um módulo que usa outro
 
-Falta a função `apply`, que altera a lâmpada conforme o comando. Ela pertence à lâmpada, e vai para `lamp.grz`. Só que ela precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:
+Falta o erro que ficou em `lamp.grz`. O método `apply` precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:
 
 ```c
 import std.io;
-import command.Command;
+import command: Command;
 
 pub struct Lamp {
     pub bool on;
     pub u8 level;
-}
 
-pub void show(Lamp lamp) {
-    if (lamp.on) {
-        io.println("ligada em {}%", lamp.level);
-    } else {
-        io.println("desligada");
+    pub void show(Lamp lamp) {
+        if (lamp.on) {
+            io.println("ligada em {}%", lamp.level);
+        } else {
+            io.println("desligada");
+        }
     }
-}
 
-pub void apply(ref Lamp lamp, Command cmd) {
-    switch (cmd) {
-        case Command.On: lamp.on = true;
-        case Command.Off: lamp.on = false;
-        case Command.Toggle: lamp.on = !lamp.on;
-        case Command.Level(percent): lamp.level = percent;
-        case Command.Status: lamp.show();
+    pub void apply(ref Lamp lamp, Command cmd) {
+        switch (cmd) {
+            case Command.On: lamp.on = true;
+            case Command.Off: lamp.on = false;
+            case Command.Toggle: lamp.on = !lamp.on;
+            case Command.Level(percent): lamp.level = percent;
+            case Command.Status: lamp.show();
+        }
     }
 }
 ```
@@ -146,7 +159,7 @@ Com isso a `main` ficou só com o que é dela, a conversa com a pessoa:
 ```c
 import std.io;
 import command;
-import lamp.Lamp;
+import lamp: Lamp;
 
 void main() {
     Lamp light = { .level = 100 };
@@ -166,9 +179,9 @@ void main() {
 }
 ```
 
-Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo inteiro, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import lamp.Lamp;` traz um item só, que passa a ser usado diretamente.
+Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import lamp: Lamp;` traz também o tipo `Lamp`, que passa a ser usado diretamente.
 
-Repare em `light.apply(cmd)`. A `main` não importou a função `apply`, e mesmo assim a chamada com ponto funciona. Um método é procurado no módulo em que o tipo foi declarado: como `light` é uma `Lamp`, e `Lamp` mora em `lamp`, o compilador acha `apply` lá. Quem importa um tipo recebe junto os métodos públicos dele.
+Repare em `light.apply(cmd)`. A `main` não importou nada chamado `apply`, e a chamada funciona. Um método faz parte do tipo: quem importa `Lamp` recebe junto os métodos públicos dela.
 
 ## Uma pasta dentro da pasta
 
@@ -268,8 +281,8 @@ Se você conhece C, compare com o que seria necessário lá: um arquivo de cabe�
 ## Para experimentar
 
 - Erre o nome de um módulo, como em `import comand;`, e leia o que o compilador diz.
-- Tire o `pub` da função `show`. O programa ainda compila? Por quê?
-- Na `main`, troque `import lamp.Lamp;` por `import lamp;`. O que mais precisa mudar no arquivo?
+- Tire o `pub` do método `show`. O programa ainda compila? Por quê?
+- Na `main`, troque `import lamp: Lamp;` por `import lamp;`. O que mais precisa mudar no arquivo?
 - Peça o C gerado com `grizzly emit-c command-parser`. Como ficaram os nomes das funções de cada módulo?
 - Crie o módulo `util/number.grz` e mova `parse_percent` para lá. Quantos arquivos você precisou alterar?
 

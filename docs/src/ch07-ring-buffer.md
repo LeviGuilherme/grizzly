@@ -186,9 +186,39 @@ Os valores saem na ordem em que entraram. Repare na chamada `pop(&ring, &value)`
 
 No Capítulo 10 você vai conhecer um jeito melhor de devolver "um valor, ou nada". Por enquanto, o `bool` com um parâmetro `ref` resolve.
 
-## Chamando com ponto
+## Métodos
 
-As funções `push` e `pop` existem para trabalhar com uma `Ring`. Grizzly deixa você escrever isso de um jeito mais direto. Quando o primeiro parâmetro de uma função é uma struct, a chamada pode ser feita com ponto:
+As funções `push` e `pop` existem para trabalhar com uma `Ring`. Em Grizzly, o lugar de uma função assim é dentro da struct, depois dos campos. Mova as duas para lá:
+
+```c
+struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
+
+    bool push(ref Ring ring, u8 value) {
+        if (ring.count == ring.data.len) {
+            return false;
+        }
+        usize tail = (ring.head + ring.count) % ring.data.len;
+        ring.data[tail] = value;
+        ring.count += 1;
+        return true;
+    }
+
+    bool pop(ref Ring ring, ref u8 value) {
+        if (ring.count == 0) {
+            return false;
+        }
+        value = ring.data[ring.head];
+        ring.head = (ring.head + 1) % ring.data.len;
+        ring.count -= 1;
+        return true;
+    }
+}
+```
+
+O corpo das funções não mudou, só o lugar. Uma função escrita dentro da struct se chama **método**, e é chamada com um ponto depois do valor:
 
 ```c
     while (ring.push(value)) {
@@ -200,26 +230,26 @@ As funções `push` e `pop` existem para trabalhar com uma `Ring`. Grizzly deixa
     }
 ```
 
-`ring.push(value)` é exatamente o mesmo que `push(&ring, value)`. A variável antes do ponto vira o primeiro argumento, e o `&` dela fica por conta do ponto. Os outros argumentos continuam como eram, e é por isso que `&value` permanece em `ring.pop(&value)`.
+Em `ring.push(value)`, a variável antes do ponto vira o primeiro argumento, e o `&` dela fica por conta do ponto. Os outros argumentos continuam como eram, e é por isso que `&value` permanece em `ring.pop(&value)`.
 
-Uma função chamada assim se chama **método**. Não há nada de especial na declaração dela: é uma função comum, e as duas formas de chamar valem sempre.
+A struct agora diz num lugar só o que a fila guarda e o que se pode fazer com ela. A forma anterior, `push(&ring, value)`, deixa de valer: um método é sempre chamado com ponto.
 
 ## Olhando sem alterar
 
-Nem toda função que recebe a fila precisa mudá-la. Uma função que só mostra o conteúdo recebe a fila com `const ref`:
+Nem todo método precisa mudar a fila. Um método que só mostra o conteúdo a recebe com `const ref`. Acrescente este dentro da struct:
 
 ```c
-void show(const ref Ring ring) {
-    io.print("[");
-    for (i in 0..ring.count) {
-        usize at = (ring.head + i) % ring.data.len;
-        io.print(" {}", ring.data[at]);
+    void show(const ref Ring ring) {
+        io.print("[");
+        for (i in 0..ring.count) {
+            usize at = (ring.head + i) % ring.data.len;
+            io.print(" {}", ring.data[at]);
+        }
+        io.println(" ] {} de {}", ring.count, ring.data.len);
     }
-    io.println(" ] {} de {}", ring.count, ring.data.len);
-}
 ```
 
-A função percorre os valores do mais antigo ao mais novo, usando a mesma conta com `%` para dar a volta no array. Ela também pode ser chamada com ponto: `ring.show()`.
+O método percorre os valores do mais antigo ao mais novo, usando a mesma conta com `%` para dar a volta no array. A chamada é `ring.show()`.
 
 Agora dá para ver a fila dando a volta. Encha a fila, retire três valores e coloque três novos:
 
@@ -260,7 +290,7 @@ $ grizzly run ring-buffer.grz
 
 As duas primeiras linhas mostram a fila como quem a usa enxerga: os valores em ordem de chegada. A terceira mostra o array por dentro. Os valores 90, 100 e 110 foram parar nas três primeiras posições, que tinham ficado livres quando 10, 20 e 30 saíram. O campo `head` vale 3, e é a partir dali que a fila começa.
 
-Quem usa `push`, `pop` e `show` não precisa saber nada disso. A struct e as suas funções escondem a volta.
+Quem usa `push`, `pop` e `show` não precisa saber nada disso. A struct e os seus métodos escondem a volta.
 
 ## Quando a fila enche
 
@@ -275,35 +305,35 @@ struct Ring {
     u8[8] data;
     usize head;
     usize count;
-}
 
-bool push(ref Ring ring, u8 value) {
-    if (ring.count == ring.data.len) {
-        return false;
+    bool push(ref Ring ring, u8 value) {
+        if (ring.count == ring.data.len) {
+            return false;
+        }
+        usize tail = (ring.head + ring.count) % ring.data.len;
+        ring.data[tail] = value;
+        ring.count += 1;
+        return true;
     }
-    usize tail = (ring.head + ring.count) % ring.data.len;
-    ring.data[tail] = value;
-    ring.count += 1;
-    return true;
-}
 
-bool pop(ref Ring ring, ref u8 value) {
-    if (ring.count == 0) {
-        return false;
+    bool pop(ref Ring ring, ref u8 value) {
+        if (ring.count == 0) {
+            return false;
+        }
+        value = ring.data[ring.head];
+        ring.head = (ring.head + 1) % ring.data.len;
+        ring.count -= 1;
+        return true;
     }
-    value = ring.data[ring.head];
-    ring.head = (ring.head + 1) % ring.data.len;
-    ring.count -= 1;
-    return true;
-}
 
-void show(const ref Ring ring) {
-    io.print("[");
-    for (i in 0..ring.count) {
-        usize at = (ring.head + i) % ring.data.len;
-        io.print(" {}", ring.data[at]);
+    void show(const ref Ring ring) {
+        io.print("[");
+        for (i in 0..ring.count) {
+            usize at = (ring.head + i) % ring.data.len;
+            io.print(" {}", ring.data[at]);
+        }
+        io.println(" ] {} de {}", ring.count, ring.data.len);
     }
-    io.println(" ] {} de {}", ring.count, ring.data.len);
 }
 
 void main() {
@@ -353,9 +383,9 @@ O `wrap` em `reading = wrap(reading + 1)` faz a numeração das leituras voltar 
 ## Para experimentar
 
 - Mude o array para `u8[16]`. O que mais você precisou alterar no programa? Por quê?
-- Escreva `bool peek(const ref Ring ring, ref u8 value)`, que entrega o valor mais antigo sem retirá-lo.
-- Escreva `void clear(ref Ring ring)`, que esvazia a fila. Ela precisa mexer no array?
-- Troque `ref Ring ring` por `const ref Ring ring` na função `push` e leia o que o compilador diz.
+- Escreva o método `bool peek(const ref Ring ring, ref u8 value)`, que entrega o valor mais antigo sem retirá-lo.
+- Escreva o método `void clear(ref Ring ring)`, que esvazia a fila. Ele precisa mexer no array?
+- Troque `ref Ring ring` por `const ref Ring ring` no método `push` e leia o que o compilador diz.
 - Mude a fila para que, quando cheia, um `push` descarte o valor mais antigo em vez de recusar o novo. É assim que se guardam "as últimas oito leituras".
 
 ## O que você fez
@@ -365,7 +395,7 @@ Neste capítulo você:
 - juntou três dados que andam juntos num tipo novo, com `struct`;
 - criou uma variável desse tipo e alcançou os campos com ponto;
 - escreveu funções que alteram a struct, com `ref`, e uma que só a lê, com `const ref`;
-- chamou essas funções com ponto, como métodos;
+- moveu essas funções para dentro da struct e as chamou com ponto, como métodos;
 - viu o compilador exigir que a resposta de uma função seja usada, ou dispensada com `_ =`.
 
 O Capítulo 8 volta a cada um desses pontos com calma: as formas de criar uma struct, o que acontece quando ela é copiada, structs dentro de structs e como organizar os métodos de um tipo.

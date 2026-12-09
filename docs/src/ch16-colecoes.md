@@ -26,7 +26,7 @@ A regra prática é a do Capítulo 15: comece pela capacidade no tipo. Ela não 
 
 Como as duas formas têm as mesmas operações, este capítulo as apresenta com a primeira. A segunda aparece na seção sobre alocadores.
 
-Os exemplos importam cada tipo pelo nome, como em `import std.list.List;`, e escrevem só `List`. O módulo, `list`, aparece quando se usa uma função dele, como `list.new`, ou um erro, como `list.Error`.
+Os exemplos importam cada tipo pelo nome, como em `import std.list: List;`, e escrevem só `List`. O mesmo `import` traz o módulo, `list`, que aparece quando se usa uma função dele, como `list.new`, ou um erro, como `list.Error`.
 
 ## `List`
 
@@ -96,7 +96,7 @@ O percurso vai do fim para o começo, para que a retirada de um elemento não de
 Um `Text<N>` é um texto de até `N` bytes, que carrega as próprias letras. É uma lista de bytes com uma promessa a mais, a mesma do `str`: o conteúdo é sempre UTF-8 válido.
 
 ```c
-import std.text.Text;
+import std.text: Text;
 
 Text<16> unit = "caixa";
 ```
@@ -145,8 +145,8 @@ Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a p
 
 ```c
 import std.io;
-import std.map.Map;
-import std.text.Text;
+import std.map: Map;
+import std.text: Text;
 
 void main() {
     Map<Text<16>, u32, 32> stock = {};
