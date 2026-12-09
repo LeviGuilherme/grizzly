@@ -5909,10 +5909,6 @@ msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transform
 msgstr "j'ai vu un trap signaler un cas que le programme avait oublié et l'avoir transformé en une erreur prédite avec `checked` ;"
 
 #: src/ch04-conceitos-comuns.md
-msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `' '` é a quebra de linha, `' '` é o byte zero, `'\\'` é a própria barra e `'''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
-msgstr "Un caractère entouré de guillemets simples est un nombre : `'A'` est `u8` avec la valeur 65, le code de la lettre A. Certains caractères sont écrits avec une barre oblique inverse : `' '` est le saut de ligne, `' '` est l'octet zéro, `'\\'` est la barre oblique elle-même et `'''` est le guillemet simple. Les mêmes formes s'appliquent dans le texte entre guillemets doubles."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
 msgstr "Il existe une deuxième différence, qui n’apparaît pas dans le texte du programme. Les parties d'un compte et les arguments d'un appel sont toujours calculés de gauche à droite. À `f(a(), b())`, la fonction `a` s'exécute avant `b`. En C, cet ordre est à la discrétion du compilateur, et un programme qui en dépend peut modifier les résultats d'une machine à l'autre."
 
@@ -5923,3 +5919,7 @@ msgstr "Deux contrôles ont lieu pendant l'exécution du programme : celui de la
 #: src/ch07-ring-buffer.md
 msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
 msgstr "Il y a deux erreurs, une pour chaque appel. Le compilateur rapporte tout ce qu'il trouve en même temps, vous n'avez donc pas besoin de corriger une erreur pour découvrir la suivante."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\\n'` é a quebra de linha, `'\\0'` é o byte zero, `'\\\\'` é a própria barra e `'\\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
+msgstr "Un caractère entouré de guillemets simples est un nombre : `'A'` est `u8` avec la valeur 65, le code de la lettre A. Certains caractères sont écrits avec une barre oblique inverse : `'\\n'` est le saut de ligne, `'\\0'` est l'octet zéro, `'\\\\'` est la barre oblique elle-même et `'\\''` est le guillemet simple. Les mêmes formes s'appliquent dans le texte entre guillemets doubles."

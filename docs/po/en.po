@@ -5909,10 +5909,6 @@ msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transform
 msgstr "saw a trap point out a case that the program had forgotten, and turned it into an error predicted with `checked`;"
 
 #: src/ch04-conceitos-comuns.md
-msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `' '` é a quebra de linha, `' '` é o byte zero, `'\\'` é a própria barra e `'''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
-msgstr "A character enclosed in single quotes is a number: `'A'` is `u8` with value 65, the code for the letter A. Some characters are written with a backslash: `' '` is the line break, `' '` is the zero byte, `'\\'` is the slash itself and `'''` is the single quote. The same forms apply within text between double quotation marks."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
 msgstr "There is a second difference, which is not seen in the program text. The parts of an account and the arguments of a call are always calculated from left to right. At `f(a(), b())`, the function `a` runs before `b`. In C, this order is at the discretion of the compiler, and a program that depends on it can change results from one machine to another."
 
@@ -5923,3 +5919,7 @@ msgstr "Two checks happen while the program runs: the one for the position in an
 #: src/ch07-ring-buffer.md
 msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
 msgstr "There are two errors, one for each call. The compiler reports everything it finds at once, so you don't have to fix one error to discover the next one."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\\n'` é a quebra de linha, `'\\0'` é o byte zero, `'\\\\'` é a própria barra e `'\\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
+msgstr "A character enclosed in single quotes is a number: `'A'` is `u8` with value 65, the code for the letter A. Some characters are written with a backslash: `'\\n'` is the line break, `'\\0'` is the zero byte, `'\\\\'` is the slash itself and `'\\''` is the single quote. The same forms apply within text between double quotation marks."

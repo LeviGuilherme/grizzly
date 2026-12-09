@@ -5909,10 +5909,6 @@ msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transform
 msgstr "vi un trap señalar un caso que el programa había olvidado, y lo convirtió en un error predicho con `checked`;"
 
 #: src/ch04-conceitos-comuns.md
-msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `' '` é a quebra de linha, `' '` é o byte zero, `'\\'` é a própria barra e `'''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
-msgstr "Un carácter entre comillas simples es un número: `'A'` es `u8` con valor 65, el código de la letra A. Algunos caracteres se escriben con una barra invertida: `' '` es el salto de línea, `' '` es el byte cero, `'\\'` es la barra diagonal misma y `'''` es la comilla simple. Las mismas formas se aplican dentro del texto entre comillas dobles."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
 msgstr "Hay una segunda diferencia, que no se ve en el texto del programa. Las partes de una cuenta y los argumentos de una convocatoria siempre se calculan de izquierda a derecha. En `f(a(), b())`, la función `a` se ejecuta antes de `b`. En C, este orden queda a discreción del compilador, y un programa que dependa de él puede cambiar los resultados de una máquina a otra."
 
@@ -5923,3 +5919,7 @@ msgstr "Mientras se ejecuta el programa se realizan dos comprobaciones: la de la
 #: src/ch07-ring-buffer.md
 msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
 msgstr "Hay dos errores, uno por cada llamada. El compilador informa todo lo que encuentra a la vez, por lo que no es necesario corregir un error para descubrir el siguiente."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\\n'` é a quebra de linha, `'\\0'` é o byte zero, `'\\\\'` é a própria barra e `'\\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
+msgstr "Un carácter entre comillas simples es un número: `'A'` es `u8` con valor 65, el código de la letra A. Algunos caracteres se escriben con una barra invertida: `'\\n'` es el salto de línea, `'\\0'` es el byte cero, `'\\\\'` es la barra diagonal misma y `'\\''` es la comilla simple. Las mismas formas se aplican dentro del texto entre comillas dobles."
