@@ -238,17 +238,28 @@ Um slice de Grizzly carrega o tamanho consigo. Não há como os dois se separare
 
 ## Views
 
-Um slice é um exemplo de algo mais geral. Uma **view** é um valor que aponta para dados que pertencem a outro dono. No Capítulo 5 chamamos isso de janela.
+Até aqui você viu três coisas que dão acesso a um dado sem ser donas dele: um slice, um parâmetro `const ref` e um parâmetro `ref`. Grizzly tem um nome só para as três: **view**. No Capítulo 5 chamamos isso de janela.
 
-Você já conhece três tipos de view:
+Se você conhece outras linguagens, uma view é o que elas chamam de referência: o `ref` do C#, a referência do Rust ou do C++, e o papel que o ponteiro faz em C. Ela não guarda o dado. Guarda o endereço de onde o dado está.
 
-- um slice, como `str` e `u8[]`;
-- um parâmetro `const ref`;
-- um parâmetro `ref`.
+Veja o que existe na memória depois destas duas linhas:
 
-Uma view não é dona de nada, e copiá-la não copia os dados: copia a janela. Depois de `str word = line;` existem duas janelas para o mesmo texto.
+```c
+u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };
+str word = buffer[4..7];
+```
 
-O compilador acompanha, para cada view, de onde ela veio, a sua **origem**. E garante duas coisas.
+```text
+buffer   (dono)   [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]
+                                        ^
+word     (view)   começa aqui ----------+    tamanho: 3
+```
+
+As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma view a uma função nunca copia os dados. Depois de `str other = word;` existem duas views para as mesmas três letras.
+
+Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador.
+
+Para isso ele acompanha, para cada view, de onde ela veio. Esse lugar é a **origem** da view: a origem de `word` é `buffer`. E ele garante duas coisas.
 
 ### Uma view não vive mais que a origem
 

@@ -1500,7 +1500,7 @@ msgstr "// ---- interrupt reception ----\n"
 msgid "// ---- separação de argumentos ----\n"
 msgstr "// ---- separation of arguments ----\n"
 
-#: src/ch05-word-count.md src/exemplo.md
+#: src/ch05-word-count.md src/ch06-dono-unico.md src/exemplo.md
 msgid "' '"
 msgstr "' '"
 
@@ -4149,26 +4149,6 @@ msgid "Um slice de Grizzly carrega o tamanho consigo. Não há como os dois se s
 msgstr "A slice of Grizzly carries size with it. There is no way for the two to be separated, and every position can be checked."
 
 #: src/ch06-dono-unico.md
-msgid "Um slice é um exemplo de algo mais geral. Uma **view** é um valor que aponta para dados que pertencem a outro dono. No Capítulo 5 chamamos isso de janela."
-msgstr "A slice is an example of something more general. A **view** is a value that points to data that belongs to another owner. In Chapter 5 we called this a window."
-
-#: src/ch06-dono-unico.md
-msgid "Você já conhece três tipos de view:"
-msgstr "You already know three types of view:"
-
-#: src/ch06-dono-unico.md
-msgid "um slice, como `str` e `u8[]`;"
-msgstr "a slice, such as `str` and `u8[]`;"
-
-#: src/ch06-dono-unico.md
-msgid "Uma view não é dona de nada, e copiá-la não copia os dados: copia a janela. Depois de `str word = line;` existem duas janelas para o mesmo texto."
-msgstr "A view doesn't own anything, and copying it doesn't copy the data: it copies the window. After `str word = line;` there are two windows for the same text."
-
-#: src/ch06-dono-unico.md
-msgid "O compilador acompanha, para cada view, de onde ela veio, a sua **origem**. E garante duas coisas."
-msgstr "The compiler keeps track, for each view, where it came from, its **origin**. And it guarantees two things."
-
-#: src/ch06-dono-unico.md
 msgid "Uma view não vive mais que a origem"
 msgstr "A view does not live longer than its origin"
 
@@ -4387,14 +4367,6 @@ msgstr "For small numbers, passing by value and passing with `const ref` result 
 #: src/ch06-dono-unico.md
 msgid "Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `ref` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir."
 msgstr "This condition protects you from a defect and, in turn, makes the program faster. Because the compiler knows that a `ref` never overlaps another parameter, it tells this to the C compiler, which can organize instructions in ways that would not be safe otherwise. In C, this guarantee would have to be promised by hand, function by function, and with no one to check it."
-
-#: src/ch06-dono-unico.md
-msgid "um parâmetro `const ref`;"
-msgstr "a parameter `const ref`;"
-
-#: src/ch06-dono-unico.md
-msgid "um parâmetro `ref`."
-msgstr "a parameter `ref`."
 
 #: src/ch06-dono-unico.md
 msgid "Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem as views e os empréstimos que a função recebeu como parâmetros."
@@ -4687,3 +4659,51 @@ msgstr "Chapter 8 returns to each of these points calmly: how to create a struct
 #: src/ch06-dono-unico.md
 msgid "A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve nela, emprestada, e não muda isso. Quando `make_greeting` chega ao `return`, ela devolve uma janela para `local`, e logo em seguida termina. Com isso `local` deixa de existir, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
 msgstr "The variable `local` belongs to `make_greeting`. The call to `keep` only writes in it, borrowed, and does not change it. When `make_greeting` reaches `return`, it returns a window to `local`, and then finishes. With that `local` it ceases to exist, and whoever received the window would look at a place that no longer belongs to anyone. In C this code compiles and returns a pointer to garbage."
+
+#: src/ch06-dono-unico.md
+msgid "Até aqui você viu três coisas que dão acesso a um dado sem ser donas dele: um slice, um parâmetro `const ref` e um parâmetro `ref`. Grizzly tem um nome só para as três: **view**. No Capítulo 5 chamamos isso de janela."
+msgstr "So far you have seen three things that give access to data without owning it: a slice, a parameter `const ref` and a parameter `ref`. Grizzly has just one name for the three: **view**. In Chapter 5 we called this a window."
+
+#: src/ch06-dono-unico.md
+msgid "Se você conhece outras linguagens, uma view é o que elas chamam de referência: o `ref` do C#, a referência do Rust ou do C++, e o papel que o ponteiro faz em C. Ela não guarda o dado. Guarda o endereço de onde o dado está."
+msgstr "If you know other languages, a view is what they call a reference: the `ref` of C#, the reference of Rust or C++, and the role that the pointer plays in C. It does not store the data. Stores the address where the data is."
+
+#: src/ch06-dono-unico.md
+msgid "Veja o que existe na memória depois destas duas linhas:"
+msgstr "See what is in memory after these two lines:"
+
+#: src/ch06-dono-unico.md
+msgid "'b'"
+msgstr "'b'"
+
+#: src/ch06-dono-unico.md
+msgid "'o'"
+msgstr "'the'"
+
+#: src/ch06-dono-unico.md
+msgid "'m'"
+msgstr "'m'"
+
+#: src/ch06-dono-unico.md
+msgid "'d'"
+msgstr "'d'"
+
+#: src/ch06-dono-unico.md
+msgid "'i'"
+msgstr "'i'"
+
+#: src/ch06-dono-unico.md
+msgid "'a'"
+msgstr "'the'"
+
+#: src/ch06-dono-unico.md
+msgid "As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma view a uma função nunca copia os dados. Depois de `str other = word;` existem duas views para as mesmas três letras."
+msgstr "Letters exist only once, within `buffer`. The variable `word` only has two pieces of information, where to start and how many bytes to look at, and that's why it's cheap: creating, copying or passing a view to a function never copies the data. After `str other = word;` there are two views for the same three letters."
+
+#: src/ch06-dono-unico.md
+msgid "Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador."
+msgstr "This also explains the risk. As `word` depends on `buffer`, it only makes sense as long as `buffer` exists and as long as those letters are not swapped underneath it. In C, taking care of this is the task of the programmer. In Grizzly, it is the compiler's job."
+
+#: src/ch06-dono-unico.md
+msgid "Para isso ele acompanha, para cada view, de onde ela veio. Esse lugar é a **origem** da view: a origem de `word` é `buffer`. E ele garante duas coisas."
+msgstr "To do this, he follows, for each view, where it came from. This place is the **origin** of view: the origin of `word` is `buffer`. And it guarantees two things."
