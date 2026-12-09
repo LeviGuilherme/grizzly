@@ -11113,10 +11113,6 @@ msgid "O iterador está percorrendo o pool, e a remoção o alteraria no meio do
 msgstr "L'itérateur traverse pool et le supprimer le modifierait à mi-chemin. La correction est celle de n’importe quelle collection : ajoutez d’abord, modifiez ensuite."
 
 #: src/ch24-pools.md
-msgid "Como o pool não é passado como argumento, a conferência precisa enxergar através das chamadas. O compilador registra, na assinatura de cada função, em quais pools ela mexe. Chamar uma função que altera `Tasks` enquanto uma referência para dentro de `Tasks` está em uso é o mesmo erro `E0501`."
-msgstr ""
-
-#: src/ch24-pools.md
 msgid "Há uma restrição no outro sentido. Um pool vive o programa inteiro, e por isso um valor guardado nele não pode conter uma referência para algo que dura menos:"
 msgstr "Il y a une restriction dans l'autre sens. Un pool vit tout le programme, et donc une valeur qui y est stockée ne peut pas contenir une référence à quelque chose qui dure moins :"
 
@@ -11455,3 +11451,7 @@ msgstr "Un `linear struct` ne s'oublie pas : il doit être remis à une méthode
 #: src/ch24-pools.md
 msgid "Você tem agora todas as peças para um programa de uma tarefa só. No Capítulo 25 você vai escrever o `sensor-pipeline`, em que um trecho do programa produz leituras e outro as consome ao mesmo tempo, em threads diferentes."
 msgstr "Vous disposez désormais de toutes les pièces nécessaires à un programme à une seule tâche. Au chapitre 25, vous écrirez `sensor-pipeline`, dans lequel une partie du programme produit des lectures et une autre les consomme en même temps, dans différents threads."
+
+#: src/ch24-pools.md
+msgid "Como o pool não é passado como argumento, a conferência precisa enxergar através das chamadas. O compilador registra, na assinatura de cada função, em quais pools ela mexe. Se uma referência para dentro de um pool ainda está em uso, chamar uma função que altera esse pool é o mesmo erro `E0501`."
+msgstr ""

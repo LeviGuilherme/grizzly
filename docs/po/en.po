@@ -11113,10 +11113,6 @@ msgid "O iterador está percorrendo o pool, e a remoção o alteraria no meio do
 msgstr "The iterator is traversing pool, and removing it would change it midway. The correction is that of any collection: add first, change later."
 
 #: src/ch24-pools.md
-msgid "Como o pool não é passado como argumento, a conferência precisa enxergar através das chamadas. O compilador registra, na assinatura de cada função, em quais pools ela mexe. Chamar uma função que altera `Tasks` enquanto uma referência para dentro de `Tasks` está em uso é o mesmo erro `E0501`."
-msgstr "Since pool is not passed as an argument, the conference needs to see through the calls. The compiler records, in the signature of each function, which pools it changes. Calling a function that changes `Tasks` while a reference into `Tasks` is in use is the same error as `E0501`."
-
-#: src/ch24-pools.md
 msgid "Há uma restrição no outro sentido. Um pool vive o programa inteiro, e por isso um valor guardado nele não pode conter uma referência para algo que dura menos:"
 msgstr "There is a restriction in the other direction. A pool lives the entire program, and therefore a value stored in it cannot contain a reference to something that lasts less:"
 
@@ -11455,3 +11451,7 @@ msgstr "A `linear struct` cannot be forgotten: it needs to be delivered to a met
 #: src/ch24-pools.md
 msgid "Você tem agora todas as peças para um programa de uma tarefa só. No Capítulo 25 você vai escrever o `sensor-pipeline`, em que um trecho do programa produz leituras e outro as consome ao mesmo tempo, em threads diferentes."
 msgstr "You now have all the pieces for a one-task program. In Chapter 25 you will write `sensor-pipeline`, in which one part of the program produces readings and another consumes them at the same time, in different threads."
+
+#: src/ch24-pools.md
+msgid "Como o pool não é passado como argumento, a conferência precisa enxergar através das chamadas. O compilador registra, na assinatura de cada função, em quais pools ela mexe. Se uma referência para dentro de um pool ainda está em uso, chamar uma função que altera esse pool é o mesmo erro `E0501`."
+msgstr "Since pool is not passed as an argument, the conference needs to see through the calls. The compiler records, in the signature of each function, which pools it changes. If a reference to within a pool is still in use, calling a function that changes that pool is the same error as `E0501`."
