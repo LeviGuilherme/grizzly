@@ -1532,7 +1532,7 @@ msgstr "\"comando desconhecido\\n\""
 msgid "// ---- laço principal ----\n"
 msgstr "// ---- bucle principal ----\n"
 
-#: src/exemplo.md
+#: src/ch21-hex-dump.md src/exemplo.md
 msgid "'\\n'"
 msgstr "'\\norte'"
 
@@ -1872,7 +1872,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -2184,11 +2184,11 @@ msgstr "Observe que el programa no se ejecutó. En Grizzly, un programa con erro
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Vuelva a colocar el punto y coma, guarde y ejecute una vez más para confirmar que el saludo ha vuelto."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md
 msgid "O que você fez"
 msgstr "Qué hiciste"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md
 msgid "Neste capítulo você:"
 msgstr "En este capítulo usted:"
 
@@ -2792,7 +2792,7 @@ msgstr "El `for` repite el bloque una vez por cada número de una pista, y `i` e
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Cambie `LAST` a 30 y busque 27 en la tabla."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md
 msgid "Para experimentar"
 msgstr "Para intentar"
 
@@ -5664,7 +5664,7 @@ msgstr "La variante `OutOfRange(5, 8)` carga datos. Un error es un `enum` como c
 msgid "O `try` só pode ser usado numa função que também devolve um erro, e do mesmo tipo. É o que permite passá-lo adiante."
 msgstr "`try` solo se puede usar en una función que también devuelva un error y del mismo tipo. Esto es lo que te permite transmitirlo."
 
-#: src/ch11-config-reader.md src/ch15-inventory.md src/ch17-generic-queue.md
+#: src/ch11-config-reader.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch21-hex-dump.md
 msgid "O programa completo"
 msgstr "El programa completo"
 
@@ -6428,7 +6428,7 @@ msgstr "`import`"
 msgid "Um `import` fica no começo do arquivo e torna disponível um nome de outro lugar. O caminho usa pontos no lugar das barras."
 msgstr "Un `import` está al principio del archivo y hace que un nombre esté disponible desde otro lugar. La ruta utiliza puntos en lugar de barras."
 
-#: src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch18-generics.md
+#: src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch18-generics.md src/ch21-hex-dump.md
 msgid "Escrita"
 msgstr "Escribiendo"
 
@@ -9827,3 +9827,283 @@ msgstr "Este fragmento escribe `level`. Una función dentro de la enumeración q
 #: src/ch10-enums.md
 msgid "Um enum tem métodos, escritos dentro das chaves, depois das variantes."
 msgstr "Una enumeración tiene métodos, escritos entre llaves, después de las variantes."
+
+#: src/SUMMARY.md src/ch21-hex-dump.md
+msgid "Um visualizador de bytes"
+msgstr "Un visor de bytes"
+
+#: src/ch21-hex-dump.md
+msgid "Todo arquivo é uma fila de bytes. Um editor de texto mostra esses bytes como letras, e esconde o que não é letra. Quando o que interessa é o conteúdo exato, como num arquivo binário, num pacote de rede ou num texto que \"parece certo\" e não funciona, a ferramenta é um **hex dump**: uma listagem que mostra cada byte como um número, dezesseis por linha."
+msgstr "Cada archivo es una cola de bytes. Un editor de texto muestra estos bytes como letras y oculta lo que no es una letra. Cuando lo que importa es el contenido exacto, como en un archivo binario, un paquete de red o un texto que \"se ve bien\" y no funciona, la herramienta es un **volcado hexadecimal**: un listado que muestra cada byte como un número, dieciséis por línea."
+
+#: src/ch21-hex-dump.md
+msgid "Nesta prática você vai escrever o `hex-dump`. Pelo caminho aparecem três novidades: um tipo que entrega valores um de cada vez, chamado **iterador**, uma função passada como argumento para outra, e uma função escrita no próprio lugar em que é usada, chamada **closure**. O Capítulo 22 explica as três em detalhe."
+msgstr "En esta práctica escribirás `hex-dump`. En el camino, aparecen tres nuevas características: un tipo que entrega valores uno a la vez, llamado **iterador**, una función pasada como argumento a otra y una función escrita en el lugar donde se usa, llamada **closure**. El capítulo 22 explica los tres en detalle."
+
+#: src/ch21-hex-dump.md
+msgid "Crie o arquivo `hex-dump.grz` na sua pasta de práticas. Na mesma pasta, crie com o seu editor um arquivo `sample.txt` com estas duas linhas, para ter o que mostrar:"
+msgstr "Crea el archivo `hex-dump.grz` en tu carpeta de prácticas. En la misma carpeta, usa tu editor para crear un archivo `sample.txt` con estas dos líneas, para tener algo que mostrar:"
+
+#: src/ch21-hex-dump.md
+msgid "Lendo o arquivo"
+msgstr "Leyendo el archivo"
+
+#: src/ch21-hex-dump.md
+msgid "O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa:"
+msgstr "El programa recibe el nombre del archivo en la línea de comando. Para ello, `main` declara un parámetro, un slice de textos con lo escrito después del nombre del programa:"
+
+#: src/ch21-hex-dump.md
+msgid "\"uso: hex-dump <arquivo>\""
+msgstr "\"uso: hex-dump <arquivo>\""
+
+#: src/ch21-hex-dump.md
+msgid "\"{offset} bytes\""
+msgstr "\"{offset} bytes\""
+
+#: src/ch21-hex-dump.md
+msgid "O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `\"sample.txt\"`."
+msgstr "Lo que viene después del nombre del archivo `.grz` se entrega al programa. Aquí `args` tiene un elemento, `\"sample.txt\"`."
+
+#: src/ch21-hex-dump.md
+msgid "O método `read` enche o array com os próximos bytes do arquivo e devolve quantos leu. Quando devolve zero, o arquivo acabou. Um arquivo grande é lido em vários blocos de 4096 bytes, e o programa nunca precisa de mais memória do que isso."
+msgstr "El método `read` llena la matriz con los siguientes bytes del archivo y devuelve cuántos leyó. Cuando devuelve cero, el archivo finaliza. Un archivo grande se lee en varios bloques de 4096 bytes y el programa nunca necesita más memoria que esa."
+
+#: src/ch21-hex-dump.md
+msgid "A leitura pode falhar, e `read` devolve um `usize!fs.Error`. A `main` passa o erro adiante com `try`, como no Capítulo 12. Experimente um nome que não existe:"
+msgstr "La lectura puede fallar y `read` devuelve un `usize!fs.Error`. `main` pasa el error junto con `try`, como en el Capítulo 12. Pruebe con un nombre que no exista:"
+
+#: src/ch21-hex-dump.md
+msgid "O arquivo tem 31 bytes, e as duas linhas somam 28 letras e espaços. Os outros três são o que o dump vai revelar."
+msgstr "El archivo tiene 31 bytes y las dos líneas suman 28 letras y espacios. Los otros tres son los que revelará el vertedero."
+
+#: src/ch21-hex-dump.md
+msgid "Uma linha da listagem"
+msgstr "Listado de una línea"
+
+#: src/ch21-hex-dump.md
+msgid "Cada linha da listagem mostra a posição do primeiro byte, até dezesseis bytes em hexadecimal, e os mesmos bytes como letras:"
+msgstr "Cada línea del listado muestra la posición del primer byte, hasta dieciséis bytes en hexadecimal y los mismos bytes que letras:"
+
+#: src/ch21-hex-dump.md
+msgid "\"{offset:08x} \""
+msgstr "\"{offset:08x} \""
+
+#: src/ch21-hex-dump.md
+msgid "\" {b:02x}\""
+msgstr "\" {b:02x}\""
+
+#: src/ch21-hex-dump.md
+msgid "\"   \""
+msgstr "\"   \""
+
+#: src/ch21-hex-dump.md
+msgid "\"  |\""
+msgstr "\"  |\""
+
+#: src/ch21-hex-dump.md
+msgid "\"{b:c}\""
+msgstr "\"{b:c}\""
+
+#: src/ch21-hex-dump.md
+msgid "\".\""
+msgstr "\".\""
+
+#: src/ch21-hex-dump.md
+msgid "\"|\""
+msgstr "\"|\""
+
+#: src/ch21-hex-dump.md
+msgid "Há uma novidade no texto formatado. Dentro das chaves, depois do nome, dois-pontos abrem o **formato**:"
+msgstr "Hay algo nuevo sobre el texto formateado. Dentro de las llaves, después del nombre, dos puntos abren el **formato**:"
+
+#: src/ch21-hex-dump.md
+msgid "Resultado"
+msgstr "Resultado"
+
+#: src/ch21-hex-dump.md
+msgid "`{b:x}`"
+msgstr "`{b:x}`"
+
+#: src/ch21-hex-dump.md
+msgid "O número em hexadecimal"
+msgstr "El numero en hexadecimal"
+
+#: src/ch21-hex-dump.md
+msgid "`{b:02x}`"
+msgstr "`{b:02x}`"
+
+#: src/ch21-hex-dump.md
+msgid "Em hexadecimal, com pelo menos 2 casas, completadas com zeros"
+msgstr "En hexadecimal, con al menos 2 posiciones, completado con ceros"
+
+#: src/ch21-hex-dump.md
+msgid "`{offset:08x}`"
+msgstr "`{offset:08x}`"
+
+#: src/ch21-hex-dump.md
+msgid "O mesmo, com 8 casas"
+msgstr "Lo mismo, con 8 casas."
+
+#: src/ch21-hex-dump.md
+msgid "`{b:c}`"
+msgstr "`{b:c}`"
+
+#: src/ch21-hex-dump.md
+msgid "O byte como uma letra"
+msgstr "El byte como letra."
+
+#: src/ch21-hex-dump.md
+msgid "O segundo `for` completa com espaços uma linha que tenha menos de dezesseis bytes, para a coluna das letras ficar alinhada. A faixa `row.len..16` é vazia quando a linha está cheia."
+msgstr "El segundo `for` completa una línea que tenga menos de dieciséis bytes con espacios, para que la columna de letras quede alineada. El rango `row.len..16` está vacío cuando la línea está llena."
+
+#: src/ch21-hex-dump.md
+msgid "A função `printable` decide o que aparece na coluna das letras. Os bytes de 32 a 126 são as letras, os algarismos e os sinais do teclado. Os demais viram um ponto."
+msgstr "La función `printable` decide lo que aparece en la columna de letras. Los bytes 32 a 126 son las letras, dígitos y signos del teclado. El resto vio un punto."
+
+#: src/ch21-hex-dump.md
+msgid "Dezesseis de cada vez"
+msgstr "Dieciséis a la vez"
+
+#: src/ch21-hex-dump.md
+msgid "Falta cortar cada bloco lido em linhas de dezesseis bytes. Com o que você já sabe, é um laço com duas posições:"
+msgstr "Queda por cortar cada bloque leído en líneas de dieciséis bytes. Con lo que ya sabes, es un bucle con dos posiciones:"
+
+#: src/ch21-hex-dump.md
+msgid "Ponha esse trecho no lugar de `offset += n;` e rode:"
+msgstr "Coloque este fragmento en lugar de `offset += n;` y ejecute:"
+
+#: src/ch21-hex-dump.md
+msgid "Funciona, e mostra os três bytes que faltavam na conta. O `á` ocupa dois, `c3` e `a1`, porque o texto está em UTF-8. E cada linha termina com um `0a`, a quebra de linha. Nenhum dos três é uma letra do teclado, e por isso aparecem como pontos."
+msgstr "Funciona y muestra los tres bytes que faltan en el recuento. El `á` ocupa dos, `c3` y `a1`, porque el texto está en UTF-8. Y cada línea termina con un `0a`, el salto de línea. Ninguna de las tres es una letra del teclado, por lo que aparecen como puntos."
+
+#: src/ch21-hex-dump.md
+msgid "Agora olhe o laço. Das nove linhas, só duas dizem o que o programa quer fazer: mostrar a linha e avançar a posição. As outras sete tratam de cortar um slice em pedaços, com o cuidado de não passar do fim. É um trecho que se escreve muitas vezes e no qual se erra uma conta com facilidade."
+msgstr "Ahora mira el arco. De las nueve líneas, sólo dos dicen lo que el programa quiere hacer: mostrar la línea y avanzar la posición. Los otros siete intentan cortar un slice en pedazos, teniendo cuidado de no pasarse del final. Es un pasaje que está escrito muchas veces y en el que es fácil cometer errores de cálculo."
+
+#: src/ch21-hex-dump.md
+msgid "Um iterador"
+msgstr "Un iterador"
+
+#: src/ch21-hex-dump.md
+msgid "A saída é separar as duas coisas. O trabalho de cortar vai para um tipo que sabe entregar o próximo pedaço:"
+msgstr "La solución es separar las dos cosas. El trabajo de cortar recae en un tipo que sabe cómo entregar la siguiente pieza:"
+
+#: src/ch21-hex-dump.md
+msgid "A struct guarda o que ainda falta entregar, em `rest`, e o tamanho dos pedaços. Cada chamada a `next` devolve o começo de `rest` e fica com o resto. Quando não sobra nada, devolve `none`."
+msgstr "La estructura almacena lo que queda por entregar, en `rest`, y el tamaño de las piezas. Cada llamada a `next` devuelve el comienzo de `rest` y conserva el resto. Cuando no quede nada, devuelve `none`."
+
+#: src/ch21-hex-dump.md
+msgid "A função `over` não recebe uma `Chunks`, e por isso é chamada no tipo, como você viu no Capítulo 8: `Chunks.over(data, 16)` cria o valor."
+msgstr "La función `over` no recibe un `Chunks`, y por eso se llama en el tipo, como viste en el Capítulo 8: `Chunks.over(data, 16)` crea el valor."
+
+#: src/ch21-hex-dump.md
+msgid "A primeira linha declara que `Chunks` satisfaz a interface `Iterator<const u8[]>`, que vem com a linguagem. Ela pede um método só, `next`, que devolve um opcional. Um tipo que a satisfaz é um **iterador** de slices de bytes, e pode ser usado num `for`:"
+msgstr "La primera línea declara que `Chunks` satisface la interfaz `Iterator<const u8[]>`, que viene con el lenguaje. Solicita solo un método, `next`, que devuelve un opcional. Un tipo que lo satisface es un **iterador** de slices bytes y puede usarse en un `for`:"
+
+#: src/ch21-hex-dump.md
+msgid "O `for` chama `next` a cada volta e termina quando recebe `none`. A saída do programa é a mesma. O laço voltou a ter só as duas linhas que interessam, e a conta delicada mora num lugar só, com nome, que pode ser testado sozinho e usado em outros programas."
+msgstr "`for` llama a `next` en cada turno y finaliza cuando recibe `none`. La salida del programa es la misma. Una vez más, el bucle tiene solo las dos líneas que importan, y la delicada cuenta vive en un solo lugar, con un nombre, que puede probarse solo y usarse en otros programas."
+
+#: src/ch21-hex-dump.md
+msgid "Os arrays, os slices, as listas e as faixas, que você percorre com `for` desde o Capítulo 3, funcionam do mesmo jeito por dentro."
+msgstr "Las matrices, slices, listas y rangos por los que se ha estado desplazando con `for` desde el Capítulo 3 funcionan de la misma manera en el interior."
+
+#: src/ch21-hex-dump.md
+msgid "Uma função como argumento"
+msgstr "Una función como argumento"
+
+#: src/ch21-hex-dump.md
+msgid "Para terminar, o programa vai dizer quantos bytes do arquivo são texto. É uma contagem com uma condição, e a condição já existe: é a função `printable`. Escreva uma função que conta os bytes aprovados por outra função:"
+msgstr "Finalmente, el programa te dirá cuántos bytes del archivo son texto. Es un conteo con una condición, y la condición ya existe: es la función `printable`. Escribe una función que cuente los bytes pasados ​​por otra función:"
+
+#: src/ch21-hex-dump.md
+msgid "O parâmetro `test` tem um tipo novo. `fn(u8) bool` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `test` é chamada como qualquer função."
+msgstr "El parámetro `test` tiene un nuevo tipo. `fn(u8) bool` es el tipo de función que toma un `u8` y devuelve un `bool`. Dentro de `count`, `test` se llama como cualquier función."
+
+#: src/ch21-hex-dump.md
+msgid "Na chamada, o argumento é o nome de uma função com esse formato, sem parênteses:"
+msgstr "En la llamada, el argumento es el nombre de una función con este formato, sin paréntesis:"
+
+#: src/ch21-hex-dump.md
+msgid "A mesma `count` serve para qualquer pergunta que se faça a um byte. Só muda a função entregue."
+msgstr "Lo mismo `count` se aplica a cualquier pregunta formulada sobre un byte. Sólo cambia la función entregada."
+
+#: src/ch21-hex-dump.md
+msgid "Uma closure"
+msgstr "Un closure"
+
+#: src/ch21-hex-dump.md
+msgid "Conte também as quebras de linha. Seria preciso escrever mais uma função com nome, `is_newline`, usada num lugar só. Para esses casos existe a **closure**, uma função sem nome escrita no lugar do argumento:"
+msgstr "También cuente los saltos de línea. Sería necesario escribir otra función con un nombre, `is_newline`, usada en un solo lugar. Para estos casos existe **closure**, una función sin nombre escrita en lugar del argumento:"
+
+#: src/ch21-hex-dump.md
+msgid "Entre as barras vêm os parâmetros, e depois delas, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `fn(u8) bool`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`."
+msgstr "Entre las barras vienen los parámetros, y tras ellos, la expresión que da el resultado. Los tipos no están escritos: `count` espera un `fn(u8) bool`, y luego el compilador sabe que `b` es un `u8` y que el resultado es un `bool`."
+
+#: src/ch21-hex-dump.md
+msgid "Uma closure faz uma coisa que uma função comum não faz. Ela enxerga as variáveis do lugar em que foi escrita:"
+msgstr "Un closure hace algo que una función normal no hace. Ve las variables del lugar donde fue escrito:"
+
+#: src/ch21-hex-dump.md
+msgid "A closure usa `newline`, uma variável da `main`, e `count` nem fica sabendo. Diz-se que a closure **captura** a variável."
+msgstr "Closure usa `newline`, una variable de `main`, y `count` ni siquiera lo sabe. closure se dice que **captura** la variable."
+
+#: src/ch21-hex-dump.md
+msgid "O tipo esperado é conferido, como tudo. Uma closure que devolve outra coisa não serve:"
+msgstr "El tipo esperado está marcado, como todo. Un closure que devuelve algo más es inútil:"
+
+#: src/ch21-hex-dump.md
+msgid "\"{offset} bytes, {text} de texto, {lines} quebras de linha\""
+msgstr "\"{offset} bytes, {text} de texto, {lines} quebras de linha\""
+
+#: src/ch21-hex-dump.md
+msgid "Rode o programa sobre o próprio `hex-dump.grz`, e sobre uma imagem ou um executável."
+msgstr "Ejecute el programa en `hex-dump.grz` y en una imagen o ejecutable."
+
+#: src/ch21-hex-dump.md
+msgid "Troque o 16 por 8 em `Chunks.over` e em `print_row`. Em quantos lugares o número aparece? Transforme-o numa constante."
+msgstr "Reemplace el 16 con 8 en `Chunks.over` y `print_row`. ¿En cuántos lugares aparece el número? Hazlo una constante."
+
+#: src/ch21-hex-dump.md
+msgid "Escreva um teste para `Chunks` com um slice de 5 bytes e pedaços de 2. Quantos pedaços saem, e de que tamanho?"
+msgstr "Escriba una prueba para `Chunks` con un slice de 5 bytes y fragmentos de 2. ¿Cuántos fragmentos salen y de qué tamaño?"
+
+#: src/ch21-hex-dump.md
+msgid "Conte os bytes acima de 127 com uma closure. Para o `sample.txt`, quantos são?"
+msgstr "Cuente los bytes superiores a 127 con un closure. Para `sample.txt`, ¿cuántos hay?"
+
+#: src/ch21-hex-dump.md
+msgid "Escreva `bool any(const u8[] bytes, fn(u8) bool test)`, que diz se algum byte passa no teste e para no primeiro que passar."
+msgstr "Escribe `bool any(const u8[] bytes, fn(u8) bool test)`, que indica si algún byte pasa la prueba y se detiene en el primero que pasa."
+
+#: src/ch21-hex-dump.md
+msgid "Dentro do `for` das linhas, tente chamar `file.read(&block)` de novo. O que o compilador diz, e por quê?"
+msgstr "Dentro del `for` de las líneas, intenta llamar a `file.read(&block)` nuevamente. ¿Qué dice el compilador y por qué?"
+
+#: src/ch21-hex-dump.md
+msgid "recebeu argumentos da linha de comando, na `main`;"
+msgstr "recibió argumentos de la línea de comando, en `main`;"
+
+#: src/ch21-hex-dump.md
+msgid "leu um arquivo em blocos, com um buffer de tamanho fixo;"
+msgstr "leer un archivo en bloques, con un búfer de tamaño fijo;"
+
+#: src/ch21-hex-dump.md
+msgid "escolheu o formato dos números no texto, como em `{b:02x}`;"
+msgstr "eligió el formato de los números en el texto, como en `{b:02x}`;"
+
+#: src/ch21-hex-dump.md
+msgid "escreveu um iterador, um tipo com um método `next`, e o percorreu com `for`;"
+msgstr "escribió un iterador, un tipo con un método `next`, y lo atravesó con `for`;"
+
+#: src/ch21-hex-dump.md
+msgid "passou uma função como argumento, com o tipo `fn(u8) bool`;"
+msgstr "pasó una función como argumento, con tipo `fn(u8) bool`;"
+
+#: src/ch21-hex-dump.md
+msgid "escreveu uma closure, e a viu capturar uma variável."
+msgstr "Escribí un closure y lo vi capturar una variable."
+
+#: src/ch21-hex-dump.md
+msgid "O Capítulo 22 explica como as closures capturam e quanto tempo podem viver, o que mais um iterador sabe fazer, e por que nada disso custa mais do que o laço escrito à mão."
+msgstr "El capítulo 22 explica cómo funcionan las trampas closures y cuánto tiempo pueden vivir, qué más puede hacer un iterador y por qué nada de esto cuesta más que el lazo escrito a mano."
