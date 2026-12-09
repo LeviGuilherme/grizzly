@@ -1240,7 +1240,7 @@ msgstr "Contre C"
 msgid "Critério"
 msgstr "Critère"
 
-#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/comparacao.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md src/comparacao.md
 msgid "Situação"
 msgstr "Situation"
 
@@ -1716,7 +1716,7 @@ msgstr "L'attribution n'a aucune valeur"
 msgid "`if (x = 1)`"
 msgstr "`if (x = 1)`"
 
-#: src/decisoes.md
+#: src/ch24-pools.md src/decisoes.md
 msgid "Erro de compilação"
 msgstr "Erreur de compilation"
 
@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2436,7 +2436,7 @@ msgstr "La commande `grizzly`"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Tout ce que vous faites avec le langage passe par une seule commande. Voici les sous-commandes que vous pouvez déjà utiliser :"
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md
 msgid "O que faz"
 msgstr "Ce que ça fait"
 
@@ -2548,7 +2548,7 @@ msgstr "**L'ordre.** Dans le fichier, les déclarations peuvent apparaître dans
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Quiconque vient de C s'attendrait à une erreur ici, car `greet` est utilisé avant d'être déclaré. Dans Grizzly, le compilateur lit l'intégralité du fichier avant de vérifier une fonction et il n'y a donc pas de prototypes ni de premières déclarations. Vous organisez le fichier dans un ordre qui le rend facile à lire, généralement avec `main` au début."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md
 msgid "Resumo"
 msgstr "Résumé"
 
@@ -2964,7 +2964,7 @@ msgstr "Entiers"
 msgid "Os tipos inteiros têm o tamanho no nome. A letra diz se o tipo aceita números negativos (`i`, de _integer_) ou não (`u`, de _unsigned_), e o número diz quantos bits ele ocupa."
 msgstr "Les types entiers ont leur taille dans le nom. La lettre indique si le type accepte les nombres négatifs (`i`, de _integer_) ou non (`u`, de _unsigned_), et le nombre indique combien de bits il occupe."
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ch24-pools.md
 msgid "Tamanho"
 msgstr "Taille"
 
@@ -2988,7 +2988,7 @@ msgstr "`i8`"
 msgid "`u8`"
 msgstr "`u8`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ch24-pools.md
 msgid "16 bits"
 msgstr "16 bits"
 
@@ -3764,7 +3764,7 @@ msgstr "Écrivez d'abord une question"
 msgid "Sim"
 msgstr "Oui"
 
-#: src/ch05-word-count.md src/ch18-generics.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md
 msgid "Não"
 msgstr "Non"
 
@@ -4900,7 +4900,7 @@ msgstr "Le `_` n'est pas une variable. C'est un lieu qui accepte n'importe quell
 msgid "A regra não se aplica a funções `void`, que não devolvem nada."
 msgstr "La règle ne s'applique pas aux fonctions `void`, qui ne renvoient rien."
 
-#: src/ch08-structs.md src/ch10-enums.md
+#: src/ch08-structs.md src/ch10-enums.md src/ch24-pools.md
 msgid "No C gerado"
 msgstr "Dans le C généré"
 
@@ -7114,11 +7114,11 @@ msgstr "Paroles"
 msgid "`std.text`"
 msgstr "`std.text`"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ch24-pools.md
 msgid "`Map`"
 msgstr "`Map`"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ch24-pools.md
 msgid "Valores encontrados por uma chave"
 msgstr "Valeurs trouvées par une clé"
 
@@ -7210,7 +7210,7 @@ msgstr "Un `List<T, N>` est un tableau d'éléments `N` et un compteur :"
 msgid "As posições além de `len` existem na memória, mas não existem para o programa: `xs[2]` é um trap `bounds`, embora o array tenha quatro lugares."
 msgstr "Les positions au-delà de `len` existent en mémoire, mais n'existent pas pour le programme : `xs[2]` est un trap `bounds`, même si le tableau comporte quatre places."
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ch24-pools.md
 msgid "Operação"
 msgstr "Opération"
 
@@ -8214,7 +8214,7 @@ msgstr "`+`, `-`, `*`"
 msgid "`Copy`"
 msgstr "`Copy`"
 
-#: src/ch18-generics.md
+#: src/ch18-generics.md src/ch24-pools.md
 msgid "Nenhuma"
 msgstr "Aucun"
 
@@ -9158,17 +9158,9 @@ msgstr "Le choix se fait champ par champ. Une structure peut exposer certains ch
 msgid "Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust ou do C# reconhece os campos privados."
 msgstr "Ceux qui viennent du C connaissent l'idée comme un type opaque, créé avec un pointeur vers une structure non définie. La différence est qu'ici, la structure continue d'être une valeur commune, qui vit sur la pile ou à l'intérieur d'une autre structure, sans pointeur et sans allocation. Ceux qui viennent de Rust ou de C# reconnaissent les champs privés."
 
-#: src/ch14-modulos.md
-msgid "Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é criada e alterada pelo próprio módulo."
-msgstr "Un champ struct est également privé sans `pub`. Une structure publique avec des champs privés n'est créée et modifiée que par le module lui-même."
-
 #: src/ch17-generic-queue.md
 msgid "Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
 msgstr "Créez le dossier `generic-queue`, avec un `main.grz` vide pour l'instant et un module `queue.grz`. Commencez par la file d'attente du chapitre 7, avec trois améliorations enseignées dans les chapitres suivants : `push` renvoie une erreur, `pop` renvoie une erreur facultative et les champs de structure sont privés, de sorte que seul le module peut les modifier."
-
-#: src/ch17-generic-queue.md
-msgid "Os campos da fila são privados, e mesmo assim ela nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade."
-msgstr "Les champs de la file d'attente sont privés, et même si elle commence par `{}`, la valeur est zéro. Une file d'attente nulle est une file d'attente vide, et le module a été écrit pour que cela soit vrai."
 
 #: src/ch18-generics.md
 msgid "Uma implementação por tipo"
@@ -9391,10 +9383,6 @@ msgid "O tipo e o método são públicos, e os campos não. De fora, uma `Ring` 
 msgstr "Le type et la méthode sont publics, mais les champs ne le sont pas. De l'extérieur, un `Ring` peut être stocké, transmis et utilisé par des méthodes publiques. Il est tout simplement impossible de l'ouvrir :"
 
 #: src/ch14-modulos.md
-msgid "Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelos métodos dela."
-msgstr "Puisque les champs ne sont pas visibles, les étrangers ne peuvent pas non plus les valoriser lors de la création d'un `Ring` : `{ .count = 99 }` est rejeté de la même manière. De l'extérieur, un `Ring` naît seulement avec `{}`, la valeur zéro que possède chaque type. C'est au module de faire de la valeur zéro un état valide, et pour `Ring` c'est : une file d'attente vide. Ainsi, l'ensemble `Ring` du programme naît valide et ne change que par ses méthodes."
-
-#: src/ch14-modulos.md
 msgid "`import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import lamp: Lamp;`."
 msgstr "`import` fait apparaître un module, utilisé par le dernier nom de chemin ou par le nom donné avec `as`. Après deux points, il contient également des éléments nommés : `import lamp: Lamp;`."
 
@@ -9409,10 +9397,6 @@ msgstr "Une arène offre une place pour du texte de n'importe quelle taille et p
 #: src/ch16-colecoes.md
 msgid "Os exemplos importam cada tipo pelo nome, como em `import std.list: List;`, e escrevem só `List`. O mesmo `import` traz o módulo, `list`, que aparece quando se usa uma função dele, como `list.new`, ou um erro, como `list.Error`."
 msgstr "Les exemples importent chaque type par son nom, comme dans `import std.list: List;`, et écrivent simplement `List`. Le même `import` apporte le module, `list`, qui apparaît lors de l'utilisation d'une fonction de celui-ci, comme `list.new`, ou d'une erreur, comme `list.Error`."
-
-#: src/ch17-generic-queue.md
-msgid "A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila. Nos métodos, `Self` é o nome da própria struct, como no Capítulo 8."
-msgstr "La structure a `pub`, mais pas les champs, comme vous l'avez vu au chapitre 14. Le nom `Queue` est visible par les autres modules et les champs sont masqués : de l'extérieur, personne ne lit ou ne modifie `data`, `head` ou `count`, et la file d'attente ne change que pour `push` et `pop`. C'est ce qui empêche un autre module d'écrire `queue.count = 99` et de rompre la file d'attente. Dans les méthodes, `Self` est le nom de la structure elle-même, comme au chapitre 8."
 
 #: src/ch17-generic-queue.md
 msgid "O parâmetro vale para tudo o que está entre as chaves da struct, e isso inclui os métodos. Troque `u8` por `T` neles também:"
@@ -10173,10 +10157,6 @@ msgid "O uso mais comum, além do argumento que você já viu, é a tabela de a�
 msgstr "L'utilisation la plus courante, outre l'argument que vous avez déjà vu, est la table d'action :"
 
 #: src/ch22-closures-iteradores.md
-msgid "Um campo `fn` é chamado como uma função, com os argumentos e o `&` de sempre. Um valor `fn` nunca é nulo: como toda variável, ele nasce com um valor, e aqui o valor é uma função que existe."
-msgstr "Un champ `fn` est appelé en fonction, avec les arguments habituels et `&`. Une valeur `fn` n'est jamais nulle : comme toute variable, elle naît avec une valeur, et ici la valeur est une fonction qui existe."
-
-#: src/ch22-closures-iteradores.md
 msgid "Closures"
 msgstr "Closures"
 
@@ -10573,10 +10553,6 @@ msgid "Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos
 msgstr "Un closure est une fonction sans nom, écrite sous la forme `b => b + 1`. Les types proviennent plutôt du `fn` attendu."
 
 #: src/ch22-closures-iteradores.md
-msgid "Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências."
-msgstr "Un closure capture des variables par emprunt, en lecture ou en écriture, et suit les règles de références."
-
-#: src/ch22-closures-iteradores.md
 msgid "Uma closure vive no máximo até o fim do bloco em que foi escrita. Nenhuma closure aloca memória. O que precisa durar mais vira uma struct com um método."
 msgstr "Un closure vit au maximum jusqu'à la fin du bloc dans lequel il a été écrit. Aucun closure alloue de la mémoire. Ce qui doit durer plus longtemps devient une structure avec une méthode."
 
@@ -10859,3 +10835,623 @@ msgstr "a déclaré un `pool` et est arrivé aux valeurs par handles ;"
 #: src/ch23-task-graph.md
 msgid "viu o compilador recusar o handle de um pool usado em outro;"
 msgstr "j'ai vu le compilateur refuser le handle d'un pool utilisé dans un autre ;"
+
+#: src/SUMMARY.md src/ch24-pools.md
+msgid "Pools, handles e recursos"
+msgstr "Pools, handles et fonctionnalités"
+
+#: src/ch08-structs.md
+msgid "Alguns tipos dos capítulos seguintes não têm valor zerado, como as funções guardadas em campos e os handles. Um campo de um tipo assim precisa sempre ser dado, e o compilador recusa as chaves vazias."
+msgstr "Certains types dans les chapitres suivants n'ont pas de valeur nulle, comme les fonctions stockées dans les champs et handles. Un champ d'un tel type doit toujours être renseigné, et le compilateur refuse les clés vides."
+
+#: src/ch12-erros.md
+msgid "`empty`"
+msgstr "`empty`"
+
+#: src/ch12-erros.md
+msgid "Usar um lugar de onde o valor foi retirado, como você verá no Capítulo 24"
+msgstr "Utilisez un endroit où la valeur a été prise, comme vous le verrez au chapitre 24"
+
+#: src/ch14-modulos.md
+msgid "Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado."
+msgstr "Puisque les champs ne sont pas visibles, les étrangers ne peuvent pas non plus les valoriser lors de la création d'un `Ring` : `{ .count = 99 }` est rejeté de la même manière. De l'extérieur, un `Ring` naît seulement avec `{}`, la valeur est nulle."
+
+#: src/ch14-modulos.md
+msgid "E isso só é permitido porque a struct declara `Zero`, logo depois do nome. É a promessa do módulo de que o valor zerado é um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelos métodos dela. O Capítulo 18 explica essa forma de declaração."
+msgstr "Et cela n'est autorisé que parce que la structure déclare `Zero`, juste après le nom. C'est la promesse du module que la valeur zéro est un état valide, et pour `Ring` c'est : une file d'attente vide. Ainsi, l'ensemble `Ring` du programme naît valide et ne change que par ses méthodes. Le chapitre 18 explique cette forme de déclaration."
+
+#: src/ch14-modulos.md
+msgid "Um tipo de campos privados que não faz a promessa não pode ser criado de fora com `{}`. Pense num `Parser` que só funciona depois de abrir um arquivo. Um `Parser` zerado seria um valor quebrado, e o compilador não deixa que ele exista:"
+msgstr "Un type de champs privés qui ne fait pas la promesse ne peut pas être créé de l'extérieur avec `{}`. Pensez à un `Parser` qui ne fonctionne qu'après l'ouverture d'un fichier. Un zéro `Parser` serait une valeur cassée, et le compilateur ne la laisse pas exister :"
+
+#: src/ch14-modulos.md
+msgid "Quem precisa de um `Parser` pede a uma função do tipo, que o entrega pronto."
+msgstr "Quiconque a besoin d'un `Parser` demande une fonction comme celle-ci, qui le fournit tout fait."
+
+#: src/ch14-modulos.md
+msgid "Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é alterada pelo próprio módulo, e só é criada de fora com `{}` se declarar `Zero`."
+msgstr "Un champ struct est également privé sans `pub`. Une structure publique avec des champs privés n'est modifiée que par le module lui-même et n'est créée de l'extérieur avec `{}` que s'il déclare `Zero`."
+
+#: src/ch17-generic-queue.md
+msgid "A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila. Nos métodos, `Self` é o nome da própria struct, como no Capítulo 8. O `: Zero` depois do nome é a promessa do Capítulo 14: uma fila zerada é uma fila vazia, e por isso outros módulos podem criá-la com `{}`."
+msgstr "La structure a `pub`, mais pas les champs, comme vous l'avez vu au chapitre 14. Le nom `Queue` est visible par les autres modules et les champs sont masqués : de l'extérieur, personne ne lit ou ne modifie `data`, `head` ou `count`, et la file d'attente ne change que pour `push` et `pop`. C'est ce qui empêche un autre module d'écrire `queue.count = 99` et de rompre la file d'attente. Dans les méthodes, `Self` est le nom de la structure elle-même, comme au chapitre 8. Le `: Zero` après le nom est la promesse du chapitre 14 : une file d'attente nulle est une file d'attente vide, et donc d'autres modules peuvent la créer avec `{}`."
+
+#: src/ch17-generic-queue.md
+msgid "Os campos da fila são privados, e mesmo assim ela nasce com `{}`, o valor zerado. É o `: Zero` da declaração que permite isso. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade."
+msgstr "Les champs de la file d'attente sont privés, et même si elle commence par `{}`, la valeur est zéro. C'est le `: Zero` de la déclaration qui permet cela. Une file d'attente nulle est une file d'attente vide, et le module a été écrit pour que cela soit vrai."
+
+#: src/ch18-generics.md
+msgid "Duas interfaces declaradas no mesmo tipo não podem pedir uma função com o mesmo nome. Uma função só responderia pelas duas, e nada garante que elas queiram dizer a mesma coisa com esse nome:"
+msgstr "Deux interfaces déclarées dans le même type ne peuvent pas demander une fonction portant le même nom. Une fonction ne répondrait que pour les deux, et rien ne garantit qu'elles signifient la même chose avec ce nom :"
+
+#: src/ch18-generics.md
+msgid "A saída é a do fim deste capítulo para as ordens alternativas: uma das interfaces é declarada num tipo próprio, que embrulha o primeiro."
+msgstr "Le résultat est celui de la fin de ce chapitre pour les commandes alternatives : une des interfaces est déclarée dans son propre type, qui enveloppe la première."
+
+#: src/ch18-generics.md
+msgid "`Zero`"
+msgstr "`Zero`"
+
+#: src/ch18-generics.md
+msgid "Ser criado com `{}` fora do seu módulo, mesmo com campos privados"
+msgstr "Être créé avec `{}` en dehors de votre module, même avec des champs privés"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um campo `fn` é chamado como uma função, com os argumentos e o `&` de sempre. Um valor `fn` nunca é nulo: como toda variável, ele nasce com um valor, e aqui o valor é uma função que existe. Por isso o tipo `fn` não tem valor zerado, e uma struct com um campo `fn` não pode ser criada com as chaves vazias:"
+msgstr "Un champ `fn` est appelé en fonction, avec les arguments habituels et `&`. Une valeur `fn` n'est jamais nulle : comme toute variable, elle naît avec une valeur, et ici la valeur est une fonction qui existe. Par conséquent, le type `fn` n'a pas de valeur nulle et une structure avec un champ `fn` ne peut pas être créée avec des clés vides :"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure que captura para escrita tem mais uma restrição, pela mesma razão que faz existir um `ref` só de cada vez. Ela não é copiada. Entregá-la como argumento é um empréstimo, que dura a chamada. Atribuí-la a outra variável é uma mudança de dono, e a variável antiga deixa de valer, como acontece com um recurso. Assim nunca existem dois caminhos de escrita para a mesma variável. Uma closure que só lê pode ser copiada à vontade."
+msgstr "Un closure qui capture pour l'écriture a une restriction supplémentaire, pour la même raison qu'il n'y a qu'un seul `ref` à la fois. Il n'est pas copié. Le donner comme argument est un prêt, qui dure le temps. L'attribuer à une autre variable est un changement de propriétaire, et l'ancienne variable n'est plus valide, comme cela arrive avec une ressource. Il n’y a donc jamais deux chemins d’écriture pour la même variable. Un closure qui lit uniquement peut être copié à volonté."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências. A que captura para escrita não é copiada."
+msgstr "Un closure capture des variables par emprunt, en lecture ou en écriture, et suit les règles de références. Celui capturé pour l'écriture n'est pas copié."
+
+#: src/ch24-pools.md
+msgid "No Capítulo 23 você declarou um pool, guardou tarefas nele e chegou a elas por handles. Este capítulo explica o que é cada peça, quanto custa, e que estruturas se constroem com elas. A segunda metade trata de um assunto vizinho: o que acontece quando um valor deixa de existir, e como um tipo participa disso."
+msgstr "Au chapitre 23, vous avez déclaré un pool, y avez stocké des tâches et y avez accédé par handles. Ce chapitre explique ce qu'est chaque pièce, combien elle coûte et quelles structures sont construites avec elles. La seconde moitié traite d'un sujet voisin : que se passe-t-il lorsqu'une valeur cesse d'exister, et comment un type y participe."
+
+#: src/ch24-pools.md
+msgid "Pools"
+msgstr "Pools"
+
+#: src/ch24-pools.md
+msgid "Um **pool** é um conjunto de valores do mesmo tipo, com capacidade fixa, em que cada valor tem um lugar que não muda. Ele é declarado fora das funções:"
+msgstr "Un **pool** est un ensemble de valeurs du même type, à capacité fixe, où chaque valeur a une place qui ne change pas. Il est déclaré en dehors des fonctions :"
+
+#: src/ch24-pools.md
+msgid "A declaração cria três coisas de uma vez: o pool `Tasks`, o tipo de handle `Tasks.Id` e o tipo de erro `Tasks.Error`. O pool existe uma vez só, do começo ao fim do programa, e começa vazio. A memória dele é reservada na compilação, fora da pilha, e nunca é pedida a um alocador."
+msgstr "La déclaration crée trois choses à la fois : le type pool `Tasks`, le type handle `Tasks.Id` et le type d'erreur `Tasks.Error`. pool n'existe qu'une seule fois, du début à la fin du programme, et commence vide. Sa mémoire est réservée à la compilation, en dehors de la pile, et n'est jamais sollicitée auprès d'un allocateur."
+
+#: src/ch24-pools.md
+msgid "`Tasks.add(value)`"
+msgstr "`Tasks.add(value)`"
+
+#: src/ch24-pools.md
+msgid "Guarda o valor e devolve o handle, ou `Tasks.Error.Full`"
+msgstr "Stocke la valeur et renvoie handle ou `Tasks.Error.Full`"
+
+#: src/ch24-pools.md
+msgid "`Tasks[id]`"
+msgstr "`Tasks[id]`"
+
+#: src/ch24-pools.md
+msgid "O valor, para ler ou alterar. Um handle vencido é um trap"
+msgstr "La valeur, à lire ou à modifier. Un handle expiré est un trap"
+
+#: src/ch24-pools.md
+msgid "`Tasks.has(id)`"
+msgstr "`Tasks.has(id)`"
+
+#: src/ch24-pools.md
+msgid "Diz se o handle ainda vale"
+msgstr "Indique si handle est toujours valide"
+
+#: src/ch24-pools.md
+msgid "`Tasks.remove(id)`"
+msgstr "`Tasks.remove(id)`"
+
+#: src/ch24-pools.md
+msgid "Retira o valor e o devolve, ou `none` se o handle já venceu"
+msgstr "Retire le montant et le restitue, ou `none` si handle a déjà expiré"
+
+#: src/ch24-pools.md
+msgid "`Tasks.ids()`"
+msgstr "`Tasks.ids()`"
+
+#: src/ch24-pools.md
+msgid "Um iterador com os handles dos valores presentes"
+msgstr "Un itérateur avec le handles des valeurs actuelles"
+
+#: src/ch24-pools.md
+msgid "`Tasks.len` e `Tasks.cap`"
+msgstr "`Tasks.len` et `Tasks.cap`"
+
+#: src/ch24-pools.md
+msgid "Quantos valores há, e quantos cabem"
+msgstr "Combien y a-t-il de valeurs et combien correspondent"
+
+#: src/ch24-pools.md
+msgid "`Tasks.clear()`"
+msgstr "`Tasks.clear()`"
+
+#: src/ch24-pools.md
+msgid "Retira todos os valores"
+msgstr "Supprimer toutes les valeurs"
+
+#: src/ch24-pools.md
+msgid "Um pool segue as regras de visibilidade dos módulos. Com `pub pool`, outros módulos o importam pelo nome, como um tipo: `import scheduler: Tasks;`."
+msgstr "Un pool suit les règles de visibilité du module. Avec `pub pool`, les autres modules l'importent par son nom, sous forme de type : `import scheduler: Tasks;`."
+
+#: src/ch24-pools.md
+msgid "Por que o pool tem nome"
+msgstr "Pourquoi pool a un nom"
+
+#: src/ch24-pools.md
+msgid "Uma lista é um valor: você cria quantas quiser, passa para funções, guarda em structs. Um pool é diferente de propósito. Ele existe uma vez, e é o nome dele que dá o tipo aos handles."
+msgstr "Une liste est une valeur : vous en créez autant que vous le souhaitez, les transmettez aux fonctions, les stockez dans des structures. Un pool est volontairement différent. Il existe une fois, et c'est son nom qui donne le type à handles."
+
+#: src/ch24-pools.md
+msgid "Essa é a garantia central. Um `Tasks.Id` só pode ter saído de `Tasks`, porque não há outro pool com esse tipo de handle. Dois pools que guardam o mesmo tipo de valor têm handles incompatíveis, e trocar um pelo outro é um erro de compilação, como você viu no Capítulo 23. Se o pool fosse um valor comum, dois pools do mesmo tipo aceitariam os handles um do outro, e o engano só apareceria como um dado errado."
+msgstr "C’est la garantie centrale. Un `Tasks.Id` ne peut provenir que de `Tasks`, car il n'existe aucun autre pool avec ce type de handle. Deux pools qui contiennent le même type de valeur ont des handles incompatibles, et échanger l'un contre l'autre est une erreur de compilation, comme vous l'avez vu au chapitre 23. Si le pool était une valeur commune, deux pools du même type accepteraient les handles de l'autre, et l'erreur n'apparaîtrait que comme une donnée erronée."
+
+#: src/ch24-pools.md
+msgid "A consequência prática é agradável: as funções não recebem o pool como parâmetro. Quem tem um `Tasks.Id` já sabe onde procurar."
+msgstr "La conséquence pratique est agréable : les fonctions ne prennent pas pool comme paramètre. Quiconque possède un `Tasks.Id` sait déjà où chercher."
+
+#: src/ch24-pools.md
+msgid "Handles"
+msgstr "Handles"
+
+#: src/ch24-pools.md
+msgid "Um handle é um valor pequeno, de quatro bytes, que se copia como um número. Por dentro ele tem duas partes:"
+msgstr "Un handle est une petite valeur de quatre octets qui est copiée sous forme de nombre. A l'intérieur, il comporte deux parties :"
+
+#: src/ch24-pools.md
+msgid "Parte"
+msgstr "Partie"
+
+#: src/ch24-pools.md
+msgid "O que guarda"
+msgstr "Ce que tu gardes"
+
+#: src/ch24-pools.md
+msgid "Casa"
+msgstr "Maison"
+
+#: src/ch24-pools.md
+msgid "A posição do valor no pool"
+msgstr "La position de la valeur dans pool"
+
+#: src/ch24-pools.md
+msgid "Ocupação"
+msgstr "Profession"
+
+#: src/ch24-pools.md
+msgid "Quantas vezes aquela casa já foi ocupada, contando a atual"
+msgstr "Combien de fois cette maison a-t-elle été occupée, en comptant le nombre actuel"
+
+#: src/ch24-pools.md
+msgid "O pool guarda, para cada casa, o número da ocupação atual. `Tasks[id]` compara os dois números. Se forem iguais, o handle indica o valor que está lá. Se forem diferentes, o valor que o handle indicava já saiu, e o acesso é um trap do tipo `handle`."
+msgstr "Pool stocke, pour chaque maison, le numéro d'occupation actuel. `Tasks[id]` compare les deux nombres. S'ils sont égaux, le handle indique la valeur qui s'y trouve. S'ils sont différents, la valeur indiquée par handle est déjà sortie et l'accès est un trap de type `handle`."
+
+#: src/ch24-pools.md
+msgid "Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chega à última ocupação possível é aposentada, e nunca mais é usada. Assim um handle antigo não volta a valer nem depois de muito tempo."
+msgstr "Lorsqu'une valeur est supprimée, le numéro de la maison monte. Tous les anciens handles cessent de correspondre au même moment, sans que les pool aient besoin de savoir combien il y en a ni où ils se trouvent. Une maison qui atteint sa dernière occupation possible est mise à la retraite et n’est plus jamais utilisée. Ainsi, un ancien handle ne sera plus valable même après une longue période."
+
+#: src/ch24-pools.md
+msgid "O que um handle não faz é tão importante quanto o que faz:"
+msgstr "Ce qu'un handle ne fait pas est aussi important que ce qu'il fait :"
+
+#: src/ch24-pools.md
+msgid "Não aceita contas. `id + 1` não compila."
+msgstr "N'accepte pas les factures. `id + 1` ne compile pas."
+
+#: src/ch24-pools.md
+msgid "Não é criado a partir de um número. Um handle só nasce em `add`."
+msgstr "Il n'est pas créé à partir d'un nombre. Un handle n'est né que le `add`."
+
+#: src/ch24-pools.md
+msgid "Não tem valor zerado:"
+msgstr "Il n'a pas de valeur nulle :"
+
+#: src/ch24-pools.md
+msgid "Não congela o pool. Um handle é um valor, e não uma referência. Guardá-lo não impede ninguém de alterar, acrescentar ou remover."
+msgstr "Ne gèle pas pool. Un handle est une valeur, pas une référence. L’enregistrer n’empêche personne de le modifier, de l’ajouter ou de le supprimer."
+
+#: src/ch24-pools.md
+msgid "Esse último ponto é o que separa um handle de uma referência, e o que permite os ciclos. O preço é que a validade deixa de ser provada na compilação e passa a ser conferida ao rodar."
+msgstr "Ce dernier point est ce qui sépare un handle d'une référence, et ce qui autorise les cycles. Le prix est que la validité n'est plus prouvée lors de la compilation et est désormais vérifiée lors de l'exécution."
+
+#: src/ch24-pools.md
+msgid "Quanto custa conferir"
+msgstr "Combien ça coûte de vérifier"
+
+#: src/ch24-pools.md
+msgid "Uma comparação entre dois números de 16 bits, a cada acesso. Em três situações nem isso:"
+msgstr "Une comparaison entre deux nombres de 16 bits, à chaque accès. Dans trois situations, même pas ça :"
+
+#: src/ch24-pools.md
+msgid "Conferência"
+msgstr "Conférence"
+
+#: src/ch24-pools.md
+msgid "O programa nunca remove valores daquele pool"
+msgstr "Le programme ne supprime jamais les valeurs de ce pool"
+
+#: src/ch24-pools.md
+msgid "Nenhuma: todo handle vale para sempre"
+msgstr "Aucun : chaque handle est valable pour toujours"
+
+#: src/ch24-pools.md
+msgid "O handle veio de `Tasks.ids()`, dentro do laço"
+msgstr "Le handle venait de `Tasks.ids()`, à l'intérieur de la boucle"
+
+#: src/ch24-pools.md
+msgid "Nenhuma: o iterador só entrega handles válidos"
+msgstr "Aucun : l'itérateur ne renvoie que des handles valides"
+
+#: src/ch24-pools.md
+msgid "O handle acabou de ser conferido com `has`, e o pool não mudou desde então"
+msgstr "Le handle vient d'être vérifié avec `has`, et le pool n'a pas changé depuis."
+
+#: src/ch24-pools.md
+msgid "A primeira linha merece atenção. Tarefas, temporizadores e conexões de um equipamento costumam ser criados na partida e durar para sempre. Para um pool assim, o compilador vê que não existe nenhum `remove` nem `clear`, e `Tasks[id]` vira um acesso direto a um array."
+msgstr "La première ligne mérite attention. Les tâches, minuteries et connexions pour les équipements sont généralement créées au démarrage et durent éternellement. Pour un pool comme celui-ci, le compilateur voit qu'il n'y a ni `remove` ni `clear`, et `Tasks[id]` devient un accès direct à un tableau."
+
+#: src/ch24-pools.md
+msgid "Pools e referências"
+msgstr "Pools et références"
+
+#: src/ch24-pools.md
+msgid "`Tasks[id]` é um lugar, como `items[i]`. Dá para ler, alterar e emprestar com `&`. Valem as duas regras de sempre, e o pool conta como uma variável: enquanto houver uma referência para dentro dele, ele não pode mudar por outro caminho."
+msgstr "`Tasks[id]` est un lieu, comme `items[i]`. Vous pouvez lire, modifier et emprunter avec `&`. Les deux règles habituelles s'appliquent, et pool compte comme une variable : tant qu'il y a une référence à celle-ci, elle ne peut pas changer d'une autre manière."
+
+#: src/ch24-pools.md
+msgid "O iterador está percorrendo o pool, e a remoção o alteraria no meio do caminho. A correção é a de qualquer coleção: juntar primeiro, alterar depois."
+msgstr "L'itérateur traverse pool et le supprimer le modifierait à mi-chemin. La correction est celle de n’importe quelle collection : ajoutez d’abord, modifiez ensuite."
+
+#: src/ch24-pools.md
+msgid "Como o pool não é passado como argumento, a conferência precisa enxergar através das chamadas. O compilador registra, na assinatura de cada função, em quais pools ela mexe. Chamar uma função que altera `Tasks` enquanto uma referência para dentro de `Tasks` está em uso é o mesmo erro `E0501`."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Há uma restrição no outro sentido. Um pool vive o programa inteiro, e por isso um valor guardado nele não pode conter uma referência para algo que dura menos:"
+msgstr "Il y a une restriction dans l'autre sens. Un pool vit tout le programme, et donc une valeur qui y est stockée ne peut pas contenir une référence à quelque chose qui dure moins :"
+
+#: src/ch24-pools.md
+msgid "\"tarefa: \""
+msgstr "\"tarefa: \""
+
+#: src/ch24-pools.md
+msgid "Um `str` que vem de um texto escrito no programa pode ser guardado, porque esse texto existe do começo ao fim. Era o caso dos nomes das tarefas do Capítulo 23."
+msgstr "Un `str` provenant d'un texte écrit dans le programme peut être sauvegardé, car ce texte existe du début à la fin. C’était le cas des noms des tâches du chapitre 23."
+
+#: src/ch24-pools.md
+msgid "Estruturas ligadas"
+msgstr "Structures collées"
+
+#: src/ch24-pools.md
+msgid "Com handles se constrói tudo o que em C se faz com ponteiros entre nós."
+msgstr "Avec handles tout est construit en C avec des pointeurs entre les nœuds."
+
+#: src/ch24-pools.md
+msgid "Uma lista ligada tem, em cada valor, o handle do seguinte. O handle é opcional, porque o último não tem seguinte:"
+msgstr "Une liste chaînée a, dans chaque valeur, le handle de la suivante. Le handle est facultatif, car le dernier n'a pas de suite :"
+
+#: src/ch24-pools.md
+msgid "A função põe um temporizador na lista, mantendo a ordem de despertar. Ela tem a forma da versão em C, com `none` no lugar do ponteiro nulo. A diferença é que o compilador exige o `is some` antes de cada passo, e um handle de um temporizador já removido é um trap, não uma leitura de memória alheia."
+msgstr "La fonction place une minuterie sur la liste, en maintenant l'ordre de réveil. Il a la forme de la version C, avec `none` à la place du pointeur nul. La différence est que le compilateur requiert `is some` avant chaque étape, et un handle d'un minuteur déjà supprimé est un trap, pas une lecture de la mémoire de quelqu'un d'autre."
+
+#: src/ch24-pools.md
+msgid "As outras formas seguem o mesmo desenho:"
+msgstr "Les autres formes suivent le même design :"
+
+#: src/ch24-pools.md
+msgid "Estrutura"
+msgstr "Structure"
+
+#: src/ch24-pools.md
+msgid "Campos de ligação"
+msgstr "Champs de connexion"
+
+#: src/ch24-pools.md
+msgid "Lista duplamente ligada"
+msgstr "Liste doublement chaînée"
+
+#: src/ch24-pools.md
+msgid "`Nodes.Id? prev` e `Nodes.Id? next`"
+msgstr "`Nodes.Id? prev` et `Nodes.Id? next`"
+
+#: src/ch24-pools.md
+msgid "Árvore"
+msgstr "Arbre"
+
+#: src/ch24-pools.md
+msgid "`Nodes.Id? parent` e os handles dos filhos"
+msgstr "`Nodes.Id? parent` et handles enfants"
+
+#: src/ch24-pools.md
+msgid "Grafo"
+msgstr "Graphique"
+
+#: src/ch24-pools.md
+msgid "Uma lista de handles, como as dependências do Capítulo 23"
+msgstr "Une liste de handles, telle que les dépendances du chapitre 23"
+
+#: src/ch24-pools.md
+msgid "Uma árvore em que o filho conhece o pai é um ciclo de dois valores. Com referências ela não pode ser escrita. Com handles não há nada de especial nela."
+msgstr "Un arbre où l'enfant connaît le parent est un cycle à deux valeurs. Avec des références, cela ne peut pas être écrit. Avec handles, cela n’a rien de spécial."
+
+#: src/ch24-pools.md
+msgid "Quando usar o quê"
+msgstr "Quand utiliser quoi"
+
+#: src/ch24-pools.md
+msgid "Você tem"
+msgstr "Tu as"
+
+#: src/ch24-pools.md
+msgid "Use"
+msgstr "Utiliser"
+
+#: src/ch24-pools.md
+msgid "Valores lado a lado, percorridos em ordem"
+msgstr "Valeurs côte à côte, défilées dans l'ordre"
+
+#: src/ch24-pools.md
+msgid "Array, `List`"
+msgstr "Tableau, `List`"
+
+#: src/ch24-pools.md
+msgid "Muitos valores de vida curta, descartados juntos"
+msgstr "De nombreuses valeurs éphémères, rejetées ensemble"
+
+#: src/ch24-pools.md
+msgid "Arena"
+msgstr "Arène"
+
+#: src/ch24-pools.md
+msgid "Valores que se indicam, ou que entram e saem enquanto outros os citam"
+msgstr "Des valeurs qui sont indiquées, ou qui vont et viennent pendant que d'autres les citent"
+
+#: src/ch24-pools.md
+msgid "`pool`"
+msgstr "`pool`"
+
+#: src/ch24-pools.md
+msgid "Quando um valor deixa de existir"
+msgstr "Quand une valeur cesse d'exister"
+
+#: src/ch24-pools.md
+msgid "No Capítulo 6 você viu que todo valor tem um dono, e que o valor acaba quando o dono acaba. Para um número, acabar é não fazer nada. Para um arquivo aberto, é fechar. Falta ver como um tipo diz o que precisa acontecer."
+msgstr "Au chapitre 6, vous avez vu que chaque valeur a un propriétaire et que cette valeur se termine lorsque le propriétaire prend fin. Pour un certain nombre, terminer ne fait rien. Pour un fichier ouvert, c'est proche. Reste à voir comment un homme dit ce qui doit se passer."
+
+#: src/ch24-pools.md
+msgid "`Drop`"
+msgstr "`Drop`"
+
+#: src/ch24-pools.md
+msgid "Um tipo que declara a interface `Drop` tem um método chamado pelo compilador no momento em que um valor seu deixa de existir:"
+msgstr "Un type qui déclare l'interface `Drop` a une méthode appelée par le compilateur lorsqu'une de ses valeurs cesse d'exister :"
+
+#: src/ch24-pools.md
+msgid "\"fim de {}\""
+msgstr "\"fim de {}\""
+
+#: src/ch24-pools.md
+msgid "\"a\""
+msgstr "\"a\""
+
+#: src/ch24-pools.md
+msgid "\"b\""
+msgstr "\"b\""
+
+#: src/ch24-pools.md
+msgid "\"trabalhando\""
+msgstr "\"trabalhando\""
+
+#: src/ch24-pools.md
+msgid "Ninguém chamou `drop`. O compilador pôs as chamadas no fim da `main`, na ordem inversa das declarações, como faz com o `defer`. É assim que `fs.File` fecha o arquivo, e é por isso que você nunca escreveu um `close`."
+msgstr "Personne n'a appelé `drop`. Le compilateur a placé les appels à la fin de `main`, dans l'ordre inverse des déclarations, comme il le fait avec `defer`. C'est ainsi que `fs.File` ferme le fichier, et c'est pourquoi vous n'avez jamais écrit de `close`."
+
+#: src/ch24-pools.md
+msgid "O `drop` roda em todo lugar em que um valor acaba:"
+msgstr "Le `drop` s'exécute partout où se termine une valeur :"
+
+#: src/ch24-pools.md
+msgid "no fim do bloco em que a variável foi declarada, inclusive quando a função sai antes, com `return` ou `try`;"
+msgstr "à la fin du bloc dans lequel la variable a été déclarée, y compris lorsque la fonction se termine en premier, avec `return` ou `try` ;"
+
+#: src/ch24-pools.md
+msgid "quando a variável recebe outro valor, para o valor antigo;"
+msgstr "lorsque la variable reçoit une autre valeur, à l'ancienne valeur ;"
+
+#: src/ch24-pools.md
+msgid "quando o valor é removido de uma lista ou de um pool, ou quando a coleção inteira acaba;"
+msgstr "lorsque la valeur est supprimée d'une liste ou d'un pool, ou lorsque la collection entière est épuisée ;"
+
+#: src/ch24-pools.md
+msgid "para cada campo de uma struct, depois do `drop` da própria struct."
+msgstr "pour chaque champ d'une structure, après le `drop` de la structure elle-même."
+
+#: src/ch24-pools.md
+msgid "Um valor que mudou de dono não acaba ali. Quem o recebeu é que passa a responder por ele, e o `drop` roda uma vez só, no fim do último dono."
+msgstr "Une valeur qui a changé de propriétaire ne s’arrête pas là. Celui qui l'a reçu en est responsable, et le `drop` ne s'exécute qu'une seule fois, à la fin du dernier propriétaire."
+
+#: src/ch24-pools.md
+msgid "Um tipo com `Drop` é um **recurso**. Ele é movido, e nunca copiado, pela razão do Capítulo 6: duas cópias seriam dois `drop` para a mesma coisa."
+msgstr "Un type avec `Drop` est une **ressource**. Il est déplacé, et jamais copié, pour la raison du chapitre 6 : deux copies feraient deux `drop` pour la même chose."
+
+#: src/ch24-pools.md
+msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está."
+msgstr "Un trap n'exécute aucun `drop`, tout comme il n'exécute aucun `defer`. Le programme là où il se trouve."
+
+#: src/ch24-pools.md
+msgid "`Drop` ou `defer`"
+msgstr "`Drop` ou `defer`"
+
+#: src/ch24-pools.md
+msgid "Os dois servem para o mesmo fim, e a escolha depende de quem deve lembrar. O `defer` é escrito por quem usa, a cada uso. O `Drop` é escrito uma vez, por quem fez o tipo, e não pode ser esquecido. Use `defer` para um cuidado que só aquele trecho tem. Quando o cuidado pertence ao tipo, ponha-o no tipo."
+msgstr "Les deux servent le même objectif, et le choix dépend de qui doit se souvenir. Le `defer` est écrit par l'utilisateur, à chaque utilisation. Le `Drop` est écrit une seule fois, par celui qui a fait le type, et ne peut être oublié. Utilisez `defer` pour les soins dont seule cette section dispose. Quand le soin appartient au type, mettez-le sur le type."
+
+#: src/ch24-pools.md
+msgid "O lugar vazio"
+msgstr "L'endroit vide"
+
+#: src/ch24-pools.md
+msgid "No Capítulo 18 você viu `take`, que retira um valor de um lugar e deixa o lugar zerado. Com recursos aparece uma pergunta: o que é um arquivo zerado, e o que acontece quando o array que o guardava acabar?"
+msgstr "Au chapitre 18, vous avez vu `take`, qui supprime une valeur d'un lieu et laisse le lieu à zéro. Avec les ressources, une question se pose : qu'est-ce qu'un fichier remis à zéro et que se passe-t-il lorsque le tableau qui l'a stocké est épuisé ?"
+
+#: src/ch24-pools.md
+msgid "Todo valor de um tipo com `Drop` carrega um byte a mais, que diz se ele está vivo. `take` desliga esse byte no lugar de onde o valor saiu. A partir daí:"
+msgstr "Chaque valeur d'un type avec `Drop` comporte un octet supplémentaire, qui indique si elle est vivante. `take` désactive cet octet à l'endroit d'où provient la valeur. A partir de là :"
+
+#: src/ch24-pools.md
+msgid "o `drop` não roda para um lugar vazio, e portanto nada é liberado duas vezes;"
+msgstr "`drop` ne tourne pas vers un emplacement vide, et donc rien n'est libéré deux fois ;"
+
+#: src/ch24-pools.md
+msgid "usar um lugar vazio é um trap do tipo `empty`."
+msgstr "utiliser un emplacement vide est un trap de type `empty`."
+
+#: src/ch24-pools.md
+msgid "Os handles e os valores `fn` têm o mesmo comportamento sem precisar do byte. Um handle zerado nunca combina com casa nenhuma, e chamar um `fn` zerado é o trap `empty`. Por isso `take` serve para qualquer tipo, e a `Queue<T, N>` do Capítulo 17 pode guardar arquivos, handles e funções."
+msgstr "Les valeurs handles et `fn` ont le même comportement sans avoir besoin de l'octet. Un handle mis à zéro ne correspond à aucune maison, et appeler un `fn` mis à zéro est le trap `empty`. C'est pourquoi `take` convient à tout type, et `Queue<T, N>` du chapitre 17 peut stocker des fichiers, handles et des fonctions."
+
+#: src/ch24-pools.md
+msgid "Um handle com dono"
+msgstr "Un handle avec le propriétaire"
+
+#: src/ch24-pools.md
+msgid "As duas metades deste capítulo se encontram aqui. Um handle é um valor comum, e pode ser copiado e esquecido. Quando uma tarefa deve sair do pool junto com quem a criou, um tipo com `Drop` cuida disso:"
+msgstr "Les deux moitiés de ce chapitre peuvent être trouvées ici. Un handle est une valeur commune et peut être copié et oublié. Lorsqu'une tâche doit quitter pool avec celui qui l'a créée, un type avec `Drop` s'en charge :"
+
+#: src/ch24-pools.md
+msgid "Um `Job` é o dono da tarefa. Ele não é copiado, e quando acaba, a tarefa sai do pool. Os outros handles para a mesma tarefa vencem nesse instante, e quem tentar usá-los recebe o trap."
+msgstr "Un `Job` est le propriétaire de la tâche. Elle n'est pas copiée et lorsqu'elle est terminée, la tâche quitte pool. Les autres handles pour la même tâche gagnent à ce moment-là, et celui qui essaie de les utiliser reçoit le trap."
+
+#: src/ch24-pools.md
+msgid "`linear struct`"
+msgstr "`linear struct`"
+
+#: src/ch24-pools.md
+msgid "O `Drop` garante que algo acontece quando um valor é esquecido. Há casos em que esquecer é o defeito. Uma transferência de dinheiro que foi iniciada precisa ser confirmada ou cancelada, e não existe uma escolha certa para fazer em silêncio."
+msgstr "Le `Drop` garantit que quelque chose se produit lorsqu'une valeur est oubliée. Il y a des cas où l’oubli est le défaut. Un transfert d’argent initié doit être confirmé ou annulé, et il n’y a pas de bon choix à faire en silence."
+
+#: src/ch24-pools.md
+msgid "Uma `linear struct` é um tipo cujos valores não podem ser simplesmente abandonados. Cada um precisa ser entregue a um método do próprio tipo que o receba por valor:"
+msgstr "Un `linear struct` est un type dont les valeurs ne peuvent pas être simplement abandonnées. Chacun doit être livré à une méthode de son propre type qui le reçoit par valeur :"
+
+#: src/ch24-pools.md
+msgid "\"enviado: {}\""
+msgstr "\"enviado: {}\""
+
+#: src/ch24-pools.md
+msgid "\"cancelado\""
+msgstr "\"cancelado\""
+
+#: src/ch24-pools.md
+msgid "`commit` e `cancel` recebem a `Transfer` por valor, e é dentro deles que ela acaba. Em qualquer outro lugar, deixar uma `Transfer` para trás é um erro de compilação, inclusive num caminho que você talvez não tenha visto:"
+msgstr "`commit` et `cancel` reçoivent le `Transfer` pour valeur, et c'est en eux qu'il aboutit. Partout ailleurs, laisser un `Transfer` derrière est une erreur de compilation, y compris dans un chemin que vous n'avez peut-être pas vu :"
+
+#: src/ch24-pools.md
+msgid "O `try` da linha 3 pode sair da função com a transferência aberta. O compilador exige uma decisão para esse caminho:"
+msgstr "Le `try` sur la ligne 3 peut quitter la fonction avec le transfert ouvert. Le compilateur nécessite une décision pour ce chemin :"
+
+#: src/ch24-pools.md
+msgid "Tipo comum"
+msgstr "Type commun"
+
+#: src/ch24-pools.md
+msgid "Com `Drop`"
+msgstr "Avec `Drop`"
+
+#: src/ch24-pools.md
+msgid "Pode ser copiado"
+msgstr "Peut être copié"
+
+#: src/ch24-pools.md
+msgid "Sim, se os campos puderem"
+msgstr "Oui, si les champs le peuvent"
+
+#: src/ch24-pools.md
+msgid "Ao ser esquecido"
+msgstr "Quand on l'oublie"
+
+#: src/ch24-pools.md
+msgid "Nada acontece"
+msgstr "Rien ne se passe"
+
+#: src/ch24-pools.md
+msgid "O `drop` roda"
+msgstr "`drop` exécute"
+
+#: src/ch24-pools.md
+msgid "Serve para"
+msgstr "Sert pour"
+
+#: src/ch24-pools.md
+msgid "Dados"
+msgstr "Données"
+
+#: src/ch24-pools.md
+msgid "Recursos com uma limpeza óbvia"
+msgstr "Des caractéristiques d’une propreté évidente"
+
+#: src/ch24-pools.md
+msgid "Operações que exigem uma decisão"
+msgstr "Opérations nécessitant une décision"
+
+#: src/ch24-pools.md
+msgid "Uma `linear struct` não pode declarar `Drop`, porque as duas coisas se contradizem."
+msgstr "Un `linear struct` ne peut pas déclarer `Drop`, car les deux choses se contredisent."
+
+#: src/ch24-pools.md
+msgid "Um pool vira dois arrays estáticos, um com os valores e outro com os números de ocupação. Um handle vira uma struct de dois campos:"
+msgstr "Un pool devient deux tableaux statiques, l'un avec les valeurs et l'autre avec les numéros d'occupation. Un handle devient une structure à deux champs :"
+
+#: src/ch24-pools.md
+msgid "Os números de ocupação começam em 1, e é por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos."
+msgstr "Les chiffres d'occupation commencent à 1, c'est pourquoi un zéro handle ne correspond jamais. Un appel à `drop` est un appel de fonction courant, placé par le compilateur à la fin du bloc. Il n'y a pas de garbage collector, de compteur de références ou de table d'objets dynamiques."
+
+#: src/ch24-pools.md
+msgid "`pool Nome : Tipo[N];` declara um pool, que existe uma vez no programa, com capacidade fixa e memória reservada na compilação."
+msgstr "`pool Nome : Tipo[N];` déclare un pool, qui existe une fois dans le programme, avec une capacité fixe et une mémoire réservée à la compilation."
+
+#: src/ch24-pools.md
+msgid "O handle `Nome.Id` pertence ao pool. Ele não aceita contas, não tem valor zerado e não serve em outro pool."
+msgstr "Le handle `Nome.Id` appartient au pool. Il n'accepte pas les factures, n'a pas de valeur nulle et n'est utilisé dans aucun autre pool."
+
+#: src/ch24-pools.md
+msgid "Um handle tem a casa e o número da ocupação. Um handle vencido é o trap `handle`, e `has` confere antes."
+msgstr "L'un des handle contient le numéro de la maison et son numéro d'occupation. Un handle expiré est le trap `handle`, et `has` vérifie en premier."
+
+#: src/ch24-pools.md
+msgid "A conferência é uma comparação, dispensada quando o pool nunca perde valores ou quando o handle vem do iterador."
+msgstr "La conférence est une comparaison, inutile lorsque pool ne perd jamais de valeurs ou lorsque handle vient de l'itérateur."
+
+#: src/ch24-pools.md
+msgid "Um pool segue as regras das referências como uma variável, e os seus valores só guardam referências que duram o programa inteiro."
+msgstr "Un pool suit les règles des références comme une variable, et ses valeurs ne stockent que des références qui durent tout le programme."
+
+#: src/ch24-pools.md
+msgid "Estruturas ligadas e com ciclos usam handles opcionais no lugar de ponteiros."
+msgstr "Les structures liées et en boucle utilisent handles en option à la place des pointeurs."
+
+#: src/ch24-pools.md
+msgid "`Drop` dá a um tipo um método chamado quando o valor acaba. O tipo passa a ser um recurso, que é movido."
+msgstr "`Drop` donne à un type une méthode appelée lorsque la valeur est épuisée. Le type devient une ressource qui est déplacée."
+
+#: src/ch24-pools.md
+msgid "Um lugar esvaziado com `take` não roda `drop`, e usá-lo é o trap `empty`."
+msgstr "Un lieu vidé avec `take` ne fonctionne pas `drop`, et son utilisation est le trap `empty`."
+
+#: src/ch24-pools.md
+msgid "Uma `linear struct` não pode ser esquecida: precisa ser entregue a um método do tipo que a receba por valor."
+msgstr "Un `linear struct` ne s'oublie pas : il doit être remis à une méthode du type qui le reçoit en valeur."
+
+#: src/ch24-pools.md
+msgid "Você tem agora todas as peças para um programa de uma tarefa só. No Capítulo 25 você vai escrever o `sensor-pipeline`, em que um trecho do programa produz leituras e outro as consome ao mesmo tempo, em threads diferentes."
+msgstr "Vous disposez désormais de toutes les pièces nécessaires à un programme à une seule tâche. Au chapitre 25, vous écrirez `sensor-pipeline`, dans lequel une partie du programme produit des lectures et une autre les consomme en même temps, dans différents threads."

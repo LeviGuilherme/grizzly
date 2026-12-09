@@ -47,7 +47,21 @@ for (entry in COMMANDS) {
 }
 ```
 
-Um campo `fn` é chamado como uma função, com os argumentos e o `&` de sempre. Um valor `fn` nunca é nulo: como toda variável, ele nasce com um valor, e aqui o valor é uma função que existe.
+Um campo `fn` é chamado como uma função, com os argumentos e o `&` de sempre. Um valor `fn` nunca é nulo: como toda variável, ele nasce com um valor, e aqui o valor é uma função que existe. Por isso o tipo `fn` não tem valor zerado, e uma struct com um campo `fn` não pode ser criada com as chaves vazias:
+
+**Não compila**
+
+```c
+Entry empty = {};
+```
+
+```console
+error[E0212]: `Entry` has no zero value
+ --> exemplo.grz:1:15
+  |
+1 | Entry empty = {};
+  |               ^^ the field `run` is a `fn` and must be given
+```
 
 ## Closures
 
@@ -116,6 +130,8 @@ error[E0501]: `sum` is changed while a reference to it is still in use
 ```
 
 A mensagem é a mesma de qualquer referência, e a correção também: usar `add` pela última vez antes de mexer em `sum`.
+
+Uma closure que captura para escrita tem mais uma restrição, pela mesma razão que faz existir um `ref` só de cada vez. Ela não é copiada. Entregá-la como argumento é um empréstimo, que dura a chamada. Atribuí-la a outra variável é uma mudança de dono, e a variável antiga deixa de valer, como acontece com um recurso. Assim nunca existem dois caminhos de escrita para a mesma variável. Uma closure que só lê pode ser copiada à vontade.
 
 ### Quanto tempo vive uma closure
 
@@ -386,7 +402,7 @@ Não há alocação, nem tabela de funções, nem chamada indireta. É por isso 
 
 - `fn(u8) bool` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo.
 - Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos vêm do `fn` esperado no lugar.
-- Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências.
+- Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências. A que captura para escrita não é copiada.
 - Uma closure vive no máximo até o fim do bloco em que foi escrita. Nenhuma closure aloca memória. O que precisa durar mais vira uma struct com um método.
 - `fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: fn(...)` dá uma versão por closure e nenhum salto.
 - Um iterador é um tipo que satisfaz `Iterator<T>`, com um método `next`. O `for` percorre faixas, slices e iteradores.

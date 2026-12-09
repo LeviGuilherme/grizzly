@@ -127,7 +127,7 @@ A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, vi
 Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. Os métodos `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria.
 
 ```c
-pub struct Ring {
+pub struct Ring : Zero {
     u8[8] data;
     usize head;
     usize count;
@@ -159,7 +159,32 @@ error[E0303]: the field `count` of `Ring` is private to the module `ring`
   |           ^^^^^ a private field
 ```
 
-Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelos métodos dela.
+Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado.
+
+E isso só é permitido porque a struct declara `Zero`, logo depois do nome. É a promessa do módulo de que o valor zerado é um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelos métodos dela. O Capítulo 18 explica essa forma de declaração.
+
+Um tipo de campos privados que não faz a promessa não pode ser criado de fora com `{}`. Pense num `Parser` que só funciona depois de abrir um arquivo. Um `Parser` zerado seria um valor quebrado, e o compilador não deixa que ele exista:
+
+**Não compila**
+
+```c
+import parser: Parser;
+
+void main() {
+    Parser p = {};
+}
+```
+
+```console
+error[E0304]: `Parser` has private fields and does not declare `Zero`
+ --> main.grz:4:16
+  |
+4 |     Parser p = {};
+  |                ^^ only the module `parser` can create this value
+  help: use a function of the type, such as `Parser.open(path)`
+```
+
+Quem precisa de um `Parser` pede a uma função do tipo, que o entrega pronto.
 
 A escolha é feita campo a campo. Uma struct pode expor alguns campos e guardar outros.
 
@@ -328,7 +353,7 @@ A organização em módulos também é o que torna a compilação rápida.
 - `import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import lamp: Lamp;`.
 - O caminho é procurado no próprio pacote, depois nas dependências, depois em `std`.
 - Tudo é privado, a menos que marcado com `pub`. O que é público é uma promessa.
-- Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é criada e alterada pelo próprio módulo.
+- Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é alterada pelo próprio módulo, e só é criada de fora com `{}` se declarar `Zero`.
 - Uma struct pública que guarda referências é declarada como `pub ref struct`.
 - As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`.
 - Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só.

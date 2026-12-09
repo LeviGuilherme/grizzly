@@ -13,7 +13,7 @@ pub enum Error {
     Full,
 }
 
-pub struct Queue {
+pub struct Queue : Zero {
     u8[8] data;
     usize head;
     usize count;
@@ -39,7 +39,7 @@ pub struct Queue {
 }
 ```
 
-A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila. Nos métodos, `Self` é o nome da própria struct, como no Capítulo 8.
+A struct tem `pub`, e os campos não, como você viu no Capítulo 14. O nome `Queue` fica visível para os outros módulos e os campos ficam escondidos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila. Nos métodos, `Self` é o nome da própria struct, como no Capítulo 8. O `: Zero` depois do nome é a promessa do Capítulo 14: uma fila zerada é uma fila vazia, e por isso outros módulos podem criá-la com `{}`.
 
 Leia o código procurando o que depende de os elementos serem bytes. São só três lugares: o tipo do array, o parâmetro `value` de `push` e o que `pop` devolve. Nenhuma conta, nenhuma comparação. A lógica da fila não quer saber o que está guardando.
 
@@ -48,7 +48,7 @@ Leia o código procurando o que depende de os elementos serem bytes. São só tr
 Para dizer isso ao compilador, troque `u8` por um nome que representa "algum tipo", e declare esse nome entre `<` e `>`:
 
 ```c
-pub struct Queue<T> {
+pub struct Queue<T> : Zero {
     T[8] data;
     usize head;
     usize count;
@@ -89,7 +89,7 @@ Em `pop` mudou uma palavra. Com bytes, ler uma posição do array era copiar. Um
 O número 8 aparece quatro vezes no módulo, e uma fila de leituras pode precisar de 64 lugares. Um parâmetro também pode ser um valor, desde que conhecido na compilação. Ele é declarado com o seu tipo:
 
 ```c
-pub struct Queue<T, usize N> {
+pub struct Queue<T, usize N> : Zero {
     T[N] data;
     usize head;
     usize count;
@@ -101,7 +101,7 @@ pub struct Queue<T, usize N> {
 Troque também o 8 por `N` dentro dos métodos. O módulo fica assim:
 
 ```c
-pub struct Queue<T, usize N> {
+pub struct Queue<T, usize N> : Zero {
     T[N] data;
     usize head;
     usize count;
@@ -164,7 +164,7 @@ fila cheia, 6 ficou de fora
 
 Duas coisas merecem atenção.
 
-Os campos da fila são privados, e mesmo assim ela nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade.
+Os campos da fila são privados, e mesmo assim ela nasce com `{}`, o valor zerado. É o `: Zero` da declaração que permite isso. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade.
 
 Em `bytes.push(next)` não há nada a dizer sobre tipos. `bytes` é uma `Queue<u8, 4>`, e portanto, dentro de `push`, `T` é `u8` e `N` é 4. E isso é conferido. Guardar outra coisa numa fila de bytes não compila:
 
@@ -258,7 +258,7 @@ pub enum Error {
     Full,
 }
 
-pub struct Queue<T, usize N> {
+pub struct Queue<T, usize N> : Zero {
     T[N] data;
     usize head;
     usize count;

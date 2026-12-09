@@ -69,7 +69,7 @@ Um método que exige do tipo mais do que a struct exige diz isso com `where`. Fo
 Uma `Queue<u8, 0>` não faz sentido, e o código do Capítulo 17 dividiria por zero ao usá-la. Uma cláusula `where` impõe uma condição aos parâmetros de valor:
 
 ```c
-pub struct Queue<T, usize N> where N > 0 {
+pub struct Queue<T, usize N> : Zero where N > 0 {
     T[N] data;
     usize head;
     usize count;
@@ -183,6 +183,27 @@ error[E0704]: `Barometer` declares `Sensor`, and `read(ref Self)` is missing fro
 
 Um tipo pode declarar várias interfaces, separadas por vírgula: `struct Thermometer : Sensor, Show`.
 
+Duas interfaces declaradas no mesmo tipo não podem pedir uma função com o mesmo nome. Uma função só responderia pelas duas, e nada garante que elas queiram dizer a mesma coisa com esse nome:
+
+**Não compila**
+
+```c
+struct Probe : Sensor, Reader {
+    u8 pin;
+}
+```
+
+```console
+error[E0705]: `Sensor` and `Reader` both require a function named `read`
+ --> exemplo.grz:1:24
+  |
+1 | struct Probe : Sensor, Reader {
+  |                        ^^^^^^ the second interface with `read`
+  help: declare one of them on a struct that holds a `Probe`
+```
+
+A saída é a do fim deste capítulo para as ordens alternativas: uma das interfaces é declarada num tipo próprio, que embrulha o primeiro.
+
 Quem lê a primeira linha de uma struct fica sabendo tudo o que ela se propõe a ser.
 
 ### Tipos que já existem
@@ -271,6 +292,7 @@ Estas interfaces vêm com a linguagem, e os operadores e as coleções se apoiam
 | `Show` | `void show(const ref Self value, ref io.Writer out)` | Aparecer num `{}` de `io.println` |
 | `Add`, `Sub`, `Mul` | `Self add(Self a, Self b)`, e assim por diante | `+`, `-`, `*` |
 | `Copy` | Nenhuma | Ser copiado em vez de movido |
+| `Zero` | Nenhuma | Ser criado com `{}` fora do seu módulo, mesmo com campos privados |
 
 Os tipos primitivos satisfazem as que fazem sentido para eles. Três delas são a única exceção à declaração obrigatória, porque o compilador as deduz dos campos, pela regra que você viu no Capítulo 8 para o `==`: uma struct ou um enum é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. Elas não dependem de função nenhuma escrita por você, e portanto não há coincidência possível. É por isso que uma struct só de números já serve de chave num `Map`.
 

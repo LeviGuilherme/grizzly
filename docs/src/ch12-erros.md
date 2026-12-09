@@ -29,6 +29,7 @@ Um **trap** interrompe o programa no ponto em que um defeito foi detectado. Voc�
 | `div` | Uma divisão inteira por zero |
 | `shift` | Um deslocamento de bits maior ou igual ao tamanho do tipo |
 | `handle` | Usar o handle de um valor que já saiu de um pool, como você verá no Capítulo 23 |
+| `empty` | Usar um lugar de onde o valor foi retirado, como você verá no Capítulo 24 |
 | `panic` | Um pedido do próprio programa, como você verá a seguir |
 
 Num computador, o trap escreve uma linha na saída de erros, com o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101:
