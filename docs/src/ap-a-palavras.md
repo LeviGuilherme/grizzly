@@ -31,7 +31,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | --- | --- | --- |
 | `if`, `else` | Decidir | 4 |
 | `while` | Repetir enquanto uma condição vale | 4 |
-| `for`, `in`, `by` | Percorrer uma faixa ou uma coleção. `in` também pergunta se um valor está numa faixa | 4 |
+| `for`, `in`, `by`, `rev` | Percorrer uma faixa ou uma coleção, com passo ou de trás para a frente. `in` também pergunta se um valor está numa faixa | 4 |
 | `break`, `continue` | Sair de um laço, ou pular para a próxima volta | 4 |
 | `return` | Devolver um valor | 4 |
 | `switch`, `case`, `default` | Escolher entre casos | 10 |

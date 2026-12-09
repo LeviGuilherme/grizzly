@@ -14859,10 +14859,6 @@ msgid "Repetir enquanto uma condição vale"
 msgstr "Repetir mientras se mantenga una condición."
 
 #: src/ap-a-palavras.md
-msgid "`for`, `in`, `by`"
-msgstr "`for`, `in`, `by`"
-
-#: src/ap-a-palavras.md
 msgid "`break`, `continue`"
 msgstr "`break`, `continue`"
 
@@ -16506,10 +16502,6 @@ msgstr "Requerir algo de los argumentos de una función o de los parámetros de 
 msgid "12 e 18"
 msgstr "12 y 18"
 
-#: src/ap-a-palavras.md
-msgid "Percorrer uma faixa ou uma coleção. `in` também pergunta se um valor está numa faixa"
-msgstr "Desplázate por una pista o colección. `in` también pregunta si un valor está en un rango"
-
 #: src/ap-b-operadores.md
 msgid "`.nome = valor`"
 msgstr "`.nome = valor`"
@@ -17385,3 +17377,11 @@ msgstr "`E0216`"
 #: src/ap-c-erros.md
 msgid "`auto` no lugar de um tamanho, num item público ou num campo"
 msgstr "`auto` en lugar de un tamaño, en un elemento público o en un campo"
+
+#: src/ap-a-palavras.md
+msgid "`for`, `in`, `by`, `rev`"
+msgstr "`for`, `in`, `by`, `rev`"
+
+#: src/ap-a-palavras.md
+msgid "Percorrer uma faixa ou uma coleção, com passo ou de trás para a frente. `in` também pergunta se um valor está numa faixa"
+msgstr "Recorre una pista o colección, ya sea paso a paso o hacia atrás. `in` también pregunta si un valor está en un rango"
