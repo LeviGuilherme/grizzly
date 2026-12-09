@@ -99,24 +99,28 @@ interface Sensor {
 
 ### Satisfazer uma interface
 
-Um tipo satisfaz uma interface quando declara isso, depois do nome, e tem as funções pedidas:
+Um tipo satisfaz uma interface quando declara isso, depois do nome, e traz dentro das chaves as funções pedidas:
 
 ```c
 struct Thermometer : Sensor {
     u8 pin;
     i32 offset;
-}
 
-str name(const ref Thermometer t) {
-    return "temperatura";
-}
+    str name(const ref Self t) {
+        return "temperatura";
+    }
 
-i32 read(ref Thermometer t) {
-    return adc_read(t.pin) + t.offset;
+    i32 read(ref Self t) {
+        return adc_read(t.pin) + t.offset;
+    }
 }
 ```
 
-`Thermometer` é um `Sensor`, porque declarou e porque tem `name` e `read` com as assinaturas pedidas. Uma função genérica pode exigir a interface e usar o que ela promete:
+A declaração e as funções ficam no mesmo lugar. Quem lê a struct vê o que ela promete ser e, logo abaixo dos campos, como cumpre a promessa. Dentro da struct, `Self` é a própria struct.
+
+Uma função escrita dentro da struct é uma função como as outras: pode ser chamada como `probe.read()` ou como `read(&probe)`. Só o lugar muda. E só as funções das interfaces declaradas vão ali dentro. As demais continuam fora, como em todos os capítulos até aqui.
+
+`Thermometer` é um `Sensor`. Uma função genérica pode exigir a interface e usar o que ela promete:
 
 ```c
 void log<S: Sensor>(ref S sensor) {
@@ -140,15 +144,15 @@ O segundo é que a declaração é conferida no próprio tipo. Se uma função f
 ```c
 struct Barometer : Sensor {
     u8 pin;
-}
 
-str name(const ref Barometer b) {
-    return "pressão";
+    str name(const ref Self b) {
+        return "pressão";
+    }
 }
 ```
 
 ```console
-error[E0704]: `Barometer` declares `Sensor`, and there is no function `read(ref Barometer)`
+error[E0704]: `Barometer` declares `Sensor`, and `read(ref Self)` is missing from the struct
  --> exemplo.grz:1:20
 ```
 
@@ -158,7 +162,7 @@ Quem lê a primeira linha de uma struct fica sabendo tudo o que ela se propõe a
 
 ### Tipos que já existem
 
-A declaração na struct resolve os tipos que são seus. Para dar uma interface sua a um tipo que você não escreveu, como `u32` ou um tipo de outro pacote, a declaração é feita no módulo da interface, com `extend`:
+A declaração na struct resolve os tipos que são seus. Para dar uma interface sua a um tipo que você não escreveu, como `u32` ou um tipo de outro pacote, a declaração é feita no módulo da interface, com `extend`. A forma é a mesma, com as funções dentro das chaves:
 
 ```c
 interface Sensor {
@@ -166,14 +170,14 @@ interface Sensor {
     i32 read(ref Self sensor);
 }
 
-extend u32 : Sensor;
+extend u32 : Sensor {
+    str name(const ref Self value) {
+        return "constante";
+    }
 
-str name(const ref u32 value) {
-    return "constante";
-}
-
-i32 read(ref u32 value) {
-    return i32(value);
+    i32 read(ref Self value) {
+        return i32(value);
+    }
 }
 ```
 
@@ -231,10 +235,10 @@ As outras você declara e escreve, e com isso os operadores passam a valer para 
 struct Task : Ord {
     u32 wake_at;
     u8 priority;
-}
 
-bool less(const ref Task a, const ref Task b) {
-    return a.wake_at < b.wake_at;
+    bool less(const ref Self a, const ref Self b) {
+        return a.wake_at < b.wake_at;
+    }
 }
 ```
 
@@ -265,7 +269,7 @@ i32 peak = probe.hottest(10);
 
 Um tipo pode ter mais de um jeito razoável de ser ordenado. Tarefas podem ser comparadas pela hora ou pela prioridade. Para que a escolha nunca mude em silêncio, a regra é esta:
 
-- A função que acompanha a declaração, no módulo do tipo ou no módulo da interface, é a **canônica**. Ela vale no programa todo, sem anotação.
+- A função que acompanha a declaração, dentro da struct ou do `extend`, é a **canônica**. Ela vale no programa todo, sem anotação.
 - Outro módulo pode escrever uma alternativa, mas ela nunca é escolhida sozinha. Quem a quer precisa nomeá-la, com `with`:
 
 ```c
@@ -295,7 +299,7 @@ list.List<u32>!mem.Error squares<A: mem.Allocator>(const ref A alloc, u32 count)
 }
 ```
 
-A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando declarar a interface e ter as funções que ela pede.
+A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando declarar a interface e escrever na struct as funções que ela pede.
 
 ### Uma versão só, com `dyn`
 
@@ -457,7 +461,7 @@ Um molde usado com uma referência vira uma referência. Uma `Queue<str, 4>` gua
 - Um parâmetro de tipo, `T`, ou de valor, `usize N`, transforma uma struct ou uma função num molde. O compilador gera uma versão para cada uso, sem custo ao rodar.
 - Os parâmetros de uma função são deduzidos pelos argumentos. `where` impõe condições aos parâmetros de valor.
 - Dentro de um molde, um `T` só pode ser guardado e entregue. `take` retira um valor de um lugar e deixa o valor zerado.
-- Uma interface é uma lista de funções. Um tipo a satisfaz quando a declara, em `struct Nome : Interface` ou com `extend` no módulo da interface, e tem as funções. `T: Interface` exige isso num molde.
+- Uma interface é uma lista de funções. Um tipo a satisfaz quando a declara, em `struct Nome : Interface` ou com `extend` no módulo da interface, e traz as funções dentro das chaves. `T: Interface` exige isso num molde.
 - O erro aparece do lado de quem descumpriu: no molde, se ele usa o que não exigiu, ou no uso, se o tipo não cumpre.
 - Os operadores são chamadas a funções de interface: `==` é `eq`, `<` é `less`.
 - A implementação do módulo do tipo vale sempre. Uma alternativa só vale quando nomeada com `with`.

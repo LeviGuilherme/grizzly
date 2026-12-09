@@ -8791,14 +8791,6 @@ msgid "A `generic-queue` está escrita, e o compilador garante muito sobre ela: 
 msgstr "El `generic-queue` está escrito y el compilador garantiza mucho al respecto: sin posiciones fuera de la matriz, sin tipos intercambiados, sin referencias sueltas. No garantiza que la cola devuelva los elementos en el orden en que ingresaron. En el Capítulo 19 escribirás las pruebas que comprueban esto."
 
 #: src/ch18-generics.md
-msgid "Um tipo satisfaz uma interface quando declara isso, depois do nome, e tem as funções pedidas:"
-msgstr "Un tipo satisface una interfaz cuando la declara, después del nombre, y tiene las funciones solicitadas:"
-
-#: src/ch18-generics.md
-msgid "`Thermometer` é um `Sensor`, porque declarou e porque tem `name` e `read` com as assinaturas pedidas. Uma função genérica pode exigir a interface e usar o que ela promete:"
-msgstr "`Thermometer` es un `Sensor`, porque declaró y porque tiene `name` y `read` con las firmas solicitadas. Una función genérica puede requerir la interfaz y usar lo que promete:"
-
-#: src/ch18-generics.md
 msgid "A declaração é obrigatória, por dois motivos."
 msgstr "La declaración es obligatoria por dos motivos."
 
@@ -8827,10 +8819,6 @@ msgid "Tipos que já existem"
 msgstr "Tipos que ya existen"
 
 #: src/ch18-generics.md
-msgid "A declaração na struct resolve os tipos que são seus. Para dar uma interface sua a um tipo que você não escreveu, como `u32` ou um tipo de outro pacote, a declaração é feita no módulo da interface, com `extend`:"
-msgstr "La declaración en la estructura resuelve los tipos que son propios. Para darle tu interfaz a un tipo que no escribiste, como `u32` o un tipo de otro paquete, la declaración se realiza en el módulo de interfaz, con `extend`:"
-
-#: src/ch18-generics.md
 msgid "\"constante\""
 msgstr "\"constante\""
 
@@ -8847,13 +8835,33 @@ msgid "As outras você declara e escreve, e com isso os operadores passam a vale
 msgstr "Los demás los declaras y escribes, y con eso los operadores se vuelven válidos para tu tipo:"
 
 #: src/ch18-generics.md
-msgid "A função que acompanha a declaração, no módulo do tipo ou no módulo da interface, é a **canônica**. Ela vale no programa todo, sem anotação."
-msgstr "La función que acompaña a la declaración, en el módulo de tipo o en el módulo de interfaz, es **canónica**. Es válido para todo el programa, sin anotaciones."
+msgid "Um tipo satisfaz uma interface quando declara isso, depois do nome, e traz dentro das chaves as funções pedidas:"
+msgstr "Un tipo satisface una interfaz cuando declara esto, después del nombre, y trae las funciones solicitadas entre llaves:"
 
 #: src/ch18-generics.md
-msgid "A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando declarar a interface e ter as funções que ela pede."
-msgstr "La misma función se ejecuta con una arena en un microcontrolador y con `mem.heap` en una computadora. Un asignador escrito por usted viene de la misma manera, simplemente declarando la interfaz y teniendo las funciones que requiere."
+msgid "A declaração e as funções ficam no mesmo lugar. Quem lê a struct vê o que ela promete ser e, logo abaixo dos campos, como cumpre a promessa. Dentro da struct, `Self` é a própria struct."
+msgstr "La declaración y las funciones están en el mismo lugar. Quien lee la estructura ve lo que promete ser y, justo debajo de los campos, cómo cumple la promesa. Dentro de la estructura, `Self` es la estructura misma."
 
 #: src/ch18-generics.md
-msgid "Uma interface é uma lista de funções. Um tipo a satisfaz quando a declara, em `struct Nome : Interface` ou com `extend` no módulo da interface, e tem as funções. `T: Interface` exige isso num molde."
-msgstr "Una interfaz es una lista de funciones. Un tipo lo satisface cuando lo declara, en `struct Nome : Interface` o con `extend` en el módulo de interfaz, y tiene las funciones. `T: Interface` exige esto en un molde."
+msgid "Uma função escrita dentro da struct é uma função como as outras: pode ser chamada como `probe.read()` ou como `read(&probe)`. Só o lugar muda. E só as funções das interfaces declaradas vão ali dentro. As demais continuam fora, como em todos os capítulos até aqui."
+msgstr "Una función escrita dentro de una estructura es una función como las demás: se puede llamar como `probe.read()` o como `read(&probe)`. Sólo cambia el lugar. Y allí solo entran las funciones de las interfaces declaradas. El resto queda fuera, como en todos los capítulos hasta el momento."
+
+#: src/ch18-generics.md
+msgid "`Thermometer` é um `Sensor`. Uma função genérica pode exigir a interface e usar o que ela promete:"
+msgstr "`Thermometer` es un `Sensor`. Una función genérica puede requerir la interfaz y usar lo que promete:"
+
+#: src/ch18-generics.md
+msgid "A declaração na struct resolve os tipos que são seus. Para dar uma interface sua a um tipo que você não escreveu, como `u32` ou um tipo de outro pacote, a declaração é feita no módulo da interface, com `extend`. A forma é a mesma, com as funções dentro das chaves:"
+msgstr "La declaración en la estructura resuelve los tipos que son propios. Para darle tu interfaz a un tipo que no escribiste, como `u32` o un tipo de otro paquete, la declaración se realiza en el módulo de interfaz, con `extend`. La forma es la misma, con las funciones dentro de las llaves:"
+
+#: src/ch18-generics.md
+msgid "A função que acompanha a declaração, dentro da struct ou do `extend`, é a **canônica**. Ela vale no programa todo, sem anotação."
+msgstr "La función que acompaña a la declaración, dentro de la estructura o `extend`, es **canónica**. Es válido para todo el programa, sin anotaciones."
+
+#: src/ch18-generics.md
+msgid "A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando declarar a interface e escrever na struct as funções que ela pede."
+msgstr "La misma función se ejecuta con una arena en un microcontrolador y con `mem.heap` en una computadora. Un asignador escrito por usted viene de la misma manera, simplemente declarando la interfaz y escribiendo las funciones que requiere en la estructura."
+
+#: src/ch18-generics.md
+msgid "Uma interface é uma lista de funções. Um tipo a satisfaz quando a declara, em `struct Nome : Interface` ou com `extend` no módulo da interface, e traz as funções dentro das chaves. `T: Interface` exige isso num molde."
+msgstr "Una interfaz es una lista de funciones. Un tipo lo satisface cuando lo declara, en `struct Nome : Interface` o con `extend` en el módulo de interfaz, y trae las funciones dentro de las llaves. `T: Interface` exige esto en un molde."
