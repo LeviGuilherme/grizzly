@@ -1,0 +1,275 @@
+# Tratando erros
+
+No Capítulo 11 o `config-reader` encontrou duas falhas de natureza diferente. Um número digitado errado virou um erro devolvido, e o programa seguiu. Uma conta que estourou virou um trap, e o programa parou. Este capítulo explica as duas ferramentas, quando usar cada uma, e por que Grizzly não tem exceções.
+
+## Dois tipos de falha
+
+Toda falha de um programa cai em um de dois grupos.
+
+| | Falha esperada | Defeito do programa |
+| --- | --- | --- |
+| Exemplo | Texto digitado errado, arquivo que não existe, fila cheia | Posição fora do array, conta que não cabe, estado que não deveria existir |
+| Quem causou | O mundo de fora | Quem escreveu o programa |
+| O que fazer | Tratar e seguir em frente | Parar e consertar o código |
+| Ferramenta | Um valor de erro, `T!E` | Um trap |
+
+A pergunta que separa os dois é: um programa correto pode passar por isso? Um programa correto pode receber um texto inválido, e portanto precisa de um plano para ele. Um programa correto nunca lê a posição 9 de um array de 8, e se isso aconteceu, o programa não está correto. Não há plano razoável além de parar antes de fazer estrago.
+
+Em C, as duas situações usam o mesmo mecanismo frágil. A falha esperada é um código de retorno, que pode ser ignorado. O defeito é um comportamento indefinido, que pode passar despercebido. Grizzly dá a cada uma a sua ferramenta, e nenhuma das duas pode ser ignorada por distração.
+
+## Traps
+
+Um **trap** interrompe o programa no ponto em que um defeito foi detectado. Você já viu vários:
+
+| Trap | Quando acontece |
+| --- | --- |
+| `overflow` | Uma conta cujo resultado não cabe no tipo, fora de `wrap`, `sat` e `checked` |
+| `bounds` | Uma posição fora de um array ou slice |
+| `convert` | Uma conversão `T(x)` cujo valor não cabe em `T` |
+| `div` | Uma divisão inteira por zero |
+| `shift` | Um deslocamento de bits maior ou igual ao tamanho do tipo |
+| `panic` | Um pedido do próprio programa, como você verá a seguir |
+
+Num computador, o trap escreve uma linha na saída de erros, com o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101:
+
+```console
+trap: bounds at ring-buffer.grz:14
+```
+
+O valor de um trap está no que ele evita. O programa não continua rodando com um dado corrompido, e a mensagem aponta o lugar do defeito, e não o lugar em que as consequências apareceram, que em C costuma ser bem longe.
+
+Um trap não é um erro para ser tratado. Não existe uma forma de "capturar" um trap e continuar, e isso é de propósito: depois de um defeito, o programa não sabe mais em que estado está.
+
+### `panic`
+
+Há defeitos que só o programa sabe reconhecer. Para eles existe `panic`, que provoca um trap com uma mensagem sua:
+
+```c
+u8 digit_value(u8 ch) {
+    if (ch < '0' || ch > '9') {
+        panic("digit_value: not a digit");
+    }
+    return ch - '0';
+}
+```
+
+```console
+trap: panic at exemplo.grz:3: digit_value: not a digit
+```
+
+Esta função promete funcionar para dígitos. Quem a chama com uma letra tem um defeito, e o `panic` o denuncia na hora, em vez de devolver um número sem sentido.
+
+Use `panic` para o que nunca deveria acontecer. Se a situação pode ocorrer num programa correto, o certo é devolver um erro. Uma boa forma de decidir é perguntar quem pode consertar a falha. Se é quem usa o programa, digitando de novo ou ligando o cabo, é um erro. Se é só quem programa, é um `panic`.
+
+### O que acontece num trap
+
+Um trap chama uma função, o **tratador de trap**. Num computador, o tratador padrão é o que escreve a mensagem e encerra. Num microcontrolador não há tela nem sistema operacional para onde voltar, e é o programa que define o tratador:
+
+```c
+import std.trap;
+
+trap void on_trap(trap.Info info) {
+    led_on();
+    while (true) {
+    }
+}
+```
+
+A palavra `trap` antes da função a registra como tratador. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar.
+
+Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. O Capítulo 30 mostra como.
+
+## Erros como valores
+
+Uma falha esperada é um valor, devolvido pela função como qualquer outro. O tipo `T!E` é um `T`, quando deu certo, ou um `E`, quando não deu.
+
+```c
+enum ConfigError {
+    BadNumber,
+    TooBig,
+}
+
+u32!ConfigError parse_number(str text) {
+```
+
+O tipo do erro é declarado por você, quase sempre como um `enum`, com uma variante para cada coisa que pode dar errado. As variantes podem carregar dados. A assinatura da função conta a quem chama tudo o que precisa saber: o que ela devolve e de que jeitos pode falhar.
+
+`void!E` é o tipo de uma função que não devolve valor, mas pode falhar.
+
+Um `T!E` não é um `T`. Para chegar ao valor é preciso decidir o que fazer com o erro, e há quatro maneiras.
+
+### `try`: passar adiante
+
+```c
+u32 baud = try parse_number(value);
+```
+
+Se deu certo, o valor segue para `baud`. Se deu erro, a função atual retorna naquele ponto, devolvendo o mesmo erro a quem a chamou. É a escolha certa quando a função não sabe o que fazer com a falha e quem a chamou talvez saiba.
+
+O `try` só vale numa função que também devolve um erro:
+
+**Não compila**
+
+```c
+void main() {
+    u32 baud = try parse_number("9600");
+}
+```
+
+```console
+error[E0605]: `try` needs a function that returns `ConfigError`, and `main` returns `void`
+ --> exemplo.grz:2:16
+```
+
+### `else`: um valor no lugar
+
+```c
+u32 baud = parse_number(value) else 9600;
+```
+
+Se deu erro, o valor depois do `else` é usado. É a mesma forma dos opcionais, e também aceita um bloco, que precisa sair dali:
+
+```c
+u32 baud = parse_number(value) else {
+    io.println("velocidade inválida");
+    return;
+}
+```
+
+### `is` e `switch`: examinar
+
+Quando o erro em si interessa, os padrões `ok` e `err` dão acesso às duas possibilidades:
+
+```c
+if (apply_line(&settings, line) is err e) {
+    report(number, e);
+}
+```
+
+```c
+switch (parse_number(value)) {
+    case ok baud: settings.baud = baud;
+    case err ConfigError.TooBig: io.println("grande demais");
+    case err _: io.println("número inválido");
+}
+```
+
+O segundo exemplo mostra que um padrão pode ir fundo: `err ConfigError.TooBig` só corresponde a esse erro específico.
+
+### `else` com `panic`: isto não falha
+
+Às vezes você sabe que a chamada não tem como falhar, embora o tipo diga que pode:
+
+```c
+u32 limit = parse_number("115200") else {
+    panic("the built-in limit is not a number");
+}
+```
+
+O texto está escrito no programa, e se ele não for um número o defeito é do programa. A combinação de `else` com `panic` diz isso com todas as letras. Ela é melhor do que inventar um valor para um caso que não existe.
+
+## Erros de tipos diferentes
+
+Um programa de verdade tem mais de um tipo de erro. Ler um arquivo pode falhar com um `fs.Error`, e interpretar o conteúdo, com um `ConfigError`. Uma função que faz as duas coisas precisa devolver um tipo só.
+
+A solução é dar ao erro de fora uma variante que carrega o erro de dentro:
+
+```c
+enum ConfigError {
+    BadNumber,
+    TooBig,
+    File(fs.Error cause),
+}
+
+void!ConfigError load(ref Settings settings, str path) {
+    fs.File file = try fs.open(path);
+    // ...
+}
+```
+
+`fs.open` devolve um `fs.File!fs.Error`, e `load` devolve um `ConfigError`. O `try` faz a conversão sozinho: quando o tipo de erro da função tem exatamente uma variante que carrega o erro recebido, ele embrulha um no outro. Quem recebe um `ConfigError.File(cause)` sabe que a falha foi no arquivo, e ainda tem a causa original à mão.
+
+Quando não há uma variante assim, o `try` não compila, e você converte à mão com `else` ou `switch`.
+
+## Erros que chegam à `main`
+
+A `main` também pode devolver um erro:
+
+```c
+void!ConfigError main() {
+    Settings settings = {};
+    try load(&settings, "serial.conf");
+    // ...
+}
+```
+
+Se o erro chegar até o fim, o programa o escreve na saída de erros e termina com o código de saída 1:
+
+```console
+error: ConfigError.File(fs.Error.NotFound)
+```
+
+É suficiente para programas pequenos e ferramentas. Num programa feito para outras pessoas, trate o erro na `main` e escreva uma mensagem que elas entendam.
+
+## Limpeza garantida com `defer`
+
+Um `try` pode sair da função em qualquer linha. O que acontece com o que a função tinha começado?
+
+Para os valores que têm dono, nada de especial. Como você viu no Capítulo 6, um valor acaba quando o dono acaba, por qualquer caminho. O arquivo aberto em `load` é fechado tanto no fim normal da função quanto numa saída antecipada por `try`.
+
+Para as outras providências existe `defer`. Ele agenda um comando para o fim do bloco, qualquer que seja a saída:
+
+```c
+void!ConfigError update(ref Lamp lamp, str line) {
+    lamp.busy = true;
+    defer lamp.busy = false;
+
+    Command cmd = try parse_command(line);
+    try lamp.apply(cmd);
+}
+```
+
+A lâmpada é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre.
+
+Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está.
+
+## Opcional, erro ou trap?
+
+| Situação | Ferramenta | Exemplo |
+| --- | --- | --- |
+| Pode não haver valor, e não há o que explicar | `T?` | Retirar de uma fila vazia |
+| Pode falhar, e o motivo importa | `T!E` | Ler uma configuração |
+| Só acontece se o programa estiver errado | Trap | Posição fora do array |
+
+Passar de uma para outra é simples. Um opcional vira erro com `else`, como você fez com `checked` no Capítulo 11:
+
+```c
+value = checked(value * 10 + digit) else {
+    return ConfigError.TooBig;
+}
+```
+
+E qualquer uma vira trap com `else` e `panic`, quando a falha não deveria ser possível.
+
+## Por que não exceções
+
+Muitas linguagens tratam erros com exceções: a função que falha "lança" um objeto, e a execução salta para o primeiro trecho, em qualquer nível acima, que se declarou disposto a recebê-lo. Grizzly não tem esse mecanismo, por três motivos.
+
+- **O caminho do erro fica invisível.** Numa linguagem com exceções, qualquer chamada pode sair da função, e nada no texto avisa. Aqui, toda saída antecipada está marcada com `try` ou `return`.
+- **A assinatura não conta a verdade.** Uma função que lança exceções não diz quais. `u32!ConfigError` diz.
+- **O custo.** Exceções exigem tabelas e código de apoio para desfazer as chamadas, que ocupam espaço e tornam o tempo de execução difícil de prever. Num microcontrolador isso costuma ser proibitivo.
+
+No C gerado, um `T!E` é uma struct pequena, com uma etiqueta e o valor ou o erro, devolvida como qualquer struct. Um `try` é um `if` seguido de `return`. É o código que um programador cuidadoso de C escreveria à mão, com a diferença de que aqui ele não pode esquecer nenhum.
+
+## Resumo
+
+- Uma falha esperada é um valor de erro. Um defeito do programa é um trap.
+- Um trap para o programa no ponto do defeito, informa o tipo e o lugar, e não pode ser capturado. O tratador de trap é uma função que o programa pode definir.
+- `panic` provoca um trap para um defeito que só o programa sabe reconhecer.
+- `T!E` é um valor ou um erro. O tipo do erro é declarado por você.
+- Sai-se de um `T!E` com `try`, com `else`, ou examinando com `is` e `switch`.
+- `try` converte o erro quando o tipo de fora tem uma variante que carrega o de dentro.
+- `defer` agenda um comando para o fim do bloco, por qualquer saída.
+- Não há exceções. Toda saída de uma função aparece escrita.
+
+Os programas das últimas práticas cresceram. O `config-reader` já mistura, num arquivo só, a leitura de números, os erros, a configuração e a conversa com a pessoa. No Capítulo 13 você vai retomar o `command-parser` e dividi-lo em módulos.

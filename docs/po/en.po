@@ -212,7 +212,7 @@ msgstr "**`defer`** for cleanup at end of scope."
 msgid "**Chaves obrigatórias** em `if`, `while` e `for`."
 msgstr "**Required keys** in `if`, `while` and `for`."
 
-#: src/sintaxe.md
+#: src/ch12-erros.md src/sintaxe.md
 msgid "Exemplo"
 msgstr "Example"
 
@@ -584,11 +584,11 @@ msgstr "**`comptime`.** Common functions evaluated at compilation generate table
 msgid "**Closures.** `|x| x + 1` captura por empréstimo (e então é uma view) ou por move. Nenhuma closure aloca."
 msgstr "**Closures.** `|x| x + 1` captures by borrow (and then it's a view) or by move. None closure allocate."
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/generics.md
 msgid "'0'"
 msgstr "'0'"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/generics.md
 msgid "'9'"
 msgstr "'9'"
 
@@ -1240,7 +1240,7 @@ msgstr "Against C"
 msgid "Critério"
 msgstr "Criterion"
 
-#: src/comparacao.md
+#: src/ch12-erros.md src/comparacao.md
 msgid "Situação"
 msgstr "Situation"
 
@@ -1872,7 +1872,7 @@ msgstr "Mark"
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -2552,7 +2552,7 @@ msgstr "**The order.** Within the file, statements can come in any order. A func
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Anyone coming from C would expect an error here, because `greet` is used before being declared. In Grizzly the compiler reads the entire file before checking any function, and therefore there are no prototypes or early declarations. You organize the file in an order that makes it easy to read, usually with `main` at the beginning."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md
 msgid "Resumo"
 msgstr "Summary"
 
@@ -5444,7 +5444,7 @@ msgstr "`is some`"
 msgid "A primeira você usou no Capítulo 9. O padrão `some nome` corresponde a um opcional que tem valor, e entrega o valor na variável:"
 msgstr "You used the first one in Chapter 9. The pattern `some nome` corresponds to an optional that has a value, and delivers the value to the variable:"
 
-#: src/ch10-enums.md src/ch11-config-reader.md
+#: src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md
 msgid "\"número inválido\""
 msgstr "\"número inválido\""
 
@@ -5696,7 +5696,7 @@ msgstr "\"{} -> {}\""
 msgid "\"{} -> erro\""
 msgstr "\"{} -> erro\""
 
-#: src/ch11-config-reader.md
+#: src/ch11-config-reader.md src/ch12-erros.md
 msgid "\"115200\""
 msgstr "\"115200\""
 
@@ -5931,3 +5931,439 @@ msgstr "Bitshifts have their own rule. In a shift, the bits that come out the en
 #: src/ch04-conceitos-comuns.md
 msgid "Quando você quer que o bit que sai por um lado entre pelo outro, a operação é outra, a **rotação**. Todo tipo inteiro tem os métodos `rotl` e `rotr`, que giram os bits para a esquerda e para a direita e nunca falham: `x.rotl(1)` transforma `0b1000_0001` em `0b0000_0011`."
 msgstr "When you want the bit that leaves one side to enter the other, the operation is different, **rotation**. Every integer type has methods `rotl` and `rotr`, which rotate bits left and right and never fail: `x.rotl(1)` turns `0b1000_0001` into `0b0000_0011`."
+
+#: src/SUMMARY.md src/ch12-erros.md
+msgid "Tratando erros"
+msgstr "Handling errors"
+
+#: src/ch12-erros.md
+msgid "No Capítulo 11 o `config-reader` encontrou duas falhas de natureza diferente. Um número digitado errado virou um erro devolvido, e o programa seguiu. Uma conta que estourou virou um trap, e o programa parou. Este capítulo explica as duas ferramentas, quando usar cada uma, e por que Grizzly não tem exceções."
+msgstr "In Chapter 11 `config-reader` found two flaws of different nature. A wrong number entered became an error returned, and the program continued. An account that overflowed became a trap, and the program stopped. This chapter explains both tools, when to use each, and why Grizzly has no exceptions."
+
+#: src/ch12-erros.md
+msgid "Dois tipos de falha"
+msgstr "Two types of failure"
+
+#: src/ch12-erros.md
+msgid "Toda falha de um programa cai em um de dois grupos."
+msgstr "Every program failure falls into one of two groups."
+
+#: src/ch12-erros.md
+msgid "Falha esperada"
+msgstr "Expected failure"
+
+#: src/ch12-erros.md
+msgid "Defeito do programa"
+msgstr "Program defect"
+
+#: src/ch12-erros.md
+msgid "Texto digitado errado, arquivo que não existe, fila cheia"
+msgstr "Wrong text typed, file that does not exist, queue full"
+
+#: src/ch12-erros.md
+msgid "Posição fora do array, conta que não cabe, estado que não deveria existir"
+msgstr "Position outside the array, account that doesn't fit, state that shouldn't exist"
+
+#: src/ch12-erros.md
+msgid "Quem causou"
+msgstr "Who caused"
+
+#: src/ch12-erros.md
+msgid "O mundo de fora"
+msgstr "The outside world"
+
+#: src/ch12-erros.md
+msgid "Quem escreveu o programa"
+msgstr "Who wrote the program"
+
+#: src/ch12-erros.md
+msgid "O que fazer"
+msgstr "What to do"
+
+#: src/ch12-erros.md
+msgid "Tratar e seguir em frente"
+msgstr "Treat and move on"
+
+#: src/ch12-erros.md
+msgid "Parar e consertar o código"
+msgstr "Stop and fix the code"
+
+#: src/ch12-erros.md
+msgid "Ferramenta"
+msgstr "Tool"
+
+#: src/ch12-erros.md
+msgid "Um valor de erro, `T!E`"
+msgstr "An error value, `T!E`"
+
+#: src/ch12-erros.md
+msgid "Um trap"
+msgstr "A trap"
+
+#: src/ch12-erros.md
+msgid "A pergunta que separa os dois é: um programa correto pode passar por isso? Um programa correto pode receber um texto inválido, e portanto precisa de um plano para ele. Um programa correto nunca lê a posição 9 de um array de 8, e se isso aconteceu, o programa não está correto. Não há plano razoável além de parar antes de fazer estrago."
+msgstr "The question that separates the two is: can a correct program get through this? A correct program can receive invalid text, and therefore needs a plan for it. A correct program never reads position 9 of an array of 8, and if it does, the program is not correct. There is no reasonable plan other than to stop before you do damage."
+
+#: src/ch12-erros.md
+msgid "Em C, as duas situações usam o mesmo mecanismo frágil. A falha esperada é um código de retorno, que pode ser ignorado. O defeito é um comportamento indefinido, que pode passar despercebido. Grizzly dá a cada uma a sua ferramenta, e nenhuma das duas pode ser ignorada por distração."
+msgstr "In C, both situations use the same fragile mechanism. The expected failure is a return code, which can be ignored. The defect is an undefined behavior, which may go unnoticed. Grizzly gives everyone their tool, and neither can be ignored due to distraction."
+
+#: src/ch12-erros.md
+msgid "Traps"
+msgstr "Traps"
+
+#: src/ch12-erros.md
+msgid "Um **trap** interrompe o programa no ponto em que um defeito foi detectado. Você já viu vários:"
+msgstr "A **trap** stops the program at the point where a defect was detected. You've seen several:"
+
+#: src/ch12-erros.md
+msgid "Trap"
+msgstr "Trap"
+
+#: src/ch12-erros.md
+msgid "Quando acontece"
+msgstr "When it happens"
+
+#: src/ch12-erros.md
+msgid "`overflow`"
+msgstr "`overflow`"
+
+#: src/ch12-erros.md
+msgid "Uma conta cujo resultado não cabe no tipo, fora de `wrap`, `sat` e `checked`"
+msgstr "An account whose result does not fit the type, outside of `wrap`, `sat` and `checked`"
+
+#: src/ch12-erros.md
+msgid "`bounds`"
+msgstr "`bounds`"
+
+#: src/ch12-erros.md
+msgid "Uma posição fora de um array ou slice"
+msgstr "A position outside an array or slice"
+
+#: src/ch12-erros.md
+msgid "`convert`"
+msgstr "`convert`"
+
+#: src/ch12-erros.md
+msgid "Uma conversão `T(x)` cujo valor não cabe em `T`"
+msgstr "A conversion `T(x)` whose value does not fit in `T`"
+
+#: src/ch12-erros.md
+msgid "`div`"
+msgstr "`div`"
+
+#: src/ch12-erros.md
+msgid "Uma divisão inteira por zero"
+msgstr "An integer division by zero"
+
+#: src/ch12-erros.md
+msgid "`shift`"
+msgstr "`shift`"
+
+#: src/ch12-erros.md
+msgid "Um deslocamento de bits maior ou igual ao tamanho do tipo"
+msgstr "A bit offset greater than or equal to the size of the type"
+
+#: src/ch12-erros.md
+msgid "`panic`"
+msgstr "`panic`"
+
+#: src/ch12-erros.md
+msgid "Um pedido do próprio programa, como você verá a seguir"
+msgstr "A request from the program itself, as you will see below"
+
+#: src/ch12-erros.md
+msgid "Num computador, o trap escreve uma linha na saída de erros, com o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101:"
+msgstr "On a computer, trap writes a line to the error output, with the type, file and line, and exits the program with exit code 101:"
+
+#: src/ch12-erros.md
+msgid "O valor de um trap está no que ele evita. O programa não continua rodando com um dado corrompido, e a mensagem aponta o lugar do defeito, e não o lugar em que as consequências apareceram, que em C costuma ser bem longe."
+msgstr "The value of a trap is in what it avoids. The program does not continue running with corrupted data, and the message points to the location of the defect, and not the place where the consequences appeared, which in C is usually very far away."
+
+#: src/ch12-erros.md
+msgid "Um trap não é um erro para ser tratado. Não existe uma forma de \"capturar\" um trap e continuar, e isso é de propósito: depois de um defeito, o programa não sabe mais em que estado está."
+msgstr "A trap is not an error to be handled. There is no way to \"capture\" a trap and continue, and that is on purpose: after a defect, the program no longer knows what state it is in."
+
+#: src/ch12-erros.md
+msgid "Há defeitos que só o programa sabe reconhecer. Para eles existe `panic`, que provoca um trap com uma mensagem sua:"
+msgstr "There are defects that only the program knows how to recognize. For them there is `panic`, who provokes a trap with his message:"
+
+#: src/ch12-erros.md
+msgid "\"digit_value: not a digit\""
+msgstr "\"digit_value: not a digit\""
+
+#: src/ch12-erros.md
+msgid "Esta função promete funcionar para dígitos. Quem a chama com uma letra tem um defeito, e o `panic` o denuncia na hora, em vez de devolver um número sem sentido."
+msgstr "This function promises to work for digits. Whoever calls it with a letter has a defect, and `panic` reports it right away, instead of returning a meaningless number."
+
+#: src/ch12-erros.md
+msgid "Use `panic` para o que nunca deveria acontecer. Se a situação pode ocorrer num programa correto, o certo é devolver um erro. Uma boa forma de decidir é perguntar quem pode consertar a falha. Se é quem usa o programa, digitando de novo ou ligando o cabo, é um erro. Se é só quem programa, é um `panic`."
+msgstr "Use `panic` for what should never happen. If the situation can occur in a correct program, the right thing to do is return an error. A good way to decide is to ask who can fix the fault. If it is the person using the program, typing again or connecting the cable, it is an error. If it's just the one who programs, it's a `panic`."
+
+#: src/ch12-erros.md
+msgid "O que acontece num trap"
+msgstr "What happens in a trap"
+
+#: src/ch12-erros.md
+msgid "Um trap chama uma função, o **tratador de trap**. Num computador, o tratador padrão é o que escreve a mensagem e encerra. Num microcontrolador não há tela nem sistema operacional para onde voltar, e é o programa que define o tratador:"
+msgstr "A trap calls a function, the **handler of trap**. On a computer, the default handler is the one that writes the message and closes it. In a microcontroller there is no screen or operating system to return to, and it is the program that defines the handler:"
+
+#: src/ch12-erros.md
+msgid "A palavra `trap` antes da função a registra como tratador. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar."
+msgstr "The word `trap` before the function registers it as handler. It receives the type of trap, the file and the line, and decides what to do: turn on an LED, record the cause in a memory that survives restart, restart the equipment or take it to a safe state. The only thing she can't do is return."
+
+#: src/ch12-erros.md
+msgid "Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. O Capítulo 30 mostra como."
+msgstr "Saving the name of each file takes up space, and on a small microcontroller this space is needed. In this case, the compiler can replace the file and line with a number, and separately generate the table that translates each number back. Chapter 30 shows how."
+
+#: src/ch12-erros.md
+msgid "Erros como valores"
+msgstr "Errors as values"
+
+#: src/ch12-erros.md
+msgid "Uma falha esperada é um valor, devolvido pela função como qualquer outro. O tipo `T!E` é um `T`, quando deu certo, ou um `E`, quando não deu."
+msgstr "An expected failure is a value, returned by the function like any other. The type `T!E` is a `T`, when it worked, or a `E`, when it didn't."
+
+#: src/ch12-erros.md
+msgid "O tipo do erro é declarado por você, quase sempre como um `enum`, com uma variante para cada coisa que pode dar errado. As variantes podem carregar dados. A assinatura da função conta a quem chama tudo o que precisa saber: o que ela devolve e de que jeitos pode falhar."
+msgstr "The error type is declared by you, almost always as a `enum`, with a variant for each thing that could go wrong. Variants can carry data. The function signature tells the caller everything they need to know: what it returns and how it might fail."
+
+#: src/ch12-erros.md
+msgid "`void!E` é o tipo de uma função que não devolve valor, mas pode falhar."
+msgstr "`void!E` is the type of a function that does not return a value, but can fail."
+
+#: src/ch12-erros.md
+msgid "Um `T!E` não é um `T`. Para chegar ao valor é preciso decidir o que fazer com o erro, e há quatro maneiras."
+msgstr "A `T!E` is not a `T`. To arrive at the value you need to decide what to do with the error, and there are four ways."
+
+#: src/ch12-erros.md
+msgid "`try`: passar adiante"
+msgstr "`try`: pass on"
+
+#: src/ch12-erros.md
+msgid "Se deu certo, o valor segue para `baud`. Se deu erro, a função atual retorna naquele ponto, devolvendo o mesmo erro a quem a chamou. É a escolha certa quando a função não sabe o que fazer com a falha e quem a chamou talvez saiba."
+msgstr "If it worked, the value goes to `baud`. If there was an error, the current function returns at that point, returning the same error to whoever called it. It's the right choice when the function doesn't know what to do with the failure and whoever called it might know."
+
+#: src/ch12-erros.md
+msgid "O `try` só vale numa função que também devolve um erro:"
+msgstr "`try` is only valid in a function that also returns an error:"
+
+#: src/ch12-erros.md
+msgid "\"9600\""
+msgstr "\"9600\""
+
+#: src/ch12-erros.md
+msgid "`else`: um valor no lugar"
+msgstr "`else`: a value in place"
+
+#: src/ch12-erros.md
+msgid "Se deu erro, o valor depois do `else` é usado. É a mesma forma dos opcionais, e também aceita um bloco, que precisa sair dali:"
+msgstr "If there was an error, the value after `else` is used. It's the same form as the optional ones, and it also accepts a block, which needs to come out of there:"
+
+#: src/ch12-erros.md
+msgid "\"velocidade inválida\""
+msgstr "\"velocidade inválida\""
+
+#: src/ch12-erros.md
+msgid "`is` e `switch`: examinar"
+msgstr "`is` and `switch`: examine"
+
+#: src/ch12-erros.md
+msgid "Quando o erro em si interessa, os padrões `ok` e `err` dão acesso às duas possibilidades:"
+msgstr "When the error itself is of interest, the patterns `ok` and `err` give access to both possibilities:"
+
+#: src/ch12-erros.md
+msgid "\"grande demais\""
+msgstr "\"grande demais\""
+
+#: src/ch12-erros.md
+msgid "O segundo exemplo mostra que um padrão pode ir fundo: `err ConfigError.TooBig` só corresponde a esse erro específico."
+msgstr "The second example shows that a pattern can go deep: `err ConfigError.TooBig` only matches this specific error."
+
+#: src/ch12-erros.md
+msgid "`else` com `panic`: isto não falha"
+msgstr "`else` with `panic`: this does not fail"
+
+#: src/ch12-erros.md
+msgid "Às vezes você sabe que a chamada não tem como falhar, embora o tipo diga que pode:"
+msgstr "Sometimes you know the call can't fail, even though the guy says it can:"
+
+#: src/ch12-erros.md
+msgid "\"the built-in limit is not a number\""
+msgstr "\"the built-in limit is not a number\""
+
+#: src/ch12-erros.md
+msgid "O texto está escrito no programa, e se ele não for um número o defeito é do programa. A combinação de `else` com `panic` diz isso com todas as letras. Ela é melhor do que inventar um valor para um caso que não existe."
+msgstr "The text is written in the program, and if it is not a number, the program is defective. The combination of `else` with `panic` says this in full letters. It's better than inventing a value for a case that doesn't exist."
+
+#: src/ch12-erros.md
+msgid "Erros de tipos diferentes"
+msgstr "Errors of different types"
+
+#: src/ch12-erros.md
+msgid "Um programa de verdade tem mais de um tipo de erro. Ler um arquivo pode falhar com um `fs.Error`, e interpretar o conteúdo, com um `ConfigError`. Uma função que faz as duas coisas precisa devolver um tipo só."
+msgstr "A real program has more than one type of error. Reading a file may fail with a `fs.Error`, and interpreting the contents with a `ConfigError`. A function that does both needs to return only one type."
+
+#: src/ch12-erros.md
+msgid "A solução é dar ao erro de fora uma variante que carrega o erro de dentro:"
+msgstr "The solution is to give the outside error a variant that carries the inside error:"
+
+#: src/ch12-erros.md
+msgid "// ...\n"
+msgstr "// ...\n"
+
+#: src/ch12-erros.md
+msgid "`fs.open` devolve um `fs.File!fs.Error`, e `load` devolve um `ConfigError`. O `try` faz a conversão sozinho: quando o tipo de erro da função tem exatamente uma variante que carrega o erro recebido, ele embrulha um no outro. Quem recebe um `ConfigError.File(cause)` sabe que a falha foi no arquivo, e ainda tem a causa original à mão."
+msgstr "`fs.open` returns a `fs.File!fs.Error`, and `load` returns a `ConfigError`. `try` does the conversion itself: when the function's error type has exactly one variant that carries the received error, it wraps one in the other. Anyone who receives a `ConfigError.File(cause)` knows that the failure was in the file, and still has the original cause at hand."
+
+#: src/ch12-erros.md
+msgid "Quando não há uma variante assim, o `try` não compila, e você converte à mão com `else` ou `switch`."
+msgstr "When there is no such variant, `try` does not compile, and you convert by hand with `else` or `switch`."
+
+#: src/ch12-erros.md
+msgid "Erros que chegam à `main`"
+msgstr "Errors reaching `main`"
+
+#: src/ch12-erros.md
+msgid "A `main` também pode devolver um erro:"
+msgstr "`main` may also return an error:"
+
+#: src/ch12-erros.md
+msgid "\"serial.conf\""
+msgstr "\"serial.conf\""
+
+#: src/ch12-erros.md
+msgid "Se o erro chegar até o fim, o programa o escreve na saída de erros e termina com o código de saída 1:"
+msgstr "If the error reaches the end, the program writes it to the error output and ends with exit code 1:"
+
+#: src/ch12-erros.md
+msgid "É suficiente para programas pequenos e ferramentas. Num programa feito para outras pessoas, trate o erro na `main` e escreva uma mensagem que elas entendam."
+msgstr "It is sufficient for small programs and tools. In a program made for other people, handle the error in `main` and write a message that they understand."
+
+#: src/ch12-erros.md
+msgid "Limpeza garantida com `defer`"
+msgstr "Guaranteed cleaning with `defer`"
+
+#: src/ch12-erros.md
+msgid "Um `try` pode sair da função em qualquer linha. O que acontece com o que a função tinha começado?"
+msgstr "A `try` can exit the function on any line. What happens to what the function had started with?"
+
+#: src/ch12-erros.md
+msgid "Para os valores que têm dono, nada de especial. Como você viu no Capítulo 6, um valor acaba quando o dono acaba, por qualquer caminho. O arquivo aberto em `load` é fechado tanto no fim normal da função quanto numa saída antecipada por `try`."
+msgstr "For the values ​​that have an owner, nothing special. As you saw in Chapter 6, a value ends when the owner ends, by any means. The file opened at `load` is closed either at the normal end of the function or in an early exit by `try`."
+
+#: src/ch12-erros.md
+msgid "Para as outras providências existe `defer`. Ele agenda um comando para o fim do bloco, qualquer que seja a saída:"
+msgstr "For other measures there is `defer`. It schedules a command for the end of the block, whatever the output:"
+
+#: src/ch12-erros.md
+msgid "A lâmpada é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre."
+msgstr "The lamp is marked as busy at first. The `defer` line guarantees that the mark will be removed, whether the function reaches the end or one of the two `try` exits before. Without `defer`, each output would need to repeat the cleaning, and the one that was forgotten would leave the lamp busy forever."
+
+#: src/ch12-erros.md
+msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está."
+msgstr "When there is more than one `defer`, they run in the reverse order in which they were written, and the last one scheduled is the first to run. A trap does not execute the `defer`: after a defect, the program stops where it is."
+
+#: src/ch12-erros.md
+msgid "Opcional, erro ou trap?"
+msgstr "Optional, error or trap?"
+
+#: src/ch12-erros.md
+msgid "Pode não haver valor, e não há o que explicar"
+msgstr "There may be no value, and there is nothing to explain"
+
+#: src/ch12-erros.md
+msgid "`T?`"
+msgstr "`T?`"
+
+#: src/ch12-erros.md
+msgid "Retirar de uma fila vazia"
+msgstr "Remove from an empty queue"
+
+#: src/ch12-erros.md
+msgid "Pode falhar, e o motivo importa"
+msgstr "It may fail, and the reason matters"
+
+#: src/ch12-erros.md
+msgid "`T!E`"
+msgstr "`T!E`"
+
+#: src/ch12-erros.md
+msgid "Ler uma configuração"
+msgstr "Read a configuration"
+
+#: src/ch12-erros.md
+msgid "Só acontece se o programa estiver errado"
+msgstr "Only happens if the program is wrong"
+
+#: src/ch12-erros.md
+msgid "Posição fora do array"
+msgstr "Position outside the array"
+
+#: src/ch12-erros.md
+msgid "Passar de uma para outra é simples. Um opcional vira erro com `else`, como você fez com `checked` no Capítulo 11:"
+msgstr "Switching from one to another is simple. An optional becomes an error with `else`, as you did with `checked` in Chapter 11:"
+
+#: src/ch12-erros.md
+msgid "E qualquer uma vira trap com `else` e `panic`, quando a falha não deveria ser possível."
+msgstr "And either becomes trap with `else` and `panic`, when failure should not be possible."
+
+#: src/ch12-erros.md
+msgid "Por que não exceções"
+msgstr "Why not exceptions"
+
+#: src/ch12-erros.md
+msgid "Muitas linguagens tratam erros com exceções: a função que falha \"lança\" um objeto, e a execução salta para o primeiro trecho, em qualquer nível acima, que se declarou disposto a recebê-lo. Grizzly não tem esse mecanismo, por três motivos."
+msgstr "Many languages ​​handle errors with exceptions: the failing function \"throws\" an object, and execution jumps to the first chunk, at any level above, that declared itself willing to receive it. Grizzly does not have this mechanism, for three reasons."
+
+#: src/ch12-erros.md
+msgid "**O caminho do erro fica invisível.** Numa linguagem com exceções, qualquer chamada pode sair da função, e nada no texto avisa. Aqui, toda saída antecipada está marcada com `try` ou `return`."
+msgstr "**The error path is invisible.** In a language with exceptions, any call can exit the function, and nothing in the text warns. Here, every early exit is marked with `try` or `return`."
+
+#: src/ch12-erros.md
+msgid "**A assinatura não conta a verdade.** Uma função que lança exceções não diz quais. `u32!ConfigError` diz."
+msgstr "**The signature doesn't tell the truth.** A function that throws exceptions doesn't say which ones. `u32!ConfigError` says."
+
+#: src/ch12-erros.md
+msgid "**O custo.** Exceções exigem tabelas e código de apoio para desfazer as chamadas, que ocupam espaço e tornam o tempo de execução difícil de prever. Num microcontrolador isso costuma ser proibitivo."
+msgstr "**The cost.** Exceptions require tables and supporting code to undo the calls, which take up space and make execution time difficult to predict. In a microcontroller this is usually prohibitive."
+
+#: src/ch12-erros.md
+msgid "No C gerado, um `T!E` é uma struct pequena, com uma etiqueta e o valor ou o erro, devolvida como qualquer struct. Um `try` é um `if` seguido de `return`. É o código que um programador cuidadoso de C escreveria à mão, com a diferença de que aqui ele não pode esquecer nenhum."
+msgstr "In generated C, a `T!E` is a small struct, with a label and value or error, returned like any struct. A `try` is a `if` followed by `return`. It's the code that a careful C programmer would write by hand, with the difference that here he can't forget any of it."
+
+#: src/ch12-erros.md
+msgid "Uma falha esperada é um valor de erro. Um defeito do programa é um trap."
+msgstr "An expected failure is an error value. A program defect is a trap."
+
+#: src/ch12-erros.md
+msgid "Um trap para o programa no ponto do defeito, informa o tipo e o lugar, e não pode ser capturado. O tratador de trap é uma função que o programa pode definir."
+msgstr "A trap to the program at the point of the defect, informs the type and location, and cannot be captured. The trap handler is a function that the program can define."
+
+#: src/ch12-erros.md
+msgid "`panic` provoca um trap para um defeito que só o programa sabe reconhecer."
+msgstr "`panic` causes a trap for a defect that only the program knows how to recognize."
+
+#: src/ch12-erros.md
+msgid "`T!E` é um valor ou um erro. O tipo do erro é declarado por você."
+msgstr "`T!E` is a value or an error. The error type is declared by you."
+
+#: src/ch12-erros.md
+msgid "Sai-se de um `T!E` com `try`, com `else`, ou examinando com `is` e `switch`."
+msgstr "You can leave a `T!E` with `try`, with `else`, or by examining with `is` and `switch`."
+
+#: src/ch12-erros.md
+msgid "`try` converte o erro quando o tipo de fora tem uma variante que carrega o de dentro."
+msgstr "`try` converts the error when the outside type has a variant that carries the inside."
+
+#: src/ch12-erros.md
+msgid "`defer` agenda um comando para o fim do bloco, por qualquer saída."
+msgstr "`defer` schedules a command for the end of the block, for any output."
+
+#: src/ch12-erros.md
+msgid "Não há exceções. Toda saída de uma função aparece escrita."
+msgstr "There are no exceptions. Every output of a function appears written."
+
+#: src/ch12-erros.md
+msgid "Os programas das últimas práticas cresceram. O `config-reader` já mistura, num arquivo só, a leitura de números, os erros, a configuração e a conversa com a pessoa. No Capítulo 13 você vai retomar o `command-parser` e dividi-lo em módulos."
+msgstr "The latest practice programs have grown. `config-reader` already mixes, in a single file, the reading of numbers, the errors, the configuration and the conversation with the person. In Chapter 13 you will return to `command-parser` and divide it into modules."
