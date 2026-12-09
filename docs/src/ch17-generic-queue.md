@@ -96,20 +96,38 @@ pub opaque struct Queue<T, usize N> {
 }
 ```
 
-`Queue<u8, 4>` é uma fila de até 4 bytes, e `Queue<u8, 64>`, de até 64. Dentro das funções, `N` é usado como uma constante:
+`Queue<u8, 4>` é uma fila de até 4 bytes, e `Queue<u8, 64>`, de até 64.
+
+As funções agora teriam que repetir os dois parâmetros, cada uma: `push<T, usize N>(ref Queue<T, N> queue, T value)`. Para uma struct genérica há uma forma melhor, que é escrever as funções dentro dela. Lá dentro, `T` e `N` já são conhecidos, e `Self` é a própria struct, com os parâmetros que ela tiver:
 
 ```c
-pub void!Error push<T, usize N>(ref Queue<T, N> queue, T value) {
-    if (queue.count == N) {
-        return Error.Full;
+pub opaque struct Queue<T, usize N> {
+    T[N] data;
+    usize head;
+    usize count;
+
+    pub void!Error push(ref Self queue, T value) {
+        if (queue.count == N) {
+            return Error.Full;
+        }
+        usize tail = (queue.head + queue.count) % N;
+        queue.data[tail] = value;
+        queue.count += 1;
     }
-    usize tail = (queue.head + queue.count) % N;
-    queue.data[tail] = value;
-    queue.count += 1;
+
+    pub T? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        T value = take(queue.data[queue.head]);
+        queue.head = (queue.head + 1) % N;
+        queue.count -= 1;
+        return value;
+    }
 }
 ```
 
-Faça a mesma troca em `pop`. É exatamente assim que a `List<T, N>` da biblioteca padrão é declarada.
+Dentro das funções, `N` é usado como uma constante. Os parâmetros são escritos uma vez, na primeira linha, e valem para tudo o que está entre as chaves. As funções continuam sendo chamadas como antes, com o ponto. É assim que a `List<T, N>` da biblioteca padrão é declarada.
 
 ## Usando a fila
 
@@ -179,17 +197,17 @@ struct Reading {
     try readings.push(first) else { return; }
 ```
 
-Acrescente ao módulo uma função que diz quantos elementos há, já que o campo `count` é privado:
+Acrescente, dentro da struct, uma função que diz quantos elementos há, já que o campo `count` é privado:
 
 ```c
-pub usize len<T, usize N>(const ref Queue<T, N> queue) {
-    return queue.count;
-}
+    pub usize len(const ref Self queue) {
+        return queue.count;
+    }
 ```
 
 ## O que se pode fazer com um `T`
 
-Agora uma função que diz se um valor está na fila:
+Agora uma função que diz se um valor está na fila. Escreva esta fora da struct, depois dela:
 
 **Não compila**
 
@@ -219,6 +237,8 @@ Dentro de uma função genérica, só se pode fazer com um `T` o que a declaraç
 pub bool contains<T: Eq, usize N>(const ref Queue<T, N> queue, T value) {
 ```
 
+Foi por isso que `contains` ficou fora da struct. A fila serve para qualquer tipo, e só esta função pede mais do que isso. Escrita fora, ela declara os próprios parâmetros, com a exigência que só ela tem.
+
 `T: Eq` lê-se "qualquer tipo `T` que possa ser comparado com `==`". `Eq` é uma **interface**, o nome de uma capacidade que um tipo pode ter. Os números, `bool`, os textos e os enums a têm. Uma struct a tem quando todos os campos a têm, pela regra do Capítulo 8. Por isso a `Reading` serve, sem que você tenha escrito nada a mais.
 
 Essa verificação na definição é uma diferença importante para quem vem dos templates do C++, em que o erro só aparece quando alguém usa o molde com um tipo que não serve, numa mensagem que atravessa o código da biblioteca. Aqui o módulo é conferido uma vez, sozinho, e quem o usa recebe erros sobre o próprio código.
@@ -236,29 +256,29 @@ pub opaque struct Queue<T, usize N> {
     T[N] data;
     usize head;
     usize count;
-}
 
-pub void!Error push<T, usize N>(ref Queue<T, N> queue, T value) {
-    if (queue.count == N) {
-        return Error.Full;
+    pub void!Error push(ref Self queue, T value) {
+        if (queue.count == N) {
+            return Error.Full;
+        }
+        usize tail = (queue.head + queue.count) % N;
+        queue.data[tail] = value;
+        queue.count += 1;
     }
-    usize tail = (queue.head + queue.count) % N;
-    queue.data[tail] = value;
-    queue.count += 1;
-}
 
-pub T? pop<T, usize N>(ref Queue<T, N> queue) {
-    if (queue.count == 0) {
-        return none;
+    pub T? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        T value = take(queue.data[queue.head]);
+        queue.head = (queue.head + 1) % N;
+        queue.count -= 1;
+        return value;
     }
-    T value = take(queue.data[queue.head]);
-    queue.head = (queue.head + 1) % N;
-    queue.count -= 1;
-    return value;
-}
 
-pub usize len<T, usize N>(const ref Queue<T, N> queue) {
-    return queue.count;
+    pub usize len(const ref Self queue) {
+        return queue.count;
+    }
 }
 
 pub bool contains<T: Eq, usize N>(const ref Queue<T, N> queue, T value) {
@@ -329,9 +349,9 @@ Não há ponteiro genérico nem conversão ao rodar, como numa fila de `void *` 
 ## Para experimentar
 
 - Crie uma `Queue<str, 4>` e guarde nela três textos literais. Depois tente guardar uma linha lida com `io.ask_str`, num laço. O que o compilador diz, e por quê?
-- Escreva `pub bool is_full<T, usize N>(const ref Queue<T, N> queue)`.
-- Escreva `pub T? peek<T, usize N>(const ref Queue<T, N> queue)`, que devolve o primeiro elemento sem retirá-lo.
-- Escreva `pub void clear<T, usize N>(ref Queue<T, N> queue)`.
+- Escreva, dentro da struct, `pub bool is_full(const ref Self queue)`.
+- Escreva `pub T? peek(const ref Self queue) where T: Copy`, que devolve o primeiro elemento sem retirá-lo. Por que ela precisa de `Copy`?
+- Escreva `pub void clear(ref Self queue)`.
 - Tire o `: Eq` de `contains` e chame a função com uma fila de `Reading`. O erro aparece em `queue.grz` ou em `main.grz`?
 - Declare uma `Queue<u8, 0>` e tente guardar um valor. O que acontece? O Capítulo 18 mostra como impedir isso na compilação.
 
@@ -341,6 +361,7 @@ Neste capítulo você:
 
 - transformou uma struct e as suas funções em moldes, com um parâmetro de tipo;
 - acrescentou um parâmetro de valor, para a capacidade;
+- escreveu as funções dentro da struct genérica, sem repetir os parâmetros;
 - usou o mesmo módulo com um tipo primitivo e com uma struct sua;
 - viu o compilador deduzir os parâmetros pelos argumentos;
 - viu o compilador recusar, na definição, uma operação que nem todo tipo permite;

@@ -7115,10 +7115,6 @@ msgid "Um array tem sempre o mesmo número de elementos. Uma `List` começa vazi
 msgstr "An array always has the same number of elements. A `List` starts empty and receives elements one by one, up to a limit that you choose:"
 
 #: src/ch15-inventory.md
-msgid "Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:"
-msgstr "Between `<` and `>` are the type of elements and capacity: this list stores up to 32 values ​​of type `Item`. It is declared and reset like an array, and is used almost like a:"
-
-#: src/ch15-inventory.md
 msgid "Quantos valores há no momento"
 msgstr "How many values ​​are there at the moment"
 
@@ -7247,10 +7243,6 @@ msgid "`mem.arena(&space)` cria uma arena sobre um array comum. De novo não há
 msgstr "`mem.arena(&space)` creates an arena over a common array. Again there is no hidden memory: everything the arena distributes is in `space`, with a size you chose."
 
 #: src/ch15-inventory.md
-msgid "Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço:"
-msgstr "An arena provides a place for text of any size, and for a list that grows as long as there is space:"
-
-#: src/ch15-inventory.md
 msgid "A lista sem a capacidade no tipo se usa exatamente como a outra. A diferença está em quanto tempo ela pode viver. Como tira memória da arena, ela guarda uma referência para a arena, e segue a regra das referências do Capítulo 6: não pode viver mais que a origem."
 msgstr "The list without the capacity in the type is used exactly like the other. The difference is in how long she can live. As it takes memory from the arena, it keeps a reference to the arena, and follows the rule of references from Chapter 6: it cannot outlive its origin."
 
@@ -7269,10 +7261,6 @@ msgstr "Take the `try ... else` out of `item.name.set(name)`. What does the comp
 #: src/ch15-inventory.md
 msgid "Cadastre um item com um nome de 20 letras. O que acontece com ele? E com os seguintes?"
 msgstr "Register an item with a 20-letter name. What happens to him? And what about the following?"
-
-#: src/ch15-inventory.md
-msgid "Escreva uma função que devolve uma `list.List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?"
-msgstr "Write a function that returns a `list.List<u32, 8>` with the first eight even numbers. Why does it compile, and `make` doesn't?"
 
 #: src/ch15-inventory.md
 msgid "Troque o campo `name` de volta para `str` e guarde os nomes numa arena, com `arena.copy`. O que mais precisa mudar?"
@@ -7365,14 +7353,6 @@ msgstr "With allocator"
 #: src/ch16-colecoes.md
 msgid "Declaração"
 msgstr "Declaration"
-
-#: src/ch16-colecoes.md
-msgid "`list.List<u32, 32> xs = {};`"
-msgstr "`list.List<u32, 32> xs = {};`"
-
-#: src/ch16-colecoes.md
-msgid "`list.List<u32> xs = list.new(arena);`"
-msgstr "`list.List<u32> xs = list.new(arena);`"
 
 #: src/ch16-colecoes.md
 msgid "Onde moram os elementos"
@@ -7831,10 +7811,6 @@ msgid "Uma lista vazia que cresce"
 msgstr "An empty list that grows"
 
 #: src/ch16-colecoes.md
-msgid "`list.List<T>`"
-msgstr "`list.List<T>`"
-
-#: src/ch16-colecoes.md
 msgid "`text.new(arena)`"
 msgstr "`text.new(arena)`"
 
@@ -7843,20 +7819,12 @@ msgid "Um texto vazio que cresce"
 msgstr "An empty text that grows"
 
 #: src/ch16-colecoes.md
-msgid "`text.Text`"
-msgstr "`text.Text`"
-
-#: src/ch16-colecoes.md
 msgid "`map.new(arena)`"
 msgstr "`map.new(arena)`"
 
 #: src/ch16-colecoes.md
 msgid "Um mapa vazio que cresce"
 msgstr "An empty map that grows"
-
-#: src/ch16-colecoes.md
-msgid "`map.Map<K, V>`"
-msgstr "`map.Map<K, V>`"
 
 #: src/ch16-colecoes.md
 msgid "`arena.used`"
@@ -8135,14 +8103,6 @@ msgid "O número 8 aparece quatro vezes no módulo, e uma fila de leituras pode 
 msgstr "The number 8 appears four times in the module, and a reading queue may need 64 seats. A parameter can also be a value, as long as it is known at compilation. It is declared with its type:"
 
 #: src/ch17-generic-queue.md
-msgid "`Queue<u8, 4>` é uma fila de até 4 bytes, e `Queue<u8, 64>`, de até 64. Dentro das funções, `N` é usado como uma constante:"
-msgstr "`Queue<u8, 4>` is a queue of up to 4 bytes, and `Queue<u8, 64>` of up to 64. Within functions, `N` is used as a constant:"
-
-#: src/ch17-generic-queue.md
-msgid "Faça a mesma troca em `pop`. É exatamente assim que a `List<T, N>` da biblioteca padrão é declarada."
-msgstr "Make the same swap on `pop`. This is exactly how the `List<T, N>` of the standard library is declared."
-
-#: src/ch17-generic-queue.md
 msgid "Usando a fila"
 msgstr "Using the queue"
 
@@ -8179,16 +8139,8 @@ msgid "O mesmo módulo serve para um tipo seu, sem mudar uma linha de `queue.grz
 msgstr "The same module is used for your own type, without changing a line of `queue.grz`:"
 
 #: src/ch17-generic-queue.md
-msgid "Acrescente ao módulo uma função que diz quantos elementos há, já que o campo `count` é privado:"
-msgstr "Add a function to the module that tells you how many elements there are, since the field `count` is private:"
-
-#: src/ch17-generic-queue.md
 msgid "O que se pode fazer com um `T`"
 msgstr "What can you do with a `T`"
-
-#: src/ch17-generic-queue.md
-msgid "Agora uma função que diz se um valor está na fila:"
-msgstr "Now a function that tells if a value is in the queue:"
 
 #: src/ch17-generic-queue.md
 msgid "O compilador recusou a função antes de alguém chamá-la. `push` e `pop` só guardam e devolvem valores, e isso todo tipo permite. `contains` compara, e nem todo tipo tem comparação. Um arquivo aberto, por exemplo, não tem."
@@ -8241,18 +8193,6 @@ msgstr "There is no generic pointer or conversion when running, like a queue of 
 #: src/ch17-generic-queue.md
 msgid "Crie uma `Queue<str, 4>` e guarde nela três textos literais. Depois tente guardar uma linha lida com `io.ask_str`, num laço. O que o compilador diz, e por quê?"
 msgstr "Create a `Queue<str, 4>` and store three literal texts in it. Then try to store a line read `io.ask_str`, in a loop. What does the compiler say, and why?"
-
-#: src/ch17-generic-queue.md
-msgid "Escreva `pub bool is_full<T, usize N>(const ref Queue<T, N> queue)`."
-msgstr "Write `pub bool is_full<T, usize N>(const ref Queue<T, N> queue)`."
-
-#: src/ch17-generic-queue.md
-msgid "Escreva `pub T? peek<T, usize N>(const ref Queue<T, N> queue)`, que devolve o primeiro elemento sem retirá-lo."
-msgstr "Type `pub T? peek<T, usize N>(const ref Queue<T, N> queue)`, which returns the first element without removing it."
-
-#: src/ch17-generic-queue.md
-msgid "Escreva `pub void clear<T, usize N>(ref Queue<T, N> queue)`."
-msgstr "Write `pub void clear<T, usize N>(ref Queue<T, N> queue)`."
 
 #: src/ch17-generic-queue.md
 msgid "Tire o `: Eq` de `contains` e chame a função com uma fila de `Reading`. O erro aparece em `queue.grz` ou em `main.grz`?"
@@ -8389,10 +8329,6 @@ msgstr "There is a line from Chapter 17 that deserves explanation:"
 #: src/ch18-generics.md
 msgid "Quando os elementos eram bytes, ler uma posição do array era copiar. Um `T` pode ser qualquer tipo, inclusive um recurso, como um arquivo aberto, que tem um dono só e não pode ser copiado. Dentro de um molde, o compilador trata um `T` como trataria o tipo mais restrito."
 msgstr "When elements were bytes, reading an array position was copying. A `T` can be any type, including a resource, such as an open file, which has a single owner and cannot be copied. Within a template, the compiler treats a `T` as it would the more restricted type."
-
-#: src/ch18-generics.md
-msgid "`take` retira o valor de um lugar e deixa ali o valor zerado do tipo. O dono passa a ser quem recebeu, e a posição do array continua válida. Para os tipos simples, é uma cópia e uma escrita de zeros. `take` faz parte da linguagem, como `wrap` e `checked`, e serve fora dos moldes também."
-msgstr "`take` removes the value from a place and leaves the zero value of the type there. The owner becomes the person who received it, and the position of the array remains valid. For simple types, it is a copy and write of zeros. `take` is part of the language, like `wrap` and `checked`, and serves outside the mold as well."
 
 #: src/ch18-generics.md
 msgid "Um molde que precisa mesmo copiar exige isso do tipo, com `T: Copy`, e passa a recusar recursos."
@@ -8835,10 +8771,6 @@ msgid "A declaração e as funções ficam no mesmo lugar. Quem lê a struct vê
 msgstr "The declaration and functions are in the same place. Whoever reads the struct sees what it promises to be and, just below the fields, how it fulfills the promise. Inside the struct, `Self` is the struct itself."
 
 #: src/ch18-generics.md
-msgid "Uma função escrita dentro da struct é uma função como as outras: pode ser chamada como `probe.read()` ou como `read(&probe)`. Só o lugar muda. E só as funções das interfaces declaradas vão ali dentro. As demais continuam fora, como em todos os capítulos até aqui."
-msgstr "A function written inside a struct is a function like the others: it can be called as `probe.read()` or as `read(&probe)`. Only the place changes. And only the functions of the declared interfaces go in there. The rest remain outside, as in all the chapters so far."
-
-#: src/ch18-generics.md
 msgid "`Thermometer` é um `Sensor`. Uma função genérica pode exigir a interface e usar o que ela promete:"
 msgstr "`Thermometer` is a `Sensor`. A generic function can require the interface and use what it promises:"
 
@@ -9207,10 +9139,6 @@ msgid "O teste provoca um trap"
 msgstr "The test causes a trap"
 
 #: src/ch20-testes.md
-msgid "`trap: bounds at queue.grz:24`"
-msgstr "`trap: bounds at queue.grz:24`"
-
-#: src/ch20-testes.md
 msgid "`assert`"
 msgstr "`assert`"
 
@@ -9477,3 +9405,103 @@ msgstr "The tests folder, with a first test that has already passed. Tests are t
 #: src/ch20-testes.md
 msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:"
 msgstr "They are located in the folder `tests`, in the root of the package, which `grizzly new` already creates with a first test. Each file there is a separate module, which imports the package as any user would and only sees what is `pub`:"
+
+#: src/ch15-inventory.md
+msgid "O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `lamp.Lamp`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:"
+msgstr "The `import` brings the type `List` by name, in the form you used in Chapter 13 with `lamp.Lamp`. Between `<` and `>` are the type of elements and capacity: this list stores up to 32 values ​​of type `Item`. It is declared and reset like an array, and is used almost like a:"
+
+#: src/ch15-inventory.md
+msgid "Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`, e por isso o módulo `list` também foi importado:"
+msgstr "An arena provides a place for text of any size, and for a list that grows as long as there is space. The function that creates this list is `list.new`, and therefore the module `list` was also imported:"
+
+#: src/ch15-inventory.md
+msgid "Escreva uma função que devolve uma `List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?"
+msgstr "Write a function that returns a `List<u32, 8>` with the first eight even numbers. Why does it compile, and `make` doesn't?"
+
+#: src/ch16-colecoes.md
+msgid "`List<u32, 32> xs = {};`"
+msgstr "`List<u32, 32> xs = {};`"
+
+#: src/ch16-colecoes.md
+msgid "`List<u32> xs = list.new(arena);`"
+msgstr "`List<u32> xs = list.new(arena);`"
+
+#: src/ch16-colecoes.md
+msgid "Os exemplos importam cada tipo pelo nome, como em `import std.list.List;`, e escrevem só `List`. O módulo, `list`, aparece quando se usa uma função dele, como `list.new`, ou um erro, como `list.Error`."
+msgstr "The examples import each type by name, as in `import std.list.List;`, and just write `List`. The module, `list`, appears when using a function of it, like `list.new`, or an error, like `list.Error`."
+
+#: src/ch16-colecoes.md
+msgid "`List<T>`"
+msgstr "`List<T>`"
+
+#: src/ch16-colecoes.md
+msgid "`Map<K, V>`"
+msgstr "`Map<K, V>`"
+
+#: src/ch17-generic-queue.md
+msgid "`Queue<u8, 4>` é uma fila de até 4 bytes, e `Queue<u8, 64>`, de até 64."
+msgstr "`Queue<u8, 4>` is a queue of up to 4 bytes, and `Queue<u8, 64>` of up to 64."
+
+#: src/ch17-generic-queue.md
+msgid "As funções agora teriam que repetir os dois parâmetros, cada uma: `push<T, usize N>(ref Queue<T, N> queue, T value)`. Para uma struct genérica há uma forma melhor, que é escrever as funções dentro dela. Lá dentro, `T` e `N` já são conhecidos, e `Self` é a própria struct, com os parâmetros que ela tiver:"
+msgstr "The functions would now have to repeat both parameters each: `push<T, usize N>(ref Queue<T, N> queue, T value)`. For a generic struct there is a better way, which is to write the functions inside it. Inside, `T` and `N` are already known, and `Self` is the struct itself, with the parameters it has:"
+
+#: src/ch17-generic-queue.md
+msgid "Dentro das funções, `N` é usado como uma constante. Os parâmetros são escritos uma vez, na primeira linha, e valem para tudo o que está entre as chaves. As funções continuam sendo chamadas como antes, com o ponto. É assim que a `List<T, N>` da biblioteca padrão é declarada."
+msgstr "Within functions, `N` is used as a constant. The parameters are written once, on the first line, and are valid for everything between the braces. Functions continue to be called as before, with the dot. This is how the `List<T, N>` of the standard library is declared."
+
+#: src/ch17-generic-queue.md
+msgid "Acrescente, dentro da struct, uma função que diz quantos elementos há, já que o campo `count` é privado:"
+msgstr "Add, within the struct, a function that tells you how many elements there are, since the field `count` is private:"
+
+#: src/ch17-generic-queue.md
+msgid "Agora uma função que diz se um valor está na fila. Escreva esta fora da struct, depois dela:"
+msgstr "Now a function that tells you if a value is in the queue. Write this outside the struct, after it:"
+
+#: src/ch17-generic-queue.md
+msgid "Foi por isso que `contains` ficou fora da struct. A fila serve para qualquer tipo, e só esta função pede mais do que isso. Escrita fora, ela declara os próprios parâmetros, com a exigência que só ela tem."
+msgstr "That's why `contains` was left out of the struct. The queue can be used for any type, and only this function requires more than that. Written out, she declares her own parameters, with the requirements that only she has."
+
+#: src/ch17-generic-queue.md
+msgid "Escreva, dentro da struct, `pub bool is_full(const ref Self queue)`."
+msgstr "Write, inside the struct, `pub bool is_full(const ref Self queue)`."
+
+#: src/ch17-generic-queue.md
+msgid "Escreva `pub T? peek(const ref Self queue) where T: Copy`, que devolve o primeiro elemento sem retirá-lo. Por que ela precisa de `Copy`?"
+msgstr "Type `pub T? peek(const ref Self queue) where T: Copy`, which returns the first element without removing it. Why does she need `Copy`?"
+
+#: src/ch17-generic-queue.md
+msgid "Escreva `pub void clear(ref Self queue)`."
+msgstr "Write `pub void clear(ref Self queue)`."
+
+#: src/ch17-generic-queue.md
+msgid "escreveu as funções dentro da struct genérica, sem repetir os parâmetros;"
+msgstr "wrote the functions inside the generic struct, without repeating the parameters;"
+
+#: src/ch18-generics.md
+msgid "Funções dentro de uma struct genérica"
+msgstr "Functions within a generic struct"
+
+#: src/ch18-generics.md
+msgid "As funções de uma struct genérica podem ser escritas dentro dela. Ali, os parâmetros da struct já são conhecidos, e `Self` é a struct com os parâmetros que tiver:"
+msgstr "The functions of a generic struct can be written inside it. There, the parameters of the struct are already known, and `Self` is the struct with the parameters it has:"
+
+#: src/ch18-generics.md
+msgid "Fora da struct, a mesma função teria que declarar tudo de novo: `Pair<T> swapped<T>(Pair<T> pair)`. Numa struct com dois ou três parâmetros, e dez funções, a diferença é grande. As duas formas produzem a mesma função, chamada do mesmo jeito."
+msgstr "Outside the struct, the same function would have to declare everything again: `Pair<T> swapped<T>(Pair<T> pair)`. In a struct with two or three parameters, and ten functions, the difference is big. Both forms produce the same function, called in the same way."
+
+#: src/ch18-generics.md
+msgid "Uma função que exige do tipo mais do que a struct exige pode dizer isso com `where`, ou ser escrita fora, com os seus próprios parâmetros. Foi o caso de `contains` no Capítulo 17."
+msgstr "A function that requires more of the type than the struct requires can say so with `where`, or be written outside, with its own parameters. This was the case with `contains` in Chapter 17."
+
+#: src/ch18-generics.md
+msgid "`take` retira o valor de um lugar e deixa ali o valor zerado do tipo. O dono passa a ser quem recebeu, e a posição do array continua válida. Para os tipos simples, é uma cópia e uma escrita de zeros. `take` faz parte da linguagem, como `wrap` e `checked`, e serve fora dos moldes também. O Capítulo 24 mostra o que é o valor zerado de um recurso."
+msgstr "`take` removes the value from a place and leaves the zero value of the type there. The owner becomes the person who received it, and the position of the array remains valid. For simple types, it is a copy and write of zeros. `take` is part of the language, like `wrap` and `checked`, and serves outside the mold as well. Chapter 24 shows what a resource's zero value is."
+
+#: src/ch18-generics.md
+msgid "Uma função escrita dentro da struct é uma função como as outras: pode ser chamada como `probe.read()` ou como `read(&probe)`. Só o lugar muda. Numa struct sem parâmetros, só as funções das interfaces declaradas vão ali dentro. As demais continuam fora, como em todos os capítulos até aqui. A struct genérica é a exceção que você já viu, porque nela escrever dentro evita repetir os parâmetros."
+msgstr "A function written inside a struct is a function like the others: it can be called as `probe.read()` or as `read(&probe)`. Only the place changes. In a struct without parameters, only the functions of the declared interfaces go in there. The rest remain outside, as in all the chapters so far. The generic struct is the exception you've seen, because writing inside it avoids repeating the parameters."
+
+#: src/ch20-testes.md
+msgid "`trap: bounds at queue.grz:23`"
+msgstr "`trap: bounds at queue.grz:23`"

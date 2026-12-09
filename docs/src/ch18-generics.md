@@ -43,6 +43,25 @@ Para cada combinação de argumentos que o programa usa, o compilador gera uma c
 
 A consequência boa é que um molde não custa nada ao rodar. O código gerado é o que você escreveria à mão para aquele tipo. A consequência a vigiar é o tamanho do programa: vinte usos diferentes são vinte cópias. Mais adiante neste capítulo você verá a alternativa, para quando o espaço importa mais.
 
+### Funções dentro de uma struct genérica
+
+As funções de uma struct genérica podem ser escritas dentro dela. Ali, os parâmetros da struct já são conhecidos, e `Self` é a struct com os parâmetros que tiver:
+
+```c
+struct Pair<T> {
+    T first;
+    T second;
+
+    Pair<T> swapped(Self pair) {
+        return { .first = pair.second, .second = pair.first };
+    }
+}
+```
+
+Fora da struct, a mesma função teria que declarar tudo de novo: `Pair<T> swapped<T>(Pair<T> pair)`. Numa struct com dois ou três parâmetros, e dez funções, a diferença é grande. As duas formas produzem a mesma função, chamada do mesmo jeito.
+
+Uma função que exige do tipo mais do que a struct exige pode dizer isso com `where`, ou ser escrita fora, com os seus próprios parâmetros. Foi o caso de `contains` no Capítulo 17.
+
 ### Condições sobre valores
 
 Uma `Queue<u8, 0>` não faz sentido, e o código do Capítulo 17 dividiria por zero ao usá-la. Uma cláusula `where` impõe uma condição aos parâmetros de valor:
@@ -78,7 +97,7 @@ Há uma linha do Capítulo 17 que merece explicação:
 
 Quando os elementos eram bytes, ler uma posição do array era copiar. Um `T` pode ser qualquer tipo, inclusive um recurso, como um arquivo aberto, que tem um dono só e não pode ser copiado. Dentro de um molde, o compilador trata um `T` como trataria o tipo mais restrito.
 
-`take` retira o valor de um lugar e deixa ali o valor zerado do tipo. O dono passa a ser quem recebeu, e a posição do array continua válida. Para os tipos simples, é uma cópia e uma escrita de zeros. `take` faz parte da linguagem, como `wrap` e `checked`, e serve fora dos moldes também.
+`take` retira o valor de um lugar e deixa ali o valor zerado do tipo. O dono passa a ser quem recebeu, e a posição do array continua válida. Para os tipos simples, é uma cópia e uma escrita de zeros. `take` faz parte da linguagem, como `wrap` e `checked`, e serve fora dos moldes também. O Capítulo 24 mostra o que é o valor zerado de um recurso.
 
 Um molde que precisa mesmo copiar exige isso do tipo, com `T: Copy`, e passa a recusar recursos.
 
@@ -118,7 +137,7 @@ struct Thermometer : Sensor {
 
 A declaração e as funções ficam no mesmo lugar. Quem lê a struct vê o que ela promete ser e, logo abaixo dos campos, como cumpre a promessa. Dentro da struct, `Self` é a própria struct.
 
-Uma função escrita dentro da struct é uma função como as outras: pode ser chamada como `probe.read()` ou como `read(&probe)`. Só o lugar muda. E só as funções das interfaces declaradas vão ali dentro. As demais continuam fora, como em todos os capítulos até aqui.
+Uma função escrita dentro da struct é uma função como as outras: pode ser chamada como `probe.read()` ou como `read(&probe)`. Só o lugar muda. Numa struct sem parâmetros, só as funções das interfaces declaradas vão ali dentro. As demais continuam fora, como em todos os capítulos até aqui. A struct genérica é a exceção que você já viu, porque nela escrever dentro evita repetir os parâmetros.
 
 `Thermometer` é um `Sensor`. Uma função genérica pode exigir a interface e usar o que ela promete:
 
@@ -228,7 +247,7 @@ A mensagem fala do seu código e diz o que falta. Ela não mostra nenhuma linha 
 Um parâmetro pode exigir várias interfaces, com `+`:
 
 ```c
-void record<T: Eq + Show>(ref list.List<T, 16> seen, T value) {
+void record<T: Eq + Show>(ref List<T, 16> seen, T value) {
 ```
 
 ### As interfaces da biblioteca
@@ -294,7 +313,7 @@ bool by_priority(const ref Task a, const ref Task b) {
     return a.priority > b.priority;
 }
 
-void reorder(ref list.List<Task, 16> tasks) {
+void reorder(ref List<Task, 16> tasks) {
     sort<Task with by_priority>(&tasks);
 }
 ```
@@ -306,8 +325,8 @@ Acrescentar um `import` nunca troca a função que uma comparação chama. Quem 
 No Capítulo 16, a função `squares` recebia uma `mem.Arena`, e só servia para arenas. Os alocadores da biblioteca satisfazem a interface `mem.Allocator`, e uma função escrita sobre ela aceita todos:
 
 ```c
-list.List<u32>!mem.Error squares<A: mem.Allocator>(const ref A alloc, u32 count) {
-    list.List<u32> result = list.new(alloc);
+List<u32>!mem.Error squares<A: mem.Allocator>(const ref A alloc, u32 count) {
+    List<u32> result = list.new(alloc);
     try result.reserve(count);
     for (i in 0..count) {
         try result.push(i * i);
@@ -438,7 +457,7 @@ struct Item {
     u32 quantity;
 }
 
-void!mem.Error add(ref list.List<Item> items, const ref mem.Arena arena, str name, u32 quantity) {
+void!mem.Error add(ref List<Item> items, const ref mem.Arena arena, str name, u32 quantity) {
     Item item = { .name = try arena.copy(name), .quantity = quantity };
     try items.push(item);
 }
@@ -455,7 +474,7 @@ error[E0508]: a reference to `arena` is stored in `items`, and the signature doe
 Sem saber disso, quem chama poderia reiniciar a arena e continuar usando a lista, com os nomes apontando para memória devolvida. A assinatura precisa contar:
 
 ```c
-void!mem.Error add(ref list.List<Item> items, const ref mem.Arena arena, str name, u32 quantity)
+void!mem.Error add(ref List<Item> items, const ref mem.Arena arena, str name, u32 quantity)
     from(items: arena) {
 ```
 

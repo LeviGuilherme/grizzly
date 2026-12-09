@@ -23,7 +23,7 @@ porca: 250
 Um array tem sempre o mesmo número de elementos. Uma `List` começa vazia e recebe elementos um a um, até um limite que você escolhe:
 
 ```c
-import std.list;
+import std.list.List;
 
 struct Item {
     str name;
@@ -32,10 +32,10 @@ struct Item {
 ```
 
 ```c
-    list.List<Item, 32> items = {};
+    List<Item, 32> items = {};
 ```
 
-Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:
+O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `lamp.Lamp`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:
 
 | Escrita | O que faz |
 | --- | --- |
@@ -52,7 +52,7 @@ Com isso dá para escrever o programa inteiro:
 
 ```c
 import std.io;
-import std.list;
+import std.list.List;
 
 struct Item {
     str name;
@@ -60,7 +60,7 @@ struct Item {
 }
 
 void main() {
-    list.List<Item, 32> items = {};
+    List<Item, 32> items = {};
     u8[32] buffer = {};
 
     while (true) {
@@ -119,10 +119,10 @@ Em C, este programa compila, roda, e mostra um estoque em que tudo se chama igua
 A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `best`, um contador `best_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:
 
 ```c
-import std.text;
+import std.text.Text;
 
 struct Item {
-    text.Text<16> name;
+    Text<16> name;
     u32 quantity;
 }
 ```
@@ -173,11 +173,11 @@ No laço, a busca vem antes de montar o item:
 
 ```c
 import std.io;
-import std.list;
-import std.text;
+import std.list.List;
+import std.text.Text;
 
 struct Item {
-    text.Text<16> name;
+    Text<16> name;
     u32 quantity;
 }
 
@@ -200,7 +200,7 @@ void report(const Item[] items) {
 }
 
 void main() {
-    list.List<Item, 32> items = {};
+    List<Item, 32> items = {};
     u8[32] buffer = {};
 
     while (true) {
@@ -267,6 +267,7 @@ Como não guarda referência nenhuma, uma `List<Item, 32>` é um valor comum. Po
 O preço dessa simplicidade é o espaço reservado. Cada item ocupa 16 bytes de nome, mesmo que se chame `pá`, e a lista ocupa 32 lugares mesmo com dois itens. Para a maioria dos programas é um bom negócio. Para os outros, a biblioteca tem a **arena**: um bloco de memória que é distribuído em pedaços do tamanho pedido, um depois do outro.
 
 ```c
+import std.list;
 import std.mem;
 ```
 
@@ -277,11 +278,11 @@ import std.mem;
 
 `mem.arena(&space)` cria uma arena sobre um array comum. De novo não há memória escondida: tudo o que a arena distribui está em `space`, com um tamanho que você escolheu.
 
-Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço:
+Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`, e por isso o módulo `list` também foi importado:
 
 ```c
     str kept = try arena.copy(name);
-    list.List<Item> items = list.new(arena);
+    List<Item> items = list.new(arena);
 ```
 
 A lista sem a capacidade no tipo se usa exatamente como a outra. A diferença está em quanto tempo ela pode viver. Como tira memória da arena, ela guarda uma referência para a arena, e segue a regra das referências do Capítulo 6: não pode viver mais que a origem.
@@ -289,10 +290,10 @@ A lista sem a capacidade no tipo se usa exatamente como a outra. A diferença es
 **Não compila**
 
 ```c
-list.List<u32> make() {
+List<u32> make() {
     u8[256] space = {};
     mem.Arena arena = mem.arena(&space);
-    list.List<u32> numbers = list.new(arena);
+    List<u32> numbers = list.new(arena);
     return numbers;
 }
 ```
@@ -312,7 +313,7 @@ Comece sempre pelos tipos com capacidade. Eles são mais simples, não dependem 
 - Cadastre um item com um nome de 20 letras. O que acontece com ele? E com os seguintes?
 - Escreva `u32 highest(const Item[] items)`, que devolve a maior quantidade do estoque.
 - Depois do laço, peça um nome e mostre a quantidade daquele item, ou um aviso se ele não existir.
-- Escreva uma função que devolve uma `list.List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?
+- Escreva uma função que devolve uma `List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?
 - Troque o campo `name` de volta para `str` e guarde os nomes numa arena, com `arena.copy`. O que mais precisa mudar?
 
 ## O que você fez

@@ -146,7 +146,7 @@ Desfaça a mudança e rode de novo, para ver os cinco passarem.
 Um defeito pode provocar um trap em vez de uma afirmação falsa. Em `pop`, tire o `% N` da linha que avança a posição:
 
 ```c
-    queue.head = queue.head + 1;
+        queue.head = queue.head + 1;
 ```
 
 ```console
@@ -156,7 +156,7 @@ running 5 tests
   queue.keeps_the_order ... ok
   queue.refuses_when_full ... ok
   queue.wraps_around ... FAILED
-    trap: bounds at queue.grz:24
+    trap: bounds at queue.grz:23
   queue.finds_only_what_is_inside ... ok
 4 passed, 1 failed
 ```

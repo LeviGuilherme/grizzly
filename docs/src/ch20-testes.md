@@ -42,7 +42,7 @@ Um teste passa quando chega ao fim. Ele falha de três maneiras:
 | --- | --- |
 | Um `assert` recebe uma condição falsa | `assert failed at queue.grz:46: queue.len() == 0` |
 | O teste devolve um erro | `returned Error.Full` |
-| O teste provoca um trap | `trap: bounds at queue.grz:24` |
+| O teste provoca um trap | `trap: bounds at queue.grz:23` |
 
 ### `assert`
 
@@ -84,7 +84,7 @@ Quando o erro é o assunto do teste, ele é conferido com um padrão:
 
 ```c
 test(trap: bounds) void rejects_a_bad_position() {
-    list.List<u8, 4> xs = {};
+    List<u8, 4> xs = {};
     _ = xs.remove(2);
 }
 ```

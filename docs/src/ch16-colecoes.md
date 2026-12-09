@@ -16,7 +16,7 @@ Toda coleção existe em duas formas, que se usam do mesmo jeito e diferem em on
 
 | | Com capacidade no tipo | Com alocador |
 | --- | --- | --- |
-| Declaração | `list.List<u32, 32> xs = {};` | `list.List<u32> xs = list.new(arena);` |
+| Declaração | `List<u32, 32> xs = {};` | `List<u32> xs = list.new(arena);` |
 | Onde moram os elementos | Dentro da própria variável | Em memória fornecida por um alocador |
 | Limite | A capacidade escrita no tipo | A memória do alocador |
 | É uma referência? | Não: é um valor comum | Sim: não vive mais que o alocador |
@@ -26,12 +26,14 @@ A regra prática é a do Capítulo 15: comece pela capacidade no tipo. Ela não 
 
 Como as duas formas têm as mesmas operações, este capítulo as apresenta com a primeira. A segunda aparece na seção sobre alocadores.
 
+Os exemplos importam cada tipo pelo nome, como em `import std.list.List;`, e escrevem só `List`. O módulo, `list`, aparece quando se usa uma função dele, como `list.new`, ou um erro, como `list.Error`.
+
 ## `List`
 
 Uma `List<T, N>` é um array de `N` elementos e um contador:
 
 ```text
-list.List<u32, 4> xs      depois de push(7) e push(9)
+List<u32, 4> xs      depois de push(7) e push(9)
 
         +-----+-----+-----+-----+
  data   |  7  |  9  |  -  |  -  |
@@ -94,9 +96,9 @@ O percurso vai do fim para o começo, para que a retirada de um elemento não de
 Um `Text<N>` é um texto de até `N` bytes, que carrega as próprias letras. É uma lista de bytes com uma promessa a mais, a mesma do `str`: o conteúdo é sempre UTF-8 válido.
 
 ```c
-import std.text;
+import std.text.Text;
 
-text.Text<16> unit = "caixa";
+Text<16> unit = "caixa";
 ```
 
 Um literal pode dar o valor inicial. O compilador conhece o tamanho dos dois lados, e um literal que não cabe é um erro de compilação:
@@ -104,7 +106,7 @@ Um literal pode dar o valor inicial. O compilador conhece o tamanho dos dois lad
 **Não compila**
 
 ```c
-text.Text<8> unit = "embalagem";
+Text<8> unit = "embalagem";
 ```
 
 ```console
@@ -143,11 +145,11 @@ Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a p
 
 ```c
 import std.io;
-import std.map;
-import std.text;
+import std.map.Map;
+import std.text.Text;
 
 void main() {
-    map.Map<text.Text<16>, u32, 32> stock = {};
+    Map<Text<16>, u32, 32> stock = {};
 
     try stock.put("parafuso", 100) else { return; }
     try stock.put("porca", 250) else { return; }
@@ -225,9 +227,9 @@ O que se pede a uma arena:
 | Escrita | O que entrega | Devolve |
 | --- | --- | --- |
 | `arena.copy(s)` | Uma cópia do texto `s` | `str!mem.Error` |
-| `list.new(arena)` | Uma lista vazia que cresce | `list.List<T>` |
-| `text.new(arena)` | Um texto vazio que cresce | `text.Text` |
-| `map.new(arena)` | Um mapa vazio que cresce | `map.Map<K, V>` |
+| `list.new(arena)` | Uma lista vazia que cresce | `List<T>` |
+| `text.new(arena)` | Um texto vazio que cresce | `Text` |
+| `map.new(arena)` | Um mapa vazio que cresce | `Map<K, V>` |
 | `arena.used` | Quantos bytes já foram entregues | `usize` |
 | `arena.reset()` | Devolve tudo, e a arena recomeça vazia | |
 
@@ -242,8 +244,8 @@ A regra existe para proteger quem está olhando para um dado. Se duas partes do 
 Por isso pedir memória conta como leitura, e uma arena pode servir a várias coleções ao mesmo tempo:
 
 ```c
-list.List<u32> ids = list.new(arena);
-list.List<str> names = list.new(arena);
+List<u32> ids = list.new(arena);
+List<str> names = list.new(arena);
 ```
 
 `arena.reset()` é diferente. Ela invalida tudo o que a arena entregou, e exige acesso exclusivo.
@@ -263,7 +265,7 @@ while (true) {
         break;
     }
 
-    list.List<str> words = list.new(arena);
+    List<str> words = list.new(arena);
     try split(&words, line) else {
         io.println("linha longa demais");
     }
@@ -298,7 +300,7 @@ Uma lista com alocador começa sem memória nenhuma. No primeiro `push` ela pede
 Numa arena, o bloco antigo não é reaproveitado até o próximo `reset`. Uma lista que cresceu de 4 para 64 elementos deixou para trás os blocos de 4, 8, 16 e 32. Quando você tem ideia do tamanho final, peça o espaço de uma vez:
 
 ```c
-list.List<u32> ids = list.new(arena);
+List<u32> ids = list.new(arena);
 try ids.reserve(64);
 ```
 
@@ -309,8 +311,8 @@ Depois do `reserve`, os próximos 64 `push` não pedem memória.
 Uma função que precisa de memória recebe o alocador como parâmetro:
 
 ```c
-list.List<u32>!mem.Error squares(const ref mem.Arena arena, u32 count) {
-    list.List<u32> result = list.new(arena);
+List<u32>!mem.Error squares(const ref mem.Arena arena, u32 count) {
+    List<u32> result = list.new(arena);
     try result.reserve(count);
     for (i in 0..count) {
         try result.push(i * i);
@@ -328,7 +330,7 @@ A assinatura conta tudo: a função aloca, a memória vem de onde quem chama dec
 Num computador, com sistema operacional, existe um segundo alocador pronto: `mem.heap`, que pede memória ao sistema conforme a necessidade.
 
 ```c
-list.List<u32> ids = list.new(mem.heap);
+List<u32> ids = list.new(mem.heap);
 ```
 
 Diferente da arena, o `heap` devolve cada bloco individualmente. Uma coleção criada a partir dele devolve a sua memória quando o dono dela acaba, pela regra do dono único. O limite é a memória da máquina, e a coleção pode viver o programa inteiro, porque o `heap` vive o programa inteiro.
