@@ -76,11 +76,11 @@ msgstr "La syntaxe conserve l'apparence du C (type avant le nom, accolades, poin
 msgid "De C para Grizzly"
 msgstr "De C à Grizzly"
 
-#: src/ch04-conceitos-comuns.md src/sintaxe.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md src/sintaxe.md src/decisoes.md
 msgid "Em C"
 msgstr "En C"
 
-#: src/ch04-conceitos-comuns.md src/sintaxe.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md src/sintaxe.md src/decisoes.md
 msgid "Em Grizzly"
 msgstr "Dans Grizzly"
 
@@ -212,7 +212,7 @@ msgstr "**`defer`** pour le nettoyage à la fin de la portée."
 msgid "**Chaves obrigatórias** em `if`, `while` e `for`."
 msgstr "**Clés obligatoires** dans `if`, `while` et `for`."
 
-#: src/ch12-erros.md src/sintaxe.md
+#: src/ch12-erros.md src/ch30-baixo-nivel.md src/sintaxe.md
 msgid "Exemplo"
 msgstr "Exemple"
 
@@ -460,7 +460,7 @@ msgstr "**Marques.** `send` (peut aller vers un autre thread) et `share` (peut �
 msgid "**Acesso por bloco.** Travas entregam o dado a um bloco, e a view recebida não pode escapar dele."
 msgstr "**Bloquer l'accès.** Les verrous transmettent les données à un bloc et le view reçu ne peut pas y échapper."
 
-#: src/concorrencia.md
+#: src/ch30-baixo-nivel.md src/concorrencia.md
 msgid "Interrupções"
 msgstr "Interruptions"
 
@@ -1532,7 +1532,7 @@ msgstr "\"comando desconhecido\\n\""
 msgid "// ---- laço principal ----\n"
 msgstr "// ---- boucle principale ----\n"
 
-#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/exemplo.md
+#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch30-baixo-nivel.md src/exemplo.md
 msgid "'\\n'"
 msgstr "'\\n'"
 
@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2436,7 +2436,7 @@ msgstr "La commande `grizzly`"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Tout ce que vous faites avec le langage passe par une seule commande. Voici les sous-commandes que vous pouvez déjà utiliser :"
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "O que faz"
 msgstr "Ce que ça fait"
 
@@ -2548,7 +2548,7 @@ msgstr "**L'ordre.** Dans le fichier, les déclarations peuvent apparaître dans
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Quiconque vient de C s'attendrait à une erreur ici, car `greet` est utilisé avant d'être déclaré. Dans Grizzly, le compilateur lit l'intégralité du fichier avant de vérifier une fonction et il n'y a donc pas de prototypes ni de premières déclarations. Vous organisez le fichier dans un ordre qui le rend facile à lire, généralement avec `main` au début."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch28-desenho.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md
 msgid "Resumo"
 msgstr "Résumé"
 
@@ -3760,11 +3760,11 @@ msgstr "`io.read_line`"
 msgid "Escreve uma pergunta antes"
 msgstr "Écrivez d'abord une question"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch26-concorrencia.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "Sim"
 msgstr "Oui"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "Não"
 msgstr "Non"
 
@@ -5856,7 +5856,7 @@ msgstr "Traiter et passer à autre chose"
 msgid "Parar e consertar o código"
 msgstr "Arrêtez et corrigez le code"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ch30-baixo-nivel.md
 msgid "Ferramenta"
 msgstr "Outil"
 
@@ -7210,7 +7210,7 @@ msgstr "Un `List<T, N>` est un tableau d'éléments `N` et un compteur :"
 msgid "As posições além de `len` existem na memória, mas não existem para o programa: `xs[2]` é um trap `bounds`, embora o array tenha quatro lugares."
 msgstr "Les positions au-delà de `len` existent en mémoire, mais n'existent pas pour le programme : `xs[2]` est un trap `bounds`, même si le tableau comporte quatre places."
 
-#: src/ch16-colecoes.md src/ch24-pools.md src/ch26-concorrencia.md
+#: src/ch16-colecoes.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "Operação"
 msgstr "Opération"
 
@@ -12124,7 +12124,7 @@ msgstr "Fractionner les données"
 msgid "Canais resolvem a maior parte dos casos. Para o resto há dois tipos em `std.sync`, feitos para serem alterados por várias tarefas. Os métodos deles recebem o valor para leitura, e por isso várias tarefas podem usá-los ao mesmo tempo."
 msgstr "Les canaux résolvent la plupart des cas. Pour le reste il y a deux types dans `std.sync`, faits pour être modifiés par diverses tâches. Leurs méthodes reçoivent la valeur de lecture, afin que plusieurs tâches puissent les utiliser en même temps."
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "`Atomic<T>`"
 msgstr "`Atomic<T>`"
 
@@ -12172,7 +12172,7 @@ msgstr "Chaque opération est indivisible. Une séquence de deux n'est pas :"
 msgid "Esta linha compila, e está errada. Entre o `get` e o `set`, outra tarefa pode ter somado, e essa soma se perde. Não é uma corrida de dados, porque cada acesso é seguro. É um erro de lógica, e o compilador não enxerga erros de lógica. Aqui a operação certa é `total.add(1)`."
 msgstr "Cette ligne compile et elle est fausse. Entre `get` et `set`, une autre tâche peut s'être ajoutée et cette somme est perdue. Il ne s’agit pas d’une course aux données, car chaque accès est sécurisé. C'est une erreur logique et le compilateur ne voit pas d'erreurs logiques. Ici, la bonne opération est `total.add(1)`."
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "`Mutex<T>`"
 msgstr "`Mutex<T>`"
 
@@ -13679,3 +13679,463 @@ msgstr "Le chapitre 6 promettait que chaque référence pointe vers une valeur q
 #: src/ch29-uart-driver.md
 msgid "obteve uma referência para um endereço com `unsafe hardware.at`, afirmando o que só o manual confirma;"
 msgstr "obtenu une référence à une adresse avec `unsafe hardware.at`, indiquant ce que seul le manuel confirme ;"
+
+#: src/SUMMARY.md src/ch30-baixo-nivel.md
+msgid "Baixo nível"
+msgstr "Niveau bas"
+
+#: src/ch30-baixo-nivel.md
+msgid "No Capítulo 29 você escreveu um driver com três palavras `unsafe`, uma struct de registradores e uma referência para um endereço fixo. Este capítulo explica o que há por trás: o que o `unsafe` é, as ferramentas para descrever bits e formatos de memória, as interrupções, e a convivência com código C."
+msgstr "Au chapitre 29, vous avez écrit un pilote avec trois mots `unsafe`, une structure de registre et une référence à une adresse fixe. Ce chapitre explique ce qu'il y a derrière : ce qu'est `unsafe`, les outils pour décrire les bits et les formats de mémoire, les interruptions et se familiariser avec le code C."
+
+#: src/ch30-baixo-nivel.md
+msgid "Quase nada aqui é palavra da linguagem. Os registradores, os ponteiros e as interrupções são tipos e funções da biblioteca padrão. A linguagem contribui com duas coisas: a palavra `unsafe` e os atributos."
+msgstr "Presque rien ici n'est un mot dans le langage. Les registres, les pointeurs et les interruptions sont des types et des fonctions de bibliothèque standard. Le langage apporte deux choses : le mot `unsafe` et les attributs."
+
+#: src/ch30-baixo-nivel.md
+msgid "`unsafe`"
+msgstr "`unsafe`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Em todo o livro, o compilador conferiu as garantias sozinho. Existem alguns poucos fatos que ele não tem como conferir, porque estão fora do programa: o que há num endereço do chip, o que uma função escrita em C faz com um ponteiro. `unsafe` é como você afirma um fato desses."
+msgstr "Tout au long du livre, le compilateur a vérifié lui-même les garanties. Il y a quelques faits qu'il ne peut pas vérifier, car ils sont extérieurs au programme : ce qu'il y a dans une adresse de puce, ce que fait une fonction écrite en C avec un pointeur. `unsafe` est la façon dont vous énoncez un tel fait."
+
+#: src/ch30-baixo-nivel.md
+msgid "A palavra vai antes de uma expressão, como o `try`:"
+msgstr "Le mot précède une expression, comme `try` :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Ela permite exatamente três coisas:"
+msgstr "Il permet exactement trois choses :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Com `unsafe` você pode"
+msgstr "Avec `unsafe`, vous pouvez"
+
+#: src/ch30-baixo-nivel.md
+msgid "Chamar uma função declarada `unsafe`"
+msgstr "Appeler une fonction déclarée `unsafe`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`unsafe hardware.at(address)`"
+msgstr "`unsafe hardware.at(address)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Ler e escrever por um ponteiro cru"
+msgstr "Lire et écrire par un pointeur brut"
+
+#: src/ch30-baixo-nivel.md
+msgid "`unsafe pointer.read()`"
+msgstr "`unsafe pointer.read()`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Chamar uma função C"
+msgstr "Appeler une fonction C"
+
+#: src/ch30-baixo-nivel.md
+msgid "`unsafe crc32_update(0, data, len)`"
+msgstr "`unsafe crc32_update(0, data, len)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "E não desliga nada. Dentro de uma expressão `unsafe`, as contas continuam conferidas, as posições de arrays continuam conferidas, as regras das referências continuam valendo. Quem vem do Rust conhece a ideia. Quem vem do C pode pensar assim: em C o programa inteiro é `unsafe`, e aqui são algumas linhas, que dá para listar."
+msgstr "Et ça n'éteint rien. Au sein d'une expression `unsafe`, les comptes continuent d'être vérifiés, les positions des tableaux continuent d'être vérifiées, les règles de référence continuent de s'appliquer. Quiconque vient de Rust connaît l’idée. Ceux qui viennent de C peuvent penser ainsi : en C, le programme entier est `unsafe`, et voici quelques lignes que vous pouvez lister."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função sua pode exigir a assinatura de quem a chama. Basta declará-la `unsafe` e dizer, num comentário, o que precisa ser verdade:"
+msgstr "Une de vos fonctions peut nécessiter la signature de l'appelant. Déclarez-le simplement `unsafe` et dites, dans un commentaire, ce qui doit être vrai :"
+
+#: src/ch30-baixo-nivel.md
+msgid "// O endereço precisa conter um valor do tipo T, e ser pedido uma vez só.\n"
+msgstr "// L'adresse doit contenir une valeur de type T, et être demandée une seule fois.\n"
+
+#: src/ch30-baixo-nivel.md
+msgid "O desenho recomendado é o do Capítulo 29: uma linha `unsafe` no ponto em que o fato é afirmado, e código comum em volta. Uma função que usa `unsafe` por dentro e garante sozinha que tudo está certo não precisa ser `unsafe` para quem a chama."
+msgstr "La conception recommandée est celle du chapitre 29 : une ligne `unsafe` à l'endroit où le fait est énoncé et un code commun autour. Une fonction qui utilise `unsafe` à l'intérieur et garantit par elle-même que tout va bien n'a pas besoin d'être `unsafe` pour celui qui l'appelle."
+
+#: src/ch30-baixo-nivel.md
+msgid "Onde estão os `unsafe` de um programa"
+msgstr "Où sont les `unsafe` d'un programme"
+
+#: src/ch30-baixo-nivel.md
+msgid "A lista inclui as dependências. Um pacote só pode conter `unsafe` se declarar isso no seu `grizzly.toml`, com `unsafe = true` na seção `[package]`, e a lista mostra quais pacotes do seu programa fizeram essa declaração. Uma biblioteca de formatação de texto que passe a ter `unsafe` numa versão nova aparece ali."
+msgstr "La liste inclut les dépendances. Un package ne peut contenir que `unsafe` s'il le déclare dans son `grizzly.toml`, avec `unsafe = true` dans la section `[package]`, et la liste montre quels packages de votre programme ont fait cette déclaration. Une bibliothèque de formatage de texte qui aura `unsafe` dans une nouvelle version y apparaît."
+
+#: src/ch30-baixo-nivel.md
+msgid "Os testes têm um modo que acompanha cada ponteiro cru e acusa o uso errado no momento em que acontece:"
+msgstr "Les tests ont un mode qui suit chaque pointeur brut et détecte une utilisation incorrecte au moment où elle se produit :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Ponteiros crus"
+msgstr "Pointeurs bruts"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma referência tem garantias: aponta para um valor que existe, e respeita as duas regras. Um **ponteiro cru** é só um endereço com um tipo. Ele existe para os casos em que as garantias não podem ser provadas, e é um tipo da biblioteca, `Ptr<T>`, do módulo `std.pointer`."
+msgstr "Une référence a des garanties : elle pointe vers une valeur qui existe, et respecte les deux règles. Un **pointeur brut** est juste une adresse avec un type. Il existe pour les cas où les garanties ne peuvent être prouvées, et est un type de la bibliothèque `Ptr<T>`, du module `std.pointer`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Exige `unsafe`"
+msgstr "Nécessite `unsafe`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr.to(place)`"
+msgstr "`Ptr.to(place)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um ponteiro para uma variável, ou para o começo de um slice"
+msgstr "Un pointeur vers une variable ou vers le début d'un slice"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr.at(address)`"
+msgstr "`Ptr.at(address)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um ponteiro para um endereço"
+msgstr "Un pointeur vers une adresse"
+
+#: src/ch30-baixo-nivel.md
+msgid "`p.address()`"
+msgstr "`p.address()`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O endereço, como `usize`"
+msgstr "L'adresse, telle que `usize`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`p.offset(n)`"
+msgstr "`p.offset(n)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um ponteiro `n` elementos adiante"
+msgstr "Un pointeur `n` éléments vers l'avant"
+
+#: src/ch30-baixo-nivel.md
+msgid "`p.read()`"
+msgstr "`p.read()`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O valor apontado"
+msgstr "La valeur indiquée"
+
+#: src/ch30-baixo-nivel.md
+msgid "`p.write(value)`"
+msgstr "`p.write(value)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Grava no lugar apontado"
+msgstr "Écrire à l'emplacement spécifié"
+
+#: src/ch30-baixo-nivel.md
+msgid "Criar e mover um ponteiro é inofensivo. O risco está em seguir o ponteiro, e é só ali que a assinatura é exigida."
+msgstr "Créer et déplacer un pointeur est inoffensif. Le risque est de suivre l'aiguille, et c'est seulement là que la signature est requise."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um `Ptr<T>` nunca é nulo. Um ponteiro que pode faltar é um `Ptr<T>?`, e o compilador exige a conferência antes do uso, como para qualquer opcional. O ponteiro nulo do C chega a Grizzly como `none`."
+msgstr "Un `Ptr<T>` n'est jamais nul. Un pointeur qui peut manquer est `Ptr<T>?`, et le compilateur nécessite une vérification avant utilisation, comme pour tout facultatif. Le pointeur nul de C arrive à Grizzly sous la forme `none`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Você raramente vai escrever `Ptr` num programa. Ele aparece em três lugares: na conversa com código C, dentro da biblioteca, onde as coleções e os alocadores são construídos, e em drivers que recebem endereços do hardware."
+msgstr "Vous écrirez rarement `Ptr` dans un programme. Il apparaît à trois endroits : dans la conversation avec le code C, à l'intérieur de la bibliothèque où les collections et les allocateurs sont construits, et dans les pilotes qui reçoivent les adresses du matériel."
+
+#: src/ch30-baixo-nivel.md
+msgid "Bits com nome"
+msgstr "Bits nommés"
+
+#: src/ch30-baixo-nivel.md
+msgid "No Capítulo 29, os bits dos registradores eram constantes soltas, usadas com `bit` e `with_bit`. Funciona, e deixa um engano possível: usar a constante de um registrador em outro. Um registrador de bits pode ser descrito como uma struct:"
+msgstr "Au chapitre 29, les bits de registre étaient des constantes lâches, utilisées avec `bit` et `with_bit`. Cela fonctionne et laisse une erreur possible : utiliser la constante d'un registre dans un autre. Un registre de bits peut être décrit comme une structure :"
+
+#: src/ch30-baixo-nivel.md
+msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bit(5)` põe um campo `bool` no bit 5. Para campos de vários bits há `@bits(start, width)`, com a mesma ordem de argumentos do método `field` do Capítulo 4. Os bits não citados ficam em zero."
+msgstr "`@as(u32)` indique que la structure entière est enregistrée en tant que `u32`. `@bit(5)` place un champ `bool` dans le bit 5. Pour les champs multi-bits, il y a `@bits(start, width)`, avec le même ordre d'arguments que dans la méthode `field` du chapitre 4. Les bits non cités sont mis à zéro."
+
+#: src/ch30-baixo-nivel.md
+msgid "Com isso o driver deixa de ter números soltos:"
+msgstr "Cela signifie que le conducteur n'a plus de numéros en vrac :"
+
+#: src/ch30-baixo-nivel.md
+msgid "O compilador confere que os campos cabem e não se sobrepõem:"
+msgstr "Le compilateur vérifie que les champs s'ajustent et ne se chevauchent pas :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um valor que não cabe num campo é tratado como em qualquer conversão: erro de compilação quando o valor é conhecido, trap `convert` quando não é."
+msgstr "Une valeur qui ne rentre pas dans un champ est traitée comme dans toute conversion : erreur de compilation lorsque la valeur est connue, trap `convert` lorsqu'elle ne l'est pas."
+
+#: src/ch30-baixo-nivel.md
+msgid "Em C existem campos de bits, e os programadores de hardware os evitam, porque a ordem dos bits depende do compilador. Aqui cada campo diz a sua posição, e ela é a mesma em todo lugar."
+msgstr "En C, il y a des champs de bits, et les programmeurs matériels les évitent, car l'ordre des bits dépend du compilateur. Ici, chaque champ indique sa position, et c'est la même partout."
+
+#: src/ch30-baixo-nivel.md
+msgid "O formato de uma struct"
+msgstr "Le format d'une structure"
+
+#: src/ch30-baixo-nivel.md
+msgid "Enquanto uma struct só é usada pelo programa, o formato dela na memória não interessa. Ele passa a interessar quando o valor atravessa uma fronteira: um registrador, um arquivo, a rede, uma função C."
+msgstr "Même si une structure n'est utilisée que par le programme, son format en mémoire n'a pas d'importance. Cela devient intéressant lorsque la valeur franchit une frontière : un registre, un fichier, le réseau, une fonction C."
+
+#: src/ch30-baixo-nivel.md
+msgid "Por padrão, uma struct tem o formato que o C daria à mesma declaração: os campos na ordem escrita, cada um alinhado ao seu tamanho, com espaços vazios entre eles quando preciso. É o que permite passar structs entre as duas linguagens."
+msgstr "Par défaut, une structure a le format que C donnerait à la même déclaration : les champs dans l'ordre écrit, chacun aligné à sa taille, avec des espaces vides entre eux si nécessaire. C'est ce qui permet de passer des structures entre les deux langages."
+
+#: src/ch30-baixo-nivel.md
+msgid "Atributo"
+msgstr "Attribut"
+
+#: src/ch30-baixo-nivel.md
+msgid "`@packed` na struct"
+msgstr "`@packed` dans la structure"
+
+#: src/ch30-baixo-nivel.md
+msgid "Tira os espaços entre os campos"
+msgstr "Supprimer les espaces entre les champs"
+
+#: src/ch30-baixo-nivel.md
+msgid "`@align(n)` na struct ou num campo"
+msgstr "`@align(n)` dans une structure ou un champ"
+
+#: src/ch30-baixo-nivel.md
+msgid "Exige um alinhamento maior"
+msgstr "Nécessite un plus grand alignement"
+
+#: src/ch30-baixo-nivel.md
+msgid "`@at(offset)` num campo"
+msgstr "`@at(offset)` dans un champ"
+
+#: src/ch30-baixo-nivel.md
+msgid "Põe o campo numa posição exata"
+msgstr "Placer le champ dans une position exacte"
+
+#: src/ch30-baixo-nivel.md
+msgid "`@as(T)` na struct"
+msgstr "`@as(T)` dans la structure"
+
+#: src/ch30-baixo-nivel.md
+msgid "Guarda a struct num inteiro, com campos de bits"
+msgstr "Stocke la structure dans un entier, avec des champs de bits"
+
+#: src/ch30-baixo-nivel.md
+msgid "Todo tipo tem duas constantes, ao lado de `min` e `max`: `T.size` e `T.align`, em bytes."
+msgstr "Chaque type a deux constantes, à côté de `min` et `max` : `T.size` et `T.align`, en octets."
+
+#: src/ch30-baixo-nivel.md
+msgid "// 5, e não 8\n"
+msgstr "// 5, pas 8\n"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um formato vindo de fora tem também uma ordem de bytes. Os inteiros têm métodos para as duas: `value.to_be()` e `value.to_le()` convertem para a ordem de rede e para a contrária, e `u32.from_be(value)` e `u32.from_le(value)` fazem o caminho de volta. No processador em que a ordem já é a pedida, não geram código."
+msgstr "Un format venant de l'extérieur a également un ordre d'octets. Les entiers ont des méthodes pour les deux : `value.to_be()` et `value.to_le()` se convertissent en ordre de treillis et inversement, et `u32.from_be(value)` et `u32.from_le(value)` font le chemin du retour. Dans le processeur où la commande est déjà demandée, ils ne génèrent pas de code."
+
+#: src/ch30-baixo-nivel.md
+msgid "O eco do Capítulo 29 perguntava sem parar se havia chegado um byte. Uma **interrupção** inverte a relação: o chip para o que o programa está fazendo, chama uma função sua, e depois devolve o controle."
+msgstr "L'écho du chapitre 29 n'arrêtait pas de demander si un octet était arrivé. Une **interruption** inverse la relation : la puce arrête ce que fait le programme, appelle sa propre fonction, puis reprend le contrôle."
+
+#: src/ch30-baixo-nivel.md
+msgid "O Capítulo 26 já disse como Grizzly enxerga isso: um tratador de interrupção é uma tarefa que pode rodar a qualquer momento. As regras são as das tarefas, e as ferramentas também."
+msgstr "Le chapitre 26 a déjà expliqué comment Grizzly le voit : un gestionnaire d'interruption est une tâche qui peut s'exécuter à tout moment. Les règles sont celles des tâches, les outils aussi."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um tratador é um valor que declara `task.Handler`, entregue a um grupo:"
+msgstr "Un gestionnaire est une valeur déclarant `task.Handler`, transmise à un groupe :"
+
+#: src/ch30-baixo-nivel.md
+msgid "O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida."
+msgstr "Le programme fait écho à chaque octet dans le gestionnaire et `main` inverse une LED pour chaque ligne reçue."
+
+#: src/ch30-baixo-nivel.md
+msgid "Acompanhe quem é dono de quê, como no Capítulo 28. A referência `serial` foi entregue ao tratador, e a `main` não pode mais usá-la: a porta serial tem um dono só. O LED fica com a `main`. Entre os dois há um canal. É o desenho do `counter-server`, e o compilador o confere do mesmo jeito."
+msgstr "Gardez une trace de qui possède quoi, comme au chapitre 28. La référence `serial` a été remise au gestionnaire, et `main` ne peut plus l'utiliser : le port série n'a qu'un seul propriétaire. La LED est `main`. Entre les deux il y a un canal. C'est la conception de `counter-server`, et le compilateur le vérifie de la même manière."
+
+#: src/ch30-baixo-nivel.md
+msgid "`input.receive()` espera, e esperar num microcontrolador é pôr o processador para dormir até a próxima interrupção. O laço que girava sem parar no Capítulo 29 virou um programa que consome energia só quando há trabalho."
+msgstr "`input.receive()` attendez, et attendre dans un microcontrôleur met le processeur en veille jusqu'à la prochaine interruption. La boucle qui tournait sans arrêt au chapitre 29 est devenue un programme qui consomme de l'énergie uniquement lorsqu'il y a du travail."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um tratador nunca espera"
+msgstr "Un gardien de zoo n'attend jamais"
+
+#: src/ch30-baixo-nivel.md
+msgid "Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por algo que só o resto do programa pode fazer, o equipamento travaria. O compilador sabe quais funções podem esperar, da mesma forma que sabe quais alteram cada pool, e recusa:"
+msgstr "Pendant l'exécution du gestionnaire, le reste du programme est arrêté. S’il attendait quelque chose que seul le reste du programme pouvait faire, l’équipement tomberait en panne. Le compilateur sait quelles fonctions peuvent attendre, tout comme il sait lesquelles changent chacune pool, et refuse :"
+
+#: src/ch30-baixo-nivel.md
+msgid "`try_send` não espera. Se o canal está cheio, ele devolve o byte, e o `_ =` deixa escrito que este programa escolheu descartá-lo."
+msgstr "`try_send` n'attendez pas. Si le canal est plein, il renvoie l'octet et `_ =` indique que ce programme a choisi de le supprimer."
+
+#: src/ch30-baixo-nivel.md
+msgid "Dados divididos com um tratador"
+msgstr "Données partagées avec un gestionnaire"
+
+#: src/ch30-baixo-nivel.md
+msgid "O canal resolve a maior parte dos casos. Para o resto valem as ferramentas do Capítulo 26, com uma diferença:"
+msgstr "Le canal résout la plupart des cas. Pour le reste, les outils du chapitre 26 sont valables, à une différence près :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Num tratador"
+msgstr "Dans un gestionnaire"
+
+#: src/ch30-baixo-nivel.md
+msgid "Canal, com `try_send` e `try_receive`"
+msgstr "Canal, avec `try_send` et `try_receive`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Não: `lock` pode esperar"
+msgstr "Non : `lock` peut attendre"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Critical<T>`"
+msgstr "`Critical<T>`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Critical<T>`, de `std.sync`, é a trava para dados divididos com um tratador. O método `lock` desliga as interrupções, roda a closure e as religa. Fora de um tratador isso impede que ele rode no meio da alteração, e dentro de um tratador não há o que desligar. Mantenha a closure curta: enquanto ela roda, o equipamento não responde a nada."
+msgstr "`Critical<T>`, à partir de `std.sync`, est le verrou pour le partage des données avec un gestionnaire. The method `lock` turns off the interrupts, runs closure and turns them back on. Outside a handler this prevents it from running in the middle of the change, and inside a handler there is nothing to turn off. Keep the closure short: while it runs, the equipment does not respond to anything."
+
+#: src/ch30-baixo-nivel.md
+msgid "Convivendo com C"
+msgstr "Vivre avec C"
+
+#: src/ch30-baixo-nivel.md
+msgid "Nenhum programa de sistema começa do zero. Há bibliotecas do fabricante do chip, pilhas de rede, décadas de código testado. Como Grizzly gera C, a ligação é direta."
+msgstr "Aucun programme système ne part de zéro. Il existe des bibliothèques de fabricants de puces, des piles réseau et des décennies de code testé. Puisque Grizzly génère C, la connexion est directe."
+
+#: src/ch30-baixo-nivel.md
+msgid "Chamando C"
+msgstr "Appeler C"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um cabeçalho C é importado com a forma de sempre, com `c` e o nome do arquivo no lugar do caminho do módulo:"
+msgstr "Un en-tête C est importé sous la forme habituelle, avec `c` et le nom du fichier à la place du chemin du module :"
+
+#: src/ch30-baixo-nivel.md
+msgid "\"crc.h\""
+msgstr "\"crc.h\""
+
+#: src/ch30-baixo-nivel.md
+msgid "O compilador lê o cabeçalho e torna as declarações disponíveis. Não se escreve tradução à mão, que em outras linguagens é uma fonte de enganos por si só. Toda chamada é `unsafe`:"
+msgstr "Le compilateur lit l'en-tête et met à disposition les déclarations. Les traductions ne sont pas écrites à la main, ce qui dans d’autres langues est en soi source d’erreur. Chaque appel est `unsafe` :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Esta é a forma que vale a pena repetir: uma função pequena e segura em volta da chamada. `checksum` recebe um slice, que carrega o próprio tamanho, e entrega à função C o ponteiro e o tamanho certos. O resto do programa chama `checksum` sem `unsafe` e sem chance de passar um tamanho errado."
+msgstr "C’est la forme qui mérite d’être répétée : une petite fonction sûre autour de l’appel. `checksum` reçoit un slice, qui porte sa propre taille, et donne à la fonction C le bon pointeur et la bonne taille. Le reste du programme appelle `checksum` sans `unsafe` et aucune chance de transmettre une mauvaise taille."
+
+#: src/ch30-baixo-nivel.md
+msgid "`uint8_t`, `int32_t`, ..."
+msgstr "`uint8_t`, `int32_t`, ..."
+
+#: src/ch30-baixo-nivel.md
+msgid "`u8`, `i32`, ..."
+msgstr "`u8`, `i32`, ..."
+
+#: src/ch30-baixo-nivel.md
+msgid "`int`, `long`, `size_t`"
+msgstr "`int`, `long`, `size_t`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`c.int`, `c.long`, `usize`"
+msgstr "`c.int`, `c.long`, `usize`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`T *` que nunca é nulo"
+msgstr "`T *` qui n'est jamais nul"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr<T>`"
+msgstr "`Ptr<T>`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`T *` que pode ser nulo"
+msgstr "`T *` qui peut être nul"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr<T>?`"
+msgstr "`Ptr<T>?`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`struct`"
+msgstr "`struct`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma struct com os mesmos campos"
+msgstr "Une structure avec les mêmes champs"
+
+#: src/ch30-baixo-nivel.md
+msgid "`enum`"
+msgstr "`enum`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Constantes do tipo `c.int`"
+msgstr "Constantes de type `c.int`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função"
+msgstr "Une fonction"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função `unsafe`"
+msgstr "Une fonction `unsafe`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Os arquivos C do projeto são listados no `grizzly.toml`, e compilados junto:"
+msgstr "Les fichiers C du projet sont répertoriés dans `grizzly.toml` et compilés ensemble :"
+
+#: src/ch30-baixo-nivel.md
+msgid ""
+"```toml\n"
+"[build]\n"
+"c_sources = [\"vendor/crc.c\"]\n"
+"```"
+msgstr ""
+"```toml\n"
+"[build]\n"
+"c_sources = [\"vendor/crc.c\"]\n"
+"```"
+
+#: src/ch30-baixo-nivel.md
+msgid "Sendo chamado por C"
+msgstr "Être appelé par C"
+
+#: src/ch30-baixo-nivel.md
+msgid "O caminho contrário usa um atributo. `@export` dá a uma função o nome que o C vai enxergar:"
+msgstr "La manière inverse utilise un attribut. `@export` donne à une fonction le nom que C verra :"
+
+#: src/ch30-baixo-nivel.md
+msgid "\"grz_checksum\""
+msgstr "\"grz_checksum\""
+
+#: src/ch30-baixo-nivel.md
+msgid "`grizzly build --lib` gera a biblioteca e o cabeçalho com as declarações exportadas. É assim que Grizzly entra num projeto C que já existe: um módulo de cada vez, a começar pelo que mais dá defeito."
+msgstr "`grizzly build --lib` génère la bibliothèque et l'en-tête avec les déclarations exportées. C'est ainsi que Grizzly entre dans un projet C qui existe déjà : un module à la fois, en commençant par celui qui échoue le plus."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slices, opcionais de structs e erros não atravessam a fronteira, e o compilador avisa."
+msgstr "Une fonction exportée ne peut utiliser que des types que C comprend dans ses paramètres. Slices, les structures facultatives et les erreurs ne franchissent pas la limite et le compilateur prévient."
+
+#: src/ch30-baixo-nivel.md
+msgid "`unsafe` vai antes de uma expressão e é a sua assinatura para um fato que o compilador não pode conferir. Ele permite chamar funções `unsafe`, seguir ponteiros crus e chamar C, e não desliga nenhuma conferência."
+msgstr "`unsafe` précède une expression et constitue votre signature pour un fait que le compilateur ne peut pas vérifier. Il vous permet d'appeler des fonctions `unsafe`, de suivre des pointeurs bruts et d'appeler C, et il ne désactive aucune conférence."
+
+#: src/ch30-baixo-nivel.md
+msgid "`grizzly check --unsafe` lista todos os `unsafe` do programa e das dependências, e um pacote precisa declarar que os contém."
+msgstr "`grizzly check --unsafe` répertorie tous les `unsafe` du programme et des dépendances, et un package doit déclarer qu'il les contient."
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr<T>` é o ponteiro cru, da biblioteca. Nunca é nulo, e só ler e escrever por ele exige `unsafe`."
+msgstr "`Ptr<T>` est le pointeur brut de la bibliothèque. Il n'est jamais nul, et seules la lecture et l'écriture nécessitent `unsafe`."
+
+#: src/ch30-baixo-nivel.md
+msgid "`@as`, `@bit` e `@bits` descrevem campos de bits com posição fixa. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam."
+msgstr "`@as`, `@bit` et `@bits` décrivent des champs de bits à position fixe. `@packed`, `@align` et `@at` contrôlent le format d'une structure, et `T.size` et `T.align` l'indiquent."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar."
+msgstr "Un gestionnaire d'interruption est une valeur avec `task.Handler`, transmise à un groupe. Il suit les règles des tâches et ne peut jamais attendre."
+
+#: src/ch30-baixo-nivel.md
+msgid "`Critical<T>` protege dados divididos com um tratador."
+msgstr "`Critical<T>` protège les données partagées avec un gestionnaire."
+
+#: src/ch30-baixo-nivel.md
+msgid "`import c \"arquivo.h\"` lê um cabeçalho C, e as funções dele são `unsafe`. `@export` oferece uma função ao C."
+msgstr "`import c \"arquivo.h\"` lit un en-tête C et ses fonctions sont `unsafe`. `@export` offre une fonction à C."
+
+#: src/ch30-baixo-nivel.md
+msgid "O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação."
+msgstr "Le chapitre 31 revient à la pratique : le même programme qui s'exécute sur l'ordinateur et le microcontrôleur, avec les parties qui changent de l'une à l'autre choisies dans la compilation."

@@ -31,6 +31,7 @@
 - [Um servidor de comandos](ch27-counter-server.md)
 - [Desenhando um programa](ch28-desenho.md)
 - [Um driver de UART](ch29-uart-driver.md)
+- [Baixo nível](ch30-baixo-nivel.md)
 
 ---
 
