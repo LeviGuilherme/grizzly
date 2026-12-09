@@ -584,11 +584,11 @@ msgstr "**`comptime`.** Las funciones comunes evaluadas en la compilación gener
 msgid "**Closures.** `|x| x + 1` captura por empréstimo (e então é uma view) ou por move. Nenhuma closure aloca."
 msgstr "**Closures.** `|x| x + 1` captura por préstamo (y luego es un view) o por movimiento. Ninguno closure asigna."
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/generics.md
 msgid "'0'"
 msgstr "'0'"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/generics.md
 msgid "'9'"
 msgstr "'9'"
 
@@ -1500,7 +1500,7 @@ msgstr "// ---- interrumpir la recepción ----\n"
 msgid "// ---- separação de argumentos ----\n"
 msgstr "// ---- separación de argumentos ----\n"
 
-#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/exemplo.md
+#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/ch27-counter-server.md src/exemplo.md
 msgid "' '"
 msgstr "' '"
 
@@ -1872,7 +1872,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -2184,11 +2184,11 @@ msgstr "Observe que el programa no se ejecutó. En Grizzly, un programa con erro
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Vuelva a colocar el punto y coma, guarde y ejecute una vez más para confirmar que el saludo ha vuelto."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md
 msgid "O que você fez"
 msgstr "Qué hiciste"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md
 msgid "Neste capítulo você:"
 msgstr "En este capítulo usted:"
 
@@ -2792,7 +2792,7 @@ msgstr "El `for` repite el bloque una vez por cada número de una pista, y `i` e
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Cambie `LAST` a 30 y busque 27 en la tabla."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md
 msgid "Para experimentar"
 msgstr "Para intentar"
 
@@ -3636,7 +3636,7 @@ msgstr "La palabra más grande de todas."
 msgid "O próximo passo parece pequeno: em vez da maior palavra de cada linha, guardar a maior de todas e mostrá-la no final. A tentativa natural é uma variável `best`, atualizada a cada linha:"
 msgstr "El siguiente paso parece pequeño: en lugar de la palabra más grande en cada línea, guarde la palabra más grande y muéstrela al final. El intento natural es una variable `best`, actualizada en cada línea:"
 
-#: src/ch05-word-count.md src/ch07-ring-buffer.md src/ch11-config-reader.md
+#: src/ch05-word-count.md src/ch07-ring-buffer.md src/ch11-config-reader.md src/ch27-counter-server.md
 msgid "\"\""
 msgstr "\"\""
 
@@ -5240,7 +5240,7 @@ msgstr "\"desligado\""
 msgid "`default`"
 msgstr "`default`"
 
-#: src/ch10-enums.md
+#: src/ch10-enums.md src/ch27-counter-server.md
 msgid "\"ok\""
 msgstr "\"ok\""
 
@@ -5328,7 +5328,7 @@ msgstr "`is some`"
 msgid "A primeira você usou no Capítulo 9. O padrão `some nome` corresponde a um opcional que tem valor, e entrega o valor na variável:"
 msgstr "Usaste el primero en el Capítulo 9. El patrón `some nome` corresponde a un opcional que tiene un valor y entrega el valor a la variable:"
 
-#: src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md
+#: src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch27-counter-server.md
 msgid "\"número inválido\""
 msgstr "\"número inválido\""
 
@@ -6770,7 +6770,7 @@ msgstr "`grizzly.lock`"
 msgid "As versões exatas das dependências, explicadas a seguir"
 msgstr "Las versiones exactas de las dependencias, explicadas a continuación."
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ch27-counter-server.md
 msgid "`main.grz`"
 msgstr "`main.grz`"
 
@@ -12435,3 +12435,319 @@ msgstr "Un global es `const`, un tipo de `std.sync` o un pool."
 #: src/ch26-concorrencia.md
 msgid "Tarefas que se esperam para sempre são o trap `deadlock`. Erros de ordem são procurados com `grizzly test --schedules`."
 msgstr "Las tareas que esperan por siempre son las trap `deadlock`. Los errores de pedido se buscan con `grizzly test --schedules`."
+
+#: src/SUMMARY.md src/ch27-counter-server.md
+msgid "Um servidor de comandos"
+msgstr "Un servidor de comando"
+
+#: src/ch27-counter-server.md
+msgid "Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, um programa que guarda contadores com nome e atende a comandos digitados, enquanto um relógio interno segue contando sozinho:"
+msgstr "Esta práctica reúne lo que ha visto desde el Capítulo 13: módulos, errores, colecciones, pruebas y tareas. Escribirás `counter-server`, un programa que almacena contadores con nombre y responde a comandos escritos, mientras un reloj interno continúa contando por sí solo:"
+
+#: src/ch27-counter-server.md
+msgid "Não há recurso novo da linguagem neste capítulo. O assunto é como as peças se encaixam, e a pergunta que organiza um programa com tarefas: **quem é o dono de cada dado?**"
+msgstr "No hay nuevas características del lenguaje en este capítulo. El tema es cómo encajan las piezas y la pregunta que organiza un programa con tareas: **¿a quién pertenece cada dato?**"
+
+#: src/ch27-counter-server.md
+msgid "O plano"
+msgstr "El plan"
+
+#: src/ch27-counter-server.md
+msgid "O programa faz duas coisas ao mesmo tempo. Espera uma linha do teclado, que pode demorar, e soma 1 a `uptime` a cada segundo. As duas mexem nos mesmos contadores."
+msgstr "El programa hace dos cosas al mismo tiempo. Espera una línea de teclado, lo que puede tardar un poco, y suma 1 a `uptime` cada segundo. Ambos usan los mismos contadores."
+
+#: src/ch27-counter-server.md
+msgid "O Capítulo 26 deu a receita para esse caso: uma tarefa é dona dos dados, e as outras lhe enviam pedidos por um canal."
+msgstr "El capítulo 26 dio la receta para este caso: una tarea posee los datos y las demás le envían solicitudes a través de un canal."
+
+#: src/ch27-counter-server.md
+msgid "Peça"
+msgstr "Parte"
+
+#: src/ch27-counter-server.md
+msgid "Onde roda"
+msgstr "Donde corre"
+
+#: src/ch27-counter-server.md
+msgid "É dona de"
+msgstr "Ella es la dueña de"
+
+#: src/ch27-counter-server.md
+msgid "Leitor"
+msgstr "Lector"
+
+#: src/ch27-counter-server.md
+msgid "Uma tarefa própria"
+msgstr "Una tarea propia"
+
+#: src/ch27-counter-server.md
+msgid "O buffer da linha digitada"
+msgstr "El búfer de línea escrita"
+
+#: src/ch27-counter-server.md
+msgid "Laço principal"
+msgstr "Bucle principal"
+
+#: src/ch27-counter-server.md
+msgid "A `main`"
+msgstr "El `main`"
+
+#: src/ch27-counter-server.md
+msgid "Os contadores"
+msgstr "Los contadores"
+
+#: src/ch27-counter-server.md
+msgid "Canal de comandos"
+msgstr "Canal de comando"
+
+#: src/ch27-counter-server.md
+msgid "Entre os dois"
+msgstr "Entre los dos"
+
+#: src/ch27-counter-server.md
+msgid "Os comandos em trânsito"
+msgstr "Comandos en tránsito"
+
+#: src/ch27-counter-server.md
+msgid "Crie o pacote, como no Capítulo 14:"
+msgstr "Cree el paquete, como en el Capítulo 14:"
+
+#: src/ch27-counter-server.md
+msgid "O programa terá três módulos: `command.grz`, que entende o texto; `store.grz`, que guarda os contadores; e `main.grz`, que liga tudo."
+msgstr "El programa tendrá tres módulos: `command.grz`, que entiende el texto; `store.grz`, quien custodia los mostradores; y `main.grz`, que conecta todo."
+
+#: src/ch27-counter-server.md
+msgid "Os comandos"
+msgstr "Los comandos"
+
+#: src/ch27-counter-server.md
+msgid "Um comando é um enum, como no Capítulo 9. A primeira ideia é guardar o nome do contador como `str`:"
+msgstr "Un comando es una enumeración, como en el Capítulo 9. La primera idea es almacenar el nombre del contador como `str`:"
+
+#: src/ch27-counter-server.md
+msgid "Guarde essa versão na cabeça. Ela vai falhar daqui a pouco, e a falha ensina a regra mais importante deste capítulo."
+msgstr "Mantén esta versión en tu cabeza. Fallará pronto, y el fracaso enseña la regla más importante de este capítulo."
+
+#: src/ch27-counter-server.md
+msgid "O leitor"
+msgstr "El lector"
+
+#: src/ch27-counter-server.md
+msgid "Em `main.grz`, o leitor é um tipo com `task.Job`, como o sensor do Capítulo 25. Ele lê uma linha, pede ao módulo `command` que a entenda, e envia o comando:"
+msgstr "En `main.grz`, el lector es del tipo `task.Job`, como el sensor del Capítulo 25. Lee una línea, le pide al módulo `command` que la comprenda y envía el comando:"
+
+#: src/ch27-counter-server.md
+msgid "O compilador seguiu o caminho do texto. O `cmd` contém um `str`, que é um pedaço de `line`, que é um pedaço de `buffer`. O buffer pertence à tarefa leitora, e ela vai escrever a próxima linha nele enquanto a `main` ainda estiver lendo o nome do contador. Em C, esse programa funciona nos testes e troca nomes de contadores em produção, de vez em quando."
+msgstr "El compilador siguió el camino del texto. El `cmd` contiene un `str`, que es un fragmento de `line`, que es un fragmento de `buffer`. El búfer pertenece a la tarea del lector y escribirá la siguiente línea mientras `main` todavía está leyendo el nombre del contador. En C, este programa funciona en pruebas y cambia los nombres de los contadores en producción, de vez en cuando."
+
+#: src/ch27-counter-server.md
+msgid "A regra é a do Capítulo 6, aplicada a tarefas: **um valor que atravessa um canal leva consigo tudo de que precisa.** O comando precisa carregar o nome, e não apontar para ele. O tipo que carrega o próprio texto é o `Text<N>` do Capítulo 16."
+msgstr "La regla es la del Capítulo 6, aplicada a las tareas: **un valor que cruza un canal lleva consigo todo lo que necesita.** El comando necesita llevar el nombre, no señalarlo. El tipo que lleva el texto en sí es `Text<N>` del Capítulo 16."
+
+#: src/ch27-counter-server.md
+msgid "`command.grz`"
+msgstr "`command.grz`"
+
+#: src/ch27-counter-server.md
+msgid "Com `Text<16>` nos nomes, o módulo fica assim:"
+msgstr "Con `Text<16>` en los nombres, el módulo se ve así:"
+
+#: src/ch27-counter-server.md
+msgid "'-'"
+msgstr "'-'"
+
+#: src/ch27-counter-server.md
+msgid "\"quit\""
+msgstr "\"quit\""
+
+#: src/ch27-counter-server.md
+msgid "\"get\""
+msgstr "\"get\""
+
+#: src/ch27-counter-server.md
+msgid "\"del\""
+msgstr "\"del\""
+
+#: src/ch27-counter-server.md
+msgid "\"set\""
+msgstr "\"set\""
+
+#: src/ch27-counter-server.md
+msgid "\"add\""
+msgstr "\"add\""
+
+#: src/ch27-counter-server.md
+msgid "\"set caixas -12\""
+msgstr "\"set caixas -12\""
+
+#: src/ch27-counter-server.md
+msgid "\"caixas\""
+msgstr "\"caixas\""
+
+#: src/ch27-counter-server.md
+msgid "\"set caixas 99999999999\""
+msgstr "\"set caixas 99999999999\""
+
+#: src/ch27-counter-server.md
+msgid "Três pontos merecem atenção."
+msgstr "Tres puntos merecen atención."
+
+#: src/ch27-counter-server.md
+msgid "`take_word` recebe o texto restante por `ref`, devolve a primeira palavra e avança o restante. As palavras que ela devolve ainda são pedaços da linha, e isso é correto ali dentro: a cópia para um `Text<16>` acontece em `to_name`, e é o `Text` que entra no comando."
+msgstr "`take_word` recibe el texto restante por `ref`, devuelve la primera palabra y avanza el resto. Las palabras que devuelve siguen siendo fragmentos de la línea, y ahí es correcto: la copia a un `Text<16>` ocurre en `to_name`, y es el `Text` el que ingresa el comando."
+
+#: src/ch27-counter-server.md
+msgid "`to_number` nunca gera trap, seja qual for o texto. Cada conta passa por `checked`, do Capítulo 12, e um número grande demais vira `Error.BadNumber`. A função acumula o valor como negativo e inverte no fim, porque o menor `i32` não tem um positivo correspondente. Um servidor não pode parar por causa do que alguém digitou."
+msgstr "`to_number` nunca genera trap, sea cual sea el texto. Cada conteo pasa por `checked`, del Capítulo 12, y un número demasiado grande se convierte en `Error.BadNumber`. La función acumula el valor como negativo y lo invierte al final, porque el `i32` más pequeño no tiene un positivo correspondiente. Un servidor no puede detenerse por lo que alguien escribió."
+
+#: src/ch27-counter-server.md
+msgid "Os dois testes ficam no fim do módulo, como no Capítulo 20, e o segundo confere exatamente esse caso."
+msgstr "Las dos pruebas se encuentran al final del módulo, como en el Capítulo 20, y la segunda comprueba exactamente este caso."
+
+#: src/ch27-counter-server.md
+msgid "`store.grz`"
+msgstr "`store.grz`"
+
+#: src/ch27-counter-server.md
+msgid "Os contadores moram num `Map`, dentro de uma struct de campos privados:"
+msgstr "Los contadores viven en un `Map`, dentro de una estructura de campos privados:"
+
+#: src/ch27-counter-server.md
+msgid "`Store` declara `Zero`, a promessa do Capítulo 14: uma `Store` zerada é uma loja vazia, e outros módulos podem criá-la com `{}`."
+msgstr "`Store` declara `Zero`, la promesa del Capítulo 14: un `Store` puesto a cero es una tienda vacía, y otros módulos pueden crearla con `{}`."
+
+#: src/ch27-counter-server.md
+msgid "`apply` devolve uma `Reply` e não escreve nada na tela. Essa escolha é o que torna os testes possíveis: eles conferem a resposta com `is`, sem capturar saída nenhuma. A soma usa `checked`, e o segundo teste confere que um contador no limite recusa a soma e mantém o valor."
+msgstr "`apply` devuelve un `Reply` y no escribe nada en la pantalla. Esta elección es lo que hace posibles las pruebas: comparan la respuesta con `is`, sin capturar ningún resultado. La suma usa `checked`, y la segunda prueba verifica que un contador en el límite rechaza la suma y mantiene el valor."
+
+#: src/ch27-counter-server.md
+msgid "Repare no que este módulo não tem: nenhum `Mutex`, nenhum `Atomic`, nenhuma menção a tarefas. A `Store` é uma struct comum, alterada por `ref`. Ela pode ser assim porque terá um dono só."
+msgstr "Observe lo que este módulo no tiene: no `Mutex`, no `Atomic`, ni mención de tareas. `Store` es una estructura común, cambiada por `ref`. Puede ser así porque tendrá un solo dueño."
+
+#: src/ch27-counter-server.md
+msgid "\"comando desconhecido\""
+msgstr "\"comando desconhecido\""
+
+#: src/ch27-counter-server.md
+msgid "\"nome ausente ou longo demais\""
+msgstr "\"nome ausente ou longo demais\""
+
+#: src/ch27-counter-server.md
+msgid "\"{value}\""
+msgstr "\"{value}\""
+
+#: src/ch27-counter-server.md
+msgid "\"não existe\""
+msgstr "\"não existe\""
+
+#: src/ch27-counter-server.md
+msgid "\"sem espaço para mais nomes\""
+msgstr "\"sem espaço para mais nomes\""
+
+#: src/ch27-counter-server.md
+msgid "\"o número não cabe\""
+msgstr "\"o número não cabe\""
+
+#: src/ch27-counter-server.md
+msgid "\"uptime\""
+msgstr "\"uptime\""
+
+#: src/ch27-counter-server.md
+msgid "\"até logo\""
+msgstr "\"até logo\""
+
+#: src/ch27-counter-server.md
+msgid "O leitor trata os erros de digitação ali mesmo, com um `switch` sobre o resultado de `parse`, e só comandos válidos entram no canal. `quit` encerra o leitor sem enviar nada."
+msgstr "El lector maneja los errores tipográficos allí mismo, con un `switch` sobre el resultado de `parse`, y solo los comandos válidos ingresan al canal. `quit` cierra el lector sin enviar nada."
+
+#: src/ch27-counter-server.md
+msgid "A `main` é a dona da `store`. O `select` espera por três coisas:"
+msgstr "`main` es el propietario de `store`. `select` espera tres cosas:"
+
+#: src/ch27-counter-server.md
+msgid "um comando, que ela aplica e responde;"
+msgstr "una orden, que ella aplica y responde;"
+
+#: src/ch27-counter-server.md
+msgid "o fim do canal, que encerra o laço;"
+msgstr "el final del canal, que cierra el bucle;"
+
+#: src/ch27-counter-server.md
+msgid "o tique de um `time.Ticker`, um temporizador que vence a cada segundo, repetidamente."
+msgstr "el tic de un `time.Ticker`, un temporizador que expira cada segundo, repetidamente."
+
+#: src/ch27-counter-server.md
+msgid "Só um caso roda de cada vez, e os três estão na mesma tarefa. É por isso que `store.apply` pode ser chamado de dois lugares sem proteção alguma: os dois lugares nunca rodam ao mesmo tempo."
+msgstr "Sólo se ejecuta un caso a la vez y los tres están en la misma tarea. Por eso `store.apply` puede denominarse dos lugares sin ninguna protección: los dos lugares nunca se ejecutan al mismo tiempo."
+
+#: src/ch27-counter-server.md
+msgid "Como o programa termina"
+msgstr "Como termina el programa"
+
+#: src/ch27-counter-server.md
+msgid "Siga o caminho do `quit`. O leitor retorna de `run`. O `Reader` acaba, e com ele o `Sender`, que era a única ponta de envio. O canal se encerra. O `select` da `main` recebe `none` e sai do laço. `stop` e `join` não encontram ninguém rodando, e a última linha é escrita."
+msgstr "Sigue el camino de `quit`. El lector regresa de `run`. Termina el `Reader`, y con él el `Sender`, que era el único final emisor. El canal se cierra. El `select` de `main` recibe `none` y sale del bucle. `stop` y `join` no encuentran a nadie corriendo y se escribe la última línea."
+
+#: src/ch27-counter-server.md
+msgid "Ninguém avisou ninguém. O encerramento percorreu o programa pelo mesmo caminho dos dados, e cada peça terminou quando a anterior deixou de existir."
+msgstr "Nadie avisó a nadie. El cierre recorrió el programa por el mismo camino que los datos, y cada pieza finalizó cuando la anterior dejó de existir."
+
+#: src/ch27-counter-server.md
+msgid "Rodando"
+msgstr "Correr"
+
+#: src/ch27-counter-server.md
+msgid "Nenhuma dessas entradas derruba o programa, e nenhuma deixa um contador com valor errado."
+msgstr "Ninguna de estas entradas bloquea el programa y ninguna deja un contador con un valor incorrecto."
+
+#: src/ch27-counter-server.md
+msgid "Acrescente o comando `sub nome valor`. Quantos lugares o compilador aponta depois que você acrescenta a variante ao enum?"
+msgstr "Agregue el comando `sub nome valor`. ¿A cuántos lugares apunta el compilador después de agregar la variante a la enumeración?"
+
+#: src/ch27-counter-server.md
+msgid "Acrescente o comando `count`, que responde quantos contadores existem. Onde entra a resposta nova?"
+msgstr "Agrega el comando `count`, que responde cuántos contadores hay. ¿Dónde entra la nueva respuesta?"
+
+#: src/ch27-counter-server.md
+msgid "Troque `Text<16>` por `Text<4>` em tudo e tente `set caixas 1`. Qual mensagem aparece, e de qual módulo ela vem?"
+msgstr "Cambie `Text<16>` por `Text<4>` en todo y pruebe `set caixas 1`. ¿Qué mensaje aparece y de qué módulo proviene?"
+
+#: src/ch27-counter-server.md
+msgid "Faça o programa terminar sozinho depois de 30 segundos sem nenhum comando. Qual peça do Capítulo 25 serve?"
+msgstr "Haga que el programa finalice solo después de 30 segundos sin ningún comando. ¿Qué pieza del Capítulo 25 funciona?"
+
+#: src/ch27-counter-server.md
+msgid "Mova o tique para uma tarefa própria, que envia `Command.Add` pelo mesmo canal. O que muda na `main`, e quando o canal passa a se encerrar?"
+msgstr "Mueva la marca a su propia tarea, que envía `Command.Add` por el mismo canal. ¿Qué cambia en `main` y cuándo cierra el canal?"
+
+#: src/ch27-counter-server.md
+msgid "Rode os testes com `--schedules 100`. Algum deles tem tarefas? Escreva um que crie o `Reader`, receba do canal e confira o encerramento."
+msgstr "Ejecute las pruebas con `--schedules 100`. ¿Alguno de ellos tiene tareas? Escribe uno que cree `Reader`, lo reciba del canal y verifique el cierre."
+
+#: src/ch27-counter-server.md
+msgid "dividiu um programa em três módulos, cada um com uma responsabilidade;"
+msgstr "dividió un programa en tres módulos, cada uno con una responsabilidad;"
+
+#: src/ch27-counter-server.md
+msgid "viu o compilador recusar um valor que atravessaria um canal apontando para o buffer de outra tarefa;"
+msgstr "vio al compilador rechazar un valor que cruzaría un canal que apunta al búfer de otra tarea;"
+
+#: src/ch27-counter-server.md
+msgid "fez de uma tarefa a dona dos dados, e deixou a struct dos dados sem nenhuma proteção;"
+msgstr "convirtió la propiedad de los datos en una tarea y dejó la estructura de datos sin ninguna protección;"
+
+#: src/ch27-counter-server.md
+msgid "usou `checked` para que nenhuma entrada gere trap;"
+msgstr "usó `checked` para que ninguna entrada genere trap;"
+
+#: src/ch27-counter-server.md
+msgid "separou a decisão, em `apply`, da escrita na tela, e testou a decisão;"
+msgstr "separó la decisión, en `apply`, de lo escrito en la pantalla y probó la decisión;"
+
+#: src/ch27-counter-server.md
+msgid "viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito."
+msgstr "Vi que el programa salía por la ruta de datos, sin una advertencia explícita."
+
+#: src/ch27-counter-server.md
+msgid "O Capítulo 28 transforma essas escolhas em orientações: como decidir quem é dono de quê, onde tratar cada erro, o que deixar público, e como reconhecer um desenho que vai dar trabalho."
+msgstr "El capítulo 28 convierte estas elecciones en guía: cómo decidir quién posee qué, dónde abordar cada error, qué dejar público y cómo reconocer un diseño que requerirá trabajo."
