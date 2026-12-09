@@ -1933,10 +1933,6 @@ msgid "Memória e tipos"
 msgstr "Memoria y tipos"
 
 #: src/introducao.md
-msgid "No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `in` e `inout`, os slices e as views."
-msgstr "En el **Capítulo 5** escribes un contador de palabras, `word-count`, que pasa texto de una función a otra. **El Capítulo 6** explica la regla del propietario único, que es el corazón del lenguaje: la mudanza, los préstamos con `in` y `inout`, los slices y los views."
-
-#: src/introducao.md
 msgid "No **Capítulo 7** você constrói uma fila circular, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos."
 msgstr "En el **Capítulo 7** construyes una cola circular, la `ring-buffer`. **El Capítulo 8** trata sobre estructuras y métodos."
 
@@ -3573,10 +3569,6 @@ msgid "A função percorre o texto byte a byte. A variável `inside` lembra se o
 msgstr "La función recorre el texto byte a byte. La variable `inside` recuerda si el programa está en medio de una palabra, y cada vez que deja un espacio y ingresa una palabra, agrega una."
 
 #: src/ch05-word-count.md
-msgid "Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len` e cada posição é alcançada com colchetes. Há uma única palavra nova, o `in` antes do parâmetro. Ela quer dizer que a função recebe o texto só para ler. Guarde isso por enquanto."
-msgstr "Casi todo aquí ya lo sabes del Capítulo 4. El texto se comporta como una matriz: tiene `.len` y cada posición se alcanza entre corchetes. Hay una sola palabra nueva, `in` antes del parámetro. Significa que la función recibe el texto solo para leer. Guárdalo por ahora."
-
-#: src/ch05-word-count.md
 msgid "Lendo do teclado"
 msgstr "Leyendo desde el teclado"
 
@@ -3623,10 +3615,6 @@ msgstr "\"{} linhas, {} palavras\""
 #: src/ch05-word-count.md
 msgid "No Capítulo 4 você viu que uma função recebe cópias, e que mudar um parâmetro não muda a variável de quem chamou. A função `tally` faz justamente o que parecia impossível: ela altera `lines` e `words`, que pertencem à `main`."
 msgstr "En el Capítulo 4 vio que una función recibe copias y que cambiar un parámetro no cambia la variable del llamador. La función `tally` hace precisamente lo que parecía imposible: cambia `lines` y `words`, que pertenecen a `main`."
-
-#: src/ch05-word-count.md
-msgid "A diferença está na palavra `inout`. Um parâmetro `inout` não é uma cópia: é a própria variável de quem chamou, emprestada à função para ler e escrever. E, como antes, a chamada mostra isso com `&`: em `tally(&lines, &words, line)` você vê, sem abrir a função, quais variáveis podem voltar diferentes."
-msgstr "La diferencia está en la palabra `inout`. Un parámetro `inout` no es una copia: es la propia variable del llamador, prestada a la función para lectura y escritura. Y, como antes, la llamada muestra esto con `&`: en `tally(&lines, &words, line)` ves, sin abrir la función, qué variables pueden devolver diferentes."
 
 #: src/ch05-word-count.md
 msgid "Repare também que o mesmo `buffer` é usado em todas as voltas do laço. Cada linha nova é escrita por cima da anterior."
@@ -3743,14 +3731,6 @@ msgstr "En la versión que no compila, el mensaje apunta a la línea 50, que sol
 #: src/ch05-word-count.md
 msgid "Faça o programa contar também o total de letras, sem contar os espaços."
 msgstr "Haz que el programa cuente también el número total de letras, sin contar los espacios."
-
-#: src/ch05-word-count.md
-msgid "criou um array para guardar texto e deixou uma função escrever nele, com `&` na chamada e `inout` no parâmetro;"
-msgstr "creó una matriz para almacenar texto y dejar que una función escriba en él, con `&` en la llamada y `inout` en el parámetro;"
-
-#: src/ch05-word-count.md
-msgid "passou texto para funções que só leem, com `in`;"
-msgstr "pasó texto a funciones que solo leen, con `in`;"
 
 #: src/ch05-word-count.md
 msgid "usou `str` e pedaços de texto como janelas para dados que estão em outro lugar;"
@@ -4041,30 +4021,6 @@ msgid "Há dois tipos de empréstimo, e você usou os dois no Capítulo 5."
 msgstr "Hay dos tipos de préstamos y utilizó ambos en el Capítulo 5."
 
 #: src/ch06-dono-unico.md
-msgid "`in`: emprestar para ler"
-msgstr "`in`: pedir prestado para leer"
-
-#: src/ch06-dono-unico.md
-msgid "Um parâmetro `in` é um empréstimo só de leitura. A função enxerga o valor de quem chamou, sem cópia, e não pode alterá-lo."
-msgstr "Un parámetro `in` es un préstamo de solo lectura. La función ve el valor de la persona que llama, sin copiarlo, y no puede cambiarlo."
-
-#: src/ch06-dono-unico.md
-msgid "Na chamada, um empréstimo de leitura não leva marca nenhuma: `count_words(line)`."
-msgstr "En la llamada, un préstamo leído no lleva marca: `count_words(line)`."
-
-#: src/ch06-dono-unico.md
-msgid "`inout`: emprestar para escrever"
-msgstr "`inout`: pedir prestado para escribir"
-
-#: src/ch06-dono-unico.md
-msgid "Um parâmetro `inout` é um empréstimo de leitura e escrita. A função trabalha diretamente na variável de quem chamou, e o que ela escrever fica lá quando terminar."
-msgstr "Un parámetro `inout` es un préstamo de lectura-escritura. La función funciona directamente en la variable de la persona que llama y todo lo que escribe permanece allí cuando termina."
-
-#: src/ch06-dono-unico.md
-msgid "Na chamada, um empréstimo de escrita é marcado com `&`: `tally(&lines, &words, line)`. Como você viu no Capítulo 5, a marca é obrigatória quando a função escreve e proibida quando ela só lê. Quem lê uma chamada sabe o que pode mudar sem abrir a função chamada."
-msgstr "En la convocatoria, un préstamo escrito se marca con `&`: `tally(&lines, &words, line)`. Como vio en el Capítulo 5, la etiqueta es obligatoria cuando la función escribe y está prohibida cuando solo lee. Cualquiera que lea una llamada sabe qué puede cambiar sin abrir la función llamada."
-
-#: src/ch06-dono-unico.md
 msgid "As três formas de passar um valor"
 msgstr "Las tres formas de pasar un valor."
 
@@ -4101,20 +4057,12 @@ msgid "O que quiser: o valor é dela"
 msgstr "Lo que ella quiera: el valor es suyo"
 
 #: src/ch06-dono-unico.md
-msgid "`in u32 n`"
-msgstr "`in u32 n`"
-
-#: src/ch06-dono-unico.md
 msgid "O valor de quem chamou, para ler"
 msgstr "El valor de la persona que llama, para leer."
 
 #: src/ch06-dono-unico.md
 msgid "Só ler"
 msgstr "Solo lee"
-
-#: src/ch06-dono-unico.md
-msgid "`inout u32 n`"
-msgstr "`inout u32 n`"
 
 #: src/ch06-dono-unico.md
 msgid "`f(&x)`"
@@ -4127,10 +4075,6 @@ msgstr "El valor de la persona que llama, para leer y escribir."
 #: src/ch06-dono-unico.md
 msgid "Ler e alterar"
 msgstr "Leer y cambiar"
-
-#: src/ch06-dono-unico.md
-msgid "Para números pequenos, passar por valor e passar com `in` dão no mesmo, e o costume é passar por valor. O `in` importa para o que é grande, como um array ou um texto, e para o que não pode ser copiado, como um arquivo."
-msgstr "Para números pequeños, pasar por valor y pasar con `in` da como resultado lo mismo, y la costumbre es pasar por valor. El `in` importa para lo que es grande, como una matriz o texto, y para lo que no se puede copiar, como un archivo."
 
 #: src/ch06-dono-unico.md
 msgid "Vários leitores ou um escritor"
@@ -4151,10 +4095,6 @@ msgstr "Intente usarlo para copiar una matriz en sí misma:"
 #: src/ch06-dono-unico.md
 msgid "O primeiro argumento empresta `best` para escrita. O segundo empresta um pedaço do mesmo `best` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve."
 msgstr "El primer argumento presta `best` para escribir. El segundo presta un trozo del mismo `best` para leer al mismo tiempo. La función leería los bytes mientras los sobrescribía."
-
-#: src/ch06-dono-unico.md
-msgid "Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `inout` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir."
-msgstr "Esta condición lo protege de un defecto y, a su vez, hace que el programa sea más rápido. Debido a que el compilador sabe que `inout` nunca se superpone a otro parámetro, se lo dice al compilador de C, que puede organizar las instrucciones de maneras que de otro modo no serían seguras. En C, esta garantía tendría que prometerse a mano, función por función, y sin que nadie la comprobara."
 
 #: src/ch06-dono-unico.md
 msgid "Slices"
@@ -4229,14 +4169,6 @@ msgid "um slice, como `str` e `u8[]`;"
 msgstr "un slice, como `str` y `u8[]`;"
 
 #: src/ch06-dono-unico.md
-msgid "um parâmetro `in`;"
-msgstr "un parámetro `in`;"
-
-#: src/ch06-dono-unico.md
-msgid "um parâmetro `inout`."
-msgstr "un parámetro `inout`."
-
-#: src/ch06-dono-unico.md
 msgid "Uma view não é dona de nada, e copiá-la não copia os dados: copia a janela. Depois de `str word = line;` existem duas janelas para o mesmo texto."
 msgstr "Un view no posee nada y copiarlo no copia los datos: copia la ventana. Después de `str word = line;` hay dos ventanas para el mismo texto."
 
@@ -4297,16 +4229,8 @@ msgid "De onde vem a view que uma função devolve"
 msgstr "¿De dónde viene el view que devuelve una función?"
 
 #: src/ch06-dono-unico.md
-msgid "Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem os parâmetros que a função recebeu emprestados."
-msgstr "Cuando una función devuelve un view, el compilador necesita conocer su origen sin mirar dentro de la función. La regla es sencilla: el view devuelto tiene como origen los parámetros que la función recibió tomados prestados."
-
-#: src/ch06-dono-unico.md
 msgid "O resultado de `longest_word(line)` é tratado como uma view de `line`, que por sua vez é uma view do `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada."
 msgstr "El resultado de `longest_word(line)` se trata como un view de `line`, que a su vez es un view de `buffer`. Así es como la fuente atraviesa las llamadas a funciones sin que usted escriba nada."
-
-#: src/ch06-dono-unico.md
-msgid "Quando a função recebe mais de um empréstimo, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só."
-msgstr "Cuando la función recibe más de un préstamo, el compilador asume el caso más cauteloso, en el que el resultado podría provenir de cualquiera de ellos. El capítulo 18 muestra cómo decir que viene de uno."
 
 #: src/ch06-dono-unico.md
 msgid "O que você ganhou"
@@ -4373,10 +4297,6 @@ msgid "Quem escreve está sempre sozinho"
 msgstr "Quien escribe siempre está solo"
 
 #: src/ch06-dono-unico.md
-msgid "Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `in` e um `inout` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação."
-msgstr "Nada de esto requirió un recolector de basura y nada de eso ralentizó el programa. En C generado, un `in` y un `inout` son ​​punteros ordinarios, y un slice es un puntero con un tamaño al lado. Las reglas sólo existen en la compilación."
-
-#: src/ch06-dono-unico.md
 msgid "Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma view é deduzida da assinatura da função."
 msgstr "Quienes conocen Rust reconocieron la mayoría de estas ideas y es posible que se hayan perdido una cosa: las anotaciones de por vida. En Grizzly el caso común no los necesita, porque el origen de un view se deduce de la firma de la función."
 
@@ -4387,10 +4307,6 @@ msgstr "Cada valor tiene un único dueño, que es la variable que lo almacena. C
 #: src/ch06-dono-unico.md
 msgid "Dados simples são copiados. Recursos, como um arquivo aberto, são movidos, e a variável antiga deixa de valer."
 msgstr "Se copian datos simples. Los recursos, como un archivo abierto, se mueven y la variable anterior ya no es válida."
-
-#: src/ch06-dono-unico.md
-msgid "`in` empresta para ler. `inout` empresta para ler e escrever, e a chamada marca isso com `&`."
-msgstr "`in` prestado para leer. `inout` toma prestado para leer y escribir, y la llamada lo marca con `&`."
 
 #: src/ch06-dono-unico.md
 msgid "Vários podem ler ao mesmo tempo, mas quem escreve fica sozinho."
@@ -4411,3 +4327,99 @@ msgstr "Las reglas parecen muchas a primera vista y se vuelven naturales con el 
 #: src/ch06-dono-unico.md
 msgid "Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `best` e um `best_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`."
 msgstr "Hasta ahora, cada dato del programa vivía en una variable suelta: un `buffer` aquí, un `best` y un `best_len` allá. En el Capítulo 7 unirás datos que van juntos en un solo tipo, creando una cola circular, la `ring-buffer`."
+
+#: src/introducao.md
+msgid "No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as views."
+msgstr "En el **Capítulo 5** escribes un contador de palabras, `word-count`, que pasa texto de una función a otra. **El Capítulo 6** explica la regla del propietario único, que es el corazón del lenguaje: la mudanza, los préstamos con `ref` y `const ref`, los slices y los views."
+
+#: src/ch05-word-count.md
+msgid "Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len` e cada posição é alcançada com colchetes. A única novidade é o tipo do parâmetro, `str`. Uma função que recebe um `str` pode ler o texto, mas não pode alterá-lo."
+msgstr "Casi todo aquí ya lo sabes del Capítulo 4. El texto se comporta como una matriz: tiene `.len` y cada posición se alcanza entre corchetes. La única novedad es el tipo de parámetro, `str`. Una función que recibe un `str` puede leer el texto, pero no puede cambiarlo."
+
+#: src/ch05-word-count.md
+msgid "A diferença está na palavra `ref`. Um parâmetro `ref` não é uma cópia: é a própria variável de quem chamou, emprestada à função para ler e escrever. E, como antes, a chamada mostra isso com `&`: em `tally(&lines, &words, line)` você vê, sem abrir a função, quais variáveis podem voltar diferentes."
+msgstr "La diferencia está en la palabra `ref`. Un parámetro `ref` no es una copia: es la propia variable del llamador, prestada a la función para lectura y escritura. Y, como antes, la llamada muestra esto con `&`: en `tally(&lines, &words, line)` ves, sin abrir la función, qué variables pueden devolver diferentes."
+
+#: src/ch05-word-count.md
+msgid "criou um array para guardar texto e deixou uma função escrever nele, com `&` na chamada e `ref` no parâmetro;"
+msgstr "creó una matriz para almacenar texto y dejar que una función escriba en él, con `&` en la llamada y `ref` en el parámetro;"
+
+#: src/ch05-word-count.md
+msgid "passou texto para funções que só leem, com `str`;"
+msgstr "pasó texto a funciones que solo leen, con `str`;"
+
+#: src/ch06-dono-unico.md
+msgid "`ref`: emprestar para alterar"
+msgstr "`ref`: prestar para cambiar"
+
+#: src/ch06-dono-unico.md
+msgid "A palavra `ref` antes de um parâmetro quer dizer que ele não é uma variável nova. É a variável de quem chamou, emprestada à função. Como qualquer variável, ela pode ser lida e alterada, e o que a função escrever fica lá quando ela terminar."
+msgstr "La palabra `ref` antes de un parámetro significa que no es una variable nueva. Es la variable del llamador, prestada a la función. Como cualquier variable, se puede leer y cambiar, y lo que escribe la función permanece allí cuando finaliza."
+
+#: src/ch06-dono-unico.md
+msgid "Na chamada, um empréstimo assim é marcado com `&`: `tally(&lines, &words, line)`. Como você viu no Capítulo 5, a marca é obrigatória quando a função escreve e proibida quando ela só lê. Quem lê uma chamada sabe o que pode mudar sem abrir a função chamada."
+msgstr "En la convocatoria, dicho préstamo está marcado con `&`: `tally(&lines, &words, line)`. Como vio en el Capítulo 5, la etiqueta es obligatoria cuando la función escribe y está prohibida cuando solo lee. Cualquiera que lea una llamada sabe qué puede cambiar sin abrir la función llamada."
+
+#: src/ch06-dono-unico.md
+msgid "`const ref`: emprestar para ler"
+msgstr "`const ref`: pedir prestado para leer"
+
+#: src/ch06-dono-unico.md
+msgid "No Capítulo 4 você viu que `const` na frente de uma variável impede que ela mude. Na frente de um `ref`, a palavra faz o mesmo:"
+msgstr "En el Capítulo 4 viste que `const` delante de una variable impide que cambie. Delante de `ref`, la palabra hace lo mismo:"
+
+#: src/ch06-dono-unico.md
+msgid "Um parâmetro `const ref` é um empréstimo só de leitura. A função enxerga o array de quem chamou, sem copiar os seus 4000 bytes, e não pode alterá-lo."
+msgstr "Un parámetro `const ref` es un préstamo de solo lectura. La función ve la matriz de la persona que llama, sin copiar sus 4000 bytes, y no puede cambiarla."
+
+#: src/ch06-dono-unico.md
+msgid "Na chamada, um empréstimo de leitura não leva marca nenhuma: `highest(samples)`."
+msgstr "En la llamada, un préstamo leído no lleva marca: `highest(samples)`."
+
+#: src/ch06-dono-unico.md
+msgid "As duas formas são a mesma palavra, com e sem `const`. É a regra das variáveis, aplicada aos parâmetros."
+msgstr "Las dos formas son la misma palabra, con y sin `const`. Es la regla de las variables, aplicada a los parámetros."
+
+#: src/ch06-dono-unico.md
+msgid "Um texto ou um slice não precisa de `const ref`. Como você vai ver adiante neste capítulo, um `str` já é uma forma de olhar para um dado alheio, e é por isso que `count_words(str text)` recebe o texto sem cópia e sem palavra nenhuma."
+msgstr "Un texto o un slice no necesita `const ref`. Como verá más adelante en este capítulo, un `str` ya es una forma de ver los datos de otra persona, y es por eso que `count_words(str text)` recibe el texto sin copia y sin palabras."
+
+#: src/ch06-dono-unico.md
+msgid "`const ref u32 n`"
+msgstr "`const ref u32 n`"
+
+#: src/ch06-dono-unico.md
+msgid "`ref u32 n`"
+msgstr "`ref u32 n`"
+
+#: src/ch06-dono-unico.md
+msgid "Para números pequenos, passar por valor e passar com `const ref` dão no mesmo, e o costume é passar por valor. O `const ref` importa para o que é grande, como um array inteiro, e para o que não pode ser copiado, como um arquivo."
+msgstr "Para números pequeños, pasar por valor y pasar con `const ref` da como resultado lo mismo, y la costumbre es pasar por valor. El `const ref` importa para lo que es grande, como una matriz completa, y para lo que no se puede copiar, como un archivo."
+
+#: src/ch06-dono-unico.md
+msgid "Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `ref` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir."
+msgstr "Esta condición lo protege de un defecto y, a su vez, hace que el programa sea más rápido. Debido a que el compilador sabe que `ref` nunca se superpone a otro parámetro, se lo dice al compilador de C, que puede organizar las instrucciones de maneras que de otro modo no serían seguras. En C, esta garantía tendría que prometerse a mano, función por función, y sin que nadie la comprobara."
+
+#: src/ch06-dono-unico.md
+msgid "um parâmetro `const ref`;"
+msgstr "un parámetro `const ref`;"
+
+#: src/ch06-dono-unico.md
+msgid "um parâmetro `ref`."
+msgstr "un parámetro `ref`."
+
+#: src/ch06-dono-unico.md
+msgid "Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem as views e os empréstimos que a função recebeu como parâmetros."
+msgstr "Cuando una función devuelve un view, el compilador necesita conocer su origen sin mirar dentro de la función. La regla es sencilla: el view devuelto tiene como origen el views y los préstamos que la función recibió como parámetros."
+
+#: src/ch06-dono-unico.md
+msgid "Quando a função recebe mais de um, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só."
+msgstr "Cuando la función recibe más de uno, el compilador asume el caso más cauteloso, donde el resultado podría provenir de cualquiera de ellos. El capítulo 18 muestra cómo decir que viene de uno."
+
+#: src/ch06-dono-unico.md
+msgid "Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação."
+msgstr "Nada de esto requirió un recolector de basura y nada de eso ralentizó el programa. En C generado, un `const ref` y un `ref` son ​​punteros ordinarios, y un slice es un puntero con un tamaño al lado. Las reglas sólo existen en la compilación."
+
+#: src/ch06-dono-unico.md
+msgid "`ref` empresta para ler e alterar, e a chamada marca isso com `&`. `const ref` empresta só para ler."
+msgstr "`ref` se presta para leer y cambiar, y la llamada marca esto con `&`. `const ref` prestámelo solo para leer."

@@ -61,7 +61,7 @@ No **Capítulo 3** você escreve o `hailstone`, que parte de um número digitado
 
 ### Memória e tipos
 
-No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `in` e `inout`, os slices e as views.
+No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as views.
 
 No **Capítulo 7** você constrói uma fila circular, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos.
 

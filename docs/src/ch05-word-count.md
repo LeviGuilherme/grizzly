@@ -13,7 +13,7 @@ Comece com uma frase fixa:
 ```c
 import std.io;
 
-usize count_words(in str text) {
+usize count_words(str text) {
     usize words = 0;
     bool inside = false;
     for (i in 0..text.len) {
@@ -40,7 +40,7 @@ $ grizzly run word-count.grz
 
 A função percorre o texto byte a byte. A variável `inside` lembra se o programa está no meio de uma palavra, e cada vez que ele sai de um espaço e entra numa palavra, soma um.
 
-Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len` e cada posição é alcançada com colchetes. Há uma única palavra nova, o `in` antes do parâmetro. Ela quer dizer que a função recebe o texto só para ler. Guarde isso por enquanto.
+Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len` e cada posição é alcançada com colchetes. A única novidade é o tipo do parâmetro, `str`. Uma função que recebe um `str` pode ler o texto, mas não pode alterá-lo.
 
 ## Lendo do teclado
 
@@ -113,7 +113,7 @@ Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lug
 Um contador de palavras de verdade aceita mais de uma linha. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:
 
 ```c
-void tally(inout usize lines, inout usize words, in str line) {
+void tally(ref usize lines, ref usize words, str line) {
     lines += 1;
     words += count_words(line);
 }
@@ -147,7 +147,7 @@ aumenta um ponto
 
 No Capítulo 4 você viu que uma função recebe cópias, e que mudar um parâmetro não muda a variável de quem chamou. A função `tally` faz justamente o que parecia impossível: ela altera `lines` e `words`, que pertencem à `main`.
 
-A diferença está na palavra `inout`. Um parâmetro `inout` não é uma cópia: é a própria variável de quem chamou, emprestada à função para ler e escrever. E, como antes, a chamada mostra isso com `&`: em `tally(&lines, &words, line)` você vê, sem abrir a função, quais variáveis podem voltar diferentes.
+A diferença está na palavra `ref`. Um parâmetro `ref` não é uma cópia: é a própria variável de quem chamou, emprestada à função para ler e escrever. E, como antes, a chamada mostra isso com `&`: em `tally(&lines, &words, line)` você vê, sem abrir a função, quais variáveis podem voltar diferentes.
 
 Repare também que o mesmo `buffer` é usado em todas as voltas do laço. Cada linha nova é escrita por cima da anterior.
 
@@ -156,7 +156,7 @@ Repare também que o mesmo `buffer` é usado em todas as voltas do laço. Cada l
 Acrescente uma função que encontra a maior palavra de um texto:
 
 ```c
-str longest_word(in str text) {
+str longest_word(str text) {
     str best = text[0..0];
     usize start = 0;
     for (i in 0..text.len + 1) {
@@ -246,7 +246,7 @@ Repare no que ele **não** proibiu. A janela `line` também aponta para o `buffe
 A solução é o programa ter um lugar próprio para a maior palavra e copiar as letras para lá. Acrescente esta função:
 
 ```c
-usize keep(inout u8[] space, in str word) {
+usize keep(ref u8[] space, str word) {
     usize n = word.len;
     if (n > space.len) {
         n = space.len;
@@ -313,8 +313,8 @@ A cópia custou um array a mais e uma função. Em troca, o programa diz com cla
 
 Neste capítulo você:
 
-- criou um array para guardar texto e deixou uma função escrever nele, com `&` na chamada e `inout` no parâmetro;
-- passou texto para funções que só leem, com `in`;
+- criou um array para guardar texto e deixou uma função escrever nele, com `&` na chamada e `ref` no parâmetro;
+- passou texto para funções que só leem, com `str`;
 - usou `str` e pedaços de texto como janelas para dados que estão em outro lugar;
 - viu o compilador recusar um programa em que uma janela sobreviveria ao conteúdo para o qual apontava;
 - resolveu o problema dando ao dado um lugar próprio.

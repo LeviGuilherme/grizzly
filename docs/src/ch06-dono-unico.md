@@ -113,48 +113,54 @@ Na maior parte do tempo, uma função não quer ser dona de nada. Ela quer usar 
 
 Há dois tipos de empréstimo, e você usou os dois no Capítulo 5.
 
-### `in`: emprestar para ler
+### `ref`: emprestar para alterar
 
 ```c
-usize count_words(in str text) {
+void tally(ref usize lines, ref usize words, str line) {
 ```
 
-Um parâmetro `in` é um empréstimo só de leitura. A função enxerga o valor de quem chamou, sem cópia, e não pode alterá-lo.
+A palavra `ref` antes de um parâmetro quer dizer que ele não é uma variável nova. É a variável de quem chamou, emprestada à função. Como qualquer variável, ela pode ser lida e alterada, e o que a função escrever fica lá quando ela terminar.
+
+Na chamada, um empréstimo assim é marcado com `&`: `tally(&lines, &words, line)`. Como você viu no Capítulo 5, a marca é obrigatória quando a função escreve e proibida quando ela só lê. Quem lê uma chamada sabe o que pode mudar sem abrir a função chamada.
+
+### `const ref`: emprestar para ler
+
+No Capítulo 4 você viu que `const` na frente de uma variável impede que ela mude. Na frente de um `ref`, a palavra faz o mesmo:
+
+```c
+u32 highest(const ref u32[1000] samples) {
+```
+
+Um parâmetro `const ref` é um empréstimo só de leitura. A função enxerga o array de quem chamou, sem copiar os seus 4000 bytes, e não pode alterá-lo.
 
 **Não compila**
 
 ```c
-void erase(in u8[] text) {
+void erase(const ref u8[16] text) {
     text[0] = 0;
 }
 ```
 
 ```console
-error[E0505]: cannot change `text`, which was received with `in`
+error[E0505]: cannot change `text`, which is a `const ref`
  --> exemplo.grz:2:5
 ```
 
-Na chamada, um empréstimo de leitura não leva marca nenhuma: `count_words(line)`.
+Na chamada, um empréstimo de leitura não leva marca nenhuma: `highest(samples)`.
 
-### `inout`: emprestar para escrever
+As duas formas são a mesma palavra, com e sem `const`. É a regra das variáveis, aplicada aos parâmetros.
 
-```c
-void tally(inout usize lines, inout usize words, in str line) {
-```
-
-Um parâmetro `inout` é um empréstimo de leitura e escrita. A função trabalha diretamente na variável de quem chamou, e o que ela escrever fica lá quando terminar.
-
-Na chamada, um empréstimo de escrita é marcado com `&`: `tally(&lines, &words, line)`. Como você viu no Capítulo 5, a marca é obrigatória quando a função escreve e proibida quando ela só lê. Quem lê uma chamada sabe o que pode mudar sem abrir a função chamada.
+Um texto ou um slice não precisa de `const ref`. Como você vai ver adiante neste capítulo, um `str` já é uma forma de olhar para um dado alheio, e é por isso que `count_words(str text)` recebe o texto sem cópia e sem palavra nenhuma.
 
 ### As três formas de passar um valor
 
 | Na função | Na chamada | O que a função recebe | O que ela pode fazer |
 | --- | --- | --- | --- |
 | `u32 n` | `f(x)` | Uma cópia, ou a posse se o valor for um recurso | O que quiser: o valor é dela |
-| `in u32 n` | `f(x)` | O valor de quem chamou, para ler | Só ler |
-| `inout u32 n` | `f(&x)` | O valor de quem chamou, para ler e escrever | Ler e alterar |
+| `const ref u32 n` | `f(x)` | O valor de quem chamou, para ler | Só ler |
+| `ref u32 n` | `f(&x)` | O valor de quem chamou, para ler e escrever | Ler e alterar |
 
-Para números pequenos, passar por valor e passar com `in` dão no mesmo, e o costume é passar por valor. O `in` importa para o que é grande, como um array ou um texto, e para o que não pode ser copiado, como um arquivo.
+Para números pequenos, passar por valor e passar com `const ref` dão no mesmo, e o costume é passar por valor. O `const ref` importa para o que é grande, como um array inteiro, e para o que não pode ser copiado, como um arquivo.
 
 ### Vários leitores ou um escritor
 
@@ -163,7 +169,7 @@ A terceira regra do começo do capítulo tem uma condição: vários podem ler a
 A função `keep` do Capítulo 5 copiava um texto para um espaço:
 
 ```c
-usize keep(inout u8[] space, in str word) {
+usize keep(ref u8[] space, str word) {
 ```
 
 Tente usá-la para copiar um array para dentro dele mesmo:
@@ -180,7 +186,7 @@ error[E0501]: `best` is changed while a view of it is still in use
 
 O primeiro argumento empresta `best` para escrita. O segundo empresta um pedaço do mesmo `best` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve.
 
-Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `inout` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir.
+Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `ref` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir.
 
 ## Slices
 
@@ -235,8 +241,8 @@ Um slice é um exemplo de algo mais geral. Uma **view** é um valor que aponta p
 Você já conhece três tipos de view:
 
 - um slice, como `str` e `u8[]`;
-- um parâmetro `in`;
-- um parâmetro `inout`.
+- um parâmetro `const ref`;
+- um parâmetro `ref`.
 
 Uma view não é dona de nada, e copiá-la não copia os dados: copia a janela. Depois de `str word = line;` existem duas janelas para o mesmo texto.
 
@@ -264,7 +270,7 @@ A função devolve uma janela para `local`. Só que `local` deixa de existir qua
 A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele.
 
 ```c
-str make_greeting(inout u8[] space) {
+str make_greeting(ref u8[] space) {
     usize n = keep(&space, "Olá");
     return space[0..n];
 }
@@ -300,15 +306,15 @@ Cada parte tem nome agora. `best` era uma view cuja origem era o `buffer`. Ela a
 
 ### De onde vem a view que uma função devolve
 
-Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem os parâmetros que a função recebeu emprestados.
+Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem as views e os empréstimos que a função recebeu como parâmetros.
 
 ```c
-str longest_word(in str text) {
+str longest_word(str text) {
 ```
 
 O resultado de `longest_word(line)` é tratado como uma view de `line`, que por sua vez é uma view do `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada.
 
-Quando a função recebe mais de um empréstimo, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só.
+Quando a função recebe mais de um, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só.
 
 ## O que você ganhou
 
@@ -323,7 +329,7 @@ Junte as peças e veja o que deixou de ser possível num programa Grizzly:
 | Ler ou escrever fora de um array | Arrays e slices carregam o tamanho, e toda posição é conferida |
 | Ler e escrever o mesmo dado ao mesmo tempo | Quem escreve está sempre sozinho |
 
-Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `in` e um `inout` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação.
+Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação.
 
 Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma view é deduzida da assinatura da função.
 
@@ -331,7 +337,7 @@ Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido fal
 
 - Todo valor tem um único dono, que é a variável que o guarda. Quando o dono chega ao fim do escopo, o valor acaba.
 - Dados simples são copiados. Recursos, como um arquivo aberto, são movidos, e a variável antiga deixa de valer.
-- `in` empresta para ler. `inout` empresta para ler e escrever, e a chamada marca isso com `&`.
+- `ref` empresta para ler e alterar, e a chamada marca isso com `&`. `const ref` empresta só para ler.
 - Vários podem ler ao mesmo tempo, mas quem escreve fica sozinho.
 - Um slice é um pedaço de um array alheio, com o tamanho junto. `str` é um slice de bytes que formam texto.
 - Uma view aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a view ainda vai ser usada.
