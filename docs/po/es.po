@@ -5745,10 +5745,6 @@ msgid "Um trap é a rede de proteção para esse segundo tipo. Em C, a conta dar
 msgstr "Un trap es la red de protección para este segundo tipo. En C, el conteo funcionaría silenciosamente y la función devolvería un número incorrecto como si fuera correcto. Aquí el programa se detiene en el punto exacto del defecto y el mensaje le indica dónde solucionarlo."
 
 #: src/ch11-config-reader.md
-msgid "O conserto é fazer do caso esquecido um caso previsto. Um número de até nove dígitos sempre cabe num `u32`. Acrescente uma variante ao `enum` e uma verificação à função:"
-msgstr "La solución es convertir el caso olvidado en un caso previsto. En `u32` siempre cabe un número de hasta nueve dígitos. Agregue una variante a `enum` y una verificación a la función:"
-
-#: src/ch11-config-reader.md
 msgid "A regra que sai daqui vale para o livro inteiro. O que vem de fora do programa, como o que a pessoa digita, pode estar errado, e isso se trata com um erro devolvido. O que só acontece se o programa estiver errado é um trap."
 msgstr "La regla que sale aquí se aplica a todo el libro. Lo que viene desde fuera del programa, como lo que escribe la persona, puede ser incorrecto y esto se trata como un error devuelto. Lo que sólo sucede si el programa está mal es un trap."
 
@@ -5877,10 +5873,6 @@ msgid "Linhas que começam com `#` costumam ser comentários em arquivos de conf
 msgstr "Las líneas que comienzan con `#` suelen ser comentarios en los archivos de configuración. Haz que `apply_line` los ignore. ¿Es esto un error o un éxito?"
 
 #: src/ch11-config-reader.md
-msgid "Troque o limite de nove dígitos por uma verificação exata, que aceite qualquer número que caiba num `u32` e recuse os demais. Dica: confira antes de multiplicar."
-msgstr "Reemplace el límite de nueve dígitos con una verificación exacta, que acepta cualquier número que quepa en un `u32` y rechaza los demás. Consejo: comprueba antes de multiplicar."
-
-#: src/ch11-config-reader.md
 msgid "Escreva `u32 parse_or(str text, u32 fallback)`, que devolve o número lido ou, em caso de erro, o valor de `fallback`. O `else` do Capítulo 10 também funciona aqui."
 msgstr "Escribe `u32 parse_or(str text, u32 fallback)`, que devuelve el número leído o, en caso de error, el valor de `fallback`. El `else` del Capítulo 10 también funciona aquí."
 
@@ -5897,13 +5889,29 @@ msgid "passou erros adiante com `try` e os tratou num lugar só, com `is err`;"
 msgstr "pasó errores con `try` y los trató en un solo lugar, con `is err`;"
 
 #: src/ch11-config-reader.md
-msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto;"
-msgstr "vi un trap señalar un caso que el programa había olvidado y lo convirtió en un error previsto;"
-
-#: src/ch11-config-reader.md
 msgid "viu o compilador recusar um erro deixado sem tratamento."
 msgstr "Vi al compilador rechazar un error que no se controló."
 
 #: src/ch11-config-reader.md
 msgid "O Capítulo 12 organiza essas ideias: quando usar um trap e quando devolver um erro, o que acontece num trap, como provocar um de propósito e todas as formas de trabalhar com um `T!E`."
 msgstr "El Capítulo 12 organiza estas ideas: cuándo usar un trap y cuándo devolver un error, qué sucede en un trap, cómo provocar uno a propósito y todas las formas de trabajar con un `T!E`."
+
+#: src/ch11-config-reader.md
+msgid "O conserto é fazer do caso esquecido um caso previsto. No Capítulo 4 você conheceu `wrap` e `sat`, que escolhem o que acontece quando uma conta não cabe. A família tem uma terceira palavra, `checked`. Uma conta dentro de `checked(...)` não gera trap: ela devolve um opcional, que é `none` quando o resultado não cabe."
+msgstr "La solución es convertir el caso olvidado en un caso previsto. En el Capítulo 4 conociste a `wrap` y `sat`, quienes eligen qué sucede cuando un billete no encaja. La familia tiene una tercera palabra, `checked`. Un conteo dentro de `checked(...)` no genera trap: devuelve un opcional, que es `none` cuando el resultado no encaja."
+
+#: src/ch11-config-reader.md
+msgid "Acrescente uma variante ao `enum` e troque a linha da conta:"
+msgstr "Agregue una variante a `enum` y cambie la línea de cuenta:"
+
+#: src/ch11-config-reader.md
+msgid "O `else` com bloco é o do Capítulo 10. Se a conta coube, o resultado vai para `value`. Se não coube, a função devolve o erro `TooBig`."
+msgstr "El bloque `else` con es del Capítulo 10. Si el cálculo encaja, el resultado va a `value`. Si no encaja, la función devuelve el error `TooBig`."
+
+#: src/ch11-config-reader.md
+msgid "Mude o campo `bits` de `Settings` para `u8`. O compilador vai recusar a atribuição em `apply_line`. Qual das conversões do Capítulo 4 é a certa ali, e por quê?"
+msgstr "Cambie el campo `bits` de `Settings` a `u8`. El compilador rechazará la asignación en `apply_line`. ¿Cuál de las conversiones del Capítulo 4 es la correcta y por qué?"
+
+#: src/ch11-config-reader.md
+msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto com `checked`;"
+msgstr "vi un trap señalar un caso que el programa había olvidado, y lo convirtió en un error predicho con `checked`;"

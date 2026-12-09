@@ -85,7 +85,9 @@ Compare as duas falhas. Em `"96oo"`, a função percebeu o problema, devolveu um
 
 Um trap é a rede de proteção para esse segundo tipo. Em C, a conta daria a volta em silêncio e a função devolveria um número errado como se fosse certo. Aqui o programa para no ponto exato do defeito, e a mensagem diz onde consertar.
 
-O conserto é fazer do caso esquecido um caso previsto. Um número de até nove dígitos sempre cabe num `u32`. Acrescente uma variante ao `enum` e uma verificação à função:
+O conserto é fazer do caso esquecido um caso previsto. No Capítulo 4 você conheceu `wrap` e `sat`, que escolhem o que acontece quando uma conta não cabe. A família tem uma terceira palavra, `checked`. Uma conta dentro de `checked(...)` não gera trap: ela devolve um opcional, que é `none` quando o resultado não cabe.
+
+Acrescente uma variante ao `enum` e troque a linha da conta:
 
 ```c
 enum ConfigError {
@@ -95,10 +97,12 @@ enum ConfigError {
 ```
 
 ```c
-    if (text.len > 9) {
-        return ConfigError.TooBig;
-    }
+        value = checked(value * 10 + (ch - '0')) else {
+            return ConfigError.TooBig;
+        }
 ```
+
+O `else` com bloco é o do Capítulo 10. Se a conta coube, o resultado vai para `value`. Se não coube, a função devolve o erro `TooBig`.
 
 ```console
 $ grizzly run config-reader.grz
@@ -183,15 +187,14 @@ u32!ConfigError parse_number(str text) {
     if (text.len == 0) {
         return ConfigError.BadNumber;
     }
-    if (text.len > 9) {
-        return ConfigError.TooBig;
-    }
     u32 value = 0;
     for (ch in text) {
         if (ch < '0' || ch > '9') {
             return ConfigError.BadNumber;
         }
-        value = value * 10 + (ch - '0');
+        value = checked(value * 10 + (ch - '0')) else {
+            return ConfigError.TooBig;
+        }
     }
     return value;
 }
@@ -309,7 +312,7 @@ Um `u32!ConfigError` não é um `u32`, e não pode ser guardado num campo `u32`.
 - Acrescente a chave `stop`, que aceita 1 ou 2. Que partes do programa o compilador obriga você a rever?
 - Faça o programa aceitar espaços em volta do sinal de igual, como em `baud = 9600`.
 - Linhas que começam com `#` costumam ser comentários em arquivos de configuração. Faça `apply_line` ignorá-las. Isso é um erro ou um sucesso?
-- Troque o limite de nove dígitos por uma verificação exata, que aceite qualquer número que caiba num `u32` e recuse os demais. Dica: confira antes de multiplicar.
+- Mude o campo `bits` de `Settings` para `u8`. O compilador vai recusar a atribuição em `apply_line`. Qual das conversões do Capítulo 4 é a certa ali, e por quê?
 - Escreva `u32 parse_or(str text, u32 fallback)`, que devolve o número lido ou, em caso de erro, o valor de `fallback`. O `else` do Capítulo 10 também funciona aqui.
 
 ## O que você fez
@@ -319,7 +322,7 @@ Neste capítulo você:
 - declarou os erros do programa como um `enum`, um deles com dados;
 - escreveu funções que devolvem um valor ou um erro, com `T!E`;
 - passou erros adiante com `try` e os tratou num lugar só, com `is err`;
-- viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto;
+- viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto com `checked`;
 - viu o compilador recusar um erro deixado sem tratamento.
 
 O Capítulo 12 organiza essas ideias: quando usar um trap e quando devolver um erro, o que acontece num trap, como provocar um de propósito e todas as formas de trabalhar com um `T!E`.
