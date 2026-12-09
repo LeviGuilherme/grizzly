@@ -26,6 +26,7 @@
 - [Closures e iteradores](ch22-closures-iteradores.md)
 - [Tarefas que dependem de tarefas](ch23-task-graph.md)
 - [Pools, handles e recursos](ch24-pools.md)
+- [Um produtor e um consumidor](ch25-sensor-pipeline.md)
 
 ---
 
