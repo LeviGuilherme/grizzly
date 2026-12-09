@@ -3,7 +3,7 @@
 **Feature Branch**: `001-nucleo`
 **Created**: 2026-12-08
 **Status**: Draft
-**Input**: Etapa 1 do roteiro (`docs/archive/roteiro.md`), com a linguagem definida pelo livro em `docs/src/`: analisador, tipos primitivos, structs, arrays fixos, funções, módulos e emissão de C com `#line`.
+**Input**: Etapa 1 do roteiro (`specs/roteiro.md`), com a linguagem definida pelo livro em `docs/src/`: analisador, tipos primitivos, structs, arrays fixos, funções, módulos e emissão de C com `#line`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -143,7 +143,8 @@ O autor decidiu o que estava pendente, e a revisão geral do livro trouxe regras
 - D21. As comparações não se encadeiam: `a < b == c` pede parênteses (Capítulo 4 e Apêndice E). É a quarta mistura de D9.
 - D22. A forma do código segue a gramática do Apêndice E, em `docs/grammar/grizzly.lark`, na parte que esta feature cobre.
 - D23. Uma pasta sem `grizzly.toml` é um programa simples, com `main.grz` e os módulos direto nela (Capítulo 14). A pasta `src` pertence aos pacotes, que chegam com o `grizzly.toml`.
-- D24. `checked(conta)` continua na etapa 2, porque devolve um opcional. As rotações `rotl` e `rotr` também.
+- D24. `checked(conta)` fica para a etapa 3, porque devolve um opcional. As rotações `rotl` e `rotr` ficam para a etapa 2.
+- D25. O roteiro foi refeito na ordem do livro, em `specs/roteiro.md`. Os números de etapa deste documento seguem o roteiro novo.
 
 Pontos que o livro não fixa, e que esta feature decide do modo mais conservador:
 
@@ -304,7 +305,7 @@ Pontos que o livro não fixa, e que esta feature decide do modo mais conservador
 
 ### Fora de escopo
 
-Slices, `str` como tipo, `T?`, `T!E`, `enum`, `switch`, `checked`, `rotl` e `rotr` (etapa 2). Dono único, referências `ref` e `const ref`, `Drop` (etapas 3 e 4). `unsafe`, `std.hardware`, `std.pointer` (etapa 5). Moldes, interfaces, pools, pacotes e `grizzly.toml` (etapa 6). Contas na compilação, closures (etapa 7). Tarefas, canais e travas (etapas 8 e 9). Os atributos, os testes com `@test`, os contratos, os tipos com faixa e as ferramentas `fix`, `bench`, `lsp`, `vendor` e `--watch` ainda não têm etapa, e entram quando o roteiro for refeito. Os nomes seguem o livro, e o roteiro original está em `docs/archive/roteiro.md`. Nesta feature todo valor é copiado na atribuição e na passagem de parâmetro.
+Slices, `str` como tipo, referências `ref` e `const ref`, dono único, métodos, `rotl` e `rotr` (etapa 2). `enum`, `switch`, `T?`, `T!E`, `checked`, contratos, tipos com faixa, `@test` (etapa 3). Moldes, interfaces e coleções (etapa 4). Pacotes, `grizzly.toml` e as ferramentas `lsp`, `fix`, `vendor` e `--watch` (etapa 5). Closures, pools e `Drop` (etapa 6). Tarefas, canais e travas (etapa 7). `unsafe`, `std.hardware`, `import c` e contas na compilação (etapa 8). Publicação, `bench` e rede (etapa 9). As etapas estão em `specs/roteiro.md`. Nesta feature todo valor é copiado na atribuição e na passagem de parâmetro.
 
 ## Success Criteria *(mandatory)*
 
