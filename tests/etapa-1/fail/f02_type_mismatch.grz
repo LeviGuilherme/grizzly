@@ -1,5 +1,4 @@
 // expect-error: E0201 @ 3
-i32 main() {
+void main() {
     bool b = 1;
-    return 0;
 }

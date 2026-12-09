@@ -1,0 +1,7 @@
+// expect-error: E0303 @ 6
+import shape;
+
+void main() {
+    shape.Box box = shape.make();
+    i32 n = box.hidden;
+}

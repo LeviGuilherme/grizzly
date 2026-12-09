@@ -5,22 +5,29 @@
 // 1
 // 6
 // 255
-i32 main() {
+// even
+// 6
+import std.io;
+
+void main() {
     i32 a = 2 + 3 * 4;
     i32 b = 17 / 5 - 1;
     i32 c = 17 % 4;
     i32 d = a & 7;
     auto e = 0xFF;
-    print_i64(a);
-    print_i64(b);
-    print_i64(c);
-    print_i64(d);
-    print_i64(e);
+    io.println("{}", a);
+    io.println("{}", b);
+    io.println("{}", c);
+    io.println("{}", d);
+    io.println("{}", e);
 
-    // D1: bit a bit tem precedência maior que comparação.
+    // Bit a bit tem precedência maior que comparação.
     // Em C, a & 1 == 0 seria a & (1 == 0), que é falso.
     if (a & 1 == 0) {
-        return 0;
+        io.println("even");
     }
-    return 1;
+
+    // Com parênteses, as misturas são aceitas.
+    i32 f = (a & 3) | (1 << (c + 1));
+    io.println("{}", f);
 }

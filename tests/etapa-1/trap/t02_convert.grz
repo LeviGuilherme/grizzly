@@ -3,7 +3,6 @@ u32 big() {
     return 300;
 }
 
-i32 main() {
+void main() {
     u8 x = u8(big());
-    return x;
 }

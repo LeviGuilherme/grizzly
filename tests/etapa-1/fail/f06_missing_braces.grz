@@ -1,5 +1,4 @@
 // expect-error: E0003 @ 3
-i32 main() {
-    if (true) return 1;
-    return 0;
+void main() {
+    if (true) return;
 }

@@ -57,7 +57,8 @@ tests/
     └── fail/
 docs/
 ├── book.toml      # configuração do mdBook
-└── src/           # especificação da linguagem, em capítulos
+├── src/           # o livro, que define a linguagem
+└── archive/       # as primeiras notas de desenho, guardadas como histórico
 ```
 
 ## Fases do compilador
@@ -100,7 +101,7 @@ As fases 1, 3 e 4 trabalham em unidades independentes (arquivo, função, módul
 
 - `grz_trap(tipo, arquivo, linha)`: imprime a mensagem e chama `exit(101)`.
 - Funções `static inline` para índice, divisão, conversão e deslocamento checados.
-- `print_i64` e `print_char`.
+- As funções de escrita usadas por `std.io`: inteiro em decimal, `bool` e texto.
 
 ## Nomes no C gerado
 

@@ -1,6 +1,5 @@
 // expect-error: E0301 @ 2
 import nao.existe;
 
-i32 main() {
-    return 0;
+void main() {
 }

@@ -3,7 +3,7 @@
 **Feature Branch**: `001-nucleo`
 **Created**: 2026-12-08
 **Status**: Draft
-**Input**: Etapa 1 do roteiro de `docs/src/`: analisador, tipos primitivos, structs, arrays fixos, funções, módulos e emissão de C com `#line`.
+**Input**: Etapa 1 do roteiro (`docs/archive/roteiro.md`), com a linguagem definida pelo livro em `docs/src/`: analisador, tipos primitivos, structs, arrays fixos, funções, módulos e emissão de C com `#line`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -17,9 +17,10 @@ Quem programa escreve um arquivo Grizzly com funções, variáveis, expressões 
 
 **Acceptance Scenarios**:
 
-1. **Given** um arquivo com `i32 main() { return 42; }`, **When** é compilado e executado, **Then** o processo termina com código 42.
+1. **Given** um arquivo com `void main()` que chama `io.println("{}", 42)`, **When** é compilado e executado, **Then** a saída é `42` e o processo termina com código 0.
 2. **Given** um programa que usa uma função declarada mais abaixo no arquivo, **When** é compilado, **Then** compila sem erro.
 3. **Given** a expressão `a & 1 == 0`, **When** é avaliada, **Then** vale `(a & 1) == 0`.
+4. **Given** a expressão `1 << bit + 1`, **When** é compilada, **Then** `E0004`, porque a mistura pede parênteses.
 
 ---
 
@@ -45,13 +46,14 @@ Quem programa define structs, usa arrays de tamanho fixo e converte entre tipos 
 
 **Why this priority**: sem dados compostos não se escreve programa útil, mas depende da US1.
 
-**Independent Test**: `pass/p05` a `p07`, `trap/t01` e `t02` passam.
+**Independent Test**: `pass/p05` a `p07`, `trap/t01` a `t03` e `fail/f17` passam.
 
 **Acceptance Scenarios**:
 
 1. **Given** uma struct passada a uma função que a modifica, **When** a função retorna, **Then** o original não mudou.
 2. **Given** um índice constante fora dos limites, **When** é compilado, **Then** `E0401`.
 3. **Given** um índice variável fora dos limites, **When** é executado, **Then** trap `bounds` com código de saída 101.
+4. **Given** `Point p = { 1, 2 };`, **When** é compilado, **Then** é erro de sintaxe, porque os campos são sempre dados pelo nome.
 
 ---
 
@@ -61,12 +63,14 @@ Quem programa divide o código em arquivos, importa módulos e controla a visibi
 
 **Why this priority**: necessário para programas reais e base da compilação paralela.
 
-**Independent Test**: `pass/p08_modules/`, `fail/f13_private/` e `fail/f16` passam.
+**Independent Test**: `pass/p08_modules/`, `pass/p10_hyphen_name/`, `fail/f13_private/`, `fail/f16` e `fail/f19_private_field/` passam.
 
 **Acceptance Scenarios**:
 
 1. **Given** `import geom.vec;`, **When** o programa usa `vec.norm2(v)`, **Then** compila e executa.
 2. **Given** uma função sem `pub` em outro módulo, **When** é chamada de fora, **Then** `E0302`.
+3. **Given** um campo sem `pub` de uma struct de outro módulo, **When** é lido de fora, **Then** `E0303`.
+4. **Given** o arquivo `unit-square.grz`, **When** é importado, **Then** o módulo se chama `unit_square`.
 
 ---
 
@@ -88,9 +92,10 @@ Quem programa coloca um ponto de parada numa linha do fonte Grizzly e o depurado
 
 - Importações circulares entre módulos são permitidas.
 - Divisão inteira por zero gera trap `div`.
-- Deslocamento com contagem maior ou igual à largura do tipo não pode gerar comportamento indefinido no C.
+- Deslocamento com contagem maior ou igual à largura do tipo gera trap `shift`.
 - Variável declarada e não usada não pode gerar aviso no compilador C.
 - Função `void` não precisa de `return`.
+- A `main` não recebe argumentos nem devolve valor. Um programa que chega ao fim termina com código 0.
 
 ## Clarifications
 
@@ -107,13 +112,31 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 - D7. `import a.b;` torna o módulo acessível pelo último segmento: `b.nome`.
 - D8. Campos de uma struct `pub` são públicos.
 
+### Session 2026-12-09
+
+O livro em `docs/src/` foi escrito depois desta especificação e passou a definir a linguagem. Onde os dois diferiam, vale o livro. O que mudou nesta feature:
+
+- D1 a D7 estão confirmadas pelo livro (Capítulos 4 e 14).
+- D8 foi substituída: um campo sem `pub` é privado ao módulo da struct, como qualquer outro item (Capítulo 14).
+- D9. Três misturas de operadores pedem parênteses: operadores de bits diferentes entre si, operador de bits com aritmético, e `&&` com `||` (Capítulo 4).
+- D10. O ponto de entrada é `void main()`, sem argumentos e sem valor devolvido (Capítulo 1).
+- D11. A saída é feita pelo módulo `std.io`, com `io.print` e `io.println`, e `{}` ou `{nome}` no texto de formato (Capítulos 1 e 3). As funções `print_i64` e `print_char` deixam de existir.
+- D12. Os campos de uma struct são sempre dados pelo nome. A forma `{ a, b }` só vale para arrays (Capítulo 8).
+- D13. O nome de um arquivo usa hífen entre as palavras, e o nome do módulo usa sublinhado no lugar do hífen (Capítulo 2).
+- D14. As mensagens seguem o formato do livro: `error[E0000]: mensagem`, depois ` --> arquivo:linha:coluna`, o trecho do fonte e as linhas `note:` e `help:` (Capítulo 4).
+- D15. `grizzly run` compila e roda. `grizzly build` deixa o executável ao lado do arquivo (Capítulos 1 e 2).
+- D16. Todo tipo numérico tem `T.min` e `T.max`, e a conversão `T.sat(expr)` (Capítulo 4).
+
+A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...)` e `sat(...)` nos Capítulos 3 e 4, e este documento os mantém na etapa 2. O mesmo vale para `str` como tipo, que aqui aparece só como texto de formato.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 **Linha de comando**
 
-- **FR-001**: `grizzly build <arquivo.grz | diretório> -o <saída>` MUST gerar C, chamar o compilador C e produzir um executável.
+- **FR-001**: `grizzly build <arquivo.grz | diretório>` MUST gerar C, chamar o compilador C e produzir um executável ao lado da entrada. `-o <saída>` escolhe outro lugar.
+- **FR-063**: `grizzly run <entrada>` MUST compilar e executar o programa, sem deixar o executável.
 - **FR-002**: `grizzly emit-c <entrada>` MUST escrever o C gerado na saída padrão.
 - **FR-003**: `grizzly check <entrada>` MUST verificar sem gerar C.
 - **FR-004**: O código de saída MUST ser 0 em sucesso e 1 quando há erro de compilação.
@@ -137,23 +160,25 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 
 **Variáveis e constantes**
 
-- **FR-015**: `T x = expr;` e `auto x = expr;`.
+- **FR-015**: `T x = expr;` e `auto x = expr;`. `auto` só vale para variáveis locais.
 - **FR-016**: Variável local sem inicializador MUST gerar `E0209`.
 - **FR-017**: `const T NOME = expr;` no módulo ou local. Atribuir a `const` MUST gerar `E0208`.
 - **FR-018**: Nome não declarado MUST gerar `E0101`. Nome duplicado no mesmo escopo MUST gerar `E0102`.
-- **FR-019**: `{}` inicializa com zeros. Structs aceitam `{ a, b }` e `{ .campo = valor }`. Arrays aceitam `{ a, b, c }` com exatamente `N` elementos.
+- **FR-019**: `{}` inicializa com zeros. Structs aceitam `{ .campo = valor }`, e um campo não citado recebe zero. Dar campos de struct pela posição MUST gerar `E0002`. Arrays aceitam `{ a, b, c }` com exatamente `N` elementos.
 
 **Expressões**
 
 - **FR-020**: Aritmética `+ - * / %`, comparação `== != < <= > >=`, lógica `&& || !`, bit a bit `& | ^ ~ << >>`.
-- **FR-021**: Precedência do C, com a exceção D1.
+- **FR-021**: Precedência, da maior para a menor: unários `- ! ~`; `* / %`; `+ -`; bit a bit `<< >> & ^ |`; comparações; `&&`; `||`. Operadores do mesmo nível associam à esquerda.
+- **FR-064**: Misturar sem parênteses operadores de bits diferentes entre si, um operador de bits com um aritmético, ou `&&` com `||` MUST gerar `E0004`.
 - **FR-022**: Atribuições compostas `+= -= *= /= %= &= |= ^= <<= >>=`.
 - **FR-023**: Os operandos de um operador binário MUST ter o mesmo tipo depois do alargamento implícito. Caso contrário, `E0201`.
 - **FR-024**: Alargamento implícito só quando todo valor da origem cabe no destino.
 - **FR-025**: Estreitamento implícito MUST gerar `E0202`.
 - **FR-026**: Misturar inteiro com sinal e sem sinal, sem que um caiba no outro, MUST gerar `E0203`.
 - **FR-027**: `T(expr)` converte com checagem. Se o valor não couber, trap `convert`.
-- **FR-028**: `T.wrap(expr)` converte truncando.
+- **FR-028**: `T.wrap(expr)` converte truncando. `T.sat(expr)` converte parando no limite do tipo.
+- **FR-065**: Todo tipo numérico MUST oferecer as constantes `T.min` e `T.max`.
 - **FR-029**: Divisão inteira por zero MUST gerar trap `div`.
 
 **Controle de fluxo**
@@ -170,8 +195,8 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 - **FR-036**: Número ou tipo de argumentos errado MUST gerar `E0205`.
 - **FR-037**: Função não `void` que não retorna em todos os caminhos MUST gerar `E0206`, na linha da declaração.
 - **FR-038**: Parâmetros são variáveis locais mutáveis, cópias dos argumentos.
-- **FR-039**: O programa começa em `i32 main()`. O valor retornado é o código de saída do processo.
-- **FR-040**: Funções embutidas: `print_i64(i64)` escreve o número em decimal e uma quebra de linha; `print_char(u8)` escreve um byte.
+- **FR-039**: O programa começa em `void main()`. Um programa que chega ao fim termina com código 0.
+- **FR-040**: O módulo `std.io` MUST oferecer `io.print(formato, ...)` e `io.println(formato, ...)`. O formato é um literal de texto. Cada `{}` é trocado pelo argumento seguinte, e `{nome}` pelo valor da variável local `nome`. Nesta feature os valores são inteiros, escritos em decimal, e `bool`, escrito como `true` ou `false`. Número de `{}` diferente do número de argumentos MUST gerar `E0205`.
 
 **Structs e arrays**
 
@@ -182,8 +207,8 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 
 **Módulos**
 
-- **FR-045**: Cada arquivo é um módulo. `import a.b;` carrega `a/b.grz`, relativo ao diretório do ponto de entrada.
-- **FR-046**: Só declarações `pub` são visíveis de fora. Acesso a símbolo privado MUST gerar `E0302`.
+- **FR-045**: Cada arquivo é um módulo. `import a.b;` carrega `a/b.grz`, relativo ao diretório do ponto de entrada. O nome do módulo é o nome do arquivo com sublinhado no lugar do hífen: `import unit_square;` carrega `unit-square.grz`.
+- **FR-046**: Só declarações `pub` são visíveis de fora. Acesso a símbolo privado MUST gerar `E0302`. Um campo de struct sem `pub` é privado ao módulo, e o acesso de fora MUST gerar `E0303`.
 - **FR-047**: Módulo não encontrado MUST gerar `E0301`.
 - **FR-048**: Importações circulares MUST ser aceitas.
 
@@ -193,7 +218,7 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 - **FR-050**: Um arquivo `.c` por módulo, mais um cabeçalho interno.
 - **FR-051**: Diretivas `#line` apontam cada instrução para o arquivo e a linha do fonte Grizzly.
 - **FR-052**: Nomes legíveis: função `f` do módulo `geom.vec` vira `geom_vec_f`. Variáveis locais mantêm o nome.
-- **FR-053**: Nenhum comportamento indefinido alcançável por código Grizzly. O emissor MUST seguir o perfil de emissão de `docs/src/`:
+- **FR-053**: Nenhum comportamento indefinido alcançável por código Grizzly. O emissor MUST seguir o perfil de emissão de `docs/archive/verificacao.md`:
   - só tipos inteiros de largura fixa, com conversões explícitas em toda operação;
   - aritmética com sinal feita em tipos sem sinal;
   - divisor zero e o menor valor dividido por -1 checados antes da divisão;
@@ -208,10 +233,10 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 
 **Diagnósticos e traps**
 
-- **FR-054**: Formato `arquivo:linha:coluna: error[E0000]: mensagem`.
+- **FR-054**: Formato do livro: a linha `error[E0000]: mensagem`, a linha ` --> arquivo:linha:coluna`, o trecho do fonte com a marca sob o ponto do erro, e as linhas `note:` e `help:` quando houver. As mensagens são em inglês.
 - **FR-055**: Erros independentes MUST ser reportados numa só execução.
 - **FR-056**: Nenhum programa aceito provoca erro no compilador C.
-- **FR-057**: Um trap escreve `trap: <tipo> at arquivo:linha` na saída de erro e termina com código 101. Tipos: `bounds`, `convert`, `div`.
+- **FR-057**: Um trap escreve `trap: <tipo> at arquivo:linha` na saída de erro e termina com código 101. Tipos: `bounds`, `convert`, `div`, `shift`.
 
 **Estrutura para paralelismo**
 
@@ -225,6 +250,7 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 | E0001 | Caractere ou literal inválido |
 | E0002 | Erro de sintaxe |
 | E0003 | Corpo sem chaves |
+| E0004 | Mistura de operadores que pede parênteses |
 | E0101 | Nome não declarado |
 | E0102 | Nome duplicado |
 | E0103 | Tipo desconhecido |
@@ -239,6 +265,7 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 | E0209 | Variável sem inicializador |
 | E0301 | Módulo não encontrado |
 | E0302 | Símbolo privado |
+| E0303 | Campo privado |
 | E0401 | Índice constante fora dos limites |
 
 ### Key Entities
@@ -250,13 +277,13 @@ Pontos que `docs/src/` não fixava. Decisões a confirmar com o autor:
 
 ### Fora de escopo
 
-Slices, `str`, `T?`, `T!E`, `enum`, `switch`, overflow com trap, `+%` (etapa 2). Moves, `in`, `inout`, `drop` (etapa 3). Views (etapa 4). `unsafe`, ponteiros, MMIO (etapa 5). Generics, interfaces, pools (etapa 6). `comptime`, closures (etapa 7). Threads e corrotinas (etapas 8 e 9). Nesta feature todo valor é copiado na atribuição e na passagem de parâmetro.
+Slices, `str` como tipo, `T?`, `T!E`, `enum`, `switch`, overflow com trap, `wrap`, `sat` e `checked` (etapa 2). Dono único, referências `ref` e `const ref`, `Drop` (etapas 3 e 4). `unsafe`, `std.hardware`, `std.pointer` (etapa 5). Moldes, interfaces, pools, pacotes e `grizzly.toml` (etapa 6). Contas na compilação, closures (etapa 7). Tarefas, canais e travas (etapas 8 e 9). Os nomes seguem o livro, e o roteiro original está em `docs/archive/roteiro.md`. Nesta feature todo valor é copiado na atribuição e na passagem de parâmetro.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Os 28 casos de `tests/etapa-1/` passam com `cargo test`.
+- **SC-001**: Os 32 casos de `tests/etapa-1/` passam com `cargo test`.
 - **SC-006**: Todo caso de `pass/` e de `trap/` roda sem nenhum relato quando o C gerado é compilado com `-fsanitize=address,undefined`.
 - **SC-002**: Todo caso de `pass/` compila com `-std=c11 -Wall -Wextra -Werror`.
 - **SC-003**: Nenhum caso de `fail/` chega a chamar o compilador C.
