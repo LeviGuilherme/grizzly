@@ -584,11 +584,11 @@ msgstr "**`comptime`.** Las funciones comunes evaluadas en la compilación gener
 msgid "**Closures.** `|x| x + 1` captura por empréstimo (e então é uma view) ou por move. Nenhuma closure aloca."
 msgstr "**Closures.** `|x| x + 1` captura por préstamo (y luego es un view) o por movimiento. Ninguno closure asigna."
 
-#: src/ch09-command-parser.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/generics.md
 msgid "'0'"
 msgstr "'0'"
 
-#: src/ch09-command-parser.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/generics.md
 msgid "'9'"
 msgstr "'9'"
 
@@ -1872,7 +1872,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -2552,7 +2552,7 @@ msgstr "**El orden.** Dentro del archivo, las declaraciones pueden venir en cual
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Cualquiera que venga de C esperaría un error aquí, porque `greet` se usa antes de ser declarado. En Grizzly el compilador lee el archivo completo antes de verificar cualquier función y, por lo tanto, no hay prototipos ni declaraciones tempranas. El archivo se organiza en un orden que facilite su lectura, normalmente con `main` al principio."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md
 msgid "Resumo"
 msgstr "Resumen"
 
@@ -2624,7 +2624,7 @@ msgstr "A un paso de la regla"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Crea el archivo `hailstone.grz` en tu carpeta de prácticas y comienza con un solo paso de regla:"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -5054,7 +5054,7 @@ msgstr "El `_` no es una variable. Es un lugar que acepta cualquier valor y lo d
 msgid "A regra não se aplica a funções `void`, que não devolvem nada."
 msgstr "La regla no se aplica a las funciones `void`, que no devuelven nada."
 
-#: src/ch08-structs.md
+#: src/ch08-structs.md src/ch10-enums.md
 msgid "No C gerado"
 msgstr "En el C generado"
 
@@ -5206,11 +5206,11 @@ msgstr "`switch` también funciona con texto. Como es imposible listar todos los
 msgid "Um opcional não pode ser usado como se fosse o valor. Antes é preciso perguntar se há um valor ali, e a pergunta se escreve com `is some`. Troque a `main`:"
 msgstr "No se puede utilizar un opcional como si fuera el valor. Primero debe preguntar si hay un valor allí y la pregunta se escribe con `is some`. Cambie el `main`:"
 
-#: src/ch09-command-parser.md
+#: src/ch09-command-parser.md src/ch10-enums.md
 msgid "\"> \""
 msgstr "\"> \""
 
-#: src/ch09-command-parser.md
+#: src/ch09-command-parser.md src/ch10-enums.md
 msgid "\"não entendi: {}\""
 msgstr "\"não entendi: {}\""
 
@@ -5317,3 +5317,327 @@ msgstr "puso un dato dentro de una variante y lo recuperó de `case`."
 #: src/ch09-command-parser.md
 msgid "O Capítulo 10 explica o que há por trás: como um `enum` é guardado na memória, tudo o que um `case` sabe reconhecer e as outras formas de trabalhar com um opcional."
 msgstr "El Capítulo 10 explica lo que hay detrás de esto: cómo se almacena un `enum` en la memoria, todo lo que un `case` sabe reconocer y las otras formas de trabajar con un opcional."
+
+#: src/SUMMARY.md src/ch10-enums.md
+msgid "Enums, `switch` e opcionais"
+msgstr "Enumeraciones, `switch` y opcionales"
+
+#: src/ch10-enums.md
+msgid "No Capítulo 9 você usou três ferramentas novas: o `enum`, para um valor que é uma coisa ou outra, o `switch`, para decidir o que fazer com ele, e o opcional `T?`, para um valor que pode não existir. Este capítulo explica cada uma, e mostra que as três se apoiam numa ideia só: um dado só fica ao seu alcance no lugar em que ele com certeza existe."
+msgstr "En el Capítulo 9 usaste tres nuevas herramientas: el `enum`, para un valor que es una cosa u otra, el `switch`, para decidir qué hacer con él, y el `T?` opcional, para un valor que puede no existir. Este capítulo explica cada uno de ellos y muestra que los tres se basan en una única idea: un dato sólo está disponible para usted en el lugar donde ciertamente existe."
+
+#: src/ch10-enums.md
+msgid "Enums"
+msgstr "Enumeraciones"
+
+#: src/ch10-enums.md
+msgid "Uma struct junta valores que existem todos ao mesmo tempo. Um `enum` descreve um valor que é exatamente uma entre várias possibilidades."
+msgstr "Una estructura une valores que existen al mismo tiempo. Un `enum` describe un valor que es exactamente una de varias posibilidades."
+
+#: src/ch10-enums.md
+msgid "`Mode` é um tipo, e uma variável desse tipo vale `Mode.Off`, `Mode.Heat` ou `Mode.Cool`. Cada possibilidade se chama **variante**. Como o nome de um tipo, o nome de uma variante começa com maiúscula."
+msgstr "`Mode` es un tipo, y una variable de este tipo vale `Mode.Off`, `Mode.Heat` o `Mode.Cool`. Cada posibilidad se llama **variante**. Al igual que el nombre de un tipo, el nombre de una variante comienza con una letra mayúscula."
+
+#: src/ch10-enums.md
+msgid "\"aquecendo\""
+msgstr "\"aquecendo\""
+
+#: src/ch10-enums.md
+msgid "Um `enum` não é um número. Você não pode somar duas variantes nem guardar um 7 numa variável do tipo `Mode`, e isso é o que garante que um `Mode` é sempre um dos três valores da lista. Em C, um `enum` é um inteiro com apelidos, e nada impede que ele carregue um valor que não está na lista."
+msgstr "Un `enum` no es un número. No se pueden sumar dos variantes ni almacenar un 7 en una variable de tipo `Mode`, y esto es lo que garantiza que un `Mode` sea siempre uno de los tres valores de la lista. En C, un `enum` es un número entero con alias y nada le impide llevar un valor que no está en la lista."
+
+#: src/ch10-enums.md
+msgid "Uma variável de um tipo `enum` precisa de um valor inicial, como todas. As chaves vazias, `{}`, dão a ela a primeira variante da lista."
+msgstr "Una variable de tipo `enum` necesita un valor inicial, como todas las variables. Las llaves vacías, `{}`, le dan la primera variante de la lista."
+
+#: src/ch10-enums.md
+msgid "Quando o número importa"
+msgstr "Cuando el número importa"
+
+#: src/ch10-enums.md
+msgid "Às vezes a variante corresponde a um número do mundo de fora: o valor de um registrador, um código num protocolo. Nesse caso você declara o tipo do número e o valor de cada variante:"
+msgstr "A veces la variante corresponde a un número del mundo exterior: el valor de un registro, un código de un protocolo. En este caso, declaras el tipo de número y el valor de cada variante:"
+
+#: src/ch10-enums.md
+msgid "A conversão para o número é explícita e nunca falha: `u32(Baud.Fast)` é 115200. A conversão no outro sentido pode falhar, porque a maior parte dos números não corresponde a variante nenhuma. Ela devolve um opcional, que você vai ver adiante neste capítulo: `Baud.from(9600)` é um `Baud?`."
+msgstr "La conversión al número es explícita y nunca falla: `u32(Baud.Fast)` es 115200. La conversión en la otra dirección puede fallar, porque la mayoría de los números no corresponden a ninguna variante. Devuelve un opcional, que verá más adelante en este capítulo: `Baud.from(9600)` es un `Baud?`."
+
+#: src/ch10-enums.md
+msgid "Variantes com dados"
+msgstr "Variantes con datos"
+
+#: src/ch10-enums.md
+msgid "Uma variante pode levar dados consigo. Os dados são declarados entre parênteses, com tipo e nome, como os parâmetros de uma função:"
+msgstr "Una variante puede transportar datos consigo. Los datos se declaran entre paréntesis, con tipo y nombre, como los parámetros de una función:"
+
+#: src/ch10-enums.md
+msgid "Um `Event` é um `Tick`, sem nada dentro, ou um `Key` com um código, ou um `Move` com dois deslocamentos. Um valor se escreve com o nome da variante e os dados entre parênteses:"
+msgstr "Un `Event` es un `Tick`, sin nada dentro, o un `Key` con un código, o un `Move` con dos desplazamientos. Se escribe un valor con el nombre de la variante y los datos entre paréntesis:"
+
+#: src/ch10-enums.md
+msgid "Os dados de uma variante só existem quando o valor é aquela variante. Não há como perguntar o `code` de um `Event` qualquer, porque ele pode ser um `Tick` ou um `Move`. Para chegar aos dados você precisa primeiro verificar qual é a variante, e é isso que o `switch` faz."
+msgstr "Los datos de una variante solo existen cuando el valor es esa variante. No hay forma de preguntar el `code` de ningún `Event`, porque puede ser un `Tick` o un `Move`. Para acceder a los datos, primero debe verificar cuál es la variante, y eso es lo que hace `switch`."
+
+#: src/ch10-enums.md
+msgid "Quem conhece C já resolveu esse problema com uma `union` e um campo ao lado dizendo qual parte dela está em uso. A diferença é que em C nada obriga a olhar o campo antes de ler a `union`. Quem conhece Rust reconhece aqui o `enum` de lá, com outra escrita."
+msgstr "Cualquiera que conozca C ya ha resuelto este problema con un `union` y un campo al lado que dice qué parte está en uso. La diferencia es que en C nada te obliga a mirar el campo antes de leer `union`. Cualquiera que conozca Rust reconoce el `enum` aquí, con una ortografía diferente."
+
+#: src/ch10-enums.md
+msgid "Um `enum` é copiado ou movido conforme o que carrega, como uma struct. `Event` só tem dados simples, e é copiado."
+msgstr "Un `enum` se copia o mueve según lo que carga, como una estructura. `Event` solo tiene datos simples y se copia."
+
+#: src/ch10-enums.md
+msgid "`switch`"
+msgstr "`switch`"
+
+#: src/ch10-enums.md
+msgid "O `switch` recebe um valor e executa um único bloco, o do primeiro `case` que corresponde a ele."
+msgstr "El `switch` recibe un valor y ejecuta un único bloque, el del primer `case` que coincida con él."
+
+#: src/ch10-enums.md
+msgid "\"tique\""
+msgstr "\"tique\""
+
+#: src/ch10-enums.md
+msgid "\"tecla {}\""
+msgstr "\"tecla {}\""
+
+#: src/ch10-enums.md
+msgid "\"moveu {} {}\""
+msgstr "\"moveu {} {}\""
+
+#: src/ch10-enums.md
+msgid "Três regras o separam do `switch` do C:"
+msgstr "Tres reglas lo separan de C's `switch`:"
+
+#: src/ch10-enums.md
+msgid "**Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e não existe `break` para sair dele."
+msgstr "**Cada caso es un bloque.** Las claves son obligatorias, como en `if`. Al final del bloque, el programa continúa después de `switch`. Un caso nunca cae en el siguiente y no hay `break` salida."
+
+#: src/ch10-enums.md
+msgid "**Todos os valores precisam ser tratados.** Se faltar uma variante, o programa não compila, como você viu no Capítulo 9 com o erro `E0601`."
+msgstr "**Todos los valores deben ser tratados.** Si falta una variante, el programa no se compila, como vio en el Capítulo 9 con el error `E0601`."
+
+#: src/ch10-enums.md
+msgid "**O `case` entrega os dados.** Em `case Event.Key(code)`, o nome entre parênteses é uma variável nova, que recebe o dado da variante e existe só dentro daquele bloco."
+msgstr "**`case` entrega los datos.** En `case Event.Key(code)`, el nombre entre paréntesis es una nueva variable, que recibe los datos de la variante y existe solo dentro de ese bloque."
+
+#: src/ch10-enums.md
+msgid "Vários valores no mesmo caso"
+msgstr "Múltiples valores en el mismo caso"
+
+#: src/ch10-enums.md
+msgid "Quando dois valores pedem o mesmo tratamento, eles dividem um `case`, separados por vírgula:"
+msgstr "Cuando dos valores solicitan el mismo tratamiento, se dividen por un `case`, separados por una coma:"
+
+#: src/ch10-enums.md
+msgid "\"ligado\""
+msgstr "\"ligado\""
+
+#: src/ch10-enums.md
+msgid "\"desligado\""
+msgstr "\"desligado\""
+
+#: src/ch10-enums.md
+msgid "`default`"
+msgstr "`default`"
+
+#: src/ch10-enums.md
+msgid "O bloco `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos:"
+msgstr "El bloque `default` maneja todo lo que ningún `case` maneja. Es necesario cuando no se pueden enumerar los valores posibles, como ocurre con los números y el texto:"
+
+#: src/ch10-enums.md
+msgid "\"ok\""
+msgstr "\"ok\""
+
+#: src/ch10-enums.md
+msgid "\"não encontrado\""
+msgstr "\"não encontrado\""
+
+#: src/ch10-enums.md
+msgid "\"código {}\""
+msgstr "\"código {}\""
+
+#: src/ch10-enums.md
+msgid "Com um `enum`, evite o `default`. Ele cala o compilador: se uma variante nova entrar na lista, o `default` a engole, e você perde o aviso que apontaria aquele `switch`. Listar as variantes dá um pouco mais de trabalho hoje e poupa uma busca no dia em que a lista crescer."
+msgstr "Con un `enum`, evita el `default`. Cierra el compilador: si una nueva variante ingresa a la lista, `default` la traga y se pierde la advertencia que señalaría ese `switch`. Enumerar las variantes requiere un poco más de trabajo hoy y le ahorra una búsqueda el día que la lista crezca."
+
+#: src/ch10-enums.md
+msgid "Padrões"
+msgstr "Estándares"
+
+#: src/ch10-enums.md
+msgid "O que vem depois de `case` se chama **padrão**. Um padrão descreve um formato de valor, e pode ser mais exigente do que só o nome da variante. No lugar de um nome de variável, você pode escrever um valor fixo:"
+msgstr "Lo que viene después de `case` se llama **patrón**. Un patrón describe un formato de valor y puede ser más exigente que solo el nombre de la variante. En lugar de un nombre de variable, puedes escribir un valor fijo:"
+
+#: src/ch10-enums.md
+msgid "O primeiro caso só corresponde a um `Level` cujo número é zero. O segundo fica com todos os outros `Level`. Os casos são testados na ordem em que foram escritos, e por isso o mais específico vem antes. Na ordem contrária, o caso geral ficaria com tudo:"
+msgstr "El primer caso sólo corresponde a un `Level` cuyo número es cero. El segundo se queda con todos los demás `Level`. Los casos se prueban en el orden en que fueron escritos, por lo que el más específico va primero. En orden inverso, el caso general tendría todo:"
+
+#: src/ch10-enums.md
+msgid "Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já fez com a resposta de uma função:"
+msgstr "Cuando un dato no es interesante, un `_` en lugar del nombre lo ignora, como ya hiciste con la respuesta de una función:"
+
+#: src/ch10-enums.md
+msgid "\"moveu {} na horizontal\""
+msgstr "\"moveu {} na horizontal\""
+
+#: src/ch10-enums.md
+msgid "`is`: um padrão só"
+msgstr "`is`: un solo patrón"
+
+#: src/ch10-enums.md
+msgid "Quando só uma possibilidade interessa, um `switch` inteiro é muito. O operador `is` testa um valor contra um único padrão, e serve em qualquer condição:"
+msgstr "Cuando solo importa una posibilidad, un `switch` entero es mucho. El operador `is` prueba un valor con un único patrón y funciona en cualquier condición:"
+
+#: src/ch10-enums.md
+msgid "Se o valor corresponde, a condição é verdadeira e as variáveis do padrão passam a existir dentro do bloco. Elas já podem ser usadas no restante da própria condição:"
+msgstr "Si el valor coincide, la condición es verdadera y las variables de patrón comienzan a existir dentro del bloque. Ahora se pueden utilizar en el resto de la propia condición:"
+
+#: src/ch10-enums.md
+msgid "\"dígito\""
+msgstr "\"dígito\""
+
+#: src/ch10-enums.md
+msgid "Opcionais"
+msgstr "Opciones"
+
+#: src/ch10-enums.md
+msgid "Em C, a ausência de um valor é representada por um valor combinado: um ponteiro nulo, um −1, um zero. O problema é que o combinado mora na cabeça de quem programa. Nada no tipo diz que aquele ponteiro pode ser nulo, e nada obriga a conferir antes de usar. É a origem de uma das falhas mais comuns em programas C."
+msgstr "En C, la ausencia de un valor se representa mediante un valor combinado: un puntero nulo, un −1, un cero. El problema es que el acuerdo vive en la cabeza del programador. Nada en el tipo dice que ese puntero puede ser nulo y nada requiere que lo verifiques antes de usarlo. Es la fuente de uno de los fallos más comunes en los programas C."
+
+#: src/ch10-enums.md
+msgid "Em Grizzly, a ausência faz parte do tipo. Para qualquer tipo `T`, o tipo `T?` é um **opcional**: ou contém um valor de `T`, ou é `none`."
+msgstr "En Grizzly, la ausencia es parte del tipo. Para cualquier tipo `T`, el tipo `T?` es **opcional**: o contiene un valor de `T` o es `none`."
+
+#: src/ch10-enums.md
+msgid "Um valor comum é aceito onde se espera um opcional, e é por isso que a segunda linha funciona, e que uma função `u8? parse_percent(str text)` pode terminar com `return u8(value);`. O contrário não vale. Um `u8?` não é um `u8`, e não pode ser usado como se fosse:"
+msgstr "Se acepta un valor común donde se espera un opcional, razón por la cual la segunda línea funciona y por qué una función `u8? parse_percent(str text)` puede terminar con `return u8(value);`. Lo contrario no es válido. Un `u8?` no es un `u8`, y no se puede utilizar como si lo fuera:"
+
+#: src/ch10-enums.md
+msgid "\"40\""
+msgstr "\"40\""
+
+#: src/ch10-enums.md
+msgid "E um tipo sem o ponto de interrogação nunca é `none`. Um `str` sempre aponta para um texto, e um `Time` sempre é um horário. Não existe referência nula em Grizzly."
+msgstr "Y un tipo sin el signo de interrogación nunca es `none`. Un `str` siempre apunta a un texto y un `Time` es siempre una hora. No hay ninguna referencia nula en Grizzly."
+
+#: src/ch10-enums.md
+msgid "Há três formas de sair de um opcional para o valor."
+msgstr "Hay tres formas de pasar de opcional a valor."
+
+#: src/ch10-enums.md
+msgid "`is some`"
+msgstr "`is some`"
+
+#: src/ch10-enums.md
+msgid "A primeira você usou no Capítulo 9. O padrão `some nome` corresponde a um opcional que tem valor, e entrega o valor na variável:"
+msgstr "Usaste el primero en el Capítulo 9. El patrón `some nome` corresponde a un opcional que tiene un valor y entrega el valor a la variable:"
+
+#: src/ch10-enums.md
+msgid "\"número inválido\""
+msgstr "\"número inválido\""
+
+#: src/ch10-enums.md
+msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, ela devolve as duas informações de uma vez:"
+msgstr "Funciona bajo cualquier condición, incluida la de un `while`. Esto es lo que le faltaba a la función `pop` del Capítulo 7, que devolvía un `bool` y entregaba el valor a través de un parámetro `ref`. Con un opcional, devuelve ambas informaciones a la vez:"
+
+#: src/ch10-enums.md
+msgid "E o laço que esvazia a fila fica assim:"
+msgstr "Y el bucle que vacía la cola se ve así:"
+
+#: src/ch10-enums.md
+msgid "`else`: um valor para o caso de faltar"
+msgstr "`else`: un valor en caso de faltar"
+
+#: src/ch10-enums.md
+msgid "Muitas vezes existe um valor razoável para usar quando o opcional está vazio. O `else` depois de um opcional fornece esse valor:"
+msgstr "A menudo hay un valor razonable para usar cuando el opcional está vacío. El `else` después de un opcional da este valor:"
+
+#: src/ch10-enums.md
+msgid "Se `parse_percent` devolver um número, ele vai para `level`. Se devolver `none`, `level` recebe 50. Em qualquer dos casos, `level` é um `u8` comum."
+msgstr "Si `parse_percent` devuelve un número, va a `level`. Si devuelve `none`, `level` recibe 50. En cualquier caso, `level` es un `u8` común."
+
+#: src/ch10-enums.md
+msgid "O `else` também aceita um bloco, para quando não há valor razoável e o certo é desistir. O bloco precisa sair dali: com `return`, `break` ou `continue`."
+msgstr "`else` también acepta un bloqueo, para cuando no hay un valor razonable y lo correcto es darse por vencido. El bloque debe salir de ahí: con `return`, `break` o `continue`."
+
+#: src/ch10-enums.md
+msgid "Esta forma mantém o caminho principal do programa encostado na margem, com os casos de falha resolvidos e encerrados logo no começo."
+msgstr "De esta manera se mantiene la ruta principal del programa cerca del margen, con los casos de falla resueltos y cerrados tempranamente."
+
+#: src/ch10-enums.md
+msgid "Um opcional também pode ser examinado num `switch`, com os padrões `some nome` e `none`:"
+msgstr "Un opcional también se puede examinar en un `switch`, con los patrones `some nome` y `none`:"
+
+#: src/ch10-enums.md
+msgid "\"saiu {}\""
+msgstr "\"saiu {}\""
+
+#: src/ch10-enums.md
+msgid "\"fila vazia\""
+msgstr "\"fila vazia\""
+
+#: src/ch10-enums.md
+msgid "Para saber apenas se há valor, sem usá-lo, compare com `none`: `if (level == none)`."
+msgstr "Para saber simplemente si hay valor, sin usarlo, compare con `none`: `if (level == none)`."
+
+#: src/ch10-enums.md
+msgid "Opcionais dentro de outros tipos"
+msgstr "Opciones dentro de otros tipos"
+
+#: src/ch10-enums.md
+msgid "Um opcional é um tipo como os outros, e pode ser campo de uma struct, elemento de um array ou dado de uma variante:"
+msgstr "Un opcional es un tipo como los demás, y puede ser un campo en una estructura, un elemento en un array o datos en una variante:"
+
+#: src/ch10-enums.md
+msgid "Um `Alarm` criado com `{}` tem `snooze` igual a `none`. O valor zero de qualquer opcional é `none`."
+msgstr "Un `Alarm` creado con `{}` tiene `snooze` igual a `none`. El valor cero de cualquier opcional es `none`."
+
+#: src/ch10-enums.md
+msgid "Um `enum` sem dados vira um número pequeno. Um `enum` com dados vira o que um programador de C escreveria à mão: um número que diz qual é a variante, chamado de etiqueta, seguido de uma `union` com espaço para a maior delas."
+msgstr "Un `enum` sin datos se convierte en un número pequeño. Un `enum` con datos se convierte en lo que un programador de C escribiría a mano: un número que dice qué variante es, llamado etiqueta, seguido de un `union` con espacio para la mayor de ellas."
+
+#: src/ch10-enums.md
+msgid "Um `Event` ocupa seis bytes: a etiqueta, um byte de alinhamento e os quatro bytes de um `Move`, que é a maior variante. O `switch` vira um `switch` de C sobre a etiqueta."
+msgstr "Un `Event` ocupa seis bytes: la etiqueta, un byte de alineación y los cuatro bytes de un `Move`, que es la variante más grande. El `switch` se convierte en un `switch` de C en la etiqueta."
+
+#: src/ch10-enums.md
+msgid "Um opcional vira o valor acompanhado de um `bool` que diz se ele existe. Quando o tipo é uma referência, nem isso: o endereço zero, que nenhuma referência válida usa, representa o `none`, e um `str?` ocupa o mesmo espaço que um `str`."
+msgstr "Un opcional se convierte en el valor acompañado de un `bool` que indica si existe. Cuando el tipo es una referencia, ni siquiera eso: la dirección cero, que no utiliza ninguna referencia válida, representa `none`, y un `str?` ocupa el mismo espacio que un `str`."
+
+#: src/ch10-enums.md
+msgid "A diferença para o C escrito à mão não está no resultado, e sim em quem confere. A regra de olhar a etiqueta antes de ler a `union`, e o `bool` antes de ler o valor, deixou de ser um cuidado seu e passou a ser uma verificação do compilador."
+msgstr "La diferencia con la C escrita a mano no está en el resultado, sino en quién la verifica. La regla de mirar la etiqueta antes de leer `union` y `bool` antes de leer el valor ya no es de su incumbencia y se ha convertido en una verificación del compilador."
+
+#: src/ch10-enums.md
+msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número, a menos que você declare o tipo e os valores, como em `enum Baud : u32`."
+msgstr "Un `enum` es un tipo cuyo valor es una de varias variantes. No es un número a menos que declares el tipo y los valores, como en `enum Baud : u32`."
+
+#: src/ch10-enums.md
+msgid "Uma variante pode carregar dados, que só existem quando o valor é aquela variante."
+msgstr "Una variante puede transportar datos, que sólo existen cuando el valor es esa variante."
+
+#: src/ch10-enums.md
+msgid "O `switch` executa um único bloco, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis."
+msgstr "`switch` ejecuta un solo bloque, requiere que se manejen todos los valores y entrega los datos variantes en variables."
+
+#: src/ch10-enums.md
+msgid "Um padrão pode ter nomes, valores fixos e `_`. Os casos são testados em ordem."
+msgstr "Un patrón puede tener nombres, valores fijos y `_`. Los casos se prueban en orden."
+
+#: src/ch10-enums.md
+msgid "`is` testa um valor contra um padrão só, em qualquer condição."
+msgstr "`is` prueba un valor con un solo patrón, en cualquier condición."
+
+#: src/ch10-enums.md
+msgid "`T?` é um valor de `T` ou `none`. Um tipo sem `?` nunca é `none`."
+msgstr "`T?` es un valor de `T` o `none`. Un tipo sin `?` nunca es `none`."
+
+#: src/ch10-enums.md
+msgid "Chega-se ao valor de um opcional com `is some`, com `else` ou com `switch`."
+msgstr "El valor de un opcional se alcanza con `is some`, con `else` o con `switch`."
+
+#: src/ch10-enums.md
+msgid "Um opcional diz que algo pode faltar, mas não diz por quê. Quando `parse_percent` devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No Capítulo 11 você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa."
+msgstr "Una opción opcional dice que podría faltar algo, pero no dice por qué. Cuando `parse_percent` devuelve `none`, el programa no sabe si el texto estaba vacío, tenía una letra o excedió 100. En el Capítulo 11 escribirás un lector de configuración, `config-reader`, donde importa el motivo del fallo."
