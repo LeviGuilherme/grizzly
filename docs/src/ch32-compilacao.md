@@ -300,6 +300,8 @@ Com `T.kind` num `switch`, uma função trata números de um jeito, textos de ou
     try json.write(&out, reading);
 ```
 
+O caminho de volta é `json.read(&reading, text)`, que preenche a struct a partir do texto e devolve um erro se faltar um campo ou se um valor não couber no tipo. Para um JSON cujo formato não é conhecido na compilação, existe o `json.Document`, do Capítulo 24.
+
 Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a função faz com ele, o erro aparece na compilação, e diz qual campo:
 
 **Não compila**

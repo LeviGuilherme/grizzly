@@ -3352,7 +3352,7 @@ msgstr "\"off\""
 msgid "\"toggle\""
 msgstr "\"toggle\""
 
-#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch26-concorrencia.md
 msgid "\"status\""
 msgstr "\"status\""
 
@@ -16698,10 +16698,6 @@ msgstr "A struct with a pool is not copied, only moved, like those with `Drop`. 
 msgid "`pool Nome : Tipo[] in mem.heap;` declara um pool que cresce. Os handles continuam valendo quando ele cresce."
 msgstr "`pool Nome : Tipo[] in mem.heap;` declares a pool that grows. The handles remain valid when he grows up."
 
-#: src/ch24-pools.md
-msgid "Um pool declarado dentro de uma struct existe uma vez por valor. O handle de outro valor é um trap `handle`."
-msgstr "A pool declared within a struct exists once per value. The handle of another value is a trap `handle`."
-
 #: src/ch26-concorrencia.md
 msgid "Rede"
 msgstr "Network"
@@ -16765,10 +16761,6 @@ msgstr "There is no second way to write functions for this. In other languages, 
 #: src/ch26-concorrencia.md
 msgid "A `net.Stream` tem `Drop`, e a conexão se fecha quando a tarefa termina, por qualquer caminho. Uma leitura vazia quer dizer que o outro lado fechou."
 msgstr "A `net.Stream` has `Drop`, and the connection closes when the task ends, by any path. An empty reading means the other side has closed."
-
-#: src/ch26-concorrencia.md
-msgid "`std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial."
-msgstr "`std.net`, `std.tls`, `std.http` and `std.crypto` bring the network over the same model, without special type functions."
 
 #: src/ch30-baixo-nivel.md
 msgid "Contas em vetores"
@@ -19141,3 +19133,311 @@ msgstr "Grizzly generates C11, and depends on a compiler that accepts it"
 #: src/ch29-uart-driver.md
 msgid "O nome em `target` indica um **pacote de alvo**, que o comando `grizzly` baixa como qualquer dependência. É ele que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o ESP32-S3. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador."
 msgstr "The name in `target` indicates a **target package**, which the `grizzly` command downloads like any dependency. He is the one who knows the chip: the starting code, the interrupt table, the task switching and the way to load the program or emulate it. The language and standard library don't know anything about the ESP32-S3. What you will use in this chapter is the same for an ESP32, a RISC-V chip or the driver for a network card on a computer."
+
+#: src/ch24-pools.md
+msgid "Um exemplo pronto: JSON de formato livre"
+msgstr "A ready-made example: free-form JSON"
+
+#: src/ch24-pools.md
+msgid "O Capítulo 32 mostra como `std.json` lê e escreve uma struct cujos campos você conhece. Há casos em que o formato só se conhece com o programa rodando: a configuração de um plugin, a resposta de um serviço, os argumentos que um modelo de linguagem escolheu para uma ferramenta. Para esses, o módulo entrega o texto como uma árvore, e a árvore é um `json.Document`, uma struct com um pool por dentro:"
+msgstr "Chapter 32 shows how `std.json` reads and writes a struct whose fields you know. There are cases in which the format is only known when the program is running: the configuration of a plugin, the response of a service, the arguments that a language model chose for a tool. For these, the module delivers the text as a tree, and the tree is a `json.Document`, a struct with a pool inside:"
+
+#: src/ch24-pools.md
+msgid "\"tool\""
+msgstr "\"tool\""
+
+#: src/ch24-pools.md
+msgid "\"ferramenta: {name}\""
+msgstr "\"ferramenta: {name}\""
+
+#: src/ch24-pools.md
+msgid "\"args\""
+msgstr "\"args\""
+
+#: src/ch24-pools.md
+msgid "\"argumento: {key}\""
+msgstr "\"argumento: {key}\""
+
+#: src/ch24-pools.md
+msgid "Com o texto `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, a função escreve:"
+msgstr "With the text `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, the function writes:"
+
+#: src/ch24-pools.md
+msgid "O que devolve"
+msgstr "What gives back"
+
+#: src/ch24-pools.md
+msgid "`json.parse(text, alloc)`"
+msgstr "`json.parse(text, alloc)`"
+
+#: src/ch24-pools.md
+msgid "O documento, ou um `json.Error` com a linha e a coluna do defeito"
+msgstr "The document, or a `json.Error` with the defect row and column"
+
+#: src/ch24-pools.md
+msgid "`doc.root()`"
+msgstr "`doc.root()`"
+
+#: src/ch24-pools.md
+msgid "O handle do valor de fora"
+msgstr "The handle of the outside value"
+
+#: src/ch24-pools.md
+msgid "`doc.kind(id)`"
+msgstr "`doc.kind(id)`"
+
+#: src/ch24-pools.md
+msgid "O que há ali: `Null`, `Bool`, `Number`, `Text`, `List` ou `Object`"
+msgstr "What's there: `Null`, `Bool`, `Number`, `Text`, `List` or `Object`"
+
+#: src/ch24-pools.md
+msgid "`doc.get(id, key)` e `doc.at(id, i)`"
+msgstr "`doc.get(id, key)` and `doc.at(id, i)`"
+
+#: src/ch24-pools.md
+msgid "O handle de um campo ou de uma posição, ou `none`"
+msgstr "The handle of a field or a position, or `none`"
+
+#: src/ch24-pools.md
+msgid "`doc.keys(id)` e `doc.items(id)`"
+msgstr "`doc.keys(id)` and `doc.items(id)`"
+
+#: src/ch24-pools.md
+msgid "Iteradores sobre os nomes de um objeto e os valores de uma lista"
+msgstr "Iterators over the names of an object and the values ​​of a list"
+
+#: src/ch24-pools.md
+msgid "`doc.text(id)`, `doc.number(id)`, `doc.bool(id)`"
+msgstr "`doc.text(id)`, `doc.number(id)`, `doc.bool(id)`"
+
+#: src/ch24-pools.md
+msgid "O valor, ou `none` se ali há outra coisa"
+msgstr "The value, or `none` if there is something else there"
+
+#: src/ch24-pools.md
+msgid "`json.write(&out, doc, id)`"
+msgstr "`json.write(&out, doc, id)`"
+
+#: src/ch24-pools.md
+msgid "O texto de volta"
+msgstr "The text back"
+
+#: src/ch24-pools.md
+msgid "Um `json.Id` é um handle, com tudo o que este capítulo disse sobre handles. Os nós são liberados juntos quando o documento sai de escopo, e nenhum fica para trás."
+msgstr "A `json.Id` is a handle, with everything this chapter has said about handles. Nodes are released together when the document goes out of scope, and none are left behind."
+
+#: src/ch24-pools.md
+msgid "Texto que vem de fora pode ser hostil, e o módulo foi desenhado para isso. A memória do documento vem do alocador que você passou: com uma arena de tamanho fixo, um texto enorme termina em `json.Error.Full`, e não num programa sem memória. E os valores aninhados têm um limite de profundidade, de 64 níveis se você não disser outro, para que mil colchetes abertos sejam um erro, e não um estouro de pilha."
+msgstr "Text coming from outside can be hostile, and the module was designed for that. The document's memory comes from the allocator you passed: with a fixed-size arena, a huge text ends in `json.Error.Full`, not in a memoryless program. And nested values ​​have a depth limit, of 64 levels if you don't say otherwise, so that a thousand open brackets is an error, not a stack overflow."
+
+#: src/ch24-pools.md
+msgid "Um pool declarado dentro de uma struct existe uma vez por valor. O handle de outro valor é um trap `handle`. O `json.Document`, que guarda um JSON de formato livre, é uma struct assim."
+msgstr "A pool declared within a struct exists once per value. The handle of another value is a trap `handle`. `json.Document`, which stores free-form JSON, is such a struct."
+
+#: src/ch26-concorrencia.md
+msgid "`std.process`"
+msgstr "`std.process`"
+
+#: src/ch26-concorrencia.md
+msgid "Outros programas: iniciar, conversar, encerrar"
+msgstr "Other programs: start, chat, end"
+
+#: src/ch26-concorrencia.md
+msgid "Um pedido HTTP, lido aos poucos"
+msgstr "An HTTP request, read piecemeal"
+
+#: src/ch26-concorrencia.md
+msgid "Muitos serviços respondem aos poucos: a resposta começa a chegar antes de estar pronta, e pode levar minutos. O cliente de `std.http` entrega o corpo do mesmo jeito que uma conexão entrega bytes, em pedaços, com `read`:"
+msgstr "Many services respond slowly: the response starts arriving before it is ready, and can take minutes. The client of `std.http` delivers the body the same way a connection delivers bytes, in chunks, with `read`:"
+
+#: src/ch26-concorrencia.md
+msgid "O programa escreve cada pedaço assim que ele chega. A memória usada é a do `buffer`, seja a resposta de mil bytes ou de um milhão. `io.write` escreve bytes como vieram. Ela existe porque um pedaço não é um `str`: ele pode terminar no meio de uma letra acentuada, que só se completa no pedaço seguinte."
+msgstr "The program writes each chunk as it arrives. The memory used is that of `buffer`, whether the response is a thousand bytes or a million. `io.write` writes bytes as they came. It exists because a piece is not a `str`: it can end in the middle of an accented letter, which is only completed in the next piece."
+
+#: src/ch26-concorrencia.md
+msgid "`client.get(url)` e `client.post(url, body)`"
+msgstr "`client.get(url)` and `client.post(url, body)`"
+
+#: src/ch26-concorrencia.md
+msgid "Enviam o pedido e devolvem a resposta assim que o cabeçalho chega"
+msgstr "Send the request and return the response as soon as the header arrives"
+
+#: src/ch26-concorrencia.md
+msgid "`client.send(request)`"
+msgstr "`client.send(request)`"
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo, com método, cabeçalhos e corpo escolhidos por você"
+msgstr "The same, with method, headers and body chosen by you"
+
+#: src/ch26-concorrencia.md
+msgid "`client.limit`"
+msgstr "`client.limit`"
+
+#: src/ch26-concorrencia.md
+msgid "O tempo máximo de um pedido inteiro. Passado ele, a leitura devolve `http.Error.Timeout`"
+msgstr "The maximum time for an entire order. Once passed, reading returns `http.Error.Timeout`"
+
+#: src/ch26-concorrencia.md
+msgid "`response.status` e `response.header(name)`"
+msgstr "`response.status` and `response.header(name)`"
+
+#: src/ch26-concorrencia.md
+msgid "O código da resposta, e um cabeçalho"
+msgstr "The response code, and a header"
+
+#: src/ch26-concorrencia.md
+msgid "`response.read(&buffer)`"
+msgstr "`response.read(&buffer)`"
+
+#: src/ch26-concorrencia.md
+msgid "O próximo pedaço do corpo. Um pedaço vazio é o fim"
+msgstr "The next piece of the body. An empty piece is the end"
+
+#: src/ch26-concorrencia.md
+msgid "`response.lines(&buffer)`"
+msgstr "`response.lines(&buffer)`"
+
+#: src/ch26-concorrencia.md
+msgid "Um iterador sobre as linhas do corpo, para respostas em que cada linha é um evento"
+msgstr "An iterator over the body lines, for responses where each line is an event"
+
+#: src/ch26-concorrencia.md
+msgid "`response.text(alloc)`"
+msgstr "`response.text(alloc)`"
+
+#: src/ch26-concorrencia.md
+msgid "O corpo inteiro num `Text`, quando ele é pequeno"
+msgstr "The entire body is a `Text`, when it is small"
+
+#: src/ch26-concorrencia.md
+msgid "Um endereço que começa com `https` usa `std.tls` por baixo, sem que você peça. A `Response` tem `Drop`, e a conexão se fecha, ou volta para o cliente reaproveitar, quando ela sai de escopo."
+msgstr "An address that starts with `https` uses `std.tls` underneath, without you asking. `Response` has `Drop`, and the connection closes, or goes back to the client for reuse, when it goes out of scope."
+
+#: src/ch26-concorrencia.md
+msgid "Todo pedido tem limite de tempo. Um cliente sem limite é um programa que um dia para à espera de um servidor que não vai responder, e por isso `client.limit` nasce com 30 segundos, e não com \"para sempre\"."
+msgstr "Every order has a time limit. An unlimited client is a program that one day stops waiting for a server that will not respond, and that is why `client.limit` is born with 30 seconds, and not with \"forever\"."
+
+#: src/ch26-concorrencia.md
+msgid "Outros programas"
+msgstr "Other programs"
+
+#: src/ch26-concorrencia.md
+msgid "Um programa que coordena outros, como uma ferramenta de compilação, um servidor de integração contínua ou o programa que conduz um agente de IA e roda os comandos que ele pede, precisa iniciar processos, conversar com eles e encerrá-los. Isso é `std.process`:"
+msgstr "A program that coordinates others, such as a build tool, a continuous integration server, or the program that drives an AI agent and runs the commands it asks for, needs to start processes, talk to them, and shut them down. This is `std.process`:"
+
+#: src/ch26-concorrencia.md
+msgid "\"git\""
+msgstr "\"git\""
+
+#: src/ch26-concorrencia.md
+msgid "\"--short\""
+msgstr "\"--short\""
+
+#: src/ch26-concorrencia.md
+msgid "\"terminou com código {}\""
+msgstr "\"terminou com código {}\""
+
+#: src/ch26-concorrencia.md
+msgid "`process.start(args)`"
+msgstr "`process.start(args)`"
+
+#: src/ch26-concorrencia.md
+msgid "Inicia o programa e devolve um `Child`"
+msgstr "Starts the program and returns a `Child`"
+
+#: src/ch26-concorrencia.md
+msgid "`process.start_in(args, options)`"
+msgstr "`process.start_in(args, options)`"
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo, escolhendo a pasta, as variáveis de ambiente e a memória máxima"
+msgstr "The same, choosing the folder, environment variables and maximum memory"
+
+#: src/ch26-concorrencia.md
+msgid "`child.input`"
+msgstr "`child.input`"
+
+#: src/ch26-concorrencia.md
+msgid "O que o processo lê. Tem `write` e `close`"
+msgstr "What the process reads. It has `write` and `close`"
+
+#: src/ch26-concorrencia.md
+msgid "`child.output` e `child.errors`"
+msgstr "`child.output` and `child.errors`"
+
+#: src/ch26-concorrencia.md
+msgid "O que o processo escreve. Têm `read`, como uma conexão"
+msgstr "What the process writes. Have `read`, as a connection"
+
+#: src/ch26-concorrencia.md
+msgid "`child.wait(limit)`"
+msgstr "`child.wait(limit)`"
+
+#: src/ch26-concorrencia.md
+msgid "Espera o fim e devolve o código de saída. Passado o limite, devolve `process.Error.Timeout`, e o processo continua"
+msgstr "Waits for the end and returns the exit code. Once the limit is passed, it returns `process.Error.Timeout`, and the process continues"
+
+#: src/ch26-concorrencia.md
+msgid "`child.kill()`"
+msgstr "`child.kill()`"
+
+#: src/ch26-concorrencia.md
+msgid "Encerra o processo, e os que ele tiver iniciado"
+msgstr "Closes the process, and those it has started"
+
+#: src/ch26-concorrencia.md
+msgid "`process.run(args, alloc, limit)`"
+msgstr "`process.run(args, alloc, limit)`"
+
+#: src/ch26-concorrencia.md
+msgid "O caso simples: roda até o fim e devolve o código e a saída inteira"
+msgstr "The simple case: runs until the end and returns the entire code and output"
+
+#: src/ch26-concorrencia.md
+msgid "Três escolhas deste módulo vêm de defeitos conhecidos."
+msgstr "Three picks from this module come from known defects."
+
+#: src/ch26-concorrencia.md
+msgid "**O comando é uma lista, e nunca um texto.** `{ \"git\", \"status\", \"--short\" }` são três argumentos, entregues ao programa como estão. Não há um interpretador de comandos no meio, e um nome de arquivo com espaço, aspas ou ponto e vírgula não vira um segundo comando. Quando o que roda vem de fora, de um usuário ou de um modelo de linguagem, essa é a diferença entre um argumento estranho e um comando injetado."
+msgstr "**The command is a list, never text.** `{ \"git\", \"status\", \"--short\" }` are three arguments, given to the program as is. There is no command interpreter in between, and a file name with a space, quotation mark or semicolon does not become a second command. When what runs comes from outside, from a user or a language model, this is the difference between a foreign argument and an injected command."
+
+#: src/ch26-concorrencia.md
+msgid "**Nenhum processo fica para trás.** `Child` tem `Drop`. Se o valor sai de escopo sem um `wait`, por um `try` que devolveu um erro ou por uma tarefa que foi parada, o processo é encerrado e aguardado. Um programa que fica dias no ar não acumula processos esquecidos."
+msgstr "**No process is left behind.** `Child` has `Drop`. If the value goes out of scope without a `wait`, by a `try` that returned an error, or by a task that was stopped, the process is terminated and waited. A program that stays on air for days does not accumulate forgotten processes."
+
+#: src/ch26-concorrencia.md
+msgid "**Esperar tem limite.** `wait` e `run` pedem o tempo máximo. Um processo que travou vira um erro que o programa trata."
+msgstr "**Waiting has a limit.** `wait` and `run` ask for the maximum time. A process that has crashed becomes an error that the program handles."
+
+#: src/ch26-concorrencia.md
+msgid "A leitura da saída e a espera são funções comuns, que cedem a thread enquanto aguardam. Para rodar dez ferramentas ao mesmo tempo, cada uma vai numa tarefa de um grupo, com o `Child` como dono, e os resultados voltam por um canal. Parar o grupo encerra as dez."
+msgstr "Reading output and waiting are common functions, which yield to thread while waiting. To run ten tools at the same time, each one goes to a task in a group, with `Child` as the owner, and the results return through a channel. Stopping the group closes at ten."
+
+#: src/ch26-concorrencia.md
+msgid "Como `std.io` e `std.fs`, o módulo só existe em alvos com sistema operacional."
+msgstr "Like `std.io` and `std.fs`, the module only exists on targets with an operating system."
+
+#: src/ch26-concorrencia.md
+msgid "`std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial. Um corpo HTTP é lido em pedaços, e todo pedido tem limite de tempo."
+msgstr "`std.net`, `std.tls`, `std.http` and `std.crypto` bring the network over the same model, without special type functions. An HTTP body is read in chunks, and every request is timed."
+
+#: src/ch26-concorrencia.md
+msgid "`std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`."
+msgstr "`std.process` runs other programs. The command is a list of arguments, the wait has a limit, and a forgotten process is terminated by `Drop`."
+
+#: src/ch32-compilacao.md
+msgid "O caminho de volta é `json.read(&reading, text)`, que preenche a struct a partir do texto e devolve um erro se faltar um campo ou se um valor não couber no tipo. Para um JSON cujo formato não é conhecido na compilação, existe o `json.Document`, do Capítulo 24."
+msgstr "The way back is `json.read(&reading, text)`, which fills the struct from text and returns an error if a field is missing or if a value doesn't fit in the type. For a JSON whose format is not known at compilation, there is `json.Document`, from Chapter 24."
+
+#: src/ch35-encerramento.md
+msgid "Um programa que coordena ferramentas e serviços de rede, como o que conduz um agente de IA"
+msgstr "A program that coordinates network tools and services, such as that which drives an AI agent"
+
+#: src/ch35-encerramento.md
+msgid "Tarefas com limite de tempo e cancelamento, processos que não ficam para trás, respostas lidas aos poucos e memória com teto por pedido"
+msgstr "Tasks with time limits and cancellation, processes that do not fall behind, responses read gradually and memory with a ceiling per request"
+
+#: src/ch35-encerramento.md
+msgid "24 e 26"
+msgstr "24 and 26"

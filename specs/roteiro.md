@@ -28,7 +28,7 @@ Quando a diferença mostra um defeito do livro, corrige-se o livro. Quando mostr
 | 6. Closures e pools | 21 a 24 | Tipos `fn`, closures, `Closure<F, N>`, iteradores, pools de módulo, que crescem e de struct, handles, `Drop`, `Linear` | `hex-dump`, `task-graph` |
 | 7. Tarefas | 25 a 28 | Grupos, `spawn` e `start`, canais, `select`, `Atomic`, `Mutex`, ordem das travas, análise de pilha, trap `deadlock`, grupos supervisionados, `--schedules` | `sensor-pipeline`, `counter-server` |
 | 8. Hardware e C | 29 a 32 | Alvos ESP32-S3 e Arduino Uno, `unsafe`, `std.hardware`, atributos de formato, `import c` e o arquivo `.bind.toml`, `@export`, vários alvos, funções que rodam na compilação, reflexão de tipos, `[options]`, `forbid`, `check --traps` | `uart-driver`, `heartbeat` |
-| 9. Biblioteca e publicação | 33 e 34 | `grizzly publish`, `@deprecated`, `grizzly bench`, `std.net`, `std.tls`, `std.http`, `std.crypto`, `std.vector`, `std.json` | Uma biblioteca publicada, e um servidor de rede |
+| 9. Biblioteca e publicação | 33 e 34 | `grizzly publish`, `@deprecated`, `grizzly bench`, `std.net`, `std.tls`, `std.http`, `std.process`, `std.crypto`, `std.vector`, `std.json` | Uma biblioteca publicada, e um servidor de rede |
 
 Os capítulos 13 e 14 aparecem em duas etapas. Os módulos de um programa simples, com `import` e `pub`, são da etapa 1. Os pacotes, com arquivo de projeto e dependências, são da etapa 5.
 

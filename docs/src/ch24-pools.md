@@ -80,6 +80,54 @@ A garantia dos handles muda de natureza, e convém saber como. Dois documentos t
 
 Uma struct com um pool não é copiada, só movida, como as que têm `Drop`. Comece pelo pool de módulo, que é mais simples e pega mais na compilação, e passe para o de struct quando precisar de vários.
 
+### Um exemplo pronto: JSON de formato livre
+
+O Capítulo 32 mostra como `std.json` lê e escreve uma struct cujos campos você conhece. Há casos em que o formato só se conhece com o programa rodando: a configuração de um plugin, a resposta de um serviço, os argumentos que um modelo de linguagem escolheu para uma ferramenta. Para esses, o módulo entrega o texto como uma árvore, e a árvore é um `json.Document`, uma struct com um pool por dentro:
+
+```c
+import std.io;
+import std.json;
+import std.mem;
+
+void!json.Error describe(str text) {
+    json.Document doc = try json.parse(text, mem.heap);
+    json.Id root = doc.root();
+
+    if (doc.get(root, "tool") is some tool) {
+        if (doc.text(tool) is some name) {
+            io.println("ferramenta: {name}");
+        }
+    }
+    if (doc.get(root, "args") is some args) {
+        for (key in doc.keys(args)) {
+            io.println("argumento: {key}");
+        }
+    }
+}
+```
+
+Com o texto `{"tool": "search", "args": {"query": "urso", "limit": 5}}`, a função escreve:
+
+```console
+ferramenta: search
+argumento: query
+argumento: limit
+```
+
+| Operação | O que devolve |
+| --- | --- |
+| `json.parse(text, alloc)` | O documento, ou um `json.Error` com a linha e a coluna do defeito |
+| `doc.root()` | O handle do valor de fora |
+| `doc.kind(id)` | O que há ali: `Null`, `Bool`, `Number`, `Text`, `List` ou `Object` |
+| `doc.get(id, key)` e `doc.at(id, i)` | O handle de um campo ou de uma posição, ou `none` |
+| `doc.keys(id)` e `doc.items(id)` | Iteradores sobre os nomes de um objeto e os valores de uma lista |
+| `doc.text(id)`, `doc.number(id)`, `doc.bool(id)` | O valor, ou `none` se ali há outra coisa |
+| `json.write(&out, doc, id)` | O texto de volta |
+
+Um `json.Id` é um handle, com tudo o que este capítulo disse sobre handles. Os nós são liberados juntos quando o documento sai de escopo, e nenhum fica para trás.
+
+Texto que vem de fora pode ser hostil, e o módulo foi desenhado para isso. A memória do documento vem do alocador que você passou: com uma arena de tamanho fixo, um texto enorme termina em `json.Error.Full`, e não num programa sem memória. E os valores aninhados têm um limite de profundidade, de 64 níveis se você não disser outro, para que mil colchetes abertos sejam um erro, e não um estouro de pilha.
+
 ## Handles
 
 Um handle é um valor pequeno, de oito bytes, que se copia como um número. Por dentro ele tem duas partes:
@@ -418,7 +466,7 @@ Os números de ocupação começam em 1, e é por isso que um handle zerado nunc
 
 - `pool Nome : Tipo[N];` declara um pool, que existe uma vez no programa, com capacidade fixa e memória reservada na compilação.
 - `pool Nome : Tipo[] in mem.heap;` declara um pool que cresce. Os handles continuam valendo quando ele cresce.
-- Um pool declarado dentro de uma struct existe uma vez por valor. O handle de outro valor é um trap `handle`.
+- Um pool declarado dentro de uma struct existe uma vez por valor. O handle de outro valor é um trap `handle`. O `json.Document`, que guarda um JSON de formato livre, é uma struct assim.
 - O handle `Nome.Id` pertence ao pool. Ele não aceita contas, não tem valor zerado e não serve em outro pool.
 - Um handle tem a casa e o número da ocupação. Um handle vencido é o trap `handle`, e `has` confere antes.
 - A conferência é uma comparação, dispensada quando o pool nunca perde valores ou quando o handle vem do iterador.

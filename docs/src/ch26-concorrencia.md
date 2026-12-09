@@ -152,6 +152,7 @@ As tarefas foram desenhadas para programas que esperam por muitas coisas ao mesm
 | `std.net` | Conexões TCP e pacotes UDP, endereços e nomes |
 | `std.tls` | Conexões cifradas |
 | `std.http` | Cliente e servidor HTTP |
+| `std.process` | Outros programas: iniciar, conversar, encerrar |
 | `std.crypto` | Resumos, assinaturas e números aleatórios seguros |
 
 Um servidor que devolve o que recebe cabe em poucas linhas:
@@ -194,6 +195,99 @@ Cada conexão é uma tarefa, dona da sua `net.Stream`. O código de cada uma é 
 Não há uma segunda forma de escrever funções para isso. Em outras linguagens, o código que espera pela rede precisa ser marcado, com `async`, e só pode ser chamado por código também marcado. Aqui `read` é uma função comum, e a mesma função serve dentro e fora de uma tarefa.
 
 A `net.Stream` tem `Drop`, e a conexão se fecha quando a tarefa termina, por qualquer caminho. Uma leitura vazia quer dizer que o outro lado fechou.
+
+### Um pedido HTTP, lido aos poucos
+
+Muitos serviços respondem aos poucos: a resposta começa a chegar antes de estar pronta, e pode levar minutos. O cliente de `std.http` entrega o corpo do mesmo jeito que uma conexão entrega bytes, em pedaços, com `read`:
+
+```c
+import std.http;
+import std.io;
+import std.time;
+
+void!http.Error ask(str url, str question) {
+    http.Client client = http.client();
+    client.limit = time.s(60);
+
+    http.Response response = try client.post(url, question);
+    if (response.status != 200) {
+        return http.Error.Status;
+    }
+
+    u8[4096] buffer = {};
+    while (true) {
+        const u8[] chunk = try response.read(&buffer);
+        if (chunk.len() == 0) {
+            break;
+        }
+        io.write(chunk);
+    }
+}
+```
+
+O programa escreve cada pedaço assim que ele chega. A memória usada é a do `buffer`, seja a resposta de mil bytes ou de um milhão. `io.write` escreve bytes como vieram. Ela existe porque um pedaço não é um `str`: ele pode terminar no meio de uma letra acentuada, que só se completa no pedaço seguinte.
+
+| Operação | O que faz |
+| --- | --- |
+| `client.get(url)` e `client.post(url, body)` | Enviam o pedido e devolvem a resposta assim que o cabeçalho chega |
+| `client.send(request)` | O mesmo, com método, cabeçalhos e corpo escolhidos por você |
+| `client.limit` | O tempo máximo de um pedido inteiro. Passado ele, a leitura devolve `http.Error.Timeout` |
+| `response.status` e `response.header(name)` | O código da resposta, e um cabeçalho |
+| `response.read(&buffer)` | O próximo pedaço do corpo. Um pedaço vazio é o fim |
+| `response.lines(&buffer)` | Um iterador sobre as linhas do corpo, para respostas em que cada linha é um evento |
+| `response.text(alloc)` | O corpo inteiro num `Text`, quando ele é pequeno |
+
+Um endereço que começa com `https` usa `std.tls` por baixo, sem que você peça. A `Response` tem `Drop`, e a conexão se fecha, ou volta para o cliente reaproveitar, quando ela sai de escopo.
+
+Todo pedido tem limite de tempo. Um cliente sem limite é um programa que um dia para à espera de um servidor que não vai responder, e por isso `client.limit` nasce com 30 segundos, e não com "para sempre".
+
+### Outros programas
+
+Um programa que coordena outros, como uma ferramenta de compilação, um servidor de integração contínua ou o programa que conduz um agente de IA e roda os comandos que ele pede, precisa iniciar processos, conversar com eles e encerrá-los. Isso é `std.process`:
+
+```c
+import std.io;
+import std.process;
+import std.time;
+
+void!process.Error main() {
+    process.Child child = try process.start({ "git", "status", "--short" });
+
+    u8[4096] buffer = {};
+    while (true) {
+        const u8[] data = try child.output.read(&buffer);
+        if (data.len() == 0) {
+            break;
+        }
+        io.write(data);
+    }
+
+    process.Exit exit = try child.wait(time.s(10));
+    io.println("terminou com código {}", exit.code);
+}
+```
+
+| Operação | O que faz |
+| --- | --- |
+| `process.start(args)` | Inicia o programa e devolve um `Child` |
+| `process.start_in(args, options)` | O mesmo, escolhendo a pasta, as variáveis de ambiente e a memória máxima |
+| `child.input` | O que o processo lê. Tem `write` e `close` |
+| `child.output` e `child.errors` | O que o processo escreve. Têm `read`, como uma conexão |
+| `child.wait(limit)` | Espera o fim e devolve o código de saída. Passado o limite, devolve `process.Error.Timeout`, e o processo continua |
+| `child.kill()` | Encerra o processo, e os que ele tiver iniciado |
+| `process.run(args, alloc, limit)` | O caso simples: roda até o fim e devolve o código e a saída inteira |
+
+Três escolhas deste módulo vêm de defeitos conhecidos.
+
+**O comando é uma lista, e nunca um texto.** `{ "git", "status", "--short" }` são três argumentos, entregues ao programa como estão. Não há um interpretador de comandos no meio, e um nome de arquivo com espaço, aspas ou ponto e vírgula não vira um segundo comando. Quando o que roda vem de fora, de um usuário ou de um modelo de linguagem, essa é a diferença entre um argumento estranho e um comando injetado.
+
+**Nenhum processo fica para trás.** `Child` tem `Drop`. Se o valor sai de escopo sem um `wait`, por um `try` que devolveu um erro ou por uma tarefa que foi parada, o processo é encerrado e aguardado. Um programa que fica dias no ar não acumula processos esquecidos.
+
+**Esperar tem limite.** `wait` e `run` pedem o tempo máximo. Um processo que travou vira um erro que o programa trata.
+
+A leitura da saída e a espera são funções comuns, que cedem a thread enquanto aguardam. Para rodar dez ferramentas ao mesmo tempo, cada uma vai numa tarefa de um grupo, com o `Child` como dono, e os resultados voltam por um canal. Parar o grupo encerra as dez.
+
+Como `std.io` e `std.fs`, o módulo só existe em alvos com sistema operacional.
 
 ## A pilha de cada tarefa
 
@@ -528,7 +622,8 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - Uma tarefa é qualquer função rodando com a sua pilha. Toda tarefa pertence a um grupo, e o grupo precisa chegar ao `join`.
 - As regras das referências valem entre tarefas, e são elas que impedem a corrida de dados. Pools e arenas contam como variáveis.
 - Um valor chega a outra tarefa por empréstimo, com `spawn`, ou por entrega, com `start` ou por um canal.
-- `std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial.
+- `std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial. Um corpo HTTP é lido em pedaços, e todo pedido tem limite de tempo.
+- `std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`.
 - Um canal tem capacidade fixa e se encerra sozinho. O `select` espera por vários, e exige os dois resultados de cada um.
 - A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap.
 - `Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`.

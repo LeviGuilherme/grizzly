@@ -40,6 +40,7 @@ A pergunta de quem acaba de conhecer uma linguagem é simples: por que eu aprend
 | Firmware de um produto | Memória com tamanho conhecido, pilha de cada tarefa conferida, e nenhuma disputa por dados entre tarefas e interrupções | 26 e 30 |
 | Dividir o trabalho em tarefas sem medo | O compilador recusa o dado dividido sem proteção e confere a ordem das travas | 26 |
 | Um serviço que fica meses no ar | Nenhuma pausa de coletor de memória, e nenhum defeito de memória que só aparece depois de semanas | 16 e 24 |
+| Um programa que coordena ferramentas e serviços de rede, como o que conduz um agente de IA | Tarefas com limite de tempo e cancelamento, processos que não ficam para trás, respostas lidas aos poucos e memória com teto por pedido | 24 e 26 |
 | Uma ferramenta de linha de comando | Um executável só, pequeno, que começa na hora | 21 |
 | Melhorar um projeto C que já existe | Trocar um módulo de cada vez, com o resto intocado | 30 e Apêndice F |
 | Aprender como um computador funciona | Uma linguagem pequena, com mensagens de erro que ensinam | 4 e 6 |
