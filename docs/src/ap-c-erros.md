@@ -9,6 +9,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
 | `E0002` | Um símbolo que falta ou que não era esperado | 1 |
+| `E0004` | Uma mistura de operadores que pede parênteses | 4 |
 
 ### E01: nomes
 

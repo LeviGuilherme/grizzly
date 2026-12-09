@@ -228,6 +228,49 @@ Cada operador aritmético tem uma forma que atualiza a variável: `steps += 1;` 
 
 Não existem `++` nem `--`. Escreve-se `i += 1`.
 
+### A ordem das contas
+
+Numa expressão com vários operadores, os de cima desta tabela são aplicados antes dos de baixo. Operadores da mesma linha são aplicados da esquerda para a direita.
+
+| Ordem | Operadores |
+| --- | --- |
+| 1 | `-x` `!x` `~x` |
+| 2 | `*` `/` `%` |
+| 3 | `+` `-` |
+| 4 | `<<` `>>` `&` `^` `\|` |
+| 5 | `==` `!=` `<` `<=` `>` `>=` |
+| 6 | `&&` |
+| 7 | `\|\|` |
+
+Assim, `2 + 3 * 4` é 14, e `a + 1 < b && ready` compara primeiro e junta depois, como na matemática da escola.
+
+Quem vem do C precisa notar uma diferença. Lá, `a & 1 == 0` quer dizer `a & (1 == 0)`, o que quase nunca é a intenção, e é um defeito clássico. Aqui os operadores de bits vêm antes das comparações, e `a & 1 == 0` quer dizer `(a & 1) == 0`.
+
+Em três misturas, nenhuma ordem é óbvia para quem lê. Nelas o compilador não escolhe por você, e pede parênteses:
+
+| Mistura | Exemplo recusado | Escreva |
+| --- | --- | --- |
+| Operadores de bits diferentes | `a & b \| c` | `(a & b) \| c` |
+| Operador de bits com aritmético | `1 << n + 1` | `1 << (n + 1)` |
+| `&&` com `\|\|` | `a && b \|\| c` | `(a && b) \|\| c` |
+
+**Não compila**
+
+```c
+u32 mask = 1 << bit + 1;
+```
+
+```console
+error[E0004]: `<<` and `+` cannot be mixed without parentheses
+ --> exemplo.grz:1:12
+  |
+1 | u32 mask = 1 << bit + 1;
+  |            ^^^^^^^^^^^^ which one comes first?
+  help: write `1 << (bit + 1)` or `(1 << bit) + 1`
+```
+
+Na dúvida, use parênteses mesmo onde não são exigidos. Eles não custam nada.
+
 ### Overflow
 
 Uma conta cujo resultado não cabe no tipo é um **overflow**, e em Grizzly um overflow é um trap. Você viu isso com o 27 no `hailstone`. A regra vale para os dois lados da faixa: num tipo sem sinal, subtrair além do zero também é overflow.

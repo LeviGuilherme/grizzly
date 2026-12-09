@@ -20,1737 +20,133 @@ msgstr "Summary"
 msgid "Introdução"
 msgstr "Introduction"
 
-#: src/sintaxe.md src/comparacao.md
-msgid "Sintaxe"
-msgstr "Syntax"
-
-#: src/memoria.md src/comparacao.md
-msgid "Segurança de memória"
-msgstr "Memory safety"
-
-#: src/pools.md
-msgid "Pools e handles"
-msgstr "Pools and handles"
-
-#: src/introducao.md src/concorrencia.md
+#: src/introducao.md
 msgid "Concorrência"
 msgstr "Concurrency"
 
-#: src/generics.md
-msgid "Generics, interfaces, erros e comptime"
-msgstr "Generics, interfaces, errors and comptime"
-
-#: src/baixo-nivel.md
-msgid "Baixo nível e embarcados"
-msgstr "Low level and embedded"
-
-#: src/compilador.md
-msgid "Compilador e depuração"
-msgstr "Compiler and debugging"
-
-#: src/verificacao.md
-msgid "Verificação da linguagem e do compilador"
-msgstr "Language and compiler check"
-
-#: src/comparacao.md
-msgid "Comparação com C e Rust"
-msgstr "Comparison with C and Rust"
-
-#: src/roteiro.md
-msgid "Roteiro de implementação"
-msgstr "Implementation roadmap"
-
-#: src/exemplo.md
-msgid "Exemplo completo: console serial"
-msgstr "Complete example: serial console"
-
-#: src/decisoes.md
-msgid "Decisões a confirmar"
-msgstr "Decisions to be confirmed"
-
-#: src/sintaxe.md
-msgid "A sintaxe mantém a aparência do C (tipo antes do nome, chaves, ponto e vírgula) e remove o que o C tem de irregular: declaradores em espiral, headers, pré-processador, `->` e `switch` com queda."
-msgstr "The syntax maintains the appearance of C (type before the name, braces, semicolons) and removes what is irregular in C: spiral declarators, headers, preprocessor, `->` and `switch` with drop."
-
-#: src/sintaxe.md
-msgid "De C para Grizzly"
-msgstr "From C to Grizzly"
-
-#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md src/sintaxe.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md
 msgid "Em C"
 msgstr "In C"
 
-#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md src/sintaxe.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md
 msgid "Em Grizzly"
 msgstr "In Grizzly"
 
-#: src/sintaxe.md
-msgid "`uint8_t buf[64];`"
-msgstr "`uint8_t buf[64];`"
-
-#: src/sintaxe.md
-msgid "`u8[64] buf;`"
-msgstr "`u8[64] buf;`"
-
-#: src/sintaxe.md
-msgid "`void f(const uint8_t *p, size_t n)`"
-msgstr "`void f(const uint8_t *p, size_t n)`"
-
-#: src/sintaxe.md
-msgid "`void f(in u8[] p)`"
-msgstr "`void f(in u8[] p)`"
-
-#: src/sintaxe.md
-msgid "`int (*cb)(int)`"
-msgstr "`int (*cb)(int)`"
-
-#: src/sintaxe.md
-msgid "`fn(i32) i32 cb`"
-msgstr "`fn(i32) i32 cb`"
-
-#: src/sintaxe.md
-msgid "`p->x`"
-msgstr "`p->x`"
-
-#: src/sintaxe.md
-msgid "`p.x`"
-msgstr "`p.x`"
-
-#: src/sintaxe.md
-msgid "`typedef struct { ... } T;`"
-msgstr "`typedef struct { ... } T;`"
-
-#: src/sintaxe.md
-msgid "`struct T { ... }`"
-msgstr "`struct T { ... }`"
-
-#: src/sintaxe.md
-msgid "`#define N 64`"
-msgstr "`#define N 64`"
-
-#: src/sintaxe.md
-msgid "`const usize N = 64;`"
-msgstr "`const usize N = 64;`"
-
-#: src/sintaxe.md
-msgid "`#include \"uart.h\"`"
-msgstr "`#include \"uart.h\"`"
-
-#: src/sintaxe.md
-msgid "`import uart;`"
-msgstr "`import uart;`"
-
-#: src/sintaxe.md
-msgid "`int f(T *out)` com código de erro"
-msgstr "`int f(T *out)` with error code"
-
-#: src/sintaxe.md
-msgid "`T!Err f()`"
-msgstr "`T!Err f()`"
-
-#: src/sintaxe.md
-msgid "`NULL`"
-msgstr "`NULL`"
-
-#: src/sintaxe.md
-msgid "`none`, só em tipos `T?`"
-msgstr "`none`, only in types `T?`"
-
-#: src/sintaxe.md
-msgid "Regras"
-msgstr "Rules"
-
-#: src/sintaxe.md
-msgid "**Tipos lidos da esquerda para a direita.** `u8[64]` é array, `u8[]` é slice (ponteiro e tamanho), `u8*` é ponteiro cru e só existe em `unsafe`."
-msgstr "**Types read from left to right.** `u8[64]` is an array, `u8[]` is slice (pointer and size), `u8*` is a raw pointer and only exists in `unsafe`."
-
-#: src/sintaxe.md
-msgid "**Tipos primitivos de tamanho fixo.** `i8` a `i64`, `u8` a `u64`, `usize`, `f32`, `f64`, `bool`. `str` é um `u8[]` em UTF-8."
-msgstr "**Fixed-size primitive types.** `i8` to `i64`, `u8` to `u64`, `usize`, `f32`, `f64`, `bool`. `str` is a `u8[]` in UTF-8."
-
-#: src/sintaxe.md
-msgid "**Módulos.** `import` e `pub` substituem headers e protótipos. A ordem das declarações é livre."
-msgstr "**Modules.** `import` and `pub` replace headers and prototypes. The order of statements is free."
-
-#: src/sintaxe.md
-msgid "**Sem pré-processador.** Constantes são `const`, código condicional e geração de tabelas usam `comptime`."
-msgstr "**No preprocessor.** Constants are `const`, conditional code and table generation use `comptime`."
-
-#: src/sintaxe.md
-msgid "**Inferência local.** `auto x = f();`."
-msgstr "**Local inference.** `auto x = f();`."
-
-#: src/sintaxe.md
-msgid "**Parâmetros.** Por valor (cópia ou move), `in` (leitura compartilhada) ou `inout` (acesso exclusivo). A chamada marca o `inout` com `&`, para a mutação ficar visível."
-msgstr "**Parameters.** By value (copy or move), `in` (shared read) or `inout` (exclusive access). The call marks the `inout` with `&`, so the mutation is visible."
-
-#: src/sintaxe.md
-msgid "**Métodos sem bloco especial.** Uma função cujo primeiro parâmetro é o receptor pode ser chamada com ponto: `r.push(x)` equivale a `push(&r, x)`."
-msgstr "**Methods without special block.** A function whose first parameter is the receiver can be called with a dot: `r.push(x)` is equivalent to `push(&r, x)`."
-
-#: src/sintaxe.md
-msgid "**`switch` exaustivo, sem queda,** com padrões. `enum` pode carregar dados (união etiquetada)."
-msgstr "**`switch` exhaustive, no drop,** with standards. `enum` can carry data (tagged union)."
-
-#: src/sintaxe.md
-msgid "**Opcional e erro no tipo.** `T?` e `T!E`, com `is some`, `try` e `else`."
-msgstr "**Optional and type error.** `T?` and `T!E`, with `is some`, `try` and `else`."
-
-#: src/sintaxe.md
-msgid "**Aritmética.** Overflow é trap. `+%` soma com wrap e `+|` com saturação."
-msgstr "**Arithmetic.** Overflow is trap. `+%` sum with wrap and `+|` with saturation."
-
-#: src/sintaxe.md
-msgid "**Conversões.** Alargar é implícito (`u8` para `u32`). Estreitar é explícito: `u8(x)` falha se não couber e `u8.wrap(x)` trunca."
-msgstr "**Conversions.** Widening is implicit (`u8` to `u32`). Narrowing is explicit: `u8(x)` fails if it doesn't fit, and `u8.wrap(x)` truncates."
-
-#: src/sintaxe.md
-msgid "**`defer`** para limpeza no fim do escopo."
-msgstr "**`defer`** for cleanup at end of scope."
-
-#: src/sintaxe.md
-msgid "**Chaves obrigatórias** em `if`, `while` e `for`."
-msgstr "**Required keys** in `if`, `while` and `for`."
-
-#: src/ch12-erros.md src/ch30-baixo-nivel.md src/ch34-comando.md src/sintaxe.md
+#: src/ch12-erros.md src/ch30-baixo-nivel.md src/ch34-comando.md
 msgid "Exemplo"
 msgstr "Example"
 
-#: src/sintaxe.md
-msgid "// o mesmo que push(&r, 42)\n"
-msgstr "// the same as push(&r, 42)\n"
-
-#: src/sintaxe.md
-msgid "Laços, incremento e precedência de operadores têm decisões ainda a confirmar. Estão em [Decisões a confirmar](decisoes.md)."
-msgstr "Loops, increment and precedence of operators have decisions yet to be confirmed. They are in [Decisions to be confirmed](decisoes.md)."
-
-#: src/memoria.md
-msgid "A segurança vem de quatro mecanismos verificados na compilação: dono único, empréstimos, views e inicialização definida. Nenhum deles exige anotação de lifetime no caso comum."
-msgstr "Security comes from four mechanisms checked at compilation: single owner, borrows, views and defined initialization. None of them require annotation of lifetime in the common case."
-
-#: src/memoria.md
-msgid "Dono único e move"
-msgstr "Single owner and moves"
-
-#: src/memoria.md
-msgid "Todo valor tem um dono. Atribuir ou passar por valor move, e usar um valor movido é erro de compilação."
-msgstr "Every value has an owner. Assigning or passing by move value, and using a moved value is a compilation error."
-
-#: src/memoria.md
-msgid "Tipos formados só por dados simples são marcados `copy` e copiam em vez de mover."
-msgstr "Types made up of only simple data are marked `copy` and copy instead of move."
-
-#: src/memoria.md
-msgid "No fim do escopo o compilador chama a função `drop` do tipo, se houver."
-msgstr "At the end of the scope, the compiler calls the `drop` function of the type, if any."
-
-#: src/memoria.md
-msgid "Uma `linear struct` não pode ser descartada em silêncio: precisa ser consumida por uma função. Serve para handles e recursos que exigem liberação explícita."
-msgstr "A `linear struct` cannot be silently discarded: it needs to be consumed by a function. Fits handles and features that require explicit release."
-
-#: src/memoria.md
-msgid "// move: c passa a ser o dono\n"
-msgstr "// move: c becomes the owner\n"
-
-#: src/memoria.md
-msgid "// erro de compilação: b foi movido\n"
-msgstr "// compilation error: b was moved\n"
-
-#: src/memoria.md
-msgid "Empréstimos"
-msgstr "Borrows"
-
-#: src/memoria.md
-msgid "`in T` dá leitura compartilhada e `inout T` dá acesso exclusivo."
-msgstr "`in T` gives shared reading and `inout T` gives exclusive access."
-
-#: src/memoria.md
-msgid "A regra é a do Rust: vários leitores ou um único escritor, nunca os dois."
-msgstr "The rule is that of Rust: multiple readers or a single writer, never both."
-
-#: src/memoria.md
-msgid "Como `inout` garante exclusividade, o C gerado usa `restrict` nesses ponteiros."
-msgstr "Since `inout` guarantees uniqueness, the generated C uses `restrict` in these pointers."
-
-#: src/memoria.md
-msgid "Views"
-msgstr "Views"
-
-#: src/memoria.md
-msgid "Uma view é um valor que aponta para dados de outro dono. São views: slices, `in T` e `inout T` em variáveis locais e retornos, toda `view struct`, e todo tipo genérico instanciado com uma view (`List<str>`)."
-msgstr "A view is a value that points to data from another owner. They are views: slices, `in T` and `inout T` in local variables and returns, every `view struct`, and every generic type instantiated with a view (`List<str>`)."
-
-#: src/memoria.md
-msgid "**Vida.** Uma view não vive mais que a sua origem."
-msgstr "**Life.** A view lives no longer than its origin."
-
-#: src/memoria.md
-msgid "**Bloqueio.** Enquanto a view é usada, a origem fica congelada (view de leitura) ou travada (view exclusiva). O bloqueio termina no último uso da view."
-msgstr "**Locking.** While view is used, the source is frozen (view read) or locked (view exclusive). The lock ends on the last use of view."
-
-#: src/memoria.md
-msgid "**Retorno.** O retorno de uma função é tratado como emprestado de todos os parâmetros por referência. A anotação opcional `from(a)` restringe a origem a um parâmetro e aceita caminhos de campo quando as origens diferem."
-msgstr "**Return.** The return of a function is treated as borrowing all parameters by reference. The optional `from(a)` annotation restricts the source to a parameter and accepts field paths when the sources differ."
-
-#: src/memoria.md
-msgid "**Armazenamento.** Views não entram em pools nem em threads destacadas. Em struct comum ou global, um campo de tipo view só aceita dados estáticos, como literais."
-msgstr "**Storage.** Views does not go into pools or highlighted threads. In a common or global struct, a field of type view only accepts static data, such as literals."
-
-#: src/memoria.md
-msgid "// o resultado empresta de line\n"
-msgstr "// the result borrows from line\n"
-
-#: src/memoria.md
-msgid "// empresta só de t\n"
-msgstr "// lend only from you\n"
-
-#: src/memoria.md
-msgid "\"rpm\""
-msgstr "\"rpm\""
-
-#: src/memoria.md
-msgid "// t fica travada até aqui\n"
-msgstr "// t stays stuck until here\n"
-
-#: src/memoria.md
-msgid "// permitido: s não é mais usada\n"
-msgstr "// allowed: s is no longer used\n"
-
-#: src/memoria.md
-msgid "Views com várias origens"
-msgstr "Views with multiple origins"
-
-#: src/memoria.md
-msgid "Uma `view struct` cumpre o papel das structs com parâmetro de lifetime do Rust, sem nenhum parâmetro no tipo. Dentro de uma função, o compilador acompanha a origem de cada campo separadamente. Entre funções, a assinatura declara as origens com `from`, usando caminhos de campo."
-msgstr "A `view struct` fulfills the role of Rust's lifetime parameterized structs, without any parameters in the type. Inside a function, the compiler tracks the origin of each field separately. Between functions, the signature declares origins with `from`, using field paths."
-
-#: src/memoria.md
-msgid "// e.key vem de k, e.val vem de buf\n"
-msgstr "// e.key comes from k, e.val comes from buf\n"
-
-#: src/memoria.md
-msgid "// key vem só de k\n"
-msgstr "// key comes only from k\n"
-
-#: src/memoria.md
-msgid "// permitido: e.val não é mais usado\n"
-msgstr "// allowed: e.val is no longer used\n"
-
-#: src/memoria.md
-msgid "// key continua válida\n"
-msgstr "// key remains valid\n"
-
-#: src/memoria.md
-msgid "Sem `from`, vale a regra conservadora: todo campo do resultado empresta de todos os parâmetros por referência."
-msgstr "Without `from`, the conservative rule applies: every field in the result borrows from all parameters by reference."
-
-#: src/memoria.md
-msgid "Demais garantias"
-msgstr "Other guarantees"
-
-#: src/memoria.md
-msgid "**Inicialização definida.** Ler uma variável antes de atribuí-la é erro."
-msgstr "**Initialization defined.** Reading a variable before assigning it is an error."
-
-#: src/memoria.md
-msgid "**Limites.** Todo índice é checado. A checagem some quando o compilador prova a faixa, por condição anterior (`i < s.len`), por máscara (`i & 63`) ou por `for (x in s)`."
-msgstr "**Limits.** Every index is checked. The check disappears when the compiler tests the range, by previous condition (`i < s.len`), by mask (`i & 63`) or by `for (x in s)`."
-
-#: src/memoria.md
-msgid "**Sem nulo.** Ausência só existe em `T?`, e o acesso exige teste."
-msgstr "**No null.** Absence only exists in `T?`, and access requires testing."
-
-#: src/pools.md
-msgid "Estruturas com ciclos (listas duplamente ligadas, grafos, árvores com ponteiro para o pai) vivem em pools e se referem umas às outras por handle, não por referência. Há três níveis, e o programador escolhe o mais barato que serve."
-msgstr "Structures with cycles (doubly linked lists, graphs, trees with a pointer to the parent) live in pools and refer to each other by handle, not by reference. There are three levels, and the programmer chooses the cheapest one that works."
-
-#: src/pools.md
-msgid "Nível"
-msgstr "Level"
-
-#: src/ch08-structs.md src/pools.md
+#: src/ch08-structs.md
 msgid "Quando usar"
 msgstr "When to use"
 
-#: src/pools.md
-msgid "Custo por acesso"
-msgstr "Cost per access"
-
-#: src/pools.md
-msgid "Handle obsoleto"
-msgstr "Handle obsolete"
-
-#: src/pools.md
-msgid "1. Pool estático sem liberação"
-msgstr "1. Pool static without release"
-
-#: src/pools.md
-msgid "Objetos que vivem o programa todo (tarefas, timers)"
-msgstr "Objects that live the entire program (tasks, timers)"
-
-#: src/ch18-generics.md src/ch22-closures-iteradores.md src/pools.md
+#: src/ch18-generics.md src/ch22-closures-iteradores.md
 msgid "Nenhum"
 msgstr "None"
 
-#: src/pools.md
-msgid "Impossível"
-msgstr "Impossible"
-
-#: src/pools.md
-msgid "2. Handle dono `Own`"
-msgstr "2. Handle owner `Own`"
-
-#: src/pools.md
-msgid "Um único dono por objeto"
-msgstr "A single owner per object"
-
-#: src/pools.md
-msgid "Impossível: liberar consome o handle"
-msgstr "Impossible: releasing consumes the handle"
-
-#: src/pools.md
-msgid "3. Handle fraco `Weak` em pool com reuso"
-msgstr "3. Handle weak `Weak` into pool with reuse"
-
-#: src/pools.md
-msgid "Referências cruzadas a objetos que podem ser destruídos"
-msgstr "Cross-references to objects that can be destroyed"
-
-#: src/pools.md
-msgid "Uma comparação de geração"
-msgstr "A generational comparison"
-
-#: src/pools.md
-msgid "Detectado: vira trap ou `none`"
-msgstr "Detected: becomes trap or `none`"
-
-#: src/pools.md
-msgid "O tipo do handle pertence ao pool. `Tasks.Id` só indexa `Tasks`, não aceita aritmética e, no nível 1, é sempre válido."
-msgstr "The type of handle belongs to pool. `Tasks.Id` only indexes `Tasks`, does not accept arithmetic, and at level 1 it is always valid."
-
-#: src/pools.md
-msgid "// nível 1\n"
-msgstr "// level 1\n"
-
-#: src/pools.md
-msgid "Memória dinâmica fora de pools"
-msgstr "Dynamic memory out of pools"
-
-#: src/pools.md
-msgid "A biblioteca oferece `Box<T>`, `List<T>` e `Arena`, todos criados a partir de um alocador passado como argumento. Uma arena pode ficar sobre um array estático, sem heap."
-msgstr "The library offers `Box<T>`, `List<T>` and `Arena`, all created from an allocator passed as an argument. An arena can be on a static array, without heap."
-
-#: src/concorrencia.md
-msgid "Corrida de dados é impossível em código seguro porque nenhuma global mutável existe sem invólucro, e toda mutação exige acesso exclusivo. As regras valem desde a primeira versão; threads e corrotinas são implementadas depois."
-msgstr "A data race is impossible in safe code because no global mutable exists without a wrapper, and every mutation requires exclusive access. The rules are valid from the first version; threads and coroutines are implemented later."
-
-#: src/concorrencia.md
-msgid "Regras de base"
-msgstr "Basic rules"
-
-#: src/concorrencia.md
-msgid "**Globais.** Uma global é `const`, `Atomic<T>`, `irq_shared T`, `Mutex<T>` ou `thread_local`. Não há outra forma."
-msgstr "**Globals.** A global is `const`, `Atomic<T>`, `irq_shared T`, `Mutex<T>` or `thread_local`. There is no other way."
-
-#: src/concorrencia.md
-msgid "**Marcadores.** `send` (pode ir para outra thread) e `share` (pode ser lido por várias) são deduzidos da estrutura do tipo. Só os tipos primitivos de sincronização os declaram à mão, em `unsafe`."
-msgstr "**Markers.** `send` (can go to another thread) and `share` (can be read by several) are deduced from the type structure. Only primitive synchronization types declare them by hand, in `unsafe`."
-
-#: src/concorrencia.md
-msgid "**Acesso por bloco.** Travas entregam o dado a um bloco, e a view recebida não pode escapar dele."
-msgstr "**Block access.** Latches deliver the data to a block, and the view received cannot escape it."
-
-#: src/ch30-baixo-nivel.md src/concorrencia.md
+#: src/ch30-baixo-nivel.md
 msgid "Interrupções"
 msgstr "Interruptions"
 
-#: src/concorrencia.md
-msgid "`critical` desliga interrupções fora de uma ISR e não gera código dentro dela."
-msgstr "`critical` turns off interrupts outside an ISR and does not generate code inside it."
-
-#: src/concorrencia.md
-msgid "Para filas sem trava, `Spsc<T, N>` se divide em duas pontas lineares, `Tx` e `Rx`. Cada contexto é dono de uma ponta, e o custo é igual ao de uma fila escrita à mão em C."
-msgstr "For lock-free queues, `Spsc<T, N>` splits into two linear ends, `Tx` and `Rx`. Each context owns one end, and the cost is the same as a handwritten queue in C."
-
-#: src/concorrencia.md
-msgid "Threads"
-msgstr "Threads"
-
-#: src/concorrencia.md
-msgid "// pode emprestar variáveis locais\n"
-msgstr "// can borrow local variables\n"
-
-#: src/concorrencia.md
-msgid "// espera as duas terminarem\n"
-msgstr "// wait for both to finish\n"
-
-#: src/concorrencia.md
-msgid "Threads com escopo emprestam variáveis locais, porque o bloco só termina depois delas."
-msgstr "Scoped threads borrow local variables, because the block only ends after them."
-
-#: src/concorrencia.md
-msgid "Uma thread destacada só recebe valores `send` movidos para dentro dela."
-msgstr "A detached thread only gets `send` values ​​moved into it."
-
-#: src/concorrencia.md
-msgid "Corrotinas"
-msgstr "Coroutines"
-
-#: src/concorrencia.md
-msgid "Uma função `async` é compilada para uma máquina de estados, sem pilha própria e sem heap."
-msgstr "A function `async` is compiled to a state machine, without its own stack and without heap."
-
-#: src/concorrencia.md
-msgid "O frame de uma corrotina iniciada é imóvel. Por isso views locais podem atravessar um `await`, sem nada parecido com o `Pin` do Rust."
-msgstr "The frame of a started coroutine is immobile. That's why local views can cross a `await`, without anything like Rust's `Pin`."
-
-#: src/concorrencia.md
-msgid "O frame fica em variável local, em global ou num pool. O executor é uma biblioteca comum, passada explicitamente."
-msgstr "The frame is in a local variable, global or num pool. The executor is a common library, passed explicitly."
-
-#: src/concorrencia.md
-msgid "Um núcleo de sistema operacional não depende disso: troca de contexto é assembly dentro de `unsafe`."
-msgstr "An operating system core doesn't depend on this: context switching is assembly inside `unsafe`."
-
-#: src/generics.md
-msgid "Estes recursos cobrem o que o Rust faz com traits, `Result` e macros, com menos mecanismos."
-msgstr "These features cover what Rust does with traits, `Result` and macros, with fewer mechanisms."
-
-#: src/generics.md
-msgid "Generics e interfaces"
-msgstr "Generics and interfaces"
-
-#: src/generics.md
-msgid "**Generics.** `struct List<T>` e `T max<T: Ord>(T a, T b)`. São monomorfizados, então não custam nada em execução."
-msgstr "**Generics.** `struct List<T>` and `T max<T: Ord>(T a, T b)`. They are monomorphized, so they cost nothing to execute."
-
-#: src/generics.md
-msgid "**Checagem na definição.** O corpo de uma função genérica só usa o que as interfaces declaradas permitem. O erro aparece uma vez, na definição, e não em cada uso."
-msgstr "**Definition check.** The body of a generic function only uses what the declared interfaces allow. The error appears once, in the definition, and not in each use."
-
-#: src/generics.md
-msgid "**Interfaces estruturais.** Um tipo satisfaz uma interface se as funções exigidas existirem. Declarar `struct Task : Ord` é opcional e antecipa o erro para a declaração do tipo."
-msgstr "**Structural interfaces.** A type satisfies an interface if the required functions exist. Declaring `struct Task : Ord` is optional and anticipates the error for the type declaration."
-
-#: src/generics.md
-msgid "**Tipos e constantes associados.** `interface Iterator { type Item; Item? next(inout Self it); }`. O tipo associado é deduzido da assinatura de `next`."
-msgstr "**Associated types and constants.** `interface Iterator { type Item; Item? next(inout Self it); }`. The associated type is deduced from the signature of `next`."
-
-#: src/generics.md
-msgid "**Valores como parâmetro.** `struct Ring<T, usize N>` aceita qualquer valor conhecido na compilação."
-msgstr "**Values ​​as parameter.** `struct Ring<T, usize N>` accepts any value known at compilation."
-
-#: src/generics.md
-msgid "**Métodos de extensão.** Uma função genérica sobre uma interface vale para todo tipo que a satisfaz: `usize count<I: Iterator>(inout I it)` é chamada como `it.count()`."
-msgstr "**Extension methods.** A generic function on an interface is valid for every type that satisfies it: `usize count<I: Iterator>(inout I it)` is called as `it.count()`."
-
-#: src/generics.md
-msgid "**Especialização.** `comptime if (T is copy) { ... }` escolhe a implementação conforme o tipo."
-msgstr "**Specialization.** `comptime if (T is copy) { ... }` chooses the implementation according to the type."
-
-#: src/generics.md
-msgid "**Operadores.** `a + b` chama `add(a, b)` quando o tipo satisfaz `Add`. Serve para vetores e ponto fixo."
-msgstr "**Operators.** `a + b` calls `add(a, b)` when the type satisfies `Add`. Used for vectors and fixed point."
-
-#: src/generics.md
-msgid "**Iteradores que emprestam.** `in T next(inout Self it)` retorna uma view do próprio iterador. Como não há lifetimes, isso dispensa os mecanismos avançados que o Rust exige para o mesmo caso."
-msgstr "**Iterators that borrow.** `in T next(inout Self it)` returns a view of the iterator itself. Since there is no lifetimes, this eliminates the advanced mechanisms that Rust requires for the same case."
-
-#: src/generics.md
-msgid "**Despacho dinâmico opcional.** `dyn Writer` é um par de ponteiros (dado e tabela de funções). Serve para conter o tamanho do binário, que cresce com a monomorfização."
-msgstr "**Optional dynamic dispatch.** `dyn Writer` is a pair of pointers (data and function table). It serves to contain the size of the binary, which grows with monomorphization."
-
-#: src/generics.md
-msgid "Erros"
-msgstr "Errors"
-
-#: src/generics.md
-msgid "**Erros como valores.** `u8!IoError read()` retorna valor ou erro. `try read()` propaga o erro e `read() else { ... }` trata no local. Não há exceções nem desempilhamento."
-msgstr "**Errors as values.** `u8!IoError read()` returns value or error. `try read()` propagates the error and `read() else { ... }` handles it in place. There are no exceptions or unstacking."
-
-#: src/generics.md
-msgid "**Falhas irrecuperáveis.** Índice fora dos limites, overflow e `panic` chamam um tratador de trap definido pelo programa."
-msgstr "**Unrecoverable failures.** Index out of bounds, overflow and `panic` call a handler of trap defined by the program."
-
-#: src/generics.md
-msgid "Comptime e closures"
-msgstr "Comptime and closures"
-
-#: src/generics.md
-msgid "**`comptime`.** Funções comuns avaliadas na compilação geram tabelas e constantes. A reflexão de tipos em `comptime` substitui macros procedurais, por exemplo para gerar serialização."
-msgstr "**`comptime`.** Common functions evaluated at compilation generate tables and constants. Type reflection in `comptime` replaces procedural macros, for example to generate serialization."
-
-#: src/generics.md
-msgid "**Closures.** `|x| x + 1` captura por empréstimo (e então é uma view) ou por move. Nenhuma closure aloca."
-msgstr "**Closures.** `|x| x + 1` captures by borrow (and then it's a view) or by move. None closure allocate."
-
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/ch27-counter-server.md
 msgid "'0'"
 msgstr "'0'"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/ch27-counter-server.md
 msgid "'9'"
 msgstr "'9'"
 
-#: src/generics.md
-msgid "Qual implementação vale"
-msgstr "Which implementation is worth"
-
-#: src/generics.md
-msgid "Quando mais de um módulo define a mesma função de interface para o mesmo tipo, a escolha é sempre visível no código e nunca muda em silêncio."
-msgstr "When more than one module defines the same interface function for the same type, the choice is always visible in the code and never silently changes."
-
-#: src/generics.md
-msgid "**Implementação canônica.** A função definida no módulo do tipo, ou no módulo da interface, vale em todo o programa, sem anotação."
-msgstr "**Canonical implementation.** The function defined in the type module, or in the interface module, is valid throughout the program, without annotation."
-
-#: src/generics.md
-msgid "**Extensão.** Qualquer outro módulo pode definir a função para um tipo alheio. Ela nunca é escolhida automaticamente."
-msgstr "**Extension.** Any other module can define the function for a foreign type. It is never chosen automatically."
-
-#: src/generics.md
-msgid "**Escolha explícita.** Para usar uma extensão, o código a nomeia no uso: `sort<Task with sched.less>(&fila)`. Um `import` nunca muda qual implementação é chamada."
-msgstr "**Explicit choice.** To use an extension, the code names it in usage: `sort<Task with sched.less>(&fila)`. A `import` never changes which implementation is called."
-
-#: src/generics.md
-msgid "**A escolha faz parte do tipo.** `Map<Task>` e `Map<Task with outro.hash>` são tipos diferentes. Um mapa criado com uma função nunca é lido com outra."
-msgstr "**The choice is part of the type.** `Map<Task>` and `Map<Task with outro.hash>` are different types. A map created with one function is never read with another."
-
-#: src/generics.md
-msgid "Sem `with`, só a implementação canônica é considerada, e a falta dela é erro de compilação. Um nome de tipo guarda a escolha para não repeti-la: `type FilaPorHora = List<Task with sched.less>;`. Como cada instância de genérico já é identificada pelo genérico e por seus argumentos, basta incluir as funções escolhidas nessa identificação."
-msgstr "Without `with`, only the canonical implementation is considered, and the lack of it is a compilation error. A type name saves the choice so as not to repeat it: `type FilaPorHora = List<Task with sched.less>;`. As each generic instance is already identified by the generic and its arguments, it is enough to include the chosen functions in this identification."
-
-#: src/generics.md
-msgid "// módulo sched: extensão para um tipo de outro módulo\n"
-msgstr "// sched module: extension to a type of another module\n"
-
-#: src/generics.md
-msgid "// a escolha aparece no uso\n"
-msgstr "// the choice appears in the use\n"
-
-#: src/baixo-nivel.md
-msgid "Dentro de `unsafe`, Grizzly tem tudo o que o C tem, com o mesmo custo. Fora dele, o acesso ao hardware passa por tipos que tornam cada leitura e escrita explícita."
-msgstr "Within `unsafe`, Grizzly has everything that C has, with the same cost. Outside of it, access to hardware goes through types that make each reading and writing explicit."
-
-#: src/baixo-nivel.md
-msgid "**`unsafe { ... }`.** Libera ponteiros crus `T*` com aritmética, conversões entre ponteiros, `asm`, chamadas a funções C e índice sem checagem (`s.unchecked(i)`)."
-msgstr "**`unsafe { ... }`.** Frees raw pointers `T*` with arithmetic, pointer conversions, `asm`, C function calls and index without checking (`s.unchecked(i)`)."
-
-#: src/baixo-nivel.md
-msgid "**Layout.** Structs seguem o layout do C por padrão, para compatibilidade binária. `packed` e `align(n)` ajustam, e `bits struct` define campos de bits com ordem fixa, igual em todo compilador."
-msgstr "**Layout.** Structs follow the C layout by default, for binary compatibility. `packed` and `align(n)` adjust, and `bits struct` defines bit fields with a fixed order, the same in every compiler."
-
-#: src/baixo-nivel.md
-msgid "**Registradores.** `mmio<u32>` só oferece `read()` e `write()`. Um bloco `unsafe device` associa um grupo de registradores a um endereço."
-msgstr "**Registrars.** `mmio<u32>` only offers `read()` and `write()`. A block `unsafe device` associates a group of registers with an address."
-
-#: src/baixo-nivel.md
-msgid "**Interrupções.** `interrupt(VETOR)` declara o tratador e o coloca na tabela de vetores."
-msgstr "**Breaks.** `interrupt(VETOR)` declares the handler and places it in the vector table."
-
-#: src/baixo-nivel.md
-msgid "**Posicionamento.** `const` vai para a flash e `section(\".ramfunc\")` escolhe a seção."
-msgstr "**Positioning.** `const` goes to flash and `section(\".ramfunc\")` chooses the section."
-
-#: src/baixo-nivel.md
-msgid "**Interop com C.** `import c \"stm32f1xx.h\";` torna as declarações do header chamáveis em `unsafe`. `export` gera um header para o C chamar Grizzly."
-msgstr "**Interop with C.** `import c \"stm32f1xx.h\";` makes header declarations callable in `unsafe`. `export` generates a header for C to call Grizzly."
-
-#: src/baixo-nivel.md
-msgid "**Biblioteca em duas camadas.** `core` não aloca e funciona sem sistema operacional. `std` acrescenta coleções e E/S, sempre com alocador explícito."
-msgstr "**Two-tier library.** `core` does not allocate and works without an operating system. `std` adds collections and I/O, always with an explicit allocator."
-
-#: src/baixo-nivel.md
-msgid "Vetorização"
-msgstr "Vectorization"
-
-#: src/baixo-nivel.md
-msgid "Núcleos numéricos, como multiplicação de matrizes em inferência de IA, precisam de instruções SIMD."
-msgstr "Numeric kernels such as matrix multiplication in AI inference need SIMD instructions."
-
-#: src/baixo-nivel.md
-msgid "`vec<f32, 8>` é um tipo vetorial portátil, com operadores aritméticos elemento a elemento. O C gerado usa as extensões vetoriais do compilador."
-msgstr "`vec<f32, 8>` is a portable vector type, with element-wise arithmetic operators. The generated C uses the compiler's vector extensions."
-
-#: src/baixo-nivel.md
-msgid "As instruções específicas de cada processador ficam disponíveis em `unsafe`, pela importação dos headers C correspondentes."
-msgstr "The specific instructions for each processor are available at `unsafe`, by importing the corresponding C headers."
-
-#: src/baixo-nivel.md
-msgid "`align(n)` em arrays e structs garante o alinhamento que essas instruções exigem."
-msgstr "`align(n)` in arrays and structs guarantees the alignment that these instructions require."
-
-#: src/compilador.md
-msgid "O compilador traduz Grizzly para C11 legível, e toda mensagem de erro e toda sessão de depuração apontam para o fonte Grizzly, não para o C gerado."
-msgstr "The compiler translates Grizzly into readable C11, and every error message and every debug session points to the source Grizzly, not the generated C."
-
-#: src/compilador.md
-msgid "Etapas: análise sintática, checagem de tipos, verificação de moves e views, monomorfização, emissão de C."
-msgstr "Steps: syntactic analysis, type checking, checking moves and views, monomorphization, issuing C."
-
-#: src/compilador.md
-msgid "A primeira versão do compilador é escrita em Rust. Depois da etapa 6 do roteiro, ele é reescrito em Grizzly, como teste de estresse da linguagem."
-msgstr "The first version of the compiler is written in Rust. After step 6 of the script, it is rewritten in Grizzly, as a language stress test."
-
-#: src/compilador.md
-msgid "**Diretivas `#line`.** O depurador e os avisos do compilador C mostram arquivo e linha do fonte Grizzly."
-msgstr "**Directives `#line`.** Debugger and C compiler warnings show source file and line Grizzly."
-
-#: src/compilador.md
-msgid "**Nomes legíveis.** Funções saem como `modulo_funcao` e variáveis locais mantêm o nome, para o C gerado servir de ferramenta de inspeção."
-msgstr "**Readable names.** Functions are output as `modulo_funcao` and local variables keep the name, so the generated C can serve as an inspection tool."
-
-#: src/compilador.md
-msgid "**Erros só do Grizzly.** Todo erro de tipo é detectado antes da emissão. Uma reclamação do compilador C é defeito do compilador Grizzly."
-msgstr "**Errors only for Grizzly.** Any type error is detected before issuing. A C compiler complaint is compiler defect Grizzly."
-
-#: src/compilador.md
-msgid "**Traps localizados.** Cada trap informa arquivo e linha, ou um código numérico compacto quando a flash é pequena."
-msgstr "**Localized traps.** Each trap reports file and line, or a compact numeric code when the flash is small."
-
-#: src/compilador.md
-msgid "**Impressão no depurador.** Scripts para o GDB mostram slices, opcionais e enums como no fonte."
-msgstr "**Print in the debugger.** Scripts for GDB show slices, optionals and enums as in the source."
-
-#: src/compilador.md
-msgid "**Informação de aliasing.** Parâmetros `inout` viram ponteiros `restrict`, o que permite otimizações que C escrito à mão raramente recebe."
-msgstr "**Aliasing information.** Parameters `inout` become pointers `restrict`, which allows optimizations that handwritten C rarely receives."
-
-#: src/compilador.md
-msgid "**Compilação separada.** Cada módulo vira uma unidade C, sem headers para reprocessar."
-msgstr "**Separate compilation.** Each module becomes a C drive, with no headers to reprocess."
-
-#: src/compilador.md
-msgid "Compilação paralela e incremental"
-msgstr "Parallel and incremental compilation"
-
-#: src/compilador.md
-msgid "Toda verificação é local a uma função, e é isso que permite compilar em paralelo. A assinatura carrega tudo de que os chamadores precisam: tipos, `in`, `inout` e `from`."
-msgstr "Every check is local to a function, and that's what makes it possible to compile in parallel. The signature carries everything callers need: types, `in`, `inout`, and `from`."
-
-#: src/compilador.md
-msgid "**Leitura.** Cada arquivo é analisado numa tarefa própria. Sem headers nem pré-processador, nenhum arquivo depende de outro nessa fase."
-msgstr "**Reading.** Each file is analyzed in its own task. Without headers or preprocessor, no file depends on another at this stage."
-
-#: src/compilador.md
-msgid "**Assinaturas.** O compilador coleta tipos e assinaturas de todos os módulos. É a única fase global, e é curta."
-msgstr "**Signatures.** The compiler collects types and signatures from all modules. It's the only global phase, and it's short."
-
-#: src/compilador.md
-msgid "**Corpos.** Cada função é checada (tipos, moves, views) em paralelo, consultando só assinaturas."
-msgstr "**Bodies.** Each function is checked (types, moves, views) in parallel, consulting only signatures."
-
-#: src/compilador.md
-msgid "**Emissão.** Cada módulo vira um arquivo C, e os compiladores C rodam em processos paralelos. É onde está a maior parte do tempo."
-msgstr "**Emission.** Each module becomes a C file, and the C compilers run in parallel processes. That's where he is most of the time."
-
-#: src/compilador.md
-msgid "Regras da linguagem que sustentam isso:"
-msgstr "Language rules that support this:"
-
-#: src/compilador.md
-msgid "Assinaturas de função têm tipos completos. `auto` só vale em variáveis locais."
-msgstr "Function signatures have complete types. `auto` is only valid in local variables."
-
-#: src/compilador.md
-msgid "Origens de views nunca são deduzidas do corpo de outra função."
-msgstr "Origins of views are never deduced from the body of another function."
-
-#: src/compilador.md
-msgid "Cada instância de um genérico é gerada uma vez, numa tabela compartilhada entre módulos."
-msgstr "Each instance of a generic is generated once, in a table shared between modules."
-
-#: src/compilador.md
-msgid "`comptime` é avaliado sob demanda: a função chamada na compilação é checada antes, na ordem que a dependência exigir."
-msgstr "`comptime` is evaluated on demand: the function called in the compilation is checked first, in the order that the dependency requires."
-
-#: src/compilador.md
-msgid "Recompilação incremental: o compilador guarda um resumo da interface pública de cada módulo. Uma mudança só em corpos de função não recompila os módulos dependentes."
-msgstr "Incremental recompilation: the compiler keeps a summary of each module's public interface. A change only to function bodies does not recompile dependent modules."
-
-#: src/verificacao.md
-msgid "Seis mecanismos sustentam a promessa de segurança e de custo zero. Cada um entra no roteiro na etapa em que passa a ter o que verificar."
-msgstr "Six mechanisms support the promise of security and zero cost. Each person enters the script at the stage where they have something to check."
-
-#: src/verificacao.md
-msgid "Núcleo formal"
-msgstr "Formal core"
-
-#: src/verificacao.md
-msgid "As regras de donos, empréstimos e views são escritas como um cálculo mínimo, chamado Grizzly Core, antes de o verificador ser implementado. O documento tem a sintaxe do núcleo, as regras de tipo e o enunciado da propriedade de segurança: um programa aceito nunca acessa memória liberada, fora dos limites ou em corrida. Uma prova mecanizada é um passo posterior e opcional."
-msgstr "The rules for owners, borrows, and views are written as a minimal computation, called Grizzly Core, before the checker is implemented. The document has the core syntax, type rules, and security property statement: an accepted program never accesses freed, out-of-bounds, or racing memory. A mechanized test is a later and optional step."
-
-#: src/verificacao.md
-msgid "Geração automática de programas"
-msgstr "Automatic program generation"
-
-#: src/verificacao.md
-msgid "Um gerador produz programas Grizzly aleatórios e os submete ao compilador."
-msgstr "A generator produces random Grizzly programs and submits them to the compiler."
-
-#: src/verificacao.md
-msgid "Todo programa aceito é compilado com os sanitizadores de endereço e de comportamento indefinido do compilador C e executado. Qualquer relato do sanitizador é um furo de segurança do Grizzly."
-msgstr "Every accepted program is compiled with the C compiler's address and undefined behavior sanitizers and executed. Any report from the sanitizer is a Grizzly security hole."
-
-#: src/verificacao.md
-msgid "Um segundo gerador produz programas com uma violação conhecida (uso depois de mover, view que escapa). Qualquer um que seja aceito é um furo do verificador."
-msgstr "A second generator produces programs with a known violation (use after move, view which escapes). Anyone that is accepted is a checker hole."
-
-#: src/verificacao.md
-msgid "Regras de unsafe e modo verificado"
-msgstr "Unsafe rules and verified mode"
-
-#: src/verificacao.md
-msgid "Código `unsafe` deve garantir seis condições, porque o código seguro e o otimizador contam com elas:"
-msgstr "Code `unsafe` must guarantee six conditions, because safe code and the optimizer rely on them:"
-
-#: src/verificacao.md
-msgid "Um ponteiro cru só é lido ou escrito enquanto o objeto apontado existe."
-msgstr "A raw pointer is only read or written while the object being pointed to exists."
-
-#: src/verificacao.md
-msgid "Enquanto existe um `inout` para um dado, nenhum ponteiro cru para ele é usado."
-msgstr "As long as there is a `inout` for a piece of data, no raw pointer to it is used."
-
-#: src/verificacao.md
-msgid "Enquanto existe um `in` para um dado, nenhum ponteiro cru escreve nele."
-msgstr "As long as there is a `in` for a piece of data, no raw pointer writes to it."
-
-#: src/verificacao.md
-msgid "Todo valor entregue ao código seguro é válido para o seu tipo: `bool` é 0 ou 1, um `enum` está entre as variantes, um handle aponta para um slot vivo."
-msgstr "Every value delivered to the safe code is valid for its type: `bool` is 0 or 1, a `enum` is between variants, a handle points to a live slot."
-
-#: src/verificacao.md
-msgid "Toda memória lida foi inicializada."
-msgstr "All memory read has been initialized."
-
-#: src/verificacao.md
-msgid "Dados vistos por mais de uma thread ou interrupção só são tocados por meio dos tipos de sincronização."
-msgstr "Data seen by more than one thread or interrupt is only touched across synchronization types."
-
-#: src/verificacao.md
-msgid "`grizzly test --checked` confere essas condições em execução: ponteiros crus carregam origem e limites, e cada empréstimo é registrado numa tabela. Uma violação gera trap com arquivo e linha. O modo é lento e serve só para testes."
-msgstr "`grizzly test --checked` checks these conditions at runtime: raw pointers carry origin and limits, and each loan is recorded in a table. A violation generates trap with file and line. The mode is slow and is only for testing."
-
-#: src/verificacao.md
-msgid "Perfil de emissão"
-msgstr "Emission profile"
-
-#: src/verificacao.md
-msgid "O emissor usa uma lista fechada de construções C, todas com comportamento definido:"
-msgstr "The sender uses a closed list of C constructs, all with defined behavior:"
-
-#: src/verificacao.md
-msgid "**Inteiros.** Só tipos de largura fixa. Toda operação tem conversões explícitas, sem depender da promoção de inteiros do C. Aritmética com sinal é feita em tipos sem sinal ou com as funções de overflow checado."
-msgstr "**Integers.** Fixed width types only. Every operation has explicit conversions, without relying on C integer promotion. Signed arithmetic is done on unsigned types or with overflow checked functions."
-
-#: src/verificacao.md
-msgid "**Divisão.** Divisor zero e o caso mínimo dividido por -1 são checados antes."
-msgstr "**Division.** Divisor zero and the minimum case divided by -1 are checked first."
-
-#: src/verificacao.md
-msgid "**Deslocamentos.** A contagem é checada, e o valor deslocado é sempre sem sinal."
-msgstr "**Shifts.** The count is checked, and the shifted value is always unsigned."
-
-#: src/verificacao.md
-msgid "**Ordem de avaliação.** Operandos e argumentos são avaliados da esquerda para a direita. Toda subexpressão com efeito vai para uma variável temporária própria."
-msgstr "**Evaluation order.** Operands and arguments are evaluated from left to right. Every subexpression with effect goes to its own temporary variable."
-
-#: src/verificacao.md
-msgid "**Reinterpretação de dados.** Sempre por `memcpy`, nunca por conversão entre ponteiros de tipos diferentes."
-msgstr "**Data reinterpretation.** Always by `memcpy`, never by converting between pointers of different types."
-
-#: src/verificacao.md
-msgid "**Ponto flutuante para inteiro.** A faixa é checada antes da conversão."
-msgstr "**Floating point to integer.** Range is checked before conversion."
-
-#: src/verificacao.md
-msgid "**Memória.** Toda variável é inicializada na declaração. Nenhum ponteiro é calculado para fora do objeto."
-msgstr "**Memory.** Every variable is initialized upon declaration. No pointers are calculated outside the object."
-
-#: src/verificacao.md
-msgid "**Fora do perfil.** Arrays de tamanho variável, `alloca`, `goto` e identificadores reservados não são emitidos."
-msgstr "**Out of profile.** Variable-length arrays, `alloca`, `goto` and reserved identifiers are not emitted."
-
-#: src/verificacao.md
-msgid "A suíte de testes compila todo programa com `-Wall -Wextra -Werror` e com os sanitizadores, e exige zero relatos."
-msgstr "The test suite compiles every program with `-Wall -Wextra -Werror` and the sanitizers, and requires zero reports."
-
-#: src/verificacao.md
-msgid "Medição de custo zero"
-msgstr "Zero cost measurement"
-
-#: src/verificacao.md
-msgid "Um conjunto de programas é escrito em três versões: Grizzly com abstrações (iteradores, closures, genéricos), Grizzly com laços simples, e C. As três devem ter desempenho equivalente, e a diferença tolerada é fixada junto com o conjunto. Uma abstração que não passa na medição não entra na biblioteca padrão."
-msgstr "A set of programs is written in three versions: Grizzly with abstractions (iterators, closures, generics), Grizzly with simple loops, and C. The three must have equivalent performance, and the tolerated difference is fixed along with the set. An abstraction that does not pass the measurement does not enter the standard library."
-
-#: src/verificacao.md
-msgid "Ferramentas no comando grizzly"
-msgstr "Tools in command grizzly"
-
-#: src/ch02-primeiros-passos.md src/ch20-testes.md src/verificacao.md
+#: src/ch02-primeiros-passos.md src/ch20-testes.md
 msgid "Comando"
 msgstr "Command"
 
-#: src/ap-a-palavras.md src/verificacao.md
+#: src/ap-a-palavras.md
 msgid "Função"
 msgstr "Function"
 
-#: src/verificacao.md
-msgid "Etapa"
-msgstr "Step"
-
-#: src/verificacao.md
-msgid "`grizzly build`, `check`, `emit-c`"
-msgstr "`grizzly build`, `check`, `emit-c`"
-
-#: src/verificacao.md
-msgid "Compilar, verificar, mostrar o C gerado"
-msgstr "Compile, verify, show the generated C"
-
-#: src/ch33-biblioteca.md src/ch34-comando.md src/ap-c-erros.md src/verificacao.md
+#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "1"
 msgstr "1"
 
-#: src/ch34-comando.md src/verificacao.md
+#: src/ch34-comando.md
 msgid "`grizzly test`"
 msgstr "`grizzly test`"
 
-#: src/verificacao.md
-msgid "Rodar funções marcadas como teste"
-msgstr "Run functions marked as test"
-
-#: src/ch33-biblioteca.md src/ch34-comando.md src/verificacao.md
+#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md
 msgid "2"
 msgstr "2"
 
-#: src/ch02-primeiros-passos.md src/ch34-comando.md src/verificacao.md
+#: src/ch02-primeiros-passos.md src/ch34-comando.md
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
-#: src/verificacao.md
-msgid "Formatar o código num estilo único"
-msgstr "Format code in a unique style"
-
-#: src/verificacao.md
-msgid "`grizzly bench`"
-msgstr "`grizzly bench`"
-
-#: src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/verificacao.md
+#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "4"
 msgstr "4"
 
-#: src/verificacao.md
-msgid "`grizzly test --checked`"
-msgstr "`grizzly test --checked`"
-
-#: src/verificacao.md
-msgid "Modo verificado para `unsafe`"
-msgstr "Checked mode for `unsafe`"
-
-#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/verificacao.md
+#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "5"
 msgstr "5"
 
-#: src/verificacao.md
-msgid "`grizzly add`, arquivo de projeto"
-msgstr "`grizzly add`, project file"
-
-#: src/verificacao.md
-msgid "Dependências e pacotes"
-msgstr "Dependencies and packages"
-
-#: src/ap-a-palavras.md src/ap-c-erros.md src/verificacao.md
+#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "6"
 msgstr "6"
 
-#: src/comparacao.md
-msgid "No desenho, Grizzly empata ou ganha em tudo o que depende da linguagem. Perde em maturidade, ecossistema e solidez comprovada, que nenhuma decisão de projeto resolve: só tempo de uso."
-msgstr "In drawing, Grizzly draws or wins in everything that depends on language. It loses in maturity, ecosystem and proven solidity, which no design decision solves: just time of use."
-
-#: src/comparacao.md
-msgid "Qualidades do C que o Grizzly mantém"
-msgstr "Qualities of C that Grizzly maintains"
-
-#: src/comparacao.md
-msgid "**Sintaxe familiar.** Tipo antes do nome, chaves e ponto e vírgula. Quem lê C lê Grizzly."
-msgstr "**Familiar syntax.** Type before name, braces, and semicolon. Anyone who reads C reads Grizzly."
-
-#: src/comparacao.md
-msgid "**Controle total.** O programador decide o layout dos dados, onde cada coisa é alocada e quando é liberada."
-msgstr "**Full control.** The programmer decides the layout of the data, where everything is allocated and when it is released."
-
-#: src/comparacao.md
-msgid "**Sem runtime.** Não há coletor de lixo nem código escondido rodando junto com o programa."
-msgstr "**No runtime.** There is no garbage collector or hidden code running alongside the program."
-
-#: src/comparacao.md
-msgid "**Custo previsível.** O que está escrito é o que executa. Nenhuma operação aloca ou copia sem aparecer no código."
-msgstr "**Predictable cost.** What is written is what gets done. No operations allocate or copy without appearing in the code."
-
-#: src/comparacao.md
-msgid "**Portabilidade.** Roda em qualquer plataforma que tenha um compilador C."
-msgstr "**Portability.** Runs on any platform that has a C compiler."
-
-#: src/comparacao.md
-msgid "**Bibliotecas C.** Headers C são importados diretamente, sem camada de ligação."
-msgstr "**C Libraries.** C headers are imported directly, without a link layer."
-
-#: src/comparacao.md
-msgid "**Linguagem pequena.** Poucos conceitos, e um compilador que uma pessoa consegue entender por inteiro."
-msgstr "**Small language.** Few concepts, and a compiler that a person can fully understand."
-
-#: src/comparacao.md
-msgid "Qualidades do Rust que o Grizzly mantém"
-msgstr "Rust qualities that Grizzly maintains"
-
-#: src/comparacao.md
-msgid "**Segurança de memória na compilação.** Sem use-after-free, double-free ou acesso fora dos limites em código seguro."
-msgstr "**Memory safety in compilation.** No use-after-free, double-free, or out-of-bounds access in safe code."
-
-#: src/comparacao.md
-msgid "**Sem corridas de dados.** O compilador recusa o acesso simultâneo a dados mutáveis."
-msgstr "**No data races.** The compiler refuses concurrent access to mutable data."
-
-#: src/comparacao.md
-msgid "**Dono único e move.** Cada recurso tem um responsável, e a liberação é automática."
-msgstr "**Single owner and move.** Each resource has a person responsible, and release is automatic."
-
-#: src/comparacao.md
-msgid "**Sem nulo.** A ausência de valor aparece no tipo (`T?`) e precisa ser tratada."
-msgstr "**No null.** The absence of value appears in type (`T?`) and needs to be handled."
-
-#: src/comparacao.md
-msgid "**Erros como valores.** `T!E` não pode ser ignorado por descuido."
-msgstr "**Errors as values.** `T!E` cannot be ignored due to carelessness."
-
-#: src/comparacao.md
-msgid "**Tipos soma e `switch` exaustivo.** O compilador avisa quando um caso foi esquecido."
-msgstr "**Types sum and `switch` exhaustive.** The compiler warns when a case has been missed."
-
-#: src/comparacao.md
-msgid "**Generics sem custo.** Código genérico compila para o mesmo que código escrito à mão."
-msgstr "**Generics at no cost.** Generic code compiles to the same as hand-written code."
-
-#: src/comparacao.md
-msgid "**`unsafe` delimitado.** O código que foge das regras fica em blocos marcados e fáceis de revisar."
-msgstr "**`unsafe` delimited.** Code that breaks the rules is in marked blocks that are easy to review."
-
-#: src/comparacao.md
-msgid "**Ferramentas num só comando.** Compilar, testar e formatar pelo mesmo programa."
-msgstr "**Tools in one command.** Compile, test and format using the same program."
-
-#: src/comparacao.md
-msgid "Gargalos do C que o Grizzly resolve"
-msgstr "C bottlenecks that Grizzly solves"
-
-#: src/comparacao.md
-msgid "Gargalo do C"
-msgstr "C bottleneck"
-
-#: src/comparacao.md
-msgid "Como o Grizzly resolve"
-msgstr "How Grizzly solves"
-
-#: src/comparacao.md
-msgid "Erros de memória: uso depois de liberar, liberação dupla, estouro de buffer"
-msgstr "Memory errors: use after free, double free, buffer overflow"
-
-#: src/comparacao.md
-msgid "Donos, views e índices checados"
-msgstr "Owners, views and indexes checked"
-
-#: src/comparacao.md
-msgid "Arrays que viram ponteiros e perdem o tamanho"
-msgstr "Arrays that become pointers and lose size"
-
-#: src/comparacao.md
-msgid "Slices carregam ponteiro e tamanho"
-msgstr "Slices carry pointer and size"
-
-#: src/comparacao.md
-msgid "Ponteiro nulo"
-msgstr "Null pointer"
-
-#: src/comparacao.md
-msgid "`T?`, com teste obrigatório"
-msgstr "`T?`, with mandatory test"
-
-#: src/comparacao.md
-msgid "Comportamento indefinido: overflow, ordem de avaliação, variável não inicializada"
-msgstr "Undefined behavior: overflow, evaluation order, uninitialized variable"
-
-#: src/comparacao.md
-msgid "Tudo tem comportamento definido; falhas viram trap"
-msgstr "Everything has defined behavior; failures become trap"
-
-#: src/comparacao.md
-msgid "Corridas de dados entre threads e interrupções"
-msgstr "Data Races Between Threads and Interrupts"
-
-#: src/comparacao.md
-msgid "Globais só com invólucro; mutação exige acesso exclusivo"
-msgstr "Global only with casing; mutation requires exclusive access"
-
-#: src/comparacao.md
-msgid "Headers, protótipos e pré-processador"
-msgstr "Headers, prototypes and preprocessor"
-
-#: src/comparacao.md
-msgid "Módulos, ordem livre de declarações e `comptime`"
-msgstr "Modules, declaration-free order and `comptime`"
-
-#: src/comparacao.md
-msgid "Conversões implícitas que perdem dados"
-msgstr "Implicit conversions that lose data"
-
-#: src/comparacao.md
-msgid "Só alargamento é implícito"
-msgstr "Only enlargement is implied"
-
-#: src/comparacao.md
-msgid "Uniões sem etiqueta e `switch` com queda"
-msgstr "Joins without tag and `switch` with drop"
-
-#: src/comparacao.md
-msgid "`enum` com dados e `switch` exaustivo"
-msgstr "`enum` with data and `switch` exhaustive"
-
-#: src/comparacao.md
-msgid "Código de erro que pode ser ignorado"
-msgstr "Error code that can be ignored"
-
-#: src/comparacao.md
-msgid "`T!E` com `try` e `else`"
-msgstr "`T!E` with `try` and `else`"
-
-#: src/comparacao.md
-msgid "Código genérico por macros ou `void*`"
-msgstr "Generic code by macros or `void*`"
-
-#: src/comparacao.md
-msgid "Generics com checagem de tipos"
-msgstr "Generics with type checking"
-
-#: src/comparacao.md
-msgid "Declarações difíceis de ler"
-msgstr "Difficult-to-read statements"
-
-#: src/comparacao.md
-msgid "Tipos lidos da esquerda para a direita"
-msgstr "Types read from left to right"
-
-#: src/comparacao.md
-msgid "Gargalos do Rust que o Grizzly resolve"
-msgstr "Rust bottlenecks that Grizzly solves"
-
-#: src/comparacao.md
-msgid "Gargalo do Rust"
-msgstr "Rust Bottleneck"
-
-#: src/comparacao.md
-msgid "Anotações de lifetime espalhadas pelo código"
-msgstr "Lifetime annotations scattered throughout the code"
-
-#: src/comparacao.md
-msgid "Views com origem deduzida; `from()` só quando as origens diferem"
-msgstr "Views with deduced origin; `from()` only when origins differ"
-
-#: src/comparacao.md
-msgid "Estruturas com ciclos são difíceis de escrever"
-msgstr "Structures with cycles are difficult to write"
-
-#: src/comparacao.md
-msgid "Pools com três níveis de handle"
-msgstr "Pools with three levels of handle"
-
-#: src/comparacao.md
-msgid "Compilação lenta"
-msgstr "Slow compilation"
-
-#: src/comparacao.md
-msgid "Verificação local por função, em paralelo; sem macros procedurais"
-msgstr "Local verification by function, in parallel; no procedural macros"
-
-#: src/comparacao.md
-msgid "`Pin` e a complexidade do `async`"
-msgstr "`Pin` and the complexity of `async`"
-
-#: src/comparacao.md
-msgid "Frames de corrotina imóveis"
-msgstr "Immovable coroutine frames"
-
-#: src/comparacao.md
-msgid "Não se pode implementar uma interface alheia para um tipo alheio"
-msgstr "You cannot implement a foreign interface for a foreign type"
-
-#: src/comparacao.md
-msgid "Extensões, escolhidas com `with` no uso"
-msgstr "Extensions, chosen with `with` in usage"
-
-#: src/comparacao.md
-msgid "Alvos limitados aos que o LLVM suporta"
-msgstr "Targets limited to what LLVM supports"
-
-#: src/comparacao.md
-msgid "Saída em C11"
-msgstr "Exit in C11"
-
-#: src/comparacao.md
-msgid "Usar bibliotecas C exige gerar ligações"
-msgstr "Using C libraries requires generating bindings"
-
-#: src/comparacao.md
-msgid "Importação direta de headers"
-msgstr "Direct import of headers"
-
-#: src/comparacao.md
-msgid "Alocação implícita na biblioteca padrão"
-msgstr "Implicit allocation in the standard library"
-
-#: src/comparacao.md
-msgid "Alocador sempre passado como argumento"
-msgstr "Allocator always passed as argument"
-
-#: src/comparacao.md
-msgid "Macros procedurais, um segundo modo de programar"
-msgstr "Procedural macros, a second way of programming"
-
-#: src/comparacao.md
-msgid "`comptime`, com a mesma linguagem"
-msgstr "`comptime`, with the same language"
-
-#: src/comparacao.md
-msgid "Sintaxe e conceitos novos para quem vem do C"
-msgstr "New syntax and concepts for those coming from C"
-
-#: src/comparacao.md
-msgid "Sintaxe do C e menos conceitos"
-msgstr "C syntax and fewer concepts"
-
-#: src/comparacao.md
-msgid "Essas soluções estão no desenho. As tabelas abaixo dizem em que ponto cada uma ainda precisa ser comprovada."
-msgstr "These solutions are in the drawing. The tables below tell you at what point each one still needs to be proven."
-
-#: src/comparacao.md
-msgid "Contra C"
-msgstr "Against C"
-
-#: src/comparacao.md
-msgid "Critério"
-msgstr "Criterion"
-
-#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/comparacao.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md
 msgid "Situação"
 msgstr "Situation"
 
-#: src/comparacao.md
-msgid "Como"
-msgstr "As"
-
-#: src/comparacao.md
-msgid "Velocidade"
-msgstr "Speed"
-
-#: src/comparacao.md
-msgid "Igual ou melhor"
-msgstr "Equal or better"
-
-#: src/comparacao.md
-msgid "Checagens eliminadas por prova, `restrict` automático, `unchecked` em `unsafe`"
-msgstr "Checks eliminated by proof, `restrict` automatic, `unchecked` in `unsafe`"
-
-#: src/comparacao.md
-msgid "Uso de memória"
-msgstr "Memory Usage"
-
-#: src/comparacao.md
-msgid "Igual"
-msgstr "Equal"
-
-#: src/comparacao.md
-msgid "Sem runtime; um slice ocupa o mesmo que ponteiro mais tamanho"
-msgstr "No runtime; a slice occupies the same as pointer plus size"
-
-#: src/comparacao.md
-msgid "Controle de baixo nível"
-msgstr "Low level control"
-
-#: src/comparacao.md
-msgid "`unsafe`, layout do C, `asm`"
-msgstr "`unsafe`, C layout, `asm`"
-
-#: src/comparacao.md
-msgid "Portabilidade"
-msgstr "Portability"
-
-#: src/comparacao.md
-msgid "Bibliotecas"
-msgstr "Libraries"
-
-#: src/comparacao.md
-msgid "Importação direta de headers C"
-msgstr "Direct import of C headers"
-
-#: src/comparacao.md
-msgid "Segurança"
-msgstr "Security"
-
-#: src/comparacao.md
-msgid "Melhor"
-msgstr "Better"
-
-#: src/comparacao.md
-msgid "Verificada na compilação"
-msgstr "Checked on compilation"
-
-#: src/comparacao.md
-msgid "Sem declaradores em espiral, headers ou pré-processador"
-msgstr "No spiral declarators, headers or preprocessor"
-
-#: src/comparacao.md
-msgid "Tempo de compilação"
-msgstr "Compile time"
-
-#: src/comparacao.md
-msgid "Um pouco pior"
-msgstr "A little worse"
-
-#: src/comparacao.md
-msgid "Há uma etapa antes do compilador C"
-msgstr "There is a step before the C compiler"
-
-#: src/comparacao.md
-msgid "Ferramentas e maturidade"
-msgstr "Tools and maturity"
-
-#: src/comparacao.md
-msgid "Pior"
-msgstr "Worse"
-
-#: src/comparacao.md
-msgid "C tem décadas de ferramentas"
-msgstr "C has decades of tools"
-
-#: src/comparacao.md
-msgid "Contra Rust"
-msgstr "Against Rust"
-
-#: src/comparacao.md
-msgid "Igual, a comprovar"
-msgstr "Same, to be confirmed"
-
-#: src/comparacao.md
-msgid "Donos, empréstimos e views"
-msgstr "Owners, borrows and views"
-
-#: src/comparacao.md
-msgid "Corridas de dados"
-msgstr "Dice races"
-
-#: src/comparacao.md
-msgid "Globais com invólucro, `send` e `share`"
-msgstr "Wrapped globals, `send` and `share`"
-
-#: src/comparacao.md
-msgid "Referências guardadas e retornadas"
-msgstr "References saved and returned"
-
-#: src/comparacao.md
-msgid "Views e `from()` com caminhos de campo"
-msgstr "Views and `from()` with field paths"
-
-#: src/comparacao.md
-msgid "Grafos e ciclos"
-msgstr "Graphs and cycles"
-
-#: src/comparacao.md
-msgid "Anotações de lifetime"
-msgstr "Notes from lifetime"
-
-#: src/comparacao.md
-msgid "Nenhuma no caso comum"
-msgstr "None in the common case"
-
-#: src/comparacao.md
-msgid "Async em embarcados"
-msgstr "Async in embedded"
-
-#: src/comparacao.md
-msgid "Igual, planejado"
-msgstr "Same, planned"
-
-#: src/comparacao.md
-msgid "Corrotinas sem heap, sem `Pin`"
-msgstr "Coroutines without heap, without `Pin`"
-
-#: src/comparacao.md
-msgid "Alvos embarcados"
-msgstr "Embarked targets"
-
-#: src/comparacao.md
-msgid "Qualquer plataforma com compilador C"
-msgstr "Any platform with a C compiler"
-
-#: src/comparacao.md
-msgid "Melhor, como meta"
-msgstr "Better, as a goal"
-
-#: src/ch18-generics.md src/comparacao.md
+#: src/ch18-generics.md
 msgid "Generics"
 msgstr "Generics"
 
-#: src/comparacao.md
-msgid "Tipos associados, valores como parâmetro, especialização em comptime"
-msgstr "Associated types, values ​​as parameters, comptime specialization"
-
-#: src/comparacao.md
-msgid "Ecossistema"
-msgstr "Ecosystem"
-
-#: src/comparacao.md
-msgid "Compensado em parte pelas bibliotecas C"
-msgstr "Compensated in part by C libraries"
-
-#: src/comparacao.md
-msgid "Solidez comprovada"
-msgstr "Proven solidity"
-
-#: src/comparacao.md
-msgid "As regras do Rust têm anos de uso e estudo formal"
-msgstr "Rust rules have years of use and formal study"
-
-#: src/comparacao.md
-msgid "Em aberto"
-msgstr "Open"
-
-#: src/comparacao.md
-msgid "**Solidez das views.** As regras, incluindo as origens por campo, precisam de uma suíte de programas que devem ser rejeitados, escrita antes do verificador."
-msgstr "**Soundness of views.** The rules, including per-field origins, need a suite of programs that should be rejected, written before the checker."
-
-#: src/comparacao.md
-msgid "**Funções `async` coloridas.** Uma função `async` só é chamada por outra `async` ou por um executor. Falta avaliar se vale a pena um mecanismo para escrever bibliotecas que sirvam aos dois modos."
-msgstr "**Colored `async` functions.** A `async` function is only called by another `async` or by an executor. It remains to be assessed whether a mechanism for writing libraries that serve both modes is worth it."
-
-#: src/comparacao.md
-msgid "**Entrega da ponta `Tx` à interrupção.** Falta definir a forma exata de tornar uma ISR dona de um valor linear."
-msgstr "**Delivery from tip `Tx` to interruption.** The exact way to make an ISR have a linear value remains to be defined."
-
-#: src/comparacao.md
-msgid "**Esforço.** A especificação completa é trabalho de anos para uma pessoa. O roteiro entrega um subconjunto usável a cada etapa."
-msgstr "**Effort.** The complete specification is years of work for one person. The roadmap delivers a usable subset at each step."
-
-#: src/roteiro.md
-msgid "São nove etapas, e cada uma termina com uma linguagem usável e com um programa real portado para ela."
-msgstr "There are nine steps, and each one ends with a usable language and a real program ported to it."
-
-#: src/roteiro.md
-msgid "**Núcleo.** Analisador, tipos primitivos, structs, funções, módulos, emissão de C com `#line`. Perfil de emissão e sanitizadores na suíte de testes."
-msgstr "**Core.** Parser, primitive types, structs, functions, modules, C emission with `#line`. Emission profile and sanitizers in the test suite."
-
-#: src/roteiro.md
-msgid "**Segurança básica.** Slices, `T?`, `enum` com dados, `switch` exaustivo, inicialização definida, overflow com trap. `grizzly test`, `grizzly fmt` e o gerador automático de programas."
-msgstr "**Basic security.** Slices, `T?`, `enum` with data, `switch` exhaustive, initialization defined, overflow with trap. `grizzly test`, `grizzly fmt` and the automatic program generator."
-
-#: src/roteiro.md
-msgid "**Donos.** Grizzly Core escrito antes do verificador. Moves, `drop`, `linear struct`, parâmetros `in` e `inout`."
-msgstr "**Owners.** Grizzly Core written before the checker. Moves, `drop`, `linear struct`, parameters `in` and `inout`."
-
-#: src/roteiro.md
-msgid "**Views.** Views locais e de retorno, `view struct`, `from()`, eliminação de checagens por faixa. Primeira medição de custo zero."
-msgstr "**Views.** Views local and return, `view struct`, `from()`, elimination of lane checks. First zero-cost measurement."
-
-#: src/roteiro.md
-msgid "**Embarcados.** `unsafe` com suas regras e o modo verificado, `mmio`, layout, `interrupt`, `critical`, `Atomic`, importação de headers C. Marco: primeiro firmware real."
-msgstr "**Embedded.** `unsafe` with its rules and verified mode, `mmio`, layout, `interrupt`, `critical`, `Atomic`, import of C headers. Milestone: first real firmware."
-
-#: src/roteiro.md
-msgid "**Estruturas e abstração.** Pools, alocadores, generics, interfaces, `T!E`. Dependências e pacotes."
-msgstr "**Structures and abstraction.** Pools, allocators, generics, interfaces, `T!E`. Dependencies and packages."
-
-#: src/roteiro.md
-msgid "**Metaprogramação.** `comptime` e closures."
-msgstr "**Metaprogramming.** `comptime` and closures."
-
-#: src/roteiro.md
-msgid "**Threads.** `send` e `share`, `scope`, `Mutex`, `Spsc`."
-msgstr "**Threads.** `send` and `share`, `scope`, `Mutex`, `Spsc`."
-
-#: src/roteiro.md
-msgid "**Corrotinas.** Funções `async`, frames imóveis, executor de exemplo."
-msgstr "**Coroutines.** Functions `async`, immobile frames, example executor."
-
-#: src/roteiro.md
-msgid "Teste de estresse final: um núcleo mínimo com agendador, alocador e driver de UART, com `unsafe` restrito a poucos pontos pequenos e revisáveis."
-msgstr "Final stress test: a minimal core with scheduler, allocator and UART driver, with `unsafe` restricted to a few small, reviewable points."
-
-#: src/roteiro.md
-msgid "A etapa 1 está detalhada em `specs/001-nucleo/`, no formato do Spec Kit, com a suíte de aceitação em `tests/etapa-1/`."
-msgstr "Step 1 is detailed in `specs/001-nucleo/`, in Spec Kit format, with the acceptance suite in `tests/etapa-1/`."
-
-#: src/exemplo.md
-msgid "Este firmware recebe bytes por interrupção, monta linhas, separa os argumentos e despacha comandos. O único `unsafe` é a declaração do periférico."
-msgstr "This firmware receives bytes via interrupt, assembles lines, separates arguments and dispatches commands. The only `unsafe` is the peripheral declaration."
-
-#: src/exemplo.md
-msgid "// ---- recepção por interrupção ----\n"
-msgstr "// ---- interrupt reception ----\n"
-
-#: src/exemplo.md
-msgid "// ---- separação de argumentos ----\n"
-msgstr "// ---- separation of arguments ----\n"
-
-#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/ch27-counter-server.md src/exemplo.md
+#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/ch27-counter-server.md
 msgid "' '"
 msgstr "' '"
 
-#: src/exemplo.md
-msgid "// ---- comandos ----\n"
-msgstr "// ---- commands ----\n"
-
-#: src/exemplo.md
-msgid "\"led\""
-msgstr "\"led\""
-
-#: src/exemplo.md
-msgid "\"temp\""
-msgstr "\"temp\""
-
-#: src/exemplo.md
-msgid "\"uso: led on|off\\n\""
-msgstr "\"uso: led on|off\\n\""
-
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch22-closures-iteradores.md src/exemplo.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch22-closures-iteradores.md
 msgid "\"on\""
 msgstr "\"on\""
 
-#: src/exemplo.md
-msgid "\"comando desconhecido\\n\""
-msgstr "\"comando desconhecido\\n\""
-
-#: src/exemplo.md
-msgid "// ---- laço principal ----\n"
-msgstr "// ---- main loop ----\n"
-
-#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch30-baixo-nivel.md src/exemplo.md
+#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch30-baixo-nivel.md
 msgid "'\\n'"
 msgstr "'\\n'"
 
-#: src/exemplo.md
-msgid "O que o compilador garante neste código"
-msgstr "What does the compiler guarantee in this code"
-
-#: src/exemplo.md
-msgid "`rx` só é tocado dentro de `critical`, então a interrupção e o laço principal não colidem."
-msgstr "`rx` is only touched inside `critical`, so the interrupt and the main loop do not collide."
-
-#: src/exemplo.md
-msgid "`Args` não sobrevive à linha de onde saiu, e `line` não pode ser alterada enquanto `handle` usa os argumentos."
-msgstr "`Args` does not survive the line it came from, and `line` cannot be changed while `handle` uses the arguments."
-
-#: src/exemplo.md
-msgid "Nenhum índice gera checagem em execução, exceto o fatiamento `line[start..i]` se a análise de faixas não o provar: máscaras e condições cobrem os demais."
-msgstr "No index generates running checks except slicing `line[start..i]` if range analysis does not prove it: masks and conditions cover the rest."
-
-#: src/exemplo.md
-msgid "`Command.name` é uma view em struct comum, aceita porque os literais são dados estáticos."
-msgstr "`Command.name` is a view in a common struct, accepted because literals are static data."
-
-#: src/decisoes.md
-msgid "Oito pontos foram decididos ao detalhar a etapa 1 e ainda esperam confirmação. Os requisitos e os testes da etapa 1 já os assumem."
-msgstr "Eight points were decided when detailing stage 1 and are still awaiting confirmation. The requirements and tests from step 1 already assume them."
-
-#: src/decisoes.md
-msgid "Nº"
-msgstr "No."
-
-#: src/ch28-desenho.md src/decisoes.md
+#: src/ch28-desenho.md
 msgid "Decisão"
 msgstr "Decision"
 
-#: src/decisoes.md
-msgid "D1"
-msgstr "D1"
-
-#: src/decisoes.md
-msgid "Operadores bit a bit (`&`, `^`, `<<`, `>>` e \"ou\" bit a bit) têm precedência maior que comparações"
-msgstr "Bitwise operators (`&`, `^`, `<<`, `>>` and bitwise \"or\") have higher precedence than comparisons"
-
-#: src/decisoes.md
-msgid "D2"
-msgstr "D2"
-
-#: src/decisoes.md
-msgid "Atribuição é instrução, não expressão"
-msgstr "Attribution is instruction, not expression"
-
-#: src/decisoes.md
-msgid "D3"
-msgstr "D3"
-
-#: src/decisoes.md
-msgid "Não existem `++` nem `--`"
-msgstr "There are no `++` nor `--`"
-
-#: src/decisoes.md
-msgid "D4"
-msgstr "D4"
-
-#: src/decisoes.md
-msgid "Laços: `while (cond)`, `for (i in a..b)`, `for (i in a..b by k)` e `for (i in rev a..b)`"
-msgstr "Loops: `while (cond)`, `for (i in a..b)`, `for (i in a..b by k)` and `for (i in rev a..b)`"
-
-#: src/decisoes.md
-msgid "D5"
-msgstr "D5"
-
-#: src/decisoes.md
-msgid "Literal inteiro assume o tipo exigido pelo contexto; sem contexto, é `i32`"
-msgstr "Integer literal assumes the type required by the context; without context, it's `i32`"
-
-#: src/decisoes.md
-msgid "D6"
-msgstr "D6"
-
-#: src/decisoes.md
-msgid "Índice de array é `usize`; arrays têm o campo `.len`"
-msgstr "Array index is `usize`; arrays have the field `.len`"
-
-#: src/decisoes.md
-msgid "D7"
-msgstr "D7"
-
-#: src/decisoes.md
-msgid "`import a.b;` torna o módulo acessível pelo último segmento: `b.nome`"
-msgstr "`import a.b;` makes the module accessible from the last segment: `b.nome`"
-
-#: src/decisoes.md
-msgid "D8"
-msgstr "D8"
-
-#: src/decisoes.md
-msgid "Campos de uma struct `pub` são públicos"
-msgstr "Fields of a struct `pub` are public"
-
-#: src/decisoes.md
-msgid "O que substitui cada construção do C"
-msgstr "What replaces each C construct"
-
-#: src/decisoes.md
-msgid "Por quê"
-msgstr "Why"
-
-#: src/ch04-conceitos-comuns.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md
 msgid "`for (int i = 0; i < n; i++)`"
 msgstr "`for (int i = 0; i < n; i++)`"
 
-#: src/ch04-conceitos-comuns.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md
 msgid "`for (i in 0..n)`"
 msgstr "`for (i in 0..n)`"
 
-#: src/decisoes.md
-msgid "A variável não muda no corpo e o compilador conhece a faixa, o que elimina checagens de índice"
-msgstr "The variable does not change in the body and the compiler knows the range, which eliminates index checks"
-
-#: src/ch04-conceitos-comuns.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md
 msgid "`for (i = 0; i < n; i += 2)`"
 msgstr "`for (i = 0; i < n; i += 2)`"
 
-#: src/ch04-conceitos-comuns.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md
 msgid "`for (i in 0..n by 2)`"
 msgstr "`for (i in 0..n by 2)`"
 
-#: src/decisoes.md
-msgid "Mesmo motivo"
-msgstr "Same reason"
-
-#: src/ch04-conceitos-comuns.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md
 msgid "`for (i = n - 1; i >= 0; i--)`"
 msgstr "`for (i = n - 1; i >= 0; i--)`"
 
-#: src/ch04-conceitos-comuns.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md
 msgid "`for (i in rev 0..n)`"
 msgstr "`for (i in rev 0..n)`"
 
-#: src/decisoes.md
-msgid "Em C, esse laço com tipo sem sinal nunca termina"
-msgstr "In C, this loop with unsigned type never ends"
-
-#: src/decisoes.md
-msgid "`for` com várias variáveis"
-msgstr "`for` with multiple variables"
-
-#: src/ch04-conceitos-comuns.md src/decisoes.md
+#: src/ch04-conceitos-comuns.md
 msgid "`while (cond) { ... }`"
 msgstr "`while (cond) { ... }`"
 
-#: src/decisoes.md
-msgid "Fica explícito"
-msgstr "It becomes explicit"
-
-#: src/decisoes.md
-msgid "`i++`, `++i`"
-msgstr "`i++`, `++i`"
-
-#: src/decisoes.md
-msgid "`i += 1`"
-msgstr "`i += 1`"
-
-#: src/decisoes.md
-msgid "Some a diferença entre pré e pós-incremento"
-msgstr "Add the difference between pre and post increment"
-
-#: src/decisoes.md
-msgid "`a = b = 0;`"
-msgstr "`a = b = 0;`"
-
-#: src/decisoes.md
-msgid "`a = 0; b = 0;`"
-msgstr "`a = 0; b = 0;`"
-
-#: src/decisoes.md
-msgid "Atribuição não tem valor"
-msgstr "Attribution has no value"
-
-#: src/decisoes.md
-msgid "`if (x = 1)`"
-msgstr "`if (x = 1)`"
-
-#: src/ch24-pools.md src/decisoes.md
+#: src/ch24-pools.md
 msgid "Erro de compilação"
 msgstr "Compilation error"
-
-#: src/decisoes.md
-msgid "Só `==` é aceito numa condição"
-msgstr "Only `==` is accepted under a condition"
-
-#: src/decisoes.md
-msgid "`(a & 1) == 0`"
-msgstr "`(a & 1) == 0`"
-
-#: src/decisoes.md
-msgid "`a & 1 == 0`"
-msgstr "`a & 1 == 0`"
-
-#: src/decisoes.md
-msgid "Os parênteses deixam de ser necessários"
-msgstr "Parentheses are no longer necessary"
-
-#: src/decisoes.md
-msgid "O intervalo `a..b` é semiaberto: inclui `a` e exclui `b`. `rev a..b` percorre de `b - 1` até `a`."
-msgstr "The range `a..b` is semi-open: it includes `a` and excludes `b`. `rev a..b` runs from `b - 1` to `a`."
-
-#: src/decisoes.md
-msgid "Alternativa em avaliação"
-msgstr "Alternative under evaluation"
-
-#: src/decisoes.md
-msgid "Aceitar `i++;` apenas como instrução isolada, sem valor. Não compromete a segurança, mas cria duas formas de escrever a mesma coisa."
-msgstr "Accept `i++;` only as an isolated instruction, with no value. It doesn't compromise security, but it creates two ways of writing the same thing."
-
-#: src/baixo-nivel.md
-msgid "As condições que o código `unsafe` deve garantir estão em [Verificação](verificacao.md#regras-de-unsafe)."
-msgstr "The conditions that the code `unsafe` must guarantee are in [Verification](verificacao.md#regras-de-unsafe)."
 
 #: src/introducao.md
 msgid "Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas e embarcados que se escreve como C e é verificada como Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados."
@@ -2003,10 +399,6 @@ msgstr "In **Chapter 21** you build `hex-dump`, a command-line tool that display
 #: src/SUMMARY.md src/ch01-hello-world.md
 msgid "Olá, mundo"
 msgstr "Hello World"
-
-#: src/SUMMARY.md
-msgid "Sintaxe Segurança de memória Pools e handles Concorrência Generics, interfaces, erros e comptime Baixo nível e embarcados Compilador e depuração Verificação da linguagem e do compilador Comparação com C e Rust Roteiro de implementação Exemplo completo: console serial Decisões a confirmar"
-msgstr "Syntax Memory safety Pools and handles Concurrency Generics, interfaces, errors and comptime Low-level and embedded Compiler and debugging Language and compiler verification Comparison with C and Rust Implementation roadmap Complete example: serial console Decisions to confirm"
 
 #: src/ch01-hello-world.md
 msgid "Este é o primeiro capítulo de prática. Nele você instala Grizzly, escreve um programa de quatro linhas e o vê rodar. Não se preocupe em entender cada palavra do programa agora: o Capítulo 2 volta a tudo o que aparece aqui e explica com calma."
@@ -17066,7 +15458,7 @@ msgstr "The fields of a struct, the variants of an enum"
 msgid "Apêndice B: operadores e símbolos"
 msgstr "Appendix B: operators and symbols"
 
-#: src/ap-b-operadores.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "Operadores"
 msgstr "Operators"
 
@@ -17286,7 +15678,7 @@ msgstr "In place of a name"
 msgid "Um valor que não será usado"
 msgstr "A value that will not be used"
 
-#: src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "7"
 msgstr "7"
 
@@ -17909,3 +16301,131 @@ msgstr "In a public item"
 #: src/ap-d-atributos.md
 msgid "Avisa a quem usa que o item vai sair"
 msgstr "Notify the user that the item will be shipped"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A ordem das contas"
+msgstr "The order of accounts"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Numa expressão com vários operadores, os de cima desta tabela são aplicados antes dos de baixo. Operadores da mesma linha são aplicados da esquerda para a direita."
+msgstr "In an expression with several operators, the ones at the top of this table are applied before the ones at the bottom. Operators on the same line are applied from left to right."
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "Ordem"
+msgstr "Order"
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "`-x` `!x` `~x`"
+msgstr "`-x` `!x` `~x`"
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "`*` `/` `%`"
+msgstr "`*` `/` `%`"
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "3"
+msgstr "3"
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "`+` `-`"
+msgstr "`+` `-`"
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "`<<` `>>` `&` `^` `\\|`"
+msgstr "`<<` `>>` `&` `^` `\\|`"
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "`==` `!=` `<` `<=` `>` `>=`"
+msgstr "`==` `!=` `<` `<=` `>` `>=`"
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "`&&`"
+msgstr "`&&`"
+
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+msgid "`\\|\\|`"
+msgstr "`\\|\\|`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Assim, `2 + 3 * 4` é 14, e `a + 1 < b && ready` compara primeiro e junta depois, como na matemática da escola."
+msgstr "So, `2 + 3 * 4` is 14, and `a + 1 < b && ready` compares first and joins later, like in school math."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quem vem do C precisa notar uma diferença. Lá, `a & 1 == 0` quer dizer `a & (1 == 0)`, o que quase nunca é a intenção, e é um defeito clássico. Aqui os operadores de bits vêm antes das comparações, e `a & 1 == 0` quer dizer `(a & 1) == 0`."
+msgstr "Anyone coming from C needs to notice a difference. There, `a & 1 == 0` means `a & (1 == 0)`, which is almost never the intention, and is a classic defect. Here the bit operators come before the comparisons, and `a & 1 == 0` means `(a & 1) == 0`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em três misturas, nenhuma ordem é óbvia para quem lê. Nelas o compilador não escolhe por você, e pede parênteses:"
+msgstr "In three mixtures, no order is obvious to the reader. In them, the compiler does not choose for you, and asks for parentheses:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Mistura"
+msgstr "Mixture"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Exemplo recusado"
+msgstr "Example rejected"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Escreva"
+msgstr "Write"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Operadores de bits diferentes"
+msgstr "Different Bit Operators"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`a & b \\| c`"
+msgstr "`a & b \\| c`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`(a & b) \\| c`"
+msgstr "`(a & b) \\| c`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Operador de bits com aritmético"
+msgstr "Bit operator with arithmetic"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`1 << n + 1`"
+msgstr "`1 << n + 1`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`1 << (n + 1)`"
+msgstr "`1 << (n + 1)`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`&&` com `\\|\\|`"
+msgstr "`&&` with `\\|\\|`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`a && b \\|\\| c`"
+msgstr "`a && b \\|\\| c`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`(a && b) \\|\\| c`"
+msgstr "`(a && b) \\|\\| c`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Na dúvida, use parênteses mesmo onde não são exigidos. Eles não custam nada."
+msgstr "When in doubt, use parentheses even where they are not required. They don't cost anything."
+
+#: src/ap-b-operadores.md
+msgid "Ordem de aplicação"
+msgstr "Application order"
+
+#: src/ap-b-operadores.md
+msgid "Os de cima são aplicados antes. Operadores da mesma linha são aplicados da esquerda para a direita."
+msgstr "The ones above are applied first. Operators on the same line are applied from left to right."
+
+#: src/ap-b-operadores.md
+msgid "Pedem parênteses: operadores de bits diferentes entre si, um operador de bits com um aritmético, e `&&` com `\\|\\|`."
+msgstr "They require parentheses: different bit operators, a bit operator with an arithmetic one, and `&&` with `\\|\\|`."
+
+#: src/ap-c-erros.md
+msgid "`E0004`"
+msgstr "`E0004`"
+
+#: src/ap-c-erros.md
+msgid "Uma mistura de operadores que pede parênteses"
+msgstr "A mixture of operators that calls for parentheses"

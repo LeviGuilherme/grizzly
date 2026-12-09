@@ -16,6 +16,22 @@
 
 Não existem `++` nem `--`. Uma atribuição não é uma expressão, e não pode aparecer dentro de uma condição.
 
+## Ordem de aplicação
+
+Os de cima são aplicados antes. Operadores da mesma linha são aplicados da esquerda para a direita.
+
+| Ordem | Operadores |
+| --- | --- |
+| 1 | `-x` `!x` `~x` |
+| 2 | `*` `/` `%` |
+| 3 | `+` `-` |
+| 4 | `<<` `>>` `&` `^` `\|` |
+| 5 | `==` `!=` `<` `<=` `>` `>=` |
+| 6 | `&&` |
+| 7 | `\|\|` |
+
+Pedem parênteses: operadores de bits diferentes entre si, um operador de bits com um aritmético, e `&&` com `\|\|`.
+
 ## Símbolos
 
 | Símbolo | Onde aparece | Significado | Capítulo |
