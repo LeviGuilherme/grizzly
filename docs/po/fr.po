@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2184,11 +2184,11 @@ msgstr "Notez que le programme ne s'est pas exécuté. À Grizzly, un programme 
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Remettez le point-virgule, enregistrez et exécutez une fois de plus pour confirmer que le message d'accueil est de retour."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md
 msgid "O que você fez"
 msgstr "Qu'est-ce que tu as fait"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md
 msgid "Neste capítulo você:"
 msgstr "Dans ce chapitre, vous :"
 
@@ -2620,7 +2620,7 @@ msgstr "Un pas de la règle"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Créez le fichier `hailstone.grz` dans votre dossier de pratiques et commencez par une seule étape de règle :"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -2796,7 +2796,7 @@ msgstr "Le `for` répète le bloc une fois pour chaque numéro d'une piste, et `
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Remplacez `LAST` par 30 et recherchez 27 dans le tableau."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md
 msgid "Para experimentar"
 msgstr "Pour essayer"
 
@@ -5788,7 +5788,7 @@ msgstr "La variante `OutOfRange(5, 8)` charge les données. Une erreur est un `e
 msgid "O `try` só pode ser usado numa função que também devolve um erro, e do mesmo tipo. É o que permite passá-lo adiante."
 msgstr "`try` ne peut être utilisé que dans une fonction qui renvoie également une erreur, et du même type. C'est ce qui permet de le transmettre."
 
-#: src/ch11-config-reader.md src/ch15-inventory.md
+#: src/ch11-config-reader.md src/ch15-inventory.md src/ch17-generic-queue.md
 msgid "O programa completo"
 msgstr "Le programme complet"
 
@@ -6743,10 +6743,6 @@ msgstr "Le mot `opaque` résout ce problème. Une structure publique et opaque a
 #: src/ch14-modulos.md
 msgid "De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:"
 msgstr "De l'extérieur, un `Ring` peut être stocké, transmis et utilisé par des méthodes publiques. Il est tout simplement impossible de l'ouvrir :"
-
-#: src/ch14-modulos.md
-msgid "Como os campos não são visíveis, quem está de fora também não pode criar uma `Ring` com chaves. O valor precisa vir de uma função do módulo, como `ring.new()`, e assim toda `Ring` do programa nasce num estado que o módulo considera válido."
-msgstr "Comme les champs ne sont pas visibles, les étrangers ne peuvent pas non plus créer un `Ring` avec des clés. La valeur doit provenir d'une fonction de module, telle que `ring.new()`, et ainsi chaque `Ring` du programme naît dans un état que le module considère valide."
 
 #: src/ch14-modulos.md
 msgid "Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust conhece o mesmo efeito com campos privados."
@@ -8089,3 +8085,215 @@ msgstr "`mem.heap` est la mémoire système, disponible uniquement lorsqu'il exi
 #: src/ch16-colecoes.md
 msgid "A `List` aceita qualquer tipo de elemento, e você a usou sem saber como isso é possível. No Capítulo 17 você vai escrever a sua própria coleção genérica, a `generic-queue`: a fila circular do Capítulo 7, agora para qualquer tipo e qualquer capacidade."
 msgstr "`List` accepte tout type d'élément, et vous l'avez utilisé sans savoir comment cela est possible. Au chapitre 17, vous écrirez votre propre collection générique, la `generic-queue` : la file d'attente circulaire du chapitre 7, maintenant pour n'importe quel type et n'importe quelle capacité."
+
+#: src/SUMMARY.md src/ch17-generic-queue.md
+msgid "Uma fila para qualquer tipo"
+msgstr "Une file d'attente pour tout type"
+
+#: src/ch14-modulos.md
+msgid "Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelas funções do módulo."
+msgstr "Puisque les champs ne sont pas visibles, les étrangers ne peuvent pas non plus les valoriser lors de la création d'un `Ring` : `{ .count = 99 }` est rejeté de la même manière. De l'extérieur, un `Ring` naît seulement avec `{}`, la valeur zéro que possède chaque type. C'est au module de faire de la valeur zéro un état valide, et pour `Ring` c'est : une file d'attente vide. Ainsi, l'intégralité du `Ring` du programme est valide et ne change qu'en fonction des fonctions du module."
+
+#: src/ch17-generic-queue.md
+msgid "A fila circular do Capítulo 7 guardava bytes, e exatamente oito. Um programa de verdade precisa de filas de leituras de sensor, de comandos, de mensagens, cada uma com o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares."
+msgstr "La file d'attente circulaire du chapitre 7 contenait des octets, et exactement huit. Un vrai programme a besoin de files d’attente de lectures de capteurs, de commandes et de messages, chacune ayant sa propre taille. Copier la structure et les fonctions pour chaque cas fonctionne et laisse le même défaut à corriger à cinq endroits."
+
+#: src/ch17-generic-queue.md
+msgid "A `List` do Capítulo 15 mostrou que há outro caminho: `List<Item, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é a `generic-queue`, um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe."
+msgstr "Le `List` du chapitre 15 a montré qu'il existe une autre manière : `List<Item, 32>` et `List<u32, 8>` sont le même code, écrit une seule fois. Dans cet exercice pratique, vous ferez de même avec la file d'attente. Le résultat est `generic-queue`, un module que vous testerez au chapitre 19 et publierez sous forme de bibliothèque au chapitre 33. Le chapitre 18 explique les règles en détail."
+
+#: src/ch17-generic-queue.md
+msgid "O ponto de partida"
+msgstr "Le point de départ"
+
+#: src/ch17-generic-queue.md
+msgid "Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e a struct é opaca, para que só o módulo mexa nos campos."
+msgstr "Créez le dossier `generic-queue`, avec un `main.grz` vide pour l'instant et un module `queue.grz`. Commencez par la file d'attente du chapitre 7, avec trois améliorations enseignées dans les chapitres suivants : `push` renvoie une erreur, `pop` renvoie une option et la structure est opaque, de sorte que seul le module peut modifier les champs."
+
+#: src/ch17-generic-queue.md
+msgid "Leia o código procurando o que depende de os elementos serem bytes. São só três lugares: o tipo do array, o parâmetro `value` de `push` e o que `pop` devolve. Nenhuma conta, nenhuma comparação. A lógica da fila não quer saber o que está guardando."
+msgstr "Lisez le code en recherchant ce qui dépend des éléments étant des octets. Il n'y a que trois endroits : le type du tableau, le paramètre `value` de `push` et ce que `pop` renvoie. Pas de comptage, pas de comparaison. La logique de file d'attente ne se soucie pas de ce qu'elle contient."
+
+#: src/ch17-generic-queue.md
+msgid "Um tipo no lugar de um nome"
+msgstr "Un type au lieu d'un nom"
+
+#: src/ch17-generic-queue.md
+msgid "Para dizer isso ao compilador, troque `u8` por um nome que representa \"algum tipo\", e declare esse nome entre `<` e `>`:"
+msgstr "Pour indiquer cela au compilateur, remplacez `u8` par un nom qui représente \"un type\" et déclarez ce nom entre `<` et `>` :"
+
+#: src/ch17-generic-queue.md
+msgid "`T` é um **parâmetro de tipo**. A struct deixou de ser um tipo e passou a ser um molde: `Queue<u8>` é uma fila de bytes, `Queue<u32>` é uma fila de números, e cada uma é um tipo diferente."
+msgstr "`T` est un **paramètre de type**. La structure a cessé d'être un type et est devenue un modèle : `Queue<u8>` est une ligne d'octets, `Queue<u32>` est une ligne de nombres et chacun est un type différent."
+
+#: src/ch17-generic-queue.md
+msgid "As funções ganham o mesmo parâmetro, declarado depois do nome:"
+msgstr "Les fonctions reçoivent le même paramètre, déclaré après le nom :"
+
+#: src/ch17-generic-queue.md
+msgid "Leia a primeira linha de `push` assim: para qualquer tipo `T`, `push` recebe uma fila de `T` e um valor do tipo `T`. O corpo não mudou."
+msgstr "Lisez la première ligne de `push` comme ceci : pour tout type `T`, `push` reçoit une ligne de `T` et une valeur de type `T`. Le corps n'a pas changé."
+
+#: src/ch17-generic-queue.md
+msgid "A capacidade também"
+msgstr "La capacité également"
+
+#: src/ch17-generic-queue.md
+msgid "O número 8 aparece quatro vezes no módulo, e uma fila de leituras pode precisar de 64 lugares. Um parâmetro também pode ser um valor, desde que conhecido na compilação. Ele é declarado com o seu tipo:"
+msgstr "Le chiffre 8 apparaît quatre fois dans le module et une file d'attente de lecture peut nécessiter 64 places. Un paramètre peut également être une valeur, à condition qu'elle soit connue à la compilation. Il est déclaré avec son type :"
+
+#: src/ch17-generic-queue.md
+msgid "`Queue<u8, 4>` é uma fila de até 4 bytes, e `Queue<u8, 64>`, de até 64. Dentro das funções, `N` é usado como uma constante:"
+msgstr "`Queue<u8, 4>` est une file d'attente pouvant aller jusqu'à 4 octets et `Queue<u8, 64>` jusqu'à 64. Dans les fonctions, `N` est utilisé comme constante :"
+
+#: src/ch17-generic-queue.md
+msgid "Faça a mesma troca em `pop`. É exatamente assim que a `List<T, N>` da biblioteca padrão é declarada."
+msgstr "Faites le même échange sur `pop`. C'est exactement ainsi que le `List<T, N>` de la bibliothèque standard est déclaré."
+
+#: src/ch17-generic-queue.md
+msgid "Usando a fila"
+msgstr "Utiliser la file d'attente"
+
+#: src/ch17-generic-queue.md
+msgid "Em `main.grz`:"
+msgstr "Dans `main.grz` :"
+
+#: src/ch17-generic-queue.md
+msgid "\"fila cheia, {} ficou de fora\""
+msgstr "\"fila cheia, {} ficou de fora\""
+
+#: src/ch17-generic-queue.md
+msgid "Duas coisas merecem atenção."
+msgstr "Deux choses méritent attention."
+
+#: src/ch17-generic-queue.md
+msgid "A fila é opaca, e mesmo assim nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade."
+msgstr "La file d'attente est opaque, et même si elle commence par `{}`, la valeur est zéro. Une file d'attente nulle est une file d'attente vide, et le module a été écrit pour que cela soit vrai."
+
+#: src/ch17-generic-queue.md
+msgid "Em `bytes.push(next)` você não escreveu `push<u8, 4>`. O compilador deduz os parâmetros pelos argumentos: `bytes` é uma `Queue<u8, 4>`, e portanto `T` é `u8` e `N` é 4. A dedução também confere. Guardar outra coisa numa fila de bytes não compila:"
+msgstr "Dans `bytes.push(next)`, vous n'avez pas écrit `push<u8, 4>`. Le compilateur déduit les paramètres par les arguments : `bytes` est un `Queue<u8, 4>`, et donc `T` est `u8` et `N` est 4. La déduction vérifie également. Stocker autre chose dans une file d'attente d'octets ne compile pas :"
+
+#: src/ch17-generic-queue.md
+msgid "\"texto\""
+msgstr "\"texto\""
+
+#: src/ch17-generic-queue.md
+msgid "Uma fila de structs"
+msgstr "Une file d'attente de structures"
+
+#: src/ch17-generic-queue.md
+msgid "O mesmo módulo serve para um tipo seu, sem mudar uma linha de `queue.grz`:"
+msgstr "Le même module est utilisé pour votre propre type, sans changer une ligne de `queue.grz` :"
+
+#: src/ch17-generic-queue.md
+msgid "Acrescente ao módulo uma função que diz quantos elementos há, já que o campo `count` é privado:"
+msgstr "Ajoutez une fonction au module qui vous indique combien d'éléments il y a, puisque le champ `count` est privé :"
+
+#: src/ch17-generic-queue.md
+msgid "O que se pode fazer com um `T`"
+msgstr "Que pouvez-vous faire avec un `T`"
+
+#: src/ch17-generic-queue.md
+msgid "Agora uma função que diz se um valor está na fila:"
+msgstr "Maintenant une fonction qui indique si une valeur est dans la file d'attente :"
+
+#: src/ch17-generic-queue.md
+msgid "O compilador recusou a função antes de alguém chamá-la. `push` e `pop` só guardam e devolvem valores, e isso todo tipo permite. `contains` compara, e nem todo tipo tem comparação. Um arquivo aberto, por exemplo, não tem."
+msgstr "Le compilateur a refusé la fonction avant que quiconque ne l'appelle. `push` et `pop` stockent et renvoient uniquement des valeurs, et chaque type le permet. `contains` compare, et tous les types n'ont pas de comparaison. Un fichier ouvert, par exemple, ne le fait pas."
+
+#: src/ch17-generic-queue.md
+msgid "Dentro de uma função genérica, só se pode fazer com um `T` o que a declaração promete. Para comparar, a declaração precisa exigir essa capacidade:"
+msgstr "Dans une fonction générique, vous ne pouvez faire avec un `T` que ce que promet la déclaration. Pour comparer, l'instruction doit exiger cette capacité :"
+
+#: src/ch17-generic-queue.md
+msgid "`T: Eq` lê-se \"qualquer tipo `T` que possa ser comparado com `==`\". `Eq` é uma **interface**, o nome de uma capacidade que um tipo pode ter. Os números, `bool`, os textos e os enums a têm. Uma struct a tem quando todos os campos a têm, pela regra do Capítulo 8. Por isso a `Reading` serve, sem que você tenha escrito nada a mais."
+msgstr "`T: Eq` lit \"tout type `T` pouvant être comparé à `==`\". `Eq` est une **interface**, le nom d'une capacité qu'un type peut avoir. Les nombres, `bool`, les textes et les énumérations l'ont. Une structure l'a quand tous les champs l'ont, selon la règle du chapitre 8. C'est pourquoi `Reading` fonctionne, sans que vous ayez écrit autre chose."
+
+#: src/ch17-generic-queue.md
+msgid "Essa verificação na definição é uma diferença importante para quem vem dos templates do C++, em que o erro só aparece quando alguém usa o molde com um tipo que não serve, numa mensagem que atravessa o código da biblioteca. Aqui o módulo é conferido uma vez, sozinho, e quem o usa recebe erros sobre o próprio código."
+msgstr "Cette vérification dans la définition est une différence importante pour ceux qui viennent de modèles C++, dans lesquels l'erreur n'apparaît que lorsque quelqu'un utilise le modèle avec un type qui n'est pas utile, dans un message qui parcourt le code de la bibliothèque. Ici, le module est vérifié une seule fois, seul, et celui qui l'utilise reçoit des erreurs sur le code lui-même."
+
+#: src/ch17-generic-queue.md
+msgid "O módulo `queue.grz`:"
+msgstr "Le module `queue.grz` :"
+
+#: src/ch17-generic-queue.md
+msgid "E o `main.grz`:"
+msgstr "Et le `main.grz` :"
+
+#: src/ch17-generic-queue.md
+msgid "\"{} leitura na fila\""
+msgstr "\"{} leitura na fila\""
+
+#: src/ch17-generic-queue.md
+msgid "\"tem a primeira? {}\""
+msgstr "\"tem a primeira? {}\""
+
+#: src/ch17-generic-queue.md
+msgid "\"tem a segunda? {}\""
+msgstr "\"tem a segunda? {}\""
+
+#: src/ch17-generic-queue.md
+msgid "Quanto isso custa"
+msgstr "Combien ça coûte"
+
+#: src/ch17-generic-queue.md
+msgid "Nada. Para cada combinação usada no programa, o compilador gera uma versão do código com os tipos no lugar, como se você a tivesse escrito à mão. Peça o C gerado com `grizzly emit-c generic-queue` e procure as funções: há um `push` para a fila de bytes de 4 lugares e outro para a fila de leituras de 8, cada um com o tipo e a capacidade já fixados."
+msgstr "Rien. Pour chaque combinaison utilisée dans le programme, le compilateur génère une version du code avec les types en place, comme si vous l'aviez écrite à la main. Commandez le C généré avec `grizzly emit-c generic-queue` et recherchez les fonctions : il y a un `push` pour la file d'attente d'octets à 4 places et un autre pour la file d'attente de lecture à 8 places, chacun avec le type et la capacité déjà fixés."
+
+#: src/ch17-generic-queue.md
+msgid "Não há ponteiro genérico nem conversão ao rodar, como numa fila de `void *` em C, que além de mais lenta aceita qualquer coisa e devolve qualquer coisa."
+msgstr "Il n'y a pas de pointeur générique ni de conversion lors de l'exécution, comme une file d'attente de `void *` en C, qui est également plus lente à accepter et à renvoyer quoi que ce soit."
+
+#: src/ch17-generic-queue.md
+msgid "Crie uma `Queue<str, 4>` e guarde nela três textos literais. Depois tente guardar uma linha lida com `io.ask_str`, num laço. O que o compilador diz, e por quê?"
+msgstr "Créez un `Queue<str, 4>` et stockez-y trois textes littéraux. Essayez ensuite de stocker une ligne lue `io.ask_str`, dans une boucle. Que dit le compilateur et pourquoi ?"
+
+#: src/ch17-generic-queue.md
+msgid "Escreva `pub bool is_full<T, usize N>(const ref Queue<T, N> queue)`."
+msgstr "Écrivez `pub bool is_full<T, usize N>(const ref Queue<T, N> queue)`."
+
+#: src/ch17-generic-queue.md
+msgid "Escreva `pub T? peek<T, usize N>(const ref Queue<T, N> queue)`, que devolve o primeiro elemento sem retirá-lo."
+msgstr "Tapez `pub T? peek<T, usize N>(const ref Queue<T, N> queue)`, qui renvoie le premier élément sans le supprimer."
+
+#: src/ch17-generic-queue.md
+msgid "Escreva `pub void clear<T, usize N>(ref Queue<T, N> queue)`."
+msgstr "Écrivez `pub void clear<T, usize N>(ref Queue<T, N> queue)`."
+
+#: src/ch17-generic-queue.md
+msgid "Tire o `: Eq` de `contains` e chame a função com uma fila de `Reading`. O erro aparece em `queue.grz` ou em `main.grz`?"
+msgstr "Retirez le `: Eq` de `contains` et appelez la fonction avec une file d'attente de `Reading`. L'erreur apparaît-elle dans `queue.grz` ou `main.grz` ?"
+
+#: src/ch17-generic-queue.md
+msgid "Declare uma `Queue<u8, 0>` e tente guardar um valor. O que acontece? O Capítulo 18 mostra como impedir isso na compilação."
+msgstr "Déclarez un `Queue<u8, 0>` et essayez de stocker une valeur. Ce qui se produit? Le chapitre 18 montre comment éviter cela lors de la compilation."
+
+#: src/ch17-generic-queue.md
+msgid "transformou uma struct e as suas funções em moldes, com um parâmetro de tipo;"
+msgstr "transformé une structure et ses fonctions en modèles, avec un paramètre de type ;"
+
+#: src/ch17-generic-queue.md
+msgid "acrescentou um parâmetro de valor, para a capacidade;"
+msgstr "ajout d'un paramètre de valeur, pour la capacité ;"
+
+#: src/ch17-generic-queue.md
+msgid "usou o mesmo módulo com um tipo primitivo e com uma struct sua;"
+msgstr "utilisé le même module avec un type primitif et avec sa propre structure ;"
+
+#: src/ch17-generic-queue.md
+msgid "viu o compilador deduzir os parâmetros pelos argumentos;"
+msgstr "j'ai vu le compilateur déduire des paramètres à partir d'arguments ;"
+
+#: src/ch17-generic-queue.md
+msgid "viu o compilador recusar, na definição, uma operação que nem todo tipo permite;"
+msgstr "j'ai vu le compilateur refuser, dans la définition, une opération que tous les types ne permettent pas ;"
+
+#: src/ch17-generic-queue.md
+msgid "exigiu uma capacidade do tipo com uma interface, `T: Eq`."
+msgstr "nécessitait une capacité du type avec une interface, `T: Eq`."
+
+#: src/ch17-generic-queue.md
+msgid "O Capítulo 18 explica os generics por inteiro: como declarar as suas próprias interfaces, como um tipo passa a satisfazer uma, e como dizer ao compilador de onde vem uma referência devolvida por uma função."
+msgstr "Le chapitre 18 explique les génériques en détail : comment déclarer vos propres interfaces, comment un type parvient à en satisfaire une et comment indiquer au compilateur d'où vient une référence renvoyée par une fonction."

@@ -1,0 +1,345 @@
+# Uma fila para qualquer tipo
+
+A fila circular do Capítulo 7 guardava bytes, e exatamente oito. Um programa de verdade precisa de filas de leituras de sensor, de comandos, de mensagens, cada uma com o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares.
+
+A `List` do Capítulo 15 mostrou que há outro caminho: `List<Item, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é a `generic-queue`, um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe.
+
+## O ponto de partida
+
+Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e a struct é opaca, para que só o módulo mexa nos campos.
+
+```c
+pub enum Error {
+    Full,
+}
+
+pub opaque struct Queue {
+    u8[8] data;
+    usize head;
+    usize count;
+}
+
+pub void!Error push(ref Queue queue, u8 value) {
+    if (queue.count == 8) {
+        return Error.Full;
+    }
+    usize tail = (queue.head + queue.count) % 8;
+    queue.data[tail] = value;
+    queue.count += 1;
+}
+
+pub u8? pop(ref Queue queue) {
+    if (queue.count == 0) {
+        return none;
+    }
+    u8 value = queue.data[queue.head];
+    queue.head = (queue.head + 1) % 8;
+    queue.count -= 1;
+    return value;
+}
+```
+
+Leia o código procurando o que depende de os elementos serem bytes. São só três lugares: o tipo do array, o parâmetro `value` de `push` e o que `pop` devolve. Nenhuma conta, nenhuma comparação. A lógica da fila não quer saber o que está guardando.
+
+## Um tipo no lugar de um nome
+
+Para dizer isso ao compilador, troque `u8` por um nome que representa "algum tipo", e declare esse nome entre `<` e `>`:
+
+```c
+pub opaque struct Queue<T> {
+    T[8] data;
+    usize head;
+    usize count;
+}
+```
+
+`T` é um **parâmetro de tipo**. A struct deixou de ser um tipo e passou a ser um molde: `Queue<u8>` é uma fila de bytes, `Queue<u32>` é uma fila de números, e cada uma é um tipo diferente.
+
+As funções ganham o mesmo parâmetro, declarado depois do nome:
+
+```c
+pub void!Error push<T>(ref Queue<T> queue, T value) {
+    if (queue.count == 8) {
+        return Error.Full;
+    }
+    usize tail = (queue.head + queue.count) % 8;
+    queue.data[tail] = value;
+    queue.count += 1;
+}
+
+pub T? pop<T>(ref Queue<T> queue) {
+    if (queue.count == 0) {
+        return none;
+    }
+    T value = queue.data[queue.head];
+    queue.head = (queue.head + 1) % 8;
+    queue.count -= 1;
+    return value;
+}
+```
+
+Leia a primeira linha de `push` assim: para qualquer tipo `T`, `push` recebe uma fila de `T` e um valor do tipo `T`. O corpo não mudou.
+
+## A capacidade também
+
+O número 8 aparece quatro vezes no módulo, e uma fila de leituras pode precisar de 64 lugares. Um parâmetro também pode ser um valor, desde que conhecido na compilação. Ele é declarado com o seu tipo:
+
+```c
+pub opaque struct Queue<T, usize N> {
+    T[N] data;
+    usize head;
+    usize count;
+}
+```
+
+`Queue<u8, 4>` é uma fila de até 4 bytes, e `Queue<u8, 64>`, de até 64. Dentro das funções, `N` é usado como uma constante:
+
+```c
+pub void!Error push<T, usize N>(ref Queue<T, N> queue, T value) {
+    if (queue.count == N) {
+        return Error.Full;
+    }
+    usize tail = (queue.head + queue.count) % N;
+    queue.data[tail] = value;
+    queue.count += 1;
+}
+```
+
+Faça a mesma troca em `pop`. É exatamente assim que a `List<T, N>` da biblioteca padrão é declarada.
+
+## Usando a fila
+
+Em `main.grz`:
+
+```c
+import std.io;
+import queue.Queue;
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("fila cheia, {} ficou de fora", next);
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{}", value);
+    }
+}
+```
+
+```console
+$ grizzly run generic-queue
+fila cheia, 5 ficou de fora
+fila cheia, 6 ficou de fora
+1
+2
+3
+4
+```
+
+Duas coisas merecem atenção.
+
+A fila é opaca, e mesmo assim nasce com `{}`, o valor zerado. Uma fila zerada é uma fila vazia, e o módulo foi escrito para que isso seja verdade.
+
+Em `bytes.push(next)` você não escreveu `push<u8, 4>`. O compilador deduz os parâmetros pelos argumentos: `bytes` é uma `Queue<u8, 4>`, e portanto `T` é `u8` e `N` é 4. A dedução também confere. Guardar outra coisa numa fila de bytes não compila:
+
+**Não compila**
+
+```c
+    bytes.push("texto");
+```
+
+```console
+error[E0205]: `push` expects a `u8` here, and this is a `str`
+ --> main.grz:7:16
+  note: `T` is `u8` because `bytes` is a `Queue<u8, 4>`
+```
+
+## Uma fila de structs
+
+O mesmo módulo serve para um tipo seu, sem mudar uma linha de `queue.grz`:
+
+```c
+struct Reading {
+    u16 sensor;
+    i16 value;
+}
+```
+
+```c
+    Queue<Reading, 8> readings = {};
+    Reading first = { .sensor = 2, .value = -40 };
+    try readings.push(first) else { return; }
+```
+
+Acrescente ao módulo uma função que diz quantos elementos há, já que o campo `count` é privado:
+
+```c
+pub usize len<T, usize N>(const ref Queue<T, N> queue) {
+    return queue.count;
+}
+```
+
+## O que se pode fazer com um `T`
+
+Agora uma função que diz se um valor está na fila:
+
+**Não compila**
+
+```c
+pub bool contains<T, usize N>(const ref Queue<T, N> queue, T value) {
+    for (i in 0..queue.count) {
+        usize at = (queue.head + i) % N;
+        if (queue.data[at] == value) {
+            return true;
+        }
+    }
+    return false;
+}
+```
+
+```console
+error[E0701]: `==` is used on a `T`, and not every type can be compared
+ --> queue.grz:37:28
+  note: write `T: Eq` to accept only types that can be compared
+```
+
+O compilador recusou a função antes de alguém chamá-la. `push` e `pop` só guardam e devolvem valores, e isso todo tipo permite. `contains` compara, e nem todo tipo tem comparação. Um arquivo aberto, por exemplo, não tem.
+
+Dentro de uma função genérica, só se pode fazer com um `T` o que a declaração promete. Para comparar, a declaração precisa exigir essa capacidade:
+
+```c
+pub bool contains<T: Eq, usize N>(const ref Queue<T, N> queue, T value) {
+```
+
+`T: Eq` lê-se "qualquer tipo `T` que possa ser comparado com `==`". `Eq` é uma **interface**, o nome de uma capacidade que um tipo pode ter. Os números, `bool`, os textos e os enums a têm. Uma struct a tem quando todos os campos a têm, pela regra do Capítulo 8. Por isso a `Reading` serve, sem que você tenha escrito nada a mais.
+
+Essa verificação na definição é uma diferença importante para quem vem dos templates do C++, em que o erro só aparece quando alguém usa o molde com um tipo que não serve, numa mensagem que atravessa o código da biblioteca. Aqui o módulo é conferido uma vez, sozinho, e quem o usa recebe erros sobre o próprio código.
+
+## O programa completo
+
+O módulo `queue.grz`:
+
+```c
+pub enum Error {
+    Full,
+}
+
+pub opaque struct Queue<T, usize N> {
+    T[N] data;
+    usize head;
+    usize count;
+}
+
+pub void!Error push<T, usize N>(ref Queue<T, N> queue, T value) {
+    if (queue.count == N) {
+        return Error.Full;
+    }
+    usize tail = (queue.head + queue.count) % N;
+    queue.data[tail] = value;
+    queue.count += 1;
+}
+
+pub T? pop<T, usize N>(ref Queue<T, N> queue) {
+    if (queue.count == 0) {
+        return none;
+    }
+    T value = queue.data[queue.head];
+    queue.head = (queue.head + 1) % N;
+    queue.count -= 1;
+    return value;
+}
+
+pub usize len<T, usize N>(const ref Queue<T, N> queue) {
+    return queue.count;
+}
+
+pub bool contains<T: Eq, usize N>(const ref Queue<T, N> queue, T value) {
+    for (i in 0..queue.count) {
+        usize at = (queue.head + i) % N;
+        if (queue.data[at] == value) {
+            return true;
+        }
+    }
+    return false;
+}
+```
+
+E o `main.grz`:
+
+```c
+import std.io;
+import queue.Queue;
+
+struct Reading {
+    u16 sensor;
+    i16 value;
+}
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("fila cheia, {} ficou de fora", next);
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{}", value);
+    }
+
+    Queue<Reading, 8> readings = {};
+    Reading first = { .sensor = 2, .value = -40 };
+    Reading second = { .sensor = 5, .value = 17 };
+    try readings.push(first) else { return; }
+
+    io.println("{} leitura na fila", readings.len());
+    io.println("tem a primeira? {}", readings.contains(first));
+    io.println("tem a segunda? {}", readings.contains(second));
+}
+```
+
+```console
+$ grizzly run generic-queue
+fila cheia, 5 ficou de fora
+fila cheia, 6 ficou de fora
+1
+2
+3
+4
+1 leitura na fila
+tem a primeira? true
+tem a segunda? false
+```
+
+## Quanto isso custa
+
+Nada. Para cada combinação usada no programa, o compilador gera uma versão do código com os tipos no lugar, como se você a tivesse escrito à mão. Peça o C gerado com `grizzly emit-c generic-queue` e procure as funções: há um `push` para a fila de bytes de 4 lugares e outro para a fila de leituras de 8, cada um com o tipo e a capacidade já fixados.
+
+Não há ponteiro genérico nem conversão ao rodar, como numa fila de `void *` em C, que além de mais lenta aceita qualquer coisa e devolve qualquer coisa.
+
+## Para experimentar
+
+- Crie uma `Queue<str, 4>` e guarde nela três textos literais. Depois tente guardar uma linha lida com `io.ask_str`, num laço. O que o compilador diz, e por quê?
+- Escreva `pub bool is_full<T, usize N>(const ref Queue<T, N> queue)`.
+- Escreva `pub T? peek<T, usize N>(const ref Queue<T, N> queue)`, que devolve o primeiro elemento sem retirá-lo.
+- Escreva `pub void clear<T, usize N>(ref Queue<T, N> queue)`.
+- Tire o `: Eq` de `contains` e chame a função com uma fila de `Reading`. O erro aparece em `queue.grz` ou em `main.grz`?
+- Declare uma `Queue<u8, 0>` e tente guardar um valor. O que acontece? O Capítulo 18 mostra como impedir isso na compilação.
+
+## O que você fez
+
+Neste capítulo você:
+
+- transformou uma struct e as suas funções em moldes, com um parâmetro de tipo;
+- acrescentou um parâmetro de valor, para a capacidade;
+- usou o mesmo módulo com um tipo primitivo e com uma struct sua;
+- viu o compilador deduzir os parâmetros pelos argumentos;
+- viu o compilador recusar, na definição, uma operação que nem todo tipo permite;
+- exigiu uma capacidade do tipo com uma interface, `T: Eq`.
+
+O Capítulo 18 explica os generics por inteiro: como declarar as suas próprias interfaces, como um tipo passa a satisfazer uma, e como dizer ao compilador de onde vem uma referência devolvida por uma função.

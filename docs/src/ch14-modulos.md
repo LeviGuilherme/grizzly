@@ -127,10 +127,6 @@ pub opaque struct Ring {
     usize count;
 }
 
-pub Ring new() {
-    return {};
-}
-
 pub bool push(ref Ring ring, u8 value) {
     // ...
 }
@@ -141,21 +137,20 @@ De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos p�
 **Não compila**
 
 ```c
-import ring;
 import ring.Ring;
 
 void main() {
-    Ring queue = ring.new();
+    Ring queue = {};
     queue.count = 99;
 }
 ```
 
 ```console
 error[E0303]: the field `count` of `Ring` is private to the module `ring`
- --> main.grz:6:11
+ --> main.grz:5:11
 ```
 
-Como os campos não são visíveis, quem está de fora também não pode criar uma `Ring` com chaves. O valor precisa vir de uma função do módulo, como `ring.new()`, e assim toda `Ring` do programa nasce num estado que o módulo considera válido.
+Como os campos não são visíveis, quem está de fora também não pode dar valor a eles ao criar uma `Ring`: `{ .count = 99 }` é recusado da mesma forma. De fora, uma `Ring` só nasce com `{}`, o valor zerado que todo tipo tem. Cabe ao módulo fazer do valor zerado um estado válido, e para a `Ring` ele é: uma fila vazia. Assim toda `Ring` do programa nasce válida e só muda pelas funções do módulo.
 
 Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust conhece o mesmo efeito com campos privados.
 

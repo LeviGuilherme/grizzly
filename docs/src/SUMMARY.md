@@ -18,6 +18,7 @@
 - [Pacotes e módulos](ch14-modulos.md)
 - [Um controle de estoque](ch15-inventory.md)
 - [Coleções e alocadores](ch16-colecoes.md)
+- [Uma fila para qualquer tipo](ch17-generic-queue.md)
 
 ---
 
