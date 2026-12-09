@@ -1872,7 +1872,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -2184,11 +2184,11 @@ msgstr "Observe que el programa no se ejecutó. En Grizzly, un programa con erro
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Vuelva a colocar el punto y coma, guarde y ejecute una vez más para confirmar que el saludo ha vuelto."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md
 msgid "O que você fez"
 msgstr "Qué hiciste"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md
 msgid "Neste capítulo você:"
 msgstr "En este capítulo usted:"
 
@@ -2792,7 +2792,7 @@ msgstr "El `for` repite el bloque una vez por cada número de una pista, y `i` e
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Cambie `LAST` a 30 y busque 27 en la tabla."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md
 msgid "Para experimentar"
 msgstr "Para intentar"
 
@@ -6754,7 +6754,7 @@ msgstr "Para iniciar un paquete, utilice `grizzly new`. Crea una carpeta con un 
 msgid "Item"
 msgstr "Artículo"
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ch29-uart-driver.md
 msgid "Para que serve"
 msgstr "¿Para qué es?"
 
@@ -8726,7 +8726,7 @@ msgstr "Quien controla"
 msgid "Usar um valor depois de liberado, ou liberar duas vezes"
 msgstr "Utilice un valor después de su publicación o libérelo dos veces"
 
-#: src/ch20-testes.md
+#: src/ch20-testes.md src/ch29-uart-driver.md
 msgid "O compilador"
 msgstr "El compilador"
 
@@ -11008,7 +11008,7 @@ msgstr "Handles"
 msgid "Um handle é um valor pequeno, de quatro bytes, que se copia como um número. Por dentro ele tem duas partes:"
 msgstr "Un handle es un valor pequeño de cuatro bytes que se copia como un número. En su interior tiene dos partes:"
 
-#: src/ch24-pools.md src/ch28-desenho.md
+#: src/ch24-pools.md src/ch28-desenho.md src/ch29-uart-driver.md
 msgid "Parte"
 msgstr "Parte"
 
@@ -13279,3 +13279,355 @@ msgstr "Cada límite de memoria tiene una respuesta escrita en el programa."
 #: src/ch28-desenho.md
 msgid "Até aqui, tudo o que você escreveu foi conferido pelo compilador. O Capítulo 29 desce ao hardware: você vai escrever um driver para um periférico, com registradores em endereços fixos, e encontrar o primeiro `unsafe` do livro."
 msgstr "Hasta ahora, el compilador ha verificado todo lo que escribió. El capítulo 29 se centra en el hardware: escribirá un controlador para un periférico, con registros en direcciones fijas, y encontrará el primer `unsafe` en el libro."
+
+#: src/SUMMARY.md src/ch29-uart-driver.md
+msgid "Um driver de UART"
+msgstr "Un controlador UART"
+
+#: src/ch29-uart-driver.md
+msgid "Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip."
+msgstr "Hasta ahora, sus programas se ejecutaban en un sistema operativo que se encargaba del teclado, la pantalla y los archivos. En un microcontrolador no existe nada de eso. El programa es lo único que se ejecuta y para escribir una carta necesita hablar directamente con el chip."
+
+#: src/ch29-uart-driver.md
+msgid "Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova."
+msgstr "En esta práctica escribirás un **controlador**: el código que controla un periférico. El periférico es el UART, el puerto serie, que envía y recibe bytes a través de dos cables. Es el `println` del mundo integrado y, por lo general, es lo primero que se debe empezar a trabajar en una nueva placa."
+
+#: src/ch29-uart-driver.md
+msgid "É também onde você encontra a palavra `unsafe` pela primeira vez. O Capítulo 30 explica tudo o que ela abrange."
+msgstr "También es donde encuentras la palabra `unsafe` por primera vez. El capítulo 30 explica todo lo que cubre."
+
+#: src/ch29-uart-driver.md
+msgid "A placa"
+msgstr "El tablero"
+
+#: src/ch29-uart-driver.md
+msgid "O exemplo usa um microcontrolador STM32F100, de uma família muito comum, com núcleo ARM Cortex-M3. Você não precisa ter a placa: o comando `grizzly` roda o programa num emulador."
+msgstr "El ejemplo utiliza un microcontrolador STM32F100, de una familia muy común, con un núcleo ARM Cortex-M3. No es necesario tener la tarjeta: el comando `grizzly` ejecuta el programa en un emulador."
+
+#: src/ch29-uart-driver.md
+msgid "Crie o pacote e diga para que chip ele é compilado, no `grizzly.toml`:"
+msgstr "Cree el paquete y diga para qué chip está compilado, en `grizzly.toml`:"
+
+#: src/ch29-uart-driver.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"uart-driver\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[build]\n"
+"target = \"stm32f100rb\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"uart-driver\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[build]\n"
+"target = \"stm32f100rb\"\n"
+"```"
+
+#: src/ch29-uart-driver.md
+msgid "Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o carrega na placa, se houver uma conectada, ou no emulador."
+msgstr "Con un `target` en el archivo del proyecto, `grizzly build` genera el programa para el chip y `grizzly run` lo carga en la placa, si hay una conectada, o en el emulador."
+
+#: src/ch29-uart-driver.md
+msgid "Num alvo sem sistema operacional, o módulo `std.io` não existe. Não há tela onde escrever. É essa falta que você vai resolver."
+msgstr "En un objetivo sin sistema operativo, el módulo `std.io` no existe. No hay pantalla para escribir. Es esta carencia la que resolverás."
+
+#: src/ch29-uart-driver.md
+msgid "O que é um registrador"
+msgstr "¿Qué es un registrador?"
+
+#: src/ch29-uart-driver.md
+msgid "Um periférico é controlado por **registradores**: posições de memória em endereços fixos, que não guardam dados do programa. Escrever num registrador é dar uma ordem ao chip, e ler é perguntar algo a ele. O manual do chip lista os endereços e o significado de cada bit."
+msgstr "Un periférico está controlado por **registros**: posiciones de memoria en direcciones fijas, que no almacenan datos de programa. Escribir en un registro es darle una orden al chip y leer es pedirle algo. El manual del chip enumera las direcciones y el significado de cada bit."
+
+#: src/ch29-uart-driver.md
+msgid "Para a porta serial USART1 do STM32F100, o manual diz que os registradores começam no endereço `0x4001_3800`:"
+msgstr "Para el puerto serie USART1 del STM32F100, el manual dice que los registros comienzan en la dirección `0x4001_3800`:"
+
+#: src/ch29-uart-driver.md
+msgid "Deslocamento"
+msgstr "Desplazamiento"
+
+#: src/ch29-uart-driver.md
+msgid "Nome no manual"
+msgstr "Nombre en el manual"
+
+#: src/ch29-uart-driver.md
+msgid "`0x00`"
+msgstr "`0x00`"
+
+#: src/ch29-uart-driver.md
+msgid "SR"
+msgstr "SEÑOR"
+
+#: src/ch29-uart-driver.md
+msgid "Estado. O bit 5 diz que chegou um byte, e o bit 7 que há lugar para enviar"
+msgstr "Estado. El bit 5 dice que ha llegado un byte y el bit 7 que hay espacio para enviar."
+
+#: src/ch29-uart-driver.md
+msgid "`0x04`"
+msgstr "`0x04`"
+
+#: src/ch29-uart-driver.md
+msgid "DR"
+msgstr "DR"
+
+#: src/ch29-uart-driver.md
+msgid "Dado. Escrever envia um byte, e ler entrega o byte recebido"
+msgstr "Dado. La escritura envía un byte y la lectura envía el byte recibido."
+
+#: src/ch29-uart-driver.md
+msgid "`0x08`"
+msgstr "`0x08`"
+
+#: src/ch29-uart-driver.md
+msgid "BRR"
+msgstr "BRR"
+
+#: src/ch29-uart-driver.md
+msgid "Velocidade, como um divisor do relógio do chip"
+msgstr "Velocidad, como divisor de reloj de chip."
+
+#: src/ch29-uart-driver.md
+msgid "`0x0C`"
+msgstr "`0x0C`"
+
+#: src/ch29-uart-driver.md
+msgid "CR1"
+msgstr "CR1"
+
+#: src/ch29-uart-driver.md
+msgid "Controle. O bit 13 liga a porta, o 3 liga o envio e o 2 a recepção"
+msgstr "Control. El bit 13 activa el puerto, 3 activa el envío y 2 activa la recepción."
+
+#: src/ch29-uart-driver.md
+msgid "Em C, o caminho habitual é transformar o número num ponteiro:"
+msgstr "En C, la forma habitual es transformar el número en un puntero:"
+
+#: src/ch29-uart-driver.md
+msgid "'A'"
+msgstr "'EL'"
+
+#: src/ch29-uart-driver.md
+msgid "A linha funciona, e não dá garantia nenhuma. O compilador aceita qualquer número ali. Um dígito trocado escreve em outro periférico, ou num pedaço da memória do programa, e nada avisa."
+msgstr "La línea funciona y no hay garantía. El compilador acepta cualquier número allí. Un dígito modificado se escribe en otro periférico o en una parte de la memoria del programa y no se advierte nada."
+
+#: src/ch29-uart-driver.md
+msgid "Em Grizzly, um número não vira referência. O Capítulo 6 prometeu que toda referência aponta para um valor que existe, e essa promessa não sobreviveria. O que a linguagem oferece é uma declaração."
+msgstr "En Grizzly, un número no se convierte en una referencia. El capítulo 6 prometió que toda referencia apunta a un valor que existe y que esa promesa no sobreviviría. Lo que el lenguaje ofrece es una declaración."
+
+#: src/ch29-uart-driver.md
+msgid "Declarando o periférico"
+msgstr "Declarando el periférico"
+
+#: src/ch29-uart-driver.md
+msgid "Crie `uart.grz` e descreva os registradores como o manual os descreve:"
+msgstr "Cree `uart.grz` y describa los registros como los describe el manual:"
+
+#: src/ch29-uart-driver.md
+msgid "O compilador não tem como saber o que há no endereço `0x4001_3800`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**"
+msgstr "El compilador no tiene forma de saber qué hay en la dirección `0x4001_3800`. Esta información proviene del manual del chip y solo tú puedes consultarla. La palabra `unsafe` es tu firma: **Revisé y respondo por eso.**"
+
+#: src/ch29-uart-driver.md
+msgid "Essa é a função do `unsafe` em Grizzly. Ele não desliga conferências. Ele marca os poucos lugares em que uma garantia vem de você, e não do compilador. Quando algo estranho acontecer na memória, são esses os lugares a reler."
+msgstr "Esta es la función de `unsafe` en Grizzly. No apaga las conferencias. Marca los pocos lugares donde la garantía proviene de usted y no del compilador. Cuando sucede algo extraño en tu memoria, estos son los lugares para releer."
+
+#: src/ch29-uart-driver.md
+msgid "O resto da declaração o compilador confere. Cada registrador tem o seu deslocamento escrito, copiado do manual, e dois registradores no mesmo lugar são um erro:"
+msgstr "El compilador verifica el resto de la declaración. Cada registro tiene su offset escrito, copiado del manual, y dos registros en el mismo lugar es un error:"
+
+#: src/ch29-uart-driver.md
+msgid "Um `Reg<u32>` é um registrador de 32 bits, com dois métodos: `read()` e `write(value)`. Um `ReadReg<u32>` só tem `read()`. Não há outra forma de mexer num registrador, e por isso cada acesso ao hardware aparece no código, com nome."
+msgstr "Un `Reg<u32>` es un registro de 32 bits, con dos métodos: `read()` y `write(value)`. Un `ReadReg<u32>` solo tiene `read()`. No hay otra forma de tocar un registro, y por eso cada acceso al hardware aparece en el código, con un nombre."
+
+#: src/ch29-uart-driver.md
+msgid "O primeiro byte"
+msgstr "El primer byte"
+
+#: src/ch29-uart-driver.md
+msgid "Com o periférico declarado, o resto do driver é código comum, sem nenhum `unsafe`:"
+msgstr "Con el periférico declarado, el resto del controlador es código normal, sin ningún `unsafe`:"
+
+#: src/ch29-uart-driver.md
+msgid "Os bits têm nome, em constantes, e são lidos e alterados com os métodos do Capítulo 4, `bit` e `with_bit`."
+msgstr "Los bits tienen nombres, en constantes, y se leen y cambian con los métodos del Capítulo 4, `bit` y `with_bit`."
+
+#: src/ch29-uart-driver.md
+msgid "`init` grava a velocidade e liga a porta. `write_byte` espera o bit `TX_EMPTY` dizer que há lugar, e então escreve o byte no registrador de dados. O `while` de corpo vazio é uma **espera ocupada**: o programa fica perguntando até a resposta mudar. Num computador isso seria desperdício. Aqui, por enquanto, não há mais nada para fazer."
+msgstr "`init` registra la velocidad y enciende el puerto. `write_byte` espera a que el bit `TX_EMPTY` diga que hay espacio y luego escribe el byte en el registro de datos. El `while` con el cuerpo vacío es una **espera ocupada**: el programa sigue preguntando hasta que cambia la respuesta. En una computadora esto sería un desperdicio. Aquí, por ahora, no hay nada más que hacer."
+
+#: src/ch29-uart-driver.md
+msgid "Em C, um laço desses tem uma armadilha conhecida. Se o registrador não for declarado `volatile`, o compilador conclui que o valor não muda, lê uma vez só, e o laço nunca termina. Com `Reg` não existe essa escolha: toda chamada a `read()` é uma leitura de verdade."
+msgstr "En C, dicho bucle tiene una trampa conocida. Si el registro no se declara `volatile`, el compilador concluye que el valor no cambia, lo lee solo una vez y el ciclo nunca termina. Con `Reg` no existe tal elección: cada llamada a `read()` es una lectura verdadera."
+
+#: src/ch29-uart-driver.md
+msgid "Ligando a placa"
+msgstr "Conectando el tablero"
+
+#: src/ch29-uart-driver.md
+msgid "Falta uma etapa que todo chip moderno exige. Para economizar energia, os periféricos nascem desligados, e os pinos nascem sem função. Um módulo `board.grz` cuida disso, com mais dois periféricos:"
+msgstr "Falta un paso que todo chip moderno requiere. Para ahorrar energía se apagan los periféricos y se dejan los pines sin función. Un módulo `board.grz` se encarga de esto, con dos periféricos más:"
+
+#: src/ch29-uart-driver.md
+msgid "`init` liga o relógio da porta serial e o do grupo de pinos A, e configura o pino 9 como saída da porta serial. O pino 9 ocupa 4 bits a partir do bit 4 do registrador, e o valor `0b1011` vem do manual. É o `with_field` do Capítulo 4."
+msgstr "`init` conecta el reloj del puerto serie y el grupo de pines A, y configura el pin 9 como salida del puerto serie. El pin 9 ocupa 4 bits del bit 4 del registro y el valor `0b1011` proviene del manual. Es el `with_field` del Capítulo 4."
+
+#: src/ch29-uart-driver.md
+msgid "Repare na forma das duas alterações: ler, mudar os bits que interessam, gravar. Os outros bits do registrador pertencem a outros pinos e a outros periféricos, e precisam continuar como estavam."
+msgstr "Observe la forma de los dos cambios: leer, cambiar los bits importantes, escribir. Los demás bits del registro pertenecen a otros pines y otros periféricos, y deben permanecer como estaban."
+
+#: src/ch29-uart-driver.md
+msgid "Agora a `main`:"
+msgstr "Ahora a `main`:"
+
+#: src/ch29-uart-driver.md
+msgid "O emulador mostra no terminal o que sai pela porta serial. Uma letra parece pouco, e é o passo mais difícil de qualquer placa nova: relógio, pinos, velocidade e porta precisam estar todos certos para que ela apareça."
+msgstr "El emulador muestra en el terminal lo que sale por el puerto serie. Una letra no parece mucho y es el paso más difícil en cualquier placa nueva: el reloj, los pines, la velocidad y el puerto deben ser correctos para que aparezca."
+
+#: src/ch29-uart-driver.md
+msgid "A `main` termina num laço sem fim. Num microcontrolador não existe para onde voltar, e o compilador exige que a `main` de um alvo sem sistema operacional nunca retorne."
+msgstr "`main` termina en un bucle sin fin. En un microcontrolador no hay lugar al que regresar, y el compilador requiere que el `main` de un objetivo sin sistema operativo nunca regrese."
+
+#: src/ch29-uart-driver.md
+msgid "Textos"
+msgstr "Textos"
+
+#: src/ch29-uart-driver.md
+msgid "Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acrescente a `uart.grz`:"
+msgstr "Un `str` es una secuencia de bytes y enviarlo es enviar uno a la vez. Añadir a `uart.grz`:"
+
+#: src/ch29-uart-driver.md
+msgid "`read_byte` não espera. Se há um byte, ela o entrega, e se não há, devolve `none`. A decisão de esperar ou fazer outra coisa fica com quem chama. O registrador de dados tem 32 bits e o byte recebido está nos 8 de baixo, e `u8.wrap` fica com eles."
+msgstr "`read_byte` no esperes. Si hay un byte lo entrega, y si no lo hay devuelve `none`. La decisión de esperar o hacer otra cosa recae en la persona que llama. El registro de datos tiene 32 bits y el byte recibido está entre los 8 inferiores, y `u8.wrap` se queda con ellos."
+
+#: src/ch29-uart-driver.md
+msgid "Eco"
+msgstr "Eco"
+
+#: src/ch29-uart-driver.md
+msgid "Com envio e recepção, o programa pode responder ao que você digita:"
+msgstr "Con enviar y recibir, el programa puede responder a lo que escribes:"
+
+#: src/ch29-uart-driver.md
+msgid "\"Grizzly pronto\\n\""
+msgstr "\"Grizzly pronto\\n\""
+
+#: src/ch29-uart-driver.md
+msgid "O que você digita no terminal entra pela porta serial do emulador, o programa lê cada byte e o envia de volta, e é esse eco que aparece na tela."
+msgstr "Lo que escribes en la terminal ingresa al puerto serie del emulador, el programa lee cada byte y lo devuelve, y es este eco el que aparece en la pantalla."
+
+#: src/ch29-uart-driver.md
+msgid "O laço pergunta sem parar se chegou algo. Funciona, e tem dois problemas: o processador nunca descansa, e um byte que chegue enquanto o programa está ocupado com outra coisa pode se perder. A solução são as interrupções, em que o chip avisa o programa, e elas estão no Capítulo 30."
+msgstr "El lazo pregunta continuamente si ha llegado algo. Funciona y tiene dos problemas: el procesador nunca descansa y un byte que llega mientras el programa está ocupado con otra cosa se puede perder. La solución son las interrupciones, en las que el chip avisa al programa, y ​​están en el Capítulo 30."
+
+#: src/ch29-uart-driver.md
+msgid "O que o tipo impede"
+msgstr "¿Qué previene el tipo?"
+
+#: src/ch29-uart-driver.md
+msgid "O registrador de estado foi declarado como `ReadReg`. Tente escrever nele:"
+msgstr "El registrador estatal fue declarado como `ReadReg`. Intenta escribir en él:"
+
+#: src/ch29-uart-driver.md
+msgid "O manual diz quais registradores aceitam escrita, e a declaração guarda essa informação. Um engano que em C só apareceria como um comportamento estranho do chip vira um erro de compilação."
+msgstr "El manual dice qué registros aceptan escritura y la declaración almacena esta información. Un error que en C sólo aparecería como un comportamiento extraño del chip se convierte en un error de compilación."
+
+#: src/ch29-uart-driver.md
+msgid "Compare o que cada parte do programa garante:"
+msgstr "Compara lo que garantiza cada parte del programa:"
+
+#: src/ch29-uart-driver.md
+msgid "Quem garante"
+msgstr "Quien garantiza"
+
+#: src/ch29-uart-driver.md
+msgid "Os endereços `0x4001_3800`, `0x4002_1000` e `0x4001_0800`"
+msgstr "Las direcciones `0x4001_3800`, `0x4002_1000` y `0x4001_0800`"
+
+#: src/ch29-uart-driver.md
+msgid "Você, com `unsafe`"
+msgstr "Tú, con `unsafe`"
+
+#: src/ch29-uart-driver.md
+msgid "Os deslocamentos não se sobrepõem"
+msgstr "Los desplazamientos no se superponen"
+
+#: src/ch29-uart-driver.md
+msgid "Só se lê de um registrador de leitura"
+msgstr "Leer solo desde un registro de lectura"
+
+#: src/ch29-uart-driver.md
+msgid "Os bits pedidos existem num `u32`"
+msgstr "Los bits solicitados existen en un `u32`"
+
+#: src/ch29-uart-driver.md
+msgid "O significado de cada bit"
+msgstr "El significado de cada bit."
+
+#: src/ch29-uart-driver.md
+msgid "Você, pelos nomes das constantes"
+msgstr "Tú, por los nombres de las constantes."
+
+#: src/ch29-uart-driver.md
+msgid "Todo o resto do programa"
+msgstr "Todo lo demás en el programa."
+
+#: src/ch29-uart-driver.md
+msgid "São três palavras `unsafe` no programa inteiro, uma por periférico, e cada uma está ao lado do endereço que ela afirma."
+msgstr "Hay tres palabras `unsafe` en todo el programa, una por periférico, y cada una está al lado de la dirección que reclama."
+
+#: src/ch29-uart-driver.md
+msgid "Troque `TX_EMPTY` de 7 para 32. O que o compilador diz? E com 6, o que acontece ao rodar?"
+msgstr "Cambie `TX_EMPTY` de 7 a 32. ¿Qué dice el compilador? Y con 6, ¿qué pasa cuando gira?"
+
+#: src/ch29-uart-driver.md
+msgid "Apague a chamada a `board.init()`. O programa compila? O que aparece no emulador, e numa placa de verdade?"
+msgstr "Borrar la llamada a `board.init()`. ¿Se compila el programa? ¿Qué aparece en el emulador y en una tarjeta real?"
+
+#: src/ch29-uart-driver.md
+msgid "Escreva `uart.write_line(str text)`, que envia o texto e depois `\"\\r\\n\"`."
+msgstr "Escribe `uart.write_line(str text)`, que envía el texto y luego `\"\\r\\n\"`."
+
+#: src/ch29-uart-driver.md
+msgid "Faça o eco devolver as letras em maiúsculas."
+msgstr "Haga letras de retorno de eco en mayúsculas."
+
+#: src/ch29-uart-driver.md
+msgid "Monte uma linha num `Text<32>` até chegar um `'\\n'`, e responda com o tamanho dela. Você vai precisar de `format`, do Capítulo 16."
+msgstr "Crea un número de línea `Text<32>` hasta llegar a `'\\n'` y responde con su tamaño. Necesitará `format`, del Capítulo 16."
+
+#: src/ch29-uart-driver.md
+msgid "Use o `parse` do Capítulo 9 para aceitar os comandos `on` e `off`, e imagine o que falta para acender um LED no pino 8 da porta C."
+msgstr "Utilice `parse` del Capítulo 9 para aceptar los comandos `on` y `off`, e imagine lo que se necesita para encender un LED en el pin 8 del puerto C."
+
+#: src/ch29-uart-driver.md
+msgid "compilou um programa para um microcontrolador e o rodou num emulador;"
+msgstr "compiló un programa para un microcontrolador y lo ejecutó en un emulador;"
+
+#: src/ch29-uart-driver.md
+msgid "declarou um periférico com `unsafe device`, afirmando um endereço que só o manual confirma;"
+msgstr "declarado periférico con `unsafe device`, indicando una dirección que sólo el manual confirma;"
+
+#: src/ch29-uart-driver.md
+msgid "leu e escreveu registradores com `read` e `write`, e bits com `bit`, `with_bit` e `with_field`;"
+msgstr "leer y escribir registros con `read` y `write`, y bits con `bit`, `with_bit` y `with_field`;"
+
+#: src/ch29-uart-driver.md
+msgid "viu o compilador recusar registradores sobrepostos e a escrita num registrador de leitura;"
+msgstr "vio al compilador rechazar registros superpuestos y escribir en un registro de lectura;"
+
+#: src/ch29-uart-driver.md
+msgid "ligou o relógio e os pinos de um periférico;"
+msgstr "conectó el reloj y los pines de un periférico;"
+
+#: src/ch29-uart-driver.md
+msgid "escreveu um driver de porta serial sem nenhum `unsafe` fora das declarações."
+msgstr "escribió un controlador de puerto serie sin ningún `unsafe` fuera de las declaraciones."
+
+#: src/ch29-uart-driver.md
+msgid "O Capítulo 30 explica o baixo nível por inteiro: o que mais o `unsafe` permite e o que ele continua proibindo, campos de bits com nome, o formato das structs na memória, as interrupções, e como chamar código C e ser chamado por ele."
+msgstr "El Capítulo 30 explica el nivel bajo en su totalidad: qué más permite `unsafe` y qué continúa rechazando, campos de bits con nombre, el formato de las estructuras en la memoria, interrupciones y cómo llamar al código C y ser llamado por él."
