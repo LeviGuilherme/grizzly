@@ -267,7 +267,7 @@ error[E0504]: the returned view points to `local`, which ends with the function
  --> exemplo.grz:4:12
 ```
 
-A função devolve uma janela para `local`. Só que `local` deixa de existir quando a função termina, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo.
+A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve nela, emprestada, e não muda isso. Quando `make_greeting` chega ao `return`, ela devolve uma janela para `local`, e logo em seguida termina. Com isso `local` deixa de existir, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo.
 
 A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele.
 

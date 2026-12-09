@@ -4177,10 +4177,6 @@ msgid "\"Olá\""
 msgstr "\"Olá\""
 
 #: src/ch06-dono-unico.md
-msgid "A função devolve uma janela para `local`. Só que `local` deixa de existir quando a função termina, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
-msgstr "La función devuelve una ventana para `local`. Pero `local` deja de existir cuando termina la función, y quien recibió la ventana miraría un lugar que ya no pertenece a nadie. En C, este código compila y devuelve un puntero a la basura."
-
-#: src/ch06-dono-unico.md
 msgid "A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele."
 msgstr "El resultado es el mismo que en el Capítulo 5: quien necesite los datos después de la función debe ser el propietario del lugar. La función recibe el espacio prestado y escribe en él."
 
@@ -4687,3 +4683,7 @@ msgstr "Vi que el compilador requería que se usara la respuesta de una función
 #: src/ch07-ring-buffer.md
 msgid "O Capítulo 8 volta a cada um desses pontos com calma: as formas de criar uma struct, o que acontece quando ela é copiada, structs dentro de structs e como organizar os métodos de um tipo."
 msgstr "El capítulo 8 vuelve a abordar con calma cada uno de estos puntos: cómo crear una estructura, qué sucede cuando se copia, estructuras dentro de estructuras y cómo organizar los métodos de un tipo."
+
+#: src/ch06-dono-unico.md
+msgid "A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve nela, emprestada, e não muda isso. Quando `make_greeting` chega ao `return`, ela devolve uma janela para `local`, e logo em seguida termina. Com isso `local` deixa de existir, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
+msgstr "La variable `local` pertenece a `make_greeting`. La llamada a `keep` solo escribe en él, lo toma prestado y no lo cambia. Cuando `make_greeting` llega a `return`, devuelve una ventana a `local` y luego finaliza. Con eso `local` deja de existir, y quien recibiera la ventana miraría un lugar que ya no es de nadie. En C, este código compila y devuelve un puntero a la basura."

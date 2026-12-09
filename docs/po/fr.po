@@ -4177,10 +4177,6 @@ msgid "\"Olá\""
 msgstr "\"Olá\""
 
 #: src/ch06-dono-unico.md
-msgid "A função devolve uma janela para `local`. Só que `local` deixa de existir quando a função termina, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
-msgstr "La fonction renvoie une fenêtre pour `local`. Mais `local` cesse d'exister à la fin de la fonction, et celui qui recevrait la fenêtre regarderait un endroit qui n'appartient plus à personne. En C, ce code compile et renvoie un pointeur vers garbage."
-
-#: src/ch06-dono-unico.md
 msgid "A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele."
 msgstr "Le résultat est le même qu'au chapitre 5 : celui qui a besoin des données après la fonction doit être le propriétaire du lieu. La fonction reçoit l'espace emprunté et y écrit."
 
@@ -4687,3 +4683,7 @@ msgstr "J'ai vu le compilateur exiger que la réponse d'une fonction soit utilis
 #: src/ch07-ring-buffer.md
 msgid "O Capítulo 8 volta a cada um desses pontos com calma: as formas de criar uma struct, o que acontece quando ela é copiada, structs dentro de structs e como organizar os métodos de um tipo."
 msgstr "Le chapitre 8 revient sereinement sur chacun de ces points : comment créer une struct, que se passe-t-il lorsqu'elle est copiée, les structs dans les structs, et comment organiser les méthodes d'un type."
+
+#: src/ch06-dono-unico.md
+msgid "A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve nela, emprestada, e não muda isso. Quando `make_greeting` chega ao `return`, ela devolve uma janela para `local`, e logo em seguida termina. Com isso `local` deixa de existir, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
+msgstr "La variable `local` appartient à `make_greeting`. L'appel à `keep` ne fait qu'y écrire, l'emprunter, et ne le modifie pas. Lorsque `make_greeting` atteint `return`, il renvoie une fenêtre à `local`, puis se termine. Avec cela `local` elle cesse d'exister, et celui qui recevrait la fenêtre regarderait un lieu qui n'appartient plus à personne. En C, ce code compile et renvoie un pointeur vers garbage."

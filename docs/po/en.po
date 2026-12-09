@@ -4177,10 +4177,6 @@ msgid "\"Olá\""
 msgstr "\"Olá\""
 
 #: src/ch06-dono-unico.md
-msgid "A função devolve uma janela para `local`. Só que `local` deixa de existir quando a função termina, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
-msgstr "The function returns a window for `local`. But `local` ceases to exist when the function ends, and whoever received the window would look at a place that no longer belongs to anyone. In C this code compiles and returns a pointer to garbage."
-
-#: src/ch06-dono-unico.md
 msgid "A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele."
 msgstr "The output is the same as in Chapter 5: whoever needs the data after the function must be the owner of the place. The function receives the borrowed space and writes to it."
 
@@ -4687,3 +4683,7 @@ msgstr "saw the compiler require that a function's response be used, or dismisse
 #: src/ch07-ring-buffer.md
 msgid "O Capítulo 8 volta a cada um desses pontos com calma: as formas de criar uma struct, o que acontece quando ela é copiada, structs dentro de structs e como organizar os métodos de um tipo."
 msgstr "Chapter 8 returns to each of these points calmly: how to create a struct, what happens when it is copied, structs within structs, and how to organize the methods of a type."
+
+#: src/ch06-dono-unico.md
+msgid "A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve nela, emprestada, e não muda isso. Quando `make_greeting` chega ao `return`, ela devolve uma janela para `local`, e logo em seguida termina. Com isso `local` deixa de existir, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
+msgstr "The variable `local` belongs to `make_greeting`. The call to `keep` only writes in it, borrowed, and does not change it. When `make_greeting` reaches `return`, it returns a window to `local`, and then finishes. With that `local` it ceases to exist, and whoever received the window would look at a place that no longer belongs to anyone. In C this code compiles and returns a pointer to garbage."
