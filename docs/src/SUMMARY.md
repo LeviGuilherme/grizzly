@@ -23,6 +23,7 @@
 - [Testando a fila](ch19-testes-pratica.md)
 - [Testes](ch20-testes.md)
 - [Um visualizador de bytes](ch21-hex-dump.md)
+- [Closures e iteradores](ch22-closures-iteradores.md)
 
 ---
 

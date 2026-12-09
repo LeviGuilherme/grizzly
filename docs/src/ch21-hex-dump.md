@@ -208,10 +208,10 @@ A mesma `count` serve para qualquer pergunta que se faça a um byte. Só muda a 
 Conte também as quebras de linha. Seria preciso escrever mais uma função com nome, `is_newline`, usada num lugar só. Para esses casos existe a **closure**, uma função sem nome escrita no lugar do argumento:
 
 ```c
-        lines += count(data, |b| b == 10);
+        lines += count(data, b => b == 10);
 ```
 
-Entre as barras vêm os parâmetros, e depois delas, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `fn(u8) bool`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`.
+Antes da seta vem o parâmetro, e depois dela, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `fn(u8) bool`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`.
 
 Uma closure faz uma coisa que uma função comum não faz. Ela enxerga as variáveis do lugar em que foi escrita:
 
@@ -220,7 +220,7 @@ Uma closure faz uma coisa que uma função comum não faz. Ela enxerga as variá
 ```
 
 ```c
-        lines += count(data, |b| b == newline);
+        lines += count(data, b => b == newline);
 ```
 
 A closure usa `newline`, uma variável da `main`, e `count` nem fica sabendo. Diz-se que a closure **captura** a variável.
@@ -230,15 +230,15 @@ O tipo esperado é conferido, como tudo. Uma closure que devolve outra coisa nã
 **Não compila**
 
 ```c
-        lines += count(data, |b| b + 1);
+        lines += count(data, b => b + 1);
 ```
 
 ```console
 error[E0205]: `count` expects a `fn(u8) bool` here, and this closure returns a `u8`
  --> hex-dump.grz:82:30
    |
-82 |         lines += count(data, |b| b + 1);
-   |                              ^^^^^^^^^ `b + 1` is a `u8`
+82 |         lines += count(data, b => b + 1);
+   |                              ^^^^^^^^^^ `b + 1` is a `u8`
 ```
 
 ## O programa completo
@@ -325,7 +325,7 @@ void!fs.Error main(str[] args) {
             offset += row.len;
         }
         text += count(data, printable);
-        lines += count(data, |b| b == newline);
+        lines += count(data, b => b == newline);
     }
 
     io.println("{offset} bytes, {text} de texto, {lines} quebras de linha");

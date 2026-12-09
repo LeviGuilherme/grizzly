@@ -1,0 +1,396 @@
+# Closures e iteradores
+
+No Capítulo 21 você passou uma função como argumento, escreveu uma closure que capturou uma variável, e criou um tipo que o `for` sabe percorrer. Este capítulo dá as regras das três coisas: o que é o tipo `fn`, como uma closure captura e quanto tempo ela vive, o que é um iterador e o que se pode fazer com ele.
+
+As duas ideias vêm das linguagens funcionais, onde costumam custar memória alocada e chamadas indiretas. Aqui elas seguem a regra do resto da linguagem: nenhuma aloca memória, e o código gerado é o do laço que você escreveria à mão.
+
+## Funções como valores
+
+O nome de uma função, escrito sem os parênteses, é um valor. O tipo desse valor é escrito com `fn`, os tipos dos parâmetros entre parênteses e, depois, o tipo do resultado:
+
+| Tipo | Uma função que |
+| --- | --- |
+| `fn(u8) bool` | Recebe um `u8` e devolve um `bool` |
+| `fn(u32, u32) u32` | Recebe dois `u32` e devolve um `u32` |
+| `fn(ref Lamp)` | Recebe uma `Lamp` para alterar e não devolve nada |
+| `fn() u32!Error` | Não recebe nada e pode falhar |
+
+Um valor desses pode ser guardado numa variável, passado como argumento e guardado num campo de struct. Quem vem do C conhece a ideia como ponteiro para função, com uma escrita bem mais difícil de ler.
+
+O uso mais comum, além do argumento que você já viu, é a tabela de ações:
+
+```c
+struct Entry {
+    str name;
+    fn(ref Lamp) run;
+}
+
+void turn_on(ref Lamp lamp) {
+    lamp.on = true;
+}
+
+void turn_off(ref Lamp lamp) {
+    lamp.on = false;
+}
+
+const Entry[2] COMMANDS = {
+    { .name = "on", .run = turn_on },
+    { .name = "off", .run = turn_off },
+};
+```
+
+```c
+for (entry in COMMANDS) {
+    if (entry.name == word) {
+        entry.run(&lamp);
+    }
+}
+```
+
+Um campo `fn` é chamado como uma função, com os argumentos e o `&` de sempre. Um valor `fn` nunca é nulo: como toda variável, ele nasce com um valor, e aqui o valor é uma função que existe.
+
+## Closures
+
+Uma **closure** é uma função sem nome, escrita no lugar em que é usada. Antes da seta vêm os parâmetros, e depois dela, o resultado:
+
+| Escrita | Significado |
+| --- | --- |
+| `b => b == 10` | Um parâmetro, e uma expressão que é o resultado |
+| `(a, b) => a + b` | Dois parâmetros |
+| `() => 42` | Nenhum parâmetro |
+| `b => { total += b; }` | Um bloco de instruções no lugar da expressão |
+
+Na forma com bloco, o resultado é dado com `return`, como numa função.
+
+Os tipos não são escritos. Uma closure só pode aparecer onde se espera um `fn`, e é desse tipo que o compilador tira o tipo de cada parâmetro e o do resultado:
+
+```c
+fn(u8) bool is_digit = b => b >= '0' && b <= '9';
+usize digits = count(data, b => b >= '0' && b <= '9');
+```
+
+Na primeira linha, o tipo vem da variável. Na segunda, do parâmetro de `count`. Em nenhum dos casos há o que adivinhar, e uma closure com o formato errado é o erro `E0205` que você viu no Capítulo 21.
+
+### Captura
+
+Uma closure enxerga as variáveis da função em que foi escrita. Usar uma delas é **capturá-la**.
+
+```c
+u8 newline = '\n';
+usize lines = count(data, b => b == newline);
+```
+
+A captura é um empréstimo, igual aos do Capítulo 6. A closure não copia `newline` nem se torna dona dela. Ela guarda uma referência, e por isso se comporta como uma referência.
+
+Quando a closure só lê a variável, o empréstimo é para leitura. Quando altera, é para escrita:
+
+```c
+u32 sum = 0;
+each(data, b => { sum += b; });
+io.println("{sum}");
+```
+
+A função `each` chama a closure para cada byte, e a closure soma em `sum`, que pertence a quem chamou. Quando `each` retorna, a closure deixa de existir e `sum` volta a ser uma variável como outra qualquer.
+
+As duas regras das referências valem aqui sem mudança. Enquanto a closure ainda for usada, a variável capturada para escrita não pode ser tocada por outro caminho:
+
+**Não compila**
+
+```c
+void main() {
+    u32 sum = 0;
+    fn(u8) add = b => { sum += b; };
+    sum = 10;
+    add(1);
+}
+```
+
+```console
+error[E0501]: `sum` is changed while a reference to it is still in use
+ --> exemplo.grz:4:5
+  |
+4 |     sum = 10;
+  |     ^^^ `sum` is changed here
+  note: `add` has captured `sum` since line 3
+  note: `add` is used again on line 5
+```
+
+A mensagem é a mesma de qualquer referência, e a correção também: usar `add` pela última vez antes de mexer em `sum`.
+
+### Quanto tempo vive uma closure
+
+A segunda regra das referências diz que uma referência não vive mais que a origem. Uma closure que capturou uma variável não pode sair da função em que a variável mora:
+
+**Não compila**
+
+```c
+fn(u32) u32 adder(u32 n) {
+    return x => x + n;
+}
+```
+
+```console
+error[E0504]: the returned closure captures `n`, which ends with the function
+ --> exemplo.grz:2:12
+  |
+2 |     return x => x + n;
+  |            ^^^^^^^^^^ captures `n`
+  help: return a struct that holds `n` and has a method
+```
+
+Em outras linguagens esse código funciona, porque a closure leva `n` consigo para um bloco de memória alocado às escondidas. Grizzly não aloca às escondidas, e por isso a regra é simples: **uma closure vive, no máximo, até o fim do bloco em que foi escrita.** Ela serve para ser entregue a uma função que a usa e retorna.
+
+Quando um comportamento precisa durar mais, ele ganha um tipo. Uma struct guarda os dados, um método faz o trabalho, e o valor pode ser devolvido, copiado e guardado como qualquer outro:
+
+```c
+struct Adder {
+    u32 n;
+
+    u32 apply(Adder adder, u32 x) {
+        return x + adder.n;
+    }
+}
+```
+
+É isso que uma closure é por dentro, com a diferença de que a struct é dona dos seus dados.
+
+Uma closure que não captura nada é uma função comum. Ela não se refere a nada, e não tem restrição nenhuma: pode ser devolvida e guardada numa tabela constante.
+
+### `fn` como tipo e como exigência
+
+Um parâmetro do tipo `fn(u8) bool` recebe dois endereços: o do código e o das variáveis capturadas. A chamada passa por esse endereço, como um ponteiro para função em C. Há uma versão só da função que recebe, e cada chamada à closure custa um salto indireto.
+
+Quando esse salto importa, o `fn` pode ser usado como exigência de um molde, do mesmo jeito que uma interface:
+
+```c
+usize count<F: fn(u8) bool>(const u8[] bytes, F test) {
+```
+
+Agora o compilador gera uma versão de `count` para cada função ou closure entregue, com o corpo dela embutido no laço. O resultado é o laço escrito à mão. É a mesma escolha que o Capítulo 18 mostrou entre `S: Sensor` e `dyn Sensor`: uma cópia por uso e nenhuma chamada indireta, ou uma versão só e um salto por chamada.
+
+| Parâmetro | Versões geradas | Custo da chamada |
+| --- | --- | --- |
+| `fn(u8) bool test` | Uma | Um salto indireto |
+| `F test`, com `F: fn(u8) bool` | Uma por closure | Nenhum |
+
+A biblioteca padrão usa a segunda forma nos métodos de iterador, que rodam dentro de laços.
+
+## Iteradores
+
+Um **iterador** é um valor que entrega outros valores, um de cada vez. A interface vem com a linguagem:
+
+```c
+interface Iterator<T> {
+    T? next(ref Self it);
+}
+```
+
+Uma interface pode ter parâmetros, como uma struct. `Iterator<u64>` é um iterador de números, e `Iterator<const u8[]>`, de slices de bytes. O método `next` devolve o próximo valor, ou `none` quando acabou.
+
+O `for` é escrito sobre essa interface. Estes dois trechos são o mesmo programa:
+
+```c
+for (row in Chunks.over(data, 16)) {
+    print_row(offset, row);
+}
+```
+
+```c
+Chunks rows = Chunks.over(data, 16);
+while (rows.next() is some row) {
+    print_row(offset, row);
+}
+```
+
+O que pode vir depois do `in` é, portanto:
+
+- uma faixa, como `0..n`;
+- um array, um slice, ou o que é aceito como slice, como uma `List`;
+- qualquer tipo que satisfaça `Iterator<T>`.
+
+### Um iterador não precisa de uma coleção
+
+O iterador do Capítulo 21 percorria bytes que já existiam. Um iterador também pode calcular cada valor na hora de entregá-lo. Este produz a sequência do Capítulo 3:
+
+```c
+struct Hailstone : Iterator<u64> {
+    u64 n;
+    bool done;
+
+    Hailstone start(u64 n) {
+        return { .n = n };
+    }
+
+    u64? next(ref Self it) {
+        if (it.done) {
+            return none;
+        }
+        u64 value = it.n;
+        if (value == 1) {
+            it.done = true;
+        } else if (value % 2 == 0) {
+            it.n = value / 2;
+        } else {
+            it.n = 3 * value + 1;
+        }
+        return value;
+    }
+}
+```
+
+```c
+for (n in Hailstone.start(6)) {
+    io.print("{n} ");
+}
+```
+
+Este trecho escreve `6 3 10 5 16 8 4 2 1`. Nenhum array foi criado. O iterador ocupa dezesseis bytes, e cada número existe só durante a sua volta do laço.
+
+### Métodos prontos
+
+Uma interface pode trazer métodos já escritos, além dos que ela exige. Eles são escritos dentro da interface, com corpo, e usam só o que a interface promete. Todo tipo que a satisfaz os recebe.
+
+```c
+interface Iterator<T> {
+    T? next(ref Self it);
+
+    usize count(Self it) {
+        usize total = 0;
+        while (it.next() is some _) {
+            total += 1;
+        }
+        return total;
+    }
+}
+```
+
+O método `count` foi escrito uma vez, e vale para `Chunks`, para `Hailstone` e para os iteradores que você ainda vai escrever:
+
+```c
+usize steps = Hailstone.start(27).count();
+```
+
+Este trecho põe 112 em `steps`.
+
+A `Iterator` da biblioteca traz estes métodos:
+
+| Método | O que faz |
+| --- | --- |
+| `count()` | Conta os valores |
+| `any(test)` | Diz se algum valor passa no teste, e para no primeiro |
+| `all(test)` | Diz se todos passam, e para no primeiro que não passa |
+| `find(test)` | Devolve o primeiro valor que passa, ou `none` |
+| `filter(test)` | Devolve um iterador só com os valores que passam |
+| `map(change)` | Devolve um iterador com cada valor transformado |
+| `limit(n)` | Devolve um iterador com os `n` primeiros valores |
+| `skip(n)` | Devolve um iterador sem os `n` primeiros valores |
+
+Os quatro últimos devolvem outro iterador, e por isso as chamadas se encadeiam:
+
+```c
+u64 ceiling = 1000;
+bool high = Hailstone.start(27).any(n => n > ceiling);
+
+for (n in Hailstone.start(27).filter(n => n % 2 == 1).limit(4)) {
+    io.print("{n} ");
+}
+```
+
+`high` é `true`, e o laço escreve `27 41 31 47`, os quatro primeiros ímpares da sequência.
+
+Para usar esses métodos sobre um array, um slice ou uma lista, peça o iterador com `iter()`:
+
+```c
+usize text = data.iter().filter(printable).count();
+```
+
+Uma cadeia dessas é **preguiçosa**. `filter` e `limit` não percorrem nada: só montam um iterador que guarda o anterior. O trabalho acontece quando alguém pede valores, com um `for` ou com um método como `count`, e cada valor atravessa a cadeia inteira antes de o seguinte ser pedido. Não existe lista intermediária, e o laço que usa `limit(4)` para de calcular a sequência no quarto ímpar.
+
+Para guardar os valores, a lista tem o método `extend`, que recebe um iterador e pode falhar quando a capacidade acaba:
+
+```c
+List<u64, 16> odd = {};
+try odd.extend(Hailstone.start(27).filter(n => n % 2 == 1).limit(16));
+```
+
+### De onde vêm os itens
+
+Quando os itens de um iterador são valores, como os `u64` da `Hailstone`, não há mais nada a dizer: cada um é uma cópia, e é seu.
+
+Quando são referências, vale a regra do Capítulo 18. O resultado de `next` pode vir de qualquer referência recebida, e a única que `next` recebe é o próprio iterador. Por isso o compilador trata cada item como emprestado do iterador, válido até a chamada seguinte de `next`.
+
+Para alguns iteradores isso é a verdade exata. Um iterador que lê linhas de um arquivo tem um buffer só, dentro de si, e cada linha entregue é uma janela para esse buffer, que a leitura seguinte sobrescreve. O `for` respeita a regra sem esforço, porque cada item deixa de ser usado antes da volta seguinte. Segurar dois itens ao mesmo tempo é que é recusado:
+
+**Não compila**
+
+```c
+void main() {
+    u8[6] data = { 1, 2, 3, 4, 5, 6 };
+    Chunks rows = Chunks.over(data, 2);
+    const u8[]? first = rows.next();
+    const u8[]? second = rows.next();
+    show(first, second);
+}
+```
+
+```console
+error[E0501]: `rows` is changed while a reference to it is still in use
+ --> exemplo.grz:5:26
+  |
+5 |     const u8[]? second = rows.next();
+  |                          ^^^^ `rows` is changed here
+  note: `first` may be a reference to `rows` since line 4
+  note: `first` is used again on line 6
+```
+
+Só que os pedaços de `Chunks` não moram no iterador. Eles são partes de `data`, e os dois poderiam existir juntos sem perigo. A regra padrão foi cautelosa demais, e a saída é a que você conhece, o `from`. Aqui ele nomeia um campo do parâmetro:
+
+```c
+    const u8[]? next(ref Self it) from(it.rest) {
+```
+
+`from(it.rest)` declara que o resultado vem do lugar para onde `it.rest` aponta, e não do iterador. O compilador confere o corpo, como sempre. Com isso o trecho acima compila: `first` e `second` dependem de `data`, e `rows` pode ser alterada à vontade.
+
+| O iterador | O que escrever | O item vale até |
+| --- | --- | --- |
+| Entrega valores | Nada | Quando você quiser |
+| Entrega janelas para um buffer próprio | Nada | A chamada seguinte de `next` |
+| Entrega partes de algo que ele só referencia | `from(it.campo)` | O fim desse algo |
+
+Quem vem do Rust talvez reconheça na segunda linha os iteradores que emprestam, que lá pedem recursos avançados da linguagem. Aqui são o caso padrão.
+
+### `rev`
+
+O `rev` do Capítulo 4 continua onde estava. `for (i in rev 0..n)` vale para faixas, que têm um fim conhecido de onde começar. Um iterador qualquer só sabe andar para a frente, e não aceita `rev`.
+
+## Quanto custa
+
+Um iterador é uma struct, e os métodos prontos são moldes. Para cada cadeia usada no programa, o compilador gera as structs e os `next` com os tipos e as closures no lugar, e o compilador C junta tudo num laço só. O C gerado para a cadeia de `filter` e `limit` acima equivale a isto:
+
+```c
+uint64_t n = 27;
+uintptr_t taken = 0;
+while (taken < 4) {
+    if (n % 2 == 1) {
+        print_u64(n);
+        taken += 1;
+    }
+    if (n == 1) break;
+    n = (n % 2 == 0) ? n / 2 : 3 * n + 1;
+}
+```
+
+Não há alocação, nem tabela de funções, nem chamada indireta. É por isso que os métodos de iterador podem ser usados num microcontrolador com a mesma tranquilidade que um `for`.
+
+## Resumo
+
+- `fn(u8) bool` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo.
+- Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos vêm do `fn` esperado no lugar.
+- Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências.
+- Uma closure vive no máximo até o fim do bloco em que foi escrita. Nenhuma closure aloca memória. O que precisa durar mais vira uma struct com um método.
+- `fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: fn(...)` dá uma versão por closure e nenhum salto.
+- Um iterador é um tipo que satisfaz `Iterator<T>`, com um método `next`. O `for` percorre faixas, slices e iteradores.
+- Uma interface pode trazer métodos prontos. Os de `Iterator` se encadeiam, são preguiçosos e não criam coleções intermediárias.
+- Um item que é referência vale até o `next` seguinte, a menos que `from(it.campo)` diga que ele vem de outro lugar.
+
+Até aqui, toda estrutura de dados do livro era uma fila ou uma tabela: valores lado a lado. No Capítulo 23 você vai escrever o `task-graph`, uma lista de tarefas em que uma depende da outra, e descobrir que valores que apontam uns para os outros pedem uma ideia nova.

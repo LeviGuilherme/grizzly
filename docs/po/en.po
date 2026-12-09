@@ -388,7 +388,7 @@ msgstr "1. Pool static without release"
 msgid "Objetos que vivem o programa todo (tarefas, timers)"
 msgstr "Objects that live the entire program (tasks, timers)"
 
-#: src/ch18-generics.md src/pools.md
+#: src/ch18-generics.md src/ch22-closures-iteradores.md src/pools.md
 msgid "Nenhum"
 msgstr "None"
 
@@ -584,11 +584,11 @@ msgstr "**`comptime`.** Common functions evaluated at compilation generate table
 msgid "**Closures.** `|x| x + 1` captura por empréstimo (e então é uma view) ou por move. Nenhuma closure aloca."
 msgstr "**Closures.** `|x| x + 1` captures by borrow (and then it's a view) or by move. None closure allocate."
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/generics.md
 msgid "'0'"
 msgstr "'0'"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/generics.md
 msgid "'9'"
 msgstr "'9'"
 
@@ -1520,7 +1520,7 @@ msgstr "\"temp\""
 msgid "\"uso: led on|off\\n\""
 msgstr "\"uso: led on|off\\n\""
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/exemplo.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch22-closures-iteradores.md src/exemplo.md
 msgid "\"on\""
 msgstr "\"on\""
 
@@ -1532,7 +1532,7 @@ msgstr "\"comando desconhecido\\n\""
 msgid "// ---- laço principal ----\n"
 msgstr "// ---- main loop ----\n"
 
-#: src/ch21-hex-dump.md src/exemplo.md
+#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/exemplo.md
 msgid "'\\n'"
 msgstr "'\\n'"
 
@@ -1868,11 +1868,11 @@ msgstr "An important part of learning Grizzly is learning to read compiler error
 msgid "Marca"
 msgstr "Mark"
 
-#: src/introducao.md src/ch04-conceitos-comuns.md
+#: src/introducao.md src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -2436,7 +2436,7 @@ msgstr "The `grizzly` command"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Everything you do with the language goes through a single command. These are the subcommands you can already use:"
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md
 msgid "O que faz"
 msgstr "What it does"
 
@@ -2548,7 +2548,7 @@ msgstr "**The order.** Within the file, statements can come in any order. A func
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Anyone coming from C would expect an error here, because `greet` is used before being declared. In Grizzly the compiler reads the entire file before checking any function, and therefore there are no prototypes or early declarations. You organize the file in an order that makes it easy to read, usually with `main` at the beginning."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md
 msgid "Resumo"
 msgstr "Summary"
 
@@ -5012,7 +5012,7 @@ msgstr "The commands will arrive as typed text. A function needs to transform `\
 msgid "Em C, o costume é reservar um valor especial para dizer \"nada\", como −1 ou um ponteiro nulo, e confiar que quem chama vai lembrar de conferir. Grizzly tem um tipo para isso. `Command?`, com um ponto de interrogação, é um **opcional**: um valor que ou é um `Command`, ou é `none`."
 msgstr "In C, the custom is to reserve a special value to say \"nothing\", like −1 or a null pointer, and trust that the caller will remember to check. Grizzly has a type for that. `Command?`, with a question mark, is an **optional**: a value that is either a `Command`, or is `none`."
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch22-closures-iteradores.md
 msgid "\"off\""
 msgstr "\"off\""
 
@@ -6428,7 +6428,7 @@ msgstr "`import`"
 msgid "Um `import` fica no começo do arquivo e torna disponível um nome de outro lugar. O caminho usa pontos no lugar das barras."
 msgstr "A `import` is at the beginning of the file and makes a name available from elsewhere. The path uses dots instead of slashes."
 
-#: src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch18-generics.md src/ch21-hex-dump.md
+#: src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md
 msgid "Escrita"
 msgstr "Writing"
 
@@ -7994,7 +7994,7 @@ msgstr "In Chapter 17 you wrote a queue that fits any type and any capacity, and
 msgid "Um **parâmetro** entre `<` e `>` transforma uma struct ou uma função num molde. Há dois tipos de parâmetro:"
 msgstr "A **parameter** between `<` and `>` turns a struct or function into a template. There are two types of parameters:"
 
-#: src/ch18-generics.md
+#: src/ch18-generics.md src/ch22-closures-iteradores.md
 msgid "Parâmetro"
 msgstr "Parameter"
 
@@ -8262,7 +8262,7 @@ msgstr "One per type used"
 msgid "Uma só"
 msgstr "One only"
 
-#: src/ch18-generics.md
+#: src/ch18-generics.md src/ch22-closures-iteradores.md
 msgid "Custo da chamada"
 msgstr "Call cost"
 
@@ -8350,7 +8350,7 @@ msgstr "`from(items: arena)` declares that, after the call, `items` may store re
 msgid "A regra completa cabe em três linhas:"
 msgstr "The complete rule fits into three lines:"
 
-#: src/ch18-generics.md
+#: src/ch18-generics.md src/ch22-closures-iteradores.md
 msgid "O que escrever"
 msgstr "What to write"
 
@@ -8358,7 +8358,7 @@ msgstr "What to write"
 msgid "O resultado pode vir de qualquer referência recebida"
 msgstr "The result can come from any referral received"
 
-#: src/ch18-generics.md
+#: src/ch18-generics.md src/ch22-closures-iteradores.md
 msgid "Nada"
 msgstr "Nothing"
 
@@ -9518,7 +9518,7 @@ msgstr "Bits by name"
 msgid "Em C, ler ou alterar alguns bits de um número é feito com máscaras e deslocamentos escritos à mão, como `(status >> 4) & 0x7`. Um número errado numa linha dessas passa despercebido. Todo tipo inteiro tem quatro métodos que fazem o mesmo trabalho pelo nome:"
 msgstr "In C, reading or changing some bits of a number is done with handwritten masks and offsets, such as `(status >> 4) & 0x7`. A wrong number on a line like that goes unnoticed. Every integer type has four methods that do the same job by name:"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md
 msgid "Método"
 msgstr "Method"
 
@@ -10037,10 +10037,6 @@ msgid "Conte também as quebras de linha. Seria preciso escrever mais uma funç�
 msgstr "Also count line breaks. It would be necessary to write another function with a name, `is_newline`, used in just one place. For these cases there is **closure**, an unnamed function written in place of the argument:"
 
 #: src/ch21-hex-dump.md
-msgid "Entre as barras vêm os parâmetros, e depois delas, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `fn(u8) bool`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`."
-msgstr "Between the bars come the parameters, and after them, the expression that gives the result. The types are not written: `count` expects a `fn(u8) bool`, and then the compiler knows that `b` is a `u8` and that the result is a `bool`."
-
-#: src/ch21-hex-dump.md
 msgid "Uma closure faz uma coisa que uma função comum não faz. Ela enxerga as variáveis do lugar em que foi escrita:"
 msgstr "A closure does something that a regular function doesn't do. She sees the variables of the place where it was written:"
 
@@ -10107,3 +10103,503 @@ msgstr "wrote a closure, and saw it capture a variable."
 #: src/ch21-hex-dump.md
 msgid "O Capítulo 22 explica como as closures capturam e quanto tempo podem viver, o que mais um iterador sabe fazer, e por que nada disso custa mais do que o laço escrito à mão."
 msgstr "Chapter 22 explains how closures traps and how long they can live, what else an iterator can do, and why none of this costs more than the handwritten lasso."
+
+#: src/SUMMARY.md src/ch22-closures-iteradores.md
+msgid "Closures e iteradores"
+msgstr "Closures and iterators"
+
+#: src/ch21-hex-dump.md
+msgid "Antes da seta vem o parâmetro, e depois dela, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `fn(u8) bool`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`."
+msgstr "Before the arrow comes the parameter, and after it, the expression that gives the result. The types are not written: `count` expects a `fn(u8) bool`, and then the compiler knows that `b` is a `u8` and that the result is a `bool`."
+
+#: src/ch22-closures-iteradores.md
+msgid "No Capítulo 21 você passou uma função como argumento, escreveu uma closure que capturou uma variável, e criou um tipo que o `for` sabe percorrer. Este capítulo dá as regras das três coisas: o que é o tipo `fn`, como uma closure captura e quanto tempo ela vive, o que é um iterador e o que se pode fazer com ele."
+msgstr "In Chapter 21 you passed a function as an argument, wrote a closure that captured a variable, and created a type that `for` knows how to traverse. This chapter gives the rules for three things: what the `fn` type is, how a closure captures and how long it lives, what an iterator is and what you can do with it."
+
+#: src/ch22-closures-iteradores.md
+msgid "As duas ideias vêm das linguagens funcionais, onde costumam custar memória alocada e chamadas indiretas. Aqui elas seguem a regra do resto da linguagem: nenhuma aloca memória, e o código gerado é o do laço que você escreveria à mão."
+msgstr "Both ideas come from functional languages, where they usually cost allocated memory and indirect calls. Here they follow the rule of the rest of the language: none allocate memory, and the code generated is that of the loop that you would write by hand."
+
+#: src/ch22-closures-iteradores.md
+msgid "Funções como valores"
+msgstr "Functions as values"
+
+#: src/ch22-closures-iteradores.md
+msgid "O nome de uma função, escrito sem os parênteses, é um valor. O tipo desse valor é escrito com `fn`, os tipos dos parâmetros entre parênteses e, depois, o tipo do resultado:"
+msgstr "The name of a function, written without parentheses, is a value. The type of this value is written with `fn`, the types of the parameters in parentheses and then the type of the result:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Tipo"
+msgstr "Type"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma função que"
+msgstr "A function that"
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn(u8) bool`"
+msgstr "`fn(u8) bool`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Recebe um `u8` e devolve um `bool`"
+msgstr "Receives a `u8` and returns a `bool`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn(u32, u32) u32`"
+msgstr "`fn(u32, u32) u32`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Recebe dois `u32` e devolve um `u32`"
+msgstr "Receives two `u32` and returns one `u32`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn(ref Lamp)`"
+msgstr "`fn(ref Lamp)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Recebe uma `Lamp` para alterar e não devolve nada"
+msgstr "Receives a `Lamp` to change and returns nothing"
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn() u32!Error`"
+msgstr "`fn() u32!Error`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Não recebe nada e pode falhar"
+msgstr "You get nothing and may fail"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um valor desses pode ser guardado numa variável, passado como argumento e guardado num campo de struct. Quem vem do C conhece a ideia como ponteiro para função, com uma escrita bem mais difícil de ler."
+msgstr "Such a value can be stored in a variable, passed as an argument and stored in a struct field. Those who come from C know the idea as a pointer to a function, with writing that is much more difficult to read."
+
+#: src/ch22-closures-iteradores.md
+msgid "O uso mais comum, além do argumento que você já viu, é a tabela de ações:"
+msgstr "The most common use, besides the argument you've already seen, is the action table:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um campo `fn` é chamado como uma função, com os argumentos e o `&` de sempre. Um valor `fn` nunca é nulo: como toda variável, ele nasce com um valor, e aqui o valor é uma função que existe."
+msgstr "A field `fn` is called as a function, with the usual arguments and `&`. A value `fn` is never null: like every variable, it is born with a value, and here the value is a function that exists."
+
+#: src/ch22-closures-iteradores.md
+msgid "Closures"
+msgstr "Closures"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma **closure** é uma função sem nome, escrita no lugar em que é usada. Antes da seta vêm os parâmetros, e depois dela, o resultado:"
+msgstr "A **closure** is an unnamed function written where it is used. Before the arrow come the parameters, and after it, the result:"
+
+#: src/ch22-closures-iteradores.md
+msgid "`b => b == 10`"
+msgstr "`b => b == 10`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um parâmetro, e uma expressão que é o resultado"
+msgstr "A parameter, and an expression that is the result"
+
+#: src/ch22-closures-iteradores.md
+msgid "`(a, b) => a + b`"
+msgstr "`(a, b) => a + b`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Dois parâmetros"
+msgstr "Two parameters"
+
+#: src/ch22-closures-iteradores.md
+msgid "`() => 42`"
+msgstr "`() => 42`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Nenhum parâmetro"
+msgstr "No parameters"
+
+#: src/ch22-closures-iteradores.md
+msgid "`b => { total += b; }`"
+msgstr "`b => { total += b; }`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um bloco de instruções no lugar da expressão"
+msgstr "A block of instructions in place of the expression"
+
+#: src/ch22-closures-iteradores.md
+msgid "Na forma com bloco, o resultado é dado com `return`, como numa função."
+msgstr "In block form, the result is given with `return`, as in a function."
+
+#: src/ch22-closures-iteradores.md
+msgid "Os tipos não são escritos. Uma closure só pode aparecer onde se espera um `fn`, e é desse tipo que o compilador tira o tipo de cada parâmetro e o do resultado:"
+msgstr "Types are not written. A closure can only appear where a `fn` is expected, and it is from this type that the compiler takes the type of each parameter and that of the result:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Na primeira linha, o tipo vem da variável. Na segunda, do parâmetro de `count`. Em nenhum dos casos há o que adivinhar, e uma closure com o formato errado é o erro `E0205` que você viu no Capítulo 21."
+msgstr "In the first line, the type comes from the variable. In the second, the `count` parameter. In neither case is there anything to guess, and a closure with the wrong format is the `E0205` error you saw in Chapter 21."
+
+#: src/ch22-closures-iteradores.md
+msgid "Captura"
+msgstr "Capture"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure enxerga as variáveis da função em que foi escrita. Usar uma delas é **capturá-la**."
+msgstr "A closure sees the variables of the function in which it was written. Using one of them is **capturing** it."
+
+#: src/ch22-closures-iteradores.md
+msgid "A captura é um empréstimo, igual aos do Capítulo 6. A closure não copia `newline` nem se torna dona dela. Ela guarda uma referência, e por isso se comporta como uma referência."
+msgstr "The capture is a loan, the same as in Chapter 6. closure does not copy `newline` or become its owner. It stores a reference, and therefore behaves like a reference."
+
+#: src/ch22-closures-iteradores.md
+msgid "Quando a closure só lê a variável, o empréstimo é para leitura. Quando altera, é para escrita:"
+msgstr "When closure only reads the variable, the loan is for reading. When you change it, it is for writing:"
+
+#: src/ch22-closures-iteradores.md
+msgid "\"{sum}\""
+msgstr "\"{sum}\""
+
+#: src/ch22-closures-iteradores.md
+msgid "A função `each` chama a closure para cada byte, e a closure soma em `sum`, que pertence a quem chamou. Quando `each` retorna, a closure deixa de existir e `sum` volta a ser uma variável como outra qualquer."
+msgstr "The function `each` calls closure for each byte, and the closure adds up to `sum`, which belongs to the caller. When `each` returns, closure ceases to exist and `sum` returns to being a variable like any other."
+
+#: src/ch22-closures-iteradores.md
+msgid "As duas regras das referências valem aqui sem mudança. Enquanto a closure ainda for usada, a variável capturada para escrita não pode ser tocada por outro caminho:"
+msgstr "The two reference rules apply here without change. As long as closure is still used, the variable captured for writing cannot be touched by any other path:"
+
+#: src/ch22-closures-iteradores.md
+msgid "A mensagem é a mesma de qualquer referência, e a correção também: usar `add` pela última vez antes de mexer em `sum`."
+msgstr "The message is the same as with any reference, and the correction too: use `add` for the last time before changing `sum`."
+
+#: src/ch22-closures-iteradores.md
+msgid "Quanto tempo vive uma closure"
+msgstr "How long does a closure live"
+
+#: src/ch22-closures-iteradores.md
+msgid "A segunda regra das referências diz que uma referência não vive mais que a origem. Uma closure que capturou uma variável não pode sair da função em que a variável mora:"
+msgstr "The second rule of references says that a reference does not outlive its origin. A closure that has captured a variable cannot leave the function where the variable lives:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Em outras linguagens esse código funciona, porque a closure leva `n` consigo para um bloco de memória alocado às escondidas. Grizzly não aloca às escondidas, e por isso a regra é simples: **uma closure vive, no máximo, até o fim do bloco em que foi escrita.** Ela serve para ser entregue a uma função que a usa e retorna."
+msgstr "In other languages ​​this code works, because closure takes `n` with it to a hidden block of memory. Grizzly does not allocate secretly, and therefore the rule is simple: **a closure lives, at most, until the end of the block in which it was written.** It is meant to be handed over to a function that uses and returns it."
+
+#: src/ch22-closures-iteradores.md
+msgid "Quando um comportamento precisa durar mais, ele ganha um tipo. Uma struct guarda os dados, um método faz o trabalho, e o valor pode ser devolvido, copiado e guardado como qualquer outro:"
+msgstr "When a behavior needs to last longer, it gets a type. A struct holds the data, a method does the work, and the value can be returned, copied and saved like any other:"
+
+#: src/ch22-closures-iteradores.md
+msgid "É isso que uma closure é por dentro, com a diferença de que a struct é dona dos seus dados."
+msgstr "That's what a closure is inside, with the difference that the struct owns its data."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure que não captura nada é uma função comum. Ela não se refere a nada, e não tem restrição nenhuma: pode ser devolvida e guardada numa tabela constante."
+msgstr "A closure that captures nothing is an ordinary function. It does not refer to anything, and has no restrictions: it can be returned and stored in a constant table."
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn` como tipo e como exigência"
+msgstr "`fn` as type and as requirement"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um parâmetro do tipo `fn(u8) bool` recebe dois endereços: o do código e o das variáveis capturadas. A chamada passa por esse endereço, como um ponteiro para função em C. Há uma versão só da função que recebe, e cada chamada à closure custa um salto indireto."
+msgstr "A parameter of type `fn(u8) bool` receives two addresses: that of the code and that of the captured variables. The call goes through this address, like a pointer to a function in C. There is only one version of the function that receives it, and each call to closure costs an indirect jump."
+
+#: src/ch22-closures-iteradores.md
+msgid "Quando esse salto importa, o `fn` pode ser usado como exigência de um molde, do mesmo jeito que uma interface:"
+msgstr "When this jump matters, `fn` can be used as a requirement for a template, in the same way as an interface:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Agora o compilador gera uma versão de `count` para cada função ou closure entregue, com o corpo dela embutido no laço. O resultado é o laço escrito à mão. É a mesma escolha que o Capítulo 18 mostrou entre `S: Sensor` e `dyn Sensor`: uma cópia por uso e nenhuma chamada indireta, ou uma versão só e um salto por chamada."
+msgstr "Now the compiler generates a version of `count` for each function or closure delivered, with its body embedded in the loop. The result is the handwritten bow. It's the same choice that Chapter 18 showed between `S: Sensor` and `dyn Sensor`: one copy per use and no indirect calls, or one version only and one jump per call."
+
+#: src/ch22-closures-iteradores.md
+msgid "Versões geradas"
+msgstr "Generated versions"
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn(u8) bool test`"
+msgstr "`fn(u8) bool test`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma"
+msgstr "One"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um salto indireto"
+msgstr "An indirect jump"
+
+#: src/ch22-closures-iteradores.md
+msgid "`F test`, com `F: fn(u8) bool`"
+msgstr "`F test`, with `F: fn(u8) bool`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma por closure"
+msgstr "One for closure"
+
+#: src/ch22-closures-iteradores.md
+msgid "A biblioteca padrão usa a segunda forma nos métodos de iterador, que rodam dentro de laços."
+msgstr "The standard library uses the second form in iterator methods, which run inside loops."
+
+#: src/ch22-closures-iteradores.md
+msgid "Iteradores"
+msgstr "Iterators"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um **iterador** é um valor que entrega outros valores, um de cada vez. A interface vem com a linguagem:"
+msgstr "An **iterator** is a value that delivers other values ​​one at a time. The interface comes with the language:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma interface pode ter parâmetros, como uma struct. `Iterator<u64>` é um iterador de números, e `Iterator<const u8[]>`, de slices de bytes. O método `next` devolve o próximo valor, ou `none` quando acabou."
+msgstr "An interface can have parameters, like a struct. `Iterator<u64>` is an iterator of numbers, and `Iterator<const u8[]>`, of slices of bytes. The method `next` returns the next value, or `none` when finished."
+
+#: src/ch22-closures-iteradores.md
+msgid "O `for` é escrito sobre essa interface. Estes dois trechos são o mesmo programa:"
+msgstr "The `for` is written over this interface. These two snippets are the same program:"
+
+#: src/ch22-closures-iteradores.md
+msgid "O que pode vir depois do `in` é, portanto:"
+msgstr "What can come after `in` is, therefore:"
+
+#: src/ch22-closures-iteradores.md
+msgid "uma faixa, como `0..n`;"
+msgstr "a range, such as `0..n`;"
+
+#: src/ch22-closures-iteradores.md
+msgid "um array, um slice, ou o que é aceito como slice, como uma `List`;"
+msgstr "an array, a slice, or what is accepted as slice, like a `List`;"
+
+#: src/ch22-closures-iteradores.md
+msgid "qualquer tipo que satisfaça `Iterator<T>`."
+msgstr "any type that satisfies `Iterator<T>`."
+
+#: src/ch22-closures-iteradores.md
+msgid "Um iterador não precisa de uma coleção"
+msgstr "An iterator doesn't need a collection"
+
+#: src/ch22-closures-iteradores.md
+msgid "O iterador do Capítulo 21 percorria bytes que já existiam. Um iterador também pode calcular cada valor na hora de entregá-lo. Este produz a sequência do Capítulo 3:"
+msgstr "The Chapter 21 iterator looped through bytes that already existed. An iterator can also calculate each value when delivering it. This produces the sequel to Chapter 3:"
+
+#: src/ch22-closures-iteradores.md
+msgid "\"{n} \""
+msgstr "\"{n} \""
+
+#: src/ch22-closures-iteradores.md
+msgid "Este trecho escreve `6 3 10 5 16 8 4 2 1`. Nenhum array foi criado. O iterador ocupa dezesseis bytes, e cada número existe só durante a sua volta do laço."
+msgstr "This snippet writes `6 3 10 5 16 8 4 2 1`. No array was created. The iterator occupies sixteen bytes, and each number exists only during its round of the loop."
+
+#: src/ch22-closures-iteradores.md
+msgid "Métodos prontos"
+msgstr "Ready methods"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma interface pode trazer métodos já escritos, além dos que ela exige. Eles são escritos dentro da interface, com corpo, e usam só o que a interface promete. Todo tipo que a satisfaz os recebe."
+msgstr "An interface can bring already written methods, in addition to those it requires. They are written inside the interface, with body, and only use what the interface promises. Every type that satisfies her receives them."
+
+#: src/ch22-closures-iteradores.md
+msgid "O método `count` foi escrito uma vez, e vale para `Chunks`, para `Hailstone` e para os iteradores que você ainda vai escrever:"
+msgstr "The method `count` was written once, and is valid for `Chunks`, for `Hailstone` and for the iterators that you will still write:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Este trecho põe 112 em `steps`."
+msgstr "This snippet puts 112 in `steps`."
+
+#: src/ch22-closures-iteradores.md
+msgid "A `Iterator` da biblioteca traz estes métodos:"
+msgstr "The `Iterator` of the library has these methods:"
+
+#: src/ch22-closures-iteradores.md
+msgid "`count()`"
+msgstr "`count()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Conta os valores"
+msgstr "Count the values"
+
+#: src/ch22-closures-iteradores.md
+msgid "`any(test)`"
+msgstr "`any(test)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Diz se algum valor passa no teste, e para no primeiro"
+msgstr "Tells if any value passes the test, and stops at the first"
+
+#: src/ch22-closures-iteradores.md
+msgid "`all(test)`"
+msgstr "`all(test)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Diz se todos passam, e para no primeiro que não passa"
+msgstr "Say if everyone passes, and stops at the first one that doesn't pass"
+
+#: src/ch22-closures-iteradores.md
+msgid "`find(test)`"
+msgstr "`find(test)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Devolve o primeiro valor que passa, ou `none`"
+msgstr "Returns the first value passed, or `none`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`filter(test)`"
+msgstr "`filter(test)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Devolve um iterador só com os valores que passam"
+msgstr "Returns an iterator with only the values ​​passed through"
+
+#: src/ch22-closures-iteradores.md
+msgid "`map(change)`"
+msgstr "`map(change)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Devolve um iterador com cada valor transformado"
+msgstr "Returns an iterator with each transformed value"
+
+#: src/ch22-closures-iteradores.md
+msgid "`limit(n)`"
+msgstr "`limit(n)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Devolve um iterador com os `n` primeiros valores"
+msgstr "Returns an iterator with the `n` first values"
+
+#: src/ch22-closures-iteradores.md
+msgid "`skip(n)`"
+msgstr "`skip(n)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Devolve um iterador sem os `n` primeiros valores"
+msgstr "Returns an iterator without the first `n` values"
+
+#: src/ch22-closures-iteradores.md
+msgid "Os quatro últimos devolvem outro iterador, e por isso as chamadas se encadeiam:"
+msgstr "The last four return another iterator, and so the calls are chained:"
+
+#: src/ch22-closures-iteradores.md
+msgid "`high` é `true`, e o laço escreve `27 41 31 47`, os quatro primeiros ímpares da sequência."
+msgstr "`high` is `true`, and the loop writes `27 41 31 47`, the first four odd numbers of the sequence."
+
+#: src/ch22-closures-iteradores.md
+msgid "Para usar esses métodos sobre um array, um slice ou uma lista, peça o iterador com `iter()`:"
+msgstr "To use these methods on an array, a slice or a list, ask for the iterator with `iter()`:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma cadeia dessas é **preguiçosa**. `filter` e `limit` não percorrem nada: só montam um iterador que guarda o anterior. O trabalho acontece quando alguém pede valores, com um `for` ou com um método como `count`, e cada valor atravessa a cadeia inteira antes de o seguinte ser pedido. Não existe lista intermediária, e o laço que usa `limit(4)` para de calcular a sequência no quarto ímpar."
+msgstr "A chain like that is **lazy**. `filter` and `limit` do not traverse anything: they only set up an iterator that stores the previous one. The work happens when someone requests values, with a `for` or with a method like `count`, and each value goes through the entire chain before the next one is requested. There is no intermediate list, and the loop that uses `limit(4)` stops calculating the sequence at the odd fourth."
+
+#: src/ch22-closures-iteradores.md
+msgid "Para guardar os valores, a lista tem o método `extend`, que recebe um iterador e pode falhar quando a capacidade acaba:"
+msgstr "To store the values, the list has the method `extend`, which takes an iterator and can fail when the capacity runs out:"
+
+#: src/ch22-closures-iteradores.md
+msgid "De onde vêm os itens"
+msgstr "Where items come from"
+
+#: src/ch22-closures-iteradores.md
+msgid "Quando os itens de um iterador são valores, como os `u64` da `Hailstone`, não há mais nada a dizer: cada um é uma cópia, e é seu."
+msgstr "When the items of an iterator are values, like the `u64` of `Hailstone`, there is nothing more to say: each one is a copy, and it is yours."
+
+#: src/ch22-closures-iteradores.md
+msgid "Quando são referências, vale a regra do Capítulo 18. O resultado de `next` pode vir de qualquer referência recebida, e a única que `next` recebe é o próprio iterador. Por isso o compilador trata cada item como emprestado do iterador, válido até a chamada seguinte de `next`."
+msgstr "When they are references, the rule from Chapter 18 applies. The result of `next` can come from any reference received, and the only one that `next` receives is the iterator itself. Therefore, the compiler treats each item as borrowed from the iterator, valid until the next call of `next`."
+
+#: src/ch22-closures-iteradores.md
+msgid "Para alguns iteradores isso é a verdade exata. Um iterador que lê linhas de um arquivo tem um buffer só, dentro de si, e cada linha entregue é uma janela para esse buffer, que a leitura seguinte sobrescreve. O `for` respeita a regra sem esforço, porque cada item deixa de ser usado antes da volta seguinte. Segurar dois itens ao mesmo tempo é que é recusado:"
+msgstr "For some iterators this is exactly the truth. An iterator that reads lines from a file has a single buffer inside it, and each line delivered is a window into that buffer, which the next read overwrites. `for` respects the rule effortlessly, because each item stops being used before the next turn. Holding two items at the same time is refused:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Só que os pedaços de `Chunks` não moram no iterador. Eles são partes de `data`, e os dois poderiam existir juntos sem perigo. A regra padrão foi cautelosa demais, e a saída é a que você conhece, o `from`. Aqui ele nomeia um campo do parâmetro:"
+msgstr "But the pieces of `Chunks` don't live in the iterator. They are parts of `data`, and the two could exist together without danger. The default rule was too cautious, and the output is the one you know, the `from`. Here he names a parameter field:"
+
+#: src/ch22-closures-iteradores.md
+msgid "`from(it.rest)` declara que o resultado vem do lugar para onde `it.rest` aponta, e não do iterador. O compilador confere o corpo, como sempre. Com isso o trecho acima compila: `first` e `second` dependem de `data`, e `rows` pode ser alterada à vontade."
+msgstr "`from(it.rest)` declares that the result comes from the place `it.rest` points to, not the iterator. The compiler checks the body, as always. With this, the excerpt above compiles: `first` and `second` depend on `data`, and `rows` can be changed at will."
+
+#: src/ch22-closures-iteradores.md
+msgid "O iterador"
+msgstr "The iterator"
+
+#: src/ch22-closures-iteradores.md
+msgid "O item vale até"
+msgstr "The item is worth up to"
+
+#: src/ch22-closures-iteradores.md
+msgid "Entrega valores"
+msgstr "Delivers values"
+
+#: src/ch22-closures-iteradores.md
+msgid "Quando você quiser"
+msgstr "When you want"
+
+#: src/ch22-closures-iteradores.md
+msgid "Entrega janelas para um buffer próprio"
+msgstr "Delivers windows to its own buffer"
+
+#: src/ch22-closures-iteradores.md
+msgid "A chamada seguinte de `next`"
+msgstr "The next call from `next`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Entrega partes de algo que ele só referencia"
+msgstr "Delivers parts of something that he only references"
+
+#: src/ch22-closures-iteradores.md
+msgid "`from(it.campo)`"
+msgstr "`from(it.campo)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "O fim desse algo"
+msgstr "The end of that something"
+
+#: src/ch22-closures-iteradores.md
+msgid "Quem vem do Rust talvez reconheça na segunda linha os iteradores que emprestam, que lá pedem recursos avançados da linguagem. Aqui são o caso padrão."
+msgstr "Those who come from Rust may recognize in the second line the borrowing iterators, which request advanced features of the language. Here are the standard case."
+
+#: src/ch22-closures-iteradores.md
+msgid "`rev`"
+msgstr "`rev`"
+
+#: src/ch22-closures-iteradores.md
+msgid "O `rev` do Capítulo 4 continua onde estava. `for (i in rev 0..n)` vale para faixas, que têm um fim conhecido de onde começar. Um iterador qualquer só sabe andar para a frente, e não aceita `rev`."
+msgstr "The `rev` from Chapter 4 remains where it was. `for (i in rev 0..n)` goes for tracks, which have a known end to start from. Any iterator only knows how to move forward, and does not accept `rev`."
+
+#: src/ch22-closures-iteradores.md
+msgid "Quanto custa"
+msgstr "How much does it cost"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um iterador é uma struct, e os métodos prontos são moldes. Para cada cadeia usada no programa, o compilador gera as structs e os `next` com os tipos e as closures no lugar, e o compilador C junta tudo num laço só. O C gerado para a cadeia de `filter` e `limit` acima equivale a isto:"
+msgstr "An iterator is a struct, and ready-made methods are templates. For each string used in the program, the compiler generates the structs and `next` with the types and closures in place, and the C compiler puts everything together in a single loop. The C generated for the string of `filter` and `limit` above amounts to this:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Não há alocação, nem tabela de funções, nem chamada indireta. É por isso que os métodos de iterador podem ser usados num microcontrolador com a mesma tranquilidade que um `for`."
+msgstr "There is no allocation, no function table, no indirect call. This is why iterator methods can be used on a microcontroller with the same ease as a `for`."
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn(u8) bool` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo."
+msgstr "`fn(u8) bool` is the type of a function. The name of a function, without parentheses, is a value of this type."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos vêm do `fn` esperado no lugar."
+msgstr "A closure is an unnamed function, written as `b => b + 1`. The types come from the expected `fn` instead."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências."
+msgstr "A closure captures variables by borrowing, for reading or writing, and follows the rules of references."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure vive no máximo até o fim do bloco em que foi escrita. Nenhuma closure aloca memória. O que precisa durar mais vira uma struct com um método."
+msgstr "A closure lives at most until the end of the block in which it was written. None closure allocates memory. What needs to last longer becomes a struct with a method."
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: fn(...)` dá uma versão por closure e nenhum salto."
+msgstr "`fn` as a parameter type gives a version and an indirect jump. `F: fn(...)` gives a version by closure and no jump."
+
+#: src/ch22-closures-iteradores.md
+msgid "Um iterador é um tipo que satisfaz `Iterator<T>`, com um método `next`. O `for` percorre faixas, slices e iteradores."
+msgstr "An iterator is a type that satisfies `Iterator<T>`, with a method `next`. The `for` loops through ranges, slices and iterators."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma interface pode trazer métodos prontos. Os de `Iterator` se encadeiam, são preguiçosos e não criam coleções intermediárias."
+msgstr "An interface can bring ready-made methods. The ones from `Iterator` chain together, are lazy and don't create intermediate collections."
+
+#: src/ch22-closures-iteradores.md
+msgid "Um item que é referência vale até o `next` seguinte, a menos que `from(it.campo)` diga que ele vem de outro lugar."
+msgstr "An item that is a reference is valid until the next `next`, unless `from(it.campo)` says it comes from elsewhere."
+
+#: src/ch22-closures-iteradores.md
+msgid "Até aqui, toda estrutura de dados do livro era uma fila ou uma tabela: valores lado a lado. No Capítulo 23 você vai escrever o `task-graph`, uma lista de tarefas em que uma depende da outra, e descobrir que valores que apontam uns para os outros pedem uma ideia nova."
+msgstr "Until now, every data structure in the book has been a row or a table: values ​​side by side. In Chapter 23 you will write the `task-graph`, a list of tasks that depend on each other, and discover that values ​​that point to each other call for a new idea."
