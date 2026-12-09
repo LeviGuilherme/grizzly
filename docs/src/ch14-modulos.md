@@ -284,7 +284,7 @@ De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes 
 
 Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código.
 
-O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la.
+O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la. O Capítulo 34 percorre o comando `grizzly` inteiro, com todos os subcomandos e as opções de cada um.
 
 ## A biblioteca padrão
 

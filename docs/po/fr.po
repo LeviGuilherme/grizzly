@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2188,11 +2188,11 @@ msgstr "Notez que le programme ne s'est pas exécuté. À Grizzly, un programme 
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Remettez le point-virgule, enregistrez et exécutez une fois de plus pour confirmer que le message d'accueil est de retour."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md
 msgid "O que você fez"
 msgstr "Qu'est-ce que tu as fait"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md
 msgid "Neste capítulo você:"
 msgstr "Dans ce chapitre, vous :"
 
@@ -2440,7 +2440,7 @@ msgstr "La commande `grizzly`"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Tout ce que vous faites avec le langage passe par une seule commande. Voici les sous-commandes que vous pouvez déjà utiliser :"
 
-#: src/ch02-primeiros-passos.md
+#: src/ch02-primeiros-passos.md src/ch15-inventory.md
 msgid "O que faz"
 msgstr "Ce que ça fait"
 
@@ -2800,7 +2800,7 @@ msgstr "Le `for` répète le bloc une fois pour chaque numéro d'une piste, et `
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Remplacez `LAST` par 30 et recherchez 27 dans le tableau."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md
 msgid "Para experimentar"
 msgstr "Pour essayer"
 
@@ -5792,7 +5792,7 @@ msgstr "La variante `OutOfRange(5, 8)` charge les données. Une erreur est un `e
 msgid "O `try` só pode ser usado numa função que também devolve um erro, e do mesmo tipo. É o que permite passá-lo adiante."
 msgstr "`try` ne peut être utilisé que dans une fonction qui renvoie également une erreur, et du même type. C'est ce qui permet de le transmettre."
 
-#: src/ch11-config-reader.md
+#: src/ch11-config-reader.md src/ch15-inventory.md
 msgid "O programa completo"
 msgstr "Le programme complet"
 
@@ -6596,7 +6596,7 @@ msgstr "`import`"
 msgid "Um `import` fica no começo do arquivo e torna disponível um nome de outro lugar. O caminho usa pontos no lugar das barras."
 msgstr "Un `import` se trouve au début du fichier et rend un nom disponible ailleurs. Le chemin utilise des points au lieu de barres obliques."
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ch15-inventory.md
 msgid "Escrita"
 msgstr "En écrivant"
 
@@ -6859,10 +6859,6 @@ msgid "De uma dependência você só enxerga o que é `pub`. A fronteira entre p
 msgstr "À partir d'une dépendance, vous voyez uniquement ce qu'est `pub`. La frontière entre les packages est la même que celle entre les modules."
 
 #: src/ch14-modulos.md
-msgid "O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la."
-msgstr "Le chapitre 33 montre l'autre côté : comment transformer votre package en bibliothèque et le publier."
-
-#: src/ch14-modulos.md
 msgid "A biblioteca padrão"
 msgstr "La bibliothèque standard"
 
@@ -7033,3 +7029,267 @@ msgstr "La présentation du projet, avec le nom et les commandes pour le compile
 #: src/ch14-modulos.md
 msgid "O `Dockerfile` descreve a imagem, e o `devcontainer.json` diz ao editor como abrir o projeto dentro dela."
 msgstr "Le `Dockerfile` décrit l'image et le `devcontainer.json` indique à l'éditeur comment ouvrir le projet qu'elle contient."
+
+#: src/SUMMARY.md src/ch15-inventory.md
+msgid "Um controle de estoque"
+msgstr "Un contrôle des stocks"
+
+#: src/ch14-modulos.md
+msgid "O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la. O Capítulo 34 percorre o comando `grizzly` inteiro, com todos os subcomandos e as opções de cada um."
+msgstr "Le chapitre 33 montre l'autre côté : comment transformer votre package en bibliothèque et le publier. Le chapitre 34 parcourt l'intégralité de la commande `grizzly`, avec toutes les sous-commandes et les options pour chacune."
+
+#: src/ch15-inventory.md
+msgid "Todos os programas até aqui sabiam, na compilação, quanto espaço iam usar: a fila do Capítulo 7 tinha 8 posições, e o `buffer` de leitura, 64 bytes. Muitos programas não têm esse luxo. Um controle de estoque não sabe quantos itens a pessoa vai cadastrar."
+msgstr "Jusqu'à présent, tous les programmes savaient, lors de la compilation, combien d'espace ils allaient utiliser : la file d'attente du chapitre 7 avait 8 positions, et la lecture `buffer`, 64 octets. De nombreux programmes n'offrent pas ce luxe. Le contrôle des stocks ne sait pas combien d’articles la personne va enregistrer."
+
+#: src/ch15-inventory.md
+msgid "Nesta prática você vai escrever o `inventory`, que lê itens e quantidades até a pessoa cansar e depois mostra o estoque. Para isso vai usar duas peças da biblioteca padrão: uma **lista**, que cresce conforme recebe valores, e uma **arena**, que é de onde a lista tira a memória. O Capítulo 16 explica as duas em detalhe."
+msgstr "Dans cette pratique, vous écrirez `inventory`, qui lit les articles et les quantités jusqu'à ce que la personne soit fatiguée, puis affiche le stock. Pour ce faire, vous utiliserez deux éléments de la bibliothèque standard : une **list**, qui s'agrandit à mesure qu'elle reçoit des valeurs, et une **arena**, où la liste obtient sa mémoire. Le chapitre 16 explique les deux en détail."
+
+#: src/ch15-inventory.md
+msgid "De onde vem a memória"
+msgstr "D'où vient le souvenir"
+
+#: src/ch15-inventory.md
+msgid "Uma lista que cresce precisa de memória para crescer. Em C, essa memória vem de `malloc`, que a busca em algum lugar que o programa não vê, e a devolução fica por conta de quem programa. Em Grizzly nenhuma memória aparece sem que o programa diga de onde ela vem. Quem fornece memória é um **alocador**, e toda coleção é criada a partir de um."
+msgstr "Une liste qui s'allonge a besoin de mémoire pour s'allonger. En C, cette mémoire provient de `malloc`, qui la recherche quelque part que le programme ne voit pas, et le retour appartient au programmeur. Dans Grizzly aucune mémoire n'apparaît sans que le programme vous indique d'où elle vient. Celui qui fournit de la mémoire est un **allocateur**, et chaque collection est créée à partir d'un seul."
+
+#: src/ch15-inventory.md
+msgid "O alocador mais simples é a **arena**. Ela recebe um bloco de memória e o distribui em pedaços, um depois do outro. Crie `inventory.grz` e comece assim:"
+msgstr "L'allocateur le plus simple est l'**arena**. Il reçoit un bloc de mémoire et le distribue en morceaux, les uns après les autres. Créez `inventory.grz` et commencez comme ceci :"
+
+#: src/ch15-inventory.md
+msgid "`space` é um array comum de 1024 bytes. `mem.arena(&space)` cria uma arena sobre ele: a partir daqui, é a arena que administra esses bytes. O `&` você já conhece, e diz que a arena vai escrever em `space`."
+msgstr "`space` est un tableau commun de 1 024 octets. `mem.arena(&space)` crée une arène dessus : désormais, c'est l'arène qui gère ces octets. Le `&` vous le connaissez déjà, et il est dit que l'arène écrira en `space`."
+
+#: src/ch15-inventory.md
+msgid "Repare no que não existe neste programa. Não há uma área de memória escondida, nem um pedido ao sistema operacional. Toda a memória que o `inventory` vai usar está nesse array, à vista, com um tamanho que você escolheu. O mesmo programa roda num microcontrolador que não tem sistema operacional nenhum."
+msgstr "Remarquez ce qui n'existe pas dans ce programme. Il n'y a pas de zone mémoire cachée, ni de requête au système d'exploitation. Toute la mémoire que `inventory` utilisera se trouve dans ce tableau, bien en vue, avec une taille que vous avez choisie. Le même programme s'exécute sur un microcontrôleur dépourvu de système d'exploitation."
+
+#: src/ch15-inventory.md
+msgid "Uma lista"
+msgstr "Une liste"
+
+#: src/ch15-inventory.md
+msgid "Uma `List<T>` é uma sequência de valores do tipo `T` que cresce quando recebe mais um. O tipo dos elementos vai entre `<` e `>`: uma `List<u32>` guarda números, e uma `List<Item>` guarda itens."
+msgstr "Un `List<T>` est une séquence de valeurs de type `T` qui grandit lorsqu'elle en reçoit une de plus. Le type des éléments va entre `<` et `>` : un `List<u32>` stocke les nombres et un `List<Item>` stocke les éléments."
+
+#: src/ch15-inventory.md
+msgid "`list.new(arena)` cria uma lista vazia que vai buscar memória em `arena`. Ela é usada quase como um array:"
+msgstr "`list.new(arena)` crée une liste vide qui récupère la mémoire de `arena`. Il s'utilise presque comme un tableau :"
+
+#: src/ch15-inventory.md
+msgid "`items.push(item)`"
+msgstr "`items.push(item)`"
+
+#: src/ch15-inventory.md
+msgid "Acrescenta um valor no fim"
+msgstr "Ajouter une valeur à la fin"
+
+#: src/ch15-inventory.md
+msgid "`items.len`"
+msgstr "`items.len`"
+
+#: src/ch15-inventory.md
+msgid "Quantos valores há"
+msgstr "Combien y a-t-il de valeurs"
+
+#: src/ch15-inventory.md
+msgid "`items[i]`"
+msgstr "`items[i]`"
+
+#: src/ch15-inventory.md
+msgid "O valor da posição `i`, com a mesma verificação de limites dos arrays"
+msgstr "La valeur de la position `i`, avec les mêmes limites vérifiées que les tableaux"
+
+#: src/ch15-inventory.md
+msgid "`for (item in items)`"
+msgstr "`for (item in items)`"
+
+#: src/ch15-inventory.md
+msgid "Percorre os valores"
+msgstr "Faites défiler les valeurs"
+
+#: src/ch15-inventory.md
+msgid "A primeira versão"
+msgstr "La première version"
+
+#: src/ch15-inventory.md
+msgid "Com isso dá para escrever o programa inteiro:"
+msgstr "Avec cela, vous pouvez écrire le programme entier :"
+
+#: src/ch15-inventory.md
+msgid "\"item: \""
+msgstr "\"item: \""
+
+#: src/ch15-inventory.md
+msgid "\"quantidade: \""
+msgstr "\"quantidade: \""
+
+#: src/ch15-inventory.md
+msgid "\"{}: {}\""
+msgstr "\"{}: {}\""
+
+#: src/ch15-inventory.md
+msgid "São dois erros, e os dois apontam defeitos de verdade."
+msgstr "Il y a deux erreurs, et toutes deux pointent vers de réels défauts."
+
+#: src/ch15-inventory.md
+msgid "A memória pode acabar"
+msgstr "La mémoire peut se terminer"
+
+#: src/ch15-inventory.md
+msgid "O primeiro erro é o do Capítulo 11. Acrescentar um item pode exigir mais memória, e a arena tem 1024 bytes. Quando eles acabam, `push` não tem o que fazer, e devolve um erro: o tipo dela é `void!mem.Error`."
+msgstr "La première erreur provient du chapitre 11. L'ajout d'un élément peut nécessiter plus de mémoire et l'arène est de 1 024 octets. Lorsqu'ils sont épuisés, `push` n'a rien à faire et renvoie une erreur : son type est `void!mem.Error`."
+
+#: src/ch15-inventory.md
+msgid "Em C, `malloc` devolve um ponteiro nulo quando a memória acaba, e esquecer de testá-lo é um dos defeitos mais comuns da linguagem. Aqui o esquecimento não compila. Como você viu no Capítulo 12, há mais de uma saída. Para o `inventory`, a melhor é avisar e parar de ler:"
+msgstr "En C, `malloc` renvoie un pointeur nul lorsque la mémoire est épuisée, et oublier de le tester est l'un des défauts les plus courants du langage. Ici, l'oubli ne compile pas. Comme vous l’avez vu au chapitre 12, il existe plusieurs issues. Pour `inventory`, la meilleure option est d'avertir et d'arrêter la lecture :"
+
+#: src/ch15-inventory.md
+msgid "\"sem memória para {}\""
+msgstr "\"sem memória para {}\""
+
+#: src/ch15-inventory.md
+msgid "O nome precisa de um lugar"
+msgstr "Le nom a besoin d'une place"
+
+#: src/ch15-inventory.md
+msgid "O segundo erro é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5."
+msgstr "La deuxième erreur est plus subtile et est la même que celle que le compilateur a bloquée au chapitre 5."
+
+#: src/ch15-inventory.md
+msgid "`name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Item` da linha 23 guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado."
+msgstr "`name` n'est pas du texte. C'est une référence aux octets qui se trouvent dans `buffer`. Le `Item` à la ligne 23 stocke cette référence et la liste stocke l'élément. Au tour suivant de la boucle, `io.ask_str` écrit le nouveau nom sur l'ancien, dans le même `buffer`. Si le programme était compilé, tous les éléments de la liste pointeraient vers le même endroit et porteraient tous le nom du dernier élément saisi."
+
+#: src/ch15-inventory.md
+msgid "Em C, este programa compila, roda, e mostra um estoque em que tudo se chama igual. Aqui o compilador acompanhou a referência de `name` até dentro da lista e recusou."
+msgstr "En C, ce programme compile, exécute et affiche un stock dans lequel tout s'appelle de la même manière. Ici, le compilateur a suivi la référence `name` dans la liste et a refusé."
+
+#: src/ch15-inventory.md
+msgid "A solução é dar a cada nome um lugar que seja dele. A própria arena serve: `arena.copy(name)` reserva um pedaço do tamanho do texto, copia os bytes para lá e devolve uma referência para a cópia."
+msgstr "La solution est de donner à chaque nom une place qui lui est propre. L'arène elle-même est très bien : `arena.copy(name)` réserve une partie de la taille du texte, y copie les octets et renvoie une référence à la copie."
+
+#: src/ch15-inventory.md
+msgid "Agora `kept` é uma referência para bytes da arena, e não de `buffer`. O `buffer` pode ser reescrito à vontade, e o nome guardado fica onde está enquanto a arena existir. Como a cópia também consome memória, ela também pode falhar, e também exige um `try`."
+msgstr "Maintenant, `kept` est une référence aux octets d'arène, pas à `buffer`. Le `buffer` peut être réécrit à volonté et le nom enregistré reste là où il se trouve tant que l'arène existe. Étant donné que la copie consomme également de la mémoire, elle peut également échouer et nécessite également un `try`."
+
+#: src/ch15-inventory.md
+msgid "Um detalhe: nem `list.new(arena)` nem `arena.copy(name)` levam `&`. Uma arena é feita para ser compartilhada por tudo o que tira memória dela, e pedir um pedaço não muda nada que outro usuário da arena possa ver. O Capítulo 16 volta a esse ponto."
+msgstr "Un détail : ni `list.new(arena)` ni `arena.copy(name)` ne prennent `&`. Une arène est faite pour être partagée par tout ce qui lui prend de la mémoire, et demander une pièce ne change rien de ce qu'un autre utilisateur de l'arène peut voir. Le chapitre 16 revient sur ce point."
+
+#: src/ch15-inventory.md
+msgid "Somar o que já existe"
+msgstr "Ajouter à ce qui existe déjà"
+
+#: src/ch15-inventory.md
+msgid "Falta um comportamento: quando a pessoa digita um item que já está no estoque, a quantidade deve ser somada, em vez de aparecer uma segunda linha. Para isso o programa precisa procurar o nome na lista:"
+msgstr "Il y a un comportement manquant : lorsque la personne tape un article qui est déjà en stock, la quantité doit être ajoutée, au lieu qu'une deuxième ligne apparaisse. Pour ce faire, le programme doit rechercher le nom dans la liste :"
+
+#: src/ch15-inventory.md
+msgid "A função devolve a posição do item, ou `none`. Uma lista é passada a uma função como qualquer outro valor: com `const ref` para ler, com `ref` para alterar."
+msgstr "La fonction renvoie la position de l'élément, ou `none`. Une liste est passée à une fonction comme n'importe quelle autre valeur : avec `const ref` pour lire, avec `ref` pour modifier."
+
+#: src/ch15-inventory.md
+msgid "O `==` entre dois `str` compara os textos, byte por byte, e não os endereços. Dois textos iguais guardados em lugares diferentes são iguais."
+msgstr "Le `==` entre deux `str` compare les textes, octet par octet, pas les adresses. Deux textes identiques stockés à des endroits différents sont identiques."
+
+#: src/ch15-inventory.md
+msgid "No laço, a busca vem antes da cópia. Assim um nome repetido não gasta memória:"
+msgstr "Dans la boucle, la recherche précède la copie. Ainsi, un nom répété ne gaspille pas de mémoire :"
+
+#: src/ch15-inventory.md
+msgid "\"{} itens, {} unidades\""
+msgstr "\"{} itens, {} unidades\""
+
+#: src/ch15-inventory.md
+msgid "Faça o teste do começo do capítulo. Depois troque o tamanho de `space` para 128 e cadastre vários itens:"
+msgstr "Faites le test au début du chapitre. Modifiez ensuite la taille de `space` à 128 et enregistrez plusieurs éléments :"
+
+#: src/ch15-inventory.md
+msgid "A memória acabou, e nada de ruim aconteceu. O programa avisou, parou de ler e mostrou o que já tinha. Os quatro itens guardados continuam íntegros."
+msgstr "Le souvenir a disparu et rien de grave ne s'est produit. Le programme a prévenu, a arrêté la lecture et a montré ce qu'il avait déjà. Les quatre objets stockés restent intacts."
+
+#: src/ch15-inventory.md
+msgid "Onde a memória é devolvida"
+msgstr "Où la mémoire est rendue"
+
+#: src/ch15-inventory.md
+msgid "Procure no programa a linha que libera a memória da lista. Não há. E mesmo assim nada vaza."
+msgstr "Recherchez dans le programme la ligne qui libère la mémoire de la liste. Il n'y en a pas. Et toujours rien ne fuit."
+
+#: src/ch15-inventory.md
+msgid "No fim da `main`, as variáveis acabam na ordem inversa em que foram criadas: a lista, depois a arena, depois `space`. A lista e a arena não têm nada a devolver, porque toda a memória que usaram era o array `space`, que é uma variável local como qualquer outra."
+msgstr "A la fin de `main`, les variables se retrouvent dans l'ordre inverse de leur création : la liste, puis l'arène, puis `space`. La liste et l'arène n'ont rien à retourner, car toute la mémoire utilisée était le tableau `space`, qui est une variable locale comme les autres."
+
+#: src/ch15-inventory.md
+msgid "Essa é a graça de uma arena. Ninguém libera pedaço por pedaço, e portanto ninguém esquece de liberar, libera duas vezes ou usa um pedaço já liberado. Tudo o que saiu da arena acaba junto com ela."
+msgstr "C'est le plaisir d'une arène. Personne ne lâche morceau par morceau, et donc personne n'oublie de lâcher, ne lâche deux fois ou n'utilise un morceau déjà sorti. Tout ce qui a quitté l’arène finit avec."
+
+#: src/ch15-inventory.md
+msgid "A lista não vive mais que a arena"
+msgstr "La liste ne vit pas plus longtemps que l'arène"
+
+#: src/ch15-inventory.md
+msgid "Falta fechar uma porta. O que impede uma lista de continuar sendo usada depois que a arena dela acabou?"
+msgstr "Une porte reste à fermer. Qu’est-ce qui empêche une liste de continuer à être utilisée après la disparition de son arène ?"
+
+#: src/ch15-inventory.md
+msgid "É a regra das referências do Capítulo 6, sem nenhum acréscimo. Uma lista guarda uma referência para a arena de onde tira memória, e portanto se comporta como uma referência: não pode viver mais que a origem. A arena, por sua vez, guarda uma referência para `space`. Quando a função termina, `space` deixa de existir, e o compilador não deixa nada que dependa dele escapar."
+msgstr "C'est la règle des références au chapitre 6, sans aucun ajout. Une liste stocke une référence à l'arène dans laquelle elle prend de la mémoire, et se comporte donc comme une référence : elle ne peut pas survivre à son origine. L'arène, à son tour, stocke une référence à `space`. Lorsque la fonction se termine, `space` cesse d'exister et le compilateur ne laisse rien s'échapper de ce qui en dépend."
+
+#: src/ch15-inventory.md
+msgid "Para uma lista sair de uma função, a arena precisa vir de fora, como parâmetro. Quem chama decide onde a memória mora e por quanto tempo."
+msgstr "Pour qu’une liste sorte d’une fonction, il faut que l’arène vienne de l’extérieur, en tant que paramètre. L'appelant décide où se trouve la mémoire et pendant combien de temps."
+
+#: src/ch15-inventory.md
+msgid "Tire o `try ... else` de `arena.copy(name)` e guarde o resultado direto em `kept`. O que o compilador diz?"
+msgstr "Supprimez le `try ... else` de `arena.copy(name)` et stockez le résultat direct dans `kept`. Que dit le compilateur ?"
+
+#: src/ch15-inventory.md
+msgid "Mude `find` para receber `ref` no lugar de `const ref`. O que precisa mudar na chamada?"
+msgstr "Remplacez `find` par `ref` au lieu de `const ref`. Qu’est-ce qui doit changer dans l’appel ?"
+
+#: src/ch15-inventory.md
+msgid "Escreva `u32 highest(const ref list.List<Item> items)`, que devolve a maior quantidade do estoque."
+msgstr "Tapez `u32 highest(const ref list.List<Item> items)`, qui renvoie la plus grande quantité de stock."
+
+#: src/ch15-inventory.md
+msgid "Depois do laço, peça um nome e mostre a quantidade daquele item, ou um aviso se ele não existir."
+msgstr "Après l'arc, demandez un nom et indiquez la quantité de cet article, ou un avertissement s'il n'existe pas."
+
+#: src/ch15-inventory.md
+msgid "Declare `arena` antes de `space`. O programa compila? Por quê?"
+msgstr "Déclarez `arena` avant `space`. Le programme compile-t-il ? Pourquoi?"
+
+#: src/ch15-inventory.md
+msgid "Cada nome repetido não gasta memória, mas cada nome novo gasta. Quantos bytes da arena o item `parafuso` consome ao todo? O Capítulo 16 dá a resposta."
+msgstr "Chaque nom répété n'utilise pas de mémoire, contrairement à chaque nouveau nom. Combien d'octets d'arène l'élément `parafuso` consomme-t-il au total ? Le chapitre 16 donne la réponse."
+
+#: src/ch15-inventory.md
+msgid "criou uma arena sobre um array, sem nenhuma memória escondida;"
+msgstr "créé une arène sur un tableau, sans aucune mémoire cachée ;"
+
+#: src/ch15-inventory.md
+msgid "usou uma `List<T>`, que cresce com `push` e é lida como um array;"
+msgstr "utilisé un `List<T>`, qui grandit avec `push` et est lu comme un tableau ;"
+
+#: src/ch15-inventory.md
+msgid "tratou a falta de memória como um erro comum, com `try ... else`;"
+msgstr "traité le manque de mémoire comme une erreur courante, avec `try ... else`;"
+
+#: src/ch15-inventory.md
+msgid "viu o compilador recusar um texto guardado numa lista enquanto o `buffer` de origem era reescrito;"
+msgstr "j'ai vu le compilateur rejeter un texte stocké dans une liste pendant que l'original `buffer` était réécrit ;"
+
+#: src/ch15-inventory.md
+msgid "copiou o texto para a arena, para que ele durasse tanto quanto a lista;"
+msgstr "copié le texte dans l'arène, pour qu'il dure aussi longtemps que la liste ;"
+
+#: src/ch15-inventory.md
+msgid "viu que a lista não pode sair da função em que a arena dela foi criada."
+msgstr "a vu que la liste ne peut pas quitter la fonction dans laquelle son arène a été créée."
+
+#: src/ch15-inventory.md
+msgid "O Capítulo 16 explica o que há por trás: como uma lista cresce, o que é um alocador, que outros alocadores e coleções existem, e como escolher entre eles."
+msgstr "Le chapitre 16 explique les tenants et aboutissants : comment une liste s'agrandit, ce qu'est un allocateur, quels autres allocateurs et collections existent, et comment choisir entre eux."
