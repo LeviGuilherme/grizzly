@@ -293,7 +293,7 @@ import command: Command;
 import store: Reply, Store;
 
 struct Reader : task.Job {
-    Sender<Command, 8> output;
+    Sender<Command> output;
 
     void run(Self reader) {
         u8[128] buffer = {};
@@ -335,8 +335,8 @@ void main() {
     task.Group workers = task.group();
     workers.start(reader);
 
-    Receiver<Command, 8> input = commands.receiver();
-    time.Ticker second = time.ticker(1000);
+    Receiver<Command> input = commands.receiver();
+    time.Ticker second = time.ticker(time.s(1));
     while (true) {
         select {
             case input.receive() is some cmd {

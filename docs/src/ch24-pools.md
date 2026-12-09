@@ -32,18 +32,20 @@ Essa é a garantia central. Um `Tasks.Id` só pode ter saído de `Tasks`, porque
 
 A consequência prática é agradável: as funções não recebem o pool como parâmetro. Quem tem um `Tasks.Id` já sabe onde procurar.
 
+A escolha tem um preço, e convém conhecê-lo. Um pool existe uma vez no programa. Não dá para criar um pool por conexão, nem guardar um pool dentro de outro tipo. Quando cada conexão precisa dos seus próprios valores ligados, eles vão todos para o mesmo pool, e cada conexão guarda os handles dos seus.
+
 ## Handles
 
-Um handle é um valor pequeno, de quatro bytes, que se copia como um número. Por dentro ele tem duas partes:
+Um handle é um valor pequeno, de oito bytes, que se copia como um número. Por dentro ele tem duas partes:
 
 | Parte | Tamanho | O que guarda |
 | --- | --- | --- |
 | Casa | 16 bits | A posição do valor no pool |
-| Ocupação | 16 bits | Quantas vezes aquela casa já foi ocupada, contando a atual |
+| Ocupação | 48 bits | Quantas vezes aquela casa já foi ocupada, contando a atual |
 
 O pool guarda, para cada casa, o número da ocupação atual. `Tasks[id]` compara os dois números. Se forem iguais, o handle indica o valor que está lá. Se forem diferentes, o valor que o handle indicava já saiu, e o acesso é um trap do tipo `handle`.
 
-Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chega à última ocupação possível é aposentada, e nunca mais é usada. Assim um handle antigo não volta a valer nem depois de muito tempo.
+Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chegasse à última ocupação possível seria aposentada, para que um handle antigo nunca voltasse a valer. Com 48 bits isso não acontece na prática: uma casa reusada um milhão de vezes por segundo levaria quase nove anos para se esgotar. Um equipamento que fica ligado por anos não perde lugares do pool com o tempo.
 
 O que um handle não faz é tão importante quanto o que faz:
 
@@ -72,7 +74,7 @@ Esse último ponto é o que separa um handle de uma referência, e o que permite
 
 ### Quanto custa conferir
 
-Uma comparação entre dois números de 16 bits, a cada acesso. Em três situações nem isso:
+Uma comparação entre dois números, a cada acesso. Em três situações nem isso:
 
 | Situação | Conferência |
 | --- | --- |
@@ -340,22 +342,22 @@ Uma `linear struct` não pode declarar `Drop`, porque as duas coisas se contradi
 
 ## No C gerado
 
-Um pool vira dois arrays estáticos, um com os valores e outro com os números de ocupação. Um handle vira uma struct de dois campos:
+Um pool vira dois arrays estáticos, um com os valores e outro com os números de ocupação. Um handle vira um número de 64 bits, com a casa nos 16 bits de baixo e a ocupação nos outros 48:
 
 ```c
 typedef struct {
-    uint16_t slot;
-    uint16_t use;
+    uint64_t bits;
 } app_Tasks_Id;
 
 static app_Task app_Tasks_items[16];
-static uint16_t app_Tasks_uses[16];
+static uint64_t app_Tasks_uses[16];
 
 static inline app_Task *app_Tasks_at(app_Tasks_Id id) {
-    if (app_Tasks_uses[id.slot] != id.use) {
+    uint16_t slot = (uint16_t)id.bits;
+    if (app_Tasks_uses[slot] != id.bits >> 16) {
         grz_trap(GRZ_TRAP_HANDLE);
     }
-    return &app_Tasks_items[id.slot];
+    return &app_Tasks_items[slot];
 }
 ```
 

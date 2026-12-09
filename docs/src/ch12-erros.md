@@ -32,6 +32,7 @@ Um **trap** interrompe o programa no ponto em que um defeito foi detectado. Voc�
 | `empty` | Usar um lugar de onde o valor foi retirado, como você verá no Capítulo 24 |
 | `stack` | Uma tarefa que precisou de mais pilha do que tem, como você verá no Capítulo 26 |
 | `deadlock` | Tarefas que esperam umas pelas outras e nunca vão acordar, como você verá no Capítulo 26 |
+| `poisoned` | Pegar uma trava que ficou marcada pela falha de outra tarefa, como você verá no Capítulo 26 |
 | `panic` | Um pedido do próprio programa, como você verá a seguir |
 
 Num computador, o trap escreve uma linha na saída de erros, com o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101:

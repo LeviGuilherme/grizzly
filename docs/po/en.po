@@ -6650,7 +6650,7 @@ msgstr "\"atenção\""
 msgid "De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes é a mesma que existe entre módulos."
 msgstr "From a dependency you only see what `pub` is. The border between packages is the same as that between modules."
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ch30-baixo-nivel.md
 msgid "A biblioteca padrão"
 msgstr "The standard library"
 
@@ -11004,10 +11004,6 @@ msgstr "The practical consequence is pleasant: functions do not take pool as a p
 msgid "Handles"
 msgstr "Handles"
 
-#: src/ch24-pools.md
-msgid "Um handle é um valor pequeno, de quatro bytes, que se copia como um número. Por dentro ele tem duas partes:"
-msgstr "A handle is a small, four-byte value that is copied as a number. Inside it has two parts:"
-
 #: src/ch24-pools.md src/ch28-desenho.md src/ch29-uart-driver.md
 msgid "Parte"
 msgstr "Part"
@@ -11037,10 +11033,6 @@ msgid "O pool guarda, para cada casa, o número da ocupação atual. `Tasks[id]`
 msgstr "Pool stores, for each house, the current occupation number. `Tasks[id]` compares the two numbers. If they are equal, the handle indicates the value that is there. If they are different, the value that handle indicated has already left, and the access is a trap of type `handle`."
 
 #: src/ch24-pools.md
-msgid "Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chega à última ocupação possível é aposentada, e nunca mais é usada. Assim um handle antigo não volta a valer nem depois de muito tempo."
-msgstr "When a value is removed, the house number moves up. All the old handles stop matching at the same moment, without the pool needing to know how many there are or where they are. A house that reaches its last possible occupancy is retired and never used again. So an old handle will not be valid again even after a long time."
-
-#: src/ch24-pools.md
 msgid "O que um handle não faz é tão importante quanto o que faz:"
 msgstr "What a handle doesn't do is as important as what it does:"
 
@@ -11067,10 +11059,6 @@ msgstr "This last point is what separates a handle from a reference, and what al
 #: src/ch24-pools.md
 msgid "Quanto custa conferir"
 msgstr "How much does it cost to check"
-
-#: src/ch24-pools.md
-msgid "Uma comparação entre dois números de 16 bits, a cada acesso. Em três situações nem isso:"
-msgstr "A comparison between two 16-bit numbers, on each access. In three situations, not even that:"
 
 #: src/ch24-pools.md
 msgid "Conferência"
@@ -11405,10 +11393,6 @@ msgid "Uma `linear struct` não pode declarar `Drop`, porque as duas coisas se c
 msgstr "A `linear struct` cannot declare `Drop`, because the two things contradict each other."
 
 #: src/ch24-pools.md
-msgid "Um pool vira dois arrays estáticos, um com os valores e outro com os números de ocupação. Um handle vira uma struct de dois campos:"
-msgstr "A pool becomes two static arrays, one with the values ​​and the other with the occupancy numbers. A handle becomes a two-field struct:"
-
-#: src/ch24-pools.md
 msgid "Os números de ocupação começam em 1, e é por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos."
 msgstr "Occupancy numbers start at 1, which is why a zero handle never matches. A call to `drop` is a common function call, placed by the compiler at the end of the block. There is no garbage collector, reference counter or live object table."
 
@@ -11493,14 +11477,10 @@ msgid "Um canal"
 msgstr "One channel"
 
 #: src/ch25-sensor-pipeline.md
-msgid "O campo `output` é um `Sender`, a ponta de envio de um canal de até 4 leituras. `send` põe uma leitura na fila, esperando se ela estiver cheia. Ele devolve `false` quando ninguém mais vai receber, e o sensor para."
-msgstr "The field `output` is a `Sender`, the sending end of a channel of up to 4 readings. `send` puts a read in the queue, waiting if it is full. It returns `false` when no one else will receive it, and the sensor stops."
-
-#: src/ch25-sensor-pipeline.md
 msgid "\"sala\""
 msgstr "\"sala\""
 
-#: src/ch25-sensor-pipeline.md
+#: src/ch25-sensor-pipeline.md src/ch26-concorrencia.md
 msgid "\"{reading.place}: {reading.value}\""
 msgstr "\"{reading.place}: {reading.value}\""
 
@@ -11619,10 +11599,6 @@ msgstr "Sensors that don't stop"
 #: src/ch25-sensor-pipeline.md
 msgid "Um sensor de verdade não tem uma tabela que acaba. Ele mede para sempre, de tempos em tempos. Dê um período a cada sensor e faça o `run` repetir a tabela:"
 msgstr "A real sensor doesn't have an ending table. He measures forever, from time to time. Give each sensor a period and make `run` repeat the table:"
-
-#: src/ch25-sensor-pipeline.md
-msgid "`task.sleep` põe a tarefa para dormir pelo tempo pedido, e as outras seguem rodando. `task.stopping()` você vai entender daqui a pouco."
-msgstr "`task.sleep` puts the task to sleep for the requested time, and the others continue running. `task.stopping()` you'll understand in a moment."
 
 #: src/ch25-sensor-pipeline.md
 msgid "Com sensores que nunca terminam, o canal nunca se encerra, e o `for` da `main` nunca acabaria. A `main` precisa esperar por duas coisas ao mesmo tempo: a próxima leitura e o fim de um prazo. Quem faz isso é o `select`:"
@@ -11793,10 +11769,6 @@ msgid "uma tarefa pode usar as variáveis da função que criou o grupo, porque 
 msgstr "a task can use the variables of the function that created the group, because the function does not finish before it;"
 
 #: src/ch26-concorrencia.md
-msgid "um trap em qualquer tarefa para o programa, como qualquer trap."
-msgstr "a trap in any task for the program, such as any trap."
-
-#: src/ch26-concorrencia.md
 msgid "`task.group()`"
 msgstr "`task.group()`"
 
@@ -11851,14 +11823,6 @@ msgstr "`task.stopping()`"
 #: src/ch26-concorrencia.md
 msgid "Dentro de uma tarefa, diz se o grupo dela pediu para parar"
 msgstr "Within a task, it says if her group asked to stop"
-
-#: src/ch26-concorrencia.md
-msgid "`task.sleep(ms)`"
-msgstr "`task.sleep(ms)`"
-
-#: src/ch26-concorrencia.md
-msgid "Põe a tarefa para dormir"
-msgstr "Put the task to sleep"
 
 #: src/ch26-concorrencia.md
 msgid "`task.yield()`"
@@ -11933,16 +11897,8 @@ msgid "`ch.sender()`"
 msgstr "`ch.sender()`"
 
 #: src/ch26-concorrencia.md
-msgid "Cria uma ponta de envio. Pode haver várias"
-msgstr "Creates a sending tip. There may be several"
-
-#: src/ch26-concorrencia.md
 msgid "`ch.receiver()`"
 msgstr "`ch.receiver()`"
-
-#: src/ch26-concorrencia.md
-msgid "Cria uma ponta de recebimento. Pode haver várias, e cada valor chega a uma só"
-msgstr "Creates a receiving end. There may be several, and each value reaches only one"
 
 #: src/ch26-concorrencia.md
 msgid "`tx.send(value)`"
@@ -13577,10 +13533,6 @@ msgid "Falta ligar a descrição ao endereço. Uma `Usart` não pode ser criada 
 msgstr "It remains to link the description to the address. A `Usart` cannot be created as a common value: a register does not have a zero value, and the serial port does not live in a variable. What the program needs is a reference to the `Usart` that already exists inside the chip."
 
 #: src/ch29-uart-driver.md
-msgid "Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço."
-msgstr "By signing this line you guarantee two things: that at that address there is a serial port with that format, and that no other part of the program will ask for a reference to the same address."
-
-#: src/ch29-uart-driver.md
 msgid "Uma referência numa variável"
 msgstr "A reference to a variable"
 
@@ -13611,10 +13563,6 @@ msgstr "What Types Prevent"
 #: src/ch29-uart-driver.md
 msgid "Há uma segunda garantia, que você não precisou pedir. `serial` é uma referência de escrita, e as regras do Capítulo 6 valem para ela. Duas tarefas não conseguem escrever na mesma porta ao mesmo tempo, pela mesma razão que não conseguem alterar a mesma variável."
 msgstr "There is a second guarantee, which you didn't have to ask for. `serial` is a writing reference, and the rules in Chapter 6 apply to it. Two tasks cannot write to the same port at the same time, for the same reason that they cannot change the same variable."
-
-#: src/ch29-uart-driver.md
-msgid "Os três endereços, e que cada um é pedido uma vez só"
-msgstr "The three addresses, and each one is requested only once"
 
 #: src/ch29-uart-driver.md
 msgid "Os campos não se sobrepõem"
@@ -13845,10 +13793,6 @@ msgid "No Capítulo 29, os bits dos registradores eram constantes soltas, usadas
 msgstr "In Chapter 29, register bits were loose constants, used with `bit` and `with_bit`. It works, and leaves one possible mistake: using the constant from one register in another. A bit register can be described as a struct:"
 
 #: src/ch30-baixo-nivel.md
-msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bit(5)` põe um campo `bool` no bit 5. Para campos de vários bits há `@bits(start, width)`, com a mesma ordem de argumentos do método `field` do Capítulo 4. Os bits não citados ficam em zero."
-msgstr "`@as(u32)` says that the entire struct is saved as a `u32`. `@bit(5)` puts a field `bool` in bit 5. For multi-bit fields there is `@bits(start, width)`, with the same order of arguments as in method `field` from Chapter 4. The unquoted bits are set to zero."
-
-#: src/ch30-baixo-nivel.md
 msgid "Com isso o driver deixa de ter números soltos:"
 msgstr "This means that the driver no longer has loose numbers:"
 
@@ -13907,10 +13851,6 @@ msgstr "Put the field in an exact position"
 #: src/ch30-baixo-nivel.md
 msgid "`@as(T)` na struct"
 msgstr "`@as(T)` in struct"
-
-#: src/ch30-baixo-nivel.md
-msgid "Guarda a struct num inteiro, com campos de bits"
-msgstr "Stores the struct in an integer, with bit fields"
 
 #: src/ch30-baixo-nivel.md
 msgid "Todo tipo tem duas constantes, ao lado de `min` e `max`: `T.size` e `T.align`, em bytes."
@@ -14033,18 +13973,6 @@ msgid "`c.int`, `c.long`, `usize`"
 msgstr "`c.int`, `c.long`, `usize`"
 
 #: src/ch30-baixo-nivel.md
-msgid "`T *` que nunca é nulo"
-msgstr "`T *` which is never null"
-
-#: src/ch30-baixo-nivel.md
-msgid "`Ptr<T>`"
-msgstr "`Ptr<T>`"
-
-#: src/ch30-baixo-nivel.md
-msgid "`T *` que pode ser nulo"
-msgstr "`T *` which can be null"
-
-#: src/ch30-baixo-nivel.md
 msgid "`Ptr<T>?`"
 msgstr "`Ptr<T>?`"
 
@@ -14121,10 +14049,6 @@ msgid "`Ptr<T>` é o ponteiro cru, da biblioteca. Nunca é nulo, e só ler e esc
 msgstr "`Ptr<T>` is the raw, library pointer. It is never null, and only reading and writing through it requires `unsafe`."
 
 #: src/ch30-baixo-nivel.md
-msgid "`@as`, `@bit` e `@bits` descrevem campos de bits com posição fixa. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam."
-msgstr "`@as`, `@bit` and `@bits` describe bit fields with fixed position. `@packed`, `@align` and `@at` control the format of a struct, and `T.size` and `T.align` tell it."
-
-#: src/ch30-baixo-nivel.md
 msgid "Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar."
 msgstr "An interrupt handler is a value with `task.Handler`, handed to a group. He follows the rules of the tasks and can never wait."
 
@@ -14139,3 +14063,411 @@ msgstr "`import c \"arquivo.h\"` reads a C header, and its functions are `unsafe
 #: src/ch30-baixo-nivel.md
 msgid "O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação."
 msgstr "Chapter 31 returns to practice: the same program that runs on the computer and the microcontroller, with the parts that change from one to the other chosen in the compilation."
+
+#: src/ch12-erros.md
+msgid "`poisoned`"
+msgstr "`poisoned`"
+
+#: src/ch12-erros.md
+msgid "Pegar uma trava que ficou marcada pela falha de outra tarefa, como você verá no Capítulo 26"
+msgstr "Pick up a lock that was marked by the failure of another task, as you will see in Chapter 26"
+
+#: src/ch24-pools.md
+msgid "A escolha tem um preço, e convém conhecê-lo. Um pool existe uma vez no programa. Não dá para criar um pool por conexão, nem guardar um pool dentro de outro tipo. Quando cada conexão precisa dos seus próprios valores ligados, eles vão todos para o mesmo pool, e cada conexão guarda os handles dos seus."
+msgstr "Choice has a price, and it is worth knowing it. A pool exists once in the program. You cannot create a pool per connection, nor store a pool inside another type. When each connection needs its own linked values, they all go to the same pool, and each connection stores the handles of its own."
+
+#: src/ch24-pools.md
+msgid "Um handle é um valor pequeno, de oito bytes, que se copia como um número. Por dentro ele tem duas partes:"
+msgstr "A handle is a small, eight-byte value that is copied as a number. Inside it has two parts:"
+
+#: src/ch24-pools.md
+msgid "48 bits"
+msgstr "48 bits"
+
+#: src/ch24-pools.md
+msgid "Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chegasse à última ocupação possível seria aposentada, para que um handle antigo nunca voltasse a valer. Com 48 bits isso não acontece na prática: uma casa reusada um milhão de vezes por segundo levaria quase nove anos para se esgotar. Um equipamento que fica ligado por anos não perde lugares do pool com o tempo."
+msgstr "When a value is removed, the house number moves up. All the old handles stop matching at the same moment, without the pool needing to know how many there are or where they are. A house that reached its last possible occupancy would be retired, so that an old handle would never come into use again. With 48 bits this does not happen in practice: a house reused one million times per second would take almost nine years to be exhausted. Equipment that is turned on for years does not lose pool places over time."
+
+#: src/ch24-pools.md
+msgid "Uma comparação entre dois números, a cada acesso. Em três situações nem isso:"
+msgstr "A comparison between two numbers, with each access. In three situations, not even that:"
+
+#: src/ch24-pools.md
+msgid "Um pool vira dois arrays estáticos, um com os valores e outro com os números de ocupação. Um handle vira um número de 64 bits, com a casa nos 16 bits de baixo e a ocupação nos outros 48:"
+msgstr "A pool becomes two static arrays, one with the values ​​and the other with the occupancy numbers. A handle becomes a 64-bit number, with the place in the bottom 16 bits and the occupancy in the other 48:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "O campo `output` é um `Sender<Reading>`, a ponta de envio de um canal de leituras. A capacidade do canal não faz parte do tipo da ponta, e mudá-la não exige mexer no sensor. `send` põe uma leitura na fila, esperando se ela estiver cheia. Ele devolve `false` quando ninguém mais vai receber, e o sensor para."
+msgstr "The field `output` is a `Sender<Reading>`, the sending end of a reading channel. The channel capacity is not part of the tip type, and changing it does not require touching the sensor. `send` puts a read in the queue, waiting if it is full. It returns `false` when no one else will receive it, and the sensor stops."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Um tempo não é um número solto: é um `time.Duration`, criado com `time.ms(200)` ou `time.s(2)`. Assim ninguém passa segundos onde se esperavam milissegundos. `task.sleep` põe a tarefa para dormir pelo tempo pedido, e as outras seguem rodando. `task.stopping()` você vai entender daqui a pouco."
+msgstr "A time is not a loose number: it is a `time.Duration`, created with `time.ms(200)` or `time.s(2)`. This way, no one spends seconds where milliseconds were expected. `task.sleep` puts the task to sleep for the requested time, and the others continue running. `task.stopping()` you'll understand in a moment."
+
+#: src/ch26-concorrencia.md
+msgid "um trap numa tarefa para o programa, como qualquer trap, a não ser que o grupo seja supervisionado, como você verá adiante."
+msgstr "a trap in a task for the program, like any trap, unless the group is supervised, as you will see later."
+
+#: src/ch26-concorrencia.md
+msgid "`task.supervised()`"
+msgstr "`task.supervised()`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um grupo em que a falha de uma tarefa não para o programa"
+msgstr "Creates a group in which failure of a task does not stop the program"
+
+#: src/ch26-concorrencia.md
+msgid "`workers.start_at(priority, job)`"
+msgstr "`workers.start_at(priority, job)`"
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo, com uma prioridade"
+msgstr "The same, with a priority"
+
+#: src/ch26-concorrencia.md
+msgid "`task.sleep(duration)`"
+msgstr "`task.sleep(duration)`"
+
+#: src/ch26-concorrencia.md
+msgid "Põe a tarefa para dormir por um `time.Duration`"
+msgstr "Put the task to sleep for a `time.Duration`"
+
+#: src/ch26-concorrencia.md
+msgid "Quem roda, e por quanto tempo"
+msgstr "Who runs it, and for how long"
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa não precisa ceder a vez para que as outras andem. O escalonador troca as tarefas por tempo, em todo alvo: num computador, com a ajuda do sistema operacional, e num microcontrolador, com um temporizador do chip. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar."
+msgstr "A task does not need to give up its turn for the others to move forward. The scheduler swaps tasks by time, on every target: on a computer, with the help of the operating system, and on a microcontroller, with a chip timer. A long loop in one task delays the others, and does not stop them from running."
+
+#: src/ch26-concorrencia.md
+msgid "Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas não podem esperar: a que controla um motor importa mais que a que atualiza a tela. `start_at` dá uma prioridade à tarefa, e uma tarefa pronta de prioridade maior sempre passa na frente:"
+msgstr "By default, all tasks have the same priority. In a piece of equipment, some cannot wait: the one that controls a motor matters more than the one that updates the screen. `start_at` gives the task a priority, and a ready task with a higher priority always goes ahead:"
+
+#: src/ch26-concorrencia.md
+msgid "As prioridades trazem um defeito clássico, a inversão: uma tarefa importante espera por uma trava que está com uma tarefa sem importância, que por sua vez não consegue rodar. O `Mutex` desta biblioteca empresta a prioridade de quem espera a quem segura a trava, e o defeito não acontece."
+msgstr "Priorities bring a classic defect, inversion: an important task waits for a lock that has an unimportant task, which in turn cannot run. The `Mutex` of this library gives the priority of whoever waits to whoever holds the lock, and the defect does not occur."
+
+#: src/ch26-concorrencia.md
+msgid "Cria uma ponta de envio, um `Sender<T>`. Pode haver várias"
+msgstr "Creates a sending end, a `Sender<T>`. There may be several"
+
+#: src/ch26-concorrencia.md
+msgid "Cria uma ponta de recebimento, um `Receiver<T>`. Pode haver várias, e cada valor chega a uma só"
+msgstr "Creates a receiving end, a `Receiver<T>`. There may be several, and each value reaches only one"
+
+#: src/ch26-concorrencia.md
+msgid "`case workers.failed() is some info`"
+msgstr "`case workers.failed() is some info`"
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa de um grupo supervisionado falhou"
+msgstr "A supervised group task failed"
+
+#: src/ch26-concorrencia.md
+msgid "Pegar de novo uma trava que a própria tarefa já segura, de dentro da closure do `lock`, é o mesmo erro: a tarefa esperaria por si mesma."
+msgstr "Retaking a lock that the task itself already holds, from within closure of `lock`, is the same error: the task would wait for itself."
+
+#: src/ch26-concorrencia.md
+msgid "O que o compilador sabe de cada função"
+msgstr "What the compiler knows about each function"
+
+#: src/ch26-concorrencia.md
+msgid "Várias conferências deste capítulo e do Capítulo 24 dependem de o compilador saber o que uma função faz por dentro. Para cada função ele anota quatro coisas, e as leva em conta em toda chamada:"
+msgstr "Several lectures in this chapter and Chapter 24 depend on the compiler knowing what a function does inside. For each function he notes four things, and takes them into account in every call:"
+
+#: src/ch26-concorrencia.md
+msgid "O compilador anota"
+msgstr "The compiler notes"
+
+#: src/ch26-concorrencia.md
+msgid "Para conferir"
+msgstr "To check"
+
+#: src/ch26-concorrencia.md
+msgid "Quais pools a função altera"
+msgstr "Which pools does the function change"
+
+#: src/ch26-concorrencia.md
+msgid "Que um pool não muda enquanto há uma referência para dentro dele"
+msgstr "That a pool does not change as long as there is a reference to it"
+
+#: src/ch26-concorrencia.md
+msgid "Quais travas ela pega, e em que ordem"
+msgstr "Which locks does it pick up, and in what order?"
+
+#: src/ch26-concorrencia.md
+msgid "Que não há ordens opostas"
+msgstr "That there are no opposing orders"
+
+#: src/ch26-concorrencia.md
+msgid "Se ela pode esperar"
+msgstr "If she can wait"
+
+#: src/ch26-concorrencia.md
+msgid "Que um tratador de interrupção nunca espera, como no Capítulo 30"
+msgstr "That an interrupt handler never waits, as in Chapter 30"
+
+#: src/ch26-concorrencia.md
+msgid "Quanta pilha ela usa"
+msgstr "How many batteries does it use?"
+
+#: src/ch26-concorrencia.md
+msgid "O tamanho da pilha de cada tarefa"
+msgstr "The stack size of each task"
+
+#: src/ch26-concorrencia.md
+msgid "Você não escreve nada disso. O comando `grizzly doc` mostra as anotações de cada função pública, porque elas fazem parte do que a função promete a quem a usa."
+msgstr "You don't write any of that. The command `grizzly doc` shows the annotations for each public function, because they are part of what the function promises to those who use it."
+
+#: src/ch26-concorrencia.md
+msgid "Numa chamada comum, o compilador sabe qual função vai rodar. Numa closure entregue como argumento, também: ele vê a closure no lugar da chamada. Restam os dois casos em que a função só é conhecida ao rodar: um valor `fn` guardado num campo ou numa lista, e um `dyn`. Nesses casos o compilador supõe o pior. A função pode alterar qualquer pool, pegar qualquer trava e esperar:"
+msgstr "In a common call, the compiler knows which function will run. In a closure given as an argument, too: he sees the closure in the place of the call. There remain two cases in which the function is only known when running: a value `fn` stored in a field or list, and a `dyn`. In these cases the compiler assumes the worst. The function can change any pool, take any lock and wait:"
+
+#: src/ch26-concorrencia.md
+msgid "\"{rule.name}: {Tasks[id].name}\""
+msgstr "\"{rule.name}: {Tasks[id].name}\""
+
+#: src/ch26-concorrencia.md
+msgid "O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço."
+msgstr "The attribute `@pure` on a type `fn`, or on an interface function, is a checked promise: the function does not change pools, does not take locks and does not wait. The compiler requires it from every function stored there, and starts to rely on it in calls. Most of the small functions, like testing and comparing, deliver on their promise effortlessly."
+
+#: src/ch26-concorrencia.md
+msgid "Quando uma tarefa falha"
+msgstr "When a task fails"
+
+#: src/ch26-concorrencia.md
+msgid "Um trap é um defeito do programa, e a resposta padrão é parar tudo. Para muitos programas é a resposta certa: seguir adiante com dados em estado desconhecido é pior do que parar."
+msgstr "A trap is a program defect, and the default response is to stop everything. For many programs it's the right answer: moving forward with data in an unknown state is worse than stopping."
+
+#: src/ch26-concorrencia.md
+msgid "Um servidor que atende mil clientes, ou um equipamento com várias funções independentes, quer outra coisa: que o defeito numa parte derrube só aquela parte. A ideia tem décadas de uso em centrais telefônicas, com a linguagem Erlang: cada tarefa é isolada, e quem a criou é avisado quando ela falha e decide o que fazer."
+msgstr "A server that serves a thousand clients, or a piece of equipment with several independent functions, wants something else: for a defect in one part to bring down just that part. The idea has been used for decades in telephone exchanges, using the Erlang language: each task is isolated, and whoever created it is notified when it fails and decides what to do."
+
+#: src/ch26-concorrencia.md
+msgid "Um grupo criado com `task.supervised()` funciona assim:"
+msgstr "A group created with `task.supervised()` works like this:"
+
+#: src/ch26-concorrencia.md
+msgid "\"o sensor falhou: {info.kind}, reiniciando\""
+msgstr "\"o sensor falhou: {info.kind}, reiniciando\""
+
+#: src/ch26-concorrencia.md
+msgid "Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. Tudo o que era dela é encerrado como se ela tivesse retornado: os `drop` rodam, as pontas de canal se fecham. `workers.failed()` entrega as informações do trap, as mesmas que o tratador do Capítulo 12 recebe, e o programa decide. Aqui ele cria um sensor novo."
+msgstr "When a task in a supervised group generates a trap, it only finishes. Everything that was hers is closed as if she had returned: the `drop` rotate, the ends of the canal close. `workers.failed()` delivers the information from trap, the same as the Chapter 12 handler receives, and the program decides. Here he creates a new sensor."
+
+#: src/ch26-concorrencia.md
+msgid "O isolamento só é seguro porque a tarefa não divide nada. Por isso um grupo supervisionado só aceita `start`, com valores que passam a ser da tarefa. `spawn`, que empresta variáveis de quem criou o grupo, não compila nele: uma tarefa que morreu no meio de uma alteração deixaria a variável pela metade."
+msgstr "Isolation is only safe because the task does not divide anything. That's why a supervised group only accepts `start`, with values ​​that become the task's. `spawn`, which borrows variables from whoever created the group, does not compile in it: a task that died in the middle of a change would leave the variable half finished."
+
+#: src/ch26-concorrencia.md
+msgid "Resta um caminho para dados pela metade, que é um `Mutex` alcançado pela tarefa. Se ela falha dentro de um `lock`, a trava fica marcada, e o próximo `lock` nela é um trap `poisoned`. O defeito não se espalha em silêncio."
+msgstr "There remains a half-completed data path, which is a `Mutex` reached by the task. If it fails within a `lock`, the lock is marked, and the next `lock` in it is a trap `poisoned`. The defect does not spread silently."
+
+#: src/ch26-concorrencia.md
+msgid "Use a supervisão nas fronteiras naturais do programa: uma tarefa por cliente, por sensor, por função do equipamento. Dentro de cada uma, um trap continua sendo o que sempre foi, um defeito a corrigir."
+msgstr "Use supervision within the program's natural boundaries: one task per client, per sensor, per equipment function. Within each one, a trap remains what it always was, a defect to correct."
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa que falha"
+msgstr "A task that fails"
+
+#: src/ch26-concorrencia.md
+msgid "Para o programa, ou só ela num grupo supervisionado"
+msgstr "For the program, or just her in a supervised group"
+
+#: src/ch26-concorrencia.md
+msgid "Um defeito numa tarefa"
+msgstr "A defect in a task"
+
+#: src/ch26-concorrencia.md
+msgid "Comportamento indefinido"
+msgstr "Undefined behavior"
+
+#: src/ch26-concorrencia.md
+msgid "Para o programa"
+msgstr "For the program"
+
+#: src/ch26-concorrencia.md
+msgid "Encerra a thread"
+msgstr "Close the thread"
+
+#: src/ch26-concorrencia.md
+msgid "Para o programa, ou só a tarefa, à sua escolha"
+msgstr "For the program, or just the task, of your choice"
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade."
+msgstr "The scheduler swaps tasks by time, and one task can take priority."
+
+#: src/ch26-concorrencia.md
+msgid "O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure`."
+msgstr "The compiler notes what each function does with pools, latches, waits, and the stack. In a call for `fn` guarded or for `dyn` he assumes the worst, unless the guy promises `@pure`."
+
+#: src/ch26-concorrencia.md
+msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer."
+msgstr "In a supervised group, the trap of a task ends only with it, and whoever created the group decides what to do."
+
+#: src/ch29-uart-driver.md
+msgid "O nome em `target` indica um **pacote de alvo**, que o comando `grizzly` baixa como qualquer dependência. É ele que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o STM32. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador."
+msgstr "The name in `target` indicates a **target package**, which the `grizzly` command downloads like any dependency. He is the one who knows the chip: the starting code, the interrupt table, the task switching and the way to load the program or emulate it. The language and standard library don't know anything about STM32. What you will use in this chapter is the same for an ESP32, a RISC-V chip or the driver for a network card on a computer."
+
+#: src/ch29-uart-driver.md
+msgid "Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço. Na segunda o compilador ajuda: quando o endereço é uma constante, como aqui, dois pedidos pelo mesmo endereço no programa são um erro de compilação."
+msgstr "By signing this line you guarantee two things: that at that address there is a serial port with that format, and that no other part of the program will ask for a reference to the same address. In the second, the compiler helps: when the address is a constant, as here, two requests for the same address in the program are a compilation error."
+
+#: src/ch29-uart-driver.md
+msgid "O laço tem um defeito que fica para depois: se o chip nunca responder, ele gira para sempre. O Capítulo 30 mostra a espera com limite."
+msgstr "The loop has a defect that remains for later: if the chip never responds, it spins forever. Chapter 30 shows waiting with a limit."
+
+#: src/ch29-uart-driver.md
+msgid "O que há em cada um dos três endereços"
+msgstr "What's at each of the three addresses"
+
+#: src/ch29-uart-driver.md
+msgid "Cada endereço é pedido uma vez só"
+msgstr "Each address is requested only once"
+
+#: src/ch29-uart-driver.md
+msgid "Na prática, o pacote do chip faz isto por você"
+msgstr "In practice, the chip package does this for you"
+
+#: src/ch29-uart-driver.md
+msgid "Você descreveu três periféricos à mão para ver como a peça funciona. Num projeto de verdade, as descrições vêm prontas. Os fabricantes publicam um arquivo com todos os registradores de cada chip, e os pacotes de alvo trazem as structs geradas a partir dele, com os endereços, os campos de bits e os números das interrupções."
+msgstr "You've described three peripherals by hand to see how the piece works. In a real project, the descriptions come ready-made. Manufacturers publish a file with all the registers of each chip, and the target packages contain the structs generated from it, with the addresses, bit fields and interrupt numbers."
+
+#: src/ch29-uart-driver.md
+msgid "Com um pacote assim, os `unsafe` ficam dentro dele, assinados por quem o mantém e listados por `grizzly check --unsafe`, e o seu programa pede cada periférico por nome. O driver que você escreveu continua igual: ele é feito de métodos sobre uma struct de registradores, venha ela de onde vier."
+msgstr "With a package like this, the `unsafe` are inside it, signed by whoever maintains it and listed by `grizzly check --unsafe`, and your program requests each peripheral by name. The driver you wrote remains the same: it is made of methods on a struct of registers, wherever it comes from."
+
+#: src/ch30-baixo-nivel.md
+msgid "Três camadas"
+msgstr "Three layers"
+
+#: src/ch30-baixo-nivel.md
+msgid "Programar hardware envolve coisas que valem para qualquer máquina e coisas que só valem para um chip. Grizzly as mantém separadas:"
+msgstr "Programming hardware involves things that apply to any machine and things that only apply to a chip. Grizzly keeps them separate:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Camada"
+msgstr "Layer"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que tem"
+msgstr "What has"
+
+#: src/ch30-baixo-nivel.md
+msgid "Vale para"
+msgstr "Valid for"
+
+#: src/ch30-baixo-nivel.md
+msgid "A linguagem"
+msgstr "The language"
+
+#: src/ch30-baixo-nivel.md
+msgid "`unsafe`, os atributos de formato, `@export`, `import c`"
+msgstr "`unsafe`, format attributes, `@export`, `import c`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Todo hardware"
+msgstr "All hardware"
+
+#: src/ch30-baixo-nivel.md
+msgid "`std.hardware`, com `Reg<T>` e `hardware.at`, e `std.pointer`, com `Ptr<T>`"
+msgstr "`std.hardware`, with `Reg<T>` and `hardware.at`, and `std.pointer`, with `Ptr<T>`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Todo hardware com registradores mapeados em memória"
+msgstr "All hardware with memory-mapped registers"
+
+#: src/ch30-baixo-nivel.md
+msgid "O pacote de alvo"
+msgstr "The target package"
+
+#: src/ch30-baixo-nivel.md
+msgid "Partida, tabela de interrupções, troca de tarefas, descrição dos periféricos"
+msgstr "Start, interrupt table, task switching, description of peripherals"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um chip, ou uma família"
+msgstr "A chip, or a family"
+
+#: src/ch30-baixo-nivel.md
+msgid "Registradores mapeados em memória são a forma como quase todo hardware atual é controlado: os microcontroladores ARM e RISC-V, o ESP32, e também as placas de rede e de vídeo de um computador. Para uma placa de rede o endereço não é uma constante, vem do sistema ao rodar, e `hardware.at` o aceita do mesmo jeito."
+msgstr "Memory-mapped registers are how almost all current hardware is controlled: ARM and RISC-V microcontrollers, the ESP32, as well as a computer's network and video cards. For a network card, the address is not a constant, it comes from the system when running, and `hardware.at` accepts it in the same way."
+
+#: src/ch30-baixo-nivel.md
+msgid "Duas coisas ficam de fora da biblioteca padrão, de propósito. As portas de entrada e saída dos processadores x86, que não são memória, são funções do pacote de alvo desses processadores. E as instruções que só existem num processador, como as que trocam de uma tarefa para outra, são escritas em assembly ou em C, em arquivos à parte, e chamadas como qualquer função C. A linguagem não tem assembly embutido."
+msgstr "Two things are left out of the standard library, on purpose. The input and output ports of x86 processors, which are not memory, are target package functions for those processors. And instructions that only exist in a processor, such as those that switch from one task to another, are written in assembly or in C, in separate files, and called like any C function. The language does not have built-in assembly."
+
+#: src/ch30-baixo-nivel.md
+msgid "Como Grizzly gera C, um pacote de alvo pode existir para qualquer chip que tenha um compilador C."
+msgstr "Since Grizzly generates C, a target package can exist for any chip that has a C compiler."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um programa comum de computador não pode importar `std.hardware`. O sistema operacional não permite que ele alcance endereços do hardware, e a tentativa terminaria com o programa encerrado. O módulo só existe em alvos sem sistema operacional e em alvos para escrever drivers e núcleos, e importá-lo fora deles é um erro de compilação."
+msgstr "An ordinary computer program cannot import `std.hardware`. The operating system does not allow it to reach hardware addresses, and the attempt would end with the program exiting. The module only exists on non-OS targets and targets for writing drivers and cores, and importing it outside of them is a compilation error."
+
+#: src/ch30-baixo-nivel.md
+msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(5, 1)` é um `bool` no bit 5, e `@bits(4, 3) u8 mode` são três bits a partir do bit 4. Os bits não citados ficam em zero."
+msgstr "`@as(u32)` says that the entire struct is saved as a `u32`. `@bits(start, width)` puts a field in a bit range, with the same order of arguments as the method `field` from Chapter 4: `@bits(5, 1)` is a `bool` in bit 5, and `@bits(4, 3) u8 mode` is three bits from bit 4. The unquoted bits are set to zero."
+
+#: src/ch30-baixo-nivel.md
+msgid "Guarda a struct num inteiro"
+msgstr "Store the struct in an integer"
+
+#: src/ch30-baixo-nivel.md
+msgid "`@bits(start, width)` num campo"
+msgstr "`@bits(start, width)` in a field"
+
+#: src/ch30-baixo-nivel.md
+msgid "Põe o campo numa faixa de bits de uma struct `@as`"
+msgstr "Put the field in a bit range of a struct `@as`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `stm32f1.Irq.Usart1` vem do pacote de alvo, que sabe em que posição da tabela de interrupções daquele chip o tratador precisa entrar. Um número de interrupção que o chip não tem não pode ser escrito."
+msgstr "`workers.interrupt` is from the standard library, and works the same on every target. What changes from one chip to another is the first argument. `stm32f1.Irq.Usart1` comes from the target package, which knows which position in that chip's interrupt table the handler needs to enter. An interrupt number that the chip does not have cannot be written."
+
+#: src/ch30-baixo-nivel.md
+msgid "Esperas com limite"
+msgstr "Limit waits"
+
+#: src/ch30-baixo-nivel.md
+msgid "O driver do Capítulo 29 esperava o chip com um laço sem fim:"
+msgstr "The Chapter 29 driver waited for the chip with an endless loop:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Se o chip nunca responder, por um fio solto ou um relógio que não foi ligado, o equipamento para ali para sempre, sem trap e sem mensagem. Hardware falha, e um programa robusto tem uma resposta para isso."
+msgstr "If the chip never responds, due to a loose wire or a clock that has not been turned on, the equipment stops there forever, without trap and without a message. Hardware fails, and a robust program has an answer for that."
+
+#: src/ch30-baixo-nivel.md
+msgid "`hardware.wait_until` espera por uma condição até um limite de tempo, e diz se ela aconteceu:"
+msgstr "`hardware.wait_until` waits for a condition until a time limit, and says if it happened:"
+
+#: src/ch30-baixo-nivel.md
+msgid "A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a tratar."
+msgstr "The chip failure became an error like any other, which the caller is obliged to deal with."
+
+#: src/ch30-baixo-nivel.md
+msgid "A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo."
+msgstr "The last defense is the **watchdog**, a chip timer that restarts the equipment if the program stops showing signs of life. Target packs offer it, and all gear that works without someone around should use it."
+
+#: src/ch30-baixo-nivel.md
+msgid "Todo ponteiro que vem do C chega como `Ptr<T>?`. O cabeçalho não diz se um ponteiro pode ser nulo, e o compilador não supõe que não. Um valor devolvido por uma função C precisa ser conferido antes do uso, como qualquer opcional."
+msgstr "Every pointer that comes from C arrives as `Ptr<T>?`. The header doesn't say whether a pointer can be null, and the compiler doesn't assume it can't. A value returned by a C function needs to be checked before use, like any optional."
+
+#: src/ch30-baixo-nivel.md
+msgid "`T *`"
+msgstr "`T *`"
+
+#: src/ch30-baixo-nivel.md
+msgid "A linguagem e a biblioteca padrão servem a todo hardware. O que é de um chip fica no pacote de alvo."
+msgstr "The language and standard library serve all hardware. What belongs to a chip stays in the target package."
+
+#: src/ch30-baixo-nivel.md
+msgid "`@as` e `@bits` descrevem campos de bits com posição fixa. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam."
+msgstr "`@as` and `@bits` describe bit fields with fixed position. `@packed`, `@align` and `@at` control the format of a struct, and `T.size` and `T.align` tell it."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa."
+msgstr "A hardware wait has a limit, with `hardware.wait_until`, and the watchdog is the last defense."

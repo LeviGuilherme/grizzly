@@ -123,7 +123,7 @@ struct Reading {
 struct Sensor : task.Job {
     str place;
     const i32[] samples;
-    Sender<Reading, 4> output;
+    Sender<Reading> output;
 
     void run(Self sensor) {
         for (value in sensor.samples) {
@@ -136,7 +136,7 @@ struct Sensor : task.Job {
 }
 ```
 
-O campo `output` é um `Sender`, a ponta de envio de um canal de até 4 leituras. `send` põe uma leitura na fila, esperando se ela estiver cheia. Ele devolve `false` quando ninguém mais vai receber, e o sensor para.
+O campo `output` é um `Sender<Reading>`, a ponta de envio de um canal de leituras. A capacidade do canal não faz parte do tipo da ponta, e mudá-la não exige mexer no sensor. `send` põe uma leitura na fila, esperando se ela estiver cheia. Ele devolve `false` quando ninguém mais vai receber, e o sensor para.
 
 ```c
 void main() {
@@ -203,7 +203,7 @@ Cada leitura atravessa de uma tarefa para a outra pelo canal, e tem um dono só 
 Um sensor de verdade não tem uma tabela que acaba. Ele mede para sempre, de tempos em tempos. Dê um período a cada sensor e faça o `run` repetir a tabela:
 
 ```c
-    u32 period_ms;
+    time.Duration period;
 ```
 
 ```c
@@ -216,18 +216,18 @@ Um sensor de verdade não tem uma tabela que acaba. Ele mede para sempre, de tem
                 return;
             }
             i += 1;
-            task.sleep(sensor.period_ms);
+            task.sleep(sensor.period);
         }
     }
 ```
 
-`task.sleep` põe a tarefa para dormir pelo tempo pedido, e as outras seguem rodando. `task.stopping()` você vai entender daqui a pouco.
+Um tempo não é um número solto: é um `time.Duration`, criado com `time.ms(200)` ou `time.s(2)`. Assim ninguém passa segundos onde se esperavam milissegundos. `task.sleep` põe a tarefa para dormir pelo tempo pedido, e as outras seguem rodando. `task.stopping()` você vai entender daqui a pouco.
 
 Com sensores que nunca terminam, o canal nunca se encerra, e o `for` da `main` nunca acabaria. A `main` precisa esperar por duas coisas ao mesmo tempo: a próxima leitura e o fim de um prazo. Quem faz isso é o `select`:
 
 ```c
-    Receiver<Reading, 4> input = readings.receiver();
-    time.Timer limit = time.timer(950);
+    Receiver<Reading> input = readings.receiver();
+    time.Timer limit = time.timer(time.ms(950));
     u32 count = 0;
     u32 high = 0;
     while (true) {
@@ -323,8 +323,8 @@ struct Reading {
 struct Sensor : task.Job {
     str place;
     const i32[] samples;
-    u32 period_ms;
-    Sender<Reading, 4> output;
+    time.Duration period;
+    Sender<Reading> output;
 
     void run(Self sensor) {
         usize i = 0;
@@ -335,7 +335,7 @@ struct Sensor : task.Job {
                 return;
             }
             i += 1;
-            task.sleep(sensor.period_ms);
+            task.sleep(sensor.period);
         }
     }
 }
@@ -343,11 +343,11 @@ struct Sensor : task.Job {
 void main() {
     Channel<Reading, 4> readings = {};
     Sensor indoor = {
-        .place = "sala", .samples = INDOOR, .period_ms = 200,
+        .place = "sala", .samples = INDOOR, .period = time.ms(200),
         .output = readings.sender(),
     };
     Sensor outdoor = {
-        .place = "rua", .samples = OUTDOOR, .period_ms = 300,
+        .place = "rua", .samples = OUTDOOR, .period = time.ms(300),
         .output = readings.sender(),
     };
 
@@ -355,8 +355,8 @@ void main() {
     workers.start(indoor);
     workers.start(outdoor);
 
-    Receiver<Reading, 4> input = readings.receiver();
-    time.Timer limit = time.timer(950);
+    Receiver<Reading> input = readings.receiver();
+    time.Timer limit = time.timer(time.ms(950));
     u32 count = 0;
     u32 high = 0;
     while (true) {

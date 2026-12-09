@@ -4,6 +4,24 @@ No Capítulo 29 você escreveu um driver com três palavras `unsafe`, uma struct
 
 Quase nada aqui é palavra da linguagem. Os registradores, os ponteiros e as interrupções são tipos e funções da biblioteca padrão. A linguagem contribui com duas coisas: a palavra `unsafe` e os atributos.
 
+## Três camadas
+
+Programar hardware envolve coisas que valem para qualquer máquina e coisas que só valem para um chip. Grizzly as mantém separadas:
+
+| Camada | O que tem | Vale para |
+| --- | --- | --- |
+| A linguagem | `unsafe`, os atributos de formato, `@export`, `import c` | Todo hardware |
+| A biblioteca padrão | `std.hardware`, com `Reg<T>` e `hardware.at`, e `std.pointer`, com `Ptr<T>` | Todo hardware com registradores mapeados em memória |
+| O pacote de alvo | Partida, tabela de interrupções, troca de tarefas, descrição dos periféricos | Um chip, ou uma família |
+
+Registradores mapeados em memória são a forma como quase todo hardware atual é controlado: os microcontroladores ARM e RISC-V, o ESP32, e também as placas de rede e de vídeo de um computador. Para uma placa de rede o endereço não é uma constante, vem do sistema ao rodar, e `hardware.at` o aceita do mesmo jeito.
+
+Duas coisas ficam de fora da biblioteca padrão, de propósito. As portas de entrada e saída dos processadores x86, que não são memória, são funções do pacote de alvo desses processadores. E as instruções que só existem num processador, como as que trocam de uma tarefa para outra, são escritas em assembly ou em C, em arquivos à parte, e chamadas como qualquer função C. A linguagem não tem assembly embutido.
+
+Como Grizzly gera C, um pacote de alvo pode existir para qualquer chip que tenha um compilador C.
+
+Um programa comum de computador não pode importar `std.hardware`. O sistema operacional não permite que ele alcance endereços do hardware, e a tentativa terminaria com o programa encerrado. O módulo só existe em alvos sem sistema operacional e em alvos para escrever drivers e núcleos, e importá-lo fora deles é um erro de compilação.
+
 ## `unsafe`
 
 Em todo o livro, o compilador conferiu as garantias sozinho. Existem alguns poucos fatos que ele não tem como conferir, porque estão fora do programa: o que há num endereço do chip, o que uma função escrita em C faz com um ponteiro. `unsafe` é como você afirma um fato desses.
@@ -80,16 +98,16 @@ No Capítulo 29, os bits dos registradores eram constantes soltas, usadas com `b
 ```c
 @as(u32)
 struct Status {
-    @bit(5) bool rx_ready;
-    @bit(7) bool tx_empty;
+    @bits(5, 1) bool rx_ready;
+    @bits(7, 1) bool tx_empty;
 }
 
 @as(u32)
 struct Control {
-    @bit(2) bool rx_on;
-    @bit(3) bool tx_on;
-    @bit(5) bool rx_interrupt;
-    @bit(13) bool enable;
+    @bits(2, 1) bool rx_on;
+    @bits(3, 1) bool tx_on;
+    @bits(5, 1) bool rx_interrupt;
+    @bits(13, 1) bool enable;
 }
 
 pub struct Usart {
@@ -100,7 +118,7 @@ pub struct Usart {
 }
 ```
 
-`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bit(5)` põe um campo `bool` no bit 5. Para campos de vários bits há `@bits(start, width)`, com a mesma ordem de argumentos do método `field` do Capítulo 4. Os bits não citados ficam em zero.
+`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(5, 1)` é um `bool` no bit 5, e `@bits(4, 3) u8 mode` são três bits a partir do bit 4. Os bits não citados ficam em zero.
 
 Com isso o driver deixa de ter números soltos:
 
@@ -153,7 +171,8 @@ Por padrão, uma struct tem o formato que o C daria à mesma declaração: os ca
 | `@packed` na struct | Tira os espaços entre os campos |
 | `@align(n)` na struct ou num campo | Exige um alinhamento maior |
 | `@at(offset)` num campo | Põe o campo numa posição exata |
-| `@as(T)` na struct | Guarda a struct num inteiro, com campos de bits |
+| `@as(T)` na struct | Guarda a struct num inteiro |
+| `@bits(start, width)` num campo | Põe o campo numa faixa de bits de uma struct `@as` |
 
 Todo tipo tem duas constantes, ao lado de `min` e `max`: `T.size` e `T.align`, em bytes.
 
@@ -180,7 +199,7 @@ Um tratador é um valor que declara `task.Handler`, entregue a um grupo:
 ```c
 struct SerialHandler : task.Handler {
     ref Usart uart;
-    Sender<u8, 64> received;
+    Sender<u8> received;
 
     void handle(ref Self handler) {
         if (handler.uart.read_byte() is some byte) {
@@ -204,10 +223,10 @@ void main() {
     SerialHandler handler = { .uart = serial, .received = bytes.sender() };
 
     task.Group workers = task.group_in(arena);
-    workers.interrupt(board.USART1_IRQ, handler);
+    workers.interrupt(stm32f1.Irq.Usart1, handler);
 
     ref Port port_c = unsafe hardware.at(board.PORT_C);
-    Receiver<u8, 64> input = bytes.receiver();
+    Receiver<u8> input = bytes.receiver();
     while (true) {
         if (input.receive() is some byte && byte == '\n') {
             port_c.toggle(board.LED_PIN);
@@ -217,6 +236,8 @@ void main() {
 ```
 
 O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida.
+
+`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `stm32f1.Irq.Usart1` vem do pacote de alvo, que sabe em que posição da tabela de interrupções daquele chip o tratador precisa entrar. Um número de interrupção que o chip não tem não pode ser escrito.
 
 Acompanhe quem é dono de quê, como no Capítulo 28. A referência `serial` foi entregue ao tratador, e a `main` não pode mais usá-la: a porta serial tem um dono só. O LED fica com a `main`. Entre os dois há um canal. É o desenho do `counter-server`, e o compilador o confere do mesmo jeito.
 
@@ -231,7 +252,7 @@ Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por
 ```c
 struct SerialHandler : task.Handler {
     ref Usart uart;
-    Sender<u8, 64> received;
+    Sender<u8> received;
 
     void handle(ref Self handler) {
         if (handler.uart.read_byte() is some byte) {
@@ -266,6 +287,32 @@ O canal resolve a maior parte dos casos. Para o resto valem as ferramentas do Ca
 | `Critical<T>` | Sim |
 
 `Critical<T>`, de `std.sync`, é a trava para dados divididos com um tratador. O método `lock` desliga as interrupções, roda a closure e as religa. Fora de um tratador isso impede que ele rode no meio da alteração, e dentro de um tratador não há o que desligar. Mantenha a closure curta: enquanto ela roda, o equipamento não responde a nada.
+
+## Esperas com limite
+
+O driver do Capítulo 29 esperava o chip com um laço sem fim:
+
+```c
+        while (!uart.status.read().tx_empty) {
+        }
+```
+
+Se o chip nunca responder, por um fio solto ou um relógio que não foi ligado, o equipamento para ali para sempre, sem trap e sem mensagem. Hardware falha, e um programa robusto tem uma resposta para isso.
+
+`hardware.wait_until` espera por uma condição até um limite de tempo, e diz se ela aconteceu:
+
+```c
+    pub void!Error write_byte(ref Self uart, u8 byte) {
+        if (!hardware.wait_until(() => uart.status.read().tx_empty, time.ms(10))) {
+            return Error.Timeout;
+        }
+        uart.data.write(byte);
+    }
+```
+
+A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a tratar.
+
+A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo.
 
 ## Convivendo com C
 
@@ -308,12 +355,13 @@ pub u32 checksum(const u8[] data) {
 
 Esta é a forma que vale a pena repetir: uma função pequena e segura em volta da chamada. `checksum` recebe um slice, que carrega o próprio tamanho, e entrega à função C o ponteiro e o tamanho certos. O resto do programa chama `checksum` sem `unsafe` e sem chance de passar um tamanho errado.
 
+Todo ponteiro que vem do C chega como `Ptr<T>?`. O cabeçalho não diz se um ponteiro pode ser nulo, e o compilador não supõe que não. Um valor devolvido por uma função C precisa ser conferido antes do uso, como qualquer opcional.
+
 | Em C | Em Grizzly |
 | --- | --- |
 | `uint8_t`, `int32_t`, ... | `u8`, `i32`, ... |
 | `int`, `long`, `size_t` | `c.int`, `c.long`, `usize` |
-| `T *` que nunca é nulo | `Ptr<T>` |
-| `T *` que pode ser nulo | `Ptr<T>?` |
+| `T *` | `Ptr<T>?` |
 | `struct` | Uma struct com os mesmos campos |
 | `enum` | Constantes do tipo `c.int` |
 | Uma função | Uma função `unsafe` |
@@ -342,12 +390,14 @@ Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slic
 
 ## Resumo
 
+- A linguagem e a biblioteca padrão servem a todo hardware. O que é de um chip fica no pacote de alvo.
 - `unsafe` vai antes de uma expressão e é a sua assinatura para um fato que o compilador não pode conferir. Ele permite chamar funções `unsafe`, seguir ponteiros crus e chamar C, e não desliga nenhuma conferência.
 - `grizzly check --unsafe` lista todos os `unsafe` do programa e das dependências, e um pacote precisa declarar que os contém.
 - `Ptr<T>` é o ponteiro cru, da biblioteca. Nunca é nulo, e só ler e escrever por ele exige `unsafe`.
-- `@as`, `@bit` e `@bits` descrevem campos de bits com posição fixa. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam.
+- `@as` e `@bits` descrevem campos de bits com posição fixa. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam.
 - Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar.
 - `Critical<T>` protege dados divididos com um tratador.
+- Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa.
 - `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. `@export` oferece uma função ao C.
 
 O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação.

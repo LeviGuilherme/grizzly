@@ -12,21 +12,36 @@ Toda tarefa pertence a um **grupo**, e o grupo é uma `linear struct`: ele preci
 
 - não existe tarefa solta, que continua rodando depois que quem a criou foi embora;
 - uma tarefa pode usar as variáveis da função que criou o grupo, porque a função não termina antes dela;
-- um trap em qualquer tarefa para o programa, como qualquer trap.
+- um trap numa tarefa para o programa, como qualquer trap, a não ser que o grupo seja supervisionado, como você verá adiante.
 
 | Operação | O que faz |
 | --- | --- |
 | `task.group()` | Cria um grupo, com as pilhas fornecidas pelo sistema operacional |
 | `task.group_in(arena)` | Cria um grupo, com as pilhas tiradas de um alocador |
+| `task.supervised()` | Cria um grupo em que a falha de uma tarefa não para o programa |
 | `workers.spawn(closure)` | Cria uma tarefa que roda a closure, com variáveis emprestadas |
 | `workers.start(job)` | Cria uma tarefa que passa a ser dona de `job` e chama `job.run()` |
+| `workers.start_at(priority, job)` | O mesmo, com uma prioridade |
 | `workers.stop()` | Avisa as tarefas do grupo de que é hora de terminar |
 | `workers.join()` | Espera todas terminarem, e encerra o grupo |
 | `task.stopping()` | Dentro de uma tarefa, diz se o grupo dela pediu para parar |
-| `task.sleep(ms)` | Põe a tarefa para dormir |
+| `task.sleep(duration)` | Põe a tarefa para dormir por um `time.Duration` |
 | `task.yield()` | Cede a vez às outras tarefas |
 
 Num computador, as tarefas são distribuídas entre as threads do sistema operacional, e pode haver muito mais tarefas do que threads. Uma tarefa que espera, por um canal, por um temporizador ou pela rede, cede a thread a outra. Num microcontrolador, o mesmo papel é feito por um escalonador pequeno da biblioteca, e `task.group_in` é a única forma de criar um grupo, porque ali não há sistema operacional para fornecer pilhas.
+
+### Quem roda, e por quanto tempo
+
+Uma tarefa não precisa ceder a vez para que as outras andem. O escalonador troca as tarefas por tempo, em todo alvo: num computador, com a ajuda do sistema operacional, e num microcontrolador, com um temporizador do chip. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar.
+
+Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas não podem esperar: a que controla um motor importa mais que a que atualiza a tela. `start_at` dá uma prioridade à tarefa, e uma tarefa pronta de prioridade maior sempre passa na frente:
+
+```c
+    workers.start_at(task.Priority.High, motor);
+    workers.start(display);
+```
+
+As prioridades trazem um defeito clássico, a inversão: uma tarefa importante espera por uma trava que está com uma tarefa sem importância, que por sua vez não consegue rodar. O `Mutex` desta biblioteca empresta a prioridade de quem espera a quem segura a trava, e o defeito não acontece.
 
 ## O que atravessa de uma tarefa para outra
 
@@ -102,8 +117,8 @@ Um canal é uma fila de capacidade fixa, com pontas de envio e de recebimento.
 | Operação | O que faz |
 | --- | --- |
 | `Channel<T, N> ch = {};` | Cria um canal de até `N` valores |
-| `ch.sender()` | Cria uma ponta de envio. Pode haver várias |
-| `ch.receiver()` | Cria uma ponta de recebimento. Pode haver várias, e cada valor chega a uma só |
+| `ch.sender()` | Cria uma ponta de envio, um `Sender<T>`. Pode haver várias |
+| `ch.receiver()` | Cria uma ponta de recebimento, um `Receiver<T>`. Pode haver várias, e cada valor chega a uma só |
 | `tx.send(value)` | Põe um valor, esperando se estiver cheio. `false` se ninguém mais vai receber |
 | `tx.try_send(value)` | Põe um valor sem esperar. Devolve o valor de volta se não coube |
 | `rx.receive()` | Retira um valor, esperando se estiver vazio. `none` se o canal se encerrou |
@@ -125,6 +140,7 @@ O `select` espera por várias coisas e executa o caso da primeira que puder acon
 | `case tx.send(value) is false` | Ninguém mais vai receber |
 | `case timer.done()` | O temporizador venceu |
 | `case task.stopped()` | O grupo pediu para parar |
+| `case workers.failed() is some info` | Uma tarefa de um grupo supervisionado falhou |
 | `default` | Nenhum dos outros pode acontecer agora. Com ele, o `select` não espera |
 
 Os casos de um mesmo canal vêm em pares, e o compilador exige os dois. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta.
@@ -274,6 +290,8 @@ error[E0511]: `savings` is locked while `checking` is held, and elsewhere the or
   help: lock the two in the same order everywhere
 ```
 
+Pegar de novo uma trava que a própria tarefa já segura, de dentro da closure do `lock`, é o mesmo erro: a tarefa esperaria por si mesma.
+
 O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste. Para travar dois valores do mesmo tipo, como duas contas quaisquer de uma lista, `sync.lock_both(&a, &b, (x, y) => ...)` pega as duas numa ordem fixa.
 
 ## Variáveis globais
@@ -290,6 +308,91 @@ Uma global comum, como um `u32 counter` solto no módulo, não compila. Em C ela
 
 As interrupções de um microcontrolador seguem o mesmo modelo: para o compilador, um tratador de interrupção é uma tarefa que pode rodar a qualquer momento. O Capítulo 30 mostra as ferramentas próprias desse caso.
 
+## O que o compilador sabe de cada função
+
+Várias conferências deste capítulo e do Capítulo 24 dependem de o compilador saber o que uma função faz por dentro. Para cada função ele anota quatro coisas, e as leva em conta em toda chamada:
+
+| O compilador anota | Para conferir |
+| --- | --- |
+| Quais pools a função altera | Que um pool não muda enquanto há uma referência para dentro dele |
+| Quais travas ela pega, e em que ordem | Que não há ordens opostas |
+| Se ela pode esperar | Que um tratador de interrupção nunca espera, como no Capítulo 30 |
+| Quanta pilha ela usa | O tamanho da pilha de cada tarefa |
+
+Você não escreve nada disso. O comando `grizzly doc` mostra as anotações de cada função pública, porque elas fazem parte do que a função promete a quem a usa.
+
+Numa chamada comum, o compilador sabe qual função vai rodar. Numa closure entregue como argumento, também: ele vê a closure no lugar da chamada. Restam os dois casos em que a função só é conhecida ao rodar: um valor `fn` guardado num campo ou numa lista, e um `dyn`. Nesses casos o compilador supõe o pior. A função pode alterar qualquer pool, pegar qualquer trava e esperar:
+
+**Não compila**
+
+```c
+struct Rule {
+    str name;
+    fn(Tasks.Id) bool test;
+}
+
+void apply(Rule rule) {
+    for (id in Tasks.ids()) {
+        if (rule.test(id)) {
+            io.println("{rule.name}: {Tasks[id].name}");
+        }
+    }
+}
+```
+
+```console
+error[E0501]: `rule.test` may change `Tasks` while a reference to it is still in use
+ --> exemplo.grz:8:13
+  |
+8 |         if (rule.test(id)) {
+  |             ^^^^^^^^^ a stored function, which the compiler cannot see
+  note: the `for` on line 7 uses `Tasks` until line 11
+  help: declare the field as `@pure fn(Tasks.Id) bool test`
+```
+
+O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço.
+
+## Quando uma tarefa falha
+
+Um trap é um defeito do programa, e a resposta padrão é parar tudo. Para muitos programas é a resposta certa: seguir adiante com dados em estado desconhecido é pior do que parar.
+
+Um servidor que atende mil clientes, ou um equipamento com várias funções independentes, quer outra coisa: que o defeito numa parte derrube só aquela parte. A ideia tem décadas de uso em centrais telefônicas, com a linguagem Erlang: cada tarefa é isolada, e quem a criou é avisado quando ela falha e decide o que fazer.
+
+Um grupo criado com `task.supervised()` funciona assim:
+
+```c
+void main() {
+    Channel<Reading, 4> readings = {};
+    task.Group workers = task.supervised();
+    workers.start(new_sensor(readings.sender()));
+
+    Receiver<Reading> input = readings.receiver();
+    while (true) {
+        select {
+            case input.receive() is some reading {
+                io.println("{reading.place}: {reading.value}");
+            }
+            case input.receive() is none {
+                break;
+            }
+            case workers.failed() is some info {
+                io.println("o sensor falhou: {info.kind}, reiniciando");
+                workers.start(new_sensor(readings.sender()));
+            }
+        }
+    }
+    workers.join();
+}
+```
+
+Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. Tudo o que era dela é encerrado como se ela tivesse retornado: os `drop` rodam, as pontas de canal se fecham. `workers.failed()` entrega as informações do trap, as mesmas que o tratador do Capítulo 12 recebe, e o programa decide. Aqui ele cria um sensor novo.
+
+O isolamento só é seguro porque a tarefa não divide nada. Por isso um grupo supervisionado só aceita `start`, com valores que passam a ser da tarefa. `spawn`, que empresta variáveis de quem criou o grupo, não compila nele: uma tarefa que morreu no meio de uma alteração deixaria a variável pela metade.
+
+Resta um caminho para dados pela metade, que é um `Mutex` alcançado pela tarefa. Se ela falha dentro de um `lock`, a trava fica marcada, e o próximo `lock` nela é um trap `poisoned`. O defeito não se espalha em silêncio.
+
+Use a supervisão nas fronteiras naturais do programa: uma tarefa por cliente, por sensor, por função do equipamento. Dentro de cada uma, um trap continua sendo o que sempre foi, um defeito a corrigir.
+
 ## O que o compilador não garante
 
 Três defeitos continuam possíveis, e para cada um há uma defesa.
@@ -298,6 +401,7 @@ Três defeitos continuam possíveis, e para cada um há uma defesa.
 | --- | --- |
 | Corrida de dados | Não compila |
 | Tarefa esquecida | Não compila |
+| Uma tarefa que falha | Para o programa, ou só ela num grupo supervisionado |
 | Estouro de pilha | Não compila, ou trap `stack` |
 | Travas em ordens opostas | Não compila |
 | Tarefas que esperam umas pelas outras por canais | Trap `deadlock` |
@@ -363,6 +467,7 @@ Com `--schedules`, cada teste roda muitas vezes, e a cada vez as tarefas se alte
 | Tarefa esquecida | Possível | Possível | Possível | Não compila |
 | Estouro de pilha | Corrompe a memória | A pilha cresce | Trap, onde há página de guarda | Calculado, ou trap |
 | Travas em ordens opostas | Trava | Trava | Trava | Não compila |
+| Um defeito numa tarefa | Comportamento indefinido | Para o programa | Encerra a thread | Para o programa, ou só a tarefa, à sua escolha |
 | Funções de dois tipos | Não | Não | Sim, com `async` | Não |
 | Roda sem sistema operacional | Sim | Não | Sim | Sim |
 
@@ -377,5 +482,8 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap.
 - `Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`.
 - Travas pegas em ordens opostas não compilam.
+- O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade.
+- O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure`.
+- Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer.
 - Uma global é `const`, um tipo de `std.sync` ou um pool.
 - Tarefas que se esperam para sempre são o trap `deadlock`. Erros de ordem são procurados com `grizzly test --schedules`.

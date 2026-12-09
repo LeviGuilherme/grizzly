@@ -27,6 +27,8 @@ target = "stm32f100rb"
 
 Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o carrega na placa, se houver uma conectada, ou no emulador.
 
+O nome em `target` indica um **pacote de alvo**, que o comando `grizzly` baixa como qualquer dependência. É ele que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o STM32. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador.
+
 A biblioteca padrão é a mesma em todo alvo, como o Capítulo 14 adiantou. Num alvo sem sistema operacional, os módulos que dependem de um, como `std.io` e `std.fs`, não estão disponíveis, e importá-los é um erro de compilação. Não há tela onde escrever. É essa falta que você vai resolver.
 
 ## O que é um registrador
@@ -132,7 +134,7 @@ O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `ha
 
 Essa é a função do `unsafe` em Grizzly. Ele não desliga conferências. Ele marca os poucos lugares em que uma garantia vem de você, e não do compilador. Quando algo estranho acontecer na memória, são esses os lugares a reler.
 
-Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço.
+Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço. Na segunda o compilador ajuda: quando o endereço é uma constante, como aqui, dois pedidos pelo mesmo endereço no programa são um erro de compilação.
 
 ### Uma referência numa variável
 
@@ -183,6 +185,8 @@ Os bits têm nome, em constantes, e são lidos e alterados com os métodos do Ca
 `init` grava a velocidade e liga a porta. `write_byte` espera o bit `TX_EMPTY` dizer que há lugar, e então escreve o byte no registrador de dados. O `while` de corpo vazio é uma **espera ocupada**: o programa fica perguntando até a resposta mudar. Num computador isso seria desperdício. Aqui, por enquanto, não há mais nada para fazer.
 
 Em C, um laço desses tem uma armadilha conhecida. Se o registrador não for declarado `volatile`, o compilador conclui que o valor não muda, lê uma vez só, e o laço nunca termina. Com `Reg` não existe essa escolha: toda chamada a `read()` é uma leitura de verdade.
+
+O laço tem um defeito que fica para depois: se o chip nunca responder, ele gira para sempre. O Capítulo 30 mostra a espera com limite.
 
 ### Ligando a placa
 
@@ -336,7 +340,8 @@ Compare o que cada parte do programa garante:
 
 | Parte | Quem garante |
 | --- | --- |
-| Os três endereços, e que cada um é pedido uma vez só | Você, com `unsafe` |
+| O que há em cada um dos três endereços | Você, com `unsafe` |
+| Cada endereço é pedido uma vez só | O compilador |
 | Os campos não se sobrepõem | O compilador |
 | Só se lê de um registrador de leitura | O compilador |
 | Os bits pedidos existem num `u32` | O compilador |
@@ -345,6 +350,12 @@ Compare o que cada parte do programa garante:
 | Todo o resto do programa | O compilador |
 
 São três palavras `unsafe` no programa inteiro, uma por periférico, e cada uma está ao lado do endereço que ela afirma.
+
+## Na prática, o pacote do chip faz isto por você
+
+Você descreveu três periféricos à mão para ver como a peça funciona. Num projeto de verdade, as descrições vêm prontas. Os fabricantes publicam um arquivo com todos os registradores de cada chip, e os pacotes de alvo trazem as structs geradas a partir dele, com os endereços, os campos de bits e os números das interrupções.
+
+Com um pacote assim, os `unsafe` ficam dentro dele, assinados por quem o mantém e listados por `grizzly check --unsafe`, e o seu programa pede cada periférico por nome. O driver que você escreveu continua igual: ele é feito de métodos sobre uma struct de registradores, venha ela de onde vier.
 
 ## Para experimentar
 
