@@ -11453,5 +11453,9 @@ msgid "Você tem agora todas as peças para um programa de uma tarefa só. No Ca
 msgstr "Vous disposez désormais de toutes les pièces nécessaires à un programme à une seule tâche. Au chapitre 25, vous écrirez `sensor-pipeline`, dans lequel une partie du programme produit des lectures et une autre les consomme en même temps, dans différents threads."
 
 #: src/ch24-pools.md
-msgid "Como o pool não é passado como argumento, a conferência precisa enxergar através das chamadas. O compilador registra, na assinatura de cada função, em quais pools ela mexe. Se uma referência para dentro de um pool ainda está em uso, chamar uma função que altera esse pool é o mesmo erro `E0501`."
-msgstr ""
+msgid "O pool não é passado como argumento, e mesmo assim a regra vale de uma função para outra. Na assinatura de cada função, o compilador anota os pools que ela altera."
+msgstr "Pool n'est pas passé en argument, et malgré cela la règle s'applique d'une fonction à l'autre. Dans la signature de chaque fonction, le compilateur note le pools qu'il modifie."
+
+#: src/ch24-pools.md
+msgid "Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`."
+msgstr "Lorsqu'une référence est utilisée dans un pool, l'appel d'une fonction qui modifie ce pool est l'erreur `E0501`."

@@ -119,7 +119,9 @@ void!list.Error clear_done() {
 }
 ```
 
-Como o pool não é passado como argumento, a conferência precisa enxergar através das chamadas. O compilador registra, na assinatura de cada função, em quais pools ela mexe. Se uma referência para dentro de um pool ainda está em uso, chamar uma função que altera esse pool é o mesmo erro `E0501`.
+O pool não é passado como argumento, e mesmo assim a regra vale de uma função para outra. Na assinatura de cada função, o compilador anota os pools que ela altera.
+
+Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`.
 
 Há uma restrição no outro sentido. Um pool vive o programa inteiro, e por isso um valor guardado nele não pode conter uma referência para algo que dura menos:
 
