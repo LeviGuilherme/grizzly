@@ -12,6 +12,7 @@
 - [Structs e métodos](ch08-structs.md)
 - [Interpretando comandos](ch09-command-parser.md)
 - [Enums, `switch` e opcionais](ch10-enums.md)
+- [Lendo configurações](ch11-config-reader.md)
 
 ---
 

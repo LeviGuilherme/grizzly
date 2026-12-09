@@ -584,11 +584,11 @@ msgstr "**`comptime`.** Las funciones comunes evaluadas en la compilación gener
 msgid "**Closures.** `|x| x + 1` captura por empréstimo (e então é uma view) ou por move. Nenhuma closure aloca."
 msgstr "**Closures.** `|x| x + 1` captura por préstamo (y luego es un view) o por movimiento. Ninguno closure asigna."
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/generics.md
 msgid "'0'"
 msgstr "'0'"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/generics.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/generics.md
 msgid "'9'"
 msgstr "'9'"
 
@@ -1520,7 +1520,7 @@ msgstr "\"temp\""
 msgid "\"uso: led on|off\\n\""
 msgstr "\"uso: led on|off\\n\""
 
-#: src/ch09-command-parser.md src/exemplo.md
+#: src/ch09-command-parser.md src/ch11-config-reader.md src/exemplo.md
 msgid "\"on\""
 msgstr "\"on\""
 
@@ -1872,7 +1872,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -1880,7 +1880,7 @@ msgstr "**No compila**"
 msgid "O compilador recusa este código."
 msgstr "El compilador rechaza este código."
 
-#: src/introducao.md src/ch03-hailstone.md src/ch04-conceitos-comuns.md
+#: src/introducao.md src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch11-config-reader.md
 msgid "**Gera trap**"
 msgstr "**Genera trap**"
 
@@ -2188,11 +2188,11 @@ msgstr "Observe que el programa no se ejecutó. En Grizzly, un programa con erro
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Vuelva a colocar el punto y coma, guarde y ejecute una vez más para confirmar que el saludo ha vuelto."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md
 msgid "O que você fez"
 msgstr "Qué hiciste"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md
 msgid "Neste capítulo você:"
 msgstr "En este capítulo usted:"
 
@@ -2800,7 +2800,7 @@ msgstr "El `for` repite el bloque una vez por cada número de una pista, y `i` e
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Cambie `LAST` a 30 y busque 27 en la tabla."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md
 msgid "Para experimentar"
 msgstr "Para intentar"
 
@@ -3648,7 +3648,7 @@ msgstr "La palabra más grande de todas."
 msgid "O próximo passo parece pequeno: em vez da maior palavra de cada linha, guardar a maior de todas e mostrá-la no final. A tentativa natural é uma variável `best`, atualizada a cada linha:"
 msgstr "El siguiente paso parece pequeño: en lugar de la palabra más grande en cada línea, guarde la palabra más grande y muéstrela al final. El intento natural es una variable `best`, actualizada en cada línea:"
 
-#: src/ch05-word-count.md src/ch07-ring-buffer.md
+#: src/ch05-word-count.md src/ch07-ring-buffer.md src/ch11-config-reader.md
 msgid "\"\""
 msgstr "\"\""
 
@@ -5132,7 +5132,7 @@ msgstr "Los comandos llegarán como texto escrito. Una función necesita transfo
 msgid "Em C, o costume é reservar um valor especial para dizer \"nada\", como −1 ou um ponteiro nulo, e confiar que quem chama vai lembrar de conferir. Grizzly tem um tipo para isso. `Command?`, com um ponto de interrogação, é um **opcional**: um valor que ou é um `Command`, ou é `none`."
 msgstr "En C, la costumbre es reservar un valor especial para decir \"nada\", como −1 o un puntero nulo, y confiar en que la persona que llama recordará comprobarlo. Grizzly tiene un tipo para eso. `Command?`, con un signo de interrogación, es **opcional**: un valor que es `Command` o `none`."
 
-#: src/ch09-command-parser.md
+#: src/ch09-command-parser.md src/ch11-config-reader.md
 msgid "\"off\""
 msgstr "\"off\""
 
@@ -5448,7 +5448,7 @@ msgstr "`is some`"
 msgid "A primeira você usou no Capítulo 9. O padrão `some nome` corresponde a um opcional que tem valor, e entrega o valor na variável:"
 msgstr "Usaste el primero en el Capítulo 9. El patrón `some nome` corresponde a un opcional que tiene un valor y entrega el valor a la variable:"
 
-#: src/ch10-enums.md
+#: src/ch10-enums.md src/ch11-config-reader.md
 msgid "\"número inválido\""
 msgstr "\"número inválido\""
 
@@ -5659,3 +5659,251 @@ msgstr "`default` trata todo lo que ningún `case` ha tratado. Es necesario cuan
 #: src/ch10-enums.md
 msgid "O `switch` executa um único caso, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis."
 msgstr "`switch` realiza un caso único, requiere que se manejen todos los valores y entrega los datos variantes en variables."
+
+#: src/SUMMARY.md src/ch11-config-reader.md
+msgid "Lendo configurações"
+msgstr "Configuración de lectura"
+
+#: src/ch11-config-reader.md
+msgid "No fim do Capítulo 10 ficou uma pergunta. Um opcional diz que um valor pode faltar, mas não diz por quê. Para um interpretador de comandos, \"não entendi\" bastava. Para um programa que lê um arquivo de configuração, não basta: quem errou a linha 14 quer saber o que há de errado nela."
+msgstr "Al final del Capítulo 10 había una pregunta. Un opcional dice que puede faltar un valor, pero no dice por qué. Para un intérprete de órdenes, \"no entiendo\" era suficiente. Para un programa que lee un archivo de configuración, esto no es suficiente: quien cometió el error en la línea 14 quiere saber qué tiene de malo."
+
+#: src/ch11-config-reader.md
+msgid "Nesta prática você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração de uma porta serial. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:"
+msgstr "En esta práctica escribirás `config-reader`, que lee líneas en el formato `chave=valor` y las usa para crear una configuración de puerto serie. El programa encontrará dos tipos de fallos muy diferentes y parte del trabajo es aprender a separarlos:"
+
+#: src/ch11-config-reader.md
+msgid "a falha **esperada**, como um número digitado errado, que o programa precisa tratar e explicar;"
+msgstr "el error **esperado**, como un número ingresado incorrectamente, que el programa necesita manejar y explicar;"
+
+#: src/ch11-config-reader.md
+msgid "a falha que é **defeito do próprio programa**, que não deveria acontecer nunca."
+msgstr "el fallo es **un defecto en el programa mismo**, lo que nunca debería ocurrir."
+
+#: src/ch11-config-reader.md
+msgid "O Capítulo 12 explica as duas em detalhe."
+msgstr "El capítulo 12 explica ambos en detalle."
+
+#: src/ch11-config-reader.md
+msgid "Crie o arquivo `config-reader.grz` na sua pasta de práticas."
+msgstr "Crea el archivo `config-reader.grz` en tu carpeta de prácticas."
+
+#: src/ch11-config-reader.md
+msgid "Um número, ou o motivo de não haver"
+msgstr "Un número, o la razón por la que no existe."
+
+#: src/ch11-config-reader.md
+msgid "Comece pela função que transforma texto em número. No Capítulo 9 ela devolvia um opcional. Agora ela devolve um `u32!ConfigError`: um `u32`, ou um erro do tipo `ConfigError`. O erro é um `enum` comum, que você mesmo declara:"
+msgstr "Comience con la función que transforma el texto en un número. En el Capítulo 9 ella devolvió un opcional. Ahora devuelve un `u32!ConfigError`: un `u32`, o un error como `ConfigError`. El error es un `enum` común, que usted mismo afirma:"
+
+#: src/ch11-config-reader.md
+msgid "\"{} -> {}\""
+msgstr "\"{} -> {}\""
+
+#: src/ch11-config-reader.md
+msgid "\"{} -> erro\""
+msgstr "\"{} -> erro\""
+
+#: src/ch11-config-reader.md
+msgid "\"115200\""
+msgstr "\"115200\""
+
+#: src/ch11-config-reader.md
+msgid "\"96oo\""
+msgstr "\"96oo\""
+
+#: src/ch11-config-reader.md
+msgid "O tipo `u32!ConfigError` se lê \"um `u32`, ou então um `ConfigError`\". A função devolve qualquer um dos dois com um `return` comum: `return value;` quando deu certo e `return ConfigError.BadNumber;` quando não deu."
+msgstr "El tipo `u32!ConfigError` lee \"un `u32` o un `ConfigError`\". La función devuelve cualquiera de los dos con un común `return`: `return value;` cuando funcionó y `return ConfigError.BadNumber;` cuando no funcionó."
+
+#: src/ch11-config-reader.md
+msgid "Quem chama recebe um valor que precisa ser examinado antes de ser usado, como um opcional. O `switch` tem dois padrões para isso: `ok nome` corresponde ao resultado que deu certo e entrega o valor, e `err nome` corresponde ao erro e entrega o erro. Aqui o erro ainda não interessa, e o `_` o ignora."
+msgstr "La persona que llama recibe un valor que debe examinarse antes de usarse, como opcional. `switch` tiene dos patrones para esto: `ok nome` corresponde al resultado que funcionó y devuelve el valor, y `err nome` corresponde al error y devuelve el error. Aquí el error todavía no importa y `_` lo ignora."
+
+#: src/ch11-config-reader.md
+msgid "Uma falha de outro tipo"
+msgstr "Un fracaso de otro tipo"
+
+#: src/ch11-config-reader.md
+msgid "Teste um número grande demais. Acrescente à `main`:"
+msgstr "Pruebe un número demasiado grande. Agregar a `main`:"
+
+#: src/ch11-config-reader.md
+msgid "\"99999999999\""
+msgstr "\"99999999999\""
+
+#: src/ch11-config-reader.md
+msgid "O programa parou com um trap. A linha 16 é `value = value * 10 + (ch - '0');`, e a conta passou do maior valor de um `u32`."
+msgstr "El programa se detuvo con un trap. La línea 16 es `value = value * 10 + (ch - '0');` y la cuenta ha superado el valor más alto de uno `u32`."
+
+#: src/ch11-config-reader.md
+msgid "Compare as duas falhas. Em `\"96oo\"`, a função percebeu o problema, devolveu um erro e o programa seguiu em frente. Em `\"99999999999\"`, a função não previu o caso, e a conta estourou. A primeira é uma falha esperada, tratada pelo programa. A segunda é um defeito do programa: quem escreveu `parse_number` esqueceu que um texto pode ter dígitos demais."
+msgstr "Compara los dos fracasos. En `\"96oo\"`, la función notó el problema, devolvió un error y el programa continuó. En `\"99999999999\"`, la función no predijo el caso y la cuenta se desbordó. El primero es un fallo esperado, gestionado por el programa. El segundo es un defecto del programa: quien escribió `parse_number` olvidó que un texto puede tener demasiados dígitos."
+
+#: src/ch11-config-reader.md
+msgid "Um trap é a rede de proteção para esse segundo tipo. Em C, a conta daria a volta em silêncio e a função devolveria um número errado como se fosse certo. Aqui o programa para no ponto exato do defeito, e a mensagem diz onde consertar."
+msgstr "Un trap es la red de protección para este segundo tipo. En C, el conteo funcionaría silenciosamente y la función devolvería un número incorrecto como si fuera correcto. Aquí el programa se detiene en el punto exacto del defecto y el mensaje le indica dónde solucionarlo."
+
+#: src/ch11-config-reader.md
+msgid "O conserto é fazer do caso esquecido um caso previsto. Um número de até nove dígitos sempre cabe num `u32`. Acrescente uma variante ao `enum` e uma verificação à função:"
+msgstr "La solución es convertir el caso olvidado en un caso previsto. En `u32` siempre cabe un número de hasta nueve dígitos. Agregue una variante a `enum` y una verificación a la función:"
+
+#: src/ch11-config-reader.md
+msgid "A regra que sai daqui vale para o livro inteiro. O que vem de fora do programa, como o que a pessoa digita, pode estar errado, e isso se trata com um erro devolvido. O que só acontece se o programa estiver errado é um trap."
+msgstr "La regla que sale aquí se aplica a todo el libro. Lo que viene desde fuera del programa, como lo que escribe la persona, puede ser incorrecto y esto se trata como un error devuelto. Lo que sólo sucede si el programa está mal es un trap."
+
+#: src/ch11-config-reader.md
+msgid "Passando o erro adiante"
+msgstr "Pasando el error"
+
+#: src/ch11-config-reader.md
+msgid "Uma linha de configuração tem uma chave e um valor separados por `=`. O programa vai aceitar três chaves: `baud`, a velocidade, `bits`, de 5 a 8, e `echo`, que é `on` ou `off`."
+msgstr "Una línea de configuración tiene una clave y un valor separados por `=`. El programa aceptará tres claves: `baud`, velocidad, `bits`, 5 a 8 y `echo`, que es `on` o `off`."
+
+#: src/ch11-config-reader.md
+msgid "Tratar uma linha envolve várias etapas, e cada uma pode falhar. Escrever um `switch` depois de cada chamada, só para devolver o erro a quem chamou, encheria a função de repetições. A palavra `try` faz exatamente isso em uma palavra:"
+msgstr "El tratamiento de una línea implica varios pasos y cada uno de ellos puede fallar. Escribir un `switch` después de cada llamada, solo para devolver el error a la persona que llama, llenaría la función con repeticiones. La palabra `try` hace exactamente eso en una sola palabra:"
+
+#: src/ch11-config-reader.md
+msgid "'='"
+msgstr "'='"
+
+#: src/ch11-config-reader.md
+msgid "\"baud\""
+msgstr "\"baud\""
+
+#: src/ch11-config-reader.md
+msgid "\"echo\""
+msgstr "\"echo\""
+
+#: src/ch11-config-reader.md
+msgid "\"bits\""
+msgstr "\"bits\""
+
+#: src/ch11-config-reader.md
+msgid "Leia `usize at = try find_equals(line);` assim: \"tente achar o sinal de igual. Se deu certo, guarde a posição em `at` e continue. Se deu erro, devolva esse mesmo erro a quem me chamou, agora\". Depois de um `try`, o valor é um `usize` comum, sem nada para examinar."
+msgstr "Lea `usize at = try find_equals(line);` así: \"intente encontrar el signo igual. Si funcionó, guarde la posición en `at` y continúe. Si hubo un error, devuelva ese mismo error a quien me llamó, ahora\". Después de un `try`, el valor es un `usize` ordinario, sin nada que examinar."
+
+#: src/ch11-config-reader.md
+msgid "O caminho em que tudo dá certo fica escrito em linha reta, de cima para baixo. Os erros saem pela lateral, e cada saída está marcada com a palavra `try`. Em C, o mesmo código teria um `if` depois de cada chamada. Em linguagens com exceções, as saídas existiriam mas não apareceriam no texto."
+msgstr "El camino por el que todo sale bien está escrito en línea recta, de arriba a abajo. Los errores salen al costado y cada salida está marcada con la palabra `try`. En C, el mismo código tendría un `if` después de cada llamada. En idiomas con excepciones, las salidas existirían pero no aparecerían en el texto."
+
+#: src/ch11-config-reader.md
+msgid "Há mais duas coisas novas na função:"
+msgstr "Hay dos cosas nuevas más en la función:"
+
+#: src/ch11-config-reader.md
+msgid "O tipo `void!ConfigError` é o de uma função que não tem valor a devolver, mas pode falhar. Chegar ao fim dela é ter dado certo."
+msgstr "El tipo `void!ConfigError` es una función que no tiene valor que devolver, pero puede fallar. Llegar al final significa haber trabajado."
+
+#: src/ch11-config-reader.md
+msgid "A variante `OutOfRange(5, 8)` carrega dados. Um erro é um `enum` como qualquer outro, e pode levar consigo o que for útil para explicá-lo."
+msgstr "La variante `OutOfRange(5, 8)` carga datos. Un error es un `enum` como cualquier otro, y puede llevar consigo todo lo que sea útil para explicarlo."
+
+#: src/ch11-config-reader.md
+msgid "O `try` só pode ser usado numa função que também devolve um erro, e do mesmo tipo. É o que permite passá-lo adiante."
+msgstr "`try` solo se puede usar en una función que también devuelva un error y del mismo tipo. Esto es lo que te permite transmitirlo."
+
+#: src/ch11-config-reader.md
+msgid "O programa completo"
+msgstr "El programa completo"
+
+#: src/ch11-config-reader.md
+msgid "Faltam a função que lê `on` e `off`, a que explica um erro para a pessoa, e a `main`. Este é o programa inteiro:"
+msgstr "Falta la función que lee `on` y `off`, la que explica un error a la persona y `main`. Este es el programa completo:"
+
+#: src/ch11-config-reader.md
+msgid "\"linha {}: \""
+msgstr "\"linha {}: \""
+
+#: src/ch11-config-reader.md
+msgid "\"número grande demais\""
+msgstr "\"número grande demais\""
+
+#: src/ch11-config-reader.md
+msgid "\"use on ou off\""
+msgstr "\"use on ou off\""
+
+#: src/ch11-config-reader.md
+msgid "\"falta o sinal de igual\""
+msgstr "\"falta o sinal de igual\""
+
+#: src/ch11-config-reader.md
+msgid "\"chave desconhecida\""
+msgstr "\"chave desconhecida\""
+
+#: src/ch11-config-reader.md
+msgid "\"use um valor de {} a {}\""
+msgstr "\"use um valor de {} a {}\""
+
+#: src/ch11-config-reader.md
+msgid "\"baud={} bits={} echo={}\""
+msgstr "\"baud={} bits={} echo={}\""
+
+#: src/ch11-config-reader.md
+msgid "Acompanhe a linha 5. O texto `96oo` chega a `parse_number`, que devolve `ConfigError.BadNumber`. O `try` em `apply_line` devolve esse erro à `main`. A `main` não usa `try`: ela é o lugar em que o erro para de subir e é tratado. O `is err e` funciona como o `is some` dos opcionais. Se o resultado é um erro, a condição é verdadeira e `e` recebe o erro."
+msgstr "Siga la línea 5. El texto `96oo` llega a `parse_number`, que devuelve `ConfigError.BadNumber`. El `try` en `apply_line` devuelve este error a `main`. `main` no usa `try`: es el lugar donde el error deja de subir y se maneja. El `is err e` funciona como el `is some` de los opcionales. Si el resultado es un error, la condición es verdadera y `e` recibe el error."
+
+#: src/ch11-config-reader.md
+msgid "A função `report` usa um `switch` sobre o `enum` de erros. Como todo `switch`, ele precisa tratar todas as variantes. No dia em que alguém criar um erro novo, o compilador vai apontar `report` e lembrar que falta uma mensagem para ele."
+msgstr "La función `report` utiliza un `switch` sobre el `enum` de errores. Como todos los `switch`, necesita manejar todas las variantes. El día que alguien cree un nuevo error, el compilador señalará `report` y recordará que falta un mensaje."
+
+#: src/ch11-config-reader.md
+msgid "Repare também no que acontece com a configuração. A linha 2 pedia 9 bits e foi recusada, e `bits` continuou com 8, o valor inicial. Nenhuma linha com erro alterou `settings`, porque em cada caso o `try` saiu da função antes da atribuição."
+msgstr "Observe también lo que sucede con la configuración. La línea 2 pidió 9 bits y fue rechazada, y `bits` continuó con 8, el valor inicial. No se cambiaron líneas de error `settings`, porque en cada caso `try` salió de la función antes de la asignación."
+
+#: src/ch11-config-reader.md
+msgid "E se eu esquecer o `try`?"
+msgstr "¿Qué pasa si olvido `try`?"
+
+#: src/ch11-config-reader.md
+msgid "Tire o `try` da linha do `baud`:"
+msgstr "Elimine el `try` de la línea `baud`:"
+
+#: src/ch11-config-reader.md
+msgid "Um `u32!ConfigError` não é um `u32`, e não pode ser guardado num campo `u32`. Do mesmo modo, chamar `apply_line(&settings, line);` sem olhar o resultado é o erro `E0210` do Capítulo 7, o da resposta ignorada. Não existe um jeito de um erro se perder por distração."
+msgstr "Un `u32!ConfigError` no es un `u32` y no se puede almacenar en un campo `u32`. Del mismo modo, llamar a `apply_line(&settings, line);` sin mirar el resultado es el error `E0210` del Capítulo 7, la respuesta ignorada. No hay forma de que se pierda un error por distracción."
+
+#: src/ch11-config-reader.md
+msgid "Acrescente a chave `stop`, que aceita 1 ou 2. Que partes do programa o compilador obriga você a rever?"
+msgstr "Agrega la clave `stop`, que acepta 1 o 2. ¿Qué partes del programa te obliga a revisar el compilador?"
+
+#: src/ch11-config-reader.md
+msgid "Faça o programa aceitar espaços em volta do sinal de igual, como em `baud = 9600`."
+msgstr "Haga que el programa acepte espacios alrededor del signo igual, como en `baud = 9600`."
+
+#: src/ch11-config-reader.md
+msgid "Linhas que começam com `#` costumam ser comentários em arquivos de configuração. Faça `apply_line` ignorá-las. Isso é um erro ou um sucesso?"
+msgstr "Las líneas que comienzan con `#` suelen ser comentarios en los archivos de configuración. Haz que `apply_line` los ignore. ¿Es esto un error o un éxito?"
+
+#: src/ch11-config-reader.md
+msgid "Troque o limite de nove dígitos por uma verificação exata, que aceite qualquer número que caiba num `u32` e recuse os demais. Dica: confira antes de multiplicar."
+msgstr "Reemplace el límite de nueve dígitos con una verificación exacta, que acepta cualquier número que quepa en un `u32` y rechaza los demás. Consejo: comprueba antes de multiplicar."
+
+#: src/ch11-config-reader.md
+msgid "Escreva `u32 parse_or(str text, u32 fallback)`, que devolve o número lido ou, em caso de erro, o valor de `fallback`. O `else` do Capítulo 10 também funciona aqui."
+msgstr "Escribe `u32 parse_or(str text, u32 fallback)`, que devuelve el número leído o, en caso de error, el valor de `fallback`. El `else` del Capítulo 10 también funciona aquí."
+
+#: src/ch11-config-reader.md
+msgid "declarou os erros do programa como um `enum`, um deles com dados;"
+msgstr "declaró los errores del programa como un `enum`, uno de ellos con datos;"
+
+#: src/ch11-config-reader.md
+msgid "escreveu funções que devolvem um valor ou um erro, com `T!E`;"
+msgstr "escribió funciones que devuelven un valor o un error, con `T!E`;"
+
+#: src/ch11-config-reader.md
+msgid "passou erros adiante com `try` e os tratou num lugar só, com `is err`;"
+msgstr "pasó errores con `try` y los trató en un solo lugar, con `is err`;"
+
+#: src/ch11-config-reader.md
+msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto;"
+msgstr "vi un trap señalar un caso que el programa había olvidado y lo convirtió en un error previsto;"
+
+#: src/ch11-config-reader.md
+msgid "viu o compilador recusar um erro deixado sem tratamento."
+msgstr "Vi al compilador rechazar un error que no se controló."
+
+#: src/ch11-config-reader.md
+msgid "O Capítulo 12 organiza essas ideias: quando usar um trap e quando devolver um erro, o que acontece num trap, como provocar um de propósito e todas as formas de trabalhar com um `T!E`."
+msgstr "El Capítulo 12 organiza estas ideas: cuándo usar un trap y cuándo devolver un error, qué sucede en un trap, cómo provocar uno a propósito y todas las formas de trabajar con un `T!E`."
