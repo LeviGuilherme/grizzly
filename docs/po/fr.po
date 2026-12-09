@@ -892,7 +892,7 @@ msgstr "Outils en commande grizzly"
 msgid "Comando"
 msgstr "Commande"
 
-#: src/verificacao.md
+#: src/ap-a-palavras.md src/verificacao.md
 msgid "Função"
 msgstr "Fonction"
 
@@ -908,7 +908,7 @@ msgstr "`grizzly build`, `check`, `emit-c`"
 msgid "Compilar, verificar, mostrar o C gerado"
 msgstr "Compiler, vérifier, afficher le C généré"
 
-#: src/ch33-biblioteca.md src/ch34-comando.md src/verificacao.md
+#: src/ch33-biblioteca.md src/ch34-comando.md src/ap-c-erros.md src/verificacao.md
 msgid "1"
 msgstr "1"
 
@@ -936,7 +936,7 @@ msgstr "Formater le code dans un style unique"
 msgid "`grizzly bench`"
 msgstr "`grizzly bench`"
 
-#: src/ch33-biblioteca.md src/verificacao.md
+#: src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/verificacao.md
 msgid "4"
 msgstr "4"
 
@@ -948,7 +948,7 @@ msgstr "`grizzly test --checked`"
 msgid "Modo verificado para `unsafe`"
 msgstr "Mode coché pour `unsafe`"
 
-#: src/verificacao.md
+#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/verificacao.md
 msgid "5"
 msgstr "5"
 
@@ -960,7 +960,7 @@ msgstr "`grizzly add`, fichier de projet"
 msgid "Dependências e pacotes"
 msgstr "Dépendances et packages"
 
-#: src/verificacao.md
+#: src/ap-a-palavras.md src/ap-c-erros.md src/verificacao.md
 msgid "6"
 msgstr "6"
 
@@ -1868,7 +1868,7 @@ msgstr "Une partie importante de l'apprentissage de Grizzly consiste à apprendr
 msgid "Marca"
 msgstr "Marque"
 
-#: src/introducao.md src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md
+#: src/introducao.md src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md src/ap-b-operadores.md
 msgid "Significado"
 msgstr "Signification"
 
@@ -2436,7 +2436,7 @@ msgstr "La commande `grizzly`"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Tout ce que vous faites avec le langage passe par une seule commande. Voici les sous-commandes que vous pouvez déjà utiliser :"
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch34-comando.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch34-comando.md src/ap-d-atributos.md
 msgid "O que faz"
 msgstr "Ce que ça fait"
 
@@ -3112,15 +3112,15 @@ msgstr "Comptes"
 msgid "Os operadores"
 msgstr "Les opérateurs"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "Operador"
 msgstr "Opérateur"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "`+` `-` `*`"
 msgstr "`+` `-` `*`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "Soma, subtração, multiplicação"
 msgstr "Addition, soustraction, multiplication"
 
@@ -3140,15 +3140,15 @@ msgstr "`%`"
 msgid "Resto da divisão: `7 % 2` é 1"
 msgstr "Reste de la division : `7 % 2` est 1"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "`==` `!=`"
 msgstr "`==` `!=`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "Igual, diferente"
 msgstr "Pareil, différent"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "`<` `<=` `>` `>=`"
 msgstr "`<` `<=` `>` `>=`"
 
@@ -3156,23 +3156,23 @@ msgstr "`<` `<=` `>` `>=`"
 msgid "Menor, menor ou igual, maior, maior ou igual"
 msgstr "Inférieur, inférieur ou égal, supérieur, supérieur ou égal"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "`&&` `\\|\\|` `!`"
 msgstr "`&&` `\\|\\|` `!`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "E, ou, não, entre valores `bool`"
 msgstr "Et, ou non, entre les valeurs `bool`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "`&` `\\|` `^` `~`"
 msgstr "`&` `\\|` `^` `~`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "E, ou, ou exclusivo e inversão, bit a bit"
 msgstr "Et, ou, ou exclusif et inversion, au niveau du bit"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "`<<` `>>`"
 msgstr "`<<` `>>`"
 
@@ -3376,7 +3376,7 @@ msgstr "Écrivez ce que vous voulez dire : `if (n != 0)`."
 msgid "A segunda: as chaves são obrigatórias, mesmo com uma instrução só. Em C, as chaves opcionais permitem acrescentar uma segunda linha recuada que parece estar dentro do `if` e não está. Em Grizzly, `if (n == 0) return;` é um erro de compilação."
 msgstr "La seconde : les clés sont obligatoires, même avec une seule instruction. En C, les accolades facultatives vous permettent d'ajouter une deuxième ligne en retrait qui semble être à l'intérieur du `if` et ne l'est pas. Dans Grizzly, `if (n == 0) return;` est une erreur de compilation."
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md
 msgid "`while`"
 msgstr "`while`"
 
@@ -4108,7 +4108,7 @@ msgstr "Les positions d'un slice sont vérifiées comme celles d'un tableau. Une
 msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
 msgstr "Une fonction qui prend un slice accepte un tableau entier, un morceau de tableau ou un autre slice. C'est pourquoi `keep(&best, word)` a travaillé avec un `u8[32]` : le tableau est devenu un slice qui couvre tous ses éléments."
 
-#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md
 msgid "`str`"
 msgstr "`str`"
 
@@ -5876,7 +5876,7 @@ msgstr "La question qui sépare les deux est la suivante : un programme correct 
 msgid "Em C, as duas situações usam o mesmo mecanismo frágil. A falha esperada é um código de retorno, que pode ser ignorado. O defeito é um comportamento indefinido, que pode passar despercebido. Grizzly dá a cada uma a sua ferramenta, e nenhuma das duas pode ser ignorada por distração."
 msgstr "En C, les deux situations utilisent le même mécanisme fragile. L'échec attendu est un code retour, qui peut être ignoré. Le défaut est un comportement indéfini, qui peut passer inaperçu. Grizzly donne à chacun son outil, et aucun ne peut être ignoré par distraction."
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "Traps"
 msgstr "Pièges"
 
@@ -5884,15 +5884,15 @@ msgstr "Pièges"
 msgid "Um **trap** interrompe o programa no ponto em que um defeito foi detectado. Você já viu vários:"
 msgstr "Un **trap** arrête le programme au point où un défaut a été détecté. Vous en avez vu plusieurs :"
 
-#: src/ch12-erros.md src/ch28-desenho.md
+#: src/ch12-erros.md src/ch28-desenho.md src/ap-c-erros.md
 msgid "Trap"
 msgstr "Trap"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "Quando acontece"
 msgstr "Quand ça arrive"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`overflow`"
 msgstr "`overflow`"
 
@@ -5900,15 +5900,15 @@ msgstr "`overflow`"
 msgid "Uma conta cujo resultado não cabe no tipo, fora de `wrap`, `sat` e `checked`"
 msgstr "Un compte dont le résultat ne correspond pas au type, en dehors de `wrap`, `sat` et `checked`"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`bounds`"
 msgstr "`bounds`"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "Uma posição fora de um array ou slice"
 msgstr "Une position en dehors d'un tableau ou slice"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`convert`"
 msgstr "`convert`"
 
@@ -5916,23 +5916,23 @@ msgstr "`convert`"
 msgid "Uma conversão `T(x)` cujo valor não cabe em `T`"
 msgstr "Une conversion `T(x)` dont la valeur ne rentre pas dans `T`"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`div`"
 msgstr "`div`"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "Uma divisão inteira por zero"
 msgstr "Une division entière par zéro"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`shift`"
 msgstr "`shift`"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "Um deslocamento de bits maior ou igual ao tamanho do tipo"
 msgstr "Un peu de décalage supérieur ou égal à la taille du caractère"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`panic`"
 msgstr "`panic`"
 
@@ -6112,7 +6112,7 @@ msgstr "Facultatif, erreur ou trap ?"
 msgid "Pode não haver valor, e não há o que explicar"
 msgstr "Il n'y a peut-être aucune valeur et il n'y a rien à expliquer"
 
-#: src/ch12-erros.md src/ch16-colecoes.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ap-a-palavras.md src/ap-b-operadores.md
 msgid "`T?`"
 msgstr "`T?`"
 
@@ -6124,7 +6124,7 @@ msgstr "Supprimer d'une file d'attente vide"
 msgid "Pode falhar, e o motivo importa"
 msgstr "Cela peut échouer, et la raison compte"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-a-palavras.md src/ap-b-operadores.md
 msgid "`T!E`"
 msgstr "`T!E`"
 
@@ -6754,7 +6754,7 @@ msgstr "Pour démarrer un package, utilisez `grizzly new`. Il crée un dossier a
 msgid "Item"
 msgstr "Article"
 
-#: src/ch14-modulos.md src/ch29-uart-driver.md src/ch34-comando.md
+#: src/ch14-modulos.md src/ch29-uart-driver.md src/ch34-comando.md src/ap-a-palavras.md
 msgid "Para que serve"
 msgstr "A quoi ça sert"
 
@@ -7262,7 +7262,7 @@ msgstr "`xs.len`"
 msgid "Quantos elementos há"
 msgstr "Combien y a-t-il d'éléments"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ap-a-palavras.md
 msgid "`usize`"
 msgstr "`usize`"
 
@@ -7394,7 +7394,7 @@ msgstr "Les deux types de texte ont des rôles différents, et le choix est touj
 msgid "`Text<N>`"
 msgstr "`Text<N>`"
 
-#: src/ch16-colecoes.md src/ch32-compilacao.md src/ch34-comando.md
+#: src/ch16-colecoes.md src/ch32-compilacao.md src/ch34-comando.md src/ap-a-palavras.md
 msgid "O que é"
 msgstr "Qu'est-ce que c'est"
 
@@ -7494,7 +7494,7 @@ msgstr "`m.has(k)`"
 msgid "Diz se a chave existe"
 msgstr "Indique si la clé existe"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ap-a-palavras.md
 msgid "`bool`"
 msgstr "`bool`"
 
@@ -9258,7 +9258,7 @@ msgstr "Méthode ou fonction"
 msgid "As duas chamadas não se misturam. Só um método é chamado com ponto, e um método só é chamado com ponto. Por isso, quem lê `now.advance(25)` sabe onde está a função: na declaração de `Time`."
 msgstr "Les deux appels ne se mélangent pas. Une seule méthode est appelée avec un point, et une méthode n'est appelée qu'avec un point. Par conséquent, celui qui lit `now.advance(25)` sait où se trouve la fonction : dans la déclaration de `Time`."
 
-#: src/ch08-structs.md
+#: src/ch08-structs.md src/ap-a-palavras.md
 msgid "`Self`"
 msgstr "`Self`"
 
@@ -10000,7 +10000,7 @@ msgstr "Dans l'appel, l'argument est le nom d'une fonction avec ce format, sans 
 msgid "A mesma `count` serve para qualquer pergunta que se faça a um byte. Só muda a função entregue."
 msgstr "Le même `count` s'applique à toute question posée à un octet. Seule la fonction a apporté des modifications."
 
-#: src/ch21-hex-dump.md
+#: src/ch21-hex-dump.md src/ap-b-operadores.md
 msgid "Uma closure"
 msgstr "Un closure"
 
@@ -10100,7 +10100,7 @@ msgstr "Fonctions comme valeurs"
 msgid "O nome de uma função, escrito sem os parênteses, é um valor. O tipo desse valor é escrito com `fn`, os tipos dos parâmetros entre parênteses e, depois, o tipo do resultado:"
 msgstr "Le nom d'une fonction, écrit sans parenthèses, est une valeur. Le type de cette valeur s'écrit avec `fn`, les types des paramètres entre parenthèses puis le type du résultat :"
 
-#: src/ch22-closures-iteradores.md
+#: src/ch22-closures-iteradores.md src/ap-a-palavras.md
 msgid "Tipo"
 msgstr "Taper"
 
@@ -10572,7 +10572,7 @@ msgstr "Jusqu'à présent, chaque structure de données du livre était une lign
 msgid "Tarefas que dependem de tarefas"
 msgstr "Tâches qui dépendent des tâches"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`handle`"
 msgstr "`handle`"
 
@@ -10836,7 +10836,7 @@ msgstr "Pools, handles et fonctionnalités"
 msgid "Alguns tipos dos capítulos seguintes não têm valor zerado, como as funções guardadas em campos e os handles. Um campo de um tipo assim precisa sempre ser dado, e o compilador recusa as chaves vazias."
 msgstr "Certains types dans les chapitres suivants n'ont pas de valeur nulle, comme les fonctions stockées dans les champs et handles. Un champ d'un tel type doit toujours être renseigné, et le compilateur refuse les clés vides."
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`empty`"
 msgstr "`empty`"
 
@@ -11000,7 +11000,7 @@ msgstr "Handles"
 msgid "Parte"
 msgstr "Partie"
 
-#: src/ch24-pools.md
+#: src/ch24-pools.md src/ap-a-palavras.md
 msgid "O que guarda"
 msgstr "Ce que tu gardes"
 
@@ -11192,7 +11192,7 @@ msgstr "Arène"
 msgid "Valores que se indicam, ou que entram e saem enquanto outros os citam"
 msgstr "Des valeurs qui sont indiquées, ou qui vont et viennent pendant que d'autres les citent"
 
-#: src/ch24-pools.md src/ch26-concorrencia.md
+#: src/ch24-pools.md src/ch26-concorrencia.md src/ap-a-palavras.md
 msgid "`pool`"
 msgstr "`pool`"
 
@@ -11704,7 +11704,7 @@ msgstr "Le chapitre 26 explique le modèle dans son intégralité : ce qui peut
 msgid "Tarefas, canais e dados divididos"
 msgstr "Diviser les tâches, les canaux et les données"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`stack`"
 msgstr "`stack`"
 
@@ -11712,7 +11712,7 @@ msgstr "`stack`"
 msgid "Uma tarefa que precisou de mais pilha do que tem, como você verá no Capítulo 26"
 msgstr "Une tâche qui nécessitait plus de batterie qu'elle n'en a, comme vous le verrez au chapitre 26"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`deadlock`"
 msgstr "`deadlock`"
 
@@ -11932,7 +11932,7 @@ msgstr "Une chaîne n’est fermée par personne. Il se termine lorsque la derni
 msgid "A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo."
 msgstr "La capacité fixe est un choix. Un canal illimité masque le problème du producteur plus rapidement que celui du consommateur jusqu'à épuisement de la mémoire. Avec des limites, le producteur attend, et le programme trouve son rythme."
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ap-a-palavras.md
 msgid "`select`"
 msgstr "`select`"
 
@@ -12168,7 +12168,7 @@ msgstr "Mondial"
 msgid "Por que é segura"
 msgstr "Pourquoi est-ce sûr"
 
-#: src/ch26-concorrencia.md src/ch32-compilacao.md
+#: src/ch26-concorrencia.md src/ch32-compilacao.md src/ap-a-palavras.md
 msgid "`const`"
 msgstr "`const`"
 
@@ -12952,7 +12952,7 @@ msgstr "L'outil"
 msgid "A ausência é normal: procurar e não achar"
 msgstr "L'absence est normale : chercher et ne pas trouver"
 
-#: src/ch28-desenho.md
+#: src/ch28-desenho.md src/ap-b-operadores.md
 msgid "Opcional"
 msgstr "Facultatif"
 
@@ -13628,7 +13628,7 @@ msgstr "Au chapitre 29, vous avez écrit un pilote avec trois mots `unsafe`, une
 msgid "Quase nada aqui é palavra da linguagem. Os registradores, os ponteiros e as interrupções são tipos e funções da biblioteca padrão. A linguagem contribui com duas coisas: a palavra `unsafe` e os atributos."
 msgstr "Presque rien ici n'est un mot dans le langage. Les registres, les pointeurs et les interruptions sont des types et des fonctions de bibliothèque standard. Le langage apporte deux choses : le mot `unsafe` et les attributs."
 
-#: src/ch30-baixo-nivel.md src/ch32-compilacao.md src/ch34-comando.md
+#: src/ch30-baixo-nivel.md src/ch32-compilacao.md src/ch34-comando.md src/ap-a-palavras.md
 msgid "`unsafe`"
 msgstr "`unsafe`"
 
@@ -13808,7 +13808,7 @@ msgstr "Même si une structure n'est utilisée que par le programme, son format 
 msgid "Por padrão, uma struct tem o formato que o C daria à mesma declaração: os campos na ordem escrita, cada um alinhado ao seu tamanho, com espaços vazios entre eles quando preciso. É o que permite passar structs entre as duas linguagens."
 msgstr "Par défaut, une structure a le format que C donnerait à la même déclaration : les champs dans l'ordre écrit, chacun aligné à sa taille, avec des espaces vides entre eux si nécessaire. C'est ce qui permet de passer des structures entre les deux langages."
 
-#: src/ch30-baixo-nivel.md
+#: src/ch30-baixo-nivel.md src/ap-d-atributos.md
 msgid "Atributo"
 msgstr "Attribut"
 
@@ -13816,7 +13816,7 @@ msgstr "Attribut"
 msgid "`@packed` na struct"
 msgstr "`@packed` dans la structure"
 
-#: src/ch30-baixo-nivel.md
+#: src/ch30-baixo-nivel.md src/ap-d-atributos.md
 msgid "Tira os espaços entre os campos"
 msgstr "Supprimer les espaces entre les champs"
 
@@ -13824,7 +13824,7 @@ msgstr "Supprimer les espaces entre les champs"
 msgid "`@align(n)` na struct ou num campo"
 msgstr "`@align(n)` dans une structure ou un champ"
 
-#: src/ch30-baixo-nivel.md
+#: src/ch30-baixo-nivel.md src/ap-d-atributos.md
 msgid "Exige um alinhamento maior"
 msgstr "Nécessite un plus grand alignement"
 
@@ -13964,7 +13964,7 @@ msgstr "`c.int`, `c.long`, `usize`"
 msgid "`Ptr<T>?`"
 msgstr "`Ptr<T>?`"
 
-#: src/ch30-baixo-nivel.md
+#: src/ch30-baixo-nivel.md src/ap-a-palavras.md
 msgid "`struct`"
 msgstr "`struct`"
 
@@ -13972,7 +13972,7 @@ msgstr "`struct`"
 msgid "Uma struct com os mesmos campos"
 msgstr "Une structure avec les mêmes champs"
 
-#: src/ch30-baixo-nivel.md
+#: src/ch30-baixo-nivel.md src/ap-a-palavras.md
 msgid "`enum`"
 msgstr "`enum`"
 
@@ -13980,7 +13980,7 @@ msgstr "`enum`"
 msgid "Constantes do tipo `c.int`"
 msgstr "Constantes de type `c.int`"
 
-#: src/ch30-baixo-nivel.md
+#: src/ch30-baixo-nivel.md src/ap-a-palavras.md
 msgid "Uma função"
 msgstr "Une fonction"
 
@@ -14048,7 +14048,7 @@ msgstr "`Critical<T>` protège les données partagées avec un gestionnaire."
 msgid "O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação."
 msgstr "Le chapitre 31 revient à la pratique : le même programme qui s'exécute sur l'ordinateur et le microcontrôleur, avec les parties qui changent de l'une à l'autre choisies dans la compilation."
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ap-c-erros.md
 msgid "`poisoned`"
 msgstr "`poisoned`"
 
@@ -14860,7 +14860,7 @@ msgstr "La cible"
 msgid "O módulo `std.target` descreve para onde o programa está sendo compilado:"
 msgstr "Le module `std.target` décrit où le programme est compilé pour :"
 
-#: src/ch32-compilacao.md
+#: src/ch32-compilacao.md src/ap-a-palavras.md
 msgid "Constante"
 msgstr "Constante"
 
@@ -15288,11 +15288,11 @@ msgstr "`T.variants`"
 msgid "As variantes, cada uma com `name`"
 msgstr "Les variantes, chacune avec `name`"
 
-#: src/ch32-compilacao.md
+#: src/ch32-compilacao.md src/ap-a-palavras.md
 msgid "`T.size`, `T.align`"
 msgstr "`T.size`, `T.align`"
 
-#: src/ch32-compilacao.md
+#: src/ch32-compilacao.md src/ap-a-palavras.md
 msgid "O tamanho e o alinhamento, em bytes"
 msgstr "La taille et l'alignement, en octets"
 
@@ -15384,7 +15384,7 @@ msgstr "Avant de publier, regardez la bibliothèque telle qu'un utilisateur la v
 msgid "Essa lista é a sua promessa. Cada item dela pode estar em uso no programa de alguém, e mudá-lo passa a ter custo. É a hora de aplicar a orientação do Capítulo 28: tudo o que não precisa ser público deixa de ser. Os campos da fila já são privados, e por isso você continua livre para trocar o array por outra coisa."
 msgstr "Cette liste est votre promesse. Chaque élément qu'il contient peut être utilisé dans le programme de quelqu'un, et sa modification vous coûtera cher. Il est temps d'appliquer les conseils du chapitre 28 : tout ce qui n'a pas besoin d'être public cesse de l'être. Les champs de la file d'attente sont déjà privés, vous êtes donc toujours libre de remplacer le tableau par autre chose."
 
-#: src/ch33-biblioteca.md
+#: src/ch33-biblioteca.md src/ap-b-operadores.md
 msgid "Documentação"
 msgstr "Documentation"
 
@@ -15720,7 +15720,7 @@ msgstr "Sur quoi agit la commande"
 msgid "Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:"
 msgstr "Presque toutes les sous-commandes acceptent une cible de tâche, qui peut prendre trois formes :"
 
-#: src/ch34-comando.md
+#: src/ch34-comando.md src/ap-a-palavras.md
 msgid "Forma"
 msgstr "Forme"
 
@@ -15760,7 +15760,7 @@ msgstr "Les sous-commandes"
 msgid "Subcomando"
 msgstr "Sous-commande"
 
-#: src/ch34-comando.md
+#: src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md
 msgid "Capítulo"
 msgstr "Chapitre"
 
@@ -15772,7 +15772,7 @@ msgstr "`new`"
 msgid "Cria um pacote"
 msgstr "Créer un forfait"
 
-#: src/ch34-comando.md
+#: src/ch34-comando.md src/ap-a-palavras.md src/ap-c-erros.md
 msgid "14"
 msgstr "14"
 
@@ -15796,7 +15796,7 @@ msgstr "`run`"
 msgid "Compila e roda"
 msgstr "Compiler et exécuter"
 
-#: src/ch34-comando.md
+#: src/ch34-comando.md src/ap-a-palavras.md
 msgid "`test`"
 msgstr "`test`"
 
@@ -15824,7 +15824,7 @@ msgstr "`doc`"
 msgid "Gera a documentação"
 msgstr "Générer de la documentation"
 
-#: src/ch34-comando.md
+#: src/ch34-comando.md src/ap-b-operadores.md src/ap-d-atributos.md
 msgid "33"
 msgstr "33"
 
@@ -16353,3 +16353,1559 @@ msgstr "`grizzly help` explique toutes les sous-commandes et tous les codes d'er
 #: src/ch34-comando.md
 msgid "O Capítulo 35 encerra o livro, com um mapa do caminho percorrido e sugestões de por onde seguir."
 msgstr "Le chapitre 35 clôt le livre, avec une carte du chemin emprunté et des suggestions sur les endroits à suivre."
+
+#: src/SUMMARY.md src/ch35-encerramento.md
+msgid "Por onde seguir"
+msgstr "Où suivre"
+
+#: src/SUMMARY.md
+msgid "Apêndice A: palavras e tipos Apêndice B: operadores e símbolos Apêndice C: erros e traps Apêndice D: atributos"
+msgstr "Annexe A : mots et types Annexe B : opérateurs et symboles Annexe C : erreurs et pièges Annexe D : attributs"
+
+#: src/ch35-encerramento.md
+msgid "Você chegou ao fim. O primeiro programa deste livro escrevia uma linha na tela. Os últimos dividiam trabalho entre tarefas, falavam com os registradores de um microcontrolador e eram publicados para outras pessoas usarem. Este capítulo olha para trás, para o caminho percorrido, e para a frente."
+msgstr "Vous avez atteint la fin. Le premier programme de ce livre a écrit une ligne sur l'écran. Ces derniers répartissaient le travail entre les tâches, parlaient avec les registres d'un microcontrôleur et étaient publiés pour que d'autres personnes puissent les utiliser. Ce chapitre revient sur le chemin parcouru et sur l’avenir."
+
+#: src/ch35-encerramento.md
+msgid "O caminho"
+msgstr "Le chemin"
+
+#: src/ch35-encerramento.md
+msgid "Capítulos"
+msgstr "Chapitres"
+
+#: src/ch35-encerramento.md
+msgid "O que você aprendeu"
+msgstr "Qu'as-tu appris"
+
+#: src/ch35-encerramento.md
+msgid "A garantia que veio junto"
+msgstr "La garantie fournie avec"
+
+#: src/ch35-encerramento.md
+msgid "1 a 4"
+msgstr "1 à 4"
+
+#: src/ch35-encerramento.md
+msgid "Variáveis, tipos, contas, funções e laços"
+msgstr "Variables, types, comptes, fonctions et boucles"
+
+#: src/ch35-encerramento.md
+msgid "Nenhuma variável sem valor, nenhuma conta que estoura em silêncio"
+msgstr "Pas de variables sans valeur, pas de comptes qui débordent silencieusement"
+
+#: src/ch35-encerramento.md
+msgid "5 a 8"
+msgstr "5 à 8"
+
+#: src/ch35-encerramento.md
+msgid "Referências, o dono único, structs e métodos"
+msgstr "Références, propriétaire unique, structures et méthodes"
+
+#: src/ch35-encerramento.md
+msgid "Nenhuma referência para algo que deixou de existir"
+msgstr "Aucune référence à quelque chose qui a cessé d'exister"
+
+#: src/ch35-encerramento.md
+msgid "9 a 12"
+msgstr "9 à 12"
+
+#: src/ch35-encerramento.md
+msgid "Enums, `switch`, opcionais e erros"
+msgstr "Énumérations, `switch`, options et erreurs"
+
+#: src/ch35-encerramento.md
+msgid "Nenhum caso esquecido, nenhum erro ignorado"
+msgstr "Aucun cas oublié, aucune erreur ignorée"
+
+#: src/ch35-encerramento.md
+msgid "13 a 16"
+msgstr "13 à 16"
+
+#: src/ch35-encerramento.md
+msgid "Módulos, pacotes, coleções e alocadores"
+msgstr "Modules, packages, collections et allocateurs"
+
+#: src/ch35-encerramento.md
+msgid "Fronteiras claras, memória com tamanho conhecido"
+msgstr "Bordures claires, mémoire de taille connue"
+
+#: src/ch35-encerramento.md
+msgid "17 a 20"
+msgstr "17 à 20"
+
+#: src/ch35-encerramento.md
+msgid "Moldes, interfaces e testes"
+msgstr "Moules, interfaces et tests"
+
+#: src/ch35-encerramento.md
+msgid "Código genérico conferido antes de ser usado"
+msgstr "Code générique vérifié avant utilisation"
+
+#: src/ch35-encerramento.md
+msgid "21 a 24"
+msgstr "21 au 24"
+
+#: src/ch35-encerramento.md
+msgid "Closures, iteradores, pools e recursos"
+msgstr "Closures, itérateurs, pools et ressources"
+
+#: src/ch35-encerramento.md
+msgid "Nenhum handle velho usado por engano, nenhum recurso esquecido"
+msgstr "Aucun ancien handle utilisé par erreur, aucune fonctionnalité oubliée"
+
+#: src/ch35-encerramento.md
+msgid "25 a 28"
+msgstr "25 au 28"
+
+#: src/ch35-encerramento.md
+msgid "Tarefas, canais, travas e desenho"
+msgstr "Tâches, canaux, verrous et dessin"
+
+#: src/ch35-encerramento.md
+msgid "Nenhuma disputa por dados, ordem de travas conferida"
+msgstr "Pas de litige sur les données, ordre de verrouillage vérifié"
+
+#: src/ch35-encerramento.md
+msgid "29 a 32"
+msgstr "29 au 32"
+
+#: src/ch35-encerramento.md
+msgid "Hardware, C, vários alvos e a compilação"
+msgstr "Le matériel, le C, les cibles multiples et la compilation"
+
+#: src/ch35-encerramento.md
+msgid "O perigo fica marcado, contado e em poucos lugares"
+msgstr "Le danger est marqué, compté et à quelques endroits"
+
+#: src/ch35-encerramento.md
+msgid "33 e 34"
+msgstr "33 et 34"
+
+#: src/ch35-encerramento.md
+msgid "Bibliotecas e o comando `grizzly`"
+msgstr "Bibliothèques et commande `grizzly`"
+
+#: src/ch35-encerramento.md
+msgid "Promessas entre versões conferidas pelo comando"
+msgstr "Promesses entre versions vérifiées par la commande"
+
+#: src/ch35-encerramento.md
+msgid "A ideia por trás de tudo"
+msgstr "L'idée derrière tout ça"
+
+#: src/ch35-encerramento.md
+msgid "Se uma frase resume a linguagem, é esta: **o código não quebra**. Cada regra que pareceu rígida no caminho existe para trocar um defeito que apareceria com o programa em uso por uma mensagem que aparece enquanto você escreve."
+msgstr "Si une phrase résume le langage, c'est celle-ci : **le code ne casse pas**. Chaque règle qui semblait rigide au fil du temps existe pour échanger un défaut qui apparaîtrait avec le programme utilisé contre un message qui apparaît au fur et à mesure que vous écrivez."
+
+#: src/ch35-encerramento.md
+msgid "Três escolhas sustentam isso, e vale levá-las para os seus programas."
+msgstr "Trois choix soutiennent cela, et cela vaut la peine de les intégrer à vos programmes."
+
+#: src/ch35-encerramento.md
+msgid "**O que pode ser conferido na compilação, é.** Tipos, donos, referências, casos de um `switch`, ordem de travas, pilha das tarefas, interface de uma biblioteca."
+msgstr "**Ce qui peut être vérifié dans la compilation est.** Types, propriétaires, références, cas d'un `switch`, ordre de verrouillage, pile de tâches, interface d'une bibliothèque."
+
+#: src/ch35-encerramento.md
+msgid "**O que não pode, é conferido ao rodar, sempre.** Um trap para o programa no ponto do defeito, em todos os modos de compilação. Não existe uma versão do programa sem as conferências."
+msgstr "**Ce qui ne peut pas être vérifié lors de l'exécution, toujours.** Un trap pour le programme au point de défaut, dans tous les modes de compilation. Il n'existe pas de version du programme sans les conférences."
+
+#: src/ch35-encerramento.md
+msgid "**O que nem assim pode ser conferido, é marcado.** `unsafe` é uma palavra que se procura, se conta e se revisa."
+msgstr "**Ce qui ne peut même pas être vérifié est marqué.** `unsafe` est un mot qui est recherché, compté et révisé."
+
+#: src/ch35-encerramento.md
+msgid "E uma quarta, sobre o tamanho da linguagem: o que uma biblioteca pode fazer não vira palavra da linguagem. Canais, travas, listas, registradores e ponteiros são tipos da biblioteca padrão, escritos com as mesmas regras que valem para o seu código."
+msgstr "Et une quatrième, concernant la taille du langage : ce qu’une bibliothèque peut faire ne devient pas un mot dans le langage. Les canaux, les verrous, les listes, les registres et les pointeurs sont des types de bibliothèques standard, écrits avec les mêmes règles qui s'appliquent à votre code."
+
+#: src/ch35-encerramento.md
+msgid "O que praticar"
+msgstr "Que pratiquer"
+
+#: src/ch35-encerramento.md
+msgid "Um livro ensina a ler. Escrever se aprende escrevendo. Algumas sugestões, em ordem de tamanho:"
+msgstr "Un livre vous apprend à lire. L'écriture s'apprend en écrivant. Quelques suggestions, par ordre de taille :"
+
+#: src/ch35-encerramento.md
+msgid "**Refaça um programa seu.** Pegue algo pequeno que você já escreveu em C ou em Rust, e escreva de novo. É o jeito mais rápido de sentir as diferenças."
+msgstr "**Refaites votre programme.** Prenez quelque chose de petit que vous avez déjà écrit en C ou Rust et écrivez-le à nouveau. C'est le moyen le plus rapide de ressentir les différences."
+
+#: src/ch35-encerramento.md
+msgid "**Uma ferramenta de linha de comando.** Um contador de linhas por tipo de arquivo, um conversor de formatos, um buscador de texto. Usa arquivos, erros, coleções e testes."
+msgstr "**Un outil en ligne de commande.** Un compteur de lignes par type de fichier, un convertisseur de format, une recherche de texte. Utilise des fichiers, des erreurs, des collections et des tests."
+
+#: src/ch35-encerramento.md
+msgid "**Uma biblioteca pequena e bem acabada.** Um analisador de um formato simples, com documentação, exemplos que rodam e uma versão publicada."
+msgstr "**Une petite bibliothèque bien finie.** Un analyseur de format simple, avec de la documentation, des exemples d'exécution et une version publiée."
+
+#: src/ch35-encerramento.md
+msgid "**Um serviço com tarefas.** Um servidor que responde a vários clientes, com um grupo de tarefas, canais e um limite de tempo para cada pedido."
+msgstr "**Un service avec des tâches.** Un serveur qui répond à plusieurs clients, avec un groupe de tâches, des canaux et une limite de temps pour chaque demande."
+
+#: src/ch35-encerramento.md
+msgid "**Um programa para uma placa.** Um sensor lido por uma interrupção, com os dados enviados pela porta serial. Teste a lógica no computador, como no Capítulo 31."
+msgstr "**Un programme pour une carte.** Un capteur lu par une interruption, avec des données envoyées via le port série. Testez la logique sur l'ordinateur, comme au chapitre 31."
+
+#: src/ch35-encerramento.md
+msgid "**Um pedaço de um projeto C que já existe.** Troque um módulo por Grizzly, com `@export`, e mantenha o resto. É o caminho real de adoção."
+msgstr "**Un morceau d'un projet C qui existe déjà.** Remplacez un module par Grizzly, par `@export`, et conservez le reste. C'est le véritable chemin vers l'adoption."
+
+#: src/ch35-encerramento.md
+msgid "Quando o compilador disser não"
+msgstr "Quand le compilateur dit non"
+
+#: src/ch35-encerramento.md
+msgid "Vai acontecer muitas vezes, principalmente no começo. Algumas atitudes ajudam."
+msgstr "Cela arrivera plusieurs fois, surtout au début. Certaines attitudes aident."
+
+#: src/ch35-encerramento.md
+msgid "**Leia a mensagem até o fim.** As linhas `note` e `help` costumam dizer o conserto. `grizzly help` com o código do erro traz uma explicação mais longa."
+msgstr "**Lisez le message jusqu'à la fin.** Les lignes `note` et `help` indiquent généralement le correctif. `grizzly help` avec le code d'erreur a une explication plus longue."
+
+#: src/ch35-encerramento.md
+msgid "**Desconfie do desenho antes de desconfiar da regra.** Uma briga longa com as regras de referência costuma indicar dados com dois donos. O Capítulo 28 tem as saídas habituais: um dono, um handle, um canal."
+msgstr "**Méfiez-vous de la conception avant de vous méfier de la règle.** Une longue lutte avec les règles de référence indique généralement des données ayant deux propriétaires. Le chapitre 28 a les sorties habituelles : un propriétaire, un handle, un canal."
+
+#: src/ch35-encerramento.md
+msgid "**Não fuja para o `unsafe`.** Ele não desliga as regras, e quase nunca é o conserto para um erro de referência."
+msgstr "**Ne vous enfuyez pas vers `unsafe`.** Cela ne désactive pas les règles et ce n'est presque jamais la solution à une erreur de référence."
+
+#: src/ch35-encerramento.md
+msgid "Os apêndices"
+msgstr "Les annexes"
+
+#: src/ch35-encerramento.md
+msgid "Os apêndices a seguir são para consulta rápida:"
+msgstr "Les annexes suivantes sont destinées à une référence rapide :"
+
+#: src/ch35-encerramento.md
+msgid "**A:** as palavras da linguagem e os tipos básicos."
+msgstr "**A :** les mots du langage et les types de base."
+
+#: src/ch35-encerramento.md
+msgid "**B:** os operadores e os símbolos."
+msgstr "**B :** opérateurs et symboles."
+
+#: src/ch35-encerramento.md
+msgid "**C:** os códigos de erro e os traps."
+msgstr "**C:** codes d'erreur et pièges."
+
+#: src/ch35-encerramento.md
+msgid "**D:** os atributos."
+msgstr "**D :** les attributs."
+
+#: src/ch35-encerramento.md
+msgid "Bons programas."
+msgstr "Bons programmes."
+
+#: src/ap-a-palavras.md
+msgid "Apêndice A: palavras e tipos"
+msgstr "Annexe A : mots et types"
+
+#: src/ap-a-palavras.md
+msgid "Palavras da linguagem"
+msgstr "Mots de langue"
+
+#: src/ap-a-palavras.md
+msgid "Estas palavras têm significado próprio, e não podem ser usadas como nome de variável, função ou tipo."
+msgstr "Ces mots ont leur propre signification et ne peuvent pas être utilisés comme nom de variable, de fonction ou de type."
+
+#: src/ap-a-palavras.md
+msgid "Declarações"
+msgstr "Déclarations"
+
+#: src/ap-a-palavras.md
+msgid "Palavra"
+msgstr "Mot"
+
+#: src/ap-a-palavras.md
+msgid "`import`, `as`"
+msgstr "`import`, `as`"
+
+#: src/ap-a-palavras.md
+msgid "Trazer um módulo, com outro nome se preciso"
+msgstr "Apporter un module, avec un autre nom si nécessaire"
+
+#: src/ap-a-palavras.md
+msgid "`pub`"
+msgstr "`pub`"
+
+#: src/ap-a-palavras.md
+msgid "Tornar um item visível fora do módulo"
+msgstr "Rendre un élément visible en dehors du module"
+
+#: src/ap-a-palavras.md
+msgid "Declarar uma constante, ou uma referência só de leitura"
+msgstr "Déclarez une constante ou une référence en lecture seule"
+
+#: src/ap-a-palavras.md
+msgid "4 e 6"
+msgstr "4 et 6"
+
+#: src/ap-a-palavras.md
+msgid "Declarar um tipo com campos"
+msgstr "Déclarer un type avec des champs"
+
+#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+msgid "8"
+msgstr "8"
+
+#: src/ap-a-palavras.md
+msgid "Declarar um tipo com variantes"
+msgstr "Déclarer un type avec des variantes"
+
+#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+msgid "10"
+msgstr "10"
+
+#: src/ap-a-palavras.md
+msgid "`interface`"
+msgstr "`interface`"
+
+#: src/ap-a-palavras.md
+msgid "Declarar o que um tipo precisa oferecer"
+msgstr "Déclarer ce qu'un type doit offrir"
+
+#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+msgid "18"
+msgstr "18"
+
+#: src/ap-a-palavras.md
+msgid "Declarar um pool"
+msgstr "Déclarer un pool"
+
+#: src/ap-a-palavras.md src/ap-c-erros.md
+msgid "24"
+msgstr "24"
+
+#: src/ap-a-palavras.md
+msgid "Declarar um teste"
+msgstr "Déclarer un test"
+
+#: src/ap-a-palavras.md
+msgid "20"
+msgstr "20"
+
+#: src/ap-a-palavras.md
+msgid "`fn`"
+msgstr "`fn`"
+
+#: src/ap-a-palavras.md
+msgid "Escrever o tipo de uma função"
+msgstr "Écrire le type d'une fonction"
+
+#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+msgid "22"
+msgstr "22"
+
+#: src/ap-a-palavras.md
+msgid "`ref`"
+msgstr "`ref`"
+
+#: src/ap-a-palavras.md
+msgid "Declarar uma referência, ou uma `ref struct`"
+msgstr "Déclarez une référence, ou un `ref struct`"
+
+#: src/ap-a-palavras.md
+msgid "6 e 14"
+msgstr "6 et 14"
+
+#: src/ap-a-palavras.md
+msgid "`dyn`"
+msgstr "`dyn`"
+
+#: src/ap-a-palavras.md
+msgid "Usar uma interface sem molde"
+msgstr "Utilisez une interface sans modèle"
+
+#: src/ap-a-palavras.md
+msgid "`linear`"
+msgstr "`linear`"
+
+#: src/ap-a-palavras.md
+msgid "Declarar uma struct que precisa ser consumida"
+msgstr "Déclarez une structure qui doit être consommée"
+
+#: src/ap-a-palavras.md
+msgid "`where`"
+msgstr "`where`"
+
+#: src/ap-a-palavras.md
+msgid "Exigir algo dos parâmetros de um molde"
+msgstr "Exigez quelque chose des paramètres d'un moule"
+
+#: src/ap-a-palavras.md
+msgid "`from`"
+msgstr "`from`"
+
+#: src/ap-a-palavras.md
+msgid "Dizer de onde vem uma referência devolvida"
+msgstr "Dites d'où vient une référence renvoyée"
+
+#: src/ap-a-palavras.md
+msgid "Marcar uma operação que o compilador não confere"
+msgstr "Marquer une opération que le compilateur ne vérifie pas"
+
+#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md
+msgid "30"
+msgstr "30"
+
+#: src/ap-a-palavras.md
+msgid "Controle"
+msgstr "Contrôle"
+
+#: src/ap-a-palavras.md
+msgid "`if`, `else`"
+msgstr "`if`, `else`"
+
+#: src/ap-a-palavras.md
+msgid "Decidir"
+msgstr "Décider"
+
+#: src/ap-a-palavras.md
+msgid "Repetir enquanto uma condição vale"
+msgstr "Répéter pendant qu'une condition est remplie"
+
+#: src/ap-a-palavras.md
+msgid "`for`, `in`, `by`"
+msgstr "`for`, `in`, `by`"
+
+#: src/ap-a-palavras.md
+msgid "Percorrer uma faixa ou uma coleção"
+msgstr "Parcourir un morceau ou une collection"
+
+#: src/ap-a-palavras.md
+msgid "`break`, `continue`"
+msgstr "`break`, `continue`"
+
+#: src/ap-a-palavras.md
+msgid "Sair de um laço, ou pular para a próxima volta"
+msgstr "Sortir d'une boucle ou passer à la boucle suivante"
+
+#: src/ap-a-palavras.md
+msgid "`return`"
+msgstr "`return`"
+
+#: src/ap-a-palavras.md
+msgid "Devolver um valor"
+msgstr "Renvoie une valeur"
+
+#: src/ap-a-palavras.md
+msgid "`switch`, `case`, `default`"
+msgstr "`switch`, `case`, `default`"
+
+#: src/ap-a-palavras.md
+msgid "Escolher entre casos"
+msgstr "Choisissez entre les cas"
+
+#: src/ap-a-palavras.md
+msgid "Esperar por várias coisas ao mesmo tempo"
+msgstr "Attendre plusieurs choses en même temps"
+
+#: src/ap-a-palavras.md src/ap-c-erros.md src/ap-d-atributos.md
+msgid "26"
+msgstr "26"
+
+#: src/ap-a-palavras.md
+msgid "`try`"
+msgstr "`try`"
+
+#: src/ap-a-palavras.md
+msgid "Repassar um erro a quem chamou"
+msgstr "Transférer une erreur à l'appelant"
+
+#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+msgid "12"
+msgstr "12"
+
+#: src/ap-a-palavras.md
+msgid "`defer`"
+msgstr "`defer`"
+
+#: src/ap-a-palavras.md
+msgid "Deixar algo para o fim do bloco"
+msgstr "Laissez quelque chose pour la fin du bloc"
+
+#: src/ap-a-palavras.md
+msgid "Valores e padrões"
+msgstr "Valeurs et normes"
+
+#: src/ap-a-palavras.md
+msgid "`true`, `false`"
+msgstr "`true`, `false`"
+
+#: src/ap-a-palavras.md
+msgid "Os dois valores de `bool`"
+msgstr "Les deux valeurs de `bool`"
+
+#: src/ap-a-palavras.md
+msgid "`none`, `some`"
+msgstr "`none`, `some`"
+
+#: src/ap-a-palavras.md
+msgid "Um opcional vazio, ou com valor"
+msgstr "Un facultatif vide, ou avec une valeur"
+
+#: src/ap-a-palavras.md
+msgid "`ok`, `err`"
+msgstr "`ok`, `err`"
+
+#: src/ap-a-palavras.md
+msgid "Um resultado que deu certo, ou um erro"
+msgstr "Un résultat qui a fonctionné, ou une erreur"
+
+#: src/ap-a-palavras.md
+msgid "`is`"
+msgstr "`is`"
+
+#: src/ap-a-palavras.md
+msgid "Perguntar por um padrão, ou por uma interface"
+msgstr "Demandez un patron, ou une interface"
+
+#: src/ap-a-palavras.md
+msgid "10 e 32"
+msgstr "10 et 32"
+
+#: src/ap-a-palavras.md
+msgid "O tipo dentro do qual se está"
+msgstr "Le type dans lequel tu es"
+
+#: src/ap-a-palavras.md
+msgid "`void`"
+msgstr "`void`"
+
+#: src/ap-a-palavras.md
+msgid "A ausência de valor"
+msgstr "L'absence de valeur"
+
+#: src/ap-a-palavras.md
+msgid "Funções que fazem parte da linguagem"
+msgstr "Fonctions qui font partie du langage"
+
+#: src/ap-a-palavras.md
+msgid "`assert(condição)`"
+msgstr "`assert(condição)`"
+
+#: src/ap-a-palavras.md
+msgid "Afirmar algo, num teste ou na compilação"
+msgstr "Affirmer quelque chose, dans un test ou une compilation"
+
+#: src/ap-a-palavras.md
+msgid "20 e 32"
+msgstr "20 et 32"
+
+#: src/ap-a-palavras.md
+msgid "`panic(texto)`"
+msgstr "`panic(texto)`"
+
+#: src/ap-a-palavras.md
+msgid "Parar o programa com um trap"
+msgstr "Arrêtez le programme avec un trap"
+
+#: src/ap-a-palavras.md
+msgid "`wrap(conta)`"
+msgstr "`wrap(conta)`"
+
+#: src/ap-a-palavras.md
+msgid "Fazer uma conta que dá a volta"
+msgstr "Créez un compte qui fait le tour"
+
+#: src/ap-a-palavras.md
+msgid "`sat(conta)`"
+msgstr "`sat(conta)`"
+
+#: src/ap-a-palavras.md
+msgid "Fazer uma conta que para no limite"
+msgstr "Créer un compte qui s'arrête à la limite"
+
+#: src/ap-a-palavras.md
+msgid "`checked(conta)`"
+msgstr "`checked(conta)`"
+
+#: src/ap-a-palavras.md
+msgid "Fazer uma conta que devolve um opcional"
+msgstr "Créez un compte qui renvoie un facultatif"
+
+#: src/ap-a-palavras.md src/ap-c-erros.md
+msgid "11"
+msgstr "11"
+
+#: src/ap-a-palavras.md
+msgid "Tipos básicos"
+msgstr "Types de base"
+
+#: src/ap-a-palavras.md
+msgid "`true` ou `false`"
+msgstr "`true` ou `false`"
+
+#: src/ap-a-palavras.md
+msgid "`i8`, `i16`, `i32`, `i64`"
+msgstr "`i8`, `i16`, `i32`, `i64`"
+
+#: src/ap-a-palavras.md
+msgid "Inteiros com sinal"
+msgstr "Entiers signés"
+
+#: src/ap-a-palavras.md
+msgid "`u8`, `u16`, `u32`, `u64`"
+msgstr "`u8`, `u16`, `u32`, `u64`"
+
+#: src/ap-a-palavras.md
+msgid "Inteiros sem sinal"
+msgstr "Entiers non signés"
+
+#: src/ap-a-palavras.md
+msgid "Um tamanho ou uma posição"
+msgstr "Une taille ou une position"
+
+#: src/ap-a-palavras.md
+msgid "`f32`, `f64`"
+msgstr "`f32`, `f64`"
+
+#: src/ap-a-palavras.md
+msgid "Números com parte fracionária"
+msgstr "Nombres avec partie fractionnaire"
+
+#: src/ap-a-palavras.md
+msgid "Um texto, visto por referência"
+msgstr "Un texte, consulté par référence"
+
+#: src/ap-a-palavras.md
+msgid "Formas de tipo"
+msgstr "Formes de saisie"
+
+#: src/ap-a-palavras.md
+msgid "`T[N]`"
+msgstr "`T[N]`"
+
+#: src/ap-a-palavras.md
+msgid "Um array de `N` valores"
+msgstr "Un tableau de valeurs `N`"
+
+#: src/ap-a-palavras.md
+msgid "`T[]`"
+msgstr "`T[]`"
+
+#: src/ap-a-palavras.md
+msgid "Um slice"
+msgstr "Un slice"
+
+#: src/ap-a-palavras.md
+msgid "Um opcional"
+msgstr "Un facultatif"
+
+#: src/ap-a-palavras.md
+msgid "Um valor ou um erro"
+msgstr "Une valeur ou une erreur"
+
+#: src/ap-a-palavras.md
+msgid "`ref T`, `const ref T`"
+msgstr "`ref T`, `const ref T`"
+
+#: src/ap-a-palavras.md
+msgid "Uma referência para escrita, ou só para leitura"
+msgstr "Une référence pour écrire, ou simplement pour lire"
+
+#: src/ap-a-palavras.md
+msgid "`fn(A) R`"
+msgstr "`fn(A) R`"
+
+#: src/ap-a-palavras.md
+msgid "`Nome<T, N>`"
+msgstr "`Nome<T, N>`"
+
+#: src/ap-a-palavras.md
+msgid "Um molde com os parâmetros preenchidos"
+msgstr "Un moule avec les paramètres renseignés"
+
+#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+msgid "17"
+msgstr "17"
+
+#: src/ap-a-palavras.md
+msgid "`ref dyn Interface`"
+msgstr "`ref dyn Interface`"
+
+#: src/ap-a-palavras.md
+msgid "Uma referência para qualquer tipo que declare a interface"
+msgstr "Une référence à tout type qui déclare l'interface"
+
+#: src/ap-a-palavras.md
+msgid "Constantes de todo tipo"
+msgstr "Constantes de toutes sortes"
+
+#: src/ap-a-palavras.md
+msgid "`T.min`, `T.max`"
+msgstr "`T.min`, `T.max`"
+
+#: src/ap-a-palavras.md
+msgid "O menor e o maior valor, nos tipos numéricos"
+msgstr "La plus petite et la plus grande valeur, en types numériques"
+
+#: src/ap-a-palavras.md
+msgid "`T.name`, `T.kind`"
+msgstr "`T.name`, `T.kind`"
+
+#: src/ap-a-palavras.md
+msgid "O nome e a espécie do tipo"
+msgstr "Le nom et l'espèce du type"
+
+#: src/ap-a-palavras.md src/ap-c-erros.md
+msgid "32"
+msgstr "32"
+
+#: src/ap-a-palavras.md
+msgid "`T.fields`, `T.variants`"
+msgstr "`T.fields`, `T.variants`"
+
+#: src/ap-a-palavras.md
+msgid "Os campos de uma struct, as variantes de um enum"
+msgstr "Les champs d'une struct, les variantes d'une énumération"
+
+#: src/ap-b-operadores.md
+msgid "Apêndice B: operadores e símbolos"
+msgstr "Annexe B : opérateurs et symboles"
+
+#: src/ap-b-operadores.md
+msgid "Operadores"
+msgstr "Opérateurs"
+
+#: src/ap-b-operadores.md
+msgid "`/` `%`"
+msgstr "`/` `%`"
+
+#: src/ap-b-operadores.md
+msgid "Divisão e resto"
+msgstr "Division et reste"
+
+#: src/ap-b-operadores.md
+msgid "Comparações de ordem"
+msgstr "Comparaisons de commandes"
+
+#: src/ap-b-operadores.md
+msgid "Deslocamento de bits"
+msgstr "Déplacement de bits"
+
+#: src/ap-b-operadores.md
+msgid "`=`"
+msgstr "`=`"
+
+#: src/ap-b-operadores.md
+msgid "Atribuição"
+msgstr "Attribution"
+
+#: src/ap-b-operadores.md
+msgid "`+=` e os demais"
+msgstr "`+=` et le reste"
+
+#: src/ap-b-operadores.md
+msgid "Conta e atribuição juntas"
+msgstr "Compte et cession ensemble"
+
+#: src/ap-b-operadores.md
+msgid "Não existem `++` nem `--`. Uma atribuição não é uma expressão, e não pode aparecer dentro de uma condição."
+msgstr "Il n'y a ni `++` ni `--`. Une affectation n'est pas une expression et ne peut pas apparaître dans une condition."
+
+#: src/ap-b-operadores.md
+msgid "Símbolos"
+msgstr "Symboles"
+
+#: src/ap-b-operadores.md
+msgid "Símbolo"
+msgstr "Symbole"
+
+#: src/ap-b-operadores.md
+msgid "Onde aparece"
+msgstr "Où apparaît-il"
+
+#: src/ap-b-operadores.md
+msgid "`&x`"
+msgstr "`&x`"
+
+#: src/ap-b-operadores.md
+msgid "Numa chamada"
+msgstr "Lors d'un appel"
+
+#: src/ap-b-operadores.md
+msgid "Entrega `x` para ser alterado"
+msgstr "Livraison `x` à modifier"
+
+#: src/ap-b-operadores.md
+msgid "`a..b`"
+msgstr "`a..b`"
+
+#: src/ap-b-operadores.md
+msgid "Num `for` ou numa posição"
+msgstr "Dans un `for` ou dans une position"
+
+#: src/ap-b-operadores.md
+msgid "A faixa de `a` até antes de `b`"
+msgstr "La plage de `a` à avant `b`"
+
+#: src/ap-b-operadores.md
+msgid "`x[i]`"
+msgstr "`x[i]`"
+
+#: src/ap-b-operadores.md
+msgid "Depois de um array, slice ou pool"
+msgstr "Après un tableau, slice ou pool"
+
+#: src/ap-b-operadores.md
+msgid "O valor daquela posição ou daquele handle"
+msgstr "La valeur de cette position ou de ce handle"
+
+#: src/ap-b-operadores.md
+msgid "4 e 24"
+msgstr "4 et 24"
+
+#: src/ap-b-operadores.md
+msgid "`x.campo`"
+msgstr "`x.campo`"
+
+#: src/ap-b-operadores.md
+msgid "Depois de um valor"
+msgstr "Après une valeur"
+
+#: src/ap-b-operadores.md
+msgid "Um campo ou um método"
+msgstr "Un champ ou une méthode"
+
+#: src/ap-b-operadores.md
+msgid "`T(x)`"
+msgstr "`T(x)`"
+
+#: src/ap-b-operadores.md
+msgid "Com o nome de um tipo"
+msgstr "Avec le nom d'un type"
+
+#: src/ap-b-operadores.md
+msgid "Conversão conferida"
+msgstr "Conversion vérifiée"
+
+#: src/ap-b-operadores.md
+msgid "`{}`"
+msgstr "`{}`"
+
+#: src/ap-b-operadores.md
+msgid "Numa declaração"
+msgstr "Dans une déclaration"
+
+#: src/ap-b-operadores.md
+msgid "O valor zero do tipo"
+msgstr "La valeur zéro du type"
+
+#: src/ap-b-operadores.md
+msgid "`{ .campo = valor }`"
+msgstr "`{ .campo = valor }`"
+
+#: src/ap-b-operadores.md
+msgid "Um valor de struct, campo a campo"
+msgstr "Une valeur de structure, champ par champ"
+
+#: src/ap-b-operadores.md
+msgid "`x => expressão`"
+msgstr "`x => expressão`"
+
+#: src/ap-b-operadores.md
+msgid "Onde se espera uma função"
+msgstr "Où une fonction est attendue"
+
+#: src/ap-b-operadores.md
+msgid "Num tipo"
+msgstr "Dans un genre"
+
+#: src/ap-b-operadores.md
+msgid "Valor ou erro"
+msgstr "Valeur ou erreur"
+
+#: src/ap-b-operadores.md
+msgid "`<T>`"
+msgstr "`<T>`"
+
+#: src/ap-b-operadores.md
+msgid "Depois de um nome"
+msgstr "Après un nom"
+
+#: src/ap-b-operadores.md
+msgid "Parâmetros de um molde"
+msgstr "Paramètres d'un moule"
+
+#: src/ap-b-operadores.md
+msgid "`T: Interface`"
+msgstr "`T: Interface`"
+
+#: src/ap-b-operadores.md
+msgid "Num molde ou numa struct"
+msgstr "Dans un moule ou dans une structure"
+
+#: src/ap-b-operadores.md
+msgid "O tipo declara a interface"
+msgstr "Le type déclare l'interface"
+
+#: src/ap-b-operadores.md
+msgid "`@nome`"
+msgstr "`@nome`"
+
+#: src/ap-b-operadores.md
+msgid "Antes de uma declaração"
+msgstr "Avant une déclaration"
+
+#: src/ap-b-operadores.md
+msgid "Um atributo, do Apêndice D"
+msgstr "Un attribut, de l'Annexe D"
+
+#: src/ap-b-operadores.md
+msgid "`//`"
+msgstr "`//`"
+
+#: src/ap-b-operadores.md
+msgid "Em qualquer lugar"
+msgstr "N'importe où"
+
+#: src/ap-b-operadores.md
+msgid "Comentário até o fim da linha"
+msgstr "Commentaire jusqu'à la fin de la ligne"
+
+#: src/ap-b-operadores.md
+msgid "`///`"
+msgstr "`///`"
+
+#: src/ap-b-operadores.md
+msgid "Antes de um item"
+msgstr "Avant un élément"
+
+#: src/ap-b-operadores.md
+msgid "`_`"
+msgstr "`_`"
+
+#: src/ap-b-operadores.md
+msgid "No lugar de um nome"
+msgstr "A la place d'un nom"
+
+#: src/ap-b-operadores.md
+msgid "Um valor que não será usado"
+msgstr "Une valeur qui ne sera pas utilisée"
+
+#: src/ap-b-operadores.md src/ap-c-erros.md
+msgid "7"
+msgstr "7"
+
+#: src/ap-c-erros.md
+msgid "Apêndice C: erros e traps"
+msgstr "Annexe C : erreurs et pièges"
+
+#: src/ap-c-erros.md
+msgid "Códigos de erro do compilador"
+msgstr "Codes d'erreur du compilateur"
+
+#: src/ap-c-erros.md
+msgid "Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a família. `grizzly help` com o código mostra uma explicação longa, com exemplo e conserto."
+msgstr "Chaque message d'erreur a un code. Les deux premiers chiffres l'indiquent à la famille. `grizzly help` avec le code montre une longue explication, avec un exemple et un correctif."
+
+#: src/ap-c-erros.md
+msgid "E00: escrita"
+msgstr "E00 : écriture"
+
+#: src/ap-c-erros.md
+msgid "Código"
+msgstr "Code"
+
+#: src/ap-c-erros.md
+msgid "O que aponta"
+msgstr "Quels points"
+
+#: src/ap-c-erros.md
+msgid "`E0002`"
+msgstr "`E0002`"
+
+#: src/ap-c-erros.md
+msgid "Um símbolo que falta ou que não era esperado"
+msgstr "Un symbole manquant ou inattendu"
+
+#: src/ap-c-erros.md
+msgid "E01: nomes"
+msgstr "E01 : noms"
+
+#: src/ap-c-erros.md
+msgid "`E0102`"
+msgstr "`E0102`"
+
+#: src/ap-c-erros.md
+msgid "Um nome que já está em uso"
+msgstr "Un nom déjà utilisé"
+
+#: src/ap-c-erros.md
+msgid "`E0103`"
+msgstr "`E0103`"
+
+#: src/ap-c-erros.md
+msgid "Um tipo que não existe"
+msgstr "Un type qui n'existe pas"
+
+#: src/ap-c-erros.md
+msgid "13"
+msgstr "13"
+
+#: src/ap-c-erros.md
+msgid "E02: tipos e valores"
+msgstr "E02 : types et valeurs"
+
+#: src/ap-c-erros.md
+msgid "`E0202`"
+msgstr "`E0202`"
+
+#: src/ap-c-erros.md
+msgid "Uma conversão que precisa ser escrita"
+msgstr "Une conversion qui doit être écrite"
+
+#: src/ap-c-erros.md
+msgid "`E0203`"
+msgstr "`E0203`"
+
+#: src/ap-c-erros.md
+msgid "Tipos com e sem sinal na mesma conta"
+msgstr "Types signés et non signés sur le même compte"
+
+#: src/ap-c-erros.md
+msgid "`E0204`"
+msgstr "`E0204`"
+
+#: src/ap-c-erros.md
+msgid "Uma condição que não é `bool`"
+msgstr "Une condition qui n'est pas `bool`"
+
+#: src/ap-c-erros.md
+msgid "`E0205`"
+msgstr "`E0205`"
+
+#: src/ap-c-erros.md
+msgid "Um valor de um tipo onde se espera outro"
+msgstr "Une valeur d'un type là où un autre est attendu"
+
+#: src/ap-c-erros.md
+msgid "`E0206`"
+msgstr "`E0206`"
+
+#: src/ap-c-erros.md
+msgid "Uma função que não devolve valor em todos os caminhos"
+msgstr "Une fonction qui ne renvoie pas de valeur dans tous les chemins"
+
+#: src/ap-c-erros.md
+msgid "`E0207`"
+msgstr "`E0207`"
+
+#: src/ap-c-erros.md
+msgid "Um campo que não existe"
+msgstr "Un domaine qui n'existe pas"
+
+#: src/ap-c-erros.md
+msgid "`E0208`"
+msgstr "`E0208`"
+
+#: src/ap-c-erros.md
+msgid "Uma atribuição a uma constante"
+msgstr "Une affectation à une constante"
+
+#: src/ap-c-erros.md
+msgid "`E0209`"
+msgstr "`E0209`"
+
+#: src/ap-c-erros.md
+msgid "Uma variável sem valor inicial"
+msgstr "Une variable sans valeur initiale"
+
+#: src/ap-c-erros.md
+msgid "`E0210`"
+msgstr "`E0210`"
+
+#: src/ap-c-erros.md
+msgid "Um resultado que não foi usado"
+msgstr "Un résultat qui n'a pas été utilisé"
+
+#: src/ap-c-erros.md
+msgid "`E0211`"
+msgstr "`E0211`"
+
+#: src/ap-c-erros.md
+msgid "Um texto que não cabe na capacidade do tipo"
+msgstr "Un texte qui ne rentre pas dans la capacité de typographie"
+
+#: src/ap-c-erros.md
+msgid "16"
+msgstr "16"
+
+#: src/ap-c-erros.md
+msgid "`E0212`"
+msgstr "`E0212`"
+
+#: src/ap-c-erros.md
+msgid "Um `{}` para um tipo sem valor zero"
+msgstr "Un `{}` pour un type de valeur nulle"
+
+#: src/ap-c-erros.md
+msgid "`E0213`"
+msgstr "`E0213`"
+
+#: src/ap-c-erros.md
+msgid "Um `select` sem o caso do canal fechado"
+msgstr "Un `select` sans le cas du canal fermé"
+
+#: src/ap-c-erros.md
+msgid "25"
+msgstr "25"
+
+#: src/ap-c-erros.md
+msgid "E03: módulos e visibilidade"
+msgstr "E03 : modules et visibilité"
+
+#: src/ap-c-erros.md
+msgid "`E0301`"
+msgstr "`E0301`"
+
+#: src/ap-c-erros.md
+msgid "Um módulo que não foi encontrado"
+msgstr "Un module introuvable"
+
+#: src/ap-c-erros.md
+msgid "`E0302`"
+msgstr "`E0302`"
+
+#: src/ap-c-erros.md
+msgid "Um item privado de outro módulo"
+msgstr "Un élément privé d'un autre module"
+
+#: src/ap-c-erros.md
+msgid "`E0303`"
+msgstr "`E0303`"
+
+#: src/ap-c-erros.md
+msgid "Um campo privado de outro módulo"
+msgstr "Un champ privé d'un autre module"
+
+#: src/ap-c-erros.md
+msgid "`E0304`"
+msgstr "`E0304`"
+
+#: src/ap-c-erros.md
+msgid "Uma struct de campos privados criada fora do módulo, sem `Zero`"
+msgstr "Une structure de champs privés créée en dehors du module, sans `Zero`"
+
+#: src/ap-c-erros.md
+msgid "`E0305`"
+msgstr "`E0305`"
+
+#: src/ap-c-erros.md
+msgid "Um módulo que não existe para o alvo"
+msgstr "Un module qui n'existe pas pour la cible"
+
+#: src/ap-c-erros.md
+msgid "31"
+msgstr "31"
+
+#: src/ap-c-erros.md
+msgid "E04: posições conhecidas na compilação"
+msgstr "E04 : positions connues dans la compilation"
+
+#: src/ap-c-erros.md
+msgid "`E0401`"
+msgstr "`E0401`"
+
+#: src/ap-c-erros.md
+msgid "Uma posição constante fora do array"
+msgstr "Une position constante en dehors du tableau"
+
+#: src/ap-c-erros.md
+msgid "E05: donos, referências e tarefas"
+msgstr "E05 : propriétaires, références et tâches"
+
+#: src/ap-c-erros.md
+msgid "`E0501`"
+msgstr "`E0501`"
+
+#: src/ap-c-erros.md
+msgid "Um valor alterado enquanto uma referência a ele está em uso, ou por duas tarefas"
+msgstr "Une valeur modifiée alors qu'une référence à celle-ci est utilisée, ou par deux tâches"
+
+#: src/ap-c-erros.md
+msgid "5 e 25"
+msgstr "5 et 25"
+
+#: src/ap-c-erros.md
+msgid "`E0502`"
+msgstr "`E0502`"
+
+#: src/ap-c-erros.md
+msgid "Um argumento que será alterado e não foi passado com `&`"
+msgstr "Un argument qui sera modifié et n'a pas été transmis avec `&`"
+
+#: src/ap-c-erros.md
+msgid "`E0503`"
+msgstr "`E0503`"
+
+#: src/ap-c-erros.md
+msgid "Um valor usado depois de movido"
+msgstr "Une valeur utilisée après avoir été déplacée"
+
+#: src/ap-c-erros.md
+msgid "`E0504`"
+msgstr "`E0504`"
+
+#: src/ap-c-erros.md
+msgid "Uma referência que viveria mais do que o valor"
+msgstr "Une référence qui survivrait à sa valeur"
+
+#: src/ap-c-erros.md
+msgid "`E0505`"
+msgstr "`E0505`"
+
+#: src/ap-c-erros.md
+msgid "Uma alteração por uma referência só de leitura"
+msgstr "Un changement par une référence en lecture seule"
+
+#: src/ap-c-erros.md
+msgid "`E0506`"
+msgstr "`E0506`"
+
+#: src/ap-c-erros.md
+msgid "Um resultado que não vem de onde a assinatura diz"
+msgstr "Un résultat qui ne vient pas de là où dit la signature"
+
+#: src/ap-c-erros.md
+msgid "`E0507`"
+msgstr "`E0507`"
+
+#: src/ap-c-erros.md
+msgid "Uma struct pública com referências sem `ref struct`"
+msgstr "Une structure publique avec des références sans `ref struct`"
+
+#: src/ap-c-erros.md
+msgid "`E0508`"
+msgstr "`E0508`"
+
+#: src/ap-c-erros.md
+msgid "Uma referência guardada sem que a assinatura diga"
+msgstr "Une référence enregistrée sans la signature disant"
+
+#: src/ap-c-erros.md
+msgid "`E0509`"
+msgstr "`E0509`"
+
+#: src/ap-c-erros.md
+msgid "Um campo que aponta para outro campo da mesma struct"
+msgstr "Un champ qui pointe vers un autre champ dans la même structure"
+
+#: src/ap-c-erros.md
+msgid "`E0510`"
+msgstr "`E0510`"
+
+#: src/ap-c-erros.md
+msgid "Um valor de `linear struct` que não foi consumido"
+msgstr "Une valeur de `linear struct` qui n'a pas été consommée"
+
+#: src/ap-c-erros.md
+msgid "`E0511`"
+msgstr "`E0511`"
+
+#: src/ap-c-erros.md
+msgid "Travas pegas em ordens opostas"
+msgstr "Serrures prises dans des ordres opposés"
+
+#: src/ap-c-erros.md
+msgid "`E0512`"
+msgstr "`E0512`"
+
+#: src/ap-c-erros.md
+msgid "Uma pilha que não pode ser calculada nem crescer"
+msgstr "Une pile qui ne peut ni être calculée ni croître"
+
+#: src/ap-c-erros.md
+msgid "E06: enums, opcionais e erros"
+msgstr "E06 : énumérations, options et erreurs"
+
+#: src/ap-c-erros.md
+msgid "`E0601`"
+msgstr "`E0601`"
+
+#: src/ap-c-erros.md
+msgid "Um `switch` que não trata todos os casos"
+msgstr "Un `switch` qui ne gère pas tous les cas"
+
+#: src/ap-c-erros.md
+msgid "9"
+msgstr "9"
+
+#: src/ap-c-erros.md
+msgid "`E0602`"
+msgstr "`E0602`"
+
+#: src/ap-c-erros.md
+msgid "Um opcional usado sem conferir"
+msgstr "Une option utilisée sans vérification"
+
+#: src/ap-c-erros.md
+msgid "`E0603`"
+msgstr "`E0603`"
+
+#: src/ap-c-erros.md
+msgid "Um `case` que nunca é alcançado"
+msgstr "Un `case` qui n'est jamais atteint"
+
+#: src/ap-c-erros.md
+msgid "`E0604`"
+msgstr "`E0604`"
+
+#: src/ap-c-erros.md
+msgid "Um erro que não foi tratado"
+msgstr "Une erreur qui n'a pas été gérée"
+
+#: src/ap-c-erros.md
+msgid "`E0605`"
+msgstr "`E0605`"
+
+#: src/ap-c-erros.md
+msgid "Um `try` numa função que não pode devolver aquele erro"
+msgstr "Un `try` dans une fonction qui ne peut pas renvoyer cette erreur"
+
+#: src/ap-c-erros.md
+msgid "E07: moldes e interfaces"
+msgstr "E07 : moules et interfaces"
+
+#: src/ap-c-erros.md
+msgid "`E0701`"
+msgstr "`E0701`"
+
+#: src/ap-c-erros.md
+msgid "Uma operação que nem todo tipo do molde aceita"
+msgstr "Une opération que tous les types de moules n’acceptent pas"
+
+#: src/ap-c-erros.md
+msgid "`E0702`"
+msgstr "`E0702`"
+
+#: src/ap-c-erros.md
+msgid "Um tipo que não serve ao molde"
+msgstr "Un type qui ne rentre pas dans le moule"
+
+#: src/ap-c-erros.md
+msgid "`E0703`"
+msgstr "`E0703`"
+
+#: src/ap-c-erros.md
+msgid "Um valor que não atende ao `where`"
+msgstr "Une valeur qui ne correspond pas à `where`"
+
+#: src/ap-c-erros.md
+msgid "`E0704`"
+msgstr "`E0704`"
+
+#: src/ap-c-erros.md
+msgid "Uma interface declarada e não cumprida"
+msgstr "Une interface déclarée et non réalisée"
+
+#: src/ap-c-erros.md
+msgid "`E0705`"
+msgstr "`E0705`"
+
+#: src/ap-c-erros.md
+msgid "Duas interfaces que pedem uma função com o mesmo nome"
+msgstr "Deux interfaces qui demandent une fonction du même nom"
+
+#: src/ap-c-erros.md
+msgid "E08: `unsafe` e hardware"
+msgstr "E08 : `unsafe` et matériel"
+
+#: src/ap-c-erros.md
+msgid "`E0801`"
+msgstr "`E0801`"
+
+#: src/ap-c-erros.md
+msgid "Uma operação insegura sem a marca `unsafe`"
+msgstr "Une opération dangereuse sans la marque `unsafe`"
+
+#: src/ap-c-erros.md src/ap-d-atributos.md
+msgid "29"
+msgstr "29"
+
+#: src/ap-c-erros.md
+msgid "`E0802`"
+msgstr "`E0802`"
+
+#: src/ap-c-erros.md
+msgid "Campos de registrador ou de bits que se sobrepõem"
+msgstr "Chevauchement des champs de registre ou de bits"
+
+#: src/ap-c-erros.md
+msgid "`E0803`"
+msgstr "`E0803`"
+
+#: src/ap-c-erros.md
+msgid "Uma espera dentro de um tratador de interrupção"
+msgstr "Une attente à l'intérieur d'un gestionnaire d'interruption"
+
+#: src/ap-c-erros.md
+msgid "E09: na compilação"
+msgstr "E09 : en compilation"
+
+#: src/ap-c-erros.md
+msgid "`E0901`"
+msgstr "`E0901`"
+
+#: src/ap-c-erros.md
+msgid "Uma função que não pode rodar na compilação"
+msgstr "Une fonction qui ne peut pas s'exécuter à la compilation"
+
+#: src/ap-c-erros.md
+msgid "`E0902`"
+msgstr "`E0902`"
+
+#: src/ap-c-erros.md
+msgid "Uma constante cuja conta termina em trap"
+msgstr "Une constante dont le décompte se termine par trap"
+
+#: src/ap-c-erros.md
+msgid "`E0903`"
+msgstr "`E0903`"
+
+#: src/ap-c-erros.md
+msgid "Um `assert` de módulo que é falso"
+msgstr "Un `assert` de module qui est faux"
+
+#: src/ap-c-erros.md
+msgid "`E0904`"
+msgstr "`E0904`"
+
+#: src/ap-c-erros.md
+msgid "Uma opção de pacote que não existe"
+msgstr "Une option de package qui n'existe pas"
+
+#: src/ap-c-erros.md
+msgid "Um trap interrompe o programa no ponto em que um defeito foi detectado. Num computador, ele escreve o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101."
+msgstr "Un trap arrête le programme au point où un défaut a été détecté. Sur un ordinateur, il écrit le type, le fichier et la ligne, et termine le programme avec le code de sortie 101."
+
+#: src/ap-c-erros.md
+msgid "Uma conta cujo resultado não cabe no tipo"
+msgstr "Un compte dont le résultat ne correspond pas au type"
+
+#: src/ap-c-erros.md
+msgid "Uma conversão cujo valor não cabe no tipo de destino"
+msgstr "Une conversion dont la valeur ne correspond pas au type cible"
+
+#: src/ap-c-erros.md
+msgid "O handle de um valor que já saiu do pool"
+msgstr "Le handle d'une valeur qui a déjà quitté le pool"
+
+#: src/ap-c-erros.md
+msgid "Um lugar de onde o valor foi retirado"
+msgstr "Un lieu d'où la valeur a été prise"
+
+#: src/ap-c-erros.md
+msgid "Uma tarefa que precisou de mais pilha do que tem"
+msgstr "Une tâche qui nécessitait plus de batterie qu’elle n’en a"
+
+#: src/ap-c-erros.md
+msgid "Tarefas que esperam umas pelas outras"
+msgstr "Des tâches qui s'attendent les unes les autres"
+
+#: src/ap-c-erros.md
+msgid "Uma trava marcada pela falha de outra tarefa"
+msgstr "Un crash marqué par l'échec d'une autre tâche"
+
+#: src/ap-c-erros.md
+msgid "Um pedido do próprio programa"
+msgstr "Une demande du programme lui-même"
+
+#: src/ap-d-atributos.md
+msgid "Apêndice D: atributos"
+msgstr "Annexe D : attributs"
+
+#: src/ap-d-atributos.md
+msgid "Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos."
+msgstr "Un attribut est écrit avant une déclaration, avec `@`, et change la façon dont le compilateur le traite. La liste est fermée : un programme ne crée pas d'attributs."
+
+#: src/ap-d-atributos.md
+msgid "Onde"
+msgstr "Où"
+
+#: src/ap-d-atributos.md
+msgid "`@at(offset)`"
+msgstr "`@at(offset)`"
+
+#: src/ap-d-atributos.md
+msgid "Num campo"
+msgstr "Dans un champ"
+
+#: src/ap-d-atributos.md
+msgid "Fixa a posição do campo dentro da struct"
+msgstr "Corriger la position du champ dans la structure"
+
+#: src/ap-d-atributos.md
+msgid "`@packed`"
+msgstr "`@packed`"
+
+#: src/ap-d-atributos.md
+msgid "Numa struct"
+msgstr "Dans une structure"
+
+#: src/ap-d-atributos.md
+msgid "`@align(n)`"
+msgstr "`@align(n)`"
+
+#: src/ap-d-atributos.md
+msgid "Numa struct ou num campo"
+msgstr "Dans une structure ou un champ"
+
+#: src/ap-d-atributos.md
+msgid "`@as(T)`"
+msgstr "`@as(T)`"
+
+#: src/ap-d-atributos.md
+msgid "Guarda a struct inteira num inteiro `T`"
+msgstr "Stockez la structure entière dans un entier `T`"
+
+#: src/ap-d-atributos.md
+msgid "`@bits(start, width)`"
+msgstr "`@bits(start, width)`"
+
+#: src/ap-d-atributos.md
+msgid "Num campo de uma struct `@as`"
+msgstr "Dans un champ d'une structure `@as`"
+
+#: src/ap-d-atributos.md
+msgid "Põe o campo numa faixa de bits"
+msgstr "Mettez le champ dans un bitband"
+
+#: src/ap-d-atributos.md
+msgid "`@export(\"nome\")`"
+msgstr "`@export(\"nome\")`"
+
+#: src/ap-d-atributos.md
+msgid "Numa função"
+msgstr "Dans une fonction"
+
+#: src/ap-d-atributos.md
+msgid "Oferece a função ao C, com aquele nome"
+msgstr "Offre la fonction à C, avec ce nom"
+
+#: src/ap-d-atributos.md
+msgid "`@pure`"
+msgstr "`@pure`"
+
+#: src/ap-d-atributos.md
+msgid "Num tipo `fn` ou numa função de interface"
+msgstr "Dans un type `fn` ou dans une fonction d'interface"
+
+#: src/ap-d-atributos.md
+msgid "Promete que a função não altera pools, não pega travas e não espera"
+msgstr "Promet que la fonction ne change pas pools, ne prend pas de verrous et n'attend pas"
+
+#: src/ap-d-atributos.md
+msgid "`@deprecated(\"texto\")`"
+msgstr "`@deprecated(\"texto\")`"
+
+#: src/ap-d-atributos.md
+msgid "Num item público"
+msgstr "Dans un élément public"
+
+#: src/ap-d-atributos.md
+msgid "Avisa a quem usa que o item vai sair"
+msgstr "Informer l'utilisateur que l'article sera expédié"

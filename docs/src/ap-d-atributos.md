@@ -1,0 +1,14 @@
+# Apêndice D: atributos
+
+Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos.
+
+| Atributo | Onde | O que faz | Capítulo |
+| --- | --- | --- | --- |
+| `@at(offset)` | Num campo | Fixa a posição do campo dentro da struct | 29 |
+| `@packed` | Numa struct | Tira os espaços entre os campos | 30 |
+| `@align(n)` | Numa struct ou num campo | Exige um alinhamento maior | 30 |
+| `@as(T)` | Numa struct | Guarda a struct inteira num inteiro `T` | 30 |
+| `@bits(start, width)` | Num campo de uma struct `@as` | Põe o campo numa faixa de bits | 30 |
+| `@export("nome")` | Numa função | Oferece a função ao C, com aquele nome | 30 |
+| `@pure` | Num tipo `fn` ou numa função de interface | Promete que a função não altera pools, não pega travas e não espera | 26 |
+| `@deprecated("texto")` | Num item público | Avisa a quem usa que o item vai sair | 33 |

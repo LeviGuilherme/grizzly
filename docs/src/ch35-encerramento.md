@@ -1,0 +1,61 @@
+# Por onde seguir
+
+Você chegou ao fim. O primeiro programa deste livro escrevia uma linha na tela. Os últimos dividiam trabalho entre tarefas, falavam com os registradores de um microcontrolador e eram publicados para outras pessoas usarem. Este capítulo olha para trás, para o caminho percorrido, e para a frente.
+
+## O caminho
+
+| Capítulos | O que você aprendeu | A garantia que veio junto |
+| --- | --- | --- |
+| 1 a 4 | Variáveis, tipos, contas, funções e laços | Nenhuma variável sem valor, nenhuma conta que estoura em silêncio |
+| 5 a 8 | Referências, o dono único, structs e métodos | Nenhuma referência para algo que deixou de existir |
+| 9 a 12 | Enums, `switch`, opcionais e erros | Nenhum caso esquecido, nenhum erro ignorado |
+| 13 a 16 | Módulos, pacotes, coleções e alocadores | Fronteiras claras, memória com tamanho conhecido |
+| 17 a 20 | Moldes, interfaces e testes | Código genérico conferido antes de ser usado |
+| 21 a 24 | Closures, iteradores, pools e recursos | Nenhum handle velho usado por engano, nenhum recurso esquecido |
+| 25 a 28 | Tarefas, canais, travas e desenho | Nenhuma disputa por dados, ordem de travas conferida |
+| 29 a 32 | Hardware, C, vários alvos e a compilação | O perigo fica marcado, contado e em poucos lugares |
+| 33 e 34 | Bibliotecas e o comando `grizzly` | Promessas entre versões conferidas pelo comando |
+
+## A ideia por trás de tudo
+
+Se uma frase resume a linguagem, é esta: **o código não quebra**. Cada regra que pareceu rígida no caminho existe para trocar um defeito que apareceria com o programa em uso por uma mensagem que aparece enquanto você escreve.
+
+Três escolhas sustentam isso, e vale levá-las para os seus programas.
+
+**O que pode ser conferido na compilação, é.** Tipos, donos, referências, casos de um `switch`, ordem de travas, pilha das tarefas, interface de uma biblioteca.
+
+**O que não pode, é conferido ao rodar, sempre.** Um trap para o programa no ponto do defeito, em todos os modos de compilação. Não existe uma versão do programa sem as conferências.
+
+**O que nem assim pode ser conferido, é marcado.** `unsafe` é uma palavra que se procura, se conta e se revisa.
+
+E uma quarta, sobre o tamanho da linguagem: o que uma biblioteca pode fazer não vira palavra da linguagem. Canais, travas, listas, registradores e ponteiros são tipos da biblioteca padrão, escritos com as mesmas regras que valem para o seu código.
+
+## O que praticar
+
+Um livro ensina a ler. Escrever se aprende escrevendo. Algumas sugestões, em ordem de tamanho:
+
+- **Refaça um programa seu.** Pegue algo pequeno que você já escreveu em C ou em Rust, e escreva de novo. É o jeito mais rápido de sentir as diferenças.
+- **Uma ferramenta de linha de comando.** Um contador de linhas por tipo de arquivo, um conversor de formatos, um buscador de texto. Usa arquivos, erros, coleções e testes.
+- **Uma biblioteca pequena e bem acabada.** Um analisador de um formato simples, com documentação, exemplos que rodam e uma versão publicada.
+- **Um serviço com tarefas.** Um servidor que responde a vários clientes, com um grupo de tarefas, canais e um limite de tempo para cada pedido.
+- **Um programa para uma placa.** Um sensor lido por uma interrupção, com os dados enviados pela porta serial. Teste a lógica no computador, como no Capítulo 31.
+- **Um pedaço de um projeto C que já existe.** Troque um módulo por Grizzly, com `@export`, e mantenha o resto. É o caminho real de adoção.
+
+## Quando o compilador disser não
+
+Vai acontecer muitas vezes, principalmente no começo. Algumas atitudes ajudam.
+
+- **Leia a mensagem até o fim.** As linhas `note` e `help` costumam dizer o conserto. `grizzly help` com o código do erro traz uma explicação mais longa.
+- **Desconfie do desenho antes de desconfiar da regra.** Uma briga longa com as regras de referência costuma indicar dados com dois donos. O Capítulo 28 tem as saídas habituais: um dono, um handle, um canal.
+- **Não fuja para o `unsafe`.** Ele não desliga as regras, e quase nunca é o conserto para um erro de referência.
+
+## Os apêndices
+
+Os apêndices a seguir são para consulta rápida:
+
+- **A:** as palavras da linguagem e os tipos básicos.
+- **B:** os operadores e os símbolos.
+- **C:** os códigos de erro e os traps.
+- **D:** os atributos.
+
+Bons programas.

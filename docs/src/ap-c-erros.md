@@ -1,0 +1,123 @@
+# Apêndice C: erros e traps
+
+## Códigos de erro do compilador
+
+Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a família. `grizzly help` com o código mostra uma explicação longa, com exemplo e conserto.
+
+### E00: escrita
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0002` | Um símbolo que falta ou que não era esperado | 1 |
+
+### E01: nomes
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0102` | Um nome que já está em uso | 14 |
+| `E0103` | Um tipo que não existe | 13 |
+
+### E02: tipos e valores
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0202` | Uma conversão que precisa ser escrita | 4 |
+| `E0203` | Tipos com e sem sinal na mesma conta | 4 |
+| `E0204` | Uma condição que não é `bool` | 4 |
+| `E0205` | Um valor de um tipo onde se espera outro | 17 |
+| `E0206` | Uma função que não devolve valor em todos os caminhos | 4 |
+| `E0207` | Um campo que não existe | 8 |
+| `E0208` | Uma atribuição a uma constante | 4 |
+| `E0209` | Uma variável sem valor inicial | 4 |
+| `E0210` | Um resultado que não foi usado | 7 |
+| `E0211` | Um texto que não cabe na capacidade do tipo | 16 |
+| `E0212` | Um `{}` para um tipo sem valor zero | 22 |
+| `E0213` | Um `select` sem o caso do canal fechado | 25 |
+
+### E03: módulos e visibilidade
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0301` | Um módulo que não foi encontrado | 14 |
+| `E0302` | Um item privado de outro módulo | 13 |
+| `E0303` | Um campo privado de outro módulo | 14 |
+| `E0304` | Uma struct de campos privados criada fora do módulo, sem `Zero` | 14 |
+| `E0305` | Um módulo que não existe para o alvo | 31 |
+
+### E04: posições conhecidas na compilação
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0401` | Uma posição constante fora do array | 4 |
+
+### E05: donos, referências e tarefas
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0501` | Um valor alterado enquanto uma referência a ele está em uso, ou por duas tarefas | 5 e 25 |
+| `E0502` | Um argumento que será alterado e não foi passado com `&` | 5 |
+| `E0503` | Um valor usado depois de movido | 6 |
+| `E0504` | Uma referência que viveria mais do que o valor | 6 |
+| `E0505` | Uma alteração por uma referência só de leitura | 6 |
+| `E0506` | Um resultado que não vem de onde a assinatura diz | 18 |
+| `E0507` | Uma struct pública com referências sem `ref struct` | 14 |
+| `E0508` | Uma referência guardada sem que a assinatura diga | 18 |
+| `E0509` | Um campo que aponta para outro campo da mesma struct | 8 |
+| `E0510` | Um valor de `linear struct` que não foi consumido | 24 |
+| `E0511` | Travas pegas em ordens opostas | 26 |
+| `E0512` | Uma pilha que não pode ser calculada nem crescer | 26 |
+
+### E06: enums, opcionais e erros
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0601` | Um `switch` que não trata todos os casos | 9 |
+| `E0602` | Um opcional usado sem conferir | 10 |
+| `E0603` | Um `case` que nunca é alcançado | 10 |
+| `E0604` | Um erro que não foi tratado | 11 |
+| `E0605` | Um `try` numa função que não pode devolver aquele erro | 12 |
+
+### E07: moldes e interfaces
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0701` | Uma operação que nem todo tipo do molde aceita | 17 |
+| `E0702` | Um tipo que não serve ao molde | 18 |
+| `E0703` | Um valor que não atende ao `where` | 18 |
+| `E0704` | Uma interface declarada e não cumprida | 18 |
+| `E0705` | Duas interfaces que pedem uma função com o mesmo nome | 18 |
+
+### E08: `unsafe` e hardware
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0801` | Uma operação insegura sem a marca `unsafe` | 29 |
+| `E0802` | Campos de registrador ou de bits que se sobrepõem | 29 |
+| `E0803` | Uma espera dentro de um tratador de interrupção | 30 |
+
+### E09: na compilação
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `E0901` | Uma função que não pode rodar na compilação | 32 |
+| `E0902` | Uma constante cuja conta termina em trap | 32 |
+| `E0903` | Um `assert` de módulo que é falso | 32 |
+| `E0904` | Uma opção de pacote que não existe | 32 |
+
+## Traps
+
+Um trap interrompe o programa no ponto em que um defeito foi detectado. Num computador, ele escreve o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101.
+
+| Trap | Quando acontece | Capítulo |
+| --- | --- | --- |
+| `overflow` | Uma conta cujo resultado não cabe no tipo | 4 |
+| `bounds` | Uma posição fora de um array ou slice | 4 |
+| `convert` | Uma conversão cujo valor não cabe no tipo de destino | 4 |
+| `div` | Uma divisão inteira por zero | 4 |
+| `shift` | Um deslocamento de bits maior ou igual ao tamanho do tipo | 4 |
+| `handle` | O handle de um valor que já saiu do pool | 24 |
+| `empty` | Um lugar de onde o valor foi retirado | 24 |
+| `stack` | Uma tarefa que precisou de mais pilha do que tem | 26 |
+| `deadlock` | Tarefas que esperam umas pelas outras | 26 |
+| `poisoned` | Uma trava marcada pela falha de outra tarefa | 26 |
+| `panic` | Um pedido do próprio programa | 12 |

@@ -36,6 +36,14 @@
 - [Na compilação](ch32-compilacao.md)
 - [Publicando uma biblioteca](ch33-biblioteca.md)
 - [O comando `grizzly`](ch34-comando.md)
+- [Por onde seguir](ch35-encerramento.md)
+
+---
+
+[Apêndice A: palavras e tipos](ap-a-palavras.md)
+[Apêndice B: operadores e símbolos](ap-b-operadores.md)
+[Apêndice C: erros e traps](ap-c-erros.md)
+[Apêndice D: atributos](ap-d-atributos.md)
 
 ---
 
