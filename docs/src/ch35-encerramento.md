@@ -30,6 +30,24 @@ Três escolhas sustentam isso, e vale levá-las para os seus programas.
 
 E uma quarta, sobre o tamanho da linguagem: o que uma biblioteca pode fazer não vira palavra da linguagem. Canais, travas, listas, registradores e ponteiros são tipos da biblioteca padrão, escritos com as mesmas regras que valem para o seu código.
 
+## Quando escolher outra linguagem
+
+Nenhuma linguagem serve a tudo, e um livro que dissesse o contrário não mereceria confiança. Grizzly foi feito para programas que não podem parar e que têm uma forma conhecida: o firmware de um equipamento, um serviço que fica meses no ar, uma ferramenta de sistema. Fora desse centro, há casos em que outra escolha é melhor.
+
+| O projeto | A escolha | Por quê |
+| --- | --- | --- |
+| O núcleo de um sistema operacional, um alocador, código que seria quase todo `unsafe` | C | As garantias de Grizzly ficam de fora justamente onde está o trabalho |
+| Um chip de 8 bits, com poucos bytes de memória | C | Os traps e o escalonador ocupam um espaço que ali faz falta |
+| Estruturas de dados muito livres, como as de um navegador ou de um motor de jogos | Rust | As anotações de tempo de vida expressam ligações que os pools não expressam |
+| Contas em que cada ciclo do processador conta | Rust ou C | Elas permitem desligar as conferências num trecho medido |
+| Código gerado em grande quantidade durante a compilação | Rust | Grizzly não tem macros, de propósito |
+| Um serviço comum, mantido por uma equipe grande e que muda sempre | Go | O coletor de memória tira esse assunto da cabeça de todos, e a linguagem é menor |
+| Um protótipo que muda toda semana | Go | Há menos decisões a tomar em cada linha |
+
+O que essas linhas têm em comum é o preço. Grizzly pede que você decida cedo quem é dono de cada dado, quanta memória há e o que acontece quando ela acaba. Num programa que precisa durar, essas decisões se pagam. Num que ainda está descobrindo o que é, elas podem vir cedo demais.
+
+As linguagens também convivem. Um projeto em C pode ganhar um módulo em Grizzly, como você viu no Capítulo 30, e esse costuma ser um começo melhor do que reescrever tudo.
+
 ## O que praticar
 
 Um livro ensina a ler. Escrever se aprende escrevendo. Algumas sugestões, em ordem de tamanho:
@@ -57,5 +75,6 @@ Os apêndices a seguir são para consulta rápida:
 - **B:** os operadores e os símbolos.
 - **C:** os códigos de erro e os traps.
 - **D:** os atributos.
+- **E:** a gramática.
 
 Bons programas.

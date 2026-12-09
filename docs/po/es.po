@@ -10376,15 +10376,15 @@ msgstr "Con `--schedules`, cada prueba se ejecuta muchas veces, y cada vez las t
 msgid "Comparando"
 msgstr "Comparando"
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch35-encerramento.md
 msgid "C"
 msgstr "W."
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch35-encerramento.md
 msgid "Go"
 msgstr "Ir"
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch35-encerramento.md
 msgid "Rust"
 msgstr "Óxido"
 
@@ -11136,7 +11136,7 @@ msgstr "En Grizzly la memoria de un programa se puede leer en las declaraciones 
 msgid "A necessidade"
 msgstr "El cumquibus"
 
-#: src/ch28-desenho.md src/ch31-heartbeat.md
+#: src/ch28-desenho.md src/ch31-heartbeat.md src/ch35-encerramento.md
 msgid "A escolha"
 msgstr "La eleccion"
 
@@ -17967,3 +17967,91 @@ msgstr "Una prueba es una función marcada con el atributo `@test`, en la línea
 #: src/ap-d-atributos.md
 msgid "Um atributo é escrito antes de uma declaração, com `@`, e muda como o compilador a trata. A lista é fechada: um programa não cria atributos. O atributo de uma função, de uma struct ou de um enum ocupa a sua própria linha, antes da declaração. O de um campo fica na mesma linha que ele. `grizzly fmt` arruma os dois casos."
 msgstr "Un atributo se escribe antes de una declaración, con `@`, y cambia la forma en que lo trata el compilador. La lista está cerrada: un programa no crea atributos. El atributo de una función, una estructura o un enum ocupa su propia línea, antes de la declaración. El que está en un campo está en la misma línea que él. `grizzly fmt` soluciona ambos casos."
+
+#: src/ch35-encerramento.md
+msgid "Quando escolher outra linguagem"
+msgstr "Cuándo elegir otro idioma"
+
+#: src/ch35-encerramento.md
+msgid "Nenhuma linguagem serve a tudo, e um livro que dissesse o contrário não mereceria confiança. Grizzly foi feito para programas que não podem parar e que têm uma forma conhecida: o firmware de um equipamento, um serviço que fica meses no ar, uma ferramenta de sistema. Fora desse centro, há casos em que outra escolha é melhor."
+msgstr "Ningún lenguaje sirve para todos, y no se confiaría en un libro que dijera lo contrario. Grizzly fue hecho para programas que no pueden detenerse y que tienen una forma conocida: el firmware de un equipo, un servicio que permanece en línea durante meses, una herramienta del sistema. Fuera de este centro, hay casos en los que es mejor otra opción."
+
+#: src/ch35-encerramento.md
+msgid "O projeto"
+msgstr "El proyecto"
+
+#: src/ch35-encerramento.md
+msgid "Por quê"
+msgstr "Por qué"
+
+#: src/ch35-encerramento.md
+msgid "O núcleo de um sistema operacional, um alocador, código que seria quase todo `unsafe`"
+msgstr "El núcleo de un sistema operativo, un asignador, código que sería casi todo `unsafe`"
+
+#: src/ch35-encerramento.md
+msgid "As garantias de Grizzly ficam de fora justamente onde está o trabalho"
+msgstr "Las garantías de Grizzly quedan fuera precisamente donde se realiza el trabajo."
+
+#: src/ch35-encerramento.md
+msgid "Um chip de 8 bits, com poucos bytes de memória"
+msgstr "Un chip de 8 bits, con pocos bytes de memoria"
+
+#: src/ch35-encerramento.md
+msgid "Os traps e o escalonador ocupam um espaço que ali faz falta"
+msgstr "Las trampas y el escalador ocupan el espacio necesario."
+
+#: src/ch35-encerramento.md
+msgid "Estruturas de dados muito livres, como as de um navegador ou de um motor de jogos"
+msgstr "Estructuras de datos muy vagas, como las de un navegador o un motor de juego."
+
+#: src/ch35-encerramento.md
+msgid "As anotações de tempo de vida expressam ligações que os pools não expressam"
+msgstr "Las anotaciones de por vida expresan conexiones que pools no"
+
+#: src/ch35-encerramento.md
+msgid "Contas em que cada ciclo do processador conta"
+msgstr "Cuentas en las que cuenta cada ciclo de procesador"
+
+#: src/ch35-encerramento.md
+msgid "Rust ou C"
+msgstr "Óxido o C"
+
+#: src/ch35-encerramento.md
+msgid "Elas permitem desligar as conferências num trecho medido"
+msgstr "Le permiten desconectar conferencias durante un período de tiempo medido"
+
+#: src/ch35-encerramento.md
+msgid "Código gerado em grande quantidade durante a compilação"
+msgstr "Código generado en grandes cantidades durante la compilación."
+
+#: src/ch35-encerramento.md
+msgid "Grizzly não tem macros, de propósito"
+msgstr "Grizzly no tiene macros, a propósito"
+
+#: src/ch35-encerramento.md
+msgid "Um serviço comum, mantido por uma equipe grande e que muda sempre"
+msgstr "Un servicio común, mantenido por un equipo grande y en constante cambio."
+
+#: src/ch35-encerramento.md
+msgid "O coletor de memória tira esse assunto da cabeça de todos, e a linguagem é menor"
+msgstr "El recolector de recuerdos saca este tema de la mente de todos y el lenguaje es más pequeño."
+
+#: src/ch35-encerramento.md
+msgid "Um protótipo que muda toda semana"
+msgstr "Un prototipo que cambia cada semana"
+
+#: src/ch35-encerramento.md
+msgid "Há menos decisões a tomar em cada linha"
+msgstr "Hay menos decisiones que tomar en cada línea."
+
+#: src/ch35-encerramento.md
+msgid "O que essas linhas têm em comum é o preço. Grizzly pede que você decida cedo quem é dono de cada dado, quanta memória há e o que acontece quando ela acaba. Num programa que precisa durar, essas decisões se pagam. Num que ainda está descobrindo o que é, elas podem vir cedo demais."
+msgstr "Lo que tienen en común estas líneas es el precio. Grizzly le pide que decida con anticipación quién posee qué datos, cuánta memoria hay y qué sucede cuando se agota. En un programa que debe durar, estas decisiones dan sus frutos. En uno que todavía está descubriendo qué es, es posible que lleguen demasiado pronto."
+
+#: src/ch35-encerramento.md
+msgid "As linguagens também convivem. Um projeto em C pode ganhar um módulo em Grizzly, como você viu no Capítulo 30, e esse costuma ser um começo melhor do que reescrever tudo."
+msgstr "También conviven los idiomas. Un proyecto en C puede obtener un módulo en Grizzly, como vio en el Capítulo 30, y este suele ser un mejor comienzo que reescribirlo todo."
+
+#: src/ch35-encerramento.md
+msgid "**E:** a gramática."
+msgstr "**E:** gramática."
