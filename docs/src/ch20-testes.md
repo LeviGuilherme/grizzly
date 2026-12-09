@@ -238,6 +238,31 @@ Uma função `main` que lê do teclado e escreve na tela é difícil de testar. 
 
 Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal de que o programa está mal dividido, e o teste só foi o primeiro a notar.
 
+## Medir o tempo
+
+Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `bench` no lugar de `test`:
+
+```c
+import std.bench;
+
+bench void parses_a_number(ref bench.Run run) {
+    str input = "115200";
+    while (run.next()) {
+        bench.keep(parse_number(input));
+    }
+}
+```
+
+O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `bench.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa.
+
+```console
+$ grizzly bench config
+config.parses_a_number      12 ns    -3%
+config.reads_a_file        840 ns    +41%  slower
+```
+
+A porcentagem compara com a última medição guardada por `grizzly bench config --save`. As medições são compiladas como em `--release`, com todas as conferências ligadas, que é como o programa é entregue. Como as funções `test`, as funções `bench` não entram no programa final.
+
 ## O comando `grizzly test`
 
 | Comando | O que faz |
@@ -248,6 +273,7 @@ Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal
 | `grizzly test pacote --list` | Mostra os nomes dos testes, sem rodar |
 | `grizzly test pacote --schedules 1000` | Roda cada teste com tarefas em mil ordens diferentes, como você verá no Capítulo 26 |
 | `grizzly test pacote --fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
+| `grizzly test pacote --watch` | Roda de novo a cada vez que um arquivo é gravado |
 
 O nome completo de um teste é o do módulo seguido do nome da função, como `queue.wraps_around`.
 
@@ -275,5 +301,6 @@ Por isso não há motivo para economizar. Escreva o teste ao lado da função, n
 - Uma tabela de casos e um laço substituem muitos testes parecidos.
 - Com o alocador e as dependências entregues como argumentos, os caminhos de falha se testam sem artifícios.
 - `grizzly test` roda os testes isolados e em paralelo, e termina com 1 se algum falha.
+- Uma função `bench` mede o tempo de um trecho, e `grizzly bench` compara com a medição guardada.
 
 Você já conhece os tipos, os erros, os módulos, as coleções, os generics e os testes. O Capítulo 21 traz uma ferramenta clássica, o `hex-dump`, que mostra o conteúdo de um arquivo byte a byte e serve de pretexto para as closures e os iteradores.

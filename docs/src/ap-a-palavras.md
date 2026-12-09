@@ -17,6 +17,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `interface` | Declarar o que um tipo precisa oferecer | 18 |
 | `pool` | Declarar um pool, num módulo ou numa struct | 24 |
 | `test` | Declarar um teste | 20 |
+| `bench` | Declarar uma medição de tempo | 20 |
 | `fn` | Escrever o tipo de uma função | 22 |
 | `ref` | Declarar uma referência, ou uma `ref struct` | 6 e 14 |
 | `dyn` | Usar uma interface sem molde | 18 |
@@ -48,6 +49,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `is` | Perguntar por um padrão, ou por uma interface | 10 e 32 |
 | `Self` | O tipo dentro do qual se está | 8 |
 | `void` | A ausência de valor | 4 |
+| `auto` | Pedir ao compilador um tipo ou um tamanho que ele sabe deduzir | 4, 16 e 22 |
 
 ## Funções que fazem parte da linguagem
 

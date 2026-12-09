@@ -27,7 +27,9 @@ Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:
 | `build` | Compila | 1 |
 | `run` | Compila e roda | 1 |
 | `test` | Roda os testes | 19 e 20 |
+| `bench` | Roda as medições de tempo | 20 |
 | `fmt` | Arruma a formatação | 2 |
+| `fix` | Aplica as correções que o compilador sabe fazer | |
 | `doc` | Gera a documentação | 33 |
 | `add`, `remove`, `update`, `vendor` | Cuidam das dependências | 14 |
 | `publish` | Publica uma versão de uma biblioteca | 33 |
@@ -94,6 +96,8 @@ $ grizzly run counter-server -- --port 8080
 
 Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa.
 
+Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`.
+
 ### `grizzly test`
 
 ```console
@@ -110,12 +114,34 @@ Um texto depois do pacote escolhe os testes cujo nome o contém.
 | `--fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
 | `--seconds n` | Limita o tempo de `--fuzz` |
 | `--checked` | Acompanha cada ponteiro cru e acusa o uso errado |
+| `--watch` | Roda de novo a cada vez que um arquivo é gravado |
 
 Os exemplos da documentação rodam junto com os testes. O C gerado é compilado com os detectores de erro de memória do compilador C.
+
+### `grizzly bench`
+
+```console
+$ grizzly bench stock finds
+```
+
+Roda as funções `bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles.
 
 ### `grizzly fmt`
 
 Reescreve os arquivos no estilo único da linguagem, que não tem opções. Com `--check`, ele não altera nada e termina com erro se algum arquivo está fora do estilo, o que serve à integração contínua.
+
+### `grizzly fix`
+
+Muitas mensagens do compilador terminam com um `help:` que diz exatamente o que escrever. `grizzly fix` aplica essas correções ao código:
+
+```console
+$ grizzly fix stock
+stock/src/main.grz:14  E0603  removed a `case` that is never reached
+stock/src/items.grz:31  E0215  `Closure<u32 fn(u32), 4>` became `Closure<u32 fn(u32), 8>`
+2 fixes applied, 1 error left
+```
+
+Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa. As outras continuam com você, e o comando as lista no fim. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro.
 
 ### `grizzly doc`
 

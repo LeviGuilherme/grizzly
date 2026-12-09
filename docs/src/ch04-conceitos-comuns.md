@@ -78,7 +78,7 @@ Quando o valor inicial já deixa o tipo claro, você pode pedir ao compilador qu
 auto steps = count_steps(27);
 ```
 
-A função `count_steps` devolve `u32`, e portanto `steps` é `u32`. A variável tem um tipo fixo como qualquer outra; a única diferença é que você não precisou escrevê-lo. `auto` só existe para variáveis dentro de funções.
+A função `count_steps` devolve `u32`, e portanto `steps` é `u32`. A variável tem um tipo fixo como qualquer outra; a única diferença é que você não precisou escrevê-lo. `auto` só existe para variáveis dentro de funções. Os Capítulos 16 e 22 mostram um segundo uso, no lugar de um tamanho que o compilador sabe calcular.
 
 ### Escopo
 

@@ -8,6 +8,8 @@ O programa se chama `hello-world`, e ele faz o que manda a tradição: escreve u
 
 Você precisa de um terminal e de um editor de texto. Qualquer editor serve.
 
+Se quiser só experimentar a linguagem antes de instalar, a página **Experimentar**, no site de Grizzly, compila e roda programas no próprio navegador. Ela serve para os exemplos deste livro que não usam arquivos, rede nem hardware.
+
 No Linux e no macOS, abra o terminal e rode:
 
 ```console

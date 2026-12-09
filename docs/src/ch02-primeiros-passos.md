@@ -155,7 +155,7 @@ Abra o arquivo de novo e ele estará como no começo do capítulo. Existe um ún
 
 O comando também conversa com o seu editor. `grizzly lsp` é um servidor de linguagem, o protocolo que os editores atuais usam para entender um programa. Você não o roda à mão: a extensão de Grizzly do editor o inicia.
 
-Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável e renomeia um item em todos os arquivos. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam.
+Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável, renomeia um item em todos os arquivos e aplica com um clique a correção que uma mensagem sugere. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam.
 
 ## Os arquivos `.grz`
 

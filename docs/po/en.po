@@ -1280,17 +1280,13 @@ msgstr "Use `const` whenever you can. Anyone who reads the program knows, withou
 msgid "Uma constante também pode ser declarada fora de qualquer função. Nesse caso ela vale para o arquivo inteiro."
 msgstr "A constant can also be declared outside of any function. In this case it applies to the entire file."
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md
 msgid "`auto`"
 msgstr "`auto`"
 
 #: src/ch04-conceitos-comuns.md
 msgid "Quando o valor inicial já deixa o tipo claro, você pode pedir ao compilador que o deduza:"
 msgstr "When the initial value already makes the type clear, you can ask the compiler to deduce it:"
-
-#: src/ch04-conceitos-comuns.md
-msgid "A função `count_steps` devolve `u32`, e portanto `steps` é `u32`. A variável tem um tipo fixo como qualquer outra; a única diferença é que você não precisou escrevê-lo. `auto` só existe para variáveis dentro de funções."
-msgstr "The function `count_steps` returns `u32`, and therefore `steps` is `u32`. The variable has a fixed type like any other; the only difference is that you didn't have to write it. `auto` only exists for variables within functions."
 
 #: src/ch04-conceitos-comuns.md
 msgid "Escopo"
@@ -3908,7 +3904,7 @@ msgstr "\"{} -> {}\""
 msgid "\"{} -> erro\""
 msgstr "\"{} -> erro\""
 
-#: src/ch11-config-reader.md src/ch12-erros.md src/ch16-colecoes.md
+#: src/ch11-config-reader.md src/ch12-erros.md src/ch16-colecoes.md src/ch20-testes.md
 msgid "\"115200\""
 msgstr "\"115200\""
 
@@ -14790,7 +14786,7 @@ msgstr "24"
 msgid "Declarar um teste"
 msgstr "Declare a test"
 
-#: src/ap-a-palavras.md src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-a-palavras.md src/ap-d-atributos.md
 msgid "20"
 msgstr "20"
 
@@ -16898,10 +16894,6 @@ msgstr "In the editor"
 msgid "O comando também conversa com o seu editor. `grizzly lsp` é um servidor de linguagem, o protocolo que os editores atuais usam para entender um programa. Você não o roda à mão: a extensão de Grizzly do editor o inicia."
 msgstr "The command also talks to your editor. `grizzly lsp` is a language server, the protocol that current editors use to understand a program. You don't run it by hand: the Grizzly editor extension starts it."
 
-#: src/ch02-primeiros-passos.md
-msgid "Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável e renomeia um item em todos os arquivos. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam."
-msgstr "With it, the editor shows errors as you type, with the same compilation messages, completes names, leads to the definition of a function, shows the type of a variable and renames an item in all files. Since the server is the compiler itself, the editor and the compilation never disagree."
-
 #: src/ch14-modulos.md
 msgid "Um repositório pode sair do ar, e um programa não deveria deixar de compilar por isso. Há duas proteções. `grizzly vendor` copia o código das dependências para a pasta `vendor` do projeto, e dali em diante a compilação não precisa da rede. E um espelho, declarado no arquivo de projeto, é um segundo lugar de onde baixar:"
 msgstr "A repository can go offline, and a program should not stop compiling because of this. There are two protections. `grizzly vendor` copies the dependencies code to the project's `vendor` folder, and from then on the compilation does not need the network. And a mirror, declared in the project file, is a second place to download from:"
@@ -16993,10 +16985,6 @@ msgstr "Hand it to a function that uses and returns it"
 #: src/ch22-closures-iteradores.md
 msgid "Guardar e chamar mais tarde"
 msgstr "Save and recall later"
-
-#: src/ch22-closures-iteradores.md
-msgid "Uma closure com colchetes, como `[n] x => x + n`, copia o que captura e pode ser guardada num `Closure<F, N>`."
-msgstr "A closure with square brackets, like `[n] x => x + n`, copies what it captures and can be saved in a `Closure<F, N>`."
 
 #: src/ch24-pools.md
 msgid "Um **pool** é um conjunto de valores do mesmo tipo, em que cada valor tem um lugar que não muda. A forma mais comum tem capacidade fixa e é declarada fora das funções:"
@@ -17269,3 +17257,131 @@ msgstr "`E0215`"
 #: src/ap-c-erros.md
 msgid "Uma closure que carrega mais do que o seu `Closure<F, N>` guarda"
 msgstr "A closure that carries more than its `Closure<F, N>` guard"
+
+#: src/ch01-hello-world.md
+msgid "Se quiser só experimentar a linguagem antes de instalar, a página **Experimentar**, no site de Grizzly, compila e roda programas no próprio navegador. Ela serve para os exemplos deste livro que não usam arquivos, rede nem hardware."
+msgstr "If you just want to try the language before installing, the **Try** page, on the Grizzly website, compiles and runs programs in the browser itself. It is used for the examples in this book that do not use files, networks or hardware."
+
+#: src/ch02-primeiros-passos.md
+msgid "Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável, renomeia um item em todos os arquivos e aplica com um clique a correção que uma mensagem sugere. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam."
+msgstr "With it, the editor shows errors as you type, with the same compilation messages, completes names, leads to the definition of a function, shows the type of a variable, renames an item in all files and applies the correction that a message suggests with one click. Since the server is the compiler itself, the editor and the compilation never disagree."
+
+#: src/ch04-conceitos-comuns.md
+msgid "A função `count_steps` devolve `u32`, e portanto `steps` é `u32`. A variável tem um tipo fixo como qualquer outra; a única diferença é que você não precisou escrevê-lo. `auto` só existe para variáveis dentro de funções. Os Capítulos 16 e 22 mostram um segundo uso, no lugar de um tamanho que o compilador sabe calcular."
+msgstr "The function `count_steps` returns `u32`, and therefore `steps` is `u32`. The variable has a fixed type like any other; the only difference is that you didn't have to write it. `auto` only exists for variables within functions. Chapters 16 and 22 show a second use, in place of a size that the compiler knows how to calculate."
+
+#: src/ch16-colecoes.md
+msgid "Capacidade calculada"
+msgstr "Calculated capacity"
+
+#: src/ch16-colecoes.md
+msgid "Quando a coleção nasce com o seu conteúdo e não vai crescer, o compilador pode contar por você. `auto` no lugar da capacidade pede o tamanho exato do valor inicial:"
+msgstr "When the collection is born with your content and will not grow, the compiler can count for you. `auto` instead of capacity asks for the exact size of the initial value:"
+
+#: src/ch16-colecoes.md
+msgid "`unit` é um `Text<9>`, e `primes` é uma `List<u32, 5>`. As duas nascem cheias. Para uma coleção que ainda vai receber valores, escreva a capacidade, porque ela é uma decisão sua. Como você verá no Capítulo 22, o `auto` não vale em campos de struct nem em itens `pub`."
+msgstr "`unit` is a `Text<9>`, and `primes` is a `List<u32, 5>`. Both are born full. For a collection that will still receive values, write the capacity, because it is your decision. As you will see in Chapter 22, `auto` does not apply to struct fields or items `pub`."
+
+#: src/ch20-testes.md
+msgid "Medir o tempo"
+msgstr "Measure time"
+
+#: src/ch20-testes.md
+msgid "Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `bench` no lugar de `test`:"
+msgstr "A test tells you if the function is right. A **measurement** tells you how long it takes, and warns you when a change has slowed it down. It is written as a test, with `bench` instead of `test`:"
+
+#: src/ch20-testes.md
+msgid "O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `bench.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa."
+msgstr "What comes before the bond is preparation, and is not measured. The loop is repeated until the measurement is stable, and `run.next()` decides how many times. `bench.keep` receives the result, so that the C compiler does not eliminate a count whose result no one uses."
+
+#: src/ch20-testes.md
+msgid "A porcentagem compara com a última medição guardada por `grizzly bench config --save`. As medições são compiladas como em `--release`, com todas as conferências ligadas, que é como o programa é entregue. Como as funções `test`, as funções `bench` não entram no programa final."
+msgstr "The percentage compares with the last measurement saved by `grizzly bench config --save`. Measurements are compiled as in `--release`, with all conferences turned on, which is how the program is delivered. Like functions `test`, functions `bench` do not enter the final program."
+
+#: src/ch20-testes.md
+msgid "`grizzly test pacote --watch`"
+msgstr "`grizzly test pacote --watch`"
+
+#: src/ch20-testes.md src/ch34-comando.md
+msgid "Roda de novo a cada vez que um arquivo é gravado"
+msgstr "Runs again each time a file is written"
+
+#: src/ch20-testes.md
+msgid "Uma função `bench` mede o tempo de um trecho, e `grizzly bench` compara com a medição guardada."
+msgstr "A function `bench` measures the time of a section, and `grizzly bench` compares it with the saved measurement."
+
+#: src/ch22-closures-iteradores.md
+msgid "Contar bytes à mão é um trabalho que o compilador faz melhor. No lugar do número, `auto` pede a ele o tamanho exato:"
+msgstr "Counting bytes by hand is a job that the compiler does best. In place of the number, `auto` asks him for the exact size:"
+
+#: src/ch22-closures-iteradores.md
+msgid "O tipo continua fixo e conhecido na compilação: aqui ele é `Closure<u32 fn(u32), 4>`, e é isso que o editor e o `grizzly doc` mostram. O `auto` vale numa variável local que já nasce com o valor e no retorno de uma função. Num campo de struct e num item `pub`, o número é escrito, porque ali ele é um compromisso com quem usa:"
+msgstr "The type remains fixed and known in the compilation: here it is `Closure<u32 fn(u32), 4>`, and that is what the editor and `grizzly doc` show. The `auto` is valid in a local variable that already has the value and in the return of a function. In a struct field and in an item `pub`, the number is written, because there it is a commitment to whoever uses it:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma closure com colchetes, como `[n] x => x + n`, copia o que captura e pode ser guardada num `Closure<F, N>`. Com `auto` no lugar de `N`, o compilador calcula o tamanho."
+msgstr "A closure with square brackets, like `[n] x => x + n`, copies what it captures and can be saved in a `Closure<F, N>`. With `auto` in place of `N`, the compiler calculates the size."
+
+#: src/ch34-comando.md src/ap-a-palavras.md
+msgid "`bench`"
+msgstr "`bench`"
+
+#: src/ch34-comando.md
+msgid "Roda as medições de tempo"
+msgstr "Run time measurements"
+
+#: src/ch34-comando.md
+msgid "`fix`"
+msgstr "`fix`"
+
+#: src/ch34-comando.md
+msgid "Aplica as correções que o compilador sabe fazer"
+msgstr "Apply the corrections that the compiler knows how to make"
+
+#: src/ch34-comando.md
+msgid "Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`."
+msgstr "With `--watch`, the command runs, and compiles and runs again each time a package file is written. Only what has changed is redone. The option is also valid in `check` and `test`."
+
+#: src/ch34-comando.md
+msgid "`--watch`"
+msgstr "`--watch`"
+
+#: src/ch34-comando.md
+msgid "`grizzly bench`"
+msgstr "`grizzly bench`"
+
+#: src/ch34-comando.md
+msgid "Roda as funções `bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles."
+msgstr "Runs the functions `bench` from the package, compiled as in `--release`. A text after the package chooses the measurements whose name contains it. `--save` stores the results in `build/`, and subsequent runs show the difference for them."
+
+#: src/ch34-comando.md
+msgid "`grizzly fix`"
+msgstr "`grizzly fix`"
+
+#: src/ch34-comando.md
+msgid "Muitas mensagens do compilador terminam com um `help:` que diz exatamente o que escrever. `grizzly fix` aplica essas correções ao código:"
+msgstr "Many compiler messages end with a `help:` which tells you exactly what to write. `grizzly fix` applies these fixes to the code:"
+
+#: src/ch34-comando.md
+msgid "Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa. As outras continuam com você, e o comando as lista no fim. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro."
+msgstr "Only corrections that do not change what the program does and that have a single correct form are included. The others remain with you, and the command lists them at the end. `--dry-run` shows what would be changed, without changing. In the editor, the same corrections appear next to each error."
+
+#: src/ap-a-palavras.md
+msgid "Declarar uma medição de tempo"
+msgstr "Declare a time measurement"
+
+#: src/ap-a-palavras.md
+msgid "Pedir ao compilador um tipo ou um tamanho que ele sabe deduzir"
+msgstr "Ask the compiler for a type or size that it knows how to deduce"
+
+#: src/ap-a-palavras.md
+msgid "4, 16 e 22"
+msgstr "4, 16 and 22"
+
+#: src/ap-c-erros.md
+msgid "`E0216`"
+msgstr "`E0216`"
+
+#: src/ap-c-erros.md
+msgid "`auto` no lugar de um tamanho, num item público ou num campo"
+msgstr "`auto` instead of a size, in a public item or in a field"

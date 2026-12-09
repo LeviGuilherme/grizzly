@@ -132,6 +132,17 @@ error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8
 
 A capacidade é contada em bytes, e não em letras. Em UTF-8, as letras sem acento ocupam um byte e as acentuadas ocupam dois: `"porca"` tem 5 bytes, e `"ação"` tem 6.
 
+### Capacidade calculada
+
+Quando a coleção nasce com o seu conteúdo e não vai crescer, o compilador pode contar por você. `auto` no lugar da capacidade pede o tamanho exato do valor inicial:
+
+```c
+Text<auto> unit = "embalagem";
+List<u32, auto> primes = { 2, 3, 5, 7, 11 };
+```
+
+`unit` é um `Text<9>`, e `primes` é uma `List<u32, 5>`. As duas nascem cheias. Para uma coleção que ainda vai receber valores, escreva a capacidade, porque ela é uma decisão sua. Como você verá no Capítulo 22, o `auto` não vale em campos de struct nem em itens `pub`.
+
 ### `Text` e `str`
 
 Os dois tipos de texto têm papéis diferentes, e a escolha é sempre a mesma:

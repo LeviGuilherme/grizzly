@@ -216,6 +216,33 @@ error[E0215]: this closure carries 8 bytes, and a `Closure<u32 fn(u32), 4>` hold
   help: use a `Closure<u32 fn(u32), 8>` or larger
 ```
 
+Contar bytes à mão é um trabalho que o compilador faz melhor. No lugar do número, `auto` pede a ele o tamanho exato:
+
+```c
+Closure<u32 fn(u32), auto> adder(u32 n) {
+    return [n] x => x + n;
+}
+```
+
+O tipo continua fixo e conhecido na compilação: aqui ele é `Closure<u32 fn(u32), 4>`, e é isso que o editor e o `grizzly doc` mostram. O `auto` vale numa variável local que já nasce com o valor e no retorno de uma função. Num campo de struct e num item `pub`, o número é escrito, porque ali ele é um compromisso com quem usa:
+
+**Não compila**
+
+```c
+pub Closure<u32 fn(u32), auto> adder(u32 n) {
+    return [n] x => x + n;
+}
+```
+
+```console
+error[E0216]: a public item needs its size written
+ --> exemplo.grz:1:26
+  |
+1 | pub Closure<u32 fn(u32), auto> adder(u32 n) {
+  |                          ^^^^ the compiler would use 4 here
+  help: write `Closure<u32 fn(u32), 4>`
+```
+
 As regras de sempre continuam valendo. O que vai nos colchetes é copiado, ou movido quando o tipo não é copiável. Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool.
 
 | | Closure comum | Com colchetes |
@@ -453,7 +480,7 @@ Não há alocação, nem tabela de funções, nem chamada indireta. É por isso 
 
 ## Resumo
 
-- Uma closure com colchetes, como `[n] x => x + n`, copia o que captura e pode ser guardada num `Closure<F, N>`.
+- Uma closure com colchetes, como `[n] x => x + n`, copia o que captura e pode ser guardada num `Closure<F, N>`. Com `auto` no lugar de `N`, o compilador calcula o tamanho.
 - `bool fn(u8)` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo.
 - Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos vêm do `fn` esperado no lugar.
 - Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências. A que captura para escrita não é copiada.
