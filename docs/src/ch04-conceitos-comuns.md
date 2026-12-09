@@ -167,12 +167,12 @@ u8[64] buffer = {};
 
 A primeira linha cria um array de cinco `u32`. A segunda cria um array de 64 bytes, todos zero: `{}` quer dizer "tudo zerado". Quando você lista os valores, a lista precisa ter exatamente o tamanho do array.
 
-Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O campo `.len` dá o tamanho do array:
+Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O tamanho do array é dado por `.len()`:
 
 ```c
 u32 first = primes[0];
 primes[4] = 13;
-io.println("{}", primes.len);
+io.println("{}", primes.len());
 ```
 
 A posição e o tamanho são do tipo `usize`.
@@ -606,10 +606,10 @@ for (i in 0..5) {
 }
 ```
 
-Este laço escreve 0, 1, 2, 3 e 4. A faixa `a..b` começa em `a` e termina antes de `b`. Parece estranho no começo, mas combina com a contagem a partir de zero: `0..primes.len` passa por todas as posições de um array, sem sobra e sem falta.
+Este laço escreve 0, 1, 2, 3 e 4. A faixa `a..b` começa em `a` e termina antes de `b`. Parece estranho no começo, mas combina com a contagem a partir de zero: `0..primes.len()` passa por todas as posições de um array, sem sobra e sem falta.
 
 ```c
-for (i in 0..primes.len) {
+for (i in 0..primes.len()) {
     io.println("{}", primes[i]);
 }
 ```

@@ -108,20 +108,20 @@ pub enum Error {
 
 str take_word(ref str rest) {
     usize start = 0;
-    while (start < rest.len && rest[start] == ' ') {
+    while (start < rest.len() && rest[start] == ' ') {
         start += 1;
     }
     usize end = start;
-    while (end < rest.len && rest[end] != ' ') {
+    while (end < rest.len() && rest[end] != ' ') {
         end += 1;
     }
     str word = rest[start..end];
-    rest = rest[end..rest.len];
+    rest = rest[end..rest.len()];
     return word;
 }
 
 Text<16>!Error to_name(str word) {
-    if (word.len == 0) {
+    if (word.len() == 0) {
         return Error.BadName;
     }
     Text<16> name = {};
@@ -133,11 +133,11 @@ Text<16>!Error to_name(str word) {
 
 i32!Error to_number(str word) {
     str digits = word;
-    bool negative = word.len > 0 && word[0] == '-';
+    bool negative = word.len() > 0 && word[0] == '-';
     if (negative) {
-        digits = word[1..word.len];
+        digits = word[1..word.len()];
     }
-    if (digits.len == 0) {
+    if (digits.len() == 0) {
         return Error.BadNumber;
     }
     i32 value = 0;
@@ -341,8 +341,7 @@ void main() {
         select {
             case input.receive() is some cmd {
                 show(store.apply(cmd));
-            }
-            case input.receive() is none {
+            } else {
                 break;
             }
             case second.tick() {

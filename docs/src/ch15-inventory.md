@@ -40,8 +40,8 @@ O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13
 | Escrita | O que faz |
 | --- | --- |
 | `items.push(item)` | Acrescenta um valor no fim |
-| `items.len` | Quantos valores há no momento |
-| `items[i]` | O valor da posição `i`, conferida contra `items.len` |
+| `items.len()` | Quantos valores há no momento |
+| `items[i]` | O valor da posição `i`, conferida contra `items.len()` |
 | `for (item in items)` | Percorre os valores que há |
 
 Por dentro, uma `List<Item, 32>` é um array de 32 itens e um contador, como a `Ring` que você escreveu no Capítulo 7. Ela mora onde foi declarada, sem nenhuma memória escondida, e por isso funciona igual num computador e num microcontrolador.
@@ -65,7 +65,7 @@ void main() {
 
     while (true) {
         str name = io.ask_str("item: ", &buffer);
-        if (name.len == 0) {
+        if (name.len() == 0) {
             break;
         }
         u32 quantity = io.ask_u32("quantidade: ");
@@ -153,7 +153,7 @@ Falta um comportamento: quando a pessoa digita um item que já está no estoque,
 
 ```c
 usize? find(const Item[] items, str name) {
-    for (i in 0..items.len) {
+    for (i in 0..items.len()) {
         if (items[i].name == name) {
             return i;
         }
@@ -188,7 +188,7 @@ struct Item {
 }
 
 usize? find(const Item[] items, str name) {
-    for (i in 0..items.len) {
+    for (i in 0..items.len()) {
         if (items[i].name == name) {
             return i;
         }
@@ -202,7 +202,7 @@ void report(const Item[] items) {
         io.println("{}: {}", item.name, item.quantity);
         total += item.quantity;
     }
-    io.println("{} itens, {} unidades", items.len, total);
+    io.println("{} itens, {} unidades", items.len(), total);
 }
 
 void main() {
@@ -211,7 +211,7 @@ void main() {
 
     while (true) {
         str name = io.ask_str("item: ", &buffer);
-        if (name.len == 0) {
+        if (name.len() == 0) {
             break;
         }
         u32 quantity = io.ask_u32("quantidade: ");

@@ -174,7 +174,7 @@ void main() {
 
     while (true) {
         str line = io.ask_str("> ", &buffer);
-        if (line.len == 0) {
+        if (line.len() == 0) {
             break;
         }
         if (command.parse(line) is some cmd) {
@@ -196,12 +196,12 @@ As funções `word_end` e `parse_percent` não têm nada de específico dos coma
 
 ```c
 pub usize word_end(str text) {
-    for (i in 0..text.len) {
+    for (i in 0..text.len()) {
         if (text[i] == ' ') {
             return i;
         }
     }
-    return text.len;
+    return text.len();
 }
 
 pub u8? parse_percent(str text) {
@@ -232,10 +232,10 @@ pub Command? parse(str line) {
         case "toggle": return Command.Toggle;
         case "status": return Command.Status;
         case "level" {
-            if (end == line.len) {
+            if (end == line.len()) {
                 return none;
             }
-            if (text.parse_percent(line[end + 1..line.len]) is some percent) {
+            if (text.parse_percent(line[end + 1..line.len()]) is some percent) {
                 return Command.Level(percent);
             }
             return none;

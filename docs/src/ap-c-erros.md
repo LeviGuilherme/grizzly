@@ -33,7 +33,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0210` | Um resultado que não foi usado | 7 |
 | `E0211` | Um texto que não cabe na capacidade do tipo | 16 |
 | `E0212` | Um `{}` para um tipo sem valor zero | 22 |
-| `E0213` | Um `select` sem o caso do canal fechado | 25 |
+| `E0213` | Um caso de `select` sem o `else` do canal fechado | 25 |
 | `E0214` | Um valor que não cumpre um contrato ou uma faixa | 12 |
 
 ### E03: módulos e visibilidade

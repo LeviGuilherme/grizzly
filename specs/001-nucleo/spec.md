@@ -126,6 +126,7 @@ O livro em `docs/src/` foi escrito depois desta especificação e passou a defin
 - D14. As mensagens seguem o formato do livro: `error[E0000]: mensagem`, depois ` --> arquivo:linha:coluna`, o trecho do fonte e as linhas `note:` e `help:` (Capítulo 4).
 - D15. `grizzly run` compila e roda. `grizzly build` deixa o executável ao lado do arquivo (Capítulos 1 e 2).
 - D16. Todo tipo numérico tem `T.min` e `T.max`, e a conversão `T.sat(expr)` (Capítulo 4).
+- D17. O tamanho de um array é dado por `.len()`, com parênteses, como em todas as coleções. Substitui o campo `.len` de D6 (Capítulo 4).
 
 A decidir com o autor: o livro apresenta o trap `overflow` e as formas `wrap(...)` e `sat(...)` nos Capítulos 3 e 4, e este documento os mantém na etapa 2. O mesmo vale para `str` como tipo, que aqui aparece só como texto de formato.
 

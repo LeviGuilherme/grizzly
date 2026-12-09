@@ -9,7 +9,7 @@ import std.io;
 
 i32 total(i32[5] v) {
     i32 sum = 0;
-    for (i in 0..v.len) {
+    for (i in 0..v.len()) {
         sum += v[i];
     }
     return sum;
@@ -18,7 +18,7 @@ i32 total(i32[5] v) {
 void main() {
     i32[5] v = { 2, 4, 6, 8, 10 };
     io.println("{}", total(v));
-    io.println("{}", v.len);
+    io.println("{}", v.len());
 
     // Atribuir um array copia o conteúdo.
     i32[5] w = v;

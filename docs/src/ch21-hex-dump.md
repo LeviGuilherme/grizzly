@@ -20,7 +20,7 @@ import std.fs;
 import std.io;
 
 void!fs.Error main(str[] args) {
-    if (args.len != 1) {
+    if (args.len() != 1) {
         io.println("uso: hex-dump <arquivo>");
         return;
     }
@@ -72,7 +72,7 @@ void print_row(usize offset, const u8[] row) {
     for (b in row) {
         io.print(" {b:02x}");
     }
-    for (i in row.len..16) {
+    for (i in row.len()..16) {
         io.print("   ");
     }
     io.print("  |");
@@ -96,7 +96,7 @@ Há uma novidade no texto formatado. Dentro das chaves, depois do nome, dois-pon
 | `{offset:08x}` | O mesmo, com 8 casas |
 | `{b:c}` | O byte como uma letra |
 
-O segundo `for` completa com espaços uma linha que tenha menos de dezesseis bytes, para a coluna das letras ficar alinhada. A faixa `row.len..16` é vazia quando a linha está cheia.
+O segundo `for` completa com espaços uma linha que tenha menos de dezesseis bytes, para a coluna das letras ficar alinhada. A faixa `row.len()..16` é vazia quando a linha está cheia.
 
 A função `printable` decide o que aparece na coluna das letras. Os bytes de 32 a 126 são as letras, os algarismos e os sinais do teclado. Os demais viram um ponto.
 
@@ -107,10 +107,10 @@ Falta cortar cada bloco lido em linhas de dezesseis bytes. Com o que você já s
 ```c
         const u8[] data = block[0..n];
         usize start = 0;
-        while (start < data.len) {
+        while (start < data.len()) {
             usize end = start + 16;
-            if (end > data.len) {
-                end = data.len;
+            if (end > data.len()) {
+                end = data.len();
             }
             print_row(offset, data[start..end]);
             offset += end - start;
@@ -145,15 +145,15 @@ struct Chunks : Iterator<const u8[]> {
     }
 
     const u8[]? next(ref Self it) {
-        if (it.rest.len == 0) {
+        if (it.rest.len() == 0) {
             return none;
         }
         usize n = it.size;
-        if (n > it.rest.len) {
-            n = it.rest.len;
+        if (n > it.rest.len()) {
+            n = it.rest.len();
         }
         const u8[] row = it.rest[0..n];
-        it.rest = it.rest[n..it.rest.len];
+        it.rest = it.rest[n..it.rest.len()];
         return row;
     }
 }
@@ -169,7 +169,7 @@ A primeira linha declara que `Chunks` satisfaz a interface `Iterator<const u8[]>
         const u8[] data = block[0..n];
         for (row in Chunks.over(data, 16)) {
             print_row(offset, row);
-            offset += row.len;
+            offset += row.len();
         }
 ```
 
@@ -182,7 +182,7 @@ Os arrays, os slices, as listas e as faixas, que você percorre com `for` desde 
 Para terminar, o programa vai dizer quantos bytes do arquivo são texto. É uma contagem com uma condição, e a condição já existe: é a função `printable`. Escreva uma função que conta os bytes aprovados por outra função:
 
 ```c
-usize count(const u8[] bytes, fn(u8) bool test) {
+usize count(const u8[] bytes, bool fn(u8) test) {
     usize total = 0;
     for (b in bytes) {
         if (test(b)) {
@@ -193,7 +193,7 @@ usize count(const u8[] bytes, fn(u8) bool test) {
 }
 ```
 
-O parâmetro `test` tem um tipo novo. `fn(u8) bool` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `test` é chamada como qualquer função.
+O parâmetro `test` tem um tipo novo. `bool fn(u8)` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `test` é chamada como qualquer função.
 
 Na chamada, o argumento é o nome de uma função com esse formato, sem parênteses:
 
@@ -211,7 +211,7 @@ Conte também as quebras de linha. Seria preciso escrever mais uma função com 
         lines += count(data, b => b == 10);
 ```
 
-Antes da seta vem o parâmetro, e depois dela, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `fn(u8) bool`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`.
+Antes da seta vem o parâmetro, e depois dela, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `bool fn(u8)`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`.
 
 Uma closure faz uma coisa que uma função comum não faz. Ela enxerga as variáveis do lugar em que foi escrita:
 
@@ -234,7 +234,7 @@ O tipo esperado é conferido, como tudo. Uma closure que devolve outra coisa nã
 ```
 
 ```console
-error[E0205]: `count` expects a `fn(u8) bool` here, and this closure returns a `u8`
+error[E0205]: `count` expects a `bool fn(u8)` here, and this closure returns a `u8`
  --> hex-dump.grz:82:30
    |
 82 |         lines += count(data, b => b + 1);
@@ -256,15 +256,15 @@ struct Chunks : Iterator<const u8[]> {
     }
 
     const u8[]? next(ref Self it) {
-        if (it.rest.len == 0) {
+        if (it.rest.len() == 0) {
             return none;
         }
         usize n = it.size;
-        if (n > it.rest.len) {
-            n = it.rest.len;
+        if (n > it.rest.len()) {
+            n = it.rest.len();
         }
         const u8[] row = it.rest[0..n];
-        it.rest = it.rest[n..it.rest.len];
+        it.rest = it.rest[n..it.rest.len()];
         return row;
     }
 }
@@ -273,7 +273,7 @@ bool printable(u8 b) {
     return b >= 32 && b < 127;
 }
 
-usize count(const u8[] bytes, fn(u8) bool test) {
+usize count(const u8[] bytes, bool fn(u8) test) {
     usize total = 0;
     for (b in bytes) {
         if (test(b)) {
@@ -288,7 +288,7 @@ void print_row(usize offset, const u8[] row) {
     for (b in row) {
         io.print(" {b:02x}");
     }
-    for (i in row.len..16) {
+    for (i in row.len()..16) {
         io.print("   ");
     }
     io.print("  |");
@@ -303,7 +303,7 @@ void print_row(usize offset, const u8[] row) {
 }
 
 void!fs.Error main(str[] args) {
-    if (args.len != 1) {
+    if (args.len() != 1) {
         io.println("uso: hex-dump <arquivo>");
         return;
     }
@@ -322,7 +322,7 @@ void!fs.Error main(str[] args) {
         const u8[] data = block[0..n];
         for (row in Chunks.over(data, 16)) {
             print_row(offset, row);
-            offset += row.len;
+            offset += row.len();
         }
         text += count(data, printable);
         lines += count(data, b => b == newline);
@@ -345,7 +345,7 @@ $ grizzly run hex-dump.grz sample.txt
 - Troque o 16 por 8 em `Chunks.over` e em `print_row`. Em quantos lugares o número aparece? Transforme-o numa constante.
 - Escreva um teste para `Chunks` com um slice de 5 bytes e pedaços de 2. Quantos pedaços saem, e de que tamanho?
 - Conte os bytes acima de 127 com uma closure. Para o `sample.txt`, quantos são?
-- Escreva `bool any(const u8[] bytes, fn(u8) bool test)`, que diz se algum byte passa no teste e para no primeiro que passar.
+- Escreva `bool any(const u8[] bytes, bool fn(u8) test)`, que diz se algum byte passa no teste e para no primeiro que passar.
 - Dentro do `for` das linhas, tente chamar `file.read(&block)` de novo. O que o compilador diz, e por quê?
 
 ## O que você fez
@@ -356,7 +356,7 @@ Neste capítulo você:
 - leu um arquivo em blocos, com um buffer de tamanho fixo;
 - escolheu o formato dos números no texto, como em `{b:02x}`;
 - escreveu um iterador, um tipo com um método `next`, e o percorreu com `for`;
-- passou uma função como argumento, com o tipo `fn(u8) bool`;
+- passou uma função como argumento, com o tipo `bool fn(u8)`;
 - escreveu uma closure, e a viu capturar uma variável.
 
 O Capítulo 22 explica como as closures capturam e quanto tempo podem viver, o que mais um iterador sabe fazer, e por que nada disso custa mais do que o laço escrito à mão.

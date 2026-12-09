@@ -135,7 +135,7 @@ error[E0903]: this assertion is false
 Use-o para escrever no código as suposições que hoje ficam em comentários: o tamanho de uma struct que precisa bater com um formato de arquivo, uma tabela que precisa ter uma entrada por variante de um enum, um buffer que precisa caber num pacote.
 
 ```c
-assert(PRESETS.len == 3);
+assert(PRESETS.len() == 3);
 assert(BUFFER_SIZE >= Header.size + MAX_PAYLOAD);
 ```
 
@@ -307,7 +307,7 @@ Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a
 ```c
 struct Probe {
     str place;
-    fn(u8) bool test;
+    bool fn(u8) test;
 }
 
 void main() {
@@ -321,7 +321,7 @@ error[E0702]: `dump` cannot be used with `Probe`
  --> exemplo.grz:8:5
   |
 8 |     dump(&probe);
-  |     ^^^^ the field `test` is a `fn(u8) bool`, which cannot be written with `{}`
+  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`
   note: required by `io.println("  {field.name} = {}", value.get(field))` in `dump`
 ```
 

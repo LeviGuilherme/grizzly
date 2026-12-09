@@ -134,16 +134,14 @@ O `select` espera por várias coisas e executa o caso da primeira que puder acon
 
 | Caso | Acontece quando |
 | --- | --- |
-| `case rx.receive() is some value` | Chegou um valor |
-| `case rx.receive() is none` | O canal se encerrou |
-| `case tx.send(value) is true` | Coube, e o valor foi enviado |
-| `case tx.send(value) is false` | Ninguém mais vai receber |
+| `case rx.receive() is some value { ... } else { ... }` | Chegou um valor. O `else` roda se o canal se encerrou |
+| `case tx.send(value) { ... } else { ... }` | Coube, e o valor foi enviado. O `else` roda se ninguém mais vai receber |
 | `case timer.done()` | O temporizador venceu |
 | `case task.stopped()` | O grupo pediu para parar |
 | `case workers.failed() is some info` | Uma tarefa de um grupo supervisionado falhou |
 | `default` | Nenhum dos outros pode acontecer agora. Com ele, o `select` não espera |
 
-Os casos de um mesmo canal vêm em pares, e o compilador exige os dois. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta.
+Uma espera num canal tem dois resultados, e o compilador exige o `else`. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta.
 
 ## A pilha de cada tarefa
 
@@ -328,7 +326,7 @@ Numa chamada comum, o compilador sabe qual função vai rodar. Numa closure entr
 ```c
 struct Rule {
     str name;
-    fn(Tasks.Id) bool test;
+    bool fn(Tasks.Id) test;
 }
 
 void apply(Rule rule) {
@@ -347,7 +345,7 @@ error[E0501]: `rule.test` may change `Tasks` while a reference to it is still in
 8 |         if (rule.test(id)) {
   |             ^^^^^^^^^ a stored function, which the compiler cannot see
   note: the `for` on line 7 uses `Tasks` until line 11
-  help: declare the field as `@pure fn(Tasks.Id) bool test`
+  help: declare the field as `@pure bool fn(Tasks.Id) test`
 ```
 
 O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço.
@@ -371,8 +369,7 @@ void main() {
         select {
             case input.receive() is some reading {
                 io.println("{reading.place}: {reading.value}");
-            }
-            case input.receive() is none {
+            } else {
                 break;
             }
             case workers.failed() is some info {

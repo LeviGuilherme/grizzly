@@ -277,7 +277,7 @@ struct Parser {
 ```
 
 ```c
-str current = p.buffer[p.start..p.start + p.len];
+str current = p.buffer[p.start..p.start + p.len()];
 ```
 
 ## Structs e funções

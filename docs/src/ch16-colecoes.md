@@ -50,8 +50,8 @@ As posições além de `len` existem na memória, mas não existem para o progra
 | `xs.insert(i, v)` | Põe na posição `i` e empurra os seguintes | `void!list.Error` |
 | `xs.remove(i)` | Tira da posição `i` e puxa os seguintes | `T` |
 | `xs.clear()` | Esvazia | |
-| `xs.len` | Quantos elementos há | `usize` |
-| `xs.cap` | Quantos cabem | `usize` |
+| `xs.len()` | Quantos elementos há | `usize` |
+| `xs.cap()` | Quantos cabem | `usize` |
 | `xs[i]` | O elemento da posição `i` | `T` |
 | `xs[a..b]` | Um slice de parte da lista | `const T[]` |
 
@@ -85,7 +85,7 @@ error[E0501]: `xs` is changed while a reference to it is still in use
 Em outras linguagens, alterar uma coleção enquanto ela é percorrida é uma fonte clássica de defeitos: o laço pula elementos, repete, ou lê memória que a coleção já abandonou. Aqui é só mais um caso da regra das referências do Capítulo 6. Para alterar durante o percurso, use as posições, que não são referências:
 
 ```c
-for (i in rev 0..xs.len) {
+for (i in rev 0..xs.len()) {
     if (xs[i] == 0) {
         _ = xs.remove(i);
     }
@@ -127,8 +127,8 @@ error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8
 | `t.append(s)` | Acrescenta `s` no fim | `void!text.Error` |
 | `t.format("{}-{}", a, b)` | Troca o conteúdo por um texto montado, como em `io.println` | `void!text.Error` |
 | `t.clear()` | Esvazia | |
-| `t.len` | Quantos bytes há | `usize` |
-| `t.cap` | Quantos cabem | `usize` |
+| `t.len()` | Quantos bytes há | `usize` |
+| `t.cap()` | Quantos cabem | `usize` |
 
 A capacidade é contada em bytes, e não em letras. Em UTF-8, as letras sem acento ocupam um byte e as acentuadas ocupam dois: `"porca"` tem 5 bytes, e `"ação"` tem 6.
 
@@ -187,7 +187,7 @@ porca: 250
 | `m.get(k)` | Procura a chave | `V?` |
 | `m.has(k)` | Diz se a chave existe | `bool` |
 | `m.remove(k)` | Tira a chave | `V?` |
-| `m.len` | Quantos pares há | `usize` |
+| `m.len()` | Quantos pares há | `usize` |
 | `for (entry in m)` | Percorre os pares, com `entry.key` e `entry.value` | |
 
 `get` devolve um opcional, porque a chave pode não existir. Não há como ler um valor que não está lá: o `else` e o `is some` do Capítulo 10 são as únicas portas.
@@ -268,7 +268,7 @@ u8[128] buffer = {};
 
 while (true) {
     str line = io.ask_str("> ", &buffer);
-    if (line.len == 0) {
+    if (line.len() == 0) {
         break;
     }
 
@@ -276,7 +276,7 @@ while (true) {
     try split(&words, line) else {
         io.println("linha longa demais");
     }
-    io.println("{} palavras", words.len);
+    io.println("{} palavras", words.len());
 
     arena.reset();
 }
@@ -288,7 +288,7 @@ A cada volta a arena é reiniciada, e o programa pode rodar para sempre com os m
 
 ```c
     arena.reset();
-    io.println("{} palavras", words.len);
+    io.println("{} palavras", words.len());
 ```
 
 ```console

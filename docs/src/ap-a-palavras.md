@@ -80,7 +80,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `T?` | Um opcional | 10 |
 | `T!E` | Um valor ou um erro | 12 |
 | `ref T`, `const ref T` | Uma referência para escrita, ou só para leitura | 6 |
-| `fn(A) R` | Uma função | 22 |
+| `R fn(A)` | Uma função | 22 |
 | `Nome<T, N>` | Um molde com os parâmetros preenchidos | 17 |
 | `ref dyn Interface` | Uma referência para qualquer tipo que declare a interface | 18 |
 

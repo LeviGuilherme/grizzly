@@ -210,7 +210,7 @@ Um sensor de verdade não tem uma tabela que acaba. Ele mede para sempre, de tem
     void run(Self sensor) {
         usize i = 0;
         while (!task.stopping()) {
-            i32 value = sensor.samples[i % sensor.samples.len];
+            i32 value = sensor.samples[i % sensor.samples.len()];
             Reading reading = { .place = sensor.place, .value = value };
             if (!sensor.output.send(reading)) {
                 return;
@@ -238,8 +238,7 @@ Com sensores que nunca terminam, o canal nunca se encerra, e o `for` da `main` n
                 if (reading.value > 30) {
                     high += 1;
                 }
-            }
-            case input.receive() is none {
+            } else {
                 break;
             }
             case limit.done() {
@@ -253,15 +252,15 @@ Com sensores que nunca terminam, o canal nunca se encerra, e o `for` da `main` n
     io.println("{count} leituras, {high} acima de 30");
 ```
 
-O `select` tem a forma do `switch`, e cada caso é uma espera. Ele dorme até que uma delas possa acontecer, executa esse caso e só ele, e termina. Aqui há três:
+O `select` tem a forma do `switch`, e cada caso é uma espera. Ele dorme até que uma delas possa acontecer, executa esse caso e só ele, e termina. Aqui ele pode acordar por três motivos:
 
 - chegou uma leitura, que o caso recebe em `reading`;
-- o canal se encerrou;
+- o canal se encerrou, e roda o `else` do mesmo caso;
 - o temporizador `limit`, de 950 milissegundos, venceu.
 
 O `break` sai do `while`, como sairia de dentro de um `switch`.
 
-O segundo caso parece inútil neste programa, já que os sensores não param. Apague-o e veja:
+O `else` parece inútil neste programa, já que os sensores não param. Apague-o e veja:
 
 **Não compila**
 
@@ -271,10 +270,10 @@ error[E0213]: this `select` does not say what to do when the channel is closed
    |
 55 |             case input.receive() is some reading {
    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `receive` can also give `none`
-  help: add `case input.receive() is none { ... }`
+  help: add `else { ... }` after this case
 ```
 
-É a regra do `switch` do Capítulo 10, que exige todas as variantes de um enum. Um `receive` pode entregar um valor ou `none`, e o `select` precisa tratar os dois. Um canal encerrado nunca fica esquecido num laço que gira para sempre.
+É a regra do `switch` do Capítulo 10, que exige todas as variantes de um enum. Um `receive` pode entregar um valor ou `none`, e o caso precisa tratar os dois: o valor no corpo, e o `none` no `else`. Um canal encerrado nunca fica esquecido num laço que gira para sempre.
 
 ## Pedindo para parar
 
@@ -329,7 +328,7 @@ struct Sensor : task.Job {
     void run(Self sensor) {
         usize i = 0;
         while (!task.stopping()) {
-            i32 value = sensor.samples[i % sensor.samples.len];
+            i32 value = sensor.samples[i % sensor.samples.len()];
             Reading reading = { .place = sensor.place, .value = value };
             if (!sensor.output.send(reading)) {
                 return;
@@ -367,8 +366,7 @@ void main() {
                 if (reading.value > 30) {
                     high += 1;
                 }
-            }
-            case input.receive() is none {
+            } else {
                 break;
             }
             case limit.done() {
@@ -388,7 +386,7 @@ void main() {
 - Tente usar `indoor.place` na `main` depois de `workers.start(indoor)`. Que erro aparece? É um que você conhece do Capítulo 6.
 - Troque a capacidade do canal de 4 para 1. O resultado muda?
 - Apague a linha `workers.stop()`. O programa compila, e ao rodar termina com um trap novo, `deadlock`. Nem todo defeito entre tarefas é visto pelo compilador, e o Capítulo 26 explica quais são e o que acontece com eles.
-- Acrescente um quarto caso ao `select`, com um segundo temporizador de 500 milissegundos que escreve "meio caminho" uma vez.
+- Acrescente um terceiro caso ao `select`, com um segundo temporizador de 500 milissegundos que escreve "meio caminho" uma vez.
 - Faça a `main` parar quando chegar a primeira leitura acima de 30, em vez de esperar o prazo.
 - Faça a contagem numa terceira tarefa, criada com `spawn`, que recebe do canal. Do que a closure precisa, e o que sobra para a `main`?
 

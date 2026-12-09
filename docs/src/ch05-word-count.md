@@ -16,7 +16,7 @@ import std.io;
 usize count_words(str text) {
     usize words = 0;
     bool inside = false;
-    for (i in 0..text.len) {
+    for (i in 0..text.len()) {
         if (text[i] == ' ') {
             inside = false;
         } else if (!inside) {
@@ -40,7 +40,7 @@ $ grizzly run word-count.grz
 
 A função percorre o texto byte a byte. A variável `inside` lembra se o programa está no meio de uma palavra, e cada vez que ele sai de um espaço e entra numa palavra, soma um.
 
-Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len` e cada posição é alcançada com colchetes. A única novidade é o tipo do parâmetro, `str`. Uma função que recebe um `str` pode ler o texto, mas não pode alterá-lo.
+Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len()` e cada posição é alcançada com colchetes. A única novidade é o tipo do parâmetro, `str`. Uma função que recebe um `str` pode ler o texto, mas não pode alterá-lo.
 
 ## Lendo do teclado
 
@@ -129,7 +129,7 @@ void main() {
     io.println("Digite o texto. Uma linha vazia termina.");
     while (true) {
         str line = io.read_line(&buffer);
-        if (line.len == 0) {
+        if (line.len() == 0) {
             break;
         }
         tally(&lines, &words, line);
@@ -162,9 +162,9 @@ Acrescente uma função que encontra a maior palavra de um texto:
 str longest_word(str text) {
     str best = text[0..0];
     usize start = 0;
-    for (i in 0..text.len + 1) {
-        if (i == text.len || text[i] == ' ') {
-            if (i - start > best.len) {
+    for (i in 0..text.len() + 1) {
+        if (i == text.len() || text[i] == ' ') {
+            if (i - start > best.len()) {
                 best = text[start..i];
             }
             start = i + 1;
@@ -207,12 +207,12 @@ void main() {
     io.println("Digite o texto. Uma linha vazia termina.");
     while (true) {
         str line = io.read_line(&buffer);
-        if (line.len == 0) {
+        if (line.len() == 0) {
             break;
         }
         tally(&lines, &words, line);
         str word = longest_word(line);
-        if (word.len > best.len) {
+        if (word.len() > best.len()) {
             best = word;
         }
     }
@@ -253,9 +253,9 @@ A solução é o programa ter um lugar próprio para a maior palavra e copiar as
 
 ```c
 usize keep(ref u8[] space, str word) {
-    usize n = word.len;
-    if (n > space.len) {
-        n = space.len;
+    usize n = word.len();
+    if (n > space.len()) {
+        n = space.len();
     }
     for (i in 0..n) {
         space[i] = word[i];
@@ -279,12 +279,12 @@ void main() {
     io.println("Digite o texto. Uma linha vazia termina.");
     while (true) {
         str line = io.read_line(&buffer);
-        if (line.len == 0) {
+        if (line.len() == 0) {
             break;
         }
         tally(&lines, &words, line);
         str word = longest_word(line);
-        if (word.len > best_len) {
+        if (word.len() > best_len) {
             best_len = keep(&best, word);
         }
     }
@@ -311,7 +311,7 @@ A cópia custou um array a mais e uma função. Em troca, o programa diz com cla
 ## Para experimentar
 
 - Digite uma palavra com mais de 32 letras. O que aparece como maior palavra? Por quê?
-- Na versão que não compila, a mensagem aponta a linha 50, que só consulta `best.len`. Por que consultar o tamanho também conta como usar a janela?
+- Na versão que não compila, a mensagem aponta a linha 50, que só consulta `best.len()`. Por que consultar o tamanho também conta como usar a janela?
 - Ponha um `&` em `count_words(line)`, onde ele não deveria estar, e leia o que o compilador diz.
 - Faça o programa contar também o total de letras, sem contar os espaços.
 

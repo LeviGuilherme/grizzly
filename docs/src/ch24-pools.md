@@ -19,7 +19,7 @@ A declaração cria três coisas de uma vez: o pool `Tasks`, o tipo de handle `T
 | `Tasks.has(id)` | Diz se o handle ainda vale |
 | `Tasks.remove(id)` | Retira o valor e o devolve, ou `none` se o handle já venceu |
 | `Tasks.ids()` | Um iterador com os handles dos valores presentes |
-| `Tasks.len` e `Tasks.cap` | Quantos valores há, e quantos cabem |
+| `Tasks.len()` e `Tasks.cap()` | Quantos valores há, e quantos cabem |
 | `Tasks.clear()` | Retira todos os valores |
 
 Um pool segue as regras de visibilidade dos módulos. Com `pub pool`, outros módulos o importam pelo nome, como um tipo: `import scheduler: Tasks;`.

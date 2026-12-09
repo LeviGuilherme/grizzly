@@ -127,7 +127,7 @@ void main() {
 
     while (true) {
         str line = io.ask_str("> ", &buffer);
-        if (line.len == 0) {
+        if (line.len() == 0) {
             break;
         }
         if (parse(line) is some cmd) {
@@ -188,12 +188,12 @@ Resta ler `level 40` do texto. São duas tarefas: separar a primeira palavra do 
 
 ```c
 usize word_end(str text) {
-    for (i in 0..text.len) {
+    for (i in 0..text.len()) {
         if (text[i] == ' ') {
             return i;
         }
     }
-    return text.len;
+    return text.len();
 }
 ```
 
@@ -201,7 +201,7 @@ A segunda transforma texto em número, e também pode falhar: o texto pode estar
 
 ```c
 u8? parse_percent(str text) {
-    if (text.len == 0 || text.len > 3) {
+    if (text.len() == 0 || text.len() > 3) {
         return none;
     }
     u32 value = 0;
@@ -233,10 +233,10 @@ Command? parse(str line) {
         case "toggle": return Command.Toggle;
         case "status": return Command.Status;
         case "level" {
-            if (end == line.len) {
+            if (end == line.len()) {
                 return none;
             }
-            if (parse_percent(line[end + 1..line.len]) is some percent) {
+            if (parse_percent(line[end + 1..line.len()]) is some percent) {
                 return Command.Level(percent);
             }
             return none;

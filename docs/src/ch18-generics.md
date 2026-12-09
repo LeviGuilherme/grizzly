@@ -397,7 +397,7 @@ A regra, que você usa desde o Capítulo 5 sem escrever nada, é a mais segura p
 
 ```c
 str longest(str a, str b) {
-    if (a.len >= b.len) {
+    if (a.len() >= b.len()) {
         return a;
     }
     return b;
@@ -410,7 +410,7 @@ Para quem chama, o resultado de `longest(x, y)` depende de `x` e de `y`. Os dois
 
 ```c
 str first_word(str text, const u8[] separators) {
-    for (i in 0..text.len) {
+    for (i in 0..text.len()) {
         for (mark in separators) {
             if (text[i] == mark) {
                 return text[0..i];

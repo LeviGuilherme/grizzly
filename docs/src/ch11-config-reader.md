@@ -23,7 +23,7 @@ enum ConfigError {
 }
 
 u32!ConfigError parse_number(str text) {
-    if (text.len == 0) {
+    if (text.len() == 0) {
         return ConfigError.BadNumber;
     }
     u32 value = 0;
@@ -122,7 +122,7 @@ Tratar uma linha envolve várias etapas, e cada uma pode falhar. Escrever um `sw
 
 ```c
 usize!ConfigError find_equals(str line) {
-    for (i in 0..line.len) {
+    for (i in 0..line.len()) {
         if (line[i] == '=') {
             return i;
         }
@@ -133,7 +133,7 @@ usize!ConfigError find_equals(str line) {
 void!ConfigError apply_line(ref Settings settings, str line) {
     usize at = try find_equals(line);
     str key = line[0..at];
-    str value = line[at + 1..line.len];
+    str value = line[at + 1..line.len()];
 
     switch (key) {
         case "baud": settings.baud = try parse_number(value);
@@ -184,7 +184,7 @@ struct Settings {
 }
 
 u32!ConfigError parse_number(str text) {
-    if (text.len == 0) {
+    if (text.len() == 0) {
         return ConfigError.BadNumber;
     }
     u32 value = 0;
@@ -208,7 +208,7 @@ bool!ConfigError parse_switch(str text) {
 }
 
 usize!ConfigError find_equals(str line) {
-    for (i in 0..line.len) {
+    for (i in 0..line.len()) {
         if (line[i] == '=') {
             return i;
         }
@@ -219,7 +219,7 @@ usize!ConfigError find_equals(str line) {
 void!ConfigError apply_line(ref Settings settings, str line) {
     usize at = try find_equals(line);
     str key = line[0..at];
-    str value = line[at + 1..line.len];
+    str value = line[at + 1..line.len()];
 
     switch (key) {
         case "baud": settings.baud = try parse_number(value);
@@ -254,7 +254,7 @@ void main() {
 
     while (true) {
         str line = io.read_line(&buffer);
-        if (line.len == 0) {
+        if (line.len() == 0) {
             break;
         }
         number += 1;

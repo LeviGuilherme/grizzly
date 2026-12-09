@@ -38,7 +38,7 @@ bool ready(const Task[] tasks, usize i) {
 }
 
 usize? next_ready(const Task[] tasks) {
-    for (i in 0..tasks.len) {
+    for (i in 0..tasks.len()) {
         if (!tasks[i].done && ready(tasks, i)) {
             return i;
         }
@@ -47,7 +47,7 @@ usize? next_ready(const Task[] tasks) {
 }
 
 void run(ref List<Task, 16> tasks) {
-    usize left = tasks.len;
+    usize left = tasks.len();
     while (next_ready(tasks) is some i) {
         io.println("{}", tasks[i].name);
         tasks[i].done = true;
@@ -158,7 +158,7 @@ Tasks.Id? next_ready() {
 }
 
 void run() {
-    usize left = Tasks.len;
+    usize left = Tasks.len();
     while (next_ready() is some id) {
         io.println("{}", Tasks[id].name);
         Tasks[id].done = true;
@@ -313,7 +313,7 @@ Tasks.Id? next_ready() {
 }
 
 void run() {
-    usize left = Tasks.len;
+    usize left = Tasks.len();
     while (next_ready() is some id) {
         io.println("{}", Tasks[id].name);
         Tasks[id].done = true;

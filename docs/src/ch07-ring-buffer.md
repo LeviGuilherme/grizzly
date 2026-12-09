@@ -39,7 +39,7 @@ struct Ring {
 
 void main() {
     Ring ring = {};
-    io.println("{} de {}", ring.count, ring.data.len);
+    io.println("{} de {}", ring.count, ring.data.len());
 }
 ```
 
@@ -66,10 +66,10 @@ struct Ring {
 }
 
 bool push(ref Ring ring, u8 value) {
-    if (ring.count == ring.data.len) {
+    if (ring.count == ring.data.len()) {
         return false;
     }
-    usize tail = (ring.head + ring.count) % ring.data.len;
+    usize tail = (ring.head + ring.count) % ring.data.len();
     ring.data[tail] = value;
     ring.count += 1;
     return true;
@@ -80,7 +80,7 @@ void main() {
     push(&ring, 10);
     push(&ring, 20);
 
-    io.println("{} de {}", ring.count, ring.data.len);
+    io.println("{} de {}", ring.count, ring.data.len());
 }
 ```
 
@@ -130,7 +130,7 @@ void main() {
         value += 10;
     }
 
-    io.println("{} de {}", ring.count, ring.data.len);
+    io.println("{} de {}", ring.count, ring.data.len());
 }
 ```
 
@@ -151,7 +151,7 @@ bool pop(ref Ring ring, ref u8 value) {
         return false;
     }
     value = ring.data[ring.head];
-    ring.head = (ring.head + 1) % ring.data.len;
+    ring.head = (ring.head + 1) % ring.data.len();
     ring.count -= 1;
     return true;
 }
@@ -203,10 +203,10 @@ struct Ring {
     usize count;
 
     bool push(ref Ring ring, u8 value) {
-        if (ring.count == ring.data.len) {
+        if (ring.count == ring.data.len()) {
             return false;
         }
-        usize tail = (ring.head + ring.count) % ring.data.len;
+        usize tail = (ring.head + ring.count) % ring.data.len();
         ring.data[tail] = value;
         ring.count += 1;
         return true;
@@ -217,7 +217,7 @@ struct Ring {
             return false;
         }
         value = ring.data[ring.head];
-        ring.head = (ring.head + 1) % ring.data.len;
+        ring.head = (ring.head + 1) % ring.data.len();
         ring.count -= 1;
         return true;
     }
@@ -248,10 +248,10 @@ Nem todo método precisa mudar a fila. Um método que só mostra o conteúdo a r
     void show(const ref Ring ring) {
         io.print("[");
         for (i in 0..ring.count) {
-            usize at = (ring.head + i) % ring.data.len;
+            usize at = (ring.head + i) % ring.data.len();
             io.print(" {}", ring.data[at]);
         }
-        io.println(" ] {} de {}", ring.count, ring.data.len);
+        io.println(" ] {} de {}", ring.count, ring.data.len());
     }
 ```
 
@@ -313,10 +313,10 @@ struct Ring {
     usize count;
 
     bool push(ref Ring ring, u8 value) {
-        if (ring.count == ring.data.len) {
+        if (ring.count == ring.data.len()) {
             return false;
         }
-        usize tail = (ring.head + ring.count) % ring.data.len;
+        usize tail = (ring.head + ring.count) % ring.data.len();
         ring.data[tail] = value;
         ring.count += 1;
         return true;
@@ -327,7 +327,7 @@ struct Ring {
             return false;
         }
         value = ring.data[ring.head];
-        ring.head = (ring.head + 1) % ring.data.len;
+        ring.head = (ring.head + 1) % ring.data.len();
         ring.count -= 1;
         return true;
     }
@@ -335,10 +335,10 @@ struct Ring {
     void show(const ref Ring ring) {
         io.print("[");
         for (i in 0..ring.count) {
-            usize at = (ring.head + i) % ring.data.len;
+            usize at = (ring.head + i) % ring.data.len();
             io.print(" {}", ring.data[at]);
         }
-        io.println(" ] {} de {}", ring.count, ring.data.len);
+        io.println(" ] {} de {}", ring.count, ring.data.len());
     }
 }
 

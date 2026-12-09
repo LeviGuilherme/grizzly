@@ -361,7 +361,7 @@ O compilador lê o cabeçalho e torna as declarações disponíveis. Não se esc
 import c "crc.h" as crc: crc32_update;
 
 pub u32 checksum(const u8[] data) {
-    return crc32_update(0, Ptr.to(data), data.len);
+    return crc32_update(0, Ptr.to(data), data.len());
 }
 ```
 
@@ -369,14 +369,14 @@ pub u32 checksum(const u8[] data) {
 error[E0801]: `crc32_update` is a C function, and this call is not marked
  --> checksum.grz:4:12
   |
-4 |     return crc32_update(0, Ptr.to(data), data.len);
+4 |     return crc32_update(0, Ptr.to(data), data.len());
   |            ^^^^^^^^^^^^ the compiler cannot check what a C function does with its arguments
   help: write `unsafe crc32_update(...)`, after reading what the function requires
 ```
 
 ```c
 pub u32 checksum(const u8[] data) {
-    return unsafe crc32_update(0, Ptr.to(data), data.len);
+    return unsafe crc32_update(0, Ptr.to(data), data.len());
 }
 ```
 

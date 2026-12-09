@@ -53,7 +53,7 @@ Formato: `[ID] [P?] [Story] Descrição`. `[P]` marca tarefas que podem rodar em
 
 - [ ] T018 [US3] Conversões: alargamento, `T(expr)`, `T.wrap(expr)`, `T.sat(expr)`, `T.min`, `T.max`, traps `convert` e `div` (FR-024 a FR-029, FR-062, FR-065). Passa: `pass/p07`, `trap/t02`, `trap/t03`, `fail/f03`, `fail/f04`
 - [ ] T019 [US3] Structs: declaração, literais, campos, cópia (FR-013, FR-019, FR-041, FR-042). Passa: `pass/p05`, `fail/f09`, `fail/f17`
-- [ ] T020 [US3] Arrays fixos: declaração, `.len`, índice checado, cópia (FR-012, FR-043, FR-044). Passa: `pass/p06`, `trap/t01`, `fail/f12`
+- [ ] T020 [US3] Arrays fixos: declaração, `.len()`, índice checado, cópia (FR-012, FR-043, FR-044). Passa: `pass/p06`, `trap/t01`, `fail/f12`
 
 ## Phase 6: User Story 4 - Vários módulos (P2)
 

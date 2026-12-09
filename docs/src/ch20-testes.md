@@ -49,7 +49,7 @@ Um teste passa quando chega ao fim. Ele falha de três maneiras:
 `assert(condição)` afirma que a condição é verdadeira. A mensagem de falha traz o texto da condição, e isso costuma bastar. Quando não basta, acrescente um texto, com a mesma forma de `io.println`:
 
 ```c
-assert(total == expected, "total de {} itens: {}", items.len, total);
+assert(total == expected, "total de {} itens: {}", items.len(), total);
 ```
 
 ```console

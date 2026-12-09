@@ -263,7 +263,7 @@ Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltav
             return none;
         }
         u8 value = ring.data[ring.head];
-        ring.head = (ring.head + 1) % ring.data.len;
+        ring.head = (ring.head + 1) % ring.data.len();
         ring.count -= 1;
         return value;
     }

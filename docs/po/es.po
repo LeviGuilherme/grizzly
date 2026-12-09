@@ -1445,10 +1445,6 @@ msgid "A primeira linha cria um array de cinco `u32`. A segunda cria um array de
 msgstr "La primera línea crea una matriz de cinco `u32`. El segundo crea una matriz de 64 bytes, todos cero: `{}` significa \"todo cero\". Cuando enumera valores, la lista debe tener exactamente el tamaño de la matriz."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O campo `.len` dá o tamanho do array:"
-msgstr "A cada elemento se llega por su posición, entre paréntesis, contando desde cero. El campo `.len` proporciona el tamaño de la matriz:"
-
-#: src/ch04-conceitos-comuns.md
 msgid "A posição e o tamanho são do tipo `usize`."
 msgstr "La posición y el tamaño son de tipo `usize`."
 
@@ -1769,10 +1765,6 @@ msgid "O `for` percorre uma faixa de números:"
 msgstr "El `for` recorre un rango de números:"
 
 #: src/ch04-conceitos-comuns.md
-msgid "Este laço escreve 0, 1, 2, 3 e 4. A faixa `a..b` começa em `a` e termina antes de `b`. Parece estranho no começo, mas combina com a contagem a partir de zero: `0..primes.len` passa por todas as posições de um array, sem sobra e sem falta."
-msgstr "Este bucle escribe 0, 1, 2, 3 y 4. El rango `a..b` comienza en `a` y termina antes de `b`. Parece extraño al principio, pero coincide con contar desde cero: `0..primes.len` recorre todas las posiciones de una matriz, sin resto ni escasez."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Há mais duas formas. Com `by`, o laço anda em passos maiores que 1. Com `rev`, ele percorre a mesma faixa de trás para a frente."
 msgstr "Hay dos formas más. Con `by`, el bucle se mueve en pasos mayores que 1. Con `rev`, recorre la misma pista de atrás hacia adelante."
 
@@ -2071,10 +2063,6 @@ msgstr "La copia costó una matriz adicional y una función. A cambio, el progra
 #: src/ch05-word-count.md
 msgid "Digite uma palavra com mais de 32 letras. O que aparece como maior palavra? Por quê?"
 msgstr "Ingrese una palabra de más de 32 letras. ¿Cuál aparece como la palabra más larga? ¿Por qué?"
-
-#: src/ch05-word-count.md
-msgid "Na versão que não compila, a mensagem aponta a linha 50, que só consulta `best.len`. Por que consultar o tamanho também conta como usar a janela?"
-msgstr "En la versión que no compila, el mensaje apunta a la línea 50, que solo consulta `best.len`. ¿Por qué consultar el tamaño también cuenta como usar la ventana?"
 
 #: src/ch05-word-count.md
 msgid "Faça o programa contar também o total de letras, sem contar os espaços."
@@ -2453,10 +2441,6 @@ msgid "Um slice é um pedaço de um array que pertence a outro. Ele não guarda 
 msgstr "Un slice es una parte de una matriz que pertenece a otra. No guarda los elementos. Almacena dos datos: dónde comienza el fragmento y cuántos elementos tiene."
 
 #: src/ch06-dono-unico.md
-msgid "Um slice se usa como um array. Tem `.len`, e cada elemento é alcançado com colchetes:"
-msgstr "Un slice se utiliza como matriz. Tiene `.len`, y cada elemento se alcanza entre corchetes:"
-
-#: src/ch06-dono-unico.md
 msgid "Este trecho escreve 3 e depois 3: o tamanho do slice, e o primeiro elemento dele, que é o segundo de `primes`."
 msgstr "Este fragmento escribe 3 y luego 3: el tamaño de slice y su primer elemento, que es el segundo de `primes`."
 
@@ -2587,10 +2571,6 @@ msgstr "Las reglas parecen muchas a primera vista y se vuelven naturales con el 
 #: src/ch06-dono-unico.md
 msgid "Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `best` e um `best_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`."
 msgstr "Hasta ahora, cada dato del programa vivía en una variable suelta: un `buffer` aquí, un `best` y un `best_len` allá. En el Capítulo 7 unirás datos que van juntos en un solo tipo, creando una cola circular, la `ring-buffer`."
-
-#: src/ch05-word-count.md
-msgid "Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len` e cada posição é alcançada com colchetes. A única novidade é o tipo do parâmetro, `str`. Uma função que recebe um `str` pode ler o texto, mas não pode alterá-lo."
-msgstr "Casi todo aquí ya lo sabes del Capítulo 4. El texto se comporta como una matriz: tiene `.len` y cada posición se alcanza entre corchetes. La única novedad es el tipo de parámetro, `str`. Una función que recibe un `str` puede leer el texto, pero no puede cambiarlo."
 
 #: src/ch05-word-count.md
 msgid "A diferença está na palavra `ref`. Um parâmetro `ref` não é uma cópia: é a própria variável de quem chamou, emprestada à função para ler e escrever. E, como antes, a chamada mostra isso com `&`: em `tally(&lines, &words, line)` você vê, sem abrir a função, quais variáveis podem voltar diferentes."
@@ -4144,10 +4124,6 @@ msgstr "vi un trap señalar un caso que el programa había olvidado, y lo convir
 msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
 msgstr "Hay una segunda diferencia, que no se ve en el texto del programa. Las partes de una cuenta y los argumentos de una convocatoria siempre se calculan de izquierda a derecha. En `f(a(), b())`, la función `a` se ejecuta antes de `b`. En C, este orden queda a discreción del compilador, y un programa que dependa de él puede cambiar los resultados de una máquina a otra."
 
-#: src/ch06-dono-unico.md
-msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e há três situações em que ele sempre consegue. A primeira é quando uma condição anterior já garantiu a faixa, como um `if (i < primes.len)`. A segunda é quando a posição passou por uma máscara, como em `data[i & 63]` num array de 64 posições. A terceira é um `for (p in primes)`, que percorre os elementos sem posição nenhuma para errar. Para o overflow, uma conta dentro de `wrap(...)` não é conferida."
-msgstr "Mientras se ejecuta el programa se realizan dos comprobaciones: la de la posición en una matriz o slice, y la del desbordamiento en las cuentas, que viste en el Capítulo 4. Cada una es una comparación. El compilador los elimina siempre que puede demostrar que no son necesarios, y hay tres situaciones en las que siempre lo consigue. La primera es cuando una condición previa ya ha garantizado el rango, como por ejemplo un `if (i < primes.len)`. La segunda es cuando la posición pasa a través de una máscara, como en `data[i & 63]` en una matriz de 64 posiciones. El tercero es un `for (p in primes)`, que recorre los elementos sin ninguna posición para cometer errores. En caso de desbordamiento, no se marca una cuenta dentro de `wrap(...)`."
-
 #: src/ch07-ring-buffer.md
 msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
 msgstr "Hay dos errores, uno por cada llamada. El compilador informa todo lo que encuentra a la vez, por lo que no es necesario corregir un error para descubrir el siguiente."
@@ -5183,10 +5159,6 @@ msgid "Acrescenta um valor no fim"
 msgstr "Añade un valor al final"
 
 #: src/ch15-inventory.md
-msgid "`items.len`"
-msgstr "`items.len`"
-
-#: src/ch15-inventory.md
 msgid "`items[i]`"
 msgstr "`items[i]`"
 
@@ -5261,10 +5233,6 @@ msgstr "Una matriz siempre tiene la misma cantidad de elementos. Un `List` comie
 #: src/ch15-inventory.md
 msgid "Quantos valores há no momento"
 msgstr "Cuantos valores hay en este momento"
-
-#: src/ch15-inventory.md
-msgid "O valor da posição `i`, conferida contra `items.len`"
-msgstr "El valor de la posición `i`, comparado con `items.len`"
 
 #: src/ch15-inventory.md
 msgid "Percorre os valores que há"
@@ -5615,20 +5583,12 @@ msgid "Esvazia"
 msgstr "Vacío"
 
 #: src/ch16-colecoes.md
-msgid "`xs.len`"
-msgstr "`xs.len`"
-
-#: src/ch16-colecoes.md
 msgid "Quantos elementos há"
 msgstr "Cuantos elementos hay"
 
 #: src/ch16-colecoes.md src/ap-a-palavras.md
 msgid "`usize`"
 msgstr "`usize`"
-
-#: src/ch16-colecoes.md
-msgid "`xs.cap`"
-msgstr "`xs.cap`"
 
 #: src/ch16-colecoes.md
 msgid "Quantos cabem"
@@ -5727,16 +5687,8 @@ msgid "`t.clear()`"
 msgstr "`t.clear()`"
 
 #: src/ch16-colecoes.md
-msgid "`t.len`"
-msgstr "`t.len`"
-
-#: src/ch16-colecoes.md
 msgid "Quantos bytes há"
 msgstr "Cuantos bytes hay"
-
-#: src/ch16-colecoes.md
-msgid "`t.cap`"
-msgstr "`t.cap`"
 
 #: src/ch16-colecoes.md
 msgid "A capacidade é contada em bytes, e não em letras. Em UTF-8, as letras sem acento ocupam um byte e as acentuadas ocupam dois: `\"porca\"` tem 5 bytes, e `\"ação\"` tem 6."
@@ -5865,10 +5817,6 @@ msgstr "`m.remove(k)`"
 #: src/ch16-colecoes.md
 msgid "Tira a chave"
 msgstr "Saca la llave"
-
-#: src/ch16-colecoes.md
-msgid "`m.len`"
-msgstr "`m.len`"
 
 #: src/ch16-colecoes.md
 msgid "Quantos pares há"
@@ -8285,10 +8233,6 @@ msgid "O byte como uma letra"
 msgstr "El byte como letra."
 
 #: src/ch21-hex-dump.md
-msgid "O segundo `for` completa com espaços uma linha que tenha menos de dezesseis bytes, para a coluna das letras ficar alinhada. A faixa `row.len..16` é vazia quando a linha está cheia."
-msgstr "El segundo `for` completa una línea que tenga menos de dieciséis bytes con espacios, para que la columna de letras quede alineada. El rango `row.len..16` está vacío cuando la línea está llena."
-
-#: src/ch21-hex-dump.md
 msgid "A função `printable` decide o que aparece na coluna das letras. Os bytes de 32 a 126 são as letras, os algarismos e os sinais do teclado. Os demais viram um ponto."
 msgstr "La función `printable` decide lo que aparece en la columna de letras. Los bytes 32 a 126 son las letras, dígitos y signos del teclado. El resto vio un punto."
 
@@ -8349,10 +8293,6 @@ msgid "Para terminar, o programa vai dizer quantos bytes do arquivo são texto. 
 msgstr "Finalmente, el programa te dirá cuántos bytes del archivo son texto. Es un conteo con una condición, y la condición ya existe: es la función `printable`. Escribe una función que cuente los bytes pasados ​​por otra función:"
 
 #: src/ch21-hex-dump.md
-msgid "O parâmetro `test` tem um tipo novo. `fn(u8) bool` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `test` é chamada como qualquer função."
-msgstr "El parámetro `test` tiene un nuevo tipo. `fn(u8) bool` es el tipo de función que toma un `u8` y devuelve un `bool`. Dentro de `count`, `test` se llama como cualquier función."
-
-#: src/ch21-hex-dump.md
 msgid "Na chamada, o argumento é o nome de uma função com esse formato, sem parênteses:"
 msgstr "En la llamada, el argumento es el nombre de una función con este formato, sin paréntesis:"
 
@@ -8401,10 +8341,6 @@ msgid "Conte os bytes acima de 127 com uma closure. Para o `sample.txt`, quantos
 msgstr "Cuente los bytes superiores a 127 con un closure. Para `sample.txt`, ¿cuántos hay?"
 
 #: src/ch21-hex-dump.md
-msgid "Escreva `bool any(const u8[] bytes, fn(u8) bool test)`, que diz se algum byte passa no teste e para no primeiro que passar."
-msgstr "Escribe `bool any(const u8[] bytes, fn(u8) bool test)`, que indica si algún byte pasa la prueba y se detiene en el primero que pasa."
-
-#: src/ch21-hex-dump.md
 msgid "Dentro do `for` das linhas, tente chamar `file.read(&block)` de novo. O que o compilador diz, e por quê?"
 msgstr "Dentro del `for` de las líneas, intenta llamar a `file.read(&block)` nuevamente. ¿Qué dice el compilador y por qué?"
 
@@ -8425,10 +8361,6 @@ msgid "escreveu um iterador, um tipo com um método `next`, e o percorreu com `f
 msgstr "escribió un iterador, un tipo con un método `next`, y lo atravesó con `for`;"
 
 #: src/ch21-hex-dump.md
-msgid "passou uma função como argumento, com o tipo `fn(u8) bool`;"
-msgstr "pasó una función como argumento, con tipo `fn(u8) bool`;"
-
-#: src/ch21-hex-dump.md
 msgid "escreveu uma closure, e a viu capturar uma variável."
 msgstr "Escribí un closure y lo vi capturar una variable."
 
@@ -8439,10 +8371,6 @@ msgstr "El capítulo 22 explica cómo funcionan las trampas closures y cuánto t
 #: src/SUMMARY.md src/ch22-closures-iteradores.md
 msgid "Closures e iteradores"
 msgstr "Closures e iteradores"
-
-#: src/ch21-hex-dump.md
-msgid "Antes da seta vem o parâmetro, e depois dela, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `fn(u8) bool`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`."
-msgstr "Antes de la flecha viene el parámetro, y después, la expresión que da el resultado. Los tipos no están escritos: `count` espera un `fn(u8) bool`, y luego el compilador sabe que `b` es un `u8` y que el resultado es un `bool`."
 
 #: src/ch22-closures-iteradores.md
 msgid "No Capítulo 21 você passou uma função como argumento, escreveu uma closure que capturou uma variável, e criou um tipo que o `for` sabe percorrer. Este capítulo dá as regras das três coisas: o que é o tipo `fn`, como uma closure captura e quanto tempo ela vive, o que é um iterador e o que se pode fazer com ele."
@@ -8456,10 +8384,6 @@ msgstr "Ambas ideas provienen de lenguajes funcionales, donde normalmente se les
 msgid "Funções como valores"
 msgstr "Funciones como valores"
 
-#: src/ch22-closures-iteradores.md
-msgid "O nome de uma função, escrito sem os parênteses, é um valor. O tipo desse valor é escrito com `fn`, os tipos dos parâmetros entre parênteses e, depois, o tipo do resultado:"
-msgstr "El nombre de una función, escrito sin paréntesis, es un valor. El tipo de este valor se escribe con `fn`, los tipos de los parámetros entre paréntesis y luego el tipo del resultado:"
-
 #: src/ch22-closures-iteradores.md src/ap-a-palavras.md
 msgid "Tipo"
 msgstr "Tipo"
@@ -8469,32 +8393,16 @@ msgid "Uma função que"
 msgstr "Una función que"
 
 #: src/ch22-closures-iteradores.md
-msgid "`fn(u8) bool`"
-msgstr "`fn(u8) bool`"
-
-#: src/ch22-closures-iteradores.md
 msgid "Recebe um `u8` e devolve um `bool`"
 msgstr "Recibe un `u8` y devuelve un `bool`"
-
-#: src/ch22-closures-iteradores.md
-msgid "`fn(u32, u32) u32`"
-msgstr "`fn(u32, u32) u32`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Recebe dois `u32` e devolve um `u32`"
 msgstr "Recibe dos `u32` y devuelve uno `u32`"
 
 #: src/ch22-closures-iteradores.md
-msgid "`fn(ref Lamp)`"
-msgstr "`fn(ref Lamp)`"
-
-#: src/ch22-closures-iteradores.md
 msgid "Recebe uma `Lamp` para alterar e não devolve nada"
 msgstr "Recibe un `Lamp` para cambiar y no devuelve nada"
-
-#: src/ch22-closures-iteradores.md
-msgid "`fn() u32!Error`"
-msgstr "`fn() u32!Error`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Não recebe nada e pode falhar"
@@ -8621,10 +8529,6 @@ msgid "`fn` como tipo e como exigência"
 msgstr "`fn` como tipo y como requisito"
 
 #: src/ch22-closures-iteradores.md
-msgid "Um parâmetro do tipo `fn(u8) bool` recebe dois endereços: o do código e o das variáveis capturadas. A chamada passa por esse endereço, como um ponteiro para função em C. Há uma versão só da função que recebe, e cada chamada à closure custa um salto indireto."
-msgstr "Un parámetro de tipo `fn(u8) bool` recibe dos direcciones: la del código y la de las variables capturadas. La llamada pasa por esta dirección, como un puntero a una función en C. Sólo hay una versión de la función que la recibe, y cada llamada a closure cuesta un salto indirecto."
-
-#: src/ch22-closures-iteradores.md
 msgid "Quando esse salto importa, o `fn` pode ser usado como exigência de um molde, do mesmo jeito que uma interface:"
 msgstr "Cuando este salto es importante, `fn` se puede utilizar como requisito para una plantilla, de la misma manera que una interfaz:"
 
@@ -8637,20 +8541,12 @@ msgid "Versões geradas"
 msgstr "Versiones generadas"
 
 #: src/ch22-closures-iteradores.md
-msgid "`fn(u8) bool test`"
-msgstr "`fn(u8) bool test`"
-
-#: src/ch22-closures-iteradores.md
 msgid "Uma"
 msgstr "Uno"
 
 #: src/ch22-closures-iteradores.md
 msgid "Um salto indireto"
 msgstr "Un salto indirecto"
-
-#: src/ch22-closures-iteradores.md
-msgid "`F test`, com `F: fn(u8) bool`"
-msgstr "`F test`, con `F: fn(u8) bool`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Uma por closure"
@@ -8897,20 +8793,12 @@ msgid "Não há alocação, nem tabela de funções, nem chamada indireta. É po
 msgstr "No hay asignación, ni tabla de funciones, ni llamada indirecta. Es por eso que los métodos iteradores se pueden usar en un microcontrolador con la misma facilidad que `for`."
 
 #: src/ch22-closures-iteradores.md
-msgid "`fn(u8) bool` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo."
-msgstr "`fn(u8) bool` es el tipo de función. El nombre de una función, sin paréntesis, es un valor de este tipo."
-
-#: src/ch22-closures-iteradores.md
 msgid "Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos vêm do `fn` esperado no lugar."
 msgstr "Un closure es una función sin nombre, escrita como `b => b + 1`. Los tipos provienen del esperado `fn` en su lugar."
 
 #: src/ch22-closures-iteradores.md
 msgid "Uma closure vive no máximo até o fim do bloco em que foi escrita. Nenhuma closure aloca memória. O que precisa durar mais vira uma struct com um método."
 msgstr "Un closure vive como máximo hasta el final del bloque en el que fue escrito. Ninguno closure asigna memoria. Lo que necesita durar más se convierte en una estructura con un método."
-
-#: src/ch22-closures-iteradores.md
-msgid "`fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: fn(...)` dá uma versão por closure e nenhum salto."
-msgstr "`fn` como tipo de parámetro da una versión y un salto indirecto. `F: fn(...)` da una versión de closure y sin salto."
 
 #: src/ch22-closures-iteradores.md
 msgid "Um iterador é um tipo que satisfaz `Iterator<T>`, com um método `next`. O `for` percorre faixas, slices e iteradores."
@@ -9315,10 +9203,6 @@ msgstr "`Tasks.ids()`"
 #: src/ch24-pools.md
 msgid "Um iterador com os handles dos valores presentes"
 msgstr "Un iterador con el handles de los valores actuales."
-
-#: src/ch24-pools.md
-msgid "`Tasks.len` e `Tasks.cap`"
-msgstr "`Tasks.len` y `Tasks.cap`"
 
 #: src/ch24-pools.md
 msgid "Quantos valores há, e quantos cabem"
@@ -9957,16 +9841,8 @@ msgid "Com sensores que nunca terminam, o canal nunca se encerra, e o `for` da `
 msgstr "Con sensores que nunca terminan, el canal nunca termina y el `for` de `main` nunca terminaría. `main` necesita esperar dos cosas al mismo tiempo: la próxima lectura y el final de un plazo. La persona que hace esto es `select`:"
 
 #: src/ch25-sensor-pipeline.md
-msgid "O `select` tem a forma do `switch`, e cada caso é uma espera. Ele dorme até que uma delas possa acontecer, executa esse caso e só ele, e termina. Aqui há três:"
-msgstr "`select` tiene la forma de `switch` y cada caso es una espera. Duerme hasta que uno de ellos pueda suceder, ejecuta ese caso y sólo ese caso, y termina. Aquí hay tres:"
-
-#: src/ch25-sensor-pipeline.md
 msgid "chegou uma leitura, que o caso recebe em `reading`;"
 msgstr "ha llegado una lectura, que el caso recibe en `reading`;"
-
-#: src/ch25-sensor-pipeline.md
-msgid "o canal se encerrou;"
-msgstr "el canal cerrado;"
 
 #: src/ch25-sensor-pipeline.md
 msgid "o temporizador `limit`, de 950 milissegundos, venceu."
@@ -9975,14 +9851,6 @@ msgstr "el temporizador `limit`, de 950 milisegundos, expiró."
 #: src/ch25-sensor-pipeline.md
 msgid "O `break` sai do `while`, como sairia de dentro de um `switch`."
 msgstr "El `break` sale del `while`, como saldría de un `switch`."
-
-#: src/ch25-sensor-pipeline.md
-msgid "O segundo caso parece inútil neste programa, já que os sensores não param. Apague-o e veja:"
-msgstr "El segundo caso parece inútil en este programa, ya que los sensores no se detienen. Bórralo y mira:"
-
-#: src/ch25-sensor-pipeline.md
-msgid "É a regra do `switch` do Capítulo 10, que exige todas as variantes de um enum. Um `receive` pode entregar um valor ou `none`, e o `select` precisa tratar os dois. Um canal encerrado nunca fica esquecido num laço que gira para sempre."
-msgstr "Es la regla `switch` del Capítulo 10, que requiere todas las variantes de una enumeración. Un `receive` puede entregar un valor o un `none`, y el `select` necesita manejar ambos. Un canal cerrado nunca se olvida en un bucle que gira para siempre."
 
 #: src/ch25-sensor-pipeline.md
 msgid "Pedindo para parar"
@@ -10019,10 +9887,6 @@ msgstr "El programa se ejecuta durante poco menos de un segundo. El sensor de la
 #: src/ch25-sensor-pipeline.md
 msgid "Troque a capacidade do canal de 4 para 1. O resultado muda?"
 msgstr "Cambie la capacidad del canal de 4 a 1. ¿Cambia el resultado?"
-
-#: src/ch25-sensor-pipeline.md
-msgid "Acrescente um quarto caso ao `select`, com um segundo temporizador de 500 milissegundos que escreve \"meio caminho\" uma vez."
-msgstr "Agregue un cuarto caso a `select`, con un segundo temporizador de 500 milisegundos que escribe \"a mitad de camino\" una vez."
 
 #: src/ch25-sensor-pipeline.md
 msgid "Faça a `main` parar quando chegar a primeira leitura acima de 30, em vez de esperar o prazo."
@@ -10309,38 +10173,6 @@ msgid "Acontece quando"
 msgstr "Sucede cuando"
 
 #: src/ch26-concorrencia.md
-msgid "`case rx.receive() is some value`"
-msgstr "`case rx.receive() is some value`"
-
-#: src/ch26-concorrencia.md
-msgid "Chegou um valor"
-msgstr "Ha llegado un valor"
-
-#: src/ch26-concorrencia.md
-msgid "`case rx.receive() is none`"
-msgstr "`case rx.receive() is none`"
-
-#: src/ch26-concorrencia.md
-msgid "O canal se encerrou"
-msgstr "El canal ha cerrado"
-
-#: src/ch26-concorrencia.md
-msgid "`case tx.send(value) is true`"
-msgstr "`case tx.send(value) is true`"
-
-#: src/ch26-concorrencia.md
-msgid "Coube, e o valor foi enviado"
-msgstr "Encajó y se envió el importe."
-
-#: src/ch26-concorrencia.md
-msgid "`case tx.send(value) is false`"
-msgstr "`case tx.send(value) is false`"
-
-#: src/ch26-concorrencia.md
-msgid "Ninguém mais vai receber"
-msgstr "Nadie más recibirá"
-
-#: src/ch26-concorrencia.md
 msgid "`case timer.done()`"
 msgstr "`case timer.done()`"
 
@@ -10359,10 +10191,6 @@ msgstr "El grupo pidió parar"
 #: src/ch26-concorrencia.md
 msgid "Nenhum dos outros pode acontecer agora. Com ele, o `select` não espera"
 msgstr "Ninguna de las otras cosas puede suceder ahora. Con ello, `select` no espera"
-
-#: src/ch26-concorrencia.md
-msgid "Os casos de um mesmo canal vêm em pares, e o compilador exige os dois. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta."
-msgstr "Los casos del mismo canal vienen en pares y el compilador requiere ambos. Es la regla `switch` sobre enumeraciones: ningún resultado posible queda sin respuesta."
 
 #: src/ch26-concorrencia.md
 msgid "A pilha de cada tarefa"
@@ -13665,26 +13493,6 @@ msgid "Cada uso é conferido com o tipo de verdade. Se um campo não serve para 
 msgstr "Cada uso se verifica con el tipo de verdad. Si un campo no es adecuado para lo que la función hace con él, el error aparece en la compilación y dice qué campo:"
 
 #: src/ch32-compilacao.md
-msgid ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:8:5\n"
-"  |\n"
-"8 |     dump(&probe);\n"
-"  |     ^^^^ the field `test` is a `fn(u8) bool`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-msgstr ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:8:5\n"
-"  |\n"
-"8 |     dump(&probe);\n"
-"  |     ^^^^ the field `test` is a `fn(u8) bool`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-
-#: src/ch32-compilacao.md
 msgid "Duas regras mantêm a ferramenta sob controle."
 msgstr "Dos reglas mantienen la herramienta bajo control."
 
@@ -15359,10 +15167,6 @@ msgid "Uma referência para escrita, ou só para leitura"
 msgstr "Una referencia para escribir, o simplemente para leer."
 
 #: src/ap-a-palavras.md
-msgid "`fn(A) R`"
-msgstr "`fn(A) R`"
-
-#: src/ap-a-palavras.md
 msgid "`Nome<T, N>`"
 msgstr "`Nome<T, N>`"
 
@@ -15797,10 +15601,6 @@ msgstr "Un `{}` para un tipo de valor cero"
 #: src/ap-c-erros.md
 msgid "`E0213`"
 msgstr "`E0213`"
-
-#: src/ap-c-erros.md
-msgid "Um `select` sem o caso do canal fechado"
-msgstr "Un `select` sin el caso del canal cerrado"
 
 #: src/ap-c-erros.md
 msgid "25"
@@ -16813,3 +16613,187 @@ msgstr "Algo con lo que el paquete se prohibió `forbid`"
 #: src/ap-c-erros.md
 msgid "Uma chamada que não cumpre o contrato da função"
 msgstr "Una convocatoria que no cumple el contrato de rol"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O tamanho do array é dado por `.len()`:"
+msgstr "A cada elemento se llega por su posición, entre paréntesis, contando desde cero. El tamaño de la matriz viene dado por `.len()`:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Este laço escreve 0, 1, 2, 3 e 4. A faixa `a..b` começa em `a` e termina antes de `b`. Parece estranho no começo, mas combina com a contagem a partir de zero: `0..primes.len()` passa por todas as posições de um array, sem sobra e sem falta."
+msgstr "Este bucle escribe 0, 1, 2, 3 y 4. El rango `a..b` comienza en `a` y termina antes de `b`. Parece extraño al principio, pero coincide con contar desde cero: `0..primes.len()` recorre todas las posiciones de una matriz, sin resto ni escasez."
+
+#: src/ch05-word-count.md
+msgid "Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len()` e cada posição é alcançada com colchetes. A única novidade é o tipo do parâmetro, `str`. Uma função que recebe um `str` pode ler o texto, mas não pode alterá-lo."
+msgstr "Casi todo aquí ya lo sabes del Capítulo 4. El texto se comporta como una matriz: tiene `.len()` y cada posición se alcanza entre corchetes. La única novedad es el tipo de parámetro, `str`. Una función que recibe un `str` puede leer el texto, pero no puede cambiarlo."
+
+#: src/ch05-word-count.md
+msgid "Na versão que não compila, a mensagem aponta a linha 50, que só consulta `best.len()`. Por que consultar o tamanho também conta como usar a janela?"
+msgstr "En la versión que no compila, el mensaje apunta a la línea 50, que solo consulta `best.len()`. ¿Por qué consultar el tamaño también cuenta como usar la ventana?"
+
+#: src/ch06-dono-unico.md
+msgid "Um slice se usa como um array. Tem `.len()`, e cada elemento é alcançado com colchetes:"
+msgstr "Un slice se utiliza como matriz. Tiene `.len()`, y cada elemento se alcanza entre corchetes:"
+
+#: src/ch06-dono-unico.md
+msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e há três situações em que ele sempre consegue. A primeira é quando uma condição anterior já garantiu a faixa, como um `if (i < primes.len())`. A segunda é quando a posição passou por uma máscara, como em `data[i & 63]` num array de 64 posições. A terceira é um `for (p in primes)`, que percorre os elementos sem posição nenhuma para errar. Para o overflow, uma conta dentro de `wrap(...)` não é conferida."
+msgstr "Mientras se ejecuta el programa se realizan dos comprobaciones: la de la posición en una matriz o slice, y la del desbordamiento en las cuentas, que viste en el Capítulo 4. Cada una es una comparación. El compilador los elimina siempre que puede demostrar que no son necesarios, y hay tres situaciones en las que siempre lo consigue. La primera es cuando una condición previa ya ha garantizado el rango, como por ejemplo un `if (i < primes.len())`. La segunda es cuando la posición pasa a través de una máscara, como en `data[i & 63]` en una matriz de 64 posiciones. El tercero es un `for (p in primes)`, que recorre los elementos sin ninguna posición para cometer errores. En caso de desbordamiento, no se marca una cuenta dentro de `wrap(...)`."
+
+#: src/ch15-inventory.md
+msgid "`items.len()`"
+msgstr "`items.len()`"
+
+#: src/ch15-inventory.md
+msgid "O valor da posição `i`, conferida contra `items.len()`"
+msgstr "El valor de la posición `i`, comparado con `items.len()`"
+
+#: src/ch16-colecoes.md
+msgid "`xs.len()`"
+msgstr "`xs.len()`"
+
+#: src/ch16-colecoes.md
+msgid "`xs.cap()`"
+msgstr "`xs.cap()`"
+
+#: src/ch16-colecoes.md
+msgid "`t.len()`"
+msgstr "`t.len()`"
+
+#: src/ch16-colecoes.md
+msgid "`t.cap()`"
+msgstr "`t.cap()`"
+
+#: src/ch16-colecoes.md
+msgid "`m.len()`"
+msgstr "`m.len()`"
+
+#: src/ch21-hex-dump.md
+msgid "O segundo `for` completa com espaços uma linha que tenha menos de dezesseis bytes, para a coluna das letras ficar alinhada. A faixa `row.len()..16` é vazia quando a linha está cheia."
+msgstr "El segundo `for` completa una línea que tenga menos de dieciséis bytes con espacios, para que la columna de letras quede alineada. El rango `row.len()..16` está vacío cuando la línea está llena."
+
+#: src/ch21-hex-dump.md
+msgid "O parâmetro `test` tem um tipo novo. `bool fn(u8)` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `test` é chamada como qualquer função."
+msgstr "El parámetro `test` tiene un nuevo tipo. `bool fn(u8)` es el tipo de función que toma un `u8` y devuelve un `bool`. Dentro de `count`, `test` se llama como cualquier función."
+
+#: src/ch21-hex-dump.md
+msgid "Antes da seta vem o parâmetro, e depois dela, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `bool fn(u8)`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`."
+msgstr "Antes de la flecha viene el parámetro, y después, la expresión que da el resultado. Los tipos no están escritos: `count` espera un `bool fn(u8)`, y luego el compilador sabe que `b` es un `u8` y que el resultado es un `bool`."
+
+#: src/ch21-hex-dump.md
+msgid "Escreva `bool any(const u8[] bytes, bool fn(u8) test)`, que diz se algum byte passa no teste e para no primeiro que passar."
+msgstr "Escribe `bool any(const u8[] bytes, bool fn(u8) test)`, que indica si algún byte pasa la prueba y se detiene en el primero que pasa."
+
+#: src/ch21-hex-dump.md
+msgid "passou uma função como argumento, com o tipo `bool fn(u8)`;"
+msgstr "pasó una función como argumento, con tipo `bool fn(u8)`;"
+
+#: src/ch22-closures-iteradores.md
+msgid "O nome de uma função, escrito sem os parênteses, é um valor. O tipo desse valor é escrito como uma declaração de função, com `fn` no lugar do nome: primeiro o tipo do resultado, depois `fn` e os tipos dos parâmetros entre parênteses:"
+msgstr "El nombre de una función, escrito sin paréntesis, es un valor. El tipo de este valor se escribe como una declaración de función, con `fn` en lugar del nombre: primero el tipo de resultado, luego `fn` y los tipos de parámetros entre paréntesis:"
+
+#: src/ch22-closures-iteradores.md
+msgid "`bool fn(u8)`"
+msgstr "`bool fn(u8)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`u32 fn(u32, u32)`"
+msgstr "`u32 fn(u32, u32)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`void fn(ref Lamp)`"
+msgstr "`void fn(ref Lamp)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`u32!Error fn()`"
+msgstr "`u32!Error fn()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um parâmetro do tipo `bool fn(u8)` recebe dois endereços: o do código e o das variáveis capturadas. A chamada passa por esse endereço, como um ponteiro para função em C. Há uma versão só da função que recebe, e cada chamada à closure custa um salto indireto."
+msgstr "Un parámetro de tipo `bool fn(u8)` recibe dos direcciones: la del código y la de las variables capturadas. La llamada pasa por esta dirección, como un puntero a una función en C. Sólo hay una versión de la función que la recibe, y cada llamada a closure cuesta un salto indirecto."
+
+#: src/ch22-closures-iteradores.md
+msgid "`bool fn(u8) test`"
+msgstr "`bool fn(u8) test`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`F test`, com `F: bool fn(u8)`"
+msgstr "`F test`, con `F: bool fn(u8)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`bool fn(u8)` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo."
+msgstr "`bool fn(u8)` es el tipo de función. El nombre de una función, sin paréntesis, es un valor de este tipo."
+
+#: src/ch22-closures-iteradores.md
+msgid "`fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: bool fn(u8)` dá uma versão por closure e nenhum salto."
+msgstr "`fn` como tipo de parámetro da una versión y un salto indirecto. `F: bool fn(u8)` da una versión de closure y sin salto."
+
+#: src/ch24-pools.md
+msgid "`Tasks.len()` e `Tasks.cap()`"
+msgstr "`Tasks.len()` y `Tasks.cap()`"
+
+#: src/ch25-sensor-pipeline.md
+msgid "O `select` tem a forma do `switch`, e cada caso é uma espera. Ele dorme até que uma delas possa acontecer, executa esse caso e só ele, e termina. Aqui ele pode acordar por três motivos:"
+msgstr "`select` tiene la forma de `switch` y cada caso es una espera. Duerme hasta que uno de ellos pueda suceder, ejecuta ese caso y sólo ese caso, y termina. Aquí puede despertarse por tres motivos:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "o canal se encerrou, e roda o `else` do mesmo caso;"
+msgstr "el canal se ha cerrado y ejecuta el `else` del mismo caso;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "O `else` parece inútil neste programa, já que os sensores não param. Apague-o e veja:"
+msgstr "El `else` parece inútil en este programa, ya que los sensores no se detienen. Bórralo y mira:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "É a regra do `switch` do Capítulo 10, que exige todas as variantes de um enum. Um `receive` pode entregar um valor ou `none`, e o caso precisa tratar os dois: o valor no corpo, e o `none` no `else`. Um canal encerrado nunca fica esquecido num laço que gira para sempre."
+msgstr "Es la regla `switch` del Capítulo 10, que requiere todas las variantes de una enumeración. Un `receive` puede entregar un valor o `none`, y el caso debe manejar ambos: el valor en el cuerpo y el `none` en el `else`. Un canal cerrado nunca se olvida en un bucle que gira para siempre."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Acrescente um terceiro caso ao `select`, com um segundo temporizador de 500 milissegundos que escreve \"meio caminho\" uma vez."
+msgstr "Agregue un tercer caso a `select`, con un segundo temporizador de 500 milisegundos que escribe \"a mitad de camino\" una vez."
+
+#: src/ch26-concorrencia.md
+msgid "`case rx.receive() is some value { ... } else { ... }`"
+msgstr "`case rx.receive() is some value { ... } else { ... }`"
+
+#: src/ch26-concorrencia.md
+msgid "Chegou um valor. O `else` roda se o canal se encerrou"
+msgstr "Ha llegado un valor. El `else` se ejecuta si el canal se ha cerrado."
+
+#: src/ch26-concorrencia.md
+msgid "`case tx.send(value) { ... } else { ... }`"
+msgstr "`case tx.send(value) { ... } else { ... }`"
+
+#: src/ch26-concorrencia.md
+msgid "Coube, e o valor foi enviado. O `else` roda se ninguém mais vai receber"
+msgstr "Encajaba y se envió el importe. El `else` se ejecuta si nadie más lo recibirá"
+
+#: src/ch26-concorrencia.md
+msgid "Uma espera num canal tem dois resultados, e o compilador exige o `else`. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta."
+msgstr "Una espera en un canal tiene dos resultados y el compilador requiere `else`. Es la regla de `switch` sobre enumeraciones: ningún resultado posible queda sin respuesta."
+
+#: src/ch32-compilacao.md
+msgid ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:8:5\n"
+"  |\n"
+"8 |     dump(&probe);\n"
+"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:8:5\n"
+"  |\n"
+"8 |     dump(&probe);\n"
+"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+
+#: src/ap-a-palavras.md
+msgid "`R fn(A)`"
+msgstr "`R fn(A)`"
+
+#: src/ap-c-erros.md
+msgid "Um caso de `select` sem o `else` do canal fechado"
+msgstr "Un caso de `select` sin el `else` del canal cerrado"

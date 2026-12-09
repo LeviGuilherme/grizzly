@@ -6,14 +6,14 @@ As duas ideias vêm das linguagens funcionais, onde costumam custar memória alo
 
 ## Funções como valores
 
-O nome de uma função, escrito sem os parênteses, é um valor. O tipo desse valor é escrito com `fn`, os tipos dos parâmetros entre parênteses e, depois, o tipo do resultado:
+O nome de uma função, escrito sem os parênteses, é um valor. O tipo desse valor é escrito como uma declaração de função, com `fn` no lugar do nome: primeiro o tipo do resultado, depois `fn` e os tipos dos parâmetros entre parênteses:
 
 | Tipo | Uma função que |
 | --- | --- |
-| `fn(u8) bool` | Recebe um `u8` e devolve um `bool` |
-| `fn(u32, u32) u32` | Recebe dois `u32` e devolve um `u32` |
-| `fn(ref Lamp)` | Recebe uma `Lamp` para alterar e não devolve nada |
-| `fn() u32!Error` | Não recebe nada e pode falhar |
+| `bool fn(u8)` | Recebe um `u8` e devolve um `bool` |
+| `u32 fn(u32, u32)` | Recebe dois `u32` e devolve um `u32` |
+| `void fn(ref Lamp)` | Recebe uma `Lamp` para alterar e não devolve nada |
+| `u32!Error fn()` | Não recebe nada e pode falhar |
 
 Um valor desses pode ser guardado numa variável, passado como argumento e guardado num campo de struct. Quem vem do C conhece a ideia como ponteiro para função, com uma escrita bem mais difícil de ler.
 
@@ -22,7 +22,7 @@ O uso mais comum, além do argumento que você já viu, é a tabela de ações:
 ```c
 struct Entry {
     str name;
-    fn(ref Lamp) run;
+    void fn(ref Lamp) run;
 }
 
 void turn_on(ref Lamp lamp) {
@@ -79,7 +79,7 @@ Na forma com bloco, o resultado é dado com `return`, como numa função.
 Os tipos não são escritos. Uma closure só pode aparecer onde se espera um `fn`, e é desse tipo que o compilador tira o tipo de cada parâmetro e o do resultado:
 
 ```c
-fn(u8) bool is_digit = b => b >= '0' && b <= '9';
+bool fn(u8) is_digit = b => b >= '0' && b <= '9';
 usize digits = count(data, b => b >= '0' && b <= '9');
 ```
 
@@ -113,7 +113,7 @@ As duas regras das referências valem aqui sem mudança. Enquanto a closure aind
 ```c
 void main() {
     u32 sum = 0;
-    fn(u8) add = b => { sum += b; };
+    void fn(u8) add = b => { sum += b; };
     sum = 10;
     add(1);
 }
@@ -140,7 +140,7 @@ A segunda regra das referências diz que uma referência não vive mais que a or
 **Não compila**
 
 ```c
-fn(u32) u32 adder(u32 n) {
+u32 fn(u32) adder(u32 n) {
     return x => x + n;
 }
 ```
@@ -174,20 +174,20 @@ Uma closure que não captura nada é uma função comum. Ela não se refere a na
 
 ### `fn` como tipo e como exigência
 
-Um parâmetro do tipo `fn(u8) bool` recebe dois endereços: o do código e o das variáveis capturadas. A chamada passa por esse endereço, como um ponteiro para função em C. Há uma versão só da função que recebe, e cada chamada à closure custa um salto indireto.
+Um parâmetro do tipo `bool fn(u8)` recebe dois endereços: o do código e o das variáveis capturadas. A chamada passa por esse endereço, como um ponteiro para função em C. Há uma versão só da função que recebe, e cada chamada à closure custa um salto indireto.
 
 Quando esse salto importa, o `fn` pode ser usado como exigência de um molde, do mesmo jeito que uma interface:
 
 ```c
-usize count<F: fn(u8) bool>(const u8[] bytes, F test) {
+usize count<F: bool fn(u8)>(const u8[] bytes, F test) {
 ```
 
 Agora o compilador gera uma versão de `count` para cada função ou closure entregue, com o corpo dela embutido no laço. O resultado é o laço escrito à mão. É a mesma escolha que o Capítulo 18 mostrou entre `S: Sensor` e `dyn Sensor`: uma cópia por uso e nenhuma chamada indireta, ou uma versão só e um salto por chamada.
 
 | Parâmetro | Versões geradas | Custo da chamada |
 | --- | --- | --- |
-| `fn(u8) bool test` | Uma | Um salto indireto |
-| `F test`, com `F: fn(u8) bool` | Uma por closure | Nenhum |
+| `bool fn(u8) test` | Uma | Um salto indireto |
+| `F test`, com `F: bool fn(u8)` | Uma por closure | Nenhum |
 
 A biblioteca padrão usa a segunda forma nos métodos de iterador, que rodam dentro de laços.
 
@@ -400,11 +400,11 @@ Não há alocação, nem tabela de funções, nem chamada indireta. É por isso 
 
 ## Resumo
 
-- `fn(u8) bool` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo.
+- `bool fn(u8)` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo.
 - Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos vêm do `fn` esperado no lugar.
 - Uma closure captura variáveis por empréstimo, para leitura ou para escrita, e segue as regras das referências. A que captura para escrita não é copiada.
 - Uma closure vive no máximo até o fim do bloco em que foi escrita. Nenhuma closure aloca memória. O que precisa durar mais vira uma struct com um método.
-- `fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: fn(...)` dá uma versão por closure e nenhum salto.
+- `fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: bool fn(u8)` dá uma versão por closure e nenhum salto.
 - Um iterador é um tipo que satisfaz `Iterator<T>`, com um método `next`. O `for` percorre faixas, slices e iteradores.
 - Uma interface pode trazer métodos prontos. Os de `Iterator` se encadeiam, são preguiçosos e não criam coleções intermediárias.
 - Um item que é referência vale até o `next` seguinte, a menos que `from(it.campo)` diga que ele vem de outro lugar.
