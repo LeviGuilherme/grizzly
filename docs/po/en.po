@@ -1872,7 +1872,7 @@ msgstr "Mark"
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -2192,11 +2192,11 @@ msgstr "Notice that the program did not run. At Grizzly, a buggy program doesn't
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Put the semicolon back, save and run one more time to confirm that the greeting is back."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
 msgid "O que você fez"
 msgstr "What did you do"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
 msgid "Neste capítulo você:"
 msgstr "In this chapter you:"
 
@@ -2628,7 +2628,7 @@ msgstr "One step from the rule"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Create the file `hailstone.grz` in your practices folder and start with a single rule step:"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -2804,7 +2804,7 @@ msgstr "The `for` repeats the block once for each number in a track, and `i` is 
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Change `LAST` to 30 and look for 27 in the table."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
 msgid "Para experimentar"
 msgstr "To try"
 
@@ -3652,7 +3652,7 @@ msgstr "The greatest word of all"
 msgid "O próximo passo parece pequeno: em vez da maior palavra de cada linha, guardar a maior de todas e mostrá-la no final. A tentativa natural é uma variável `best`, atualizada a cada linha:"
 msgstr "The next step seems small: instead of the biggest word on each line, save the biggest word and show it at the end. The natural attempt is a variable `best`, updated every line:"
 
-#: src/ch05-word-count.md
+#: src/ch05-word-count.md src/ch07-ring-buffer.md
 msgid "\"\""
 msgstr "\"\""
 
@@ -4133,10 +4133,6 @@ msgid "`str`"
 msgstr "`str`"
 
 #: src/ch06-dono-unico.md
-msgid "O tipo `str` é um slice de bytes, um `u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8."
-msgstr "The type `str` is a slice of bytes, a `u8[]`, with an additional promise: the bytes form text in UTF-8."
-
-#: src/ch06-dono-unico.md
 msgid "Um texto escrito entre aspas no programa, como `\"Olá, mundo!\"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str best = \"\";` no Capítulo 5, antes de `best` passar a apontar para o `buffer`."
 msgstr "A text written between quotation marks in the program, such as `\"Olá, mundo!\"`, is a `str` that points to bytes stored within the executable itself. These bytes exist from the beginning to the end of the program and never change, which is why one of these `str` can be stored anywhere without worry. This was the case with `str best = \"\";` in Chapter 5, before `best` started pointing to `buffer`."
 
@@ -4423,3 +4419,271 @@ msgstr "`ref` lends to read and change, and the call marks this with `&`. `const
 #: src/ch06-dono-unico.md
 msgid "Há dois tipos de empréstimo. O primeiro você já usou no Capítulo 5."
 msgstr "There are two types of loan. The first one you already used in Chapter 5."
+
+#: src/SUMMARY.md src/ch07-ring-buffer.md
+msgid "Uma fila circular"
+msgstr "A circular queue"
+
+#: src/ch06-dono-unico.md
+msgid "Um slice também serve para alterar os elementos, e aqui vale de novo a regra do `const`. Um `u32[]` permite ler e alterar: depois de `middle[0] = 13;`, o segundo elemento de `primes` é 13. Um `const u32[]` só permite ler. Num parâmetro, a função que só lê recebe `const u32[]`, e a que altera recebe `ref u32[]`, com o `&` na chamada."
+msgstr "A slice also serves to change the elements, and here the `const` rule applies again. A `u32[]` allows reading and changing: after `middle[0] = 13;`, the second element of `primes` is 13. A `const u32[]` only allows reading. In a parameter, the function that only reads receives `const u32[]`, and the one that changes receives `ref u32[]`, with `&` in the call."
+
+#: src/ch06-dono-unico.md
+msgid "O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8."
+msgstr "The type `str` is a read-only slice of bytes, a `const u8[]`, with an additional promise: the bytes form text in UTF-8."
+
+#: src/ch07-ring-buffer.md
+msgid "Nesta prática você vai construir uma **fila circular**, conhecida em inglês como _ring buffer_. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: os bytes que chegam por uma porta serial, as teclas que a pessoa aperta e as leituras de um sensor costumam esperar numa fila dessas até que o programa tenha tempo de tratá-los."
+msgstr "In this practice you will build a **circular queue**, known in English as a _ring buffer_. It is one of the most used structures in programs that talk to the outside world: the bytes that arrive through a serial port, the keys that the person presses and the readings from a sensor usually wait in such a queue until the program has time to process them."
+
+#: src/ch07-ring-buffer.md
+msgid "Uma fila circular guarda um número fixo de valores e os devolve na ordem em que chegaram. Ela nunca pede memória nova: quando chega ao fim do seu array, volta a usar o começo."
+msgstr "A circular queue holds a fixed number of values ​​and returns them in the order they arrived. It never asks for new memory: when it reaches the end of its array, it uses the beginning again."
+
+#: src/ch07-ring-buffer.md
+msgid "Para construí-la você vai precisar de uma coisa que ainda não tem: um jeito de juntar, num tipo só, os dados que andam juntos. O Capítulo 8 explica esse assunto em detalhe."
+msgstr "To build it you will need something that you don't yet have: a way to combine, into a single type, the data that goes together. Chapter 8 explains this subject in detail."
+
+#: src/ch07-ring-buffer.md
+msgid "Crie o arquivo `ring-buffer.grz` na sua pasta de práticas."
+msgstr "Create file `ring-buffer.grz` in your practices folder."
+
+#: src/ch07-ring-buffer.md
+msgid "Dados que andam juntos"
+msgstr "Data that goes together"
+
+#: src/ch07-ring-buffer.md
+msgid "Uma fila circular precisa de três informações:"
+msgstr "A circular queue needs three pieces of information:"
+
+#: src/ch07-ring-buffer.md
+msgid "um array, onde os valores ficam guardados;"
+msgstr "an array, where the values ​​are stored;"
+
+#: src/ch07-ring-buffer.md
+msgid "a posição do valor mais antigo, que é o próximo a sair;"
+msgstr "the position of the oldest value, which is the next to go;"
+
+#: src/ch07-ring-buffer.md
+msgid "quantos valores estão guardados agora."
+msgstr "how many values ​​are stored now."
+
+#: src/ch07-ring-buffer.md
+msgid "Com o que você conhece até aqui, seriam três variáveis soltas, e a função que põe um valor na fila teria esta cara:"
+msgstr "With what you know so far, there would be three loose variables, and the function that puts a value in the queue would look like this:"
+
+#: src/ch07-ring-buffer.md
+msgid "Funciona, mas é frágil. Toda chamada precisa levar as três variáveis, na ordem certa. Se o programa tiver duas filas, nada impede que alguém passe o array de uma com a posição da outra. As três variáveis são uma coisa só, e o programa deveria dizer isso."
+msgstr "It works, but it's fragile. Every call needs to take the three variables, in the right order. If the program has two queues, nothing prevents someone from passing the array of one with the position of the other. The three variables are one thing, and the program should say so."
+
+#: src/ch07-ring-buffer.md
+msgid "Uma struct"
+msgstr "A struct"
+
+#: src/ch07-ring-buffer.md
+msgid "Uma `struct` cria um tipo novo, formado por outros tipos. Cada parte tem um nome e se chama **campo**."
+msgstr "A `struct` creates a new type, made up of other types. Each part has a name and is called **field**."
+
+#: src/ch07-ring-buffer.md
+msgid "\"{} de {}\""
+msgstr "\"{} de {}\""
+
+#: src/ch07-ring-buffer.md
+msgid "A declaração `struct Ring` fica fora das funções, e o nome do tipo começa com maiúscula. A partir dela, `Ring` é um tipo como `u32` ou `bool`, e `Ring ring = {};` cria uma variável desse tipo. As chaves vazias põem zero em todos os campos, como já faziam com os arrays."
+msgstr "The declaration `struct Ring` is outside the functions, and the type name starts with a capital letter. From there, `Ring` is a type like `u32` or `bool`, and `Ring ring = {};` creates a variable of that type. Empty keys put zero in all fields, as they did with arrays."
+
+#: src/ch07-ring-buffer.md
+msgid "Um campo é alcançado com um ponto: `ring.count` é o campo `count` da variável `ring`."
+msgstr "A field is reached with a dot: `ring.count` is the field `count` of the variable `ring`."
+
+#: src/ch07-ring-buffer.md
+msgid "Colocando valores na fila"
+msgstr "Queuing values"
+
+#: src/ch07-ring-buffer.md
+msgid "A função `push` põe um valor no fim da fila. Ela recebe a fila com `ref`, porque vai alterá-la:"
+msgstr "The function `push` puts a value at the end of the queue. It receives the queue with `ref`, because it will change it:"
+
+#: src/ch07-ring-buffer.md
+msgid "Olhe primeiro para a função. Se a fila está cheia, ela devolve `false` e não faz nada. Senão, calcula a posição livre, guarda o valor e devolve `true`."
+msgstr "Look at the function first. If the queue is full, it returns `false` and does nothing. Otherwise, it calculates the free position, stores the value and returns `true`."
+
+#: src/ch07-ring-buffer.md
+msgid "A posição livre é `head + count`: o lugar do valor mais antigo, mais a quantidade de valores guardados. O `%` é o que faz a fila ser circular. Quando a conta passa do fim do array, o resto da divisão a traz de volta para o começo. Num array de 8 posições, a posição 9 vira a posição 1."
+msgstr "The free position is `head + count`: the place of the oldest value, plus the number of saved values. The `%` is what makes the queue circular. When the count passes the end of the array, the remainder of the division brings it back to the beginning. In an array of 8 positions, position 9 becomes position 1."
+
+#: src/ch07-ring-buffer.md
+msgid "Agora rode o programa:"
+msgstr "Now run the program:"
+
+#: src/ch07-ring-buffer.md
+msgid "A função `push` devolve uma resposta, e a `main` não olhou para ela. Em Grizzly isso é um erro. Uma função que devolve `false` para avisar que não conseguiu está dizendo algo importante, e ignorar esse aviso sem querer é uma fonte clássica de defeitos em C."
+msgstr "The function `push` returns a response, and `main` didn't look at it. In Grizzly this is an error. A function that returns `false` to warn you that it failed is saying something important, and ignoring that warning unintentionally is a classic source of defects in C."
+
+#: src/ch07-ring-buffer.md
+msgid "Há duas saídas. Quando você realmente não precisa da resposta, diz isso com `_ =`:"
+msgstr "There are two exits. When you don't really need the answer, you say this with `_ =`:"
+
+#: src/ch07-ring-buffer.md
+msgid "Aqui a resposta interessa, e o melhor é usá-la. Troque a `main` por esta, que enche a fila até ela recusar:"
+msgstr "Here the answer matters, and the best thing is to use it. Replace the `main` with this one, which fills the queue until it refuses:"
+
+#: src/ch07-ring-buffer.md
+msgid "Entraram oito valores, de 10 a 80. A nona chamada devolveu `false` e o laço terminou."
+msgstr "Eight values ​​were entered, from 10 to 80. The ninth call returned `false` and the loop ended."
+
+#: src/ch07-ring-buffer.md
+msgid "Retirando valores"
+msgstr "Removing values"
+
+#: src/ch07-ring-buffer.md
+msgid "A função `pop` retira o valor mais antigo. Ela tem duas coisas a entregar: o valor retirado e a informação de que havia um valor para retirar. O valor sai por um parâmetro `ref`, e a função devolve um `bool`:"
+msgstr "The `pop` function removes the oldest value. She has two things to deliver: the amount withdrawn and the information that there was an amount to withdraw. The value comes out through a parameter `ref`, and the function returns a `bool`:"
+
+#: src/ch07-ring-buffer.md
+msgid "Retirar não apaga nada. A função copia o valor, avança `head` para o seguinte e diminui a contagem. O byte antigo continua no array até que um `push` escreva por cima dele."
+msgstr "Removing it doesn't erase anything. The function copies the value, advances `head` to the next and decreases the count. The old byte remains in the array until a `push` writes over it."
+
+#: src/ch07-ring-buffer.md
+msgid "Acrescente à `main` um laço que esvazia a fila:"
+msgstr "Add a loop to `main` that empties the queue:"
+
+#: src/ch07-ring-buffer.md
+msgid "Os valores saem na ordem em que entraram. Repare na chamada `pop(&ring, &value)`: os dois `&` mostram que a função pode alterar tanto a fila quanto a variável `value`."
+msgstr "The values ​​are output in the order they were entered. Notice the call `pop(&ring, &value)`: the two `&` show that the function can change both the queue and the variable `value`."
+
+#: src/ch07-ring-buffer.md
+msgid "No Capítulo 10 você vai conhecer um jeito melhor de devolver \"um valor, ou nada\". Por enquanto, o `bool` com um parâmetro `ref` resolve."
+msgstr "In Chapter 10 you will learn a better way to return \"a value, or nothing\". For now, `bool` with a `ref` parameter does the trick."
+
+#: src/ch07-ring-buffer.md
+msgid "Chamando com ponto"
+msgstr "Calling with dot"
+
+#: src/ch07-ring-buffer.md
+msgid "As funções `push` e `pop` existem para trabalhar com uma `Ring`. Grizzly deixa você escrever isso de um jeito mais direto. Quando o primeiro parâmetro de uma função é uma struct, a chamada pode ser feita com ponto:"
+msgstr "The functions `push` and `pop` exist to work with a `Ring`. Grizzly lets you write this in a more direct way. When the first parameter of a function is a struct, the call can be made with dot:"
+
+#: src/ch07-ring-buffer.md
+msgid "`ring.push(value)` é exatamente o mesmo que `push(&ring, value)`. A variável antes do ponto vira o primeiro argumento, e o `&` dela fica por conta do ponto. Os outros argumentos continuam como eram, e é por isso que `&value` permanece em `ring.pop(&value)`."
+msgstr "`ring.push(value)` is exactly the same as `push(&ring, value)`. The variable before the dot becomes the first argument, and its `&` is due to the dot. The other arguments remain as they were, which is why `&value` remains at `ring.pop(&value)`."
+
+#: src/ch07-ring-buffer.md
+msgid "Uma função chamada assim se chama **método**. Não há nada de especial na declaração dela: é uma função comum, e as duas formas de chamar valem sempre."
+msgstr "A function called this way is called **method**. There is nothing special about her statement: it is a common function, and both ways of calling it are always valid."
+
+#: src/ch07-ring-buffer.md
+msgid "Olhando sem alterar"
+msgstr "Looking without changing"
+
+#: src/ch07-ring-buffer.md
+msgid "Nem toda função que recebe a fila precisa mudá-la. Uma função que só mostra o conteúdo recebe a fila com `const ref`:"
+msgstr "Not every function that receives the queue needs to change it. A function that only shows the content receives the queue with `const ref`:"
+
+#: src/ch07-ring-buffer.md
+msgid "\"[\""
+msgstr "\"[\""
+
+#: src/ch07-ring-buffer.md
+msgid "\" {}\""
+msgstr "\" {}\""
+
+#: src/ch07-ring-buffer.md
+msgid "\" ] {} de {}\""
+msgstr "\" ] {} de {}\""
+
+#: src/ch07-ring-buffer.md
+msgid "A função percorre os valores do mais antigo ao mais novo, usando a mesma conta com `%` para dar a volta no array. Ela também pode ser chamada com ponto: `ring.show()`."
+msgstr "The function cycles through the values ​​from oldest to newest, using the same count with `%` to go around the array. It can also be called with a dot: `ring.show()`."
+
+#: src/ch07-ring-buffer.md
+msgid "Agora dá para ver a fila dando a volta. Encha a fila, retire três valores e coloque três novos:"
+msgstr "Now you can see the line going around it. Fill the queue, remove three values ​​and add three new ones:"
+
+#: src/ch07-ring-buffer.md
+msgid "\"{} \""
+msgstr "\"{} \""
+
+#: src/ch07-ring-buffer.md
+msgid "As duas primeiras linhas mostram a fila como quem a usa enxerga: os valores em ordem de chegada. A terceira mostra o array por dentro. Os valores 90, 100 e 110 foram parar nas três primeiras posições, que tinham ficado livres quando 10, 20 e 30 saíram. O campo `head` vale 3, e é a partir dali que a fila começa."
+msgstr "The first two lines show the queue as whoever uses it sees it: the values ​​in order of arrival. The third shows the array inside. The values ​​90, 100 and 110 ended up in the first three positions, which had become free when 10, 20 and 30 left. The field `head` is worth 3, and that's where the queue starts."
+
+#: src/ch07-ring-buffer.md
+msgid "Quem usa `push`, `pop` e `show` não precisa saber nada disso. A struct e as suas funções escondem a volta."
+msgstr "Anyone who uses `push`, `pop` and `show` doesn't need to know any of this. The struct and its functions hide the loop."
+
+#: src/ch07-ring-buffer.md
+msgid "Quando a fila enche"
+msgstr "When the queue fills"
+
+#: src/ch07-ring-buffer.md
+msgid "Para terminar, uma simulação do uso mais comum de uma fila circular. Um sensor produz três leituras por rodada, e o programa só consegue tratar duas. A fila absorve a diferença enquanto pode."
+msgstr "Finally, a simulation of the most common use of a circular queue. A sensor produces three readings per round, and the program can only handle two. The queue absorbs the difference while it can."
+
+#: src/ch07-ring-buffer.md
+msgid "Este é o programa completo:"
+msgstr "This is the complete program:"
+
+#: src/ch07-ring-buffer.md
+msgid "\"Quantas rodadas? \""
+msgstr "\"Quantas rodadas? \""
+
+#: src/ch07-ring-buffer.md
+msgid "\"{} leituras perdidas\""
+msgstr "\"{} leituras perdidas\""
+
+#: src/ch07-ring-buffer.md
+msgid "A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, a leitura 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde uma leitura por rodada."
+msgstr "The queue grows by one amount per round until Friday. In the seventh, it has six values ​​and three arrive: two enter and the third, reading 21, is rejected. Note that 21 does not appear on the last line. From then on, the queue loses one reading per round."
+
+#: src/ch07-ring-buffer.md
+msgid "O programa soube disso porque olhou a resposta de `push`. Na chamada de `pop` a resposta foi dispensada de propósito, com `_ =`, porque a fila nunca está vazia naquele ponto."
+msgstr "The program knew this because it looked at `push`'s response. In the call of `pop` the response was dismissed on purpose, with `_ =`, because the queue is never empty at that point."
+
+#: src/ch07-ring-buffer.md
+msgid "O `wrap` em `reading = wrap(reading + 1)` faz a numeração das leituras voltar a zero depois de 255, em vez de gerar um trap numa simulação longa."
+msgstr "The `wrap` in `reading = wrap(reading + 1)` returns the reading numbering to zero after 255, instead of generating a trap in a long simulation."
+
+#: src/ch07-ring-buffer.md
+msgid "Mude o array para `u8[16]`. O que mais você precisou alterar no programa? Por quê?"
+msgstr "Change the array to `u8[16]`. What else did you need to change in the program? Why?"
+
+#: src/ch07-ring-buffer.md
+msgid "Escreva `bool peek(const ref Ring ring, ref u8 value)`, que entrega o valor mais antigo sem retirá-lo."
+msgstr "Write `bool peek(const ref Ring ring, ref u8 value)`, which returns the oldest value without stripping it."
+
+#: src/ch07-ring-buffer.md
+msgid "Escreva `void clear(ref Ring ring)`, que esvazia a fila. Ela precisa mexer no array?"
+msgstr "Write `void clear(ref Ring ring)`, which empties the queue. Does she need to change the array?"
+
+#: src/ch07-ring-buffer.md
+msgid "Troque `ref Ring ring` por `const ref Ring ring` na função `push` e leia o que o compilador diz."
+msgstr "Swap `ref Ring ring` for `const ref Ring ring` in function `push` and read what the compiler says."
+
+#: src/ch07-ring-buffer.md
+msgid "Mude a fila para que, quando cheia, um `push` descarte o valor mais antigo em vez de recusar o novo. É assim que se guardam \"as últimas oito leituras\"."
+msgstr "Change the queue so that when full, a `push` discards the oldest value rather than rejecting the new one. This is how \"the last eight readings\" are stored."
+
+#: src/ch07-ring-buffer.md
+msgid "juntou três dados que andam juntos num tipo novo, com `struct`;"
+msgstr "joined three dice that go together in a new type, with `struct`;"
+
+#: src/ch07-ring-buffer.md
+msgid "criou uma variável desse tipo e alcançou os campos com ponto;"
+msgstr "created a variable of this type and reached the fields with dots;"
+
+#: src/ch07-ring-buffer.md
+msgid "escreveu funções que alteram a struct, com `ref`, e uma que só a lê, com `const ref`;"
+msgstr "wrote functions that alter the struct, with `ref`, and one that only reads it, with `const ref`;"
+
+#: src/ch07-ring-buffer.md
+msgid "chamou essas funções com ponto, como métodos;"
+msgstr "called these functions with dot, as methods;"
+
+#: src/ch07-ring-buffer.md
+msgid "viu o compilador exigir que a resposta de uma função seja usada, ou dispensada com `_ =`."
+msgstr "saw the compiler require that a function's response be used, or dismissed with `_ =`."
+
+#: src/ch07-ring-buffer.md
+msgid "O Capítulo 8 volta a cada um desses pontos com calma: as formas de criar uma struct, o que acontece quando ela é copiada, structs dentro de structs e como organizar os métodos de um tipo."
+msgstr "Chapter 8 returns to each of these points calmly: how to create a struct, what happens when it is copied, structs within structs, and how to organize the methods of a type."

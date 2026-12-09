@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2192,11 +2192,11 @@ msgstr "Notez que le programme ne s'est pas exécuté. À Grizzly, un programme 
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Remettez le point-virgule, enregistrez et exécutez une fois de plus pour confirmer que le message d'accueil est de retour."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
 msgid "O que você fez"
 msgstr "Qu'est-ce que tu as fait"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
 msgid "Neste capítulo você:"
 msgstr "Dans ce chapitre, vous :"
 
@@ -2628,7 +2628,7 @@ msgstr "Un pas de la règle"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Créez le fichier `hailstone.grz` dans votre dossier de pratiques et commencez par une seule étape de règle :"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -2804,7 +2804,7 @@ msgstr "Le `for` répète le bloc une fois pour chaque numéro d'une piste, et `
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Remplacez `LAST` par 30 et recherchez 27 dans le tableau."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
 msgid "Para experimentar"
 msgstr "Pour essayer"
 
@@ -3652,7 +3652,7 @@ msgstr "Le plus grand mot de tous"
 msgid "O próximo passo parece pequeno: em vez da maior palavra de cada linha, guardar a maior de todas e mostrá-la no final. A tentativa natural é uma variável `best`, atualizada a cada linha:"
 msgstr "La prochaine étape semble petite : au lieu du plus gros mot sur chaque ligne, enregistrez le plus gros mot et affichez-le à la fin. La tentative naturelle est une variable `best`, mise à jour à chaque ligne :"
 
-#: src/ch05-word-count.md
+#: src/ch05-word-count.md src/ch07-ring-buffer.md
 msgid "\"\""
 msgstr "\"\""
 
@@ -4133,10 +4133,6 @@ msgid "`str`"
 msgstr "`str`"
 
 #: src/ch06-dono-unico.md
-msgid "O tipo `str` é um slice de bytes, um `u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8."
-msgstr "Le type `str` est un slice d'octets, un `u8[]`, avec une promesse supplémentaire : les octets forment du texte en UTF-8."
-
-#: src/ch06-dono-unico.md
 msgid "Um texto escrito entre aspas no programa, como `\"Olá, mundo!\"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str best = \"\";` no Capítulo 5, antes de `best` passar a apontar para o `buffer`."
 msgstr "Un texte écrit entre guillemets dans le programme, tel que `\"Olá, mundo!\"`, est un `str` qui pointe vers des octets stockés dans l'exécutable lui-même. Ces octets existent du début à la fin du programme et ne changent jamais, c'est pourquoi l'un de ces `str` peut être stocké n'importe où sans souci. Ce fut le cas avec `str best = \"\";` au chapitre 5, avant que `best` ne commence à pointer vers `buffer`."
 
@@ -4423,3 +4419,271 @@ msgstr "`ref` prête à lire et à modifier, et l'appel le marque avec `&`. `con
 #: src/ch06-dono-unico.md
 msgid "Há dois tipos de empréstimo. O primeiro você já usou no Capítulo 5."
 msgstr "Il existe deux types de prêt. Le premier que vous avez déjà utilisé au chapitre 5."
+
+#: src/SUMMARY.md src/ch07-ring-buffer.md
+msgid "Uma fila circular"
+msgstr "Une file d'attente circulaire"
+
+#: src/ch06-dono-unico.md
+msgid "Um slice também serve para alterar os elementos, e aqui vale de novo a regra do `const`. Um `u32[]` permite ler e alterar: depois de `middle[0] = 13;`, o segundo elemento de `primes` é 13. Um `const u32[]` só permite ler. Num parâmetro, a função que só lê recebe `const u32[]`, e a que altera recebe `ref u32[]`, com o `&` na chamada."
+msgstr "Un slice sert également à modifier les éléments, et ici la règle `const` s'applique à nouveau. Un `u32[]` permet la lecture et la modification : après `middle[0] = 13;`, le deuxième élément de `primes` est 13. Un `const u32[]` permet uniquement la lecture. Dans un paramètre, la fonction qui lit uniquement reçoit `const u32[]`, et celle qui change reçoit `ref u32[]`, avec `&` dans l'appel."
+
+#: src/ch06-dono-unico.md
+msgid "O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8."
+msgstr "Le type `str` est un slice d'octets en lecture seule, un `const u8[]`, avec une promesse supplémentaire : les octets forment du texte en UTF-8."
+
+#: src/ch07-ring-buffer.md
+msgid "Nesta prática você vai construir uma **fila circular**, conhecida em inglês como _ring buffer_. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: os bytes que chegam por uma porta serial, as teclas que a pessoa aperta e as leituras de um sensor costumam esperar numa fila dessas até que o programa tenha tempo de tratá-los."
+msgstr "Dans cet exercice pratique, vous allez créer une **file d'attente circulaire**, connue en anglais sous le nom de _ring buffer_. C'est l'une des structures les plus utilisées dans les programmes qui communiquent avec le monde extérieur : les octets qui arrivent via un port série, les touches sur lesquelles la personne appuie et les lectures d'un capteur attendent généralement dans une telle file d'attente jusqu'à ce que le programme ait le temps de les traiter."
+
+#: src/ch07-ring-buffer.md
+msgid "Uma fila circular guarda um número fixo de valores e os devolve na ordem em que chegaram. Ela nunca pede memória nova: quando chega ao fim do seu array, volta a usar o começo."
+msgstr "Une file d'attente circulaire contient un nombre fixe de valeurs et les renvoie dans l'ordre de leur arrivée. Il ne demande jamais de nouvelle mémoire : lorsqu'il atteint la fin de son tableau, il utilise à nouveau le début."
+
+#: src/ch07-ring-buffer.md
+msgid "Para construí-la você vai precisar de uma coisa que ainda não tem: um jeito de juntar, num tipo só, os dados que andam juntos. O Capítulo 8 explica esse assunto em detalhe."
+msgstr "Pour le construire, vous aurez besoin de quelque chose que vous n'avez pas encore : un moyen de combiner, en un seul type, les données qui vont ensemble. Le chapitre 8 explique ce sujet en détail."
+
+#: src/ch07-ring-buffer.md
+msgid "Crie o arquivo `ring-buffer.grz` na sua pasta de práticas."
+msgstr "Créez le fichier `ring-buffer.grz` dans votre dossier de pratiques."
+
+#: src/ch07-ring-buffer.md
+msgid "Dados que andam juntos"
+msgstr "Des données qui vont ensemble"
+
+#: src/ch07-ring-buffer.md
+msgid "Uma fila circular precisa de três informações:"
+msgstr "Une file d'attente circulaire a besoin de trois informations :"
+
+#: src/ch07-ring-buffer.md
+msgid "um array, onde os valores ficam guardados;"
+msgstr "un tableau, où les valeurs sont stockées ;"
+
+#: src/ch07-ring-buffer.md
+msgid "a posição do valor mais antigo, que é o próximo a sair;"
+msgstr "la position de la valeur la plus ancienne, qui est la suivante ;"
+
+#: src/ch07-ring-buffer.md
+msgid "quantos valores estão guardados agora."
+msgstr "combien de valeurs sont stockées maintenant."
+
+#: src/ch07-ring-buffer.md
+msgid "Com o que você conhece até aqui, seriam três variáveis soltas, e a função que põe um valor na fila teria esta cara:"
+msgstr "Avec ce que vous savez jusqu'à présent, il y aurait trois variables libres, et la fonction qui met une valeur dans la file d'attente ressemblerait à ceci :"
+
+#: src/ch07-ring-buffer.md
+msgid "Funciona, mas é frágil. Toda chamada precisa levar as três variáveis, na ordem certa. Se o programa tiver duas filas, nada impede que alguém passe o array de uma com a posição da outra. As três variáveis são uma coisa só, e o programa deveria dizer isso."
+msgstr "Ça marche, mais c'est fragile. Chaque appel doit prendre les trois variables, dans le bon ordre. Si le programme comporte deux files d'attente, rien n'empêche quelqu'un de transmettre le tableau de l'une avec la position de l'autre. Les trois variables sont une chose, et le programme devrait le dire."
+
+#: src/ch07-ring-buffer.md
+msgid "Uma struct"
+msgstr "Une structure"
+
+#: src/ch07-ring-buffer.md
+msgid "Uma `struct` cria um tipo novo, formado por outros tipos. Cada parte tem um nome e se chama **campo**."
+msgstr "Un `struct` crée un nouveau type, composé d'autres types. Chaque partie a un nom et s'appelle **champ**."
+
+#: src/ch07-ring-buffer.md
+msgid "\"{} de {}\""
+msgstr "\"{} de {}\""
+
+#: src/ch07-ring-buffer.md
+msgid "A declaração `struct Ring` fica fora das funções, e o nome do tipo começa com maiúscula. A partir dela, `Ring` é um tipo como `u32` ou `bool`, e `Ring ring = {};` cria uma variável desse tipo. As chaves vazias põem zero em todos os campos, como já faziam com os arrays."
+msgstr "La déclaration `struct Ring` est en dehors des fonctions et le nom du type commence par une lettre majuscule. À partir de là, `Ring` est un type comme `u32` ou `bool`, et `Ring ring = {};` crée une variable de ce type. Les clés vides mettent zéro dans tous les champs, comme elles le faisaient avec les tableaux."
+
+#: src/ch07-ring-buffer.md
+msgid "Um campo é alcançado com um ponto: `ring.count` é o campo `count` da variável `ring`."
+msgstr "Un champ est atteint par un point : `ring.count` est le champ `count` de la variable `ring`."
+
+#: src/ch07-ring-buffer.md
+msgid "Colocando valores na fila"
+msgstr "Valeurs de file d'attente"
+
+#: src/ch07-ring-buffer.md
+msgid "A função `push` põe um valor no fim da fila. Ela recebe a fila com `ref`, porque vai alterá-la:"
+msgstr "La fonction `push` met une valeur à la fin de la file d'attente. Il reçoit la file d'attente avec `ref`, car il la modifiera :"
+
+#: src/ch07-ring-buffer.md
+msgid "Olhe primeiro para a função. Se a fila está cheia, ela devolve `false` e não faz nada. Senão, calcula a posição livre, guarda o valor e devolve `true`."
+msgstr "Regardez d'abord la fonction. Si la file d'attente est pleine, elle renvoie `false` et ne fait rien. Sinon, il calcule la position libre, stocke la valeur et renvoie `true`."
+
+#: src/ch07-ring-buffer.md
+msgid "A posição livre é `head + count`: o lugar do valor mais antigo, mais a quantidade de valores guardados. O `%` é o que faz a fila ser circular. Quando a conta passa do fim do array, o resto da divisão a traz de volta para o começo. Num array de 8 posições, a posição 9 vira a posição 1."
+msgstr "La position libre est `head + count` : la place de la valeur la plus ancienne, plus le nombre de valeurs enregistrées. Le `%` est ce qui rend la file d'attente circulaire. Lorsque le décompte dépasse la fin du tableau, le reste de la division le ramène au début. Dans un tableau de 8 positions, la position 9 devient la position 1."
+
+#: src/ch07-ring-buffer.md
+msgid "Agora rode o programa:"
+msgstr "Exécutez maintenant le programme :"
+
+#: src/ch07-ring-buffer.md
+msgid "A função `push` devolve uma resposta, e a `main` não olhou para ela. Em Grizzly isso é um erro. Uma função que devolve `false` para avisar que não conseguiu está dizendo algo importante, e ignorar esse aviso sem querer é uma fonte clássica de defeitos em C."
+msgstr "La fonction `push` renvoie une réponse et `main` ne l'a pas regardée. Dans Grizzly, c'est une erreur. Une fonction qui renvoie `false` pour vous avertir qu'elle a échoué dit quelque chose d'important, et ignorer cet avertissement involontairement est une source classique de défauts en C."
+
+#: src/ch07-ring-buffer.md
+msgid "Há duas saídas. Quando você realmente não precisa da resposta, diz isso com `_ =`:"
+msgstr "Il y a deux sorties. Quand vous n'avez pas vraiment besoin de la réponse, vous dites ceci avec `_ =` :"
+
+#: src/ch07-ring-buffer.md
+msgid "Aqui a resposta interessa, e o melhor é usá-la. Troque a `main` por esta, que enche a fila até ela recusar:"
+msgstr "Ici, la réponse compte, et le mieux est de l’utiliser. Remplacez le `main` par celui-ci, qui remplit la file d'attente jusqu'à refuser :"
+
+#: src/ch07-ring-buffer.md
+msgid "Entraram oito valores, de 10 a 80. A nona chamada devolveu `false` e o laço terminou."
+msgstr "Huit valeurs ont été saisies, de 10 à 80. Le neuvième appel a renvoyé `false` et la boucle s'est terminée."
+
+#: src/ch07-ring-buffer.md
+msgid "Retirando valores"
+msgstr "Supprimer des valeurs"
+
+#: src/ch07-ring-buffer.md
+msgid "A função `pop` retira o valor mais antigo. Ela tem duas coisas a entregar: o valor retirado e a informação de que havia um valor para retirar. O valor sai por um parâmetro `ref`, e a função devolve um `bool`:"
+msgstr "La fonction `pop` supprime la valeur la plus ancienne. Elle a deux choses à livrer : le montant retiré et l'information qu'il y avait un montant à retirer. La valeur sort via un paramètre `ref`, et la fonction renvoie un `bool` :"
+
+#: src/ch07-ring-buffer.md
+msgid "Retirar não apaga nada. A função copia o valor, avança `head` para o seguinte e diminui a contagem. O byte antigo continua no array até que um `push` escreva por cima dele."
+msgstr "Le supprimer n'efface rien. La fonction copie la valeur, avance `head` au suivant et diminue le nombre. L'ancien octet reste dans le tableau jusqu'à ce qu'un `push` l'écrase."
+
+#: src/ch07-ring-buffer.md
+msgid "Acrescente à `main` um laço que esvazia a fila:"
+msgstr "Ajoutez une boucle à `main` qui vide la file d'attente :"
+
+#: src/ch07-ring-buffer.md
+msgid "Os valores saem na ordem em que entraram. Repare na chamada `pop(&ring, &value)`: os dois `&` mostram que a função pode alterar tanto a fila quanto a variável `value`."
+msgstr "Les valeurs sont affichées dans l'ordre dans lequel elles ont été saisies. Notez l'appel `pop(&ring, &value)` : les deux `&` montrent que la fonction peut changer à la fois la file d'attente et la variable `value`."
+
+#: src/ch07-ring-buffer.md
+msgid "No Capítulo 10 você vai conhecer um jeito melhor de devolver \"um valor, ou nada\". Por enquanto, o `bool` com um parâmetro `ref` resolve."
+msgstr "Au chapitre 10, vous apprendrez une meilleure façon de renvoyer « une valeur, ou rien ». Pour l'instant, `bool` avec un paramètre `ref` fait l'affaire."
+
+#: src/ch07-ring-buffer.md
+msgid "Chamando com ponto"
+msgstr "Appeler avec un point"
+
+#: src/ch07-ring-buffer.md
+msgid "As funções `push` e `pop` existem para trabalhar com uma `Ring`. Grizzly deixa você escrever isso de um jeito mais direto. Quando o primeiro parâmetro de uma função é uma struct, a chamada pode ser feita com ponto:"
+msgstr "Les fonctions `push` et `pop` existent pour travailler avec un `Ring`. Grizzly vous permet d'écrire ceci de manière plus directe. Lorsque le premier paramètre d'une fonction est une structure, l'appel peut être effectué avec le point :"
+
+#: src/ch07-ring-buffer.md
+msgid "`ring.push(value)` é exatamente o mesmo que `push(&ring, value)`. A variável antes do ponto vira o primeiro argumento, e o `&` dela fica por conta do ponto. Os outros argumentos continuam como eram, e é por isso que `&value` permanece em `ring.pop(&value)`."
+msgstr "`ring.push(value)` est exactement le même que `push(&ring, value)`. La variable avant le point devient le premier argument, et son `&` est dû au point. Les autres arguments restent tels quels, c'est pourquoi `&value` reste à `ring.pop(&value)`."
+
+#: src/ch07-ring-buffer.md
+msgid "Uma função chamada assim se chama **método**. Não há nada de especial na declaração dela: é uma função comum, e as duas formas de chamar valem sempre."
+msgstr "Une fonction appelée de cette manière est appelée **méthode**. Il n’y a rien de spécial dans sa déclaration : c’est une fonction commune, et les deux manières de l’appeler sont toujours valables."
+
+#: src/ch07-ring-buffer.md
+msgid "Olhando sem alterar"
+msgstr "Regarder sans changer"
+
+#: src/ch07-ring-buffer.md
+msgid "Nem toda função que recebe a fila precisa mudá-la. Uma função que só mostra o conteúdo recebe a fila com `const ref`:"
+msgstr "Toutes les fonctions qui reçoivent la file d'attente n'ont pas besoin de la modifier. Une fonction qui affiche uniquement le contenu reçoit la file d'attente avec `const ref` :"
+
+#: src/ch07-ring-buffer.md
+msgid "\"[\""
+msgstr "\"[\""
+
+#: src/ch07-ring-buffer.md
+msgid "\" {}\""
+msgstr "\" {}\""
+
+#: src/ch07-ring-buffer.md
+msgid "\" ] {} de {}\""
+msgstr "\" ] {} de {}\""
+
+#: src/ch07-ring-buffer.md
+msgid "A função percorre os valores do mais antigo ao mais novo, usando a mesma conta com `%` para dar a volta no array. Ela também pode ser chamada com ponto: `ring.show()`."
+msgstr "La fonction parcourt les valeurs de la plus ancienne à la plus récente, en utilisant le même nombre avec `%` pour parcourir le tableau. Il peut également être appelé avec un point : `ring.show()`."
+
+#: src/ch07-ring-buffer.md
+msgid "Agora dá para ver a fila dando a volta. Encha a fila, retire três valores e coloque três novos:"
+msgstr "Vous pouvez maintenant voir la ligne qui le contourne. Remplissez la file d'attente, supprimez trois valeurs et ajoutez-en trois nouvelles :"
+
+#: src/ch07-ring-buffer.md
+msgid "\"{} \""
+msgstr "\"{} \""
+
+#: src/ch07-ring-buffer.md
+msgid "As duas primeiras linhas mostram a fila como quem a usa enxerga: os valores em ordem de chegada. A terceira mostra o array por dentro. Os valores 90, 100 e 110 foram parar nas três primeiras posições, que tinham ficado livres quando 10, 20 e 30 saíram. O campo `head` vale 3, e é a partir dali que a fila começa."
+msgstr "Les deux premières lignes montrent la file d'attente telle que la voit celui qui l'utilise : les valeurs par ordre d'arrivée. Le troisième montre le tableau à l'intérieur. Les valeurs 90, 100 et 110 se sont retrouvées dans les trois premières positions, devenues libres lorsque 10, 20 et 30 sont parties. Le champ `head` vaut 3, et c'est là que commence la file d'attente."
+
+#: src/ch07-ring-buffer.md
+msgid "Quem usa `push`, `pop` e `show` não precisa saber nada disso. A struct e as suas funções escondem a volta."
+msgstr "Quiconque utilise `push`, `pop` et `show` n'a pas besoin de savoir quoi que ce soit de tout cela. La structure et ses fonctions cachent la boucle."
+
+#: src/ch07-ring-buffer.md
+msgid "Quando a fila enche"
+msgstr "Quand la file d'attente se remplit"
+
+#: src/ch07-ring-buffer.md
+msgid "Para terminar, uma simulação do uso mais comum de uma fila circular. Um sensor produz três leituras por rodada, e o programa só consegue tratar duas. A fila absorve a diferença enquanto pode."
+msgstr "Enfin, une simulation de l'utilisation la plus courante d'une file d'attente circulaire. Un capteur produit trois lectures par tour et le programme ne peut en gérer que deux. La file d’attente absorbe la différence tant qu’elle le peut."
+
+#: src/ch07-ring-buffer.md
+msgid "Este é o programa completo:"
+msgstr "Voici le programme complet :"
+
+#: src/ch07-ring-buffer.md
+msgid "\"Quantas rodadas? \""
+msgstr "\"Quantas rodadas? \""
+
+#: src/ch07-ring-buffer.md
+msgid "\"{} leituras perdidas\""
+msgstr "\"{} leituras perdidas\""
+
+#: src/ch07-ring-buffer.md
+msgid "A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, a leitura 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde uma leitura por rodada."
+msgstr "La file d'attente augmente d'un montant par tour jusqu'à vendredi. Dans le septième, il a six valeurs et trois arrivent : deux entrent et le troisième, lisant 21, est rejeté. Notez que 21 n'apparaît pas sur la dernière ligne. Dès lors, la file d'attente perd une lecture par tour."
+
+#: src/ch07-ring-buffer.md
+msgid "O programa soube disso porque olhou a resposta de `push`. Na chamada de `pop` a resposta foi dispensada de propósito, com `_ =`, porque a fila nunca está vazia naquele ponto."
+msgstr "Le programme le savait car il a examiné la réponse de `push`. Lors de l'appel de `pop`, la réponse a été volontairement rejetée, avec `_ =`, car la file d'attente n'est jamais vide à ce stade."
+
+#: src/ch07-ring-buffer.md
+msgid "O `wrap` em `reading = wrap(reading + 1)` faz a numeração das leituras voltar a zero depois de 255, em vez de gerar um trap numa simulação longa."
+msgstr "Le `wrap` dans `reading = wrap(reading + 1)` renvoie la numérotation des lectures à zéro après 255, au lieu de générer un trap dans une simulation longue."
+
+#: src/ch07-ring-buffer.md
+msgid "Mude o array para `u8[16]`. O que mais você precisou alterar no programa? Por quê?"
+msgstr "Remplacez le tableau par `u8[16]`. Qu'avez-vous dû changer d'autre dans le programme ? Pourquoi?"
+
+#: src/ch07-ring-buffer.md
+msgid "Escreva `bool peek(const ref Ring ring, ref u8 value)`, que entrega o valor mais antigo sem retirá-lo."
+msgstr "Écrivez `bool peek(const ref Ring ring, ref u8 value)`, qui renvoie la valeur la plus ancienne sans la supprimer."
+
+#: src/ch07-ring-buffer.md
+msgid "Escreva `void clear(ref Ring ring)`, que esvazia a fila. Ela precisa mexer no array?"
+msgstr "Écrivez `void clear(ref Ring ring)`, qui vide la file d'attente. Doit-elle changer de tableau ?"
+
+#: src/ch07-ring-buffer.md
+msgid "Troque `ref Ring ring` por `const ref Ring ring` na função `push` e leia o que o compilador diz."
+msgstr "Remplacez `ref Ring ring` par `const ref Ring ring` dans la fonction `push` et lisez ce que dit le compilateur."
+
+#: src/ch07-ring-buffer.md
+msgid "Mude a fila para que, quando cheia, um `push` descarte o valor mais antigo em vez de recusar o novo. É assim que se guardam \"as últimas oito leituras\"."
+msgstr "Modifiez la file d'attente pour qu'une fois pleine, un `push` supprime la valeur la plus ancienne plutôt que de rejeter la nouvelle. C'est ainsi que sont stockées « les huit dernières lectures »."
+
+#: src/ch07-ring-buffer.md
+msgid "juntou três dados que andam juntos num tipo novo, com `struct`;"
+msgstr "rejoint trois dés qui vont ensemble dans un nouveau type, avec `struct` ;"
+
+#: src/ch07-ring-buffer.md
+msgid "criou uma variável desse tipo e alcançou os campos com ponto;"
+msgstr "créé une variable de ce type et atteint les champs avec des points ;"
+
+#: src/ch07-ring-buffer.md
+msgid "escreveu funções que alteram a struct, com `ref`, e uma que só a lê, com `const ref`;"
+msgstr "a écrit des fonctions qui modifient la structure, avec `ref`, et une qui ne fait que la lire, avec `const ref` ;"
+
+#: src/ch07-ring-buffer.md
+msgid "chamou essas funções com ponto, como métodos;"
+msgstr "appelé ces fonctions avec un point, comme méthodes ;"
+
+#: src/ch07-ring-buffer.md
+msgid "viu o compilador exigir que a resposta de uma função seja usada, ou dispensada com `_ =`."
+msgstr "J'ai vu le compilateur exiger que la réponse d'une fonction soit utilisée ou rejetée avec `_ =`."
+
+#: src/ch07-ring-buffer.md
+msgid "O Capítulo 8 volta a cada um desses pontos com calma: as formas de criar uma struct, o que acontece quando ela é copiada, structs dentro de structs e como organizar os métodos de um tipo."
+msgstr "Le chapitre 8 revient sereinement sur chacun de ces points : comment créer une struct, que se passe-t-il lorsqu'elle est copiée, les structs dans les structs, et comment organiser les méthodes d'un type."
