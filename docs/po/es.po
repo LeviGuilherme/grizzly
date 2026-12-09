@@ -1953,10 +1953,6 @@ msgid "No **Capítulo 13** você volta ao `command-parser` e o divide em vários
 msgstr "En el **Capítulo 13** vuelves a `command-parser` y lo divides en varios archivos. **El Capítulo 14** presenta paquetes y módulos, y las reglas de visibilidad que organizan el código y su interfaz pública."
 
 #: src/introducao.md
-msgid "No **Capítulo 15** você monta um inventário, o `inventory`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor) e os alocadores, que em Grizzly são sempre passados explicitamente."
-msgstr "En el **Capítulo 15** configuras un inventario, el `inventory`. **El Capítulo 16** presenta las colecciones y asignadores más utilizados (listas, texto y tablas de claves y valores), que en Grizzly siempre se pasan explícitamente."
-
-#: src/introducao.md
 msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa."
 msgstr "En el **Capítulo 19** escribes las pruebas `generic-queue`. **El Capítulo 20** trata sobre pruebas, que siguen siendo necesarias incluso con garantías de lenguaje, porque el compilador no sabe si la lógica de su programa es correcta."
 
@@ -7107,36 +7103,12 @@ msgid "Falta um comportamento: quando a pessoa digita um item que já está no e
 msgstr "Falta un comportamiento: cuando la persona escribe un artículo que ya está en stock, se debe agregar la cantidad, en lugar de que aparezca una segunda línea. Para hacer esto, el programa necesita buscar el nombre en la lista:"
 
 #: src/ch15-inventory.md
-msgid "O `==` entre dois `str` compara os textos, byte por byte, e não os endereços. Dois textos iguais guardados em lugares diferentes são iguais."
-msgstr "El `==` entre dos `str` compara textos, byte a byte, no direcciones. Dos textos idénticos almacenados en lugares diferentes son iguales."
-
-#: src/ch15-inventory.md
-msgid "No laço, a busca vem antes da cópia. Assim um nome repetido não gasta memória:"
-msgstr "En el bucle, la búsqueda viene antes que la copia. Entonces un nombre repetido no desperdicia memoria:"
-
-#: src/ch15-inventory.md
 msgid "\"{} itens, {} unidades\""
 msgstr "\"{} itens, {} unidades\""
 
 #: src/ch15-inventory.md
-msgid "Onde a memória é devolvida"
-msgstr "Donde se devuelve la memoria"
-
-#: src/ch15-inventory.md
-msgid "Essa é a graça de uma arena. Ninguém libera pedaço por pedaço, e portanto ninguém esquece de liberar, libera duas vezes ou usa um pedaço já liberado. Tudo o que saiu da arena acaba junto com ela."
-msgstr "Esa es la diversión de una arena. Nadie libera pieza por pieza y, por lo tanto, nadie se olvida de liberar, libera dos veces o utiliza una pieza ya publicada. Todo lo que salió de la arena acaba en ella."
-
-#: src/ch15-inventory.md
-msgid "Tire o `try ... else` de `arena.copy(name)` e guarde o resultado direto em `kept`. O que o compilador diz?"
-msgstr "Elimine el `try ... else` de `arena.copy(name)` y almacene el resultado directo en `kept`. ¿Qué dice el compilador?"
-
-#: src/ch15-inventory.md
 msgid "Depois do laço, peça um nome e mostre a quantidade daquele item, ou um aviso se ele não existir."
 msgstr "Después de la reverencia, solicite un nombre y muestre la cantidad de ese artículo, o una advertencia si no existe."
-
-#: src/ch15-inventory.md
-msgid "Declare `arena` antes de `space`. O programa compila? Por quê?"
-msgstr "Declare `arena` antes de `space`. ¿Se compila el programa? ¿Por qué?"
 
 #: src/ch15-inventory.md
 msgid "viu o compilador recusar um texto guardado numa lista enquanto o `buffer` de origem era reescrito;"
@@ -7145,10 +7117,6 @@ msgstr "vio al compilador rechazar un texto almacenado en una lista mientras se 
 #: src/ch15-inventory.md
 msgid "Todos os programas até aqui sabiam, na compilação, quantos valores iam guardar: a fila do Capítulo 7 tinha sempre 8 posições. Muitos programas não têm esse luxo. Um controle de estoque não sabe quantos itens a pessoa vai cadastrar, nem o tamanho do nome de cada um."
 msgstr "Todos los programas hasta ahora sabían, al compilar, cuántos valores iban a almacenar: la cola del Capítulo 7 siempre tenía 8 posiciones. Muchos programas no tienen ese lujo. El control de inventario no sabe cuántos artículos registrará la persona, ni la longitud del nombre de cada uno."
-
-#: src/ch15-inventory.md
-msgid "Nesta prática você vai escrever o `inventory`, que lê itens e quantidades até a pessoa cansar e depois mostra o estoque. Para isso vai usar duas peças da biblioteca padrão: uma **lista**, que guarda uma quantidade variável de valores, e uma **arena**, que guarda dados de tamanho variável. O Capítulo 16 explica as duas em detalhe."
-msgstr "En esta práctica escribirás `inventory`, que lee artículos y cantidades hasta que la persona se cansa y luego muestra el stock. Para hacer esto, usará dos partes de la biblioteca estándar: una **lista**, que almacena un número variable de valores, y una **arena**, que almacena datos de tamaño variable. El capítulo 16 explica ambos en detalle."
 
 #: src/ch15-inventory.md
 msgid "Um array tem sempre o mesmo número de elementos. Uma `List` começa vazia e recebe elementos um a um, até um limite que você escolhe:"
@@ -7195,30 +7163,6 @@ msgid "`name` não é um texto. É uma referência para os bytes que estão em `
 msgstr "`name` no es texto. Es una referencia a los bytes que están en `buffer`. El `Item` en la línea 20 almacena esta referencia y la lista almacena el elemento. En el siguiente turno del bucle, `io.ask_str` escribe el nuevo nombre sobre el anterior, en el mismo `buffer`. Si el programa se compilara, todos los elementos de la lista apuntarían al mismo lugar y todos tendrían el nombre del último elemento escrito."
 
 #: src/ch15-inventory.md
-msgid "A solução é dar a cada nome um lugar que seja dele. Os nomes têm tamanhos diferentes, e reservar o tamanho máximo para cada um desperdiçaria espaço. Para dados assim existe a **arena**: ela recebe um bloco de memória e o distribui em pedaços do tamanho pedido, um depois do outro."
-msgstr "La solución es darle a cada nombre un lugar propio. Los nombres tienen diferentes tamaños y reservar el tamaño máximo para cada uno sería una pérdida de espacio. Para datos como este, existe la **arena**: recibe un bloque de memoria y lo distribuye en partes del tamaño solicitado, una tras otra."
-
-#: src/ch15-inventory.md
-msgid "`space` é um array comum de 1024 bytes. `mem.arena(&space)` cria uma arena sobre ele: a partir daqui, é a arena que administra esses bytes. O `&` você já conhece, e diz que a arena vai escrever em `space`. De novo não há memória escondida: tudo o que a arena distribui está nesse array, com um tamanho que você escolheu."
-msgstr "`space` es una matriz común de 1024 bytes. `mem.arena(&space)` crea una arena sobre él: de aquí en adelante, es la arena la que gestiona estos bytes. El `&` ya lo sabes, y dice que la arena escribirá en `space`. Nuevamente no hay memoria oculta: todo lo que distribuye la arena está en esta matriz, con el tamaño que elijas."
-
-#: src/ch15-inventory.md
-msgid "Para guardar um nome, `arena.copy(name)` reserva um pedaço do tamanho do texto, copia os bytes para lá e devolve uma referência para a cópia:"
-msgstr "Para almacenar un nombre, `arena.copy(name)` reserva un fragmento del tamaño de texto, copia los bytes allí y devuelve una referencia a la copia:"
-
-#: src/ch15-inventory.md
-msgid "\"sem memória para o nome {}\""
-msgstr "\"sem memória para o nome {}\""
-
-#: src/ch15-inventory.md
-msgid "Agora `kept` é uma referência para bytes da arena, e não de `buffer`. O `buffer` pode ser reescrito à vontade, e o nome guardado fica onde está enquanto a arena existir. A arena também pode encher, e por isso `copy` devolve um `str!mem.Error`."
-msgstr "Ahora `kept` es una referencia a bytes de arena, no `buffer`. El `buffer` se puede reescribir a voluntad y el nombre guardado permanece donde está mientras exista la arena. La arena también puede llenarse, por lo que `copy` devuelve un `str!mem.Error`."
-
-#: src/ch15-inventory.md
-msgid "Um detalhe: `arena.copy(name)` não leva `&`. Uma arena é feita para ser compartilhada por tudo o que tira memória dela, e pedir um pedaço não muda nada que outro usuário da arena possa ver. O Capítulo 16 volta a esse ponto."
-msgstr "Un detalle: `arena.copy(name)` no toma `&`. Una arena está hecha para ser compartida por todo lo que le quita memoria, y pedir una pieza no cambia nada que otro usuario de la arena pueda ver. El capítulo 16 vuelve a este punto."
-
-#: src/ch15-inventory.md
 msgid "A função devolve a posição do item, ou `none`. Repare no tipo do parâmetro: um slice, `const Item[]`, e não uma lista. Uma lista, como um array, pode ser entregue onde se espera um slice, e o slice cobre os elementos que ela tem no momento. Escrita assim, `find` serve para uma lista de qualquer capacidade, e também para um array."
 msgstr "La función devuelve la posición del elemento, o `none`. Tenga en cuenta el tipo de parámetro: slice, `const Item[]`, no una lista. Se puede entregar una lista, como una matriz, donde se espera un slice, y el slice cubre los elementos que tiene actualmente. Escrito así, `find` se usa para una lista de cualquier capacidad y también para una matriz."
 
@@ -7231,44 +7175,8 @@ msgid "A lista encheu, e nada de ruim aconteceu. O programa avisou, parou de ler
 msgstr "La lista estaba llena y no pasó nada malo. El programa avisó, dejó de leer y mostró lo que ya tenía. Los cuatro objetos almacenados permanecen intactos."
 
 #: src/ch15-inventory.md
-msgid "Procure no programa a linha que libera a memória dos nomes. Não há. E mesmo assim nada vaza."
-msgstr "Busque en el programa la línea que libera la memoria de nombres. No lo hay. Y todavía no se filtra nada."
-
-#: src/ch15-inventory.md
-msgid "Toda a memória que o programa usou está em três variáveis locais da `main`: a lista, o `buffer` e o array `space`. No fim da função elas acabam, como qualquer variável local."
-msgstr "Toda la memoria que utilizó el programa está en tres variables locales de `main`: la lista, el `buffer` y el array `space`. Al final de la función terminan, como cualquier variable local."
-
-#: src/ch15-inventory.md
-msgid "Uma lista sem capacidade fixa"
-msgstr "Una lista sin capacidad fija"
-
-#: src/ch15-inventory.md
-msgid "Há casos em que nenhum limite escolhido de antemão serve. Para eles, a lista pode ser criada sem a capacidade no tipo, a partir de uma arena:"
-msgstr "Hay casos en los que ningún límite elegido de antemano sirve. Para ellos, la lista se puede crear sin la habilidad del tipo, desde una arena:"
-
-#: src/ch15-inventory.md
-msgid "Essa lista cresce enquanto houver memória na arena, e se usa exatamente como a outra: `push`, `len`, colchetes e `for`. Como ela tira memória da arena, ela guarda uma referência para a arena, e passa a seguir a regra das referências do Capítulo 6: não pode viver mais que a origem."
-msgstr "Esta lista crece mientras haya memoria en la arena y se usa exactamente igual que la otra: `push`, `len`, corchetes y `for`. Mientras toma recuerdos de la arena, mantiene una referencia a la arena y comienza a seguir la regla de las referencias del Capítulo 6: no puede sobrevivir al origen."
-
-#: src/ch15-inventory.md
-msgid "Quando a função termina, `space` deixa de existir, e o compilador não deixa nada que dependa dele escapar. Uma `List<u32, 32>`, que carrega os próprios elementos, pode ser devolvida sem problema."
-msgstr "Cuando finaliza la función, `space` deja de existir y el compilador no deja escapar nada que dependa de ella. Un `List<u32, 32>`, que lleva sus propios elementos, se puede devolver sin problema."
-
-#: src/ch15-inventory.md
-msgid "Comece sempre pela lista com capacidade. Ela é mais simples, não depende de nada e deixa o uso de memória do programa visível na declaração. O Capítulo 16 mostra quando a outra vale a pena."
-msgstr "Comience siempre con la lista con capacidad. Es más sencillo, no depende de nada y deja visible el uso de memoria del programa en la declaración. El capítulo 16 muestra cuándo el otro vale la pena."
-
-#: src/ch15-inventory.md
 msgid "Escreva `u32 highest(const Item[] items)`, que devolve a maior quantidade do estoque."
 msgstr "Escriba `u32 highest(const Item[] items)`, que devuelve la mayor cantidad de stock."
-
-#: src/ch15-inventory.md
-msgid "Diminua `space` para 16 bytes e cadastre itens. Qual das duas mensagens aparece primeiro?"
-msgstr "Disminuya `space` a 16 bytes y registre elementos. ¿Cuál de los dos mensajes aparece primero?"
-
-#: src/ch15-inventory.md
-msgid "Troque a lista por `list.List<Item> items = list.new(arena);`. O que mais precisa mudar no programa?"
-msgstr "Reemplace la lista con `list.List<Item> items = list.new(arena);`. ¿Qué más necesita cambiar en el programa?"
 
 #: src/ch15-inventory.md
 msgid "usou uma `List<T, N>`, declarada como um array, que recebe valores com `push` até a capacidade;"
@@ -7279,17 +7187,113 @@ msgid "tratou a lista cheia como um erro comum, com `try ... else`;"
 msgstr "trató la lista completa como un error común, con `try ... else`;"
 
 #: src/ch15-inventory.md
-msgid "criou uma arena sobre um array e copiou cada texto para ela, para que durasse tanto quanto a lista;"
-msgstr "creó una arena sobre una matriz y copió cada texto en ella, para que durara tanto como la lista;"
-
-#: src/ch15-inventory.md
 msgid "escreveu funções que recebem um slice e servem para qualquer lista;"
 msgstr "escribió funciones que toman un slice y funcionan para cualquier lista;"
 
-#: src/ch15-inventory.md
-msgid "conheceu a lista sem capacidade fixa, que tira memória de uma arena e não pode viver mais que ela."
-msgstr "cumplió la lista sin capacidad fija, lo que quita memoria de una arena y no puede sobrevivir a ella."
+#: src/introducao.md
+msgid "No **Capítulo 15** você monta um inventário, o `inventory`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor), que podem ter a capacidade fixada no tipo, como um array, ou tirar memória de um alocador, que em Grizzly é sempre passado explicitamente."
+msgstr "En el **Capítulo 15** configuras un inventario, el `inventory`. **El Capítulo 16** presenta las colecciones más utilizadas (listas, texto y tablas de claves y valores), que pueden tener la capacidad fijada en el tipo, como una matriz, o tomar memoria de un asignador, que en Grizzly siempre se pasa explícitamente."
 
 #: src/ch15-inventory.md
-msgid "O Capítulo 16 explica o que há por trás: como as duas listas são feitas, o que é um alocador, que outros alocadores e coleções existem, e como escolher entre eles."
-msgstr "El capítulo 16 explica lo que hay detrás de esto: cómo se crean las dos listas, qué es un asignador, qué otros asignadores y colecciones existen y cómo elegir entre ellos."
+msgid "Nesta prática você vai escrever o `inventory`, que lê itens e quantidades até a pessoa cansar e depois mostra o estoque. Para isso vai usar duas peças da biblioteca padrão: uma **lista**, que guarda uma quantidade variável de valores, e um **texto**, que guarda uma quantidade variável de letras. As duas são declaradas com a simplicidade de um array. O Capítulo 16 explica o que há por trás delas."
+msgstr "En esta práctica escribirás `inventory`, que lee artículos y cantidades hasta que la persona se cansa y luego muestra el stock. Para hacer esto, usará dos partes de la biblioteca estándar: una **lista**, que almacena una cantidad variable de valores, y un **texto**, que almacena una cantidad variable de letras. Ambos se declaran con la simplicidad de una matriz. El capítulo 16 explica lo que hay detrás de ellos."
+
+#: src/ch15-inventory.md
+msgid "A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `best`, um contador `best_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:"
+msgstr "La solución es que cada elemento almacene las letras de su propio nombre y no una referencia a letras de otro lugar. En el Capítulo 5 hiciste esto a mano, con una matriz `best`, un contador `best_len` y la función `keep`. La biblioteca estándar tiene este conjunto listo, en tipo `Text`:"
+
+#: src/ch15-inventory.md
+msgid "Um `Text<16>` é um texto de até 16 bytes, que carrega as próprias letras. Está para o `str` como a `List` está para o slice: o `str` olha para um texto que mora em outro lugar, e o `Text` é o lugar. Ele começa vazio e recebe um conteúdo com `set`:"
+msgstr "Un `Text<16>` es un texto de hasta 16 bytes, que lleva las propias letras. Es para `str` lo que `List` es para slice: `str` mira un texto que vive en otro lugar, y `Text` es el lugar. Comienza vacío y recibe un contenido con `set`:"
+
+#: src/ch15-inventory.md
+msgid "\"nome longo demais: {}\""
+msgstr "\"nome longo demais: {}\""
+
+#: src/ch15-inventory.md
+msgid "`set` copia as letras de `name` para dentro do item. A partir daí o item não depende mais do `buffer`, que pode ser reescrito à vontade. Se o texto não cabe nos 16 bytes, `set` devolve um erro, e aqui o programa avisa e pede o próximo item."
+msgstr "`set` copia las letras de `name` en el elemento. A partir de ese momento, el elemento ya no depende de `buffer`, que puede reescribirse a voluntad. Si el texto no cabe en 16 bytes, `set` devuelve un error y aquí el programa advierte y solicita el siguiente elemento."
+
+#: src/ch15-inventory.md
+msgid "Um `Text` pode ser entregue onde se espera um `str`. É por isso que as linhas que escrevem o nome na tela não precisam mudar."
+msgstr "Se puede entregar un `Text` donde se espera un `str`. Por eso no es necesario cambiar las líneas que escriben el nombre en la pantalla."
+
+#: src/ch15-inventory.md
+msgid "O `==` entre dois textos compara as letras, byte por byte, e não os endereços. Dois textos iguais guardados em lugares diferentes são iguais."
+msgstr "El `==` entre dos textos compara letras, byte a byte, no direcciones. Dos textos idénticos almacenados en lugares diferentes son iguales."
+
+#: src/ch15-inventory.md
+msgid "No laço, a busca vem antes de montar o item:"
+msgstr "En el bucle, la búsqueda llega antes de ensamblar el artículo:"
+
+#: src/ch15-inventory.md
+msgid "Onde está a memória"
+msgstr "Donde esta el recuerdo"
+
+#: src/ch15-inventory.md
+msgid "Procure no programa a linha que reserva memória para o estoque, e a que a libera. Não há nenhuma das duas."
+msgstr "Busca en el programa la línea que reserva memoria para el stock y la que la libera. No hay ninguno de los dos."
+
+#: src/ch15-inventory.md
+msgid "O estoque inteiro mora dentro da variável `items`: 32 itens, cada um com as 16 letras do nome e a quantidade. O tamanho é conhecido na compilação, como o de um array. No fim da `main` a variável acaba, como qualquer variável local. Não há o que esquecer de liberar, liberar duas vezes ou usar depois de liberado."
+msgstr "Todo el stock se encuentra dentro de la variable `items`: 32 artículos, cada uno con un nombre de 16 letras y una cantidad. El tamaño se conoce en el momento de la compilación, como el de una matriz. Al final de `main` termina la variable, como cualquier variable local. No hay necesidad de olvidarse de liberarlo, liberarlo dos veces o usarlo después del lanzamiento."
+
+#: src/ch15-inventory.md
+msgid "Como não guarda referência nenhuma, uma `List<Item, 32>` é um valor comum. Pode ser devolvida por uma função, guardada num campo de struct e copiada."
+msgstr "Como no almacena ninguna referencia, un `List<Item, 32>` es un valor común. Puede ser devuelto por una función, almacenado en un campo de estructura y copiado."
+
+#: src/ch15-inventory.md
+msgid "Quando a capacidade fixa não serve"
+msgstr "Cuando la capacidad fija no funciona"
+
+#: src/ch15-inventory.md
+msgid "O preço dessa simplicidade é o espaço reservado. Cada item ocupa 16 bytes de nome, mesmo que se chame `pá`, e a lista ocupa 32 lugares mesmo com dois itens. Para a maioria dos programas é um bom negócio. Para os outros, a biblioteca tem a **arena**: um bloco de memória que é distribuído em pedaços do tamanho pedido, um depois do outro."
+msgstr "El precio de esta sencillez es el espacio reservado. Cada elemento ocupa 16 bytes de nombre, incluso si se llama `pá`, y la lista ocupa 32 lugares incluso con dos elementos. Para la mayoría de los programas es una buena oferta. Para otros, la biblioteca tiene **arena**: un bloque de memoria que se distribuye en fragmentos del tamaño solicitado, uno tras otro."
+
+#: src/ch15-inventory.md
+msgid "`mem.arena(&space)` cria uma arena sobre um array comum. De novo não há memória escondida: tudo o que a arena distribui está em `space`, com um tamanho que você escolheu."
+msgstr "`mem.arena(&space)` crea una arena sobre una matriz común. Nuevamente no hay memoria oculta: todo lo que distribuye la arena está en `space`, con el tamaño que elijas."
+
+#: src/ch15-inventory.md
+msgid "Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço:"
+msgstr "Un campo proporciona un lugar para texto de cualquier tamaño y para una lista que crece mientras haya espacio:"
+
+#: src/ch15-inventory.md
+msgid "A lista sem a capacidade no tipo se usa exatamente como a outra. A diferença está em quanto tempo ela pode viver. Como tira memória da arena, ela guarda uma referência para a arena, e segue a regra das referências do Capítulo 6: não pode viver mais que a origem."
+msgstr "La lista sin capacidad en el tipo se usa exactamente igual que la otra. La diferencia está en cuánto tiempo puede vivir. Mientras toma memoria de la arena, mantiene una referencia a la arena y sigue la regla de las referencias del Capítulo 6: no puede sobrevivir a su origen."
+
+#: src/ch15-inventory.md
+msgid "Quando a função termina, `space` deixa de existir, e o compilador não deixa nada que dependa dele escapar."
+msgstr "Cuando finaliza la función, `space` deja de existir y el compilador no deja escapar nada que dependa de ella."
+
+#: src/ch15-inventory.md
+msgid "Comece sempre pelos tipos com capacidade. Eles são mais simples, não dependem de nada e deixam o uso de memória do programa visível na declaração. O Capítulo 16 explica a arena e mostra quando ela vale a pena."
+msgstr "Comience siempre con los tipos capaces. Son más simples, no dependen de nada y dejan visible el uso de memoria del programa en la declaración. El capítulo 16 explica el ámbito y muestra cuándo vale la pena."
+
+#: src/ch15-inventory.md
+msgid "Tire o `try ... else` de `item.name.set(name)`. O que o compilador diz?"
+msgstr "Saca el `try ... else` de `item.name.set(name)`. ¿Qué dice el compilador?"
+
+#: src/ch15-inventory.md
+msgid "Cadastre um item com um nome de 20 letras. O que acontece com ele? E com os seguintes?"
+msgstr "Registre un artículo con un nombre de 20 letras. ¿Qué le pasa? ¿Y qué pasa con lo siguiente?"
+
+#: src/ch15-inventory.md
+msgid "Escreva uma função que devolve uma `list.List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?"
+msgstr "Escribe una función que devuelva un `list.List<u32, 8>` con los primeros ocho números pares. ¿Por qué se compila y `make` no?"
+
+#: src/ch15-inventory.md
+msgid "Troque o campo `name` de volta para `str` e guarde os nomes numa arena, com `arena.copy`. O que mais precisa mudar?"
+msgstr "Cambie el campo `name` nuevamente a `str` y almacene los nombres en una arena, con `arena.copy`. ¿Qué más necesita cambiar?"
+
+#: src/ch15-inventory.md
+msgid "usou um `Text<N>`, que carrega as próprias letras, para cada item guardar o seu nome;"
+msgstr "usó un `Text<N>`, que lleva sus propias letras, para que cada elemento almacene su nombre;"
+
+#: src/ch15-inventory.md
+msgid "conheceu a arena, para textos e listas sem capacidade fixa, que não podem viver mais que ela."
+msgstr "salió a la palestra, para textos y listas sin capacidad fija, que no pueden sobrevivir."
+
+#: src/ch15-inventory.md
+msgid "O Capítulo 16 explica o que há por trás: como a lista e o texto são feitos, o que é um alocador, que outras coleções existem, e como escolher entre a capacidade fixa e a arena."
+msgstr "El capítulo 16 explica lo que hay en segundo plano: cómo se crean la lista y el texto, qué es un asignador, qué otras colecciones existen y cómo elegir entre capacidad fija y arena."
