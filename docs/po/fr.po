@@ -212,7 +212,7 @@ msgstr "**`defer`** pour le nettoyage à la fin de la portée."
 msgid "**Chaves obrigatórias** em `if`, `while` e `for`."
 msgstr "**Clés obligatoires** dans `if`, `while` et `for`."
 
-#: src/ch12-erros.md src/ch30-baixo-nivel.md src/sintaxe.md
+#: src/ch12-erros.md src/ch30-baixo-nivel.md src/ch34-comando.md src/sintaxe.md
 msgid "Exemplo"
 msgstr "Exemple"
 
@@ -908,11 +908,11 @@ msgstr "`grizzly build`, `check`, `emit-c`"
 msgid "Compilar, verificar, mostrar o C gerado"
 msgstr "Compiler, vérifier, afficher le C généré"
 
-#: src/ch33-biblioteca.md src/verificacao.md
+#: src/ch33-biblioteca.md src/ch34-comando.md src/verificacao.md
 msgid "1"
 msgstr "1"
 
-#: src/verificacao.md
+#: src/ch34-comando.md src/verificacao.md
 msgid "`grizzly test`"
 msgstr "`grizzly test`"
 
@@ -920,11 +920,11 @@ msgstr "`grizzly test`"
 msgid "Rodar funções marcadas como teste"
 msgstr "Exécuter les fonctions marquées comme test"
 
-#: src/ch33-biblioteca.md src/verificacao.md
+#: src/ch33-biblioteca.md src/ch34-comando.md src/verificacao.md
 msgid "2"
 msgstr "2"
 
-#: src/ch02-primeiros-passos.md src/verificacao.md
+#: src/ch02-primeiros-passos.md src/ch34-comando.md src/verificacao.md
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
@@ -2428,7 +2428,7 @@ msgstr "Cette conception a une conséquence pratique, que vous avez vue au chapi
 msgid "O arquivo C intermediário não fica na sua pasta. Ele é criado num lugar temporário e descartado, e você só o vê quando pede, com `grizzly emit-c`."
 msgstr "Le fichier C intermédiaire n'est pas dans votre dossier. Il est créé dans un endroit temporaire et supprimé, et vous ne le voyez que lorsque vous le demandez, avec `grizzly emit-c`."
 
-#: src/ch02-primeiros-passos.md
+#: src/SUMMARY.md src/ch02-primeiros-passos.md src/ch34-comando.md
 msgid "O comando `grizzly`"
 msgstr "La commande `grizzly`"
 
@@ -2436,7 +2436,7 @@ msgstr "La commande `grizzly`"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Tout ce que vous faites avec le langage passe par une seule commande. Voici les sous-commandes que vous pouvez déjà utiliser :"
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch34-comando.md
 msgid "O que faz"
 msgstr "Ce que ça fait"
 
@@ -2480,7 +2480,7 @@ msgstr "`grizzly fmt arquivo.grz`"
 msgid "Arruma a formatação do arquivo"
 msgstr "Corriger le formatage du fichier"
 
-#: src/ch02-primeiros-passos.md
+#: src/ch02-primeiros-passos.md src/ch34-comando.md
 msgid "`grizzly help`"
 msgstr "`grizzly help`"
 
@@ -2500,7 +2500,7 @@ msgstr "Affiche la version installée"
 msgid "Três deles apareceram no Capítulo 1. Vale conhecer os outros dois."
 msgstr "Trois d’entre eux sont apparus au chapitre 1. Les deux autres méritent d’être connus."
 
-#: src/ch02-primeiros-passos.md
+#: src/ch02-primeiros-passos.md src/ch34-comando.md
 msgid "`grizzly check`"
 msgstr "`grizzly check`"
 
@@ -2548,7 +2548,7 @@ msgstr "**L'ordre.** Dans le fichier, les déclarations peuvent apparaître dans
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Quiconque vient de C s'attendrait à une erreur ici, car `greet` est utilisé avant d'être déclaré. Dans Grizzly, le compilateur lit l'intégralité du fichier avant de vérifier une fonction et il n'y a donc pas de prototypes ni de premières déclarations. Vous organisez le fichier dans un ordre qui le rend facile à lire, généralement avec `main` au début."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md src/ch32-compilacao.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md src/ch32-compilacao.md src/ch34-comando.md
 msgid "Resumo"
 msgstr "Résumé"
 
@@ -3760,11 +3760,11 @@ msgstr "`io.read_line`"
 msgid "Escreve uma pergunta antes"
 msgstr "Écrivez d'abord une question"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch34-comando.md
 msgid "Sim"
 msgstr "Oui"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch33-biblioteca.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch33-biblioteca.md src/ch34-comando.md
 msgid "Não"
 msgstr "Non"
 
@@ -6584,7 +6584,7 @@ msgstr "une **bibliothèque** a un `lib.grz` et existe pour être utilisée par 
 msgid "A pasta `command-parser` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam."
 msgstr "Le dossier `command-parser` du chapitre 13 était déjà un package. Tant qu'un package n'utilise rien d'autre que la bibliothèque standard, le dossier et `main.grz` feront l'affaire."
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ch34-comando.md
 msgid "O arquivo de projeto"
 msgstr "Le dossier du projet"
 
@@ -6754,15 +6754,15 @@ msgstr "Pour démarrer un package, utilisez `grizzly new`. Il crée un dossier a
 msgid "Item"
 msgstr "Article"
 
-#: src/ch14-modulos.md src/ch29-uart-driver.md
+#: src/ch14-modulos.md src/ch29-uart-driver.md src/ch34-comando.md
 msgid "Para que serve"
 msgstr "A quoi ça sert"
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ch34-comando.md
 msgid "`grizzly.toml`"
 msgstr "`grizzly.toml`"
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ch34-comando.md
 msgid "`grizzly.lock`"
 msgstr "`grizzly.lock`"
 
@@ -7394,7 +7394,7 @@ msgstr "Les deux types de texte ont des rôles différents, et le choix est touj
 msgid "`Text<N>`"
 msgstr "`Text<N>`"
 
-#: src/ch16-colecoes.md src/ch32-compilacao.md
+#: src/ch16-colecoes.md src/ch32-compilacao.md src/ch34-comando.md
 msgid "O que é"
 msgstr "Qu'est-ce que c'est"
 
@@ -8346,7 +8346,7 @@ msgstr "Quoi écrire"
 msgid "O resultado pode vir de qualquer referência recebida"
 msgstr "Le résultat peut provenir de toute référence reçue"
 
-#: src/ch18-generics.md src/ch22-closures-iteradores.md
+#: src/ch18-generics.md src/ch22-closures-iteradores.md src/ch34-comando.md
 msgid "Nada"
 msgstr "Rien"
 
@@ -8990,7 +8990,7 @@ msgstr "Exécuter des tests à partir d'un seul fichier"
 msgid "`grizzly test pacote --list`"
 msgstr "`grizzly test pacote --list`"
 
-#: src/ch20-testes.md
+#: src/ch20-testes.md src/ch34-comando.md
 msgid "Mostra os nomes dos testes, sem rodar"
 msgstr "Affiche les noms des tests, sans les exécuter"
 
@@ -12300,7 +12300,7 @@ msgstr "Rouiller"
 msgid "Grizzly"
 msgstr "Grizzly"
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch34-comando.md
 msgid "Compila"
 msgstr "Compile"
 
@@ -13628,7 +13628,7 @@ msgstr "Au chapitre 29, vous avez écrit un pilote avec trois mots `unsafe`, une
 msgid "Quase nada aqui é palavra da linguagem. Os registradores, os ponteiros e as interrupções são tipos e funções da biblioteca padrão. A linguagem contribui com duas coisas: a palavra `unsafe` e os atributos."
 msgstr "Presque rien ici n'est un mot dans le langage. Les registres, les pointeurs et les interruptions sont des types et des fonctions de bibliothèque standard. Le langage apporte deux choses : le mot `unsafe` et les attributs."
 
-#: src/ch30-baixo-nivel.md src/ch32-compilacao.md
+#: src/ch30-baixo-nivel.md src/ch32-compilacao.md src/ch34-comando.md
 msgid "`unsafe`"
 msgstr "`unsafe`"
 
@@ -15695,3 +15695,661 @@ msgstr "Si le dossier se trouve déjà dans un référentiel Git, la commande n'
 #: src/ch33-biblioteca.md
 msgid "Na pasta `src`, no lugar do `main.grz`, há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import queue: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`."
 msgstr "Dans le dossier `src`, à la place de `main.grz`, se trouve un `lib.grz`, la passerelle de la bibliothèque. Quel que soit le contenu de `pub`, c'est ce qui intéressera les utilisateurs `import queue: Queue;`. Copiez le contenu de `queue.grz`, du chapitre 17, avec les tests unitaires à la fin, et placez les tests d'intégration du chapitre 20 dans le dossier `tests`."
+
+#: src/ch34-comando.md
+msgid "Ao longo do livro, um único comando compilou, rodou, testou, formatou, documentou e publicou os seus programas. Este capítulo o reúne num lugar só. É um capítulo para consultar, e não para ler de uma vez."
+msgstr "Tout au long du livre, une seule commande a compilé, exécuté, testé, formaté, documenté et publié ses programmes. Ce chapitre le rassemble en un seul endroit. C'est un chapitre à consulter, pas à lire d'un seul coup."
+
+#: src/ch34-comando.md
+msgid "Duas ideias valem para o comando inteiro."
+msgstr "Deux idées s’appliquent à l’ensemble de la commande."
+
+#: src/ch34-comando.md
+msgid "**Um comando, e nenhuma outra ferramenta para instalar.** Formatador, testes, documentação e dependências fazem parte dele, na mesma versão do compilador. Um projeto de Grizzly se constrói do mesmo jeito em qualquer máquina."
+msgstr "**Une seule commande, et aucun autre outil à installer.** Le formateur, les tests, la documentation et les dépendances en font partie, dans la même version du compilateur. Un projet Grizzly est construit de la même manière sur n'importe quelle machine."
+
+#: src/ch34-comando.md
+msgid "**O silêncio quer dizer que deu certo.** Um comando que não tem nada a dizer não escreve nada, e termina com o código 0. Qualquer erro termina com um código diferente de 0, e é isso que a integração contínua confere."
+msgstr "**Silence signifie que cela a fonctionné.** Une commande qui n'a rien à dire n'écrit rien et se termine par le code 0. Toute erreur se termine par un code autre que 0, et c'est ce que vérifie l'intégration continue."
+
+#: src/ch34-comando.md
+msgid "Sobre o que o comando age"
+msgstr "Sur quoi agit la commande"
+
+#: src/ch34-comando.md
+msgid "Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:"
+msgstr "Presque toutes les sous-commandes acceptent une cible de tâche, qui peut prendre trois formes :"
+
+#: src/ch34-comando.md
+msgid "Forma"
+msgstr "Forme"
+
+#: src/ch34-comando.md
+msgid "O pacote da pasta em que você está"
+msgstr "Le package du dossier dans lequel vous vous trouvez"
+
+#: src/ch34-comando.md
+msgid "Uma pasta"
+msgstr "Un dossier"
+
+#: src/ch34-comando.md
+msgid "`grizzly test queue`"
+msgstr "`grizzly test queue`"
+
+#: src/ch34-comando.md
+msgid "O pacote daquela pasta"
+msgstr "Le package dans ce dossier"
+
+#: src/ch34-comando.md
+msgid "Um arquivo"
+msgstr "Un fichier"
+
+#: src/ch34-comando.md
+msgid "`grizzly run hello-world.grz`"
+msgstr "`grizzly run hello-world.grz`"
+
+#: src/ch34-comando.md
+msgid "Um programa de um arquivo só, sem arquivo de projeto"
+msgstr "Un programme mono-fichier, sans fichier projet"
+
+#: src/ch34-comando.md
+msgid "Os subcomandos"
+msgstr "Les sous-commandes"
+
+#: src/ch34-comando.md
+msgid "Subcomando"
+msgstr "Sous-commande"
+
+#: src/ch34-comando.md
+msgid "Capítulo"
+msgstr "Chapitre"
+
+#: src/ch34-comando.md
+msgid "`new`"
+msgstr "`new`"
+
+#: src/ch34-comando.md
+msgid "Cria um pacote"
+msgstr "Créer un forfait"
+
+#: src/ch34-comando.md
+msgid "14"
+msgstr "14"
+
+#: src/ch34-comando.md
+msgid "`check`"
+msgstr "`check`"
+
+#: src/ch34-comando.md
+msgid "Confere o programa, sem gerar nada"
+msgstr "Vérifiez le programme, sans rien générer"
+
+#: src/ch34-comando.md
+msgid "`build`"
+msgstr "`build`"
+
+#: src/ch34-comando.md
+msgid "`run`"
+msgstr "`run`"
+
+#: src/ch34-comando.md
+msgid "Compila e roda"
+msgstr "Compiler et exécuter"
+
+#: src/ch34-comando.md
+msgid "`test`"
+msgstr "`test`"
+
+#: src/ch34-comando.md
+msgid "Roda os testes"
+msgstr "Exécutez les tests"
+
+#: src/ch34-comando.md
+msgid "19 e 20"
+msgstr "19 et 20"
+
+#: src/ch34-comando.md
+msgid "`fmt`"
+msgstr "`fmt`"
+
+#: src/ch34-comando.md
+msgid "Arruma a formatação"
+msgstr "Corriger le formatage"
+
+#: src/ch34-comando.md
+msgid "`doc`"
+msgstr "`doc`"
+
+#: src/ch34-comando.md
+msgid "Gera a documentação"
+msgstr "Générer de la documentation"
+
+#: src/ch34-comando.md
+msgid "33"
+msgstr "33"
+
+#: src/ch34-comando.md
+msgid "`add`, `remove`, `update`"
+msgstr "`add`, `remove`, `update`"
+
+#: src/ch34-comando.md
+msgid "Cuidam das dependências"
+msgstr "Prenez soin des dépendances"
+
+#: src/ch34-comando.md
+msgid "`publish`"
+msgstr "`publish`"
+
+#: src/ch34-comando.md
+msgid "Publica uma versão de uma biblioteca"
+msgstr "Publier une version d'une bibliothèque"
+
+#: src/ch34-comando.md
+msgid "`emit-c`"
+msgstr "`emit-c`"
+
+#: src/ch34-comando.md
+msgid "Mostra o C gerado"
+msgstr "Affiche le C généré"
+
+#: src/ch34-comando.md
+msgid "`clean`"
+msgstr "`clean`"
+
+#: src/ch34-comando.md
+msgid "Apaga o que a compilação gerou"
+msgstr "Supprime ce que la compilation a généré"
+
+#: src/ch34-comando.md
+msgid "`help`"
+msgstr "`help`"
+
+#: src/ch34-comando.md
+msgid "Explica um subcomando ou um código de erro"
+msgstr "Explique une sous-commande ou un code d'erreur"
+
+#: src/ch34-comando.md
+msgid "Opções comuns"
+msgstr "Options communes"
+
+#: src/ch34-comando.md
+msgid "Estas opções valem para `check`, `build`, `run` e `test`:"
+msgstr "Ces options s'appliquent à `check`, `build`, `run` et `test` :"
+
+#: src/ch34-comando.md
+msgid "Opção"
+msgstr "Option"
+
+#: src/ch34-comando.md
+msgid "`--target nome`"
+msgstr "`--target nome`"
+
+#: src/ch34-comando.md
+msgid "Escolhe o alvo, no lugar do primeiro da lista do arquivo de projeto"
+msgstr "Choisissez la cible, au lieu de la première dans la liste des fichiers du projet"
+
+#: src/ch34-comando.md
+msgid "`--release`"
+msgstr "`--release`"
+
+#: src/ch34-comando.md
+msgid "Compila com otimização. As conferências continuam ligadas"
+msgstr "Compile avec optimisation. Les conférences restent actives"
+
+#: src/ch34-comando.md
+msgid "`--option nome=valor`"
+msgstr "`--option nome=valor`"
+
+#: src/ch34-comando.md
+msgid "Dá valor a uma opção do pacote"
+msgstr "Donne de la valeur à une option de package"
+
+#: src/ch34-comando.md
+msgid "`grizzly new`"
+msgstr "`grizzly new`"
+
+#: src/ch34-comando.md
+msgid "`--lib`"
+msgstr "`--lib`"
+
+#: src/ch34-comando.md
+msgid "Cria uma biblioteca, com `src/lib.grz`"
+msgstr "Crée une bibliothèque, avec `src/lib.grz`"
+
+#: src/ch34-comando.md
+msgid "`--container`"
+msgstr "`--container`"
+
+#: src/ch34-comando.md
+msgid "Acrescenta a pasta `.devcontainer`, com um ambiente Linux pronto"
+msgstr "Ajoute le dossier `.devcontainer`, avec un environnement Linux prêt"
+
+#: src/ch34-comando.md
+msgid "Confere o programa e para. É o comando mais rápido, porque não chama o compilador C, e o que você mais vai rodar."
+msgstr "Vérifiez le programme et arrêtez-vous. C'est la commande la plus rapide, car elle n'appelle pas le compilateur C, et celle que vous exécuterez le plus."
+
+#: src/ch34-comando.md
+msgid "`--all-targets`"
+msgstr "`--all-targets`"
+
+#: src/ch34-comando.md
+msgid "Confere uma vez para cada alvo do arquivo de projeto"
+msgstr "Vérifiez une fois pour chaque cible dans le fichier de projet"
+
+#: src/ch34-comando.md
+msgid "`--all-options`"
+msgstr "`--all-options`"
+
+#: src/ch34-comando.md
+msgid "Confere cada opção booleana ligada e desligada"
+msgstr "Vérifie chaque option booléenne activée et désactivée"
+
+#: src/ch34-comando.md
+msgid "`--unsafe`"
+msgstr "`--unsafe`"
+
+#: src/ch34-comando.md
+msgid "Lista cada `unsafe` do programa e das dependências, e cada linha dos arquivos `.bind.toml`"
+msgstr "Répertorie chaque `unsafe` du programme et des dépendances, ainsi que chaque ligne des fichiers `.bind.toml`"
+
+#: src/ch34-comando.md
+msgid "`--docs`"
+msgstr "`--docs`"
+
+#: src/ch34-comando.md
+msgid "Aponta os itens públicos sem documentação"
+msgstr "Signale des objets publics sans documentation"
+
+#: src/ch34-comando.md
+msgid "`grizzly build`"
+msgstr "`grizzly build`"
+
+#: src/ch34-comando.md
+msgid "Compila o pacote. O resultado vai para a pasta `build`, na raiz do pacote, que o `.gitignore` criado por `grizzly new` já ignora. Para um programa de um arquivo só, o executável fica ao lado do arquivo."
+msgstr "Compile le package. Le résultat va dans le dossier `build`, à la racine du package, que `.gitignore` créé par `grizzly new` ignore déjà. Pour un programme mono-fichier, l'exécutable se trouve à côté du fichier."
+
+#: src/ch34-comando.md
+msgid "`--stacks`"
+msgstr "`--stacks`"
+
+#: src/ch34-comando.md
+msgid "Mostra a pilha calculada para cada tarefa"
+msgstr "Affiche la pile calculée pour chaque tâche"
+
+#: src/ch34-comando.md
+msgid "Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export`"
+msgstr "Génère une bibliothèque et un en-tête C avec des fonctions marquées par `@export`"
+
+#: src/ch34-comando.md
+msgid "O compilador guarda um resumo da interface pública de cada módulo. Uma mudança dentro de uma função recompila só o módulo dela, e os módulos são compilados ao mesmo tempo, um por núcleo do processador."
+msgstr "Le compilateur conserve un résumé de l'interface publique de chaque module. Un changement au sein d'une fonction recompile uniquement son module, et les modules sont compilés en même temps, un par cœur de processeur."
+
+#: src/ch34-comando.md
+msgid "`grizzly run`"
+msgstr "`grizzly run`"
+
+#: src/ch34-comando.md
+msgid "Compila e roda. O que vier depois de `--` é entregue ao programa:"
+msgstr "Compilez et exécutez. Tout ce qui vient après `--` est livré au programme :"
+
+#: src/ch34-comando.md
+msgid "Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa."
+msgstr "Avec une cible qui n'est pas l'ordinateur, `run` utilise ce que propose le package cible : un émulateur, ou l'écriture sur la carte."
+
+#: src/ch34-comando.md
+msgid "Um texto depois do pacote escolhe os testes cujo nome o contém."
+msgstr "Un texte après le package choisit les tests dont le nom le contient."
+
+#: src/ch34-comando.md
+msgid "`--list`"
+msgstr "`--list`"
+
+#: src/ch34-comando.md
+msgid "`--schedules n`"
+msgstr "`--schedules n`"
+
+#: src/ch34-comando.md
+msgid "Roda cada teste com as tarefas em `n` ordens diferentes"
+msgstr "Exécutez chaque test avec les tâches dans `n` ordres différents"
+
+#: src/ch34-comando.md
+msgid "`--seed n`"
+msgstr "`--seed n`"
+
+#: src/ch34-comando.md
+msgid "Repete a ordem de tarefas que fez um teste falhar"
+msgstr "Répéter l'ordre des tâches qui ont provoqué l'échec d'un test"
+
+#: src/ch34-comando.md
+msgid "`--checked`"
+msgstr "`--checked`"
+
+#: src/ch34-comando.md
+msgid "Acompanha cada ponteiro cru e acusa o uso errado"
+msgstr "Surveille chaque pointeur brut et signale une utilisation incorrecte"
+
+#: src/ch34-comando.md
+msgid "Os exemplos da documentação rodam junto com os testes. O C gerado é compilado com os detectores de erro de memória do compilador C."
+msgstr "Les exemples de documentation s'exécutent parallèlement aux tests. Le C généré est compilé avec les détecteurs d'erreurs de mémoire du compilateur C."
+
+#: src/ch34-comando.md
+msgid "Reescreve os arquivos no estilo único da linguagem, que não tem opções. Com `--check`, ele não altera nada e termina com erro se algum arquivo está fora do estilo, o que serve à integração contínua."
+msgstr "Réécrit les fichiers dans le style unique du langage, sans option. Avec `--check`, cela ne change rien et se termine par une erreur si un fichier est démodé, ce qui sert une intégration continue."
+
+#: src/ch34-comando.md
+msgid "`grizzly doc`"
+msgstr "`grizzly doc`"
+
+#: src/ch34-comando.md
+msgid "Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`."
+msgstr "Génère des pages de documentation du package dans le dossier `build/doc`, à partir des commentaires `///`."
+
+#: src/ch34-comando.md
+msgid "Escreve a interface pública no terminal, sem gerar páginas"
+msgstr "Écrire l'interface publique dans le terminal, sans générer de pages"
+
+#: src/ch34-comando.md
+msgid "`--open`"
+msgstr "`--open`"
+
+#: src/ch34-comando.md
+msgid "Abre o resultado no navegador"
+msgstr "Ouvrez le résultat dans le navigateur"
+
+#: src/ch34-comando.md
+msgid "`grizzly add`, `remove` e `update`"
+msgstr "`grizzly add`, `remove` et `update`"
+
+#: src/ch34-comando.md
+msgid ""
+"```console\n"
+"$ grizzly add queue --git https://example.com/voce/queue.git\n"
+"$ grizzly add ansi --path ../ansi\n"
+"$ grizzly remove ansi\n"
+"$ grizzly update\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly add queue --git https://example.com/voce/queue.git\n"
+"$ grizzly add ansi --path ../ansi\n"
+"$ grizzly remove ansi\n"
+"$ grizzly update\n"
+"```"
+
+#: src/ch34-comando.md
+msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas."
+msgstr "`add` et `remove` modifient la section `[dependencies]` du fichier de projet. `update` recherche des versions plus récentes dans ce que le fichier de projet prend en charge et réécrit `grizzly.lock`. Sans `update`, les versions ne changent jamais d'elles-mêmes."
+
+#: src/ch34-comando.md
+msgid "`grizzly publish`"
+msgstr "`grizzly publish`"
+
+#: src/ch34-comando.md
+msgid "Roda todas as conferências, compara a interface pública com a da versão anterior, e marca a versão no repositório Git. Com `--dry-run`, faz tudo menos publicar."
+msgstr "Exécutez toutes les conférences, comparez l'interface publique avec la version précédente et marquez la version dans le référentiel Git. Avec `--dry-run`, il fait tout sauf publier."
+
+#: src/ch34-comando.md
+msgid "`grizzly emit-c`"
+msgstr "`grizzly emit-c`"
+
+#: src/ch34-comando.md
+msgid "Mostra o C que o compilador gera. O C é legível de propósito: as funções saem como `modulo_funcao`, e as variáveis mantêm o nome."
+msgstr "Affiche le C généré par le compilateur. C est volontairement lisible : les fonctions apparaissent sous la forme `modulo_funcao` et les variables gardent leur nom."
+
+#: src/ch34-comando.md
+msgid "Com o nome de um subcomando, mostra as opções dele. Com um código de erro, mostra uma explicação mais longa do que a mensagem, com um exemplo do erro e do conserto."
+msgstr "Avec le nom d'une sous-commande, affiche ses options. Avec un code d'erreur, il affiche une explication plus longue que le message, avec un exemple de l'erreur et du correctif."
+
+#: src/ch34-comando.md
+msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado."
+msgstr "Le `grizzly.toml` est à la racine du package. Un nom de champ que la commande ne connaît pas est une erreur et n'est pas ignoré."
+
+#: src/ch34-comando.md
+msgid "`[package]`"
+msgstr "`[package]`"
+
+#: src/ch34-comando.md
+msgid "Campo"
+msgstr "Champ"
+
+#: src/ch34-comando.md
+msgid "Obrigatório"
+msgstr "Obligatoire"
+
+#: src/ch34-comando.md
+msgid "`name`"
+msgstr "`name`"
+
+#: src/ch34-comando.md
+msgid "O nome do pacote, pelo qual ele é importado"
+msgstr "Le nom du package par lequel il est importé"
+
+#: src/ch34-comando.md
+msgid "`version`"
+msgstr "`version`"
+
+#: src/ch34-comando.md
+msgid "A versão, com três partes"
+msgstr "La version, en trois parties"
+
+#: src/ch34-comando.md
+msgid "`description`"
+msgstr "`description`"
+
+#: src/ch34-comando.md
+msgid "Uma linha sobre o que o pacote é"
+msgstr "Une ligne sur ce qu'est le colis"
+
+#: src/ch34-comando.md
+msgid "Para publicar"
+msgstr "Pour publier"
+
+#: src/ch34-comando.md
+msgid "`license`"
+msgstr "`license`"
+
+#: src/ch34-comando.md
+msgid "A licença"
+msgstr "La licence"
+
+#: src/ch34-comando.md
+msgid "`repository`"
+msgstr "`repository`"
+
+#: src/ch34-comando.md
+msgid "O endereço do repositório"
+msgstr "L'adresse du dépôt"
+
+#: src/ch34-comando.md
+msgid "`true` se o pacote contém `unsafe`. O padrão é `false`"
+msgstr "`true` si le package contient `unsafe`. La valeur par défaut est `false`"
+
+#: src/ch34-comando.md
+msgid "`[build]`"
+msgstr "`[build]`"
+
+#: src/ch34-comando.md
+msgid "`target`"
+msgstr "`target`"
+
+#: src/ch34-comando.md
+msgid "O alvo do pacote, quando é um só"
+msgstr "La cible du package, lorsqu'il s'agit d'un seul"
+
+#: src/ch34-comando.md
+msgid "`targets`"
+msgstr "`targets`"
+
+#: src/ch34-comando.md
+msgid "A lista de alvos. O primeiro é o padrão"
+msgstr "La liste des cibles. Le premier est la valeur par défaut"
+
+#: src/ch34-comando.md
+msgid "`c_sources`"
+msgstr "`c_sources`"
+
+#: src/ch34-comando.md
+msgid "Arquivos C compilados junto com o pacote"
+msgstr "Fichiers C compilés avec le package"
+
+#: src/ch34-comando.md
+msgid "`const_steps`"
+msgstr "`const_steps`"
+
+#: src/ch34-comando.md
+msgid "O limite de trabalho para calcular cada constante"
+msgstr "La limite de travail pour calculer chaque constante"
+
+#: src/ch34-comando.md
+msgid "Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda."
+msgstr "Sans `target` ni `targets`, la cible est `host`, l'ordinateur sur lequel la commande s'exécute."
+
+#: src/ch34-comando.md
+msgid "`[dependencies]`"
+msgstr "`[dependencies]`"
+
+#: src/ch34-comando.md
+msgid ""
+"```toml\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"queue = { git = \"https://example.com/voce/queue.git\", version = \"1.2\", options = { stats = true } }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"queue = { git = \"https://example.com/voce/queue.git\", version = \"1.2\", options = { stats = true } }\n"
+"```"
+
+#: src/ch34-comando.md
+msgid "`path`"
+msgstr "`path`"
+
+#: src/ch34-comando.md
+msgid "Uma pasta no seu computador"
+msgstr "Un dossier sur votre ordinateur"
+
+#: src/ch34-comando.md
+msgid "`git`"
+msgstr "`git`"
+
+#: src/ch34-comando.md
+msgid "O endereço de um repositório"
+msgstr "L'adresse d'un dépôt"
+
+#: src/ch34-comando.md
+msgid "A versão aceita. `\"1.2\"` aceita qualquer `1.x` a partir da `1.2`"
+msgstr "La version acceptée. `\"1.2\"` accepte n'importe quel `1.x` de `1.2`"
+
+#: src/ch34-comando.md
+msgid "`options`"
+msgstr "`options`"
+
+#: src/ch34-comando.md
+msgid "Valores para as opções da dependência"
+msgstr "Valeurs des options de dépendance"
+
+#: src/ch34-comando.md
+msgid "`[options]`"
+msgstr "`[options]`"
+
+#: src/ch34-comando.md
+msgid "As opções do próprio pacote, cada uma com o valor padrão, que também define o tipo. Os tipos aceitos são `bool`, inteiro e texto."
+msgstr "Les options dans le package lui-même, chacune avec la valeur par défaut, qui définit également le type. Les types acceptés sont `bool`, entier et texte."
+
+#: src/ch34-comando.md
+msgid "Os outros arquivos"
+msgstr "Les autres fichiers"
+
+#: src/ch34-comando.md
+msgid "Arquivo"
+msgstr "Déposer"
+
+#: src/ch34-comando.md
+msgid "Quem escreve"
+msgstr "Qui écrit"
+
+#: src/ch34-comando.md
+msgid "Guardar no repositório"
+msgstr "Enregistrer dans le référentiel"
+
+#: src/ch34-comando.md
+msgid "Você"
+msgstr "Toi"
+
+#: src/ch34-comando.md
+msgid "O comando"
+msgstr "La commande"
+
+#: src/ch34-comando.md
+msgid "`nome.bind.toml`"
+msgstr "`nome.bind.toml`"
+
+#: src/ch34-comando.md
+msgid "Você, ao lado de um cabeçalho C"
+msgstr "Toi, à côté d'un en-tête C"
+
+#: src/ch34-comando.md
+msgid "`build/`"
+msgstr "`build/`"
+
+#: src/ch34-comando.md
+msgid "Depurando"
+msgstr "Débogage"
+
+#: src/ch34-comando.md
+msgid "O executável aponta para o código Grizzly, e não para o C gerado. Use o depurador que você já usa, como o GDB ou o LLDB:"
+msgstr "L'exécutable pointe vers le code Grizzly, pas vers le C généré. Utilisez le débogueur que vous utilisez déjà, tel que GDB ou LLDB :"
+
+#: src/ch34-comando.md
+msgid "os pontos de parada são marcados por arquivo `.grz` e linha;"
+msgstr "les points d'arrêt sont marqués par le fichier `.grz` et la ligne ;"
+
+#: src/ch34-comando.md
+msgid "as variáveis têm o nome que você deu a elas;"
+msgstr "les variables portent le nom que vous leur avez donné ;"
+
+#: src/ch34-comando.md
+msgid "slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam."
+msgstr "slices, les options, les énumérations et handles apparaissent tels qu'ils sont dans le code, et non comme les structures C qui les représentent."
+
+#: src/ch34-comando.md
+msgid "Uma mensagem do compilador C nunca deveria aparecer. Todo erro do seu programa é encontrado antes de o C ser gerado, e uma reclamação do compilador C é um defeito do compilador Grizzly, a ser relatado."
+msgstr "Un message du compilateur C ne devrait jamais apparaître. Chaque bug de votre programme est détecté avant la génération du C, et une plainte du compilateur C est un défaut du compilateur Grizzly, à signaler."
+
+#: src/ch34-comando.md
+msgid "Na integração contínua"
+msgstr "En intégration continue"
+
+#: src/ch34-comando.md
+msgid "Quatro linhas conferem um projeto inteiro:"
+msgstr "Quatre lignes donnent un projet entier :"
+
+#: src/ch34-comando.md
+msgid "A última só se aplica a bibliotecas, e avisa de uma mudança que quebra antes do dia de publicar."
+msgstr "Ce dernier ne s'applique qu'aux bibliothèques, et prévient d'un changement arrivant avant le jour de la publication."
+
+#: src/ch34-comando.md
+msgid "Um comando faz tudo, com um arquivo de projeto e um arquivo de versões exatas."
+msgstr "Une seule commande fait tout, avec un fichier de projet et un fichier de versions exactes."
+
+#: src/ch34-comando.md
+msgid "`check` confere, `build` compila, `run` roda, `test` testa, `fmt` formata, `doc` documenta e `publish` publica."
+msgstr "`check` vérifie, `build` compile, `run` exécute, `test` tests, `fmt` formate, `doc` documents et `publish` publie."
+
+#: src/ch34-comando.md
+msgid "`--target`, `--release` e `--option` valem para os quatro primeiros."
+msgstr "`--target`, `--release` et `--option` sont valables pour les quatre premiers."
+
+#: src/ch34-comando.md
+msgid "Nenhuma opção desliga conferências."
+msgstr "Aucune option ne désactive les conférences."
+
+#: src/ch34-comando.md
+msgid "`grizzly help` explica qualquer subcomando e qualquer código de erro."
+msgstr "`grizzly help` explique toutes les sous-commandes et tous les codes d'erreur."
+
+#: src/ch34-comando.md
+msgid "O Capítulo 35 encerra o livro, com um mapa do caminho percorrido e sugestões de por onde seguir."
+msgstr "Le chapitre 35 clôt le livre, avec une carte du chemin emprunté et des suggestions sur les endroits à suivre."
