@@ -3741,10 +3741,6 @@ msgid "Na versão que não compila, a mensagem aponta a linha 50, que só consul
 msgstr "In the version that does not compile, the message points to line 50, which only queries `best.len`. Why does querying the size also count as using the window?"
 
 #: src/ch05-word-count.md
-msgid "Tire o `&` de `tally(&lines, &words, line)` e leia o que o compilador diz."
-msgstr "Take the `&` out of `tally(&lines, &words, line)` and read what the compiler says."
-
-#: src/ch05-word-count.md
 msgid "Faça o programa contar também o total de letras, sem contar os espaços."
 msgstr "Make the program also count the total number of letters, without counting the spaces."
 
@@ -3843,3 +3839,15 @@ msgstr "\"Digite uma frase: \""
 #: src/ch05-word-count.md
 msgid "Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lugar de `io.println`. Neste capítulo vamos ficar com `io.read_line`, porque o programa vai ler muitas linhas seguidas, e repetir a pergunta a cada uma só atrapalharia."
 msgstr "This line does the same as the two lines in `main` above, with `io.print` in place of `io.println`. In this chapter we will stick with `io.read_line`, because the program will read many lines in a row, and repeating the question after each one would only get in the way."
+
+#: src/ch05-word-count.md
+msgid "O `&` não é enfeite nem é opcional. Se você o esquecer, o programa não compila:"
+msgstr "The `&` is not an ornament nor is it optional. If you forget it, the program won't compile:"
+
+#: src/ch05-word-count.md
+msgid "O compilador sabe que `read_line` escreve no que recebe, e exige que isso esteja à vista de quem lê a chamada. O contrário também é erro: pôr `&` num argumento que a função só lê."
+msgstr "The compiler knows that `read_line` writes to what it receives, and requires that this be visible to whoever reads the call. The opposite is also an error: putting `&` in an argument that the function only reads."
+
+#: src/ch05-word-count.md
+msgid "Ponha um `&` em `count_words(line)`, onde ele não deveria estar, e leia o que o compilador diz."
+msgstr "Put a `&` in `count_words(line)`, where it shouldn't be, and read what the compiler says."

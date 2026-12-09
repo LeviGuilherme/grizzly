@@ -69,6 +69,21 @@ A primeira cria `buffer`, um array de 256 bytes. O texto digitado precisa ficar 
 
 A segunda chama `io.read_line`, que lê uma linha do teclado e a guarda no `buffer`. O `&` antes de `buffer` avisa, no lugar da chamada, que a função vai escrever naquela variável. Compare com `count_words(line)`, sem `&`: essa só lê.
 
+O `&` não é enfeite nem é opcional. Se você o esquecer, o programa não compila:
+
+**Não compila**
+
+```c
+    str line = io.read_line(buffer);
+```
+
+```console
+error[E0502]: `read_line` changes this argument, so it must be passed as `&buffer`
+ --> word-count.grz:21:29
+```
+
+O compilador sabe que `read_line` escreve no que recebe, e exige que isso esteja à vista de quem lê a chamada. O contrário também é erro: pôr `&` num argumento que a função só lê.
+
 E o que é `line`? Ela não é uma cópia do que foi digitado. É uma janela para dentro do `buffer`, do tamanho exato da linha lida. O texto está no `buffer`; `line` só aponta para ele.
 
 ### `read_line` e a família `ask_`
@@ -291,7 +306,7 @@ A cópia custou um array a mais e uma função. Em troca, o programa diz com cla
 
 - Digite uma palavra com mais de 32 letras. O que aparece como maior palavra? Por quê?
 - Na versão que não compila, a mensagem aponta a linha 50, que só consulta `best.len`. Por que consultar o tamanho também conta como usar a janela?
-- Tire o `&` de `tally(&lines, &words, line)` e leia o que o compilador diz.
+- Ponha um `&` em `count_words(line)`, onde ele não deveria estar, e leia o que o compilador diz.
 - Faça o programa contar também o total de letras, sem contar os espaços.
 
 ## O que você fez
