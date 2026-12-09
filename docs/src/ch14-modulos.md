@@ -220,6 +220,7 @@ $ grizzly new inventory
 inventory/
 ├── .git/
 ├── .gitignore
+├── README.md
 ├── grizzly.toml
 ├── grizzly.lock
 └── main.grz
@@ -230,6 +231,7 @@ inventory/
 | `grizzly.toml` | O arquivo de projeto |
 | `grizzly.lock` | As versões exatas das dependências, explicadas a seguir |
 | `main.grz` | Um primeiro programa, que já roda |
+| `README.md` | A apresentação do projeto, com o nome e os comandos para compilar e rodar |
 | `.git/` e `.gitignore` | Um repositório Git novo, que ignora os arquivos gerados pela compilação |
 
 Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `lib.grz` no lugar do `main.grz`.
@@ -239,6 +241,16 @@ Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita d
 ```console
 $ grizzly new inventory --container
 ```
+
+```text
+inventory/
+├── .devcontainer/
+│   ├── Dockerfile
+│   └── devcontainer.json
+└── ...
+```
+
+O `Dockerfile` descreve a imagem, e o `devcontainer.json` diz ao editor como abrir o projeto dentro dela.
 
 Com essa pasta, qualquer pessoa abre o projeto num ambiente idêntico ao seu, sem instalar nada além de um programa de containers, e os editores que conhecem o formato fazem isso sozinhos. Vale a pena em projetos de equipe e em projetos para microcontroladores, que dependem de ferramentas difíceis de instalar.
 

@@ -7021,3 +7021,15 @@ msgstr "Con esta carpeta, cualquiera puede abrir el proyecto en un entorno idén
 #: src/ch14-modulos.md
 msgid "Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código."
 msgstr "Cuando una dependencia ingresa al proyecto, el comando `grizzly` la descarga y escribe la versión exacta que usó en `grizzly.lock`, el archivo que `grizzly new` dejó al lado del archivo del proyecto. Mientras exista este archivo, cada compilación utilizará las mismas versiones, en su máquina y en la de todos los demás. Guárdelo junto con el código."
+
+#: src/ch14-modulos.md
+msgid "`README.md`"
+msgstr "`README.md`"
+
+#: src/ch14-modulos.md
+msgid "A apresentação do projeto, com o nome e os comandos para compilar e rodar"
+msgstr "La presentación del proyecto, con el nombre y comandos para compilarlo y ejecutarlo."
+
+#: src/ch14-modulos.md
+msgid "O `Dockerfile` descreve a imagem, e o `devcontainer.json` diz ao editor como abrir o projeto dentro dela."
+msgstr "El `Dockerfile` describe la imagen y el `devcontainer.json` le dice al editor cómo abrir el proyecto dentro de ella."
