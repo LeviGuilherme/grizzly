@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch32-compilacao.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2548,7 +2548,7 @@ msgstr "**L'ordre.** Dans le fichier, les déclarations peuvent apparaître dans
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Quiconque vient de C s'attendrait à une erreur ici, car `greet` est utilisé avant d'être déclaré. Dans Grizzly, le compilateur lit l'intégralité du fichier avant de vérifier une fonction et il n'y a donc pas de prototypes ni de premières déclarations. Vous organisez le fichier dans un ordre qui le rend facile à lire, généralement avec `main` au début."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md src/ch32-compilacao.md
 msgid "Resumo"
 msgstr "Résumé"
 
@@ -12176,7 +12176,7 @@ msgstr "Mondial"
 msgid "Por que é segura"
 msgstr "Pourquoi est-ce sûr"
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch32-compilacao.md
 msgid "`const`"
 msgstr "`const`"
 
@@ -13636,7 +13636,7 @@ msgstr "Au chapitre 29, vous avez écrit un pilote avec trois mots `unsafe`, une
 msgid "Quase nada aqui é palavra da linguagem. Os registradores, os ponteiros e as interrupções são tipos e funções da biblioteca padrão. A linguagem contribui com duas coisas: a palavra `unsafe` e os atributos."
 msgstr "Presque rien ici n'est un mot dans le langage. Les registres, les pointeurs et les interruptions sont des types et des fonctions de bibliothèque standard. Le langage apporte deux choses : le mot `unsafe` et les attributs."
 
-#: src/ch30-baixo-nivel.md
+#: src/ch30-baixo-nivel.md src/ch32-compilacao.md
 msgid "`unsafe`"
 msgstr "`unsafe`"
 
@@ -14588,7 +14588,7 @@ msgstr "Une interface indique ce dont le programme a besoin à partir d'un lieu 
 msgid "No computador, o lugar é a tela. Em `screen.grz`:"
 msgstr "Sur l’ordinateur, la place est l’écran. Dans `screen.grz` :"
 
-#: src/ch31-heartbeat.md
+#: src/ch31-heartbeat.md src/ch32-compilacao.md
 msgid "\"{text}\""
 msgstr "\"{text}\""
 
@@ -14735,3 +14735,387 @@ msgstr "vérifié toutes les cibles en même temps avec `grizzly check --all-tar
 #: src/ch31-heartbeat.md
 msgid "O Capítulo 32 explica o que mais o compilador sabe fazer antes de o programa rodar: as constantes de `std.target`, as opções do seu próprio pacote, e as contas e conferências feitas na compilação."
 msgstr "Le chapitre 32 explique ce que le compilateur sait faire d'autre avant l'exécution du programme : les constantes de `std.target`, les options de son propre package, ainsi que les calculs et vérifications effectués lors de la compilation."
+
+#: src/SUMMARY.md src/ch32-compilacao.md
+msgid "Na compilação"
+msgstr "En compilation"
+
+#: src/ch32-compilacao.md
+msgid "No Capítulo 31, um `if` sobre uma constante decidiu o que entra no programa. Esse é um caso de uma ideia mais ampla: muita coisa pode ser resolvida antes de o programa rodar. O que é resolvido na compilação não custa tempo nem memória depois, e um erro encontrado ali nunca chega a quem usa o programa."
+msgstr "Au chapitre 31, un `if` sur une constante décidait de ce qui allait entrer dans le programme. Il s’agit là d’un cas d’idée plus large : beaucoup de choses peuvent être résolues avant le lancement du programme. Ce qui est résolu lors de la compilation ne coûte ni temps ni mémoire plus tard, et une erreur qui y est trouvée n'atteint jamais personne utilisant le programme."
+
+#: src/ch32-compilacao.md
+msgid "Em C essa tarefa é do pré-processador, uma segunda linguagem que troca texto antes de o compilador olhar. Em outras linguagens há macros, com regras próprias. Grizzly não tem nenhum dos dois. Tudo neste capítulo é feito com o que você já conhece: constantes, funções, `if` e `assert`."
+msgstr "En C, cette tâche incombe au préprocesseur, un deuxième langage qui échange du texte avant que le compilateur ne l'examine. Dans d'autres langages, il existe des macros, avec leurs propres règles. Grizzly n'a ni l'un ni l'autre. Tout dans ce chapitre est fait avec ce que vous connaissez déjà : constantes, fonctions, `if` et `assert`."
+
+#: src/ch32-compilacao.md
+msgid "O que é uma constante"
+msgstr "Qu'est-ce qu'une constante"
+
+#: src/ch32-compilacao.md
+msgid "Uma constante é um valor que o compilador conhece. Ela vai para a parte do executável que só é lida. Num microcontrolador isso significa a memória flash, e não a RAM, que é o recurso mais escasso."
+msgstr "Une constante est une valeur connue du compilateur. Il accède à la partie de l'exécutable qui est uniquement lue. Dans un microcontrôleur, cela signifie la mémoire flash, et non la RAM, qui est la ressource la plus rare."
+
+#: src/ch32-compilacao.md
+msgid "O valor de uma constante pode vir de uma conta com outras constantes, como `DIVIDER`. A conta é feita na compilação, com as conferências de sempre: um overflow ali é um erro de compilação."
+msgstr "La valeur d'une constante peut provenir d'un compte avec d'autres constantes, comme `DIVIDER`. Le calcul s'effectue lors de la compilation, avec les vérifications habituelles : un débordement il y a une erreur de compilation."
+
+#: src/ch32-compilacao.md
+msgid "Funções que rodam na compilação"
+msgstr "Fonctions exécutées en compilation"
+
+#: src/ch32-compilacao.md
+msgid "O valor de uma constante também pode vir de uma função. O compilador a executa e guarda o resultado:"
+msgstr "La valeur d'une constante peut aussi provenir d'une fonction. Le compilateur l'exécute et stocke le résultat :"
+
+#: src/ch32-compilacao.md
+msgid "A tabela de 256 números usada para calcular o CRC-32 de um arquivo é montada enquanto o programa compila. No executável ela aparece pronta, como se você tivesse digitado os 256 valores, e sem a chance de errar um deles. Em C o costume é gerar a tabela com um programa à parte e colar o resultado no código."
+msgstr "Le tableau de 256 nombres utilisé pour calculer le CRC-32 d'un fichier est assemblé au fur et à mesure de la compilation du programme. Dans l'exécutable, il apparaît prêt, comme si vous aviez entré les 256 valeurs, et sans risque de vous tromper. En C, la coutume consiste à générer la table avec un programme séparé et à coller le résultat dans le code."
+
+#: src/ch32-compilacao.md
+msgid "`make_table` é uma função comum. Não há palavra que a marque, e ela também pode ser chamada com o programa rodando. Uma função pode rodar na compilação quando depende só dos seus argumentos:"
+msgstr "`make_table` est une fonction courante. Aucun mot ne le marque et il peut également être appelé pendant l'exécution du programme. Une fonction peut s'exécuter en compilation lorsqu'elle dépend uniquement de ses arguments :"
+
+#: src/ch32-compilacao.md
+msgid "Pode"
+msgstr "Il peut"
+
+#: src/ch32-compilacao.md
+msgid "Não pode"
+msgstr "Cela ne peut pas"
+
+#: src/ch32-compilacao.md
+msgid "Contas, laços, `if`, `switch`"
+msgstr "Perles, liens, `if`, `switch`"
+
+#: src/ch32-compilacao.md
+msgid "Ler ou escrever arquivos, tela, rede"
+msgstr "Lire ou écrire des fichiers, écran, réseau"
+
+#: src/ch32-compilacao.md
+msgid "Structs, arrays, enums, opcionais, erros"
+msgstr "Structures, tableaux, énumérations, options, erreurs"
+
+#: src/ch32-compilacao.md
+msgid "Alterar um pool ou uma global"
+msgstr "Changer un pool ou un global"
+
+#: src/ch32-compilacao.md
+msgid "Chamar outras funções que também podem"
+msgstr "Appeler d'autres fonctions qui peuvent également"
+
+#: src/ch32-compilacao.md
+msgid "`List<T, N>`, `Text<N>`, `Map<K, V, N>`"
+msgstr "`List<T, N>`, `Text<N>`, `Map<K, V, N>`"
+
+#: src/ch32-compilacao.md
+msgid "Tarefas, canais, tempo"
+msgstr "Tâches, canaux, heure"
+
+#: src/ch32-compilacao.md
+msgid "O compilador descobre sozinho de que lado cada função está, e avisa quando uma constante pede o que não pode ter:"
+msgstr "Le compilateur découvre tout seul de quel côté se trouve chaque fonction et vous avertit lorsqu'une constante demande ce qu'elle ne peut pas avoir :"
+
+#: src/ch32-compilacao.md
+msgid "\"limit.txt\""
+msgstr "\"limit.txt\""
+
+#: src/ch32-compilacao.md
+msgid "A restrição tem um motivo além do técnico. Uma constante que dependesse de um arquivo ou do relógio faria o mesmo código gerar programas diferentes em máquinas diferentes. Aqui, o mesmo código compila sempre no mesmo programa."
+msgstr "La restriction a une raison qui dépasse le cadre technique. Une constante qui dépend d'un fichier ou de l'horloge ferait en sorte que le même code génère différents programmes sur différentes machines. Ici, le même code est toujours compilé dans le même programme."
+
+#: src/ch32-compilacao.md
+msgid "Um trap na compilação é um erro de compilação"
+msgstr "Un trap dans la compilation est une erreur de compilation"
+
+#: src/ch32-compilacao.md
+msgid "As conferências valem para o código que roda na compilação:"
+msgstr "Les conférences s'appliquent au code qui s'exécute lors de la compilation :"
+
+#: src/ch32-compilacao.md
+msgid "O defeito que derrubaria o programa em uso foi encontrado antes de o programa existir. Quanto mais valores você calcula em constantes, mais defeitos têm esse destino."
+msgstr "Le défaut qui ferait tomber le programme en cours d’utilisation a été découvert avant que le programme n’existe. Plus vous calculez de valeurs en constantes, plus les défauts subissent ce sort."
+
+#: src/ch32-compilacao.md
+msgid "O compilador limita o trabalho de cada constante, para que um laço sem fim não trave a compilação. O limite é generoso, e a mensagem diz como aumentá-lo no `grizzly.toml` quando uma tabela grande precisar."
+msgstr "Le compilateur limite le travail de chaque constante, afin qu'une boucle sans fin ne bloque pas la compilation. La limite est généreuse et le message indique comment l'augmenter de `grizzly.toml` lorsqu'une grande table en a besoin."
+
+#: src/ch32-compilacao.md
+msgid "Afirmações na compilação"
+msgstr "Assertions en compilation"
+
+#: src/ch32-compilacao.md
+msgid "Um `assert` fora das funções, com uma condição constante, é conferido na compilação. Ele não gera código:"
+msgstr "Un `assert` en dehors des fonctions, avec une condition constante, est vérifié à la compilation. Il ne génère pas de code :"
+
+#: src/ch32-compilacao.md
+msgid "Use-o para escrever no código as suposições que hoje ficam em comentários: o tamanho de uma struct que precisa bater com um formato de arquivo, uma tabela que precisa ter uma entrada por variante de um enum, um buffer que precisa caber num pacote."
+msgstr "Utilisez-le pour écrire dans le code les hypothèses qui sont actuellement laissées dans les commentaires : la taille d'une structure qui doit correspondre à un format de fichier, une table qui doit avoir une entrée par variante d'une énumération, un tampon qui doit tenir dans un package."
+
+#: src/ch32-compilacao.md
+msgid "Nos moldes, a mesma ideia já apareceu no Capítulo 18, com `where N > 0`. O `where` é a afirmação que faz parte da assinatura, e quem usa o molde a vê. O `assert` de módulo é para o que é assunto interno."
+msgstr "Dans le même esprit, la même idée apparaissait déjà au chapitre 18, avec `where N > 0`. Le `where` est la déclaration qui fait partie de la signature, et quiconque utilise le modèle la voit. Le module `assert` concerne ce qui est interne."
+
+#: src/ch32-compilacao.md
+msgid "`if` com condição constante"
+msgstr "`if` avec condition constante"
+
+#: src/ch32-compilacao.md
+msgid "A regra do Capítulo 31 vale para qualquer condição que o compilador conheça: ele fica com um lado e deixa o outro de fora. São três fontes de condições assim."
+msgstr "La règle du chapitre 31 s'applique à toute condition connue du compilateur : il conserve un côté et laisse de côté l'autre. Il existe trois sources de conditions comme celle-ci."
+
+#: src/ch32-compilacao.md
+msgid "O alvo"
+msgstr "La cible"
+
+#: src/ch32-compilacao.md
+msgid "O módulo `std.target` descreve para onde o programa está sendo compilado:"
+msgstr "Le module `std.target` décrit où le programme est compilé pour :"
+
+#: src/ch32-compilacao.md
+msgid "Constante"
+msgstr "Constante"
+
+#: src/ch32-compilacao.md
+msgid "Valores"
+msgstr "Valeurs"
+
+#: src/ch32-compilacao.md
+msgid "`target.os`"
+msgstr "`target.os`"
+
+#: src/ch32-compilacao.md
+msgid "`Os.None`, `Os.Linux`, `Os.Windows`, `Os.MacOs`"
+msgstr "`Os.None`, `Os.Linux`, `Os.Windows`, `Os.MacOs`"
+
+#: src/ch32-compilacao.md
+msgid "`target.arch`"
+msgstr "`target.arch`"
+
+#: src/ch32-compilacao.md
+msgid "`Arch.X64`, `Arch.Arm64`, `Arch.Arm32`, `Arch.RiscV32`, `Arch.Xtensa`, e outras"
+msgstr "`Arch.X64`, `Arch.Arm64`, `Arch.Arm32`, `Arch.RiscV32`, `Arch.Xtensa` et autres"
+
+#: src/ch32-compilacao.md
+msgid "`target.endian`"
+msgstr "`target.endian`"
+
+#: src/ch32-compilacao.md
+msgid "`Endian.Little`, `Endian.Big`"
+msgstr "`Endian.Little`, `Endian.Big`"
+
+#: src/ch32-compilacao.md
+msgid "`target.pointer_bits`"
+msgstr "`target.pointer_bits`"
+
+#: src/ch32-compilacao.md
+msgid "16, 32 ou 64"
+msgstr "16, 32 ou 64"
+
+#: src/ch32-compilacao.md
+msgid "`target.name`"
+msgstr "`target.name`"
+
+#: src/ch32-compilacao.md
+msgid "O nome do alvo, como `\"stm32f100rb\"`"
+msgstr "Le nom de la cible, tel que `\"stm32f100rb\"`"
+
+#: src/ch32-compilacao.md
+msgid "Um `switch` sobre `target.os` é obrigado a tratar todos os sistemas, como qualquer `switch` sobre um enum. No dia em que a linguagem ganhar um sistema novo, o compilador aponta cada lugar que precisa de uma decisão. Um `#ifdef` esquecido não avisa ninguém."
+msgstr "Un `switch` sur `target.os` est requis pour traiter tous les systèmes comme n'importe quel `switch` sur une énumération. Le jour où le langage reçoit un nouveau système, le compilateur indique chaque endroit nécessitant une décision. Un `#ifdef` oublié ne prévient personne."
+
+#: src/ch32-compilacao.md
+msgid "O modo de compilação"
+msgstr "Le mode compilation"
+
+#: src/ch32-compilacao.md
+msgid "O módulo `std.build` diz como o programa está sendo compilado:"
+msgstr "Le module `std.build` indique comment le programme est compilé :"
+
+#: src/ch32-compilacao.md
+msgid "Verdadeira quando"
+msgstr "Vrai quand"
+
+#: src/ch32-compilacao.md
+msgid "`build.debug`"
+msgstr "`build.debug`"
+
+#: src/ch32-compilacao.md
+msgid "A compilação é a comum, de desenvolvimento"
+msgstr "La compilation est le commun, le développement"
+
+#: src/ch32-compilacao.md
+msgid "`build.release`"
+msgstr "`build.release`"
+
+#: src/ch32-compilacao.md
+msgid "A compilação é a otimizada, com `--release`"
+msgstr "La compilation est optimisée, avec `--release`"
+
+#: src/ch32-compilacao.md
+msgid "`build.test`"
+msgstr "`build.test`"
+
+#: src/ch32-compilacao.md
+msgid "O código está rodando sob `grizzly test`"
+msgstr "Le code s'exécute sous `grizzly test`"
+
+#: src/ch32-compilacao.md
+msgid "\"fila: {} de {}\""
+msgstr "\"fila: {} de {}\""
+
+#: src/ch32-compilacao.md
+msgid "Uma coisa nenhum modo faz: desligar conferências. Overflow, posições de array, handles e as demais são conferidos em todos os modos. Um programa de Grizzly não tem uma versão rápida e insegura para entregar e uma lenta e segura para testar. O que você testou é o que você entrega."
+msgstr "Une chose qu’aucun des deux modes ne fait : désactiver les conférences. Le débordement, les positions du tableau, handles et autres sont vérifiés dans tous les modes. Un programme Grizzly n'a pas de version rapide et non sécurisée à livrer ni de version lente et sûre à tester. Ce que vous testez est ce que vous livrez."
+
+#: src/ch32-compilacao.md
+msgid "As opções do pacote"
+msgstr "Options de forfait"
+
+#: src/ch32-compilacao.md
+msgid "Um pacote pode declarar as suas próprias opções, com tipo e valor padrão, no `grizzly.toml`:"
+msgstr "Un package peut déclarer ses propres options, avec le type et la valeur par défaut, à `grizzly.toml` :"
+
+#: src/ch32-compilacao.md
+msgid "O código as lê pelo módulo `options`, um nome reservado para as opções do próprio pacote:"
+msgstr "Le code les lit via le module `options`, un nom réservé aux propres options du package :"
+
+#: src/ch32-compilacao.md
+msgid "Quem compila escolhe os valores na linha de comando, e quem usa o pacote como dependência, no seu próprio arquivo de projeto:"
+msgstr "Celui qui compile choisit les valeurs sur la ligne de commande, et celui qui utilise le package comme dépendance, dans son propre fichier projet :"
+
+#: src/ch32-compilacao.md
+msgid ""
+"```toml\n"
+"[dependencies]\n"
+"queue = { version = \"1.2\", options = { buffer_size = 1024 } }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[dependencies]\n"
+"queue = { version = \"1.2\", options = { buffer_size = 1024 } }\n"
+"```"
+
+#: src/ch32-compilacao.md
+msgid "As opções têm tipo, e os nomes são conferidos:"
+msgstr "Les options ont un type et les noms sont vérifiés :"
+
+#: src/ch32-compilacao.md
+msgid "Em C, uma macro de configuração com o nome errado vale zero em silêncio, e o programa compila com a opção desligada."
+msgstr "En C, une macro de configuration mal nommée vaut silencieusement zéro et le programme se compile avec l'option désactivée."
+
+#: src/ch32-compilacao.md
+msgid "Dentro de um molde"
+msgstr "Dans un moule"
+
+#: src/ch32-compilacao.md
+msgid "Num molde, o que se sabe sobre `T` é constante em cada cópia, e um `if` pode escolher com base nisso:"
+msgstr "Dans un modèle, ce qui est connu sur `T` est constant dans chaque copie, et un `if` peut choisir en fonction de cela :"
+
+#: src/ch32-compilacao.md
+msgid "As condições disponíveis são as constantes do tipo, `T.size` e `T.align`, e `T is Interface`, que diz se o tipo declara uma interface, como em `if (T is Copy)`. Cada cópia do molde fica só com o lado que vale para o seu tipo."
+msgstr "Les conditions disponibles sont les constantes de type, `T.size` et `T.align`, et `T is Interface`, qui indiquent si le type déclare une interface, comme dans `if (T is Copy)`. Chaque copie du motif n'a que la face qui s'applique à son type."
+
+#: src/ch32-compilacao.md
+msgid "Mantendo as condições sob controle"
+msgstr "Garder les conditions sous contrôle"
+
+#: src/ch32-compilacao.md
+msgid "O `if` constante resolve o problema técnico do `#ifdef`, e o problema de legibilidade continua sendo seu. Um programa com condições de alvo em cem lugares é difícil de ler em qualquer linguagem."
+msgstr "La constante `if` résout le problème technique de `#ifdef`, et le problème de lisibilité reste le vôtre. Un programme avec des conditions cibles à une centaine d’endroits est difficile à lire dans n’importe quelle langue."
+
+#: src/ch32-compilacao.md
+msgid "**Poucas condições, perto da partida.** O desenho do Capítulo 31 é o recomendado: uma interface, uma implementação por alvo em módulos separados, e a escolha feita uma vez."
+msgstr "**Peu de conditions, proche du départ.** La conception du chapitre 31 est telle que recommandée : une interface, une implémentation par cible dans des modules séparés, et le choix fait une seule fois."
+
+#: src/ch32-compilacao.md
+msgid "**Opções que mudam valores são melhores que opções que mudam código.** `buffer_size` não cria caminhos novos para testar. `log` cria um. Dez opções booleanas criam mil combinações."
+msgstr "**Les options qui modifient les valeurs sont meilleures que les options qui modifient le code.** `buffer_size` ne crée pas de nouveaux chemins à tester. `log` en crée un. Dix options booléennes créent mille combinaisons."
+
+#: src/ch32-compilacao.md
+msgid "**`grizzly check --all-targets`**, do Capítulo 31, confere todos os alvos. Com `--all-options` ele também confere cada opção booleana ligada e desligada."
+msgstr "**`grizzly check --all-targets`**, du chapitre 31, vérifie toutes les cibles. Avec `--all-options`, il active et désactive également chaque option booléenne."
+
+#: src/ch32-compilacao.md
+msgid "O que Grizzly não tem, e por quê"
+msgstr "Ce que Grizzly n'a pas et pourquoi"
+
+#: src/ch32-compilacao.md
+msgid "Em outras linguagens"
+msgstr "Dans d'autres langues"
+
+#: src/ch32-compilacao.md
+msgid "Aqui"
+msgstr "Ici"
+
+#: src/ch32-compilacao.md
+msgid "Pré-processador e `#ifdef`"
+msgstr "Préprocesseur et `#ifdef`"
+
+#: src/ch32-compilacao.md
+msgid "Macros de constantes"
+msgstr "Macros constantes"
+
+#: src/ch32-compilacao.md
+msgid "Macros com parâmetros"
+msgstr "Macros avec paramètres"
+
+#: src/ch32-compilacao.md
+msgid "Funções e moldes"
+msgstr "Fonctions et moules"
+
+#: src/ch32-compilacao.md
+msgid "Tabelas geradas por scripts"
+msgstr "Tableaux générés par script"
+
+#: src/ch32-compilacao.md
+msgid "`static_assert`"
+msgstr "`static_assert`"
+
+#: src/ch32-compilacao.md
+msgid "`assert` fora das funções"
+msgstr "`assert` fonctions extérieures"
+
+#: src/ch32-compilacao.md
+msgid "Macros que criam código novo"
+msgstr "Macros qui créent du nouveau code"
+
+#: src/ch32-compilacao.md
+msgid "Não há"
+msgstr "Il n'y a pas"
+
+#: src/ch32-compilacao.md
+msgid "A última linha é uma escolha. Macros que geram código são poderosas, e cobram um preço: o que você lê deixa de ser o que é compilado, as mensagens de erro apontam para código que ninguém escreveu, e as ferramentas param de entender o programa. Em Grizzly, o código que você lê é o código que existe."
+msgstr "La dernière ligne est un choix. Les macros qui génèrent du code sont puissantes, et elles ont un prix : ce que vous lisez cesse d'être ce qui est compilé, les messages d'erreur pointent vers du code que personne n'a écrit et les outils ne comprennent plus le programme. À Grizzly, le code que vous lisez est le code qui existe."
+
+#: src/ch32-compilacao.md
+msgid "Uma constante é conhecida na compilação e mora na memória só de leitura."
+msgstr "Une constante est connue lors de la compilation et réside en mémoire morte."
+
+#: src/ch32-compilacao.md
+msgid "Uma função comum pode calcular uma constante, se depender só dos seus argumentos. Um trap nessa conta é um erro de compilação."
+msgstr "Une fonction courante peut calculer une constante si elle dépend uniquement de ses arguments. Un trap dans ce compte est une erreur de compilation."
+
+#: src/ch32-compilacao.md
+msgid "Um `assert` fora das funções é conferido na compilação."
+msgstr "Un `assert` en dehors des fonctions est vérifié à la compilation."
+
+#: src/ch32-compilacao.md
+msgid "Um `if` com condição constante fica com um lado só. As condições vêm de `std.target`, de `std.build`, das opções do pacote e, num molde, do tipo."
+msgstr "Un `if` avec une condition constante n’a qu’un seul côté. Les conditions proviennent de `std.target`, de `std.build`, des options du package et, en bref, du type."
+
+#: src/ch32-compilacao.md
+msgid "Nenhum modo de compilação desliga conferências."
+msgstr "Aucun mode de compilation ne désactive les conférences."
+
+#: src/ch32-compilacao.md
+msgid "As opções de um pacote são declaradas no `grizzly.toml`, têm tipo, e são lidas pelo módulo `options`."
+msgstr "Les options d'un package sont déclarées dans `grizzly.toml`, ont un type et sont lues par le module `options`."
+
+#: src/ch32-compilacao.md
+msgid "Não há pré-processador nem macros."
+msgstr "Il n'y a pas de préprocesseur ni de macros."
+
+#: src/ch32-compilacao.md
+msgid "O Capítulo 33 volta à prática pela última vez: você vai transformar a fila do Capítulo 17 numa biblioteca, com documentação, versão e opções, e publicá-la para que outros a usem."
+msgstr "Le chapitre 33 revient à la pratique pour la dernière fois : vous transformerez la file d'attente du chapitre 17 en une bibliothèque, avec de la documentation, une version et des options, et vous la publierez pour que d'autres puissent l'utiliser."
