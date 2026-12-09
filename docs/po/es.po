@@ -2620,7 +2620,7 @@ msgstr "A un paso de la regla"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Crea el archivo `hailstone.grz` en tu carpeta de prácticas y comienza con un solo paso de regla:"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md src/ch18-generics.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md src/ch18-generics.md src/ch23-task-graph.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -11465,28 +11465,8 @@ msgid "Um produtor e um consumidor"
 msgstr "Un productor y un consumidor"
 
 #: src/ch25-sensor-pipeline.md
-msgid "Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. Um equipamento de verdade lê um sensor enquanto atende a rede e atualiza uma tela, e um computador tem vários núcleos esperando trabalho. Uma **thread** é um trecho do programa que roda ao mesmo tempo que os outros."
-msgstr "Todos los programas del libro hasta ahora han hecho una cosa a la vez. Un dispositivo real lee un sensor mientras sirve a la red y actualiza una pantalla, y una computadora tiene varios núcleos esperando funcionar. Un **hilo** es una parte del programa que se ejecuta al mismo tiempo que los demás."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Programar com threads tem má fama, e ela é merecida. Em C, duas threads que mexem na mesma variável produzem resultados que mudam de uma execução para outra, e o defeito some quando se tenta observá-lo. Nesta prática você vai escrever o `sensor-pipeline`, em que sensores produzem leituras numa thread e outra parte do programa as consome. Pelo caminho você vai tentar cometer o erro clássico, e ver o compilador recusá-lo. O Capítulo 26 explica as regras."
-msgstr "La programación con hilos tiene mala reputación y se la merece. En C, dos subprocesos que cambian la misma variable producen resultados que cambian de una ejecución a otra, y el defecto desaparece cuando intentas observarlo. En esta práctica escribirás `sensor-pipeline`, en la cual los sensores producen lecturas en un hilo y otra parte del programa las consume. En el camino intentarás cometer el error clásico y verás que el compilador lo rechaza. El capítulo 26 explica las reglas."
-
-#: src/ch25-sensor-pipeline.md
 msgid "Crie o arquivo `sensor-pipeline.grz` na sua pasta de práticas."
 msgstr "Crea el archivo `sensor-pipeline.grz` en tu carpeta de prácticas."
-
-#: src/ch25-sensor-pipeline.md
-msgid "A primeira thread"
-msgstr "El primer hilo"
-
-#: src/ch25-sensor-pipeline.md
-msgid "As threads são criadas por um **grupo**, do módulo `std.thread`:"
-msgstr "Los hilos son creados por un **grupo**, desde el módulo `std.thread`:"
-
-#: src/ch25-sensor-pipeline.md
-msgid "\"da thread\""
-msgstr "\"da thread\""
 
 #: src/ch25-sensor-pipeline.md
 msgid "\"da main\""
@@ -11497,14 +11477,6 @@ msgid "\"fim\""
 msgstr "\"fim\""
 
 #: src/ch25-sensor-pipeline.md
-msgid "`thread.group()` cria um grupo vazio. `spawn` recebe uma closure e a põe para rodar numa thread nova, sem esperar que ela termine. A `main` segue em frente, e as duas passam a rodar ao mesmo tempo. `join` espera todas as threads do grupo terminarem."
-msgstr "`thread.group()` crea un grupo vacío. `spawn` recibe un closure y lo ejecuta en un nuevo hilo, sin esperar a que finalice. `main` continúa hacia adelante y ambos comienzan a girar al mismo tiempo. `join` espera a que finalicen todos los hilos del grupo."
-
-#: src/ch25-sensor-pipeline.md
-msgid "As duas primeiras linhas da saída podem aparecer na ordem inversa. Nada define qual das duas threads chega primeiro ao `println`, e a resposta pode mudar de uma execução para outra. A terceira linha é sempre a última, porque vem depois do `join`."
-msgstr "Las dos primeras líneas del resultado pueden aparecer en orden inverso. Nada define cuál de los dos subprocesos llega primero a `println` y la respuesta puede cambiar de una ejecución a otra. La tercera línea es siempre la última, porque viene después de `join`."
-
-#: src/ch25-sensor-pipeline.md
 msgid "O `join` não pode ser esquecido"
 msgstr "El `join` no se puede olvidar"
 
@@ -11513,60 +11485,12 @@ msgid "Apague a linha do `join` e rode:"
 msgstr "Elimina la línea `join` y ejecuta:"
 
 #: src/ch25-sensor-pipeline.md
-msgid "O grupo é uma `linear struct`, a do Capítulo 24. Um grupo não pode ser abandonado com threads rodando: ele precisa ser entregue ao `join`. É essa garantia que permite o que vem a seguir."
-msgstr "El grupo es un `linear struct`, el del Capítulo 24. Un grupo no se puede abandonar con los hilos en ejecución: debe ser entregado a `join`. Es esta garantía la que permite lo que viene después."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Duas threads e uma variável"
-msgstr "Dos hilos y una variable."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Uma closure captura variáveis por empréstimo, e a closure de uma thread não é exceção. Como o `join` é obrigatório, e a função não segue adiante antes dele, as variáveis da função continuam existindo enquanto as threads rodam. Uma thread pode usá-las."
-msgstr "Un closure captura variables tomándolas prestadas, y el closure de un hilo no es una excepción. Como `join` es obligatorio y la función no avanza antes que él, las variables de la función continúan existiendo mientras se ejecutan los subprocesos. Un hilo puede usarlos."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Tente então o programa que dá errado em toda linguagem. Duas threads somam mil vezes na mesma variável:"
-msgstr "Luego prueba el programa que falla en todos los idiomas. Dos hilos se suman mil veces sobre la misma variable:"
-
-#: src/ch25-sensor-pipeline.md
 msgid "\"{total}\""
 msgstr "\"{total}\""
 
 #: src/ch25-sensor-pipeline.md
-msgid "Em C, este programa compila e escreve um número que muda a cada execução: 2000 de vez em quando, e valores como 1387 no resto do tempo. Somar 1 são três passos, ler, somar e gravar, e as duas threads se atropelam no meio deles. O nome disso é **corrida de dados**."
-msgstr "En C, este programa compila y escribe un número que cambia con cada ejecución: 2000 de vez en cuando y valores como 1387 el resto del tiempo. Agregar 1 requiere tres pasos, leer, agregar y escribir, y los dos hilos se superponen en el medio de ellos. Esto se llama **carrera de datos**."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Aqui, a mensagem é a que você conhece desde o Capítulo 6. A primeira closure capturou `total` para escrita, e continua em uso até o `join`. A segunda quer fazer o mesmo. São dois caminhos de escrita para a mesma variável ao mesmo tempo, e a regra das referências nunca permitiu isso. A regra não foi criada para threads. Ela já existia, e é ela que impede a corrida."
-msgstr "Aquí, el mensaje es el que conoce del Capítulo 6. El primer closure capturó `total` para escribir y permanece en uso hasta `join`. El segundo quiere hacer lo mismo. Hay dos rutas de escritura para la misma variable al mismo tiempo y la regla de referencia nunca lo permitió. La regla no se creó para subprocesos. Ya existía y es lo que detiene la carrera."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Um contador que pode ser dividido"
-msgstr "Un mostrador que se puede dividir."
-
-#: src/ch25-sensor-pipeline.md
-msgid "A mensagem sugeriu a saída. Um `Atomic<u32>` é um número feito para ser alterado por várias threads. Cada operação dele acontece de uma vez só, sem meio do caminho:"
-msgstr "El mensaje sugería la salida. Un `Atomic<u32>` es un número diseñado para ser cambiado por múltiples subprocesos. Cada operación ocurre de una vez, sin ningún término medio:"
-
-#: src/ch25-sensor-pipeline.md
-msgid "Sempre 2000. Repare no que mudou para o compilador. `total.add(1)` não exige acesso exclusivo: o método recebe o atômico para leitura, e a alteração acontece lá dentro, de forma segura. As duas closures capturam `total` para leitura, e várias leituras ao mesmo tempo sempre foram permitidas."
-msgstr "Siempre 2000. Observe lo que cambió para el compilador. `total.add(1)` no requiere acceso exclusivo: el método recibe el atómico para lectura y el cambio se produce en el interior, de forma segura. Ambos closures capturan `total` para lectura y siempre se han permitido múltiples lecturas al mismo tiempo."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Um atômico serve para um número. Para entregar valores de uma thread a outra, a ferramenta é outra."
-msgstr "Un atómico es para un número. Para entregar valores de un hilo a otro, la herramienta es diferente."
-
-#: src/ch25-sensor-pipeline.md
 msgid "Um canal"
 msgstr "Un canal"
-
-#: src/ch25-sensor-pipeline.md
-msgid "Um **canal** é uma fila em que uma thread põe valores e outra os retira. Quem retira espera quando a fila está vazia, e quem põe espera quando ela está cheia."
-msgstr "Un **canal** es una cola en la que un hilo pone valores y otro los elimina. Los que retiran esperan cuando la fila está vacía, y los que suman esperan cuando está llena."
-
-#: src/ch25-sensor-pipeline.md
-msgid "O sensor desta prática é simulado: as leituras vêm de uma tabela. Cada sensor vai rodar na sua thread, e para isso ele é um tipo que declara `thread.Job`, com um método `run`:"
-msgstr "El sensor en esta práctica es simulado: las lecturas provienen de una mesa. Cada sensor se ejecutará en su propio hilo, y para eso es un tipo que declara `thread.Job`, con un método `run`:"
 
 #: src/ch25-sensor-pipeline.md
 msgid "O campo `output` é um `Sender`, a ponta de envio de um canal de até 4 leituras. `send` põe uma leitura na fila, esperando se ela estiver cheia. Ele devolve `false` quando ninguém mais vai receber, e o sensor para."
@@ -11581,36 +11505,16 @@ msgid "\"{reading.place}: {reading.value}\""
 msgstr "\"{reading.place}: {reading.value}\""
 
 #: src/ch25-sensor-pipeline.md
-msgid "`readings.sender()` cria uma ponta de envio, que vai morar dentro do sensor. `workers.start(indoor)` entrega o sensor à thread nova, que chama o `run` dele. A palavra é entregar: `indoor` muda de dono, e a `main` não pode mais usá-lo. Uma thread recebe trabalho de dois jeitos. Com `spawn`, ela toma variáveis emprestadas. Com `start`, ela passa a ser dona de um valor."
-msgstr "`readings.sender()` crea una punta de envío, que vivirá dentro del sensor. `workers.start(indoor)` entrega el sensor al nuevo hilo, que llama a su `run`. La palabra se entrega: `indoor` cambia de propietario y `main` ya no puede usarla. Un hilo recibe trabajo de dos maneras. Con `spawn`, toma prestadas variables. Con `start`, se convierte en propietaria de un valor."
-
-#: src/ch25-sensor-pipeline.md
 msgid "`readings.receiver()` é a ponta de recebimento, e é um iterador. O `for` recebe cada leitura quando ela chega, e espera quando não há nenhuma."
 msgstr "`readings.receiver()` es el extremo receptor y es un iterador. El `for` recibe cada lectura a medida que llega y espera cuando no hay ninguna."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Falta explicar por que o `for` termina. Quando `run` retorna, o sensor acaba, e o `Sender` que estava dentro dele acaba junto. `Sender` tem `Drop`, e é ali que o canal fica sabendo que perdeu uma ponta de envio. Um canal sem nenhuma ponta de envio, e com a fila vazia, está encerrado, e o iterador devolve `none`. Você não escreveu nenhum \"fechar o canal\", e portanto não pode esquecer de escrevê-lo."
-msgstr "Queda por explicar por qué termina `for`. Cuando `run` regresa, el sensor termina, y el `Sender` que estaba dentro de él termina con él. `Sender` tiene `Drop`, y ahí es donde el canal descubre que perdió un extremo de envío. Un canal sin ningún envío finaliza y con una cola vacía, se cierra y el iterador devuelve `none`. No escribiste ningún \"canal cerrado\" y, por lo tanto, no puedes olvidarte de escribirlo."
 
 #: src/ch25-sensor-pipeline.md
 msgid "Mais um sensor"
 msgstr "Otro sensor"
 
 #: src/ch25-sensor-pipeline.md
-msgid "Um canal aceita várias pontas de envio. Acrescente um segundo sensor, com outra tabela, e conte as leituras acima de 30:"
-msgstr "Un canal admite múltiples extremos de envío. Agregue un segundo sensor, con otra tabla, y cuente las lecturas superiores a 30:"
-
-#: src/ch25-sensor-pipeline.md
 msgid "\"rua\""
 msgstr "\"rua\""
-
-#: src/ch25-sensor-pipeline.md
-msgid "As leituras dos dois sensores chegam misturadas, e a mistura muda a cada execução. A ordem dentro de cada sensor nunca muda, e a última linha é sempre a mesma. O canal só se encerra quando os dois sensores terminam, porque só então a última ponta de envio deixa de existir."
-msgstr "Las lecturas de los dos sensores llegan mezcladas y la mezcla cambia con cada ejecución. El orden dentro de cada sensor nunca cambia y la última línea es siempre la misma. El canal sólo finaliza cuando ambos sensores finalizan, porque sólo entonces deja de existir el último extremo emisor."
-
-#: src/ch25-sensor-pipeline.md
-msgid "As variáveis `count` e `high` são comuns, sem atômico nenhum. Só a `main` mexe nelas. As leituras atravessam de uma thread para a outra pelo canal, uma de cada vez, e cada uma tem um dono só em cada momento. Essa é a forma mais tranquila de escrever um programa com threads: **em vez de dividir uma variável, passe os valores adiante.**"
-msgstr "Las variables `count` y `high` son ​​comunes, sin atómicas. Sólo `main` los toca. Las lecturas pasan de un hilo a otro a través del canal, una a la vez, y cada una tiene un solo propietario en un momento dado. Esta es la forma más sencilla de escribir un programa con subprocesos: **en lugar de dividir una variable, pasa los valores.**"
 
 #: src/ch25-sensor-pipeline.md
 msgid "\"{count} leituras, {high} acima de 30\""
@@ -11621,49 +11525,213 @@ msgid "Tente usar `indoor.place` na `main` depois de `workers.start(indoor)`. Qu
 msgstr "Intente usar `indoor.place` en `main` después de `workers.start(indoor)`. ¿Qué error aparece? Es uno que conoces del Capítulo 6."
 
 #: src/ch25-sensor-pipeline.md
-msgid "Troque a capacidade do canal de 4 para 1. O resultado muda? E a mistura das leituras?"
-msgstr "Cambie la capacidad del canal de 4 a 1. ¿Cambia el resultado? ¿Y la mezcla de lecturas?"
+msgid "Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. Um equipamento de verdade lê um sensor enquanto atende a rede e atualiza uma tela, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**."
+msgstr "Todos los programas del libro hasta ahora han hecho una cosa a la vez. Un dispositivo real lee un sensor mientras sirve a la red y actualiza una pantalla, y una computadora tiene varios núcleos esperando funcionar. En Grizzly, una parte del programa que se ejecuta al mismo tiempo que las demás es una **tarea**."
 
 #: src/ch25-sensor-pipeline.md
-msgid "Crie o canal e o sensor, e não chame `start`. O que acontece quando o programa roda, e por quê?"
-msgstr "Crea el canal y el sensor, y no llames a `start`. ¿Qué sucede cuando se ejecuta el programa y por qué?"
+msgid "Programar assim tem má fama, e ela é merecida. Em C, duas threads que mexem na mesma variável produzem resultados que mudam de uma execução para outra, e o defeito some quando se tenta observá-lo. Nesta prática você vai escrever o `sensor-pipeline`, em que sensores produzem leituras, cada um na sua tarefa, e outra parte do programa as consome. Pelo caminho você vai tentar cometer o erro clássico, e ver o compilador recusá-lo. O Capítulo 26 explica as regras."
+msgstr "Programar como este tiene mala reputación y se lo merece. En C, dos subprocesos que cambian la misma variable producen resultados que cambian de una ejecución a otra, y el defecto desaparece cuando intentas observarlo. En esta práctica escribirás `sensor-pipeline`, en la cual los sensores producen lecturas, cada uno en su tarea, y otra parte del programa las consume. En el camino intentarás cometer el error clásico y verás que el compilador lo rechaza. El capítulo 26 explica las reglas."
 
 #: src/ch25-sensor-pipeline.md
-msgid "Ponha um `return` antes do `join`, dentro de um `if`. O que o compilador exige?"
-msgstr "Coloque un `return` antes del `join`, dentro de un `if`. ¿Qué requiere el compilador?"
+msgid "A primeira tarefa"
+msgstr "La primera tarea"
 
 #: src/ch25-sensor-pipeline.md
-msgid "Faça a contagem das leituras altas numa terceira thread, com `spawn`, em vez de fazê-la na `main`. Do que a closure precisa?"
-msgstr "Cuente lecturas altas en un tercer hilo, con `spawn`, en lugar de `main`. ¿Qué necesita closure?"
+msgid "As tarefas são criadas por um **grupo**, do módulo `std.task`:"
+msgstr "Las tareas son creadas por un **grupo**, desde el módulo `std.task`:"
 
 #: src/ch25-sensor-pipeline.md
-msgid "Na versão do contador, troque `total.add(1)` por `total.set(total.get() + 1)`. O programa compila? O resultado é sempre 2000? O Capítulo 26 explica."
-msgstr "En la versión de contador, cambie `total.add(1)` a `total.set(total.get() + 1)`. ¿Se compila el programa? ¿El resultado es siempre 2000? El capítulo 26 lo explica."
+msgid "\"da tarefa\""
+msgstr "\"da tarefa\""
 
 #: src/ch25-sensor-pipeline.md
-msgid "criou threads com um grupo, e viu o compilador exigir o `join`;"
-msgstr "creó hilos con un grupo y vio que el compilador requería `join`;"
+msgid "`task.group()` cria um grupo vazio. `spawn` recebe uma closure e a põe para rodar numa tarefa nova, sem esperar que ela termine. A `main` segue em frente, e as duas passam a rodar ao mesmo tempo. `join` espera todas as tarefas do grupo terminarem."
+msgstr "`task.group()` crea un grupo vacío. `spawn` recibe un closure y lo ejecuta en una nueva tarea, sin esperar a que finalice. `main` continúa hacia adelante y ambos comienzan a girar al mismo tiempo. `join` espera a que finalicen todas las tareas del grupo."
 
 #: src/ch25-sensor-pipeline.md
-msgid "viu a regra das referências recusar duas threads escrevendo na mesma variável;"
-msgstr "vi que la regla de referencia rechazaba que dos subprocesos escribieran en la misma variable;"
+msgid "As duas primeiras linhas da saída podem aparecer na ordem inversa. Nada define qual das duas chega primeiro ao `println`, e a resposta pode mudar de uma execução para outra. A terceira linha é sempre a última, porque vem depois do `join`."
+msgstr "Las dos primeras líneas del resultado pueden aparecer en orden inverso. Nada define cuál de los dos llega primero a `println` y la respuesta puede cambiar de una ejecución a otra. La tercera línea es siempre la última, porque viene después de `join`."
 
 #: src/ch25-sensor-pipeline.md
-msgid "dividiu um contador entre threads com `Atomic`;"
-msgstr "dividió un contador entre hilos con `Atomic`;"
+msgid "Qualquer função pode rodar numa tarefa. Não existe um tipo especial de função para isso, nem uma palavra a escrever em cada chamada. Num computador, as tarefas rodam sobre as threads do sistema operacional. Num microcontrolador, sobre um escalonador pequeno da biblioteca. O programa é o mesmo nos dois."
+msgstr "Cualquier función puede ejecutarse en una tarea. No existe un tipo de función especial para esto, ni una palabra para escribir en cada llamada. En una computadora, las tareas se ejecutan en subprocesos del sistema operativo. En un microcontrolador, en un pequeño escalador de la biblioteca. El programa es el mismo en ambos."
 
 #: src/ch25-sensor-pipeline.md
-msgid "entregou um valor a uma thread, que passou a ser dona dele;"
-msgstr "entregó un valor a un hilo, que se convirtió en su propietario;"
+msgid "O grupo é uma `linear struct`, a do Capítulo 24. Um grupo não pode ser abandonado com tarefas rodando: ele precisa ser entregue ao `join`. Não existe tarefa solta, que continua rodando sem que ninguém responda por ela. É essa garantia que permite o que vem a seguir."
+msgstr "El grupo es un `linear struct`, el del Capítulo 24. Un grupo no se puede abandonar con tareas en ejecución: hay que entregárselo a `join`. No existe una tarea suelta que continúa ejecutándose sin que nadie responda por ella. Es esta garantía la que permite lo que viene después."
 
 #: src/ch25-sensor-pipeline.md
-msgid "ligou threads por um canal, com uma ponta de envio e uma de recebimento;"
-msgstr "hilos enlazados a través de un canal, con un extremo emisor y un extremo receptor;"
+msgid "Duas tarefas e uma variável"
+msgstr "Dos tareas y una variable"
 
 #: src/ch25-sensor-pipeline.md
-msgid "viu o canal se encerrar sozinho quando a última ponta de envio acabou."
-msgstr "Vi el canal cerrarse solo cuando terminó el último consejo de envío."
+msgid "Uma closure captura variáveis por empréstimo, e a closure de uma tarefa não é exceção. Como o `join` é obrigatório, e a função não segue adiante antes dele, as variáveis da função continuam existindo enquanto as tarefas rodam. Uma tarefa pode usá-las."
+msgstr "Un closure captura variables tomándolas prestadas, y el closure de una tarea no es una excepción. Como `join` es obligatorio y la función no avanza antes que él, las variables de la función continúan existiendo mientras se ejecutan las tareas. Una tarea puede utilizarlos."
 
 #: src/ch25-sensor-pipeline.md
-msgid "O Capítulo 26 explica o que pode e o que não pode atravessar de uma thread para outra, as travas para dados maiores que um número, e como essas regras chegam até as interrupções de um microcontrolador."
-msgstr "El Capítulo 26 explica qué puede y qué no puede cruzar de un hilo a otro, los bloqueos para datos mayores que un número y cómo estas reglas llegan a las interrupciones de un microcontrolador."
+msgid "Tente então o programa que dá errado em toda linguagem. Duas tarefas somam mil vezes na mesma variável:"
+msgstr "Luego prueba el programa que falla en todos los idiomas. Dos tareas suman mil veces la misma variable:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "Em C, e também em Go, este programa compila e escreve um número que muda a cada execução: 2000 de vez em quando, e valores como 1387 no resto do tempo. Somar 1 são três passos, ler, somar e gravar, e as duas tarefas se atropelam no meio deles. O nome disso é **corrida de dados**."
+msgstr "En C, y también en Go, este programa compila y escribe un número que cambia con cada ejecución: 2000 de vez en cuando, y valores como 1387 el resto del tiempo. Sumar 1 requiere tres pasos, leer, sumar y escribir, y las dos tareas se superponen en el medio de ellos. Esto se llama **carrera de datos**."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Aqui, a mensagem é a que você conhece desde o Capítulo 6. A primeira closure capturou `total` para escrita, e continua em uso até o `join`. A segunda quer fazer o mesmo. São dois caminhos de escrita para a mesma variável ao mesmo tempo, e a regra das referências nunca permitiu isso. A regra não foi criada para tarefas. Ela já existia, e é ela que impede a corrida."
+msgstr "Aquí, el mensaje es el que conoce del Capítulo 6. El primer closure capturó `total` para escribir y permanece en uso hasta `join`. El segundo quiere hacer lo mismo. Hay dos rutas de escritura para la misma variable al mismo tiempo y la regla de referencia nunca lo permitió. La regla no se creó para tareas. Ya existía y es lo que detiene la carrera."
+
+#: src/ch25-sensor-pipeline.md
+msgid "A mensagem sugere duas saídas. A segunda, um `Atomic<u32>`, é um número feito para ser alterado por várias tarefas, e resolve este contador trocando `total += 1` por `total.add(1)`. O Capítulo 26 mostra o atômico e as travas. A primeira saída é a que Grizzly prefere, e é a que você vai usar no resto desta prática: **em vez de dividir uma variável, passe os valores adiante.**"
+msgstr "El mensaje sugiere dos soluciones. El segundo, un `Atomic<u32>`, es un número creado para ser cambiado por varias tareas, y resuelve este contador cambiando `total += 1` a `total.add(1)`. El capítulo 26 muestra atómicos y cerraduras. La primera salida es la que prefiere Grizzly y es la que usarás durante el resto de esta práctica: **en lugar de dividir una variable, pasa los valores.**"
+
+#: src/ch25-sensor-pipeline.md
+msgid "Um **canal** é uma fila em que uma tarefa põe valores e outra os retira. Quem retira espera quando a fila está vazia, e quem põe espera quando ela está cheia."
+msgstr "Un **canal** es una cola en la que una tarea coloca valores y otra los elimina. Los que retiran esperan cuando la fila está vacía, y los que suman esperan cuando está llena."
+
+#: src/ch25-sensor-pipeline.md
+msgid "O sensor desta prática é simulado: as leituras vêm de uma tabela. Cada sensor vai rodar na sua tarefa, e para isso ele é um tipo que declara `task.Job`, com um método `run`:"
+msgstr "El sensor en esta práctica es simulado: las lecturas provienen de una mesa. Cada sensor se ejecutará en su tarea, y para eso es un tipo que declara `task.Job`, con un método `run`:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "`readings.sender()` cria uma ponta de envio, que vai morar dentro do sensor. `workers.start(indoor)` entrega o sensor à tarefa nova, que chama o `run` dele. A palavra é entregar: `indoor` muda de dono, e a `main` não pode mais usá-lo. Uma tarefa recebe trabalho de dois jeitos. Com `spawn`, ela toma variáveis emprestadas. Com `start`, ela passa a ser dona de um valor."
+msgstr "`readings.sender()` crea una punta de envío, que vivirá dentro del sensor. `workers.start(indoor)` entrega el sensor a la nueva tarea, que llama a su `run`. La palabra se entrega: `indoor` cambia de propietario y `main` ya no puede usarla. Una tarea recibe trabajo de dos maneras. Con `spawn`, toma prestadas variables. Con `start`, se convierte en propietaria de un valor."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Falta explicar por que o `for` termina. Quando `run` retorna, o sensor acaba, e o `Sender` que estava dentro dele acaba junto. `Sender` tem `Drop`, e é ali que o canal fica sabendo que perdeu uma ponta de envio. Um canal sem nenhuma ponta de envio, e com a fila vazia, está encerrado, e o iterador devolve `none`. Você não escreveu nenhum \"fechar o canal\", e portanto não pode esquecer de escrevê-lo, nem fechá-lo duas vezes."
+msgstr "Queda por explicar por qué termina `for`. Cuando `run` regresa, el sensor termina, y el `Sender` que estaba dentro de él termina con él. `Sender` tiene `Drop`, y ahí es donde el canal descubre que perdió un extremo de envío. Un canal sin ningún envío finaliza y con una cola vacía, se cierra y el iterador devuelve `none`. No escribiste ningún \"cerrar canal\" y, por lo tanto, no puedes olvidarte de escribirlo ni cerrarlo dos veces."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Um canal aceita várias pontas de envio. Acrescente um segundo sensor, com outra tabela:"
+msgstr "Un canal admite múltiples extremos de envío. Añade un segundo sensor, con otra tabla:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "As leituras dos dois sensores chegam misturadas, e a mistura muda a cada execução. A ordem dentro de cada sensor nunca muda. O canal só se encerra quando os dois sensores terminam, porque só então a última ponta de envio deixa de existir."
+msgstr "Las lecturas de los dos sensores llegan mezcladas y la mezcla cambia con cada ejecución. El orden dentro de cada sensor nunca cambia. El canal sólo finaliza cuando ambos sensores finalizan, porque sólo entonces deja de existir el último extremo emisor."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Cada leitura atravessa de uma tarefa para a outra pelo canal, e tem um dono só em cada momento. Nenhuma variável é dividida, e por isso não há o que proteger."
+msgstr "Cada lectura pasa de una tarea a otra a través del canal, y tiene un solo propietario en cada momento. No hay variables divididas y, por lo tanto, no hay nada que proteger."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Sensores que não param"
+msgstr "Sensores que no paran"
+
+#: src/ch25-sensor-pipeline.md
+msgid "Um sensor de verdade não tem uma tabela que acaba. Ele mede para sempre, de tempos em tempos. Dê um período a cada sensor e faça o `run` repetir a tabela:"
+msgstr "Un sensor real no tiene una mesa final. Mide para siempre, de vez en cuando. Asigne un punto a cada sensor y haga que `run` repita la tabla:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "`task.sleep` põe a tarefa para dormir pelo tempo pedido, e as outras seguem rodando. `task.stopping()` você vai entender daqui a pouco."
+msgstr "`task.sleep` pone la tarea en suspensión durante el tiempo solicitado y las demás continúan ejecutándose. `task.stopping()` lo entenderás en un momento."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Com sensores que nunca terminam, o canal nunca se encerra, e o `for` da `main` nunca acabaria. A `main` precisa esperar por duas coisas ao mesmo tempo: a próxima leitura e o fim de um prazo. Quem faz isso é o `select`:"
+msgstr "Con sensores que nunca terminan, el canal nunca termina y el `for` de `main` nunca terminaría. `main` necesita esperar dos cosas al mismo tiempo: la próxima lectura y el final de un plazo. La persona que hace esto es `select`:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "O `select` tem a forma do `switch`, e cada caso é uma espera. Ele dorme até que uma delas possa acontecer, executa esse caso e só ele, e termina. Aqui há três:"
+msgstr "`select` tiene la forma de `switch` y cada caso es una espera. Duerme hasta que uno de ellos pueda suceder, ejecuta ese caso y sólo ese caso, y termina. Aquí hay tres:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "chegou uma leitura, que o caso recebe em `reading`;"
+msgstr "ha llegado una lectura, que el caso recibe en `reading`;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "o canal se encerrou;"
+msgstr "el canal cerrado;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "o temporizador `limit`, de 950 milissegundos, venceu."
+msgstr "el temporizador `limit`, de 950 milisegundos, expiró."
+
+#: src/ch25-sensor-pipeline.md
+msgid "O `break` sai do `while`, como sairia de dentro de um `switch`."
+msgstr "El `break` sale del `while`, como saldría de un `switch`."
+
+#: src/ch25-sensor-pipeline.md
+msgid "O segundo caso parece inútil neste programa, já que os sensores não param. Apague-o e veja:"
+msgstr "El segundo caso parece inútil en este programa, ya que los sensores no se detienen. Bórralo y mira:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "É a regra do `switch` do Capítulo 10, que exige todas as variantes de um enum. Um `receive` pode entregar um valor ou `none`, e o `select` precisa tratar os dois. Um canal encerrado nunca fica esquecido num laço que gira para sempre."
+msgstr "Es la regla `switch` del Capítulo 10, que requiere todas las variantes de una enumeración. Un `receive` puede entregar un valor o un `none`, y el `select` necesita manejar ambos. Un canal cerrado nunca se olvida en un bucle que gira para siempre."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Pedindo para parar"
+msgstr "Pidiendo parar"
+
+#: src/ch25-sensor-pipeline.md
+msgid "Depois do laço há uma linha nova, `workers.stop()`. Sem ela, o `join` esperaria para sempre por sensores que nunca terminam."
+msgstr "Después del bucle hay una nueva línea, `workers.stop()`. Sin él, `join` esperaría eternamente por sensores que nunca terminan."
+
+#: src/ch25-sensor-pipeline.md
+msgid "`stop` não interrompe ninguém à força. Ele avisa todas as tarefas do grupo de que é hora de terminar, e cada uma termina por conta própria, num ponto em que os dados dela estão em ordem. O aviso chega de três formas:"
+msgstr "`stop` no interrumpe a nadie por la fuerza. Notifica a todas las tareas del grupo que es hora de finalizar, y cada una termina por sí sola, en un punto donde sus datos están en orden. La advertencia llega de tres maneras:"
+
+#: src/ch25-sensor-pipeline.md
+msgid "`task.stopping()` passa a devolver `true`, e é o que encerra o `while` do sensor;"
+msgstr "`task.stopping()` devuelve `true`, y esto es lo que cierra el `while` del sensor;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "uma tarefa que está dormindo em `task.sleep` acorda na hora;"
+msgstr "una tarea que está durmiendo en `task.sleep` se despierta a tiempo;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "uma tarefa que está esperando num `send` ou num `receive` para de esperar, e recebe `false` ou `none`."
+msgstr "una tarea que está esperando en un `send` o un `receive` deja de esperar y recibe `false` o `none`."
+
+#: src/ch25-sensor-pipeline.md
+msgid "O sinal não é passado de função em função. Ele pertence ao grupo, e toda tarefa do grupo o enxerga."
+msgstr "La señal no pasa de una función a otra. Él pertenece al grupo y todas las tareas del grupo lo ven."
+
+#: src/ch25-sensor-pipeline.md
+msgid "O programa roda por pouco menos de um segundo. O sensor da sala mede a cada 200 milissegundos e o da rua a cada 300. As variáveis `count` e `high` são comuns, sem proteção nenhuma, porque só a `main` mexe nelas."
+msgstr "El programa se ejecuta durante poco menos de un segundo. El sensor de la habitación mide cada 200 milisegundos y el de la calle cada 300. Las variables `count` y `high` son ​​comunes, sin ninguna protección, porque solo `main` las cambia."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Troque a capacidade do canal de 4 para 1. O resultado muda?"
+msgstr "Cambie la capacidad del canal de 4 a 1. ¿Cambia el resultado?"
+
+#: src/ch25-sensor-pipeline.md
+msgid "Apague a linha `workers.stop()`. O programa compila? O que acontece ao rodar? Nem todo defeito entre tarefas é visto pelo compilador, e o Capítulo 26 diz quais são."
+msgstr "Elimine la línea `workers.stop()`. ¿Se compila el programa? ¿Qué pasa al correr? El compilador no ve todos los defectos entre tareas y el Capítulo 26 explica cuáles son."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Acrescente um quarto caso ao `select`, com um segundo temporizador de 500 milissegundos que escreve \"meio caminho\" uma vez."
+msgstr "Agregue un cuarto caso a `select`, con un segundo temporizador de 500 milisegundos que escribe \"a mitad de camino\" una vez."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Faça a `main` parar quando chegar a primeira leitura acima de 30, em vez de esperar o prazo."
+msgstr "Haga que `main` se detenga cuando llegue la primera lectura superior a 30, en lugar de esperar la fecha límite."
+
+#: src/ch25-sensor-pipeline.md
+msgid "Faça a contagem numa terceira tarefa, criada com `spawn`, que recebe do canal. Do que a closure precisa, e o que sobra para a `main`?"
+msgstr "Cuenta con una tercera tarea, creada con `spawn`, que recibes del canal. ¿Qué necesita closure y qué le queda a `main`?"
+
+#: src/ch25-sensor-pipeline.md
+msgid "criou tarefas com um grupo, e viu o compilador exigir o `join`;"
+msgstr "creó tareas con un grupo y vio que el compilador requería `join`;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "viu a regra das referências recusar duas tarefas escrevendo na mesma variável;"
+msgstr "vi que la regla de referencia rechazaba dos tareas que escribían en la misma variable;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "entregou um valor a uma tarefa, que passou a ser dona dele;"
+msgstr "dio un valor a una tarea, que se convirtió en su dueño;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "ligou tarefas por um canal, que se encerra sozinho quando a última ponta de envio acaba;"
+msgstr "tareas vinculadas a través de un canal, que se cierra cuando finaliza el último envío;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "esperou por várias coisas ao mesmo tempo com `select`;"
+msgstr "esperó varias cosas a la vez con `select`;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "pediu às tarefas que parassem, com `stop`."
+msgstr "pidió que las tareas se detuvieran, con `stop`."
+
+#: src/ch25-sensor-pipeline.md
+msgid "O Capítulo 26 explica o modelo por inteiro: o que pode atravessar de uma tarefa para outra, quanta pilha cada tarefa recebe e como o compilador calcula isso, os atômicos e as travas, e como as mesmas regras chegam às interrupções de um microcontrolador."
+msgstr "El capítulo 26 explica el modelo en su totalidad: qué puede atravesar de una tarea a otra, cuánta pila recibe cada tarea y cómo el compilador calcula esto, atómicas y pestillos, y cómo llegan las mismas reglas a las interrupciones en un microcontrolador."
