@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2184,11 +2184,11 @@ msgstr "Notez que le programme ne s'est pas exécuté. À Grizzly, un programme 
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Remettez le point-virgule, enregistrez et exécutez une fois de plus pour confirmer que le message d'accueil est de retour."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md
 msgid "O que você fez"
 msgstr "Qu'est-ce que tu as fait"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md
 msgid "Neste capítulo você:"
 msgstr "Dans ce chapitre, vous :"
 
@@ -2792,7 +2792,7 @@ msgstr "Le `for` répète le bloc une fois pour chaque numéro d'une piste, et `
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Remplacez `LAST` par 30 et recherchez 27 dans le tableau."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md
 msgid "Para experimentar"
 msgstr "Pour essayer"
 
@@ -3760,11 +3760,11 @@ msgstr "`io.read_line`"
 msgid "Escreve uma pergunta antes"
 msgstr "Écrivez d'abord une question"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md
 msgid "Sim"
 msgstr "Oui"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
+#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md
 msgid "Não"
 msgstr "Non"
 
@@ -6658,7 +6658,7 @@ msgstr "La bibliothèque standard"
 msgid "A biblioteca padrão é um pacote como os outros, com o nome `std`, que acompanha a linguagem e não precisa ser declarado. Você já usou três módulos dela:"
 msgstr "La bibliothèque standard est un package comme les autres, nommé `std`, qui vient avec le langage et n'a pas besoin d'être déclaré. Vous avez déjà utilisé trois de ses modules :"
 
-#: src/ch14-modulos.md src/ch16-colecoes.md
+#: src/ch14-modulos.md src/ch16-colecoes.md src/ch31-heartbeat.md
 msgid "Módulo"
 msgstr "Module"
 
@@ -6770,7 +6770,7 @@ msgstr "`grizzly.lock`"
 msgid "As versões exatas das dependências, explicadas a seguir"
 msgstr "Les versions exactes des dépendances, expliquées ci-dessous"
 
-#: src/ch14-modulos.md src/ch27-counter-server.md
+#: src/ch14-modulos.md src/ch27-counter-server.md src/ch31-heartbeat.md
 msgid "`main.grz`"
 msgstr "`main.grz`"
 
@@ -11004,7 +11004,7 @@ msgstr "La conséquence pratique est agréable : les fonctions ne prennent pas p
 msgid "Handles"
 msgstr "Handles"
 
-#: src/ch24-pools.md src/ch28-desenho.md src/ch29-uart-driver.md
+#: src/ch24-pools.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch31-heartbeat.md
 msgid "Parte"
 msgstr "Partie"
 
@@ -12404,7 +12404,7 @@ msgstr "Cette pratique rassemble ce que vous avez vu depuis le chapitre 13 : mo
 msgid "Não há recurso novo da linguagem neste capítulo. O assunto é como as peças se encaixam, e a pergunta que organiza um programa com tarefas: **quem é o dono de cada dado?**"
 msgstr "Il n'y a pas de nouvelles fonctionnalités linguistiques dans ce chapitre. Le sujet est de savoir comment les éléments s'assemblent et la question qui organise un programme avec des tâches : **à qui appartient chaque élément de données ?**"
 
-#: src/ch27-counter-server.md
+#: src/ch27-counter-server.md src/ch31-heartbeat.md
 msgid "O plano"
 msgstr "Le plan"
 
@@ -13052,7 +13052,7 @@ msgstr "À Grizzly, la mémoire d'un programme peut être lue dans les instructi
 msgid "A necessidade"
 msgstr "Le besoin"
 
-#: src/ch28-desenho.md
+#: src/ch28-desenho.md src/ch31-heartbeat.md
 msgid "A escolha"
 msgstr "Le choix"
 
@@ -13607,10 +13607,6 @@ msgstr "j'ai vu le compilateur rejeter les champs qui se chevauchent et écrire 
 #: src/ch29-uart-driver.md
 msgid "escreveu um driver de porta serial sem nenhum `unsafe` fora das três linhas que afirmam endereços."
 msgstr "a écrit un pilote de port série sans `unsafe` en dehors des trois lignes indiquant les adresses."
-
-#: src/ch29-uart-driver.md
-msgid "A biblioteca padrão é a mesma em todo alvo, como o Capítulo 14 adiantou. Num alvo sem sistema operacional, os módulos que dependem de um, como `std.io` e `std.fs`, não estão disponíveis, e importá-los é um erro de compilação. Não há tela onde escrever. É essa falta que você vai resolver."
-msgstr "La bibliothèque standard est la même sur chaque cible, comme l'explique le chapitre 14. Sur une cible sans système d'exploitation, les modules qui en dépendent, tels que `std.io` et `std.fs`, ne sont pas disponibles et leur importation est une erreur de compilation. Il n'y a pas d'écran sur lequel écrire. C'est ce manque que vous allez résoudre."
 
 #: src/ch29-uart-driver.md
 msgid "Em Grizzly, um periférico é uma struct comum, cujos campos são registradores. Os tipos vêm do módulo `std.hardware`, da biblioteca padrão. Crie `uart.grz`:"
@@ -14405,10 +14401,6 @@ msgid "Como Grizzly gera C, um pacote de alvo pode existir para qualquer chip qu
 msgstr "Puisque Grizzly génère du C, un package cible peut exister pour n'importe quelle puce dotée d'un compilateur C."
 
 #: src/ch30-baixo-nivel.md
-msgid "Um programa comum de computador não pode importar `std.hardware`. O sistema operacional não permite que ele alcance endereços do hardware, e a tentativa terminaria com o programa encerrado. O módulo só existe em alvos sem sistema operacional e em alvos para escrever drivers e núcleos, e importá-lo fora deles é um erro de compilação."
-msgstr "Un programme informatique ordinaire ne peut pas importer `std.hardware`. Le système d'exploitation ne lui permet pas d'atteindre les adresses matérielles et la tentative se terminerait par la fermeture du programme. Le module n'existe que sur des cibles non-OS et des cibles pour l'écriture de pilotes et de cœurs, et son importation en dehors d'eux est une erreur de compilation."
-
-#: src/ch30-baixo-nivel.md
 msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(5, 1)` é um `bool` no bit 5, e `@bits(4, 3) u8 mode` são três bits a partir do bit 4. Os bits não citados ficam em zero."
 msgstr "`@as(u32)` indique que la structure entière est enregistrée en tant que `u32`. `@bits(start, width)` place un champ dans une plage de bits, avec le même ordre d'arguments que la méthode `field` du chapitre 4 : `@bits(5, 1)` est un `bool` dans le bit 5, et `@bits(4, 3) u8 mode` est à trois bits du bit 4. Les bits non cités sont mis à zéro."
 
@@ -14471,3 +14463,275 @@ msgstr "`@as` et `@bits` décrivent des champs de bits à position fixe. `@packe
 #: src/ch30-baixo-nivel.md
 msgid "Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa."
 msgstr "Une attente matérielle a une limite, avec `hardware.wait_until`, et le chien de garde est la dernière défense."
+
+#: src/SUMMARY.md src/ch31-heartbeat.md
+msgid "Um programa, dois alvos"
+msgstr "Un programme, deux cibles"
+
+#: src/ch29-uart-driver.md
+msgid "A biblioteca padrão é a mesma em todo alvo, como o Capítulo 14 adiantou. Num alvo sem sistema operacional, os módulos que dependem de um, como `std.io` e `std.fs`, não estão disponíveis, e usá-los é um erro de compilação. Não há tela onde escrever. É essa falta que você vai resolver."
+msgstr "La bibliothèque standard est la même sur chaque cible, comme l'explique le chapitre 14. Sur une cible sans système d'exploitation, les modules qui en dépendent, tels que `std.io` et `std.fs`, ne sont pas disponibles et leur utilisation constitue une erreur de compilation. Il n'y a pas d'écran sur lequel écrire. C'est ce manque que vous allez résoudre."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um programa comum de computador não pode usar `std.hardware`. O sistema operacional não permite que ele alcance endereços do hardware, e a tentativa terminaria com o programa encerrado. O módulo só existe em alvos sem sistema operacional e em alvos para escrever drivers e núcleos, e usá-lo fora deles é um erro de compilação."
+msgstr "Un programme informatique ordinaire ne peut pas utiliser `std.hardware`. Le système d'exploitation ne lui permet pas d'atteindre les adresses matérielles et la tentative se terminerait par la fermeture du programme. Le module n'existe que sur des cibles non-OS et des cibles pour l'écriture de pilotes et de cœurs, et son utilisation en dehors d'eux est une erreur de compilation."
+
+#: src/ch31-heartbeat.md
+msgid "O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. Uma biblioteca útil serve aos dois."
+msgstr "Le pilote du chapitre 29 ne fonctionne que sur le microcontrôleur et les programmes précédents ne fonctionnent que sur l'ordinateur. En pratique, les deux mondes se mélangent. La logique d'un appareil est testée sur l'ordinateur, où tout est plus rapide, puis s'exécute sur la puce. Une bibliothèque utile sert les deux."
+
+#: src/ch31-heartbeat.md
+msgid "Nesta prática você vai escrever o `heartbeat`, um programa que a cada segundo escreve há quanto tempo está ligado. No computador ele escreve na tela. No STM32 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
+msgstr "Dans cet exercice pratique, vous écrirez `heartbeat`, un programme qui écrit chaque seconde depuis combien de temps il est actif. Sur l'ordinateur, il écrit sur l'écran. Dans le STM32 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
+
+#: src/ch31-heartbeat.md
+msgid "Em C isso se faz com o pré-processador, e os blocos `#ifdef` espalhados pelo código têm a fama que merecem. Grizzly não tem pré-processador. A ferramenta é o `if` que você conhece desde o Capítulo 4."
+msgstr "En C, cela se fait avec le préprocesseur, et les blocs `#ifdef` répartis dans le code ont la renommée qu'ils méritent. Grizzly n'a pas de préprocesseur. L'outil est le `if` que vous connaissez du chapitre 4."
+
+#: src/ch31-heartbeat.md
+msgid "Separe o programa em três partes, com a pergunta do Capítulo 28: o que é decisão, e o que é efeito?"
+msgstr "Séparez le programme en trois parties, avec la question du chapitre 28 : qu'est-ce qu'une décision et qu'est-ce qu'un effet ?"
+
+#: src/ch31-heartbeat.md
+msgid "Depende do alvo"
+msgstr "Cela dépend de la cible"
+
+#: src/ch31-heartbeat.md
+msgid "Montar o texto \"ligado há 2 min 5 s\""
+msgstr "Assemblez le texte \"connecté il y a 2 min 5 s\""
+
+#: src/ch31-heartbeat.md
+msgid "`uptime.grz`"
+msgstr "`uptime.grz`"
+
+#: src/ch31-heartbeat.md
+msgid "Escrever uma linha em algum lugar"
+msgstr "Écrivez une ligne quelque part"
+
+#: src/ch31-heartbeat.md
+msgid "`output.grz`, `screen.grz`, `uart.grz`"
+msgstr "`output.grz`, `screen.grz`, `uart.grz`"
+
+#: src/ch31-heartbeat.md
+msgid "Ligar as duas"
+msgstr "Connectez les deux"
+
+#: src/ch31-heartbeat.md
+msgid "Só na partida"
+msgstr "Uniquement au départ"
+
+#: src/ch31-heartbeat.md
+msgid "Crie o pacote e diga para quais alvos ele é feito:"
+msgstr "Créez le package et indiquez pour quelles cibles il est conçu :"
+
+#: src/ch31-heartbeat.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"heartbeat\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"stm32f100rb\"]\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"heartbeat\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"stm32f100rb\"]\n"
+"```"
+
+#: src/ch31-heartbeat.md
+msgid "`host` é o computador em que você está. O primeiro alvo da lista é o padrão de `grizzly run` e `grizzly build`, e os outros são escolhidos com `--target`."
+msgstr "`host` est l'ordinateur sur lequel vous vous trouvez. La première cible de la liste est le modèle de `grizzly run` et `grizzly build`, et les autres sont choisies avec `--target`."
+
+#: src/ch31-heartbeat.md
+msgid "A parte que não depende de nada"
+msgstr "La partie qui ne dépend de rien"
+
+#: src/ch31-heartbeat.md
+msgid "\"ligado há {rest} s\""
+msgstr "\"ligado há {rest} s\""
+
+#: src/ch31-heartbeat.md
+msgid "\"ligado há {minutes} min {rest} s\""
+msgstr "\"ligado há {minutes} min {rest} s\""
+
+#: src/ch31-heartbeat.md
+msgid "\"ligado há 59 s\""
+msgstr "\"ligado há 59 s\""
+
+#: src/ch31-heartbeat.md
+msgid "\"ligado há 2 min 5 s\""
+msgstr "\"ligado há 2 min 5 s\""
+
+#: src/ch31-heartbeat.md
+msgid "O módulo recebe um número e monta um texto. Não sabe onde o texto vai parar, e por isso serve a qualquer alvo e é testado sem preparação nenhuma. O terceiro teste confere o pior caso: com o maior número de segundos possível, a linha ainda cabe em 32 bytes."
+msgstr "Le module reçoit un numéro et assemble un texte. On ne sait pas où finira le texte, c'est pour cela qu'il sert à n'importe quelle cible et qu'il est testé sans aucune préparation. Le troisième test vérifie le pire des cas : avec autant de secondes que possible, la ligne tient toujours dans 32 octets."
+
+#: src/ch31-heartbeat.md
+msgid "Os testes rodam no computador, em menos de um segundo. O código que eles conferem é o mesmo que vai para o chip."
+msgstr "Les tests s'exécutent sur l'ordinateur en moins d'une seconde. Le code qu'ils vérifient est le même que celui qui entre dans la puce."
+
+#: src/ch31-heartbeat.md
+msgid "Dois lugares para escrever"
+msgstr "Deux endroits pour écrire"
+
+#: src/ch31-heartbeat.md
+msgid "Uma interface diz o que o programa precisa de um lugar de saída. Ela fica em `output.grz`:"
+msgstr "Une interface indique ce dont le programme a besoin à partir d'un lieu de sortie. C'est à `output.grz` :"
+
+#: src/ch31-heartbeat.md
+msgid "No computador, o lugar é a tela. Em `screen.grz`:"
+msgstr "Sur l’ordinateur, la place est l’écran. Dans `screen.grz` :"
+
+#: src/ch31-heartbeat.md
+msgid "\"{text}\""
+msgstr "\"{text}\""
+
+#: src/ch31-heartbeat.md
+msgid "No microcontrolador, é a porta serial. Copie `uart.grz` e `board.grz` do Capítulo 29, e faça a `Usart` declarar a interface, com mais um método:"
+msgstr "Dans le microcontrôleur, c'est le port série. Copiez `uart.grz` et `board.grz` du chapitre 29 et faites en sorte que `Usart` déclare l'interface, avec une autre méthode :"
+
+#: src/ch31-heartbeat.md
+msgid "\"\\r\\n\""
+msgstr "\"\\r\\n\""
+
+#: src/ch31-heartbeat.md
+msgid "Cada alvo tem o seu módulo. `screen.grz` usa `std.io`, que não existe no microcontrolador. `uart.grz` usa `std.hardware`, que não existe num programa comum de computador. Nenhum dos dois contém um `if`."
+msgstr "Chaque cible possède son propre module. `screen.grz` utilise `std.io`, qui n'existe pas dans le microcontrôleur. `uart.grz` utilise `std.hardware`, qui n'existe pas dans un programme informatique courant. Aucun des deux ne contient de `if`."
+
+#: src/ch31-heartbeat.md
+msgid "O módulo `std.target` descreve o alvo para o qual o programa está sendo compilado, com constantes. A `main` escolhe com um `if` comum:"
+msgstr "Le module `std.target` décrit la cible pour laquelle le programme est compilé, avec des constantes. Un `main` choisit avec un `if` commun :"
+
+#: src/ch31-heartbeat.md
+msgid "\"?\""
+msgstr "\"?\""
+
+#: src/ch31-heartbeat.md
+msgid "`beat` é um molde, do Capítulo 18, e serve a qualquer `Output`. No computador ela recebe uma `Screen` e dá cinco batidas. No chip, recebe a porta serial e não para."
+msgstr "`beat` est un modèle, du chapitre 18, et sert n'importe quel `Output`. Sur l'ordinateur, elle reçoit un `Screen` et lui donne cinq hits. Sur la puce, il reçoit le port série et ne s'arrête pas."
+
+#: src/ch31-heartbeat.md
+msgid "O que acontece com o lado que não vale"
+msgstr "Qu'arrive-t-il au côté qui ne compte pas ?"
+
+#: src/ch31-heartbeat.md
+msgid "`target.os` é uma constante, e a condição do `if` é conhecida na compilação. Quando é assim, o compilador fica com o lado verdadeiro e **deixa o outro de fora**. O lado descartado não gera código, e os módulos que só ele usava não entram no programa."
+msgstr "`target.os` est une constante et la condition de `if` est connue lors de la compilation. Lorsque c'est le cas, le compilateur conserve le vrai côté et laisse de côté l'autre**. Le côté abandonné ne génère pas de code et les modules qu'il est le seul à utiliser n'entrent pas dans le programme."
+
+#: src/ch31-heartbeat.md
+msgid "É por isso que a `main` pode citar `Screen` e `hardware.at` no mesmo arquivo. No programa para o chip, o ramo da tela não existe, e o módulo `screen`, com o seu `std.io`, fica de fora. No programa para o computador acontece o contrário."
+msgstr "C'est pourquoi `main` peut citer `Screen` et `hardware.at` dans le même fichier. Dans le programme de la puce, la branche écran n'existe pas et le module `screen`, avec son `std.io`, est laissé de côté. Dans le programme informatique, c’est le contraire qui se produit."
+
+#: src/ch31-heartbeat.md
+msgid "Não há sintaxe nova. É o mesmo `if`, com as mesmas chaves, lido pelo mesmo editor e formatado do mesmo jeito. A regra vale para qualquer condição constante, e não só para as de `std.target`."
+msgstr "Il n'y a pas de nouvelle syntaxe. C'est le même `if`, avec les mêmes clés, lu par le même éditeur et formaté de la même manière. La règle s'applique à toute condition constante, et pas seulement à celles de `std.target`."
+
+#: src/ch31-heartbeat.md
+msgid "O lado descartado continua sendo lido. Ele precisa ser código bem formado, com chaves fechadas e nomes que existem em algum alvo. Só a conferência completa fica para a compilação em que ele vale."
+msgstr "La face rejetée continue à être lue. Il doit s'agir d'un code bien formé, avec des accolades fermées et des noms qui existent dans une cible. Seule la conférence complète reste pour la compilation dans laquelle elle est valable."
+
+#: src/ch31-heartbeat.md
+msgid "Conferir todos os alvos de uma vez"
+msgstr "Vérifiez toutes les cibles en même temps"
+
+#: src/ch31-heartbeat.md
+msgid "Isso deixa uma armadilha: um erro no ramo do chip só apareceria quando alguém compilasse para o chip. Por isso existe:"
+msgstr "Cela laisse un piège : un bug dans la branche chip n'apparaîtrait que lorsque quelqu'un compilerait pour la puce. C'est pourquoi il y a :"
+
+#: src/ch31-heartbeat.md
+msgid "O comando confere o programa uma vez para cada alvo da lista do `grizzly.toml`. Rode-o antes de guardar o código, e na integração contínua."
+msgstr "La commande vérifie le programme une fois pour chaque cible de la liste `grizzly.toml`. Exécutez-le avant de sauvegarder le code, et en intégration continue."
+
+#: src/ch31-heartbeat.md
+msgid "O que não pode ficar no código comum"
+msgstr "Ce qui ne peut pas être inclus dans le code commun"
+
+#: src/ch31-heartbeat.md
+msgid "Tente escrever na tela de dentro de `beat`, que roda nos dois alvos:"
+msgstr "Essayez d'écrire sur l'écran à l'intérieur de `beat`, qui s'exécute sur les deux cibles :"
+
+#: src/ch31-heartbeat.md
+msgid "\"batida {seconds}\""
+msgstr "\"batida {seconds}\""
+
+#: src/ch31-heartbeat.md
+msgid ""
+"```console\n"
+"$ grizzly check --all-targets\n"
+"host ... ok\n"
+"stm32f100rb ...\n"
+"error[E0305]: `std.io` does not exist for the target `stm32f100rb`\n"
+" --> main.grz:20:9\n"
+"   |\n"
+"20 |         io.println(\"batida {seconds}\");\n"
+"   |         ^^ used here, in code that is kept for this target\n"
+"  note: this target has no operating system\n"
+"  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly check --all-targets\n"
+"host ... ok\n"
+"stm32f100rb ...\n"
+"error[E0305]: `std.io` does not exist for the target `stm32f100rb`\n"
+" --> main.grz:20:9\n"
+"   |\n"
+"20 |         io.println(\"batida {seconds}\");\n"
+"   |         ^^ used here, in code that is kept for this target\n"
+"  note: this target has no operating system\n"
+"  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`\n"
+"```"
+
+#: src/ch31-heartbeat.md
+msgid "O programa para o computador está certo. O do chip não, e a mensagem diz para qual alvo o erro vale. Importar `std.io` não é o problema: um `import` cujos usos ficaram todos de fora é descartado junto. O problema é usar o módulo em código que aquele alvo mantém."
+msgstr "Le programme informatique est correct. Celui sur la puce ne le fait pas, et le message indique à quelle cible l'erreur s'applique. L'importation de `std.io` n'est pas le problème : un `import` dont les utilisations ont toutes été laissées de côté est rejeté ensemble. Le problème est d'utiliser le module dans le code que cette cible maintient."
+
+#: src/ch31-heartbeat.md
+msgid "Escreva em `main.grz` uma constante `u32 BEATS` que vale 5 no computador e `u32.max` no chip, e use-a para ter uma chamada só a `beat`."
+msgstr "Écrivez dans `main.grz` une constante `u32 BEATS` qui vaut 5 sur l'ordinateur et `u32.max` sur la puce, et utilisez-la pour appeler uniquement `beat`."
+
+#: src/ch31-heartbeat.md
+msgid "Acrescente um terceiro `Output`, que guarda as linhas numa `List<Text<32>, 8>`, e use-o num teste de `beat`. Do que o teste precisa para não demorar cinco segundos?"
+msgstr "Ajoutez un troisième `Output`, qui stocke les lignes dans un `List<Text<32>, 8>`, et utilisez-le dans un test `beat`. De quoi le test a-t-il besoin pour ne pas prendre cinq secondes ?"
+
+#: src/ch31-heartbeat.md
+msgid "Mova o `if` para dentro de um módulo `console.grz`, com uma função `open` para cada alvo. O que melhora na `main`, e o que piora?"
+msgstr "Déplacez `if` dans un module `console.grz`, avec une fonction `open` pour chaque cible. Qu'est-ce qui s'améliore dans `main` et qu'est-ce qui aggrave la situation ?"
+
+#: src/ch31-heartbeat.md
+msgid "Ponha um erro de tipo dentro do ramo do chip e rode só `grizzly build`. O que acontece? E com `grizzly check --all-targets`?"
+msgstr "Mettez une erreur de type dans la branche de la puce et exécutez simplement `grizzly build`. Ce qui se produit? Et avec `grizzly check --all-targets` ?"
+
+#: src/ch31-heartbeat.md
+msgid "declarou dois alvos para um pacote, e rodou o mesmo programa nos dois;"
+msgstr "déclaré deux cibles pour un paquet et exécuté le même programme sur les deux ;"
+
+#: src/ch31-heartbeat.md
+msgid "separou o código que não depende do alvo, e o testou no computador;"
+msgstr "séparé le code qui ne dépend pas de la cible, et l'a testé sur l'ordinateur ;"
+
+#: src/ch31-heartbeat.md
+msgid "escreveu uma interface com uma implementação por alvo, cada uma no seu módulo;"
+msgstr "écrit une interface avec une implémentation par cible, chacune dans son propre module ;"
+
+#: src/ch31-heartbeat.md
+msgid "escolheu entre elas com um `if` sobre uma constante de `std.target`;"
+msgstr "choisissez entre eux avec un `if` sur une constante de `std.target` ;"
+
+#: src/ch31-heartbeat.md
+msgid "viu que o lado descartado de um `if` constante não entra no programa;"
+msgstr "j'ai vu que le côté écarté d'une constante `if` n'entre pas dans le programme ;"
+
+#: src/ch31-heartbeat.md
+msgid "conferiu todos os alvos de uma vez com `grizzly check --all-targets`."
+msgstr "vérifié toutes les cibles en même temps avec `grizzly check --all-targets`."
+
+#: src/ch31-heartbeat.md
+msgid "O Capítulo 32 explica o que mais o compilador sabe fazer antes de o programa rodar: as constantes de `std.target`, as opções do seu próprio pacote, e as contas e conferências feitas na compilação."
+msgstr "Le chapitre 32 explique ce que le compilateur sait faire d'autre avant l'exécution du programme : les constantes de `std.target`, les options de son propre package, ainsi que les calculs et vérifications effectués lors de la compilation."

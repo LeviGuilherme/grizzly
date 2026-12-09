@@ -29,7 +29,7 @@ Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o ch
 
 O nome em `target` indica um **pacote de alvo**, que o comando `grizzly` baixa como qualquer dependência. É ele que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o STM32. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador.
 
-A biblioteca padrão é a mesma em todo alvo, como o Capítulo 14 adiantou. Num alvo sem sistema operacional, os módulos que dependem de um, como `std.io` e `std.fs`, não estão disponíveis, e importá-los é um erro de compilação. Não há tela onde escrever. É essa falta que você vai resolver.
+A biblioteca padrão é a mesma em todo alvo, como o Capítulo 14 adiantou. Num alvo sem sistema operacional, os módulos que dependem de um, como `std.io` e `std.fs`, não estão disponíveis, e usá-los é um erro de compilação. Não há tela onde escrever. É essa falta que você vai resolver.
 
 ## O que é um registrador
 

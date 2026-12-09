@@ -20,7 +20,7 @@ Duas coisas ficam de fora da biblioteca padrão, de propósito. As portas de ent
 
 Como Grizzly gera C, um pacote de alvo pode existir para qualquer chip que tenha um compilador C.
 
-Um programa comum de computador não pode importar `std.hardware`. O sistema operacional não permite que ele alcance endereços do hardware, e a tentativa terminaria com o programa encerrado. O módulo só existe em alvos sem sistema operacional e em alvos para escrever drivers e núcleos, e importá-lo fora deles é um erro de compilação.
+Um programa comum de computador não pode usar `std.hardware`. O sistema operacional não permite que ele alcance endereços do hardware, e a tentativa terminaria com o programa encerrado. O módulo só existe em alvos sem sistema operacional e em alvos para escrever drivers e núcleos, e usá-lo fora deles é um erro de compilação.
 
 ## `unsafe`
 
