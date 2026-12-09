@@ -5411,10 +5411,6 @@ msgid "Três regras o separam do `switch` do C:"
 msgstr "Tres reglas lo separan de C's `switch`:"
 
 #: src/ch10-enums.md
-msgid "**Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e não existe `break` para sair dele."
-msgstr "**Cada caso es un bloque.** Las claves son obligatorias, como en `if`. Al final del bloque, el programa continúa después de `switch`. Un caso nunca cae en el siguiente y no hay `break` salida."
-
-#: src/ch10-enums.md
 msgid "**Todos os valores precisam ser tratados.** Se faltar uma variante, o programa não compila, como você viu no Capítulo 9 com o erro `E0601`."
 msgstr "**Todos los valores deben ser tratados.** Si falta una variante, el programa no se compila, como vio en el Capítulo 9 con el error `E0601`."
 
@@ -5641,3 +5637,7 @@ msgstr "El valor de un opcional se alcanza con `is some`, con `else` o con `swit
 #: src/ch10-enums.md
 msgid "Um opcional diz que algo pode faltar, mas não diz por quê. Quando `parse_percent` devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No Capítulo 11 você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa."
 msgstr "Una opción opcional dice que podría faltar algo, pero no dice por qué. Cuando `parse_percent` devuelve `none`, el programa no sabe si el texto estaba vacío, tenía una letra o excedió 100. En el Capítulo 11 escribirás un lector de configuración, `config-reader`, donde importa el motivo del fallo."
+
+#: src/ch10-enums.md
+msgid "**Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e por isso não se escreve `break` no fim dele."
+msgstr "**Cada caso es un bloque.** Las claves son obligatorias, como en `if`. Al final del bloque, el programa continúa después de `switch`. Un caso nunca cae en el siguiente y es por eso que `break` no está escrito al final."

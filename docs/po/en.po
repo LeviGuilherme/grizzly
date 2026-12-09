@@ -5411,10 +5411,6 @@ msgid "Três regras o separam do `switch` do C:"
 msgstr "Three rules separate it from C's `switch`:"
 
 #: src/ch10-enums.md
-msgid "**Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e não existe `break` para sair dele."
-msgstr "**Each case is a block.** Keys are mandatory, as in `if`. At the end of the block, the program continues after `switch`. One case never falls into the next, and there is no `break` way out of it."
-
-#: src/ch10-enums.md
 msgid "**Todos os valores precisam ser tratados.** Se faltar uma variante, o programa não compila, como você viu no Capítulo 9 com o erro `E0601`."
 msgstr "**All values ​​need to be treated.** If a variant is missing, the program does not compile, as you saw in Chapter 9 with the `E0601` error."
 
@@ -5641,3 +5637,7 @@ msgstr "The value of an optional is reached with `is some`, with `else` or with 
 #: src/ch10-enums.md
 msgid "Um opcional diz que algo pode faltar, mas não diz por quê. Quando `parse_percent` devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No Capítulo 11 você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa."
 msgstr "An optional says something might be missing, but doesn't say why. When `parse_percent` returns `none`, the program doesn't know if the text was empty, had one letter or exceeded 100. In Chapter 11 you will write a configuration reader, `config-reader`, where the reason for the failure matters."
+
+#: src/ch10-enums.md
+msgid "**Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e por isso não se escreve `break` no fim dele."
+msgstr "**Each case is a block.** Keys are mandatory, as in `if`. At the end of the block, the program continues after `switch`. One case never falls into the next, and that's why `break` is not written at the end of it."

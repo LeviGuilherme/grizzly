@@ -5411,10 +5411,6 @@ msgid "Três regras o separam do `switch` do C:"
 msgstr "Trois règles le séparent du `switch` de C :"
 
 #: src/ch10-enums.md
-msgid "**Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e não existe `break` para sair dele."
-msgstr ""
-
-#: src/ch10-enums.md
 msgid "**Todos os valores precisam ser tratados.** Se faltar uma variante, o programa não compila, como você viu no Capítulo 9 com o erro `E0601`."
 msgstr "**Toutes les valeurs doivent être traitées.** S'il manque une variante, le programme ne compile pas, comme vous l'avez vu au chapitre 9 avec l'erreur `E0601`."
 
@@ -5641,3 +5637,7 @@ msgstr "La valeur d'un optionnel est atteinte avec `is some`, avec `else` ou ave
 #: src/ch10-enums.md
 msgid "Um opcional diz que algo pode faltar, mas não diz por quê. Quando `parse_percent` devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No Capítulo 11 você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa."
 msgstr "Un facultatif indique que quelque chose manque peut-être, mais ne précise pas pourquoi. Lorsque `parse_percent` renvoie `none`, le programme ne sait pas si le texte était vide, contenait une lettre ou dépassait 100. Au chapitre 11, vous écrirez un lecteur de configuration, `config-reader`, où la raison de l'échec est importante."
+
+#: src/ch10-enums.md
+msgid "**Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e por isso não se escreve `break` no fim dele."
+msgstr "**Chaque cas est un bloc.** ​​Les clés sont obligatoires, comme dans `if`. A la fin du bloc, le programme continue après `switch`. Un cas ne tombe jamais dans le suivant, et c'est pourquoi `break` n'est pas écrit à la fin."
