@@ -388,7 +388,7 @@ msgstr "1. Pool estático sin liberación"
 msgid "Objetos que vivem o programa todo (tarefas, timers)"
 msgstr "Objetos que viven todo el programa (tareas, temporizadores)"
 
-#: src/pools.md
+#: src/ch18-generics.md src/pools.md
 msgid "Nenhum"
 msgstr "Ninguno"
 
@@ -1240,7 +1240,7 @@ msgstr "Contra C"
 msgid "Critério"
 msgstr "Criterio"
 
-#: src/ch12-erros.md src/ch16-colecoes.md src/comparacao.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/comparacao.md
 msgid "Situação"
 msgstr "Situación"
 
@@ -1396,7 +1396,7 @@ msgstr "Cualquier plataforma con un compilador de C"
 msgid "Melhor, como meta"
 msgstr "Mejor, como objetivo."
 
-#: src/comparacao.md
+#: src/ch18-generics.md src/comparacao.md
 msgid "Generics"
 msgstr "Genéricos"
 
@@ -1500,7 +1500,7 @@ msgstr "// ---- interrumpir la recepción ----\n"
 msgid "// ---- separação de argumentos ----\n"
 msgstr "// ---- separación de argumentos ----\n"
 
-#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/exemplo.md
+#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/exemplo.md
 msgid "' '"
 msgstr "' '"
 
@@ -1872,7 +1872,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -2548,7 +2548,7 @@ msgstr "**El orden.** Dentro del archivo, las declaraciones pueden venir en cual
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Cualquiera que venga de C esperaría un error aquí, porque `greet` se usa antes de ser declarado. En Grizzly el compilador lee el archivo completo antes de verificar cualquier función y, por lo tanto, no hay prototipos ni declaraciones tempranas. El archivo se organiza en un orden que facilite su lectura, normalmente con `main` al principio."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md
 msgid "Resumo"
 msgstr "Resumen"
 
@@ -2620,7 +2620,7 @@ msgstr "A un paso de la regla"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Crea el archivo `hailstone.grz` en tu carpeta de prácticas y comienza con un solo paso de regla:"
 
-#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md
+#: src/ch03-hailstone.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch10-enums.md src/ch17-generic-queue.md src/ch18-generics.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -3764,11 +3764,11 @@ msgstr "`io.read_line`"
 msgid "Escreve uma pergunta antes"
 msgstr "Escribe una pregunta primero"
 
-#: src/ch05-word-count.md
+#: src/ch05-word-count.md src/ch18-generics.md
 msgid "Sim"
 msgstr "Sí"
 
-#: src/ch05-word-count.md
+#: src/ch05-word-count.md src/ch18-generics.md
 msgid "Não"
 msgstr "No"
 
@@ -6592,7 +6592,7 @@ msgstr "`import`"
 msgid "Um `import` fica no começo do arquivo e torna disponível um nome de outro lugar. O caminho usa pontos no lugar das barras."
 msgstr "Un `import` está al principio del archivo y hace que un nombre esté disponible desde otro lugar. La ruta utiliza puntos en lugar de barras."
 
-#: src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md
+#: src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch18-generics.md
 msgid "Escrita"
 msgstr "Escribiendo"
 
@@ -7070,7 +7070,7 @@ msgstr "\"item: \""
 msgid "\"quantidade: \""
 msgstr "\"quantidade: \""
 
-#: src/ch15-inventory.md src/ch16-colecoes.md
+#: src/ch15-inventory.md src/ch16-colecoes.md src/ch18-generics.md
 msgid "\"{}: {}\""
 msgstr "\"{}: {}\""
 
@@ -7482,7 +7482,7 @@ msgstr "`xs.remove(i)`"
 msgid "Tira da posição `i` e puxa os seguintes"
 msgstr "Retírelo de la posición `i` y tire de lo siguiente"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ch18-generics.md
 msgid "`T`"
 msgstr "`T`"
 
@@ -8301,3 +8301,527 @@ msgstr "El Capítulo 18 explica los genéricos en su totalidad: cómo declarar s
 #: src/ch17-generic-queue.md
 msgid "A palavra `opaque` é a do Capítulo 14. Ela deixa o nome `Queue` visível para os outros módulos e esconde os campos: de fora, ninguém lê nem altera `data`, `head` ou `count`, e a fila só muda por `push` e `pop`. É o que impede outro módulo de escrever `queue.count = 99` e quebrar a fila."
 msgstr "La palabra `opaque` es del Capítulo 14. Deja el nombre `Queue` visible para otros módulos y oculta los campos: desde afuera nadie lee ni cambia `data`, `head` o `count`, y la cola solo cambia para `push` y `pop`. Es lo que impide que otro módulo escriba `queue.count = 99` y rompa la cola."
+
+#: src/SUMMARY.md src/ch18-generics.md
+msgid "Generics, interfaces e a origem das referências"
+msgstr "Genéricos, interfaces y el origen de las referencias."
+
+#: src/ch17-generic-queue.md
+msgid "Em `pop` mudou uma palavra. Com bytes, ler uma posição do array era copiar. Um `T` pode ser um tipo que não se copia, como um arquivo aberto, e por isso o valor é retirado com `take`, que entrega o valor e deixa a posição zerada. O Capítulo 18 explica."
+msgstr "En `pop` una palabra cambió. Con bytes, leer la posición de una matriz era copiar. Un `T` puede ser un tipo que no se puede copiar, como un archivo abierto, y por lo tanto el valor se elimina con `take`, que entrega el valor y deja la posición cero. El capítulo 18 lo explica."
+
+#: src/ch18-generics.md
+msgid "No Capítulo 17 você escreveu uma fila que serve para qualquer tipo e qualquer capacidade, e precisou de `T: Eq` para comparar elementos. Este capítulo explica as três ferramentas que permitem escrever código válido para muitos tipos: os **generics**, que são os moldes, as **interfaces**, que dizem o que um molde exige, e a anotação **`from`**, que diz de onde vem uma referência devolvida."
+msgstr "En el Capítulo 17 escribiste una cola que se adapta a cualquier tipo y capacidad, y necesitabas `T: Eq` para comparar elementos. Este capítulo explica las tres herramientas que le permiten escribir código válido para muchos tipos: los **genéricos**, que son plantillas, las **interfaces**, que le indican lo que requiere una plantilla y la anotación **`from`**, que le indica de dónde proviene una referencia devuelta."
+
+#: src/ch18-generics.md
+msgid "Um **parâmetro** entre `<` e `>` transforma uma struct ou uma função num molde. Há dois tipos de parâmetro:"
+msgstr "Un **parámetro** entre `<` y `>` convierte una estructura o función en una plantilla. Hay dos tipos de parámetros:"
+
+#: src/ch18-generics.md
+msgid "Parâmetro"
+msgstr "Parámetro"
+
+#: src/ch18-generics.md
+msgid "O que representa"
+msgstr "¿Qué representa?"
+
+#: src/ch18-generics.md
+msgid "De tipo"
+msgstr "De tipo"
+
+#: src/ch18-generics.md
+msgid "Um tipo qualquer"
+msgstr "Cualquier tipo"
+
+#: src/ch18-generics.md
+msgid "De valor"
+msgstr "De valor"
+
+#: src/ch18-generics.md
+msgid "`usize N`"
+msgstr "`usize N`"
+
+#: src/ch18-generics.md
+msgid "Um valor conhecido na compilação"
+msgstr "Un valor conocido en la compilación."
+
+#: src/ch18-generics.md
+msgid "Numa struct, os parâmetros vêm depois do nome. Numa função também, antes dos parênteses. Por costume, um parâmetro de tipo tem uma letra maiúscula só, e um de valor, também."
+msgstr "En una estructura, los parámetros van después del nombre. También en una función, antes del paréntesis. Por costumbre, un parámetro de tipo tiene solo una letra mayúscula y también un valor."
+
+#: src/ch18-generics.md
+msgid "Dedução"
+msgstr "Deducción"
+
+#: src/ch18-generics.md
+msgid "Ao usar uma struct genérica, você escreve os argumentos: `Pair<u32>`, `Queue<u8, 4>`. Ao chamar uma função genérica, o compilador os deduz pelos argumentos da chamada:"
+msgstr "Cuando se utiliza una estructura genérica, se escriben los argumentos: `Pair<u32>`, `Queue<u8, 4>`. Al llamar a una función genérica, el compilador los deduce de los argumentos de la llamada:"
+
+#: src/ch18-generics.md
+msgid "Quando a dedução não tem de onde tirar a resposta, o compilador pede que você escreva, e a forma é a mesma da declaração: `pick<u32>(true, 10, 20)`."
+msgstr "Cuando la deducción no tiene dónde obtener la respuesta, el compilador le pide que la escriba y la forma es la misma que la declaración: `pick<u32>(true, 10, 20)`."
+
+#: src/ch18-generics.md
+msgid "Uma versão para cada uso"
+msgstr "Una versión para cada uso"
+
+#: src/ch18-generics.md
+msgid "Para cada combinação de argumentos que o programa usa, o compilador gera uma cópia do código com os tipos no lugar. `Queue<u8, 4>` e `Queue<Reading, 8>` viram duas structs e dois conjuntos de funções no C gerado, sem nada em comum."
+msgstr "Para cada combinación de argumentos que utiliza el programa, el compilador genera una copia del código con los tipos implementados. `Queue<u8, 4>` y `Queue<Reading, 8>` vieron dos estructuras y dos conjuntos de funciones en el C generado, sin nada en común."
+
+#: src/ch18-generics.md
+msgid "A consequência boa é que um molde não custa nada ao rodar. O código gerado é o que você escreveria à mão para aquele tipo. A consequência a vigiar é o tamanho do programa: vinte usos diferentes são vinte cópias. Mais adiante neste capítulo você verá a alternativa, para quando o espaço importa mais."
+msgstr "La buena consecuencia es que ejecutar un molde no cuesta nada. El código generado es lo que escribirías a mano para ese tipo. La consecuencia a tener en cuenta es el tamaño del programa: veinte usos diferentes son veinte copias. Más adelante en este capítulo verá la alternativa, para cuando el espacio sea más importante."
+
+#: src/ch18-generics.md
+msgid "Condições sobre valores"
+msgstr "Condiciones sobre los valores"
+
+#: src/ch18-generics.md
+msgid "Uma `Queue<u8, 0>` não faz sentido, e o código do Capítulo 17 dividiria por zero ao usá-la. Uma cláusula `where` impõe uma condição aos parâmetros de valor:"
+msgstr "Un `Queue<u8, 0>` no tiene sentido y el código del Capítulo 17 se dividiría por cero al usarlo. Una cláusula `where` impone una condición a los parámetros de valor:"
+
+#: src/ch18-generics.md
+msgid "O defeito deixou de ser um trap ao rodar e passou a ser um erro de compilação, no lugar em que foi cometido."
+msgstr "El defecto dejó de ser un trap al ejecutarse y pasó a ser un error de compilación, en el lugar donde se cometió."
+
+#: src/ch18-generics.md
+msgid "Generics e valores que não se copiam"
+msgstr "Genéricos y valores que no se pueden copiar"
+
+#: src/ch18-generics.md
+msgid "Há uma linha do Capítulo 17 que merece explicação:"
+msgstr "Hay una línea del Capítulo 17 que merece explicación:"
+
+#: src/ch18-generics.md
+msgid "Quando os elementos eram bytes, ler uma posição do array era copiar. Um `T` pode ser qualquer tipo, inclusive um recurso, como um arquivo aberto, que tem um dono só e não pode ser copiado. Dentro de um molde, o compilador trata um `T` como trataria o tipo mais restrito."
+msgstr "Cuando los elementos eran bytes, leer la posición de una matriz era copiar. Un `T` puede ser de cualquier tipo, incluido un recurso, como un archivo abierto, que tiene un único propietario y no se puede copiar. Dentro de una plantilla, el compilador trata un `T` como lo haría con el tipo más restringido."
+
+#: src/ch18-generics.md
+msgid "`take` retira o valor de um lugar e deixa ali o valor zerado do tipo. O dono passa a ser quem recebeu, e a posição do array continua válida. Para os tipos simples, é uma cópia e uma escrita de zeros. `take` faz parte da linguagem, como `wrap` e `checked`, e serve fora dos moldes também."
+msgstr "`take` elimina el valor de un lugar y deja allí el valor cero del tipo. El propietario se convierte en la persona que lo recibió y la posición de la matriz sigue siendo válida. Para tipos simples, es una copia y escritura de ceros. `take` es parte del lenguaje, como `wrap` y `checked`, y también sirve fuera del molde."
+
+#: src/ch18-generics.md
+msgid "Um molde que precisa mesmo copiar exige isso do tipo, com `T: Copy`, e passa a recusar recursos."
+msgstr "Una plantilla que realmente necesita ser copiada requiere este tipo, con `T: Copy`, y comienza a rechazar recursos."
+
+#: src/ch18-generics.md
+msgid "Interfaces"
+msgstr "Interfaces"
+
+#: src/ch18-generics.md
+msgid "Dentro de um molde, um `T` é um desconhecido. Você pode guardá-lo, entregá-lo e devolvê-lo, e mais nada. Para fazer qualquer outra coisa, o molde precisa dizer o que exige do tipo, e é isso que uma interface declara."
+msgstr "Dentro de un molde, un `T` es una incógnita. Puedes almacenarlo, entregarlo y devolverlo, y eso es todo. Para hacer cualquier otra cosa, la plantilla necesita decir qué requiere del tipo, y eso es lo que declara una interfaz."
+
+#: src/ch18-generics.md
+msgid "Uma **interface** é uma lista de funções que um tipo precisa ter:"
+msgstr "Una **interfaz** es una lista de funciones que debe tener un tipo:"
+
+#: src/ch18-generics.md
+msgid "`Self` representa o tipo que satisfaz a interface. Esta diz: um tipo é um `Sensor` se existir uma função `name` que o recebe para leitura e devolve um texto, e uma função `read` que o recebe para alteração e devolve um número."
+msgstr "`Self` representa el tipo que satisface la interfaz. Esto dice: un tipo es un `Sensor` si hay una función `name` que lo recibe para lectura y devuelve un texto, y una función `read` que lo recibe para modificación y devuelve un número."
+
+#: src/ch18-generics.md
+msgid "Satisfazer uma interface"
+msgstr "Satisfacer una interfaz"
+
+#: src/ch18-generics.md
+msgid "Um tipo satisfaz uma interface quando as funções existem. Não há declaração a fazer:"
+msgstr "Un tipo satisface una interfaz cuando existen funciones. No hay que hacer ninguna declaración:"
+
+#: src/ch18-generics.md
+msgid "\"temperatura\""
+msgstr "\"temperatura\""
+
+#: src/ch18-generics.md
+msgid "`Thermometer` é um `Sensor`, porque tem `name` e `read` com as assinaturas pedidas. Uma função genérica pode exigir a interface e usar o que ela promete:"
+msgstr "`Thermometer` es un `Sensor`, porque tiene `name` y `read` con las firmas solicitadas. Una función genérica puede requerir la interfaz y usar lo que promete:"
+
+#: src/ch18-generics.md
+msgid "Se você quiser a garantia logo na declaração do tipo, escreva a interface depois do nome. Passa a ser um erro o tipo não a satisfazer, mesmo que ninguém o use como tal:"
+msgstr "Si desea la garantía en la declaración de tipo, escriba la interfaz después del nombre. Se convierte en error si el tipo no lo satisface, incluso si nadie lo usa como tal:"
+
+#: src/ch18-generics.md
+msgid "A forma é opcional, e vale a pena nos tipos de uma biblioteca, em que o erro deve aparecer para quem escreve o tipo, e não para quem o usa."
+msgstr "El formulario es opcional y vale la pena en tipos de biblioteca, donde el error debería aparecerle a quien escribe el tipo, no a quien lo usa."
+
+#: src/ch18-generics.md
+msgid "O erro aparece no lugar certo"
+msgstr "El error aparece en el lugar correcto."
+
+#: src/ch18-generics.md
+msgid "Uma interface é um contrato com dois lados, e o compilador confere cada um no seu lugar."
+msgstr "Una interfaz es un contrato con dos partes y el compilador verifica cada una en su lugar."
+
+#: src/ch18-generics.md
+msgid "Quem escreve o molde só pode usar o que a interface promete. Foi o erro `E0701` do Capítulo 17: comparar um `T` sem ter exigido `Eq`."
+msgstr "Quien escriba la plantilla sólo podrá utilizar lo que promete la interfaz. Fue el error `E0701` del Capítulo 17: comparar un `T` sin haber requerido `Eq`."
+
+#: src/ch18-generics.md
+msgid "Quem usa o molde precisa entregar um tipo que cumpre a interface:"
+msgstr "Quien utilice la plantilla debe entregar un tipo que cumpla con la interfaz:"
+
+#: src/ch18-generics.md
+msgid "A mensagem fala do seu código e diz o que falta. Ela não mostra nenhuma linha de dentro de `log`, porque `log` já foi conferida e está correta."
+msgstr "El mensaje habla de tu código y te dice lo que falta. No muestra ninguna línea dentro de `log`, porque `log` ya ha sido verificado y es correcto."
+
+#: src/ch18-generics.md
+msgid "Mais de uma exigência"
+msgstr "Más de un requisito"
+
+#: src/ch18-generics.md
+msgid "Um parâmetro pode exigir várias interfaces, com `+`:"
+msgstr "Un parámetro puede requerir múltiples interfaces, con `+`:"
+
+#: src/ch18-generics.md
+msgid "As interfaces da biblioteca"
+msgstr "Las interfaces de la biblioteca"
+
+#: src/ch18-generics.md
+msgid "Estas interfaces vêm com a linguagem, e os operadores e as coleções se apoiam nelas:"
+msgstr "Estas interfaces vienen con el lenguaje y los operadores y las colecciones dependen de ellas:"
+
+#: src/ch18-generics.md
+msgid "Interface"
+msgstr "Interfaz"
+
+#: src/ch18-generics.md
+msgid "Função exigida"
+msgstr "Rol requerido"
+
+#: src/ch18-generics.md
+msgid "O que habilita"
+msgstr "Lo que permite"
+
+#: src/ch18-generics.md
+msgid "`Eq`"
+msgstr "`Eq`"
+
+#: src/ch18-generics.md
+msgid "`bool eq(const ref Self a, const ref Self b)`"
+msgstr "`bool eq(const ref Self a, const ref Self b)`"
+
+#: src/ch18-generics.md
+msgid "`==` e `!=`"
+msgstr "`==` y `!=`"
+
+#: src/ch18-generics.md
+msgid "`Ord`"
+msgstr "`Ord`"
+
+#: src/ch18-generics.md
+msgid "`bool less(const ref Self a, const ref Self b)`"
+msgstr "`bool less(const ref Self a, const ref Self b)`"
+
+#: src/ch18-generics.md
+msgid "`<`, `<=`, `>`, `>=`, ordenação"
+msgstr "`<`, `<=`, `>`, `>=`, ordenar"
+
+#: src/ch18-generics.md
+msgid "`Hash`"
+msgstr "`Hash`"
+
+#: src/ch18-generics.md
+msgid "`u64 hash(const ref Self value)`"
+msgstr "`u64 hash(const ref Self value)`"
+
+#: src/ch18-generics.md
+msgid "Servir de chave num `Map`"
+msgstr "Servir como clave en un `Map`"
+
+#: src/ch18-generics.md
+msgid "`Show`"
+msgstr "`Show`"
+
+#: src/ch18-generics.md
+msgid "`void show(const ref Self value, ref io.Writer out)`"
+msgstr "`void show(const ref Self value, ref io.Writer out)`"
+
+#: src/ch18-generics.md
+msgid "Aparecer num `{}` de `io.println`"
+msgstr "Aparecer en un `{}` de `io.println`"
+
+#: src/ch18-generics.md
+msgid "`Add`, `Sub`, `Mul`"
+msgstr "`Add`, `Sub`, `Mul`"
+
+#: src/ch18-generics.md
+msgid "`Self add(Self a, Self b)`, e assim por diante"
+msgstr "`Self add(Self a, Self b)`, y así sucesivamente"
+
+#: src/ch18-generics.md
+msgid "`+`, `-`, `*`"
+msgstr "`+`, `-`, `*`"
+
+#: src/ch18-generics.md
+msgid "`Copy`"
+msgstr "`Copy`"
+
+#: src/ch18-generics.md
+msgid "Nenhuma"
+msgstr "Ninguno"
+
+#: src/ch18-generics.md
+msgid "Ser copiado em vez de movido"
+msgstr "Ser copiado en lugar de movido"
+
+#: src/ch18-generics.md
+msgid "Os tipos primitivos satisfazem as que fazem sentido para eles. As structs e os enums recebem três delas sem que você escreva nada, pela regra que você viu no Capítulo 8 para o `==`: uma struct é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. É por isso que uma struct só de números já serve de chave num `Map`."
+msgstr "Los tipos primitivos satisfacen aquellos que tienen sentido para ellos. Las estructuras y enumeraciones obtienen tres de ellos sin que usted escriba nada, según la regla que vio en el Capítulo 8 para `==`: una estructura es `Eq`, `Hash` o `Copy` cuando todos sus campos lo son. Es por eso que una estructura formada solo por números ya sirve como clave en un `Map`."
+
+#: src/ch18-generics.md
+msgid "As outras você escreve, e com isso os operadores passam a valer para o seu tipo:"
+msgstr "Los demás los escribes tú, y con eso los operadores se vuelven válidos para tu tipo:"
+
+#: src/ch18-generics.md
+msgid "Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `less(a, b)`."
+msgstr "Ahora `first < second` compila para dos tareas y se puede ordenar una lista de tareas. No existe una sintaxis especial para definir un operador: `a < b` es una llamada a `less(a, b)`."
+
+#: src/ch18-generics.md
+msgid "Métodos para todos os tipos de uma interface"
+msgstr "Métodos para todo tipo de interfaz."
+
+#: src/ch18-generics.md
+msgid "Uma função genérica pode ser chamada com ponto, como qualquer outra. Escrita sobre uma interface, ela vira um método de todos os tipos que a satisfazem, inclusive os que ainda não existem:"
+msgstr "Una función genérica se puede llamar con un punto, como cualquier otra. Escrito en una interfaz, se convierte en un método de todos los tipos que lo satisfacen, incluidos los que aún no existen:"
+
+#: src/ch18-generics.md
+msgid "Quando há mais de uma implementação"
+msgstr "Cuando hay más de una implementación."
+
+#: src/ch18-generics.md
+msgid "Um tipo pode ter mais de um jeito razoável de ser ordenado. Tarefas podem ser comparadas pela hora ou pela prioridade. Para que a escolha nunca mude em silêncio, a regra é esta:"
+msgstr "Un tipo puede tener más de una forma razonable de ordenarse. Las tareas se pueden comparar por tiempo o prioridad. Para que la elección nunca cambie en silencio, la regla es la siguiente:"
+
+#: src/ch18-generics.md
+msgid "A função escrita no módulo do tipo, ou no módulo da interface, é a **canônica**. Ela vale no programa todo, sem anotação."
+msgstr "La función escrita en el módulo de tipo, o en el módulo de interfaz, es la **canónica**. Es válido para todo el programa, sin anotaciones."
+
+#: src/ch18-generics.md
+msgid "Outro módulo pode escrever uma alternativa, mas ela nunca é escolhida sozinha. Quem a quer precisa nomeá-la, com `with`:"
+msgstr "Otro módulo puede escribir una alternativa, pero nunca se elige solo. Quien lo quiera debe ponerle un nombre, con `with`:"
+
+#: src/ch18-generics.md
+msgid "Acrescentar um `import` nunca troca a função que uma comparação chama. Quem vem do Rust reconhece o problema que a regra de coerência resolve lá, com uma saída a mais: a implementação alternativa é permitida, desde que apareça escrita no uso."
+msgstr "Agregar un `import` nunca cambia la función que llama una comparación. Quienes vienen de Rust reconocen el problema que allí resuelve la regla de coherencia, con una solución adicional: se permite la implementación alternativa, siempre que aparezca escrita en uso."
+
+#: src/ch18-generics.md
+msgid "Um alocador qualquer"
+msgstr "Cualquier asignador"
+
+#: src/ch18-generics.md
+msgid "No Capítulo 16, a função `squares` recebia uma `mem.Arena`, e só servia para arenas. Os alocadores da biblioteca satisfazem a interface `mem.Allocator`, e uma função escrita sobre ela aceita todos:"
+msgstr "En el Capítulo 16, la función `squares` recibió un `mem.Arena` y solo se usó para arenas. Los asignadores de la biblioteca satisfacen la interfaz `mem.Allocator` y una función escrita sobre ella los acepta todos:"
+
+#: src/ch18-generics.md
+msgid "A mesma função roda com uma arena num microcontrolador e com `mem.heap` num computador. Um alocador escrito por você entra do mesmo jeito, bastando ter as funções que a interface pede."
+msgstr "La misma función se ejecuta con una arena en un microcontrolador y con `mem.heap` en una computadora. Un asignador escrito por usted viene de la misma manera, solo que tiene las funciones que requiere la interfaz."
+
+#: src/ch18-generics.md
+msgid "Uma versão só, com `dyn`"
+msgstr "Una sola versión, con `dyn`"
+
+#: src/ch18-generics.md
+msgid "Um molde gera uma cópia por tipo. Num programa com trinta tipos de sensor, `log` aparece trinta vezes no executável. Quando o espaço importa mais que a velocidade, `dyn` pede uma versão só:"
+msgstr "Una plantilla genera una copia por tipo. En un programa con treinta tipos de sensores, `log` aparece treinta veces en el ejecutable. Cuando el espacio importa más que la velocidad, `dyn` solicita solo una versión:"
+
+#: src/ch18-generics.md
+msgid "Um `ref dyn Sensor` é uma referência para um valor de qualquer tipo que seja um `Sensor`, acompanhada de uma tabela com as funções daquele tipo. A chamada `log(&probe)` é escrita do mesmo jeito. A diferença está no custo: cada chamada a `name` ou `read` passa pela tabela, o que custa uma leitura a mais e impede o compilador de embutir a função."
+msgstr "Un `ref dyn Sensor` es una referencia a un valor de cualquier tipo que es un `Sensor`, acompañado de una tabla con las funciones de ese tipo. La llamada `log(&probe)` se escribe de la misma manera. La diferencia está en el costo: cada llamada a `name` o `read` pasa por la tabla, lo que cuesta una lectura más e impide que el compilador incruste la función."
+
+#: src/ch18-generics.md
+msgid "`<S: Sensor>`"
+msgstr "`<S: Sensor>`"
+
+#: src/ch18-generics.md
+msgid "`dyn Sensor`"
+msgstr "`dyn Sensor`"
+
+#: src/ch18-generics.md
+msgid "Cópias do código"
+msgstr "Copias del código"
+
+#: src/ch18-generics.md
+msgid "Uma por tipo usado"
+msgstr "Uno por tipo utilizado"
+
+#: src/ch18-generics.md
+msgid "Uma só"
+msgstr "Uno solo"
+
+#: src/ch18-generics.md
+msgid "Custo da chamada"
+msgstr "Costo de la llamada"
+
+#: src/ch18-generics.md
+msgid "Uma leitura de tabela"
+msgstr "Una lectura de mesa"
+
+#: src/ch18-generics.md
+msgid "Tipos diferentes na mesma coleção"
+msgstr "Diferentes tipos en una misma colección"
+
+#: src/ch18-generics.md
+msgid "Use o molde por padrão, e `dyn` quando medir que o tamanho virou problema, ou quando precisar tratar tipos diferentes numa mesma lista."
+msgstr "Utilice la plantilla por defecto, y `dyn` cuando medir ese tamaño se haya convertido en un problema, o cuando necesite tratar diferentes tipos en la misma lista."
+
+#: src/ch18-generics.md
+msgid "A origem das referências"
+msgstr "El origen de las referencias."
+
+#: src/ch18-generics.md
+msgid "No Capítulo 6 você aprendeu que uma referência não pode viver mais que a sua origem, e que a origem fica congelada enquanto a referência é usada. Dentro de uma função, o compilador acompanha cada referência sozinho. Numa chamada, ele só enxerga a assinatura, e precisa saber de onde vem o que a função devolve."
+msgstr "En el Capítulo 6 aprendiste que una referencia no puede sobrevivir a su origen y que el origen se congela mientras se utiliza la referencia. Dentro de una función, el compilador realiza un seguimiento de cada referencia. En una llamada, solo ve la firma y necesita saber de dónde proviene lo que devuelve la función."
+
+#: src/ch18-generics.md
+msgid "A regra, que você usa desde o Capítulo 5 sem escrever nada, é a mais segura possível: **o que uma função devolve pode vir de qualquer referência que ela recebeu.**"
+msgstr "La regla, que has estado usando desde el Capítulo 5 sin escribir nada, es lo más segura posible: **lo que devuelve una función puede provenir de cualquier referencia que reciba.**"
+
+#: src/ch18-generics.md
+msgid "Para quem chama, o resultado de `longest(x, y)` depende de `x` e de `y`. Os dois ficam congelados enquanto o resultado for usado. Aqui a regra acerta em cheio, porque o resultado pode mesmo ser qualquer um dos dois."
+msgstr "Para la persona que llama, el resultado de `longest(x, y)` depende de `x` y `y`. Ambos se congelan mientras se utiliza el resultado. Aquí la regla da en el clavo, porque el resultado realmente puede ser cualquiera de las dos opciones."
+
+#: src/ch18-generics.md
+msgid "Quando a regra é cautelosa demais"
+msgstr "Cuando la regla es demasiado cautelosa"
+
+#: src/ch18-generics.md
+msgid "O resultado é sempre um pedaço de `text`. Só que a assinatura não diz isso, e quem chama paga pela cautela:"
+msgstr "El resultado es siempre un fragmento de `text`. Pero la firma no dice eso, y quien llama paga por precaución:"
+
+#: src/ch18-generics.md
+msgid "','"
+msgstr "','"
+
+#: src/ch18-generics.md
+msgid "';'"
+msgstr "';'"
+
+#: src/ch18-generics.md
+msgid "'.'"
+msgstr "'.'"
+
+#: src/ch18-generics.md
+msgid "O programa está correto, e o compilador não tem como saber. A anotação `from` dá a ele a informação que falta:"
+msgstr "El programa es correcto y el compilador no tiene forma de saberlo. La anotación `from` le proporciona la información que falta:"
+
+#: src/ch18-generics.md
+msgid "`from(text)` declara que o resultado vem só de `text`. Com isso `marks` fica livre logo depois da chamada, e o trecho acima compila."
+msgstr "`from(text)` declara que el resultado proviene únicamente de `text`. Esto significa que `marks` está libre inmediatamente después de la llamada y la sección anterior se compila."
+
+#: src/ch18-generics.md
+msgid "A anotação é conferida. Se o corpo da função devolver algo que não vem do parâmetro declarado, o erro é dela:"
+msgstr "La anotación está marcada. Si el cuerpo de la función devuelve algo que no proviene del parámetro declarado es el error:"
+
+#: src/ch18-generics.md
+msgid "Quem conhece Rust reconhece aqui o papel dos parâmetros de lifetime. A informação é a mesma. A diferença é que em Grizzly ela só é escrita quando a regra padrão é cautelosa demais, e é escrita com os nomes dos parâmetros, sem uma segunda família de nomes para aprender."
+msgstr "Quienes conocen Rust reconocen el papel de los parámetros lifetime aquí. La información es la misma. La diferencia es que en Grizzly solo se escribe cuando la regla predeterminada es demasiado cautelosa y se escribe con los nombres de los parámetros, sin una segunda familia de nombres que aprender."
+
+#: src/ch18-generics.md
+msgid "Structs com mais de uma referência"
+msgstr "Estructuras con más de una referencia."
+
+#: src/ch18-generics.md
+msgid "Quando o resultado é uma struct com referências, cada campo pode ter a sua origem. O `from` aceita o nome do campo:"
+msgstr "Cuando el resultado es una estructura con referencias, cada campo puede tener su propio origen. `from` acepta el nombre del campo:"
+
+#: src/ch18-generics.md
+msgid "O campo `key` vem de `line`, e o campo `value` pode vir de `line` ou de `fallback`."
+msgstr "El campo `key` proviene de `line`, y el campo `value` puede provenir de `line` o `fallback`."
+
+#: src/ch18-generics.md
+msgid "Guardar uma referência num parâmetro"
+msgstr "Guardar una referencia en un parámetro"
+
+#: src/ch18-generics.md
+msgid "Falta o caso que ficou em aberto no Capítulo 15: uma função que recebe uma coleção e guarda nela uma referência."
+msgstr "Falta el caso que quedó abierto en el Capítulo 15: una función que recibe una colección y almacena una referencia en ella."
+
+#: src/ch18-generics.md
+msgid "Sem saber disso, quem chama poderia reiniciar a arena e continuar usando a lista, com os nomes apontando para memória devolvida. A assinatura precisa contar:"
+msgstr "Sin saber esto, la persona que llama podría reiniciar la arena y continuar usando la lista, con los nombres apuntando a la memoria devuelta. La firma debe contener:"
+
+#: src/ch18-generics.md
+msgid "`from(items: arena)` declara que, depois da chamada, `items` pode guardar referências para `arena`. Quem chama passa a ser conferido: a arena fica congelada enquanto a lista for usada. Repare que `name` não aparece na anotação. O texto recebido é copiado, e não guardado, e o `buffer` de quem chamou fica livre."
+msgstr "`from(items: arena)` declara que, después de la llamada, `items` puede almacenar referencias a `arena`. La persona que llama ahora está marcada: la arena se congela mientras se usa la lista. Tenga en cuenta que `name` no aparece en la anotación. El texto recibido se copia, no se guarda, y el `buffer` de la persona que llama es gratuito."
+
+#: src/ch18-generics.md
+msgid "A regra completa cabe em três linhas:"
+msgstr "La regla completa se divide en tres líneas:"
+
+#: src/ch18-generics.md
+msgid "O que escrever"
+msgstr "Que escribir"
+
+#: src/ch18-generics.md
+msgid "O resultado pode vir de qualquer referência recebida"
+msgstr "El resultado puede provenir de cualquier referencia recibida."
+
+#: src/ch18-generics.md
+msgid "Nada"
+msgstr "Nada"
+
+#: src/ch18-generics.md
+msgid "O resultado vem só de alguns parâmetros"
+msgstr "El resultado proviene de unos pocos parámetros."
+
+#: src/ch18-generics.md
+msgid "`from(a)` ou `from(a, b)`"
+msgstr "`from(a)` o `from(a, b)`"
+
+#: src/ch18-generics.md
+msgid "A função guarda num parâmetro uma referência a outro"
+msgstr "La función almacena una referencia a otra en un parámetro."
+
+#: src/ch18-generics.md
+msgid "`from(destino: origem)`"
+msgstr "`from(destino: origem)`"
+
+#: src/ch18-generics.md
+msgid "Generics e referências"
+msgstr "Genéricos y referencias."
+
+#: src/ch18-generics.md
+msgid "Um molde usado com uma referência vira uma referência. Uma `Queue<str, 4>` guarda textos que moram em outro lugar, e por isso não pode viver mais que eles, nem ser devolvida para fora da função em que eles moram. Nada precisa ser escrito no molde para isso: a `Queue` do Capítulo 17 já funciona assim, e foi o que o primeiro exercício daquele capítulo mostrou."
+msgstr "Una plantilla utilizada con una referencia se convierte en una referencia. Un `Queue<str, 4>` almacena textos que viven en otro lugar y, por lo tanto, no pueden sobrevivir a ellos ni devolverse fuera de la función en la que viven. No es necesario escribir nada en el formulario para esto: el `Queue` del Capítulo 17 ya funciona así, y eso es lo que mostró el primer ejercicio de ese capítulo."
+
+#: src/ch18-generics.md
+msgid "Um parâmetro de tipo, `T`, ou de valor, `usize N`, transforma uma struct ou uma função num molde. O compilador gera uma versão para cada uso, sem custo ao rodar."
+msgstr "Un parámetro de tipo, `T`, o valor, `usize N`, transforma una estructura o función en una plantilla. El compilador genera una versión para cada uso, sin coste alguno durante su ejecución."
+
+#: src/ch18-generics.md
+msgid "Os parâmetros de uma função são deduzidos pelos argumentos. `where` impõe condições aos parâmetros de valor."
+msgstr "Los parámetros de una función se deducen de los argumentos. `where` impone condiciones sobre los parámetros de valor."
+
+#: src/ch18-generics.md
+msgid "Dentro de um molde, um `T` só pode ser guardado e entregue. `take` retira um valor de um lugar e deixa o valor zerado."
+msgstr "Dentro de un molde, un `T` solo se puede guardar y entregar. `take` elimina un valor de un lugar y deja el valor en cero."
+
+#: src/ch18-generics.md
+msgid "Uma interface é uma lista de funções. Um tipo a satisfaz quando as funções existem, e `T: Interface` exige isso num molde."
+msgstr "Una interfaz es una lista de funciones. Un tipo lo satisface cuando existen funciones y `T: Interface` lo requiere en una plantilla."
+
+#: src/ch18-generics.md
+msgid "O erro aparece do lado de quem descumpriu: no molde, se ele usa o que não exigiu, ou no uso, se o tipo não cumpre."
+msgstr "El error aparece del lado de quien incumplió: en el molde, si usa lo que no requirió, o en el uso, si el tipo no cumple."
+
+#: src/ch18-generics.md
+msgid "Os operadores são chamadas a funções de interface: `==` é `eq`, `<` é `less`."
+msgstr "Los operadores son llamadas a funciones de interfaz: `==` es `eq`, `<` es `less`."
+
+#: src/ch18-generics.md
+msgid "A implementação do módulo do tipo vale sempre. Uma alternativa só vale quando nomeada com `with`."
+msgstr "La implementación del módulo de tipo siempre es válida. Una alternativa sólo es válida cuando se nombra con `with`."
+
+#: src/ch18-generics.md
+msgid "`dyn Interface` troca uma cópia por tipo por uma versão só, ao custo de uma leitura de tabela por chamada."
+msgstr "`dyn Interface` intercambia una copia por tipo por una única versión, al costo de una tabla leída por llamada."
+
+#: src/ch18-generics.md
+msgid "O resultado de uma função pode vir de qualquer referência recebida. `from` restringe a origem, e declara quando uma referência é guardada num parâmetro."
+msgstr "El resultado de una función puede provenir de cualquier referencia recibida. `from` restringe el origen y declara cuándo se almacena una referencia en un parámetro."
+
+#: src/ch18-generics.md
+msgid "A `generic-queue` está escrita, e o compilador garante muito sobre ela: nenhuma posição fora do array, nenhum tipo trocado, nenhuma referência solta. Ele não garante que a fila devolve os elementos na ordem em que entraram. No Capítulo 19 você vai escrever os testes que conferem isso."
+msgstr "El `generic-queue` está escrito y el compilador garantiza mucho al respecto: sin posiciones fuera de la matriz, sin tipos intercambiados, sin referencias sueltas. No garantiza que la cola devuelva los elementos en el orden en que ingresaron. En el Capítulo 19 escribirás las pruebas que comprueban esto."

@@ -19,6 +19,7 @@
 - [Um controle de estoque](ch15-inventory.md)
 - [Coleções e alocadores](ch16-colecoes.md)
 - [Uma fila para qualquer tipo](ch17-generic-queue.md)
+- [Generics, interfaces e a origem das referências](ch18-generics.md)
 
 ---
 

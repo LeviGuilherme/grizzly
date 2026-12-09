@@ -73,7 +73,7 @@ pub T? pop<T>(ref Queue<T> queue) {
     if (queue.count == 0) {
         return none;
     }
-    T value = queue.data[queue.head];
+    T value = take(queue.data[queue.head]);
     queue.head = (queue.head + 1) % 8;
     queue.count -= 1;
     return value;
@@ -81,6 +81,8 @@ pub T? pop<T>(ref Queue<T> queue) {
 ```
 
 Leia a primeira linha de `push` assim: para qualquer tipo `T`, `push` recebe uma fila de `T` e um valor do tipo `T`. O corpo não mudou.
+
+Em `pop` mudou uma palavra. Com bytes, ler uma posição do array era copiar. Um `T` pode ser um tipo que não se copia, como um arquivo aberto, e por isso o valor é retirado com `take`, que entrega o valor e deixa a posição zerada. O Capítulo 18 explica.
 
 ## A capacidade também
 
@@ -249,7 +251,7 @@ pub T? pop<T, usize N>(ref Queue<T, N> queue) {
     if (queue.count == 0) {
         return none;
     }
-    T value = queue.data[queue.head];
+    T value = take(queue.data[queue.head]);
     queue.head = (queue.head + 1) % N;
     queue.count -= 1;
     return value;
