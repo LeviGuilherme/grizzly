@@ -243,17 +243,17 @@ Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal
 Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `bench` no lugar de `test`:
 
 ```c
-import std.bench;
+import std.timing;
 
-bench void parses_a_number(ref bench.Run run) {
+bench void parses_a_number(ref timing.Run run) {
     str input = "115200";
     while (run.next()) {
-        bench.keep(parse_number(input));
+        timing.keep(parse_number(input));
     }
 }
 ```
 
-O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `bench.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa.
+O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `timing.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa.
 
 ```console
 $ grizzly bench config

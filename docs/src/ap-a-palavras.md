@@ -15,6 +15,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `enum` | Declarar um tipo com variantes | 10 |
 | `type` | Declarar um tipo com faixa | 12 |
 | `interface` | Declarar o que um tipo precisa oferecer | 18 |
+| `extend` | Dar uma interface a um tipo que já existe | 18 |
 | `pool` | Declarar um pool, num módulo ou numa struct | 24 |
 | `test` | Declarar um teste | 20 |
 | `bench` | Declarar uma medição de tempo | 20 |

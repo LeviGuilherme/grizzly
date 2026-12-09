@@ -182,10 +182,10 @@ Os arrays, os slices, as listas e as faixas, que você percorre com `for` desde 
 Para terminar, o programa vai dizer quantos bytes do arquivo são texto. É uma contagem com uma condição, e a condição já existe: é a função `printable`. Escreva uma função que conta os bytes aprovados por outra função:
 
 ```c
-usize count(const u8[] bytes, bool fn(u8) test) {
+usize count(const u8[] bytes, bool fn(u8) check) {
     usize total = 0;
     for (b in bytes) {
-        if (test(b)) {
+        if (check(b)) {
             total += 1;
         }
     }
@@ -193,7 +193,7 @@ usize count(const u8[] bytes, bool fn(u8) test) {
 }
 ```
 
-O parâmetro `test` tem um tipo novo. `bool fn(u8)` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `test` é chamada como qualquer função.
+O parâmetro `check` tem um tipo novo. `bool fn(u8)` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `check` é chamada como qualquer função.
 
 Na chamada, o argumento é o nome de uma função com esse formato, sem parênteses:
 
@@ -273,10 +273,10 @@ bool printable(u8 b) {
     return b >= 32 && b < 127;
 }
 
-usize count(const u8[] bytes, bool fn(u8) test) {
+usize count(const u8[] bytes, bool fn(u8) check) {
     usize total = 0;
     for (b in bytes) {
-        if (test(b)) {
+        if (check(b)) {
             total += 1;
         }
     }
@@ -345,7 +345,7 @@ $ grizzly run hex-dump.grz sample.txt
 - Troque o 16 por 8 em `Chunks.over` e em `print_row`. Em quantos lugares o número aparece? Transforme-o numa constante.
 - Escreva um teste para `Chunks` com um slice de 5 bytes e pedaços de 2. Quantos pedaços saem, e de que tamanho?
 - Conte os bytes acima de 127 com uma closure. Para o `sample.txt`, quantos são?
-- Escreva `bool any(const u8[] bytes, bool fn(u8) test)`, que diz se algum byte passa no teste e para no primeiro que passar.
+- Escreva `bool any(const u8[] bytes, bool fn(u8) check)`, que diz se algum byte passa no teste e para no primeiro que passar.
 - Dentro do `for` das linhas, tente chamar `file.read(&block)` de novo. O que o compilador diz, e por quê?
 
 ## O que você fez

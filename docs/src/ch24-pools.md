@@ -160,14 +160,19 @@ O iterador está percorrendo o pool, e a remoção o alteraria no meio do caminh
 ```c
 void!list.Error clear_done() {
     List<Tasks.Id, 16> done = {};
-    try done.extend(Tasks.ids().filter(id => Tasks[id].done));
+    try done.add_all(Tasks.ids().filter(id => Tasks[id].done));
     for (id in done) {
         _ = Tasks.remove(id);
     }
 }
 ```
 
-O pool não é passado como argumento, e mesmo assim a regra vale de uma função para outra. Na assinatura de cada função, o compilador anota os pools que ela altera.
+O pool não é passado como argumento, e mesmo assim a regra vale de uma função para outra. Na assinatura de cada função, o compilador anota os pools que ela altera. Você não escreve essa anotação, e nem por isso ela fica escondida. `grizzly doc` a mostra na página de cada função, e o editor a mostra quando você para sobre o nome:
+
+```text
+void!list.Error clear_done()
+  changes Tasks
+```
 
 Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`.
 

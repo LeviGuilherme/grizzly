@@ -44,3 +44,4 @@
 [Apêndice B: operadores e símbolos](ap-b-operadores.md)
 [Apêndice C: erros e traps](ap-c-erros.md)
 [Apêndice D: atributos](ap-d-atributos.md)
+[Apêndice E: a gramática](ap-e-gramatica.md)

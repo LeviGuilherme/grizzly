@@ -90,7 +90,7 @@ pub struct Queue<T, usize N> : Zero where N > 0 {
 }
 ```
 
-O texto é escrito em Markdown. A primeira linha é o resumo, que aparece nas listas. `grizzly doc` gera as páginas da biblioteca a partir desses comentários, com as assinaturas, as exigências de cada molde e as anotações do Capítulo 26, como quais funções podem esperar.
+O texto é escrito em Markdown. A primeira linha é o resumo, que aparece nas listas. Além do que você escreveu, a página de cada função mostra o que o compilador deduziu: os pools que ela altera. `grizzly doc` gera as páginas da biblioteca a partir desses comentários, com as assinaturas, as exigências de cada molde e as anotações do Capítulo 26, como quais funções podem esperar.
 
 ### Exemplos que não envelhecem
 

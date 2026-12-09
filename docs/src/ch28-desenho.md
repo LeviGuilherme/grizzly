@@ -163,6 +163,48 @@ Em Grizzly a memória de um programa pode ser lida nas declarações, e vale a p
 
 Todo limite precisa de uma resposta para o dia em que for atingido. A lista cheia devolve um erro, o canal cheio faz o produtor esperar, o pool cheio recusa. Decida o que o programa faz em cada caso enquanto desenha, e não quando acontecer.
 
+## Uma forma para cada necessidade
+
+Algumas necessidades têm mais de uma forma em Grizzly, e cada forma existe por um motivo. Estas tabelas reúnem as escolhas num lugar só. Na dúvida, fique com a primeira linha que serve.
+
+**Entregar um comportamento**
+
+| A necessidade | A forma | Capítulo |
+| --- | --- | --- |
+| Chamar algo que já tem nome | A própria função | 4 |
+| Entregar um trecho a uma função que o usa e retorna | Uma closure, `x => x + 1` | 22 |
+| Guardar um trecho para chamar mais tarde | Uma closure com colchetes, num `Closure<F, N>` | 22 |
+| Um comportamento com dados e mais de uma operação | Uma struct com métodos | 8 |
+| O mesmo código para vários tipos, sem custo ao rodar | Um molde com interface, `<S: Sensor>` | 18 |
+| Valores de tipos diferentes na mesma coleção | `ref dyn Sensor` | 18 |
+
+**Dizer que algo não deu certo**
+
+| A necessidade | A forma | Capítulo |
+| --- | --- | --- |
+| Pode não haver valor, e não há o que explicar | `T?` | 10 |
+| Uma falha esperada, com motivo | `T!E` | 12 |
+| Uma exigência sobre quem chama | Um contrato, com `where` | 12 |
+| Um valor que só existe dentro de limites | Um tipo com faixa | 12 |
+| Uma situação que nunca deveria acontecer | `assert` ou `panic` | 12 |
+
+**Guardar valores que se citam uns aos outros**
+
+| A necessidade | A forma | Capítulo |
+| --- | --- | --- |
+| Um conjunto só no programa, com limite conhecido | Um pool de módulo, `pool Tasks : Task[16];` | 24 |
+| Um conjunto só, sem limite razoável | Um pool que cresce, `pool Nodes : Node[] in mem.heap;` | 24 |
+| Um conjunto por documento, por conexão ou por tarefa | Um pool dentro de uma struct | 24 |
+
+**Dividir dados entre tarefas**
+
+| A necessidade | A forma | Capítulo |
+| --- | --- | --- |
+| Várias tarefas leem, e nenhuma altera | Emprestar, com `spawn` | 26 |
+| O dado passa de uma tarefa para outra | Entregar, com `start` ou por um canal | 26 |
+| Um número que várias tarefas alteram | `Atomic<T>` | 26 |
+| Um dado maior que várias tarefas alteram | `Mutex<T>` | 26 |
+
 ## Sinais de que o desenho vai dar trabalho
 
 | O sinal | O que costuma significar |

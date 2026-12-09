@@ -230,7 +230,7 @@ Não existem `++` nem `--`. Escreve-se `i += 1`.
 
 ### A ordem das contas
 
-Numa expressão com vários operadores, os de cima desta tabela são aplicados antes dos de baixo. Operadores da mesma linha são aplicados da esquerda para a direita.
+Numa expressão com vários operadores, os de cima desta tabela são aplicados antes dos de baixo. Operadores da mesma linha são aplicados da esquerda para a direita. As comparações são a exceção, porque não se encadeiam: `a < b < c` e `a < b == c` não compilam, e pedem parênteses.
 
 | Ordem | Operadores |
 | --- | --- |

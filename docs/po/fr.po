@@ -80,7 +80,7 @@ msgstr "2"
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
-#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "4"
 msgstr "4"
 
@@ -264,7 +264,7 @@ msgstr "Une partie importante de l'apprentissage de Grizzly consiste à apprendr
 msgid "Marca"
 msgstr "Marque"
 
-#: src/introducao.md src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md src/ap-b-operadores.md
+#: src/introducao.md src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md src/ap-b-operadores.md src/ap-e-gramatica.md
 msgid "Significado"
 msgstr "Signification"
 
@@ -4440,11 +4440,11 @@ msgstr "Lorsqu'il y en a plusieurs `defer`, ils s'exécutent dans l'ordre invers
 msgid "Opcional, erro ou trap?"
 msgstr "Facultatif, erreur ou trap ?"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ch28-desenho.md
 msgid "Pode não haver valor, e não há o que explicar"
 msgstr "Il n'y a peut-être aucune valeur et il n'y a rien à expliquer"
 
-#: src/ch12-erros.md src/ch16-colecoes.md src/ap-a-palavras.md src/ap-b-operadores.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md
 msgid "`T?`"
 msgstr "`T?`"
 
@@ -4456,7 +4456,7 @@ msgstr "Supprimer d'une file d'attente vide"
 msgid "Pode falhar, e o motivo importa"
 msgstr "Cela peut échouer, et la raison compte"
 
-#: src/ch12-erros.md src/ap-a-palavras.md src/ap-b-operadores.md
+#: src/ch12-erros.md src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md
 msgid "`T!E`"
 msgstr "`T!E`"
 
@@ -8617,32 +8617,16 @@ msgid "Conta os valores"
 msgstr "Comptez les valeurs"
 
 #: src/ch22-closures-iteradores.md
-msgid "`any(test)`"
-msgstr "`any(test)`"
-
-#: src/ch22-closures-iteradores.md
 msgid "Diz se algum valor passa no teste, e para no primeiro"
 msgstr "Indique si une valeur réussit le test et s'arrête au premier"
-
-#: src/ch22-closures-iteradores.md
-msgid "`all(test)`"
-msgstr "`all(test)`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Diz se todos passam, e para no primeiro que não passa"
 msgstr "Dis si tout le monde passe, et s'arrête au premier qui ne passe pas"
 
 #: src/ch22-closures-iteradores.md
-msgid "`find(test)`"
-msgstr "`find(test)`"
-
-#: src/ch22-closures-iteradores.md
 msgid "Devolve o primeiro valor que passa, ou `none`"
 msgstr "Renvoie la première valeur passée, ou `none`"
-
-#: src/ch22-closures-iteradores.md
-msgid "`filter(test)`"
-msgstr "`filter(test)`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Devolve um iterador só com os valores que passam"
@@ -8687,10 +8671,6 @@ msgstr "Pour utiliser ces méthodes sur un tableau, un slice ou une liste, deman
 #: src/ch22-closures-iteradores.md
 msgid "Uma cadeia dessas é **preguiçosa**. `filter` e `limit` não percorrem nada: só montam um iterador que guarda o anterior. O trabalho acontece quando alguém pede valores, com um `for` ou com um método como `count`, e cada valor atravessa a cadeia inteira antes de o seguinte ser pedido. Não existe lista intermediária, e o laço que usa `limit(4)` para de calcular a sequência no quarto ímpar."
 msgstr "Une chaîne comme celle-là est **paresseuse**. `filter` et `limit` ne traversent rien : ils mettent uniquement en place un itérateur qui stocke le précédent. Le travail se produit lorsque quelqu'un demande des valeurs, avec un `for` ou avec une méthode comme `count`, et chaque valeur parcourt toute la chaîne avant que la suivante ne soit demandée. Il n'y a pas de liste intermédiaire et la boucle qui utilise `limit(4)` arrête de calculer la séquence au quart impair."
-
-#: src/ch22-closures-iteradores.md
-msgid "Para guardar os valores, a lista tem o método `extend`, que recebe um iterador e pode falhar quando a capacidade acaba:"
-msgstr "Pour stocker les valeurs, la liste a la méthode `extend`, qui prend un itérateur et peut échouer lorsque la capacité est épuisée :"
 
 #: src/ch22-closures-iteradores.md
 msgid "De onde vêm os itens"
@@ -9637,10 +9617,6 @@ msgid "Você tem agora todas as peças para um programa de uma tarefa só. No Ca
 msgstr "Vous disposez désormais de toutes les pièces nécessaires à un programme à une seule tâche. Au chapitre 25, vous écrirez `sensor-pipeline`, dans lequel une partie du programme produit des lectures et une autre les consomme en même temps, dans différents threads."
 
 #: src/ch24-pools.md
-msgid "O pool não é passado como argumento, e mesmo assim a regra vale de uma função para outra. Na assinatura de cada função, o compilador anota os pools que ela altera."
-msgstr "Pool n'est pas passé en argument, et malgré cela la règle s'applique d'une fonction à l'autre. Dans la signature de chaque fonction, le compilateur note le pools qu'il modifie."
-
-#: src/ch24-pools.md
 msgid "Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`."
 msgstr "Lorsqu'une référence est utilisée dans un pool, l'appel d'une fonction qui modifie ce pool est l'erreur `E0501`."
 
@@ -10216,7 +10192,7 @@ msgstr "Fractionner les données"
 msgid "Canais resolvem a maior parte dos casos. Para o resto há dois tipos em `std.sync`, feitos para serem alterados por várias tarefas. Os métodos deles recebem o valor para leitura, e por isso várias tarefas podem usá-los ao mesmo tempo."
 msgstr "Les canaux résolvent la plupart des cas. Pour le reste il y a deux types dans `std.sync`, faits pour être modifiés par diverses tâches. Leurs méthodes reçoivent la valeur de lecture, afin que plusieurs tâches puissent les utiliser en même temps."
 
-#: src/ch26-concorrencia.md src/ch30-baixo-nivel.md
+#: src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md
 msgid "`Atomic<T>`"
 msgstr "`Atomic<T>`"
 
@@ -10264,7 +10240,7 @@ msgstr "Chaque opération est indivisible. Une séquence de deux n'est pas :"
 msgid "Esta linha compila, e está errada. Entre o `get` e o `set`, outra tarefa pode ter somado, e essa soma se perde. Não é uma corrida de dados, porque cada acesso é seguro. É um erro de lógica, e o compilador não enxerga erros de lógica. Aqui a operação certa é `total.add(1)`."
 msgstr "Cette ligne compile et elle est fausse. Entre `get` et `set`, une autre tâche peut s'être ajoutée et cette somme est perdue. Il ne s’agit pas d’une course aux données, car chaque accès est sécurisé. C'est une erreur logique et le compilateur ne voit pas d'erreurs logiques. Ici, la bonne opération est `total.add(1)`."
 
-#: src/ch26-concorrencia.md src/ch30-baixo-nivel.md
+#: src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md
 msgid "`Mutex<T>`"
 msgstr "`Mutex<T>`"
 
@@ -13081,10 +13057,6 @@ msgid "A compilação é a otimizada, com `--release`"
 msgstr "La compilation est optimisée, avec `--release`"
 
 #: src/ch32-compilacao.md
-msgid "`build.test`"
-msgstr "`build.test`"
-
-#: src/ch32-compilacao.md
 msgid "O código está rodando sob `grizzly test`"
 msgstr "Le code s'exécute sous `grizzly test`"
 
@@ -13551,10 +13523,6 @@ msgid "/// Quantos valores há na fila.\n"
 msgstr "/// Combien de valeurs sont dans la file d'attente.\n"
 
 #: src/ch33-biblioteca.md
-msgid "O texto é escrito em Markdown. A primeira linha é o resumo, que aparece nas listas. `grizzly doc` gera as páginas da biblioteca a partir desses comentários, com as assinaturas, as exigências de cada molde e as anotações do Capítulo 26, como quais funções podem esperar."
-msgstr "Le texte est écrit en Markdown. La première ligne est le résumé, qui apparaît dans les listes. `grizzly doc` génère des pages de bibliothèque à partir de ces commentaires, avec des signatures, des exigences pour chaque modèle et des notes du chapitre 26, telles que les fonctions attendues."
-
-#: src/ch33-biblioteca.md
 msgid "Exemplos que não envelhecem"
 msgstr "Des exemples qui ne vieillissent pas"
 
@@ -13880,7 +13848,7 @@ msgstr "Les sous-commandes"
 msgid "Subcomando"
 msgstr "Sous-commande"
 
-#: src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md
+#: src/ch28-desenho.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md
 msgid "Capítulo"
 msgstr "Chapitre"
 
@@ -14466,10 +14434,6 @@ msgstr "Le chapitre 35 clôt le livre, avec une carte du chemin emprunté et des
 msgid "Por onde seguir"
 msgstr "Où suivre"
 
-#: src/SUMMARY.md
-msgid "Apêndice A: palavras e tipos Apêndice B: operadores e símbolos Apêndice C: erros e traps Apêndice D: atributos"
-msgstr "Annexe A : mots et types Annexe B : opérateurs et symboles Annexe C : erreurs et pièges Annexe D : attributs"
-
 #: src/ch35-encerramento.md
 msgid "Você chegou ao fim. O primeiro programa deste livro escrevia uma linha na tela. Os últimos dividiam trabalho entre tarefas, falavam com os registradores de um microcontrolador e eram publicados para outras pessoas usarem. Este capítulo olha para trás, para o caminho percorrido, e para a frente."
 msgstr "Vous avez atteint la fin. Le premier programme de ce livre a écrit une ligne sur l'écran. Ces derniers répartissaient le travail entre les tâches, parlaient avec les registres d'un microcontrôleur et étaient publiés pour que d'autres personnes puissent les utiliser. Ce chapitre revient sur le chemin parcouru et sur l’avenir."
@@ -14754,7 +14718,7 @@ msgstr "4 et 6"
 msgid "Declarar um tipo com campos"
 msgstr "Déclarer un type avec des champs"
 
-#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "8"
 msgstr "8"
 
@@ -14762,7 +14726,7 @@ msgstr "8"
 msgid "Declarar um tipo com variantes"
 msgstr "Déclarer un type avec des variantes"
 
-#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "10"
 msgstr "10"
 
@@ -14774,11 +14738,11 @@ msgstr "`interface`"
 msgid "Declarar o que um tipo precisa oferecer"
 msgstr "Déclarer ce qu'un type doit offrir"
 
-#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "18"
 msgstr "18"
 
-#: src/ap-a-palavras.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-c-erros.md
 msgid "24"
 msgstr "24"
 
@@ -14798,7 +14762,7 @@ msgstr "`fn`"
 msgid "Escrever o tipo de uma função"
 msgstr "Écrire le type d'une fonction"
 
-#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "22"
 msgstr "22"
 
@@ -14886,7 +14850,7 @@ msgstr "Choisissez entre les cas"
 msgid "Esperar por várias coisas ao mesmo tempo"
 msgstr "Attendre plusieurs choses en même temps"
 
-#: src/ap-a-palavras.md src/ap-c-erros.md src/ap-d-atributos.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-c-erros.md src/ap-d-atributos.md
 msgid "26"
 msgstr "26"
 
@@ -14898,7 +14862,7 @@ msgstr "`try`"
 msgid "Repassar um erro a quem chamou"
 msgstr "Transférer une erreur à l'appelant"
 
-#: src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md
 msgid "12"
 msgstr "12"
 
@@ -15986,10 +15950,6 @@ msgstr "Informer l'utilisateur que l'article sera expédié"
 msgid "A ordem das contas"
 msgstr "L'ordre des comptes"
 
-#: src/ch04-conceitos-comuns.md
-msgid "Numa expressão com vários operadores, os de cima desta tabela são aplicados antes dos de baixo. Operadores da mesma linha são aplicados da esquerda para a direita."
-msgstr "Dans une expression avec plusieurs opérateurs, ceux du haut de ce tableau sont appliqués avant ceux du bas. Les opérateurs sur la même ligne sont appliqués de gauche à droite."
-
 #: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
 msgid "Ordem"
 msgstr "Commande"
@@ -16097,10 +16057,6 @@ msgstr "Ordre de candidature"
 #: src/ap-b-operadores.md
 msgid "Os de cima são aplicados antes. Operadores da mesma linha são aplicados da esquerda para a direita."
 msgstr "Ceux ci-dessus sont appliqués en premier. Les opérateurs sur la même ligne sont appliqués de gauche à droite."
-
-#: src/ap-b-operadores.md
-msgid "Pedem parênteses: operadores de bits diferentes entre si, um operador de bits com um aritmético, e `&&` com `\\|\\|`."
-msgstr "Ils nécessitent des parenthèses : différents opérateurs de bits, un opérateur de bits avec un opérateur arithmétique et `&&` avec `\\|\\|`."
 
 #: src/ap-c-erros.md
 msgid "`E0004`"
@@ -16587,16 +16543,8 @@ msgid "O segundo `for` completa com espaços uma linha que tenha menos de dezess
 msgstr "Le deuxième `for` complète une ligne de moins de seize octets avec des espaces, de sorte que la colonne de lettres soit alignée. La plage `row.len()..16` est vide lorsque la ligne est pleine."
 
 #: src/ch21-hex-dump.md
-msgid "O parâmetro `test` tem um tipo novo. `bool fn(u8)` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `test` é chamada como qualquer função."
-msgstr "Le paramètre `test` a un nouveau type. `bool fn(u8)` est le type d'une fonction qui prend un `u8` et renvoie un `bool`. À l'intérieur de `count`, `test` est appelé comme n'importe quelle fonction."
-
-#: src/ch21-hex-dump.md
 msgid "Antes da seta vem o parâmetro, e depois dela, a expressão que dá o resultado. Os tipos não são escritos: `count` espera um `bool fn(u8)`, e daí o compilador sabe que `b` é um `u8` e que o resultado é um `bool`."
 msgstr "Avant la flèche vient le paramètre, et après, l'expression qui donne le résultat. Les types ne sont pas écrits : `count` attend un `bool fn(u8)`, et alors le compilateur sait que `b` est un `u8` et que le résultat est un `bool`."
-
-#: src/ch21-hex-dump.md
-msgid "Escreva `bool any(const u8[] bytes, bool fn(u8) test)`, que diz se algum byte passa no teste e para no primeiro que passar."
-msgstr "Écrivez `bool any(const u8[] bytes, bool fn(u8) test)`, qui indique si un octet réussit le test et s'arrête au premier qui réussit."
 
 #: src/ch21-hex-dump.md
 msgid "passou uma função como argumento, com o tipo `bool fn(u8)`;"
@@ -16625,14 +16573,6 @@ msgstr "`u32!Error fn()`"
 #: src/ch22-closures-iteradores.md
 msgid "Um parâmetro do tipo `bool fn(u8)` recebe dois endereços: o do código e o das variáveis capturadas. A chamada passa por esse endereço, como um ponteiro para função em C. Há uma versão só da função que recebe, e cada chamada à closure custa um salto indireto."
 msgstr "Un paramètre de type `bool fn(u8)` reçoit deux adresses : celle du code et celle des variables capturées. L'appel passe par cette adresse, comme un pointeur vers une fonction en C. Il n'existe qu'une seule version de la fonction qui la reçoit, et chaque appel à closure coûte un saut indirect."
-
-#: src/ch22-closures-iteradores.md
-msgid "`bool fn(u8) test`"
-msgstr "`bool fn(u8) test`"
-
-#: src/ch22-closures-iteradores.md
-msgid "`F test`, com `F: bool fn(u8)`"
-msgstr "`F test`, avec `F: bool fn(u8)`"
 
 #: src/ch22-closures-iteradores.md
 msgid "`bool fn(u8)` é o tipo de uma função. O nome de uma função, sem parênteses, é um valor desse tipo."
@@ -16685,26 +16625,6 @@ msgstr "Cela convenait et le montant a été envoyé. Le `else` s'exécute si pe
 #: src/ch26-concorrencia.md
 msgid "Uma espera num canal tem dois resultados, e o compilador exige o `else`. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta."
 msgstr "Une attente sur un canal a deux résultats, et le compilateur nécessite `else`. C'est la règle de `switch` concernant les énumérations : aucun résultat possible ne reste sans réponse."
-
-#: src/ch32-compilacao.md
-msgid ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:8:5\n"
-"  |\n"
-"8 |     dump(&probe);\n"
-"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-msgstr ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:8:5\n"
-"  |\n"
-"8 |     dump(&probe);\n"
-"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
 
 #: src/ap-a-palavras.md
 msgid "`R fn(A)`"
@@ -17283,10 +17203,6 @@ msgid "Um teste diz se a função está certa. Uma **medição** diz quanto temp
 msgstr "Un test vous indique si la fonction est correcte. Une **mesure** vous indique le temps que cela prend et vous avertit lorsqu'un changement l'a ralenti. Il est écrit sous forme de test, avec `bench` au lieu de `test` :"
 
 #: src/ch20-testes.md
-msgid "O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `bench.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa."
-msgstr "Ce qui précède le lien est une préparation et n’est pas mesuré. La boucle est répétée jusqu'à ce que la mesure soit stable, et `run.next()` décide du nombre de fois. `bench.keep` reçoit le résultat, afin que le compilateur C n'élimine pas un décompte dont personne n'utilise le résultat."
-
-#: src/ch20-testes.md
 msgid "A porcentagem compara com a última medição guardada por `grizzly bench config --save`. As medições são compiladas como em `--release`, com todas as conferências ligadas, que é como o programa é entregue. Como as funções `test`, as funções `bench` não entram no programa final."
 msgstr "Le pourcentage se compare à la dernière mesure enregistrée par `grizzly bench config --save`. Les mesures sont compilées comme dans `--release`, avec toutes les conférences activées, c'est ainsi que le programme est livré. Comme les fonctions `test`, les fonctions `bench` n'entrent pas dans le programme final."
 
@@ -17385,3 +17301,665 @@ msgstr "`for`, `in`, `by`, `rev`"
 #: src/ap-a-palavras.md
 msgid "Percorrer uma faixa ou uma coleção, com passo ou de trás para a frente. `in` também pergunta se um valor está numa faixa"
 msgstr "Parcourez une piste ou une collection, par étapes ou en arrière. `in` demande également si une valeur est dans une plage"
+
+#: src/SUMMARY.md
+msgid "Apêndice A: palavras e tipos Apêndice B: operadores e símbolos Apêndice C: erros e traps Apêndice D: atributos Apêndice E: a gramática"
+msgstr "Annexe A : mots et types Annexe B : opérateurs et symboles Annexe C : erreurs et pièges Annexe D : attributs Annexe E : la grammaire"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Numa expressão com vários operadores, os de cima desta tabela são aplicados antes dos de baixo. Operadores da mesma linha são aplicados da esquerda para a direita. As comparações são a exceção, porque não se encadeiam: `a < b < c` e `a < b == c` não compilam, e pedem parênteses."
+msgstr "Dans une expression avec plusieurs opérateurs, ceux du haut de ce tableau sont appliqués avant ceux du bas. Les opérateurs sur la même ligne sont appliqués de gauche à droite. Les comparaisons sont l'exception, car elles ne sont pas chaînées : `a < b < c` et `a < b == c` ne se compilent pas et nécessitent des parenthèses."
+
+#: src/ch20-testes.md
+msgid "O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `timing.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa."
+msgstr "Ce qui précède le lien est une préparation et n’est pas mesuré. La boucle est répétée jusqu'à ce que la mesure soit stable, et `run.next()` décide du nombre de fois. `timing.keep` reçoit le résultat, afin que le compilateur C n'élimine pas un décompte dont personne n'utilise le résultat."
+
+#: src/ch21-hex-dump.md
+msgid "O parâmetro `check` tem um tipo novo. `bool fn(u8)` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `check` é chamada como qualquer função."
+msgstr "Le paramètre `check` a un nouveau type. `bool fn(u8)` est le type d'une fonction qui prend un `u8` et renvoie un `bool`. À l'intérieur de `count`, `check` est appelé comme n'importe quelle fonction."
+
+#: src/ch21-hex-dump.md
+msgid "Escreva `bool any(const u8[] bytes, bool fn(u8) check)`, que diz se algum byte passa no teste e para no primeiro que passar."
+msgstr "Écrivez `bool any(const u8[] bytes, bool fn(u8) check)`, qui indique si un octet réussit le test et s'arrête au premier qui réussit."
+
+#: src/ch22-closures-iteradores.md
+msgid "`bool fn(u8) check`"
+msgstr "`bool fn(u8) check`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`F check`, com `F: bool fn(u8)`"
+msgstr "`F check`, avec `F: bool fn(u8)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`any(check)`"
+msgstr "`any(check)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`all(check)`"
+msgstr "`all(check)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`find(check)`"
+msgstr "`find(check)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`filter(check)`"
+msgstr "`filter(check)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Para guardar os valores, a lista tem o método `add_all`, que recebe um iterador e pode falhar quando a capacidade acaba:"
+msgstr "Pour stocker les valeurs, la liste a la méthode `add_all`, qui prend un itérateur et peut échouer lorsque la capacité est épuisée :"
+
+#: src/ch24-pools.md
+msgid "O pool não é passado como argumento, e mesmo assim a regra vale de uma função para outra. Na assinatura de cada função, o compilador anota os pools que ela altera. Você não escreve essa anotação, e nem por isso ela fica escondida. `grizzly doc` a mostra na página de cada função, e o editor a mostra quando você para sobre o nome:"
+msgstr "Pool n'est pas passé en argument, et pourtant la règle s'applique d'une fonction à l'autre. Dans la signature de chaque fonction, le compilateur note le pools qu'il modifie. Vous n’écrivez pas cette note, et cela ne veut pas dire qu’elle reste cachée. `grizzly doc` l'affiche sur chaque page de fonction, et l'éditeur l'affiche lorsque vous survolez le nom :"
+
+#: src/ch28-desenho.md
+msgid "Uma forma para cada necessidade"
+msgstr "Une forme pour chaque besoin"
+
+#: src/ch28-desenho.md
+msgid "Algumas necessidades têm mais de uma forma em Grizzly, e cada forma existe por um motivo. Estas tabelas reúnem as escolhas num lugar só. Na dúvida, fique com a primeira linha que serve."
+msgstr "Certains besoins ont plusieurs formes dans Grizzly, et chaque forme existe pour une raison. Ces tableaux regroupent les choix en un seul endroit. En cas de doute, restez fidèle à la première ligne qui fonctionne."
+
+#: src/ch28-desenho.md
+msgid "**Entregar um comportamento**"
+msgstr "**Délivrer un comportement**"
+
+#: src/ch28-desenho.md
+msgid "A forma"
+msgstr "La forme"
+
+#: src/ch28-desenho.md
+msgid "Chamar algo que já tem nome"
+msgstr "Appeler quelque chose qui a déjà un nom"
+
+#: src/ch28-desenho.md
+msgid "A própria função"
+msgstr "La fonction elle-même"
+
+#: src/ch28-desenho.md
+msgid "Entregar um trecho a uma função que o usa e retorna"
+msgstr "Remettre un extrait à une fonction qui l'utilise et le renvoie"
+
+#: src/ch28-desenho.md
+msgid "Uma closure, `x => x + 1`"
+msgstr "Un closure, `x => x + 1`"
+
+#: src/ch28-desenho.md
+msgid "Guardar um trecho para chamar mais tarde"
+msgstr "Enregistrez un extrait pour le rappeler plus tard"
+
+#: src/ch28-desenho.md
+msgid "Uma closure com colchetes, num `Closure<F, N>`"
+msgstr "A closure entre crochets, num `Closure<F, N>`"
+
+#: src/ch28-desenho.md
+msgid "Um comportamento com dados e mais de uma operação"
+msgstr "Un comportement avec des données et plus d'une opération"
+
+#: src/ch28-desenho.md
+msgid "Uma struct com métodos"
+msgstr "Une structure avec des méthodes"
+
+#: src/ch28-desenho.md
+msgid "O mesmo código para vários tipos, sem custo ao rodar"
+msgstr "Le même code pour plusieurs types, sans frais d'exécution"
+
+#: src/ch28-desenho.md
+msgid "Um molde com interface, `<S: Sensor>`"
+msgstr "Un moule avec interface, `<S: Sensor>`"
+
+#: src/ch28-desenho.md
+msgid "Valores de tipos diferentes na mesma coleção"
+msgstr "Valeurs de différents types dans la même collection"
+
+#: src/ch28-desenho.md
+msgid "`ref dyn Sensor`"
+msgstr "`ref dyn Sensor`"
+
+#: src/ch28-desenho.md
+msgid "**Dizer que algo não deu certo**"
+msgstr "**Dire que quelque chose n'a pas fonctionné**"
+
+#: src/ch28-desenho.md
+msgid "Uma falha esperada, com motivo"
+msgstr "Un échec attendu, avec raison"
+
+#: src/ch28-desenho.md
+msgid "Uma exigência sobre quem chama"
+msgstr "Une exigence envers l'appelant"
+
+#: src/ch28-desenho.md
+msgid "Um contrato, com `where`"
+msgstr "Un contrat, avec `where`"
+
+#: src/ch28-desenho.md
+msgid "Um valor que só existe dentro de limites"
+msgstr "Une valeur qui n'existe que dans des limites"
+
+#: src/ch28-desenho.md
+msgid "Um tipo com faixa"
+msgstr "Un gars avec une ceinture"
+
+#: src/ch28-desenho.md
+msgid "Uma situação que nunca deveria acontecer"
+msgstr "Une situation qui ne devrait jamais arriver"
+
+#: src/ch28-desenho.md
+msgid "`assert` ou `panic`"
+msgstr "`assert` ou `panic`"
+
+#: src/ch28-desenho.md
+msgid "**Guardar valores que se citam uns aos outros**"
+msgstr "**Enregistrez les valeurs qui se citent**"
+
+#: src/ch28-desenho.md
+msgid "Um conjunto só no programa, com limite conhecido"
+msgstr "Un ensemble uniquement dans le programme, avec une limite connue"
+
+#: src/ch28-desenho.md
+msgid "Um pool de módulo, `pool Tasks : Task[16];`"
+msgstr "Un module pool, `pool Tasks : Task[16];`"
+
+#: src/ch28-desenho.md
+msgid "Um conjunto só, sem limite razoável"
+msgstr "Un seul ensemble, sans limite raisonnable"
+
+#: src/ch28-desenho.md
+msgid "Um pool que cresce, `pool Nodes : Node[] in mem.heap;`"
+msgstr "Un pool qui grandit, `pool Nodes : Node[] in mem.heap;`"
+
+#: src/ch28-desenho.md
+msgid "Um conjunto por documento, por conexão ou por tarefa"
+msgstr "Un ensemble par document, par connexion ou par tâche"
+
+#: src/ch28-desenho.md
+msgid "Um pool dentro de uma struct"
+msgstr "Un pool à l'intérieur d'une structure"
+
+#: src/ch28-desenho.md
+msgid "**Dividir dados entre tarefas**"
+msgstr "**Répartir les données entre les tâches**"
+
+#: src/ch28-desenho.md
+msgid "Várias tarefas leem, e nenhuma altera"
+msgstr "Plusieurs tâches lues, et aucune ne change"
+
+#: src/ch28-desenho.md
+msgid "Emprestar, com `spawn`"
+msgstr "Emprunter, avec `spawn`"
+
+#: src/ch28-desenho.md
+msgid "O dado passa de uma tarefa para outra"
+msgstr "Les données passent d'une tâche à une autre"
+
+#: src/ch28-desenho.md
+msgid "Entregar, com `start` ou por um canal"
+msgstr "Livrer, avec `start` ou via un canal"
+
+#: src/ch28-desenho.md
+msgid "Um número que várias tarefas alteram"
+msgstr "Un nombre que plusieurs tâches changent"
+
+#: src/ch28-desenho.md
+msgid "Um dado maior que várias tarefas alteram"
+msgstr "Un dé plus grand que plusieurs tâches changent"
+
+#: src/ch32-compilacao.md
+msgid "`build.testing`"
+msgstr "`build.testing`"
+
+#: src/ch32-compilacao.md
+msgid ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:8:5\n"
+"  |\n"
+"8 |     dump(&probe);\n"
+"  |     ^^^^ the field `check` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:8:5\n"
+"  |\n"
+"8 |     dump(&probe);\n"
+"  |     ^^^^ the field `check` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+
+#: src/ch33-biblioteca.md
+msgid "O texto é escrito em Markdown. A primeira linha é o resumo, que aparece nas listas. Além do que você escreveu, a página de cada função mostra o que o compilador deduziu: os pools que ela altera. `grizzly doc` gera as páginas da biblioteca a partir desses comentários, com as assinaturas, as exigências de cada molde e as anotações do Capítulo 26, como quais funções podem esperar."
+msgstr "Le texte est écrit en Markdown. La première ligne est le résumé, qui apparaît dans les listes. En plus de ce que vous avez écrit, la page de chaque fonction montre ce que le compilateur a déduit : le pools qu'elle change. `grizzly doc` génère des pages de bibliothèque à partir de ces commentaires, avec des signatures, des exigences pour chaque modèle et des notes du chapitre 26, telles que les fonctions attendues."
+
+#: src/ap-a-palavras.md
+msgid "`extend`"
+msgstr "`extend`"
+
+#: src/ap-a-palavras.md
+msgid "Dar uma interface a um tipo que já existe"
+msgstr "Donner une interface à un type qui existe déjà"
+
+#: src/ap-b-operadores.md
+msgid "Pedem parênteses: operadores de bits diferentes entre si, um operador de bits com um aritmético, `&&` com `\\|\\|`, e duas comparações seguidas."
+msgstr "Ils nécessitent des parenthèses : différents opérateurs de bits, un opérateur de bits avec une arithmétique, `&&` avec `\\|\\|` et deux comparaisons consécutives."
+
+#: src/ap-e-gramatica.md
+msgid "Apêndice E: a gramática"
+msgstr "Annexe E : la grammaire"
+
+#: src/ap-e-gramatica.md
+msgid "Este apêndice é para quem vai escrever uma ferramenta que lê Grizzly, ou quer tirar uma dúvida sobre o que é aceito. Ele descreve a forma do código, e não o seu significado: um programa pode seguir a gramática e ser recusado por uma regra de tipos ou de referências."
+msgstr "Cette annexe s'adresse à toute personne qui va écrire un outil qui lit Grizzly, ou qui souhaite répondre à une question sur ce qui est accepté. Il décrit la forme du code, pas sa signification : un programme peut suivre la grammaire et être rejeté par une règle de types ou de références."
+
+#: src/ap-e-gramatica.md
+msgid "Seis regras de leitura"
+msgstr "Six règles de lecture"
+
+#: src/ap-e-gramatica.md
+msgid "A gramática de Grizzly pode ser lida sem saber quais nomes são tipos. Em C isso não é possível: `a * b;` é uma multiplicação ou a declaração de um ponteiro, conforme o que `a` for. Seis regras garantem que cada trecho tem uma única leitura."
+msgstr "La grammaire de Grizzly peut être lue sans savoir quels noms sont des types. En C, ce n'est pas possible : `a * b;` est une multiplication ou la déclaration d'un pointeur, selon ce qu'est `a`. Six règles garantissent que chaque passage a une seule lecture."
+
+#: src/ap-e-gramatica.md
+msgid "**As palavras do Apêndice A nunca são nomes.** Um atributo é uma palavra só, junto com o `@`, e por isso `@as` não se confunde com `as`."
+msgstr "**Les mots de l'Annexe A ne sont jamais des noms.** Un attribut est un seul mot, avec `@`, et par conséquent `@as` ne peut pas être confondu avec `as`."
+
+#: src/ap-e-gramatica.md
+msgid "**Um tipo seguido de um nome é uma declaração.** Nenhuma expressão tem dois nomes seguidos, e é isso que separa `List<u32, 4> xs = {};` de uma conta."
+msgstr "**Un type suivi d'un nom est une déclaration.** Aucune expression n'a deux noms d'affilée, et c'est ce qui sépare `List<u32, 4> xs = {};` d'un décompte."
+
+#: src/ap-e-gramatica.md
+msgid "**`const` e `ref` vêm na frente e valem para o tipo inteiro.** `ref u8[8]` é uma referência para um array, e nunca um array de referências."
+msgstr "**`const` et `ref` viennent devant et sont valides pour le type entier.** `ref u8[8]` est une référence à un tableau, et jamais un tableau de références."
+
+#: src/ap-e-gramatica.md
+msgid "**Uma closure e um valor entre chaves são valores inteiros.** Eles aparecem numa declaração, num `return`, num argumento ou num campo, e nunca como parte de uma conta. O corpo de uma closure vai até onde puder: `b => b == 10` é uma closure que compara, e não uma closure comparada com 10."
+msgstr "**Un closure et une valeur entre accolades sont des valeurs entières.** Ils apparaissent dans une déclaration, dans un `return`, dans un argument ou dans un champ, et jamais dans le cadre d'un compte. Le corps d'un closure va aussi loin qu'il peut : `b => b == 10` est un closure qui compare, et non un closure comparé à 10."
+
+#: src/ap-e-gramatica.md
+msgid "**As comparações não se encadeiam.** `a < b < c` não é uma expressão. Com parênteses, `(a < b) == c` é."
+msgstr "**Les comparaisons ne sont pas chaînées.** `a < b < c` n'est pas une expression. Entre parenthèses, `(a < b) == c` est."
+
+#: src/ap-e-gramatica.md
+msgid "**`nome<...>(` é uma chamada com tipos.** Quando um nome é seguido de `<`, de uma lista de tipos, de `>` e de `(` ou `.`, o trecho é lido como `pick<u32>(...)`. Só um caso raro esbarra nisso: dois argumentos seguidos que são comparações, a segunda com parênteses, como em `f(a < b, c > (d))`. Ele pede parênteses em volta de uma das comparações."
+msgstr "**`nome<...>(` est un appel tapé.** Lorsqu'un nom est suivi de `<`, une liste de types, `>` et `(` ou `.`, le passage est lu comme `pick<u32>(...)`. Un seul cas rare se heurte à cela : deux arguments à la suite qui sont des comparaisons, le second avec des parenthèses, comme dans `f(a < b, c > (d))`. Il demande des parenthèses autour de l'une des comparaisons."
+
+#: src/ap-e-gramatica.md
+msgid "As cinco primeiras estão na própria gramática. A sexta é a única que fica fora dela."
+msgstr "Les cinq premiers se trouvent dans la grammaire elle-même. Le sixième est le seul qui soit en dehors."
+
+#: src/ap-e-gramatica.md
+msgid "Como ler a notação"
+msgstr "Comment lire la notation"
+
+#: src/ap-e-gramatica.md
+msgid "Notação"
+msgstr "Notation"
+
+#: src/ap-e-gramatica.md
+msgid "`nome: ...`"
+msgstr "`nome: ...`"
+
+#: src/ap-e-gramatica.md
+msgid "Uma regra. O que está à direita é a forma do que está à esquerda"
+msgstr "Une règle. Ce qui est à droite a la forme de ce qui est à gauche"
+
+#: src/ap-e-gramatica.md
+msgid "`\"texto\"`"
+msgstr "`\"texto\"`"
+
+#: src/ap-e-gramatica.md
+msgid "O texto, escrito exatamente assim"
+msgstr "Le texte, écrit exactement comme ça"
+
+#: src/ap-e-gramatica.md
+msgid "`NOME`"
+msgstr "`NOME`"
+
+#: src/ap-e-gramatica.md
+msgid "Um símbolo, definido no fim"
+msgstr "Un symbole, défini à la fin"
+
+#: src/ap-e-gramatica.md
+msgid "`a b`"
+msgstr "`a b`"
+
+#: src/ap-e-gramatica.md
+msgid "`a` seguido de `b`"
+msgstr "`a` suivi de `b`"
+
+#: src/ap-e-gramatica.md
+msgid "`a \\| b`"
+msgstr "`a \\| b`"
+
+#: src/ap-e-gramatica.md
+msgid "`a` ou `b`"
+msgstr "`a` ou `b`"
+
+#: src/ap-e-gramatica.md
+msgid "`a?` ou `[a]`"
+msgstr "`a?` ou `[a]`"
+
+#: src/ap-e-gramatica.md
+msgid "`a`, ou nada"
+msgstr "`a`, ou rien"
+
+#: src/ap-e-gramatica.md
+msgid "`a*`"
+msgstr "`a*`"
+
+#: src/ap-e-gramatica.md
+msgid "`a` nenhuma, uma ou várias vezes"
+msgstr "`a` aucun, une ou plusieurs fois"
+
+#: src/ap-e-gramatica.md
+msgid "`/.../`"
+msgstr "`/.../`"
+
+#: src/ap-e-gramatica.md
+msgid "Uma expressão regular"
+msgstr "Une expression régulière"
+
+#: src/ap-e-gramatica.md
+msgid "A gramática"
+msgstr "La grammaire"
+
+#: src/ap-e-gramatica.md
+msgid ""
+"```text\n"
+"// ---- a file\n"
+"module: item*\n"
+"item: attr* PUB? (decl | var_decl)\n"
+"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
+"    | type_decl | pool_decl | func_decl | test_decl | bench_decl\n"
+"\n"
+"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
+"\n"
+"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
+"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
+"pool_decl: \"pool\" NAME \":\" type_name \"[\" expr? \"]\" (\"in\" expr)? \";\"\n"
+"\n"
+"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
+"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
+"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
+"\n"
+"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
+"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
+"variant_field: type NAME?\n"
+"enum_member: attr* PUB? func_decl\n"
+"\n"
+"interface_decl: \"interface\" NAME generic_params? \"{\" (signature \";\" | func_decl)* \"}\"\n"
+"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
+"\n"
+"func_decl: signature block\n"
+"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
+"test_decl: \"test\" type NAME \"(\" params? \")\" block\n"
+"bench_decl: \"bench\" type NAME \"(\" params? \")\" block\n"
+"\n"
+"params: param (\",\" param)*\n"
+"param: attr* type NAME\n"
+"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
+"generic_param: NAME (\":\" bounds)? | type NAME\n"
+"from: \"from\" \"(\" (NAME \":\")? expr \")\"\n"
+"where: \"where\" constraint (\",\" constraint)*\n"
+"constraint: NAME \":\" bounds | expr\n"
+"bounds: type (\"+\" type)*\n"
+"\n"
+"// ---- types\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type.\n"
+"type: CONST? (REF DYN?)? plain_type\n"
+"plain_type: plain_type \"[\" expr? \"]\"\n"
+"    | plain_type \"?\"\n"
+"    | plain_type \"!\" type_name\n"
+"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
+"    | type_name\n"
+"type_name: path generic_args?\n"
+"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
+"generic_arg: type | NUMBER | AUTO\n"
+"\n"
+"// ---- statements\n"
+"block: \"{\" stmt* \"}\"\n"
+"stmt: var_decl | simple_stmt\n"
+"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
+"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
+"\n"
+"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
+"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
+"assign: target ASSIGN_OP value or_else? \";\"\n"
+"    | target ASSIGN_OP value \"else\" block\n"
+"target: postfix | \"_\"\n"
+"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
+"or_else: \"else\" value\n"
+"\n"
+"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
+"while_stmt: \"while\" \"(\" expr \")\" block\n"
+"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
+"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
+"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
+"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
+"select_case: \"case\" expr block (\"else\" block)?\n"
+"return_stmt: \"return\" value? \";\"\n"
+"break_stmt: \"break\" \";\"\n"
+"continue_stmt: \"continue\" \";\"\n"
+"defer_stmt: \"defer\" stmt\n"
+"\n"
+"// ---- patterns\n"
+"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
+"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
+"    | NUMBER | STRING | CHAR | \"_\"\n"
+"\n"
+"// ---- values\n"
+"// A closure and a value in braces are whole values: they are never the\n"
+"// operand of an operator. A closure's body goes as far to the right as it can.\n"
+"value: expr | braces | closure\n"
+"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
+"field_init: \".\" NAME \"=\" value\n"
+"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
+"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
+"\n"
+"// ---- expressions, from the loosest to the tightest\n"
+"expr: range\n"
+"range: or_expr (\"..\" or_expr)?\n"
+"or_expr: and_expr (\"||\" and_expr)*\n"
+"and_expr: compare (\"&&\" compare)*\n"
+"// Comparisons do not chain: `a < b < c` is not an expression.\n"
+"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
+"bits: sum (BIT_OP sum)*\n"
+"sum: product (SUM_OP product)*\n"
+"product: unary (PRODUCT_OP unary)*\n"
+"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
+"postfix: primary\n"
+"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix \"[\" expr \"]\"\n"
+"    | postfix \".\" NAME\n"
+"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix generic_args \".\" NAME\n"
+"argument: \".\" NAME \"=\" value | value\n"
+"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
+"path: (NAME | SELF) (\".\" NAME)*\n"
+"\n"
+"// ---- tokens\n"
+"PUB: \"pub\"\n"
+"REF: \"ref\"\n"
+"DYN: \"dyn\"\n"
+"REV: \"rev\"\n"
+"AUTO: \"auto\"\n"
+"CONST: \"const\"\n"
+"UNSAFE: \"unsafe\"\n"
+"TRUE: \"true\"\n"
+"FALSE: \"false\"\n"
+"NONE: \"none\"\n"
+"SELF: \"Self\"\n"
+"ATTR: /@[a-z_]+/\n"
+"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
+"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
+"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
+"SUM_OP: \"+\" | \"-\"\n"
+"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
+"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|test|bench|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"    | \"void\"\n"
+"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
+"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
+"CHAR: /'(\\\\.|[^'\\n])'/\n"
+"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
+"%import common.WS\n"
+"%ignore WS\n"
+"%ignore COMMENT\n"
+"```"
+msgstr ""
+"```text\n"
+"// ---- a file\n"
+"module: item*\n"
+"item: attr* PUB? (decl | var_decl)\n"
+"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
+"    | type_decl | pool_decl | func_decl | test_decl | bench_decl\n"
+"\n"
+"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
+"\n"
+"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
+"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
+"pool_decl: \"pool\" NAME \":\" type_name \"[\" expr? \"]\" (\"in\" expr)? \";\"\n"
+"\n"
+"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
+"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
+"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
+"\n"
+"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
+"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
+"variant_field: type NAME?\n"
+"enum_member: attr* PUB? func_decl\n"
+"\n"
+"interface_decl: \"interface\" NAME generic_params? \"{\" (signature \";\" | func_decl)* \"}\"\n"
+"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
+"\n"
+"func_decl: signature block\n"
+"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
+"test_decl: \"test\" type NAME \"(\" params? \")\" block\n"
+"bench_decl: \"bench\" type NAME \"(\" params? \")\" block\n"
+"\n"
+"params: param (\",\" param)*\n"
+"param: attr* type NAME\n"
+"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
+"generic_param: NAME (\":\" bounds)? | type NAME\n"
+"from: \"from\" \"(\" (NAME \":\")? expr \")\"\n"
+"where: \"where\" constraint (\",\" constraint)*\n"
+"constraint: NAME \":\" bounds | expr\n"
+"bounds: type (\"+\" type)*\n"
+"\n"
+"// ---- types\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type.\n"
+"type: CONST? (REF DYN?)? plain_type\n"
+"plain_type: plain_type \"[\" expr? \"]\"\n"
+"    | plain_type \"?\"\n"
+"    | plain_type \"!\" type_name\n"
+"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
+"    | type_name\n"
+"type_name: path generic_args?\n"
+"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
+"generic_arg: type | NUMBER | AUTO\n"
+"\n"
+"// ---- statements\n"
+"block: \"{\" stmt* \"}\"\n"
+"stmt: var_decl | simple_stmt\n"
+"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
+"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
+"\n"
+"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
+"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
+"assign: target ASSIGN_OP value or_else? \";\"\n"
+"    | target ASSIGN_OP value \"else\" block\n"
+"target: postfix | \"_\"\n"
+"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
+"or_else: \"else\" value\n"
+"\n"
+"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
+"while_stmt: \"while\" \"(\" expr \")\" block\n"
+"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
+"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
+"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
+"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
+"select_case: \"case\" expr block (\"else\" block)?\n"
+"return_stmt: \"return\" value? \";\"\n"
+"break_stmt: \"break\" \";\"\n"
+"continue_stmt: \"continue\" \";\"\n"
+"defer_stmt: \"defer\" stmt\n"
+"\n"
+"// ---- patterns\n"
+"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
+"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
+"    | NUMBER | STRING | CHAR | \"_\"\n"
+"\n"
+"// ---- values\n"
+"// A closure and a value in braces are whole values: they are never the\n"
+"// operand of an operator. A closure's body goes as far to the right as it can.\n"
+"value: expr | braces | closure\n"
+"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
+"field_init: \".\" NAME \"=\" value\n"
+"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
+"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
+"\n"
+"// ---- expressions, from the loosest to the tightest\n"
+"expr: range\n"
+"range: or_expr (\"..\" or_expr)?\n"
+"or_expr: and_expr (\"||\" and_expr)*\n"
+"and_expr: compare (\"&&\" compare)*\n"
+"// Comparisons do not chain: `a < b < c` is not an expression.\n"
+"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
+"bits: sum (BIT_OP sum)*\n"
+"sum: product (SUM_OP product)*\n"
+"product: unary (PRODUCT_OP unary)*\n"
+"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
+"postfix: primary\n"
+"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix \"[\" expr \"]\"\n"
+"    | postfix \".\" NAME\n"
+"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix generic_args \".\" NAME\n"
+"argument: \".\" NAME \"=\" value | value\n"
+"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
+"path: (NAME | SELF) (\".\" NAME)*\n"
+"\n"
+"// ---- tokens\n"
+"PUB: \"pub\"\n"
+"REF: \"ref\"\n"
+"DYN: \"dyn\"\n"
+"REV: \"rev\"\n"
+"AUTO: \"auto\"\n"
+"CONST: \"const\"\n"
+"UNSAFE: \"unsafe\"\n"
+"TRUE: \"true\"\n"
+"FALSE: \"false\"\n"
+"NONE: \"none\"\n"
+"SELF: \"Self\"\n"
+"ATTR: /@[a-z_]+/\n"
+"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
+"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
+"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
+"SUM_OP: \"+\" | \"-\"\n"
+"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
+"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|test|bench|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"    | \"void\"\n"
+"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
+"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
+"CHAR: /'(\\\\.|[^'\\n])'/\n"
+"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
+"%import common.WS\n"
+"%ignore WS\n"
+"%ignore COMMENT\n"
+"```"
+
+#: src/ap-e-gramatica.md
+msgid "Em `import nome \"arquivo.h\" as ...`, o `nome` só pode ser `c`."
+msgstr "Dans `import nome \"arquivo.h\" as ...`, le `nome` ne peut être que `c`."
+
+#: src/ap-e-gramatica.md
+msgid "Como ela é conferida"
+msgstr "Comment est-il conféré"
+
+#: src/ap-e-gramatica.md
+msgid "A gramática mora no arquivo `docs/grammar/grizzly.lark` do repositório, e o programa `docs/tools/check_grammar.py` lê com ela todos os blocos de código Grizzly deste livro. Ele acusa um bloco que não é aceito e um bloco que pode ser lido de duas formas. Os exemplos marcados com **Não compila** podem não ser aceitos, e os que mostram o C gerado ficam de fora."
+msgstr "La grammaire réside dans le fichier `docs/grammar/grizzly.lark` du référentiel, et le programme `docs/tools/check_grammar.py` lit tous les blocs de code Grizzly de ce livre avec. Il accuse un bloc qui n'est pas accepté et un bloc qui peut être lu de deux manières. Les exemples marqués **Ne compile pas** peuvent ne pas être acceptés et ceux qui montrent le C généré sont laissés de côté."

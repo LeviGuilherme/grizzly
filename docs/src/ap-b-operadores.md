@@ -30,7 +30,7 @@ Os de cima são aplicados antes. Operadores da mesma linha são aplicados da esq
 | 6 | `&&` |
 | 7 | `\|\|` |
 
-Pedem parênteses: operadores de bits diferentes entre si, um operador de bits com um aritmético, e `&&` com `\|\|`.
+Pedem parênteses: operadores de bits diferentes entre si, um operador de bits com um aritmético, `&&` com `\|\|`, e duas comparações seguidas.
 
 ## Símbolos
 

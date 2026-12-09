@@ -259,15 +259,15 @@ Um parâmetro do tipo `bool fn(u8)` recebe dois endereços: o do código e o das
 Quando esse salto importa, o `fn` pode ser usado como exigência de um molde, do mesmo jeito que uma interface:
 
 ```c
-usize count<F: bool fn(u8)>(const u8[] bytes, F test) {
+usize count<F: bool fn(u8)>(const u8[] bytes, F check) {
 ```
 
 Agora o compilador gera uma versão de `count` para cada função ou closure entregue, com o corpo dela embutido no laço. O resultado é o laço escrito à mão. É a mesma escolha que o Capítulo 18 mostrou entre `S: Sensor` e `dyn Sensor`: uma cópia por uso e nenhuma chamada indireta, ou uma versão só e um salto por chamada.
 
 | Parâmetro | Versões geradas | Custo da chamada |
 | --- | --- | --- |
-| `bool fn(u8) test` | Uma | Um salto indireto |
-| `F test`, com `F: bool fn(u8)` | Uma por closure | Nenhum |
+| `bool fn(u8) check` | Uma | Um salto indireto |
+| `F check`, com `F: bool fn(u8)` | Uma por closure | Nenhum |
 
 A biblioteca padrão usa a segunda forma nos métodos de iterador, que rodam dentro de laços.
 
@@ -373,10 +373,10 @@ A `Iterator` da biblioteca traz estes métodos:
 | Método | O que faz |
 | --- | --- |
 | `count()` | Conta os valores |
-| `any(test)` | Diz se algum valor passa no teste, e para no primeiro |
-| `all(test)` | Diz se todos passam, e para no primeiro que não passa |
-| `find(test)` | Devolve o primeiro valor que passa, ou `none` |
-| `filter(test)` | Devolve um iterador só com os valores que passam |
+| `any(check)` | Diz se algum valor passa no teste, e para no primeiro |
+| `all(check)` | Diz se todos passam, e para no primeiro que não passa |
+| `find(check)` | Devolve o primeiro valor que passa, ou `none` |
+| `filter(check)` | Devolve um iterador só com os valores que passam |
 | `map(change)` | Devolve um iterador com cada valor transformado |
 | `limit(n)` | Devolve um iterador com os `n` primeiros valores |
 | `skip(n)` | Devolve um iterador sem os `n` primeiros valores |
@@ -402,11 +402,11 @@ usize text = data.iter().filter(printable).count();
 
 Uma cadeia dessas é **preguiçosa**. `filter` e `limit` não percorrem nada: só montam um iterador que guarda o anterior. O trabalho acontece quando alguém pede valores, com um `for` ou com um método como `count`, e cada valor atravessa a cadeia inteira antes de o seguinte ser pedido. Não existe lista intermediária, e o laço que usa `limit(4)` para de calcular a sequência no quarto ímpar.
 
-Para guardar os valores, a lista tem o método `extend`, que recebe um iterador e pode falhar quando a capacidade acaba:
+Para guardar os valores, a lista tem o método `add_all`, que recebe um iterador e pode falhar quando a capacidade acaba:
 
 ```c
 List<u64, 16> odd = {};
-try odd.extend(Hailstone.start(27).filter(n => n % 2 == 1).limit(16));
+try odd.add_all(Hailstone.start(27).filter(n => n % 2 == 1).limit(16));
 ```
 
 ### De onde vêm os itens
