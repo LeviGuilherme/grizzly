@@ -1,0 +1,291 @@
+# Pacotes e módulos
+
+No Capítulo 13 você dividiu um programa em quatro arquivos e viu a palavra `pub` separar o que um módulo oferece do que ele guarda. Este capítulo dá as regras completas: como um `import` encontra o que procura, o que pode ser público, como esconder o interior de um tipo, e como um programa usa código escrito por outras pessoas.
+
+São três níveis de organização, do menor para o maior:
+
+- Um **módulo** é um arquivo `.grz`. Ele agrupa funções, tipos e constantes que tratam de um assunto.
+- Um **pacote** é uma pasta com módulos, que forma um programa ou uma biblioteca.
+- Uma **dependência** é um pacote que outro pacote usa.
+
+## Módulos
+
+Cada arquivo é um módulo, e o nome do módulo é o nome do arquivo, com sublinhado no lugar do hífen. Uma pasta dentro do pacote não é um módulo: ela só agrupa módulos, e o nome dela entra no caminho.
+
+```text
+command-parser/
+├── main.grz
+├── command.grz
+├── lamp.grz
+└── util/
+    └── text.grz
+```
+
+Aqui há quatro módulos: `main`, `command`, `lamp` e `util.text`.
+
+Dentro de um módulo, a ordem das declarações é livre, como você sabe desde o Capítulo 2. Entre módulos também: não existe ordem em que os arquivos precisem ser compilados, nem lista de arquivos para manter.
+
+## `import`
+
+Um `import` fica no começo do arquivo e torna disponível um nome de outro lugar. O caminho usa pontos no lugar das barras.
+
+| Escrita | O que traz | Como se usa |
+| --- | --- | --- |
+| `import command;` | O módulo | `command.parse(line)` |
+| `import util.text;` | O módulo, numa subpasta | `text.word_end(line)` |
+| `import lamp.Lamp;` | Um item do módulo | `Lamp` |
+| `import util.text as words;` | O módulo, com outro nome | `words.word_end(line)` |
+
+O que fica disponível é sempre o último nome do caminho, ou o nome dado depois de `as`.
+
+A forma com `as` existe para resolver colisões. Dois módulos chamados `text`, em pastas diferentes, não podem ser importados com o mesmo nome:
+
+**Não compila**
+
+```c
+import util.text;
+import screen.text;
+```
+
+```console
+error[E0102]: the name `text` is already in use
+ --> main.grz:2:15
+  note: give one of them another name with `as`
+```
+
+### Como o caminho é resolvido
+
+O primeiro nome do caminho decide onde procurar. O compilador tenta, nesta ordem:
+
+1. um módulo ou uma pasta do próprio pacote;
+2. uma dependência do pacote;
+3. a biblioteca padrão, `std`.
+
+Um caminho que não leva a lugar nenhum é um erro que diz onde a busca foi feita:
+
+**Não compila**
+
+```c
+import std.io;
+import comand;
+```
+
+```console
+error[E0301]: module `comand` was not found
+ --> main.grz:2:8
+  note: there is no `comand.grz` in this package and no dependency with that name
+```
+
+Um `import` nunca muda o comportamento do código. Ele só torna um nome visível. Isso parece óbvio, mas é uma garantia: acrescentar ou retirar um `import` faz o programa compilar ou deixar de compilar, e nunca o faz compilar com outro significado.
+
+### Módulos que dependem um do outro
+
+Dois módulos podem importar um ao outro. Se `lamp` precisa de um tipo de `command` e `command` precisa de uma função de `lamp`, cada um importa o outro, e o programa compila.
+
+Em C isso exige cuidado com a ordem dos cabeçalhos e declarações antecipadas. Aqui não há o que fazer, pela mesma razão que permite a ordem livre dentro de um arquivo: o compilador lê todas as declarações antes de verificar qualquer função.
+
+Que seja possível não quer dizer que seja bom. Dois módulos que dependem um do outro costumam ser um módulo só, dividido no lugar errado.
+
+## Visibilidade
+
+Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, enums e constantes:
+
+```c
+pub const u8 MAX_LEVEL = 100;
+
+pub struct Lamp {
+    bool on;
+    u8 level;
+}
+
+pub enum Command {
+    On,
+    Off,
+}
+
+pub void show(Lamp lamp) {
+```
+
+O conjunto do que é público forma a **interface** do módulo. É a parte que os outros módulos enxergam, e portanto a parte que você não pode mudar sem olhar para eles.
+
+Vale pensar em `pub` como uma promessa. Um item privado pode ser renomeado, reescrito ou apagado sem que nenhum outro arquivo perceba. Um item público amarra você a quem o usa. Comece com tudo privado e torne público só o que alguém de fora pediu.
+
+Uma função pública não pode expor um tipo privado na assinatura. Se `parse` é pública e devolve um `Command?`, o `enum Command` precisa ser público também, ou quem chama receberia um valor de um tipo que não pode nomear.
+
+### Tipos com o interior escondido
+
+Os campos de uma struct pública são públicos. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, é o que se quer.
+
+Para outros tipos, é um risco. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. As funções `push` e `pop` garantem isso. Mas se os campos forem públicos, qualquer módulo pode escrever `ring.count = 99;`, e a garantia acaba.
+
+A palavra `opaque` resolve isso. Uma struct pública e opaca tem o nome visível para todos e os campos visíveis só para o próprio módulo:
+
+```c
+pub opaque struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
+}
+
+pub Ring new() {
+    return {};
+}
+
+pub bool push(ref Ring ring, u8 value) {
+    // ...
+}
+```
+
+De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:
+
+**Não compila**
+
+```c
+import ring;
+import ring.Ring;
+
+void main() {
+    Ring queue = ring.new();
+    queue.count = 99;
+}
+```
+
+```console
+error[E0303]: the field `count` of `Ring` is private to the module `ring`
+ --> main.grz:6:11
+```
+
+Como os campos não são visíveis, quem está de fora também não pode criar uma `Ring` com chaves. O valor precisa vir de uma função do módulo, como `ring.new()`, e assim toda `Ring` do programa nasce num estado que o módulo considera válido.
+
+Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust conhece o mesmo efeito com campos privados.
+
+### Structs públicas com referências
+
+No Capítulo 8 você viu que uma struct pode guardar referências, e que nesse caso ela passa a se comportar como uma referência, sem que nada no tipo diga isso. Dentro de um módulo, essa liberdade é confortável.
+
+Num tipo público, ela seria uma armadilha. Trocar um campo de `u8[16]` para `str` muda o que os outros módulos podem fazer com o tipo, e eles só descobririam quando deixassem de compilar. Por isso, uma struct pública que guarda referências precisa dizer isso na declaração, com `ref`:
+
+**Não compila**
+
+```c
+pub struct Entry {
+    str key;
+    str value;
+}
+```
+
+```console
+error[E0507]: a `pub struct` that holds references must be declared `pub ref struct`
+ --> exemplo.grz:2:5
+```
+
+```c
+pub ref struct Entry {
+    str key;
+    str value;
+}
+```
+
+A marca não muda como o tipo funciona. Ela torna a natureza do tipo parte da interface: quem lê a declaração sabe que uma `Entry` depende de dados de outro lugar, e quem a mantém não vira a chave por acidente.
+
+## Pacotes
+
+Um **pacote** é uma pasta de módulos que forma uma unidade. Há dois tipos:
+
+- um **programa** tem um `main.grz`, com a função `main`, e gera um executável;
+- uma **biblioteca** tem um `lib.grz` e existe para ser usada por outros pacotes.
+
+A pasta `command-parser` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam.
+
+### O arquivo de projeto
+
+Um pacote que tem dependências, ou que será usado por outros, precisa de um arquivo de projeto, o `grizzly.toml`, na raiz da pasta:
+
+```toml
+[package]
+name = "command-parser"
+version = "0.1.0"
+
+[dependencies]
+ansi = { path = "../ansi" }
+```
+
+O comando `grizzly new` cria a pasta, o arquivo de projeto e um `main.grz` inicial:
+
+```console
+$ grizzly new inventory
+```
+
+```text
+inventory/
+├── grizzly.toml
+└── main.grz
+```
+
+### Dependências
+
+Uma dependência é declarada no arquivo de projeto, com o nome pelo qual será importada e o lugar de onde vem. Ela pode vir de uma pasta no seu computador ou de um repositório Git:
+
+```toml
+[dependencies]
+ansi = { path = "../ansi" }
+crc = { git = "https://example.com/crc.git", version = "2.1" }
+```
+
+Você pode editar o arquivo à mão ou usar `grizzly add`, que faz a mesma coisa:
+
+```console
+$ grizzly add ansi --path ../ansi
+```
+
+A partir daí, os módulos da dependência são importados pelo nome dela, como os do próprio pacote:
+
+```c
+import ansi.color;
+
+void main() {
+    color.red("atenção");
+}
+```
+
+De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes é a mesma que existe entre módulos.
+
+Na primeira compilação, o comando `grizzly` baixa as dependências e grava as versões exatas que usou num arquivo ao lado do projeto, o `grizzly.lock`. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código.
+
+O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la.
+
+## A biblioteca padrão
+
+A biblioteca padrão é um pacote como os outros, com o nome `std`, que acompanha a linguagem e não precisa ser declarado. Você já usou três módulos dela:
+
+| Módulo | Assunto |
+| --- | --- |
+| `std.io` | Escrever na tela e ler do teclado |
+| `std.fs` | Arquivos |
+| `std.trap` | O tratador de trap |
+
+Os próximos capítulos apresentam outros. Nada da biblioteca padrão é embutido na linguagem: um programa para microcontrolador, que não tem tela nem arquivos, simplesmente não importa `std.io` nem `std.fs`.
+
+## O que o compilador faz com os módulos
+
+Cada módulo vira um arquivo C. Uma função `word_end` do módulo `util.text` vira a função C `util_text_word_end`, e um item privado vira `static`, invisível para os outros arquivos. Você pode conferir com `grizzly emit-c`.
+
+A organização em módulos também é o que torna a compilação rápida.
+
+- **Em paralelo.** Nenhum arquivo depende de outro para ser lido, porque não há cabeçalhos nem pré-processador. Depois de coletar as assinaturas de todos os módulos, o compilador verifica cada função separadamente, usando todos os núcleos do processador.
+- **Só o necessário.** O compilador guarda um resumo da interface pública de cada módulo. Se você muda o corpo de uma função sem mexer na assinatura, só aquele módulo é recompilado. Os que dependem dele não percebem.
+
+É mais um motivo para manter a interface pequena. O que é privado pode mudar sem recompilar o resto.
+
+## Resumo
+
+- Um módulo é um arquivo. Um pacote é uma pasta de módulos, com um `main.grz` se for um programa ou um `lib.grz` se for uma biblioteca.
+- `import` traz um módulo ou um item de um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`.
+- O caminho é procurado no próprio pacote, depois nas dependências, depois em `std`.
+- Tudo é privado, a menos que marcado com `pub`. O que é público é uma promessa.
+- Os campos de uma struct pública são públicos. Uma `pub opaque struct` esconde os campos e garante que só o módulo cria e altera os valores.
+- Uma struct pública que guarda referências é declarada como `pub ref struct`.
+- As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`.
+- Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só.
+
+Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever um controle de estoque, o `inventory`, em que a quantidade de itens só é conhecida quando o programa roda.

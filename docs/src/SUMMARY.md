@@ -15,6 +15,7 @@
 - [Lendo configurações](ch11-config-reader.md)
 - [Tratando erros](ch12-erros.md)
 - [Dividindo o programa em módulos](ch13-modulos-pratica.md)
+- [Pacotes e módulos](ch14-modulos.md)
 
 ---
 

@@ -1872,7 +1872,7 @@ msgstr "Marque"
 msgid "Significado"
 msgstr "Signification"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md
 msgid "**Não compila**"
 msgstr "**Ne compile pas**"
 
@@ -2552,7 +2552,7 @@ msgstr "**L'ordre.** Dans le fichier, les déclarations peuvent apparaître dans
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
 msgstr "Quiconque vient de C s'attendrait à une erreur ici, car `greet` est utilisé avant d'être déclaré. Dans Grizzly, le compilateur lit l'intégralité du fichier avant de vérifier une fonction et il n'y a donc pas de prototypes ni de premières déclarations. Vous organisez le fichier dans un ordre qui le rend facile à lire, généralement avec `main` au début."
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md
 msgid "Resumo"
 msgstr "Résumé"
 
@@ -6184,7 +6184,7 @@ msgstr "Un vrai programme comporte plusieurs types d’erreurs. La lecture d'un 
 msgid "A solução é dar ao erro de fora uma variante que carrega o erro de dentro:"
 msgstr "La solution est de donner à l’erreur extérieure une variante qui porte l’erreur intérieure :"
 
-#: src/ch12-erros.md src/ch13-modulos-pratica.md
+#: src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md
 msgid "// ...\n"
 msgstr "// ...\n"
 
@@ -6547,3 +6547,429 @@ msgstr "a vu le compilateur interdire l'utilisation d'un élément privé."
 #: src/ch13-modulos-pratica.md
 msgid "O Capítulo 14 explica as regras completas: como os caminhos de `import` são resolvidos, o que pode ser público, como dois módulos podem depender um do outro, e como um programa usa módulos escritos por outras pessoas."
 msgstr "Le chapitre 14 explique les règles complètes : comment les chemins `import` sont résolus, ce qui peut être public, comment deux modules peuvent dépendre l'un de l'autre et comment un programme utilise des modules écrits par d'autres personnes."
+
+#: src/SUMMARY.md src/ch14-modulos.md
+msgid "Pacotes e módulos"
+msgstr "Forfaits et modules"
+
+#: src/ch14-modulos.md
+msgid "No Capítulo 13 você dividiu um programa em quatro arquivos e viu a palavra `pub` separar o que um módulo oferece do que ele guarda. Este capítulo dá as regras completas: como um `import` encontra o que procura, o que pode ser público, como esconder o interior de um tipo, e como um programa usa código escrito por outras pessoas."
+msgstr "Au chapitre 13, vous avez divisé un programme en quatre fichiers et avez vu le mot `pub` séparer ce qu'un module propose de ce qu'il stocke. Ce chapitre donne les règles complètes : comment un `import` trouve ce qu'il recherche, ce qui peut être public, comment cacher l'intérieur d'un type et comment un programme utilise le code écrit par d'autres personnes."
+
+#: src/ch14-modulos.md
+msgid "São três níveis de organização, do menor para o maior:"
+msgstr "Il existe trois niveaux d’organisation, du plus bas au plus élevé :"
+
+#: src/ch14-modulos.md
+msgid "Um **módulo** é um arquivo `.grz`. Ele agrupa funções, tipos e constantes que tratam de um assunto."
+msgstr "Un **module** est un fichier `.grz`. Il regroupe les fonctions, les types et les constantes qui traitent d'un sujet."
+
+#: src/ch14-modulos.md
+msgid "Um **pacote** é uma pasta com módulos, que forma um programa ou uma biblioteca."
+msgstr "Un **package** est un dossier contenant des modules, qui forme un programme ou une bibliothèque."
+
+#: src/ch14-modulos.md
+msgid "Uma **dependência** é um pacote que outro pacote usa."
+msgstr "Une **dépendance** est un package utilisé par un autre package."
+
+#: src/ch14-modulos.md
+msgid "Módulos"
+msgstr "Modules"
+
+#: src/ch14-modulos.md
+msgid "Cada arquivo é um módulo, e o nome do módulo é o nome do arquivo, com sublinhado no lugar do hífen. Uma pasta dentro do pacote não é um módulo: ela só agrupa módulos, e o nome dela entra no caminho."
+msgstr "Chaque fichier est un module et le nom du module est le nom du fichier, avec un trait de soulignement à la place du trait d'union. Un dossier au sein du package n'est pas un module : il regroupe uniquement des modules, et son nom est inclus dans le chemin."
+
+#: src/ch14-modulos.md
+msgid "Aqui há quatro módulos: `main`, `command`, `lamp` e `util.text`."
+msgstr "Ici, il y a quatre modules : `main`, `command`, `lamp` et `util.text`."
+
+#: src/ch14-modulos.md
+msgid "Dentro de um módulo, a ordem das declarações é livre, como você sabe desde o Capítulo 2. Entre módulos também: não existe ordem em que os arquivos precisem ser compilados, nem lista de arquivos para manter."
+msgstr "Au sein d'un module, l'ordre des déclarations est libre, comme vous le savez au chapitre 2. Entre modules également : il n'y a pas d'ordre dans lequel les fichiers doivent être compilés, pas de liste de fichiers à maintenir."
+
+#: src/ch14-modulos.md
+msgid "`import`"
+msgstr "`import`"
+
+#: src/ch14-modulos.md
+msgid "Um `import` fica no começo do arquivo e torna disponível um nome de outro lugar. O caminho usa pontos no lugar das barras."
+msgstr "Un `import` se trouve au début du fichier et rend un nom disponible ailleurs. Le chemin utilise des points au lieu de barres obliques."
+
+#: src/ch14-modulos.md
+msgid "Escrita"
+msgstr "En écrivant"
+
+#: src/ch14-modulos.md
+msgid "O que traz"
+msgstr "Qu'apporte"
+
+#: src/ch14-modulos.md
+msgid "Como se usa"
+msgstr "Comment utiliser"
+
+#: src/ch14-modulos.md
+msgid "`import command;`"
+msgstr "`import command;`"
+
+#: src/ch14-modulos.md
+msgid "O módulo"
+msgstr "Le module"
+
+#: src/ch14-modulos.md
+msgid "`command.parse(line)`"
+msgstr "`command.parse(line)`"
+
+#: src/ch14-modulos.md
+msgid "`import util.text;`"
+msgstr "`import util.text;`"
+
+#: src/ch14-modulos.md
+msgid "O módulo, numa subpasta"
+msgstr "Le module, dans un sous-dossier"
+
+#: src/ch14-modulos.md
+msgid "`text.word_end(line)`"
+msgstr "`text.word_end(line)`"
+
+#: src/ch14-modulos.md
+msgid "`import lamp.Lamp;`"
+msgstr "`import lamp.Lamp;`"
+
+#: src/ch14-modulos.md
+msgid "Um item do módulo"
+msgstr "Un élément de module"
+
+#: src/ch14-modulos.md
+msgid "`Lamp`"
+msgstr "`Lamp`"
+
+#: src/ch14-modulos.md
+msgid "`import util.text as words;`"
+msgstr "`import util.text as words;`"
+
+#: src/ch14-modulos.md
+msgid "O módulo, com outro nome"
+msgstr "Le module, avec un autre nom"
+
+#: src/ch14-modulos.md
+msgid "`words.word_end(line)`"
+msgstr "`words.word_end(line)`"
+
+#: src/ch14-modulos.md
+msgid "O que fica disponível é sempre o último nome do caminho, ou o nome dado depois de `as`."
+msgstr "Ce qui est toujours disponible, c'est le nom de famille du chemin, ou le nom donné après `as`."
+
+#: src/ch14-modulos.md
+msgid "A forma com `as` existe para resolver colisões. Dois módulos chamados `text`, em pastas diferentes, não podem ser importados com o mesmo nome:"
+msgstr "Le formulaire avec `as` existe pour résoudre les collisions. Deux modules nommés `text`, dans des dossiers différents, ne peuvent pas être importés avec le même nom :"
+
+#: src/ch14-modulos.md
+msgid "Como o caminho é resolvido"
+msgstr "Comment le chemin est résolu"
+
+#: src/ch14-modulos.md
+msgid "O primeiro nome do caminho decide onde procurar. O compilador tenta, nesta ordem:"
+msgstr "Le premier nom de chemin décide où chercher. Le compilateur essaie, dans cet ordre :"
+
+#: src/ch14-modulos.md
+msgid "um módulo ou uma pasta do próprio pacote;"
+msgstr "un module ou un dossier du package lui-même ;"
+
+#: src/ch14-modulos.md
+msgid "uma dependência do pacote;"
+msgstr "une dépendance de package ;"
+
+#: src/ch14-modulos.md
+msgid "a biblioteca padrão, `std`."
+msgstr "la bibliothèque standard, `std`."
+
+#: src/ch14-modulos.md
+msgid "Um caminho que não leva a lugar nenhum é um erro que diz onde a busca foi feita:"
+msgstr "Un chemin qui ne mène nulle part est une erreur indiquant où la recherche a été effectuée :"
+
+#: src/ch14-modulos.md
+msgid "Um `import` nunca muda o comportamento do código. Ele só torna um nome visível. Isso parece óbvio, mas é uma garantia: acrescentar ou retirar um `import` faz o programa compilar ou deixar de compilar, e nunca o faz compilar com outro significado."
+msgstr "Un `import` ne change jamais le comportement du code. Cela rend seulement un nom visible. Cela semble évident, mais c'est une garantie : l'ajout ou la suppression d'un `import` fait que le programme se compile ou non, et ne le fait jamais se compiler dans un autre sens."
+
+#: src/ch14-modulos.md
+msgid "Módulos que dependem um do outro"
+msgstr "Des modules qui dépendent les uns des autres"
+
+#: src/ch14-modulos.md
+msgid "Dois módulos podem importar um ao outro. Se `lamp` precisa de um tipo de `command` e `command` precisa de uma função de `lamp`, cada um importa o outro, e o programa compila."
+msgstr "Deux modules peuvent s'importer mutuellement. Si `lamp` a besoin d'un type de `command` et `command` a besoin d'une fonction de `lamp`, chacun importe l'autre et le programme se compile."
+
+#: src/ch14-modulos.md
+msgid "Em C isso exige cuidado com a ordem dos cabeçalhos e declarações antecipadas. Aqui não há o que fazer, pela mesma razão que permite a ordem livre dentro de um arquivo: o compilador lê todas as declarações antes de verificar qualquer função."
+msgstr "En C, cela nécessite de faire attention à l'ordre des en-têtes et des déclarations anticipées. Il n'y a rien à faire ici, pour la même raison qui permet le libre ordre au sein d'un fichier : le compilateur lit toutes les déclarations avant de vérifier une fonction."
+
+#: src/ch14-modulos.md
+msgid "Que seja possível não quer dizer que seja bom. Dois módulos que dependem um do outro costumam ser um módulo só, dividido no lugar errado."
+msgstr "Ce n’est pas parce que c’est possible que c’est bon. Deux modules qui dépendent l’un de l’autre ont tendance à ne former qu’un seul module, divisé au mauvais endroit."
+
+#: src/ch14-modulos.md
+msgid "Visibilidade"
+msgstr "Visibilité"
+
+#: src/ch14-modulos.md
+msgid "Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, enums e constantes:"
+msgstr "Tout ce qu'un module déclare est privé à moins qu'il ne soit marqué par `pub`. La marque s'applique aux fonctions, structures, énumérations et constantes :"
+
+#: src/ch14-modulos.md
+msgid "O conjunto do que é público forma a **interface** do módulo. É a parte que os outros módulos enxergam, e portanto a parte que você não pode mudar sem olhar para eles."
+msgstr "L'ensemble de ce qui est public forme l'**interface** du module. C'est la partie que voient les autres modules, et donc la partie que vous ne pouvez pas modifier sans les regarder."
+
+#: src/ch14-modulos.md
+msgid "Vale pensar em `pub` como uma promessa. Um item privado pode ser renomeado, reescrito ou apagado sem que nenhum outro arquivo perceba. Um item público amarra você a quem o usa. Comece com tudo privado e torne público só o que alguém de fora pediu."
+msgstr "Cela vaut la peine de considérer `pub` comme une promesse. Un élément privé peut être renommé, réécrit ou supprimé sans qu'aucun autre fichier ne s'en aperçoive. Un objet public vous lie à celui qui l'utilise. Commencez par tout ce qui est privé et ne rendez public que ce que quelqu'un de l'extérieur a demandé."
+
+#: src/ch14-modulos.md
+msgid "Uma função pública não pode expor um tipo privado na assinatura. Se `parse` é pública e devolve um `Command?`, o `enum Command` precisa ser público também, ou quem chama receberia um valor de um tipo que não pode nomear."
+msgstr "Une fonction publique ne peut pas exposer un type privé dans la signature. Si `parse` est public et renvoie un `Command?`, le `enum Command` doit également être public, sinon l'appelant recevra une valeur d'un type qu'il ne peut pas nommer."
+
+#: src/ch14-modulos.md
+msgid "Tipos com o interior escondido"
+msgstr "Types avec intérieur caché"
+
+#: src/ch14-modulos.md
+msgid "Os campos de uma struct pública são públicos. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, é o que se quer."
+msgstr "Les champs d'une structure publique sont publics. Pour un type qui est simplement un regroupement de données, comme `Time` ou `Lamp`, c'est ce que vous voulez."
+
+#: src/ch14-modulos.md
+msgid "Para outros tipos, é um risco. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. As funções `push` e `pop` garantem isso. Mas se os campos forem públicos, qualquer módulo pode escrever `ring.count = 99;`, e a garantia acaba."
+msgstr "Pour d’autres types, c’est un risque. Pensez à `Ring` du chapitre 7. Cela ne fonctionne que si `count` ne dépasse jamais 8 et si `head` est toujours à l'intérieur du tableau. Les fonctions `push` et `pop` le garantissent. Mais si les champs sont publics, n'importe quel module peut écrire `ring.count = 99;`, et la garantie prend fin."
+
+#: src/ch14-modulos.md
+msgid "A palavra `opaque` resolve isso. Uma struct pública e opaca tem o nome visível para todos e os campos visíveis só para o próprio módulo:"
+msgstr "Le mot `opaque` résout ce problème. Une structure publique et opaque a le nom visible par tout le monde et les champs visibles uniquement par le module lui-même :"
+
+#: src/ch14-modulos.md
+msgid "De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:"
+msgstr "De l'extérieur, un `Ring` peut être stocké, transmis et utilisé par des méthodes publiques. Il est tout simplement impossible de l'ouvrir :"
+
+#: src/ch14-modulos.md
+msgid "Como os campos não são visíveis, quem está de fora também não pode criar uma `Ring` com chaves. O valor precisa vir de uma função do módulo, como `ring.new()`, e assim toda `Ring` do programa nasce num estado que o módulo considera válido."
+msgstr "Comme les champs ne sont pas visibles, les étrangers ne peuvent pas non plus créer un `Ring` avec des clés. La valeur doit provenir d'une fonction de module, telle que `ring.new()`, et ainsi chaque `Ring` du programme naît dans un état que le module considère valide."
+
+#: src/ch14-modulos.md
+msgid "Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust conhece o mesmo efeito com campos privados."
+msgstr "Ceux qui viennent du C connaissent l'idée comme un type opaque, créé avec un pointeur vers une structure non définie. La différence est qu'ici, la structure continue d'être une valeur commune, qui vit sur la pile ou à l'intérieur d'une autre structure, sans pointeur et sans allocation. Quiconque vient de Rust connaît le même effet avec les champs privés."
+
+#: src/ch14-modulos.md
+msgid "Structs públicas com referências"
+msgstr "Structures publiques avec références"
+
+#: src/ch14-modulos.md
+msgid "No Capítulo 8 você viu que uma struct pode guardar referências, e que nesse caso ela passa a se comportar como uma referência, sem que nada no tipo diga isso. Dentro de um módulo, essa liberdade é confortável."
+msgstr "Au chapitre 8, vous avez vu qu'une structure peut stocker des références, et dans ce cas, elle commence à se comporter comme une référence, sans que rien dans le type ne le dise. Au sein d'un module, cette liberté est confortable."
+
+#: src/ch14-modulos.md
+msgid "Num tipo público, ela seria uma armadilha. Trocar um campo de `u8[16]` para `str` muda o que os outros módulos podem fazer com o tipo, e eles só descobririam quando deixassem de compilar. Por isso, uma struct pública que guarda referências precisa dizer isso na declaração, com `ref`:"
+msgstr "Dans un type public, elle serait un piège. Changer un champ de `u8[16]` à `str` change ce que les autres modules peuvent faire avec le type, et ils ne le découvriront que lorsqu'ils arrêteront de compiler. Par conséquent, une structure publique qui stocke les références doit le dire dans la déclaration, avec `ref` :"
+
+#: src/ch14-modulos.md
+msgid "A marca não muda como o tipo funciona. Ela torna a natureza do tipo parte da interface: quem lê a declaração sabe que uma `Entry` depende de dados de outro lugar, e quem a mantém não vira a chave por acidente."
+msgstr "La marque ne change pas le fonctionnement du type. Cela intègre la nature du type à l'interface : celui qui lit la déclaration sait qu'un `Entry` dépend de données provenant d'ailleurs, et celui qui le maintient ne tourne pas la clé par accident."
+
+#: src/ch14-modulos.md
+msgid "Pacotes"
+msgstr "Forfaits"
+
+#: src/ch14-modulos.md
+msgid "Um **pacote** é uma pasta de módulos que forma uma unidade. Há dois tipos:"
+msgstr "Un **package** est un dossier de modules qui forme une unité. Il en existe deux types :"
+
+#: src/ch14-modulos.md
+msgid "um **programa** tem um `main.grz`, com a função `main`, e gera um executável;"
+msgstr "un **programme** a un `main.grz`, avec la fonction `main`, et génère un exécutable ;"
+
+#: src/ch14-modulos.md
+msgid "uma **biblioteca** tem um `lib.grz` e existe para ser usada por outros pacotes."
+msgstr "une **bibliothèque** a un `lib.grz` et existe pour être utilisée par d'autres packages."
+
+#: src/ch14-modulos.md
+msgid "A pasta `command-parser` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam."
+msgstr "Le dossier `command-parser` du chapitre 13 était déjà un package. Tant qu'un package n'utilise rien d'autre que la bibliothèque standard, le dossier et `main.grz` feront l'affaire."
+
+#: src/ch14-modulos.md
+msgid "O arquivo de projeto"
+msgstr "Le dossier du projet"
+
+#: src/ch14-modulos.md
+msgid "Um pacote que tem dependências, ou que será usado por outros, precisa de um arquivo de projeto, o `grizzly.toml`, na raiz da pasta:"
+msgstr "Un package qui a des dépendances, ou qui sera utilisé par d'autres, a besoin d'un fichier projet, `grizzly.toml`, à la racine du dossier :"
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"command-parser\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"command-parser\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "O comando `grizzly new` cria a pasta, o arquivo de projeto e um `main.grz` inicial:"
+msgstr "La commande `grizzly new` crée le dossier, le fichier de projet et un premier `main.grz` :"
+
+#: src/ch14-modulos.md
+msgid "Dependências"
+msgstr "Dépendances"
+
+#: src/ch14-modulos.md
+msgid "Uma dependência é declarada no arquivo de projeto, com o nome pelo qual será importada e o lugar de onde vem. Ela pode vir de uma pasta no seu computador ou de um repositório Git:"
+msgstr "Une dépendance est déclarée dans le fichier projet, avec le nom sous lequel elle sera importée et l'endroit d'où elle provient. Il peut provenir d'un dossier sur votre ordinateur ou d'un dépôt Git :"
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"crc = { git = \"https://example.com/crc.git\", version = \"2.1\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"crc = { git = \"https://example.com/crc.git\", version = \"2.1\" }\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "Você pode editar o arquivo à mão ou usar `grizzly add`, que faz a mesma coisa:"
+msgstr "Vous pouvez éditer le fichier à la main ou utiliser `grizzly add`, qui fait la même chose :"
+
+#: src/ch14-modulos.md
+msgid "A partir daí, os módulos da dependência são importados pelo nome dela, como os do próprio pacote:"
+msgstr "À partir de là, les modules de la dépendance sont importés par nom, comme ceux du package lui-même :"
+
+#: src/ch14-modulos.md
+msgid "\"atenção\""
+msgstr "\"atenção\""
+
+#: src/ch14-modulos.md
+msgid "De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes é a mesma que existe entre módulos."
+msgstr "À partir d'une dépendance, vous voyez uniquement ce qu'est `pub`. La frontière entre les packages est la même que celle entre les modules."
+
+#: src/ch14-modulos.md
+msgid "Na primeira compilação, o comando `grizzly` baixa as dependências e grava as versões exatas que usou num arquivo ao lado do projeto, o `grizzly.lock`. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código."
+msgstr "Lors de la première compilation, la commande `grizzly` télécharge les dépendances et enregistre les versions exactes utilisées dans un fichier à côté du projet, `grizzly.lock`. Tant que ce fichier existe, chaque build utilise les mêmes versions, sur votre machine et sur celle des autres. Conservez-le avec le code."
+
+#: src/ch14-modulos.md
+msgid "O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la."
+msgstr "Le chapitre 33 montre l'autre côté : comment transformer votre package en bibliothèque et le publier."
+
+#: src/ch14-modulos.md
+msgid "A biblioteca padrão"
+msgstr "La bibliothèque standard"
+
+#: src/ch14-modulos.md
+msgid "A biblioteca padrão é um pacote como os outros, com o nome `std`, que acompanha a linguagem e não precisa ser declarado. Você já usou três módulos dela:"
+msgstr "La bibliothèque standard est un package comme les autres, nommé `std`, qui vient avec le langage et n'a pas besoin d'être déclaré. Vous avez déjà utilisé trois de ses modules :"
+
+#: src/ch14-modulos.md
+msgid "Módulo"
+msgstr "Module"
+
+#: src/ch14-modulos.md
+msgid "Assunto"
+msgstr "Sujet"
+
+#: src/ch14-modulos.md
+msgid "`std.io`"
+msgstr "`std.io`"
+
+#: src/ch14-modulos.md
+msgid "Escrever na tela e ler do teclado"
+msgstr "Écrivez sur l'écran et lisez depuis le clavier"
+
+#: src/ch14-modulos.md
+msgid "`std.fs`"
+msgstr "`std.fs`"
+
+#: src/ch14-modulos.md
+msgid "Arquivos"
+msgstr "Fichiers"
+
+#: src/ch14-modulos.md
+msgid "`std.trap`"
+msgstr "`std.trap`"
+
+#: src/ch14-modulos.md
+msgid "O tratador de trap"
+msgstr "Le gestionnaire de trap"
+
+#: src/ch14-modulos.md
+msgid "Os próximos capítulos apresentam outros. Nada da biblioteca padrão é embutido na linguagem: um programa para microcontrolador, que não tem tela nem arquivos, simplesmente não importa `std.io` nem `std.fs`."
+msgstr "Les chapitres suivants en présentent d’autres. Rien de la bibliothèque standard n'est intégré au langage : un programme pour un microcontrôleur, qui n'a ni écran ni fichiers, n'a tout simplement pas d'importance `std.io` ou `std.fs`."
+
+#: src/ch14-modulos.md
+msgid "O que o compilador faz com os módulos"
+msgstr "Ce que fait le compilateur avec les modules"
+
+#: src/ch14-modulos.md
+msgid "Cada módulo vira um arquivo C. Uma função `word_end` do módulo `util.text` vira a função C `util_text_word_end`, e um item privado vira `static`, invisível para os outros arquivos. Você pode conferir com `grizzly emit-c`."
+msgstr "Chaque module devient un fichier C. Une fonction `word_end` du module `util.text` devient la fonction C `util_text_word_end`, et un élément privé devient `static`, invisible pour les autres fichiers. Vous pouvez vérifier auprès de `grizzly emit-c`."
+
+#: src/ch14-modulos.md
+msgid "A organização em módulos também é o que torna a compilação rápida."
+msgstr "L'organisation en modules est aussi ce qui rend la compilation rapide."
+
+#: src/ch14-modulos.md
+msgid "**Em paralelo.** Nenhum arquivo depende de outro para ser lido, porque não há cabeçalhos nem pré-processador. Depois de coletar as assinaturas de todos os módulos, o compilador verifica cada função separadamente, usando todos os núcleos do processador."
+msgstr "**En parallèle.** Aucun fichier ne dépend d'un autre pour être lu, car il n'y a pas d'en-tête ni de préprocesseur. Après avoir collecté les signatures de tous les modules, le compilateur vérifie chaque fonction séparément, en utilisant tous les cœurs de processeur."
+
+#: src/ch14-modulos.md
+msgid "**Só o necessário.** O compilador guarda um resumo da interface pública de cada módulo. Se você muda o corpo de uma função sem mexer na assinatura, só aquele módulo é recompilado. Os que dependem dele não percebem."
+msgstr "**Uniquement ce qui est nécessaire.** Le compilateur conserve un résumé de l'interface publique de chaque module. Si vous modifiez le corps d'une fonction sans changer la signature, seul ce module est recompilé. Ceux qui dépendent de lui ne comprennent pas."
+
+#: src/ch14-modulos.md
+msgid "É mais um motivo para manter a interface pequena. O que é privado pode mudar sem recompilar o resto."
+msgstr "C'est encore une autre raison de garder l'interface petite. Ce qui est privé peut changer sans recompiler le reste."
+
+#: src/ch14-modulos.md
+msgid "Um módulo é um arquivo. Um pacote é uma pasta de módulos, com um `main.grz` se for um programa ou um `lib.grz` se for uma biblioteca."
+msgstr "Un module est un fichier. Un package est un dossier de modules, avec un `main.grz` s'il s'agit d'un programme ou un `lib.grz` s'il s'agit d'une bibliothèque."
+
+#: src/ch14-modulos.md
+msgid "`import` traz um módulo ou um item de um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`."
+msgstr "`import` fait apparaître un module ou un élément d'un module, utilisé par le dernier nom de chemin ou par le nom donné avec `as`."
+
+#: src/ch14-modulos.md
+msgid "O caminho é procurado no próprio pacote, depois nas dependências, depois em `std`."
+msgstr "Le chemin est recherché dans le package lui-même, puis dans les dépendances, puis dans `std`."
+
+#: src/ch14-modulos.md
+msgid "Tudo é privado, a menos que marcado com `pub`. O que é público é uma promessa."
+msgstr "Tout est privé sauf si marqué d'un `pub`. Ce qui est public est une promesse."
+
+#: src/ch14-modulos.md
+msgid "Os campos de uma struct pública são públicos. Uma `pub opaque struct` esconde os campos e garante que só o módulo cria e altera os valores."
+msgstr "Les champs d'une structure publique sont publics. Un `pub opaque struct` masque les champs et garantit que seul le module crée et modifie les valeurs."
+
+#: src/ch14-modulos.md
+msgid "Uma struct pública que guarda referências é declarada como `pub ref struct`."
+msgstr "Une structure publique contenant des références est déclarée comme `pub ref struct`."
+
+#: src/ch14-modulos.md
+msgid "As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`."
+msgstr "Les dépendances sont dans `grizzly.toml` et les versions utilisées sont dans `grizzly.lock`."
+
+#: src/ch14-modulos.md
+msgid "Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só."
+msgstr "Les modules sont compilés en parallèle, et une modification qui ne touche pas l'interface recompile un seul module."
+
+#: src/ch14-modulos.md
+msgid "Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever um controle de estoque, o `inventory`, em que a quantidade de itens só é conhecida quando o programa roda."
+msgstr "Jusqu'à présent, toutes les données du programme avaient une taille connue à la compilation : un tableau de 8 octets, un `buffer` de 64. Au chapitre 15, vous écrirez un contrôle d'inventaire, le `inventory`, dans lequel le nombre d'articles n'est connu que lorsque le programme s'exécute."
