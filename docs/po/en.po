@@ -6502,7 +6502,7 @@ msgstr "`+`, `-`, `*`"
 msgid "`Copy`"
 msgstr "`Copy`"
 
-#: src/ch18-generics.md src/ch24-pools.md
+#: src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md
 msgid "Nenhuma"
 msgstr "None"
 
@@ -13876,7 +13876,7 @@ msgstr "The `grizzly.toml` is at the root of the package. A field name that the 
 msgid "`[package]`"
 msgstr "`[package]`"
 
-#: src/ch34-comando.md
+#: src/ch26-concorrencia.md src/ch34-comando.md
 msgid "Campo"
 msgstr "Field"
 
@@ -19347,14 +19347,6 @@ msgid "Inicia o programa e devolve um `Child`"
 msgstr "Starts the program and returns a `Child`"
 
 #: src/ch26-concorrencia.md
-msgid "`process.start_in(args, options)`"
-msgstr "`process.start_in(args, options)`"
-
-#: src/ch26-concorrencia.md
-msgid "O mesmo, escolhendo a pasta, as variáveis de ambiente e a memória máxima"
-msgstr "The same, choosing the folder, environment variables and maximum memory"
-
-#: src/ch26-concorrencia.md
 msgid "`child.input`"
 msgstr "`child.input`"
 
@@ -19422,10 +19414,6 @@ msgstr "Like `std.io` and `std.fs`, the module only exists on targets with an op
 msgid "`std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial. Um corpo HTTP é lido em pedaços, e todo pedido tem limite de tempo."
 msgstr "`std.net`, `std.tls`, `std.http` and `std.crypto` bring the network over the same model, without special type functions. An HTTP body is read in chunks, and every request is timed."
 
-#: src/ch26-concorrencia.md
-msgid "`std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`."
-msgstr "`std.process` runs other programs. The command is a list of arguments, the wait has a limit, and a forgotten process is terminated by `Drop`."
-
 #: src/ch32-compilacao.md
 msgid "O caminho de volta é `json.read(&reading, text)`, que preenche a struct a partir do texto e devolve um erro se faltar um campo ou se um valor não couber no tipo. Para um JSON cujo formato não é conhecido na compilação, existe o `json.Document`, do Capítulo 24."
 msgstr "The way back is `json.read(&reading, text)`, which fills the struct from text and returns an error if a field is missing or if a value doesn't fit in the type. For a JSON whose format is not known at compilation, there is `json.Document`, from Chapter 24."
@@ -19441,3 +19429,147 @@ msgstr "Tasks with time limits and cancellation, processes that do not fall behi
 #: src/ch35-encerramento.md
 msgid "24 e 26"
 msgstr "24 and 26"
+
+#: src/ch26-concorrencia.md
+msgid "`process.start_in(args, limits)`"
+msgstr "`process.start_in(args, limits)`"
+
+#: src/ch26-concorrencia.md
+msgid "Inicia o programa só com as permissões da lista, como a próxima seção mostra"
+msgstr "Start the program with only the permissions in the list, as the next section shows"
+
+#: src/ch26-concorrencia.md
+msgid "Um processo com permissões reduzidas"
+msgstr "A process with reduced permissions"
+
+#: src/ch26-concorrencia.md
+msgid "`process.start` entrega ao programa novo tudo o que o seu programa pode: os mesmos arquivos, a mesma rede, as mesmas variáveis de ambiente. Para um compilador chamado pela sua ferramenta, está certo. Para um comando que veio de fora, escolhido por um usuário ou por um modelo de linguagem, é demais."
+msgstr "`process.start` gives the new program everything your program can: the same files, the same network, the same environment variables. For a compiler called by your tool, that's right. For a command that came from outside, chosen by a user or a language model, it's too much."
+
+#: src/ch26-concorrencia.md
+msgid "`process.start_in` parte do contrário. O processo nasce sem nada, e recebe só o que a lista de permissões concede:"
+msgstr "`process.start_in` part of the opposite. The process is born with nothing, and only receives what the permission list grants:"
+
+#: src/ch26-concorrencia.md
+msgid "\"work\""
+msgstr "\"work\""
+
+#: src/ch26-concorrencia.md
+msgid "\"tools\""
+msgstr "\"tools\""
+
+#: src/ch26-concorrencia.md
+msgid "\"work/out\""
+msgstr "\"work/out\""
+
+#: src/ch26-concorrencia.md
+msgid "O que concede"
+msgstr "What grants"
+
+#: src/ch26-concorrencia.md
+msgid "Se você não disser"
+msgstr "If you don't say"
+
+#: src/ch26-concorrencia.md
+msgid "`dir`"
+msgstr "`dir`"
+
+#: src/ch26-concorrencia.md
+msgid "A pasta em que o processo começa"
+msgstr "The folder where the process starts"
+
+#: src/ch26-concorrencia.md
+msgid "A pasta atual"
+msgstr "The current folder"
+
+#: src/ch26-concorrencia.md
+msgid "`read`"
+msgstr "`read`"
+
+#: src/ch26-concorrencia.md
+msgid "As pastas que ele pode ler"
+msgstr "The folders it can read"
+
+#: src/ch26-concorrencia.md
+msgid "Só o próprio programa e as bibliotecas do sistema de que ele precisa para iniciar"
+msgstr "Only the program itself and the system libraries it needs to start"
+
+#: src/ch26-concorrencia.md
+msgid "`write`"
+msgstr "`write`"
+
+#: src/ch26-concorrencia.md
+msgid "As pastas em que ele pode escrever"
+msgstr "The folders he can write to"
+
+#: src/ch26-concorrencia.md
+msgid "`network`"
+msgstr "`network`"
+
+#: src/ch26-concorrencia.md
+msgid "O uso da rede"
+msgstr "Network usage"
+
+#: src/ch26-concorrencia.md
+msgid "Sem rede"
+msgstr "No network"
+
+#: src/ch26-concorrencia.md
+msgid "`env`"
+msgstr "`env`"
+
+#: src/ch26-concorrencia.md
+msgid "As variáveis de ambiente que ele enxerga"
+msgstr "The environment variables it sees"
+
+#: src/ch26-concorrencia.md
+msgid "`memory`"
+msgstr "`memory`"
+
+#: src/ch26-concorrencia.md
+msgid "A memória máxima, em bytes"
+msgstr "The maximum memory, in bytes"
+
+#: src/ch26-concorrencia.md
+msgid "Sem teto"
+msgstr "Homeless"
+
+#: src/ch26-concorrencia.md
+msgid "`cpu`"
+msgstr "`cpu`"
+
+#: src/ch26-concorrencia.md
+msgid "O tempo máximo de processador"
+msgstr "The maximum processor time"
+
+#: src/ch26-concorrencia.md
+msgid "`processes`"
+msgstr "`processes`"
+
+#: src/ch26-concorrencia.md
+msgid "Quantos processos ele pode criar"
+msgstr "How many processes can it create"
+
+#: src/ch26-concorrencia.md
+msgid "Nenhum além dele"
+msgstr "None but him"
+
+#: src/ch26-concorrencia.md
+msgid "O que não está na lista não existe para o processo. Uma tentativa de abrir um arquivo de fora falha dentro dele, como se o arquivo não estivesse lá. Passar do teto de memória ou de processador encerra o processo, e `wait` conta o motivo em `exit.reason`."
+msgstr "What is not on the list does not exist for the process. An attempt to open a file from outside fails inside, as if the file were not there. Passing the memory or processor ceiling terminates the process, and `wait` counts the reason in `exit.reason`."
+
+#: src/ch26-concorrencia.md
+msgid "As variáveis de ambiente merecem atenção. É nelas que costumam morar chaves e senhas, e um processo iniciado sem cuidado as herda todas. Com `start_in`, só passam as que você listar."
+msgstr "Environment variables deserve attention. These are where keys and passwords usually live, and a process started carelessly inherits them all. With `start_in`, only the ones you list pass."
+
+#: src/ch26-concorrencia.md
+msgid "Quem cumpre as permissões é o sistema operacional, e cada um tem os seus meios. A regra do módulo é não fingir: se o sistema em que o programa roda não consegue cumprir uma permissão pedida, `start_in` devolve `process.Error.Unsupported` e não inicia nada. Rodar sem a proteção e seguir em frente seria o pior resultado possível, porque o programa acreditaria numa garantia que não tem. `process.supports(limits)` responde a mesma pergunta de antemão, para o programa avisar na partida, e não no meio do trabalho."
+msgstr "It is the operating system that fulfills the permissions, and each one has its own means. The module's rule is not to pretend: if the system on which the program runs cannot fulfill a requested permission, `start_in` returns `process.Error.Unsupported` and does not start anything. Running without protection and moving on would be the worst possible outcome, because the program would believe in a guarantee it doesn't have. `process.supports(limits)` answers the same question in advance, so that the program warns you at startup, and not in the middle of work."
+
+#: src/ch26-concorrencia.md
+msgid "Vale saber o limite. Isto é a proteção que o sistema operacional oferece a um processo, e basta para conter um engano ou um comando malicioso comum. Para rodar código de quem pode atacar o próprio sistema, o passo seguinte é uma máquina virtual, e o processo iniciado por `start_in` pode ser o programa que a controla."
+msgstr "It's worth knowing the limit. This is the protection that the operating system offers to a process, and is enough to contain a mistake or a common malicious command. To run code from those who can attack the system itself, the next step is a virtual machine, and the process started by `start_in` can be the program that controls it."
+
+#: src/ch26-concorrencia.md
+msgid "`std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`. `process.start_in` inicia um processo só com as permissões concedidas, e recusa quando o sistema não as pode cumprir."
+msgstr "`std.process` runs other programs. The command is a list of arguments, the wait has a limit, and a forgotten process is terminated by `Drop`. `process.start_in` starts a process with only the permissions granted, and refuses when the system cannot fulfill them."

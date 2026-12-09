@@ -270,7 +270,7 @@ void!process.Error main() {
 | Operação | O que faz |
 | --- | --- |
 | `process.start(args)` | Inicia o programa e devolve um `Child` |
-| `process.start_in(args, options)` | O mesmo, escolhendo a pasta, as variáveis de ambiente e a memória máxima |
+| `process.start_in(args, limits)` | Inicia o programa só com as permissões da lista, como a próxima seção mostra |
 | `child.input` | O que o processo lê. Tem `write` e `close` |
 | `child.output` e `child.errors` | O que o processo escreve. Têm `read`, como uma conexão |
 | `child.wait(limit)` | Espera o fim e devolve o código de saída. Passado o limite, devolve `process.Error.Timeout`, e o processo continua |
@@ -286,6 +286,50 @@ Três escolhas deste módulo vêm de defeitos conhecidos.
 **Esperar tem limite.** `wait` e `run` pedem o tempo máximo. Um processo que travou vira um erro que o programa trata.
 
 A leitura da saída e a espera são funções comuns, que cedem a thread enquanto aguardam. Para rodar dez ferramentas ao mesmo tempo, cada uma vai numa tarefa de um grupo, com o `Child` como dono, e os resultados voltam por um canal. Parar o grupo encerra as dez.
+
+### Um processo com permissões reduzidas
+
+`process.start` entrega ao programa novo tudo o que o seu programa pode: os mesmos arquivos, a mesma rede, as mesmas variáveis de ambiente. Para um compilador chamado pela sua ferramenta, está certo. Para um comando que veio de fora, escolhido por um usuário ou por um modelo de linguagem, é demais.
+
+`process.start_in` parte do contrário. O processo nasce sem nada, e recebe só o que a lista de permissões concede:
+
+```c
+import std.process;
+import std.time;
+
+process.Exit!process.Error run_tool(str[] command) {
+    process.Limits limits = {
+        .dir = "work",
+        .read = { "work", "tools" },
+        .write = { "work/out" },
+        .network = false,
+        .memory = 256 * 1024 * 1024,
+        .cpu = time.s(20),
+        .processes = 8,
+    };
+    process.Child child = try process.start_in(command, limits);
+    return try child.wait(time.s(60));
+}
+```
+
+| Campo | O que concede | Se você não disser |
+| --- | --- | --- |
+| `dir` | A pasta em que o processo começa | A pasta atual |
+| `read` | As pastas que ele pode ler | Só o próprio programa e as bibliotecas do sistema de que ele precisa para iniciar |
+| `write` | As pastas em que ele pode escrever | Nenhuma |
+| `network` | O uso da rede | Sem rede |
+| `env` | As variáveis de ambiente que ele enxerga | Nenhuma |
+| `memory` | A memória máxima, em bytes | Sem teto |
+| `cpu` | O tempo máximo de processador | Sem teto |
+| `processes` | Quantos processos ele pode criar | Nenhum além dele |
+
+O que não está na lista não existe para o processo. Uma tentativa de abrir um arquivo de fora falha dentro dele, como se o arquivo não estivesse lá. Passar do teto de memória ou de processador encerra o processo, e `wait` conta o motivo em `exit.reason`.
+
+As variáveis de ambiente merecem atenção. É nelas que costumam morar chaves e senhas, e um processo iniciado sem cuidado as herda todas. Com `start_in`, só passam as que você listar.
+
+Quem cumpre as permissões é o sistema operacional, e cada um tem os seus meios. A regra do módulo é não fingir: se o sistema em que o programa roda não consegue cumprir uma permissão pedida, `start_in` devolve `process.Error.Unsupported` e não inicia nada. Rodar sem a proteção e seguir em frente seria o pior resultado possível, porque o programa acreditaria numa garantia que não tem. `process.supports(limits)` responde a mesma pergunta de antemão, para o programa avisar na partida, e não no meio do trabalho.
+
+Vale saber o limite. Isto é a proteção que o sistema operacional oferece a um processo, e basta para conter um engano ou um comando malicioso comum. Para rodar código de quem pode atacar o próprio sistema, o passo seguinte é uma máquina virtual, e o processo iniciado por `start_in` pode ser o programa que a controla.
 
 Como `std.io` e `std.fs`, o módulo só existe em alvos com sistema operacional.
 
@@ -623,7 +667,7 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - As regras das referências valem entre tarefas, e são elas que impedem a corrida de dados. Pools e arenas contam como variáveis.
 - Um valor chega a outra tarefa por empréstimo, com `spawn`, ou por entrega, com `start` ou por um canal.
 - `std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial. Um corpo HTTP é lido em pedaços, e todo pedido tem limite de tempo.
-- `std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`.
+- `std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`. `process.start_in` inicia um processo só com as permissões concedidas, e recusa quando o sistema não as pode cumprir.
 - Um canal tem capacidade fixa e se encerra sozinho. O `select` espera por vários, e exige os dois resultados de cada um.
 - A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap.
 - `Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`.
