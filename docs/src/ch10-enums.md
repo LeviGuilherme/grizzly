@@ -68,29 +68,32 @@ Um `enum` é copiado ou movido conforme o que carrega, como uma struct. `Event` 
 
 ## `switch`
 
-O `switch` recebe um valor e executa um único bloco, o do primeiro `case` que corresponde a ele.
+O `switch` recebe um valor e executa um único caso, o primeiro que corresponde a ele.
 
 ```c
 void handle(Event event) {
     switch (event) {
-        case Event.Tick {
-            io.println("tique");
-        }
-        case Event.Key(code) {
-            io.println("tecla {}", code);
-        }
-        case Event.Move(dx, dy) {
-            io.println("moveu {} {}", dx, dy);
-        }
+        case Event.Tick: io.println("tique");
+        case Event.Key(code): io.println("tecla {}", code);
+        case Event.Move(dx, dy): io.println("moveu {} {}", dx, dy);
     }
 }
 ```
 
 Três regras o separam do `switch` do C:
 
-- **Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e por isso não se escreve `break` no fim dele.
+- **Um caso nunca cai no seguinte.** Depois dos dois-pontos cabe um único comando, e em seguida o programa continua depois do `switch`. Por isso não se escreve `break`.
 - **Todos os valores precisam ser tratados.** Se faltar uma variante, o programa não compila, como você viu no Capítulo 9 com o erro `E0601`.
-- **O `case` entrega os dados.** Em `case Event.Key(code)`, o nome entre parênteses é uma variável nova, que recebe o dado da variante e existe só dentro daquele bloco.
+- **O `case` entrega os dados.** Em `case Event.Key(code)`, o nome entre parênteses é uma variável nova, que recebe o dado da variante e existe só dentro daquele caso.
+
+Quando um caso precisa de mais de um comando, ele usa chaves no lugar dos dois-pontos, como um `if`:
+
+```c
+        case Event.Move(dx, dy) {
+            x += dx;
+            y += dy;
+        }
+```
 
 ### Vários valores no mesmo caso
 
@@ -98,30 +101,20 @@ Quando dois valores pedem o mesmo tratamento, eles dividem um `case`, separados 
 
 ```c
 switch (mode) {
-    case Mode.Heat, Mode.Cool {
-        io.println("ligado");
-    }
-    case Mode.Off {
-        io.println("desligado");
-    }
+    case Mode.Heat, Mode.Cool: io.println("ligado");
+    case Mode.Off: io.println("desligado");
 }
 ```
 
 ### `default`
 
-O bloco `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos:
+O `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos:
 
 ```c
 switch (code) {
-    case 200 {
-        io.println("ok");
-    }
-    case 404 {
-        io.println("não encontrado");
-    }
-    default {
-        io.println("código {}", code);
-    }
+    case 200: io.println("ok");
+    case 404: io.println("não encontrado");
+    default: io.println("código {}", code);
 }
 ```
 
@@ -133,12 +126,8 @@ O que vem depois de `case` se chama **padrão**. Um padrão descreve um formato 
 
 ```c
 switch (cmd) {
-    case Command.Level(0) {
-        lamp.on = false;
-    }
-    case Command.Level(percent) {
-        lamp.level = percent;
-    }
+    case Command.Level(0): lamp.on = false;
+    case Command.Level(percent): lamp.level = percent;
     default {
     }
 }
@@ -151,12 +140,8 @@ O primeiro caso só corresponde a um `Level` cujo número é zero. O segundo fic
 ```c
 void apply(ref Lamp lamp, Command cmd) {
     switch (cmd) {
-        case Command.Level(percent) {
-            lamp.level = percent;
-        }
-        case Command.Level(0) {
-            lamp.on = false;
-        }
+        case Command.Level(percent): lamp.level = percent;
+        case Command.Level(0): lamp.on = false;
         default {
         }
     }
@@ -165,16 +150,14 @@ void apply(ref Lamp lamp, Command cmd) {
 
 ```console
 error[E0603]: this `case` is never reached
- --> exemplo.grz:6:9
+ --> exemplo.grz:4:9
   note: the `case` on line 3 already handles every `Command.Level`
 ```
 
 Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já fez com a resposta de uma função:
 
 ```c
-        case Event.Move(dx, _) {
-            io.println("moveu {} na horizontal", dx);
-        }
+        case Event.Move(dx, _): io.println("moveu {} na horizontal", dx);
 ```
 
 ### `is`: um padrão só
@@ -292,12 +275,8 @@ Um opcional também pode ser examinado num `switch`, com os padrões `some nome`
 
 ```c
 switch (ring.pop()) {
-    case some value {
-        io.println("saiu {}", value);
-    }
-    case none {
-        io.println("fila vazia");
-    }
+    case some value: io.println("saiu {}", value);
+    case none: io.println("fila vazia");
 }
 ```
 
@@ -340,7 +319,7 @@ A diferença para o C escrito à mão não está no resultado, e sim em quem con
 
 - Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número, a menos que você declare o tipo e os valores, como em `enum Baud : u32`.
 - Uma variante pode carregar dados, que só existem quando o valor é aquela variante.
-- O `switch` executa um único bloco, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis.
+- O `switch` executa um único caso, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis.
 - Um padrão pode ter nomes, valores fixos e `_`. Os casos são testados em ordem.
 - `is` testa um valor contra um padrão só, em qualquer condição.
 - `T?` é um valor de `T` ou `none`. Um tipo sem `?` nunca é `none`.

@@ -39,15 +39,9 @@ void show(Lamp lamp) {
 
 void apply(ref Lamp lamp, Command cmd) {
     switch (cmd) {
-        case Command.On {
-            lamp.on = true;
-        }
-        case Command.Off {
-            lamp.on = false;
-        }
-        case Command.Status {
-            lamp.show();
-        }
+        case Command.On: lamp.on = true;
+        case Command.Off: lamp.on = false;
+        case Command.Status: lamp.show();
     }
 }
 
@@ -69,7 +63,7 @@ desligada
 
 Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Command.Status`, e nada além disso. Cada um desses valores se chama **variante**.
 
-O `switch` olha para um valor e executa o bloco do `case` que corresponde a ele. Só um bloco é executado, e ao fim dele o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte.
+O `switch` olha para um valor e executa o `case` que corresponde a ele, e só esse. Depois dos dois-pontos vem um único comando, e em seguida o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte.
 
 ## O compilador confere a lista
 
@@ -97,9 +91,7 @@ Você mudou só a lista, e o compilador apontou o lugar que ficou para trás. Um
 Acrescente o caso que falta:
 
 ```c
-        case Command.Toggle {
-            lamp.on = !lamp.on;
-        }
+        case Command.Toggle: lamp.on = !lamp.on;
 ```
 
 ## Do texto ao comando
@@ -111,26 +103,16 @@ Em C, o costume é reservar um valor especial para dizer "nada", como −1 ou um
 ```c
 Command? parse(str line) {
     switch (line) {
-        case "on" {
-            return Command.On;
-        }
-        case "off" {
-            return Command.Off;
-        }
-        case "toggle" {
-            return Command.Toggle;
-        }
-        case "status" {
-            return Command.Status;
-        }
-        default {
-            return none;
-        }
+        case "on": return Command.On;
+        case "off": return Command.Off;
+        case "toggle": return Command.Toggle;
+        case "status": return Command.Status;
+        default: return none;
     }
 }
 ```
 
-O `switch` também trabalha com texto. Como é impossível listar todos os textos do mundo, o bloco `default` cuida de todos os que não foram citados, e é ele que torna este `switch` completo.
+O `switch` também trabalha com texto. Como é impossível listar todos os textos do mundo, o `default` cuida de todos os que não foram citados, e é ele que torna este `switch` completo.
 
 Um opcional não pode ser usado como se fosse o valor. Antes é preciso perguntar se há um valor ali, e a pergunta se escreve com `is some`. Troque a `main`:
 
@@ -193,9 +175,7 @@ Agora um `Command` é `On`, ou `Off`, ou `Toggle`, ou `Status`, ou um `Level` ac
 Rode o programa e o compilador volta a apontar o `switch` de `apply`, que não trata a nova variante. O caso que falta mostra como chegar ao número:
 
 ```c
-        case Command.Level(percent) {
-            lamp.level = percent;
-        }
+        case Command.Level(percent): lamp.level = percent;
 ```
 
 O `case` confere se o comando é um `Level` e, se for, cria a variável `percent` com o número que veio dentro dele. Como no `is some`, o dado só fica ao seu alcance no lugar em que ele com certeza existe.
@@ -244,18 +224,10 @@ Command? parse(str line) {
     str name = line[0..end];
 
     switch (name) {
-        case "on" {
-            return Command.On;
-        }
-        case "off" {
-            return Command.Off;
-        }
-        case "toggle" {
-            return Command.Toggle;
-        }
-        case "status" {
-            return Command.Status;
-        }
+        case "on": return Command.On;
+        case "off": return Command.Off;
+        case "toggle": return Command.Toggle;
+        case "status": return Command.Status;
         case "level" {
             if (end == line.len) {
                 return none;
@@ -265,14 +237,12 @@ Command? parse(str line) {
             }
             return none;
         }
-        default {
-            return none;
-        }
+        default: return none;
     }
 }
 ```
 
-No caso `"level"`, se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro.
+O caso `"level"` precisa de mais de um comando, e por isso usa chaves no lugar dos dois-pontos. Se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro.
 
 ```console
 $ grizzly run command-parser.grz
@@ -293,7 +263,7 @@ Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `
 
 ## Para experimentar
 
-- Tire o bloco `default` de `parse` e leia o que o compilador diz.
+- Tire o `default` de `parse` e leia o que o compilador diz.
 - Acrescente o comando `dim`, que diminui o brilho em 10 e para em zero. O `sat` do Capítulo 4 ajuda.
 - Na `main`, tente escrever `lamp.apply(parse(line));`, sem o `is some`. O que o compilador responde?
 - O programa não entende `level  40`, com dois espaços. Por quê? Conserte.
@@ -305,7 +275,7 @@ Neste capítulo você:
 
 - criou com `enum` um tipo cujos valores são uma lista fechada;
 - escolheu o que fazer para cada valor com `switch`, e viu o compilador cobrar os casos esquecidos;
-- usou `switch` com texto, com um bloco `default` para o resto;
+- usou `switch` com texto, com um `default` para o resto;
 - devolveu "um comando, ou nada" com o opcional `Command?`, e chegou ao valor com `is some`;
 - pôs um dado dentro de uma variante e o recuperou no `case`.
 

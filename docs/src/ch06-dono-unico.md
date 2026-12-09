@@ -196,10 +196,10 @@ Um slice é um pedaço de um array que pertence a outro. Ele não guarda os elem
 
 ```c
 u32[5] primes = { 2, 3, 5, 7, 11 };
-u32[] middle = primes[1..4];
+const u32[] middle = primes[1..4];
 ```
 
-O tipo `u32[]`, com colchetes vazios, é um slice de `u32`. Aqui `middle` enxerga os elementos 3, 5 e 7, que continuam morando em `primes`. A faixa segue a regra de sempre: começa em 1 e termina antes de 4.
+O tipo `u32[]`, com colchetes vazios, é um slice de `u32`, e o `const` diz que este só serve para ler. Aqui `middle` enxerga os elementos 3, 5 e 7, que continuam morando em `primes`. A faixa segue a regra de sempre: começa em 1 e termina antes de 4.
 
 Um slice se usa como um array. Tem `.len`, e cada elemento é alcançado com colchetes:
 
@@ -222,7 +222,9 @@ As posições de um slice são conferidas como as de um array. Uma faixa que pas
 
 Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos.
 
-Um slice também serve para alterar os elementos, e aqui vale de novo a regra do `const`. Um `u32[]` permite ler e alterar: depois de `middle[0] = 13;`, o segundo elemento de `primes` é 13. Um `const u32[]` só permite ler. Num parâmetro, a função que só lê recebe `const u32[]`, e a que altera recebe `ref u32[]`, com o `&` na chamada.
+Um slice também serve para alterar os elementos, e aqui valem as regras que você já conhece. Um `const u32[]` só permite ler. Um `u32[]`, sem o `const`, permite também alterar, e é criado com `&`, a marca de quem entrega permissão de escrita: depois de `u32[] part = &primes[1..4];` e `part[0] = 13;`, o segundo elemento de `primes` é 13.
+
+Num parâmetro, o slice segue a regra de todos os outros tipos. A função que só lê recebe `const u32[]`. A que altera recebe `ref u32[]`, com o `&` na chamada. Um parâmetro escrito só como `u32[]` não compila: o compilador pede que você escolha uma das duas formas.
 
 ### `str`
 
@@ -342,7 +344,19 @@ Junte as peças e veja o que deixou de ser possível num programa Grizzly:
 | Ler ou escrever fora de um array | Arrays e slices carregam o tamanho, e toda posição é conferida |
 | Ler e escrever o mesmo dado ao mesmo tempo | Quem escreve está sempre sozinho |
 
-Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação.
+Nada disso exigiu um coletor de lixo. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado.
+
+### O que custa e o que não custa
+
+É justo separar as duas coisas.
+
+As regras de dono, de empréstimo e de referência são conferidas na compilação e desaparecem. O programa que roda não tem contadores, marcas nem verificações por causa delas.
+
+Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e você tem como evitá-las onde o desempenho aperta. Um `for (p in primes)` percorre os elementos sem conferir posição nenhuma, porque ali não há posição para errar. Uma conta dentro de `wrap(...)` não confere overflow.
+
+Quando uma dessas conferências falha, o resultado é um trap. Um trap chama uma função do programa. Num computador, a função padrão escreve a mensagem e encerra. Num microcontrolador é você quem a define, para reiniciar o equipamento ou levá-lo a um estado seguro. O Capítulo 12 trata disso.
+
+O custo existe, é pequeno e está à vista. Em troca, um índice errado para o programa num ponto conhecido, em vez de corromper a memória em silêncio.
 
 Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma referência é deduzida da assinatura da função.
 

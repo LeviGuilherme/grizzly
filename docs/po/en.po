@@ -4101,10 +4101,6 @@ msgid "Um slice é um pedaço de um array que pertence a outro. Ele não guarda 
 msgstr "A slice is a piece of an array that belongs to another. It does not save the elements. It stores two pieces of information: where the chunk starts and how many elements it has."
 
 #: src/ch06-dono-unico.md
-msgid "O tipo `u32[]`, com colchetes vazios, é um slice de `u32`. Aqui `middle` enxerga os elementos 3, 5 e 7, que continuam morando em `primes`. A faixa segue a regra de sempre: começa em 1 e termina antes de 4."
-msgstr "The type `u32[]`, with empty brackets, is a slice of `u32`. Here `middle` sees elements 3, 5 and 7, which continue to live in `primes`. The track follows the usual rule: it starts at 1 and ends before 4."
-
-#: src/ch06-dono-unico.md
 msgid "Um slice se usa como um array. Tem `.len`, e cada elemento é alcançado com colchetes:"
 msgstr "A slice is used as an array. It has `.len`, and each element is reached with square brackets:"
 
@@ -4313,10 +4309,6 @@ msgid "Quando a função recebe mais de um, o compilador supõe o caso mais caut
 msgstr "When the function receives more than one, the compiler assumes the most cautious case, where the result could come from any of them. Chapter 18 shows how to say it comes from one."
 
 #: src/ch06-dono-unico.md
-msgid "Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação."
-msgstr "None of this required a garbage collector, and none of it slowed down the program. In generated C, a `const ref` and a `ref` are ordinary pointers, and a slice is a pointer with a size next to it. The rules only exist in the compilation."
-
-#: src/ch06-dono-unico.md
 msgid "`ref` empresta para ler e alterar, e a chamada marca isso com `&`. `const ref` empresta só para ler."
 msgstr "`ref` lends to read and change, and the call marks this with `&`. `const ref` lend it just to read."
 
@@ -4327,10 +4319,6 @@ msgstr "There are two types of loan. The first one you already used in Chapter 5
 #: src/SUMMARY.md src/ch07-ring-buffer.md
 msgid "Uma fila circular"
 msgstr "A circular queue"
-
-#: src/ch06-dono-unico.md
-msgid "Um slice também serve para alterar os elementos, e aqui vale de novo a regra do `const`. Um `u32[]` permite ler e alterar: depois de `middle[0] = 13;`, o segundo elemento de `primes` é 13. Um `const u32[]` só permite ler. Num parâmetro, a função que só lê recebe `const u32[]`, e a que altera recebe `ref u32[]`, com o `&` na chamada."
-msgstr "A slice also serves to change the elements, and here the `const` rule applies again. A `u32[]` allows reading and changing: after `middle[0] = 13;`, the second element of `primes` is 13. A `const u32[]` only allows reading. In a parameter, the function that only reads receives `const u32[]`, and the one that changes receives `ref u32[]`, with `&` in the call."
 
 #: src/ch06-dono-unico.md
 msgid "O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8."
@@ -4849,36 +4837,6 @@ msgid "Campos que são referências"
 msgstr "Fields that are references"
 
 #: src/ch08-structs.md
-msgid "O campo `label` é um `str`, e um `str` é uma referência. Isso pede um cuidado. Uma struct pode ser guardada por muito tempo, copiada e passada adiante, e uma referência dentro dela iria junto, apontando para um dado que pode acabar antes."
-msgstr "The field `label` is a `str`, and a `str` is a reference. This calls for caution. A struct can be stored for a long time, copied and passed on, and a reference within it would go along with it, pointing to data that could end earlier."
-
-#: src/ch08-structs.md
-msgid "Por isso, numa struct comum, um campo que é referência só aceita dados que existem do começo ao fim do programa. Um texto escrito entre aspas é o caso mais comum, e foi o que `wake` recebeu. Um texto lido do teclado não serve:"
-msgstr "Therefore, in a common struct, a field that is a reference only accepts data that exists from the beginning to the end of the program. A text written in quotation marks is the most common case, and that's what `wake` received. A text read from the keyboard is useless:"
-
-#: src/ch08-structs.md
-msgid ""
-"```console\n"
-"error[E0506]: a field of a `struct` cannot hold a reference to `buffer`\n"
-" --> exemplo.grz:4:18\n"
-"  note: only data that lasts for the whole program, like \"text\", can be stored here\n"
-"```"
-msgstr ""
-"```console\n"
-"error[E0506]: a field of a `struct` cannot hold a reference to `buffer`\n"
-" --> exemplo.grz:4:18\n"
-"  note: only data that lasts for the whole program, like \"text\", can be stored here\n"
-"```"
-
-#: src/ch08-structs.md
-msgid "A saída é a do Capítulo 5: quem precisa guardar o texto deve ser o dono de um lugar para ele. A struct ganha um array e um tamanho, e o texto é copiado para lá."
-msgstr "The solution is that of Chapter 5: whoever needs to store the text must own a place for it. The struct gets an array and a size, and the text is copied there."
-
-#: src/ch08-structs.md
-msgid "Existe um tipo de struct feito para carregar referências, com as mesmas garantias das referências soltas. Ele aparece no Capítulo 18."
-msgstr "There is a type of struct made to load references, with the same guarantees as loose references. He appears in Chapter 18."
-
-#: src/ch08-structs.md
 msgid "Structs e funções"
 msgstr "Structures and functions"
 
@@ -4995,10 +4953,6 @@ msgid "`ref Time t`"
 msgstr "`ref Time t`"
 
 #: src/ch08-structs.md
-msgid "Na terceira linha está a única coisa que o ponto faz além de mudar a ordem: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Quem escreve `now.advance(25)` já está dizendo que a operação é sobre `now`. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`."
-msgstr "In the third line is the only thing the dot does besides changing the order: when the first parameter is `ref`, the dot gives `&`. Whoever writes `now.advance(25)` is already saying that the operation is about `now`. The remaining arguments follow the usual rule and take their own `&`, as in `ring.pop(&value)`."
-
-#: src/ch08-structs.md
 msgid "Duas consequências da regra do `ref` continuam valendo com o ponto. Um método que altera não pode ser chamado numa constante: `NOON.advance(5)` é o erro `E0208`. E não pode ser chamado enquanto houver uma referência em uso para a mesma variável."
 msgstr "Two consequences of the `ref` rule continue to apply to the point. A method that alters cannot be called on a constant: `NOON.advance(5)` is the error `E0208`. And it cannot be called while there is a reference in use to the same variable."
 
@@ -5083,10 +5037,6 @@ msgid "Uma struct feita de dados simples é copiada. Uma struct que contém um r
 msgstr "A struct made of simple data is copied. A struct that contains a resource is moved."
 
 #: src/ch08-structs.md
-msgid "Structs podem conter outras structs e ser elementos de arrays. Um campo que é referência só aceita dados que duram o programa inteiro."
-msgstr "Structs can contain other structs and be elements of arrays. A field that is a reference only accepts data that lasts the entire program."
-
-#: src/ch08-structs.md
 msgid "Um método é uma função chamada com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`."
 msgstr "A method is a function called with a dot. The value before the dot is the first argument, and the dot gives the `&` when the parameter is `ref`."
 
@@ -5155,10 +5105,6 @@ msgid "Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Comm
 msgstr "A variable of type `Command` is worth `Command.On`, `Command.Off` or `Command.Status`, and nothing more. Each of these values ​​is called **variant**."
 
 #: src/ch09-command-parser.md
-msgid "O `switch` olha para um valor e executa o bloco do `case` que corresponde a ele. Só um bloco é executado, e ao fim dele o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte."
-msgstr "`switch` looks at a value and executes the `case` block that corresponds to it. Only one block is executed, and at the end of it the program continues after `switch`. Those who come from C can forget `break`: here one case never leads to the next."
-
-#: src/ch09-command-parser.md
 msgid "O compilador confere a lista"
 msgstr "The compiler checks the list"
 
@@ -5197,10 +5143,6 @@ msgstr "\"toggle\""
 #: src/ch09-command-parser.md
 msgid "\"status\""
 msgstr "\"status\""
-
-#: src/ch09-command-parser.md
-msgid "O `switch` também trabalha com texto. Como é impossível listar todos os textos do mundo, o bloco `default` cuida de todos os que não foram citados, e é ele que torna este `switch` completo."
-msgstr "`switch` also works with text. As it is impossible to list all the texts in the world, the `default` block takes care of all those that have not been cited, and it is what makes this `switch` complete."
 
 #: src/ch09-command-parser.md
 msgid "Um opcional não pode ser usado como se fosse o valor. Antes é preciso perguntar se há um valor ali, e a pergunta se escreve com `is some`. Troque a `main`:"
@@ -5267,16 +5209,8 @@ msgid "\"level\""
 msgstr "\"level\""
 
 #: src/ch09-command-parser.md
-msgid "No caso `\"level\"`, se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro."
-msgstr "In the case `\"level\"`, if the line ends with the word, the number is missing, and there is no command. Otherwise, what comes after the space is given to `parse_percent`. Only when it returns a number is a `Command.Level` born with it inside."
-
-#: src/ch09-command-parser.md
 msgid "Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `none`, `parse` devolve `none`, e a `main` cai no `else` e responde. Em nenhum ponto um valor inválido chegou à lâmpada, e em nenhum ponto foi preciso inventar um número especial para dizer \"deu errado\"."
 msgstr "Notice the path that a typo takes. `parse_percent` returns `none`, `parse` returns `none`, and `main` falls to `else` and responds. At no point did an invalid value reach the lamp, and at no point did a special number have to be invented to say \"it went wrong.\""
-
-#: src/ch09-command-parser.md
-msgid "Tire o bloco `default` de `parse` e leia o que o compilador diz."
-msgstr "Take the `default` block out of `parse` and read what the compiler says."
 
 #: src/ch09-command-parser.md
 msgid "Acrescente o comando `dim`, que diminui o brilho em 10 e para em zero. O `sat` do Capítulo 4 ajuda."
@@ -5301,10 +5235,6 @@ msgstr "created with `enum` a type whose values ​​are a closed list;"
 #: src/ch09-command-parser.md
 msgid "escolheu o que fazer para cada valor com `switch`, e viu o compilador cobrar os casos esquecidos;"
 msgstr "chose what to do for each value with `switch`, and watched the compiler collect the forgotten cases;"
-
-#: src/ch09-command-parser.md
-msgid "usou `switch` com texto, com um bloco `default` para o resto;"
-msgstr "used `switch` with text, with a `default` block for the rest;"
 
 #: src/ch09-command-parser.md
 msgid "devolveu \"um comando, ou nada\" com o opcional `Command?`, e chegou ao valor com `is some`;"
@@ -5391,10 +5321,6 @@ msgid "`switch`"
 msgstr "`switch`"
 
 #: src/ch10-enums.md
-msgid "O `switch` recebe um valor e executa um único bloco, o do primeiro `case` que corresponde a ele."
-msgstr "The `switch` receives a value and executes a single block, that of the first `case` that matches it."
-
-#: src/ch10-enums.md
 msgid "\"tique\""
 msgstr "\"tique\""
 
@@ -5415,10 +5341,6 @@ msgid "**Todos os valores precisam ser tratados.** Se faltar uma variante, o pro
 msgstr "**All values ​​need to be treated.** If a variant is missing, the program does not compile, as you saw in Chapter 9 with the `E0601` error."
 
 #: src/ch10-enums.md
-msgid "**O `case` entrega os dados.** Em `case Event.Key(code)`, o nome entre parênteses é uma variável nova, que recebe o dado da variante e existe só dentro daquele bloco."
-msgstr "**`case` delivers the data.** In `case Event.Key(code)`, the name in parentheses is a new variable, which receives the data from the variant and exists only within that block."
-
-#: src/ch10-enums.md
 msgid "Vários valores no mesmo caso"
 msgstr "Multiple values ​​in the same case"
 
@@ -5437,10 +5359,6 @@ msgstr "\"desligado\""
 #: src/ch10-enums.md
 msgid "`default`"
 msgstr "`default`"
-
-#: src/ch10-enums.md
-msgid "O bloco `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos:"
-msgstr "The `default` block handles everything that no `case` handled. It is needed when possible values ​​cannot be listed, as with numbers and text:"
 
 #: src/ch10-enums.md
 msgid "\"ok\""
@@ -5615,10 +5533,6 @@ msgid "Uma variante pode carregar dados, que só existem quando o valor é aquel
 msgstr "A variant can carry data, which only exists when the value is that variant."
 
 #: src/ch10-enums.md
-msgid "O `switch` executa um único bloco, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis."
-msgstr "`switch` executes a single block, requires all values ​​to be handled, and delivers the variant data into variables."
-
-#: src/ch10-enums.md
 msgid "Um padrão pode ter nomes, valores fixos e `_`. Os casos são testados em ordem."
 msgstr "A pattern can have names, fixed values, and `_`. The cases are tested in order."
 
@@ -5638,6 +5552,110 @@ msgstr "The value of an optional is reached with `is some`, with `else` or with 
 msgid "Um opcional diz que algo pode faltar, mas não diz por quê. Quando `parse_percent` devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No Capítulo 11 você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa."
 msgstr "An optional says something might be missing, but doesn't say why. When `parse_percent` returns `none`, the program doesn't know if the text was empty, had one letter or exceeded 100. In Chapter 11 you will write a configuration reader, `config-reader`, where the reason for the failure matters."
 
+#: src/ch06-dono-unico.md
+msgid "O tipo `u32[]`, com colchetes vazios, é um slice de `u32`, e o `const` diz que este só serve para ler. Aqui `middle` enxerga os elementos 3, 5 e 7, que continuam morando em `primes`. A faixa segue a regra de sempre: começa em 1 e termina antes de 4."
+msgstr "The type `u32[]`, with empty brackets, is a slice of `u32`, and the `const` says that this is only for reading. Here `middle` sees elements 3, 5 and 7, which continue to live in `primes`. The track follows the usual rule: it starts at 1 and ends before 4."
+
+#: src/ch06-dono-unico.md
+msgid "Um slice também serve para alterar os elementos, e aqui valem as regras que você já conhece. Um `const u32[]` só permite ler. Um `u32[]`, sem o `const`, permite também alterar, e é criado com `&`, a marca de quem entrega permissão de escrita: depois de `u32[] part = &primes[1..4];` e `part[0] = 13;`, o segundo elemento de `primes` é 13."
+msgstr "A slice is also used to change the elements, and the rules you already know apply here. A `const u32[]` only allows reading. A `u32[]`, without `const`, can also be changed, and is created with `&`, the mark of the person granting writing permission: after `u32[] part = &primes[1..4];` and `part[0] = 13;`, the second element of `primes` is 13."
+
+#: src/ch06-dono-unico.md
+msgid "Num parâmetro, o slice segue a regra de todos os outros tipos. A função que só lê recebe `const u32[]`. A que altera recebe `ref u32[]`, com o `&` na chamada. Um parâmetro escrito só como `u32[]` não compila: o compilador pede que você escolha uma das duas formas."
+msgstr "In a parameter, slice follows the rule of all other types. The function that only reads receives `const u32[]`. The one that changes receives `ref u32[]`, with `&` in the call. A parameter written only as `u32[]` does not compile: the compiler asks you to choose one of two ways."
+
+#: src/ch06-dono-unico.md
+msgid "Nada disso exigiu um coletor de lixo. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado."
+msgstr "None of this required a garbage collector. In generated C, a `const ref` and a `ref` are ordinary pointers, and a slice is a pointer with a size next to it."
+
+#: src/ch06-dono-unico.md
+msgid "O que custa e o que não custa"
+msgstr "What costs and what doesn't"
+
+#: src/ch06-dono-unico.md
+msgid "É justo separar as duas coisas."
+msgstr "It's fair to separate the two things."
+
+#: src/ch06-dono-unico.md
+msgid "As regras de dono, de empréstimo e de referência são conferidas na compilação e desaparecem. O programa que roda não tem contadores, marcas nem verificações por causa delas."
+msgstr "The owner, loan and reference rules are checked in the compilation and disappear. The program that runs has no counters, marks or checks because of them."
+
+#: src/ch06-dono-unico.md
+msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e você tem como evitá-las onde o desempenho aperta. Um `for (p in primes)` percorre os elementos sem conferir posição nenhuma, porque ali não há posição para errar. Uma conta dentro de `wrap(...)` não confere overflow."
+msgstr "Two checks happen while the program runs: the one for the position in an array or slice, and the one for overflow in the accounts, which you saw in Chapter 4. Each one is a comparison. The compiler removes them whenever it can prove that they are not necessary, and you can avoid them where performance is tight. A `for (p in primes)` goes through the elements without checking any position, because there is no position to make a mistake. An account within `wrap(...)` does not result in overflow."
+
+#: src/ch06-dono-unico.md
+msgid "Quando uma dessas conferências falha, o resultado é um trap. Um trap chama uma função do programa. Num computador, a função padrão escreve a mensagem e encerra. Num microcontrolador é você quem a define, para reiniciar o equipamento ou levá-lo a um estado seguro. O Capítulo 12 trata disso."
+msgstr "When one of these conferences fails, the result is a trap. A trap calls a program function. On a computer, the standard function writes the message and exits. In a microcontroller, you define it, to restart the equipment or take it to a safe state. Chapter 12 addresses this."
+
+#: src/ch06-dono-unico.md
+msgid "O custo existe, é pequeno e está à vista. Em troca, um índice errado para o programa num ponto conhecido, em vez de corromper a memória em silêncio."
+msgstr "The cost exists, it is small and it is visible. In return, a wrong index stops the program at a known point, instead of silently corrupting memory."
+
+#: src/ch08-structs.md
+msgid "O campo `label` é um `str`, e um `str` é uma referência. Uma struct pode guardar referências, e quando guarda passa a se comportar como uma: ela tem uma origem e segue as duas regras do Capítulo 6."
+msgstr "The field `label` is a `str`, and a `str` is a reference. A struct can store references, and when it does, it starts to behave like one: it has an origin and follows the two rules in Chapter 6."
+
+#: src/ch08-structs.md
+msgid "Este programa compila. A partir da quarta linha, `wake` depende do `buffer`. Enquanto `wake` ainda for usada, o `buffer` fica congelado, como ficaria com um `str` solto. E `wake` não pode viver mais do que o `buffer`:"
+msgstr "This program compiles. From the fourth line onwards, `wake` depends on `buffer`. While `wake` is still used, the `buffer` is frozen, as it would be with a loose `str`. And `wake` cannot live longer than `buffer`:"
+
+#: src/ch08-structs.md
+msgid "Você não precisa declarar nada no tipo para que isso funcione. O compilador sabe quais campos são referências e acompanha a origem de cada um. Um texto escrito entre aspas, como o `\"Acordar\"` que `wake` recebeu antes, existe do começo ao fim do programa e não prende a struct a nada."
+msgstr "You don't need to declare anything in the type for this to work. The compiler knows which fields are references and keeps track of the origin of each one. A text written in quotation marks, like the `\"Acordar\"` that `wake` received before, exists from the beginning to the end of the program and does not tie the struct to anything."
+
+#: src/ch08-structs.md
+msgid "Quando o texto precisa durar mais do que o lugar de onde veio, a saída é a do Capítulo 5: a struct passa a ser a dona de um lugar para ele. Ela ganha um array e um tamanho, e o texto é copiado para lá."
+msgstr "When the text needs to last longer than the place it came from, the solution is that of Chapter 5: the struct becomes the owner of a place for it. It gets an array and a size, and the text is copied there."
+
+#: src/ch08-structs.md
+msgid "Na terceira linha está a única coisa que o ponto faz além de mudar a ordem: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Esta é uma regra da linguagem, e vale guardá-la: o `&` marca os argumentos, e o valor antes do ponto pode ser alterado pelo método. Ele é o sujeito da operação, e é para ele que quem lê `now.advance(25)` já está olhando. Rust, Swift e C# fazem a mesma escolha. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`. Quem preferir a marca à vista escreve `advance(&now, 25)`."
+msgstr "In the third line is the only thing the dot does besides changing the order: when the first parameter is `ref`, the dot gives `&`. This is a rule of the language, and it is worth keeping in mind: `&` marks the arguments, and the value before the point can be changed by the method. He is the subject of the operation, and it is to him that whoever reads `now.advance(25)` is already looking. Rust, Swift and C# make the same choice. The remaining arguments follow the usual rule and take their own `&`, as in `ring.pop(&value)`. Anyone who prefers the brand on sight writes `advance(&now, 25)`."
+
+#: src/ch08-structs.md
+msgid "Structs podem conter outras structs e ser elementos de arrays. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem."
+msgstr "Structs can contain other structs and be elements of arrays. A struct that holds a reference follows the rules of references: it does not outlive its origin."
+
+#: src/ch09-command-parser.md
+msgid "O `switch` olha para um valor e executa o `case` que corresponde a ele, e só esse. Depois dos dois-pontos vem um único comando, e em seguida o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte."
+msgstr "The `switch` looks at a value and executes the `case` that corresponds to it, and only that one. After the colon comes a single command, and then the program continues after `switch`. Those who come from C can forget `break`: here one case never leads to the next."
+
+#: src/ch09-command-parser.md
+msgid "O `switch` também trabalha com texto. Como é impossível listar todos os textos do mundo, o `default` cuida de todos os que não foram citados, e é ele que torna este `switch` completo."
+msgstr "`switch` also works with text. As it is impossible to list all the texts in the world, `default` takes care of all those that were not cited, and it is what makes this `switch` complete."
+
+#: src/ch09-command-parser.md
+msgid "O caso `\"level\"` precisa de mais de um comando, e por isso usa chaves no lugar dos dois-pontos. Se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro."
+msgstr "The `\"level\"` case needs more than one command, and therefore uses curly braces instead of colons. If the line ends with the word, the number is missing, and there is no command. Otherwise, what comes after the space is given to `parse_percent`. Only when it returns a number is a `Command.Level` born with it inside."
+
+#: src/ch09-command-parser.md
+msgid "Tire o `default` de `parse` e leia o que o compilador diz."
+msgstr "Take the `default` out of `parse` and read what the compiler says."
+
+#: src/ch09-command-parser.md
+msgid "usou `switch` com texto, com um `default` para o resto;"
+msgstr "used `switch` with text, with a `default` for the rest;"
+
 #: src/ch10-enums.md
-msgid "**Cada caso é um bloco.** As chaves são obrigatórias, como no `if`. Ao fim do bloco o programa continua depois do `switch`. Um caso nunca cai no seguinte, e por isso não se escreve `break` no fim dele."
-msgstr "**Each case is a block.** Keys are mandatory, as in `if`. At the end of the block, the program continues after `switch`. One case never falls into the next, and that's why `break` is not written at the end of it."
+msgid "O `switch` recebe um valor e executa um único caso, o primeiro que corresponde a ele."
+msgstr "`switch` receives a value and executes a single case, the first that matches it."
+
+#: src/ch10-enums.md
+msgid "**Um caso nunca cai no seguinte.** Depois dos dois-pontos cabe um único comando, e em seguida o programa continua depois do `switch`. Por isso não se escreve `break`."
+msgstr "**One case never leads to the next.** After the colon there is a single command, and then the program continues after `switch`. That's why you don't write `break`."
+
+#: src/ch10-enums.md
+msgid "**O `case` entrega os dados.** Em `case Event.Key(code)`, o nome entre parênteses é uma variável nova, que recebe o dado da variante e existe só dentro daquele caso."
+msgstr "**`case` delivers the data.** In `case Event.Key(code)`, the name in parentheses is a new variable, which receives the data from the variant and exists only within that case."
+
+#: src/ch10-enums.md
+msgid "Quando um caso precisa de mais de um comando, ele usa chaves no lugar dos dois-pontos, como um `if`:"
+msgstr "When a case requires more than one command, it uses curly braces instead of colons, such as `if`:"
+
+#: src/ch10-enums.md
+msgid "O `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos:"
+msgstr "`default` treats everything that no `case` has treated. It is needed when possible values ​​cannot be listed, as with numbers and text:"
+
+#: src/ch10-enums.md
+msgid "O `switch` executa um único caso, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis."
+msgstr "`switch` performs a single case, requires all values ​​to be handled, and delivers the variant data into variables."

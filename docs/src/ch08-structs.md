@@ -157,27 +157,38 @@ O array nasce com quatro despertadores zerados: horário 0:00, desligados e com 
 
 ### Campos que são referências
 
-O campo `label` é um `str`, e um `str` é uma referência. Isso pede um cuidado. Uma struct pode ser guardada por muito tempo, copiada e passada adiante, e uma referência dentro dela iria junto, apontando para um dado que pode acabar antes.
-
-Por isso, numa struct comum, um campo que é referência só aceita dados que existem do começo ao fim do programa. Um texto escrito entre aspas é o caso mais comum, e foi o que `wake` recebeu. Um texto lido do teclado não serve:
-
-**Não compila**
+O campo `label` é um `str`, e um `str` é uma referência. Uma struct pode guardar referências, e quando guarda passa a se comportar como uma: ela tem uma origem e segue as duas regras do Capítulo 6.
 
 ```c
 void main() {
     u8[32] buffer = {};
     Alarm wake = {};
     wake.label = io.read_line(&buffer);
+    io.println("{}", wake.label);
+}
+```
+
+Este programa compila. A partir da quarta linha, `wake` depende do `buffer`. Enquanto `wake` ainda for usada, o `buffer` fica congelado, como ficaria com um `str` solto. E `wake` não pode viver mais do que o `buffer`:
+
+**Não compila**
+
+```c
+Alarm make_alarm() {
+    u8[32] buffer = {};
+    Alarm wake = {};
+    wake.label = io.read_line(&buffer);
+    return wake;
 }
 ```
 
 ```console
-error[E0506]: a field of a `struct` cannot hold a reference to `buffer`
- --> exemplo.grz:4:18
-  note: only data that lasts for the whole program, like "text", can be stored here
+error[E0504]: the returned value holds a reference to `buffer`, which ends with the function
+ --> exemplo.grz:5:12
 ```
 
-A saída é a do Capítulo 5: quem precisa guardar o texto deve ser o dono de um lugar para ele. A struct ganha um array e um tamanho, e o texto é copiado para lá.
+Você não precisa declarar nada no tipo para que isso funcione. O compilador sabe quais campos são referências e acompanha a origem de cada um. Um texto escrito entre aspas, como o `"Acordar"` que `wake` recebeu antes, existe do começo ao fim do programa e não prende a struct a nada.
+
+Quando o texto precisa durar mais do que o lugar de onde veio, a saída é a do Capítulo 5: a struct passa a ser a dona de um lugar para ele. Ela ganha um array e um tamanho, e o texto é copiado para lá.
 
 ```c
 struct Alarm {
@@ -187,8 +198,6 @@ struct Alarm {
     usize label_len;
 }
 ```
-
-Existe um tipo de struct feito para carregar referências, com as mesmas garantias das referências soltas. Ele aparece no Capítulo 18.
 
 ## Structs e funções
 
@@ -263,7 +272,7 @@ Cada chamada com ponto tem uma forma equivalente sem ponto:
 | `ring.show()` | `show(ring)` | `const ref Ring ring` |
 | `now.advance(25)` | `advance(&now, 25)` | `ref Time t` |
 
-Na terceira linha está a única coisa que o ponto faz além de mudar a ordem: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Quem escreve `now.advance(25)` já está dizendo que a operação é sobre `now`. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`.
+Na terceira linha está a única coisa que o ponto faz além de mudar a ordem: quando o primeiro parâmetro é `ref`, o ponto fornece o `&`. Esta é uma regra da linguagem, e vale guardá-la: o `&` marca os argumentos, e o valor antes do ponto pode ser alterado pelo método. Ele é o sujeito da operação, e é para ele que quem lê `now.advance(25)` já está olhando. Rust, Swift e C# fazem a mesma escolha. Os demais argumentos seguem a regra de sempre e levam o seu próprio `&`, como em `ring.pop(&value)`. Quem preferir a marca à vista escreve `advance(&now, 25)`.
 
 Duas consequências da regra do `ref` continuam valendo com o ponto. Um método que altera não pode ser chamado numa constante: `NOON.advance(5)` é o erro `E0208`. E não pode ser chamado enquanto houver uma referência em uso para a mesma variável.
 
@@ -333,7 +342,7 @@ Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de 
 - Um valor é criado com `{}`, que zera tudo, ou com os campos dados pelo nome, como em `{ .hour = 12 }`. Os campos não citados recebem zero.
 - Um campo é alcançado com ponto. Numa struct `const`, nenhum campo muda.
 - Uma struct feita de dados simples é copiada. Uma struct que contém um recurso é movida.
-- Structs podem conter outras structs e ser elementos de arrays. Um campo que é referência só aceita dados que duram o programa inteiro.
+- Structs podem conter outras structs e ser elementos de arrays. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem.
 - Um método é uma função chamada com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`.
 - Duas funções podem ter o mesmo nome quando o tipo do primeiro parâmetro é diferente.
 - A resposta de uma função precisa ser usada, ou dispensada com `_ =`.
