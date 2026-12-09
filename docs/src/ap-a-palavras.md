@@ -20,7 +20,6 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `fn` | Escrever o tipo de uma função | 22 |
 | `ref` | Declarar uma referência, ou uma `ref struct` | 6 e 14 |
 | `dyn` | Usar uma interface sem molde | 18 |
-| `linear` | Declarar uma struct que precisa ser consumida | 24 |
 | `where` | Exigir algo dos argumentos de uma função, ou dos parâmetros de um molde | 12 e 18 |
 | `from` | Dizer de onde vem uma referência devolvida | 18 |
 | `unsafe` | Marcar uma operação que o compilador não confere | 30 |

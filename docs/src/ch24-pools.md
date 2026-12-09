@@ -276,14 +276,14 @@ struct Job : Drop {
 
 Um `Job` é o dono da tarefa. Ele não é copiado, e quando acaba, a tarefa sai do pool. Os outros handles para a mesma tarefa vencem nesse instante, e quem tentar usá-los recebe o trap.
 
-### `linear struct`
+### `Linear`
 
 O `Drop` garante que algo acontece quando um valor é esquecido. Há casos em que esquecer é o defeito. Uma transferência de dinheiro que foi iniciada precisa ser confirmada ou cancelada, e não existe uma escolha certa para fazer em silêncio.
 
-Uma `linear struct` é um tipo cujos valores não podem ser simplesmente abandonados. Cada um precisa ser entregue a um método do próprio tipo que o receba por valor:
+Um tipo que declara a interface `Linear` tem valores que não podem ser simplesmente abandonados. Cada um precisa ser entregue a um método do próprio tipo que o receba por valor:
 
 ```c
-linear struct Transfer {
+struct Transfer : Linear {
     u32 amount;
 
     Transfer begin(u32 amount) {
@@ -318,7 +318,7 @@ error[E0510]: `transfer` must be consumed, and this `try` can leave the function
   |
 3 |     try check_balance(amount);
   |     ^^^ the function may return here
-  note: `Transfer` is a `linear struct`
+  note: `Transfer` declares `Linear`
   help: handle the error and call `transfer.cancel()` before leaving
 ```
 
@@ -332,13 +332,13 @@ O `try` da linha 3 pode sair da função com a transferência aberta. O compilad
     transfer.commit();
 ```
 
-| | Tipo comum | Com `Drop` | `linear struct` |
+| | Tipo comum | Com `Drop` | Com `Linear` |
 | --- | --- | --- | --- |
 | Pode ser copiado | Sim, se os campos puderem | Não | Não |
 | Ao ser esquecido | Nada acontece | O `drop` roda | Erro de compilação |
 | Serve para | Dados | Recursos com uma limpeza óbvia | Operações que exigem uma decisão |
 
-Uma `linear struct` não pode declarar `Drop`, porque as duas coisas se contradizem.
+`Linear` não exige função nenhuma, como `Zero` e `Copy`: é uma promessa que o compilador confere. Um tipo não pode declarar `Linear` e `Drop` juntos, porque as duas coisas se contradizem.
 
 ## No C gerado
 
@@ -373,6 +373,6 @@ Os números de ocupação começam em 1, e é por isso que um handle zerado nunc
 - Estruturas ligadas e com ciclos usam handles opcionais no lugar de ponteiros.
 - `Drop` dá a um tipo um método chamado quando o valor acaba. O tipo passa a ser um recurso, que é movido.
 - Um lugar esvaziado com `take` não roda `drop`, e usá-lo é o trap `empty`.
-- Uma `linear struct` não pode ser esquecida: precisa ser entregue a um método do tipo que a receba por valor.
+- Um tipo que declara `Linear` não pode ser esquecido: precisa ser entregue a um método do tipo que o receba por valor.
 
 Você tem agora todas as peças para um programa de uma tarefa só. No Capítulo 25 você vai escrever o `sensor-pipeline`, em que um trecho do programa produz leituras e outro as consome ao mesmo tempo, em threads diferentes.

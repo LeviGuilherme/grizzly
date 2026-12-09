@@ -293,6 +293,7 @@ Estas interfaces vêm com a linguagem, e os operadores e as coleções se apoiam
 | `Add`, `Sub`, `Mul` | `Self add(Self a, Self b)`, e assim por diante | `+`, `-`, `*` |
 | `Copy` | Nenhuma | Ser copiado em vez de movido |
 | `Zero` | Nenhuma | Ser criado com `{}` fora do seu módulo, mesmo com campos privados |
+| `Linear` | Nenhuma | Não poder ser abandonado, como você verá no Capítulo 24 |
 
 Os tipos primitivos satisfazem as que fazem sentido para eles. Três delas são a única exceção à declaração obrigatória, porque o compilador as deduz dos campos, pela regra que você viu no Capítulo 8 para o `==`: uma struct ou um enum é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. Elas não dependem de função nenhuma escrita por você, e portanto não há coincidência possível. É por isso que uma struct só de números já serve de chave num `Map`.
 

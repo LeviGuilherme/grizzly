@@ -65,7 +65,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0507` | Uma struct pública com referências sem `ref struct` | 14 |
 | `E0508` | Uma referência guardada sem que a assinatura diga | 18 |
 | `E0509` | Um campo que aponta para outro campo da mesma struct | 8 |
-| `E0510` | Um valor de `linear struct` que não foi consumido | 24 |
+| `E0510` | Um valor de um tipo `Linear` que não foi consumido | 24 |
 | `E0511` | Travas pegas em ordens opostas | 26 |
 | `E0512` | Uma pilha que não pode ser calculada nem crescer | 26 |
 

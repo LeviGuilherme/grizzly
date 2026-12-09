@@ -49,11 +49,11 @@ error[E0510]: `workers` must be consumed before the function ends
   |
 5 |     task.Group workers = task.group();
   |                ^^^^^^^ declared here, and never handed to `join`
-  note: `task.Group` is a `linear struct`
+  note: `task.Group` declares `Linear`
   help: call `workers.join()` to wait for the tasks
 ```
 
-O grupo é uma `linear struct`, a do Capítulo 24. Um grupo não pode ser abandonado com tarefas rodando: ele precisa ser entregue ao `join`. Não existe tarefa solta, que continua rodando sem que ninguém responda por ela. É essa garantia que permite o que vem a seguir.
+O grupo declara `Linear`, a interface do Capítulo 24. Um grupo não pode ser abandonado com tarefas rodando: ele precisa ser entregue ao `join`. Não existe tarefa solta, que continua rodando sem que ninguém responda por ela. É essa garantia que permite o que vem a seguir.
 
 ## Duas tarefas e uma variável
 

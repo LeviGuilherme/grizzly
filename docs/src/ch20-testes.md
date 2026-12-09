@@ -80,10 +80,11 @@ Quando o erro é o assunto do teste, ele é conferido com um padrão:
 
 ### Testes que esperam um trap
 
-Às vezes o comportamento correto é parar. Uma função que recebe uma posição inválida deve provocar um trap, e isso também se testa. O trap esperado vai entre parênteses, depois de `test`:
+Às vezes o comportamento correto é parar. Uma função que recebe uma posição inválida deve provocar um trap, e isso também se testa. O trap esperado vai num atributo, antes do teste:
 
 ```c
-test(trap: bounds) void rejects_a_bad_position() {
+@trap(bounds)
+test void rejects_a_bad_position() {
     List<u8, 4> xs = {};
     _ = xs.remove(2);
 }
@@ -268,7 +269,7 @@ Por isso não há motivo para economizar. Escreva o teste ao lado da função, n
 
 - O compilador confere a integridade do programa. Os testes conferem se ele faz o que deveria.
 - Um teste é uma função `test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap.
-- `assert` aceita um texto para explicar a falha. `test(trap: tipo)` espera um trap.
+- `assert` aceita um texto para explicar a falha. `@trap(tipo)` antes de um teste espera um trap.
 - Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público.
 - O código de apoio são funções comuns, e o que só os testes usam fica fora do programa.
 - Uma tabela de casos e um laço substituem muitos testes parecidos.

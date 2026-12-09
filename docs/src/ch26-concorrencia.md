@@ -8,7 +8,7 @@ A ideia central vem de uma frase conhecida de quem programa em Go: não divida m
 
 Uma **tarefa** é uma função rodando ao mesmo tempo que as outras, com a sua própria pilha. Qualquer função serve. Não existe função de um tipo especial, nem palavra a escrever em cada chamada que pode esperar.
 
-Toda tarefa pertence a um **grupo**, e o grupo é uma `linear struct`: ele precisa chegar ao `join`, que espera todas as tarefas. Disso saem três consequências:
+Toda tarefa pertence a um **grupo**, e o grupo declara `Linear`: ele precisa chegar ao `join`, que espera todas as tarefas. Disso saem três consequências:
 
 - não existe tarefa solta, que continua rodando depois que quem a criou foi embora;
 - uma tarefa pode usar as variáveis da função que criou o grupo, porque a função não termina antes dela;

@@ -60,7 +60,7 @@ msgstr "'9'"
 msgid "Comando"
 msgstr "Command"
 
-#: src/ap-a-palavras.md
+#: src/ch16-colecoes.md src/ap-a-palavras.md
 msgid "Função"
 msgstr "Function"
 
@@ -351,10 +351,6 @@ msgstr "In **Chapter 13** you go back to `command-parser` and split it into seve
 #: src/introducao.md
 msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa."
 msgstr "In **Chapter 19** you write the `generic-queue` tests. **Chapter 20** is all about testing, which remains necessary even with language guarantees, because the compiler doesn't know if your program's logic is right."
-
-#: src/introducao.md
-msgid "No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `drop` e `linear struct`."
-msgstr "In **Chapter 23** you make a list of tasks with dependencies between them, the `task-graph`. **Chapter 24** deals with pools and handles, which are how to Grizzly build linked data structures, and freeing up resources with `drop` and `linear struct`."
 
 #: src/introducao.md
 msgid "No **Capítulo 25** você liga um produtor e um consumidor em threads diferentes, no `sensor-pipeline`. O **Capítulo 26** percorre os modelos de programação concorrente e mostra como Grizzly permite usar várias threads sem medo."
@@ -3912,7 +3908,7 @@ msgstr "\"{} -> {}\""
 msgid "\"{} -> erro\""
 msgstr "\"{} -> erro\""
 
-#: src/ch11-config-reader.md src/ch12-erros.md
+#: src/ch11-config-reader.md src/ch12-erros.md src/ch16-colecoes.md
 msgid "\"115200\""
 msgstr "\"115200\""
 
@@ -7155,10 +7151,6 @@ msgid "Testes que esperam um trap"
 msgstr "Tests that expect a trap"
 
 #: src/ch20-testes.md
-msgid "Às vezes o comportamento correto é parar. Uma função que recebe uma posição inválida deve provocar um trap, e isso também se testa. O trap esperado vai entre parênteses, depois de `test`:"
-msgstr "Sometimes the correct behavior is to stop. A function that receives an invalid position must trigger a trap, and this is also tested. The expected trap goes in parentheses, after `test`:"
-
-#: src/ch20-testes.md
 msgid "Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo."
 msgstr "This test passes if it stops with a trap `bounds`, and fails if it reaches the end or stops for another reason."
 
@@ -7345,10 +7337,6 @@ msgstr "The compiler checks the integrity of the program. The tests check if it 
 #: src/ch20-testes.md
 msgid "Um teste é uma função `test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap."
 msgstr "A test is a function `test`. It fails with a `assert` false, an error returned, or a trap."
-
-#: src/ch20-testes.md
-msgid "`assert` aceita um texto para explicar a falha. `test(trap: tipo)` espera um trap."
-msgstr "`assert` accepts text to explain the failure. `test(trap: tipo)` expects a trap."
 
 #: src/ch20-testes.md
 msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público."
@@ -9553,16 +9541,8 @@ msgid "Um `Job` é o dono da tarefa. Ele não é copiado, e quando acaba, a tare
 msgstr "A `Job` is the owner of the task. It is not copied, and when it is finished, the task leaves pool. The other handles for the same task win at that moment, and whoever tries to use them receives the trap."
 
 #: src/ch24-pools.md
-msgid "`linear struct`"
-msgstr "`linear struct`"
-
-#: src/ch24-pools.md
 msgid "O `Drop` garante que algo acontece quando um valor é esquecido. Há casos em que esquecer é o defeito. Uma transferência de dinheiro que foi iniciada precisa ser confirmada ou cancelada, e não existe uma escolha certa para fazer em silêncio."
 msgstr "The `Drop` guarantees that something happens when a value is forgotten. There are cases where forgetting is the defect. A money transfer that has been initiated needs to be confirmed or canceled, and there is no right choice to make silently."
-
-#: src/ch24-pools.md
-msgid "Uma `linear struct` é um tipo cujos valores não podem ser simplesmente abandonados. Cada um precisa ser entregue a um método do próprio tipo que o receba por valor:"
-msgstr "A `linear struct` is a type whose values ​​cannot simply be abandoned. Each one needs to be delivered to a method of its own type that receives it by value:"
 
 #: src/ch24-pools.md
 msgid "\"enviado: {}\""
@@ -9625,10 +9605,6 @@ msgid "Operações que exigem uma decisão"
 msgstr "Operations that require a decision"
 
 #: src/ch24-pools.md
-msgid "Uma `linear struct` não pode declarar `Drop`, porque as duas coisas se contradizem."
-msgstr "A `linear struct` cannot declare `Drop`, because the two things contradict each other."
-
-#: src/ch24-pools.md
 msgid "Os números de ocupação começam em 1, e é por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos."
 msgstr "Occupancy numbers start at 1, which is why a zero handle never matches. A call to `drop` is a common function call, placed by the compiler at the end of the block. There is no garbage collector, reference counter or live object table."
 
@@ -9663,10 +9639,6 @@ msgstr "`Drop` gives a type a method called when the value runs out. The type be
 #: src/ch24-pools.md
 msgid "Um lugar esvaziado com `take` não roda `drop`, e usá-lo é o trap `empty`."
 msgstr "A place emptied with `take` does not run `drop`, and using it is the trap `empty`."
-
-#: src/ch24-pools.md
-msgid "Uma `linear struct` não pode ser esquecida: precisa ser entregue a um método do tipo que a receba por valor."
-msgstr "A `linear struct` cannot be forgotten: it needs to be delivered to a method of the type that receives it by value."
 
 #: src/ch24-pools.md
 msgid "Você tem agora todas as peças para um programa de uma tarefa só. No Capítulo 25 você vai escrever o `sensor-pipeline`, em que um trecho do programa produz leituras e outro as consome ao mesmo tempo, em threads diferentes."
@@ -9771,10 +9743,6 @@ msgstr "The first two lines of the output may appear in reverse order. Nothing d
 #: src/ch25-sensor-pipeline.md
 msgid "Qualquer função pode rodar numa tarefa. Não existe um tipo especial de função para isso, nem uma palavra a escrever em cada chamada. Num computador, as tarefas rodam sobre as threads do sistema operacional. Num microcontrolador, sobre um escalonador pequeno da biblioteca. O programa é o mesmo nos dois."
 msgstr "Any function can run in a task. There is no special type of function for this, nor a word to type in each call. On a computer, tasks run on operating system threads. On a microcontroller, on a small scaler from the library. The program is the same in both."
-
-#: src/ch25-sensor-pipeline.md
-msgid "O grupo é uma `linear struct`, a do Capítulo 24. Um grupo não pode ser abandonado com tarefas rodando: ele precisa ser entregue ao `join`. Não existe tarefa solta, que continua rodando sem que ninguém responda por ela. É essa garantia que permite o que vem a seguir."
-msgstr "The group is a `linear struct`, the one from Chapter 24. A group cannot be abandoned with tasks running: it needs to be handed over to `join`. There is no such thing as a loose task that continues to run without anyone answering for it. It is this guarantee that allows what comes next."
 
 #: src/ch25-sensor-pipeline.md
 msgid "Duas tarefas e uma variável"
@@ -9971,10 +9939,6 @@ msgstr "The model"
 #: src/ch26-concorrencia.md
 msgid "Uma **tarefa** é uma função rodando ao mesmo tempo que as outras, com a sua própria pilha. Qualquer função serve. Não existe função de um tipo especial, nem palavra a escrever em cada chamada que pode esperar."
 msgstr "A **task** is a function running at the same time as the others, with its own stack. Any function will do. There is no function of a special type, no word to type in every call you can expect."
-
-#: src/ch26-concorrencia.md
-msgid "Toda tarefa pertence a um **grupo**, e o grupo é uma `linear struct`: ele precisa chegar ao `join`, que espera todas as tarefas. Disso saem três consequências:"
-msgstr "Every task belongs to a **group**, and the group is a `linear struct`: it needs to get to `join`, which waits for all tasks. This results in three consequences:"
 
 #: src/ch26-concorrencia.md
 msgid "não existe tarefa solta, que continua rodando depois que quem a criou foi embora;"
@@ -14850,7 +14814,7 @@ msgstr "24"
 msgid "Declarar um teste"
 msgstr "Declare a test"
 
-#: src/ap-a-palavras.md
+#: src/ap-a-palavras.md src/ap-d-atributos.md
 msgid "20"
 msgstr "20"
 
@@ -14885,14 +14849,6 @@ msgstr "`dyn`"
 #: src/ap-a-palavras.md
 msgid "Usar uma interface sem molde"
 msgstr "Use a templateless interface"
-
-#: src/ap-a-palavras.md
-msgid "`linear`"
-msgstr "`linear`"
-
-#: src/ap-a-palavras.md
-msgid "Declarar uma struct que precisa ser consumida"
-msgstr "Declare a struct that needs to be consumed"
 
 #: src/ap-a-palavras.md
 msgid "`where`"
@@ -15749,10 +15705,6 @@ msgstr "A field that points to another field in the same struct"
 #: src/ap-c-erros.md
 msgid "`E0510`"
 msgstr "`E0510`"
-
-#: src/ap-c-erros.md
-msgid "Um valor de `linear struct` que não foi consumido"
-msgstr "A value of `linear struct` that has not been consumed"
 
 #: src/ap-c-erros.md
 msgid "`E0511`"
@@ -16797,3 +16749,167 @@ msgstr "`R fn(A)`"
 #: src/ap-c-erros.md
 msgid "Um caso de `select` sem o `else` do canal fechado"
 msgstr "A case of `select` without the `else` of the closed channel"
+
+#: src/introducao.md
+msgid "No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `Drop` e `Linear`."
+msgstr "In **Chapter 23** you make a list of tasks with dependencies between them, the `task-graph`. **Chapter 24** deals with pools and handles, which are how to Grizzly build linked data structures, and freeing up resources with `Drop` and `Linear`."
+
+#: src/ch16-colecoes.md
+msgid "Texto que vira número"
+msgstr "Text that turns into a number"
+
+#: src/ch16-colecoes.md
+msgid "No Capítulo 11 você escreveu `parse_number` à mão, para ver como os erros funcionam. Num programa de verdade, use o que a biblioteca traz. Todo tipo numérico tem a função `parse`, chamada no tipo:"
+msgstr "In Chapter 11 you wrote `parse_number` by hand, to see how errors work. In a real program, use what the library provides. Every numeric type has the function `parse`, called in the type:"
+
+#: src/ch16-colecoes.md
+msgid "\"-40\""
+msgstr "\"-40\""
+
+#: src/ch16-colecoes.md
+msgid "\"0.75\""
+msgstr "\"0.75\""
+
+#: src/ch16-colecoes.md
+msgid "\"ff\""
+msgstr "\"ff\""
+
+#: src/ch16-colecoes.md
+msgid "O que aceita"
+msgstr "What do you accept"
+
+#: src/ch16-colecoes.md
+msgid "`T.parse(text)`"
+msgstr "`T.parse(text)`"
+
+#: src/ch16-colecoes.md
+msgid "Um número em decimal, com sinal nos tipos que têm sinal"
+msgstr "A number in decimal, with a sign in types that have a sign"
+
+#: src/ch16-colecoes.md
+msgid "`T!text.ParseError`"
+msgstr "`T!text.ParseError`"
+
+#: src/ch16-colecoes.md
+msgid "`T.parse_base(text, base)`"
+msgstr "`T.parse_base(text, base)`"
+
+#: src/ch16-colecoes.md
+msgid "Um inteiro numa base de 2 a 36"
+msgstr "An integer in a base of 2 to 36"
+
+#: src/ch16-colecoes.md
+msgid "`bool.parse(text)`"
+msgstr "`bool.parse(text)`"
+
+#: src/ch16-colecoes.md
+msgid "`\"true\"` ou `\"false\"`"
+msgstr "`\"true\"` or `\"false\"`"
+
+#: src/ch16-colecoes.md
+msgid "`bool!text.ParseError`"
+msgstr "`bool!text.ParseError`"
+
+#: src/ch16-colecoes.md
+msgid "O erro diz o que houve, e é o `switch` de sempre que o examina:"
+msgstr "The error says what happened, and it is the usual `switch` who examines it:"
+
+#: src/ch16-colecoes.md
+msgid "Variante"
+msgstr "Variant"
+
+#: src/ch16-colecoes.md
+msgid "Quando"
+msgstr "When"
+
+#: src/ch16-colecoes.md
+msgid "`ParseError.Empty`"
+msgstr "`ParseError.Empty`"
+
+#: src/ch16-colecoes.md
+msgid "O texto está vazio"
+msgstr "The text is empty"
+
+#: src/ch16-colecoes.md
+msgid "`ParseError.Invalid`"
+msgstr "`ParseError.Invalid`"
+
+#: src/ch16-colecoes.md
+msgid "Há um caractere que não faz parte de um número"
+msgstr "There is a character that is not part of a number"
+
+#: src/ch16-colecoes.md
+msgid "`ParseError.Range`"
+msgstr "`ParseError.Range`"
+
+#: src/ch16-colecoes.md
+msgid "O número é válido, mas não cabe no tipo"
+msgstr "The number is valid, but does not fit the type"
+
+#: src/ch16-colecoes.md
+msgid "A função recusa o que uma conversão descuidada deixaria passar: espaços nas pontas, um sinal de mais, texto sobrando depois do número. Em C, `atoi(\"12abc\")` devolve 12 e `atoi(\"abc\")` devolve 0, sem avisar em nenhum dos dois casos. Aqui os dois são `ParseError.Invalid`."
+msgstr "The function rejects what a careless conversion would miss: spaces at the ends, a plus sign, text left after the number. In C, `atoi(\"12abc\")` returns 12 and `atoi(\"abc\")` returns 0, without warning in either case. Here they are both `ParseError.Invalid`."
+
+#: src/ch16-colecoes.md
+msgid "O caminho de volta, de número para texto, é o `format` da tabela acima."
+msgstr "The way back, from number to text, is the `format` in the table above."
+
+#: src/ch16-colecoes.md
+msgid "`T.parse(text)` converte um texto em número, e devolve um erro quando o texto não é um número ou não cabe no tipo."
+msgstr "`T.parse(text)` converts text to a number, and returns an error when the text is not a number or does not fit the type."
+
+#: src/ch18-generics.md src/ch24-pools.md
+msgid "`Linear`"
+msgstr "`Linear`"
+
+#: src/ch18-generics.md
+msgid "Não poder ser abandonado, como você verá no Capítulo 24"
+msgstr "Cannot be abandoned, as you will see in Chapter 24"
+
+#: src/ch20-testes.md
+msgid "Às vezes o comportamento correto é parar. Uma função que recebe uma posição inválida deve provocar um trap, e isso também se testa. O trap esperado vai num atributo, antes do teste:"
+msgstr "Sometimes the correct behavior is to stop. A function that receives an invalid position must trigger a trap, and this is also tested. The expected trap goes in an attribute, before the test:"
+
+#: src/ch20-testes.md
+msgid "`assert` aceita um texto para explicar a falha. `@trap(tipo)` antes de um teste espera um trap."
+msgstr "`assert` accepts text to explain the failure. `@trap(tipo)` before a test expects a trap."
+
+#: src/ch24-pools.md
+msgid "Um tipo que declara a interface `Linear` tem valores que não podem ser simplesmente abandonados. Cada um precisa ser entregue a um método do próprio tipo que o receba por valor:"
+msgstr "A type that declares the interface `Linear` has values ​​that cannot simply be abandoned. Each one needs to be delivered to a method of its own type that receives it by value:"
+
+#: src/ch24-pools.md
+msgid "Com `Linear`"
+msgstr "With `Linear`"
+
+#: src/ch24-pools.md
+msgid "`Linear` não exige função nenhuma, como `Zero` e `Copy`: é uma promessa que o compilador confere. Um tipo não pode declarar `Linear` e `Drop` juntos, porque as duas coisas se contradizem."
+msgstr "`Linear` does not require any function, like `Zero` and `Copy`: it is a promise that the compiler checks. A type cannot declare `Linear` and `Drop` together, because the two things contradict each other."
+
+#: src/ch24-pools.md
+msgid "Um tipo que declara `Linear` não pode ser esquecido: precisa ser entregue a um método do tipo que o receba por valor."
+msgstr "A type that declares `Linear` cannot be forgotten: it needs to be handed to a method of the type that receives it by value."
+
+#: src/ch25-sensor-pipeline.md
+msgid "O grupo declara `Linear`, a interface do Capítulo 24. Um grupo não pode ser abandonado com tarefas rodando: ele precisa ser entregue ao `join`. Não existe tarefa solta, que continua rodando sem que ninguém responda por ela. É essa garantia que permite o que vem a seguir."
+msgstr "The group declares `Linear`, the interface from Chapter 24. A group cannot be abandoned with tasks running: it needs to be handed over to `join`. There is no such thing as a loose task that continues to run without anyone answering for it. It is this guarantee that allows what comes next."
+
+#: src/ch26-concorrencia.md
+msgid "Toda tarefa pertence a um **grupo**, e o grupo declara `Linear`: ele precisa chegar ao `join`, que espera todas as tarefas. Disso saem três consequências:"
+msgstr "Every task belongs to a **group**, and the group declares `Linear`: it needs to get to `join`, which waits for all tasks. This results in three consequences:"
+
+#: src/ap-c-erros.md
+msgid "Um valor de um tipo `Linear` que não foi consumido"
+msgstr "A value of a type `Linear` that has not been consumed"
+
+#: src/ap-d-atributos.md
+msgid "`@trap(tipo)`"
+msgstr "`@trap(tipo)`"
+
+#: src/ap-d-atributos.md
+msgid "Num teste"
+msgstr "In a test"
+
+#: src/ap-d-atributos.md
+msgid "O teste passa se parar com aquele trap"
+msgstr "The test passes if it stops with that trap"

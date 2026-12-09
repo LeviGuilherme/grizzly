@@ -146,6 +146,35 @@ Um `Text` é aceito onde se espera um `str`. Por isso as funções recebem `str`
 
 O caminho inverso é sempre explícito, com `set`. Guardar um `str` copia as letras, e a cópia aparece escrita no programa.
 
+### Texto que vira número
+
+No Capítulo 11 você escreveu `parse_number` à mão, para ver como os erros funcionam. Num programa de verdade, use o que a biblioteca traz. Todo tipo numérico tem a função `parse`, chamada no tipo:
+
+```c
+u32 baud = try u32.parse("115200");
+i16 offset = try i16.parse("-40");
+f64 ratio = try f64.parse("0.75");
+u8 mask = try u8.parse_base("ff", 16);
+```
+
+| Função | O que aceita | Devolve |
+| --- | --- | --- |
+| `T.parse(text)` | Um número em decimal, com sinal nos tipos que têm sinal | `T!text.ParseError` |
+| `T.parse_base(text, base)` | Um inteiro numa base de 2 a 36 | `T!text.ParseError` |
+| `bool.parse(text)` | `"true"` ou `"false"` | `bool!text.ParseError` |
+
+O erro diz o que houve, e é o `switch` de sempre que o examina:
+
+| Variante | Quando |
+| --- | --- |
+| `ParseError.Empty` | O texto está vazio |
+| `ParseError.Invalid` | Há um caractere que não faz parte de um número |
+| `ParseError.Range` | O número é válido, mas não cabe no tipo |
+
+A função recusa o que uma conversão descuidada deixaria passar: espaços nas pontas, um sinal de mais, texto sobrando depois do número. Em C, `atoi("12abc")` devolve 12 e `atoi("abc")` devolve 0, sem avisar em nenhum dos dois casos. Aqui os dois são `ParseError.Invalid`.
+
+O caminho de volta, de número para texto, é o `format` da tabela acima.
+
 ## `Map`
 
 Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a partir da chave sem percorrer os pares um a um. O estoque do Capítulo 15 é um caso típico: dado um nome, qual é a quantidade?
@@ -375,6 +404,7 @@ A verificação de que uma coleção não vive mais que o seu alocador, e de que
 - Toda operação que pode não ter espaço devolve um erro, e toda busca que pode não achar devolve um opcional.
 - Uma coleção fica congelada enquanto é percorrida ou enquanto um slice dela está em uso.
 - `str` é uma referência para um texto, e `Text` é o lugar onde o texto mora. Funções recebem `str`.
+- `T.parse(text)` converte um texto em número, e devolve um erro quando o texto não é um número ou não cabe no tipo.
 - Um alocador é um valor entregue como argumento. Nenhuma memória é alocada às escondidas.
 - A arena entrega pedaços em sequência e devolve tudo de uma vez. Pedir memória não exige `&`, e reiniciar exige.
 - `mem.heap` é a memória do sistema, disponível só onde há um sistema operacional.
