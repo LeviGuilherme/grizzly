@@ -12213,10 +12213,6 @@ msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem cr
 msgstr "En un grupo supervisado, el trap de una tarea termina sólo con ella, y quien creó el grupo decide qué hacer."
 
 #: src/ch29-uart-driver.md
-msgid "O nome em `target` indica um **pacote de alvo**, que o comando `grizzly` baixa como qualquer dependência. É ele que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o STM32. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador."
-msgstr "El nombre en `target` indica un **paquete de destino**, que el comando `grizzly` descarga como cualquier dependencia. Él es quien conoce el chip: el código de inicio, la tabla de interrupciones, el cambio de tareas y la forma de cargar el programa o emularlo. El lenguaje y la biblioteca estándar no saben nada sobre STM32. Lo que utilizará en este capítulo es lo mismo para un ESP32, un chip RISC-V o el controlador de una tarjeta de red en una computadora."
-
-#: src/ch29-uart-driver.md
 msgid "Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço. Na segunda o compilador ajuda: quando o endereço é uma constante, como aqui, dois pedidos pelo mesmo endereço no programa são um erro de compilação."
 msgstr "Al firmar esta línea garantizas dos cosas: que en esa dirección hay un puerto serie con ese formato, y que ninguna otra parte del programa te pedirá una referencia a la misma dirección. En el segundo, el compilador ayuda: cuando la dirección es una constante, como aquí, dos solicitudes de la misma dirección en el programa son un error de compilación."
 
@@ -19141,3 +19137,7 @@ msgstr "C, con el compilador del fabricante."
 #: src/ch35-encerramento.md
 msgid "Grizzly gera C11, e depende de um compilador que o aceite"
 msgstr "Grizzly genera C11 y depende de un compilador que lo acepte"
+
+#: src/ch29-uart-driver.md
+msgid "O nome em `target` indica um **pacote de alvo**, que o comando `grizzly` baixa como qualquer dependência. É ele que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o ESP32-S3. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador."
+msgstr "El nombre en `target` indica un **paquete de destino**, que el comando `grizzly` descarga como cualquier dependencia. Él es quien conoce el chip: el código de inicio, la tabla de interrupciones, el cambio de tareas y la forma de cargar el programa o emularlo. El lenguaje y la biblioteca estándar no saben nada sobre el ESP32-S3. Lo que utilizará en este capítulo es lo mismo para un ESP32, un chip RISC-V o el controlador de una tarjeta de red en una computadora."
