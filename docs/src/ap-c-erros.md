@@ -98,6 +98,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0801` | Uma operação insegura sem a marca `unsafe` | 29 |
 | `E0802` | Campos de registrador ou de bits que se sobrepõem | 29 |
 | `E0803` | Uma espera dentro de um tratador de interrupção | 30 |
+| `E0804` | Um campo de bits cujo tipo não cabe na largura | 30 |
 
 ### E09: na compilação
 

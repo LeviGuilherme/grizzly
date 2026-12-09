@@ -60,7 +60,7 @@ msgstr "'9'"
 msgid "Comando"
 msgstr "Dominio"
 
-#: src/ch16-colecoes.md src/ap-a-palavras.md
+#: src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md
 msgid "Função"
 msgstr "Función"
 
@@ -5698,7 +5698,7 @@ msgstr "Los dos tipos de texto tienen funciones diferentes y la elección es sie
 msgid "`Text<N>`"
 msgstr "`Text<N>`"
 
-#: src/ch16-colecoes.md src/ch32-compilacao.md src/ch34-comando.md src/ap-a-palavras.md
+#: src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ch32-compilacao.md src/ch34-comando.md src/ap-a-palavras.md
 msgid "O que é"
 msgstr "Qué es"
 
@@ -10296,7 +10296,7 @@ msgstr "Lo que el compilador no garantiza"
 msgid "Três defeitos continuam possíveis, e para cada um há uma defesa."
 msgstr "Siguen siendo posibles tres defectos, y para cada uno hay una defensa."
 
-#: src/ch12-erros.md src/ch26-concorrencia.md
+#: src/ch12-erros.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "O que acontece"
 msgstr "Lo que sucede"
 
@@ -10500,7 +10500,7 @@ msgstr "El programa hace dos cosas al mismo tiempo. Espera una línea de teclado
 msgid "O Capítulo 26 deu a receita para esse caso: uma tarefa é dona dos dados, e as outras lhe enviam pedidos por um canal."
 msgstr "El capítulo 26 dio la receta para este caso: una tarea posee los datos y las demás le envían solicitudes a través de un canal."
 
-#: src/ch27-counter-server.md
+#: src/ch27-counter-server.md src/ch30-baixo-nivel.md
 msgid "Peça"
 msgstr "Parte"
 
@@ -11881,10 +11881,6 @@ msgid "O compilador confere que os campos cabem e não se sobrepõem:"
 msgstr "El compilador comprueba que los campos encajen y no se superpongan:"
 
 #: src/ch30-baixo-nivel.md
-msgid "Um valor que não cabe num campo é tratado como em qualquer conversão: erro de compilação quando o valor é conhecido, trap `convert` quando não é."
-msgstr "Un valor que no cabe en un campo se trata como en cualquier conversión: error de compilación cuando se conoce el valor, trap `convert` cuando no lo es."
-
-#: src/ch30-baixo-nivel.md
 msgid "Em C existem campos de bits, e os programadores de hardware os evitam, porque a ordem dos bits depende do compilador. Aqui cada campo diz a sua posição, e ela é a mesma em todo lugar."
 msgstr "En C hay campos de bits y los programadores de hardware los evitan porque el orden de los bits depende del compilador. Aquí cada campo dice su posición, y es igual en todas partes."
 
@@ -12127,10 +12123,6 @@ msgstr "`grizzly check --unsafe` enumera todos los `unsafe` del programa y las d
 #: src/ch30-baixo-nivel.md
 msgid "`Ptr<T>` é o ponteiro cru, da biblioteca. Nunca é nulo, e só ler e escrever por ele exige `unsafe`."
 msgstr "`Ptr<T>` es el puntero de biblioteca sin formato. Nunca es nulo, y solo leerlo y escribirlo requiere `unsafe`."
-
-#: src/ch30-baixo-nivel.md
-msgid "Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar."
-msgstr "Un controlador de interrupciones es un valor con `task.Handler`, entregado a un grupo. Sigue las reglas de las tareas y nunca puede esperar."
 
 #: src/ch30-baixo-nivel.md
 msgid "`Critical<T>` protege dados divididos com um tratador."
@@ -12531,10 +12523,6 @@ msgstr "`T *`"
 #: src/ch30-baixo-nivel.md
 msgid "A linguagem e a biblioteca padrão servem a todo hardware. O que é de um chip fica no pacote de alvo."
 msgstr "La biblioteca de idiomas y estándares sirve para todo el hardware. Lo que pertenece a un chip permanece en el paquete de destino."
-
-#: src/ch30-baixo-nivel.md
-msgid "`@as` e `@bits` descrevem campos de bits com posição fixa. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam."
-msgstr "`@as` y `@bits` describen campos de bits con posición fija. `@packed`, `@align` y `@at` controlan el formato de una estructura, y `T.size` y `T.align` lo indican."
 
 #: src/ch30-baixo-nivel.md
 msgid "Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa."
@@ -13848,7 +13836,7 @@ msgstr "Consulta el programa, sin generar nada."
 msgid "`build`"
 msgstr "`build`"
 
-#: src/ch34-comando.md
+#: src/ch30-baixo-nivel.md src/ch34-comando.md
 msgid "`run`"
 msgstr "`run`"
 
@@ -16158,7 +16146,7 @@ msgstr "Un `Percent` es un `u8` que solo almacena de 0 a 100. La regla se verifi
 msgid "`Percent done = 50;`"
 msgstr "`Percent done = 50;`"
 
-#: src/ch12-erros.md
+#: src/ch12-erros.md src/ch30-baixo-nivel.md
 msgid "Conferido na compilação"
 msgstr "Comprobado en la compilación"
 
@@ -18055,3 +18043,249 @@ msgstr "También conviven los idiomas. Un proyecto en C puede obtener un módulo
 #: src/ch35-encerramento.md
 msgid "**E:** a gramática."
 msgstr "**E:** gramática."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um campo de bits tem a faixa da sua largura, como os tipos com faixa do Capítulo 12. Um campo `u8` de três bits só guarda de 0 a 7, e o compilador sabe disso sem que você declare:"
+msgstr "Un campo de bits se clasifica según su ancho, como los tipos de rango del Capítulo 12. Un campo `u8` de tres bits sólo contiene de 0 a 7, y el compilador lo sabe sin que usted declare:"
+
+#: src/ch30-baixo-nivel.md
+msgid "`mode.speed = 5;`"
+msgstr "`mode.speed = 5;`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`mode.speed = n;`, com `n` um `u8`"
+msgstr "`mode.speed = n;`, con `n` y `u8`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Não compila: a conversão precisa ser escrita, como entre dois tipos inteiros"
+msgstr "No se compila: es necesario escribir la conversión, como entre dos tipos de enteros"
+
+#: src/ch30-baixo-nivel.md
+msgid "`u8 n = mode.speed;`"
+msgstr "`u8 n = mode.speed;`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Aceito, porque todo valor do campo cabe num `u8`"
+msgstr "Aceptado, porque cada valor del campo cabe en un `u8`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Por isso Grizzly não tem tipos como `u3` ou `u5`. A largura pertence ao campo, que é onde ela existe de verdade, e as contas continuam sendo feitas nos tipos inteiros comuns."
+msgstr "Por eso Grizzly no tiene tipos como `u3` o `u5`. El ancho pertenece al campo, que es donde realmente existe, y los cálculos se siguen haciendo en tipos enteros comunes."
+
+#: src/ch30-baixo-nivel.md
+msgid "Para guardar um valor que só se conhece com o programa rodando, dê um nome à faixa e use-o como tipo do campo:"
+msgstr "Para almacenar un valor que solo se conoce cuando el programa se está ejecutando, asigne un nombre al rango y utilícelo como tipo de campo:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Agora a conversão tem como ser escrita. `mode.speed = Speed(n);` converte conferindo, e um valor fora da faixa é um trap `convert`. `Speed.sat(n)` para no limite."
+msgstr "Ahora se puede escribir la conversión. `mode.speed = Speed(n);` convierte mediante verificación, y un valor fuera del rango es un trap `convert`. `Speed.sat(n)` se detiene en el límite."
+
+#: src/ch30-baixo-nivel.md
+msgid "O compilador confere que a faixa do tipo cabe nos bits do campo:"
+msgstr "El compilador comprueba que el rango de tipos encaje en los bits de campo:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Quando ninguém tem o que fazer"
+msgstr "Cuando nadie tiene nada que hacer"
+
+#: src/ch30-baixo-nivel.md
+msgid "O sono do processador não precisa ser pedido. O escalonador sabe quando todas as tarefas estão esperando, por um canal, por um temporizador ou por uma interrupção. Nesse momento ele chama a função de espera do pacote de alvo, que para o processador até a próxima interrupção. Um programa escrito com tarefas e canais já gasta o mínimo, sem uma linha a mais."
+msgstr "No es necesario solicitar la suspensión del procesador. El programador sabe cuándo están esperando todas las tareas, por un canal, un temporizador o una interrupción. En este punto llama a la función de espera del paquete de destino, que detiene el procesador hasta la siguiente interrupción. Un programa escrito con tareas y canales ya utiliza el mínimo, sin una línea extra."
+
+#: src/ch30-baixo-nivel.md
+msgid "O que a biblioteca padrão não decide é o sono profundo, que desliga relógios e periféricos e demora a acordar. Cada chip tem os seus modos, com custos diferentes, e é o pacote de alvo que os oferece. A escolha de quando usá-los é do programa, porque só ele sabe quanto tempo pode demorar para responder."
+msgstr "Lo que la biblioteca estándar no decide es el sueño profundo, que apaga relojes y periféricos y tarda en despertarse. Cada chip tiene sus propias modalidades, con distintos costos, y es el paquete objetivo el que las ofrece. La elección de cuándo utilizarlos depende del programa, porque sólo él sabe cuánto tiempo puede tardar en responder."
+
+#: src/ch30-baixo-nivel.md
+msgid "Memória entregue ao hardware"
+msgstr "Memoria entregada al hardware"
+
+#: src/ch30-baixo-nivel.md
+msgid "Para transferir muitos dados, um chip costuma ter um controlador que copia sozinho de um periférico para a memória, sem ocupar o processador. O programa entrega um buffer, segue fazendo outra coisa, e é avisado no fim. Em C, esse é um dos defeitos mais comuns em drivers: o programa lê o buffer, ou o devolve, enquanto o chip ainda escreve nele."
+msgstr "Para transferir muchos datos, un chip suele tener un controlador que los copia solo desde un periférico a la memoria, sin ocupar el procesador. El programa entrega un buffer, continúa haciendo otra cosa y recibe una notificación al final. En C, éste es uno de los defectos más comunes en los controladores: el programa lee el buffer, o lo devuelve, mientras el chip todavía está escribiendo en él."
+
+#: src/ch30-baixo-nivel.md
+msgid "Em Grizzly esse engano não compila, e não foi preciso regra nova. Bastam duas que você já conhece: a referência de escrita, do Capítulo 6, e `Linear`, do Capítulo 24."
+msgstr "En Grizzly este error no se compila y no era necesaria una nueva regla. Sólo dos que ya conoces: la referencia escrita, del Capítulo 6, y `Linear`, del Capítulo 24."
+
+#: src/ch30-baixo-nivel.md
+msgid "`hardware.Loan` é um empréstimo ao hardware. Ele guarda a referência de escrita para o buffer, e enquanto existir ninguém mais lê nem altera o buffer. E ele declara `Linear`: não pode ser esquecido, e só termina de duas formas."
+msgstr "`hardware.Loan` es un préstamo para el hardware. Almacena la referencia de escritura en el búfer y, mientras existe, nadie más lee ni cambia el búfer. Y declara `Linear`: no se puede olvidar, y sólo termina de dos maneras."
+
+#: src/ch30-baixo-nivel.md
+msgid "`loan.wait(limit)`"
+msgstr "`loan.wait(limit)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Espera a transferência terminar e diz quantos bytes vieram. Se o limite passar, cancela e devolve um erro"
+msgstr "Espere a que finalice la transferencia y diga cuántos bytes llegaron. Si el límite pasa, cancela y devuelve un error."
+
+#: src/ch30-baixo-nivel.md
+msgid "`loan.cancel()`"
+msgstr "`loan.cancel()`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Manda o chip parar, e só retorna quando ele parou"
+msgstr "Le dice al chip que se detenga y solo regresa cuando se ha detenido."
+
+#: src/ch30-baixo-nivel.md
+msgid "Nas duas, quando o empréstimo acaba o chip já não toca na memória, e o buffer volta a ser seu. A leitura de `buffer[0]` é aceita depois do `wait`."
+msgstr "En ambos casos, cuando finaliza el préstamo, el chip ya no toca la memoria y el buffer vuelve a ser suyo. Se acepta la lectura `buffer[0]` después de `wait`."
+
+#: src/ch30-baixo-nivel.md
+msgid "O tipo `Loan` é da biblioteca padrão e serve a qualquer chip. A função que inicia a transferência, como `dma.receive`, vem do pacote de alvo, que conhece o controlador."
+msgstr "El tipo `Loan` proviene de la biblioteca estándar y es adecuado para cualquier chip. La función que inicia la transferencia, como `dma.receive`, proviene del paquete de destino, que conoce el controlador."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um pacote de alvo por dentro"
+msgstr "Un paquete de destino en el interior"
+
+#: src/ch30-baixo-nivel.md
+msgid "Os Capítulos 29 e 31 usaram um pacote de alvo pronto. Para um chip que ainda não tem um, você escreve o seu. É um pacote como os outros, com uma seção a mais no arquivo de projeto:"
+msgstr "Los capítulos 29 y 31 utilizaron un paquete de objetivos ya preparado. Para un chip que aún no tiene uno, escribe el tuyo propio. Es un paquete como los demás, con una sección extra en el archivo del proyecto:"
+
+#: src/ch30-baixo-nivel.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"stm32f100rb\"\n"
+"version = \"1.0.0\"\n"
+"\n"
+"[target]\n"
+"arch = \"arm\"\n"
+"cpu = \"cortex-m3\"\n"
+"os = \"none\"\n"
+"pointer_bits = 32\n"
+"c_flags = [\"-mthumb\"]\n"
+"c_sources = [\"start.c\"]\n"
+"link_script = \"memory.ld\"\n"
+"run = \"tools/flash\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"stm32f100rb\"\n"
+"version = \"1.0.0\"\n"
+"\n"
+"[target]\n"
+"arch = \"arm\"\n"
+"cpu = \"cortex-m3\"\n"
+"os = \"none\"\n"
+"pointer_bits = 32\n"
+"c_flags = [\"-mthumb\"]\n"
+"c_sources = [\"start.c\"]\n"
+"link_script = \"memory.ld\"\n"
+"run = \"tools/flash\"\n"
+"```"
+
+#: src/ch30-baixo-nivel.md
+msgid "`[target]`"
+msgstr "`[target]`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que o compilador C precisa saber do processador, e o que `std.target` informa ao programa"
+msgstr "Lo que el compilador de C necesita saber sobre el procesador y lo que `std.target` le dice al programa"
+
+#: src/ch30-baixo-nivel.md
+msgid "`start.c`"
+msgstr "`start.c`"
+
+#: src/ch30-baixo-nivel.md
+msgid "A partida: prepara a memória e chama o programa. É C ou assembly, porque roda antes de existir pilha"
+msgstr "Iniciando: prepara la memoria y llama al programa. Es C o ensamblador, porque se ejecuta antes de que haya una pila."
+
+#: src/ch30-baixo-nivel.md
+msgid "`memory.ld`"
+msgstr "`memory.ld`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O mapa de memória do chip: onde fica o código, e onde ficam os dados"
+msgstr "El mapa de memoria del chip: dónde está el código y dónde están los datos"
+
+#: src/ch30-baixo-nivel.md
+msgid "O programa que `grizzly run` chama para gravar na placa ou para emular"
+msgstr "El programa que `grizzly run` llama para escribir en el tablero o para emular"
+
+#: src/ch30-baixo-nivel.md
+msgid "`irq.grz`"
+msgstr "`irq.grz`"
+
+#: src/ch30-baixo-nivel.md
+msgid "A lista das interrupções do chip"
+msgstr "La lista de interrupciones de chips."
+
+#: src/ch30-baixo-nivel.md
+msgid "`usart.grz` e os outros"
+msgstr "`usart.grz` y otros"
+
+#: src/ch30-baixo-nivel.md
+msgid "As structs de registradores dos periféricos, como a do Capítulo 29"
+msgstr "Estructuras de registros periféricos, como la del Capítulo 29"
+
+#: src/ch30-baixo-nivel.md
+msgid "A lista de interrupções é um enum com os números que o fabricante definiu:"
+msgstr "La lista de interrupciones es una enumeración con los números que definió el fabricante:"
+
+#: src/ch30-baixo-nivel.md
+msgid "É por isso que `workers.interrupt` não aceita uma interrupção que o chip não tem: ela não está no enum."
+msgstr "Por eso `workers.interrupt` no acepta una interrupción que no tenga el chip: no está en la enumeración."
+
+#: src/ch30-baixo-nivel.md
+msgid "Falta o contrato com a biblioteca padrão. As tarefas, o tempo e as esperas são os mesmos em todo alvo, e para isso a biblioteca pede três coisas ao pacote, pela interface `hardware.Chip`:"
+msgstr "Falta el contrato con la biblioteca estándar. Las tareas, tiempos y esperas son los mismos en todos los objetivos, y para ello la biblioteca le pide al paquete tres cosas, a través de la interfaz `hardware.Chip`:"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que a biblioteca faz com ela"
+msgstr "¿Qué hace la biblioteca con esto?"
+
+#: src/ch30-baixo-nivel.md
+msgid "Trocar de uma tarefa para outra"
+msgstr "Cambiar de una tarea a otra"
+
+#: src/ch30-baixo-nivel.md
+msgid "O escalonador a chama a cada troca. São poucas instruções do processador, escritas em assembly"
+msgstr "El planificador lo llama en cada intercambio. Hay pocas instrucciones del procesador, escritas en ensamblador."
+
+#: src/ch30-baixo-nivel.md
+msgid "Dizer quanto tempo passou"
+msgstr "Decir cuanto tiempo ha pasado"
+
+#: src/ch30-baixo-nivel.md
+msgid "`task.sleep`, `time.now` e os limites de espera contam com ela"
+msgstr "`task.sleep`, `time.now` y los límites de espera cuentan con ello"
+
+#: src/ch30-baixo-nivel.md
+msgid "Esperar por uma interrupção"
+msgstr "Esperar una interrupción"
+
+#: src/ch30-baixo-nivel.md
+msgid "É a função de espera da seção das interrupções, chamada quando ninguém tem o que fazer"
+msgstr "Es la función de espera de la sección de interrupciones, llamada cuando nadie tiene nada que hacer."
+
+#: src/ch30-baixo-nivel.md
+msgid "Com essas três, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C."
+msgstr "Con estos tres, todo lo que este libro mostró sobre tareas, canales y bloqueos funciona en el nuevo chip, sin cambiar la biblioteca. Dado que Grizzly genera C, el único requisito del chip es tener un compilador de C."
+
+#: src/ch30-baixo-nivel.md
+msgid "`@as` e `@bits` descrevem campos de bits com posição fixa. Cada campo tem a faixa da sua largura, e por isso não há tipos como `u3`. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam."
+msgstr "`@as` y `@bits` describen campos de bits con posición fija. Cada campo tiene su propio rango de ancho, por lo que no existen tipos como `u3`. `@packed`, `@align` y `@at` controlan el formato de una estructura, y `T.size` y `T.align` lo indican."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar. Quando todas as tarefas esperam, o processador dorme."
+msgstr "Un controlador de interrupciones es un valor con `task.Handler`, entregado a un grupo. Sigue las reglas de las tareas y nunca puede esperar. Cuando todas las tareas esperan, el procesador duerme."
+
+#: src/ch30-baixo-nivel.md
+msgid "`hardware.Loan` empresta um buffer ao chip. Enquanto o empréstimo existe o buffer não pode ser usado, e ele precisa terminar em `wait` ou `cancel`."
+msgstr "`hardware.Loan` presta un búfer al chip. Mientras exista el préstamo el buffer no podrá ser utilizado y deberá terminar en `wait` o `cancel`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um pacote de alvo traz a partida, o mapa de memória, as interrupções e os periféricos de um chip, e cumpre a interface `hardware.Chip`."
+msgstr "Un paquete de destino transporta el iniciador, el mapa de memoria, las interrupciones y los periféricos de un chip, y cumple con la interfaz `hardware.Chip`."
+
+#: src/ap-c-erros.md
+msgid "`E0804`"
+msgstr "`E0804`"
+
+#: src/ap-c-erros.md
+msgid "Um campo de bits cujo tipo não cabe na largura"
+msgstr "Un campo de bits cuyo tipo no se ajusta al ancho"

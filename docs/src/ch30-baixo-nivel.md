@@ -156,7 +156,74 @@ error[E0802]: `parity` overlaps `speed`: both use bit 3
   note: `speed` uses bits 0 to 3, on line 3
 ```
 
-Um valor que não cabe num campo é tratado como em qualquer conversão: erro de compilação quando o valor é conhecido, trap `convert` quando não é.
+Um campo de bits tem a faixa da sua largura, como os tipos com faixa do Capítulo 12. Um campo `u8` de três bits só guarda de 0 a 7, e o compilador sabe disso sem que você declare:
+
+**Não compila**
+
+```c
+@as(u8)
+struct Mode {
+    @bits(0, 3) u8 speed;
+    @bits(3, 2) u8 parity;
+}
+
+void main() {
+    Mode mode = { .speed = 9 };
+}
+```
+
+```console
+error[E0214]: 9 is outside `speed`, which holds 0 to 7
+ --> exemplo.grz:8:28
+  |
+8 |     Mode mode = { .speed = 9 };
+  |                            ^ does not fit in 3 bits
+  note: `speed` is declared with `@bits(0, 3)`, on line 3
+```
+
+| Operação | O que acontece |
+| --- | --- |
+| `mode.speed = 5;` | Conferido na compilação |
+| `mode.speed = n;`, com `n` um `u8` | Não compila: a conversão precisa ser escrita, como entre dois tipos inteiros |
+| `u8 n = mode.speed;` | Aceito, porque todo valor do campo cabe num `u8` |
+
+Por isso Grizzly não tem tipos como `u3` ou `u5`. A largura pertence ao campo, que é onde ela existe de verdade, e as contas continuam sendo feitas nos tipos inteiros comuns.
+
+Para guardar um valor que só se conhece com o programa rodando, dê um nome à faixa e use-o como tipo do campo:
+
+```c
+type Speed = u8 in 0..8;
+
+@as(u8)
+struct Mode {
+    @bits(0, 3) Speed speed;
+    @bits(3, 2) u8 parity;
+}
+```
+
+Agora a conversão tem como ser escrita. `mode.speed = Speed(n);` converte conferindo, e um valor fora da faixa é um trap `convert`. `Speed.sat(n)` para no limite.
+
+O compilador confere que a faixa do tipo cabe nos bits do campo:
+
+**Não compila**
+
+```c
+type Percent = u8 in 0..101;
+
+@as(u8)
+struct Dimmer {
+    @bits(0, 4) Percent level;
+}
+```
+
+```console
+error[E0804]: `Percent` holds 0 to 100, and 4 bits hold 0 to 15
+ --> exemplo.grz:5:17
+  |
+5 |     @bits(0, 4) Percent level;
+  |                 ^^^^^^^ does not fit in the field
+  help: give the field 7 bits, or use a type with a smaller range
+```
 
 Em C existem campos de bits, e os programadores de hardware os evitam, porque a ordem dos bits depende do compilador. Aqui cada campo diz a sua posição, e ela é a mesma em todo lugar.
 
@@ -243,6 +310,12 @@ Acompanhe quem é dono de quê, como no Capítulo 28. A referência `serial` foi
 
 `input.receive()` espera, e esperar num microcontrolador é pôr o processador para dormir até a próxima interrupção. O laço que girava sem parar no Capítulo 29 virou um programa que consome energia só quando há trabalho.
 
+### Quando ninguém tem o que fazer
+
+O sono do processador não precisa ser pedido. O escalonador sabe quando todas as tarefas estão esperando, por um canal, por um temporizador ou por uma interrupção. Nesse momento ele chama a função de espera do pacote de alvo, que para o processador até a próxima interrupção. Um programa escrito com tarefas e canais já gasta o mínimo, sem uma linha a mais.
+
+O que a biblioteca padrão não decide é o sono profundo, que desliga relógios e periféricos e demora a acordar. Cada chip tem os seus modos, com custos diferentes, e é o pacote de alvo que os oferece. A escolha de quando usá-los é do programa, porque só ele sabe quanto tempo pode demorar para responder.
+
 ### Um tratador nunca espera
 
 Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por algo que só o resto do programa pode fazer, o equipamento travaria. O compilador sabe quais funções podem esperar, da mesma forma que sabe quais alteram cada pool, e recusa:
@@ -314,6 +387,44 @@ A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a 
 
 A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo.
 
+## Memória entregue ao hardware
+
+Para transferir muitos dados, um chip costuma ter um controlador que copia sozinho de um periférico para a memória, sem ocupar o processador. O programa entrega um buffer, segue fazendo outra coisa, e é avisado no fim. Em C, esse é um dos defeitos mais comuns em drivers: o programa lê o buffer, ou o devolve, enquanto o chip ainda escreve nele.
+
+Em Grizzly esse engano não compila, e não foi preciso regra nova. Bastam duas que você já conhece: a referência de escrita, do Capítulo 6, e `Linear`, do Capítulo 24.
+
+**Não compila**
+
+```c
+u8!hardware.Error first_byte(ref Dma dma) {
+    u8[512] buffer = {};
+    hardware.Loan loan = dma.receive(&buffer);
+    u8 first = buffer[0];
+    _ = try loan.wait(time.ms(100));
+    return first;
+}
+```
+
+```console
+error[E0501]: `buffer` is read while a reference to it is still in use
+ --> exemplo.grz:4:16
+  |
+4 |     u8 first = buffer[0];
+  |                ^^^^^^^^^ `buffer` is read here
+  note: `loan`, on line 3, holds `buffer` for writing until `wait` or `cancel`
+```
+
+`hardware.Loan` é um empréstimo ao hardware. Ele guarda a referência de escrita para o buffer, e enquanto existir ninguém mais lê nem altera o buffer. E ele declara `Linear`: não pode ser esquecido, e só termina de duas formas.
+
+| Operação | O que faz |
+| --- | --- |
+| `loan.wait(limit)` | Espera a transferência terminar e diz quantos bytes vieram. Se o limite passar, cancela e devolve um erro |
+| `loan.cancel()` | Manda o chip parar, e só retorna quando ele parou |
+
+Nas duas, quando o empréstimo acaba o chip já não toca na memória, e o buffer volta a ser seu. A leitura de `buffer[0]` é aceita depois do `wait`.
+
+O tipo `Loan` é da biblioteca padrão e serve a qualquer chip. A função que inicia a transferência, como `dma.receive`, vem do pacote de alvo, que conhece o controlador.
+
 ## Contas em vetores
 
 Os processadores atuais fazem a mesma conta sobre vários números de uma vez. Em C isso se alcança com funções próprias de cada processador, e o código deixa de servir aos outros. O módulo `std.vector` oferece a ideia de forma portátil:
@@ -368,6 +479,67 @@ Usar o que foi proibido é o erro `E0905`, e a mensagem diz qual restrição do 
 As restrições valem para o código do pacote. `grizzly doc` mostra as que cada dependência declarou, e você escolhe as suas com esse dado.
 
 Esses setores têm mais uma exigência: o compilador precisa ser certificado, e os certificados são compiladores C. É o que costuma manter linguagens novas fora deles. Grizzly entra pelo caminho que já existe. O C que ele gera é legível, segue um conjunto fixo e pequeno de construções, e pode ser compilado pelo compilador C certificado que a empresa já usa, escolhido com a variável `CC`.
+
+## Um pacote de alvo por dentro
+
+Os Capítulos 29 e 31 usaram um pacote de alvo pronto. Para um chip que ainda não tem um, você escreve o seu. É um pacote como os outros, com uma seção a mais no arquivo de projeto:
+
+```text
+stm32f100rb/
+├── grizzly.toml
+├── start.c
+├── memory.ld
+└── src/
+    ├── lib.grz
+    ├── irq.grz
+    └── usart.grz
+```
+
+```toml
+[package]
+name = "stm32f100rb"
+version = "1.0.0"
+
+[target]
+arch = "arm"
+cpu = "cortex-m3"
+os = "none"
+pointer_bits = 32
+c_flags = ["-mthumb"]
+c_sources = ["start.c"]
+link_script = "memory.ld"
+run = "tools/flash"
+```
+
+| Peça | O que é |
+| --- | --- |
+| `[target]` | O que o compilador C precisa saber do processador, e o que `std.target` informa ao programa |
+| `start.c` | A partida: prepara a memória e chama o programa. É C ou assembly, porque roda antes de existir pilha |
+| `memory.ld` | O mapa de memória do chip: onde fica o código, e onde ficam os dados |
+| `run` | O programa que `grizzly run` chama para gravar na placa ou para emular |
+| `irq.grz` | A lista das interrupções do chip |
+| `usart.grz` e os outros | As structs de registradores dos periféricos, como a do Capítulo 29 |
+
+A lista de interrupções é um enum com os números que o fabricante definiu:
+
+```c
+pub enum Irq : u8 {
+    Timer2 = 28,
+    Usart1 = 37,
+}
+```
+
+É por isso que `workers.interrupt` não aceita uma interrupção que o chip não tem: ela não está no enum.
+
+Falta o contrato com a biblioteca padrão. As tarefas, o tempo e as esperas são os mesmos em todo alvo, e para isso a biblioteca pede três coisas ao pacote, pela interface `hardware.Chip`:
+
+| Função | O que a biblioteca faz com ela |
+| --- | --- |
+| Trocar de uma tarefa para outra | O escalonador a chama a cada troca. São poucas instruções do processador, escritas em assembly |
+| Dizer quanto tempo passou | `task.sleep`, `time.now` e os limites de espera contam com ela |
+| Esperar por uma interrupção | É a função de espera da seção das interrupções, chamada quando ninguém tem o que fazer |
+
+Com essas três, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C.
 
 ## Convivendo com C
 
@@ -491,10 +663,12 @@ Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slic
 - `unsafe` vai antes de uma expressão e é a sua assinatura para um fato que o compilador não pode conferir. Ele permite chamar funções `unsafe`, seguir ponteiros crus e chamar C, e não desliga nenhuma conferência.
 - `grizzly check --unsafe` lista todos os `unsafe` do programa e das dependências, e um pacote precisa declarar que os contém.
 - `Ptr<T>` é o ponteiro cru, da biblioteca. Nunca é nulo, e só ler e escrever por ele exige `unsafe`.
-- `@as` e `@bits` descrevem campos de bits com posição fixa. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam.
-- Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar.
+- `@as` e `@bits` descrevem campos de bits com posição fixa. Cada campo tem a faixa da sua largura, e por isso não há tipos como `u3`. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam.
+- Um tratador de interrupção é um valor com `task.Handler`, entregue a um grupo. Ele segue as regras das tarefas e nunca pode esperar. Quando todas as tarefas esperam, o processador dorme.
 - `Critical<T>` protege dados divididos com um tratador.
 - Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa.
+- `hardware.Loan` empresta um buffer ao chip. Enquanto o empréstimo existe o buffer não pode ser usado, e ele precisa terminar em `wait` ou `cancel`.
+- Um pacote de alvo traz a partida, o mapa de memória, as interrupções e os periféricos de um chip, e cumpre a interface `hardware.Chip`.
 - `std.vector` faz a mesma conta sobre vários números de uma vez, de forma portátil.
 - `forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, `panic` ou qualquer trap, e o compilador confere.
 - `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras. `@export` oferece uma função ao C.
