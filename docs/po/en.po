@@ -584,11 +584,11 @@ msgstr "**`comptime`.** Common functions evaluated at compilation generate table
 msgid "**Closures.** `|x| x + 1` captura por empréstimo (e então é uma view) ou por move. Nenhuma closure aloca."
 msgstr "**Closures.** `|x| x + 1` captures by borrow (and then it's a view) or by move. None closure allocate."
 
-#: src/generics.md
+#: src/ch09-command-parser.md src/generics.md
 msgid "'0'"
 msgstr "'0'"
 
-#: src/generics.md
+#: src/ch09-command-parser.md src/generics.md
 msgid "'9'"
 msgstr "'9'"
 
@@ -1500,7 +1500,7 @@ msgstr "// ---- interrupt reception ----\n"
 msgid "// ---- separação de argumentos ----\n"
 msgstr "// ---- separation of arguments ----\n"
 
-#: src/ch05-word-count.md src/ch06-dono-unico.md src/exemplo.md
+#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/exemplo.md
 msgid "' '"
 msgstr "' '"
 
@@ -1520,7 +1520,7 @@ msgstr "\"temp\""
 msgid "\"uso: led on|off\\n\""
 msgstr "\"uso: led on|off\\n\""
 
-#: src/exemplo.md
+#: src/ch09-command-parser.md src/exemplo.md
 msgid "\"on\""
 msgstr "\"on\""
 
@@ -1872,7 +1872,7 @@ msgstr "Mark"
 msgid "Significado"
 msgstr "Meaning"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md
 msgid "**Não compila**"
 msgstr "**Does not compile**"
 
@@ -2188,11 +2188,11 @@ msgstr "Notice that the program did not run. At Grizzly, a buggy program doesn't
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Put the semicolon back, save and run one more time to confirm that the greeting is back."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md
 msgid "O que você fez"
 msgstr "What did you do"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md
 msgid "Neste capítulo você:"
 msgstr "In this chapter you:"
 
@@ -2800,7 +2800,7 @@ msgstr "The `for` repeats the block once for each number in a track, and `i` is 
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Change `LAST` to 30 and look for 27 in the table."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md
+#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md
 msgid "Para experimentar"
 msgstr "To try"
 
@@ -5105,3 +5105,215 @@ msgstr "A struct joins data that all exist at the same time: a time has hours **
 #: src/ch08-structs.md
 msgid "O ponto antes do nome marca que aquilo é um campo, e espelha o acesso: você cria com `.hour = 12` e depois lê com `lunch.hour`. Quem vem do C reconhece a forma, que é a mesma do C99. Quem vem do Rust conhece a ideia como `Time { hour: 12, minute: 30 }`."
 msgstr "The dot before the name marks that it is a field, and mirrors access: you create it with `.hour = 12` and then read it with `lunch.hour`. Those who come from C recognize the shape, which is the same as C99. Those who come from Rust know the idea as `Time { hour: 12, minute: 30 }`."
+
+#: src/SUMMARY.md src/ch09-command-parser.md
+msgid "Interpretando comandos"
+msgstr "Interpreting commands"
+
+#: src/ch09-command-parser.md
+msgid "Nesta prática você vai escrever o `command-parser`, um programa que lê comandos digitados e controla uma lâmpada imaginária: liga, desliga, ajusta o brilho. É o tipo de código que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o aparelho responde."
+msgstr "In this practice you will write `command-parser`, a program that reads typed commands and controls an imaginary lamp: turns it on, off, adjusts the brightness. It's the type of code that exists in almost every device with a serial port, where someone types `status` into a terminal and the device responds."
+
+#: src/ch09-command-parser.md
+msgid "O programa vai esbarrar em duas perguntas que as structs não respondem:"
+msgstr "The program will come up against two questions that structs do not answer:"
+
+#: src/ch09-command-parser.md
+msgid "Como representar um valor que é **uma coisa ou outra**, como um comando que pode ser \"ligar\", \"desligar\" ou \"ajustar o brilho para 40\"?"
+msgstr "How to represent a value that is **one thing or another**, like a command that could be \"on\", \"off\" or \"adjust brightness to 40\"?"
+
+#: src/ch09-command-parser.md
+msgid "Como representar um valor que **pode não existir**, como o comando correspondente a um texto que a pessoa digitou errado?"
+msgstr "How to represent a value that **may not exist**, such as the command corresponding to a text that the person typed wrong?"
+
+#: src/ch09-command-parser.md
+msgid "O Capítulo 10 explica as duas respostas em detalhe."
+msgstr "Chapter 10 explains both responses in detail."
+
+#: src/ch09-command-parser.md
+msgid "Crie o arquivo `command-parser.grz` na sua pasta de práticas."
+msgstr "Create file `command-parser.grz` in your practices folder."
+
+#: src/ch09-command-parser.md
+msgid "Uma lista fechada de comandos"
+msgstr "A closed list of commands"
+
+#: src/ch09-command-parser.md
+msgid "Comece pela lâmpada e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:"
+msgstr "Start with the lamp and three controls. A `enum` creates a type whose values ​​are those of a list written by you, and only them:"
+
+#: src/ch09-command-parser.md
+msgid "\"ligada em {}%\""
+msgstr "\"ligada em {}%\""
+
+#: src/ch09-command-parser.md
+msgid "\"desligada\""
+msgstr "\"desligada\""
+
+#: src/ch09-command-parser.md
+msgid "Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Command.Status`, e nada além disso. Cada um desses valores se chama **variante**."
+msgstr "A variable of type `Command` is worth `Command.On`, `Command.Off` or `Command.Status`, and nothing more. Each of these values ​​is called **variant**."
+
+#: src/ch09-command-parser.md
+msgid "O `switch` olha para um valor e executa o bloco do `case` que corresponde a ele. Só um bloco é executado, e ao fim dele o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte."
+msgstr "`switch` looks at a value and executes the `case` block that corresponds to it. Only one block is executed, and at the end of it the program continues after `switch`. Those who come from C can forget `break`: here one case never leads to the next."
+
+#: src/ch09-command-parser.md
+msgid "O compilador confere a lista"
+msgstr "The compiler checks the list"
+
+#: src/ch09-command-parser.md
+msgid "Acrescente um comando que inverte o estado da lâmpada. Ponha `Toggle` na lista, depois de `Off`:"
+msgstr "Add a command that inverts the lamp state. Put `Toggle` in the list, after `Off`:"
+
+#: src/ch09-command-parser.md
+msgid "Você mudou só a lista, e o compilador apontou o lugar que ficou para trás. Um `switch` precisa tratar todos os valores possíveis. Num programa grande, com o mesmo `enum` usado em dez lugares, essa mensagem aparece dez vezes, uma para cada `switch` que precisa da sua atenção."
+msgstr "You only changed the list, and the compiler pointed out the place that was left behind. A `switch` needs to handle all possible values. In a large program, with the same `enum` used in ten places, this message appears ten times, once for each `switch` that needs your attention."
+
+#: src/ch09-command-parser.md
+msgid "Acrescente o caso que falta:"
+msgstr "Add the missing case:"
+
+#: src/ch09-command-parser.md
+msgid "Do texto ao comando"
+msgstr "From text to command"
+
+#: src/ch09-command-parser.md
+msgid "Os comandos vão chegar como texto digitado. Uma função precisa transformar `\"on\"` em `Command.On`. Mas a pessoa pode digitar qualquer coisa, e para a maior parte dos textos não existe comando nenhum. O que essa função devolve então?"
+msgstr "The commands will arrive as typed text. A function needs to transform `\"on\"` into `Command.On`. But a person can type anything, and for most texts there is no command. What does this function return then?"
+
+#: src/ch09-command-parser.md
+msgid "Em C, o costume é reservar um valor especial para dizer \"nada\", como −1 ou um ponteiro nulo, e confiar que quem chama vai lembrar de conferir. Grizzly tem um tipo para isso. `Command?`, com um ponto de interrogação, é um **opcional**: um valor que ou é um `Command`, ou é `none`."
+msgstr "In C, the custom is to reserve a special value to say \"nothing\", like −1 or a null pointer, and trust that the caller will remember to check. Grizzly has a type for that. `Command?`, with a question mark, is an **optional**: a value that is either a `Command`, or is `none`."
+
+#: src/ch09-command-parser.md
+msgid "\"off\""
+msgstr "\"off\""
+
+#: src/ch09-command-parser.md
+msgid "\"toggle\""
+msgstr "\"toggle\""
+
+#: src/ch09-command-parser.md
+msgid "\"status\""
+msgstr "\"status\""
+
+#: src/ch09-command-parser.md
+msgid "O `switch` também trabalha com texto. Como é impossível listar todos os textos do mundo, o bloco `default` cuida de todos os que não foram citados, e é ele que torna este `switch` completo."
+msgstr "`switch` also works with text. As it is impossible to list all the texts in the world, the `default` block takes care of all those that have not been cited, and it is what makes this `switch` complete."
+
+#: src/ch09-command-parser.md
+msgid "Um opcional não pode ser usado como se fosse o valor. Antes é preciso perguntar se há um valor ali, e a pergunta se escreve com `is some`. Troque a `main`:"
+msgstr "An optional cannot be used as if it were the value. First you need to ask if there is a value there, and the question is written with `is some`. Change the `main`:"
+
+#: src/ch09-command-parser.md
+msgid "\"> \""
+msgstr "\"> \""
+
+#: src/ch09-command-parser.md
+msgid "\"não entendi: {}\""
+msgstr "\"não entendi: {}\""
+
+#: src/ch09-command-parser.md
+msgid "A linha `if (parse(line) is some cmd)` faz duas coisas. Ela pergunta se `parse` devolveu um comando. Se devolveu, cria a variável `cmd` com esse comando, que existe só dentro do bloco do `if`. No bloco do `else` não há `cmd`, porque não há comando."
+msgstr "The line `if (parse(line) is some cmd)` does two things. She asks if `parse` returned a command. If returned, it creates the variable `cmd` with this command, which only exists within the `if` block. In the `else` block there is no `cmd`, because there is no command."
+
+#: src/ch09-command-parser.md
+msgid "É isso que separa um opcional de um valor especial de C. Não existe um jeito de chegar ao comando sem passar pela pergunta. Esquecer de conferir deixou de ser possível."
+msgstr "This is what separates an optional from a special value of C. There is no way to get to the command without going through the question. Forgetting to check is no longer possible."
+
+#: src/ch09-command-parser.md
+msgid "A função `io.ask_str` apareceu de passagem no Capítulo 5: ela escreve a pergunta e lê a resposta para dentro do `buffer`. Uma linha vazia termina o programa."
+msgstr "The function `io.ask_str` appeared in passing in Chapter 5: it writes the question and reads the answer into `buffer`. An empty line ends the program."
+
+#: src/ch09-command-parser.md
+msgid "Um comando com um número dentro"
+msgstr "A command with a number inside"
+
+#: src/ch09-command-parser.md
+msgid "Falta ajustar o brilho. O comando `level 40` é diferente dos outros: ele carrega um número. Uma variante de um `enum` pode levar dados consigo:"
+msgstr "It remains to adjust the brightness. The `level 40` command is different from the others: it carries a number. A variant of a `enum` can carry data with it:"
+
+#: src/ch09-command-parser.md
+msgid "Agora um `Command` é `On`, ou `Off`, ou `Toggle`, ou `Status`, ou um `Level` acompanhado de um `u8`. O número só existe quando o comando é `Level`. Em C você teria um campo `percent` presente em todos os comandos, com um valor sem sentido em quatro deles."
+msgstr "Now a `Command` is `On`, or `Off`, or `Toggle`, or `Status`, or a `Level` accompanied by a `u8`. The number only exists when the command is `Level`. In C you would have a field `percent` present in all commands, with a meaningless value in four of them."
+
+#: src/ch09-command-parser.md
+msgid "Rode o programa e o compilador volta a apontar o `switch` de `apply`, que não trata a nova variante. O caso que falta mostra como chegar ao número:"
+msgstr "Run the program and the compiler returns to `switch` of `apply`, which does not treat the new variant. The missing case shows how to arrive at the number:"
+
+#: src/ch09-command-parser.md
+msgid "O `case` confere se o comando é um `Level` e, se for, cria a variável `percent` com o número que veio dentro dele. Como no `is some`, o dado só fica ao seu alcance no lugar em que ele com certeza existe."
+msgstr "The `case` checks if the command is a `Level` and, if so, creates the variable `percent` with the number that came within it. As in `is some`, the data is only available to you in the place where it certainly exists."
+
+#: src/ch09-command-parser.md
+msgid "Resta ler `level 40` do texto. São duas tarefas: separar a primeira palavra do resto, e transformar o resto num número. A primeira é uma função que acha o fim da primeira palavra:"
+msgstr "All that remains is to read `level 40` of the text. There are two tasks: separating the first word from the rest, and transforming the rest into a number. The first is a function that finds the end of the first word:"
+
+#: src/ch09-command-parser.md
+msgid "A segunda transforma texto em número, e também pode falhar: o texto pode estar vazio, ter letras ou passar de 100. Ela devolve um opcional:"
+msgstr "The second transforms text into a number, and can also fail: the text can be empty, have letters or exceed 100. It returns an optional:"
+
+#: src/ch09-command-parser.md
+msgid "Cada caractere é um número, como você viu no Capítulo 4, e `ch - '0'` transforma o código do caractere `'7'` no número 7. O limite de três caracteres garante que a conta nunca passa de 999."
+msgstr "Each character is a number, as you saw in Chapter 4, and `ch - '0'` turns the character code `'7'` into the number 7. The three-character limit ensures that the count never exceeds 999."
+
+#: src/ch09-command-parser.md
+msgid "Agora `parse` separa o nome do comando e decide:"
+msgstr "Now `parse` separates the command name and decides:"
+
+#: src/ch09-command-parser.md
+msgid "\"level\""
+msgstr "\"level\""
+
+#: src/ch09-command-parser.md
+msgid "No caso `\"level\"`, se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro."
+msgstr "In the case `\"level\"`, if the line ends with the word, the number is missing, and there is no command. Otherwise, what comes after the space is given to `parse_percent`. Only when it returns a number is a `Command.Level` born with it inside."
+
+#: src/ch09-command-parser.md
+msgid "Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `none`, `parse` devolve `none`, e a `main` cai no `else` e responde. Em nenhum ponto um valor inválido chegou à lâmpada, e em nenhum ponto foi preciso inventar um número especial para dizer \"deu errado\"."
+msgstr "Notice the path that a typo takes. `parse_percent` returns `none`, `parse` returns `none`, and `main` falls to `else` and responds. At no point did an invalid value reach the lamp, and at no point did a special number have to be invented to say \"it went wrong.\""
+
+#: src/ch09-command-parser.md
+msgid "Tire o bloco `default` de `parse` e leia o que o compilador diz."
+msgstr "Take the `default` block out of `parse` and read what the compiler says."
+
+#: src/ch09-command-parser.md
+msgid "Acrescente o comando `dim`, que diminui o brilho em 10 e para em zero. O `sat` do Capítulo 4 ajuda."
+msgstr "Add the command `dim`, which decreases the brightness by 10 and stops at zero. The `sat` in Chapter 4 helps."
+
+#: src/ch09-command-parser.md
+msgid "Na `main`, tente escrever `lamp.apply(parse(line));`, sem o `is some`. O que o compilador responde?"
+msgstr "In `main`, try writing `lamp.apply(parse(line));`, without the `is some`. What does the compiler respond?"
+
+#: src/ch09-command-parser.md
+msgid "O programa não entende `level  40`, com dois espaços. Por quê? Conserte."
+msgstr "The program does not understand `level  40`, with two spaces. Why? Fix it."
+
+#: src/ch09-command-parser.md
+msgid "Volte ao `ring-buffer` do Capítulo 7 e reescreva `pop` para devolver `u8?`, sem o parâmetro `ref`. Como fica o laço que esvazia a fila?"
+msgstr "Go back to `ring-buffer` from Chapter 7 and rewrite `pop` to return `u8?`, without the `ref` parameter. What does the loop that empties the queue look like?"
+
+#: src/ch09-command-parser.md
+msgid "criou com `enum` um tipo cujos valores são uma lista fechada;"
+msgstr "created with `enum` a type whose values ​​are a closed list;"
+
+#: src/ch09-command-parser.md
+msgid "escolheu o que fazer para cada valor com `switch`, e viu o compilador cobrar os casos esquecidos;"
+msgstr "chose what to do for each value with `switch`, and watched the compiler collect the forgotten cases;"
+
+#: src/ch09-command-parser.md
+msgid "usou `switch` com texto, com um bloco `default` para o resto;"
+msgstr "used `switch` with text, with a `default` block for the rest;"
+
+#: src/ch09-command-parser.md
+msgid "devolveu \"um comando, ou nada\" com o opcional `Command?`, e chegou ao valor com `is some`;"
+msgstr "returned \"one command, or nothing\" with the optional `Command?`, and arrived at the value with `is some`;"
+
+#: src/ch09-command-parser.md
+msgid "pôs um dado dentro de uma variante e o recuperou no `case`."
+msgstr "put a piece of data inside a variant and retrieved it from `case`."
+
+#: src/ch09-command-parser.md
+msgid "O Capítulo 10 explica o que há por trás: como um `enum` é guardado na memória, tudo o que um `case` sabe reconhecer e as outras formas de trabalhar com um opcional."
+msgstr "Chapter 10 explains what's behind it: how a `enum` is stored in memory, everything that a `case` knows how to recognize and the other ways of working with an optional."
