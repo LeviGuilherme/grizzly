@@ -111,7 +111,7 @@ Se toda chamada de função copiasse ou movesse, programar seria penoso. Copiar 
 
 Na maior parte do tempo, uma função não quer ser dona de nada. Ela quer usar o valor por um instante e sair. Isso é um **empréstimo**: o dono continua sendo o dono, e a função recebe acesso ao valor enquanto roda.
 
-Há dois tipos de empréstimo, e você usou os dois no Capítulo 5.
+Há dois tipos de empréstimo. O primeiro você já usou no Capítulo 5.
 
 ### `ref`: emprestar para alterar
 

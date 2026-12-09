@@ -4017,10 +4017,6 @@ msgid "Na maior parte do tempo, uma função não quer ser dona de nada. Ela que
 msgstr "Most of the time, a function doesn't want to own anything. She wants to use the value for a moment and leave. This is a **loan**: the owner remains the owner, and the function receives access to the value as it runs."
 
 #: src/ch06-dono-unico.md
-msgid "Há dois tipos de empréstimo, e você usou os dois no Capítulo 5."
-msgstr "There are two types of borrows, and you used both in Chapter 5."
-
-#: src/ch06-dono-unico.md
 msgid "As três formas de passar um valor"
 msgstr "The three ways to pass a value"
 
@@ -4423,3 +4419,7 @@ msgstr "None of this required a garbage collector, and none of it slowed down th
 #: src/ch06-dono-unico.md
 msgid "`ref` empresta para ler e alterar, e a chamada marca isso com `&`. `const ref` empresta só para ler."
 msgstr "`ref` lends to read and change, and the call marks this with `&`. `const ref` lend it just to read."
+
+#: src/ch06-dono-unico.md
+msgid "Há dois tipos de empréstimo. O primeiro você já usou no Capítulo 5."
+msgstr "There are two types of loan. The first one you already used in Chapter 5."
