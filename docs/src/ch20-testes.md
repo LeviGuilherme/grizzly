@@ -27,10 +27,10 @@ A linha do trap merece uma observação. Um trap impede o estrago, mas acontece 
 
 ## A anatomia de um teste
 
-Um teste é uma função marcada com `test`, sem parâmetros:
+Um teste é uma função marcada com o atributo `@test`, sem parâmetros:
 
 ```c
-test void starts_empty() {
+@test void starts_empty() {
     Queue<u8, 4> queue = {};
     assert(queue.len() == 0);
 }
@@ -64,7 +64,7 @@ assert(total == expected, "total de {} itens: {}", items.len(), total);
 Um teste pode ter o tipo `void!E`. Com isso ele usa `try` nas chamadas que não são o assunto do teste, e um erro inesperado vira uma falha, com o nome do erro:
 
 ```c
-test void!Error keeps_the_order() {
+@test void!Error keeps_the_order() {
     Queue<u8, 4> queue = {};
     try queue.push(1);
     try queue.push(2);
@@ -84,7 +84,7 @@ Quando o erro é o assunto do teste, ele é conferido com um padrão:
 
 ```c
 @trap(bounds)
-test void rejects_a_bad_position() {
+@test void rejects_a_bad_position() {
     List<u8, 4> xs = {};
     _ = xs.remove(2);
 }
@@ -113,7 +113,7 @@ Os testes de unidade ficam no fim de `queue.grz`, e os de integração, em `test
 Ficam no próprio módulo, depois do código. Conferem uma função ou um tipo de cada vez, e por estarem dentro do módulo enxergam o que é privado:
 
 ```c
-test void!Error head_returns_to_zero() {
+@test void!Error head_returns_to_zero() {
     Queue<u8, 4> queue = {};
     for (i in 0..4) {
         try queue.push(1);
@@ -132,7 +132,7 @@ Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um pri
 ```c
 import queue: Queue;
 
-test void!queue.Error works_from_outside() {
+@test void!queue.Error works_from_outside() {
     Queue<u32, 8> jobs = {};
     try jobs.push(10);
     assert(jobs.len() == 1);
@@ -154,7 +154,7 @@ Queue<u8, 4>!Error filled(u8 count) {
     return queue;
 }
 
-test void!Error full_queue_refuses() {
+@test void!Error full_queue_refuses() {
     Queue<u8, 4> queue = try filled(4);
     assert(queue.push(9) is err Error.Full);
 }
@@ -172,7 +172,7 @@ struct Case {
     u32 expected;
 }
 
-test void parses_valid_numbers() {
+@test void parses_valid_numbers() {
     Case[4] cases = {
         { .input = "0", .expected = 0 },
         { .input = "7", .expected = 7 },
@@ -195,7 +195,7 @@ Vale fazer uma segunda tabela para as entradas que devem ser recusadas, com o er
 Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. Um teste que recebe um slice de bytes deixa o comando procurar por elas:
 
 ```c
-test void parse_survives_anything(const u8[] data) {
+@test void parse_survives_anything(const u8[] data) {
     _ = config.parse_number(data);
 }
 ```
@@ -220,7 +220,7 @@ Todo código que lê o que vem de fora merece um teste assim: analisadores de te
 O caminho em que a memória acaba é um dos menos testados em qualquer linguagem, porque é difícil de provocar. Aqui é simples, e não exige nada de especial: como o alocador é um argumento, o teste entrega um que tem pouca memória.
 
 ```c
-test void reports_out_of_memory() {
+@test void reports_out_of_memory() {
     u8[16] space = {};
     mem.Arena arena = mem.arena(&space);
 
@@ -240,20 +240,20 @@ Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal
 
 ## Medir o tempo
 
-Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `bench` no lugar de `test`:
+Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `@bench` no lugar de `@test`:
 
 ```c
-import std.timing;
+import std.bench;
 
-bench void parses_a_number(ref timing.Run run) {
+@bench void parses_a_number(ref bench.Run run) {
     str input = "115200";
     while (run.next()) {
-        timing.keep(parse_number(input));
+        bench.keep(parse_number(input));
     }
 }
 ```
 
-O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `timing.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa.
+O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `bench.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa.
 
 ```console
 $ grizzly bench config
@@ -261,7 +261,7 @@ config.parses_a_number      12 ns    -3%
 config.reads_a_file        840 ns    +41%  slower
 ```
 
-A porcentagem compara com a última medição guardada por `grizzly bench config --save`. As medições são compiladas como em `--release`, com todas as conferências ligadas, que é como o programa é entregue. Como as funções `test`, as funções `bench` não entram no programa final.
+A porcentagem compara com a última medição guardada por `grizzly bench config --save`. As medições são compiladas como em `--release`, com todas as conferências ligadas, que é como o programa é entregue. Como as funções `@test`, as funções `@bench` não entram no programa final.
 
 ## O comando `grizzly test`
 
@@ -287,20 +287,20 @@ Durante os testes, o C gerado é compilado com os sanitizadores de memória e de
 
 ## O que os testes custam
 
-No programa final, nada. Funções `test`, e tudo o que só elas usam, não são compiladas por `grizzly build`. O executável de um pacote com mil testes é idêntico ao do mesmo pacote sem nenhum.
+No programa final, nada. Funções `@test`, e tudo o que só elas usam, não são compiladas por `grizzly build`. O executável de um pacote com mil testes é idêntico ao do mesmo pacote sem nenhum.
 
 Por isso não há motivo para economizar. Escreva o teste ao lado da função, no momento em que a escreve, enquanto você ainda lembra quais são os casos difíceis.
 
 ## Resumo
 
 - O compilador confere a integridade do programa. Os testes conferem se ele faz o que deveria.
-- Um teste é uma função `test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap.
+- Um teste é uma função `@test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap.
 - `assert` aceita um texto para explicar a falha. `@trap(tipo)` antes de um teste espera um trap.
 - Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público.
 - O código de apoio são funções comuns, e o que só os testes usam fica fora do programa.
 - Uma tabela de casos e um laço substituem muitos testes parecidos.
 - Com o alocador e as dependências entregues como argumentos, os caminhos de falha se testam sem artifícios.
 - `grizzly test` roda os testes isolados e em paralelo, e termina com 1 se algum falha.
-- Uma função `bench` mede o tempo de um trecho, e `grizzly bench` compara com a medição guardada.
+- Uma função `@bench` mede o tempo de um trecho, e `grizzly bench` compara com a medição guardada.
 
 Você já conhece os tipos, os erros, os módulos, as coleções, os generics e os testes. O Capítulo 21 traz uma ferramenta clássica, o `hex-dump`, que mostra o conteúdo de um arquivo byte a byte e serve de pretexto para as closures e os iteradores.

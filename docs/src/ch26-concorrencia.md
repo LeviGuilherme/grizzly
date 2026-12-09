@@ -378,12 +378,12 @@ Numa chamada comum, o compilador sabe qual função vai rodar. Numa closure entr
 ```c
 struct Rule {
     str name;
-    bool fn(Tasks.Id) check;
+    bool fn(Tasks.Id) test;
 }
 
 void apply(Rule rule) {
     for (id in Tasks.ids()) {
-        if (rule.check(id)) {
+        if (rule.test(id)) {
             io.println("{rule.name}: {Tasks[id].name}");
         }
     }
@@ -391,13 +391,13 @@ void apply(Rule rule) {
 ```
 
 ```console
-error[E0501]: `rule.check` may change `Tasks` while a reference to it is still in use
+error[E0501]: `rule.test` may change `Tasks` while a reference to it is still in use
  --> exemplo.grz:8:13
   |
-8 |         if (rule.check(id)) {
-  |             ^^^^^^^^^^ a stored function, which the compiler cannot see
+8 |         if (rule.test(id)) {
+  |             ^^^^^^^^^ a stored function, which the compiler cannot see
   note: the `for` on line 7 uses `Tasks` until line 11
-  help: declare the field as `@pure bool fn(Tasks.Id) check`
+  help: declare the field as `@pure bool fn(Tasks.Id) test`
 ```
 
 O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço.
@@ -482,7 +482,7 @@ O defeito mais difícil é o que depende da ordem em que as tarefas se alternam,
 Como o escalonador faz parte da biblioteca, o comando de testes pode controlá-lo:
 
 ```c
-test void counts_every_reading() {
+@test void counts_every_reading() {
     Atomic<u32> total = {};
     task.Group workers = task.group();
     workers.spawn(() => total.set(total.get() + 1));

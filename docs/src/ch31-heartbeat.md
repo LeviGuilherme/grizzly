@@ -48,19 +48,19 @@ pub void!text.Error describe(ref Text<32> out, u32 seconds) {
     }
 }
 
-test void!text.Error under_a_minute() {
+@test void!text.Error under_a_minute() {
     Text<32> line = {};
     try describe(&line, 59);
     assert(line == "ligado há 59 s");
 }
 
-test void!text.Error over_a_minute() {
+@test void!text.Error over_a_minute() {
     Text<32> line = {};
     try describe(&line, 125);
     assert(line == "ligado há 2 min 5 s");
 }
 
-test void!text.Error the_longest_line_fits() {
+@test void!text.Error the_longest_line_fits() {
     Text<32> line = {};
     try describe(&line, u32.max);
 }

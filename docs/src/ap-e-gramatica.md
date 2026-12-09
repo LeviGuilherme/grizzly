@@ -35,7 +35,7 @@ As cinco primeiras estão na própria gramática. A sexta é a única que fica f
 module: item*
 item: attr* PUB? (decl | var_decl)
 decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl
-    | type_decl | pool_decl | func_decl | test_decl | bench_decl
+    | type_decl | pool_decl | func_decl
 
 attr: ATTR ("(" [value ("," value)*] ")")?
 
@@ -57,8 +57,6 @@ extend_decl: "extend" type ":" type_name ("," type_name)* "{" func_decl* "}"
 
 func_decl: signature block
 signature: UNSAFE? type NAME generic_params? "(" params? ")" from? where?
-test_decl: "test" type NAME "(" params? ")" block
-bench_decl: "bench" type NAME "(" params? ")" block
 
 params: param ("," param)*
 param: attr* type NAME
@@ -161,7 +159,7 @@ BIT_OP: "<<" | ">>" | /&(?!&)/ | "^" | /\|(?!\|)/
 SUM_OP: "+" | "-"
 PRODUCT_OP: "*" | "/" | "%"
 UNARY_OP: "-" | /!(?!=)/ | "~" | /&(?!&)/
-NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|test|bench|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\b)[A-Za-z_][A-Za-z0-9_]*/
+NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\b)[A-Za-z_][A-Za-z0-9_]*/
     | "void"
 NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\.[0-9][0-9_]*)?/
 STRING: /"(\\.|[^"\n])*"/

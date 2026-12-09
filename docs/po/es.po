@@ -6799,20 +6799,12 @@ msgid "O primeiro teste"
 msgstr "La primera prueba"
 
 #: src/ch19-testes-pratica.md
-msgid "Um teste é uma função marcada com a palavra `test`. Abra `queue.grz` e acrescente no fim do arquivo:"
-msgstr "Una prueba es una función marcada con la palabra `test`. Abra `queue.grz` y agregue al final del archivo:"
-
-#: src/ch19-testes-pratica.md
 msgid "O teste cria uma fila e faz duas afirmações sobre ela, com `assert`. Uma afirmação recebe uma condição. Se a condição é verdadeira, nada acontece. Se é falsa, o teste falha naquele ponto."
 msgstr "La prueba crea una cola y hace dos afirmaciones sobre ella, con `assert`. Una declaración recibe una condición. Si la condición es verdadera, no pasa nada. Si es falso, la prueba falla en ese punto."
 
 #: src/ch19-testes-pratica.md
 msgid "Os testes não são rodados com `grizzly run`. Eles têm um comando próprio:"
 msgstr "Las pruebas no se ejecutan con `grizzly run`. Tienen su propio mando:"
-
-#: src/ch19-testes-pratica.md
-msgid "O comando procura as funções `test` de todos os módulos do pacote, roda cada uma e mostra o resultado. Uma função `test` não tem parâmetros, não é chamada por ninguém e não entra no programa: `grizzly build` e `grizzly run` a ignoram."
-msgstr "El comando busca funciones `test` de todos los módulos del paquete, ejecuta cada una y muestra el resultado. Una función `test` no tiene parámetros, no es llamada por nadie y no ingresa al programa: `grizzly build` y `grizzly run` la ignoran."
 
 #: src/ch19-testes-pratica.md
 msgid "O teste foi escrito no próprio módulo da fila. É o costume, por dois motivos. O teste fica ao lado do código que confere, e é atualizado junto com ele. E, estando dentro do módulo, ele enxerga o que é privado."
@@ -6915,10 +6907,6 @@ msgid "Os testes até aqui usaram bytes. A fila é genérica, e vale conferir um
 msgstr "Las pruebas hasta ahora han utilizado bytes. La cola es genérica y vale la pena marcar un tipo que no sea un número:"
 
 #: src/ch19-testes-pratica.md
-msgid "A struct `Point` existe só para o teste. Como ela não é `pub` e só é usada por uma função `test`, também não entra no programa."
-msgstr "La estructura `Point` existe solo para realizar pruebas. Como no es `pub` y solo lo usa una función `test`, tampoco entra al programa."
-
-#: src/ch19-testes-pratica.md
 msgid "A última linha combina o padrão com uma comparação: se `pop` devolveu um valor, ele ganha o nome `first`, e esse nome já pode ser usado do outro lado do `&&`."
 msgstr "La última línea combina el patrón con una comparación: si `pop` devolvió un valor, obtiene el nombre `first`, y ese nombre ahora se puede usar en el otro lado de `&&`."
 
@@ -6953,10 +6941,6 @@ msgstr "Haga que una prueba devuelva un error a propósito, con `return Error.Fu
 #: src/ch19-testes-pratica.md
 msgid "Dentro de um teste, leia o campo privado `queue.head` depois de três `push` e três `pop` numa fila de 4. Que valor ele deve ter?"
 msgstr "Dentro de una prueba, lee el campo privado `queue.head` después de tres `push` y tres `pop` en una fila de 4. ¿Qué valor debe tener?"
-
-#: src/ch19-testes-pratica.md
-msgid "escreveu funções `test`, no mesmo módulo do código que elas conferem;"
-msgstr "escribió funciones `test`, en el mismo módulo que el código que verifican;"
 
 #: src/ch19-testes-pratica.md
 msgid "usou `assert` para afirmar o que deve ser verdade;"
@@ -7077,10 +7061,6 @@ msgstr "La línea trap merece observación. Un trap previene el daño, pero ocur
 #: src/ch20-testes.md
 msgid "A anatomia de um teste"
 msgstr "La anatomía de una prueba."
-
-#: src/ch20-testes.md
-msgid "Um teste é uma função marcada com `test`, sem parâmetros:"
-msgstr "Una prueba es una función marcada con `test`, sin parámetros:"
 
 #: src/ch20-testes.md
 msgid "Um teste passa quando chega ao fim. Ele falha de três maneiras:"
@@ -7319,20 +7299,12 @@ msgid "O que os testes custam"
 msgstr "¿Cuánto cuestan las pruebas?"
 
 #: src/ch20-testes.md
-msgid "No programa final, nada. Funções `test`, e tudo o que só elas usam, não são compiladas por `grizzly build`. O executável de um pacote com mil testes é idêntico ao do mesmo pacote sem nenhum."
-msgstr "En el programa final, nada. Las funciones `test`, y todo lo que utilizan, no son compiladas por `grizzly build`. El ejecutable de un paquete con mil pruebas es idéntico al del mismo paquete sin ninguna."
-
-#: src/ch20-testes.md
 msgid "Por isso não há motivo para economizar. Escreva o teste ao lado da função, no momento em que a escreve, enquanto você ainda lembra quais são os casos difíceis."
 msgstr "Entonces no hay razón para ahorrar. Escriba la prueba junto a la función, mientras la escribe, mientras aún recuerda cuáles son los casos difíciles."
 
 #: src/ch20-testes.md
 msgid "O compilador confere a integridade do programa. Os testes conferem se ele faz o que deveria."
 msgstr "El compilador verifica la integridad del programa. Las pruebas comprueban si hace lo que debería."
-
-#: src/ch20-testes.md
-msgid "Um teste é uma função `test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap."
-msgstr "Una prueba es una función `test`. Falla con un `assert` falso, un error devuelto o un trap."
 
 #: src/ch20-testes.md
 msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público."
@@ -13884,7 +13856,7 @@ msgstr "`run`"
 msgid "Compila e roda"
 msgstr "Compilar y ejecutar"
 
-#: src/ch34-comando.md src/ap-a-palavras.md
+#: src/ch34-comando.md
 msgid "`test`"
 msgstr "`test`"
 
@@ -13892,7 +13864,7 @@ msgstr "`test`"
 msgid "Roda os testes"
 msgstr "Ejecutar las pruebas"
 
-#: src/ch34-comando.md
+#: src/ch34-comando.md src/ap-d-atributos.md
 msgid "19 e 20"
 msgstr "19 y 20"
 
@@ -14746,11 +14718,7 @@ msgstr "18"
 msgid "24"
 msgstr "24"
 
-#: src/ap-a-palavras.md
-msgid "Declarar um teste"
-msgstr "Declarar una prueba"
-
-#: src/ch34-comando.md src/ap-a-palavras.md src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-d-atributos.md
 msgid "20"
 msgstr "20"
 
@@ -17199,24 +17167,12 @@ msgid "Medir o tempo"
 msgstr "Medir el tiempo"
 
 #: src/ch20-testes.md
-msgid "Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `bench` no lugar de `test`:"
-msgstr "Una prueba le dice si la función es correcta. Una **medición** te indica cuánto tiempo lleva y te avisa cuando un cambio lo ha ralentizado. Está escrito como una prueba, con `bench` en lugar de `test`:"
-
-#: src/ch20-testes.md
-msgid "A porcentagem compara com a última medição guardada por `grizzly bench config --save`. As medições são compiladas como em `--release`, com todas as conferências ligadas, que é como o programa é entregue. Como as funções `test`, as funções `bench` não entram no programa final."
-msgstr "El porcentaje se compara con la última medición guardada por `grizzly bench config --save`. Las mediciones se compilan como en `--release`, con todas las conferencias activadas, que es como se entrega el programa. Al igual que las funciones `test`, las funciones `bench` no ingresan al programa final."
-
-#: src/ch20-testes.md
 msgid "`grizzly test pacote --watch`"
 msgstr "`grizzly test pacote --watch`"
 
 #: src/ch20-testes.md src/ch34-comando.md
 msgid "Roda de novo a cada vez que um arquivo é gravado"
 msgstr "Se ejecuta nuevamente cada vez que se escribe un archivo."
-
-#: src/ch20-testes.md
-msgid "Uma função `bench` mede o tempo de um trecho, e `grizzly bench` compara com a medição guardada."
-msgstr "Una función `bench` mide el tiempo de una sección, y `grizzly bench` lo compara con la medición guardada."
 
 #: src/ch22-closures-iteradores.md
 msgid "Contar bytes à mão é um trabalho que o compilador faz melhor. No lugar do número, `auto` pede a ele o tamanho exato:"
@@ -17230,7 +17186,7 @@ msgstr "El tipo permanece fijo y conocido en la compilación: aquí está `Closu
 msgid "Uma closure com colchetes, como `[n] x => x + n`, copia o que captura e pode ser guardada num `Closure<F, N>`. Com `auto` no lugar de `N`, o compilador calcula o tamanho."
 msgstr "Un closure con corchetes, como `[n] x => x + n`, copia lo que captura y se puede guardar en un `Closure<F, N>`. Con `auto` en lugar de `N`, el compilador calcula el tamaño."
 
-#: src/ch34-comando.md src/ap-a-palavras.md
+#: src/ch34-comando.md
 msgid "`bench`"
 msgstr "`bench`"
 
@@ -17259,10 +17215,6 @@ msgid "`grizzly bench`"
 msgstr "`grizzly bench`"
 
 #: src/ch34-comando.md
-msgid "Roda as funções `bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles."
-msgstr "Ejecuta las funciones `bench` del paquete, compiladas como en `--release`. Un texto después del paquete elige las medidas cuyo nombre lo contiene. `--save` almacena los resultados en `build/` y las ejecuciones posteriores muestran la diferencia para ellos."
-
-#: src/ch34-comando.md
 msgid "`grizzly fix`"
 msgstr "`grizzly fix`"
 
@@ -17273,10 +17225,6 @@ msgstr "Muchos mensajes del compilador terminan con un `help:` que le indica exa
 #: src/ch34-comando.md
 msgid "Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa. As outras continuam com você, e o comando as lista no fim. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro."
 msgstr "Sólo se incluyen correcciones que no cambian lo que hace el programa y que tienen una única forma correcta. Los demás permanecen contigo y el comando los enumera al final. `--dry-run` muestra lo que se cambiaría, sin cambiar. En el editor, aparecen las mismas correcciones junto a cada error."
-
-#: src/ap-a-palavras.md
-msgid "Declarar uma medição de tempo"
-msgstr "Declarar una medida de tiempo"
 
 #: src/ap-a-palavras.md
 msgid "Pedir ao compilador um tipo ou um tamanho que ele sabe deduzir"
@@ -17309,42 +17257,6 @@ msgstr "Apéndice A: palabras y tipos Apéndice B: operadores y símbolos Apénd
 #: src/ch04-conceitos-comuns.md
 msgid "Numa expressão com vários operadores, os de cima desta tabela são aplicados antes dos de baixo. Operadores da mesma linha são aplicados da esquerda para a direita. As comparações são a exceção, porque não se encadeiam: `a < b < c` e `a < b == c` não compilam, e pedem parênteses."
 msgstr "En una expresión con varios operadores, los que están en la parte superior de esta tabla se aplican antes que los que están en la parte inferior. Los operadores de la misma línea se aplican de izquierda a derecha. Las comparaciones son la excepción porque no están encadenadas: `a < b < c` y `a < b == c` no se compilan y requieren paréntesis."
-
-#: src/ch20-testes.md
-msgid "O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `timing.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa."
-msgstr "Lo que viene antes del vínculo es preparación, y no se mide. El bucle se repite hasta que la medición sea estable y `run.next()` decide cuántas veces. `timing.keep` recibe el resultado, para que el compilador de C no elimine un conteo cuyo resultado nadie usa."
-
-#: src/ch21-hex-dump.md
-msgid "O parâmetro `check` tem um tipo novo. `bool fn(u8)` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `check` é chamada como qualquer função."
-msgstr "El parámetro `check` tiene un nuevo tipo. `bool fn(u8)` es el tipo de función que toma un `u8` y devuelve un `bool`. Dentro de `count`, `check` se llama como cualquier función."
-
-#: src/ch21-hex-dump.md
-msgid "Escreva `bool any(const u8[] bytes, bool fn(u8) check)`, que diz se algum byte passa no teste e para no primeiro que passar."
-msgstr "Escribe `bool any(const u8[] bytes, bool fn(u8) check)`, que indica si algún byte pasa la prueba y se detiene en el primero que pasa."
-
-#: src/ch22-closures-iteradores.md
-msgid "`bool fn(u8) check`"
-msgstr "`bool fn(u8) check`"
-
-#: src/ch22-closures-iteradores.md
-msgid "`F check`, com `F: bool fn(u8)`"
-msgstr "`F check`, con `F: bool fn(u8)`"
-
-#: src/ch22-closures-iteradores.md
-msgid "`any(check)`"
-msgstr "`any(check)`"
-
-#: src/ch22-closures-iteradores.md
-msgid "`all(check)`"
-msgstr "`all(check)`"
-
-#: src/ch22-closures-iteradores.md
-msgid "`find(check)`"
-msgstr "`find(check)`"
-
-#: src/ch22-closures-iteradores.md
-msgid "`filter(check)`"
-msgstr "`filter(check)`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Para guardar os valores, a lista tem o método `add_all`, que recebe um iterador e pode falhar quando a capacidade acaba:"
@@ -17506,30 +17418,6 @@ msgstr "Un número que cambian múltiples tareas"
 msgid "Um dado maior que várias tarefas alteram"
 msgstr "Un dado más grande que el cambio de múltiples tareas"
 
-#: src/ch32-compilacao.md
-msgid "`build.testing`"
-msgstr "`build.testing`"
-
-#: src/ch32-compilacao.md
-msgid ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:8:5\n"
-"  |\n"
-"8 |     dump(&probe);\n"
-"  |     ^^^^ the field `check` is a `bool fn(u8)`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-msgstr ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:8:5\n"
-"  |\n"
-"8 |     dump(&probe);\n"
-"  |     ^^^^ the field `check` is a `bool fn(u8)`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-
 #: src/ch33-biblioteca.md
 msgid "O texto é escrito em Markdown. A primeira linha é o resumo, que aparece nas listas. Além do que você escreveu, a página de cada função mostra o que o compilador deduziu: os pools que ela altera. `grizzly doc` gera as páginas da biblioteca a partir desses comentários, com as assinaturas, as exigências de cada molde e as anotações do Capítulo 26, como quais funções podem esperar."
 msgstr "El texto está escrito en Markdown. La primera línea es el resumen, que aparece en las listas. Además de lo que escribiste, la página de cada función muestra lo que dedujo el compilador: el pools que cambia. `grizzly doc` genera páginas de biblioteca a partir de estos comentarios, con firmas, requisitos para cada patrón y notas del Capítulo 26, como qué funciones esperar."
@@ -17667,13 +17555,145 @@ msgid "A gramática"
 msgstr "La gramática"
 
 #: src/ap-e-gramatica.md
+msgid "Em `import nome \"arquivo.h\" as ...`, o `nome` só pode ser `c`."
+msgstr "En `import nome \"arquivo.h\" as ...`, el `nome` solo puede ser `c`."
+
+#: src/ap-e-gramatica.md
+msgid "Como ela é conferida"
+msgstr "¿Cómo se confiere?"
+
+#: src/ap-e-gramatica.md
+msgid "A gramática mora no arquivo `docs/grammar/grizzly.lark` do repositório, e o programa `docs/tools/check_grammar.py` lê com ela todos os blocos de código Grizzly deste livro. Ele acusa um bloco que não é aceito e um bloco que pode ser lido de duas formas. Os exemplos marcados com **Não compila** podem não ser aceitos, e os que mostram o C gerado ficam de fora."
+msgstr "La gramática vive en el archivo `docs/grammar/grizzly.lark` del repositorio y el programa `docs/tools/check_grammar.py` lee todos los bloques de código Grizzly de este libro con ella. Acusa un bloque que no es aceptado y un bloque que se puede leer de dos maneras. Es posible que no se acepten los ejemplos marcados con **No compila** y aquellos que muestran C generado se omiten."
+
+#: src/ch19-testes-pratica.md
+msgid "Um teste é uma função marcada com o atributo `@test`. Abra `queue.grz` e acrescente no fim do arquivo:"
+msgstr "Una prueba es una función marcada con el atributo `@test`. Abra `queue.grz` y agregue al final del archivo:"
+
+#: src/ch19-testes-pratica.md
+msgid "O comando procura as funções `@test` de todos os módulos do pacote, roda cada uma e mostra o resultado. Uma função `@test` não tem parâmetros, não é chamada por ninguém e não entra no programa: `grizzly build` e `grizzly run` a ignoram."
+msgstr "El comando busca funciones `@test` de todos los módulos del paquete, ejecuta cada una y muestra el resultado. Una función `@test` no tiene parámetros, no es llamada por nadie y no ingresa al programa: `grizzly build` y `grizzly run` la ignoran."
+
+#: src/ch19-testes-pratica.md
+msgid "A struct `Point` existe só para o teste. Como ela não é `pub` e só é usada por uma função `@test`, também não entra no programa."
+msgstr "La estructura `Point` existe solo para realizar pruebas. Como no es `pub` y solo lo usa una función `@test`, tampoco entra al programa."
+
+#: src/ch19-testes-pratica.md
+msgid "escreveu funções `@test`, no mesmo módulo do código que elas conferem;"
+msgstr "escribió funciones `@test`, en el mismo módulo que el código que verifican;"
+
+#: src/ch20-testes.md
+msgid "Um teste é uma função marcada com o atributo `@test`, sem parâmetros:"
+msgstr "Una prueba es una función marcada con el atributo `@test`, sin parámetros:"
+
+#: src/ch20-testes.md
+msgid "Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `@bench` no lugar de `@test`:"
+msgstr "Una prueba le dice si la función es correcta. Una **medición** te indica cuánto tiempo lleva y te avisa cuando un cambio lo ha ralentizado. Está escrito como una prueba, con `@bench` en lugar de `@test`:"
+
+#: src/ch20-testes.md
+msgid "O que vem antes do laço é a preparação, e não é medido. O laço é repetido até a medida ficar estável, e `run.next()` decide quantas vezes. `bench.keep` recebe o resultado, para que o compilador C não elimine uma conta cujo resultado ninguém usa."
+msgstr "Lo que viene antes del vínculo es preparación, y no se mide. El bucle se repite hasta que la medición sea estable y `run.next()` decide cuántas veces. `bench.keep` recibe el resultado, para que el compilador de C no elimine un conteo cuyo resultado nadie usa."
+
+#: src/ch20-testes.md
+msgid "A porcentagem compara com a última medição guardada por `grizzly bench config --save`. As medições são compiladas como em `--release`, com todas as conferências ligadas, que é como o programa é entregue. Como as funções `@test`, as funções `@bench` não entram no programa final."
+msgstr "El porcentaje se compara con la última medición guardada por `grizzly bench config --save`. Las mediciones se compilan como en `--release`, con todas las conferencias activadas, que es como se entrega el programa. Al igual que las funciones `@test`, las funciones `@bench` no ingresan al programa final."
+
+#: src/ch20-testes.md
+msgid "No programa final, nada. Funções `@test`, e tudo o que só elas usam, não são compiladas por `grizzly build`. O executável de um pacote com mil testes é idêntico ao do mesmo pacote sem nenhum."
+msgstr "En el programa final, nada. Las funciones `@test`, y todo lo que utilizan, no son compiladas por `grizzly build`. El ejecutable de un paquete con mil pruebas es idéntico al del mismo paquete sin ninguna."
+
+#: src/ch20-testes.md
+msgid "Um teste é uma função `@test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap."
+msgstr "Una prueba es una función `@test`. Falla con un `assert` falso, un error devuelto o un trap."
+
+#: src/ch20-testes.md
+msgid "Uma função `@bench` mede o tempo de um trecho, e `grizzly bench` compara com a medição guardada."
+msgstr "Una función `@bench` mide el tiempo de una sección, y `grizzly bench` lo compara con la medición guardada."
+
+#: src/ch21-hex-dump.md
+msgid "O parâmetro `test` tem um tipo novo. `bool fn(u8)` é o tipo de uma função que recebe um `u8` e devolve um `bool`. Dentro de `count`, `test` é chamada como qualquer função."
+msgstr "El parámetro `test` tiene un nuevo tipo. `bool fn(u8)` es el tipo de función que toma un `u8` y devuelve un `bool`. Dentro de `count`, `test` se llama como cualquier función."
+
+#: src/ch21-hex-dump.md
+msgid "Escreva `bool any(const u8[] bytes, bool fn(u8) test)`, que diz se algum byte passa no teste e para no primeiro que passar."
+msgstr "Escribe `bool any(const u8[] bytes, bool fn(u8) test)`, que indica si algún byte pasa la prueba y se detiene en el primero que pasa."
+
+#: src/ch22-closures-iteradores.md
+msgid "`bool fn(u8) test`"
+msgstr "`bool fn(u8) test`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`F test`, com `F: bool fn(u8)`"
+msgstr "`F test`, con `F: bool fn(u8)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`any(test)`"
+msgstr "`any(test)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`all(test)`"
+msgstr "`all(test)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`find(test)`"
+msgstr "`find(test)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`filter(test)`"
+msgstr "`filter(test)`"
+
+#: src/ch32-compilacao.md
+msgid "`build.test`"
+msgstr "`build.test`"
+
+#: src/ch32-compilacao.md
+msgid ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:8:5\n"
+"  |\n"
+"8 |     dump(&probe);\n"
+"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:8:5\n"
+"  |\n"
+"8 |     dump(&probe);\n"
+"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+
+#: src/ch34-comando.md
+msgid "Roda as funções `@bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles."
+msgstr "Ejecuta las funciones `@bench` del paquete, compiladas como en `--release`. Un texto después del paquete elige las medidas cuyo nombre lo contiene. `--save` almacena los resultados en `build/` y las ejecuciones posteriores muestran la diferencia para ellos."
+
+#: src/ap-d-atributos.md
+msgid "`@test`"
+msgstr "`@test`"
+
+#: src/ap-d-atributos.md
+msgid "A função é um teste, e não entra no programa"
+msgstr "La función es una prueba y no entra al programa."
+
+#: src/ap-d-atributos.md
+msgid "`@bench`"
+msgstr "`@bench`"
+
+#: src/ap-d-atributos.md
+msgid "A função é uma medição de tempo"
+msgstr "La función es una medida del tiempo."
+
+#: src/ap-e-gramatica.md
 msgid ""
 "```text\n"
 "// ---- a file\n"
 "module: item*\n"
 "item: attr* PUB? (decl | var_decl)\n"
 "decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
-"    | type_decl | pool_decl | func_decl | test_decl | bench_decl\n"
+"    | type_decl | pool_decl | func_decl\n"
 "\n"
 "attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
 "\n"
@@ -17695,8 +17715,6 @@ msgid ""
 "\n"
 "func_decl: signature block\n"
 "signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
-"test_decl: \"test\" type NAME \"(\" params? \")\" block\n"
-"bench_decl: \"bench\" type NAME \"(\" params? \")\" block\n"
 "\n"
 "params: param (\",\" param)*\n"
 "param: attr* type NAME\n"
@@ -17799,7 +17817,7 @@ msgid ""
 "SUM_OP: \"+\" | \"-\"\n"
 "PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
 "UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
-"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|test|bench|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
 "    | \"void\"\n"
 "NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
 "STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
@@ -17815,7 +17833,7 @@ msgstr ""
 "module: item*\n"
 "item: attr* PUB? (decl | var_decl)\n"
 "decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
-"    | type_decl | pool_decl | func_decl | test_decl | bench_decl\n"
+"    | type_decl | pool_decl | func_decl\n"
 "\n"
 "attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
 "\n"
@@ -17837,8 +17855,6 @@ msgstr ""
 "\n"
 "func_decl: signature block\n"
 "signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
-"test_decl: \"test\" type NAME \"(\" params? \")\" block\n"
-"bench_decl: \"bench\" type NAME \"(\" params? \")\" block\n"
 "\n"
 "params: param (\",\" param)*\n"
 "param: attr* type NAME\n"
@@ -17941,7 +17957,7 @@ msgstr ""
 "SUM_OP: \"+\" | \"-\"\n"
 "PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
 "UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
-"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|test|bench|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
 "    | \"void\"\n"
 "NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
 "STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
@@ -17951,15 +17967,3 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
-
-#: src/ap-e-gramatica.md
-msgid "Em `import nome \"arquivo.h\" as ...`, o `nome` só pode ser `c`."
-msgstr "En `import nome \"arquivo.h\" as ...`, el `nome` solo puede ser `c`."
-
-#: src/ap-e-gramatica.md
-msgid "Como ela é conferida"
-msgstr "¿Cómo se confiere?"
-
-#: src/ap-e-gramatica.md
-msgid "A gramática mora no arquivo `docs/grammar/grizzly.lark` do repositório, e o programa `docs/tools/check_grammar.py` lê com ela todos os blocos de código Grizzly deste livro. Ele acusa um bloco que não é aceito e um bloco que pode ser lido de duas formas. Os exemplos marcados com **Não compila** podem não ser aceitos, e os que mostram o C gerado ficam de fora."
-msgstr "La gramática vive en el archivo `docs/grammar/grizzly.lark` del repositorio y el programa `docs/tools/check_grammar.py` lee todos los bloques de código Grizzly de este libro con ella. Acusa un bloque que no es aceptado y un bloque que se puede leer de dos maneras. Es posible que no se acepten los ejemplos marcados con **No compila** y aquellos que muestran C generado se omiten."

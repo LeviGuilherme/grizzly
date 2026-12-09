@@ -180,7 +180,7 @@ pub Command!Error parse(str line) {
     }
 }
 
-test void parses_set() {
+@test void parses_set() {
     switch (parse("set caixas -12")) {
         case ok Command.Set(name, value) {
             assert(name == "caixas");
@@ -190,7 +190,7 @@ test void parses_set() {
     }
 }
 
-test void refuses_a_number_too_large() {
+@test void refuses_a_number_too_large() {
     assert(parse("set caixas 99999999999") is err Error.BadNumber);
 }
 ```
@@ -258,7 +258,7 @@ pub struct Store : Zero {
     }
 }
 
-test void add_creates_and_sums() {
+@test void add_creates_and_sums() {
     Store store = {};
     Text<16> name = "caixas";
     assert(store.apply(Command.Add(name, 10)) is Reply.Done);
@@ -266,7 +266,7 @@ test void add_creates_and_sums() {
     assert(store.apply(Command.Get(name)) is Reply.Value(15));
 }
 
-test void add_does_not_overflow() {
+@test void add_does_not_overflow() {
     Store store = {};
     Text<16> name = "caixas";
     _ = store.apply(Command.Set(name, i32.max));

@@ -12,4 +12,6 @@ Um atributo é escrito antes de uma declaração, com `@`, e muda como o compila
 | `@export("nome")` | Numa função | Oferece a função ao C, com aquele nome | 30 |
 | `@pure` | Num tipo `fn` ou numa função de interface | Promete que a função não altera pools, não pega travas e não espera | 26 |
 | `@deprecated("texto")` | Num item público | Avisa a quem usa que o item vai sair | 33 |
+| `@test` | Numa função | A função é um teste, e não entra no programa | 19 e 20 |
+| `@bench` | Numa função | A função é uma medição de tempo | 20 |
 | `@trap(tipo)` | Num teste | O teste passa se parar com aquele trap | 20 |

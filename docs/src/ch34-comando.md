@@ -124,7 +124,7 @@ Os exemplos da documentação rodam junto com os testes. O C gerado é compilado
 $ grizzly bench stock finds
 ```
 
-Roda as funções `bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles.
+Roda as funções `@bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles.
 
 ### `grizzly fmt`
 

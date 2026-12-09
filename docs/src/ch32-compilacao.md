@@ -167,7 +167,7 @@ O módulo `std.build` diz como o programa está sendo compilado:
 | --- | --- |
 | `build.debug` | A compilação é a comum, de desenvolvimento |
 | `build.release` | A compilação é a otimizada, com `--release` |
-| `build.testing` | O código está rodando sob `grizzly test` |
+| `build.test` | O código está rodando sob `grizzly test` |
 
 ```c
     if (build.debug) {
@@ -307,11 +307,11 @@ Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a
 ```c
 struct Probe {
     str place;
-    bool fn(u8) check;
+    bool fn(u8) test;
 }
 
 void main() {
-    Probe probe = { .place = "rua", .check = b => b > 0 };
+    Probe probe = { .place = "rua", .test = b => b > 0 };
     dump(&probe);
 }
 ```
@@ -321,7 +321,7 @@ error[E0702]: `dump` cannot be used with `Probe`
  --> exemplo.grz:8:5
   |
 8 |     dump(&probe);
-  |     ^^^^ the field `check` is a `bool fn(u8)`, which cannot be written with `{}`
+  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`
   note: required by `io.println("  {field.name} = {}", value.get(field))` in `dump`
 ```
 
