@@ -210,7 +210,7 @@ version = "0.1.0"
 ansi = { path = "../ansi" }
 ```
 
-O comando `grizzly new` cria a pasta, o arquivo de projeto e um `main.grz` inicial:
+Para começar um pacote, use `grizzly new`. Ele cria a pasta, o arquivo de projeto e um `main.grz` inicial:
 
 ```console
 $ grizzly new inventory

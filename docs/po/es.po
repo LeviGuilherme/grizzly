@@ -6821,10 +6821,6 @@ msgstr ""
 "```"
 
 #: src/ch14-modulos.md
-msgid "O comando `grizzly new` cria a pasta, o arquivo de projeto e um `main.grz` inicial:"
-msgstr ""
-
-#: src/ch14-modulos.md
 msgid "Dependências"
 msgstr "Dependencias"
 
@@ -6973,3 +6969,7 @@ msgstr "Los módulos se compilan en paralelo y un cambio que no afecta la interf
 #: src/ch14-modulos.md
 msgid "Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever um controle de estoque, o `inventory`, em que a quantidade de itens só é conhecida quando o programa roda."
 msgstr "Hasta ahora, todos los datos del programa tenían un tamaño conocido en el momento de la compilación: una matriz de 8 bytes, un `buffer` de 64. En el Capítulo 15 escribirá un control de inventario, el `inventory`, en el que el número de elementos sólo se conoce cuando se ejecuta el programa."
+
+#: src/ch14-modulos.md
+msgid "Para começar um pacote, use `grizzly new`. Ele cria a pasta, o arquivo de projeto e um `main.grz` inicial:"
+msgstr ""
