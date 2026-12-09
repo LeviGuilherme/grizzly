@@ -210,7 +210,7 @@ version = "0.1.0"
 ansi = { path = "../ansi" }
 ```
 
-Para começar um pacote, use `grizzly new`. Ele cria a pasta, o arquivo de projeto e um primeiro `main.grz`:
+Para começar um pacote, use `grizzly new`. Ele cria a pasta com um projeto completo, pronto para compilar e para ser guardado num repositório:
 
 ```console
 $ grizzly new inventory
@@ -218,9 +218,29 @@ $ grizzly new inventory
 
 ```text
 inventory/
+├── .git/
+├── .gitignore
 ├── grizzly.toml
+├── grizzly.lock
 └── main.grz
 ```
+
+| Item | Para que serve |
+| --- | --- |
+| `grizzly.toml` | O arquivo de projeto |
+| `grizzly.lock` | As versões exatas das dependências, explicadas a seguir |
+| `main.grz` | Um primeiro programa, que já roda |
+| `.git/` e `.gitignore` | Um repositório Git novo, que ignora os arquivos gerados pela compilação |
+
+Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `lib.grz` no lugar do `main.grz`.
+
+Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly` e um compilador C:
+
+```console
+$ grizzly new inventory --container
+```
+
+Com essa pasta, qualquer pessoa abre o projeto num ambiente idêntico ao seu, sem instalar nada além de um programa de containers, e os editores que conhecem o formato fazem isso sozinhos. Vale a pena em projetos de equipe e em projetos para microcontroladores, que dependem de ferramentas difíceis de instalar.
 
 ### Dependências
 
@@ -250,7 +270,7 @@ void main() {
 
 De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes é a mesma que existe entre módulos.
 
-Na primeira compilação, o comando `grizzly` baixa as dependências e grava as versões exatas que usou num arquivo ao lado do projeto, o `grizzly.lock`. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código.
+Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código.
 
 O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la.
 

@@ -6859,10 +6859,6 @@ msgid "De uma dependência você só enxerga o que é `pub`. A fronteira entre p
 msgstr "À partir d'une dépendance, vous voyez uniquement ce qu'est `pub`. La frontière entre les packages est la même que celle entre les modules."
 
 #: src/ch14-modulos.md
-msgid "Na primeira compilação, o comando `grizzly` baixa as dependências e grava as versões exatas que usou num arquivo ao lado do projeto, o `grizzly.lock`. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código."
-msgstr "Lors de la première compilation, la commande `grizzly` télécharge les dépendances et enregistre les versions exactes utilisées dans un fichier à côté du projet, `grizzly.lock`. Tant que ce fichier existe, chaque build utilise les mêmes versions, sur votre machine et sur celle des autres. Conservez-le avec le code."
-
-#: src/ch14-modulos.md
 msgid "O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la."
 msgstr "Le chapitre 33 montre l'autre côté : comment transformer votre package en bibliothèque et le publier."
 
@@ -6971,5 +6967,57 @@ msgid "Até aqui, todos os dados dos programas tinham um tamanho conhecido na co
 msgstr "Jusqu'à présent, toutes les données du programme avaient une taille connue à la compilation : un tableau de 8 octets, un `buffer` de 64. Au chapitre 15, vous écrirez un contrôle d'inventaire, le `inventory`, dans lequel le nombre d'articles n'est connu que lorsque le programme s'exécute."
 
 #: src/ch14-modulos.md
-msgid "Para começar um pacote, use `grizzly new`. Ele cria a pasta, o arquivo de projeto e um primeiro `main.grz`:"
-msgstr "Pour démarrer un package, utilisez `grizzly new`. Il crée le dossier, le fichier projet et un premier `main.grz` :"
+msgid "Para começar um pacote, use `grizzly new`. Ele cria a pasta com um projeto completo, pronto para compilar e para ser guardado num repositório:"
+msgstr "Pour démarrer un package, utilisez `grizzly new`. Il crée un dossier avec un projet complet, prêt à être compilé et enregistré dans un référentiel :"
+
+#: src/ch14-modulos.md
+msgid "Item"
+msgstr "Article"
+
+#: src/ch14-modulos.md
+msgid "Para que serve"
+msgstr "A quoi ça sert"
+
+#: src/ch14-modulos.md
+msgid "`grizzly.toml`"
+msgstr "`grizzly.toml`"
+
+#: src/ch14-modulos.md
+msgid "`grizzly.lock`"
+msgstr "`grizzly.lock`"
+
+#: src/ch14-modulos.md
+msgid "As versões exatas das dependências, explicadas a seguir"
+msgstr "Les versions exactes des dépendances, expliquées ci-dessous"
+
+#: src/ch14-modulos.md
+msgid "`main.grz`"
+msgstr "`main.grz`"
+
+#: src/ch14-modulos.md
+msgid "Um primeiro programa, que já roda"
+msgstr "Un premier programme, déjà opérationnel"
+
+#: src/ch14-modulos.md
+msgid "`.git/` e `.gitignore`"
+msgstr "`.git/` et `.gitignore`"
+
+#: src/ch14-modulos.md
+msgid "Um repositório Git novo, que ignora os arquivos gerados pela compilação"
+msgstr "Un nouveau dépôt Git, qui ignore les fichiers générés par le build"
+
+#: src/ch14-modulos.md
+msgid "Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `lib.grz` no lugar do `main.grz`."
+msgstr "Si le dossier se trouve déjà dans un référentiel Git, la commande n'en crée pas un autre. Avec `--lib`, il crée une bibliothèque, avec un `lib.grz` au lieu de `main.grz`."
+
+#: src/ch14-modulos.md
+msgid "Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly` e um compilador C:"
+msgstr "Avec `--container`, la commande ajoute le dossier `.devcontainer`, avec la recette d'une image Linux qui possède déjà la commande `grizzly` et un compilateur C :"
+
+#: src/ch14-modulos.md
+msgid "Com essa pasta, qualquer pessoa abre o projeto num ambiente idêntico ao seu, sem instalar nada além de um programa de containers, e os editores que conhecem o formato fazem isso sozinhos. Vale a pena em projetos de equipe e em projetos para microcontroladores, que dependem de ferramentas difíceis de instalar."
+msgstr "Avec ce dossier, n'importe qui peut ouvrir le projet dans un environnement identique au sien, sans rien installer d'autre qu'un programme conteneur, et les éditeurs connaissant le format le font eux-mêmes. Cela vaut la peine dans les projets d'équipe et dans les projets de microcontrôleurs, qui reposent sur des outils difficiles à installer."
+
+#: src/ch14-modulos.md
+msgid "Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código."
+msgstr "Lorsqu'une dépendance entre dans le projet, la commande `grizzly` la télécharge et écrit la version exacte qu'elle a utilisée dans `grizzly.lock`, le fichier que `grizzly new` a laissé à côté du fichier du projet. Tant que ce fichier existe, chaque build utilise les mêmes versions, sur votre machine et sur celle des autres. Conservez-le avec le code."
