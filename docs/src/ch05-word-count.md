@@ -221,9 +221,9 @@ void main() {
 
 ```console
 $ grizzly run word-count.grz
-error[E0501]: `buffer` is changed while a view of it is still in use
+error[E0501]: `buffer` is changed while a reference to it is still in use
  --> word-count.grz:44:33
-  note: `best` has been a view of `buffer` since line 51
+  note: `best` has been a reference to `buffer` since line 51
   note: `best` is used again on line 50
 ```
 

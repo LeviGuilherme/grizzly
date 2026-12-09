@@ -272,7 +272,7 @@ msgstr "La règle est celle de Rust : plusieurs lecteurs ou un seul écrivain, j
 msgid "Como `inout` garante exclusividade, o C gerado usa `restrict` nesses ponteiros."
 msgstr "Puisque `inout` garantit l'unicité, le C généré utilise `restrict` dans ces pointeurs."
 
-#: src/ch06-dono-unico.md src/memoria.md
+#: src/memoria.md
 msgid "Views"
 msgstr "Views"
 
@@ -1955,10 +1955,6 @@ msgstr "Dans le **Chapitre 13**, vous revenez à `command-parser` et le divisez 
 #: src/introducao.md
 msgid "No **Capítulo 15** você monta um inventário, o `inventory`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor) e os alocadores, que em Grizzly são sempre passados explicitamente."
 msgstr "Dans le **Chapitre 15**, vous configurez un inventaire, le `inventory`. **Le chapitre 16** présente les collections (listes, texte et tables de clés et de valeurs) et les allocateurs les plus utilisés, qui dans Grizzly sont toujours transmis explicitement."
-
-#: src/introducao.md
-msgid "No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `generic-queue`. O **Capítulo 18** entra em generics, interfaces e na origem das views, que permitem escrever código válido para vários tipos."
-msgstr "Dans le **Chapitre 17**, vous écrivez une file d'attente qui peut être utilisée pour n'importe quel type, le `generic-queue`. **Le chapitre 18** aborde les génériques, les interfaces et l'origine de views, qui vous permettent d'écrire du code valide pour plusieurs types."
 
 #: src/introducao.md
 msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa."
@@ -4149,10 +4145,6 @@ msgid "Um slice de Grizzly carrega o tamanho consigo. Não há como os dois se s
 msgstr "Un slice de Grizzly comporte une taille. Il n'y a aucun moyen de séparer les deux et chaque position peut être vérifiée."
 
 #: src/ch06-dono-unico.md
-msgid "Uma view não vive mais que a origem"
-msgstr "Un view ne vit pas plus longtemps que son origine"
-
-#: src/ch06-dono-unico.md
 msgid "\"Olá\""
 msgstr "\"Olá\""
 
@@ -4161,44 +4153,12 @@ msgid "A saída é a mesma do Capítulo 5: quem precisa do dado depois da funç�
 msgstr "Le résultat est le même qu'au chapitre 5 : celui qui a besoin des données après la fonction doit être le propriétaire du lieu. La fonction reçoit l'espace emprunté et y écrit."
 
 #: src/ch06-dono-unico.md
-msgid "Agora a view devolvida aponta para `space`, que pertence a quem chamou e continua existindo depois que a função termina. Foi exatamente o desenho de `io.read_line(&buffer)`."
-msgstr "Désormais, le view renvoyé pointe vers `space`, qui appartient à l'appelant et continue d'exister après la fin de la fonction. C'était exactement le design de `io.read_line(&buffer)`."
-
-#: src/ch06-dono-unico.md
-msgid "Enquanto uma view está em uso, a origem não muda por fora"
-msgstr "Lorsqu'un view est utilisé, l'origine ne change pas en dehors"
-
-#: src/ch06-dono-unico.md
-msgid "Esta é a regra que barrou o `word-count`. Enquanto uma view de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma view de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela."
-msgstr "C'est la règle qui a arrêté `word-count`. Tant qu'un read view sera toujours utilisé, la source est **gelée** : elle peut être lue, mais pas modifiée. Alors qu'une écriture view sera encore utilisée, l'origine est **verrouillée** : plus personne n'y touche."
-
-#: src/ch06-dono-unico.md
-msgid "O ponto que torna a regra confortável é o \"ainda vai ser usada\". O bloqueio não dura até o fim do bloco. Ele termina no último uso da view."
-msgstr "Le point qui rend la règle confortable est « elle sera toujours utilisée ». Le bloc ne dure pas jusqu'à la fin du bloc. Il se termine à la dernière utilisation de view."
-
-#: src/ch06-dono-unico.md
 msgid "'x'"
 msgstr "'x'"
 
 #: src/ch06-dono-unico.md
-msgid "Este trecho compila. A view `line` é usada pela última vez na terceira linha, e na quarta o `buffer` já está livre para ser alterado. Troque a ordem das duas últimas linhas e ele deixa de compilar, porque `line` seria usada depois da mudança."
-msgstr "Cet extrait est compilé. Le view `line` est utilisé pour la dernière fois dans la troisième ligne, et dans la quatrième le `buffer` est déjà libre d'être modifié. Modifiez l'ordre des deux dernières lignes et la compilation s'arrête, car `line` serait utilisé après le changement."
-
-#: src/ch06-dono-unico.md
 msgid "Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:"
 msgstr "Revenez maintenant à l'erreur du chapitre 5 et relisez le message :"
-
-#: src/ch06-dono-unico.md
-msgid "Cada parte tem nome agora. `best` era uma view cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada."
-msgstr "Chaque partie a désormais un nom. `best` était un view dont l'origine était le `buffer`. Il allait toujours être utilisé, et donc `buffer` a été gelé. L'appel `io.read_line(&buffer)` demandait un prêt d'écriture sur une origine gelée."
-
-#: src/ch06-dono-unico.md
-msgid "De onde vem a view que uma função devolve"
-msgstr "D'où vient le view renvoyé par une fonction ?"
-
-#: src/ch06-dono-unico.md
-msgid "O resultado de `longest_word(line)` é tratado como uma view de `line`, que por sua vez é uma view do `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada."
-msgstr "Le résultat de `longest_word(line)` est traité comme un view de `line`, qui à son tour est un view de `buffer`. C'est ainsi que la source parcourt les appels de fonction sans que vous écriviez quoi que ce soit."
 
 #: src/ch06-dono-unico.md
 msgid "O que você ganhou"
@@ -4221,10 +4181,6 @@ msgid "Usar um dado depois de liberado"
 msgstr "Utiliser un dé après sa sortie"
 
 #: src/ch06-dono-unico.md
-msgid "O dado acaba com o dono, e uma view não vive mais que a origem"
-msgstr "Le dé se termine avec le propriétaire et un view ne survit pas à son origine"
-
-#: src/ch06-dono-unico.md
 msgid "Liberar duas vezes"
 msgstr "Relâchez deux fois"
 
@@ -4245,10 +4201,6 @@ msgid "Ponteiro para um dado que mudou"
 msgstr "Pointeur vers les données qui ont changé"
 
 #: src/ch06-dono-unico.md
-msgid "A origem não muda enquanto uma view dela está em uso"
-msgstr "L'origine ne change pas pendant qu'un view d'entre eux est en cours d'utilisation"
-
-#: src/ch06-dono-unico.md
 msgid "Ler ou escrever fora de um array"
 msgstr "Lire ou écrire à partir d'un tableau"
 
@@ -4263,10 +4215,6 @@ msgstr "Lire et écrire les mêmes données en même temps"
 #: src/ch06-dono-unico.md
 msgid "Quem escreve está sempre sozinho"
 msgstr "Celui qui écrit est toujours seul"
-
-#: src/ch06-dono-unico.md
-msgid "Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma view é deduzida da assinatura da função."
-msgstr "Ceux qui connaissent Rust ont reconnu la plupart de ces idées et ont peut-être oublié une chose : les annotations à vie. Dans Grizzly le cas courant n'en a pas besoin, car l'origine d'un view est déduite de la signature de la fonction."
 
 #: src/ch06-dono-unico.md
 msgid "Todo valor tem um único dono, que é a variável que o guarda. Quando o dono chega ao fim do escopo, o valor acaba."
@@ -4285,20 +4233,12 @@ msgid "Um slice é um pedaço de um array alheio, com o tamanho junto. `str` é 
 msgstr "Un slice est un morceau d'un tableau sans rapport, avec la taille attachée. `str` est un slice d'octets qui forment du texte."
 
 #: src/ch06-dono-unico.md
-msgid "Uma view aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a view ainda vai ser usada."
-msgstr "Un view pointe vers les données d'un autre propriétaire. Il ne vit pas plus longtemps que l'origine, et l'origine ne change pas à l'extérieur tant que view sera toujours utilisé."
-
-#: src/ch06-dono-unico.md
 msgid "As regras parecem muitas na primeira leitura, e ficam naturais com o uso. Quase sempre o compilador só confirma o que você já ia fazer. Quando ele reclama, costuma estar apontando um defeito que em C você levaria uma tarde para achar."
 msgstr "Les règles paraissent nombreuses à première lecture, et deviennent naturelles à l'usage. Presque toujours, le compilateur ne fait que confirmer ce que vous alliez déjà faire. Lorsqu'il se plaint, il souligne généralement un défaut qu'en C il vous faudrait un après-midi pour trouver."
 
 #: src/ch06-dono-unico.md
 msgid "Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `best` e um `best_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`."
 msgstr "Jusqu'à présent, chaque élément de données du programme vivait dans une variable libre : un `buffer` ici, un `best` et un `best_len` là. Dans le chapitre 7, vous réunirez des données regroupées en un seul type, créant ainsi une file d'attente circulaire, la `ring-buffer`."
-
-#: src/introducao.md
-msgid "No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as views."
-msgstr "Dans le **Chapitre 5**, vous écrivez un compteur de mots, `word-count`, qui transmet le texte d'une fonction à une autre. **Le chapitre 6** explique la règle du propriétaire unique, qui est au cœur du langage : le déménagement, les emprunts avec `ref` et `const ref`, le slices et le views."
 
 #: src/ch05-word-count.md
 msgid "Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len` e cada posição é alcançada com colchetes. A única novidade é o tipo do parâmetro, `str`. Uma função que recebe um `str` pode ler o texto, mas não pode alterá-lo."
@@ -4367,10 +4307,6 @@ msgstr "Pour les petits nombres, passer par valeur et passer avec `const ref` ab
 #: src/ch06-dono-unico.md
 msgid "Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `ref` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir."
 msgstr "Cette condition vous protège d’un défaut et, à son tour, rend le programme plus rapide. Parce que le compilateur sait qu'un `ref` ne chevauche jamais un autre paramètre, il l'indique au compilateur C, qui peut organiser les instructions d'une manière qui ne serait pas sûre autrement. En C, cette garantie devrait être promise manuellement, fonction par fonction, et sans personne pour la vérifier."
-
-#: src/ch06-dono-unico.md
-msgid "Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem as views e os empréstimos que a função recebeu como parâmetros."
-msgstr "Lorsqu'une fonction renvoie un view, le compilateur doit connaître son origine sans regarder à l'intérieur de la fonction. La règle est simple : le view renvoyé a pour origine le views et les emprunts que la fonction a reçus en paramètres."
 
 #: src/ch06-dono-unico.md
 msgid "Quando a função recebe mais de um, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só."
@@ -4661,14 +4597,6 @@ msgid "A variável `local` pertence a `make_greeting`. A chamada a `keep` só es
 msgstr "La variable `local` appartient à `make_greeting`. L'appel à `keep` ne fait qu'y écrire, l'emprunter, et ne le modifie pas. Lorsque `make_greeting` atteint `return`, il renvoie une fenêtre à `local`, puis se termine. Avec cela `local` elle cesse d'exister, et celui qui recevrait la fenêtre regarderait un lieu qui n'appartient plus à personne. En C, ce code compile et renvoie un pointeur vers garbage."
 
 #: src/ch06-dono-unico.md
-msgid "Até aqui você viu três coisas que dão acesso a um dado sem ser donas dele: um slice, um parâmetro `const ref` e um parâmetro `ref`. Grizzly tem um nome só para as três: **view**. No Capítulo 5 chamamos isso de janela."
-msgstr "Jusqu'à présent, vous avez vu trois choses qui donnent accès aux données sans les posséder : un slice, un paramètre `const ref` et un paramètre `ref`. Grizzly n'a qu'un seul nom pour les trois : **view**. Au chapitre 5, nous avons appelé cela une fenêtre."
-
-#: src/ch06-dono-unico.md
-msgid "Se você conhece outras linguagens, uma view é o que elas chamam de referência: o `ref` do C#, a referência do Rust ou do C++, e o papel que o ponteiro faz em C. Ela não guarda o dado. Guarda o endereço de onde o dado está."
-msgstr "Si vous connaissez d'autres langages, un view est ce qu'ils appellent une référence : le `ref` de C#, la référence de Rust ou C++, et le rôle que joue le pointeur en C. Il ne stocke pas les données. Stores the address where the data is."
-
-#: src/ch06-dono-unico.md
 msgid "Veja o que existe na memória depois destas duas linhas:"
 msgstr "Voyez ce qu'il y a en mémoire après ces deux lignes :"
 
@@ -4697,13 +4625,89 @@ msgid "'a'"
 msgstr "'le'"
 
 #: src/ch06-dono-unico.md
-msgid "As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma view a uma função nunca copia os dados. Depois de `str other = word;` existem duas views para as mesmas três letras."
-msgstr "Les lettres n'existent qu'une seule fois, dans un délai de `buffer`. La variable `word` n'a que deux informations, par où commencer et combien d'octets consulter, et c'est pourquoi elle est bon marché : créer, copier ou transmettre un view à une fonction ne copie jamais les données. Après `str other = word;`, il y a deux views pour les trois mêmes lettres."
-
-#: src/ch06-dono-unico.md
 msgid "Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador."
 msgstr "Cela explique également le risque. Comme `word` dépend de `buffer`, cela n'a de sens que tant que `buffer` existe et tant que ces lettres ne sont pas échangées en dessous. En C, s’en occuper est la tâche du programmeur. Dans Grizzly, c'est le travail du compilateur."
 
+#: src/introducao.md
+msgid "No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências."
+msgstr "Dans le **Chapitre 5**, vous écrivez un compteur de mots, `word-count`, qui transmet le texte d'une fonction à une autre. **Le chapitre 6** explique la règle du propriétaire unique, qui est le cœur du langage : le déplacement, les emprunts avec `ref` et `const ref`, les slices et les références."
+
+#: src/introducao.md
+msgid "No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `generic-queue`. O **Capítulo 18** entra em generics, interfaces e na origem das referências, que permitem escrever código válido para vários tipos."
+msgstr "Dans le **Chapitre 17**, vous écrivez une file d'attente qui peut être utilisée pour n'importe quel type, le `generic-queue`. **Le chapitre 18** aborde les génériques, les interfaces et l'origine des références, qui vous permettent d'écrire du code valide pour plusieurs types."
+
 #: src/ch06-dono-unico.md
-msgid "Para isso ele acompanha, para cada view, de onde ela veio. Esse lugar é a **origem** da view: a origem de `word` é `buffer`. E ele garante duas coisas."
-msgstr "Pour ce faire, il suit, pour chaque view, d'où il vient. Cet endroit est l'**origine** de view : l'origine de `word` est `buffer`. Et cela garantit deux choses."
+msgid "Referências"
+msgstr "Références"
+
+#: src/ch06-dono-unico.md
+msgid "Até aqui você viu três coisas que dão acesso a um dado sem ser donas dele: um slice, um parâmetro `const ref` e um parâmetro `ref`. Grizzly tem um nome só para as três: **referência**. No Capítulo 5 chamamos isso de janela."
+msgstr "Jusqu'à présent, vous avez vu trois choses qui donnent accès aux données sans les posséder : un slice, un paramètre `const ref` et un paramètre `ref`. Grizzly n'a qu'un seul nom pour les trois : **référence**. Au chapitre 5, nous avons appelé cela une fenêtre."
+
+#: src/ch06-dono-unico.md
+msgid "É a mesma ideia que outras linguagens chamam por esse nome: o `ref` do C#, a referência do Rust ou do C++, e o papel que o ponteiro faz em C. Uma referência não guarda o dado. Guarda o endereço de onde o dado está. Um slice é uma referência a um pedaço de array, e por isso guarda também o tamanho."
+msgstr "C'est la même idée que d'autres langages l'appellent par ce nom : le `ref` de C#, la référence de Rust ou C++, et le rôle que joue le pointeur en C. Une référence ne stocke pas les données. Stocke l'adresse où se trouvent les données. Un slice est une référence à un morceau du tableau et stocke donc également la taille."
+
+#: src/ch06-dono-unico.md
+msgid "As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma referência a uma função nunca copia os dados. Depois de `str other = word;` existem duas referências para as mesmas três letras."
+msgstr "Les lettres n'existent qu'une seule fois, dans un délai de `buffer`. La variable `word` n'a que deux informations, par où commencer et combien d'octets consulter, et c'est pourquoi elle est bon marché : créer, copier ou passer une référence à une fonction ne copie jamais les données. Après `str other = word;`, il y a deux références aux trois mêmes lettres."
+
+#: src/ch06-dono-unico.md
+msgid "Para isso ele acompanha, para cada referência, de onde ela veio. Esse lugar é a **origem** da referência: a origem de `word` é `buffer`. E ele garante duas coisas."
+msgstr "Pour ce faire, il suit, pour chaque référence, d'où elle provient. Cet endroit est l'**origine** de la référence : l'origine de `word` est `buffer`. Et cela garantit deux choses."
+
+#: src/ch06-dono-unico.md
+msgid "Uma referência não vive mais que a origem"
+msgstr "Une référence ne vit pas plus longtemps que son origine"
+
+#: src/ch06-dono-unico.md
+msgid "Agora a referência devolvida aponta para `space`, que pertence a quem chamou e continua existindo depois que a função termina. Foi exatamente o desenho de `io.read_line(&buffer)`."
+msgstr "Désormais, la référence renvoyée pointe vers `space`, qui appartient à l'appelant et continue d'exister après la fin de la fonction. C'était exactement le design de `io.read_line(&buffer)`."
+
+#: src/ch06-dono-unico.md
+msgid "Enquanto uma referência está em uso, a origem não muda por fora"
+msgstr "Pendant qu'une référence est utilisée, l'origine ne change pas de l'extérieur"
+
+#: src/ch06-dono-unico.md
+msgid "Esta é a regra que barrou o `word-count`. Enquanto uma referência de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma referência de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela."
+msgstr "C'est la règle qui a arrêté `word-count`. Même si une référence lue sera toujours utilisée, l'origine est **gelée** : elle peut être lue, mais pas modifiée. Tant qu'une référence d'écriture sera toujours utilisée, l'origine est **verrouillée** : plus personne n'y touche."
+
+#: src/ch06-dono-unico.md
+msgid "O ponto que torna a regra confortável é o \"ainda vai ser usada\". O bloqueio não dura até o fim do bloco. Ele termina no último uso da referência."
+msgstr "Le point qui rend la règle confortable est « elle sera toujours utilisée ». Le bloc ne dure pas jusqu'à la fin du bloc. Elle se termine à la dernière utilisation de la référence."
+
+#: src/ch06-dono-unico.md
+msgid "Este trecho compila. A referência `line` é usada pela última vez na terceira linha, e na quarta o `buffer` já está livre para ser alterado. Troque a ordem das duas últimas linhas e ele deixa de compilar, porque `line` seria usada depois da mudança."
+msgstr "Cet extrait est compilé. La référence `line` est utilisée pour la dernière fois dans la troisième ligne, et dans la quatrième, le `buffer` est déjà libre d'être modifié. Modifiez l'ordre des deux dernières lignes et la compilation s'arrête, car `line` serait utilisé après le changement."
+
+#: src/ch06-dono-unico.md
+msgid "Cada parte tem nome agora. `best` era uma referência cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada."
+msgstr "Chaque partie a désormais un nom. `best` était une référence dont l'origine était `buffer`. Il allait toujours être utilisé, et donc `buffer` a été gelé. L'appel `io.read_line(&buffer)` demandait un prêt d'écriture sur une origine gelée."
+
+#: src/ch06-dono-unico.md
+msgid "De onde vem a referência que uma função devolve"
+msgstr "D’où vient la référence renvoyée par une fonction ?"
+
+#: src/ch06-dono-unico.md
+msgid "Quando uma função devolve uma referência, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a referência devolvida tem como origem as referências e os empréstimos que a função recebeu como parâmetros."
+msgstr "Lorsqu'une fonction renvoie une référence, le compilateur doit connaître son origine sans regarder à l'intérieur de la fonction. La règle est simple : la référence renvoyée provient des références et emprunts que la fonction a reçus en paramètres."
+
+#: src/ch06-dono-unico.md
+msgid "O resultado de `longest_word(line)` é tratado como uma referência a `line`, que por sua vez é uma referência ao `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada."
+msgstr "Le résultat de `longest_word(line)` est traité comme une référence à `line`, qui à son tour est une référence à `buffer`. C'est ainsi que la source parcourt les appels de fonction sans que vous écriviez quoi que ce soit."
+
+#: src/ch06-dono-unico.md
+msgid "O dado acaba com o dono, e uma referência não vive mais que a origem"
+msgstr "Les données se terminent par le propriétaire et une référence ne dure pas plus longtemps que son origine"
+
+#: src/ch06-dono-unico.md
+msgid "A origem não muda enquanto uma referência a ela está em uso"
+msgstr "L'origine ne change pas tant qu'une référence à celle-ci est utilisée"
+
+#: src/ch06-dono-unico.md
+msgid "Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma referência é deduzida da assinatura da função."
+msgstr "Ceux qui connaissent Rust ont reconnu la plupart de ces idées et ont peut-être oublié une chose : les annotations à vie. Dans Grizzly le cas courant n'en a pas besoin, car l'origine d'une référence se déduit de la signature de la fonction."
+
+#: src/ch06-dono-unico.md
+msgid "Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada."
+msgstr "Une référence pointe vers les données d’un autre propriétaire. Il ne vit pas plus longtemps que l'origine, et l'origine ne change pas de l'extérieur tant que la référence sera toujours utilisée."

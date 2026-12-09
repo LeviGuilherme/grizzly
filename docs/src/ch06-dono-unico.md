@@ -181,7 +181,7 @@ best_len = keep(&best, best[0..best_len]);
 ```
 
 ```console
-error[E0501]: `best` is changed while a view of it is still in use
+error[E0501]: `best` is changed while a reference to it is still in use
 ```
 
 O primeiro argumento empresta `best` para escrita. O segundo empresta um pedaço do mesmo `best` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve.
@@ -236,11 +236,11 @@ Em C, um array passado a uma função vira um ponteiro e perde o tamanho. A fun�
 
 Um slice de Grizzly carrega o tamanho consigo. Não há como os dois se separarem, e toda posição pode ser conferida.
 
-## Views
+## Referências
 
-Até aqui você viu três coisas que dão acesso a um dado sem ser donas dele: um slice, um parâmetro `const ref` e um parâmetro `ref`. Grizzly tem um nome só para as três: **view**. No Capítulo 5 chamamos isso de janela.
+Até aqui você viu três coisas que dão acesso a um dado sem ser donas dele: um slice, um parâmetro `const ref` e um parâmetro `ref`. Grizzly tem um nome só para as três: **referência**. No Capítulo 5 chamamos isso de janela.
 
-Se você conhece outras linguagens, uma view é o que elas chamam de referência: o `ref` do C#, a referência do Rust ou do C++, e o papel que o ponteiro faz em C. Ela não guarda o dado. Guarda o endereço de onde o dado está.
+É a mesma ideia que outras linguagens chamam por esse nome: o `ref` do C#, a referência do Rust ou do C++, e o papel que o ponteiro faz em C. Uma referência não guarda o dado. Guarda o endereço de onde o dado está. Um slice é uma referência a um pedaço de array, e por isso guarda também o tamanho.
 
 Veja o que existe na memória depois destas duas linhas:
 
@@ -250,18 +250,18 @@ str word = buffer[4..7];
 ```
 
 ```text
-buffer   (dono)   [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]
-                                        ^
-word     (view)   começa aqui ----------+    tamanho: 3
+buffer   (dono)         [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]
+                                              ^
+word     (referência)   começa aqui ----------+    tamanho: 3
 ```
 
-As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma view a uma função nunca copia os dados. Depois de `str other = word;` existem duas views para as mesmas três letras.
+As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma referência a uma função nunca copia os dados. Depois de `str other = word;` existem duas referências para as mesmas três letras.
 
 Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador.
 
-Para isso ele acompanha, para cada view, de onde ela veio. Esse lugar é a **origem** da view: a origem de `word` é `buffer`. E ele garante duas coisas.
+Para isso ele acompanha, para cada referência, de onde ela veio. Esse lugar é a **origem** da referência: a origem de `word` é `buffer`. E ele garante duas coisas.
 
-### Uma view não vive mais que a origem
+### Uma referência não vive mais que a origem
 
 **Não compila**
 
@@ -274,7 +274,7 @@ str make_greeting() {
 ```
 
 ```console
-error[E0504]: the returned view points to `local`, which ends with the function
+error[E0504]: the returned reference points to `local`, which ends with the function
  --> exemplo.grz:4:12
 ```
 
@@ -289,13 +289,13 @@ str make_greeting(ref u8[] space) {
 }
 ```
 
-Agora a view devolvida aponta para `space`, que pertence a quem chamou e continua existindo depois que a função termina. Foi exatamente o desenho de `io.read_line(&buffer)`.
+Agora a referência devolvida aponta para `space`, que pertence a quem chamou e continua existindo depois que a função termina. Foi exatamente o desenho de `io.read_line(&buffer)`.
 
-### Enquanto uma view está em uso, a origem não muda por fora
+### Enquanto uma referência está em uso, a origem não muda por fora
 
-Esta é a regra que barrou o `word-count`. Enquanto uma view de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma view de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela.
+Esta é a regra que barrou o `word-count`. Enquanto uma referência de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma referência de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela.
 
-O ponto que torna a regra confortável é o "ainda vai ser usada". O bloqueio não dura até o fim do bloco. Ele termina no último uso da view.
+O ponto que torna a regra confortável é o "ainda vai ser usada". O bloqueio não dura até o fim do bloco. Ele termina no último uso da referência.
 
 ```c
 u8[256] buffer = {};
@@ -304,28 +304,28 @@ io.println("{}", line.len);
 buffer[0] = 'x';
 ```
 
-Este trecho compila. A view `line` é usada pela última vez na terceira linha, e na quarta o `buffer` já está livre para ser alterado. Troque a ordem das duas últimas linhas e ele deixa de compilar, porque `line` seria usada depois da mudança.
+Este trecho compila. A referência `line` é usada pela última vez na terceira linha, e na quarta o `buffer` já está livre para ser alterado. Troque a ordem das duas últimas linhas e ele deixa de compilar, porque `line` seria usada depois da mudança.
 
 Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:
 
 ```console
-error[E0501]: `buffer` is changed while a view of it is still in use
+error[E0501]: `buffer` is changed while a reference to it is still in use
  --> word-count.grz:44:33
-  note: `best` has been a view of `buffer` since line 51
+  note: `best` has been a reference to `buffer` since line 51
   note: `best` is used again on line 50
 ```
 
-Cada parte tem nome agora. `best` era uma view cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada.
+Cada parte tem nome agora. `best` era uma referência cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada.
 
-### De onde vem a view que uma função devolve
+### De onde vem a referência que uma função devolve
 
-Quando uma função devolve uma view, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a view devolvida tem como origem as views e os empréstimos que a função recebeu como parâmetros.
+Quando uma função devolve uma referência, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a referência devolvida tem como origem as referências e os empréstimos que a função recebeu como parâmetros.
 
 ```c
 str longest_word(str text) {
 ```
 
-O resultado de `longest_word(line)` é tratado como uma view de `line`, que por sua vez é uma view do `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada.
+O resultado de `longest_word(line)` é tratado como uma referência a `line`, que por sua vez é uma referência ao `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada.
 
 Quando a função recebe mais de um, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só.
 
@@ -335,16 +335,16 @@ Junte as peças e veja o que deixou de ser possível num programa Grizzly:
 
 | Defeito em C | Por que não acontece |
 | --- | --- |
-| Usar um dado depois de liberado | O dado acaba com o dono, e uma view não vive mais que a origem |
+| Usar um dado depois de liberado | O dado acaba com o dono, e uma referência não vive mais que a origem |
 | Liberar duas vezes | Só existe um dono, e um recurso é movido, nunca copiado |
 | Esquecer de liberar | O dono sempre chega ao fim do seu escopo |
-| Ponteiro para um dado que mudou | A origem não muda enquanto uma view dela está em uso |
+| Ponteiro para um dado que mudou | A origem não muda enquanto uma referência a ela está em uso |
 | Ler ou escrever fora de um array | Arrays e slices carregam o tamanho, e toda posição é conferida |
 | Ler e escrever o mesmo dado ao mesmo tempo | Quem escreve está sempre sozinho |
 
 Nada disso exigiu um coletor de lixo, e nada disso deixou o programa mais lento. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado. As regras existem só na compilação.
 
-Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma view é deduzida da assinatura da função.
+Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma referência é deduzida da assinatura da função.
 
 ## Resumo
 
@@ -353,7 +353,7 @@ Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido fal
 - `ref` empresta para ler e alterar, e a chamada marca isso com `&`. `const ref` empresta só para ler.
 - Vários podem ler ao mesmo tempo, mas quem escreve fica sozinho.
 - Um slice é um pedaço de um array alheio, com o tamanho junto. `str` é um slice de bytes que formam texto.
-- Uma view aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a view ainda vai ser usada.
+- Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada.
 
 As regras parecem muitas na primeira leitura, e ficam naturais com o uso. Quase sempre o compilador só confirma o que você já ia fazer. Quando ele reclama, costuma estar apontando um defeito que em C você levaria uma tarde para achar.
 
