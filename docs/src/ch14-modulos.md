@@ -218,7 +218,9 @@ inventory/
 ├── README.md
 ├── grizzly.toml
 ├── grizzly.lock
-└── main.grz
+├── main.grz
+└── tests/
+    └── example.grz
 ```
 
 | Item | Para que serve |
@@ -226,7 +228,8 @@ inventory/
 | `grizzly.toml` | O arquivo de projeto |
 | `grizzly.lock` | As versões exatas das dependências, explicadas a seguir |
 | `main.grz` | Um primeiro programa, que já roda |
-| `README.md` | A apresentação do projeto, com o nome e os comandos para compilar e rodar |
+| `README.md` | A apresentação do projeto, com o nome e os comandos para compilar, rodar e testar |
+| `tests/` | A pasta dos testes, com um primeiro teste que já passa. Os testes são o assunto dos Capítulos 19 e 20 |
 | `.git/` e `.gitignore` | Um repositório Git novo, que ignora os arquivos gerados pela compilação |
 
 Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `lib.grz` no lugar do `main.grz`.

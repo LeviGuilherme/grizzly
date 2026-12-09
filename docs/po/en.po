@@ -7015,10 +7015,6 @@ msgid "`README.md`"
 msgstr "`README.md`"
 
 #: src/ch14-modulos.md
-msgid "A apresentação do projeto, com o nome e os comandos para compilar e rodar"
-msgstr "The presentation of the project, with the name and commands to compile and run it"
-
-#: src/ch14-modulos.md
 msgid "O `Dockerfile` descreve a imagem, e o `devcontainer.json` diz ao editor como abrir o projeto dentro dela."
 msgstr "The `Dockerfile` describes the image, and the `devcontainer.json` tells the editor how to open the project within it."
 
@@ -9283,10 +9279,6 @@ msgid "Testes de integração"
 msgstr "Integration Tests"
 
 #: src/ch20-testes.md
-msgid "Ficam na pasta `tests`, na raiz do pacote. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:"
-msgstr "They are located in the `tests` folder, in the root of the package. Each file there is a separate module, which imports the package as any user would and only sees what `pub` is:"
-
-#: src/ch20-testes.md
 msgid "Esses testes conferem a interface. Se um deles não compila porque uma função deixou de ser pública, você descobriu, antes dos seus usuários, que quebrou uma promessa."
 msgstr "These tests check the interface. If one of them doesn't compile because a function is no longer public, you've discovered, before your users do, that you've broken a promise."
 
@@ -9469,3 +9461,19 @@ msgstr "`grizzly test` runs the tests isolated and in parallel, and ends with 1 
 #: src/ch20-testes.md
 msgid "Você já conhece os tipos, os erros, os módulos, as coleções, os generics e os testes. O Capítulo 21 traz uma ferramenta clássica, o `hex-dump`, que mostra o conteúdo de um arquivo byte a byte e serve de pretexto para as closures e os iteradores."
 msgstr "You already know the types, errors, modules, collections, generics and tests. Chapter 21 brings a classic tool, `hex-dump`, which shows the contents of a file byte by byte and serves as a pretext for closures and iterators."
+
+#: src/ch14-modulos.md
+msgid "A apresentação do projeto, com o nome e os comandos para compilar, rodar e testar"
+msgstr "The presentation of the project, with the name and commands to compile, run and test"
+
+#: src/ch14-modulos.md
+msgid "`tests/`"
+msgstr "`tests/`"
+
+#: src/ch14-modulos.md
+msgid "A pasta dos testes, com um primeiro teste que já passa. Os testes são o assunto dos Capítulos 19 e 20"
+msgstr "The tests folder, with a first test that has already passed. Tests are the subject of Chapters 19 and 20"
+
+#: src/ch20-testes.md
+msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:"
+msgstr "They are located in the folder `tests`, in the root of the package, which `grizzly new` already creates with a first test. Each file there is a separate module, which imports the package as any user would and only sees what is `pub`:"
