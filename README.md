@@ -19,21 +19,37 @@ The language is being built stage by stage, following the book; today the compil
 
 ## Requirements
 
-- Linux, macOS or Windows.
-- [Rust](https://rustup.rs), to build the compiler.
-- A C compiler: Clang, the reference, or GCC. On Windows, Clang from LLVM (with the Visual Studio Build Tools) or MinGW-w64 GCC, on the `PATH`.
+- Linux (x86_64), macOS (Apple silicon) or Windows (x64).
+- A C compiler: Clang, the reference, or GCC. On Windows, Clang from LLVM (with the Visual Studio Build Tools), LLVM-MinGW or MinGW-w64 GCC, on the `PATH`.
+- [Rust](https://rustup.rs), only to build the compiler from source.
 
 ## Installation
 
-Download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`. You still need a C compiler (see Requirements).
+**Windows**: download `grizzly-<version>-x86_64-windows-setup.exe` from the [releases page](https://github.com/LeviGuilherme/grizzly/releases/latest) and run it. It installs for your user without administrator rights (or for every user, if you choose), and adds Grizzly to the `PATH`. The installer is not signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. If it reports that no C compiler was found, install one, for example:
 
-Or build it from a clone of this repository:
+```
+winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
+```
+
+For scripts: `setup.exe /VERYSILENT /CURRENTUSER`. Uninstall from Settings > Apps > Installed apps.
+
+**Linux and macOS**:
+
+```
+curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
+```
+
+The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it. Run `sh install.sh --help` for the full list.
+
+**By hand**: download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`.
+
+**From source**, on any system with Rust and a C compiler, in a clone of this repository:
 
 ```
 cargo install --path .
 ```
 
-Check the install:
+Open a new terminal and check the install:
 
 ```
 grizzly --version
@@ -80,6 +96,8 @@ grizzly --version
 ## Troubleshooting
 
 - **`no C compiler found`**: install Clang or GCC, or set `CC` to the compiler's path.
+- **`grizzly` is not found after installing**: open a new terminal, so it reads the new `PATH`. On Linux and macOS you can also run `. ~/.grizzly/env` in the current one.
+- **`install.sh` says there is no build for your system**: build from source with `cargo install --path .`.
 - **`the C compiler failed; this is a defect of the Grizzly compiler`**: the program is valid Grizzly and the generated C should always compile. Please open an issue with the program.
 
 ## Documentation
