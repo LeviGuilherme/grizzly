@@ -33,17 +33,22 @@ fn breakpoint_on_a_grizzly_line() {
         "build failed: {}",
         String::from_utf8_lossy(&out.stderr)
     );
+    // The commands go in a file: some Windows builds of gdb split a quoted
+    // `-ex` argument at its spaces.
+    let script = exe.with_extension("gdb");
+    std::fs::write(
+        &script,
+        "break stop_in_function.grz:5\nrun\ninfo args\nprint c\nbt\n",
+    )
+    .unwrap();
     let gdb = Command::new("gdb")
-        .args(["-q", "-batch", "-nx"])
-        .args(["-ex", "break stop_in_function.grz:5"])
-        .args(["-ex", "run"])
-        .args(["-ex", "info args"])
-        .args(["-ex", "print c"])
-        .args(["-ex", "bt"])
+        .args(["-q", "-batch", "-nx", "-x"])
+        .arg(&script)
         .arg(&exe)
         .output()
         .unwrap();
     let _ = std::fs::remove_file(&exe);
+    let _ = std::fs::remove_file(&script);
     let text =
         String::from_utf8_lossy(&gdb.stdout).to_string() + &String::from_utf8_lossy(&gdb.stderr);
     if text.contains("ptrace") && text.contains("not permitted") {
