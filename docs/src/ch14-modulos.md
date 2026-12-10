@@ -13,15 +13,16 @@ São três níveis de organização, do menor para o maior:
 Cada arquivo é um módulo, e o nome do módulo é o nome do arquivo, com sublinhado no lugar do hífen. Uma pasta dentro do pacote não é um módulo: ela só agrupa módulos, e o nome dela entra no caminho.
 
 ```text
-command-parser/
+probe/
 ├── main.grz
 ├── command.grz
+├── ring.grz
 ├── wave.grz
 └── util/
     └── text.grz
 ```
 
-Aqui há quatro módulos: `main`, `command`, `wave` e `util.text`.
+Aqui há cinco módulos: `main`, `command`, `ring`, `wave` e `util.text`.
 
 Dentro de um módulo, a ordem das declarações é livre, como você sabe desde o Capítulo 2. Entre módulos também: não existe ordem em que os arquivos precisem ser compilados, nem lista de arquivos para manter.
 
@@ -230,7 +231,7 @@ Um **pacote** é uma pasta de módulos que forma uma unidade. Há dois tipos:
 - um **programa** tem um `main.grz`, com a função `main`, e gera um executável;
 - uma **biblioteca** tem um `lib.grz` e existe para ser usada por outros pacotes.
 
-A pasta `command-parser` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam.
+A pasta `probe` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam.
 
 ### O arquivo de projeto
 
@@ -238,7 +239,7 @@ Um pacote que tem dependências, ou que será usado por outros, precisa de um ar
 
 ```toml
 [package]
-name = "command-parser"
+name = "probe"
 version = "0.1.0"
 
 [dependencies]

@@ -2,7 +2,9 @@
 
 No fim do Capítulo 10 ficou uma pergunta. Um opcional diz que um valor pode faltar, mas não diz por quê. Para um interpretador de comandos, "não entendi" bastava. Para um programa que lê um arquivo de configuração, não basta: quem errou a linha 14 quer saber o que há de errado nela.
 
-Nesta prática você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração de uma porta serial. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:
+Até aqui você trabalhou no instrumento. Esta prática começa a outra ponta do sistema, o condutor, que mais adiante se chama `ranger`. Antes de mandar o primeiro comando, ele precisa saber como falar com o instrumento: a que velocidade, com quantos bits por byte, com eco ou sem. Essas escolhas ficam num arquivo de configuração, escrito por uma pessoa.
+
+Você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração da porta serial que liga o condutor ao instrumento. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:
 
 - a falha **esperada**, como um número digitado errado, que o programa precisa tratar e explicar;
 - a falha que é **defeito do próprio programa**, que não deveria acontecer nunca.
@@ -322,6 +324,7 @@ Um `u32!ConfigError` não é um `u32`, e não pode ser guardado num campo `u32`.
 
 Neste capítulo você:
 
+- leu a configuração da porta serial que liga o condutor ao instrumento;
 - declarou os erros do programa como um `enum`, um deles com dados;
 - escreveu funções que devolvem um valor ou um erro, com `T!E`;
 - passou erros adiante com `try` e os tratou num lugar só, com `is err`;

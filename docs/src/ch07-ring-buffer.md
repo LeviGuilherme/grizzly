@@ -8,7 +8,7 @@ Uma fila circular guarda um número fixo de valores e os devolve na ordem em que
 
 Para construí-la você vai precisar de uma coisa que ainda não tem: um jeito de juntar, num tipo só, os dados que andam juntos. O Capítulo 8 explica esse assunto em detalhe.
 
-Crie o arquivo `ring-buffer.grz` na sua pasta de práticas, ao lado do `probe.grz`. Por enquanto os dois são programas separados. No Capítulo 13 eles se juntam.
+Crie o arquivo `ring-buffer.grz` na sua pasta de práticas, ao lado do `probe.grz`. Por enquanto os dois são programas separados. No Capítulo 13 eles se juntam numa pasta só.
 
 ## Dados que andam juntos
 

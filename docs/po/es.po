@@ -325,16 +325,8 @@ msgid "Memória e tipos"
 msgstr "Memoria y tipos"
 
 #: src/introducao.md
-msgid "No **Capítulo 11** você escreve um leitor de configuração, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`."
-msgstr "En el **Capítulo 11** escribes un lector de configuración, `config-reader`, que necesita lidiar con archivos con formato incorrecto. **El Capítulo 12** explora el manejo de errores: fallas irrecuperables, que detienen el programa con un trap, y fallas recuperables, que aparecen en el tipo `T!E`."
-
-#: src/introducao.md
 msgid "Programas maiores"
 msgstr "Programas más grandes"
-
-#: src/introducao.md
-msgid "No **Capítulo 13** você volta ao `command-parser` e o divide em vários arquivos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública."
-msgstr "En el **Capítulo 13** vuelves a `command-parser` y lo divides en varios archivos. **El Capítulo 14** presenta paquetes y módulos, y las reglas de visibilidad que organizan el código y su interfaz pública."
 
 #: src/introducao.md
 msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa."
@@ -3625,10 +3617,6 @@ msgid "No fim do Capítulo 10 ficou uma pergunta. Um opcional diz que um valor p
 msgstr "Al final del Capítulo 10 había una pregunta. Un opcional dice que puede faltar un valor, pero no dice por qué. Para un intérprete de órdenes, \"no entiendo\" era suficiente. Para un programa que lee un archivo de configuración, esto no es suficiente: quien cometió el error en la línea 14 quiere saber qué tiene de malo."
 
 #: src/ch11-config-reader.md
-msgid "Nesta prática você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração de uma porta serial. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:"
-msgstr "En esta práctica escribirás `config-reader`, que lee líneas en el formato `chave=valor` y las usa para crear una configuración de puerto serie. El programa encontrará dos tipos de fallos muy diferentes y parte del trabajo es aprender a separarlos:"
-
-#: src/ch11-config-reader.md
 msgid "a falha **esperada**, como um número digitado errado, que o programa precisa tratar e explicar;"
 msgstr "el error **esperado**, como un número ingresado incorrectamente, que el programa necesita manejar y explicar;"
 
@@ -4341,10 +4329,6 @@ msgid "Até aqui cada programa era um arquivo. Um programa com vários módulos 
 msgstr "Hasta ahora, cada programa era un archivo. Un programa con varios módulos es una carpeta, y el archivo donde comienza se llama `main.grz`."
 
 #: src/ch13-modulos-pratica.md
-msgid "Crie a pasta `command-parser` na sua pasta de práticas e mova para dentro dela o arquivo do Capítulo 9, com o nome novo:"
-msgstr "Crea la carpeta `command-parser` en tu carpeta de prácticas y mueve allí el archivo del Capítulo 9, con el nuevo nombre:"
-
-#: src/ch13-modulos-pratica.md
 msgid "Para rodar, você passa a pasta no lugar do arquivo:"
 msgstr "Para ejecutar, pasa la carpeta en lugar del archivo:"
 
@@ -4425,16 +4409,8 @@ msgid "Erre o nome de um módulo, como em `import comand;`, e leia o que o compi
 msgstr "Obtenga un nombre de módulo incorrecto, como en `import comand;`, y lea lo que dice el compilador."
 
 #: src/ch13-modulos-pratica.md
-msgid "Peça o C gerado com `grizzly emit-c command-parser`. Como ficaram os nomes das funções de cada módulo?"
-msgstr "Pregunta por el C generado con `grizzly emit-c command-parser`. ¿Cuáles son los nombres de las funciones de cada módulo?"
-
-#: src/ch13-modulos-pratica.md
 msgid "Crie o módulo `util/number.grz` e mova `parse_percent` para lá. Quantos arquivos você precisou alterar?"
 msgstr "Cree el módulo `util/number.grz` y mueva `parse_percent` allí. ¿Cuántos archivos necesitabas cambiar?"
-
-#: src/ch13-modulos-pratica.md
-msgid "transformou um programa de um arquivo numa pasta com um `main.grz`;"
-msgstr "convirtió un programa de un archivo a una carpeta con un `main.grz`;"
 
 #: src/ch13-modulos-pratica.md
 msgid "criou módulos, um por arquivo, e um deles dentro de uma subpasta;"
@@ -4644,10 +4620,6 @@ msgstr "un **programa** tiene un `main.grz`, con función `main`, y genera un ej
 msgid "uma **biblioteca** tem um `lib.grz` e existe para ser usada por outros pacotes."
 msgstr "una **biblioteca** tiene un `lib.grz` y existe para que la utilicen otros paquetes."
 
-#: src/ch14-modulos.md
-msgid "A pasta `command-parser` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam."
-msgstr "La carpeta `command-parser` del Capítulo 13 ya era un paquete. Siempre que un paquete no utilice nada más que la biblioteca estándar, la carpeta y `main.grz` servirán."
-
 #: src/ch14-modulos.md src/ch34-comando.md
 msgid "O arquivo de projeto"
 msgstr "El archivo del proyecto"
@@ -4655,26 +4627,6 @@ msgstr "El archivo del proyecto"
 #: src/ch14-modulos.md
 msgid "Um pacote que tem dependências, ou que será usado por outros, precisa de um arquivo de projeto, o `grizzly.toml`, na raiz da pasta:"
 msgstr "Un paquete que tiene dependencias, o que será utilizado por otros, necesita un archivo de proyecto, `grizzly.toml`, en la raíz de la carpeta:"
-
-#: src/ch14-modulos.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"command-parser\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"command-parser\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"```"
 
 #: src/ch14-modulos.md
 msgid "Dependências"
@@ -19499,10 +19451,6 @@ msgid "Esse lugar é uma **fila circular**, conhecida em inglês como _ring buff
 msgstr "Este lugar es una **cola circular**, conocida en inglés como _ring buffer_, y en esta práctica construirás el instrumento. Es una de las estructuras más utilizadas en programas que se comunican con el mundo exterior: los bytes de un puerto serie, las pulsaciones de teclas y las lecturas de sensores suelen esperar en dicha cola."
 
 #: src/ch07-ring-buffer.md
-msgid "Crie o arquivo `ring-buffer.grz` na sua pasta de práticas, ao lado do `probe.grz`. Por enquanto os dois são programas separados. No Capítulo 13 eles se juntam."
-msgstr "Crea el archivo `ring-buffer.grz` en tu carpeta de prácticas, al lado de `probe.grz`. Por ahora, los dos son programas separados. En el Capítulo 13 se unen."
-
-#: src/ch07-ring-buffer.md
 msgid "Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o instrumento só consegue tratar dois. A fila absorve a diferença enquanto pode."
 msgstr "Finalmente, una simulación de lo que sucederá en el tablero. El puerto serie entrega tres bytes por ronda y el instrumento sólo puede manejar dos. La cola absorbe la diferencia mientras puede."
 
@@ -19567,10 +19515,6 @@ msgid "A saída é marcada como ocupada no começo. A linha do `defer` garante q
 msgstr "La salida está marcada al principio como ocupada. La línea `defer` garantiza que la marca se eliminará, ya sea que la función llegue al final o una de las dos `try` salga antes. Sin `defer`, cada salida necesitaría repetir la limpieza, y la que se olvidara dejaría la lámpara ocupada para siempre."
 
 #: src/ch13-modulos-pratica.md
-msgid "O `command-parser` do Capítulo 9 cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
-msgstr "El `command-parser` del Capítulo 9 cabe en un archivo, pero ya mezcla tres temas: salida de señal, comandos y lectura de texto. En un programa real, cada uno de ellos crece, y un archivo simplemente se convierte en un lugar donde todo ve todo y cualquier cambio puede romper cualquier cosa."
-
-#: src/ch13-modulos-pratica.md
 msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela saída: crie `wave.grz` ao lado de `main.grz` e mova para lá a struct `Wave`, com os métodos `show` e `apply`."
 msgstr "Sabes por el Capítulo 2 que cada archivo `.grz` es un módulo. Crear un módulo es crear un archivo. Comience con la salida: cree `wave.grz` junto a `main.grz` y mueva la estructura `Wave` allí, con los métodos `show` y `apply`."
 
@@ -19597,10 +19541,6 @@ msgstr "El comportamiento es idéntico al del Capítulo 9. Lo que ha cambiado es
 #: src/ch13-modulos-pratica.md
 msgid "Na `main`, troque `import wave: Wave;` por `import wave;`. O que mais precisa mudar no arquivo?"
 msgstr "En `main`, reemplace `import wave: Wave;` con `import wave;`. ¿Qué más hay que cambiar en el archivo?"
-
-#: src/ch14-modulos.md
-msgid "Aqui há quatro módulos: `main`, `command`, `wave` e `util.text`."
-msgstr "Aquí hay cuatro módulos: `main`, `command`, `wave` y `util.text`."
 
 #: src/ch14-modulos.md
 msgid "`import wave: Wave;`"
@@ -19637,3 +19577,91 @@ msgstr "`void fn(ref Wave)`"
 #: src/ch22-closures-iteradores.md
 msgid "Recebe uma `Wave` para alterar e não devolve nada"
 msgstr "Recibe un `Wave` para cambiar y no devuelve nada"
+
+#: src/introducao.md
+msgid "No **Capítulo 11** você escreve o leitor de configuração do condutor, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`."
+msgstr "En el **Capítulo 11** escribes el lector de configuración del controlador, `config-reader`, que necesita lidiar con archivos con formato incorrecto. **El Capítulo 12** explora el manejo de errores: fallas irrecuperables, que detienen el programa con un trap, y fallas recuperables, que aparecen en el tipo `T!E`."
+
+#: src/introducao.md
+msgid "No **Capítulo 13** você junta os arquivos do instrumento numa pasta, a `probe`, e a divide em módulos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública."
+msgstr "En el **Capítulo 13** combinas los archivos de instrumentos en una carpeta, `probe`, y la divides en módulos. **El Capítulo 14** presenta paquetes y módulos, y las reglas de visibilidad que organizan el código y su interfaz pública."
+
+#: src/ch07-ring-buffer.md
+msgid "Crie o arquivo `ring-buffer.grz` na sua pasta de práticas, ao lado do `probe.grz`. Por enquanto os dois são programas separados. No Capítulo 13 eles se juntam numa pasta só."
+msgstr "Crea el archivo `ring-buffer.grz` en tu carpeta de prácticas, al lado de `probe.grz`. Por ahora, los dos son programas separados. En el Capítulo 13 se reúnen en una sola carpeta."
+
+#: src/ch11-config-reader.md
+msgid "Até aqui você trabalhou no instrumento. Esta prática começa a outra ponta do sistema, o condutor, que mais adiante se chama `ranger`. Antes de mandar o primeiro comando, ele precisa saber como falar com o instrumento: a que velocidade, com quantos bits por byte, com eco ou sem. Essas escolhas ficam num arquivo de configuração, escrito por uma pessoa."
+msgstr "Hasta ahora has trabajado en el instrumento. Esta práctica comienza en el otro extremo del sistema, el conductor, que luego se denomina `ranger`. Antes de enviar el primer comando, necesita saber cómo hablar con el instrumento: a qué velocidad, con cuántos bits por byte, con o sin eco. Estas opciones están en un archivo de configuración, escrito por una persona."
+
+#: src/ch11-config-reader.md
+msgid "Você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração da porta serial que liga o condutor ao instrumento. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:"
+msgstr "Escribirás `config-reader`, que lee líneas en el formato `chave=valor` y las utiliza para crear la configuración del puerto serie que conecta el conductor al instrumento. El programa encontrará dos tipos de fallos muy diferentes y parte del trabajo es aprender a separarlos:"
+
+#: src/ch11-config-reader.md
+msgid "leu a configuração da porta serial que liga o condutor ao instrumento;"
+msgstr "leer la configuración del puerto serial que conecta el driver al instrumento;"
+
+#: src/ch13-modulos-pratica.md
+msgid "O instrumento está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
+msgstr "El instrumento está esparcido entre carpetas sueltas. El mayor de ellos, `command-parser` del Capítulo 9, cabe en un archivo, pero ya mezcla tres temas: salida de señal, comandos y lectura de texto. En un programa real, cada uno de ellos crece, y un archivo simplemente se convierte en un lugar donde todo ve todo y cualquier cambio puede romper cualquier cosa."
+
+#: src/ch13-modulos-pratica.md
+msgid "Crie a pasta `probe` na sua pasta de práticas, com o nome do instrumento, e mova para dentro dela o arquivo `command-parser.grz` do Capítulo 9, com o nome novo:"
+msgstr "Crea la carpeta `probe` en tu carpeta de práctica, con el nombre del instrumento, y mueve el archivo `command-parser.grz` del Capítulo 9 a ella, con el nuevo nombre:"
+
+#: src/ch13-modulos-pratica.md
+msgid "O `probe.grz` do Capítulo 5 pode ficar onde está. O que ele ensinou, separar as palavras de um comando, já vive na função `word_end`."
+msgstr "El `probe.grz` del Capítulo 5 puede quedarse donde está. Lo que enseñó, separando las palabras de una orden, ya vive en la función `word_end`."
+
+#: src/ch13-modulos-pratica.md
+msgid "A fila entra na pasta"
+msgstr "La cola ingresa a la carpeta."
+
+#: src/ch13-modulos-pratica.md
+msgid "Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o instrumento for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:"
+msgstr "Queda por traer la cola del Capítulo 7, que almacenará los bytes de comando cuando el instrumento entre a la placa. Copie `ring-buffer.grz` en la carpeta llamada `ring.grz`, elimine `main` de ella y marque lo que es público:"
+
+#: src/ch13-modulos-pratica.md
+msgid "Desta vez os campos ficaram sem `pub`, de propósito. A fila só funciona se `head` e `count` forem alterados pelos métodos, e nenhum outro módulo tem motivo para tocar neles. O Capítulo 14 volta a essa escolha."
+msgstr "Esta vez los campos se dejaron sin `pub`, a propósito. La cola solo funciona si `head` y `count` se cambian por métodos y ningún otro módulo tiene motivos para tocarlos. El capítulo 14 vuelve a esta elección."
+
+#: src/ch13-modulos-pratica.md
+msgid "Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do instrumento. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o instrumento e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam."
+msgstr "Mira la carpeta con los ojos de todo el sistema. La salida de señal y la cola provienen del instrumento. La forma de los comandos, en `command.grz` y `util/text.grz`, es lo que el instrumento y el conductor deben tener en común. Es el comienzo del protocolo, `wire`, y luego pasa de aquí a su propio paquete, que utilizan ambas partes."
+
+#: src/ch13-modulos-pratica.md
+msgid "Peça o C gerado com `grizzly emit-c probe`. Como ficaram os nomes das funções de cada módulo?"
+msgstr "Pregunta por el C generado con `grizzly emit-c probe`. ¿Cuáles son los nombres de las funciones de cada módulo?"
+
+#: src/ch13-modulos-pratica.md
+msgid "transformou o instrumento, de arquivos soltos, numa pasta com um `main.grz`;"
+msgstr "transformó el instrumento, de archivos sueltos, a una carpeta con un `main.grz`;"
+
+#: src/ch14-modulos.md
+msgid "Aqui há cinco módulos: `main`, `command`, `ring`, `wave` e `util.text`."
+msgstr "Aquí hay cinco módulos: `main`, `command`, `ring`, `wave` y `util.text`."
+
+#: src/ch14-modulos.md
+msgid "A pasta `probe` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam."
+msgstr "La carpeta `probe` del Capítulo 13 ya era un paquete. Siempre que un paquete no utilice nada más que la biblioteca estándar, la carpeta y `main.grz` servirán."
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1.0\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
