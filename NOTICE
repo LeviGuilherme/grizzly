@@ -1,0 +1,21 @@
+Grizzly
+Copyright 2026 Levi Silveira
+
+Grizzly was created by Levi Silveira (https://github.com/LeviGuilherme).
+
+Every copy, modification or derivative of this software must keep this
+NOTICE file and the copyright notices in the source files.
+
+Licensing:
+- The compiler, tools, documentation and tests are licensed under the
+  Functional Source License, Version 1.1, ALv2 Future License (FSL-1.1-ALv2).
+  See LICENSE. Each version becomes available under the Apache License,
+  Version 2.0, on the second anniversary of its release.
+- The runtime (src/rt/) is licensed under the MIT No Attribution license
+  (MIT-0). See LICENSE-RUNTIME.
+- Programs compiled with Grizzly, including the C code the compiler
+  generates from them, belong to their authors and carry no obligation
+  toward this project.
+
+"Grizzly" and the Grizzly logo are trademarks of Levi Silveira.
+See TRADEMARKS.md.
