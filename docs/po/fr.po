@@ -1809,10 +1809,6 @@ msgid "São as mesmas três escolhas das contas, com as mesmas palavras. `u8(wid
 msgstr "Il y a les trois mêmes choix que les perles, avec les mêmes mots. `u8(wide)` convertit en vérifiant : si la valeur ne rentre pas, c'est un trap. `u8.wrap(wide)` convertit en faisant le tour : il conserve les 8 bits du bas, et 300 devient 44. `u8.sat(wide)` convertit en s'arrêtant à la limite, et 300 devient 255. La première méthode est celle que vous souhaitez presque toujours."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`."
-msgstr "Un compte qui ne correspond pas au type est un trap, sauf si vous demandez un autre comportement avec `wrap` ou `sat`."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Você escolhe o que fazer, e há três respostas possíveis:"
 msgstr "Vous choisissez quoi faire, et il y a trois réponses possibles :"
 
@@ -20335,3 +20331,23 @@ msgstr "a vu un changement radical rejeté et l'a remplacé par une fonction mar
 #: src/ch33-biblioteca.md
 msgid "pôs as três peças para funcionar juntas: o instrumento na placa, o condutor no computador e um modelo decidindo o que medir."
 msgstr "faites fonctionner les trois pièces ensemble : l'instrument sur le tableau, le pilote sur l'ordinateur et un modèle qui décide ce qu'il faut mesurer."
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"Nível: \""
+msgstr "\"Nível: \""
+
+#: src/ch04-conceitos-comuns.md
+msgid "// a pessoa digita 250\n"
+msgstr "// la personne tape 250\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O trap é para a conta cujo resultado só se conhece com o programa rodando. Quando a conta é feita só de números escritos no programa e de constantes, o compilador já sabe o resultado, e não espera o programa rodar para avisar:"
+msgstr "Le trap correspond au compte dont le résultat n'est connu que lorsque le programme est en cours d'exécution. Lorsque le calcul est constitué uniquement de nombres écrits dans le programme et de constantes, le compilateur connaît déjà le résultat, et n'attend pas l'exécution du programme pour notifier :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "É o mesmo erro do literal que não cabe, como `u8 n = 300;`. Dentro de `wrap(...)` ou de `sat(...)` a conta continua valendo, e o resultado é calculado na compilação."
+msgstr "C'est la même erreur que le littéral qui ne rentre pas, comme `u8 n = 300;`. Entre `wrap(...)` ou `sat(...)`, le compte continue d'être valide et le résultat est calculé dans la compilation."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`. Se o compilador já conhece o resultado, é um erro de compilação."
+msgstr "Un compte qui ne correspond pas au type est un trap, sauf si vous demandez un autre comportement avec `wrap` ou `sat`. Si le compilateur connaît déjà le résultat, il s'agit d'une erreur de compilation."

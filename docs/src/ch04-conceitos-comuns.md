@@ -285,9 +285,10 @@ stock -= 5;
 Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Em outras, o certo é parar no limite do tipo, como no volume de um som, que não deve passar do máximo. Para as duas existe uma palavra, que envolve a conta:
 
 ```c
-u8 a = 250 + 10;          // trap
-u8 b = wrap(250 + 10);    // dá a volta: 4
-u8 c = sat(250 + 10);     // para no limite: 255
+u8 level = io.ask_u8("Nível: ");    // a pessoa digita 250
+u8 a = level + 10;          // trap
+u8 b = wrap(level + 10);    // dá a volta: 4
+u8 c = sat(level + 10);     // para no limite: 255
 ```
 
 `wrap` faz o resultado dar a volta, como o hodômetro de um carro que passa de 999999 para 000000. `sat`, de _saturar_, prende o resultado no maior ou no menor valor do tipo.
@@ -299,6 +300,25 @@ hash = wrap(hash * 31 + byte);
 ```
 
 O efeito alcança só os operadores escritos entre os parênteses. Uma função chamada ali dentro continua com as regras normais.
+
+O trap é para a conta cujo resultado só se conhece com o programa rodando. Quando a conta é feita só de números escritos no programa e de constantes, o compilador já sabe o resultado, e não espera o programa rodar para avisar:
+
+**Não compila**
+
+```c
+u8 a = 250 + 10;
+```
+
+```console
+error[E0214]: 260 is outside `u8`, which holds 0 to 255
+ --> exemplo.grz:1:8
+  |
+1 | u8 a = 250 + 10;
+  |        ^^^^^^^^ this is 260
+  help: write `wrap(250 + 10)` or `sat(250 + 10)` if that is what you mean
+```
+
+É o mesmo erro do literal que não cabe, como `u8 n = 300;`. Dentro de `wrap(...)` ou de `sat(...)` a conta continua valendo, e o resultado é calculado na compilação.
 
 A diferença para o C é de intenção. Lá, dar a volta é o que acontece quando ninguém pensou no assunto. Aqui, é algo que você pede por escrito, e quem lê o programa vê que foi de propósito.
 
@@ -651,7 +671,7 @@ Você agora conhece a base sobre a qual o resto da linguagem se apoia:
 
 - Toda variável tem um tipo e nasce com um valor. O que não muda é `const`.
 - Os inteiros têm tamanho fixo e declarado. Um literal assume o tipo que o lugar pede.
-- Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`.
+- Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`. Se o compilador já conhece o resultado, é um erro de compilação.
 - Conversões que podem perder informação são sempre escritas por você.
 - Bits são lidos e alterados pelo nome, com `bit`, `field`, `with_bit` e `with_field`, e a posição é conferida.
 - Um array conhece o próprio tamanho, e uma posição inválida nunca é lida.

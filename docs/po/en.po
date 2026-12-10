@@ -1809,10 +1809,6 @@ msgid "São as mesmas três escolhas das contas, com as mesmas palavras. `u8(wid
 msgstr "There are the same three choices as the beads, with the same words. `u8(wide)` converts by checking: if the value doesn't fit, it's a trap. `u8.wrap(wide)` converts by going around: it keeps the bottom 8 bits, and 300 becomes 44. `u8.sat(wide)` converts by stopping at the limit, and 300 becomes 255. The first way is the one you almost always want."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`."
-msgstr "An account that doesn't fit the type is a trap, unless you request other behavior with `wrap` or `sat`."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Você escolhe o que fazer, e há três respostas possíveis:"
 msgstr "You choose what to do, and there are three possible answers:"
 
@@ -20335,3 +20331,23 @@ msgstr "saw a breaking change rejected, and replaced it with a function marked `
 #: src/ch33-biblioteca.md
 msgid "pôs as três peças para funcionar juntas: o instrumento na placa, o condutor no computador e um modelo decidindo o que medir."
 msgstr "put the three pieces to work together: the instrument on the board, the driver on the computer, and a model deciding what to measure."
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"Nível: \""
+msgstr "\"Nível: \""
+
+#: src/ch04-conceitos-comuns.md
+msgid "// a pessoa digita 250\n"
+msgstr "// the person types 250\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O trap é para a conta cujo resultado só se conhece com o programa rodando. Quando a conta é feita só de números escritos no programa e de constantes, o compilador já sabe o resultado, e não espera o programa rodar para avisar:"
+msgstr "The trap is for the account whose result is only known when the program is running. When the calculation is made up only of numbers written in the program and constants, the compiler already knows the result, and does not wait for the program to run to notify:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "É o mesmo erro do literal que não cabe, como `u8 n = 300;`. Dentro de `wrap(...)` ou de `sat(...)` a conta continua valendo, e o resultado é calculado na compilação."
+msgstr "It's the same error as the literal that doesn't fit, like `u8 n = 300;`. Within `wrap(...)` or `sat(...)` the account continues to be valid, and the result is calculated in the compilation."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`. Se o compilador já conhece o resultado, é um erro de compilação."
+msgstr "An account that doesn't fit the type is a trap, unless you request other behavior with `wrap` or `sat`. If the compiler already knows the result, it is a compilation error."

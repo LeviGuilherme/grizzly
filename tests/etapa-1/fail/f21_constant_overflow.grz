@@ -1,0 +1,7 @@
+// expect-error: E0214 @ 6
+
+// Uma conta só com literais e constantes que não cabe no tipo.
+void main() {
+    u8 fits = wrap(250 + 10);
+    u8 a = 250 + 10;
+}

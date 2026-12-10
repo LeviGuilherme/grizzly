@@ -145,11 +145,11 @@ O autor decidiu o que estava pendente, e a revisão geral do livro trouxe regras
 - D23. Uma pasta sem `grizzly.toml` é um programa simples, com `main.grz` e os módulos direto nela (Capítulo 14). A pasta `src` pertence aos pacotes, que chegam com o `grizzly.toml`.
 - D24. `checked(conta)` fica para a etapa 3, porque devolve um opcional. As rotações `rotl` e `rotr` ficam para a etapa 2.
 - D25. O roteiro foi refeito na ordem do livro, em `specs/roteiro.md`. Os números de etapa deste documento seguem o roteiro novo.
+- D26. Um literal que não cabe no tipo pedido, como `u8 n = 300;`, e uma conta só com literais e constantes cujo resultado não cabe, como `u8 a = 250 + 10;`, são o erro de compilação `E0214` (Capítulo 4). O trap `overflow` fica para as contas cujo resultado só se conhece ao rodar. Dentro de `wrap(...)` e de `sat(...)` a conta constante é aceita e calculada na compilação. O autor confirmou esta escolha, e também as duas que seguem abaixo.
 
 Pontos que o livro não fixa, e que esta feature decide do modo mais conservador:
 
 - O menor valor de um inteiro com sinal dividido por -1 é trap `div` também dentro de `wrap` e de `sat`, como a divisão por zero.
-- Uma conta só com literais que não cabe no tipo, como `u8 a = 250 + 10;`, é trap `overflow` ao rodar, como o livro mostra. O compilador pode avisar, mas os testes não exigem.
 - O trap `overflow` vale para os tipos inteiros. Em `f32` e `f64` as contas seguem a norma de ponto flutuante.
 
 ## Requirements *(mandatory)*
@@ -206,6 +206,7 @@ Pontos que o livro não fixa, e que esta feature decide do modo mais conservador
 - **FR-029**: Divisão inteira por zero MUST gerar trap `div`, também dentro de `wrap` e de `sat`.
 - **FR-067**: Uma soma, subtração, multiplicação ou negação de inteiros cujo resultado não cabe no tipo MUST gerar trap `overflow`. Vale para as atribuições compostas e para tipos com e sem sinal.
 - **FR-068**: `wrap(expr)` MUST fazer os operadores aritméticos escritos entre os parênteses darem a volta. `sat(expr)` MUST prendê-los em `T.min` e `T.max`. O efeito não alcança o corpo das funções chamadas ali dentro. O tipo da expressão segue as regras normais.
+- **FR-070**: Um literal inteiro que não cabe no tipo pedido, e uma expressão inteira formada só por literais e constantes cujo resultado não cabe no tipo, MUST gerar `E0214` na compilação, a não ser dentro de `wrap(...)` ou de `sat(...)`.
 - **FR-069**: Dentro de `wrap(...)`, um deslocamento com contagem maior ou igual à largura do tipo MUST valer zero. Fora dele, é trap `shift`.
 
 **Controle de fluxo**
@@ -291,6 +292,7 @@ Pontos que o livro não fixa, e que esta feature decide do modo mais conservador
 | E0207 | Campo inexistente |
 | E0208 | Atribuição a constante |
 | E0209 | Variável sem inicializador |
+| E0214 | Valor constante fora da faixa do tipo |
 | E0301 | Módulo não encontrado |
 | E0302 | Símbolo privado |
 | E0303 | Campo privado |
