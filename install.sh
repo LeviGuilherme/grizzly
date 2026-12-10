@@ -1,0 +1,383 @@
+#!/bin/sh
+# Grizzly installer for Linux and macOS.
+#
+#   curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
+#   curl -fsSL .../install.sh | sh -s -- --version v0.1.0
+#
+# Downloads the release archive for this system, checks it against the
+# release's SHA256SUMS, installs grizzly and grz in ~/.grizzly/bin and puts
+# that folder on the PATH. Run with --help for the options.
+#
+# Windows uses the graphical installer (grizzly-<tag>-x86_64-windows-setup.exe).
+
+set -eu
+
+REPO_URL="https://github.com/LeviGuilherme/grizzly"
+MARK="# added by the grizzly installer"
+
+say() { printf 'grizzly: %s\n' "$*"; }
+warn() { printf 'grizzly: warning: %s\n' "$*" >&2; }
+die() {
+    printf 'grizzly: error: %s\n' "$*" >&2
+    exit 1
+}
+
+usage() {
+    cat <<'USAGE'
+Grizzly installer for Linux and macOS
+
+Usage: install.sh [options]
+
+Options:
+  --version <tag>     Release to install, such as v0.1.0 (default: the latest)
+  --prefix <dir>      Install folder (default: ~/.grizzly)
+  --no-modify-path    Do not change shell profiles; print the line to add
+  --uninstall         Remove Grizzly and the PATH lines this installer added
+  -h, --help          Show this help
+
+Environment:
+  GRIZZLY_VERSION, GRIZZLY_HOME, GRIZZLY_NO_MODIFY_PATH=1
+                      The same as --version, --prefix and --no-modify-path
+  GRIZZLY_DOWNLOAD_URL
+                      Where the releases are, instead of GitHub: a URL or a
+                      local folder holding <tag>/<archive> and <tag>/SHA256SUMS
+USAGE
+}
+
+# ---------------------------------------------------------------- arguments
+
+VERSION="${GRIZZLY_VERSION:-}"
+PREFIX="${GRIZZLY_HOME:-}"
+MODIFY_PATH=1
+if [ "${GRIZZLY_NO_MODIFY_PATH:-}" = 1 ]; then MODIFY_PATH=0; fi
+UNINSTALL=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --version)
+            [ $# -ge 2 ] || die "--version needs a tag, such as v0.1.0"
+            VERSION="$2"
+            shift 2
+            ;;
+        --version=*)
+            VERSION="${1#*=}"
+            shift
+            ;;
+        --prefix)
+            [ $# -ge 2 ] || die "--prefix needs a folder"
+            PREFIX="$2"
+            shift 2
+            ;;
+        --prefix=*)
+            PREFIX="${1#*=}"
+            shift
+            ;;
+        --no-modify-path)
+            MODIFY_PATH=0
+            shift
+            ;;
+        --uninstall)
+            UNINSTALL=1
+            shift
+            ;;
+        -h | --help)
+            usage
+            exit 0
+            ;;
+        *) die "unknown option: $1 (see --help)" ;;
+    esac
+done
+
+[ -n "${HOME:-}" ] || die "HOME is not set"
+[ -n "$PREFIX" ] || PREFIX="$HOME/.grizzly"
+case "$PREFIX" in
+    /*) ;;
+    *) PREFIX="$(pwd)/$PREFIX" ;;
+esac
+PREFIX="${PREFIX%/}"
+[ -n "$PREFIX" ] || die "the install folder cannot be /"
+case "$VERSION" in
+    "" | v*) ;;
+    *) VERSION="v$VERSION" ;;
+esac
+
+# ----------------------------------------------------------- shell profiles
+
+FISH_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/grizzly.fish"
+
+# The profiles to change: ~/.profile always, the others when they exist or
+# belong to the person's login shell.
+profiles() {
+    shell_name="$(basename "${SHELL:-sh}")"
+    printf '%s\n' "$HOME/.profile"
+    if [ -f "$HOME/.bash_profile" ]; then printf '%s\n' "$HOME/.bash_profile"; fi
+    if [ -f "$HOME/.bashrc" ] || [ "$shell_name" = bash ]; then
+        printf '%s\n' "$HOME/.bashrc"
+    fi
+    if [ -f "${ZDOTDIR:-$HOME}/.zshrc" ] || [ "$shell_name" = zsh ]; then
+        printf '%s\n' "${ZDOTDIR:-$HOME}/.zshrc"
+    fi
+}
+
+wants_fish() {
+    [ -d "$(dirname "$FISH_CONF")" ] || command -v fish >/dev/null 2>&1 ||
+        [ "$(basename "${SHELL:-sh}")" = fish ]
+}
+
+write_env_files() {
+    cat >"$PREFIX/env" <<ENV
+# Puts Grizzly on the PATH. $MARK
+case ":\${PATH}:" in
+    *:"$PREFIX/bin":*) ;;
+    *) export PATH="$PREFIX/bin:\$PATH" ;;
+esac
+ENV
+    cat >"$PREFIX/env.fish" <<ENV
+# Puts Grizzly on the PATH. $MARK
+if not contains -- "$PREFIX/bin" \$PATH
+    set -gx PATH "$PREFIX/bin" \$PATH
+end
+ENV
+}
+
+add_to_path() {
+    write_env_files
+    line=". \"$PREFIX/env\" $MARK"
+    for file in $(profiles); do
+        if [ -f "$file" ] && grep -qF "$line" "$file"; then
+            continue
+        fi
+        printf '\n%s\n' "$line" >>"$file"
+        say "added Grizzly to the PATH in $file"
+    done
+    if wants_fish; then
+        mkdir -p "$(dirname "$FISH_CONF")"
+        printf 'source "%s" %s\n' "$PREFIX/env.fish" "$MARK" >"$FISH_CONF"
+        say "added Grizzly to the PATH in $FISH_CONF"
+    fi
+}
+
+remove_from_path() {
+    for file in "$HOME/.profile" "$HOME/.bash_profile" "$HOME/.bashrc" \
+        "${ZDOTDIR:-$HOME}/.zshrc"; do
+        [ -f "$file" ] || continue
+        grep -qF "$MARK" "$file" || continue
+        kept="$(grep -vF "$MARK" "$file" || true)"
+        # Rewritten in place, so the file keeps its owner and permissions.
+        printf '%s\n' "$kept" >"$file"
+        say "removed the Grizzly line from $file"
+    done
+    if [ -f "$FISH_CONF" ] && grep -qF "$MARK" "$FISH_CONF"; then
+        rm -f "${FISH_CONF:?}"
+        say "removed $FISH_CONF"
+    fi
+}
+
+# ---------------------------------------------------------------- uninstall
+
+# Only the files this installer writes are removed, never the whole folder,
+# so a --prefix that holds other things is safe.
+INSTALLED_FILES="bin/grizzly bin/grz env env.fish README.md LICENSE LICENSE-RUNTIME NOTICE .grizzly-install"
+
+if [ "$UNINSTALL" = 1 ]; then
+    [ -e "$PREFIX/bin/grizzly" ] || [ -e "$PREFIX/.grizzly-install" ] ||
+        die "Grizzly is not installed in $PREFIX"
+    remove_from_path
+    for f in $INSTALLED_FILES; do
+        rm -f "${PREFIX:?}/${f:?}"
+    done
+    rmdir "$PREFIX/bin" 2>/dev/null || true
+    rmdir "$PREFIX" 2>/dev/null || warn "$PREFIX still holds other files; it was left in place"
+    say "Grizzly was removed from $PREFIX"
+    exit 0
+fi
+
+# ------------------------------------------------------------------- system
+
+detect_target() {
+    os="$(uname -s)"
+    arch="$(uname -m)"
+    case "$os" in
+        Linux) os=linux ;;
+        Darwin) os=macos ;;
+        *) os=other ;;
+    esac
+    case "$arch" in
+        x86_64 | amd64) arch=x86_64 ;;
+        arm64 | aarch64) arch=aarch64 ;;
+    esac
+    # A shell running under Rosetta reports x86_64 on Apple silicon.
+    if [ "$os" = macos ] && [ "$arch" = x86_64 ] &&
+        [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || echo 0)" = 1 ]; then
+        arch=aarch64
+    fi
+    case "$os-$arch" in
+        linux-x86_64) TARGET=x86_64-linux ;;
+        macos-aarch64) TARGET=aarch64-macos ;;
+        *)
+            die "there is no Grizzly build for $(uname -s) $(uname -m) yet.
+  Build it from source instead: install Rust (https://rustup.rs), clone
+  $REPO_URL and run: cargo install --path ."
+            ;;
+    esac
+}
+
+# ---------------------------------------------------------------- downloads
+
+DOWNLOADER=""
+if command -v curl >/dev/null 2>&1; then
+    DOWNLOADER=curl
+elif command -v wget >/dev/null 2>&1; then
+    DOWNLOADER=wget
+fi
+
+# fetch <url or local path> <output file>
+fetch() {
+    case "$1" in
+        *://*)
+            case "$DOWNLOADER" in
+                curl) curl --proto '=https,http' -fsSL --retry 3 -o "$2" "$1" ;;
+                wget) wget -q --tries=3 -O "$2" "$1" ;;
+                *) die "neither curl nor wget is installed" ;;
+            esac
+            ;;
+        *) cp "$1" "$2" ;;
+    esac
+}
+
+# The tag of the latest release that is not a pre-release, read from the
+# redirect of /releases/latest (no API token, no rate limit).
+latest_tag() {
+    url=""
+    case "$DOWNLOADER" in
+        curl)
+            url="$(curl --proto '=https' -fsSLI -o /dev/null -w '%{url_effective}' \
+                "$REPO_URL/releases/latest")" || url=""
+            ;;
+        wget)
+            url="$(wget -q -S --spider --max-redirect=0 "$REPO_URL/releases/latest" 2>&1 |
+                sed -n 's/^ *[Ll]ocation: *//p' | tail -n 1 | tr -d '\r')" || url=""
+            ;;
+        *) die "neither curl nor wget is installed" ;;
+    esac
+    case "$url" in
+        */releases/tag/*) printf '%s\n' "${url##*/}" ;;
+        *) printf '\n' ;;
+    esac
+}
+
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -d ' ' -f 1
+    elif command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$1" | cut -d ' ' -f 1
+    else
+        die "neither sha256sum nor shasum is installed, so the download cannot be checked"
+    fi
+}
+
+# --------------------------------------------------------------- C compiler
+
+# The driver's order (ADR 0005): CC, then cc, clang and gcc on the PATH.
+check_c_compiler() {
+    if [ -n "${CC:-}" ]; then
+        # CC may carry flags; the program is its first word.
+        cc_prog="${CC%% *}"
+        if command -v "$cc_prog" >/dev/null 2>&1; then
+            say "C compiler: $CC"
+            return 0
+        fi
+        warn "CC is set to '$CC', but that program was not found"
+    fi
+    for cc_prog in cc clang gcc; do
+        if command -v "$cc_prog" >/dev/null 2>&1; then
+            say "C compiler: $cc_prog"
+            return 0
+        fi
+    done
+    warn "no C compiler found. Grizzly translates programs to C and needs GCC or Clang to build them."
+    if [ "$TARGET" = aarch64-macos ]; then
+        warn "  install Apple's command line tools: xcode-select --install"
+    elif command -v apt-get >/dev/null 2>&1; then
+        warn "  install GCC: sudo apt-get install gcc"
+    elif command -v dnf >/dev/null 2>&1; then
+        warn "  install GCC: sudo dnf install gcc"
+    elif command -v pacman >/dev/null 2>&1; then
+        warn "  install GCC: sudo pacman -S gcc"
+    elif command -v zypper >/dev/null 2>&1; then
+        warn "  install GCC: sudo zypper install gcc"
+    else
+        warn "  install GCC or Clang with your system's package manager"
+    fi
+}
+
+# ------------------------------------------------------------------ install
+
+detect_target
+
+if [ -z "$VERSION" ]; then
+    [ -z "${GRIZZLY_DOWNLOAD_URL:-}" ] ||
+        die "GRIZZLY_DOWNLOAD_URL needs a version: set GRIZZLY_VERSION or --version"
+    say "looking for the latest release"
+    VERSION="$(latest_tag)"
+    [ -n "$VERSION" ] || die "could not find the latest release at $REPO_URL/releases"
+fi
+
+BASE="${GRIZZLY_DOWNLOAD_URL:-$REPO_URL/releases/download}"
+BASE="${BASE%/}"
+NAME="grizzly-$VERSION-$TARGET"
+ARCHIVE="$NAME.tar.gz"
+
+TMP="$(mktemp -d 2>/dev/null || mktemp -d -t grizzly)"
+trap 'rm -rf "${TMP:?}"' EXIT
+trap 'exit 1' HUP INT TERM
+
+say "downloading Grizzly $VERSION for $TARGET"
+fetch "$BASE/$VERSION/$ARCHIVE" "$TMP/$ARCHIVE" ||
+    die "could not download $ARCHIVE from $BASE/$VERSION (does release $VERSION exist?)"
+fetch "$BASE/$VERSION/SHA256SUMS" "$TMP/SHA256SUMS" ||
+    die "could not download SHA256SUMS of release $VERSION"
+
+expected="$(awk -v f="$ARCHIVE" '$2 == f || $2 == "*" f { print $1; exit }' "$TMP/SHA256SUMS")"
+[ -n "$expected" ] || die "SHA256SUMS of release $VERSION has no line for $ARCHIVE"
+actual="$(sha256_of "$TMP/$ARCHIVE")"
+[ "$actual" = "$expected" ] ||
+    die "$ARCHIVE does not match SHA256SUMS (expected $expected, got $actual); nothing was installed"
+say "checksum verified"
+
+tar -xzf "$TMP/$ARCHIVE" -C "$TMP" || die "could not unpack $ARCHIVE"
+SRC="$TMP/$NAME"
+for f in grizzly grz; do
+    [ -f "$SRC/$f" ] || die "$ARCHIVE does not contain $f"
+done
+"$SRC/grizzly" --version >/dev/null 2>&1 ||
+    die "the $TARGET build of Grizzly $VERSION does not run on this system (an older C library?).
+  Build it from source instead: cargo install --path . in a clone of $REPO_URL"
+
+mkdir -p "$PREFIX/bin" || die "could not create $PREFIX"
+# Each program is copied next to its place and renamed over it, so a running
+# grizzly is never left half-written.
+for f in grizzly grz; do
+    cp "$SRC/$f" "$PREFIX/bin/.$f.new"
+    chmod 755 "$PREFIX/bin/.$f.new"
+    mv -f "$PREFIX/bin/.$f.new" "$PREFIX/bin/$f"
+done
+for f in README.md LICENSE LICENSE-RUNTIME NOTICE; do
+    if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "$PREFIX/$f"; fi
+done
+printf '%s\n' "$VERSION" >"$PREFIX/.grizzly-install"
+
+installed="$("$PREFIX/bin/grizzly" --version)"
+say "installed $installed in $PREFIX/bin"
+
+if [ "$MODIFY_PATH" = 1 ]; then
+    add_to_path
+    say "open a new terminal, or run this in the current one:"
+else
+    write_env_files
+    say "the PATH was not changed. To use Grizzly, add this line to your shell profile:"
+fi
+say "  . \"$PREFIX/env\""
+
+check_c_compiler
+say "done. Try: grizzly --version"
