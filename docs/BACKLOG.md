@@ -344,6 +344,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: std.crypto and std.vector.
 
+### FEAT-051: Installer for Linux, macOS and Windows
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: planned
+- **Found**: 2026-12-10
+- **Plan**: installer
+- **Description**: One-line installers (install.sh and install.ps1) that download the release archive for the system, check it against SHA256SUMS, install grizzly and grz in the user's home, put them on the PATH, warn when no C compiler is found, and uninstall.
+
 ## Improvements
 
 ## Adjustments

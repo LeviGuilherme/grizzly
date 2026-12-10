@@ -1,0 +1,43 @@
+---
+plan_id: installer
+project: grizzly
+title: Installer for Linux, macOS and Windows
+kind: feature
+version: v0.1.0
+status: active
+author: LeviGuilherme
+created_at: '2026-12-10T20:20:31'
+updated_at: '2026-12-10T20:22:51'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- FEAT-051
+spec_dir: specs/003-installer
+milestones:
+- name: Linux and macOS
+  done: false
+- name: Windows
+  done: false
+- name: Release and documentation
+  done: false
+status_log:
+- at: '2026-12-10T20:20:31'
+  by: LeviGuilherme
+  status: draft
+  note: Plan created
+- at: '2026-12-10T20:22:51'
+  by: LeviGuilherme
+  status: active
+  note: Plan updated
+---
+
+## Goal and decisions
+
+Make Grizzly installable without Rust (FEAT-051): a graphical `setup.exe` on Windows, built with Inno Setup by the release workflow, and a one-line `install.sh` on Linux and macOS that checks the archive against `SHA256SUMS`. The owner chose the graphical installer on Windows on 2026-12-10 (spec Clarifications Q1); the other points (Q2 to Q7) are confirmed at approval. Decision recorded in ADR 0007. Depends on PR 11 (release workflow) for the release step.
+
+## Detail
+
+Specification, plan and tasks: `specs/003-installer/`.
