@@ -78,4 +78,54 @@ step "missing release"
 if run sh "$INSTALL" --version v9.9.9 2>/dev/null; then fail "a missing release installed"; fi
 rm -rf "${BAD:?}"
 
+# A PATH with only the tools install.sh needs, so no C compiler is found, and
+# a fake package manager (or xcode-select) that records its call and puts a
+# fake clang in place.
+FAKE="$(mktemp -d)"
+for tool in sh cat grep sed awk tar gzip mktemp cp mv rm chmod mkdir rmdir uname \
+    basename dirname cut tr tail env pwd id sha256sum shasum sysctl; do
+    # A small script rather than a link, so a tool that is itself a wrapper
+    # still sees its own name.
+    p="$(command -v "$tool" 2>/dev/null)" || continue
+    printf '#!/bin/sh\nexec "%s" "$@"\n' "$p" >"$FAKE/$tool"
+    chmod +x "$FAKE/$tool"
+done
+cat >"$FAKE/sudo" <<'FAKE_SUDO'
+#!/bin/sh
+echo "sudo $*" >>"$FAKE_LOG"
+exec "$@"
+FAKE_SUDO
+if [ "$(uname -s)" = Darwin ]; then FAKE_PM=xcode-select; else FAKE_PM=apt-get; fi
+cat >"$FAKE/$FAKE_PM" <<FAKE_PM_SCRIPT
+#!/bin/sh
+[ "\$1" = -p ] && exit 2
+echo "$FAKE_PM \$*" >>"\$FAKE_LOG"
+printf '#!/bin/sh\nexit 0\n' >"$FAKE/clang"
+chmod +x "$FAKE/clang"
+FAKE_PM_SCRIPT
+chmod +x "$FAKE/sudo" "$FAKE/$FAKE_PM"
+export FAKE_LOG="$FAKE/calls.log"
+bare() { env -u CC HOME="$T_HOME" PATH="$FAKE" GRIZZLY_DOWNLOAD_URL="$RELEASES" "$@" </dev/null; }
+
+step "no C compiler, no terminal: only the command is printed"
+bare sh "$INSTALL" --version "$TAG" --no-modify-path 2>"$FAKE/err" >/dev/null || fail "install failed: $(cat "$FAKE/err")"
+[ ! -e "$FAKE_LOG" ] || fail "something was installed without an answer: $(cat "$FAKE_LOG")"
+grep -q "install it with: .*$FAKE_PM" "$FAKE/err" || fail "the command was not printed: $(cat "$FAKE/err")"
+
+step "--no-c-compiler: not even offered"
+bare sh "$INSTALL" --version "$TAG" --no-modify-path --no-c-compiler 2>/dev/null >/dev/null
+[ ! -e "$FAKE_LOG" ] || fail "--no-c-compiler installed something"
+
+step "--with-c-compiler: the system's Clang is installed"
+bare sh "$INSTALL" --version "$TAG" --no-modify-path --with-c-compiler >"$FAKE/out" 2>&1 ||
+    fail "install failed: $(cat "$FAKE/out")"
+if [ "$FAKE_PM" = apt-get ]; then
+    if [ "$(id -u)" = 0 ]; then want="apt-get install -y clang"; else want="sudo apt-get install -y clang"; fi
+else
+    want="xcode-select --install"
+fi
+grep -qxF "$want" "$FAKE_LOG" || fail "expected '$want', the log has: $(cat "$FAKE_LOG")"
+bare sh "$INSTALL" --uninstall >/dev/null 2>&1
+rm -rf "${FAKE:?}"
+
 printf '\nall install.sh tests passed\n'

@@ -1,10 +1,12 @@
 # Tests the Windows installer: silent install for the current user and for all
-# users, PATH, upgrade in place and uninstall.
-#   installer\test\setup-exe.ps1 -Setup <setup.exe> -Version <X.Y.Z>
+# users, PATH, upgrade in place, uninstall, and the Clang download.
+#   installer\test\setup-exe.ps1 -Setup <setup.exe> -Version <X.Y.Z> [-BadHashSetup <setup.exe>]
+# -BadHashSetup is the same installer built with a wrong Clang SHA-256.
 # The all-users round needs administrator rights (GitHub's Windows runners have them).
 param(
     [Parameter(Mandatory = $true)][string]$Setup,
-    [Parameter(Mandatory = $true)][string]$Version
+    [Parameter(Mandatory = $true)][string]$Version,
+    [string]$BadHashSetup = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -13,12 +15,21 @@ $Logs = Join-Path $env:RUNNER_TEMP 'installer-logs'
 if (-not $env:RUNNER_TEMP) { $Logs = Join-Path $env:TEMP 'installer-logs' }
 New-Item -ItemType Directory -Force -Path $Logs | Out-Null
 
-function Fail($Message) { throw "FAIL: $Message" }
+$script:LastLog = ''
+function Fail($Message) {
+    # The installer's own log says what it decided; show it with the failure.
+    if ($script:LastLog -and (Test-Path $script:LastLog)) {
+        Write-Host "---- $script:LastLog"
+        Get-Content $script:LastLog | Select-Object -Last 80 | Write-Host
+    }
+    throw "FAIL: $Message"
+}
 function Step($Message) { Write-Host "`n== $Message" }
 
-function Invoke-Setup([string[]]$Arguments, [string]$Log) {
-    $all = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$(Join-Path $Logs $Log)") + $Arguments
-    $p = Start-Process -FilePath $Setup -ArgumentList $all -Wait -PassThru
+function Invoke-Setup([string[]]$Arguments, [string]$Log, [string]$Program = $Setup) {
+    $script:LastLog = Join-Path $Logs $Log
+    $all = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$script:LastLog") + $Arguments
+    $p = Start-Process -FilePath $Program -ArgumentList $all -Wait -PassThru
     if ($p.ExitCode -ne 0) { Fail "setup $($Arguments -join ' ') exited with $($p.ExitCode)" }
 }
 
@@ -28,8 +39,9 @@ function Invoke-Uninstall([string]$App) {
     $uninstaller = Join-Path $App 'unins000.exe'
     if (-not (Test-Path $uninstaller)) { Fail "no uninstaller in $App" }
     Start-Process -FilePath $uninstaller -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
-    for ($i = 0; $i -lt 60 -and (Test-Path (Join-Path $App 'bin\grizzly.exe')); $i++) { Start-Sleep -Seconds 1 }
-    if (Test-Path (Join-Path $App 'bin\grizzly.exe')) { Fail "grizzly.exe is still in $App after uninstalling" }
+    # The folder goes last, after the toolchain's thousands of files.
+    for ($i = 0; $i -lt 180 -and (Test-Path $App); $i++) { Start-Sleep -Seconds 1 }
+    if (Test-Path $App) { Fail "$App is still there after uninstalling" }
 }
 
 function Get-PathEntries([string]$Scope) {
@@ -86,6 +98,78 @@ Invoke-Setup @('/CURRENTUSER', '/MERGETASKS=!addtopath') 'user-nopath.log'
 if (-not (Test-Path (Join-Path $Bin 'grizzly.exe'))) { Fail 'not installed' }
 if ((Get-EntryCount 'User' $Bin) -ne 0) { Fail '/MERGETASKS=!addtopath still changed the Path' }
 Invoke-Uninstall $App
+
+# ------------------------------------------------------- the Clang download
+
+# The PATH of a machine without a C compiler: the runner's folders holding
+# clang, gcc or cc are left out, and CC is unset, for the installer and grizzly.
+function Get-PathWithoutCompilers {
+    $kept = foreach ($dir in ($env:Path -split ';')) {
+        if ($dir -eq '') { continue }
+        $has = $false
+        foreach ($exe in 'clang.exe', 'gcc.exe', 'cc.exe') {
+            if (Test-Path (Join-Path $dir $exe)) { $has = $true }
+        }
+        if (-not $has) { $dir }
+    }
+    return ($kept -join ';')
+}
+
+function Read-Log([string]$Log) { return Get-Content -Raw (Join-Path $Logs $Log) }
+
+$Toolchain = Join-Path $App 'toolchain'
+$Clang = Join-Path $Toolchain 'bin\clang.exe'
+$savedPath = $env:Path
+$savedCC = $env:CC
+try {
+    $env:Path = Get-PathWithoutCompilers
+    Remove-Item Env:CC -ErrorAction SilentlyContinue
+
+    Step 'install on a machine without a C compiler: Clang is downloaded'
+    Invoke-Setup @('/CURRENTUSER') 'clang-install.log'
+    if (-not (Test-Path $Clang)) { Fail "no $Clang" }
+    if ((Get-Content (Join-Path $Toolchain '.grizzly-toolchain')).Trim() -eq '') { Fail 'no toolchain marker' }
+    if ((Get-EntryCount 'User' (Join-Path $Toolchain 'bin')) -ne 0) { Fail 'the toolchain was put on the PATH without its task' }
+    $hello = Join-Path $Logs 'hello.grz'
+    Set-Content -Path $hello -Value "import std.io;`n`nvoid main() {`n    io.println(`"ok`");`n}"
+    $env:Path = (@(Get-PathWithoutCompilers) + (Get-PathEntries 'User')) -join ';'
+    $got = & grizzly run $hello
+    if ($LASTEXITCODE -ne 0 -or $got -ne 'ok') { Fail "grizzly run printed '$got' (exit $LASTEXITCODE)" }
+
+    Step 'install again: the same Clang is not downloaded again'
+    Invoke-Setup @('/CURRENTUSER') 'clang-reinstall.log'
+    if ((Read-Log 'clang-reinstall.log') -match 'Downloaded and verified') { Fail 'the toolchain was downloaded again' }
+    if (-not (Test-Path $Clang)) { Fail 'the toolchain is gone after reinstalling' }
+
+    Step 'the Clang PATH task adds the toolchain at the end of the PATH'
+    # Another Clang folder already on the PATH must survive the uninstall.
+    $otherClang = Join-Path $env:RUNNER_TEMP 'other-llvm\bin'
+    if (-not $env:RUNNER_TEMP) { $otherClang = Join-Path $env:TEMP 'other-llvm\bin' }
+    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    [Environment]::SetEnvironmentVariable('Path', (@($userPath, $otherClang) | Where-Object { $_ }) -join ';', 'User')
+    Invoke-Setup @('/CURRENTUSER', '/MERGETASKS=clang,clang\path') 'clang-path.log'
+    $entries = Get-PathEntries 'User'
+    if ($entries[-1].TrimEnd('\') -ine (Join-Path $Toolchain 'bin')) { Fail "the toolchain is not last in the user Path: $($entries -join ';')" }
+
+    Step 'uninstall removes the toolchain and its PATH entry'
+    Invoke-Uninstall $App
+    if (Test-Path $Toolchain) { Fail "$Toolchain is still there" }
+    if ((Get-EntryCount 'User' (Join-Path $Toolchain 'bin')) -ne 0) { Fail 'the toolchain is still on the user Path' }
+    if ((Get-EntryCount 'User' $otherClang) -ne 1) { Fail "uninstall removed another Clang from the Path: $otherClang" }
+
+    if ($BadHashSetup) {
+        Step 'a download that does not match the pinned SHA-256 is refused, Grizzly is installed'
+        $env:Path = Get-PathWithoutCompilers
+        Invoke-Setup @('/CURRENTUSER') 'clang-badhash.log' $BadHashSetup
+        if (-not (Test-Path (Join-Path $Bin 'grizzly.exe'))) { Fail 'Grizzly was not installed' }
+        if (Test-Path $Clang) { Fail 'a toolchain with the wrong SHA-256 was installed' }
+        if ((Read-Log 'clang-badhash.log') -notmatch 'Clang download failed') { Fail 'the log does not report the failed download' }
+        Invoke-Uninstall $App
+    }
+} finally {
+    $env:Path = $savedPath
+    if ($savedCC) { $env:CC = $savedCC }
+}
 
 # --------------------------------------------------------------- all users
 

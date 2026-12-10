@@ -6,7 +6,10 @@
 param(
     [Parameter(Mandatory = $true)][string]$Tag,
     [Parameter(Mandatory = $true)][string]$SourceDir,
-    [Parameter(Mandatory = $true)][string]$OutDir
+    [Parameter(Mandatory = $true)][string]$OutDir,
+    # Extra preprocessor defines for tests, such as 'ClangSha256=00...'.
+    [string[]]$Define = @(),
+    [string]$Name = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -34,9 +37,10 @@ $script = Join-Path $PSScriptRoot 'grizzly.iss'
 $source = (Resolve-Path $SourceDir).Path
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $out = (Resolve-Path $OutDir).Path
-$name = "grizzly-$Tag-x86_64-windows-setup"
+$name = if ($Name) { $Name } else { "grizzly-$Tag-x86_64-windows-setup" }
+$defines = @($Define | ForEach-Object { "/D$_" })
 
-$output = & $iscc "/DAppVersion=$version" "/DSourceDir=$source" "/O$out" "/F$name" $script 2>&1
+$output = & $iscc "/DAppVersion=$version" "/DSourceDir=$source" @defines "/O$out" "/F$name" $script 2>&1
 $code = $LASTEXITCODE
 $output | Out-Host
 if ($code -ne 0) { throw "Inno Setup failed with exit code $code" }

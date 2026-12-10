@@ -17,5 +17,12 @@ Licensing:
   generates from them, belong to their authors and carry no obligation
   toward this project.
 
+Third-party software:
+- The Windows installer can download LLVM-MinGW (https://github.com/mstorsjo/llvm-mingw)
+  into the install folder's "toolchain" subfolder. It is not part of Grizzly and
+  keeps its own licenses (LLVM: Apache License 2.0 with LLVM Exceptions; the
+  MinGW-w64 runtime and headers: their own permissive licenses), which are in
+  that folder.
+
 "Grizzly" and the Grizzly logo are trademarks of Levi Silveira.
 See TRADEMARKS.md.

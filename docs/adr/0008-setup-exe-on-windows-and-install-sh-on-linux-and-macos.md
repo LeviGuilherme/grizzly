@@ -8,7 +8,7 @@ subsystems: [distribution]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [9]
 ---
 
 # ADR-0008: A setup.exe on Windows and install.sh on Linux and macOS
