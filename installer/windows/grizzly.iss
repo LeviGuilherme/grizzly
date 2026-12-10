@@ -54,12 +54,16 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 ChangesEnvironment=yes
 LicenseFile={#SourceDir}\LICENSE
-UninstallDisplayIcon={app}\bin\grizzly.exe
+UninstallDisplayIcon={app}\grizzly.ico
 UninstallDisplayName=Grizzly {#AppVersion}
 OutputBaseFilename=grizzly-{#AppVersion}-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; Images made from assets/brand by assets/render.py, one per display scaling.
+SetupIconFile=assets\grizzly.ico
+WizardImageFile=assets\wizard-164x314.bmp,assets\wizard-192x386.bmp,assets\wizard-246x459.bmp,assets\wizard-273x556.bmp,assets\wizard-328x604.bmp
+WizardSmallImageFile=assets\wizard-small-55x55.bmp,assets\wizard-small-64x68.bmp,assets\wizard-small-83x80.bmp,assets\wizard-small-92x97.bmp,assets\wizard-small-110x106.bmp,assets\wizard-small-119x123.bmp,assets\wizard-small-138x140.bmp
 ShowLanguageDialog=auto
 SetupLogging=yes
 
@@ -106,6 +110,7 @@ Source: "{#SourceDir}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE-RUNTIME"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "assets\grizzly.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\toolchain"

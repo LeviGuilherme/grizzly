@@ -74,7 +74,7 @@ $Bin = Join-Path $App 'bin'
 
 Step 'install for the current user'
 Invoke-Setup @('/CURRENTUSER') 'user-install.log'
-foreach ($f in 'bin\grizzly.exe', 'bin\grz.exe', 'LICENSE', 'NOTICE', 'README.md') {
+foreach ($f in 'bin\grizzly.exe', 'bin\grz.exe', 'LICENSE', 'NOTICE', 'README.md', 'grizzly.ico') {
     if (-not (Test-Path (Join-Path $App $f))) { Fail "$f is missing from $App" }
 }
 if ((Get-EntryCount 'User' $Bin) -ne 1) { Fail "the user Path does not hold $Bin once" }
@@ -83,6 +83,7 @@ Test-NewTerminal 'grizzly'
 Test-NewTerminal 'grz'
 $entry = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
 if ($entry.DisplayVersion -ne $Version) { Fail "Installed apps shows version '$($entry.DisplayVersion)'" }
+if ($entry.DisplayIcon -ne (Join-Path $App 'grizzly.ico')) { Fail "Installed apps shows the icon '$($entry.DisplayIcon)'" }
 
 Step 'install again: upgrade in place, no duplicate PATH entry'
 Invoke-Setup @('/CURRENTUSER') 'user-reinstall.log'
@@ -92,6 +93,7 @@ Step 'uninstall'
 Invoke-Uninstall $App
 if ((Get-EntryCount 'User' $Bin) -ne 0) { Fail "the user Path still holds $Bin" }
 if (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId") { Fail 'Installed apps still lists Grizzly' }
+if (Test-Path (Join-Path $App 'grizzly.ico')) { Fail 'the uninstaller left grizzly.ico behind' }
 
 Step 'install without the PATH task'
 Invoke-Setup @('/CURRENTUSER', '/MERGETASKS=!addtopath') 'user-nopath.log'
