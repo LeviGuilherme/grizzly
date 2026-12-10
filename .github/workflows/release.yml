@@ -1,0 +1,111 @@
+# Release workflow: builds the compiler for Linux, macOS and Windows and
+# publishes a release for a version tag.
+# - vX.Y.Z-rc.N tags, pushed on `dev` for a release candidate, publish a
+#   PRE-RELEASE for the acceptance tests.
+# - vX.Y.Z final tags are created by tag-on-merge.yml when `dev` is merged
+#   into `main`, which calls this workflow directly (a tag pushed with
+#   GITHUB_TOKEN would not start it).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag to build and publish
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux
+            cc: gcc
+          - os: macos-latest
+            target: aarch64-macos
+            cc: clang
+          - os: windows-latest
+            target: x86_64-windows
+            cc: gcc
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Version matches the tag
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          BASE="${TAG#v}"
+          BASE="${BASE%%-rc*}"
+          if [ "$VERSION" != "$BASE" ]; then
+            echo "Cargo.toml has $VERSION, the tag is $TAG" >&2
+            exit 1
+          fi
+
+      - name: Tests
+        run: cargo test
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Package
+        shell: bash
+        run: |
+          NAME="grizzly-${TAG}-${{ matrix.target }}"
+          mkdir -p "dist/$NAME"
+          cp README.md LICENSE LICENSE-RUNTIME NOTICE "dist/$NAME/"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp target/release/grizzly.exe target/release/grz.exe "dist/$NAME/"
+            (cd dist && 7z a -tzip "$NAME.zip" "$NAME" > /dev/null)
+          else
+            cp target/release/grizzly target/release/grz "dist/$NAME/"
+            tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+          fi
+          rm -rf "dist/$NAME"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.TAG }}
+          prerelease: ${{ contains(env.TAG, '-rc') }}
+          make_latest: ${{ contains(env.TAG, '-rc') && 'false' || 'legacy' }}
+          generate_release_notes: true
+          files: dist/*

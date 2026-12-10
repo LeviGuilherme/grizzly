@@ -25,7 +25,9 @@ The language is being built stage by stage, following the book; today the compil
 
 ## Installation
 
-From a clone of this repository:
+Download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`. You still need a C compiler (see Requirements).
+
+Or build it from a clone of this repository:
 
 ```
 cargo install --path .
