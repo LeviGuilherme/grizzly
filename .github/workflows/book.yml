@@ -3,8 +3,9 @@ name: Book
 # Checks every code block of the book against the grammar and builds the book
 # in every language. On a pull request it first translates the
 # Portuguese text that is new or has changed and commits the updated catalogs
-# (docs/po) to the pull request branch. A push to `main` (a release) also
-# publishes the book on GitHub Pages.
+# (docs/po) to the pull request branch. A push to `main` or `dev` also
+# publishes the book on GitHub Pages: `main` (the released book) at the root
+# of the site and `dev` (the book being written) under `/dev/`.
 
 on:
   pull_request:
@@ -93,23 +94,71 @@ jobs:
           name: book
           path: docs/site
 
-      - name: Pages artifact
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs/site
-
-  deploy:
+  # GitHub Pages holds one site, so both books are built and published
+  # together whichever branch was pushed.
+  pages:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          path: dev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: pip install -r dev/docs/tools/requirements.txt
+
+      - name: Cache mdbook tools
+        id: tools
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin
+          key: mdbook-${{ runner.os }}-${{ env.MDBOOK_VERSION }}-${{ env.I18N_HELPERS_VERSION }}
+
+      - name: Install mdbook tools
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          cargo install mdbook --version "$MDBOOK_VERSION" --locked
+          cargo install mdbook-i18n-helpers --version "$I18N_HELPERS_VERSION" --locked
+
+      - name: Build both books
+        run: |
+          (cd dev && python docs/tools/book.py build)
+          mkdir -p site
+          if [ -f main/docs/tools/book.py ]; then
+            (cd main && python docs/tools/book.py build)
+            cp -r main/docs/site/. site/
+          else
+            # Before the first release `main` has no book: the root sends
+            # readers to the book being written.
+            printf '%s\n' '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=dev/"><a href="dev/">dev/</a>' > site/index.html
+          fi
+          rm -rf site/dev
+          cp -r dev/docs/site site/dev
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
       - name: Publish on GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

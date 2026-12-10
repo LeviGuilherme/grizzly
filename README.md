@@ -104,7 +104,7 @@ grizzly --version
 
 ### The book
 
-Read it online at [leviguilherme.github.io/grizzly](https://leviguilherme.github.io/grizzly/), published from `main` at each release.
+Read it online at [leviguilherme.github.io/grizzly](https://leviguilherme.github.io/grizzly/), the book of the latest release (`main`). The book being written (`dev`) is at [leviguilherme.github.io/grizzly/dev](https://leviguilherme.github.io/grizzly/dev/).
 
 The language is described in a book written with [mdBook](https://rust-lang.github.io/mdBook/), in `docs/`. It is written in Portuguese (`docs/src`) and published in Portuguese, English, French and Spanish. The translations are kept in `docs/po`, one catalog per language, and are produced by machine translation.
 
