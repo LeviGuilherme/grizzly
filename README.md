@@ -33,13 +33,15 @@ winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
 
 For scripts: `setup.exe /VERYSILENT /CURRENTUSER`. Uninstall from Settings > Apps > Installed apps.
 
-**Linux and macOS**:
+**Linux, macOS and the Unix shells of Windows**:
 
 ```
 curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
 ```
 
 The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. If you have no C compiler, it asks whether to install Clang (recommended) and does it in the same terminal: Apple's command line tools on macOS, the package manager with `sudo` on Linux. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer the compiler question in advance. Run `sh install.sh --help` for the full list.
+
+The same command works in MSYS2, Git Bash and Cygwin on Windows: it installs the Windows build in `~/.grizzly/bin` and offers Clang through `pacman` in MSYS2 or `winget` in the other shells. The `PATH` change reaches that kind of shell only; for cmd and PowerShell, use the `setup.exe`.
 
 **By hand**: download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`.
 

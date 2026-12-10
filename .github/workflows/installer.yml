@@ -47,7 +47,13 @@ jobs:
             target: x86_64-linux
           - os: macos-latest
             target: aarch64-macos
+          # Git Bash, the Unix shell of Git for Windows.
+          - os: windows-latest
+            target: x86_64-windows
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -56,22 +62,26 @@ jobs:
       - name: Package a local release
         run: |
           TAG="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          TEMP_DIR="$RUNNER_TEMP"
+          if command -v cygpath > /dev/null; then TEMP_DIR="$(cygpath -u "$RUNNER_TEMP")"; fi
           echo "TAG=$TAG" >> "$GITHUB_ENV"
-          installer/test/package.sh "$TAG" "${{ matrix.target }}" "$RUNNER_TEMP/releases"
+          echo "TEMP_DIR=$TEMP_DIR" >> "$GITHUB_ENV"
+          installer/test/package.sh "$TAG" "${{ matrix.target }}" "$TEMP_DIR/releases"
       - name: Install, reinstall, altered archive, uninstall
-        run: installer/test/install-sh.sh "$RUNNER_TEMP/releases" "$TAG"
+        run: installer/test/install-sh.sh "$TEMP_DIR/releases" "$TAG"
       - name: Piped install over HTTP
         run: |
-          cp install.sh "$RUNNER_TEMP/releases/"
-          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/releases" > /dev/null 2>&1 &
+          cp install.sh "$TEMP_DIR/releases/"
+          PYTHON="$(command -v python3 || command -v python)"
+          "$PYTHON" -m http.server 8765 --bind 127.0.0.1 --directory "$TEMP_DIR/releases" > /dev/null 2>&1 &
           sleep 2
-          export HOME="$RUNNER_TEMP/home" GRIZZLY_DOWNLOAD_URL=http://127.0.0.1:8765
+          export HOME="$TEMP_DIR/home" GRIZZLY_DOWNLOAD_URL=http://127.0.0.1:8765
           mkdir -p "$HOME"
           curl -fsSL http://127.0.0.1:8765/install.sh | sh -s -- --version "$TAG"
           . "$HOME/.grizzly/env"
           grizzly --version
-          printf 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}\n' > "$RUNNER_TEMP/hello.grz"
-          test "$(grizzly run "$RUNNER_TEMP/hello.grz")" = ok
+          printf 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}\n' > "$TEMP_DIR/hello.grz"
+          test "$(grizzly run "$TEMP_DIR/hello.grz" | tr -d '\r')" = ok
 
   setup-exe:
     name: setup.exe (x86_64-windows)

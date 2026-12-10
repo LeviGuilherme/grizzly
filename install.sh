@@ -1,5 +1,6 @@
 #!/bin/sh
-# Grizzly installer for Linux and macOS.
+# Grizzly installer for Linux, macOS and the Unix shells of Windows (MSYS2,
+# Git Bash, Cygwin).
 #
 #   curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
 #   curl -fsSL .../install.sh | sh -s -- --version v0.1.0
@@ -9,7 +10,9 @@
 # that folder on the PATH. When there is no C compiler, it offers to install
 # the system's Clang, asking first. Run with --help for the options.
 #
-# Windows uses the graphical installer (grizzly-<tag>-x86_64-windows-setup.exe).
+# In a Unix shell on Windows it installs the Windows build the same way, and
+# the PATH change reaches that shell only: for cmd and PowerShell, use the
+# graphical installer (grizzly-<tag>-x86_64-windows-setup.exe).
 
 set -eu
 
@@ -25,7 +28,7 @@ die() {
 
 usage() {
     cat <<'USAGE'
-Grizzly installer for Linux and macOS
+Grizzly installer for Linux, macOS and MSYS2, Git Bash or Cygwin on Windows
 
 Usage: install.sh [options]
 
@@ -36,7 +39,8 @@ Options:
   --uninstall         Remove Grizzly and the PATH lines this installer added
   --with-c-compiler   When there is no C compiler, install the system's Clang
                       without asking (xcode-select on macOS, the package
-                      manager with sudo on Linux)
+                      manager with sudo on Linux, pacman in MSYS2, winget in
+                      the other Windows shells)
   --no-c-compiler     Never offer to install a C compiler; only warn
   -h, --help          Show this help
 
@@ -193,7 +197,7 @@ remove_from_path() {
 
 # Only the files this installer writes are removed, never the whole folder,
 # so a --prefix that holds other things is safe.
-INSTALLED_FILES="bin/grizzly bin/grz env env.fish README.md LICENSE LICENSE-RUNTIME NOTICE .grizzly-install"
+INSTALLED_FILES="bin/grizzly bin/grz bin/grizzly.exe bin/grz.exe env env.fish README.md LICENSE LICENSE-RUNTIME NOTICE .grizzly-install"
 
 if [ "$UNINSTALL" = 1 ]; then
     [ -e "$PREFIX/bin/grizzly" ] || [ -e "$PREFIX/.grizzly-install" ] ||
@@ -216,6 +220,7 @@ detect_target() {
     case "$os" in
         Linux) os=linux ;;
         Darwin) os=macos ;;
+        MINGW* | MSYS* | CYGWIN*) os=windows ;;
         *) os=other ;;
     esac
     case "$arch" in
@@ -230,6 +235,7 @@ detect_target() {
     case "$os-$arch" in
         linux-x86_64) TARGET=x86_64-linux ;;
         macos-aarch64) TARGET=aarch64-macos ;;
+        windows-x86_64) TARGET=x86_64-windows ;;
         *)
             die "there is no Grizzly build for $(uname -s) $(uname -m) yet.
   Build it from source instead: install Rust (https://rustup.rs), clone
@@ -331,7 +337,15 @@ compiler_command() {
     COMPILER_CMD=""
     sudo_cmd=""
     if [ "$(id -u)" != 0 ]; then sudo_cmd="sudo "; fi
-    if [ "$TARGET" = aarch64-macos ]; then
+    if [ "$TARGET" = x86_64-windows ]; then
+        # MSYS2 names the packages of the current environment (UCRT64,
+        # CLANG64, MINGW64) by this prefix; the other shells have winget.
+        if [ -n "${MINGW_PACKAGE_PREFIX:-}" ] && command -v pacman >/dev/null 2>&1; then
+            COMPILER_CMD="pacman -S --needed --noconfirm ${MINGW_PACKAGE_PREFIX}-clang"
+        elif command -v winget >/dev/null 2>&1; then
+            COMPILER_CMD="winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT"
+        fi
+    elif [ "$TARGET" = aarch64-macos ]; then
         COMPILER_CMD="${sudo_cmd}softwareupdate -i \"Command Line Tools for Xcode\""
     elif command -v apt-get >/dev/null 2>&1; then
         COMPILER_CMD="${sudo_cmd}apt-get install -y clang"
@@ -445,6 +459,11 @@ BASE="${GRIZZLY_DOWNLOAD_URL:-$REPO_URL/releases/download}"
 BASE="${BASE%/}"
 NAME="grizzly-$VERSION-$TARGET"
 ARCHIVE="$NAME.tar.gz"
+EXE=""
+if [ "$TARGET" = x86_64-windows ]; then
+    ARCHIVE="$NAME.zip"
+    EXE=".exe"
+fi
 
 TMP="$(mktemp -d 2>/dev/null || mktemp -d -t grizzly)"
 trap 'rm -rf "${TMP:?}"' EXIT
@@ -463,12 +482,27 @@ actual="$(sha256_of "$TMP/$ARCHIVE")"
     die "$ARCHIVE does not match SHA256SUMS (expected $expected, got $actual); nothing was installed"
 say "checksum verified"
 
-tar -xzf "$TMP/$ARCHIVE" -C "$TMP" || die "could not unpack $ARCHIVE"
+unpack_zip() {
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -q -o "$1" -d "$2"
+    else
+        # Windows 10 and 11 ship a tar.exe that reads zip files.
+        win_tar="$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe"
+        [ -x "$win_tar" ] || die "neither unzip nor Windows' tar.exe was found to unpack $ARCHIVE"
+        "$win_tar" -xf "$(cygpath -w "$1")" -C "$(cygpath -w "$2")"
+    fi
+}
+
+if [ -n "$EXE" ]; then
+    unpack_zip "$TMP/$ARCHIVE" "$TMP" || die "could not unpack $ARCHIVE"
+else
+    tar -xzf "$TMP/$ARCHIVE" -C "$TMP" || die "could not unpack $ARCHIVE"
+fi
 SRC="$TMP/$NAME"
 for f in grizzly grz; do
-    [ -f "$SRC/$f" ] || die "$ARCHIVE does not contain $f"
+    [ -f "$SRC/$f$EXE" ] || die "$ARCHIVE does not contain $f$EXE"
 done
-"$SRC/grizzly" --version >/dev/null 2>&1 ||
+"$SRC/grizzly$EXE" --version >/dev/null 2>&1 ||
     die "the $TARGET build of Grizzly $VERSION does not run on this system (an older C library?).
   Build it from source instead: cargo install --path . in a clone of $REPO_URL"
 
@@ -476,16 +510,16 @@ mkdir -p "$PREFIX/bin" || die "could not create $PREFIX"
 # Each program is copied next to its place and renamed over it, so a running
 # grizzly is never left half-written.
 for f in grizzly grz; do
-    cp "$SRC/$f" "$PREFIX/bin/.$f.new"
-    chmod 755 "$PREFIX/bin/.$f.new"
-    mv -f "$PREFIX/bin/.$f.new" "$PREFIX/bin/$f"
+    cp "$SRC/$f$EXE" "$PREFIX/bin/.$f.new$EXE"
+    chmod 755 "$PREFIX/bin/.$f.new$EXE"
+    mv -f "$PREFIX/bin/.$f.new$EXE" "$PREFIX/bin/$f$EXE"
 done
 for f in README.md LICENSE LICENSE-RUNTIME NOTICE; do
     if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "$PREFIX/$f"; fi
 done
 printf '%s\n' "$VERSION" >"$PREFIX/.grizzly-install"
 
-installed="$("$PREFIX/bin/grizzly" --version)"
+installed="$("$PREFIX/bin/grizzly$EXE" --version)"
 say "installed $installed in $PREFIX/bin"
 
 if [ "$MODIFY_PATH" = 1 ]; then
@@ -496,6 +530,10 @@ else
     say "the PATH was not changed. To use Grizzly, add this line to your shell profile:"
 fi
 say "  . \"$PREFIX/env\""
+
+if [ -n "$EXE" ]; then
+    say "this PATH change reaches this kind of shell only; for cmd and PowerShell, use the setup.exe of the release"
+fi
 
 check_c_compiler
 say "done. Try: grizzly --version"

@@ -382,6 +382,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Sign grizzly-<tag>-x86_64-windows-setup.exe (and the programs) with an Authenticode certificate in the release workflow, so Windows SmartScreen stops warning. Found with FEAT-051.
 
+### IMP-002: install.sh in the Unix shells of Windows
+- **Priority**: medium
+- **Epic**: EPIC-001
+- **Status**: open
+- **Found**: 2026-12-10, v0.1.0-rc.2
+- **Plan**: -
+- **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
+
 ## Adjustments
 
 ## Epics
