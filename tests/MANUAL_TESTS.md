@@ -20,8 +20,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - `grizzly --version` prints the candidate's version.
   - The program prints `Olá, mundo!`.
   - Grizzly appears in Settings > Apps > Installed apps with the candidate's version.
-- **Result** (v0.1.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.1.0-rc.1): [ ] Pass [x] Fail [ ] Blocked
+- **Notes**: On the tasks page only the last checkbox ("Also add Clang ...") responds to clicks. The finish page shows a command line for the C compiler instead of a checked Clang option that recommends the download; the installer must offer to download Clang without leaving it, on every system (the command line may stay as well).
 
 ### MT-INST-004: Install on Windows without a C compiler: Clang is downloaded
 
