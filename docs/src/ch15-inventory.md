@@ -122,7 +122,7 @@ O segundo erro é mais sutil, e é o mesmo que o compilador barrou no Capítulo 
 
 Em C, este programa compila, roda, e mostra um estoque em que tudo se chama igual. Aqui o compilador acompanhou a referência de `name` até dentro da lista e recusou.
 
-A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `best`, um contador `best_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:
+A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `last`, um contador `last_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:
 
 ```c
 import std.text: Text;

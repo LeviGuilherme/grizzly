@@ -100,7 +100,7 @@ msgstr "Situación"
 msgid "Generics"
 msgstr "Genéricos"
 
-#: src/ch05-word-count.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/ch27-counter-server.md
+#: src/ch05-palavras.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/ch27-counter-server.md
 msgid "' '"
 msgstr "' '"
 
@@ -264,7 +264,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-word-count.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch32-compilacao.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-palavras.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch32-compilacao.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -568,11 +568,11 @@ msgstr "Observe que el programa no se ejecutó. En Grizzly, un programa con erro
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Vuelva a colocar el punto y coma, guarde y ejecute una vez más para confirmar que el saludo ha vuelto."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "O que você fez"
 msgstr "Qué hiciste"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Neste capítulo você:"
 msgstr "En este capítulo usted:"
 
@@ -1148,7 +1148,7 @@ msgstr "El `for` repite el bloque una vez por cada número de una pista, y `i` e
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Cambie `LAST` a 30 y busque 27 en la tabla."
 
-#: src/ch03-hailstone.md src/ch05-word-count.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
+#: src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Para experimentar"
 msgstr "Para intentar"
 
@@ -1860,309 +1860,169 @@ msgstr "Una cuenta que no se ajusta al tipo es trap, a menos que solicites otro 
 msgid "Você escolhe o que fazer, e há três respostas possíveis:"
 msgstr "Tú eliges qué hacer y hay tres posibles respuestas:"
 
-#: src/SUMMARY.md src/ch05-word-count.md
-msgid "Contando palavras"
-msgstr "Contando palabras"
-
-#: src/ch05-word-count.md
-msgid "Até aqui os programas trabalharam com números soltos. Nesta prática o programa lida com texto: você vai escrever o `word-count`, que lê o que a pessoa digita e responde quantas linhas e quantas palavras ela escreveu, e qual foi a maior palavra."
-msgstr "Hasta ahora, los programas han trabajado con números imprecisos. En esta práctica, el programa trabaja con texto: escribirás `word-count`, que lee lo que la persona escribe y responde cuántas líneas y cuántas palabras escribió, y cuál fue la palabra más larga."
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Texto é diferente de um número em um ponto importante. Um número cabe numa variável e é copiado de um lado para outro sem custo. Um texto ocupa um trecho de memória, e o programa precisa saber, o tempo todo, quem é o responsável por esse trecho e quem está só olhando para ele. É esse o assunto escondido deste capítulo, e o Capítulo 6 vai tratá-lo pelo nome."
 msgstr "El texto se diferencia de un número en un aspecto importante. Un número cabe en una variable y se copia de un lado a otro sin coste alguno. Un texto ocupa una sección de memoria, y el programa necesita saber, en todo momento, quién es el responsable de esa sección y quién está simplemente mirándolo. Ése es el tema oculto de este capítulo, y el capítulo 6 lo abordará por su nombre."
 
-#: src/ch05-word-count.md
-msgid "Crie o arquivo `word-count.grz` na sua pasta de práticas."
-msgstr "Crea el archivo `word-count.grz` en tu carpeta de prácticas."
-
-#: src/ch05-word-count.md
-msgid "Contando as palavras de uma frase"
-msgstr "Contar las palabras en una oración."
-
-#: src/ch05-word-count.md
-msgid "Comece com uma frase fixa:"
-msgstr "Comience con una frase fija:"
-
-#: src/ch05-word-count.md
-msgid "\"o rato roeu a roupa do rei de roma\""
-msgstr "\"o rato roeu a roupa do rei de roma\""
-
-#: src/ch05-word-count.md src/ch16-colecoes.md
+#: src/ch05-palavras.md src/ch16-colecoes.md
 msgid "\"{} palavras\""
 msgstr "\"{} palavras\""
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "A função percorre o texto byte a byte. A variável `inside` lembra se o programa está no meio de uma palavra, e cada vez que ele sai de um espaço e entra numa palavra, soma um."
 msgstr "La función recorre el texto byte a byte. La variable `inside` recuerda si el programa está en medio de una palabra, y cada vez que deja un espacio y ingresa una palabra, agrega una."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Lendo do teclado"
 msgstr "Leyendo desde el teclado"
 
-#: src/ch05-word-count.md
-msgid "Agora o texto vem de quem usa o programa. Troque a `main`:"
-msgstr "Ahora el texto proviene de quienes usan el programa. Cambie el `main`:"
-
-#: src/ch05-word-count.md
-msgid "\"Digite uma frase:\""
-msgstr "\"Digite uma frase:\""
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Leia as duas linhas novas com atenção, porque nelas está a ideia do capítulo."
 msgstr "Lea atentamente las dos nuevas líneas, porque contienen la idea del capítulo."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "A primeira cria `buffer`, um array de 256 bytes. O texto digitado precisa ficar em algum lugar, e esse lugar é seu: foi você quem o criou, com o tamanho que escolheu. Em Grizzly nenhuma função arranja memória escondida por você."
 msgstr "El primero crea `buffer`, una matriz de 256 bytes. El texto escrito debe quedar en algún lugar, y ese lugar es tuyo: tú lo creaste, con el tamaño que elegiste. En Grizzly ninguna función organiza la memoria oculta por usted."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "A segunda chama `io.read_line`, que lê uma linha do teclado e a guarda no `buffer`. O `&` antes de `buffer` avisa, no lugar da chamada, que a função vai escrever naquela variável. Compare com `count_words(line)`, sem `&`: essa só lê."
 msgstr "El segundo llama a `io.read_line`, que lee una línea del teclado y la almacena en `buffer`. El `&` antes de `buffer` advierte, en lugar de llamar, que la función escribirá en esa variable. Comparar con `count_words(line)`, sin `&`: esto solo se lee."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "E o que é `line`? Ela não é uma cópia do que foi digitado. É uma janela para dentro do `buffer`, do tamanho exato da linha lida. O texto está no `buffer`; `line` só aponta para ele."
 msgstr "¿Y qué es `line`? No es una copia de lo que se mecanografió. Es una ventana a `buffer`, del tamaño exacto de la línea leída. El texto está en `buffer`; `line` simplemente lo señala."
 
-#: src/ch05-word-count.md
-msgid "Várias linhas"
-msgstr "Varias lineas"
-
-#: src/ch05-word-count.md
-msgid "Um contador de palavras de verdade aceita mais de uma linha. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:"
-msgstr "Un contador de palabras real acepta más de una línea. Haz que el programa lea hasta recibir una línea vacía, sumando los totales en su propia función:"
-
-#: src/ch05-word-count.md
-msgid "\"Digite o texto. Uma linha vazia termina.\""
-msgstr "\"Digite o texto. Uma linha vazia termina.\""
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "\"{} linhas, {} palavras\""
 msgstr "\"{} linhas, {} palavras\""
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "No Capítulo 4 você viu que uma função recebe cópias, e que mudar um parâmetro não muda a variável de quem chamou. A função `tally` faz justamente o que parecia impossível: ela altera `lines` e `words`, que pertencem à `main`."
 msgstr "En el Capítulo 4 vio que una función recibe copias y que cambiar un parámetro no cambia la variable del llamador. La función `tally` hace precisamente lo que parecía imposible: cambia `lines` y `words`, que pertenecen a `main`."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Repare também que o mesmo `buffer` é usado em todas as voltas do laço. Cada linha nova é escrita por cima da anterior."
 msgstr "Observe también que se utiliza el mismo `buffer` en todos los bucles del bucle. Cada nueva línea se escribe sobre la anterior."
 
-#: src/ch05-word-count.md
-msgid "A maior palavra"
-msgstr "La palabra mas grande"
-
-#: src/ch05-word-count.md
-msgid "Acrescente uma função que encontra a maior palavra de um texto:"
-msgstr "Añade una función que encuentre la palabra más larga de un texto:"
-
-#: src/ch05-word-count.md
-msgid "A novidade é `text[start..i]`. Com uma faixa entre os colchetes, o resultado não é um byte: é um **pedaço** do texto, da posição `start` até antes da posição `i`. Esse pedaço também é uma janela. Nenhuma letra é copiada; `best` passa a apontar para o trecho de `text` onde está a palavra."
-msgstr "Lo nuevo es `text[start..i]`. Con un rango entre corchetes, el resultado no es un byte: es un **fragmento** de texto, desde la posición `start` hasta la posición anterior `i`. Esta pieza es también una ventana. No se copian letras; `best` comienza a señalar la parte de `text` donde está la palabra."
-
-#: src/ch05-word-count.md
-msgid "A função percorre uma posição além do fim do texto, e trata esse fim como se fosse um espaço, para não esquecer a última palavra."
-msgstr "La función recorre una posición más allá del final del texto y trata este final como si fuera un espacio, para no olvidar la última palabra."
-
-#: src/ch05-word-count.md
-msgid "Para testar, mostre a maior palavra de cada linha. Dentro do laço da `main`, depois da chamada a `tally`, acrescente:"
-msgstr "Para probar, muestra la palabra más larga en cada línea. Dentro del bucle `main`, después de la llamada a `tally`, agregue:"
-
-#: src/ch05-word-count.md
-msgid "\"  maior palavra: {}\""
-msgstr "\"  maior palavra: {}\""
-
-#: src/ch05-word-count.md
-msgid "A maior palavra de todas"
-msgstr "La palabra más grande de todas."
-
-#: src/ch05-word-count.md
-msgid "O próximo passo parece pequeno: em vez da maior palavra de cada linha, guardar a maior de todas e mostrá-la no final. A tentativa natural é uma variável `best`, atualizada a cada linha:"
-msgstr "El siguiente paso parece pequeño: en lugar de la palabra más grande en cada línea, guarde la palabra más grande y muéstrela al final. El intento natural es una variable `best`, actualizada en cada línea:"
-
-#: src/ch05-word-count.md src/ch07-ring-buffer.md src/ch11-config-reader.md src/ch27-counter-server.md
+#: src/ch05-palavras.md src/ch07-ring-buffer.md src/ch11-config-reader.md src/ch27-counter-server.md
 msgid "\"\""
 msgstr "\"\""
 
-#: src/ch05-word-count.md
-msgid "\"Maior palavra: {}\""
-msgstr "\"Maior palavra: {}\""
-
-#: src/ch05-word-count.md
-msgid "O compilador recusou o programa, e a mensagem conta a história em três partes. Siga o caminho da palavra:"
-msgstr "El compilador rechazó el programa y el mensaje cuenta la historia en tres partes. Sigue el camino de la palabra:"
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "`line` é uma janela para o `buffer`."
 msgstr "`line` es una ventana a `buffer`."
 
-#: src/ch05-word-count.md
-msgid "`word` é um pedaço de `line`, e portanto também é uma janela para o `buffer`."
-msgstr "`word` es una parte de `line` y, por lo tanto, también es una ventana a `buffer`."
-
-#: src/ch05-word-count.md
-msgid "Na linha 51, `best = word` faz `best` apontar para esse mesmo lugar."
-msgstr "En la línea 51, `best = word` hace que `best` apunte a ese mismo lugar."
-
-#: src/ch05-word-count.md
-msgid "Na volta seguinte do laço, a linha 44 manda `io.read_line` escrever uma linha nova no `buffer`, por cima da antiga."
-msgstr "En el siguiente giro del ciclo, la línea 44 le dice a `io.read_line` que escriba una nueva línea en `buffer`, encima de la anterior."
-
-#: src/ch05-word-count.md
-msgid "Logo depois, na linha 50, o programa usa `best` para comparar os tamanhos. E no final, na linha 56, usa de novo para mostrar a resposta."
-msgstr "Poco después, en la línea 50, el programa usa `best` para comparar los tamaños. Y al final, en la línea 56, úsala nuevamente para mostrar la respuesta."
-
-#: src/ch05-word-count.md
-msgid "Nesse momento `best` estaria apontando para um trecho do `buffer` que já foi sobrescrito. A \"maior palavra\" seria um pedaço qualquer da última linha digitada."
-msgstr "En ese momento `best` estaría apuntando a una sección de `buffer` que ya ha sido sobrescrita. La \"palabra más grande\" sería cualquier parte de la última línea escrita."
-
-#: src/ch05-word-count.md
-msgid "Em C esse programa compila sem um aviso, roda e mostra uma resposta errada. É um dos defeitos mais comuns da linguagem, e um dos mais traiçoeiros, porque funciona nos testes com uma linha só. Em Grizzly o compilador acompanha para onde cada janela aponta e não deixa o conteúdo mudar enquanto alguém ainda vai olhar por ela."
-msgstr "En C, este programa se compila sin previo aviso, se ejecuta y muestra una respuesta incorrecta. Es uno de los defectos más comunes del lenguaje, y uno de los más insidiosos, porque funciona en pruebas con una sola línea. En Grizzly el compilador realiza un seguimiento de hacia dónde apunta cada ventana y no permite que el contenido cambie mientras alguien todavía está mirando a través de ella."
-
-#: src/ch05-word-count.md
-msgid "Repare no que ele **não** proibiu. A janela `line` também aponta para o `buffer`, e o `buffer` é reescrito a cada volta. Mas `line` não é usada depois disso: a cada volta ela é criada de novo. O problema é só `best`, que atravessa as voltas."
-msgstr "Observe lo que él **no** prohibió. La ventana `line` también apunta al `buffer`, y el `buffer` se reescribe con cada turno. Pero `line` no se usa después de eso: cada turno se crea de nuevo. El problema es simplemente `best`, que pasa por las vueltas."
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Guardando uma cópia"
 msgstr "Guardando una copia"
 
-#: src/ch05-word-count.md
-msgid "A solução é o programa ter um lugar próprio para a maior palavra e copiar as letras para lá. Acrescente esta função:"
-msgstr "La solución es que el programa tenga su propio lugar para la palabra más grande y copie allí las letras. Añade esta función:"
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Ela copia os bytes de `word` para `space`, até onde couber, e devolve quantos copiou. O tipo `u8[]`, com os colchetes vazios, é um pedaço de um array de bytes de qualquer tamanho."
 msgstr "Copia los bytes de `word` a `space`, hasta donde cabe, y devuelve cuántos copió. El tipo `u8[]`, con corchetes vacíos, es una parte de una matriz de bytes de cualquier tamaño."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "A `main` fica assim:"
 msgstr "El `main` se ve así:"
 
-#: src/ch05-word-count.md
-msgid "Agora existem dois lugares na memória, cada um com a sua função. O `buffer` guarda a linha da vez e é reescrito sem cerimônia. O `best` guarda as letras da maior palavra, e ninguém escreve nele a não ser a função `keep`. A janela `word` só vive dentro de uma volta do laço, e o compilador não tem do que reclamar."
-msgstr "Ahora hay dos lugares en la memoria, cada uno con su propia función. El `buffer` mantiene la línea actual y se reescribe sin ceremonias. El `best` contiene las letras de la palabra más grande y nadie escribe en él excepto la función `keep`. La ventana `word` solo vive dentro de un bucle y el compilador no tiene nada de qué quejarse."
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "A cópia custou um array a mais e uma função. Em troca, o programa diz com clareza onde cada dado mora."
 msgstr "La copia costó una matriz adicional y una función. A cambio, el programa le indica claramente dónde se encuentra cada dato."
 
-#: src/ch05-word-count.md
-msgid "Digite uma palavra com mais de 32 letras. O que aparece como maior palavra? Por quê?"
-msgstr "Ingrese una palabra de más de 32 letras. ¿Cuál aparece como la palabra más larga? ¿Por qué?"
-
-#: src/ch05-word-count.md
-msgid "Faça o programa contar também o total de letras, sem contar os espaços."
-msgstr "Haz que el programa cuente también el número total de letras, sin contar los espacios."
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "usou `str` e pedaços de texto como janelas para dados que estão em outro lugar;"
 msgstr "usó `str` y fragmentos de texto como ventanas a datos que están en otra parte;"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "viu o compilador recusar um programa em que uma janela sobreviveria ao conteúdo para o qual apontava;"
 msgstr "vio al compilador rechazar un programa en el que una ventana sobreviviría al contenido al que apuntaba;"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "resolveu o problema dando ao dado um lugar próprio."
 msgstr "Resolvió el problema dando a los datos su propio lugar."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Ficaram palavras usadas sem definição: \"responsável\", \"emprestada\", \"janela\". O Capítulo 6 dá a cada uma o seu nome verdadeiro e mostra a regra única por trás de todas elas, que é a ideia central de Grizzly."
 msgstr "Se utilizaron palabras sin definición: \"responsable\", \"prestado\", \"ventana\". El capítulo 6 le da a cada uno su nombre real y muestra la regla única detrás de todos ellos, que es la idea central de Grizzly."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "`read_line` e a família `ask_`"
 msgstr "`read_line` y la familia `ask_`"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "No Capítulo 3 você leu um número com `io.ask_u32`, e não precisou de `buffer` nenhum. Por que agora é diferente?"
 msgstr "En el Capítulo 3 leíste un número con `io.ask_u32` y no necesitabas ningún `buffer`. ¿Por qué ahora es diferente?"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Porque um número e um texto ocupam a memória de jeitos diferentes. Um `u32` tem sempre 4 bytes, e a função simplesmente devolve uma cópia dele. Um texto pode ter qualquer tamanho, e precisa morar em algum lugar depois que a função termina. Esse lugar é o `buffer` que você entrega."
 msgstr "Porque un número y un texto ocupan la memoria de diferentes maneras. Un `u32` siempre tiene 4 bytes y la función simplemente devuelve una copia del mismo. Un texto puede tener cualquier tamaño y debe permanecer en algún lugar después de que finalice la función. Este lugar es el `buffer` que entregas."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "As duas funções também têm papéis diferentes:"
 msgstr "Las dos funciones también tienen roles diferentes:"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "`io.ask_u32` e as outras `ask_`"
 msgstr "`io.ask_u32` y los demás `ask_`"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "`io.read_line`"
 msgstr "`io.read_line`"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Escreve uma pergunta antes"
 msgstr "Escribe una pregunta primero"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch34-comando.md
+#: src/ch05-palavras.md src/ch18-generics.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch34-comando.md
 msgid "Sim"
 msgstr "Sí"
 
-#: src/ch05-word-count.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch33-biblioteca.md src/ch34-comando.md
+#: src/ch05-palavras.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch33-biblioteca.md src/ch34-comando.md
 msgid "Não"
 msgstr "No"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Confere o que foi digitado"
 msgstr "Comprueba lo que se escribió"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Sim, e pergunta de novo se for inválido"
 msgstr "Sí, y vuelve a preguntar si no es válido."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Não, devolve a linha como veio"
 msgstr "No, devuelve la línea como vino."
 
-#: src/ch05-word-count.md src/ch16-colecoes.md
+#: src/ch05-palavras.md src/ch16-colecoes.md
 msgid "Devolve"
 msgstr "Devolver"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "O valor pronto"
 msgstr "El valor listo"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Um `str` que aponta para o `buffer`"
 msgstr "Un `str` que apunta al `buffer`"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "`io.read_line` é a leitura básica: ela só lê. As funções `ask_` são feitas para conversar com uma pessoa, e existe uma para cada tipo, inclusive para texto. `io.ask_str` escreve a pergunta e lê a resposta, e como a resposta é um texto, ela também pede um `buffer`:"
 msgstr "`io.read_line` es lectura básica: simplemente lee. Las funciones `ask_` están diseñadas para chatear con una persona, y hay una para cada tipo, incluido el texto. `io.ask_str` escribe la pregunta y lee la respuesta, y como la respuesta es un texto, también pide un `buffer`:"
 
-#: src/ch05-word-count.md
-msgid "\"Digite uma frase: \""
-msgstr "\"Digite uma frase: \""
-
-#: src/ch05-word-count.md
-msgid "Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lugar de `io.println`. Neste capítulo vamos ficar com `io.read_line`, porque o programa vai ler muitas linhas seguidas, e repetir a pergunta a cada uma só atrapalharia."
-msgstr "Esta línea hace lo mismo que las dos líneas en `main` arriba, con `io.print` en lugar de `io.println`. En este capítulo nos quedaremos con `io.read_line`, porque el programa leerá muchas líneas seguidas y repetir la pregunta después de cada una sólo sería un estorbo."
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "O `&` não é enfeite nem é opcional. Se você o esquecer, o programa não compila:"
 msgstr "El `&` no es un adorno ni es opcional. Si lo olvidas, el programa no compilará:"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "O compilador sabe que `read_line` escreve no que recebe, e exige que isso esteja à vista de quem lê a chamada. O contrário também é erro: pôr `&` num argumento que a função só lê."
 msgstr "El compilador sabe que `read_line` escribe en lo que recibe y requiere que esto sea visible para quien lea la llamada. Lo contrario también es un error: poner `&` en un argumento que la función solo lee."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Ponha um `&` em `count_words(line)`, onde ele não deveria estar, e leia o que o compilador diz."
 msgstr "Coloque un `&` en `count_words(line)`, donde no debería estar, y lea lo que dice el compilador."
 
 #: src/SUMMARY.md src/ch06-dono-unico.md
 msgid "Entendendo o dono único"
 msgstr "Entendiendo al único dueño"
-
-#: src/ch06-dono-unico.md
-msgid "No Capítulo 5 o compilador recusou um programa que parecia correto. A variável `best` apontava para dentro do `buffer`, o `buffer` ia ser reescrito, e o compilador percebeu antes de você. Este capítulo explica como ele sabe."
-msgstr "En el Capítulo 5, el compilador rechazó un programa que parecía correcto. La variable `best` apuntada dentro de `buffer`, `buffer` iba a ser reescrita y el compilador se dio cuenta antes que usted. Este capítulo explica cómo lo sabe."
 
 #: src/ch06-dono-unico.md
 msgid "A resposta é a ideia mais importante de Grizzly, e a que mais o separa do C. Ela cabe em três regras:"
@@ -2199,10 +2059,6 @@ msgstr "utilizar un dado después de haber sido liberado;"
 #: src/ch06-dono-unico.md
 msgid "liberar o mesmo dado duas vezes;"
 msgstr "publicar los mismos datos dos veces;"
-
-#: src/ch06-dono-unico.md
-msgid "guardar um ponteiro para um dado que foi trocado por outro, como o `best` do Capítulo 5."
-msgstr "almacene un puntero a un dato que se intercambió por otro, como `best` del Capítulo 5."
 
 #: src/ch06-dono-unico.md
 msgid "O que os torna perigosos é o silêncio. O programa compila, costuma passar nos testes e falha meses depois, longe da linha que tem o erro. A maior parte das falhas de segurança graves em sistemas escritos em C vem daí."
@@ -2413,10 +2269,6 @@ msgid "Tente usá-la para copiar um array para dentro dele mesmo:"
 msgstr "Intente usarlo para copiar una matriz en sí misma:"
 
 #: src/ch06-dono-unico.md
-msgid "O primeiro argumento empresta `best` para escrita. O segundo empresta um pedaço do mesmo `best` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve."
-msgstr "El primer argumento presta `best` para escribir. El segundo presta un trozo del mismo `best` para leer al mismo tiempo. La función leería los bytes mientras los sobrescribía."
-
-#: src/ch06-dono-unico.md
 msgid "Slices"
 msgstr "Slices"
 
@@ -2440,17 +2292,9 @@ msgstr "Para recorrer elementos sin tener que lidiar con posiciones, `for` acept
 msgid "As posições de um slice são conferidas como as de um array. Uma faixa que passa do fim, como `primes[3..9]`, é um erro de compilação quando o compilador conhece os números, e um trap quando só os conhece ao rodar."
 msgstr "Las posiciones de un slice se verifican como las de una matriz. Un rango que va más allá del final, como `primes[3..9]`, es un error de compilación cuando el compilador conoce los números, y un trap cuando solo los conoce cuando se ejecuta."
 
-#: src/ch06-dono-unico.md
-msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
-msgstr "Una función que toma un slice acepta una matriz completa, un fragmento de una matriz u otro slice. Por eso `keep(&best, word)` trabajó con un `u8[32]`: el array pasó a ser un slice que cubre todos sus elementos."
-
 #: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`str`"
 msgstr "`str`"
-
-#: src/ch06-dono-unico.md
-msgid "Um texto escrito entre aspas no programa, como `\"Olá, mundo!\"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str best = \"\";` no Capítulo 5, antes de `best` passar a apontar para o `buffer`."
-msgstr "Un texto escrito entre comillas en el programa, como `\"Olá, mundo!\"`, es un `str` que apunta a bytes almacenados dentro del propio ejecutable. Estos bytes existen desde el principio hasta el final del programa y nunca cambian, por lo que uno de estos `str` se puede almacenar en cualquier lugar sin preocupaciones. Este fue el caso de `str best = \"\";` en el Capítulo 5, antes de que `best` comenzara a señalar `buffer`."
 
 #: src/ch06-dono-unico.md
 msgid "Slices e C"
@@ -2556,19 +2400,15 @@ msgstr "Un slice es una parte de una matriz no relacionada, con el tamaño adjun
 msgid "As regras parecem muitas na primeira leitura, e ficam naturais com o uso. Quase sempre o compilador só confirma o que você já ia fazer. Quando ele reclama, costuma estar apontando um defeito que em C você levaria uma tarde para achar."
 msgstr "Las reglas parecen muchas a primera vista y se vuelven naturales con el uso. Casi siempre el compilador solo confirma lo que ya ibas a hacer. Cuando se queja, suele señalar un defecto que en C tardaría una tarde en encontrar."
 
-#: src/ch06-dono-unico.md
-msgid "Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `best` e um `best_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`."
-msgstr "Hasta ahora, cada dato del programa vivía en una variable suelta: un `buffer` aquí, un `best` y un `best_len` allá. En el Capítulo 7 unirás datos que van juntos en un solo tipo, creando una cola circular, la `ring-buffer`."
-
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "A diferença está na palavra `ref`. Um parâmetro `ref` não é uma cópia: é a própria variável de quem chamou, emprestada à função para ler e escrever. E, como antes, a chamada mostra isso com `&`: em `tally(&lines, &words, line)` você vê, sem abrir a função, quais variáveis podem voltar diferentes."
 msgstr "La diferencia está en la palabra `ref`. Un parámetro `ref` no es una copia: es la propia variable del llamador, prestada a la función para lectura y escritura. Y, como antes, la llamada muestra esto con `&`: en `tally(&lines, &words, line)` ves, sin abrir la función, qué variables pueden devolver diferentes."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "criou um array para guardar texto e deixou uma função escrever nele, com `&` na chamada e `ref` no parâmetro;"
 msgstr "creó una matriz para almacenar texto y dejar que una función escriba en él, con `&` en la llamada y `ref` en el parámetro;"
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "passou texto para funções que só leem, com `str`;"
 msgstr "pasó texto a funciones que solo leen, con `str`;"
 
@@ -2893,10 +2733,6 @@ msgid "Isso explica também o risco. Como `word` depende de `buffer`, ela só fa
 msgstr "Esto también explica el riesgo. Como `word` depende de `buffer`, solo tiene sentido mientras `buffer` exista y siempre que esas letras no se intercambien debajo de él. En C, encargarse de esto es tarea del programador. En Grizzly, es trabajo del compilador."
 
 #: src/introducao.md
-msgid "No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências."
-msgstr "En el **Capítulo 5** escribes un contador de palabras, `word-count`, que pasa texto de una función a otra. **El Capítulo 6** explica la regla del propietario único, que es el corazón del lenguaje: el movimiento, los préstamos con `ref` y `const ref`, el slices y las referencias."
-
-#: src/introducao.md
 msgid "No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `generic-queue`. O **Capítulo 18** entra em generics, interfaces e na origem das referências, que permitem escrever código válido para vários tipos."
 msgstr "En el **Capítulo 17** escribes una cola que se puede usar para cualquier tipo, la `generic-queue`. **El Capítulo 18** aborda los genéricos, las interfaces y el origen de las referencias, que le permiten escribir código válido para múltiples tipos."
 
@@ -2933,10 +2769,6 @@ msgid "Enquanto uma referência está em uso, a origem não muda por fora"
 msgstr "Mientras una referencia está en uso, el origen no cambia desde el exterior."
 
 #: src/ch06-dono-unico.md
-msgid "Esta é a regra que barrou o `word-count`. Enquanto uma referência de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma referência de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela."
-msgstr "Esta es la regla que detuvo a `word-count`. Si bien se seguirá utilizando una referencia de lectura, el origen está **congelado**: se puede leer, pero no cambiar. Si bien se seguirá utilizando una referencia escrita, el origen está **bloqueado**: ya nadie lo toca."
-
-#: src/ch06-dono-unico.md
 msgid "O ponto que torna a regra confortável é o \"ainda vai ser usada\". O bloqueio não dura até o fim do bloco. Ele termina no último uso da referência."
 msgstr "El punto que hace que la regla sea cómoda es que \"seguirá utilizándose\". El bloqueo no dura hasta el final del bloque. Termina con el último uso de la referencia."
 
@@ -2945,20 +2777,12 @@ msgid "Este trecho compila. A referência `line` é usada pela última vez na te
 msgstr "Este fragmento se compila. La referencia `line` se usa por última vez en la tercera línea, y en la cuarta el `buffer` ya se puede cambiar. Cambie el orden de las dos últimas líneas y dejará de compilar, porque `line` se usaría después del cambio."
 
 #: src/ch06-dono-unico.md
-msgid "Cada parte tem nome agora. `best` era uma referência cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada."
-msgstr "Cada parte tiene ahora un nombre. `best` era una referencia cuyo origen era `buffer`. Todavía se iba a utilizar y, por lo tanto, `buffer` estaba congelado. La convocatoria `io.read_line(&buffer)` solicitaba un préstamo escrito sobre origen congelado."
-
-#: src/ch06-dono-unico.md
 msgid "De onde vem a referência que uma função devolve"
 msgstr "¿De dónde viene la referencia que devuelve una función?"
 
 #: src/ch06-dono-unico.md
 msgid "Quando uma função devolve uma referência, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a referência devolvida tem como origem as referências e os empréstimos que a função recebeu como parâmetros."
 msgstr "Cuando una función devuelve una referencia, el compilador necesita conocer su origen sin mirar dentro de la función. La regla es sencilla: la referencia devuelta se origina a partir de las referencias y préstamos que la función recibió como parámetros."
-
-#: src/ch06-dono-unico.md
-msgid "O resultado de `longest_word(line)` é tratado como uma referência a `line`, que por sua vez é uma referência ao `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada."
-msgstr "El resultado de `longest_word(line)` se trata como una referencia a `line`, que a su vez es una referencia a `buffer`. Así es como la fuente atraviesa las llamadas a funciones sin que usted escriba nada."
 
 #: src/ch06-dono-unico.md
 msgid "O dado acaba com o dono, e uma referência não vive mais que a origem"
@@ -5287,10 +5111,6 @@ msgid "Nesta prática você vai escrever o `inventory`, que lê itens e quantida
 msgstr "En esta práctica escribirás `inventory`, que lee artículos y cantidades hasta que la persona se cansa y luego muestra el stock. Para hacer esto, usará dos partes de la biblioteca estándar: una **lista**, que almacena una cantidad variable de valores, y un **texto**, que almacena una cantidad variable de letras. Ambos se declaran con la simplicidad de una matriz. El capítulo 16 explica lo que hay detrás de ellos."
 
 #: src/ch15-inventory.md
-msgid "A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `best`, um contador `best_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:"
-msgstr "La solución es que cada elemento almacene las letras de su propio nombre y no una referencia a letras de otro lugar. En el Capítulo 5 hiciste esto a mano, con una matriz `best`, un contador `best_len` y la función `keep`. La biblioteca estándar tiene este conjunto listo, en tipo `Text`:"
-
-#: src/ch15-inventory.md
 msgid "Um `Text<16>` é um texto de até 16 bytes, que carrega as próprias letras. Está para o `str` como a `List` está para o slice: o `str` olha para um texto que mora em outro lugar, e o `Text` é o lugar. Ele começa vazio e recebe um conteúdo com `set`:"
 msgstr "Un `Text<16>` es un texto de hasta 16 bytes, que lleva las propias letras. Es para `str` lo que `List` es para slice: `str` mira un texto que vive en otro lugar, y `Text` es el lugar. Comienza vacío y recibe un contenido con `set`:"
 
@@ -5694,7 +5514,7 @@ msgstr "Los dos tipos de texto tienen funciones diferentes y la elección es sie
 msgid "`Text<N>`"
 msgstr "`Text<N>`"
 
-#: src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ch32-compilacao.md src/ch34-comando.md src/ap-a-palavras.md
+#: src/ch05-palavras.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ch32-compilacao.md src/ch34-comando.md src/ap-a-palavras.md
 msgid "O que é"
 msgstr "Qué es"
 
@@ -10496,7 +10316,7 @@ msgstr "El programa hace dos cosas al mismo tiempo. Espera una línea de teclado
 msgid "O Capítulo 26 deu a receita para esse caso: uma tarefa é dona dos dados, e as outras lhe enviam pedidos por um canal."
 msgstr "El capítulo 26 dio la receta para este caso: una tarea posee los datos y las demás le envían solicitudes a través de un canal."
 
-#: src/ch27-counter-server.md src/ch30-baixo-nivel.md
+#: src/ch05-palavras.md src/ch27-counter-server.md src/ch30-baixo-nivel.md
 msgid "Peça"
 msgstr "Parte"
 
@@ -16174,13 +15994,9 @@ msgstr "A cada elemento se llega por su posición, entre paréntesis, contando d
 msgid "Este laço escreve 0, 1, 2, 3 e 4. A faixa `a..b` começa em `a` e termina antes de `b`. Parece estranho no começo, mas combina com a contagem a partir de zero: `0..primes.len()` passa por todas as posições de um array, sem sobra e sem falta."
 msgstr "Este bucle escribe 0, 1, 2, 3 y 4. El rango `a..b` comienza en `a` y termina antes de `b`. Parece extraño al principio, pero coincide con contar desde cero: `0..primes.len()` recorre todas las posiciones de una matriz, sin resto ni escasez."
 
-#: src/ch05-word-count.md
+#: src/ch05-palavras.md
 msgid "Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um array: tem `.len()` e cada posição é alcançada com colchetes. A única novidade é o tipo do parâmetro, `str`. Uma função que recebe um `str` pode ler o texto, mas não pode alterá-lo."
 msgstr "Casi todo aquí ya lo sabes del Capítulo 4. El texto se comporta como una matriz: tiene `.len()` y cada posición se alcanza entre corchetes. La única novedad es el tipo de parámetro, `str`. Una función que recibe un `str` puede leer el texto, pero no puede cambiarlo."
-
-#: src/ch05-word-count.md
-msgid "Na versão que não compila, a mensagem aponta a linha 50, que só consulta `best.len()`. Por que consultar o tamanho também conta como usar a janela?"
-msgstr "En la versión que no compila, el mensaje apunta a la línea 50, que solo consulta `best.len()`. ¿Por qué consultar el tamaño también cuenta como usar la ventana?"
 
 #: src/ch06-dono-unico.md
 msgid "Um slice se usa como um array. Tem `.len()`, e cada elemento é alcançado com colchetes:"
@@ -19573,3 +19389,235 @@ msgstr "Vale la pena conocer el límite. Esta es la protección que ofrece el si
 #: src/ch26-concorrencia.md
 msgid "`std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`. `process.start_in` inicia um processo só com as permissões concedidas, e recusa quando o sistema não as pode cumprir."
 msgstr "`std.process` ejecuta otros programas. El comando es una lista de argumentos, la espera tiene un límite y un proceso olvidado finaliza con `Drop`. `process.start_in` inicia un proceso solo con los permisos otorgados y lo rechaza cuando el sistema no puede cumplirlos."
+
+#: src/SUMMARY.md src/ch05-palavras.md
+msgid "As palavras de um comando"
+msgstr "Las palabras de una orden"
+
+#: src/introducao.md
+msgid "No **Capítulo 5** você começa o `probe`, um instrumento de bancada que obedece a comandos de texto, e passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências."
+msgstr "En el **Capítulo 5** obtienes `probe`, un instrumento de mesa que obedece comandos de texto y pasa texto de una función a otra. **El Capítulo 6** explica la regla del propietario único, que es el corazón del lenguaje: el movimiento, los préstamos con `ref` y `const ref`, el slices y las referencias."
+
+#: src/ch05-palavras.md
+msgid "Até aqui os programas trabalharam com números soltos, e cada um foi deixado para trás ao fim do seu capítulo. A partir desta prática você constrói uma coisa só, que cresce até o fim do livro: um instrumento de bancada, do tipo que quem faz eletrônica usa para testar um circuito. Ele lê e escreve pinos, mede tensão e conta pulsos, e obedece a comandos de texto, como `read 4` e `write 5 1`. Mais adiante ele vai rodar numa placa, e quem vai dar os comandos é um agente de IA."
+msgstr "Hasta ahora los programas han trabajado con números sueltos, y cada uno quedaba atrás al final de su capítulo. A partir de esta práctica se construye sólo una cosa, que crece hasta el final del libro: un instrumento de mesa, de esos que utilizan quienes hacen electrónica para probar un circuito. Lee y escribe pines, mide voltaje y cuenta pulsos, y obedece comandos de texto como `read 4` y `write 5 1`. Más tarde, se ejecutará en un tablero y un agente de IA dará las órdenes."
+
+#: src/ch05-palavras.md
+msgid "O sistema tem três peças, e cada prática trabalha numa delas:"
+msgstr "El sistema consta de tres piezas, y cada práctica trabaja sobre una de ellas:"
+
+#: src/ch05-palavras.md
+msgid "Nome"
+msgstr "Nombre"
+
+#: src/ch05-palavras.md
+msgid "O instrumento"
+msgstr "El instrumento"
+
+#: src/ch05-palavras.md
+msgid "`probe`"
+msgstr "`probe`"
+
+#: src/ch05-palavras.md
+msgid "O programa que executa os comandos, primeiro no computador e depois na placa"
+msgstr "El programa que ejecuta los comandos, primero en la computadora y luego en la placa."
+
+#: src/ch05-palavras.md
+msgid "O protocolo"
+msgstr "El protocolo"
+
+#: src/ch05-palavras.md
+msgid "`wire`"
+msgstr "`wire`"
+
+#: src/ch05-palavras.md
+msgid "A forma dos comandos, usada pelos dois lados"
+msgstr "La forma de los comandos, utilizados por ambos lados."
+
+#: src/ch05-palavras.md
+msgid "O condutor"
+msgstr "El conductor"
+
+#: src/ch05-palavras.md
+msgid "`ranger`"
+msgstr "`ranger`"
+
+#: src/ch05-palavras.md
+msgid "O programa que conversa com um modelo de linguagem e opera o instrumento"
+msgstr "El programa que habla con un modelo de lenguaje y opera el instrumento."
+
+#: src/ch05-palavras.md
+msgid "Tudo começa pequeno. Nesta prática o `probe` lê o que você digita e mostra que entendeu a primeira coisa sobre um comando: ele é feito de palavras."
+msgstr "Todo empieza poco a poco. En esta práctica, `probe` lee lo que escribes y demuestra que entiendes lo primero acerca de un comando: está hecho de palabras."
+
+#: src/ch05-palavras.md
+msgid "Crie o arquivo `probe.grz` na sua pasta de práticas."
+msgstr "Crea el archivo `probe.grz` en tu carpeta de prácticas."
+
+#: src/ch05-palavras.md
+msgid "Contando as palavras de um comando"
+msgstr "Contar las palabras de una orden."
+
+#: src/ch05-palavras.md
+msgid "Comece com um comando fixo:"
+msgstr "Comience con un comando fijo:"
+
+#: src/ch05-palavras.md
+msgid "\"write 5 1\""
+msgstr "\"write 5 1\""
+
+#: src/ch05-palavras.md
+msgid "Agora o comando vem de quem usa o programa. Troque a `main`:"
+msgstr "Ahora el comando viene de quien usa el programa. Cambie el `main`:"
+
+#: src/ch05-palavras.md
+msgid "\"Digite um comando:\""
+msgstr "\"Digite um comando:\""
+
+#: src/ch05-palavras.md
+msgid "\"Digite um comando: \""
+msgstr "\"Digite um comando: \""
+
+#: src/ch05-palavras.md
+msgid "Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lugar de `io.println`. Neste capítulo vamos ficar com `io.read_line`, porque o programa vai ler muitos comandos seguidos, e repetir a pergunta a cada um só atrapalharia."
+msgstr "Esta línea hace lo mismo que las dos líneas en `main` arriba, con `io.print` en lugar de `io.println`. En este capítulo nos quedaremos con `io.read_line`, porque el programa leerá muchos comandos seguidos, y repetir la pregunta después de cada uno sólo sería un estorbo."
+
+#: src/ch05-palavras.md
+msgid "Vários comandos"
+msgstr "Varios comandos"
+
+#: src/ch05-palavras.md
+msgid "Um instrumento recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:"
+msgstr "Un instrumento recibe un comando tras otro. Haz que el programa lea hasta recibir una línea vacía, sumando los totales en su propia función:"
+
+#: src/ch05-palavras.md
+msgid "\"Digite os comandos. Uma linha vazia termina.\""
+msgstr "\"Digite os comandos. Uma linha vazia termina.\""
+
+#: src/ch05-palavras.md
+msgid "O verbo"
+msgstr "El verbo"
+
+#: src/ch05-palavras.md
+msgid "A primeira palavra de um comando diz o que fazer: `read`, `write`. Acrescente uma função que a encontra:"
+msgstr "La primera palabra de un comando indica qué hacer: `read`, `write`. Agregue una función que lo encuentre:"
+
+#: src/ch05-palavras.md
+msgid "A novidade é `text[0..i]`. Com uma faixa entre os colchetes, o resultado não é um byte: é um **pedaço** do texto, do começo até antes da posição `i`. Esse pedaço também é uma janela. Nenhuma letra é copiada; o que a função devolve aponta para o trecho de `text` onde está a palavra."
+msgstr "Lo nuevo es `text[0..i]`. Con un rango entre corchetes, el resultado no es un byte: es un **fragmento** de texto, desde el principio hasta la posición anterior `i`. Esta pieza es también una ventana. No se copian letras; lo que devuelve la función apunta a la parte de `text` donde está la palabra."
+
+#: src/ch05-palavras.md
+msgid "Se o texto não tem espaço, ele inteiro é a primeira palavra, e a função o devolve como veio."
+msgstr "Si el texto no tiene espacios, el texto completo es la primera palabra y la función la devuelve tal como vino."
+
+#: src/ch05-palavras.md
+msgid "Para testar, mostre o verbo de cada comando. Dentro do laço da `main`, depois da chamada a `tally`, acrescente:"
+msgstr "Para probar, muestra el verbo de cada comando. Dentro del bucle `main`, después de la llamada a `tally`, agregue:"
+
+#: src/ch05-palavras.md
+msgid "\"  verbo: {}\""
+msgstr "\"  verbo: {}\""
+
+#: src/ch05-palavras.md
+msgid "Repetindo o último comando"
+msgstr "Repitiendo el último comando"
+
+#: src/ch05-palavras.md
+msgid "Quem testa um circuito repete muito o mesmo comando. O próximo passo parece pequeno: uma linha só com `!` roda de novo o comando anterior. A tentativa natural é uma variável `last`, que guarda a última linha:"
+msgstr "Quien prueba un circuito repite mucho el mismo comando. El siguiente paso parece pequeño: una línea con solo `!` ejecuta nuevamente el comando anterior. El intento natural es una variable `last`, que almacena la última línea:"
+
+#: src/ch05-palavras.md
+msgid "'!'"
+msgstr "'!'"
+
+#: src/ch05-palavras.md
+msgid "O compilador recusou o programa, e a mensagem conta a história em três partes. Siga o caminho do comando:"
+msgstr "El compilador rechazó el programa y el mensaje cuenta la historia en tres partes. Siga la ruta del comando:"
+
+#: src/ch05-palavras.md
+msgid "Na linha 46, `last = line` faz `last` apontar para esse mesmo lugar."
+msgstr "En la línea 46, `last = line` hace que `last` apunte a ese mismo lugar."
+
+#: src/ch05-palavras.md
+msgid "Na volta seguinte do laço, a linha 39 manda `io.read_line` escrever uma linha nova no `buffer`, por cima da antiga."
+msgstr "En el siguiente giro del ciclo, la línea 39 le dice a `io.read_line` que escriba una nueva línea en `buffer`, encima de la anterior."
+
+#: src/ch05-palavras.md
+msgid "Se a linha nova for `!`, a linha 44 usa `last` para recuperar o comando anterior."
+msgstr "Si la nueva línea es `!`, la línea 44 usa `last` para recuperar el comando anterior."
+
+#: src/ch05-palavras.md
+msgid "Nesse momento `last` estaria apontando para um trecho do `buffer` que já foi sobrescrito. O \"comando anterior\" seria o próprio `!`, ou um resto qualquer do que foi digitado por último."
+msgstr "En ese momento `last` estaría apuntando a una sección de `buffer` que ya ha sido sobrescrita. El \"comando anterior\" sería `!`, o cualquier resto de lo que se escribió por última vez."
+
+#: src/ch05-palavras.md
+msgid "Em C esse programa compila sem um aviso, roda e repete o comando errado. É um dos defeitos mais comuns da linguagem, e um dos mais traiçoeiros, porque funciona enquanto ninguém usa o `!`. Em Grizzly o compilador acompanha para onde cada janela aponta e não deixa o conteúdo mudar enquanto alguém ainda vai olhar por ela."
+msgstr "En C, este programa se compila sin previo aviso, se ejecuta y repite el comando incorrecto. Es uno de los defectos más comunes del lenguaje, y uno de los más insidiosos, porque funciona mientras nadie use `!`. En Grizzly, el compilador realiza un seguimiento de hacia dónde apunta cada ventana y no permite que el contenido cambie mientras alguien todavía está mirando a través de ella."
+
+#: src/ch05-palavras.md
+msgid "Repare no que ele **não** proibiu. A janela `line` também aponta para o `buffer`, e o `buffer` é reescrito a cada volta. Mas `line` não é usada depois disso: a cada volta ela é criada de novo. O problema é só `last`, que atravessa as voltas."
+msgstr "Observe lo que él **no** prohibió. La ventana `line` también apunta al `buffer`, y el `buffer` se reescribe con cada turno. Pero `line` no se usa después de eso: cada turno se crea de nuevo. El problema es simplemente `last`, que pasa por las vueltas."
+
+#: src/ch05-palavras.md
+msgid "A solução é o programa ter um lugar próprio para o último comando e copiar as letras para lá. Acrescente esta função:"
+msgstr "La solución es que el programa tenga su propio lugar para el último comando y copie las letras allí. Añade esta función:"
+
+#: src/ch05-palavras.md
+msgid "Agora existem dois lugares na memória, cada um com a sua função. O `buffer` guarda a linha da vez e é reescrito sem cerimônia. O `last` guarda as letras do último comando, e ninguém escreve nele a não ser a função `keep`. Depois de um `!`, a janela `line` aponta para o `last`, e só vive até o fim daquela volta do laço. O compilador não tem do que reclamar."
+msgstr "Ahora hay dos lugares en la memoria, cada uno con su propia función. El `buffer` mantiene la línea actual y se reescribe sin ceremonias. `last` almacena las letras del último comando y nadie le escribe excepto la función `keep`. Después de un `!`, la ventana `line` apunta al `last`, y solo vive hasta el final de ese bucle. El compilador no tiene nada de qué quejarse."
+
+#: src/ch05-palavras.md
+msgid "Digite um comando com mais de 64 letras, e depois `!`. O que é repetido? Por quê?"
+msgstr "Ingrese un comando de más de 64 letras, luego `!`. ¿Qué se repite? ¿Por qué?"
+
+#: src/ch05-palavras.md
+msgid "Na versão que não compila, a mensagem aponta a linha 44, que só copia `last` para `line`. Por que copiar a janela também conta como usá-la?"
+msgstr "En la versión que no compila, el mensaje apunta a la línea 44, que solo copia `last` a `line`. ¿Por qué copiar la ventana también cuenta como usarla?"
+
+#: src/ch05-palavras.md
+msgid "Um comando digitado com espaços no começo tem um verbo vazio. Faça `first_word` pular esses espaços."
+msgstr "Un comando escrito con espacios al principio tiene un verbo vacío. Haz que `first_word` omita estos espacios."
+
+#: src/ch05-palavras.md
+msgid "começou o `probe`, que lê comandos e reconhece as palavras de cada um;"
+msgstr "`probe` iniciado, que lee comandos y reconoce las palabras de cada uno;"
+
+#: src/ch06-dono-unico.md
+msgid "No Capítulo 5 o compilador recusou um programa que parecia correto. A variável `last` apontava para dentro do `buffer`, o `buffer` ia ser reescrito, e o compilador percebeu antes de você. Este capítulo explica como ele sabe."
+msgstr "En el Capítulo 5, el compilador rechazó un programa que parecía correcto. La variable `last` apuntada dentro de `buffer`, `buffer` iba a ser reescrita y el compilador se dio cuenta antes que usted. Este capítulo explica cómo lo sabe."
+
+#: src/ch06-dono-unico.md
+msgid "guardar um ponteiro para um dado que foi trocado por outro, como o `last` do Capítulo 5."
+msgstr "almacene un puntero a un dato que se intercambió por otro, como `last` del Capítulo 5."
+
+#: src/ch06-dono-unico.md
+msgid "O primeiro argumento empresta `last` para escrita. O segundo empresta um pedaço do mesmo `last` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve."
+msgstr "El primer argumento presta `last` para escribir. El segundo presta un trozo del mismo `last` para leer al mismo tiempo. La función leería los bytes mientras los sobrescribía."
+
+#: src/ch06-dono-unico.md
+msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&last, line)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
+msgstr "Una función que toma un slice acepta una matriz completa, un fragmento de una matriz u otro slice. Por eso `keep(&last, line)` trabajó con un `u8[32]`: el array pasó a ser un slice que cubre todos sus elementos."
+
+#: src/ch06-dono-unico.md
+msgid "Um texto escrito entre aspas no programa, como `\"Olá, mundo!\"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str last = \"\";` no Capítulo 5, antes de `last` passar a apontar para o `buffer`."
+msgstr "Un texto escrito entre comillas en el programa, como `\"Olá, mundo!\"`, es un `str` que apunta a bytes almacenados dentro del propio ejecutable. Estos bytes existen desde el principio hasta el final del programa y nunca cambian, por lo que uno de estos `str` se puede almacenar en cualquier lugar sin preocupaciones. Este fue el caso de `str last = \"\";` en el Capítulo 5, antes de que `last` comenzara a señalar `buffer`."
+
+#: src/ch06-dono-unico.md
+msgid "Esta é a regra que barrou o `probe`. Enquanto uma referência de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma referência de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela."
+msgstr "Esta es la regla que detuvo a `probe`. Si bien se seguirá utilizando una referencia de lectura, el origen está **congelado**: se puede leer, pero no cambiar. Si bien se seguirá utilizando una referencia escrita, el origen está **bloqueado**: ya nadie lo toca."
+
+#: src/ch06-dono-unico.md
+msgid "Cada parte tem nome agora. `last` era uma referência cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada."
+msgstr "Cada parte tiene ahora un nombre. `last` era una referencia cuyo origen era `buffer`. Todavía se iba a utilizar y, por lo tanto, `buffer` estaba congelado. La convocatoria `io.read_line(&buffer)` solicitaba un préstamo escrito sobre origen congelado."
+
+#: src/ch06-dono-unico.md
+msgid "O resultado de `first_word(line)` é tratado como uma referência a `line`, que por sua vez é uma referência ao `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada."
+msgstr "El resultado de `first_word(line)` se trata como una referencia a `line`, que a su vez es una referencia a `buffer`. Así es como la fuente atraviesa las llamadas a funciones sin que usted escriba nada."
+
+#: src/ch06-dono-unico.md
+msgid "Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `last` e um `last_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`."
+msgstr "Hasta ahora, cada dato del programa vivía en una variable suelta: un `buffer` aquí, un `last` y un `last_len` allá. En el Capítulo 7 unirás datos que van juntos en un solo tipo, creando una cola circular, la `ring-buffer`."
+
+#: src/ch15-inventory.md
+msgid "A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `last`, um contador `last_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:"
+msgstr "La solución es que cada elemento almacene las letras de su propio nombre y no una referencia a letras de otro lugar. En el Capítulo 5 hiciste esto a mano, con una matriz `last`, un contador `last_len` y la función `keep`. La biblioteca estándar tiene este conjunto listo, en tipo `Text`:"

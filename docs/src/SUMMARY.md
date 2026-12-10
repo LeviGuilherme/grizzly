@@ -6,7 +6,7 @@
 - [Primeiros passos](ch02-primeiros-passos.md)
 - [A sequência de granizo](ch03-hailstone.md)
 - [Conceitos comuns de programação](ch04-conceitos-comuns.md)
-- [Contando palavras](ch05-word-count.md)
+- [As palavras de um comando](ch05-palavras.md)
 - [Entendendo o dono único](ch06-dono-unico.md)
 - [Uma fila circular](ch07-ring-buffer.md)
 - [Structs e métodos](ch08-structs.md)
