@@ -20,8 +20,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - `grizzly --version` prints the candidate's version.
   - The program prints `Olá, mundo!`.
   - Grizzly appears in Settings > Apps > Installed apps with the candidate's version.
-- **Result** (v0.1.0-rc.1): [ ] Pass [x] Fail [ ] Blocked
-- **Notes**: On the tasks page only the last checkbox ("Also add Clang ...") responds to clicks. The finish page shows a command line for the C compiler instead of a checked Clang option that recommends the download; the installer must offer to download Clang without leaving it, on every system (the command line may stay as well).
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-INST-004: Install on Windows without a C compiler: Clang is downloaded
 
@@ -35,7 +35,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The wizard shows the download progress, and the finish page says the Clang C compiler was installed with Grizzly.
   - The program prints `Olá, mundo!`.
   - `clang` is not found, because the PATH option was not checked.
-- **Result** (v0.1.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-INST-005: Install Clang from the finish page
@@ -50,7 +50,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The last page says no C compiler was found, shows the checked box and, below the text, the `winget` command as an alternative.
   - After **Concluir**, the installer shows the download progress, unpacks Clang and says it was installed, without opening any other window or terminal.
   - The program prints `Olá, mundo!`.
-- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-INST-002: Uninstall on Windows
@@ -63,7 +63,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - `%LOCALAPPDATA%\Programs\Grizzly` is gone and Grizzly is no longer listed.
   - The terminal does not find `grizzly`; the user's `Path` no longer has the Grizzly folder.
-- **Result** (v0.1.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-INST-003: Install on macOS with the one-line command
@@ -76,7 +76,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - The installer prints `checksum verified`, the installed version and the C compiler it found.
   - The program prints `Olá, mundo!`; macOS shows no warning about the program's origin.
-- **Result** (v0.1.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 
@@ -91,7 +91,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - The installer installs "Command Line Tools for Xcode" in the same terminal, without Apple's window, and then prints the C compiler it found.
   - The program prints `Olá, mundo!`.
-- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ## Release archives
@@ -108,7 +108,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The checksum matches.
   - The folder holds `grizzly`, `grz`, `README.md`, `LICENSE`, `LICENSE-RUNTIME` and `NOTICE`.
   - Both commands print `grizzly` followed by the version under test, without the `-rc` suffix.
-- **Result** (v0.1.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ## Compile and run
@@ -125,7 +125,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Step 1 prints `Olá, mundo!`, with the accent shown correctly.
   - Step 2 prints the sequence `3 10 5 16 8 4 2 1`, one number per line, then `Chegou a 1 em 8 passos.`
   - Step 3 prints `O zero não vale: a sequência nunca sairia dele.` and ends.
-- **Result** (v0.1.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-RUN-002: An invalid program shows the error in the book's format, and a trap names the line
@@ -138,7 +138,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - Step 1 prints `error[E0002]`, the file, line and column, the source line and a `^` under the end of the statement, and no C compiler message.
   - Step 2 prints `trap: overflow at trap.grz:<line of the sum>`, and the exit code is 101 (`echo $?`, or `$LASTEXITCODE` in PowerShell).
-- **Result** (v0.1.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ## Debugging
@@ -152,5 +152,5 @@ How to record a run: in each test of the current run, mark exactly one box of th
   2. Open the executable in the debugger, set a breakpoint on the line of `return n / 2;` in `hailstone.grz`, run and answer `6`.
 - **Expected**:
   - The program stops on that line of `hailstone.grz`, and the debugger shows `n` with the value `6`.
-- **Result** (v0.1.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
