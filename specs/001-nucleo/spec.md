@@ -156,6 +156,19 @@ Points the book does not settle, which this feature decides in the most conserva
 
 - D27. Windows is a supported platform from this feature on, next to Linux and macOS. The C compiler is the one named by the `CC` environment variable, otherwise the first of `cc`, `clang` and `gcc` found on the `PATH`. On Windows the executable gets the `.exe` extension.
 - D28. Specifications are written in English. The book stays written in Portuguese, with its translations.
+- D29. Stage 1 is done when `hello-world` and `hailstone` run as the book shows (roadmap). The `hailstone` of Chapter 3 and the examples of Chapter 4 read numbers with `io.ask_u8`, `io.ask_u32` and `io.ask_usize`, so `std.io` gets `io.ask_<T>(prompt)` for every integer type `T` in this feature (FR-072).
+- D30. Inside the braces of a format text goes the name of a local variable or a field path, such as `{item.name}`, and the compiler checks that it exists (Chapter 3). It extends FR-040 (FR-073).
+- D31. The book does not say what `io.ask_<T>` does when the input ends before a valid number. The author decided: the program stops with `trap: input at file:line` and exit code 101, like the other traps (FR-074).
+
+Decided during implementation, where this specification and the book were silent (to confirm with the author):
+
+- D32. The C compiler is called with `-std=c11 -g -O0`. At `-O1`, and even at `-Og`, small functions are inlined and a breakpoint on their lines stops in the caller, which breaks SC-004. An optimized build is left to a later option. `GRIZZLY_CFLAGS` adds flags at the end, for the suite and for whoever needs them.
+- D33. The `#line` in force is repeated before every C line that a Grizzly statement produces, and every function starts with the `#line` of its signature. C counts lines upwards after a `#line`, so without this a statement that takes several C lines would claim the lines of the statements below it (FR-051). The C `main` comes before any `#line`.
+- D34. A Grizzly name that is a C keyword, a name the C headers of the runtime define, or that starts with `grz` or ends with `_t`, gets a `_` at the end in C (`int` becomes `int_`). A name that starts with `_` gets the prefix `grz_v`, because C reserves `_X` and `__x` (FR-052, FR-053).
+- D35. Checked arithmetic uses the overflow builtins of GCC and Clang, which have no undefined behaviour; wrapping arithmetic is done in the unsigned type. The supported C compilers are therefore GCC and Clang (D27).
+- D36. A missing `;` is reported at the end of the last token of the statement, as Chapter 1 shows.
+- D37. The complete programs of Chapters 1 to 4 are acceptance cases (SC-008). A program that waits for input the book does not show, or that never ends, is only compiled (`tests/book/build/`).
+- D38. Chapter 4 uses the integer methods `.bit()`, `.field()` and `.with_field()` in a piece of code. This specification does not have them; they are left out of this feature and reported to the author.
 
 ## Requirements *(mandatory)*
 
@@ -232,6 +245,10 @@ Points the book does not settle, which this feature decides in the most conserva
 - **FR-039**: The program starts at `void main()`. A program that reaches its end exits with code 0.
 - **FR-040**: The `std.io` module MUST offer `io.print(format, ...)` and `io.println(format, ...)`. The format is a text literal. Each `{}` is replaced by the next argument, and `{name}` by the value of the local variable `name`. In this feature the values are integers, written in decimal, and `bool`, written as `true` or `false`. A number of `{}` different from the number of arguments MUST raise `E0205`.
 
+- **FR-072**: `std.io` MUST offer `io.ask_<T>(prompt)` for every integer type `T` of FR-011. It writes the prompt without a newline, reads a line from standard input and returns the number typed. If the line is not a decimal number that fits `T`, it asks again.
+- **FR-073**: Inside a format text, `{path}` MAY name a field of a local variable at any depth (`{item.name}`). A name or field that does not exist MUST raise `E0101` or `E0207`.
+- **FR-074**: When standard input ends before `io.ask_<T>` reads a valid number, the program MUST stop with trap `input`.
+
 **Structs and arrays**
 
 - **FR-041**: Field access with `.`, at any depth. A field that does not exist MUST raise `E0207`.
@@ -271,7 +288,7 @@ Points the book does not settle, which this feature decides in the most conserva
 - **FR-054**: The book's format: the line `error[E0000]: message`, the line ` --> file:line:column`, the source excerpt with the mark under the point of the error, and the `note:` and `help:` lines when there are any. Messages are in English.
 - **FR-055**: Independent errors MUST be reported in a single run.
 - **FR-056**: No accepted program causes an error in the C compiler.
-- **FR-057**: A trap writes `trap: <kind> at file:line` to standard error and exits with code 101. Kinds: `bounds`, `convert`, `div`, `shift`, `overflow`.
+- **FR-057**: A trap writes `trap: <kind> at file:line` to standard error and exits with code 101. Kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input`.
 
 **Structure for parallelism**
 
@@ -319,10 +336,11 @@ Slices, `str` as a type, `ref` and `const ref` references, single owner, methods
 
 ### Measurable Outcomes
 
-- **SC-001**: The 38 cases of `tests/etapa-1/` pass with `cargo test`.
+- **SC-001**: The 39 cases (and the new ones) of `tests/etapa-1/` pass with `cargo test`.
 - **SC-006**: Every `pass/` and `trap/` case runs with no report when the generated C is compiled with `-fsanitize=address,undefined` (on Linux and macOS).
 - **SC-002**: Every `pass/` case compiles with `-std=c11 -Wall -Wextra -Werror`.
 - **SC-003**: No `fail/` case reaches the C compiler.
 - **SC-004**: A `gdb` breakpoint on a line of the Grizzly source works.
 - **SC-005**: `cargo clippy -- -D warnings` reports nothing.
 - **SC-007**: The suite passes on Linux, macOS and Windows in CI.
+- **SC-008**: The code blocks of Chapters 1 to 4 are extracted from the book into acceptance cases, and every one behaves as the book shows: `hello-world` and `hailstone` print the book's output line by line.

@@ -1,0 +1,64 @@
+name: CI
+
+# Builds the compiler and runs the acceptance suite on the three supported
+# systems (ADR 0005). The suite runs every case with the C compiler's
+# warnings as errors and, outside Windows, with the sanitizers.
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Book cases are up to date
+        run: python docs/tools/extract_cases.py --check
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cc: gcc
+          - os: macos-latest
+            cc: clang
+          - os: windows-latest
+            cc: gcc
+    runs-on: ${{ matrix.os }}
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: C compiler
+        run: ${{ matrix.cc }} --version
+      - name: Debugger (Linux)
+        if: runner.os == 'Linux'
+        run: command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)
+      - name: Tests and acceptance suite
+        run: cargo test

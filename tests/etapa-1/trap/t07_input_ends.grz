@@ -1,0 +1,9 @@
+// expect-trap: input
+
+// The input ends before a number arrives.
+import std.io;
+
+void main() {
+    u32 n = io.ask_u32("Number: ");
+    io.println("{}", n);
+}

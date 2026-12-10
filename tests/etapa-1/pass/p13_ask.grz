@@ -1,0 +1,18 @@
+// expect-exit: 0
+// stdin:
+// abc
+// 300
+// 250
+// -3
+// expect-stdout:
+// Level: Level: Level: 250
+// Offset: -3
+import std.io;
+
+// io.ask_<T> asks again until the line is a number that fits the type.
+void main() {
+    u8 level = io.ask_u8("Level: ");
+    io.println("{}", level);
+    i32 offset = io.ask_i32("Offset: ");
+    io.println("{}", offset);
+}

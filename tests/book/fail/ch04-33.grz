@@ -1,0 +1,11 @@
+// Extracted from docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0204 @ 8
+
+import std.io;
+
+void main() {
+    u32 n = 3;
+    if (n) {
+        io.println("não é zero");
+    }
+}

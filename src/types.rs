@@ -1,0 +1,175 @@
+//! Types, and the rules for widening and conversion between them.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum IntTy {
+    I8,
+    I16,
+    I32,
+    I64,
+    U8,
+    U16,
+    U32,
+    U64,
+    Usize,
+}
+
+pub const ALL_INTS: [IntTy; 9] = [
+    IntTy::I8,
+    IntTy::I16,
+    IntTy::I32,
+    IntTy::I64,
+    IntTy::U8,
+    IntTy::U16,
+    IntTy::U32,
+    IntTy::U64,
+    IntTy::Usize,
+];
+
+impl IntTy {
+    pub fn name(self) -> &'static str {
+        match self {
+            IntTy::I8 => "i8",
+            IntTy::I16 => "i16",
+            IntTy::I32 => "i32",
+            IntTy::I64 => "i64",
+            IntTy::U8 => "u8",
+            IntTy::U16 => "u16",
+            IntTy::U32 => "u32",
+            IntTy::U64 => "u64",
+            IntTy::Usize => "usize",
+        }
+    }
+
+    pub fn signed(self) -> bool {
+        matches!(self, IntTy::I8 | IntTy::I16 | IntTy::I32 | IntTy::I64)
+    }
+
+    /// Width in bits. `usize` is checked at compile time as if it had 64 bits;
+    /// the runtime checks it against the real `SIZE_MAX`.
+    pub fn bits(self) -> u32 {
+        match self {
+            IntTy::I8 | IntTy::U8 => 8,
+            IntTy::I16 | IntTy::U16 => 16,
+            IntTy::I32 | IntTy::U32 => 32,
+            IntTy::I64 | IntTy::U64 | IntTy::Usize => 64,
+        }
+    }
+
+    pub fn min(self) -> i128 {
+        if self.signed() {
+            -(1i128 << (self.bits() - 1))
+        } else {
+            0
+        }
+    }
+
+    pub fn max(self) -> i128 {
+        if self.signed() {
+            (1i128 << (self.bits() - 1)) - 1
+        } else {
+            (1i128 << self.bits()) - 1
+        }
+    }
+
+    pub fn fits(self, v: i128) -> bool {
+        v >= self.min() && v <= self.max()
+    }
+
+    /// Whether every value of `self` fits in `to`, so the widening is implicit
+    /// (FR-024). `usize` only takes the unsigned types of at most 32 bits.
+    pub fn widens_to(self, to: IntTy) -> bool {
+        if self == to {
+            return true;
+        }
+        if self == IntTy::Usize {
+            return false;
+        }
+        if to == IntTy::Usize {
+            return !self.signed() && self.bits() <= 32;
+        }
+        match (self.signed(), to.signed()) {
+            (true, true) | (false, false) => self.bits() <= to.bits(),
+            (false, true) => self.bits() < to.bits(),
+            (true, false) => false,
+        }
+    }
+
+    pub fn from_name(s: &str) -> Option<IntTy> {
+        ALL_INTS.iter().copied().find(|t| t.name() == s)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FloatTy {
+    F32,
+    F64,
+}
+
+/// Index of a struct in the signature table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct StructId(pub usize);
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Ty {
+    Int(IntTy),
+    Float(FloatTy),
+    Bool,
+    Void,
+    Struct(StructId),
+    Array(Box<Ty>, u64),
+    /// The type of an expression that already has an error; it matches
+    /// everything, so one mistake does not cause a cascade.
+    Error,
+}
+
+impl Ty {
+    pub fn is_error(&self) -> bool {
+        matches!(self, Ty::Error)
+    }
+
+    pub fn as_int(&self) -> Option<IntTy> {
+        match self {
+            Ty::Int(i) => Some(*i),
+            _ => None,
+        }
+    }
+
+    pub fn is_numeric(&self) -> bool {
+        matches!(self, Ty::Int(_) | Ty::Float(_))
+    }
+
+    pub fn from_primitive(name: &str) -> Option<Ty> {
+        if let Some(i) = IntTy::from_name(name) {
+            return Some(Ty::Int(i));
+        }
+        Some(match name {
+            "f32" => Ty::Float(FloatTy::F32),
+            "f64" => Ty::Float(FloatTy::F64),
+            "bool" => Ty::Bool,
+            _ => return None,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn widening_only_when_every_value_fits() {
+        assert!(IntTy::U8.widens_to(IntTy::U32));
+        assert!(IntTy::U8.widens_to(IntTy::I16));
+        assert!(IntTy::U32.widens_to(IntTy::Usize));
+        assert!(!IntTy::U32.widens_to(IntTy::I32));
+        assert!(!IntTy::I32.widens_to(IntTy::U32));
+        assert!(!IntTy::U32.widens_to(IntTy::U8));
+        assert!(!IntTy::I32.widens_to(IntTy::Usize));
+    }
+
+    #[test]
+    fn limits() {
+        assert_eq!(IntTy::I8.min(), -128);
+        assert_eq!(IntTy::U8.max(), 255);
+        assert_eq!(IntTy::U64.max(), u64::MAX as i128);
+    }
+}

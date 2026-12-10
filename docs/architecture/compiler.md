@@ -10,7 +10,7 @@ Translates Grizzly source into C11 in four phases and calls the C compiler.
 
 ## Responsibilities
 
-Reads Grizzly source, reports every error with code, file, line and column, and emits C11 that compiles without warnings and has no reachable undefined behaviour. It does not optimise machine code: that is the C compiler's job. The code is written in stage 1 (`specs/001-nucleo`); until then this page states the structure the code must follow.
+Reads Grizzly source, reports every error with code, file, line and column, and emits C11 that compiles without warnings and has no reachable undefined behaviour. It does not optimise machine code: that is the C compiler's job. Stage 1 (`specs/001-nucleo`) built it.
 
 ## Structure
 
@@ -32,16 +32,20 @@ flowchart LR
 | `span`, `diag` | Source positions and diagnostics |
 | `lexer`, `parser`, `ast` | Phase 1: text to untyped tree, one file at a time |
 | `modules` | Finds and loads imported modules |
-| `types`, `sigs` | Phase 2: interned types and the immutable signature table |
+| `types`, `sigs` | Phase 2: types as small values and the immutable signature table, with the constant evaluator |
 | `check`, `tast` | Phase 3: names and types per function, to a typed tree |
 | `emit` | Phase 4: one C file per module and the internal header |
+| `rt/grz_rt.h` | The [C runtime](runtime.md), embedded in the binary |
 
 ## Behavior
 
 - Commands: `build`, `run`, `emit-c`, `check`. Exit code 0 on success, 1 on a compile error.
 - Errors do not stop a phase: the parser recovers at the next `;` or `}`, and checking marks a failed expression with an error type, so independent errors are reported in one run.
 - Emission only reads the typed tree; no type decision happens there.
-- The C compiler is the one in `CC`, otherwise the first of `cc`, `clang` and `gcc` on the `PATH`.
+- The C compiler is the one in `CC`, otherwise the first of `cc`, `clang` and `gcc` on the `PATH`. It is called with `-std=c11 -g -O0`, so a debugger stops on every Grizzly line; `GRIZZLY_CFLAGS` adds flags at the end. A failure of the C compiler is reported as a defect of the Grizzly compiler.
+- Every function starts with the `#line` of its signature, and the `#line` in force is repeated before every C line, so the debugger and the traps always point to the Grizzly line.
+- Operands and arguments are evaluated from left to right: every subexpression that has a side effect or can trap goes to its own temporary variable, in order.
+- Grizzly names keep their name in C; a name that clashes with C (a keyword, a macro of the included headers, `_` at the start) is renamed as `specs/001-nucleo/spec.md` D34 says.
 
 ## Interfaces
 
