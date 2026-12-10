@@ -7,7 +7,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.1.0: Core
 - **Status**: planned
 - **Goal**: Write, compile and run single- and multi-module programs with primitive types, structs and arrays; hello-world and hailstone run as the book shows, on Linux, macOS and Windows.
-- **Items**: FEAT-001, FEAT-002, FEAT-003, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-050
+- **Items**: FEAT-001, FEAT-002, FEAT-003, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-050, FEAT-051
 
 ## v0.2.0: References and single owner
 - **Status**: planned
