@@ -1,6 +1,7 @@
 name: Book
 
-# Builds the book in every language. On a pull request it first translates the
+# Checks every code block of the book against the grammar and builds the book
+# in every language. On a pull request it first translates the
 # Portuguese text that is new or has changed and commits the updated catalogs
 # (docs/po) to the pull request branch.
 
@@ -43,6 +44,9 @@ jobs:
 
       - name: Install Python packages
         run: pip install -r docs/tools/requirements.txt
+
+      - name: Check the code blocks against the grammar
+        run: python docs/tools/check_grammar.py
 
       - name: Cache mdbook tools
         id: tools
