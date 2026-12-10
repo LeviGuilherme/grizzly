@@ -33,6 +33,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0007](docs/adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md) | Clang as the reference C compiler, GCC still supported | accepted |  | 2026-12-10 |
 | [ADR-0006](docs/adr/0006-one-release-per-roadmap-stage.md) | One release per roadmap stage | accepted |  | 2026-12-10 |
 | [ADR-0005](docs/adr/0005-linux-macos-and-windows-from-the-first-release.md) | Linux, macOS and Windows from the first release | accepted |  | 2026-12-10 |
 | [ADR-0004](docs/adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md) | The book defines the language and is the acceptance test | accepted |  | 2026-12-10 |

@@ -1,6 +1,6 @@
 //! SC-004: a `gdb` breakpoint on a line of the Grizzly source stops on that
 //! line, with the parameters and the locals of the function visible. Skipped
-//! when `gdb` is not installed (it runs in CI on Linux).
+//! when `gdb` is not installed. On Windows the program is built with GCC.
 
 use std::path::Path;
 use std::process::Command;
@@ -21,7 +21,17 @@ fn breakpoint_on_a_grizzly_line() {
         std::process::id(),
         std::env::consts::EXE_SUFFIX
     ));
-    let out = Command::new(env!("CARGO_BIN_EXE_grizzly"))
+    let mut build = Command::new(env!("CARGO_BIN_EXE_grizzly"));
+    if cfg!(windows) {
+        // Clang on Windows writes CodeView debug information, which gdb does
+        // not read; gdb is checked there with MinGW GCC.
+        if Command::new("gcc").arg("--version").output().is_err() {
+            eprintln!("gcc is not installed; skipping");
+            return;
+        }
+        build.env("CC", "gcc");
+    }
+    let out = build
         .arg("build")
         .arg(&src)
         .arg("-o")

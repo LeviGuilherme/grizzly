@@ -18,7 +18,7 @@ commands:
   emit-c   write the generated C to standard output
 
 The C compiler is the one in the CC environment variable, otherwise the first
-of cc, clang and gcc found on the PATH. GRIZZLY_CFLAGS adds flags to it.
+of clang, cc and gcc found on the PATH. GRIZZLY_CFLAGS adds flags to it.
 ";
 
 /// Runs one command and returns the process exit code.
@@ -177,7 +177,8 @@ fn scratch_dir() -> PathBuf {
     dir
 }
 
-/// The C compiler: `CC`, otherwise `cc`, `clang` or `gcc` on the `PATH`.
+/// The C compiler: `CC`, otherwise `clang`, `cc` or `gcc` on the `PATH`
+/// (Clang is the reference, ADR-0007).
 fn c_compiler() -> Result<Vec<String>, String> {
     if let Ok(cc) = std::env::var("CC") {
         let parts: Vec<String> = cc.split_whitespace().map(String::from).collect();
@@ -186,7 +187,7 @@ fn c_compiler() -> Result<Vec<String>, String> {
         }
     }
     let path = std::env::var_os("PATH").unwrap_or_default();
-    for name in ["cc", "clang", "gcc"] {
+    for name in ["clang", "cc", "gcc"] {
         for dir in std::env::split_paths(&path) {
             let candidate = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
             if candidate.is_file() {
