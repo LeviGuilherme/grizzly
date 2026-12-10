@@ -389,6 +389,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A Tree-sitter grammar for Grizzly, for Neovim, Zed, Helix and GitHub.
 
+### FEAT-058: The debugger shows Grizzly, not C
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-10, 2026-12-10, manual test of v0.1.0-rc.2 in VS Code
+- **Plan**: -
+- **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
