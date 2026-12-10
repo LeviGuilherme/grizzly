@@ -271,10 +271,15 @@ begin
   Log('C compiler on the PATH: ' + IntToStr(Ord(HasCCompilerOnPath)));
 end;
 
-{ Downloads the pinned archive to the temporary folder; Inno Setup checks its SHA-256 and
-  raises when it does not match. A failure never stops the installation. }
+{ Downloads the pinned archive to the temporary folder. Inno Setup checks its
+  SHA-256, but does not always raise when it fails, so the file is checked
+  again here before it counts as downloaded. A failure never stops the
+  installation. }
 procedure DownloadClang(Silent: Boolean);
+var
+  Zip, Hash: String;
 begin
+  Zip := ExpandConstant('{tmp}\clang.zip');
   ClangError := '';
   try
     if Silent then
@@ -289,6 +294,14 @@ begin
       finally
         DownloadPage.Hide;
       end;
+    end;
+    if not FileExists(Zip) then
+      RaiseException('the download did not complete');
+    Hash := GetSHA256OfFile(Zip);
+    if CompareText(Hash, '{#ClangSha256}') <> 0 then
+    begin
+      DeleteFile(Zip);
+      RaiseException('the download does not match the pinned SHA-256 (' + Hash + ')');
     end;
     ClangDownloaded := True;
     Log('Downloaded and verified {#ClangArchive}.zip');
@@ -352,6 +365,13 @@ begin
   Log('Installed the Clang C compiler in ' + ToolchainDir);
 end;
 
+procedure InstallClangOrLog;
+begin
+  InstallClang;
+  if ClangError <> '' then
+    Log('Clang was not installed: ' + ClangError);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
@@ -359,7 +379,7 @@ begin
     if WizardIsTaskSelected('addtopath') then
       AddToPath(ExpandConstant('{app}\bin'));
     if ClangDownloaded and (ClangError = '') then
-      InstallClang;
+      InstallClangOrLog;
     ClangInstalled := ToolchainIsCurrent;
     if WizardIsTaskSelected('clang\path') and ClangInstalled then
       AddToPath(ToolchainDir + '\bin');
