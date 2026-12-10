@@ -35,7 +35,7 @@ struct Item {
     List<Item, 32> items = {};
 ```
 
-O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `import lamp: Lamp;`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:
+O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `import wave: Wave;`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:
 
 | Escrita | O que faz |
 | --- | --- |

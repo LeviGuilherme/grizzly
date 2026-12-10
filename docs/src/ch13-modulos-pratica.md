@@ -1,6 +1,6 @@
 # Dividindo o programa em módulos
 
-O `command-parser` do Capítulo 9 cabe num arquivo, mas já mistura três assuntos: a lâmpada, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa.
+O `command-parser` do Capítulo 9 cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa.
 
 Nesta prática você não vai escrever nenhuma função nova. Vai pegar o programa que já funciona e dividi-lo em **módulos**, cada um com o seu assunto e com uma fronteira clara entre o que oferece aos outros e o que guarda para si. O Capítulo 14 explica as regras em detalhe.
 
@@ -28,24 +28,24 @@ Nada mudou no programa. O compilador recebeu uma pasta, procurou o `main.grz` de
 
 ## O primeiro módulo
 
-Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela lâmpada: crie `lamp.grz` ao lado de `main.grz` e mova para lá a struct `Lamp`, com os métodos `show` e `apply`.
+Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela saída: crie `wave.grz` ao lado de `main.grz` e mova para lá a struct `Wave`, com os métodos `show` e `apply`.
 
 ```c
 import std.io;
 
-struct Lamp {
+struct Wave {
     bool on;
     u8 level;
 
-    void show(Lamp lamp) {
-        if (lamp.on) {
-            io.println("ligada em {}%", lamp.level);
+    void show(Wave wave) {
+        if (wave.on) {
+            io.println("ligada em {}%", wave.level);
         } else {
             io.println("desligada");
         }
     }
 
-    void apply(ref Lamp lamp, Command cmd) {
+    void apply(ref Wave wave, Command cmd) {
         // ...
     }
 }
@@ -55,10 +55,10 @@ No começo de `main.grz`, importe o tipo:
 
 ```c
 import std.io;
-import lamp: Lamp;
+import wave: Wave;
 ```
 
-Um `import` traz um módulo, como `std.io`. Depois de dois pontos vêm os itens do módulo que você quer usar direto pelo nome, sem o módulo na frente. Aqui é o tipo `Lamp`.
+Um `import` traz um módulo, como `std.io`. Depois de dois pontos vêm os itens do módulo que você quer usar direto pelo nome, sem o módulo na frente. Aqui é o tipo `Wave`.
 
 Rode o programa:
 
@@ -66,32 +66,32 @@ Rode o programa:
 
 ```console
 $ grizzly run command-parser
-error[E0302]: `Lamp` is private to the module `lamp`
+error[E0302]: `Wave` is private to the module `wave`
  --> main.grz:2:14
   |
-2 | import lamp: Lamp;
+2 | import wave: Wave;
   |              ^^^^ not marked with `pub`
-  help: add `pub` to `struct Lamp` in `lamp.grz`
+  help: add `pub` to `struct Wave` in `wave.grz`
 
 error[E0103]: unknown type `Command`
- --> lamp.grz:15:31
+ --> wave.grz:15:31
    |
-15 |     void apply(ref Lamp lamp, Command cmd) {
-   |                               ^^^^^^^ no type with this name is visible in `lamp.grz`
+15 |     void apply(ref Wave wave, Command cmd) {
+   |                               ^^^^^^^ no type with this name is visible in `wave.grz`
 ```
 
 São dois erros. O segundo aparece porque o tipo `Command` ficou na `main`, e será resolvido daqui a pouco, quando os comandos ganharem o seu módulo. O primeiro mostra a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:
 
 ```c
-pub struct Lamp {
+pub struct Wave {
     pub bool on;
     pub u8 level;
 
-    pub void show(Lamp lamp) {
+    pub void show(Wave wave) {
         // ...
     }
 
-    pub void apply(ref Lamp lamp, Command cmd) {
+    pub void apply(ref Wave wave, Command cmd) {
         // ...
     }
 }
@@ -131,31 +131,31 @@ Essa escolha tem consequência prática. Enquanto uma função é privada, você
 
 ## Um módulo que usa outro
 
-Falta o erro que ficou em `lamp.grz`. O método `apply` precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:
+Falta o erro que ficou em `wave.grz`. O método `apply` precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:
 
 ```c
 import std.io;
 import command: Command;
 
-pub struct Lamp {
+pub struct Wave {
     pub bool on;
     pub u8 level;
 
-    pub void show(Lamp lamp) {
-        if (lamp.on) {
-            io.println("ligada em {}%", lamp.level);
+    pub void show(Wave wave) {
+        if (wave.on) {
+            io.println("ligada em {}%", wave.level);
         } else {
             io.println("desligada");
         }
     }
 
-    pub void apply(ref Lamp lamp, Command cmd) {
+    pub void apply(ref Wave wave, Command cmd) {
         switch (cmd) {
-            case Command.On: lamp.on = true;
-            case Command.Off: lamp.on = false;
-            case Command.Toggle: lamp.on = !lamp.on;
-            case Command.Level(percent): lamp.level = percent;
-            case Command.Status: lamp.show();
+            case Command.On: wave.on = true;
+            case Command.Off: wave.on = false;
+            case Command.Toggle: wave.on = !wave.on;
+            case Command.Level(percent): wave.level = percent;
+            case Command.Status: wave.show();
         }
     }
 }
@@ -166,10 +166,10 @@ Com isso a `main` ficou só com o que é dela, a conversa com a pessoa:
 ```c
 import std.io;
 import command;
-import lamp: Lamp;
+import wave: Wave;
 
 void main() {
-    Lamp light = { .level = 100 };
+    Wave output = { .level = 100 };
     u8[64] buffer = {};
 
     while (true) {
@@ -178,7 +178,7 @@ void main() {
             break;
         }
         if (command.parse(line) is some cmd) {
-            light.apply(cmd);
+            output.apply(cmd);
         } else {
             io.println("não entendi: {}", line);
         }
@@ -186,9 +186,9 @@ void main() {
 }
 ```
 
-Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import lamp: Lamp;` traz também o tipo `Lamp`, que passa a ser usado diretamente.
+Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import wave: Wave;` traz também o tipo `Wave`, que passa a ser usado diretamente.
 
-Repare em `light.apply(cmd)`. A `main` não importou nada chamado `apply`, e a chamada funciona. Um método faz parte do tipo: quem importa `Lamp` recebe junto os métodos públicos dela.
+Repare em `output.apply(cmd)`. A `main` não importou nada chamado `apply`, e a chamada funciona. Um método faz parte do tipo: quem importa `Wave` recebe junto os métodos públicos dela.
 
 ## Uma pasta dentro da pasta
 
@@ -251,7 +251,7 @@ O programa terminou assim:
 command-parser/
 ├── main.grz
 ├── command.grz
-├── lamp.grz
+├── wave.grz
 └── util/
     └── text.grz
 ```
@@ -267,7 +267,7 @@ não entendi: level 400
 > 
 ```
 
-O comportamento é idêntico ao do Capítulo 9. O que mudou é a forma. Cada arquivo trata de um assunto, e a primeira linha de cada um diz de quem ele depende: a `main` conhece os comandos e a lâmpada, a lâmpada conhece os comandos, os comandos conhecem o módulo de texto, e o módulo de texto não conhece ninguém.
+O comportamento é idêntico ao do Capítulo 9. O que mudou é a forma. Cada arquivo trata de um assunto, e a primeira linha de cada um diz de quem ele depende: a `main` conhece os comandos e a saída, a saída conhece os comandos, os comandos conhecem o módulo de texto, e o módulo de texto não conhece ninguém.
 
 ## A fronteira funciona
 
@@ -293,7 +293,7 @@ Se você conhece C, compare com o que seria necessário lá: um arquivo de cabe�
 
 - Erre o nome de um módulo, como em `import comand;`, e leia o que o compilador diz.
 - Tire o `pub` do método `show`. O programa ainda compila? Por quê?
-- Na `main`, troque `import lamp: Lamp;` por `import lamp;`. O que mais precisa mudar no arquivo?
+- Na `main`, troque `import wave: Wave;` por `import wave;`. O que mais precisa mudar no arquivo?
 - Peça o C gerado com `grizzly emit-c command-parser`. Como ficaram os nomes das funções de cada módulo?
 - Crie o módulo `util/number.grz` e mova `parse_percent` para lá. Quantos arquivos você precisou alterar?
 

@@ -63,9 +63,9 @@ No **Capítulo 3** você escreve o `hailstone`, que parte de um número digitado
 
 No **Capítulo 5** você começa o `probe`, um instrumento de bancada que obedece a comandos de texto, e passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências.
 
-No **Capítulo 7** você constrói uma fila circular, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos.
+No **Capítulo 7** você constrói a fila circular em que os bytes de um comando esperam, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos.
 
-No **Capítulo 9** você faz um interpretador de comandos, o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões.
+No **Capítulo 9** o instrumento passa a entender comandos, com o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões.
 
 No **Capítulo 11** você escreve um leitor de configuração, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`.
 

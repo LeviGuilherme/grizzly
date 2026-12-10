@@ -1,12 +1,14 @@
 # Uma fila circular
 
-Nesta prática você vai construir uma **fila circular**, conhecida em inglês como *ring buffer*. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: os bytes que chegam por uma porta serial, as teclas que a pessoa aperta e as leituras de um sensor costumam esperar numa fila dessas até que o programa tenha tempo de tratá-los.
+O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o instrumento ter tempo de tratá-los.
+
+Esse lugar é uma **fila circular**, conhecida em inglês como *ring buffer*, e nesta prática você vai construir a do instrumento. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas.
 
 Uma fila circular guarda um número fixo de valores e os devolve na ordem em que chegaram. Ela nunca pede memória nova: quando chega ao fim do seu array, volta a usar o começo.
 
 Para construí-la você vai precisar de uma coisa que ainda não tem: um jeito de juntar, num tipo só, os dados que andam juntos. O Capítulo 8 explica esse assunto em detalhe.
 
-Crie o arquivo `ring-buffer.grz` na sua pasta de práticas.
+Crie o arquivo `ring-buffer.grz` na sua pasta de práticas, ao lado do `probe.grz`. Por enquanto os dois são programas separados. No Capítulo 13 eles se juntam.
 
 ## Dados que andam juntos
 
@@ -300,7 +302,7 @@ Quem usa `push`, `pop` e `show` não precisa saber nada disso. A struct e os seu
 
 ## Quando a fila enche
 
-Para terminar, uma simulação do uso mais comum de uma fila circular. Um sensor produz três leituras por rodada, e o programa só consegue tratar duas. A fila absorve a diferença enquanto pode.
+Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o instrumento só consegue tratar dois. A fila absorve a diferença enquanto pode.
 
 Este é o programa completo:
 
@@ -344,17 +346,17 @@ struct Ring {
 
 void main() {
     Ring ring = {};
-    u8 reading = 1;
+    u8 byte = 1;
     u8 taken = 0;
     u32 lost = 0;
 
     u32 rounds = io.ask_u32("Quantas rodadas? ");
     for (round in 0..rounds) {
         for (i in 0..3) {
-            if (!ring.push(reading)) {
+            if (!ring.push(byte)) {
                 lost += 1;
             }
-            reading = wrap(reading + 1);
+            byte = wrap(byte + 1);
         }
         for (i in 0..2) {
             _ = ring.pop(&taken);
@@ -362,7 +364,7 @@ void main() {
         ring.show();
     }
 
-    io.println("{} leituras perdidas", lost);
+    io.println("{} bytes perdidos", lost);
 }
 ```
 
@@ -377,14 +379,14 @@ Quantas rodadas? 8
 [ 13 14 15 16 17 18 ] 6 de 8
 [ 15 16 17 18 19 20 ] 6 de 8
 [ 17 18 19 20 22 23 ] 6 de 8
-2 leituras perdidas
+2 bytes perdidos
 ```
 
-A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, a leitura 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde uma leitura por rodada.
+A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, o byte 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde um byte por rodada. Num instrumento, um byte perdido é um comando estragado, e por isso o Capítulo 30 vai tratar a chegada de cada byte na hora, com uma interrupção.
 
 O programa soube disso porque olhou a resposta de `push`. Na chamada de `pop` a resposta foi dispensada de propósito, com `_ =`, porque a fila nunca está vazia naquele ponto.
 
-O `wrap` em `reading = wrap(reading + 1)` faz a numeração das leituras voltar a zero depois de 255, em vez de gerar um trap numa simulação longa.
+O `wrap` em `byte = wrap(byte + 1)` faz a numeração dos bytes voltar a zero depois de 255, em vez de gerar um trap numa simulação longa.
 
 ## Para experimentar
 
@@ -392,12 +394,13 @@ O `wrap` em `reading = wrap(reading + 1)` faz a numeração das leituras voltar 
 - Escreva o método `bool peek(const ref Ring ring, ref u8 value)`, que entrega o valor mais antigo sem retirá-lo.
 - Escreva o método `void clear(ref Ring ring)`, que esvazia a fila. Ele precisa mexer no array?
 - Troque `ref Ring ring` por `const ref Ring ring` no método `push` e leia o que o compilador diz.
-- Mude a fila para que, quando cheia, um `push` descarte o valor mais antigo em vez de recusar o novo. É assim que se guardam "as últimas oito leituras".
+- Mude a fila para que, quando cheia, um `push` descarte o valor mais antigo em vez de recusar o novo. É assim que se guardam "as últimas oito leituras" de uma medida.
 
 ## O que você fez
 
 Neste capítulo você:
 
+- construiu a fila em que os bytes de um comando vão esperar;
 - juntou três dados que andam juntos num tipo novo, com `struct`;
 - criou uma variável desse tipo e alcançou os campos com ponto;
 - escreveu funções que alteram a struct, com `ref`, e uma que só a lê, com `const ref`;

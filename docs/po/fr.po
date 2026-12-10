@@ -325,14 +325,6 @@ msgid "Memória e tipos"
 msgstr "Mémoire et types"
 
 #: src/introducao.md
-msgid "No **Capítulo 7** você constrói uma fila circular, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos."
-msgstr "Dans le **Chapitre 7**, vous créez une file d'attente circulaire, la `ring-buffer`. **Le chapitre 8** traite des structures et des méthodes."
-
-#: src/introducao.md
-msgid "No **Capítulo 9** você faz um interpretador de comandos, o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões."
-msgstr "Dans le **Chapitre 9**, vous créez un interpréteur de commandes, `command-parser`. **Le chapitre 10** couvre les énumérations, les types `switch` exhaustifs, facultatifs `T?` et les modèles."
-
-#: src/introducao.md
 msgid "No **Capítulo 11** você escreve um leitor de configuração, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`."
 msgstr "Dans le **Chapitre 11**, vous écrivez un lecteur de configuration, `config-reader`, qui doit gérer les fichiers mal formés. **Le chapitre 12** explore la gestion des erreurs : les erreurs irrécupérables, qui arrêtent le programme avec un trap, et les erreurs récupérables, qui apparaissent sous la forme `T!E`."
 
@@ -2485,20 +2477,12 @@ msgid "O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com 
 msgstr "Le type `str` est un slice d'octets en lecture seule, un `const u8[]`, avec une promesse supplémentaire : les octets forment du texte en UTF-8."
 
 #: src/ch07-ring-buffer.md
-msgid "Nesta prática você vai construir uma **fila circular**, conhecida em inglês como _ring buffer_. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: os bytes que chegam por uma porta serial, as teclas que a pessoa aperta e as leituras de um sensor costumam esperar numa fila dessas até que o programa tenha tempo de tratá-los."
-msgstr "Dans cet exercice pratique, vous allez créer une **file d'attente circulaire**, connue en anglais sous le nom de _ring buffer_. C'est l'une des structures les plus utilisées dans les programmes qui communiquent avec le monde extérieur : les octets qui arrivent via un port série, les touches sur lesquelles la personne appuie et les lectures d'un capteur attendent généralement dans une telle file d'attente jusqu'à ce que le programme ait le temps de les traiter."
-
-#: src/ch07-ring-buffer.md
 msgid "Uma fila circular guarda um número fixo de valores e os devolve na ordem em que chegaram. Ela nunca pede memória nova: quando chega ao fim do seu array, volta a usar o começo."
 msgstr "Une file d'attente circulaire contient un nombre fixe de valeurs et les renvoie dans l'ordre de leur arrivée. Il ne demande jamais de nouvelle mémoire : lorsqu'il atteint la fin de son tableau, il utilise à nouveau le début."
 
 #: src/ch07-ring-buffer.md
 msgid "Para construí-la você vai precisar de uma coisa que ainda não tem: um jeito de juntar, num tipo só, os dados que andam juntos. O Capítulo 8 explica esse assunto em detalhe."
 msgstr "Pour le construire, vous aurez besoin de quelque chose que vous n'avez pas encore : un moyen de combiner, en un seul type, les données qui vont ensemble. Le chapitre 8 explique ce sujet en détail."
-
-#: src/ch07-ring-buffer.md
-msgid "Crie o arquivo `ring-buffer.grz` na sua pasta de práticas."
-msgstr "Créez le fichier `ring-buffer.grz` dans votre dossier de pratiques."
 
 #: src/ch07-ring-buffer.md
 msgid "Dados que andam juntos"
@@ -2641,10 +2625,6 @@ msgid "Quando a fila enche"
 msgstr "Quand la file d'attente se remplit"
 
 #: src/ch07-ring-buffer.md
-msgid "Para terminar, uma simulação do uso mais comum de uma fila circular. Um sensor produz três leituras por rodada, e o programa só consegue tratar duas. A fila absorve a diferença enquanto pode."
-msgstr "Enfin, une simulation de l'utilisation la plus courante d'une file d'attente circulaire. Un capteur produit trois lectures par tour et le programme ne peut en gérer que deux. La file d’attente absorbe la différence tant qu’elle le peut."
-
-#: src/ch07-ring-buffer.md
 msgid "Este é o programa completo:"
 msgstr "Voici le programme complet :"
 
@@ -2653,28 +2633,12 @@ msgid "\"Quantas rodadas? \""
 msgstr "\"Quantas rodadas? \""
 
 #: src/ch07-ring-buffer.md
-msgid "\"{} leituras perdidas\""
-msgstr "\"{} leituras perdidas\""
-
-#: src/ch07-ring-buffer.md
-msgid "A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, a leitura 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde uma leitura por rodada."
-msgstr "La file d'attente augmente d'un montant par tour jusqu'à vendredi. Dans le septième, il a six valeurs et trois arrivent : deux entrent et le troisième, lisant 21, est rejeté. Notez que 21 n'apparaît pas sur la dernière ligne. Dès lors, la file d'attente perd une lecture par tour."
-
-#: src/ch07-ring-buffer.md
 msgid "O programa soube disso porque olhou a resposta de `push`. Na chamada de `pop` a resposta foi dispensada de propósito, com `_ =`, porque a fila nunca está vazia naquele ponto."
 msgstr "Le programme le savait car il a examiné la réponse de `push`. Lors de l'appel de `pop`, la réponse a été volontairement rejetée, avec `_ =`, car la file d'attente n'est jamais vide à ce stade."
 
 #: src/ch07-ring-buffer.md
-msgid "O `wrap` em `reading = wrap(reading + 1)` faz a numeração das leituras voltar a zero depois de 255, em vez de gerar um trap numa simulação longa."
-msgstr "Le `wrap` dans `reading = wrap(reading + 1)` renvoie la numérotation des lectures à zéro après 255, au lieu de générer un trap dans une simulation longue."
-
-#: src/ch07-ring-buffer.md
 msgid "Mude o array para `u8[16]`. O que mais você precisou alterar no programa? Por quê?"
 msgstr "Remplacez le tableau par `u8[16]`. Qu'avez-vous dû changer d'autre dans le programme ? Pourquoi?"
-
-#: src/ch07-ring-buffer.md
-msgid "Mude a fila para que, quando cheia, um `push` descarte o valor mais antigo em vez de recusar o novo. É assim que se guardam \"as últimas oito leituras\"."
-msgstr "Modifiez la file d'attente pour qu'une fois pleine, un `push` supprime la valeur la plus ancienne plutôt que de rejeter la nouvelle. C'est ainsi que sont stockées « les huit dernières lectures »."
 
 #: src/ch07-ring-buffer.md
 msgid "juntou três dados que andam juntos num tipo novo, com `struct`;"
@@ -3097,10 +3061,6 @@ msgid "Interpretando comandos"
 msgstr "Interprétation des commandes"
 
 #: src/ch09-command-parser.md
-msgid "Nesta prática você vai escrever o `command-parser`, um programa que lê comandos digitados e controla uma lâmpada imaginária: liga, desliga, ajusta o brilho. É o tipo de código que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o aparelho responde."
-msgstr "Dans cette pratique, vous écrirez `command-parser`, un programme qui lit les commandes saisies et contrôle une lampe imaginaire : l'allume, l'éteint, ajuste la luminosité. C'est le type de code qui existe dans presque tous les appareils dotés d'un port série, où quelqu'un tape `status` dans un terminal et l'appareil répond."
-
-#: src/ch09-command-parser.md
 msgid "O programa vai esbarrar em duas perguntas que as structs não respondem:"
 msgstr "Le programme se heurtera à deux questions auxquelles les structs ne répondent pas :"
 
@@ -3124,10 +3084,6 @@ msgstr "Créez le fichier `command-parser.grz` dans votre dossier de pratiques."
 msgid "Uma lista fechada de comandos"
 msgstr "Une liste fermée de commandes"
 
-#: src/ch09-command-parser.md
-msgid "Comece pela lâmpada e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:"
-msgstr "Commencez par la lampe et les trois commandes. Un `enum` crée un type dont les valeurs sont celles d'une liste écrite par vos soins, et uniquement elles :"
-
 #: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"ligada em {}%\""
 msgstr "\"ligada em {}%\""
@@ -3143,10 +3099,6 @@ msgstr "Une variable de type `Command` vaut `Command.On`, `Command.Off` ou `Comm
 #: src/ch09-command-parser.md
 msgid "O compilador confere a lista"
 msgstr "Le compilateur vérifie la liste"
-
-#: src/ch09-command-parser.md
-msgid "Acrescente um comando que inverte o estado da lâmpada. Ponha `Toggle` na lista, depois de `Off`:"
-msgstr "Ajoutez une commande qui inverse l'état de la lampe. Mettez `Toggle` dans la liste, après `Off` :"
 
 #: src/ch09-command-parser.md
 msgid "Você mudou só a lista, e o compilador apontou o lugar que ficou para trás. Um `switch` precisa tratar todos os valores possíveis. Num programa grande, com o mesmo `enum` usado em dez lugares, essa mensagem aparece dez vezes, uma para cada `switch` que precisa da sua atenção."
@@ -3209,10 +3161,6 @@ msgid "Um comando com um número dentro"
 msgstr "Une commande avec un numéro à l'intérieur"
 
 #: src/ch09-command-parser.md
-msgid "Falta ajustar o brilho. O comando `level 40` é diferente dos outros: ele carrega um número. Uma variante de um `enum` pode levar dados consigo:"
-msgstr "Reste à régler la luminosité. La commande `level 40` est différente des autres : elle porte un numéro. Une variante d'un `enum` peut transporter des données avec elle :"
-
-#: src/ch09-command-parser.md
 msgid "Agora um `Command` é `On`, ou `Off`, ou `Toggle`, ou `Status`, ou um `Level` acompanhado de um `u8`. O número só existe quando o comando é `Level`. Em C você teria um campo `percent` presente em todos os comandos, com um valor sem sentido em quatro deles."
 msgstr "Maintenant, un `Command` est `On`, ou `Off`, ou `Toggle`, ou `Status`, ou un `Level` accompagné d'un `u8`. Le numéro n'existe que lorsque la commande est `Level`. En C, vous auriez un champ `percent` présent dans toutes les commandes, avec une valeur dénuée de sens dans quatre d'entre elles."
 
@@ -3243,18 +3191,6 @@ msgstr "Maintenant, `parse` sépare le nom de la commande et décide :"
 #: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md
 msgid "\"level\""
 msgstr "\"level\""
-
-#: src/ch09-command-parser.md
-msgid "Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `none`, `parse` devolve `none`, e a `main` cai no `else` e responde. Em nenhum ponto um valor inválido chegou à lâmpada, e em nenhum ponto foi preciso inventar um número especial para dizer \"deu errado\"."
-msgstr "Notez le chemin emprunté par une faute de frappe. `parse_percent` renvoie `none`, `parse` renvoie `none` et `main` tombe à `else` et répond. À aucun moment une valeur invalide n’a atteint la lampe, et à aucun moment il n’a fallu inventer un numéro spécial pour dire « ça s’est mal passé »."
-
-#: src/ch09-command-parser.md
-msgid "Acrescente o comando `dim`, que diminui o brilho em 10 e para em zero. O `sat` do Capítulo 4 ajuda."
-msgstr "Ajoutez la commande `dim`, qui diminue la luminosité de 10 et s'arrête à zéro. Le `sat` du chapitre 4 aide."
-
-#: src/ch09-command-parser.md
-msgid "Na `main`, tente escrever `lamp.apply(parse(line));`, sem o `is some`. O que o compilador responde?"
-msgstr "Dans `main`, essayez d'écrire `lamp.apply(parse(line));`, sans le `is some`. Que répond le compilateur ?"
 
 #: src/ch09-command-parser.md
 msgid "O programa não entende `level  40`, com dois espaços. Por quê? Conserte."
@@ -4249,10 +4185,6 @@ msgid "Para as outras providências existe `defer`. Ele agenda um comando para o
 msgstr "Pour les autres mesures, il y a `defer`. Il planifie une commande pour la fin du bloc, quelle que soit la sortie :"
 
 #: src/ch12-erros.md
-msgid "A lâmpada é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre."
-msgstr "La lampe est d'abord marquée comme étant occupée. La ligne `defer` garantit que la marque sera supprimée, que la fonction atteigne la fin ou que l'une des deux `try` se termine avant. Sans `defer`, chaque sortie devrait répéter le nettoyage, et celle qui aurait été oubliée laisserait la lampe occupée pour toujours."
-
-#: src/ch12-erros.md
 msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está."
 msgstr "Lorsqu'il y en a plusieurs `defer`, ils s'exécutent dans l'ordre inverse de celui dans lequel ils ont été écrits, et le dernier planifié est le premier à s'exécuter. Un trap n'exécute pas le `defer` : après un défaut, le programme s'arrête là où il est."
 
@@ -4397,10 +4329,6 @@ msgid "Dividindo o programa em módulos"
 msgstr "Diviser le programme en modules"
 
 #: src/ch13-modulos-pratica.md
-msgid "O `command-parser` do Capítulo 9 cabe num arquivo, mas já mistura três assuntos: a lâmpada, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
-msgstr "Le `command-parser` du chapitre 9 tient dans un fichier, mais il mélange déjà trois sujets : la lampe, les commandes et la lecture de texte. Dans un programme réel, chacun d'eux grandit et un fichier devient simplement un endroit où tout voit tout et où tout changement peut tout casser."
-
-#: src/ch13-modulos-pratica.md
 msgid "Nesta prática você não vai escrever nenhuma função nova. Vai pegar o programa que já funciona e dividi-lo em **módulos**, cada um com o seu assunto e com uma fronteira clara entre o que oferece aos outros e o que guarda para si. O Capítulo 14 explica as regras em detalhe."
 msgstr "Dans cet exercice pratique, vous n’écrirez aucune nouvelle fonction. Vous prendrez le programme qui fonctionne déjà et le diviserez en **modules**, chacun avec son propre sujet et avec une frontière claire entre ce qu'il propose aux autres et ce qu'il garde pour lui. Le chapitre 14 explique les règles en détail."
 
@@ -4475,10 +4403,6 @@ msgstr "À `command.grz`, supprimez les deux fonctions et importez le nouveau mo
 #: src/ch13-modulos-pratica.md
 msgid "O programa terminou assim:"
 msgstr "Le programme s'est terminé ainsi :"
-
-#: src/ch13-modulos-pratica.md
-msgid "O comportamento é idêntico ao do Capítulo 9. O que mudou é a forma. Cada arquivo trata de um assunto, e a primeira linha de cada um diz de quem ele depende: a `main` conhece os comandos e a lâmpada, a lâmpada conhece os comandos, os comandos conhecem o módulo de texto, e o módulo de texto não conhece ninguém."
-msgstr "Le comportement est identique à celui du chapitre 9. Ce qui a changé, c'est la forme. Chaque fichier traite d'un sujet, et la première ligne de chacun dit de qui il dépend : le `main` connaît les commandes et la lampe, la lampe connaît les commandes, les commandes connaissent le module texte, et le module texte ne connaît personne."
 
 #: src/ch13-modulos-pratica.md
 msgid "A fronteira funciona"
@@ -4565,10 +4489,6 @@ msgid "Cada arquivo é um módulo, e o nome do módulo é o nome do arquivo, com
 msgstr "Chaque fichier est un module et le nom du module est le nom du fichier, avec un trait de soulignement à la place du trait d'union. Un dossier au sein du package n'est pas un module : il regroupe uniquement des modules, et son nom est inclus dans le chemin."
 
 #: src/ch14-modulos.md
-msgid "Aqui há quatro módulos: `main`, `command`, `lamp` e `util.text`."
-msgstr "Ici, il y a quatre modules : `main`, `command`, `lamp` et `util.text`."
-
-#: src/ch14-modulos.md
 msgid "Dentro de um módulo, a ordem das declarações é livre, como você sabe desde o Capítulo 2. Entre módulos também: não existe ordem em que os arquivos precisem ser compilados, nem lista de arquivos para manter."
 msgstr "Au sein d'un module, l'ordre des déclarations est libre, comme vous le savez au chapitre 2. Entre modules également : il n'y a pas d'ordre dans lequel les fichiers doivent être compilés, pas de liste de fichiers à maintenir."
 
@@ -4617,10 +4537,6 @@ msgid "`text.word_end(line)`"
 msgstr "`text.word_end(line)`"
 
 #: src/ch14-modulos.md
-msgid "`Lamp`"
-msgstr "`Lamp`"
-
-#: src/ch14-modulos.md
 msgid "`import util.text as words;`"
 msgstr "`import util.text as words;`"
 
@@ -4667,10 +4583,6 @@ msgstr "Un `import` ne change jamais le comportement du code. Cela rend seulemen
 #: src/ch14-modulos.md
 msgid "Módulos que dependem um do outro"
 msgstr "Des modules qui dépendent les uns des autres"
-
-#: src/ch14-modulos.md
-msgid "Dois módulos podem importar um ao outro. Se `lamp` precisa de um tipo de `command` e `command` precisa de uma função de `lamp`, cada um importa o outro, e o programa compila."
-msgstr "Deux modules peuvent s'importer mutuellement. Si `lamp` a besoin d'un type de `command` et `command` a besoin d'une fonction de `lamp`, chacun importe l'autre et le programme se compile."
 
 #: src/ch14-modulos.md
 msgid "Em C isso exige cuidado com a ordem dos cabeçalhos e declarações antecipadas. Aqui não há o que fazer, pela mesma razão que permite a ordem livre dentro de um arquivo: o compilador lê todas as declarações antes de verificar qualquer função."
@@ -7219,10 +7131,6 @@ msgid "Um `try` vale para a expressão inteira que vem depois dele. Em `try fs.o
 msgstr "Un `try` est valable pour toute l'expression qui le suit. Dans `try fs.open(path).read_line(&buffer)`, il y a deux appels qui peuvent échouer, et un seul `try` : celui qui échoue en premier provoque le retour de la fonction avec l'erreur."
 
 #: src/ch14-modulos.md
-msgid "A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, você marca os campos, e qualquer módulo os lê e altera."
-msgstr "La règle pour les champs est la même que pour tout le reste : un champ sans `pub` est privé, visible uniquement par le module struct. Pour un type qui n'est qu'un regroupement de données, comme `Time` ou `Lamp`, vous marquez les champs, et n'importe quel module les lit et les modifie."
-
-#: src/ch14-modulos.md
 msgid "A escolha é feita campo a campo. Uma struct pode expor alguns campos e guardar outros."
 msgstr "Le choix se fait champ par champ. Une structure peut exposer certains champs et en stocker d’autres."
 
@@ -7383,14 +7291,6 @@ msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que
 msgstr "Il fonctionne dans n'importe quelle condition, y compris celle d'un `while`. C'est ce qui manquait à la fonction `pop` du chapitre 7, qui renvoyait un `bool` et délivrait la valeur via un paramètre `ref`. Avec une option, la méthode renvoie les deux informations à la fois :"
 
 #: src/ch13-modulos-pratica.md
-msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela lâmpada: crie `lamp.grz` ao lado de `main.grz` e mova para lá a struct `Lamp`, com os métodos `show` e `apply`."
-msgstr "Vous savez depuis le chapitre 2 que chaque fichier `.grz` est un module. Créer un module, c'est créer un fichier. Commencez par la lampe : créez `lamp.grz` à côté de `main.grz` et déplacez-y la structure `Lamp`, avec les méthodes `show` et `apply`."
-
-#: src/ch13-modulos-pratica.md
-msgid "Um `import` traz um módulo, como `std.io`. Depois de dois pontos vêm os itens do módulo que você quer usar direto pelo nome, sem o módulo na frente. Aqui é o tipo `Lamp`."
-msgstr "Un `import` apporte un module, comme `std.io`. Après les deux points viennent les éléments de module que vous souhaitez utiliser directement par leur nom, sans le module devant. C'est le type `Lamp`."
-
-#: src/ch13-modulos-pratica.md
 msgid "São dois erros. O segundo aparece porque o tipo `Command` ficou na `main`, e será resolvido daqui a pouco, quando os comandos ganharem o seu módulo. O primeiro mostra a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:"
 msgstr "Il y a deux erreurs. Le second apparaît car le type `Command` est resté dans `main`, et sera résolu prochainement, lorsque les commandes gagneront leur module. Le premier montre la règle centrale des modules. Tout ce qu'un module déclare est **privé** : seul le module lui-même le voit. Pour offrir quelque chose aux autres, vous marquez la déclaration avec `pub`, pour le public :"
 
@@ -7399,28 +7299,8 @@ msgid "O primeiro erro some. Repare que cada campo e cada método também foi ma
 msgstr "La première erreur disparaît. Notez que chaque champ et chaque méthode ont également été marqués. Le `pub` dans la structure rend le type visible et le `pub` à l'intérieur rend chaque partie visible. `main` écrit `{ .level = 100 }`, et pour ce faire, elle a besoin de voir `level`."
 
 #: src/ch13-modulos-pratica.md
-msgid "Falta o erro que ficou em `lamp.grz`. O método `apply` precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:"
-msgstr "L'erreur laissée à `lamp.grz` est manquante. La méthode `apply` nécessite le type `Command`, qui réside désormais dans un autre module. Un module en importe un autre de la même manière que `main` :"
-
-#: src/ch13-modulos-pratica.md
-msgid "Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import lamp: Lamp;` traz também o tipo `Lamp`, que passa a ser usado diretamente."
-msgstr "Deux façons d'utiliser un module apparaissent ici. `import command;` fait apparaître le module et ses éléments sont atteints avec le nom du module devant, comme dans `command.parse(line)`. `import lamp: Lamp;` inclut également le type `Lamp`, qui est désormais utilisé directement."
-
-#: src/ch13-modulos-pratica.md
-msgid "Repare em `light.apply(cmd)`. A `main` não importou nada chamado `apply`, e a chamada funciona. Um método faz parte do tipo: quem importa `Lamp` recebe junto os métodos públicos dela."
-msgstr "Remarquez `light.apply(cmd)`. `main` n'a rien importé appelé `apply` et l'appel fonctionne. Une méthode fait partie du type : celui qui importe `Lamp` reçoit avec elle ses méthodes publiques."
-
-#: src/ch13-modulos-pratica.md
 msgid "Tire o `pub` do método `show`. O programa ainda compila? Por quê?"
 msgstr "Supprimez le `pub` de la méthode `show`. Le programme compile-t-il toujours ? Pourquoi?"
-
-#: src/ch13-modulos-pratica.md
-msgid "Na `main`, troque `import lamp: Lamp;` por `import lamp;`. O que mais precisa mudar no arquivo?"
-msgstr "Dans `main`, remplacez `import lamp: Lamp;` par `import lamp;`. Qu'est-ce qui doit être modifié d'autre dans le fichier ?"
-
-#: src/ch14-modulos.md
-msgid "`import lamp: Lamp;`"
-msgstr "`import lamp: Lamp;`"
 
 #: src/ch14-modulos.md
 msgid "O módulo e um item dele"
@@ -7439,10 +7319,6 @@ msgid "`Queue`, `Error`"
 msgstr "`Queue`, `Error`"
 
 #: src/ch14-modulos.md
-msgid "O caminho leva sempre a um módulo, que fica disponível pelo último nome do caminho, ou pelo nome dado depois de `as`. Os nomes depois dos dois pontos são itens desse módulo, que passam a ser usados diretamente. O módulo continua disponível: com `import lamp: Lamp;` você escreve `Lamp` e também `lamp.MAX_LEVEL`."
-msgstr "Le chemin mène toujours à un module, qui est disponible par le nom du chemin, ou par le nom donné après `as`. Les noms après les deux points sont des éléments de ce module, qui sont désormais utilisés directement. Le module est toujours disponible : avec `import lamp: Lamp;` vous écrivez `Lamp` et aussi `lamp.MAX_LEVEL`."
-
-#: src/ch14-modulos.md
 msgid "Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, campos e métodos de struct, enums e constantes:"
 msgstr "Tout ce qu'un module déclare est privé à moins qu'il ne soit marqué par `pub`. La marque s'applique aux fonctions, structures, champs et méthodes de structure, énumérations et constantes :"
 
@@ -7453,14 +7329,6 @@ msgstr "Pour les autres types, laisser les champs privés est ce qui les maintie
 #: src/ch14-modulos.md
 msgid "O tipo e o método são públicos, e os campos não. De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:"
 msgstr "Le type et la méthode sont publics, mais les champs ne le sont pas. De l'extérieur, un `Ring` peut être stocké, transmis et utilisé par des méthodes publiques. Il est tout simplement impossible de l'ouvrir :"
-
-#: src/ch14-modulos.md
-msgid "`import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import lamp: Lamp;`."
-msgstr "`import` fait apparaître un module, utilisé par le dernier nom de chemin ou par le nom donné avec `as`. Après deux points, il contient également des éléments nommés : `import lamp: Lamp;`."
-
-#: src/ch15-inventory.md
-msgid "O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `import lamp: Lamp;`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:"
-msgstr "Le `import` apporte le type `List` par son nom, sous la forme que vous avez utilisée au chapitre 13 avec `import lamp: Lamp;`. Entre `<` et `>` se trouvent le type d'éléments et la capacité : cette liste stocke jusqu'à 32 valeurs de type `Item`. Il est déclaré et réinitialisé comme un tableau, et est utilisé presque comme un :"
 
 #: src/ch15-inventory.md
 msgid "Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`. O módulo `list` já está disponível, porque veio com o `import std.list: List;` do começo:"
@@ -8171,10 +8039,6 @@ msgstr "Reçoit un `u8` et renvoie un `bool`"
 #: src/ch22-closures-iteradores.md
 msgid "Recebe dois `u32` e devolve um `u32`"
 msgstr "Reçoit deux `u32` et renvoie un `u32`"
-
-#: src/ch22-closures-iteradores.md
-msgid "Recebe uma `Lamp` para alterar e não devolve nada"
-msgstr "Reçoit un `Lamp` à modifier et ne renvoie rien"
 
 #: src/ch22-closures-iteradores.md
 msgid "Não recebe nada e pode falhar"
@@ -16059,10 +15923,6 @@ msgid "`u32 fn(u32, u32)`"
 msgstr "`u32 fn(u32, u32)`"
 
 #: src/ch22-closures-iteradores.md
-msgid "`void fn(ref Lamp)`"
-msgstr "`void fn(ref Lamp)`"
-
-#: src/ch22-closures-iteradores.md
 msgid "`u32!Error fn()`"
 msgstr "`u32!Error fn()`"
 
@@ -19621,3 +19481,159 @@ msgstr "Jusqu'à présent, chaque élément de données du programme vivait dans
 #: src/ch15-inventory.md
 msgid "A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `last`, um contador `last_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:"
 msgstr "La solution est que chaque élément stocke les lettres de son propre nom, et non une référence à des lettres provenant d'ailleurs. Au chapitre 5, vous avez fait cela à la main, avec un tableau `last`, un compteur `last_len` et la fonction `keep`. La bibliothèque standard a cet ensemble prêt, de type `Text` :"
+
+#: src/introducao.md
+msgid "No **Capítulo 7** você constrói a fila circular em que os bytes de um comando esperam, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos."
+msgstr "Dans le **Chapitre 7**, vous construisez la file d'attente circulaire dans laquelle attendent les octets d'une commande, le `ring-buffer`. **Le chapitre 8** traite des structures et des méthodes."
+
+#: src/introducao.md
+msgid "No **Capítulo 9** o instrumento passa a entender comandos, com o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões."
+msgstr "Au **Chapitre 9**, l'instrument commence à comprendre les commandes, avec `command-parser`. **Le chapitre 10** couvre les énumérations, les types `switch` exhaustifs, facultatifs `T?` et les modèles."
+
+#: src/ch07-ring-buffer.md
+msgid "O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o instrumento ter tempo de tratá-los."
+msgstr "Le `probe` du chapitre 5 lisait une ligne entière à la fois, car le clavier et le système d'exploitation la livraient prête à l'emploi. Ce ne sera pas comme ça au tableau. Les commandes arrivent via le port série, un octet à la fois, quand l'autre côté le souhaite, et elles doivent attendre quelque part jusqu'à ce que l'instrument ait le temps de les traiter."
+
+#: src/ch07-ring-buffer.md
+msgid "Esse lugar é uma **fila circular**, conhecida em inglês como _ring buffer_, e nesta prática você vai construir a do instrumento. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas."
+msgstr "Cet endroit est une **file d'attente circulaire**, connue en anglais sous le nom de _ring buffer_, et dans cet exercice pratique, vous allez construire l'instrument. C'est l'une des structures les plus utilisées dans les programmes qui communiquent avec le monde extérieur : les octets d'un port série, les pressions sur les touches et les lectures des capteurs attendent généralement dans une telle file d'attente."
+
+#: src/ch07-ring-buffer.md
+msgid "Crie o arquivo `ring-buffer.grz` na sua pasta de práticas, ao lado do `probe.grz`. Por enquanto os dois são programas separados. No Capítulo 13 eles se juntam."
+msgstr "Créez le fichier `ring-buffer.grz` dans votre dossier pratiques, à côté de `probe.grz`. Pour l’instant, les deux sont des programmes distincts. Au chapitre 13, ils se réunissent."
+
+#: src/ch07-ring-buffer.md
+msgid "Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o instrumento só consegue tratar dois. A fila absorve a diferença enquanto pode."
+msgstr "Enfin, une simulation de ce qui va se passer sur le plateau. Le port série délivre trois octets par tour et l'instrument ne peut en gérer que deux. La file d’attente absorbe la différence tant qu’elle le peut."
+
+#: src/ch07-ring-buffer.md
+msgid "\"{} bytes perdidos\""
+msgstr "\"{} bytes perdidos\""
+
+#: src/ch07-ring-buffer.md
+msgid "A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, o byte 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde um byte por rodada. Num instrumento, um byte perdido é um comando estragado, e por isso o Capítulo 30 vai tratar a chegada de cada byte na hora, com uma interrupção."
+msgstr "La file d'attente augmente d'un montant par tour jusqu'à vendredi. Dans le septième, il a six valeurs et trois arrivent : deux entrent et le troisième, l'octet 21, est rejeté. Notez que 21 n'apparaît pas sur la dernière ligne. A partir de là, la file d'attente perd un octet par tour. Dans un instrument, un octet perdu est une commande bâclée, c'est pourquoi le chapitre 30 traitera de l'arrivée de chaque octet à temps, avec une interruption."
+
+#: src/ch07-ring-buffer.md
+msgid "O `wrap` em `byte = wrap(byte + 1)` faz a numeração dos bytes voltar a zero depois de 255, em vez de gerar um trap numa simulação longa."
+msgstr "Le `wrap` dans `byte = wrap(byte + 1)` renvoie la numérotation des octets à zéro après 255, au lieu de générer un trap dans une simulation longue."
+
+#: src/ch07-ring-buffer.md
+msgid "Mude a fila para que, quando cheia, um `push` descarte o valor mais antigo em vez de recusar o novo. É assim que se guardam \"as últimas oito leituras\" de uma medida."
+msgstr "Modifiez la file d'attente pour qu'une fois pleine, un `push` supprime la valeur la plus ancienne plutôt que de rejeter la nouvelle. C'est ainsi que vous stockez « les huit dernières lectures » d'une mesure."
+
+#: src/ch07-ring-buffer.md
+msgid "construiu a fila em que os bytes de um comando vão esperar;"
+msgstr "construit la file d'attente dans laquelle attendront les octets d'une commande ;"
+
+#: src/ch09-command-parser.md
+msgid "No Capítulo 5 o instrumento reconheceu as palavras de um comando. Agora ele vai entendê-las. Nesta prática você escreve o `command-parser`, que lê comandos digitados e controla a primeira função do instrumento: a saída de sinal, um pino que pulsa numa proporção que você escolhe. Quem testa um circuito a usa para acionar um motor mais devagar ou um LED mais fraco. Os comandos ligam a saída, desligam e ajustam o nível, de 0 a 100%."
+msgstr "Au chapitre 5, l'instrument a reconnu les mots d'une commande. Maintenant, il les comprendra. Dans cet exercice, vous écrivez `command-parser`, qui lit les commandes saisies et contrôle la première fonction de l'instrument : la sortie du signal, une broche qui pulse dans une proportion que vous choisissez. Celui qui teste un circuit l'utilise pour piloter un moteur plus lent ou un variateur de LED. Les commandes activent, désactivent la sortie et ajustent le niveau, de 0 à 100 %."
+
+#: src/ch09-command-parser.md
+msgid "Por enquanto a saída é imaginária, e mora numa struct. É o tipo de código que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o aparelho responde."
+msgstr "Pour l'instant, la sortie est imaginaire et réside dans une structure. C'est le type de code qui existe dans presque tous les appareils dotés d'un port série, où quelqu'un tape `status` dans un terminal et l'appareil répond."
+
+#: src/ch09-command-parser.md
+msgid "Comece pela saída e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:"
+msgstr "Commencez par la sortie et trois commandes. Un `enum` crée un type dont les valeurs sont celles d'une liste écrite par vos soins, et uniquement elles :"
+
+#: src/ch09-command-parser.md
+msgid "Acrescente um comando que inverte o estado da saída. Ponha `Toggle` na lista, depois de `Off`:"
+msgstr "Ajoutez une commande qui inverse l'état de sortie. Mettez `Toggle` dans la liste, après `Off` :"
+
+#: src/ch09-command-parser.md
+msgid "Falta ajustar o nível. O comando `level 40` é diferente dos outros: ele carrega um número. Uma variante de um `enum` pode levar dados consigo:"
+msgstr "Le niveau reste à ajuster. La commande `level 40` est différente des autres : elle porte un numéro. Une variante d'un `enum` peut transporter des données avec elle :"
+
+#: src/ch09-command-parser.md
+msgid "Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `none`, `parse` devolve `none`, e a `main` cai no `else` e responde. Em nenhum ponto um valor inválido chegou à saída, e em nenhum ponto foi preciso inventar um número especial para dizer \"deu errado\"."
+msgstr "Notez le chemin emprunté par une faute de frappe. `parse_percent` renvoie `none`, `parse` renvoie `none` et `main` tombe à `else` et répond. À aucun moment une valeur invalide n’est parvenue à la sortie, et à aucun moment il n’a été nécessaire d’inventer un numéro spécial pour dire « ça s’est mal passé »."
+
+#: src/ch09-command-parser.md
+msgid "Acrescente o comando `dim`, que diminui o nível em 10 e para em zero. O `sat` do Capítulo 4 ajuda."
+msgstr "Ajoutez la commande `dim`, qui diminue le niveau de 10 et s'arrête à zéro. Le `sat` du chapitre 4 aide."
+
+#: src/ch09-command-parser.md
+msgid "Na `main`, tente escrever `wave.apply(parse(line));`, sem o `is some`. O que o compilador responde?"
+msgstr "Dans `main`, essayez d'écrire `wave.apply(parse(line));`, sans le `is some`. Que répond le compilateur ?"
+
+#: src/ch09-command-parser.md
+msgid "ensinou ao instrumento os comandos da saída de sinal;"
+msgstr "enseigné à l'instrument les commandes de sortie de signal ;"
+
+#: src/ch12-erros.md
+msgid "A saída é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre."
+msgstr "La sortie est marquée comme étant occupée au début. La ligne `defer` garantit que la marque sera supprimée, que la fonction atteigne la fin ou que l'une des deux `try` se termine avant. Sans `defer`, chaque sortie devrait répéter le nettoyage, et celle qui aurait été oubliée laisserait la lampe occupée pour toujours."
+
+#: src/ch13-modulos-pratica.md
+msgid "O `command-parser` do Capítulo 9 cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
+msgstr "Le `command-parser` du chapitre 9 tient dans un fichier, mais il mélange déjà trois sujets : la sortie du signal, les commandes et la lecture de texte. Dans un programme réel, chacun d'eux grandit et un fichier devient simplement un endroit où tout voit tout et où tout changement peut tout casser."
+
+#: src/ch13-modulos-pratica.md
+msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela saída: crie `wave.grz` ao lado de `main.grz` e mova para lá a struct `Wave`, com os métodos `show` e `apply`."
+msgstr "Vous savez depuis le chapitre 2 que chaque fichier `.grz` est un module. Créer un module, c'est créer un fichier. Commencez par le résultat : créez `wave.grz` à côté de `main.grz` et déplacez-y la structure `Wave`, avec les méthodes `show` et `apply`."
+
+#: src/ch13-modulos-pratica.md
+msgid "Um `import` traz um módulo, como `std.io`. Depois de dois pontos vêm os itens do módulo que você quer usar direto pelo nome, sem o módulo na frente. Aqui é o tipo `Wave`."
+msgstr "Un `import` apporte un module, comme `std.io`. Après les deux points viennent les éléments de module que vous souhaitez utiliser directement par leur nom, sans le module devant. C'est le type `Wave`."
+
+#: src/ch13-modulos-pratica.md
+msgid "Falta o erro que ficou em `wave.grz`. O método `apply` precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:"
+msgstr "L'erreur laissée à `wave.grz` est manquante. La méthode `apply` nécessite le type `Command`, qui réside désormais dans un autre module. Un module en importe un autre de la même manière que `main` :"
+
+#: src/ch13-modulos-pratica.md
+msgid "Duas formas de usar um módulo aparecem aqui. `import command;` traz o módulo, e os itens dele são alcançados com o nome do módulo na frente, como em `command.parse(line)`. `import wave: Wave;` traz também o tipo `Wave`, que passa a ser usado diretamente."
+msgstr "Deux façons d'utiliser un module apparaissent ici. `import command;` fait apparaître le module et ses éléments sont atteints avec le nom du module devant, comme dans `command.parse(line)`. `import wave: Wave;` inclut également le type `Wave`, qui est désormais utilisé directement."
+
+#: src/ch13-modulos-pratica.md
+msgid "Repare em `output.apply(cmd)`. A `main` não importou nada chamado `apply`, e a chamada funciona. Um método faz parte do tipo: quem importa `Wave` recebe junto os métodos públicos dela."
+msgstr "Remarquez `output.apply(cmd)`. `main` n'a rien importé appelé `apply` et l'appel fonctionne. Une méthode fait partie du type : celui qui importe `Wave` reçoit avec elle ses méthodes publiques."
+
+#: src/ch13-modulos-pratica.md
+msgid "O comportamento é idêntico ao do Capítulo 9. O que mudou é a forma. Cada arquivo trata de um assunto, e a primeira linha de cada um diz de quem ele depende: a `main` conhece os comandos e a saída, a saída conhece os comandos, os comandos conhecem o módulo de texto, e o módulo de texto não conhece ninguém."
+msgstr "Le comportement est identique à celui du chapitre 9. Ce qui a changé, c'est la forme. Chaque fichier traite d'un sujet, et la première ligne de chacun indique de qui il dépend : le `main` connaît les commandes et la sortie, la sortie connaît les commandes, les commandes connaissent le module texte et le module texte ne connaît personne."
+
+#: src/ch13-modulos-pratica.md
+msgid "Na `main`, troque `import wave: Wave;` por `import wave;`. O que mais precisa mudar no arquivo?"
+msgstr "Dans `main`, remplacez `import wave: Wave;` par `import wave;`. Qu'est-ce qui doit être modifié d'autre dans le fichier ?"
+
+#: src/ch14-modulos.md
+msgid "Aqui há quatro módulos: `main`, `command`, `wave` e `util.text`."
+msgstr "Ici, il y a quatre modules : `main`, `command`, `wave` et `util.text`."
+
+#: src/ch14-modulos.md
+msgid "`import wave: Wave;`"
+msgstr "`import wave: Wave;`"
+
+#: src/ch14-modulos.md
+msgid "`Wave`"
+msgstr "`Wave`"
+
+#: src/ch14-modulos.md
+msgid "O caminho leva sempre a um módulo, que fica disponível pelo último nome do caminho, ou pelo nome dado depois de `as`. Os nomes depois dos dois pontos são itens desse módulo, que passam a ser usados diretamente. O módulo continua disponível: com `import wave: Wave;` você escreve `Wave` e também `wave.MAX_LEVEL`."
+msgstr "Le chemin mène toujours à un module, qui est disponible par le nom du chemin, ou par le nom donné après `as`. Les noms après les deux points sont des éléments de ce module, qui sont désormais utilisés directement. Le module est toujours disponible : avec `import wave: Wave;` vous écrivez `Wave` et aussi `wave.MAX_LEVEL`."
+
+#: src/ch14-modulos.md
+msgid "Dois módulos podem importar um ao outro. Se `wave` precisa de um tipo de `command` e `command` precisa de uma função de `wave`, cada um importa o outro, e o programa compila."
+msgstr "Deux modules peuvent s'importer mutuellement. Si `wave` a besoin d'un type de `command` et `command` a besoin d'une fonction de `wave`, chacun importe l'autre et le programme se compile."
+
+#: src/ch14-modulos.md
+msgid "A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Wave`, você marca os campos, e qualquer módulo os lê e altera."
+msgstr "La règle pour les champs est la même que pour tout le reste : un champ sans `pub` est privé, visible uniquement par le module struct. Pour un type qui n'est qu'un regroupement de données, comme `Time` ou `Wave`, vous marquez les champs, et n'importe quel module les lit et les modifie."
+
+#: src/ch14-modulos.md
+msgid "`import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import wave: Wave;`."
+msgstr "`import` fait apparaître un module, utilisé par le dernier nom de chemin ou par le nom donné avec `as`. Après deux points, il contient également des éléments nommés : `import wave: Wave;`."
+
+#: src/ch15-inventory.md
+msgid "O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `import wave: Wave;`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:"
+msgstr "Le `import` apporte le type `List` par son nom, sous la forme que vous avez utilisée au chapitre 13 avec `import wave: Wave;`. Entre `<` et `>` se trouvent le type d'éléments et la capacité : cette liste stocke jusqu'à 32 valeurs de type `Item`. Il est déclaré et réinitialisé comme un tableau, et est utilisé presque comme un :"
+
+#: src/ch22-closures-iteradores.md
+msgid "`void fn(ref Wave)`"
+msgstr "`void fn(ref Wave)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Recebe uma `Wave` para alterar e não devolve nada"
+msgstr "Reçoit un `Wave` à modifier et ne renvoie rien"

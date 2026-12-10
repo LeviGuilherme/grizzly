@@ -12,7 +12,7 @@ O nome de uma função, escrito sem os parênteses, é um valor. O tipo desse va
 | --- | --- |
 | `bool fn(u8)` | Recebe um `u8` e devolve um `bool` |
 | `u32 fn(u32, u32)` | Recebe dois `u32` e devolve um `u32` |
-| `void fn(ref Lamp)` | Recebe uma `Lamp` para alterar e não devolve nada |
+| `void fn(ref Wave)` | Recebe uma `Wave` para alterar e não devolve nada |
 | `u32!Error fn()` | Não recebe nada e pode falhar |
 
 Um valor desses pode ser guardado numa variável, passado como argumento e guardado num campo de struct. Quem vem do C conhece a ideia como ponteiro para função, com uma escrita bem mais difícil de ler.
@@ -22,15 +22,15 @@ O uso mais comum, além do argumento que você já viu, é a tabela de ações:
 ```c
 struct Entry {
     str name;
-    void fn(ref Lamp) run;
+    void fn(ref Wave) run;
 }
 
-void turn_on(ref Lamp lamp) {
-    lamp.on = true;
+void turn_on(ref Wave wave) {
+    wave.on = true;
 }
 
-void turn_off(ref Lamp lamp) {
-    lamp.on = false;
+void turn_off(ref Wave wave) {
+    wave.on = false;
 }
 
 const Entry[2] COMMANDS = {
@@ -42,7 +42,7 @@ const Entry[2] COMMANDS = {
 ```c
 for (entry in COMMANDS) {
     if (entry.name == word) {
-        entry.run(&lamp);
+        entry.run(&wave);
     }
 }
 ```

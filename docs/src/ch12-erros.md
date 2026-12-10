@@ -253,16 +253,16 @@ Para os valores que têm dono, nada de especial. Como você viu no Capítulo 6, 
 Para as outras providências existe `defer`. Ele agenda um comando para o fim do bloco, qualquer que seja a saída:
 
 ```c
-void!ConfigError update(ref Lamp lamp, str line) {
-    lamp.busy = true;
-    defer lamp.busy = false;
+void!ConfigError update(ref Wave wave, str line) {
+    wave.busy = true;
+    defer wave.busy = false;
 
     Command cmd = try parse_command(line);
-    try lamp.apply(cmd);
+    try wave.apply(cmd);
 }
 ```
 
-A lâmpada é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre.
+A saída é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre.
 
 Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está.
 
