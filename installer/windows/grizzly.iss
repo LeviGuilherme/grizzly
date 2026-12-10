@@ -263,6 +263,8 @@ begin
     else
       WizardSelectTasks('clang');
   end;
+  Log('C compiler on the PATH: ' + IntToStr(Ord(HasCCompilerOnPath)) +
+    '; Clang task selected: ' + IntToStr(Ord(WizardIsTaskSelected('clang'))));
 end;
 
 { Downloads the pinned archive to the temporary folder; Inno Setup checks its SHA-256 and
@@ -302,6 +304,8 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
+  Log('Before installing: Clang task selected: ' + IntToStr(Ord(WizardIsTaskSelected('clang'))) +
+    '; toolchain current: ' + IntToStr(Ord(ToolchainIsCurrent)));
   if NeedsClangDownload and (ClangError = '') then
     DownloadClang(True);
 end;

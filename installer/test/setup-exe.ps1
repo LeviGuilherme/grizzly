@@ -15,11 +15,20 @@ $Logs = Join-Path $env:RUNNER_TEMP 'installer-logs'
 if (-not $env:RUNNER_TEMP) { $Logs = Join-Path $env:TEMP 'installer-logs' }
 New-Item -ItemType Directory -Force -Path $Logs | Out-Null
 
-function Fail($Message) { throw "FAIL: $Message" }
+$script:LastLog = ''
+function Fail($Message) {
+    # The installer's own log says what it decided; show it with the failure.
+    if ($script:LastLog -and (Test-Path $script:LastLog)) {
+        Write-Host "---- $script:LastLog"
+        Get-Content $script:LastLog | Select-Object -Last 80 | Write-Host
+    }
+    throw "FAIL: $Message"
+}
 function Step($Message) { Write-Host "`n== $Message" }
 
 function Invoke-Setup([string[]]$Arguments, [string]$Log, [string]$Program = $Setup) {
-    $all = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$(Join-Path $Logs $Log)") + $Arguments
+    $script:LastLog = Join-Path $Logs $Log
+    $all = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$script:LastLog") + $Arguments
     $p = Start-Process -FilePath $Program -ArgumentList $all -Wait -PassThru
     if ($p.ExitCode -ne 0) { Fail "setup $($Arguments -join ' ') exited with $($p.ExitCode)" }
 }
