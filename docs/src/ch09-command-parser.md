@@ -1,6 +1,8 @@
 # Interpretando comandos
 
-Nesta prática você vai escrever o `command-parser`, um programa que lê comandos digitados e controla uma lâmpada imaginária: liga, desliga, ajusta o brilho. É o tipo de código que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o aparelho responde.
+No Capítulo 5 o instrumento reconheceu as palavras de um comando. Agora ele vai entendê-las. Nesta prática você escreve o `command-parser`, que lê comandos digitados e controla a primeira função do instrumento: a saída de sinal, um pino que pulsa numa proporção que você escolhe. Quem testa um circuito a usa para acionar um motor mais devagar ou um LED mais fraco. Os comandos ligam a saída, desligam e ajustam o nível, de 0 a 100%.
+
+Por enquanto a saída é imaginária, e mora numa struct. É o tipo de código que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o aparelho responde.
 
 O programa vai esbarrar em duas perguntas que as structs não respondem:
 
@@ -13,7 +15,7 @@ Crie o arquivo `command-parser.grz` na sua pasta de práticas.
 
 ## Uma lista fechada de comandos
 
-Comece pela lâmpada e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:
+Comece pela saída e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:
 
 ```c
 import std.io;
@@ -24,34 +26,34 @@ enum Command {
     Status,
 }
 
-struct Lamp {
+struct Wave {
     bool on;
     u8 level;
 
-    void show(Lamp lamp) {
-        if (lamp.on) {
-            io.println("ligada em {}%", lamp.level);
+    void show(Wave wave) {
+        if (wave.on) {
+            io.println("ligada em {}%", wave.level);
         } else {
             io.println("desligada");
         }
     }
 
-    void apply(ref Lamp lamp, Command cmd) {
+    void apply(ref Wave wave, Command cmd) {
         switch (cmd) {
-            case Command.On: lamp.on = true;
-            case Command.Off: lamp.on = false;
-            case Command.Status: lamp.show();
+            case Command.On: wave.on = true;
+            case Command.Off: wave.on = false;
+            case Command.Status: wave.show();
         }
     }
 }
 
 void main() {
-    Lamp lamp = { .level = 100 };
+    Wave wave = { .level = 100 };
 
-    lamp.apply(Command.On);
-    lamp.apply(Command.Status);
-    lamp.apply(Command.Off);
-    lamp.apply(Command.Status);
+    wave.apply(Command.On);
+    wave.apply(Command.Status);
+    wave.apply(Command.Off);
+    wave.apply(Command.Status);
 }
 ```
 
@@ -67,7 +69,7 @@ O `switch` olha para um valor e executa o `case` que corresponde a ele, e só es
 
 ## O compilador confere a lista
 
-Acrescente um comando que inverte o estado da lâmpada. Ponha `Toggle` na lista, depois de `Off`:
+Acrescente um comando que inverte o estado da saída. Ponha `Toggle` na lista, depois de `Off`:
 
 ```c
 enum Command {
@@ -95,7 +97,7 @@ Você mudou só a lista, e o compilador apontou o lugar que ficou para trás. Um
 Acrescente o caso que falta:
 
 ```c
-        case Command.Toggle: lamp.on = !lamp.on;
+        case Command.Toggle: wave.on = !wave.on;
 ```
 
 ## Do texto ao comando
@@ -122,7 +124,7 @@ Um opcional não pode ser usado como se fosse o valor. Antes é preciso pergunta
 
 ```c
 void main() {
-    Lamp lamp = { .level = 100 };
+    Wave wave = { .level = 100 };
     u8[64] buffer = {};
 
     while (true) {
@@ -131,7 +133,7 @@ void main() {
             break;
         }
         if (parse(line) is some cmd) {
-            lamp.apply(cmd);
+            wave.apply(cmd);
         } else {
             io.println("não entendi: {}", line);
         }
@@ -162,7 +164,7 @@ A função `io.ask_str` apareceu de passagem no Capítulo 5: ela escreve a pergu
 
 ## Um comando com um número dentro
 
-Falta ajustar o brilho. O comando `level 40` é diferente dos outros: ele carrega um número. Uma variante de um `enum` pode levar dados consigo:
+Falta ajustar o nível. O comando `level 40` é diferente dos outros: ele carrega um número. Uma variante de um `enum` pode levar dados consigo:
 
 ```c
 enum Command {
@@ -179,7 +181,7 @@ Agora um `Command` é `On`, ou `Off`, ou `Toggle`, ou `Status`, ou um `Level` ac
 Rode o programa e o compilador volta a apontar o `switch` de `apply`, que não trata a nova variante. O caso que falta mostra como chegar ao número:
 
 ```c
-        case Command.Level(percent): lamp.level = percent;
+        case Command.Level(percent): wave.level = percent;
 ```
 
 O `case` confere se o comando é um `Level` e, se for, cria a variável `percent` com o número que veio dentro dele. Como no `is some`, o dado só fica ao seu alcance no lugar em que ele com certeza existe.
@@ -263,13 +265,13 @@ não entendi: level alto
 > 
 ```
 
-Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `none`, `parse` devolve `none`, e a `main` cai no `else` e responde. Em nenhum ponto um valor inválido chegou à lâmpada, e em nenhum ponto foi preciso inventar um número especial para dizer "deu errado".
+Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `none`, `parse` devolve `none`, e a `main` cai no `else` e responde. Em nenhum ponto um valor inválido chegou à saída, e em nenhum ponto foi preciso inventar um número especial para dizer "deu errado".
 
 ## Para experimentar
 
 - Tire o `default` de `parse` e leia o que o compilador diz.
-- Acrescente o comando `dim`, que diminui o brilho em 10 e para em zero. O `sat` do Capítulo 4 ajuda.
-- Na `main`, tente escrever `lamp.apply(parse(line));`, sem o `is some`. O que o compilador responde?
+- Acrescente o comando `dim`, que diminui o nível em 10 e para em zero. O `sat` do Capítulo 4 ajuda.
+- Na `main`, tente escrever `wave.apply(parse(line));`, sem o `is some`. O que o compilador responde?
 - O programa não entende `level  40`, com dois espaços. Por quê? Conserte.
 - Volte ao `ring-buffer` do Capítulo 7 e reescreva `pop` para devolver `u8?`, sem o parâmetro `ref`. Como fica o laço que esvazia a fila?
 
@@ -277,6 +279,7 @@ Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `
 
 Neste capítulo você:
 
+- ensinou ao instrumento os comandos da saída de sinal;
 - criou com `enum` um tipo cujos valores são uma lista fechada;
 - escolheu o que fazer para cada valor com `switch`, e viu o compilador cobrar os casos esquecidos;
 - usou `switch` com texto, com um `default` para o resto;

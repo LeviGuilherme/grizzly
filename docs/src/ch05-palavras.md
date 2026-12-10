@@ -1,14 +1,24 @@
-# Contando palavras
+# As palavras de um comando
 
-Até aqui os programas trabalharam com números soltos. Nesta prática o programa lida com texto: você vai escrever o `word-count`, que lê o que a pessoa digita e responde quantas linhas e quantas palavras ela escreveu, e qual foi a maior palavra.
+Até aqui os programas trabalharam com números soltos, e cada um foi deixado para trás ao fim do seu capítulo. A partir desta prática você constrói uma coisa só, que cresce até o fim do livro: um instrumento de bancada, do tipo que quem faz eletrônica usa para testar um circuito. Ele lê e escreve pinos, mede tensão e conta pulsos, e obedece a comandos de texto, como `read 4` e `write 5 1`. Mais adiante ele vai rodar numa placa, e quem vai dar os comandos é um agente de IA.
+
+O sistema tem três peças, e cada prática trabalha numa delas:
+
+| Peça | Nome | O que é |
+| --- | --- | --- |
+| O instrumento | `probe` | O programa que executa os comandos, primeiro no computador e depois na placa |
+| O protocolo | `wire` | A forma dos comandos, usada pelos dois lados |
+| O condutor | `ranger` | O programa que conversa com um modelo de linguagem e opera o instrumento |
+
+Tudo começa pequeno. Nesta prática o `probe` lê o que você digita e mostra que entendeu a primeira coisa sobre um comando: ele é feito de palavras.
 
 Texto é diferente de um número em um ponto importante. Um número cabe numa variável e é copiado de um lado para outro sem custo. Um texto ocupa um trecho de memória, e o programa precisa saber, o tempo todo, quem é o responsável por esse trecho e quem está só olhando para ele. É esse o assunto escondido deste capítulo, e o Capítulo 6 vai tratá-lo pelo nome.
 
-Crie o arquivo `word-count.grz` na sua pasta de práticas.
+Crie o arquivo `probe.grz` na sua pasta de práticas.
 
-## Contando as palavras de uma frase
+## Contando as palavras de um comando
 
-Comece com uma frase fixa:
+Comece com um comando fixo:
 
 ```c
 import std.io;
@@ -28,14 +38,14 @@ usize count_words(str text) {
 }
 
 void main() {
-    str text = "o rato roeu a roupa do rei de roma";
+    str text = "write 5 1";
     io.println("{} palavras", count_words(text));
 }
 ```
 
 ```console
-$ grizzly run word-count.grz
-9 palavras
+$ grizzly run probe.grz
+3 palavras
 ```
 
 A função percorre o texto byte a byte. A variável `inside` lembra se o programa está no meio de uma palavra, e cada vez que ele sai de um espaço e entra numa palavra, soma um.
@@ -44,23 +54,23 @@ Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um ar
 
 ## Lendo do teclado
 
-Agora o texto vem de quem usa o programa. Troque a `main`:
+Agora o comando vem de quem usa o programa. Troque a `main`:
 
 ```c
 void main() {
     u8[256] buffer = {};
 
-    io.println("Digite uma frase:");
+    io.println("Digite um comando:");
     str line = io.read_line(&buffer);
     io.println("{} palavras", count_words(line));
 }
 ```
 
 ```console
-$ grizzly run word-count.grz
-Digite uma frase:
-quem conta um conto aumenta um ponto
-7 palavras
+$ grizzly run probe.grz
+Digite um comando:
+read 4
+2 palavras
 ```
 
 Leia as duas linhas novas com atenção, porque nelas está a ideia do capítulo.
@@ -79,7 +89,7 @@ O `&` não é enfeite nem é opcional. Se você o esquecer, o programa não comp
 
 ```console
 error[E0502]: `read_line` changes this argument, so it must be passed as `&buffer`
- --> word-count.grz:21:29
+ --> probe.grz:21:29
    |
 21 |     str line = io.read_line(buffer);
    |                             ^^^^^^ write `&buffer`
@@ -106,14 +116,14 @@ As duas funções também têm papéis diferentes:
 `io.read_line` é a leitura básica: ela só lê. As funções `ask_` são feitas para conversar com uma pessoa, e existe uma para cada tipo, inclusive para texto. `io.ask_str` escreve a pergunta e lê a resposta, e como a resposta é um texto, ela também pede um `buffer`:
 
 ```c
-str line = io.ask_str("Digite uma frase: ", &buffer);
+str line = io.ask_str("Digite um comando: ", &buffer);
 ```
 
-Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lugar de `io.println`. Neste capítulo vamos ficar com `io.read_line`, porque o programa vai ler muitas linhas seguidas, e repetir a pergunta a cada uma só atrapalharia.
+Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lugar de `io.println`. Neste capítulo vamos ficar com `io.read_line`, porque o programa vai ler muitos comandos seguidos, e repetir a pergunta a cada um só atrapalharia.
 
-## Várias linhas
+## Vários comandos
 
-Um contador de palavras de verdade aceita mais de uma linha. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:
+Um instrumento recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:
 
 ```c
 void tally(ref usize lines, ref usize words, str line) {
@@ -126,7 +136,7 @@ void main() {
     usize lines = 0;
     usize words = 0;
 
-    io.println("Digite o texto. Uma linha vazia termina.");
+    io.println("Digite os comandos. Uma linha vazia termina.");
     while (true) {
         str line = io.read_line(&buffer);
         if (line.len() == 0) {
@@ -140,12 +150,12 @@ void main() {
 ```
 
 ```console
-$ grizzly run word-count.grz
-Digite o texto. Uma linha vazia termina.
-quem conta um conto
-aumenta um ponto
+$ grizzly run probe.grz
+Digite os comandos. Uma linha vazia termina.
+read 4
+write 5 1
 
-2 linhas, 7 palavras
+2 linhas, 5 palavras
 ```
 
 No Capítulo 4 você viu que uma função recebe cópias, e que mudar um parâmetro não muda a variável de quem chamou. A função `tally` faz justamente o que parecia impossível: ela altera `lines` e `words`, que pertencem à `main`.
@@ -154,46 +164,41 @@ A diferença está na palavra `ref`. Um parâmetro `ref` não é uma cópia: é 
 
 Repare também que o mesmo `buffer` é usado em todas as voltas do laço. Cada linha nova é escrita por cima da anterior.
 
-## A maior palavra
+## O verbo
 
-Acrescente uma função que encontra a maior palavra de um texto:
+A primeira palavra de um comando diz o que fazer: `read`, `write`. Acrescente uma função que a encontra:
 
 ```c
-str longest_word(str text) {
-    str best = text[0..0];
-    usize start = 0;
-    for (i in 0..text.len() + 1) {
-        if (i == text.len() || text[i] == ' ') {
-            if (i - start > best.len()) {
-                best = text[start..i];
-            }
-            start = i + 1;
+str first_word(str text) {
+    for (i in 0..text.len()) {
+        if (text[i] == ' ') {
+            return text[0..i];
         }
     }
-    return best;
+    return text;
 }
 ```
 
-A novidade é `text[start..i]`. Com uma faixa entre os colchetes, o resultado não é um byte: é um **pedaço** do texto, da posição `start` até antes da posição `i`. Esse pedaço também é uma janela. Nenhuma letra é copiada; `best` passa a apontar para o trecho de `text` onde está a palavra.
+A novidade é `text[0..i]`. Com uma faixa entre os colchetes, o resultado não é um byte: é um **pedaço** do texto, do começo até antes da posição `i`. Esse pedaço também é uma janela. Nenhuma letra é copiada; o que a função devolve aponta para o trecho de `text` onde está a palavra.
 
-A função percorre uma posição além do fim do texto, e trata esse fim como se fosse um espaço, para não esquecer a última palavra.
+Se o texto não tem espaço, ele inteiro é a primeira palavra, e a função o devolve como veio.
 
-Para testar, mostre a maior palavra de cada linha. Dentro do laço da `main`, depois da chamada a `tally`, acrescente:
+Para testar, mostre o verbo de cada comando. Dentro do laço da `main`, depois da chamada a `tally`, acrescente:
 
 ```c
-        io.println("  maior palavra: {}", longest_word(line));
+        io.println("  verbo: {}", first_word(line));
 ```
 
 ```console
-quem conta um conto
-  maior palavra: conta
-aumenta um ponto
-  maior palavra: aumenta
+read 4
+  verbo: read
+write 5 1
+  verbo: write
 ```
 
-## A maior palavra de todas
+## Repetindo o último comando
 
-O próximo passo parece pequeno: em vez da maior palavra de cada linha, guardar a maior de todas e mostrá-la no final. A tentativa natural é uma variável `best`, atualizada a cada linha:
+Quem testa um circuito repete muito o mesmo comando. O próximo passo parece pequeno: uma linha só com `!` roda de novo o comando anterior. A tentativa natural é uma variável `last`, que guarda a última linha:
 
 **Não compila**
 
@@ -202,54 +207,54 @@ void main() {
     u8[256] buffer = {};
     usize lines = 0;
     usize words = 0;
-    str best = "";
+    str last = "";
 
-    io.println("Digite o texto. Uma linha vazia termina.");
+    io.println("Digite os comandos. Uma linha vazia termina.");
     while (true) {
         str line = io.read_line(&buffer);
         if (line.len() == 0) {
             break;
         }
-        tally(&lines, &words, line);
-        str word = longest_word(line);
-        if (word.len() > best.len()) {
-            best = word;
+        if (line.len() == 1 && line[0] == '!') {
+            line = last;
+        } else {
+            last = line;
         }
+        tally(&lines, &words, line);
+        io.println("  verbo: {}", first_word(line));
     }
 
     io.println("{} linhas, {} palavras", lines, words);
-    io.println("Maior palavra: {}", best);
 }
 ```
 
 ```console
-$ grizzly run word-count.grz
+$ grizzly run probe.grz
 error[E0501]: `buffer` is changed while a reference to it is still in use
- --> word-count.grz:44:33
+ --> probe.grz:39:33
    |
-44 |         str line = io.read_line(&buffer);
+39 |         str line = io.read_line(&buffer);
    |                                 ^^^^^^^ `buffer` is changed here
-  note: `best` has been a reference to `buffer` since line 51
-  note: `best` is used again on line 50
+  note: `last` has been a reference to `buffer` since line 46
+  note: `last` is used again on line 44
 ```
 
-O compilador recusou o programa, e a mensagem conta a história em três partes. Siga o caminho da palavra:
+O compilador recusou o programa, e a mensagem conta a história em três partes. Siga o caminho do comando:
 
 1. `line` é uma janela para o `buffer`.
-2. `word` é um pedaço de `line`, e portanto também é uma janela para o `buffer`.
-3. Na linha 51, `best = word` faz `best` apontar para esse mesmo lugar.
-4. Na volta seguinte do laço, a linha 44 manda `io.read_line` escrever uma linha nova no `buffer`, por cima da antiga.
-5. Logo depois, na linha 50, o programa usa `best` para comparar os tamanhos. E no final, na linha 56, usa de novo para mostrar a resposta.
+2. Na linha 46, `last = line` faz `last` apontar para esse mesmo lugar.
+3. Na volta seguinte do laço, a linha 39 manda `io.read_line` escrever uma linha nova no `buffer`, por cima da antiga.
+4. Se a linha nova for `!`, a linha 44 usa `last` para recuperar o comando anterior.
 
-Nesse momento `best` estaria apontando para um trecho do `buffer` que já foi sobrescrito. A "maior palavra" seria um pedaço qualquer da última linha digitada.
+Nesse momento `last` estaria apontando para um trecho do `buffer` que já foi sobrescrito. O "comando anterior" seria o próprio `!`, ou um resto qualquer do que foi digitado por último.
 
-Em C esse programa compila sem um aviso, roda e mostra uma resposta errada. É um dos defeitos mais comuns da linguagem, e um dos mais traiçoeiros, porque funciona nos testes com uma linha só. Em Grizzly o compilador acompanha para onde cada janela aponta e não deixa o conteúdo mudar enquanto alguém ainda vai olhar por ela.
+Em C esse programa compila sem um aviso, roda e repete o comando errado. É um dos defeitos mais comuns da linguagem, e um dos mais traiçoeiros, porque funciona enquanto ninguém usa o `!`. Em Grizzly o compilador acompanha para onde cada janela aponta e não deixa o conteúdo mudar enquanto alguém ainda vai olhar por ela.
 
-Repare no que ele **não** proibiu. A janela `line` também aponta para o `buffer`, e o `buffer` é reescrito a cada volta. Mas `line` não é usada depois disso: a cada volta ela é criada de novo. O problema é só `best`, que atravessa as voltas.
+Repare no que ele **não** proibiu. A janela `line` também aponta para o `buffer`, e o `buffer` é reescrito a cada volta. Mas `line` não é usada depois disso: a cada volta ela é criada de novo. O problema é só `last`, que atravessa as voltas.
 
 ## Guardando uma cópia
 
-A solução é o programa ter um lugar próprio para a maior palavra e copiar as letras para lá. Acrescente esta função:
+A solução é o programa ter um lugar próprio para o último comando e copiar as letras para lá. Acrescente esta função:
 
 ```c
 usize keep(ref u8[] space, str word) {
@@ -271,54 +276,59 @@ A `main` fica assim:
 ```c
 void main() {
     u8[256] buffer = {};
-    u8[32] best = {};
-    usize best_len = 0;
+    u8[64] last = {};
+    usize last_len = 0;
     usize lines = 0;
     usize words = 0;
 
-    io.println("Digite o texto. Uma linha vazia termina.");
+    io.println("Digite os comandos. Uma linha vazia termina.");
     while (true) {
         str line = io.read_line(&buffer);
         if (line.len() == 0) {
             break;
         }
-        tally(&lines, &words, line);
-        str word = longest_word(line);
-        if (word.len() > best_len) {
-            best_len = keep(&best, word);
+        if (line.len() == 1 && line[0] == '!') {
+            line = last[0..last_len];
+        } else {
+            last_len = keep(&last, line);
         }
+        tally(&lines, &words, line);
+        io.println("  verbo: {}", first_word(line));
     }
 
     io.println("{} linhas, {} palavras", lines, words);
-    io.println("Maior palavra: {}", best[0..best_len]);
 }
 ```
 
 ```console
-$ grizzly run word-count.grz
-Digite o texto. Uma linha vazia termina.
-quem conta um conto
-aumenta um ponto
+$ grizzly run probe.grz
+Digite os comandos. Uma linha vazia termina.
+read 4
+  verbo: read
+write 5 1
+  verbo: write
+!
+  verbo: write
 
-2 linhas, 7 palavras
-Maior palavra: aumenta
+3 linhas, 8 palavras
 ```
 
-Agora existem dois lugares na memória, cada um com a sua função. O `buffer` guarda a linha da vez e é reescrito sem cerimônia. O `best` guarda as letras da maior palavra, e ninguém escreve nele a não ser a função `keep`. A janela `word` só vive dentro de uma volta do laço, e o compilador não tem do que reclamar.
+Agora existem dois lugares na memória, cada um com a sua função. O `buffer` guarda a linha da vez e é reescrito sem cerimônia. O `last` guarda as letras do último comando, e ninguém escreve nele a não ser a função `keep`. Depois de um `!`, a janela `line` aponta para o `last`, e só vive até o fim daquela volta do laço. O compilador não tem do que reclamar.
 
 A cópia custou um array a mais e uma função. Em troca, o programa diz com clareza onde cada dado mora.
 
 ## Para experimentar
 
-- Digite uma palavra com mais de 32 letras. O que aparece como maior palavra? Por quê?
-- Na versão que não compila, a mensagem aponta a linha 50, que só consulta `best.len()`. Por que consultar o tamanho também conta como usar a janela?
+- Digite um comando com mais de 64 letras, e depois `!`. O que é repetido? Por quê?
+- Na versão que não compila, a mensagem aponta a linha 44, que só copia `last` para `line`. Por que copiar a janela também conta como usá-la?
 - Ponha um `&` em `count_words(line)`, onde ele não deveria estar, e leia o que o compilador diz.
-- Faça o programa contar também o total de letras, sem contar os espaços.
+- Um comando digitado com espaços no começo tem um verbo vazio. Faça `first_word` pular esses espaços.
 
 ## O que você fez
 
 Neste capítulo você:
 
+- começou o `probe`, que lê comandos e reconhece as palavras de cada um;
 - criou um array para guardar texto e deixou uma função escrever nele, com `&` na chamada e `ref` no parâmetro;
 - passou texto para funções que só leem, com `str`;
 - usou `str` e pedaços de texto como janelas para dados que estão em outro lugar;

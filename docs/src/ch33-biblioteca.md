@@ -1,19 +1,19 @@
 # Publicando uma biblioteca
 
-No Capítulo 17 você escreveu uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver.
+No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O instrumento e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver.
 
 Uma biblioteca é uma promessa. Quem a usa confia que ela faz o que diz, e que a próxima versão não vai quebrar o programa que funcionava ontem. Nesta última prática você vai transformar a fila num pacote publicado, e conhecer as ferramentas que ajudam a cumprir essa promessa.
 
 ## De programa a biblioteca
 
-Crie o pacote com `--lib`:
+A pasta `wire` do Capítulo 17 era um programa de experiência, com uma `main`. Mude o nome dela para `wire-draft` e crie o pacote de verdade com `--lib`:
 
 ```console
-$ grizzly new queue --lib
+$ grizzly new wire --lib
 ```
 
 ```text
-queue/
+wire/
 ├── .git/
 ├── .gitignore
 ├── README.md
@@ -25,7 +25,7 @@ queue/
     └── example.grz
 ```
 
-Na pasta `src`, no lugar do `main.grz`, há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import queue: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`.
+Na pasta `src`, no lugar do `main.grz`, há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import wire: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`.
 
 ```console
 $ grizzly test
@@ -42,7 +42,7 @@ Antes de publicar, olhe para a biblioteca como um usuário a verá:
 
 ```console
 $ grizzly doc --list
-queue
+wire
   enum Error { Full }
   struct Queue<T, usize N> : Zero where N > 0
     void!Error push(ref Self, T)
@@ -114,11 +114,11 @@ Quem encontra a biblioteca precisa saber o que ela é e sob quais condições po
 
 ```toml
 [package]
-name = "queue"
+name = "wire"
 version = "1.0.0"
 description = "Uma fila de capacidade fixa, sem alocador"
 license = "MIT"
-repository = "https://example.com/voce/queue"
+repository = "https://example.com/voce/wire"
 
 [build]
 targets = ["host", "esp32s3"]
@@ -171,7 +171,7 @@ running 8 tests ... ok
 checking documentation ... ok
 checking the public interface ... first version
 
-published queue 1.0.0
+published wire 1.0.0
 ```
 
 O comando roda tudo o que você rodaria à mão, em todos os alvos e com cada opção, e só então marca a versão no repositório e a envia. Se algo falha, nada é publicado.
@@ -179,12 +179,12 @@ O comando roda tudo o que você rodaria à mão, em todos os alvos e com cada op
 A partir daí, qualquer pessoa usa a fila:
 
 ```console
-$ grizzly add queue --git https://example.com/voce/queue.git
+$ grizzly add wire --git https://example.com/voce/wire.git
 ```
 
 ```toml
 [dependencies]
-queue = { git = "https://example.com/voce/queue.git", version = "1.0" }
+wire = { git = "https://example.com/voce/wire.git", version = "1.0" }
 ```
 
 O `grizzly.lock` de quem usa guarda a versão exata e uma impressão digital do código. Se o conteúdo de uma versão publicada mudar depois, a compilação de quem a usa para com um aviso, em vez de aceitar em silêncio um código diferente.
@@ -229,7 +229,7 @@ checking the public interface against 1.0.0 ...
   added:      Queue.count
   deprecated: Queue.len
 
-published queue 1.1.0
+published wire 1.1.0
 ```
 
 Entrou uma função e nenhuma saiu, e a versão certa é a `1.1.0`. Quem usa `len` continua compilando, e recebe um aviso com o texto que você escreveu. Na próxima versão principal, `len` pode sair.
@@ -246,6 +246,7 @@ Entrou uma função e nenhuma saiu, e a versão certa é a `1.1.0`. Quem usa `le
 
 Neste capítulo você:
 
+- publicou o `wire`, a peça que o instrumento e o condutor têm em comum;
 - criou uma biblioteca, com `lib.grz` no lugar da `main`;
 - listou a interface pública e a tratou como uma promessa;
 - escreveu documentação com exemplos que rodam como testes;

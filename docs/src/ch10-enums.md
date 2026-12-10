@@ -126,8 +126,8 @@ O que vem depois de `case` se chama **padrão**. Um padrão descreve um formato 
 
 ```c
 switch (cmd) {
-    case Command.Level(0): lamp.on = false;
-    case Command.Level(percent): lamp.level = percent;
+    case Command.Level(0): wave.on = false;
+    case Command.Level(percent): wave.level = percent;
     default {
     }
 }
@@ -138,10 +138,10 @@ O primeiro caso só corresponde a um `Level` cujo número é zero. O segundo fic
 **Não compila**
 
 ```c
-void apply(ref Lamp lamp, Command cmd) {
+void apply(ref Wave wave, Command cmd) {
     switch (cmd) {
-        case Command.Level(percent): lamp.level = percent;
-        case Command.Level(0): lamp.on = false;
+        case Command.Level(percent): wave.level = percent;
+        case Command.Level(0): wave.on = false;
         default {
         }
     }
@@ -152,7 +152,7 @@ void apply(ref Lamp lamp, Command cmd) {
 error[E0603]: this `case` is never reached
  --> exemplo.grz:4:9
   |
-4 |         case Command.Level(0): lamp.on = false;
+4 |         case Command.Level(0): wave.on = false;
   |         ^^^^^^^^^^^^^^^^^^^^^ never reached
   note: the `case` on line 3 already handles every `Command.Level`
 ```
@@ -249,7 +249,7 @@ A primeira você usou no Capítulo 9. O padrão `some nome` corresponde a um opc
 
 ```c
 if (parse_percent(text) is some percent) {
-    lamp.level = percent;
+    wave.level = percent;
 } else {
     io.println("número inválido");
 }
@@ -296,7 +296,7 @@ while (true) {
         io.println("não entendi: {}", line);
         continue;
     }
-    lamp.apply(cmd);
+    wave.apply(cmd);
 }
 ```
 

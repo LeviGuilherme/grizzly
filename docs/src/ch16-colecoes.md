@@ -1,6 +1,6 @@
 # Coleções e alocadores
 
-No Capítulo 15 você guardou um estoque numa `List` e o nome de cada item num `Text`, e os dois foram declarados como um array. Este capítulo apresenta as coleções da biblioteca padrão, mostra o que há dentro delas, e explica de onde vem a memória quando a capacidade fixa não serve.
+No Capítulo 15 você guardou o registro de ferramentas numa `List` e o nome de cada uma num `Text`, e os dois foram declarados como um array. Este capítulo apresenta as coleções da biblioteca padrão, mostra o que há dentro delas, e explica de onde vem a memória quando a capacidade fixa não serve.
 
 Uma **coleção** é um tipo que guarda uma quantidade variável de valores. As três mais usadas são:
 
@@ -188,7 +188,7 @@ O caminho de volta, de número para texto, é o `format` da tabela acima.
 
 ## `Map`
 
-Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a partir da chave sem percorrer os pares um a um. O estoque do Capítulo 15 é um caso típico: dado um nome, qual é a quantidade?
+Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a partir da chave sem percorrer os pares um a um. O registro do Capítulo 15 é um caso típico: dado o nome de uma ferramenta, quantas chamadas ela tem?
 
 ```c
 import std.io;
@@ -196,29 +196,29 @@ import std.map: Map;
 import std.text: Text;
 
 void main() {
-    Map<Text<16>, u32, 32> stock = {};
+    Map<Text<16>, u32, 32> limits = {};
 
-    try stock.put("parafuso", 100) else { return; }
-    try stock.put("porca", 250) else { return; }
+    try limits.put("read", 100) else { return; }
+    try limits.put("write", 250) else { return; }
 
-    if (stock.get("porca") is some quantity) {
-        io.println("porca: {}", quantity);
+    if (limits.get("write") is some calls) {
+        io.println("write: {}", calls);
     }
 
-    u32 washers = stock.get("arruela") else 0;
-    io.println("arruela: {}", washers);
+    u32 left = limits.get("measure") else 0;
+    io.println("measure: {}", left);
 
-    for (entry in stock) {
+    for (entry in limits) {
         io.println("{}: {}", entry.key, entry.value);
     }
 }
 ```
 
 ```console
-porca: 250
-arruela: 0
-parafuso: 100
-porca: 250
+write: 250
+measure: 0
+read: 100
+write: 250
 ```
 
 | Operação | O que faz | Devolve |
@@ -420,4 +420,4 @@ A verificação de que uma coleção não vive mais que o seu alocador, e de que
 - A arena entrega pedaços em sequência e devolve tudo de uma vez. Pedir memória não exige `&`, e reiniciar exige.
 - `mem.heap` é a memória do sistema, disponível só onde há um sistema operacional.
 
-A `List` aceita qualquer tipo de elemento, e você a usou sem saber como isso é possível. No Capítulo 17 você vai escrever a sua própria coleção genérica, a `generic-queue`: a fila circular do Capítulo 7, agora para qualquer tipo e qualquer capacidade.
+A `List` aceita qualquer tipo de elemento, e você a usou sem saber como isso é possível. No Capítulo 17 você vai escrever a sua própria coleção genérica, a fila do `wire`: a fila circular do Capítulo 7, agora para qualquer tipo e qualquer capacidade.

@@ -13,15 +13,16 @@ São três níveis de organização, do menor para o maior:
 Cada arquivo é um módulo, e o nome do módulo é o nome do arquivo, com sublinhado no lugar do hífen. Uma pasta dentro do pacote não é um módulo: ela só agrupa módulos, e o nome dela entra no caminho.
 
 ```text
-command-parser/
+probe/
 ├── main.grz
 ├── command.grz
-├── lamp.grz
+├── ring.grz
+├── wave.grz
 └── util/
     └── text.grz
 ```
 
-Aqui há quatro módulos: `main`, `command`, `lamp` e `util.text`.
+Aqui há cinco módulos: `main`, `command`, `ring`, `wave` e `util.text`.
 
 Dentro de um módulo, a ordem das declarações é livre, como você sabe desde o Capítulo 2. Entre módulos também: não existe ordem em que os arquivos precisem ser compilados, nem lista de arquivos para manter.
 
@@ -33,11 +34,11 @@ Um `import` fica no começo do arquivo e torna disponível um nome de outro luga
 | --- | --- | --- |
 | `import command;` | O módulo | `command.parse(line)` |
 | `import util.text;` | O módulo, numa subpasta | `text.word_end(line)` |
-| `import lamp: Lamp;` | O módulo e um item dele | `Lamp` |
+| `import wave: Wave;` | O módulo e um item dele | `Wave` |
 | `import queue: Queue, Error;` | O módulo e vários itens | `Queue`, `Error` |
 | `import util.text as words;` | O módulo, com outro nome | `words.word_end(line)` |
 
-O caminho leva sempre a um módulo, que fica disponível pelo último nome do caminho, ou pelo nome dado depois de `as`. Os nomes depois dos dois pontos são itens desse módulo, que passam a ser usados diretamente. O módulo continua disponível: com `import lamp: Lamp;` você escreve `Lamp` e também `lamp.MAX_LEVEL`.
+O caminho leva sempre a um módulo, que fica disponível pelo último nome do caminho, ou pelo nome dado depois de `as`. Os nomes depois dos dois pontos são itens desse módulo, que passam a ser usados diretamente. O módulo continua disponível: com `import wave: Wave;` você escreve `Wave` e também `wave.MAX_LEVEL`.
 
 A forma com `as` existe para resolver colisões. Dois módulos chamados `text`, em pastas diferentes, não podem ser importados com o mesmo nome:
 
@@ -88,7 +89,7 @@ Um `import` nunca muda o comportamento do código. Ele só torna um nome visíve
 
 ### Módulos que dependem um do outro
 
-Dois módulos podem importar um ao outro. Se `lamp` precisa de um tipo de `command` e `command` precisa de uma função de `lamp`, cada um importa o outro, e o programa compila.
+Dois módulos podem importar um ao outro. Se `wave` precisa de um tipo de `command` e `command` precisa de uma função de `wave`, cada um importa o outro, e o programa compila.
 
 Em C isso exige cuidado com a ordem dos cabeçalhos e declarações antecipadas. Aqui não há o que fazer, pela mesma razão que permite a ordem livre dentro de um arquivo: o compilador lê todas as declarações antes de verificar qualquer função.
 
@@ -101,7 +102,7 @@ Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. 
 ```c
 pub const u8 MAX_LEVEL = 100;
 
-pub struct Lamp {
+pub struct Wave {
     pub bool on;
     pub u8 level;
 }
@@ -122,7 +123,7 @@ Uma função pública não pode expor um tipo privado na assinatura. Se `parse` 
 
 ### Tipos com o interior escondido
 
-A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Lamp`, você marca os campos, e qualquer módulo os lê e altera.
+A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Wave`, você marca os campos, e qualquer módulo os lê e altera.
 
 Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. Os métodos `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria.
 
@@ -230,7 +231,7 @@ Um **pacote** é uma pasta de módulos que forma uma unidade. Há dois tipos:
 - um **programa** tem um `main.grz`, com a função `main`, e gera um executável;
 - uma **biblioteca** tem um `lib.grz` e existe para ser usada por outros pacotes.
 
-A pasta `command-parser` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam.
+A pasta `probe` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam.
 
 ### O arquivo de projeto
 
@@ -238,7 +239,7 @@ Um pacote que tem dependências, ou que será usado por outros, precisa de um ar
 
 ```toml
 [package]
-name = "command-parser"
+name = "probe"
 version = "0.1.0"
 
 [dependencies]
@@ -248,11 +249,11 @@ ansi = { path = "../ansi" }
 Para começar um pacote, use `grizzly new`. Ele cria a pasta com um projeto completo, pronto para compilar e para ser guardado num repositório:
 
 ```console
-$ grizzly new inventory
+$ grizzly new ranger
 ```
 
 ```text
-inventory/
+ranger/
 ├── .git/
 ├── .gitignore
 ├── README.md
@@ -280,11 +281,11 @@ Se a pasta já está dentro de um repositório Git, o comando não cria outro. C
 Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly`:
 
 ```console
-$ grizzly new inventory --container
+$ grizzly new ranger --container
 ```
 
 ```text
-inventory/
+ranger/
 ├── .devcontainer/
 │   ├── Dockerfile
 │   └── devcontainer.json
@@ -362,7 +363,7 @@ A organização em módulos também é o que torna a compilação rápida.
 ## Resumo
 
 - Um módulo é um arquivo. Um pacote é uma pasta de módulos, com um `main.grz` se for um programa ou um `lib.grz` se for uma biblioteca.
-- `import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import lamp: Lamp;`.
+- `import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import wave: Wave;`.
 - O caminho é procurado no próprio pacote, depois nas dependências, depois em `std`.
 - Tudo é privado, a menos que marcado com `pub`. O que é público é uma promessa.
 - Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é alterada pelo próprio módulo, e só é criada de fora com `{}` se declarar `Zero`.
@@ -370,4 +371,4 @@ A organização em módulos também é o que torna a compilação rápida.
 - As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`.
 - Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só.
 
-Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever um controle de estoque, o `inventory`, em que a quantidade de itens só é conhecida quando o programa roda.
+Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever o registro de ferramentas do condutor, em que a quantidade de itens só é conhecida quando o programa roda.

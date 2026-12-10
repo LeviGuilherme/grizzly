@@ -1,6 +1,6 @@
 # Testes
 
-No Capítulo 19 você escreveu seis testes para a `generic-queue` e viu dois deles pegarem defeitos que o compilador aceitou. Este capítulo organiza o assunto: o que as garantias da linguagem tiram da sua lista de testes, o que continua nela, e as ferramentas que o comando `grizzly test` oferece.
+No Capítulo 19 você escreveu seis testes para a fila do `wire` e viu dois deles pegarem defeitos que o compilador aceitou. Este capítulo organiza o assunto: o que as garantias da linguagem tiram da sua lista de testes, o que continua nela, e as ferramentas que o comando `grizzly test` oferece.
 
 ## O que o compilador já conferiu
 
@@ -100,7 +100,7 @@ Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou para
 Há dois lugares, com papéis diferentes.
 
 ```text
-generic-queue/
+wire/
 ├── grizzly.toml
 ├── src/
 │   ├── lib.grz

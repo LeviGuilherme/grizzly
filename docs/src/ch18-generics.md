@@ -534,4 +534,4 @@ Um molde usado com uma referência vira uma referência. Uma `Queue<str, 4>` gua
 - `dyn Interface` troca uma cópia por tipo por uma versão só, ao custo de uma leitura de tabela por chamada.
 - O resultado de uma função pode vir de qualquer referência recebida. `from` restringe a origem, e declara quando uma referência é guardada num parâmetro.
 
-A `generic-queue` está escrita, e o compilador garante muito sobre ela: nenhuma posição fora do array, nenhum tipo trocado, nenhuma referência solta. Ele não garante que a fila devolve os elementos na ordem em que entraram. No Capítulo 19 você vai escrever os testes que conferem isso.
+A fila do `wire` está escrita, e o compilador garante muito sobre ela: nenhuma posição fora do array, nenhum tipo trocado, nenhuma referência solta. Ele não garante que a fila devolve os elementos na ordem em que entraram. No Capítulo 19 você vai escrever os testes que conferem isso.

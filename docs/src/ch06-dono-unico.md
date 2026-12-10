@@ -1,6 +1,6 @@
 # Entendendo o dono único
 
-No Capítulo 5 o compilador recusou um programa que parecia correto. A variável `best` apontava para dentro do `buffer`, o `buffer` ia ser reescrito, e o compilador percebeu antes de você. Este capítulo explica como ele sabe.
+No Capítulo 5 o compilador recusou um programa que parecia correto. A variável `last` apontava para dentro do `buffer`, o `buffer` ia ser reescrito, e o compilador percebeu antes de você. Este capítulo explica como ele sabe.
 
 A resposta é a ideia mais importante de Grizzly, e a que mais o separa do C. Ela cabe em três regras:
 
@@ -16,7 +16,7 @@ Um programa em C lida com a memória por meio de ponteiros, que são endereços.
 
 - usar um dado depois que ele foi liberado;
 - liberar o mesmo dado duas vezes;
-- guardar um ponteiro para um dado que foi trocado por outro, como o `best` do Capítulo 5.
+- guardar um ponteiro para um dado que foi trocado por outro, como o `last` do Capítulo 5.
 
 O que os torna perigosos é o silêncio. O programa compila, costuma passar nos testes e falha meses depois, longe da linha que tem o erro. A maior parte das falhas de segurança graves em sistemas escritos em C vem daí.
 
@@ -184,19 +184,19 @@ Tente usá-la para copiar um array para dentro dele mesmo:
 **Não compila**
 
 ```c
-best_len = keep(&best, best[0..best_len]);
+last_len = keep(&last, last[0..last_len]);
 ```
 
 ```console
-error[E0501]: `best` is changed while a reference to it is still in use
+error[E0501]: `last` is changed while a reference to it is still in use
  --> exemplo.grz:1:24
   |
-1 | best_len = keep(&best, best[0..best_len]);
-  |                        ^^^^^^^^^^^^^^^^^ a reference to `best` for reading
-  note: `&best`, in the same call, lends `best` for writing
+1 | last_len = keep(&last, last[0..last_len]);
+  |                        ^^^^^^^^^^^^^^^^^ a reference to `last` for reading
+  note: `&last`, in the same call, lends `last` for writing
 ```
 
-O primeiro argumento empresta `best` para escrita. O segundo empresta um pedaço do mesmo `best` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve.
+O primeiro argumento empresta `last` para escrita. O segundo empresta um pedaço do mesmo `last` para leitura, ao mesmo tempo. A função leria os bytes enquanto os sobrescreve.
 
 Essa condição protege você de um defeito e, de quebra, deixa o programa mais rápido. Como o compilador sabe que um `ref` nunca se sobrepõe a outro parâmetro, ele informa isso ao compilador C, que pode organizar as instruções de formas que não seriam seguras de outro modo. Em C, essa garantia teria que ser prometida à mão, função por função, e sem ninguém para conferir.
 
@@ -232,7 +232,7 @@ for (p in primes) {
 
 As posições de um slice são conferidas como as de um array. Uma faixa que passa do fim, como `primes[3..9]`, é um erro de compilação quando o compilador conhece os números, e um trap quando só os conhece ao rodar.
 
-Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&best, word)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos.
+Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&last, line)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos.
 
 Um slice também serve para alterar os elementos, e aqui valem as regras que você já conhece. Um `const u32[]` só permite ler. Um `u32[]`, sem o `const`, permite também alterar, e é criado com `&`, a marca de quem entrega permissão de escrita: depois de `u32[] part = &primes[1..4];` e `part[0] = 13;`, o segundo elemento de `primes` é 13.
 
@@ -242,7 +242,7 @@ Num parâmetro, o slice segue a regra de todos os outros tipos. A função que s
 
 O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8.
 
-Um texto escrito entre aspas no programa, como `"Olá, mundo!"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str best = "";` no Capítulo 5, antes de `best` passar a apontar para o `buffer`.
+Um texto escrito entre aspas no programa, como `"Olá, mundo!"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str last = "";` no Capítulo 5, antes de `last` passar a apontar para o `buffer`.
 
 ### Slices e C
 
@@ -310,7 +310,7 @@ Agora a referência devolvida aponta para `space`, que pertence a quem chamou e 
 
 ### Enquanto uma referência está em uso, a origem não muda por fora
 
-Esta é a regra que barrou o `word-count`. Enquanto uma referência de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma referência de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela.
+Esta é a regra que barrou o `probe`. Enquanto uma referência de leitura ainda vai ser usada, a origem fica **congelada**: pode ser lida, mas não alterada. Enquanto uma referência de escrita ainda vai ser usada, a origem fica **travada**: ninguém mais toca nela.
 
 O ponto que torna a regra confortável é o "ainda vai ser usada". O bloqueio não dura até o fim do bloco. Ele termina no último uso da referência.
 
@@ -327,25 +327,25 @@ Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:
 
 ```console
 error[E0501]: `buffer` is changed while a reference to it is still in use
- --> word-count.grz:44:33
+ --> probe.grz:39:33
    |
-44 |         str line = io.read_line(&buffer);
+39 |         str line = io.read_line(&buffer);
    |                                 ^^^^^^^ `buffer` is changed here
-  note: `best` has been a reference to `buffer` since line 51
-  note: `best` is used again on line 50
+  note: `last` has been a reference to `buffer` since line 46
+  note: `last` is used again on line 44
 ```
 
-Cada parte tem nome agora. `best` era uma referência cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada.
+Cada parte tem nome agora. `last` era uma referência cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada.
 
 ### De onde vem a referência que uma função devolve
 
 Quando uma função devolve uma referência, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a referência devolvida tem como origem as referências e os empréstimos que a função recebeu como parâmetros.
 
 ```c
-str longest_word(str text) {
+str first_word(str text) {
 ```
 
-O resultado de `longest_word(line)` é tratado como uma referência a `line`, que por sua vez é uma referência ao `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada.
+O resultado de `first_word(line)` é tratado como uma referência a `line`, que por sua vez é uma referência ao `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada.
 
 Quando a função recebe mais de um, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só.
 
@@ -389,4 +389,4 @@ Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido fal
 
 As regras parecem muitas na primeira leitura, e ficam naturais com o uso. Quase sempre o compilador só confirma o que você já ia fazer. Quando ele reclama, costuma estar apontando um defeito que em C você levaria uma tarde para achar.
 
-Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `best` e um `best_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`.
+Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `last` e um `last_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`.

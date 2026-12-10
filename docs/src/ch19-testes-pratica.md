@@ -1,8 +1,8 @@
 # Testando a fila
 
-A `generic-queue` do Capítulo 17 compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito.
+A fila do `wire`, do Capítulo 17, compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito. E um defeito desses estragaria os comandos nos dois lados do sistema, porque o instrumento e o condutor usam a mesma fila.
 
-O que o compilador não sabe, você confere com **testes**: pequenos trechos de código que usam a fila e verificam o resultado. Nesta prática você vai escrever os testes da `generic-queue` e ver um deles pegar um defeito. O Capítulo 20 explica o assunto em detalhe.
+O que o compilador não sabe, você confere com **testes**: pequenos trechos de código que usam a fila e verificam o resultado. Nesta prática você vai escrever os testes dela e ver um deles pegar um defeito. O Capítulo 20 explica o assunto em detalhe.
 
 ## O primeiro teste
 
@@ -22,7 +22,7 @@ O teste cria uma fila e faz duas afirmações sobre ela, com `assert`. Uma afirm
 Os testes não são rodados com `grizzly run`. Eles têm um comando próprio:
 
 ```console
-$ grizzly test generic-queue
+$ grizzly test wire
 running 1 test
   queue.starts_empty ... ok
 1 passed, 0 failed
@@ -110,7 +110,7 @@ void!Error finds_only_what_is_inside() {
 ```
 
 ```console
-$ grizzly test generic-queue
+$ grizzly test wire
 running 5 tests
   queue.starts_empty ... ok
   queue.keeps_the_order ... ok
@@ -129,7 +129,7 @@ Todos passam. Para ver o que acontece quando um defeito aparece, ponha um na fun
 A mudança parece inofensiva, e o programa compila. É um defeito fácil de cometer: em vez de olhar só os elementos que estão na fila, a função olha o array inteiro, inclusive as posições vazias.
 
 ```console
-$ grizzly test generic-queue
+$ grizzly test wire
 running 5 tests
   queue.starts_empty ... ok
   queue.keeps_the_order ... ok
@@ -155,7 +155,7 @@ Um defeito pode provocar um trap em vez de uma afirmação falsa. Em `pop`, tire
 ```
 
 ```console
-$ grizzly test generic-queue
+$ grizzly test wire
 running 5 tests
   queue.starts_empty ... ok
   queue.keeps_the_order ... ok
@@ -201,7 +201,7 @@ A última linha combina o padrão com uma comparação: se `pop` devolveu um val
 Com muitos testes, você nem sempre quer rodar todos. Um texto depois do nome do pacote escolhe os testes cujo nome o contém:
 
 ```console
-$ grizzly test generic-queue wraps
+$ grizzly test wire wraps
 running 1 test
   queue.wraps_around ... ok
 1 passed, 0 failed

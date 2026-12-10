@@ -1,8 +1,8 @@
 # Um programa, dois alvos
 
-O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. Uma biblioteca útil serve aos dois.
+O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. É o caso do instrumento: os comandos foram escritos e testados no computador, e a placa só entrou no Capítulo 29. Uma biblioteca útil serve aos dois.
 
-Nesta prática você vai escrever o `heartbeat`, um programa que a cada segundo escreve há quanto tempo está ligado. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só.
+Nesta prática você vai escrever o `heartbeat`, o sinal de vida do instrumento: um programa que a cada segundo escreve há quanto tempo está ligado. É por ele que o condutor sabe que o instrumento continua do outro lado do fio. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só.
 
 Em C isso se faz com o pré-processador, e os blocos `#ifdef` espalhados pelo código têm a fama que merecem. Grizzly não tem pré-processador. A ferramenta é o `if` que você conhece desde o Capítulo 4.
 
@@ -241,6 +241,7 @@ O programa para o computador está certo. O do chip não, e a mensagem diz para 
 
 Neste capítulo você:
 
+- escreveu o sinal de vida do instrumento, que roda igual no computador e na placa;
 - declarou dois alvos para um pacote, e rodou o mesmo programa nos dois;
 - separou o código que não depende do alvo, e o testou no computador;
 - escreveu uma interface com uma implementação por alvo, cada uma no seu módulo;
