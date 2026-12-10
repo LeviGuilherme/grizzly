@@ -249,11 +249,11 @@ ansi = { path = "../ansi" }
 Para começar um pacote, use `grizzly new`. Ele cria a pasta com um projeto completo, pronto para compilar e para ser guardado num repositório:
 
 ```console
-$ grizzly new inventory
+$ grizzly new ranger
 ```
 
 ```text
-inventory/
+ranger/
 ├── .git/
 ├── .gitignore
 ├── README.md
@@ -281,11 +281,11 @@ Se a pasta já está dentro de um repositório Git, o comando não cria outro. C
 Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly`:
 
 ```console
-$ grizzly new inventory --container
+$ grizzly new ranger --container
 ```
 
 ```text
-inventory/
+ranger/
 ├── .devcontainer/
 │   ├── Dockerfile
 │   └── devcontainer.json
@@ -371,4 +371,4 @@ A organização em módulos também é o que torna a compilação rápida.
 - As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`.
 - Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só.
 
-Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever um controle de estoque, o `inventory`, em que a quantidade de itens só é conhecida quando o programa roda.
+Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever o registro de ferramentas do condutor, em que a quantidade de itens só é conhecida quando o programa roda.

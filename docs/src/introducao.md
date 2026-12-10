@@ -73,11 +73,11 @@ No **Capítulo 11** você escreve o leitor de configuração do condutor, o `con
 
 No **Capítulo 13** você junta os arquivos do instrumento numa pasta, a `probe`, e a divide em módulos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública.
 
-No **Capítulo 15** você monta um inventário, o `inventory`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor), que podem ter a capacidade fixada no tipo, como um array, ou tirar memória de um alocador, que em Grizzly é sempre passado explicitamente.
+No **Capítulo 15** você monta o registro de ferramentas do condutor, o `registry`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor), que podem ter a capacidade fixada no tipo, como um array, ou tirar memória de um alocador, que em Grizzly é sempre passado explicitamente.
 
-No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `generic-queue`. O **Capítulo 18** entra em generics, interfaces e na origem das referências, que permitem escrever código válido para vários tipos.
+No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, o primeiro módulo do `wire`. O **Capítulo 18** entra em generics, interfaces e na origem das referências, que permitem escrever código válido para vários tipos.
 
-No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa.
+No **Capítulo 19** você escreve os testes dessa fila. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa.
 
 No **Capítulo 21** você constrói o `hex-dump`, uma ferramenta de linha de comando que mostra o conteúdo de um arquivo em hexadecimal. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão.
 
@@ -95,7 +95,7 @@ No **Capítulo 29** você faz um LED piscar num microcontrolador, com o `blink-l
 
 No **Capítulo 31** você gera uma tabela de CRC durante a compilação, no `crc-table`. O **Capítulo 32** explica `comptime` e reúne outros recursos avançados da linguagem.
 
-No **Capítulo 33** você publica a `generic-queue` como biblioteca. O **Capítulo 34** olha o comando `grizzly` mais de perto e fala das boas práticas para compartilhar código.
+No **Capítulo 33** você publica o `wire` como biblioteca. O **Capítulo 34** olha o comando `grizzly` mais de perto e fala das boas práticas para compartilhar código.
 
 O **Capítulo 35** é o projeto final e não tem capítulo de conceito depois dele. Nele você junta tudo o que aprendeu para escrever o firmware de um console serial, o `serial-console`.
 

@@ -1,12 +1,12 @@
 # Uma fila para qualquer tipo
 
-A fila circular do Capítulo 7 guardava bytes, e exatamente oito. Um programa de verdade precisa de filas de leituras de sensor, de comandos, de mensagens, cada uma com o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares.
+A fila circular do Capítulo 7 guardava bytes, e exatamente oito. O sistema precisa de mais do que isso. O instrumento enfileira os bytes que chegam e as medidas que faz. O condutor enfileira os comandos que ainda vai mandar. Cada fila tem o seu tipo e o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares.
 
-A `List` do Capítulo 15 mostrou que há outro caminho: `List<Item, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é a `generic-queue`, um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe.
+A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o instrumento e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe.
 
 ## O ponto de partida
 
-Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles.
+Crie a pasta `wire`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles.
 
 ```c
 pub enum Error {
@@ -153,7 +153,7 @@ void main() {
 ```
 
 ```console
-$ grizzly run generic-queue
+$ grizzly run wire
 fila cheia, 5 ficou de fora
 fila cheia, 6 ficou de fora
 1
@@ -334,7 +334,7 @@ void main() {
 ```
 
 ```console
-$ grizzly run generic-queue
+$ grizzly run wire
 fila cheia, 5 ficou de fora
 fila cheia, 6 ficou de fora
 1
@@ -348,7 +348,7 @@ tem a segunda? false
 
 ## Quanto isso custa
 
-Nada. Para cada combinação usada no programa, o compilador gera uma versão do código com os tipos no lugar, como se você a tivesse escrito à mão. Peça o C gerado com `grizzly emit-c generic-queue` e procure as funções: há um `push` para a fila de bytes de 4 lugares e outro para a fila de leituras de 8, cada um com o tipo e a capacidade já fixados.
+Nada. Para cada combinação usada no programa, o compilador gera uma versão do código com os tipos no lugar, como se você a tivesse escrito à mão. Peça o C gerado com `grizzly emit-c wire` e procure as funções: há um `push` para a fila de bytes de 4 lugares e outro para a fila de leituras de 8, cada um com o tipo e a capacidade já fixados.
 
 Não há ponteiro genérico nem conversão ao rodar, como numa fila de `void *` em C, que além de mais lenta aceita qualquer coisa e devolve qualquer coisa.
 
@@ -365,6 +365,7 @@ Não há ponteiro genérico nem conversão ao rodar, como numa fila de `void *` 
 
 Neste capítulo você:
 
+- começou o `wire`, com a fila que os dois lados do sistema vão usar;
 - transformou uma struct e os seus métodos num molde, com um parâmetro de tipo;
 - acrescentou um parâmetro de valor, para a capacidade;
 - usou `T`, `N` e `Self` dentro dos métodos, sem declarar nada de novo;

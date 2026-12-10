@@ -16,7 +16,7 @@
 - [Tratando erros](ch12-erros.md)
 - [Dividindo o programa em módulos](ch13-modulos-pratica.md)
 - [Pacotes e módulos](ch14-modulos.md)
-- [Um controle de estoque](ch15-inventory.md)
+- [O registro de ferramentas](ch15-registry.md)
 - [Coleções e alocadores](ch16-colecoes.md)
 - [Uma fila para qualquer tipo](ch17-generic-queue.md)
 - [Generics, interfaces e a origem das referências](ch18-generics.md)

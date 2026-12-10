@@ -264,7 +264,7 @@ msgstr "Marca"
 msgid "Significado"
 msgstr "Significado"
 
-#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-palavras.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch32-compilacao.md
+#: src/introducao.md src/ch01-hello-world.md src/ch04-conceitos-comuns.md src/ch05-palavras.md src/ch06-dono-unico.md src/ch07-ring-buffer.md src/ch08-structs.md src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch13-modulos-pratica.md src/ch14-modulos.md src/ch15-registry.md src/ch16-colecoes.md src/ch17-generic-queue.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch24-pools.md src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ch27-counter-server.md src/ch28-desenho.md src/ch29-uart-driver.md src/ch30-baixo-nivel.md src/ch31-heartbeat.md src/ch32-compilacao.md
 msgid "**Não compila**"
 msgstr "**No compila**"
 
@@ -329,10 +329,6 @@ msgid "Programas maiores"
 msgstr "Programas más grandes"
 
 #: src/introducao.md
-msgid "No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa."
-msgstr "En el **Capítulo 19** escribes las pruebas `generic-queue`. **El Capítulo 20** trata sobre pruebas, que siguen siendo necesarias incluso con garantías de lenguaje, porque el compilador no sabe si la lógica de su programa es correcta."
-
-#: src/introducao.md
 msgid "No **Capítulo 25** você liga um produtor e um consumidor em threads diferentes, no `sensor-pipeline`. O **Capítulo 26** percorre os modelos de programação concorrente e mostra como Grizzly permite usar várias threads sem medo."
 msgstr "En el **Capítulo 25** conectas a un productor y un consumidor en diferentes hilos, en `sensor-pipeline`. **El Capítulo 26** recorre los modelos de programación concurrente y muestra cómo Grizzly le permite utilizar múltiples subprocesos sin miedo."
 
@@ -351,10 +347,6 @@ msgstr "En el **Capítulo 29** haces que un LED parpadee en un microcontrolador,
 #: src/introducao.md
 msgid "No **Capítulo 31** você gera uma tabela de CRC durante a compilação, no `crc-table`. O **Capítulo 32** explica `comptime` e reúne outros recursos avançados da linguagem."
 msgstr "En el **Capítulo 31** generas una tabla CRC durante la compilación, en `crc-table`. **El Capítulo 32** explica `comptime` y reúne otras características avanzadas del lenguaje."
-
-#: src/introducao.md
-msgid "No **Capítulo 33** você publica a `generic-queue` como biblioteca. O **Capítulo 34** olha o comando `grizzly` mais de perto e fala das boas práticas para compartilhar código."
-msgstr "En el **Capítulo 33** publicas `generic-queue` como biblioteca. **El Capítulo 34** analiza el comando `grizzly` más de cerca y habla sobre las mejores prácticas para compartir código."
 
 #: src/introducao.md
 msgid "O **Capítulo 35** é o projeto final e não tem capítulo de conceito depois dele. Nele você junta tudo o que aprendeu para escrever o firmware de um console serial, o `serial-console`."
@@ -552,11 +544,11 @@ msgstr "Observe que el programa no se ejecutó. En Grizzly, un programa con erro
 msgid "Coloque o ponto e vírgula de volta, salve e rode mais uma vez para confirmar que a saudação voltou."
 msgstr "Vuelva a colocar el punto y coma, guarde y ejecute una vez más para confirmar que el saludo ha vuelto."
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-registry.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "O que você fez"
 msgstr "Qué hiciste"
 
-#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
+#: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-registry.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Neste capítulo você:"
 msgstr "En este capítulo usted:"
 
@@ -780,7 +772,7 @@ msgstr "El comando `grizzly`"
 msgid "Tudo o que você faz com a linguagem passa por um único comando. Estes são os subcomandos que você já pode usar:"
 msgstr "Todo lo que haces con el lenguaje pasa por un solo comando. Estos son los subcomandos que ya puedes usar:"
 
-#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-inventory.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch34-comando.md src/ap-d-atributos.md
+#: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch15-registry.md src/ch16-colecoes.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch34-comando.md src/ap-d-atributos.md
 msgid "O que faz"
 msgstr "Que hace"
 
@@ -1132,7 +1124,7 @@ msgstr "El `for` repite el bloque una vez por cada número de una pista, y `i` e
 msgid "Mude `LAST` para 30 e procure o 27 na tabela."
 msgstr "Cambie `LAST` a 30 y busque 27 en la tabla."
 
-#: src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
+#: src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-registry.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Para experimentar"
 msgstr "Para intentar"
 
@@ -2688,10 +2680,6 @@ msgstr "'el'"
 msgid "Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador."
 msgstr "Esto también explica el riesgo. Como `word` depende de `buffer`, solo tiene sentido mientras `buffer` exista y siempre que esas letras no se intercambien debajo de él. En C, encargarse de esto es tarea del programador. En Grizzly, es trabajo del compilador."
 
-#: src/introducao.md
-msgid "No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `generic-queue`. O **Capítulo 18** entra em generics, interfaces e na origem das referências, que permitem escrever código válido para vários tipos."
-msgstr "En el **Capítulo 17** escribes una cola que se puede usar para cualquier tipo, la `generic-queue`. **El Capítulo 18** aborda los genéricos, las interfaces y el origen de las referencias, que le permiten escribir código válido para múltiples tipos."
-
 #: src/ch06-dono-unico.md
 msgid "Referências"
 msgstr "Referencias"
@@ -3744,7 +3732,7 @@ msgstr "La variante `OutOfRange(5, 8)` carga datos. Un error es un `enum` como c
 msgid "O `try` só pode ser usado numa função que também devolve um erro, e do mesmo tipo. É o que permite passá-lo adiante."
 msgstr "`try` solo se puede usar en una función que también devuelva un error y del mismo tipo. Esto es lo que te permite transmitirlo."
 
-#: src/ch11-config-reader.md src/ch15-inventory.md src/ch17-generic-queue.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md
+#: src/ch11-config-reader.md src/ch15-registry.md src/ch17-generic-queue.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md
 msgid "O programa completo"
 msgstr "El programa completo"
 
@@ -4476,7 +4464,7 @@ msgstr "`import`"
 msgid "Um `import` fica no começo do arquivo e torna disponível um nome de outro lugar. O caminho usa pontos no lugar das barras."
 msgstr "Un `import` está al principio del archivo y hace que un nombre esté disponible desde otro lugar. La ruta utiliza puntos en lugar de barras."
 
-#: src/ch14-modulos.md src/ch15-inventory.md src/ch16-colecoes.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md
+#: src/ch14-modulos.md src/ch15-registry.md src/ch16-colecoes.md src/ch18-generics.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md
 msgid "Escrita"
 msgstr "Escribiendo"
 
@@ -4759,10 +4747,6 @@ msgid "Módulos são compilados em paralelo, e uma mudança que não toca a inte
 msgstr "Los módulos se compilan en paralelo y un cambio que no afecta la interfaz vuelve a compilar un solo módulo."
 
 #: src/ch14-modulos.md
-msgid "Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever um controle de estoque, o `inventory`, em que a quantidade de itens só é conhecida quando o programa roda."
-msgstr "Hasta ahora, todos los datos del programa tenían un tamaño conocido en el momento de la compilación: una matriz de 8 bytes, un `buffer` de 64. En el Capítulo 15 escribirá un control de inventario, el `inventory`, en el que el número de elementos sólo se conoce cuando se ejecuta el programa."
-
-#: src/ch14-modulos.md
 msgid "Para começar um pacote, use `grizzly new`. Ele cria a pasta com um projeto completo, pronto para compilar e para ser guardado num repositório:"
 msgstr "Para iniciar un paquete, utilice `grizzly new`. Crea una carpeta con un proyecto completo, listo para compilar y guardar en un repositorio:"
 
@@ -4814,261 +4798,157 @@ msgstr "`README.md`"
 msgid "O `Dockerfile` descreve a imagem, e o `devcontainer.json` diz ao editor como abrir o projeto dentro dela."
 msgstr "El `Dockerfile` describe la imagen y el `devcontainer.json` le dice al editor cómo abrir el proyecto dentro de ella."
 
-#: src/SUMMARY.md src/ch15-inventory.md
-msgid "Um controle de estoque"
-msgstr "Un control de inventario"
-
 #: src/ch14-modulos.md
 msgid "O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la. O Capítulo 34 percorre o comando `grizzly` inteiro, com todos os subcomandos e as opções de cada um."
 msgstr "El Capítulo 33 muestra el otro lado: cómo convertir su paquete en una biblioteca y publicarlo. El Capítulo 34 recorre todo el comando `grizzly`, con todos los subcomandos y las opciones para cada uno."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Uma lista"
 msgstr "Una lista"
 
-#: src/ch15-inventory.md
-msgid "`items.push(item)`"
-msgstr "`items.push(item)`"
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Acrescenta um valor no fim"
 msgstr "Añade un valor al final"
 
-#: src/ch15-inventory.md
-msgid "`items[i]`"
-msgstr "`items[i]`"
-
-#: src/ch15-inventory.md src/ap-f-vindo-do-c.md
+#: src/ap-f-vindo-do-c.md
 msgid "`for (item in items)`"
 msgstr "`for (item in items)`"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "A primeira versão"
 msgstr "La primera versión"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Com isso dá para escrever o programa inteiro:"
 msgstr "Con esto puedes escribir el programa completo:"
 
-#: src/ch15-inventory.md
-msgid "\"item: \""
-msgstr "\"item: \""
-
-#: src/ch15-inventory.md
-msgid "\"quantidade: \""
-msgstr "\"quantidade: \""
-
-#: src/ch15-inventory.md src/ch16-colecoes.md src/ch18-generics.md
+#: src/ch15-registry.md src/ch16-colecoes.md src/ch18-generics.md
 msgid "\"{}: {}\""
 msgstr "\"{}: {}\""
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "São dois erros, e os dois apontam defeitos de verdade."
 msgstr "Hay dos errores y ambos apuntan a defectos reales."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "O nome precisa de um lugar"
 msgstr "El nombre necesita un lugar"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "O segundo erro é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5."
 msgstr "El segundo error es más sutil y es el mismo que el compilador bloqueó en el Capítulo 5."
 
-#: src/ch15-inventory.md
-msgid "Em C, este programa compila, roda, e mostra um estoque em que tudo se chama igual. Aqui o compilador acompanhou a referência de `name` até dentro da lista e recusou."
-msgstr "En C, este programa compila, ejecuta y muestra un stock en el que todo se llama igual. Aquí el compilador siguió la referencia `name` en la lista y se negó."
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Somar o que já existe"
 msgstr "Añadir a lo que ya existe"
 
-#: src/ch15-inventory.md
-msgid "Falta um comportamento: quando a pessoa digita um item que já está no estoque, a quantidade deve ser somada, em vez de aparecer uma segunda linha. Para isso o programa precisa procurar o nome na lista:"
-msgstr "Falta un comportamiento: cuando la persona escribe un artículo que ya está en stock, se debe agregar la cantidad, en lugar de que aparezca una segunda línea. Para hacer esto, el programa necesita buscar el nombre en la lista:"
-
-#: src/ch15-inventory.md
-msgid "\"{} itens, {} unidades\""
-msgstr "\"{} itens, {} unidades\""
-
-#: src/ch15-inventory.md
-msgid "Depois do laço, peça um nome e mostre a quantidade daquele item, ou um aviso se ele não existir."
-msgstr "Después de la reverencia, solicite un nombre y muestre la cantidad de ese artículo, o una advertencia si no existe."
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "viu o compilador recusar um texto guardado numa lista enquanto o `buffer` de origem era reescrito;"
 msgstr "vio al compilador rechazar un texto almacenado en una lista mientras se reescribía el `buffer` original;"
 
-#: src/ch15-inventory.md
-msgid "Todos os programas até aqui sabiam, na compilação, quantos valores iam guardar: a fila do Capítulo 7 tinha sempre 8 posições. Muitos programas não têm esse luxo. Um controle de estoque não sabe quantos itens a pessoa vai cadastrar, nem o tamanho do nome de cada um."
-msgstr "Todos los programas hasta ahora sabían, al compilar, cuántos valores iban a almacenar: la cola del Capítulo 7 siempre tenía 8 posiciones. Muchos programas no tienen ese lujo. El control de inventario no sabe cuántos artículos registrará la persona, ni la longitud del nombre de cada uno."
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Um array tem sempre o mesmo número de elementos. Uma `List` começa vazia e recebe elementos um a um, até um limite que você escolhe:"
 msgstr "Una matriz siempre tiene la misma cantidad de elementos. Un `List` comienza vacío y recibe elementos uno por uno, hasta un límite que tú elijas:"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Quantos valores há no momento"
 msgstr "Cuantos valores hay en este momento"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Percorre os valores que há"
 msgstr "Desplácese por los valores disponibles"
 
-#: src/ch15-inventory.md
-msgid "Por dentro, uma `List<Item, 32>` é um array de 32 itens e um contador, como a `Ring` que você escreveu no Capítulo 7. Ela mora onde foi declarada, sem nenhuma memória escondida, e por isso funciona igual num computador e num microcontrolador."
-msgstr "En el interior, un `List<Item, 32>` es una matriz de 32 elementos y un contador, como el `Ring` que escribiste en el Capítulo 7. Vive donde fue declarado, sin memoria oculta y, por lo tanto, funciona igual en una computadora que en un microcontrolador."
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "A lista pode encher"
 msgstr "La lista puede llenar"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "O primeiro erro é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`."
 msgstr "El primer error es del Capítulo 11. La lista tiene 32 lugares y alguien debe decidir lo que sucede con el elemento número 33. Por lo tanto `push` devuelve un `void!list.Error`."
 
-#: src/ch15-inventory.md
-msgid "Em C, o código equivalente escreve o item 33 depois do fim do array, por cima do que estiver ali. É o defeito mais explorado da história da linguagem. Aqui, a posição fora do limite não existe, e esquecer do caso em que a lista está cheia não compila. Para o `inventory`, a melhor saída é avisar e parar de ler:"
-msgstr "En C, el código equivalente escribe el elemento 33 después del final de la matriz, encima de lo que esté allí. Es el defecto más explotado en la historia del lenguaje. Aquí, la posición fuera de límites no existe y olvidarse del caso en el que la lista está llena no se compila. Para `inventory`, la mejor solución es advertir y dejar de leer:"
-
-#: src/ch15-inventory.md
-msgid "\"estoque cheio, {} ficou de fora\""
-msgstr "\"estoque cheio, {} ficou de fora\""
-
-#: src/ch15-inventory.md
-msgid "`name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Item` da linha 20 guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado."
-msgstr "`name` no es texto. Es una referencia a los bytes que están en `buffer`. El `Item` en la línea 20 almacena esta referencia y la lista almacena el elemento. En el siguiente turno del bucle, `io.ask_str` escribe el nuevo nombre sobre el anterior, en el mismo `buffer`. Si el programa se compilara, todos los elementos de la lista apuntarían al mismo lugar y todos tendrían el nombre del último elemento escrito."
-
-#: src/ch15-inventory.md
-msgid "A função devolve a posição do item, ou `none`. Repare no tipo do parâmetro: um slice, `const Item[]`, e não uma lista. Uma lista, como um array, pode ser entregue onde se espera um slice, e o slice cobre os elementos que ela tem no momento. Escrita assim, `find` serve para uma lista de qualquer capacidade, e também para um array."
-msgstr "La función devuelve la posición del elemento, o `none`. Tenga en cuenta el tipo de parámetro: slice, `const Item[]`, no una lista. Se puede entregar una lista, como una matriz, donde se espera un slice, y el slice cubre los elementos que tiene actualmente. Escrito así, `find` se usa para una lista de cualquier capacidad y también para una matriz."
-
-#: src/ch15-inventory.md
-msgid "Faça o teste do começo do capítulo. Depois troque a capacidade da lista para 4 e cadastre cinco itens:"
-msgstr "Realice la prueba al comienzo del capítulo. Luego cambie la capacidad de la lista a 4 y registre cinco elementos:"
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "A lista encheu, e nada de ruim aconteceu. O programa avisou, parou de ler e mostrou o que já tinha. Os quatro itens guardados continuam íntegros."
 msgstr "La lista estaba llena y no pasó nada malo. El programa avisó, dejó de leer y mostró lo que ya tenía. Los cuatro objetos almacenados permanecen intactos."
 
-#: src/ch15-inventory.md
-msgid "Escreva `u32 highest(const Item[] items)`, que devolve a maior quantidade do estoque."
-msgstr "Escriba `u32 highest(const Item[] items)`, que devuelve la mayor cantidad de stock."
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "usou uma `List<T, N>`, declarada como um array, que recebe valores com `push` até a capacidade;"
 msgstr "usó un `List<T, N>`, declarado como una matriz, que recibe valores con `push` hasta su capacidad;"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "tratou a lista cheia como um erro comum, com `try ... else`;"
 msgstr "trató la lista completa como un error común, con `try ... else`;"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "escreveu funções que recebem um slice e servem para qualquer lista;"
 msgstr "escribió funciones que toman un slice y funcionan para cualquier lista;"
 
-#: src/introducao.md
-msgid "No **Capítulo 15** você monta um inventário, o `inventory`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor), que podem ter a capacidade fixada no tipo, como um array, ou tirar memória de um alocador, que em Grizzly é sempre passado explicitamente."
-msgstr "En el **Capítulo 15** configuras un inventario, el `inventory`. **El Capítulo 16** presenta las colecciones más utilizadas (listas, texto y tablas de claves y valores), que pueden tener la capacidad fijada en el tipo, como una matriz, o tomar memoria de un asignador, que en Grizzly siempre se pasa explícitamente."
-
-#: src/ch15-inventory.md
-msgid "Nesta prática você vai escrever o `inventory`, que lê itens e quantidades até a pessoa cansar e depois mostra o estoque. Para isso vai usar duas peças da biblioteca padrão: uma **lista**, que guarda uma quantidade variável de valores, e um **texto**, que guarda uma quantidade variável de letras. As duas são declaradas com a simplicidade de um array. O Capítulo 16 explica o que há por trás delas."
-msgstr "En esta práctica escribirás `inventory`, que lee artículos y cantidades hasta que la persona se cansa y luego muestra el stock. Para hacer esto, usará dos partes de la biblioteca estándar: una **lista**, que almacena una cantidad variable de valores, y un **texto**, que almacena una cantidad variable de letras. Ambos se declaran con la simplicidad de una matriz. El capítulo 16 explica lo que hay detrás de ellos."
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Um `Text<16>` é um texto de até 16 bytes, que carrega as próprias letras. Está para o `str` como a `List` está para o slice: o `str` olha para um texto que mora em outro lugar, e o `Text` é o lugar. Ele começa vazio e recebe um conteúdo com `set`:"
 msgstr "Un `Text<16>` es un texto de hasta 16 bytes, que lleva las propias letras. Es para `str` lo que `List` es para slice: `str` mira un texto que vive en otro lugar, y `Text` es el lugar. Comienza vacío y recibe un contenido con `set`:"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "\"nome longo demais: {}\""
 msgstr "\"nome longo demais: {}\""
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "`set` copia as letras de `name` para dentro do item. A partir daí o item não depende mais do `buffer`, que pode ser reescrito à vontade. Se o texto não cabe nos 16 bytes, `set` devolve um erro, e aqui o programa avisa e pede o próximo item."
 msgstr "`set` copia las letras de `name` en el elemento. A partir de ese momento, el elemento ya no depende de `buffer`, que puede reescribirse a voluntad. Si el texto no cabe en 16 bytes, `set` devuelve un error y aquí el programa advierte y solicita el siguiente elemento."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Um `Text` pode ser entregue onde se espera um `str`. É por isso que as linhas que escrevem o nome na tela não precisam mudar."
 msgstr "Se puede entregar un `Text` donde se espera un `str`. Por eso no es necesario cambiar las líneas que escriben el nombre en la pantalla."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "O `==` entre dois textos compara as letras, byte por byte, e não os endereços. Dois textos iguais guardados em lugares diferentes são iguais."
 msgstr "El `==` entre dos textos compara letras, byte a byte, no direcciones. Dos textos idénticos almacenados en lugares diferentes son iguales."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "No laço, a busca vem antes de montar o item:"
 msgstr "En el bucle, la búsqueda llega antes de ensamblar el artículo:"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Onde está a memória"
 msgstr "Donde esta el recuerdo"
 
-#: src/ch15-inventory.md
-msgid "Procure no programa a linha que reserva memória para o estoque, e a que a libera. Não há nenhuma das duas."
-msgstr "Busca en el programa la línea que reserva memoria para el stock y la que la libera. No hay ninguno de los dos."
-
-#: src/ch15-inventory.md
-msgid "O estoque inteiro mora dentro da variável `items`: 32 itens, cada um com as 16 letras do nome e a quantidade. O tamanho é conhecido na compilação, como o de um array. No fim da `main` a variável acaba, como qualquer variável local. Não há o que esquecer de liberar, liberar duas vezes ou usar depois de liberado."
-msgstr "Todo el stock se encuentra dentro de la variable `items`: 32 artículos, cada uno con un nombre de 16 letras y una cantidad. El tamaño se conoce en el momento de la compilación, como el de una matriz. Al final de `main` termina la variable, como cualquier variable local. No hay necesidad de olvidarse de liberarlo, liberarlo dos veces o usarlo después del lanzamiento."
-
-#: src/ch15-inventory.md
-msgid "Como não guarda referência nenhuma, uma `List<Item, 32>` é um valor comum. Pode ser devolvida por uma função, guardada num campo de struct e copiada."
-msgstr "Como no almacena ninguna referencia, un `List<Item, 32>` es un valor común. Puede ser devuelto por una función, almacenado en un campo de estructura y copiado."
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Quando a capacidade fixa não serve"
 msgstr "Cuando la capacidad fija no funciona"
 
-#: src/ch15-inventory.md
-msgid "O preço dessa simplicidade é o espaço reservado. Cada item ocupa 16 bytes de nome, mesmo que se chame `pá`, e a lista ocupa 32 lugares mesmo com dois itens. Para a maioria dos programas é um bom negócio. Para os outros, a biblioteca tem a **arena**: um bloco de memória que é distribuído em pedaços do tamanho pedido, um depois do outro."
-msgstr "El precio de esta sencillez es el espacio reservado. Cada elemento ocupa 16 bytes de nombre, incluso si se llama `pá`, y la lista ocupa 32 lugares incluso con dos elementos. Para la mayoría de los programas es una buena oferta. Para otros, la biblioteca tiene **arena**: un bloque de memoria que se distribuye en fragmentos del tamaño solicitado, uno tras otro."
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "`mem.arena(&space)` cria uma arena sobre um array comum. De novo não há memória escondida: tudo o que a arena distribui está em `space`, com um tamanho que você escolheu."
 msgstr "`mem.arena(&space)` crea una arena sobre una matriz común. Nuevamente no hay memoria oculta: todo lo que distribuye la arena está en `space`, con el tamaño que elijas."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "A lista sem a capacidade no tipo se usa exatamente como a outra. A diferença está em quanto tempo ela pode viver. Como tira memória da arena, ela guarda uma referência para a arena, e segue a regra das referências do Capítulo 6: não pode viver mais que a origem."
 msgstr "La lista sin capacidad en el tipo se usa exactamente igual que la otra. La diferencia está en cuánto tiempo puede vivir. Mientras toma memoria de la arena, mantiene una referencia a la arena y sigue la regla de las referencias del Capítulo 6: no puede sobrevivir a su origen."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Quando a função termina, `space` deixa de existir, e o compilador não deixa nada que dependa dele escapar."
 msgstr "Cuando finaliza la función, `space` deja de existir y el compilador no deja escapar nada que dependa de ella."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Comece sempre pelos tipos com capacidade. Eles são mais simples, não dependem de nada e deixam o uso de memória do programa visível na declaração. O Capítulo 16 explica a arena e mostra quando ela vale a pena."
 msgstr "Comience siempre con los tipos capaces. Son más simples, no dependen de nada y dejan visible el uso de memoria del programa en la declaración. El capítulo 16 explica el ámbito y muestra cuándo vale la pena."
 
-#: src/ch15-inventory.md
-msgid "Tire o `try ... else` de `item.name.set(name)`. O que o compilador diz?"
-msgstr "Saca el `try ... else` de `item.name.set(name)`. ¿Qué dice el compilador?"
-
-#: src/ch15-inventory.md
-msgid "Cadastre um item com um nome de 20 letras. O que acontece com ele? E com os seguintes?"
-msgstr "Registre un artículo con un nombre de 20 letras. ¿Qué le pasa? ¿Y qué pasa con lo siguiente?"
-
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Troque o campo `name` de volta para `str` e guarde os nomes numa arena, com `arena.copy`. O que mais precisa mudar?"
 msgstr "Cambie el campo `name` nuevamente a `str` y almacene los nombres en una arena, con `arena.copy`. ¿Qué más necesita cambiar?"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "usou um `Text<N>`, que carrega as próprias letras, para cada item guardar o seu nome;"
 msgstr "usó un `Text<N>`, que lleva sus propias letras, para que cada elemento almacene su nombre;"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "conheceu a arena, para textos e listas sem capacidade fixa, que não podem viver mais que ela."
 msgstr "salió a la palestra, para textos y listas sin capacidad fija, que no pueden sobrevivir."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "O Capítulo 16 explica o que há por trás: como a lista e o texto são feitos, o que é um alocador, que outras coleções existem, e como escolher entre a capacidade fixa e a arena."
 msgstr "El capítulo 16 explica lo que hay en segundo plano: cómo se crean la lista y el texto, qué es un asignador, qué otras colecciones existen y cómo elegir entre capacidad fija y arena."
 
 #: src/SUMMARY.md src/ch16-colecoes.md
 msgid "Coleções e alocadores"
 msgstr "Colecciones y asignadores"
-
-#: src/ch16-colecoes.md
-msgid "No Capítulo 15 você guardou um estoque numa `List` e o nome de cada item num `Text`, e os dois foram declarados como um array. Este capítulo apresenta as coleções da biblioteca padrão, mostra o que há dentro delas, e explica de onde vem a memória quando a capacidade fixa não serve."
-msgstr "En el Capítulo 15 almacenó una acción en `List` y el nombre de cada artículo en `Text`, y los dos se declararon como una matriz. Este capítulo presenta las colecciones de biblioteca estándar, muestra lo que contienen y explica de dónde viene la memoria cuando la capacidad fija no cabe."
 
 #: src/ch16-colecoes.md
 msgid "Uma **coleção** é um tipo que guarda uma quantidade variável de valores. As três mais usadas são:"
@@ -5421,30 +5301,6 @@ msgstr "Se acepta un `Text` donde se espera un `str`. Por eso las funciones reci
 #: src/ch16-colecoes.md
 msgid "O caminho inverso é sempre explícito, com `set`. Guardar um `str` copia as letras, e a cópia aparece escrita no programa."
 msgstr "El camino inverso siempre es explícito, con `set`. Al guardar un `str` se copian las letras y la copia aparece escrita en el programa."
-
-#: src/ch16-colecoes.md
-msgid "Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a partir da chave sem percorrer os pares um a um. O estoque do Capítulo 15 é um caso típico: dado um nome, qual é a quantidade?"
-msgstr "Un `Map<K, V, N>` almacena hasta `N` pares de clave y valor, y encuentra el valor de la clave sin pasar por los pares uno por uno. El inventario del capítulo 15 es un caso típico: dado un nombre, ¿cuál es la cantidad?"
-
-#: src/ch16-colecoes.md
-msgid "\"parafuso\""
-msgstr "\"parafuso\""
-
-#: src/ch16-colecoes.md
-msgid "\"porca\""
-msgstr "\"porca\""
-
-#: src/ch16-colecoes.md
-msgid "\"porca: {}\""
-msgstr "\"porca: {}\""
-
-#: src/ch16-colecoes.md
-msgid "\"arruela\""
-msgstr "\"arruela\""
-
-#: src/ch16-colecoes.md
-msgid "\"arruela: {}\""
-msgstr "\"arruela: {}\""
 
 #: src/ch16-colecoes.md
 msgid "`m.put(k, v)`"
@@ -5806,21 +5662,9 @@ msgstr "La arena entrega piezas en secuencia y devuelve todo a la vez. Solicitar
 msgid "`mem.heap` é a memória do sistema, disponível só onde há um sistema operacional."
 msgstr "`mem.heap` es la memoria del sistema, disponible solo donde hay un sistema operativo."
 
-#: src/ch16-colecoes.md
-msgid "A `List` aceita qualquer tipo de elemento, e você a usou sem saber como isso é possível. No Capítulo 17 você vai escrever a sua própria coleção genérica, a `generic-queue`: a fila circular do Capítulo 7, agora para qualquer tipo e qualquer capacidade."
-msgstr "`List` acepta cualquier tipo de elemento y lo usaste sin saber cómo es posible. En el Capítulo 17 escribirás tu propia colección genérica, la `generic-queue`: la cola circular del Capítulo 7, ahora para cualquier tipo y capacidad."
-
 #: src/SUMMARY.md src/ch17-generic-queue.md
 msgid "Uma fila para qualquer tipo"
 msgstr "Una cola para cualquier tipo."
-
-#: src/ch17-generic-queue.md
-msgid "A fila circular do Capítulo 7 guardava bytes, e exatamente oito. Um programa de verdade precisa de filas de leituras de sensor, de comandos, de mensagens, cada uma com o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares."
-msgstr "La cola circular del Capítulo 7 contenía bytes, y exactamente ocho. Un programa real necesita colas de lecturas de sensores, comandos y mensajes, cada uno con su propio tamaño. Copiar la estructura y las funciones para cada caso funciona y deja que el mismo defecto se solucione en cinco lugares."
-
-#: src/ch17-generic-queue.md
-msgid "A `List` do Capítulo 15 mostrou que há outro caminho: `List<Item, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é a `generic-queue`, um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe."
-msgstr "El `List` del Capítulo 15 mostró que hay otra manera: `List<Item, 32>` y `List<u32, 8>` son ​​el mismo código, escrito una vez. En esta práctica harás lo mismo con la cola. El resultado es `generic-queue`, un módulo que probará en el Capítulo 19 y publicará como biblioteca en el Capítulo 33. El Capítulo 18 explica las reglas en detalle."
 
 #: src/ch17-generic-queue.md
 msgid "O ponto de partida"
@@ -5913,10 +5757,6 @@ msgstr "\"tem a segunda? {}\""
 #: src/ch17-generic-queue.md
 msgid "Quanto isso custa"
 msgstr "Cuánto cuesta"
-
-#: src/ch17-generic-queue.md
-msgid "Nada. Para cada combinação usada no programa, o compilador gera uma versão do código com os tipos no lugar, como se você a tivesse escrito à mão. Peça o C gerado com `grizzly emit-c generic-queue` e procure as funções: há um `push` para a fila de bytes de 4 lugares e outro para a fila de leituras de 8, cada um com o tipo e a capacidade já fixados."
-msgstr "Nada. Para cada combinación utilizada en el programa, el compilador genera una versión del código con los tipos establecidos, como si lo hubiera escrito a mano. Ordena el C generado con `grizzly emit-c generic-queue` y busca las funciones: hay una `push` para la cola de bytes de 4 lugares y otra para la cola de lectura de 8 lugares, cada una con el tipo y capacidad ya fijados."
 
 #: src/ch17-generic-queue.md
 msgid "Não há ponteiro genérico nem conversão ao rodar, como numa fila de `void *` em C, que além de mais lenta aceita qualquer coisa e devolve qualquer coisa."
@@ -6383,10 +6223,6 @@ msgid "O resultado de uma função pode vir de qualquer referência recebida. `f
 msgstr "El resultado de una función puede provenir de cualquier referencia recibida. `from` restringe el origen y declara cuándo se almacena una referencia en un parámetro."
 
 #: src/ch18-generics.md
-msgid "A `generic-queue` está escrita, e o compilador garante muito sobre ela: nenhuma posição fora do array, nenhum tipo trocado, nenhuma referência solta. Ele não garante que a fila devolve os elementos na ordem em que entraram. No Capítulo 19 você vai escrever os testes que conferem isso."
-msgstr "El `generic-queue` está escrito y el compilador garantiza mucho al respecto: sin posiciones fuera de la matriz, sin tipos intercambiados, sin referencias sueltas. No garantiza que la cola devuelva los elementos en el orden en que ingresaron. En el Capítulo 19 escribirás las pruebas que comprueban esto."
-
-#: src/ch18-generics.md
 msgid "A declaração é obrigatória, por dois motivos."
 msgstr "La declaración es obligatoria por dos motivos."
 
@@ -6465,14 +6301,6 @@ msgstr "\"({}, {})\""
 #: src/ch18-generics.md
 msgid "Um `Pair<u32>` é `Show`, e pode aparecer num `io.println`. Um `Pair<fs.File>` não é, e continua sendo um tipo válido para todo o resto."
 msgstr "Un `Pair<u32>` es `Show`, y puede aparecer en un `io.println`. Un `Pair<fs.File>` no lo es y sigue siendo un tipo válido para todo lo demás."
-
-#: src/ch19-testes-pratica.md
-msgid "A `generic-queue` do Capítulo 17 compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito."
-msgstr "El `generic-queue` del Capítulo 17 se compila, y eso dice mucho: no hay posiciones fuera de la matriz, no se intercambian tipos, no se ignoran errores. Eso no significa que ella tenga razón. El compilador no sabe que una cola debe devolver elementos en el orden en que aparecieron. Si `pop` siempre devolviera el último, el programa compilaría de la misma manera."
-
-#: src/ch19-testes-pratica.md
-msgid "O que o compilador não sabe, você confere com **testes**: pequenos trechos de código que usam a fila e verificam o resultado. Nesta prática você vai escrever os testes da `generic-queue` e ver um deles pegar um defeito. O Capítulo 20 explica o assunto em detalhe."
-msgstr "Lo que el compilador no sabe, lo verificas con **pruebas**: pequeños fragmentos de código que usan la cola y verifican el resultado. En esta práctica escribirás `generic-queue` pruebas y verás que una de ellas detecta un defecto. El capítulo 20 explica el tema en detalle."
 
 #: src/ch19-testes-pratica.md
 msgid "O primeiro teste"
@@ -6653,10 +6481,6 @@ msgstr "Pruebas"
 #: src/ch16-colecoes.md
 msgid "Para esses casos, a memória vem de um **alocador**: um valor que administra um bloco de memória e entrega pedaços dele a quem pede. Em Grizzly um alocador nunca é usado às escondidas. Ele é um valor como os outros, entregue como argumento a quem precisa de memória. Lendo uma função, você sabe se ela aloca: basta ver se ela recebe um alocador."
 msgstr "Para estos casos, la memoria proviene de un **asignador**: un valor que gestiona un bloque de memoria y entrega partes del mismo a quien lo solicite. En Grizzly un asignador nunca se usa de forma encubierta. Es un valor como los demás, dado como argumento a quienes necesitan memoria. Al leer una función, sabes si asigna: solo mira si recibe un asignador."
-
-#: src/ch20-testes.md
-msgid "No Capítulo 19 você escreveu seis testes para a `generic-queue` e viu dois deles pegarem defeitos que o compilador aceitou. Este capítulo organiza o assunto: o que as garantias da linguagem tiram da sua lista de testes, o que continua nela, e as ferramentas que o comando `grizzly test` oferece."
-msgstr "En el Capítulo 19 escribiste seis pruebas para `generic-queue` y viste que dos de ellas detectaban defectos que el compilador aceptó. Este capítulo organiza el tema: qué idioma garantiza sacar de su lista de prueba, qué queda en ella y las herramientas que proporciona el comando `grizzly test`."
 
 #: src/ch20-testes.md
 msgid "O que o compilador já conferiu"
@@ -7026,7 +6850,7 @@ msgstr "La carpeta de pruebas, con una primera prueba ya superada. Las pruebas s
 msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:"
 msgstr "Se encuentran en la carpeta `tests`, en la raíz del paquete, que `grizzly new` ya crea con una primera prueba. Cada archivo tiene un módulo separado, que importa el paquete como lo haría cualquier usuario y solo ve lo que es `pub`:"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Escreva uma função que devolve uma `List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?"
 msgstr "Escribe una función que devuelva un `List<u32, 8>` con los primeros ocho números pares. ¿Por qué se compila y `make` no?"
 
@@ -7089,10 +6913,6 @@ msgstr "La elección se hace campo por campo. Una estructura puede exponer algun
 #: src/ch14-modulos.md
 msgid "Quem vem do C conhece a ideia como tipo opaco, feita lá com um ponteiro para uma struct sem definição. A diferença é que aqui a struct continua sendo um valor comum, que mora na pilha ou dentro de outra struct, sem ponteiro e sem alocação. Quem vem do Rust ou do C# reconhece os campos privados."
 msgstr "Aquellos que vienen de C conocen la idea como un tipo opaco, creado allí con un puntero a una estructura indefinida. La diferencia es que aquí la estructura sigue siendo un valor común, que vive en la pila o dentro de otra estructura, sin puntero y sin asignación. Los que vienen de Rust o C# reconocen campos privados."
-
-#: src/ch17-generic-queue.md
-msgid "Crie a pasta `generic-queue`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
-msgstr "Crea la carpeta `generic-queue`, con un `main.grz` vacío por ahora y un módulo `queue.grz`. Comience con la cola del Capítulo 7, con tres mejoras que enseñaron los siguientes capítulos: `push` devuelve un error, `pop` devuelve un opcional y los campos de estructura son privados, de modo que solo el módulo puede cambiarlos."
 
 #: src/ch18-generics.md
 msgid "Uma implementação por tipo"
@@ -7282,7 +7102,7 @@ msgstr "Para otros tipos, dejar los campos privados es lo que los mantiene corre
 msgid "O tipo e o método são públicos, e os campos não. De fora, uma `Ring` pode ser guardada, passada adiante e usada pelos métodos públicos. Só não pode ser aberta:"
 msgstr "El tipo y el método son públicos y los campos no. Desde el exterior, un `Ring` puede almacenarse, transmitirse y utilizarse mediante métodos públicos. Simplemente no se puede abrir:"
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`. O módulo `list` já está disponível, porque veio com o `import std.list: List;` do começo:"
 msgstr "Un campo proporciona un lugar para texto de cualquier tamaño y para una lista que crece mientras haya espacio. La función que crea esta lista es `list.new`. El módulo `list` ya está disponible, porque venía con el `import std.list: List;` desde el principio:"
 
@@ -7566,42 +7386,6 @@ msgstr ""
 "2 |     u32 baud = try parse_number(\"9600\");\n"
 "  |                ^^^ `main` has nowhere to pass the error\n"
 "  help: declare `void!ConfigError main()`, or handle the error with `try ... else`\n"
-"```"
-
-#: src/ch15-inventory.md
-msgid ""
-"```console\n"
-"$ grizzly run inventory.grz\n"
-"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
-" --> inventory.grz:21:9\n"
-"   |\n"
-"21 |         items.push(item);\n"
-"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
-"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
-"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
-" --> inventory.grz:14:41\n"
-"   |\n"
-"14 |         str name = io.ask_str(\"item: \", &buffer);\n"
-"   |                                         ^^^^^^^ `buffer` is changed here\n"
-"  note: `items` has held a reference to `buffer` since line 21\n"
-"  note: `items` is used again on line 21\n"
-"```"
-msgstr ""
-"```console\n"
-"$ grizzly run inventory.grz\n"
-"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
-" --> inventory.grz:21:9\n"
-"   |\n"
-"21 |         items.push(item);\n"
-"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
-"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
-"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
-" --> inventory.grz:14:41\n"
-"   |\n"
-"14 |         str name = io.ask_str(\"item: \", &buffer);\n"
-"   |                                         ^^^^^^^ `buffer` is changed here\n"
-"  note: `items` has held a reference to `buffer` since line 21\n"
-"  note: `items` is used again on line 21\n"
 "```"
 
 #: src/ch16-colecoes.md
@@ -15822,14 +15606,6 @@ msgstr "Un slice se utiliza como matriz. Tiene `.len()`, y cada elemento se alca
 msgid "Duas conferências acontecem enquanto o programa roda: a da posição num array ou slice, e a do overflow nas contas, que você viu no Capítulo 4. Cada uma é uma comparação. O compilador as remove sempre que consegue provar que não são necessárias, e há três situações em que ele sempre consegue. A primeira é quando uma condição anterior já garantiu a faixa, como um `if (i < primes.len())`. A segunda é quando a posição passou por uma máscara, como em `data[i & 63]` num array de 64 posições. A terceira é um `for (p in primes)`, que percorre os elementos sem posição nenhuma para errar. Para o overflow, uma conta dentro de `wrap(...)` não é conferida."
 msgstr "Mientras se ejecuta el programa se realizan dos comprobaciones: la de la posición en una matriz o slice, y la del desbordamiento en las cuentas, que viste en el Capítulo 4. Cada una es una comparación. El compilador los elimina siempre que puede demostrar que no son necesarios, y hay tres situaciones en las que siempre lo consigue. La primera es cuando una condición previa ya ha garantizado el rango, como por ejemplo un `if (i < primes.len())`. La segunda es cuando la posición pasa a través de una máscara, como en `data[i & 63]` en una matriz de 64 posiciones. El tercero es un `for (p in primes)`, que recorre los elementos sin ninguna posición para cometer errores. En caso de desbordamiento, no se marca una cuenta dentro de `wrap(...)`."
 
-#: src/ch15-inventory.md
-msgid "`items.len()`"
-msgstr "`items.len()`"
-
-#: src/ch15-inventory.md
-msgid "O valor da posição `i`, conferida contra `items.len()`"
-msgstr "El valor de la posición `i`, comparado con `items.len()`"
-
 #: src/ch16-colecoes.md
 msgid "`xs.len()`"
 msgstr "`xs.len()`"
@@ -19430,7 +19206,7 @@ msgstr "El resultado de `first_word(line)` se trata como una referencia a `line`
 msgid "Até agora cada dado do programa viveu numa variável solta: um `buffer` aqui, um `last` e um `last_len` ali. No Capítulo 7 você vai juntar dados que andam juntos num tipo só, construindo uma fila circular, o `ring-buffer`."
 msgstr "Hasta ahora, cada dato del programa vivía en una variable suelta: un `buffer` aquí, un `last` y un `last_len` allá. En el Capítulo 7 unirás datos que van juntos en un solo tipo, creando una cola circular, la `ring-buffer`."
 
-#: src/ch15-inventory.md
+#: src/ch15-registry.md
 msgid "A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `last`, um contador `last_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:"
 msgstr "La solución es que cada elemento almacene las letras de su propio nombre y no una referencia a letras de otro lugar. En el Capítulo 5 hiciste esto a mano, con una matriz `last`, un contador `last_len` y la función `keep`. La biblioteca estándar tiene este conjunto listo, en tipo `Text`:"
 
@@ -19566,10 +19342,6 @@ msgstr "La regla para los campos es la misma que para todo lo demás: un campo s
 msgid "`import` traz um módulo, usado pelo último nome do caminho ou pelo nome dado com `as`. Depois de dois pontos, traz também itens dele pelo nome: `import wave: Wave;`."
 msgstr "`import` muestra un módulo, utilizado por el último nombre de la ruta o por el nombre dado con `as`. Después de dos puntos, también tiene elementos por nombre: `import wave: Wave;`."
 
-#: src/ch15-inventory.md
-msgid "O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `import wave: Wave;`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Item`. Ela é declarada e zerada como um array, e é usada quase como um:"
-msgstr "El `import` trae el tipo `List` por nombre, en la forma que usó en el Capítulo 13 con `import wave: Wave;`. Entre `<` y `>` están el tipo de elementos y la capacidad: esta lista almacena hasta 32 valores de tipo `Item`. Se declara y se restablece como una matriz y se usa casi como:"
-
 #: src/ch22-closures-iteradores.md
 msgid "`void fn(ref Wave)`"
 msgstr "`void fn(ref Wave)`"
@@ -19665,3 +19437,243 @@ msgstr ""
 "[dependencies]\n"
 "ansi = { path = \"../ansi\" }\n"
 "```"
+
+#: src/SUMMARY.md src/ch15-registry.md
+msgid "O registro de ferramentas"
+msgstr "El registro de herramientas"
+
+#: src/introducao.md
+msgid "No **Capítulo 15** você monta o registro de ferramentas do condutor, o `registry`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor), que podem ter a capacidade fixada no tipo, como um array, ou tirar memória de um alocador, que em Grizzly é sempre passado explicitamente."
+msgstr "En el **Capítulo 15** usted configura el registro de la herramienta del conductor, el `registry`. **El Capítulo 16** presenta las colecciones más utilizadas (listas, texto y tablas de claves y valores), que pueden tener la capacidad fijada en el tipo, como una matriz, o tomar memoria de un asignador, que en Grizzly siempre se pasa explícitamente."
+
+#: src/introducao.md
+msgid "No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, o primeiro módulo do `wire`. O **Capítulo 18** entra em generics, interfaces e na origem das referências, que permitem escrever código válido para vários tipos."
+msgstr "En el **Capítulo 17** escribes una cola que se adapta a cualquier tipo, el primer módulo de `wire`. **El Capítulo 18** aborda los genéricos, las interfaces y el origen de las referencias, que le permiten escribir código válido para múltiples tipos."
+
+#: src/introducao.md
+msgid "No **Capítulo 19** você escreve os testes dessa fila. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa."
+msgstr "En el **Capítulo 19** escribes las pruebas para esta cola. **El Capítulo 20** trata sobre pruebas, que siguen siendo necesarias incluso con garantías de lenguaje, porque el compilador no sabe si la lógica de su programa es correcta."
+
+#: src/introducao.md
+msgid "No **Capítulo 33** você publica o `wire` como biblioteca. O **Capítulo 34** olha o comando `grizzly` mais de perto e fala das boas práticas para compartilhar código."
+msgstr "En el **Capítulo 33** publicas `wire` como biblioteca. **El Capítulo 34** analiza el comando `grizzly` más de cerca y habla sobre las mejores prácticas para compartir código."
+
+#: src/ch14-modulos.md
+msgid "Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever o registro de ferramentas do condutor, em que a quantidade de itens só é conhecida quando o programa roda."
+msgstr "Hasta ahora, todos los datos del programa tenían un tamaño conocido en el momento de la compilación: una matriz de 8 bytes, un `buffer` de 64. En el Capítulo 15 escribirá el registro de la herramienta del controlador, en el que el número de elementos sólo se conoce cuando se ejecuta el programa."
+
+#: src/ch15-registry.md
+msgid "Todos os programas até aqui sabiam, na compilação, quantos valores iam guardar: a fila do Capítulo 7 tinha sempre 8 posições. Muitos programas não têm esse luxo, e o condutor é um deles. Ele oferece ao modelo de linguagem uma lista de **ferramentas**, que são as ações que o modelo pode pedir: ler um pino, escrever num pino, medir uma tensão. Quem decide quais ferramentas existem, e quantas vezes cada uma pode ser chamada numa conversa, é a pessoa que opera o sistema. O programa não sabe de antemão quantas serão, nem o tamanho do nome de cada uma."
+msgstr "Todos los programas hasta ahora sabían, al compilar, cuántos valores iban a almacenar: la cola del Capítulo 7 siempre tenía 8 posiciones. Muchos programas no pueden darse ese lujo y Conductor es uno de ellos. Ofrece al modelo de lenguaje una lista de **herramientas**, que son las acciones que el modelo puede solicitar: leer un pin, escribir en un pin, medir un voltaje. Quien decide qué herramientas existen y cuántas veces se puede llamar a cada una en una conversación es la persona que opera el sistema. El programa no sabe de antemano cuántos serán, ni cuánto tiempo durará cada nombre."
+
+#: src/ch15-registry.md
+msgid "Nesta prática você vai escrever o `registry`, o registro de ferramentas do condutor. Ele lê nomes de ferramentas e o número de chamadas permitido a cada uma, até a pessoa terminar, e depois mostra o registro. O limite de chamadas é a primeira proteção de um condutor: um modelo que se perde e repete o mesmo pedido sem parar esbarra nele. Para isso vai usar duas peças da biblioteca padrão: uma **lista**, que guarda uma quantidade variável de valores, e um **texto**, que guarda uma quantidade variável de letras. As duas são declaradas com a simplicidade de um array. O Capítulo 16 explica o que há por trás delas."
+msgstr "En esta práctica escribirás el `registry`, el registro de la herramienta del conductor. Lee los nombres de las herramientas y el número de llamadas permitidas para cada una, hasta que la persona finaliza, y luego muestra el registro. El límite de llamadas es la primera protección del conductor: un modelo que se pierde y repite la misma petición una y otra vez chocará con él. Para hacer esto, usará dos partes de la biblioteca estándar: una **lista**, que almacena una cantidad variable de valores, y un **texto**, que almacena una cantidad variable de letras. Ambos se declaran con la simplicidad de una matriz. El capítulo 16 explica lo que hay detrás de ellos."
+
+#: src/ch15-registry.md
+msgid "O `import` traz o tipo `List` pelo nome, na forma que você usou no Capítulo 13 com `import wave: Wave;`. Entre `<` e `>` vão o tipo dos elementos e a capacidade: esta lista guarda até 32 valores do tipo `Entry`. Ela é declarada e zerada como um array, e é usada quase como um:"
+msgstr "El `import` trae el tipo `List` por nombre, en la forma que usó en el Capítulo 13 con `import wave: Wave;`. Entre `<` y `>` están el tipo de elementos y la capacidad: esta lista almacena hasta 32 valores de tipo `Entry`. Se declara y se restablece como una matriz y se usa casi como:"
+
+#: src/ch15-registry.md
+msgid "`tools.push(tool)`"
+msgstr "`tools.push(tool)`"
+
+#: src/ch15-registry.md
+msgid "`tools.len()`"
+msgstr "`tools.len()`"
+
+#: src/ch15-registry.md
+msgid "`tools[i]`"
+msgstr "`tools[i]`"
+
+#: src/ch15-registry.md
+msgid "O valor da posição `i`, conferida contra `tools.len()`"
+msgstr "El valor de la posición `i`, comparado con `tools.len()`"
+
+#: src/ch15-registry.md
+msgid "`for (tool in tools)`"
+msgstr "`for (tool in tools)`"
+
+#: src/ch15-registry.md
+msgid "Por dentro, uma `List<Entry, 32>` é um array de 32 itens e um contador, como a `Ring` que você escreveu no Capítulo 7. Ela mora onde foi declarada, sem nenhuma memória escondida, e por isso funciona igual num computador e num microcontrolador."
+msgstr "En el interior, un `List<Entry, 32>` es una matriz de 32 elementos y un contador, como el `Ring` que escribiste en el Capítulo 7. Vive donde fue declarado, sin memoria oculta y, por lo tanto, funciona igual en una computadora que en un microcontrolador."
+
+#: src/ch15-registry.md
+msgid "\"ferramenta: \""
+msgstr "\"ferramenta: \""
+
+#: src/ch15-registry.md
+msgid "\"chamadas: \""
+msgstr "\"chamadas: \""
+
+#: src/ch15-registry.md
+msgid ""
+"```console\n"
+"$ grizzly run registry.grz\n"
+"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
+" --> registry.grz:21:9\n"
+"   |\n"
+"21 |         tools.push(tool);\n"
+"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> registry.grz:14:47\n"
+"   |\n"
+"14 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
+"   |                                               ^^^^^^^ `buffer` is changed here\n"
+"  note: `tools` has held a reference to `buffer` since line 21\n"
+"  note: `tools` is used again on line 21\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run registry.grz\n"
+"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
+" --> registry.grz:21:9\n"
+"   |\n"
+"21 |         tools.push(tool);\n"
+"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> registry.grz:14:47\n"
+"   |\n"
+"14 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
+"   |                                               ^^^^^^^ `buffer` is changed here\n"
+"  note: `tools` has held a reference to `buffer` since line 21\n"
+"  note: `tools` is used again on line 21\n"
+"```"
+
+#: src/ch15-registry.md
+msgid "Em C, o código equivalente escreve o item 33 depois do fim do array, por cima do que estiver ali. É o defeito mais explorado da história da linguagem. Aqui, a posição fora do limite não existe, e esquecer do caso em que a lista está cheia não compila. Para o `registry`, a melhor saída é avisar e parar de ler:"
+msgstr "En C, el código equivalente escribe el elemento 33 después del final de la matriz, encima de lo que esté allí. Es el defecto más explotado en la historia del lenguaje. Aquí, la posición fuera de límites no existe y olvidarse del caso en el que la lista está llena no se compila. Para `registry`, la mejor solución es advertir y dejar de leer:"
+
+#: src/ch15-registry.md
+msgid "\"registro cheio, {} ficou de fora\""
+msgstr "\"registro cheio, {} ficou de fora\""
+
+#: src/ch15-registry.md
+msgid "`name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Entry` da linha 20 guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado."
+msgstr "`name` no es texto. Es una referencia a los bytes que están en `buffer`. El `Entry` en la línea 20 almacena esta referencia y la lista almacena el elemento. En el siguiente turno del bucle, `io.ask_str` escribe el nuevo nombre sobre el anterior, en el mismo `buffer`. Si el programa se compilara, todos los elementos de la lista apuntarían al mismo lugar y todos tendrían el nombre del último elemento escrito."
+
+#: src/ch15-registry.md
+msgid "Em C, este programa compila, roda, e mostra um registro em que todas as ferramentas têm o mesmo nome. Aqui o compilador acompanhou a referência de `name` até dentro da lista e recusou."
+msgstr "En C, este programa compila, ejecuta y muestra un registro en el que todas las herramientas tienen el mismo nombre. Aquí el compilador siguió la referencia `name` en la lista y se negó."
+
+#: src/ch15-registry.md
+msgid "Falta um comportamento: quando a pessoa digita uma ferramenta que já está no registro, as chamadas devem ser somadas, em vez de aparecer uma segunda linha. Para isso o programa precisa procurar o nome na lista:"
+msgstr "Falta un comportamiento: cuando una persona escribe una herramienta que ya está en el registro, las llamadas deben sumarse, en lugar de que aparezca una segunda línea. Para hacer esto, el programa necesita buscar el nombre en la lista:"
+
+#: src/ch15-registry.md
+msgid "A função devolve a posição do item, ou `none`. Repare no tipo do parâmetro: um slice, `const Entry[]`, e não uma lista. Uma lista, como um array, pode ser entregue onde se espera um slice, e o slice cobre os elementos que ela tem no momento. Escrita assim, `find` serve para uma lista de qualquer capacidade, e também para um array."
+msgstr "La función devuelve la posición del elemento, o `none`. Tenga en cuenta el tipo de parámetro: slice, `const Entry[]`, no una lista. Se puede entregar una lista, como una matriz, donde se espera un slice, y el slice cubre los elementos que tiene actualmente. Escrito así, `find` se usa para una lista de cualquier capacidad y también para una matriz."
+
+#: src/ch15-registry.md
+msgid "\"{} ferramentas, {} chamadas\""
+msgstr "\"{} ferramentas, {} chamadas\""
+
+#: src/ch15-registry.md
+msgid "Faça o teste do começo do capítulo. Depois troque a capacidade da lista para 4 e registre cinco ferramentas:"
+msgstr "Realice la prueba al comienzo del capítulo. Luego cambie la capacidad de la lista a 4 y registre cinco herramientas:"
+
+#: src/ch15-registry.md
+msgid "Procure no programa a linha que reserva memória para o registro, e a que a libera. Não há nenhuma das duas."
+msgstr "Busca en el programa la línea que reserva memoria para el registro y la que la libera. No hay ninguno de los dos."
+
+#: src/ch15-registry.md
+msgid "O registro inteiro mora dentro da variável `tools`: 32 itens, cada um com as 16 letras do nome e o número de chamadas. O tamanho é conhecido na compilação, como o de um array. No fim da `main` a variável acaba, como qualquer variável local. Não há o que esquecer de liberar, liberar duas vezes ou usar depois de liberado."
+msgstr "Todo el registro vive dentro de la variable `tools`: 32 elementos, cada uno con las 16 letras del nombre y el número de llamadas. El tamaño se conoce en el momento de la compilación, como el de una matriz. Al final de `main` termina la variable, como cualquier variable local. No hay necesidad de olvidarse de liberarlo, liberarlo dos veces o usarlo después del lanzamiento."
+
+#: src/ch15-registry.md
+msgid "Como não guarda referência nenhuma, uma `List<Entry, 32>` é um valor comum. Pode ser devolvida por uma função, guardada num campo de struct e copiada."
+msgstr "Como no almacena ninguna referencia, un `List<Entry, 32>` es un valor común. Puede ser devuelto por una función, almacenado en un campo de estructura y copiado."
+
+#: src/ch15-registry.md
+msgid "O preço dessa simplicidade é o espaço reservado. Cada item ocupa 16 bytes de nome, mesmo que se chame `read`, e a lista ocupa 32 lugares mesmo com dois itens. Para a maioria dos programas é um bom negócio. Para os outros, a biblioteca tem a **arena**: um bloco de memória que é distribuído em pedaços do tamanho pedido, um depois do outro."
+msgstr "El precio de esta sencillez es el espacio reservado. Cada elemento ocupa 16 bytes de nombre, incluso si se llama `read`, y la lista ocupa 32 lugares incluso con dos elementos. Para la mayoría de los programas es una buena oferta. Para otros, la biblioteca tiene **arena**: un bloque de memoria que se distribuye en fragmentos del tamaño solicitado, uno tras otro."
+
+#: src/ch15-registry.md
+msgid "Tire o `try ... else` de `tool.name.set(name)`. O que o compilador diz?"
+msgstr "Saca el `try ... else` de `tool.name.set(name)`. ¿Qué dice el compilador?"
+
+#: src/ch15-registry.md
+msgid "Registre uma ferramenta com um nome de 20 letras. O que acontece com ele? E com os seguintes?"
+msgstr "Registre una herramienta con un nombre de 20 letras. ¿Qué le pasa? ¿Y qué pasa con lo siguiente?"
+
+#: src/ch15-registry.md
+msgid "Escreva `u32 highest(const Entry[] tools)`, que devolve o maior número de chamadas do registro."
+msgstr "Escriba `u32 highest(const Entry[] tools)`, que devuelve la mayor cantidad de llamadas en el registro."
+
+#: src/ch15-registry.md
+msgid "Depois do laço, peça um nome e mostre quantas chamadas aquela ferramenta tem, ou um aviso se ela não existir."
+msgstr "Después del bucle, solicite un nombre y muestre cuántas llamadas tiene esa herramienta, o una advertencia si no existe."
+
+#: src/ch15-registry.md
+msgid "montou o registro de ferramentas do condutor, com o limite de chamadas de cada uma;"
+msgstr "configurar el registro de herramientas del conductor, con el límite de llamadas para cada una;"
+
+#: src/ch16-colecoes.md
+msgid "No Capítulo 15 você guardou o registro de ferramentas numa `List` e o nome de cada uma num `Text`, e os dois foram declarados como um array. Este capítulo apresenta as coleções da biblioteca padrão, mostra o que há dentro delas, e explica de onde vem a memória quando a capacidade fixa não serve."
+msgstr "En el Capítulo 15 almacenó el registro de la herramienta en `List` y el nombre de cada herramienta en `Text`, y ambos se declararon como una matriz. Este capítulo presenta las colecciones de biblioteca estándar, muestra lo que contienen y explica de dónde viene la memoria cuando la capacidad fija no cabe."
+
+#: src/ch16-colecoes.md
+msgid "Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a partir da chave sem percorrer os pares um a um. O registro do Capítulo 15 é um caso típico: dado o nome de uma ferramenta, quantas chamadas ela tem?"
+msgstr "Un `Map<K, V, N>` almacena hasta `N` pares de clave y valor, y encuentra el valor de la clave sin pasar por los pares uno por uno. El registro del Capítulo 15 es un caso típico: dado el nombre de una herramienta, ¿cuántas llamadas tiene?"
+
+#: src/ch16-colecoes.md
+msgid "\"read\""
+msgstr "\"read\""
+
+#: src/ch16-colecoes.md
+msgid "\"write\""
+msgstr "\"write\""
+
+#: src/ch16-colecoes.md
+msgid "\"write: {}\""
+msgstr "\"write: {}\""
+
+#: src/ch16-colecoes.md
+msgid "\"measure\""
+msgstr "\"measure\""
+
+#: src/ch16-colecoes.md
+msgid "\"measure: {}\""
+msgstr "\"measure: {}\""
+
+#: src/ch16-colecoes.md
+msgid "A `List` aceita qualquer tipo de elemento, e você a usou sem saber como isso é possível. No Capítulo 17 você vai escrever a sua própria coleção genérica, a fila do `wire`: a fila circular do Capítulo 7, agora para qualquer tipo e qualquer capacidade."
+msgstr "`List` acepta cualquier tipo de elemento y lo usaste sin saber cómo es posible. En el Capítulo 17 escribirás tu propia colección genérica, la cola `wire`: la cola circular del Capítulo 7, ahora para cualquier tipo y capacidad."
+
+#: src/ch17-generic-queue.md
+msgid "A fila circular do Capítulo 7 guardava bytes, e exatamente oito. O sistema precisa de mais do que isso. O instrumento enfileira os bytes que chegam e as medidas que faz. O condutor enfileira os comandos que ainda vai mandar. Cada fila tem o seu tipo e o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares."
+msgstr "La cola circular del Capítulo 7 contenía bytes, y exactamente ocho. El sistema necesita más que eso. El instrumento pone en cola los bytes que llegan y las medidas que realiza. El conductor enumera los comandos que aún debe enviar. Cada cola tiene su tipo y tamaño. Copiar la estructura y las funciones para cada caso funciona y deja que el mismo defecto se solucione en cinco lugares."
+
+#: src/ch17-generic-queue.md
+msgid "A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o instrumento e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe."
+msgstr "El `List` del Capítulo 15 mostró que hay otra manera: `List<Entry, 32>` y `List<u32, 8>` son ​​el mismo código, escrito una vez. En esta práctica harás lo mismo con la cola. El resultado es el primer módulo de `wire`, el protocolo que el instrumento y el conductor tienen en común. Es un módulo que probará en el Capítulo 19 y publicará como biblioteca en el Capítulo 33. El Capítulo 18 explica las reglas en detalle."
+
+#: src/ch17-generic-queue.md
+msgid "Crie a pasta `wire`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
+msgstr "Crea la carpeta `wire`, con un `main.grz` vacío por ahora y un módulo `queue.grz`. Comience con la cola del Capítulo 7, con tres mejoras que enseñaron los siguientes capítulos: `push` devuelve un error, `pop` devuelve un opcional y los campos de estructura son privados, de modo que solo el módulo puede cambiarlos."
+
+#: src/ch17-generic-queue.md
+msgid "Nada. Para cada combinação usada no programa, o compilador gera uma versão do código com os tipos no lugar, como se você a tivesse escrito à mão. Peça o C gerado com `grizzly emit-c wire` e procure as funções: há um `push` para a fila de bytes de 4 lugares e outro para a fila de leituras de 8, cada um com o tipo e a capacidade já fixados."
+msgstr "Nada. Para cada combinación utilizada en el programa, el compilador genera una versión del código con los tipos establecidos, como si lo hubiera escrito a mano. Ordena el C generado con `grizzly emit-c wire` y busca las funciones: hay una `push` para la cola de bytes de 4 lugares y otra para la cola de lectura de 8 lugares, cada una con el tipo y capacidad ya fijados."
+
+#: src/ch17-generic-queue.md
+msgid "começou o `wire`, com a fila que os dois lados do sistema vão usar;"
+msgstr "`wire` comenzó, con la cola que utilizarán ambos lados del sistema;"
+
+#: src/ch18-generics.md
+msgid "A fila do `wire` está escrita, e o compilador garante muito sobre ela: nenhuma posição fora do array, nenhum tipo trocado, nenhuma referência solta. Ele não garante que a fila devolve os elementos na ordem em que entraram. No Capítulo 19 você vai escrever os testes que conferem isso."
+msgstr "La cola `wire` está escrita y el compilador garantiza muchas cosas al respecto: sin posiciones fuera de la matriz, sin tipos intercambiados, sin referencias sueltas. No garantiza que la cola devuelva los elementos en el orden en que ingresaron. En el Capítulo 19 escribirás las pruebas que comprueban esto."
+
+#: src/ch19-testes-pratica.md
+msgid "A fila do `wire`, do Capítulo 17, compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito. E um defeito desses estragaria os comandos nos dois lados do sistema, porque o instrumento e o condutor usam a mesma fila."
+msgstr "La cola `wire` del Capítulo 17 se compila, y eso significa mucho: no hay posiciones fuera de la matriz, no se cambian tipos, no se ignoran errores. Eso no significa que ella tenga razón. El compilador no sabe que una cola debe devolver elementos en el orden en que aparecieron. Si `pop` siempre devolviera el último, el programa compilaría de la misma manera. Y tal defecto arruinaría los controles en ambos lados del sistema, porque el instrumento y el conductor usan la misma cola."
+
+#: src/ch19-testes-pratica.md
+msgid "O que o compilador não sabe, você confere com **testes**: pequenos trechos de código que usam a fila e verificam o resultado. Nesta prática você vai escrever os testes dela e ver um deles pegar um defeito. O Capítulo 20 explica o assunto em detalhe."
+msgstr "Lo que el compilador no sabe, lo verificas con **pruebas**: pequeños fragmentos de código que usan la cola y verifican el resultado. En esta práctica, escribirás sus pruebas y verás que una de ellas detecta un defecto. El capítulo 20 explica el tema en detalle."
+
+#: src/ch20-testes.md
+msgid "No Capítulo 19 você escreveu seis testes para a fila do `wire` e viu dois deles pegarem defeitos que o compilador aceitou. Este capítulo organiza o assunto: o que as garantias da linguagem tiram da sua lista de testes, o que continua nela, e as ferramentas que o comando `grizzly test` oferece."
+msgstr "En el Capítulo 19 escribiste seis pruebas para la cola `wire` y viste que dos de ellas detectaban defectos que el compilador aceptó. Este capítulo organiza el tema: qué idioma garantiza sacar de su lista de prueba, qué queda en ella y las herramientas que proporciona el comando `grizzly test`."

@@ -51,7 +51,7 @@ Estas opções valem para `check`, `build`, `run` e `test`:
 ### `grizzly new`
 
 ```console
-$ grizzly new inventory
+$ grizzly new ranger
 ```
 
 | Opção | O que faz |
