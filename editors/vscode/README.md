@@ -4,6 +4,7 @@ Syntax highlighting for [Grizzly](https://github.com/LeviGuilherme/grizzly), a s
 
 - Colors keywords, types, numbers, strings with `{...}` interpolation, characters, comments and attributes such as `@test` in `.grz` files.
 - `Ctrl+/` comments a line with `//`; brackets and quotes close on their own.
+- Breakpoints can be set in `.grz` files. The compiler writes debug information that points at the Grizzly lines, so a C/C++ debugger stops on them: with [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb), a launch configuration of type `lldb` with `"program"` set to the built executable is enough.
 
 Works in VS Code and in editors built on it, such as VSCodium and Cursor.
 

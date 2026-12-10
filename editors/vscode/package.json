@@ -43,6 +43,11 @@
         "scopeName": "source.grizzly",
         "path": "./syntaxes/grizzly.tmLanguage.json"
       }
+    ],
+    "breakpoints": [
+      {
+        "language": "grizzly"
+      }
     ]
   },
   "scripts": {
