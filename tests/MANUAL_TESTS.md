@@ -1,6 +1,6 @@
 # Manual Tests
 
-Curated manual test suite: one section per feature, each test describing how the software behaves **today**. Tests are edited in place when behavior changes and removed when they no longer apply. Only what cannot be automated is tested here.
+Curated manual test suite: one section per feature, each test describing how the software behaves **today**. Tests are edited in place when behavior changes and removed when they no longer apply. Only what cannot be automated is tested here: the acceptance suite (`tests/README.md`) and CI already check the language on Linux, macOS and Windows.
 
 How to record a run: in each test of the current run, mark exactly one box of the `Result` line with `x` and, for `Fail` or `Blocked`, describe what happened in `Notes`.
 
@@ -46,5 +46,66 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - The installer prints `checksum verified`, the installed version and the C compiler it found.
   - The program prints `Olá, mundo!`; macOS shows no warning about the program's origin.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+## Release archives
+
+### MT-REL-001: Unpack a release archive and run the compiler on your system
+
+- **Covers**: `.github/workflows/release.yml`, the published archives
+- **Prerequisites**: a computer with Linux, macOS (Apple silicon) or Windows, and Clang or GCC on the `PATH` (on Windows, Clang from LLVM with the Visual Studio Build Tools, or MinGW-w64 GCC)
+- **Steps**:
+  1. Open the release page of the version under test and download the archive for your system (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`) and `SHA256SUMS`.
+  2. Check the archive: `sha256sum -c SHA256SUMS --ignore-missing` (macOS: `shasum -a 256 -c SHA256SUMS --ignore-missing`; Windows PowerShell: compare `Get-FileHash <archive>` with the line in `SHA256SUMS`).
+  3. Unpack it and run `./grizzly --version` and `./grz --version` from the unpacked folder.
+- **Expected**:
+  - The checksum matches.
+  - The folder holds `grizzly`, `grz`, `README.md`, `LICENSE`, `LICENSE-RUNTIME` and `NOTICE`.
+  - Both commands print `grizzly` followed by the version under test, without the `-rc` suffix.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+## Compile and run
+
+### MT-RUN-001: Run hello-world and hailstone as the book shows
+
+- **Covers**: `grizzly run`, `grizzly build`, `std.io`
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001), with `grizzly` on the `PATH`
+- **Steps**:
+  1. Write `hello.grz` with the program of Chapter 1 of the book and run `grizzly run hello.grz`.
+  2. Write `hailstone.grz` with the last program of Chapter 3, run `grizzly run hailstone.grz` and answer `6`.
+  3. Run `grizzly build hailstone.grz` and then the executable it leaves next to the file (`./hailstone`, or `hailstone.exe` on Windows); answer `0`.
+- **Expected**:
+  - Step 1 prints `Olá, mundo!`, with the accent shown correctly.
+  - Step 2 prints the sequence `3 10 5 16 8 4 2 1`, one number per line, then `Chegou a 1 em 8 passos.`
+  - Step 3 prints `O zero não vale: a sequência nunca sairia dele.` and ends.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-RUN-002: An invalid program shows the error in the book's format, and a trap names the line
+
+- **Covers**: diagnostics, traps
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001)
+- **Steps**:
+  1. Write `broken.grz` with the program of Chapter 1 that misses a `;` and run `grizzly run broken.grz`.
+  2. Write `trap.grz` with `void main() { u8 a = 200; u8 b = 100; u8 c = a + b; }` split over lines as you like, and run `grizzly run trap.grz`.
+- **Expected**:
+  - Step 1 prints `error[E0002]`, the file, line and column, the source line and a `^` under the end of the statement, and no C compiler message.
+  - Step 2 prints `trap: overflow at trap.grz:<line of the sum>`, and the exit code is 101 (`echo $?`, or `$LASTEXITCODE` in PowerShell).
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+## Debugging
+
+### MT-DBG-001: Stop on a Grizzly line in the debugger of your system
+
+- **Covers**: `#line` directives and debug information
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001); `gdb` (Linux, Windows with GCC), `lldb` (macOS) or Visual Studio (Windows with Clang)
+- **Steps**:
+  1. Build the hailstone of MT-RUN-001 with `grizzly build hailstone.grz`.
+  2. Open the executable in the debugger, set a breakpoint on the line of `return n / 2;` in `hailstone.grz`, run and answer `6`.
+- **Expected**:
+  - The program stops on that line of `hailstone.grz`, and the debugger shows `n` with the value `6`.
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
