@@ -21,7 +21,7 @@ The language is being built stage by stage, following the book; today the compil
 
 - Linux, macOS or Windows.
 - [Rust](https://rustup.rs), to build the compiler.
-- A C compiler: GCC or Clang. On Windows, for example, MinGW-w64 GCC on the `PATH`.
+- A C compiler: Clang, the reference, or GCC. On Windows, Clang from LLVM (with the Visual Studio Build Tools) or MinGW-w64 GCC, on the `PATH`.
 
 ## Installation
 
@@ -72,12 +72,12 @@ grizzly --version
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `CC` | the first of `cc`, `clang`, `gcc` on the `PATH` | The C compiler to call |
+| `CC` | the first of `clang`, `cc`, `gcc` on the `PATH` | The C compiler to call |
 | `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` |
 
 ## Troubleshooting
 
-- **`no C compiler found`**: install GCC or Clang, or set `CC` to the compiler's path.
+- **`no C compiler found`**: install Clang or GCC, or set `CC` to the compiler's path.
 - **`the C compiler failed; this is a defect of the Grizzly compiler`**: the program is valid Grizzly and the generated C should always compile. Please open an issue with the program.
 
 ## Documentation

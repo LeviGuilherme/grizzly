@@ -42,13 +42,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Clang is the reference compiler on every system; GCC stays
+        # supported and is tested on Linux (ADR-0007).
         include:
+          - os: ubuntu-latest
+            cc: clang
           - os: ubuntu-latest
             cc: gcc
           - os: macos-latest
             cc: clang
           - os: windows-latest
-            cc: gcc
+            cc: clang
     runs-on: ${{ matrix.os }}
     env:
       CC: ${{ matrix.cc }}
