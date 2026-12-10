@@ -265,7 +265,7 @@ begin
   end;
 end;
 
-{ Downloads the pinned archive to {tmp}; Inno Setup checks its SHA-256 and
+{ Downloads the pinned archive to the temporary folder; Inno Setup checks its SHA-256 and
   raises when it does not match. A failure never stops the installation. }
 procedure DownloadClang(Silent: Boolean);
 begin
