@@ -3,7 +3,7 @@ plan_id: editor-highlighting
 project: grizzly
 title: Syntax highlighting in editors and in the book
 kind: feature
-version: v0.2.0
+version: v0.1.0
 status: draft
 author: LeviGuilherme
 created_at: '2026-12-10T23:15:35'
@@ -34,7 +34,7 @@ status_log:
 
 ## Goal and decisions
 
-Color Grizzly code in editors and in the book (FEAT-056, release v0.2.0): one TextMate grammar for VS Code and other TextMate editors, a VS Code extension attached to every release, and a highlight.js definition for the book, whose Grizzly blocks are fenced as `grizzly` instead of `c`. Decisions: spec Clarifications Q1 to Q6, proposed to the owner on 2026-12-10. No ADR.
+Color Grizzly code in editors and in the book (FEAT-056, release v0.1.0): one TextMate grammar for VS Code and other TextMate editors, a VS Code extension attached to every release, and a highlight.js definition for the book, whose Grizzly blocks are fenced as `grizzly` instead of `c`. Decisions: spec Clarifications Q1 to Q6, proposed to the owner on 2026-12-10. No ADR.
 
 ## Detail
 

@@ -6,7 +6,7 @@
 
 **Status**: Implemented
 
-**Input**: The owner asks how to color the language in editors. Backlog item FEAT-056, release v0.2.0. A Tree-sitter grammar is FEAT-057 (v0.5.0) and semantic colors come with `grizzly lsp` (FEAT-028); both are out of scope here.
+**Input**: The owner asks how to color the language in editors. Backlog item FEAT-056, release v0.1.0 (moved from v0.2.0 by the owner on 2026-12-10, to ship in the same candidate as the installer changes). A Tree-sitter grammar is FEAT-057 (v0.5.0) and semantic colors come with `grizzly lsp` (FEAT-028); both are out of scope here.
 
 ## Clarifications
 
@@ -88,4 +88,4 @@ Defaults proposed to the owner; confirmed or changed at plan approval:
 ## Assumptions
 
 - The owner creates the Marketplace publisher and the Open VSX namespace; until then, the `.vsix` from the release is installed with "Install from VSIX".
-- The feature merges into `dev` after v0.1.0 is merged into `main`, so the v0.1.0 candidate under test does not change.
+- The feature ships in v0.1.0-rc.3, tested with MT-EDIT-001.

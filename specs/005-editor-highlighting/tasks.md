@@ -26,4 +26,4 @@
 
 ## Dependencies
 
-T001 and T002 before T003 and T007; T006 before T007; merged into `dev` after v0.1.0 is merged into `main`.
+T001 and T002 before T003 and T007; T006 before T007; ships in v0.1.0-rc.3.

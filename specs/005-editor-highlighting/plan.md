@@ -22,7 +22,7 @@ One TextMate grammar colors Grizzly in VS Code and other TextMate editors; a VS 
 | II. Simplicity First | No language server and no extension code: the extension is a manifest; highlight.js gets one short definition |
 | III. Architecture Style: pipeline | The compiler is untouched |
 | IV. Development Cycle | Snapshot samples and the sync check are written before the grammar |
-| Architecture decisions | No new ADR; ADR-0006 (one release per stage) places it in v0.2.0 |
+| Architecture decisions | No new ADR; ADR-0006 (one release per stage): the owner placed it in v0.1.0 |
 
 ## Project Structure
 
