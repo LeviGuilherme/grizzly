@@ -82,6 +82,10 @@ english.ClangFailed=The Clang C compiler was not installed: %1
 brazilianportuguese.ClangFailed=O compilador C Clang não foi instalado: %1
 english.ClangInstalled=The Clang C compiler was installed with Grizzly, which uses it automatically.
 brazilianportuguese.ClangInstalled=O compilador C Clang foi instalado com o Grizzly, que o usa automaticamente.
+english.ClangFinishBox=&Download and install the Clang C compiler now (recommended)
+brazilianportuguese.ClangFinishBox=&Baixar e instalar o compilador C Clang agora (recomendado)
+english.NoCCompilerBox=Grizzly needs a C compiler to build programs, and none was found. Keep the box below checked and click Finish to download and install Clang (182 MB). Or install a compiler yourself in a terminal:%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
+brazilianportuguese.NoCCompilerBox=O Grizzly precisa de um compilador C para gerar os programas, e nenhum foi encontrado. Deixe a caixa abaixo marcada e clique em Concluir para baixar e instalar o Clang (182 MB). Ou instale um compilador você mesmo pelo terminal:%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
 english.NewTerminal=Open a new terminal and run: grizzly --version
 brazilianportuguese.NewTerminal=Abra um novo terminal e rode: grizzly --version
 english.NoCCompiler=Grizzly needs a C compiler (Clang, the reference, or GCC) to build programs, and none was found on the PATH. Install one in a terminal, for example:%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%nor%n%n    winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT%n%nthen open a new terminal.
@@ -91,7 +95,8 @@ brazilianportuguese.NoCCompiler=O Grizzly precisa de um compilador C (Clang, o d
 Name: "addtopath"; Description: "{cm:AddToPath}"
 ; Checked only when no C compiler is found: on the tasks page in the wizard,
 ; and by ClangWanted in silent mode (see [Code]).
-Name: "clang"; Description: "{cm:ClangTask}"; Flags: unchecked
+; checkablealone: the box can be checked on its own, without its subtask.
+Name: "clang"; Description: "{cm:ClangTask}"; Flags: unchecked checkablealone
 Name: "clang\path"; Description: "{cm:ClangPathTask}"; Flags: unchecked dontinheritcheck
 
 [Files]
@@ -118,6 +123,7 @@ var
   ClangError: String;
   ClangInstalled: Boolean;
   TasksPageSeen: Boolean;
+  ClangFinishBox: TNewCheckBox;
 
 { The Path being changed: the user's for a per-user install, the system's for all users. }
 function EnvRoot: Integer;
@@ -268,6 +274,12 @@ procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing),
     CustomMessage('ClangDownloading'), nil);
+  { Shown on the finish page when there is still no C compiler. }
+  ClangFinishBox := TNewCheckBox.Create(WizardForm);
+  ClangFinishBox.Parent := WizardForm.FinishedPage;
+  ClangFinishBox.Caption := CustomMessage('ClangFinishBox');
+  ClangFinishBox.Checked := True;
+  ClangFinishBox.Visible := False;
   Log('C compiler on the PATH: ' + IntToStr(Ord(HasCCompilerOnPath)));
 end;
 
@@ -275,7 +287,7 @@ end;
   SHA-256, but does not always raise when it fails, so the file is checked
   again here before it counts as downloaded. A failure never stops the
   installation. }
-procedure DownloadClang(Silent: Boolean);
+procedure DownloadClang(Silent, KeepPageShown: Boolean);
 var
   Zip, Hash: String;
 begin
@@ -292,7 +304,8 @@ begin
       try
         DownloadPage.Download;
       finally
-        DownloadPage.Hide;
+        if not KeepPageShown then
+          DownloadPage.Hide;
       end;
     end;
     if not FileExists(Zip) then
@@ -311,20 +324,13 @@ begin
   end;
 end;
 
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  if (CurPageID = wpReady) and NeedsClangDownload and (ClangError = '') then
-    DownloadClang(False);
-end;
-
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
   Log('Before installing: Clang wanted: ' + IntToStr(Ord(ClangWanted)) +
     '; toolchain current: ' + IntToStr(Ord(ToolchainIsCurrent)));
   if NeedsClangDownload and (ClangError = '') then
-    DownloadClang(True);
+    DownloadClang(True, False);
 end;
 
 { Unpacks the archive with the tar.exe that ships with Windows 10 and 11, into
@@ -372,6 +378,38 @@ begin
     Log('Clang was not installed: ' + ClangError);
 end;
 
+{ The finish page's box: download and unpack Clang without leaving the
+  installer, showing the download page while it works. }
+procedure InstallClangFromFinishPage;
+begin
+  ClangError := '';
+  ClangDownloaded := False;
+  DownloadClang(False, True);
+  try
+    if ClangError = '' then
+    begin
+      DownloadPage.SetText(CustomMessage('ClangExtracting'), '');
+      InstallClangOrLog;
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+  if (ClangError = '') and ToolchainIsCurrent then
+    SuppressibleMsgBox(CustomMessage('ClangInstalled'), mbInformation, MB_OK, IDOK)
+  else
+    SuppressibleMsgBox(FmtMessage(CustomMessage('ClangFailed'), [ClangError]) + #13#10#13#10 +
+      CustomMessage('NoCCompiler'), mbError, MB_OK, IDOK);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = wpReady) and NeedsClangDownload and (ClangError = '') then
+    DownloadClang(False, False);
+  if (CurPageID = wpFinished) and ClangFinishBox.Visible and ClangFinishBox.Checked then
+    InstallClangFromFinishPage;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
@@ -408,9 +446,16 @@ begin
     if ClangError <> '' then
       Text := Text + #13#10#13#10 + FmtMessage(CustomMessage('ClangFailed'), [ClangError]);
     if not CCompilerFound then
-      Text := Text + #13#10#13#10 + CustomMessage('NoCCompiler');
+      Text := Text + #13#10#13#10 + CustomMessage('NoCCompilerBox');
     WizardForm.FinishedLabel.Caption := Text;
     WizardForm.FinishedLabel.AdjustHeight;
+    if not CCompilerFound then
+    begin
+      ClangFinishBox.Left := WizardForm.FinishedLabel.Left;
+      ClangFinishBox.Width := WizardForm.FinishedLabel.Width;
+      ClangFinishBox.Top := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height + ScaleY(12);
+      ClangFinishBox.Visible := True;
+    end;
   end;
 end;
 
