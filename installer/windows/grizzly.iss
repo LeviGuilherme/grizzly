@@ -89,8 +89,9 @@ brazilianportuguese.NoCCompiler=O Grizzly precisa de um compilador C (Clang, o d
 
 [Tasks]
 Name: "addtopath"; Description: "{cm:AddToPath}"
-; Checked by default only when no C compiler is found (InitializeWizard).
-Name: "clang"; Description: "{cm:ClangTask}"
+; Checked only when no C compiler is found: on the tasks page in the wizard,
+; and by ClangWanted in silent mode (see [Code]).
+Name: "clang"; Description: "{cm:ClangTask}"; Flags: unchecked
 Name: "clang\path"; Description: "{cm:ClangPathTask}"; Flags: unchecked dontinheritcheck
 
 [Files]
@@ -116,6 +117,7 @@ var
   ClangDownloaded: Boolean;
   ClangError: String;
   ClangInstalled: Boolean;
+  TasksPageSeen: Boolean;
 
 { The Path being changed: the user's for a per-user install, the system's for all users. }
 function EnvRoot: Integer;
@@ -238,11 +240,6 @@ begin
     (Trim(String(Tag)) = '{#ClangTag}');
 end;
 
-function NeedsClangDownload: Boolean;
-begin
-  Result := WizardIsTaskSelected('clang') and not ToolchainIsCurrent and not ClangDownloaded;
-end;
-
 { /TASKS or /MERGETASKS on the command line decide the tasks themselves. }
 function TasksGivenOnCommandLine: Boolean;
 var
@@ -252,17 +249,25 @@ begin
   Result := (Pos('/TASKS=', Tail) > 0) or (Pos('/MERGETASKS=', Tail) > 0);
 end;
 
+{ The Clang task: what the person chose in the wizard or with /TASKS or
+  /MERGETASKS; in silent mode without them, whether no C compiler was found. }
+function ClangWanted: Boolean;
+begin
+  if WizardSilent and not TasksGivenOnCommandLine then
+    Result := not HasCCompilerOnPath
+  else
+    Result := WizardIsTaskSelected('clang');
+end;
+
+function NeedsClangDownload: Boolean;
+begin
+  Result := ClangWanted and not ToolchainIsCurrent and not ClangDownloaded;
+end;
+
 procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing),
     CustomMessage('ClangDownloading'), nil);
-  if not TasksGivenOnCommandLine then
-  begin
-    if HasCCompilerOnPath then
-      WizardSelectTasks('!clang')
-    else
-      WizardSelectTasks('clang');
-  end;
   Log('C compiler on the PATH: ' + IntToStr(Ord(HasCCompilerOnPath)));
 end;
 
@@ -303,7 +308,7 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  Log('Before installing: Clang task selected: ' + IntToStr(Ord(WizardIsTaskSelected('clang'))) +
+  Log('Before installing: Clang wanted: ' + IntToStr(Ord(ClangWanted)) +
     '; toolchain current: ' + IntToStr(Ord(ToolchainIsCurrent)));
   if NeedsClangDownload and (ClangError = '') then
     DownloadClang(True);
@@ -368,10 +373,17 @@ procedure CurPageChanged(CurPageID: Integer);
 var
   Text: String;
 begin
+  { The first time the tasks page shows, check Clang when there is no compiler. }
+  if (CurPageID = wpSelectTasks) and not TasksPageSeen then
+  begin
+    TasksPageSeen := True;
+    if not TasksGivenOnCommandLine and not HasCCompilerOnPath then
+      WizardSelectTasks('clang');
+  end;
   if CurPageID = wpFinished then
   begin
     Text := WizardForm.FinishedLabel.Caption + #13#10#13#10 + CustomMessage('NewTerminal');
-    if ClangInstalled and WizardIsTaskSelected('clang') then
+    if ClangInstalled and ClangWanted then
       Text := Text + #13#10#13#10 + CustomMessage('ClangInstalled');
     if ClangError <> '' then
       Text := Text + #13#10#13#10 + FmtMessage(CustomMessage('ClangFailed'), [ClangError]);
