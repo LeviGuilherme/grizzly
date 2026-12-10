@@ -41,6 +41,8 @@ curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/ins
 
 The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it. Run `sh install.sh --help` for the full list.
 
+**By hand**: download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`.
+
 **From source**, on any system with Rust and a C compiler, in a clone of this repository:
 
 ```
