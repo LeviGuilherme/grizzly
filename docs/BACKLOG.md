@@ -11,57 +11,57 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-001: Compile and run a program
 - **Priority**: high
 - **Epic**: EPIC-001
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: compiler-core
 - **Description**: User story 1 of specs/001-nucleo: functions, variables, expressions, control flow, overflow traps, wrap and sat; hello-world and hailstone run as the book shows.
 
 ### FEAT-002: Clear errors for invalid programs
 - **Priority**: high
 - **Epic**: EPIC-001
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: compiler-core
 - **Description**: User story 2 of specs/001-nucleo: diagnostics in the book's format, several per run, the C compiler never called.
 
 ### FEAT-003: Structs, fixed arrays and checked conversions
 - **Priority**: high
 - **Epic**: EPIC-001
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: compiler-core
 - **Description**: User story 3 of specs/001-nucleo: compound data copied by value, bounds and convert traps, E0401.
 
 ### FEAT-004: Programs in several modules
 - **Priority**: high
 - **Epic**: EPIC-001
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: compiler-core
 - **Description**: User story 4 of specs/001-nucleo: import, pub items and fields, circular imports, hyphenated file names.
 
 ### FEAT-005: Debugging in the Grizzly source
 - **Priority**: medium
 - **Epic**: EPIC-001
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: compiler-core
 - **Description**: User story 5 of specs/001-nucleo: #line on every statement, C without warnings, gdb breakpoints on Grizzly lines.
 
 ### FEAT-006: Book examples as acceptance cases
 - **Priority**: high
 - **Epic**: EPIC-001
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: compiler-core
 - **Description**: An extractor that turns the book's code blocks and terminal outputs for chapters 1 to 4 into acceptance cases, next to check_grammar.py.
 
 ### FEAT-007: CI on Linux, macOS and Windows
 - **Priority**: high
 - **Epic**: EPIC-001
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: compiler-core
 - **Description**: Build, lint and run the acceptance suite on the three systems, with the sanitizer run on Linux and macOS.
 
 ### FEAT-008: Slices and str

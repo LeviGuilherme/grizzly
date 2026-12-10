@@ -8,7 +8,7 @@ Format: `[ID] [P?] [Story] Description`. `[P]` marks tasks that can run in paral
 ## Phase 1: Setup
 
 - [ ] T001 Create the `grizzly` crate with `Cargo.toml` and the empty modules of `plan.md` in `src/`
-- [ ] T002 [P] Set up `cargo fmt` and `cargo clippy -- -D warnings`, and CI on Linux, macOS and Windows
+- [ ] T002 [P] Set up `cargo fmt` and `cargo clippy -- -D warnings`, and a CI workflow that builds, lints and runs the suite on Linux, macOS and Windows (FEAT-007)
 - [ ] T003 Implement the suite runner in `tests/suite.rs`, as described in `tests/README.md`
 
 **Checkpoint**: `cargo test` runs the 38 cases and all fail with "not implemented", with no runner error.
@@ -74,7 +74,17 @@ Format: `[ID] [P?] [Story] Description`. `[P]` marks tasks that can run in paral
 - [ ] T026 [US5] Check the emitter item by item against the emission profile (FR-053)
 - [ ] T026a [US5] Add to the suite: every `pass/` and `trap/` case runs with `-fsanitize=address,undefined` with no report (SC-006)
 
-## Phase 8: Polish
+## Phase 8: The book as the test (FEAT-006)
+
+- [ ] T030 [US1] Add the `// stdin:` directive to `tests/README.md` and to the runner: the following `// text` lines are fed to standard input
+- [ ] T031 [US1] `io.ask_<T>` in `std.io` and in the runtime, with the `input` trap (FR-072, FR-074). New cases: `pass/p13_ask.grz`, `trap/t07_input_ends.grz`
+- [ ] T032 [US1] Field paths in format texts (FR-073). New cases: `pass/p14_format_fields.grz`, `fail/f22_format_unknown_field.grz`
+- [ ] T033 Extractor in `docs/tools/` that turns the code blocks and terminal outputs of Chapters 1 to 4 into acceptance cases under `tests/book/`, using the markers "Não compila", "Gera trap" and "Comportamento indesejado" (SC-008)
+- [ ] T034 Run the extracted cases in the suite; every difference is fixed in the compiler or, when the book is wrong, reported to the author
+
+**Checkpoint**: `hello-world` and `hailstone` run as the book shows.
+
+## Phase 9: Polish
 
 - [ ] T027 Confirm that no `fail/` case calls the C compiler (FR-056, SC-003)
 - [ ] T028 Check by hand a `gdb` breakpoint on a line of the Grizzly source (SC-004)
