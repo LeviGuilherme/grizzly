@@ -344,6 +344,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: std.crypto and std.vector.
 
+### FEAT-052: Homebrew, winget and .deb packages
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Publish Grizzly to Homebrew, winget and as a .deb, on top of the release archives and the setup.exe. Found with FEAT-051.
+
+### FEAT-053: Release builds for Intel macOS, Linux on ARM and musl
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: The release has builds only for x86_64-linux (glibc), aarch64-macos and x86_64-windows; install.sh sends every other system to cargo install. Found with FEAT-051.
+
 ### FEAT-054: Microcontroller targets with --target
 - **Priority**: high
 - **Epic**: EPIC-002
@@ -353,6 +367,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it.
 
 ## Improvements
+
+### IMP-001: Code-sign the Windows setup.exe
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Sign grizzly-<tag>-x86_64-windows-setup.exe (and the programs) with an Authenticode certificate in the release workflow, so Windows SmartScreen stops warning. Found with FEAT-051.
 
 ## Adjustments
 
@@ -491,3 +512,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: bit-methods
 - **Closed**: 2026-12-10, plan bit-methods
 - **Description**: Chapter 4: x.bit(i), x.with_bit(i, b), x.field(start, width) and x.with_field(start, width, v) on every integer type, with positions and values checked at compile time or by a trap.
+
+### FEAT-051: Installer for Linux, macOS and Windows
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: installer
+- **Closed**: 2026-12-10, plan installer
+- **Description**: One-line installers (install.sh and install.ps1) that download the release archive for the system, check it against SHA256SUMS, install grizzly and grz in the user's home, put them on the PATH, warn when no C compiler is found, and uninstall.

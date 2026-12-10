@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 005c2217d813ce42d5f4a5224c1f4471ecdcdf17383e0c6db1bbdd85b1472be5
-content-sha256: e3f0909187949df7a761b5b3756ecc31d6821002cb5bd4cce5ac22af8ef3de06
+sources-sha256: a4c0db6df067ce5167980986a950d262c9ff085cf2e924fdfa643c1f879b6f34
+content-sha256: def86f419a0711e04da153abca46407b64da05759c0601b568d22997ad0cc8ba
 -->
 # grizzly Constitution
 
@@ -166,6 +166,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0004: The book defines the language and is the acceptance test (`docs/adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md`)
 - ADR-0005: Linux, macOS and Windows from the first release (`docs/adr/0005-linux-macos-and-windows-from-the-first-release.md`)
 - ADR-0006: One release per roadmap stage (`docs/adr/0006-one-release-per-roadmap-stage.md`)
+- ADR-0007: Clang as the reference C compiler, GCC still supported (`docs/adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md`)
+- ADR-0008: A setup.exe on Windows and install.sh on Linux and macOS (`docs/adr/0008-setup-exe-on-windows-and-install-sh-on-linux-and-macos.md`)
 
 ## Governance
 
@@ -173,4 +175,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10

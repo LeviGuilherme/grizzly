@@ -1,5 +1,6 @@
 # Release workflow: builds the compiler for Linux, macOS and Windows and
-# publishes a release for a version tag.
+# publishes a release for a version tag, with the Windows setup.exe and
+# install.sh (docs/architecture/distribution.md).
 # - vX.Y.Z-rc.N tags, pushed on `dev` for a release candidate, publish a
 #   PRE-RELEASE for the acceptance tests.
 # - vX.Y.Z final tags are created by tag-on-merge.yml when `dev` is merged
@@ -81,6 +82,15 @@ jobs:
           fi
           rm -rf "dist/$NAME"
 
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "grizzly-$env:TAG-${{ matrix.target }}"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item README.md, LICENSE, LICENSE-RUNTIME, NOTICE, target\release\grizzly.exe, target\release\grz.exe $stage
+          installer\windows\build.ps1 -Tag $env:TAG -SourceDir $stage -OutDir dist
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
@@ -96,6 +106,16 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          path: src
+          sparse-checkout: install.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Linux and macOS installer
+        run: cp src/install.sh dist/
 
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS

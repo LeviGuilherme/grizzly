@@ -4,6 +4,51 @@ Curated manual test suite: one section per feature, each test describing how the
 
 How to record a run: in each test of the current run, mark exactly one box of the `Result` line with `x` and, for `Fail` or `Blocked`, describe what happened in `Notes`.
 
+## Installer
+
+### MT-INST-001: Install on Windows with the wizard and run a program
+
+- **Covers**: `installer/windows/grizzly.iss`, the release's `setup.exe`
+- **Prerequisites**: Windows 10 or 11 x64 with Portuguese as the display language; GCC or Clang on the `PATH`; the candidate's `grizzly-<tag>-x86_64-windows-setup.exe` downloaded from its release page.
+- **Steps**:
+  1. Run the `setup.exe`. If SmartScreen appears, choose **Mais informações**, then **Executar assim mesmo**.
+  2. Choose to install only for you, accept the license, keep the folder and keep "Adicionar o Grizzly ao PATH" checked; finish.
+  3. Open a new terminal and run `grizzly --version`.
+  4. Write `hello.grz` from the README's Quick Start and run `grizzly run hello.grz`.
+- **Expected**:
+  - The wizard is in Portuguese, asks for no administrator rights and ends without errors; the finish page says to open a new terminal and does not mention a missing C compiler.
+  - `grizzly --version` prints the candidate's version.
+  - The program prints `Olá, mundo!`.
+  - Grizzly appears in Settings > Apps > Installed apps with the candidate's version.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-002: Uninstall on Windows
+
+- **Covers**: the `setup.exe` uninstaller
+- **Prerequisites**: Grizzly installed with MT-INST-001.
+- **Steps**:
+  1. In Settings > Apps > Installed apps, uninstall Grizzly.
+  2. Open a new terminal and run `grizzly --version`.
+- **Expected**:
+  - `%LOCALAPPDATA%\Programs\Grizzly` is gone and Grizzly is no longer listed.
+  - The terminal does not find `grizzly`; the user's `Path` no longer has the Grizzly folder.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-003: Install on macOS with the one-line command
+
+- **Covers**: `install.sh` against the published release
+- **Prerequisites**: a Mac with Apple silicon and the Xcode command line tools; the candidate published.
+- **Steps**:
+  1. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`.
+  2. Open a new terminal and run `grizzly run hello.grz` with the README's Quick Start program.
+- **Expected**:
+  - The installer prints `checksum verified`, the installed version and the C compiler it found.
+  - The program prints `Olá, mundo!`; macOS shows no warning about the program's origin.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
 ## Release archives
 
 ### MT-REL-001: Unpack a release archive and run the compiler on your system
@@ -26,7 +71,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 ### MT-RUN-001: Run hello-world and hailstone as the book shows
 
 - **Covers**: `grizzly run`, `grizzly build`, `std.io`
-- **Prerequisites**: MT-REL-001 done on this machine, with `grizzly` on the `PATH`
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001), with `grizzly` on the `PATH`
 - **Steps**:
   1. Write `hello.grz` with the program of Chapter 1 of the book and run `grizzly run hello.grz`.
   2. Write `hailstone.grz` with the last program of Chapter 3, run `grizzly run hailstone.grz` and answer `6`.
@@ -41,7 +86,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 ### MT-RUN-002: An invalid program shows the error in the book's format, and a trap names the line
 
 - **Covers**: diagnostics, traps
-- **Prerequisites**: MT-REL-001 done on this machine
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001)
 - **Steps**:
   1. Write `broken.grz` with the program of Chapter 1 that misses a `;` and run `grizzly run broken.grz`.
   2. Write `trap.grz` with `void main() { u8 a = 200; u8 b = 100; u8 c = a + b; }` split over lines as you like, and run `grizzly run trap.grz`.
@@ -56,7 +101,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 ### MT-DBG-001: Stop on a Grizzly line in the debugger of your system
 
 - **Covers**: `#line` directives and debug information
-- **Prerequisites**: MT-REL-001 done on this machine; `gdb` (Linux, Windows with GCC), `lldb` (macOS) or Visual Studio (Windows with Clang)
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001); `gdb` (Linux, Windows with GCC), `lldb` (macOS) or Visual Studio (Windows with Clang)
 - **Steps**:
   1. Build the hailstone of MT-RUN-001 with `grizzly build hailstone.grz`.
   2. Open the executable in the debugger, set a breakpoint on the line of `return n / 2;` in `hailstone.grz`, run and answer `6`.
