@@ -6,7 +6,8 @@
 #
 # Downloads the release archive for this system, checks it against the
 # release's SHA256SUMS, installs grizzly and grz in ~/.grizzly/bin and puts
-# that folder on the PATH. Run with --help for the options.
+# that folder on the PATH. When there is no C compiler, it offers to install
+# the system's Clang, asking first. Run with --help for the options.
 #
 # Windows uses the graphical installer (grizzly-<tag>-x86_64-windows-setup.exe).
 
@@ -33,11 +34,17 @@ Options:
   --prefix <dir>      Install folder (default: ~/.grizzly)
   --no-modify-path    Do not change shell profiles; print the line to add
   --uninstall         Remove Grizzly and the PATH lines this installer added
+  --with-c-compiler   When there is no C compiler, install the system's Clang
+                      without asking (xcode-select on macOS, the package
+                      manager with sudo on Linux)
+  --no-c-compiler     Never offer to install a C compiler; only warn
   -h, --help          Show this help
 
 Environment:
   GRIZZLY_VERSION, GRIZZLY_HOME, GRIZZLY_NO_MODIFY_PATH=1
                       The same as --version, --prefix and --no-modify-path
+  GRIZZLY_C_COMPILER=yes|no
+                      The same as --with-c-compiler and --no-c-compiler
   GRIZZLY_DOWNLOAD_URL
                       Where the releases are, instead of GitHub: a URL or a
                       local folder holding <tag>/<archive> and <tag>/SHA256SUMS
@@ -51,6 +58,7 @@ PREFIX="${GRIZZLY_HOME:-}"
 MODIFY_PATH=1
 if [ "${GRIZZLY_NO_MODIFY_PATH:-}" = 1 ]; then MODIFY_PATH=0; fi
 UNINSTALL=0
+C_COMPILER="${GRIZZLY_C_COMPILER:-ask}"
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -78,6 +86,14 @@ while [ $# -gt 0 ]; do
             ;;
         --uninstall)
             UNINSTALL=1
+            shift
+            ;;
+        --with-c-compiler)
+            C_COMPILER=yes
+            shift
+            ;;
+        --no-c-compiler)
+            C_COMPILER=no
             shift
             ;;
         -h | --help)
@@ -278,36 +294,102 @@ sha256_of() {
 
 # --------------------------------------------------------------- C compiler
 
+# On macOS, /usr/bin/clang, cc and gcc exist even without Apple's command line
+# tools: they only open the window that installs them.
+is_real_compiler() {
+    case "$TARGET-$1" in
+        aarch64-macos-/usr/bin/*) xcode-select -p >/dev/null 2>&1 ;;
+        *) return 0 ;;
+    esac
+}
+
 # The driver's order (ADR 0007): CC, then clang, cc and gcc on the PATH.
-check_c_compiler() {
+# Returns 1 when none is found.
+find_c_compiler() {
     if [ -n "${CC:-}" ]; then
         # CC may carry flags; the program is its first word.
-        cc_prog="${CC%% *}"
-        if command -v "$cc_prog" >/dev/null 2>&1; then
+        if command -v "${CC%% *}" >/dev/null 2>&1; then
             say "C compiler: $CC"
             return 0
         fi
         warn "CC is set to '$CC', but that program was not found"
     fi
     for cc_prog in clang cc gcc; do
-        if command -v "$cc_prog" >/dev/null 2>&1; then
-            say "C compiler: $cc_prog"
+        cc_path="$(command -v "$cc_prog" 2>/dev/null)" || continue
+        if is_real_compiler "$cc_path"; then
+            say "C compiler: $cc_path"
             return 0
         fi
     done
-    warn "no C compiler found. Grizzly translates programs to C and needs Clang (the reference) or GCC to build them."
+    return 1
+}
+
+# Sets COMPILER_CMD to the command that installs the system's Clang, with sudo
+# when not running as root, or leaves it empty when there is none.
+compiler_command() {
+    COMPILER_CMD=""
+    sudo_cmd=""
+    if [ "$(id -u)" != 0 ]; then sudo_cmd="sudo "; fi
     if [ "$TARGET" = aarch64-macos ]; then
-        warn "  install Apple's command line tools: xcode-select --install"
+        COMPILER_CMD="xcode-select --install"
     elif command -v apt-get >/dev/null 2>&1; then
-        warn "  install Clang: sudo apt-get install clang"
+        COMPILER_CMD="${sudo_cmd}apt-get install -y clang"
     elif command -v dnf >/dev/null 2>&1; then
-        warn "  install Clang: sudo dnf install clang"
+        COMPILER_CMD="${sudo_cmd}dnf install -y clang"
     elif command -v pacman >/dev/null 2>&1; then
-        warn "  install Clang: sudo pacman -S clang"
+        COMPILER_CMD="${sudo_cmd}pacman -S --noconfirm clang"
     elif command -v zypper >/dev/null 2>&1; then
-        warn "  install Clang: sudo zypper install clang"
-    else
+        COMPILER_CMD="${sudo_cmd}zypper install -y clang"
+    fi
+}
+
+# Asks on the terminal, even when this script is piped from curl (stdin is
+# then the pipe, so the answer is read from /dev/tty). Without a terminal on
+# the output there is no one to ask, so nothing is installed.
+ask_yes() {
+    [ -t 1 ] || [ -t 2 ] || return 1
+    ( : </dev/tty ) 2>/dev/null || return 1
+    printf 'grizzly: %s [Y/n] ' "$1" >/dev/tty
+    read -r answer </dev/tty || return 1
+    case "$answer" in
+        "" | y | Y | yes | YES | s | S | sim) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+check_c_compiler() {
+    find_c_compiler && return 0
+    warn "no C compiler found. Grizzly translates programs to C and needs Clang (the reference) or GCC to build them."
+    compiler_command
+    if [ -z "$COMPILER_CMD" ]; then
         warn "  install Clang or GCC with your system's package manager"
+        return 0
+    fi
+    case "$C_COMPILER" in
+        no) install_it=0 ;;
+        yes) install_it=1 ;;
+        *)
+            install_it=0
+            if ask_yes "Install the C compiler now with: $COMPILER_CMD ?"; then install_it=1; fi
+            ;;
+    esac
+    if [ "$install_it" = 0 ]; then
+        warn "  install it with: $COMPILER_CMD"
+        return 0
+    fi
+    say "running: $COMPILER_CMD"
+    # COMPILER_CMD is one of the fixed commands above; it is split on spaces.
+    # shellcheck disable=SC2086
+    if ! $COMPILER_CMD; then
+        warn "the C compiler was not installed; run it yourself: $COMPILER_CMD"
+        return 0
+    fi
+    if [ "$TARGET" = aarch64-macos ]; then
+        say "finish the installation in the window that opened, then open a new terminal"
+    elif find_c_compiler; then
+        :
+    else
+        warn "the command finished, but no C compiler is on the PATH yet; open a new terminal"
     fi
 }
 

@@ -18,6 +18,16 @@
   #error Pass the folder with the files to install: /DSourceDir=<folder>
 #endif
 
+; The Clang C compiler the installer can download (LLVM-MinGW, UCRT, x86_64),
+; pinned with its SHA-256 (ADR 0009). Change the three together, in a pull
+; request; CI installs it. /DClangSha256=... overrides the hash for tests.
+#define ClangTag "20261202"
+#define ClangArchive "llvm-mingw-" + ClangTag + "-ucrt-x86_64"
+#define ClangUrl "https://github.com/mstorsjo/llvm-mingw/releases/download/" + ClangTag + "/" + ClangArchive + ".zip"
+#ifndef ClangSha256
+  #define ClangSha256 "89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158"
+#endif
+
 ; The numeric part of the version, for the file properties (0.1.0-rc.1 -> 0.1.0).
 #define FileVersion Copy(AppVersion, 1, Pos("-", AppVersion + "-") - 1)
 
@@ -60,6 +70,18 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 [CustomMessages]
 english.AddToPath=&Add Grizzly to the PATH (recommended)
 brazilianportuguese.AddToPath=&Adicionar o Grizzly ao PATH (recomendado)
+english.ClangTask=&Clang C compiler (LLVM-MinGW {#ClangTag}: downloads 182 MB, uses 720 MB)
+brazilianportuguese.ClangTask=&Compilador C Clang (LLVM-MinGW {#ClangTag}: baixa 182 MB, ocupa 720 MB)
+english.ClangPathTask=Also add &Clang to the PATH (at its end, after the compilers you already have)
+brazilianportuguese.ClangPathTask=Adicionar também o &Clang ao PATH (no fim, depois dos compiladores que você já tem)
+english.ClangDownloading=Downloading the Clang C compiler...
+brazilianportuguese.ClangDownloading=Baixando o compilador C Clang...
+english.ClangExtracting=Unpacking the Clang C compiler...
+brazilianportuguese.ClangExtracting=Descompactando o compilador C Clang...
+english.ClangFailed=The Clang C compiler was not installed: %1
+brazilianportuguese.ClangFailed=O compilador C Clang não foi instalado: %1
+english.ClangInstalled=The Clang C compiler was installed with Grizzly, which uses it automatically.
+brazilianportuguese.ClangInstalled=O compilador C Clang foi instalado com o Grizzly, que o usa automaticamente.
 english.NewTerminal=Open a new terminal and run: grizzly --version
 brazilianportuguese.NewTerminal=Abra um novo terminal e rode: grizzly --version
 english.NoCCompiler=Grizzly needs a C compiler (Clang, the reference, or GCC) to build programs, and none was found on the PATH. Install one in a terminal, for example:%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%nor%n%n    winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT%n%nthen open a new terminal.
@@ -67,6 +89,9 @@ brazilianportuguese.NoCCompiler=O Grizzly precisa de um compilador C (Clang, o d
 
 [Tasks]
 Name: "addtopath"; Description: "{cm:AddToPath}"
+; Checked by default only when no C compiler is found (InitializeWizard).
+Name: "clang"; Description: "{cm:ClangTask}"
+Name: "clang\path"; Description: "{cm:ClangPathTask}"; Flags: unchecked dontinheritcheck
 
 [Files]
 Source: "{#SourceDir}\grizzly.exe"; DestDir: "{app}\bin"; Flags: ignoreversion
@@ -76,6 +101,10 @@ Source: "{#SourceDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE-RUNTIME"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\toolchain"
+Type: filesandordirs; Name: "{app}\toolchain.new"
+
 [Code]
 const
   UserEnvKey = 'Environment';
@@ -83,6 +112,10 @@ const
 
 var
   CCompilerFound: Boolean;
+  DownloadPage: TDownloadWizardPage;
+  ClangDownloaded: Boolean;
+  ClangError: String;
+  ClangInstalled: Boolean;
 
 { The Path being changed: the user's for a per-user install, the system's for all users. }
 function EnvRoot: Integer;
@@ -179,8 +212,9 @@ begin
   end;
 end;
 
-{ The driver's order (ADR 0007): CC, then clang, cc and gcc on the PATH. }
-function HasCCompiler: Boolean;
+{ The driver's order (ADR 0007, ADR 0009): CC, the toolchain installed with
+  Grizzly, then clang, cc and gcc on the PATH. }
+function HasCCompilerOnPath: Boolean;
 var
   Dirs: String;
 begin
@@ -189,13 +223,139 @@ begin
     (FileSearch('cc.exe', Dirs) <> '') or (FileSearch('gcc.exe', Dirs) <> '');
 end;
 
+function ToolchainDir: String;
+begin
+  Result := ExpandConstant('{app}\toolchain');
+end;
+
+{ The toolchain is current when its marker holds the pinned tag. }
+function ToolchainIsCurrent: Boolean;
+var
+  Tag: AnsiString;
+begin
+  Result := FileExists(ToolchainDir + '\bin\clang.exe') and
+    LoadStringFromFile(ToolchainDir + '\.grizzly-toolchain', Tag) and
+    (Trim(String(Tag)) = '{#ClangTag}');
+end;
+
+function NeedsClangDownload: Boolean;
+begin
+  Result := WizardIsTaskSelected('clang') and not ToolchainIsCurrent and not ClangDownloaded;
+end;
+
+{ /TASKS or /MERGETASKS on the command line decide the tasks themselves. }
+function TasksGivenOnCommandLine: Boolean;
+var
+  Tail: String;
+begin
+  Tail := Uppercase(GetCmdTail);
+  Result := (Pos('/TASKS=', Tail) > 0) or (Pos('/MERGETASKS=', Tail) > 0);
+end;
+
+procedure InitializeWizard;
+begin
+  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing),
+    CustomMessage('ClangDownloading'), nil);
+  if not TasksGivenOnCommandLine then
+  begin
+    if HasCCompilerOnPath then
+      WizardSelectTasks('!clang')
+    else
+      WizardSelectTasks('clang');
+  end;
+end;
+
+{ Downloads the pinned archive to {tmp}; Inno Setup checks its SHA-256 and
+  raises when it does not match. A failure never stops the installation. }
+procedure DownloadClang(Silent: Boolean);
+begin
+  ClangError := '';
+  try
+    if Silent then
+      DownloadTemporaryFile('{#ClangUrl}', 'clang.zip', '{#ClangSha256}', nil)
+    else
+    begin
+      DownloadPage.Clear;
+      DownloadPage.Add('{#ClangUrl}', 'clang.zip', '{#ClangSha256}');
+      DownloadPage.Show;
+      try
+        DownloadPage.Download;
+      finally
+        DownloadPage.Hide;
+      end;
+    end;
+    ClangDownloaded := True;
+    Log('Downloaded and verified {#ClangArchive}.zip');
+  except
+    ClangError := GetExceptionMessage;
+    Log('Clang download failed: ' + ClangError);
+  end;
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = wpReady) and NeedsClangDownload and (ClangError = '') then
+    DownloadClang(False);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if NeedsClangDownload and (ClangError = '') then
+    DownloadClang(True);
+end;
+
+{ Unpacks the archive with the tar.exe that ships with Windows 10 and 11, into
+  toolchain.new, then swaps it in place of the old toolchain. }
+procedure InstallClang;
+var
+  NewDir, Unpacked: String;
+  Code: Integer;
+begin
+  NewDir := ExpandConstant('{app}\toolchain.new');
+  DelTree(NewDir, True, True, True);
+  ForceDirectories(NewDir);
+  WizardForm.StatusLabel.Caption := CustomMessage('ClangExtracting');
+  if not Exec(ExpandConstant('{sys}\tar.exe'),
+      '-xf "' + ExpandConstant('{tmp}\clang.zip') + '" -C "' + NewDir + '"',
+      '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
+  begin
+    ClangError := 'tar.exe could not unpack the archive (' + IntToStr(Code) + ')';
+    DelTree(NewDir, True, True, True);
+    exit;
+  end;
+  Unpacked := NewDir + '\{#ClangArchive}';
+  if not FileExists(Unpacked + '\bin\clang.exe') then
+  begin
+    ClangError := 'the archive does not hold bin\clang.exe';
+    DelTree(NewDir, True, True, True);
+    exit;
+  end;
+  DelTree(ToolchainDir, True, True, True);
+  if not RenameFile(Unpacked, ToolchainDir) then
+  begin
+    ClangError := 'could not move the toolchain into ' + ToolchainDir;
+    DelTree(NewDir, True, True, True);
+    exit;
+  end;
+  DelTree(NewDir, True, True, True);
+  SaveStringToFile(ToolchainDir + '\.grizzly-toolchain', '{#ClangTag}', False);
+  Log('Installed the Clang C compiler in ' + ToolchainDir);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
     if WizardIsTaskSelected('addtopath') then
       AddToPath(ExpandConstant('{app}\bin'));
-    CCompilerFound := HasCCompiler;
+    if ClangDownloaded and (ClangError = '') then
+      InstallClang;
+    ClangInstalled := ToolchainIsCurrent;
+    if WizardIsTaskSelected('clang\path') and ClangInstalled then
+      AddToPath(ToolchainDir + '\bin');
+    CCompilerFound := ClangInstalled or HasCCompilerOnPath;
     if not CCompilerFound then
       Log('No C compiler found on the PATH');
   end;
@@ -208,6 +368,10 @@ begin
   if CurPageID = wpFinished then
   begin
     Text := WizardForm.FinishedLabel.Caption + #13#10#13#10 + CustomMessage('NewTerminal');
+    if ClangInstalled and WizardIsTaskSelected('clang') then
+      Text := Text + #13#10#13#10 + CustomMessage('ClangInstalled');
+    if ClangError <> '' then
+      Text := Text + #13#10#13#10 + FmtMessage(CustomMessage('ClangFailed'), [ClangError]);
     if not CCompilerFound then
       Text := Text + #13#10#13#10 + CustomMessage('NoCCompiler');
     WizardForm.FinishedLabel.Caption := Text;
@@ -218,5 +382,8 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usPostUninstall then
+  begin
     RemoveFromPath(ExpandConstant('{app}\bin'));
+    RemoveFromPath(ExpandConstant('{app}\toolchain\bin'));
+  end;
 end;

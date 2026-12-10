@@ -93,9 +93,34 @@ jobs:
       - name: Build with a candidate tag
         shell: pwsh
         run: installer\windows\build.ps1 -Tag "v$env:VERSION-rc.1" -SourceDir (Join-Path $env:RUNNER_TEMP 'stage') -OutDir (Join-Path $env:RUNNER_TEMP 'dist-rc')
-      - name: Install, upgrade, uninstall
+      - name: Build with a wrong Clang SHA-256
         shell: pwsh
-        run: installer\test\setup-exe.ps1 -Setup (Join-Path $env:RUNNER_TEMP "dist\grizzly-v$env:VERSION-x86_64-windows-setup.exe") -Version $env:VERSION
+        run: installer\windows\build.ps1 -Tag "v$env:VERSION" -SourceDir (Join-Path $env:RUNNER_TEMP 'stage') -OutDir (Join-Path $env:RUNNER_TEMP 'dist-badhash') -Name badhash-setup -Define 'ClangSha256=0000000000000000000000000000000000000000000000000000000000000000'
+      - name: Install, upgrade, uninstall, Clang download
+        shell: pwsh
+        run: installer\test\setup-exe.ps1 -Setup (Join-Path $env:RUNNER_TEMP "dist\grizzly-v$env:VERSION-x86_64-windows-setup.exe") -Version $env:VERSION -BadHashSetup (Join-Path $env:RUNNER_TEMP 'dist-badhash\badhash-setup.exe')
+
+  suite-llvm-mingw:
+    name: acceptance suite with the pinned LLVM-MinGW
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Download the pinned LLVM-MinGW
+        shell: pwsh
+        run: |
+          $iss = Get-Content -Raw installer\windows\grizzly.iss
+          $tag = [regex]::Match($iss, '#define ClangTag "([^"]+)"').Groups[1].Value
+          $sha = [regex]::Match($iss, '#define ClangSha256 "([0-9a-f]{64})"').Groups[1].Value
+          $name = "llvm-mingw-$tag-ucrt-x86_64"
+          $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/$tag/$name.zip" -OutFile $zip
+          $got = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+          if ($got -ne $sha) { throw "pinned SHA-256 $sha, downloaded $got" }
+          tar -xf $zip -C $env:RUNNER_TEMP
+          "CC=$(Join-Path $env:RUNNER_TEMP "$name\bin\clang.exe")" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Acceptance suite
+        run: cargo test --test suite
       - name: Installer logs
         if: always()
         uses: actions/upload-artifact@v4
