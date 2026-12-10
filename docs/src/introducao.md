@@ -85,19 +85,19 @@ No **Capítulo 23** você guarda o plano de um teste de bancada, uma lista de ta
 
 ### Concorrência
 
-No **Capítulo 25** você liga um produtor e um consumidor em threads diferentes, no `sensor-pipeline`. O **Capítulo 26** percorre os modelos de programação concorrente e mostra como Grizzly permite usar várias threads sem medo.
+No **Capítulo 25** o instrumento passa a medir em vários pontos ao mesmo tempo, cada um na sua tarefa, no `sensor-pipeline`. O **Capítulo 26** explica as tarefas, os canais e os dados divididos, e mostra a parte da biblioteca que fala com a rede e com outros programas.
 
-No **Capítulo 27** você roda vários temporizadores ao mesmo tempo numa única thread, no `async-timers`. O **Capítulo 28** explica corrotinas e funções `async`, o modelo leve de concorrência que serve tanto a um servidor quanto a um microcontrolador.
+No **Capítulo 27** você escreve o servidor de comandos do instrumento, o `counter-server`, e a primeira versão do condutor, o `ranger`, que opera o instrumento a pedido de um modelo de linguagem. O **Capítulo 28** transforma as escolhas feitas até ali em orientações de desenho.
 
 ### Até o metal
 
-No **Capítulo 29** você faz um LED piscar num microcontrolador, com o `blink-led`. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções.
+No **Capítulo 29** o instrumento vai para a placa: você escreve o driver da porta serial de um ESP32-S3. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções.
 
-No **Capítulo 31** você gera uma tabela de CRC durante a compilação, no `crc-table`. O **Capítulo 32** explica `comptime` e reúne outros recursos avançados da linguagem.
+No **Capítulo 31** você escreve o sinal de vida do instrumento, o `heartbeat`, um programa só que roda no computador e na placa. O **Capítulo 32** explica o que o compilador faz antes de o programa rodar.
 
 No **Capítulo 33** você publica o `wire` como biblioteca. O **Capítulo 34** olha o comando `grizzly` mais de perto e fala das boas práticas para compartilhar código.
 
-O **Capítulo 35** é o projeto final e não tem capítulo de conceito depois dele. Nele você junta tudo o que aprendeu para escrever o firmware de um console serial, o `serial-console`.
+O **Capítulo 35** encerra o livro: diz quando escolher Grizzly e por onde seguir.
 
 ### Apêndices
 

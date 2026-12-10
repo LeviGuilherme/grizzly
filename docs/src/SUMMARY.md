@@ -28,7 +28,7 @@
 - [Pools, handles e recursos](ch24-pools.md)
 - [Um produtor e um consumidor](ch25-sensor-pipeline.md)
 - [Tarefas, canais e dados divididos](ch26-concorrencia.md)
-- [Um servidor de comandos](ch27-counter-server.md)
+- [O servidor de comandos e o condutor](ch27-counter-server.md)
 - [Desenhando um programa](ch28-desenho.md)
 - [Um driver de UART](ch29-uart-driver.md)
 - [Baixo nível](ch30-baixo-nivel.md)

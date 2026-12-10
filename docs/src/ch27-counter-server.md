@@ -1,20 +1,22 @@
-# Um servidor de comandos
+# O servidor de comandos e o condutor
 
-Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, um programa que guarda contadores com nome e atende a comandos digitados, enquanto um relógio interno segue contando sozinho:
+Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, o servidor de comandos do instrumento na forma em que ele roda no computador. Uma das funções de um instrumento de bancada é contar: pulsos num pino, leituras feitas, erros vistos. O servidor guarda contadores com nome e atende a comandos, enquanto um relógio interno segue contando sozinho:
 
 ```console
 $ grizzly run counter-server
-set caixas 10
+set pulsos 10
 ok
-add caixas 5
+add pulsos 5
 ok
-get caixas
+get pulsos
 15
 get uptime
 9
 quit
 até logo
 ```
+
+No fim do capítulo, quem digita os comandos deixa de ser você. Entra em cena o condutor, que opera o instrumento a pedido de um modelo de linguagem.
 
 Não há recurso novo da linguagem neste capítulo. O assunto é como as peças se encaixam, e a pergunta que organiza um programa com tarefas: **quem é o dono de cada dado?**
 
@@ -182,9 +184,9 @@ pub Command!Error parse(str line) {
 
 @test
 void parses_set() {
-    switch (parse("set caixas -12")) {
+    switch (parse("set pulsos -12")) {
         case ok Command.Set(name, value) {
-            assert(name == "caixas");
+            assert(name == "pulsos");
             assert(value == -12);
         }
         default: assert(false);
@@ -193,7 +195,7 @@ void parses_set() {
 
 @test
 void refuses_a_number_too_large() {
-    assert(parse("set caixas 99999999999") is err Error.BadNumber);
+    assert(parse("set pulsos 99999999999") is err Error.BadNumber);
 }
 ```
 
@@ -263,7 +265,7 @@ pub struct Store : Zero {
 @test
 void add_creates_and_sums() {
     Store store = {};
-    Text<16> name = "caixas";
+    Text<16> name = "pulsos";
     assert(store.apply(Command.Add(name, 10)) is Reply.Done);
     assert(store.apply(Command.Add(name, 5)) is Reply.Done);
     assert(store.apply(Command.Get(name)) is Reply.Value(15));
@@ -272,7 +274,7 @@ void add_creates_and_sums() {
 @test
 void add_does_not_overflow() {
     Store store = {};
-    Text<16> name = "caixas";
+    Text<16> name = "pulsos";
     _ = store.apply(Command.Set(name, i32.max));
     assert(store.apply(Command.Add(name, 1)) is Reply.Overflow);
     assert(store.apply(Command.Get(name)) is Reply.Value(i32.max));
@@ -390,15 +392,15 @@ test store.add_does_not_overflow ... ok
 
 ```console
 $ grizzly run counter-server
-set caixas 2147483647
+set pulsos 2147483647
 ok
-add caixas 1
+add pulsos 1
 o número não cabe
-get caixas
+get pulsos
 2147483647
-set caixas 99999999999
+set pulsos 99999999999
 número inválido
-del parafusos
+del leituras
 não existe
 voar
 comando desconhecido
@@ -408,13 +410,170 @@ até logo
 
 Nenhuma dessas entradas derruba o programa, e nenhuma deixa um contador com valor errado.
 
+## O outro lado: o condutor
+
+O servidor está pronto para ser operado por outro programa. É a hora de escrever a primeira versão do condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é *harness*, a estrutura que conduz um agente de IA.
+
+O trabalho dele é um laço:
+
+1. recebe do modelo o próximo passo, que é uma ferramenta a usar ou a resposta final;
+2. se for uma ferramenta, confere se o pedido é permitido;
+3. entrega o comando ao instrumento e lê o que ele responde;
+4. volta ao primeiro item, até a resposta final ou até o limite de passos.
+
+Um condutor não confia no modelo. O que o modelo escreve é texto vindo de fora, como o que uma pessoa digita, e passa pelas mesmas conferências.
+
+Nesta versão o modelo é simulado. As respostas dele estão gravadas num arquivo, uma por linha, no formato que os modelos costumam usar para pedir uma ferramenta. Assim o laço pode ser escrito, rodado e testado sem rede e sem depender de serviço nenhum. Crie `replies.txt`:
+
+```text
+{"tool": "set pulsos 10"}
+{"tool": "add pulsos 5"}
+{"tool": "get pulsos"}
+{"tool": "quit"}
+{"tool": "get pulsos\nset pulsos 0"}
+{"answer": "O contador pulsos vale 15."}
+```
+
+Crie o pacote com `grizzly new ranger`, ao lado do `counter-server`. O programa inteiro cabe no `main.grz`:
+
+```c
+import std.fs;
+import std.io;
+import std.json;
+import std.mem;
+import std.process;
+import std.time;
+
+const u32 MAX_STEPS = 8;
+
+enum Error {
+    Usage,
+    File(fs.Error cause),
+    Json(json.Error cause),
+    Process(process.Error cause),
+}
+
+bool allowed(str command) {
+    str verb = command;
+    for (i in 0..command.len()) {
+        if (command[i] == '\n') {
+            return false;
+        }
+        if (command[i] == ' ' && verb.len() == command.len()) {
+            verb = command[0..i];
+        }
+    }
+    return verb == "get" || verb == "set" || verb == "add" || verb == "del";
+}
+
+str? field(const ref json.Document doc, str key) {
+    json.Id id = doc.get(doc.root(), key) else {
+        return none;
+    }
+    return doc.text(id);
+}
+
+void!Error relay(ref process.Child probe, str command) {
+    try probe.input.write(command);
+    try probe.input.write("\n");
+
+    u8[256] buffer = {};
+    while (true) {
+        const u8[] part = try probe.output.read(&buffer);
+        if (part.len() == 0) {
+            return;
+        }
+        io.write(part);
+        if (part[part.len() - 1] == '\n') {
+            return;
+        }
+    }
+}
+
+void!Error main(str[] args) {
+    if (args.len() != 2) {
+        return Error.Usage;
+    }
+    process.Limits limits = {};
+    process.Child probe = try process.start_in({ args[0] }, limits);
+    fs.File replies = try fs.open(args[1]);
+
+    u8[512] line = {};
+    bool answered = false;
+    for (step in 0..MAX_STEPS) {
+        str reply = try replies.read_line(&line);
+        if (reply.len() == 0) {
+            break;
+        }
+        json.Document doc = try json.parse(reply, mem.heap);
+
+        if (field(doc, "answer") is some answer) {
+            io.println("modelo: {answer}");
+            answered = true;
+            break;
+        }
+        if (field(doc, "tool") is some command) {
+            if (allowed(command)) {
+                io.println("> {command}");
+                try relay(&probe, command);
+            } else {
+                io.println("comando recusado");
+            }
+        }
+    }
+    if (!answered) {
+        io.println("sem resposta final em {} passos", MAX_STEPS);
+    }
+
+    try probe.input.write("quit\n");
+    process.Exit exit = try probe.wait(time.s(5));
+    io.println("instrumento encerrado com código {}", exit.code);
+}
+```
+
+Compile o instrumento e rode o condutor, que recebe o caminho do executável e o arquivo de respostas:
+
+```console
+$ grizzly build counter-server
+$ grizzly run ranger -- counter-server/build/counter-server replies.txt
+> set pulsos 10
+ok
+> add pulsos 5
+ok
+> get pulsos
+15
+comando recusado
+comando recusado
+modelo: O contador pulsos vale 15.
+instrumento encerrado com código 0
+```
+
+São menos de cem linhas, e todas as peças vieram dos Capítulos 24 e 26. Cada escolha responde a um defeito conhecido de programas desse tipo.
+
+**O instrumento roda sem permissão nenhuma.** `process.Limits limits = {};` é a lista vazia: nenhum arquivo, nenhuma rede, nenhuma variável de ambiente. O servidor de contadores não precisa de nada disso. Se um dia ele tiver um defeito, o estrago possível é nenhum.
+
+**O formato da resposta do modelo é conferido.** `json.parse` devolve um erro para um texto malformado, e `field` devolve `none` quando o campo falta ou não é um texto. Uma resposta sem `tool` e sem `answer` é ignorada, e conta como um passo.
+
+**O modelo só pede o que a lista permite.** `allowed` separa o verbo, que vai até o primeiro espaço, e aceita quatro deles. O `quit` não está entre eles: quem decide quando o instrumento encerra é o condutor, na penúltima etapa da `main`.
+
+**Um pedido é um comando, e nunca dois.** A quinta linha do arquivo tem uma quebra de linha escondida dentro do texto. Entregue como veio, ela viraria dois comandos no instrumento, e o segundo zeraria o contador sem passar por conferência nenhuma. É o mesmo defeito do comando montado como texto, do Capítulo 26, e a resposta é a mesma: o que vem de fora nunca decide onde um comando termina.
+
+**O laço tem fim.** Um modelo que se perde repete pedidos para sempre. `MAX_STEPS` garante que o condutor para, e a mensagem diz que não houve resposta final.
+
+**Nenhum processo fica para trás.** Se qualquer `try` devolver um erro no meio do laço, a `main` termina, o `Child` sai de escopo e o instrumento é encerrado. Não existe caminho em que o condutor acaba e o instrumento continua rodando.
+
+Repare que `relay` não transforma em texto o que o instrumento responde. O que chega são bytes, em pedaços, e eles são escritos como vieram, com `io.write`. Com um modelo de verdade, esses mesmos bytes iriam no corpo do pedido seguinte, enviado com o cliente de `std.http` do Capítulo 26. O laço não muda.
+
 ## Para experimentar
 
 - Acrescente o comando `sub nome valor`. Quantos lugares o compilador aponta depois que você acrescenta a variante ao enum?
 - Acrescente o comando `count`, que responde quantos contadores existem. Onde entra a resposta nova?
-- Troque `Text<16>` por `Text<4>` em tudo e tente `set caixas 1`. Qual mensagem aparece, e de qual módulo ela vem?
+- Troque `Text<16>` por `Text<4>` em tudo e tente `set pulsos 1`. Qual mensagem aparece, e de qual módulo ela vem?
 - Faça o programa terminar sozinho depois de 30 segundos sem nenhum comando. Qual peça do Capítulo 25 serve?
 - Mova o tique para uma tarefa própria, que envia `Command.Add` pelo mesmo canal. O que muda na `main`, e quando o canal passa a se encerrar?
+- No `ranger`, acrescente ao arquivo de respostas uma linha que não é JSON. O que o programa escreve, e o instrumento continua rodando depois?
+- Faça o condutor contar quantas vezes cada verbo foi pedido, e recusar o pedido que passar de um limite. O registro do Capítulo 15 serve.
+- Troque o arquivo de respostas por um pedido HTTP a um endereço dado na linha de comando, com `client.post` e `response.text`. Que variante nova o enum `Error` precisa?
 - Rode os testes com `--schedules 100`. Algum deles tem tarefas? Escreva um que crie o `Reader`, receba do canal e confira o encerramento.
 
 ## O que você fez
@@ -426,6 +585,7 @@ Neste capítulo você:
 - fez de uma tarefa a dona dos dados, e deixou a struct dos dados sem nenhuma proteção;
 - usou `checked` para que nenhuma entrada gere trap;
 - separou a decisão, em `apply`, da escrita na tela, e testou a decisão;
-- viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito.
+- viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito;
+- escreveu a primeira versão do condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve.
 
 O Capítulo 28 transforma essas escolhas em orientações: como decidir quem é dono de quê, onde tratar cada erro, o que deixar público, e como reconhecer um desenho que vai dar trabalho.

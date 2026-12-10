@@ -108,7 +108,7 @@ msgstr "' '"
 msgid "\"on\""
 msgstr "\"on\""
 
-#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch30-baixo-nivel.md
+#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/ch30-baixo-nivel.md
 msgid "'\\n'"
 msgstr "'\\n'"
 
@@ -329,28 +329,8 @@ msgid "Programas maiores"
 msgstr "Des programmes plus importants"
 
 #: src/introducao.md
-msgid "No **Capítulo 25** você liga um produtor e um consumidor em threads diferentes, no `sensor-pipeline`. O **Capítulo 26** percorre os modelos de programação concorrente e mostra como Grizzly permite usar várias threads sem medo."
-msgstr "Dans le **Chapitre 25**, vous connectez un producteur et un consommateur sur des threads différents, à `sensor-pipeline`. **Le chapitre 26** présente les modèles de programmation simultanée et montre comment Grizzly vous permet d'utiliser plusieurs threads sans crainte."
-
-#: src/introducao.md
-msgid "No **Capítulo 27** você roda vários temporizadores ao mesmo tempo numa única thread, no `async-timers`. O **Capítulo 28** explica corrotinas e funções `async`, o modelo leve de concorrência que serve tanto a um servidor quanto a um microcontrolador."
-msgstr "Dans le **Chapitre 27**, vous exécutez plusieurs timers en même temps dans un seul thread, sur `async-timers`. **Le chapitre 28** explique les coroutines et les fonctions `async`, le modèle de concurrence léger qui sert à la fois un serveur et un microcontrôleur."
-
-#: src/introducao.md
 msgid "Até o metal"
 msgstr "Même le métal"
-
-#: src/introducao.md
-msgid "No **Capítulo 29** você faz um LED piscar num microcontrolador, com o `blink-led`. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções."
-msgstr "Dans le **Chapitre 29**, vous faites clignoter une LED sur un microcontrôleur, avec `blink-led`. **Le chapitre 30** couvre le niveau bas : `unsafe`, les registres matériels, la disposition des données et les interruptions."
-
-#: src/introducao.md
-msgid "No **Capítulo 31** você gera uma tabela de CRC durante a compilação, no `crc-table`. O **Capítulo 32** explica `comptime` e reúne outros recursos avançados da linguagem."
-msgstr "Dans le **Chapitre 31**, vous générez une table CRC lors de la compilation, à `crc-table`. **Le chapitre 32** explique `comptime` et rassemble d'autres fonctionnalités avancées du langage."
-
-#: src/introducao.md
-msgid "O **Capítulo 35** é o projeto final e não tem capítulo de conceito depois dele. Nele você junta tudo o que aprendeu para escrever o firmware de um console serial, o `serial-console`."
-msgstr "**Le chapitre 35** est le projet final et il n'y a pas de chapitre conceptuel après. Vous y avez rassemblé tout ce que vous avez appris pour écrire le firmware d'une console série, le `serial-console`."
 
 #: src/introducao.md
 msgid "Apêndices"
@@ -9824,14 +9804,6 @@ msgstr "Un global est `const`, un type de `std.sync` ou un pool."
 msgid "Tarefas que se esperam para sempre são o trap `deadlock`. Erros de ordem são procurados com `grizzly test --schedules`."
 msgstr "Les tâches qui attendent indéfiniment sont les trap `deadlock`. Les erreurs de commande sont recherchées avec `grizzly test --schedules`."
 
-#: src/SUMMARY.md src/ch27-counter-server.md
-msgid "Um servidor de comandos"
-msgstr "Un serveur de commande"
-
-#: src/ch27-counter-server.md
-msgid "Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, um programa que guarda contadores com nome e atende a comandos digitados, enquanto um relógio interno segue contando sozinho:"
-msgstr "Cette pratique rassemble ce que vous avez vu depuis le chapitre 13 : modules, erreurs, collections, tests et tâches. Vous écrirez `counter-server`, un programme qui stocke les compteurs nommés et répond aux commandes tapées, tandis qu'une horloge interne continue de compter toute seule :"
-
 #: src/ch27-counter-server.md
 msgid "Não há recurso novo da linguagem neste capítulo. O assunto é como as peças se encaixam, e a pergunta que organiza um programa com tarefas: **quem é o dono de cada dado?**"
 msgstr "Il n'y a pas de nouvelles fonctionnalités linguistiques dans ce chapitre. Le sujet est de savoir comment les éléments s'assemblent et la question qui organise un programme avec des tâches : **à qui appartient chaque élément de données ?**"
@@ -9965,18 +9937,6 @@ msgid "\"add\""
 msgstr "\"add\""
 
 #: src/ch27-counter-server.md
-msgid "\"set caixas -12\""
-msgstr "\"set caixas -12\""
-
-#: src/ch27-counter-server.md
-msgid "\"caixas\""
-msgstr "\"caixas\""
-
-#: src/ch27-counter-server.md
-msgid "\"set caixas 99999999999\""
-msgstr "\"set caixas 99999999999\""
-
-#: src/ch27-counter-server.md
 msgid "Três pontos merecem atenção."
 msgstr "Trois points méritent attention."
 
@@ -10097,10 +10057,6 @@ msgid "Acrescente o comando `count`, que responde quantos contadores existem. On
 msgstr "Ajoutez la commande `count`, qui répond au nombre de compteurs. Où entre la nouvelle réponse ?"
 
 #: src/ch27-counter-server.md
-msgid "Troque `Text<16>` por `Text<4>` em tudo e tente `set caixas 1`. Qual mensagem aparece, e de qual módulo ela vem?"
-msgstr "Remplacez `Text<16>` par `Text<4>` dans tout et essayez `set caixas 1`. Quel message apparaît et de quel module provient-il ?"
-
-#: src/ch27-counter-server.md
 msgid "Faça o programa terminar sozinho depois de 30 segundos sem nenhum comando. Qual peça do Capítulo 25 serve?"
 msgstr "Faites en sorte que le programme se termine après 30 secondes sans aucune commande. Quelle pièce du chapitre 25 fonctionne ?"
 
@@ -10131,10 +10087,6 @@ msgstr "utilisé `checked` pour qu'aucune entrée ne génère trap ;"
 #: src/ch27-counter-server.md
 msgid "separou a decisão, em `apply`, da escrita na tela, e testou a decisão;"
 msgstr "séparé la décision, à `apply`, de l'écriture sur l'écran et testé la décision ;"
-
-#: src/ch27-counter-server.md
-msgid "viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito."
-msgstr "a vu le programme se terminer le long du chemin des données, sans avertissement explicite."
 
 #: src/ch27-counter-server.md
 msgid "O Capítulo 28 transforma essas escolhas em orientações: como decidir quem é dono de quê, onde tratar cada erro, o que deixar público, e como reconhecer um desenho que vai dar trabalho."
@@ -18374,7 +18326,7 @@ msgstr "Un exemple prêt à l'emploi : JSON de forme libre"
 msgid "O Capítulo 32 mostra como `std.json` lê e escreve uma struct cujos campos você conhece. Há casos em que o formato só se conhece com o programa rodando: a configuração de um plugin, a resposta de um serviço, os argumentos que um modelo de linguagem escolheu para uma ferramenta. Para esses, o módulo entrega o texto como uma árvore, e a árvore é um `json.Document`, uma struct com um pool por dentro:"
 msgstr "Le chapitre 32 montre comment `std.json` lit et écrit une structure dont vous connaissez les champs. Il existe des cas dans lesquels le format n'est connu que lorsque le programme est en cours d'exécution : la configuration d'un plugin, la réponse d'un service, les arguments qu'un modèle de langage a choisi pour un outil. Pour ceux-ci, le module fournit le texte sous forme d'arbre, et l'arbre est un `json.Document`, une structure avec un pool à l'intérieur :"
 
-#: src/ch24-pools.md
+#: src/ch24-pools.md src/ch27-counter-server.md
 msgid "\"tool\""
 msgstr "\"tool\""
 
@@ -19709,3 +19661,199 @@ msgstr ""
 "ansi = { path = \"../ansi\" }\n"
 "wire = { git = \"https://example.com/voce/wire.git\", version = \"1.2\", options = { stats = true } }\n"
 "```"
+
+#: src/SUMMARY.md src/ch27-counter-server.md
+msgid "O servidor de comandos e o condutor"
+msgstr "Le serveur de commandes et le pilote"
+
+#: src/introducao.md
+msgid "No **Capítulo 25** o instrumento passa a medir em vários pontos ao mesmo tempo, cada um na sua tarefa, no `sensor-pipeline`. O **Capítulo 26** explica as tarefas, os canais e os dados divididos, e mostra a parte da biblioteca que fala com a rede e com outros programas."
+msgstr "Dans le **Chapitre 25**, l'instrument commence à mesurer en plusieurs points en même temps, chacun dans sa propre tâche, à `sensor-pipeline`. **Le chapitre 26** explique les tâches, les canaux et les données fractionnées, et montre la partie de la bibliothèque qui communique avec le réseau et d'autres programmes."
+
+#: src/introducao.md
+msgid "No **Capítulo 27** você escreve o servidor de comandos do instrumento, o `counter-server`, e a primeira versão do condutor, o `ranger`, que opera o instrumento a pedido de um modelo de linguagem. O **Capítulo 28** transforma as escolhas feitas até ali em orientações de desenho."
+msgstr "Dans le **Chapitre 27**, vous écrivez le serveur de commandes de l'instrument, `counter-server`, et la première version du pilote, `ranger`, qui fait fonctionner l'instrument à la demande d'un modèle de langage. **Le chapitre 28** transforme les choix faits jusqu'à présent en lignes directrices de conception."
+
+#: src/introducao.md
+msgid "No **Capítulo 29** o instrumento vai para a placa: você escreve o driver da porta serial de um ESP32-S3. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções."
+msgstr "Dans le **Chapitre 29**, l'instrument va à la carte : vous écrivez le pilote du port série pour un ESP32-S3. **Le chapitre 30** couvre le niveau bas : `unsafe`, les registres matériels, la disposition des données et les interruptions."
+
+#: src/introducao.md
+msgid "No **Capítulo 31** você escreve o sinal de vida do instrumento, o `heartbeat`, um programa só que roda no computador e na placa. O **Capítulo 32** explica o que o compilador faz antes de o programa rodar."
+msgstr "Dans le **Chapitre 31**, vous écrivez le signe de vie de l'instrument, le `heartbeat`, un programme unique qui s'exécute sur l'ordinateur et sur la carte. **Chapitre 32** explique ce que fait le compilateur avant l'exécution du programme."
+
+#: src/introducao.md
+msgid "O **Capítulo 35** encerra o livro: diz quando escolher Grizzly e por onde seguir."
+msgstr "**Le chapitre 35** clôt le livre : il vous indique quand choisir Grizzly et où aller."
+
+#: src/ch27-counter-server.md
+msgid "Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, o servidor de comandos do instrumento na forma em que ele roda no computador. Uma das funções de um instrumento de bancada é contar: pulsos num pino, leituras feitas, erros vistos. O servidor guarda contadores com nome e atende a comandos, enquanto um relógio interno segue contando sozinho:"
+msgstr "Cette pratique rassemble ce que vous avez vu depuis le chapitre 13 : modules, erreurs, collections, tests et tâches. Vous écrirez `counter-server`, le serveur de commandes de l'instrument tel qu'il s'exécute sur l'ordinateur. L'une des fonctions d'un instrument de table est de compter : les impulsions sur une broche, les lectures effectuées, les erreurs constatées. Le serveur stocke les compteurs nommés et répond aux commandes, tandis qu'une horloge interne continue de compter toute seule :"
+
+#: src/ch27-counter-server.md
+msgid "No fim do capítulo, quem digita os comandos deixa de ser você. Entra em cena o condutor, que opera o instrumento a pedido de um modelo de linguagem."
+msgstr "A la fin du chapitre, ce n'est plus vous qui tapez les commandes. Entre en scène le conducteur qui actionne l'instrument à la demande d'un modèle de langage."
+
+#: src/ch27-counter-server.md
+msgid "\"set pulsos -12\""
+msgstr "\"set pulsos -12\""
+
+#: src/ch27-counter-server.md
+msgid "\"pulsos\""
+msgstr "\"pulsos\""
+
+#: src/ch27-counter-server.md
+msgid "\"set pulsos 99999999999\""
+msgstr "\"set pulsos 99999999999\""
+
+#: src/ch27-counter-server.md
+msgid "O outro lado: o condutor"
+msgstr "L'autre côté : le conducteur"
+
+#: src/ch27-counter-server.md
+msgid "O servidor está pronto para ser operado por outro programa. É a hora de escrever a primeira versão do condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é _harness_, a estrutura que conduz um agente de IA."
+msgstr "Le serveur est prêt à être exploité par un autre programme. Il est temps d'écrire la première version du pilote, le `ranger` : le programme qui se situe entre un modèle de langage et l'instrument. Le nom donné à un tel programme est _harness_, la structure qui pilote un agent IA."
+
+#: src/ch27-counter-server.md
+msgid "O trabalho dele é um laço:"
+msgstr "Son travail est un lien :"
+
+#: src/ch27-counter-server.md
+msgid "recebe do modelo o próximo passo, que é uma ferramenta a usar ou a resposta final;"
+msgstr "reçoit l'étape suivante du modèle, qui est un outil à utiliser ou la réponse finale ;"
+
+#: src/ch27-counter-server.md
+msgid "se for uma ferramenta, confere se o pedido é permitido;"
+msgstr "s'il s'agit d'un outil, vérifiez si la demande est autorisée ;"
+
+#: src/ch27-counter-server.md
+msgid "entrega o comando ao instrumento e lê o que ele responde;"
+msgstr "donne la commande à l'instrument et lit ce à quoi il répond ;"
+
+#: src/ch27-counter-server.md
+msgid "volta ao primeiro item, até a resposta final ou até o limite de passos."
+msgstr "revient au premier élément, jusqu'à la réponse finale ou jusqu'à la limite des étapes."
+
+#: src/ch27-counter-server.md
+msgid "Um condutor não confia no modelo. O que o modelo escreve é texto vindo de fora, como o que uma pessoa digita, e passa pelas mesmas conferências."
+msgstr "Un conducteur ne fait pas confiance au modèle. Ce que le modèle écrit est un texte venant de l'extérieur, comme ce qu'une personne tape, et passe par les mêmes conférences."
+
+#: src/ch27-counter-server.md
+msgid "Nesta versão o modelo é simulado. As respostas dele estão gravadas num arquivo, uma por linha, no formato que os modelos costumam usar para pedir uma ferramenta. Assim o laço pode ser escrito, rodado e testado sem rede e sem depender de serviço nenhum. Crie `replies.txt`:"
+msgstr "Dans cette version, le modèle est simulé. Ses réponses sont enregistrées dans un fichier, une par ligne, au format que les modèles utilisent habituellement pour demander un outil. De cette façon, la boucle peut être écrite, exécutée et testée sans réseau et sans dépendre d'un quelconque service. Créer `replies.txt` :"
+
+#: src/ch27-counter-server.md
+msgid ""
+"```text\n"
+"{\"tool\": \"set pulsos 10\"}\n"
+"{\"tool\": \"add pulsos 5\"}\n"
+"{\"tool\": \"get pulsos\"}\n"
+"{\"tool\": \"quit\"}\n"
+"{\"tool\": \"get pulsos\\nset pulsos 0\"}\n"
+"{\"answer\": \"O contador pulsos vale 15.\"}\n"
+"```"
+msgstr ""
+"```text\n"
+"{\"tool\": \"set pulsos 10\"}\n"
+"{\"tool\": \"add pulsos 5\"}\n"
+"{\"tool\": \"get pulsos\"}\n"
+"{\"tool\": \"quit\"}\n"
+"{\"tool\": \"get pulsos\\nset pulsos 0\"}\n"
+"{\"answer\": \"O contador pulsos vale 15.\"}\n"
+"```"
+
+#: src/ch27-counter-server.md
+msgid "Crie o pacote com `grizzly new ranger`, ao lado do `counter-server`. O programa inteiro cabe no `main.grz`:"
+msgstr "Créez le package avec `grizzly new ranger`, à côté de `counter-server`. L'ensemble du programme s'inscrit dans `main.grz` :"
+
+#: src/ch27-counter-server.md
+msgid "\"\\n\""
+msgstr "\"\\n\""
+
+#: src/ch27-counter-server.md
+msgid "\"answer\""
+msgstr "\"answer\""
+
+#: src/ch27-counter-server.md
+msgid "\"modelo: {answer}\""
+msgstr "\"modelo: {answer}\""
+
+#: src/ch27-counter-server.md
+msgid "\"> {command}\""
+msgstr "\"> {command}\""
+
+#: src/ch27-counter-server.md
+msgid "\"comando recusado\""
+msgstr "\"comando recusado\""
+
+#: src/ch27-counter-server.md
+msgid "\"sem resposta final em {} passos\""
+msgstr "\"sem resposta final em {} passos\""
+
+#: src/ch27-counter-server.md
+msgid "\"quit\\n\""
+msgstr "\"quit\\n\""
+
+#: src/ch27-counter-server.md
+msgid "\"instrumento encerrado com código {}\""
+msgstr "\"instrumento encerrado com código {}\""
+
+#: src/ch27-counter-server.md
+msgid "Compile o instrumento e rode o condutor, que recebe o caminho do executável e o arquivo de respostas:"
+msgstr "Compilez l'instrument et exécutez le pilote, qui reçoit le chemin de l'exécutable et le fichier de réponses :"
+
+#: src/ch27-counter-server.md
+msgid "São menos de cem linhas, e todas as peças vieram dos Capítulos 24 e 26. Cada escolha responde a um defeito conhecido de programas desse tipo."
+msgstr "Il y a moins d'une centaine de lignes, et tous les morceaux sont issus des chapitres 24 et 26. Chaque choix répond à un défaut connu des programmes de ce type."
+
+#: src/ch27-counter-server.md
+msgid "**O instrumento roda sem permissão nenhuma.** `process.Limits limits = {};` é a lista vazia: nenhum arquivo, nenhuma rede, nenhuma variável de ambiente. O servidor de contadores não precisa de nada disso. Se um dia ele tiver um defeito, o estrago possível é nenhum."
+msgstr "**L'instrument s'exécute sans aucune autorisation.** `process.Limits limits = {};` est la liste vide : pas de fichiers, pas de réseaux, pas de variables d'environnement. Le serveur de compteur n'a besoin de rien de tout cela. Si un jour il présente un défaut, les dommages possibles sont nuls."
+
+#: src/ch27-counter-server.md
+msgid "**O formato da resposta do modelo é conferido.** `json.parse` devolve um erro para um texto malformado, e `field` devolve `none` quando o campo falta ou não é um texto. Uma resposta sem `tool` e sem `answer` é ignorada, e conta como um passo."
+msgstr "**Le format de la réponse du modèle est vérifié.** `json.parse` renvoie une erreur en cas de texte mal formé et `field` renvoie `none` lorsque le champ manque ou ne contient pas de texte. Une réponse sans `tool` et sans `answer` est ignorée et compte pour une étape."
+
+#: src/ch27-counter-server.md
+msgid "**O modelo só pede o que a lista permite.** `allowed` separa o verbo, que vai até o primeiro espaço, e aceita quatro deles. O `quit` não está entre eles: quem decide quando o instrumento encerra é o condutor, na penúltima etapa da `main`."
+msgstr "**Le modèle demande uniquement ce que la liste permet.** `allowed` sépare le verbe qui va au premier espace et en accepte quatre. Le `quit` n'en fait pas partie : le conducteur décide quand l'instrument se ferme, dans l'avant-dernière étape du `main`."
+
+#: src/ch27-counter-server.md
+msgid "**Um pedido é um comando, e nunca dois.** A quinta linha do arquivo tem uma quebra de linha escondida dentro do texto. Entregue como veio, ela viraria dois comandos no instrumento, e o segundo zeraria o contador sem passar por conferência nenhuma. É o mesmo defeito do comando montado como texto, do Capítulo 26, e a resposta é a mesma: o que vem de fora nunca decide onde um comando termina."
+msgstr "**Une requête est une commande, jamais deux.** La cinquième ligne du fichier comporte un saut de ligne caché dans le texte. Livré tel quel, il actionnerait deux commandes de l'instrument, et la seconde réinitialiserait le compteur sans passer par aucune vérification. C'est le même défaut que la commande assemblée sous forme de texte, du chapitre 26, et la réponse est la même : ce qui vient de l'extérieur ne décide jamais où finit une commande."
+
+#: src/ch27-counter-server.md
+msgid "**O laço tem fim.** Um modelo que se perde repete pedidos para sempre. `MAX_STEPS` garante que o condutor para, e a mensagem diz que não houve resposta final."
+msgstr "**Le lien a une fin.** Un modèle qui se perd répète des demandes pour toujours. `MAX_STEPS` garantit que le conducteur s'arrête et le message indique qu'il n'y a pas eu de réponse finale."
+
+#: src/ch27-counter-server.md
+msgid "**Nenhum processo fica para trás.** Se qualquer `try` devolver um erro no meio do laço, a `main` termina, o `Child` sai de escopo e o instrumento é encerrado. Não existe caminho em que o condutor acaba e o instrumento continua rodando."
+msgstr "**Aucun processus n'est laissé de côté.** Si un `try` renvoie une erreur au milieu de la boucle, `main` se termine, `Child` sort de la portée et l'instrument est arrêté. Il n'y a pas de chemin où le conducteur se termine et où l'instrument continue de fonctionner."
+
+#: src/ch27-counter-server.md
+msgid "Repare que `relay` não transforma em texto o que o instrumento responde. O que chega são bytes, em pedaços, e eles são escritos como vieram, com `io.write`. Com um modelo de verdade, esses mesmos bytes iriam no corpo do pedido seguinte, enviado com o cliente de `std.http` do Capítulo 26. O laço não muda."
+msgstr "Notez que `relay` ne transforme pas ce que l'instrument répond en texte. Ce qui arrive, ce sont des octets, par morceaux, et ils sont écrits tels qu'ils sont arrivés, avec `io.write`. Avec un modèle réel, ces mêmes octets iraient dans le corps de la requête suivante, envoyée avec le client à partir du `std.http` du chapitre 26. La boucle ne change pas."
+
+#: src/ch27-counter-server.md
+msgid "Troque `Text<16>` por `Text<4>` em tudo e tente `set pulsos 1`. Qual mensagem aparece, e de qual módulo ela vem?"
+msgstr "Remplacez `Text<16>` par `Text<4>` dans tout et essayez `set pulsos 1`. Quel message apparaît et de quel module provient-il ?"
+
+#: src/ch27-counter-server.md
+msgid "No `ranger`, acrescente ao arquivo de respostas uma linha que não é JSON. O que o programa escreve, e o instrumento continua rodando depois?"
+msgstr "À `ranger`, ajoutez une ligne qui n'est pas JSON au fichier de réponses. Qu'écrit le programme et l'instrument continue-t-il à fonctionner ensuite ?"
+
+#: src/ch27-counter-server.md
+msgid "Faça o condutor contar quantas vezes cada verbo foi pedido, e recusar o pedido que passar de um limite. O registro do Capítulo 15 serve."
+msgstr "Demandez au conducteur de compter combien de fois chaque verbe a été demandé et refusez la demande si elle dépasse une limite. Le dépôt du chapitre 15 fera l’affaire."
+
+#: src/ch27-counter-server.md
+msgid "Troque o arquivo de respostas por um pedido HTTP a um endereço dado na linha de comando, com `client.post` e `response.text`. Que variante nova o enum `Error` precisa?"
+msgstr "Remplacez le fichier de réponses par une requête HTTP à une adresse indiquée sur la ligne de commande, par `client.post` et `response.text`. De quelle nouvelle variante l'énumération `Error` a-t-elle besoin ?"
+
+#: src/ch27-counter-server.md
+msgid "viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito;"
+msgstr "vu le programme se terminer le long du chemin des données, sans avertissement explicite ;"
+
+#: src/ch27-counter-server.md
+msgid "escreveu a primeira versão do condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve."
+msgstr "» a écrit la première version du conducteur, qui actionne l'instrument à la demande d'un modèle, sans se fier à ce que le modèle écrit."
