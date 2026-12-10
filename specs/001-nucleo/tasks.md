@@ -45,6 +45,7 @@ Formato: `[ID] [P?] [Story] Descrição`. `[P]` marca tarefas que podem rodar em
 - [ ] T014 [P] [US2] Erros de tipos e variáveis: `E0201`, `E0208`, `E0209` (FR-016, FR-017, FR-023). Passa: `fail/f02`, `fail/f10`, `fail/f11`
 - [ ] T015 [P] [US2] Erros de sintaxe e controle: `E0002`, `E0003`, `E0004`, `E0204` (FR-031, FR-032). Passa: `fail/f05`, `fail/f06`, `fail/f14`
 - [ ] T015a [US2] Comparações que não se encadeiam (FR-066). Passa: `fail/f20_chained_comparison.grz`, `pass/p12_comparisons.grz`
+- [ ] T015b [US2] Literal ou conta constante que não cabe no tipo: `E0214`, com a conta aceita dentro de `wrap` e de `sat` (FR-070). Passa: `fail/f21_constant_overflow.grz`
 - [ ] T016 [US2] Erros de função: `E0205`, `E0206` (FR-036, FR-037). Passa: `fail/f07`, `fail/f08`
 - [ ] T017 [US2] Recuperação de erros no parser e na checagem, para reportar vários erros por execução (FR-055)
 
