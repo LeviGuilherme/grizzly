@@ -71,7 +71,7 @@ jobs:
         run: |
           NAME="grizzly-${TAG}-${{ matrix.target }}"
           mkdir -p "dist/$NAME"
-          cp README.md LICENSE "dist/$NAME/"
+          cp README.md LICENSE LICENSE-RUNTIME NOTICE "dist/$NAME/"
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp target/release/grizzly.exe target/release/grz.exe "dist/$NAME/"
             (cd dist && 7z a -tzip "$NAME.zip" "$NAME" > /dev/null)
