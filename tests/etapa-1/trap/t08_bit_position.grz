@@ -1,0 +1,9 @@
+// expect-trap: bounds
+u32 eight() {
+    return 8;
+}
+
+void main() {
+    u8 s = 1;
+    bool b = s.bit(eight());
+}

@@ -1,0 +1,8 @@
+// expect-error: E0401 @ 6
+// expect-error: E0401 @ 7
+
+void main() {
+    u8 s = 0;
+    u8 past = s.field(6, 3);
+    u8 empty = s.field(2, 0);
+}

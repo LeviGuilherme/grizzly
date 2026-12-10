@@ -17,6 +17,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 - `grz_trap(kind, file, line)`: writes `trap: <kind> at file:line` to standard error and exits with code 101.
 - `static inline` functions for checked index, division, conversion and shift.
 - Addition, subtraction, multiplication and negation in three variants per integer type: checked (trap `overflow`), `wrap` and `sat`.
+- Bits by name: `bit`, `with_bit`, `field` and `with_field` per integer type, done with masks in the unsigned type; a position out of the type is trap `bounds`, and a `with_field` value that does not fit the field is trap `convert`.
 - Output functions used by `std.io`: integers in decimal, `bool`, floating point and text.
 - `io.ask_<T>` support: writes the question, reads a line and asks again until it is a number in range; the end of the input is trap `input`.
 

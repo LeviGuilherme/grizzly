@@ -8,6 +8,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 
 - Fixed-width integers (`i8` to `i64`, `u8` to `u64`, `usize`), `f32`, `f64` and `bool`, with no implicit narrowing.
 - Overflow, division by zero, out-of-range indexes and conversions stop the program with a trap; `wrap(...)` and `sat(...)` choose wrapping or saturating arithmetic where it is wanted.
+- Bits read and changed by name, with checked positions: `x.bit(3)`, `x.with_bit(3, true)`, `x.field(4, 3)`, `x.with_field(4, 3, 5)`.
 - Functions, `if`, `while`, `for` over ranges, arrays and structs.
 - Modules, one per file, with `pub` for what other modules may use.
 - `std.io` for output (`io.println("{x}")`) and for reading numbers (`io.ask_u32("...")`).

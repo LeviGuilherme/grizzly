@@ -668,6 +668,36 @@ impl FnEmitter<'_> {
                 }
                 String::new()
             }
+            TExprKind::BitMethod(op, recv, args) => {
+                let Ty::Int(it) = recv.ty else {
+                    unreachable!("bit methods are checked on integers")
+                };
+                let x = self.expr(recv);
+                let positions = if matches!(op, BitOp::Bit | BitOp::WithBit) {
+                    1
+                } else {
+                    2
+                };
+                let mut vals = Vec::new();
+                for (i, a) in args.iter().enumerate() {
+                    let v = self.expr(a);
+                    vals.push(match &a.ty {
+                        Ty::Int(pt) if i < positions && pt.signed() => {
+                            format!("grz_count_s((int64_t){v})")
+                        }
+                        _ if i < positions => format!("(uint64_t){v}"),
+                        _ => v,
+                    });
+                }
+                let call = format!(
+                    "grz_{}_{}({x}, {}, {})",
+                    op.name(),
+                    it.name(),
+                    vals.join(", "),
+                    self.loc(e.span)
+                );
+                self.temp(&e.ty, &call)
+            }
             TExprKind::Ask(it, prompt) => {
                 let q = c_string(prompt);
                 let call = if it.signed() {

@@ -152,6 +152,37 @@ static void grz_trap(const char *kind, const char *file, int line) {
         if (v <= (double)(MIN)) return (T)(MIN);                                       \
         if (v >= (double)(MAX)) return (T)(MAX);                                       \
         return (T)v;                                                                   \
+    }                                                                                  \
+    /* Bits by name: positions out of the type are trap `bounds`, a value that  */    \
+    /* does not fit the field is trap `convert`. Bit 0 is the least significant. */   \
+    static inline U grz_mask_##N(uint64_t w) {                                         \
+        return w >= (WIDTH) ? (U)~(U)0 : (U)(((U)1 << w) - 1u);                        \
+    }                                                                                  \
+    static inline void grz_field_check_##N(uint64_t s, uint64_t w, const char *f,      \
+                                           int l) {                                    \
+        if (w < 1 || s >= (WIDTH) || w > (WIDTH) - s) grz_trap("bounds", f, l);        \
+    }                                                                                  \
+    static inline bool grz_bit_##N(T x, uint64_t p, const char *f, int l) {            \
+        if (p >= (WIDTH)) grz_trap("bounds", f, l);                                    \
+        return (((U)x >> p) & 1u) != 0;                                                \
+    }                                                                                  \
+    static inline T grz_with_bit_##N(T x, uint64_t p, bool on, const char *f, int l) { \
+        if (p >= (WIDTH)) grz_trap("bounds", f, l);                                    \
+        U one = (U)((U)1 << p);                                                        \
+        return (T)(U)(on ? ((U)x | one) : ((U)x & (U)~one));                           \
+    }                                                                                  \
+    static inline T grz_field_##N(T x, uint64_t s, uint64_t w, const char *f, int l) { \
+        grz_field_check_##N(s, w, f, l);                                               \
+        if (w >= (WIDTH)) return x;                                                    \
+        return (T)(U)(((U)x >> s) & grz_mask_##N(w));                                  \
+    }                                                                                  \
+    static inline T grz_with_field_##N(T x, uint64_t s, uint64_t w, T v, const char *f,\
+                                       int l) {                                        \
+        grz_field_check_##N(s, w, f, l);                                               \
+        U m = grz_mask_##N(w);                                                         \
+        if ((SIGNED && v < (T)0) || ((U)v & (U)~m) != 0) grz_trap("convert", f, l);    \
+        U place = (U)(m << s);                                                         \
+        return (T)(U)(((U)x & (U)~place) | (U)((U)v << s));                            \
     }
 
 GRZ_INT_OPS(i8, int8_t, uint8_t, INT8_MIN, INT8_MAX, 1, 8)
