@@ -344,7 +344,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: std.crypto and std.vector.
 
-### FEAT-051: Microcontroller targets with --target
+### FEAT-054: Microcontroller targets with --target
 - **Priority**: high
 - **Epic**: EPIC-002
 - **Status**: open
