@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Implemented (T005 waits for PR 11)
+**Status**: Implemented
 
 **Input**: The owner asks for an installer for Grizzly. Backlog item FEAT-051. Builds on the release workflow (`.github/workflows/release.yml`, pull request 11), which publishes `grizzly-<tag>-<target>.tar.gz` (Linux, macOS) and `grizzly-<tag>-<target>.zip` (Windows) with `grizzly`, `grz`, the README and the licenses, and a `SHA256SUMS` file, for the targets `x86_64-linux`, `aarch64-macos` and `x86_64-windows` (ADR 0005).
 

@@ -344,14 +344,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: std.crypto and std.vector.
 
-### FEAT-051: Installer for Linux, macOS and Windows
-- **Priority**: high
-- **Epic**: EPIC-001
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: installer
-- **Description**: One-line installers (install.sh and install.ps1) that download the release archive for the system, check it against SHA256SUMS, install grizzly and grz in the user's home, put them on the PATH, warn when no C compiler is found, and uninstall.
-
 ### FEAT-052: Homebrew, winget and .deb packages
 - **Priority**: low
 - **Status**: open
@@ -512,3 +504,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: bit-methods
 - **Closed**: 2026-12-10, plan bit-methods
 - **Description**: Chapter 4: x.bit(i), x.with_bit(i, b), x.field(start, width) and x.with_field(start, width, v) on every integer type, with positions and values checked at compile time or by a trap.
+
+### FEAT-051: Installer for Linux, macOS and Windows
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: installer
+- **Closed**: 2026-12-10, plan installer
+- **Description**: One-line installers (install.sh and install.ps1) that download the release archive for the system, check it against SHA256SUMS, install grizzly and grz in the user's home, put them on the PATH, warn when no C compiler is found, and uninstall.

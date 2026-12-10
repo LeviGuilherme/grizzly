@@ -14,7 +14,7 @@
 
 ## Phase 3: Release and documentation
 
-- [ ] T005 `release.yml`: build and attach the `setup.exe`, attach `install.sh` (FR-011), after PR 11 is in `dev`
+- [X] T005 `release.yml`: build and attach the `setup.exe`, attach `install.sh` (FR-011), after PR 11 is in `dev`
 - [X] T006 ADR 0007, `docs/architecture/distribution.md`, README "Installation", manual test (SC-005)
 
 ## Dependencies

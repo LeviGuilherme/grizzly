@@ -90,6 +90,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item README.md, LICENSE, LICENSE-RUNTIME, NOTICE, target\release\grizzly.exe, target\release\grz.exe $stage
           installer\windows\build.ps1 -Tag "v$version" -SourceDir $stage -OutDir (Join-Path $env:RUNNER_TEMP 'dist')
+      - name: Build with a candidate tag
+        shell: pwsh
+        run: installer\windows\build.ps1 -Tag "v$env:VERSION-rc.1" -SourceDir (Join-Path $env:RUNNER_TEMP 'stage') -OutDir (Join-Path $env:RUNNER_TEMP 'dist-rc')
       - name: Install, upgrade, uninstall
         shell: pwsh
         run: installer\test\setup-exe.ps1 -Setup (Join-Path $env:RUNNER_TEMP "dist\grizzly-v$env:VERSION-x86_64-windows-setup.exe") -Version $env:VERSION
