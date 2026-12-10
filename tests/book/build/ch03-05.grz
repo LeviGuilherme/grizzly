@@ -1,0 +1,19 @@
+// Extracted from docs/src/ch03-hailstone.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-build
+
+import std.io;
+
+void main() {
+    u32 n = 27;
+    u32 steps = 0;
+    while (n != 1) {
+        if (n % 2 == 0) {
+            n = n / 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        steps += 1;
+        io.println("{}", n);
+    }
+    io.println("Chegou a 1 em {} passos.", steps);
+}

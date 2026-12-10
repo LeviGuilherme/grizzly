@@ -1,0 +1,214 @@
+"""Turns the examples of the book into acceptance cases.
+
+Usage: python docs/tools/extract_cases.py [--check] [-v]
+
+Reads the chapters of the current stage and writes one case per complete
+program into tests/book/, in the format of tests/README.md:
+
+- a program followed by `$ grizzly run ...` and its output is a `pass/` case;
+  a line that answers an `io.ask_<T>` question becomes standard input;
+- a program marked "Gera trap" is a `trap/` case, with the trap its output shows;
+- a program marked "Não compila" is a `fail/` case, with the error and line
+  its output shows;
+- any other complete program is a `build/` case, which must only compile.
+
+Pieces of programs (no `main`) and blocks marked "Comportamento indesejado"
+are skipped and listed with -v. With --check nothing is written: the command
+fails when tests/book/ is not what the book says, so CI catches a book change
+that was not extracted.
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+BOOK = ROOT / "docs" / "src"
+OUT = ROOT / "tests" / "book"
+
+# The chapters each stage of specs/roteiro.md covers.
+CHAPTERS = ["ch01-hello-world", "ch02-primeiros-passos", "ch03-hailstone", "ch04-conceitos-comuns"]
+
+MARKS = {"**Não compila**": "fail", "**Gera trap**": "trap", "**Comportamento indesejado**": "skip"}
+C_MARKS = ("#include", "#line", "typedef", "int32_t", "volatile", "->")
+
+
+def fenced_blocks(text):
+    """Yields (lang, body, marker) for each fenced block, in order."""
+    lines = text.split("\n")
+    i = 0
+    last_text = ""
+    while i < len(lines):
+        m = re.match(r"^```(\w*)\s*$", lines[i])
+        if not m:
+            if lines[i].strip():
+                last_text = lines[i].strip()
+            i += 1
+            continue
+        lang = m.group(1)
+        body = []
+        i += 1
+        while i < len(lines) and not lines[i].startswith("```"):
+            body.append(lines[i])
+            i += 1
+        i += 1
+        yield lang, body, MARKS.get(last_text)
+        last_text = ""
+
+
+BUILTIN_CALLS = {"if", "while", "for", "return", "wrap", "sat", "i8", "i16", "i32", "i64",
+                 "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main"}
+
+
+def as_program(body):
+    """The block as a complete program, or None for a piece of one.
+
+    Concept chapters leave out `import std.io;`; it is added when the block
+    is otherwise complete. A block that calls a function it does not define
+    continues an earlier program and is a piece.
+    """
+    code = "\n".join(body)
+    if any(mark in code for mark in C_MARKS):
+        return None
+    if re.search(r"^void main\(\)", code, re.M) is None:
+        return None
+    defined = set(re.findall(r"^\w[\w.\[\]]*\s+(\w+)\(", code, re.M))
+    called = set(re.findall(r"(?<![\w.])(\w+)\(", code))
+    if called - defined - BUILTIN_CALLS:
+        return None
+    if "io." in code and "import std.io;" not in code:
+        return ["import std.io;", ""] + body
+    return body
+
+
+def expected_run(console, code):
+    """The standard input and output a `$ grizzly run` transcript shows."""
+    if not console or not console[0].startswith("$ grizzly run"):
+        return None
+    prompts = re.findall(r'io\.ask_\w+\("((?:[^"\\]|\\.)*)"\)', "\n".join(code))
+    stdin, out, trap = [], "", None
+    for line in console[1:]:
+        if line.startswith("$ "):
+            break
+        m = re.match(r"^trap: (\w+) at ", line)
+        if m:
+            trap = m.group(1)
+            break
+        prompt = next((p for p in prompts if line.startswith(p)), None)
+        if prompt is not None:
+            stdin.append(line[len(prompt):])
+            out += prompt
+            continue
+        out += line + "\n"
+    return stdin, out, trap
+
+
+def expected_error(console):
+    code = line = None
+    for text in console:
+        m = re.match(r"^error\[(E\d{4})\]", text)
+        if m and code is None:
+            code = m.group(1)
+        m = re.match(r"^\s*--> [^:]+:(\d+):\d+", text)
+        if m and line is None:
+            line = int(m.group(1))
+    return (code, line) if code and line else None
+
+
+def render(source, kind, body, stdin=(), stdout=None, trap=None, error=None):
+    head = [f"// Extracted from docs/src/{source}. Do not edit: run docs/tools/extract_cases.py."]
+    if kind == "build":
+        head.append("// expect-build")
+    if kind == "pass":
+        head.append("// expect-exit: 0")
+    if stdin:
+        head.append("// stdin:")
+        head += [f"// {s}" for s in stdin]
+    if stdout is not None:
+        head.append("// expect-stdout:")
+        lines = stdout.split("\n")
+        if lines and lines[-1] == "":
+            lines.pop()
+        head += [f"// {s}".rstrip() if s else "//" for s in lines]
+    if trap:
+        head.append(f"// expect-trap: {trap}")
+    if error:
+        code, line = error
+        head.append(f"// expect-error: {code} @ {line + len(head) + 2}")
+    head.append("")
+    return "\n".join(head + body).rstrip("\n") + "\n"
+
+
+def extract():
+    cases, skipped = {}, []
+    for chapter in CHAPTERS:
+        text = (BOOK / f"{chapter}.md").read_text(encoding="utf-8")
+        blocks = list(fenced_blocks(text))
+        n = 0
+        for i, (lang, body, marker) in enumerate(blocks):
+            if lang != "c":
+                continue
+            n += 1
+            where = f"{chapter}.md, block {n}"
+            program = as_program(body)
+            if program is None or marker == "skip":
+                skipped.append(where)
+                continue
+            offset = len(program) - len(body)
+            body = program
+            console = None
+            if i + 1 < len(blocks) and blocks[i + 1][0] == "console":
+                console = blocks[i + 1][1]
+            name = f"{chapter[:4]}-{n:02d}.grz"
+            shows_error = any(line.startswith("error[") for line in console or [])
+            if marker == "fail" or shows_error:
+                error = expected_error(console or [])
+                if not error:
+                    skipped.append(where + " (no error shown)")
+                    continue
+                error = (error[0], error[1] + offset)
+                cases[f"fail/{name}"] = render(f"{chapter}.md", "fail", body, error=error)
+                continue
+            run = expected_run(console, body)
+            if run is None:
+                cases[f"build/{name}"] = render(f"{chapter}.md", "build", body)
+                continue
+            stdin, out, trap = run
+            if marker == "trap" or trap:
+                cases[f"trap/{name}"] = render(
+                    f"{chapter}.md", "trap", body, stdin=stdin, stdout=out, trap=trap or "?"
+                )
+            else:
+                cases[f"pass/{name}"] = render(f"{chapter}.md", "pass", body, stdin=stdin, stdout=out)
+    return cases, skipped
+
+
+def main():
+    check = "--check" in sys.argv
+    verbose = "-v" in sys.argv
+    cases, skipped = extract()
+    existing = {p.relative_to(OUT).as_posix(): p for p in OUT.rglob("*.grz")} if OUT.exists() else {}
+    stale = sorted(set(existing) - set(cases))
+    changed = sorted(k for k, v in cases.items() if k not in existing or existing[k].read_text(encoding="utf-8") != v)
+    if check:
+        if stale or changed:
+            print("tests/book/ is out of date; run python docs/tools/extract_cases.py")
+            for k in stale + changed:
+                print("  " + k)
+            return 1
+        print(f"tests/book/ is up to date: {len(cases)} cases")
+        return 0
+    for k in stale:
+        existing[k].unlink()
+    for k in changed:
+        path = OUT / k
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(cases[k], encoding="utf-8", newline="\n")
+    print(f"{len(cases)} cases in tests/book/ ({len(changed)} written, {len(stale)} removed), {len(skipped)} pieces skipped")
+    if verbose:
+        for s in skipped:
+            print("  skipped: " + s)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

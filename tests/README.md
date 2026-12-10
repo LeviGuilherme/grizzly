@@ -9,6 +9,11 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 - `pass/`: the program compiles and runs. Checks the exit code and the standard output.
 - `trap/`: the program compiles and ends with a run-time trap.
 - `fail/`: the compiler refuses the program with the given error.
+- `build/`: the program only has to compile (with warnings as errors and the sanitizers); it is not run. Used for book programs that wait for input or never end.
+
+## Cases from the book
+
+`tests/book/` is generated from the complete programs of the book's chapters by `python3 docs/tools/extract_cases.py`; do not edit it by hand. The expected output and errors come from the console blocks that follow each program. CI runs the script with `--check` and fails when the folder is out of date with the book.
 
 ## Directives
 

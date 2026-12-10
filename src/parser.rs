@@ -196,6 +196,19 @@ impl Parser<'_> {
     fn expect(&mut self, t: Tok) -> PResult<Span> {
         if self.peek() == &t {
             Ok(self.bump().span)
+        } else if t == Tok::Semi && self.pos > 0 {
+            // Point just after the statement, where the `;` is missing.
+            let prev = self.prev_span();
+            let at = Span {
+                file: prev.file,
+                lo: prev.hi,
+                hi: prev.hi + 1,
+            };
+            self.diags.push(
+                Diagnostic::new("E0002", at, "expected `;` after this statement")
+                    .label("add `;` here"),
+            );
+            Err(Bail)
         } else {
             Err(self.syntax_error(&format!("`{}`", token_text(&t))))
         }
@@ -839,7 +852,6 @@ impl Parser<'_> {
             }
         }
         let end = self.expect(Tok::RBrace)?;
-        let _ = self.prev_span();
         Ok(Expr {
             kind: ExprKind::InitList(items),
             span: start.to(end),

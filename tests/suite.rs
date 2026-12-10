@@ -82,7 +82,7 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
         if !(name.starts_with("etapa-") || name == "book") || !stage.is_dir() {
             continue;
         }
-        for kind in ["pass", "trap", "fail"] {
+        for kind in ["pass", "trap", "fail", "build"] {
             let Ok(entries) = std::fs::read_dir(stage.join(kind)) else {
                 continue;
             };
@@ -143,6 +143,11 @@ fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
                 "[{label}] build failed:\n{}",
                 String::from_utf8_lossy(&out.stderr)
             ));
+        }
+        if case.kind == "build" {
+            // Only compiled: it may wait for input or run for a long time.
+            let _ = std::fs::remove_file(&exe);
+            continue;
         }
         let mut child = Command::new(&exe)
             .stdin(Stdio::piped())

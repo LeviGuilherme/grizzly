@@ -1,0 +1,8 @@
+// Extracted from docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0203 @ 7
+
+void main() {
+    i32 delta = -5;
+    u32 total = 100;
+    u32 sum = total + delta;
+}

@@ -1,0 +1,16 @@
+// Extracted from docs/src/ch03-hailstone.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// 3
+
+import std.io;
+
+void main() {
+    u8 n = 6;
+    if (n % 2 == 0) {
+        n = n / 2;
+    } else {
+        n = 3 * n + 1;
+    }
+    io.println("{}", n);
+}
