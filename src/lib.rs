@@ -1,0 +1,15 @@
+//! The Grizzly compiler: reads `.grz` files, checks them in four phases and
+//! emits C11 that an existing C compiler turns into an executable.
+
+pub mod ast;
+pub mod check;
+pub mod diag;
+pub mod driver;
+pub mod emit;
+pub mod lexer;
+pub mod modules;
+pub mod parser;
+pub mod sigs;
+pub mod span;
+pub mod tast;
+pub mod types;

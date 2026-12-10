@@ -1,5 +1,7 @@
 # Acceptance suite
 
+The runner is `tests/suite.rs`: `cargo test` runs every case, once with the C compiler's warnings as errors and, on Linux and macOS, once more with `-fsanitize=address,undefined`. `cargo test --test suite -- <filter>` runs only the cases whose path contains the filter, and `GRIZZLY_SKIP_SANITIZERS=1` skips the second run.
+
 Each case is a `.grz` file, or a directory with `main.grz` when the case uses several modules. The directives are comments at the top of the entry file.
 
 ## Folders
@@ -14,6 +16,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | --- | --- |
 | `// expect-exit: N` | The process exits with code `N` |
 | `// expect-stdout:` | The following `// text` lines are the expected standard output, one per line. The block ends at the first blank line or line that is not a comment |
+| `// stdin:` | The following `// text` lines are written to standard input, one per line |
 | `// expect-trap: kind` | Exit code 101 and standard error contains `trap: kind` |
 | `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |
 

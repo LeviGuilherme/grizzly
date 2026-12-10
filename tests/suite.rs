@@ -1,0 +1,312 @@
+//! The acceptance suite runner. Runs every case of `tests/etapa-*` and
+//! `tests/book` as `tests/README.md` describes: once with the C compiler's
+//! warnings as errors and, on Linux and macOS, once more with its memory and
+//! undefined-behaviour detectors on.
+//!
+//! `cargo test --test suite -- <filter>` runs only the cases whose path
+//! contains the filter. `GRIZZLY_SKIP_SANITIZERS=1` skips the second run.
+
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::Mutex;
+
+#[derive(Debug, Default)]
+struct Expect {
+    exit: Option<i32>,
+    stdout: Option<Vec<String>>,
+    stdin: Vec<String>,
+    trap: Option<String>,
+    errors: Vec<(String, usize)>,
+}
+
+fn parse_directives(src: &str) -> Expect {
+    let mut e = Expect::default();
+    let mut lines = src.lines().peekable();
+    while let Some(line) = lines.next() {
+        let Some(rest) = line.trim_start().strip_prefix("//") else {
+            if line.trim().is_empty() {
+                continue;
+            }
+            break;
+        };
+        let rest = rest.trim();
+        if let Some(v) = rest.strip_prefix("expect-exit:") {
+            e.exit = v.trim().parse().ok();
+        } else if let Some(v) = rest.strip_prefix("expect-trap:") {
+            e.trap = Some(v.trim().to_string());
+        } else if let Some(v) = rest.strip_prefix("expect-error:") {
+            let mut it = v.split('@');
+            let code = it.next().unwrap_or("").trim().to_string();
+            let line: usize = it.next().unwrap_or("0").trim().parse().unwrap_or(0);
+            e.errors.push((code, line));
+        } else if rest == "expect-stdout:" || rest == "stdin:" {
+            let mut block = Vec::new();
+            while let Some(next) = lines.peek() {
+                let t = next.trim_start();
+                if !t.starts_with("//") {
+                    break;
+                }
+                let body = t.strip_prefix("//").unwrap_or("");
+                let body = body.strip_prefix(' ').unwrap_or(body);
+                if body.starts_with("expect-") || body == "stdin:" {
+                    break;
+                }
+                block.push(body.to_string());
+                lines.next();
+            }
+            if rest == "stdin:" {
+                e.stdin = block;
+            } else {
+                e.stdout = Some(block);
+            }
+        }
+    }
+    e
+}
+
+struct Case {
+    path: PathBuf,
+    entry: PathBuf,
+    kind: String,
+}
+
+fn collect(root: &Path, out: &mut Vec<Case>) {
+    let Ok(dirs) = std::fs::read_dir(root) else {
+        return;
+    };
+    let mut stage_dirs: Vec<PathBuf> = dirs.filter_map(|d| d.ok()).map(|d| d.path()).collect();
+    stage_dirs.sort();
+    for stage in stage_dirs {
+        let name = stage.file_name().unwrap().to_string_lossy().to_string();
+        if !(name.starts_with("etapa-") || name == "book") || !stage.is_dir() {
+            continue;
+        }
+        for kind in ["pass", "trap", "fail"] {
+            let Ok(entries) = std::fs::read_dir(stage.join(kind)) else {
+                continue;
+            };
+            let mut paths: Vec<PathBuf> =
+                entries.filter_map(|d| d.ok()).map(|d| d.path()).collect();
+            paths.sort();
+            for p in paths {
+                let entry = if p.is_dir() {
+                    p.join("main.grz")
+                } else if p.extension().is_some_and(|x| x == "grz") {
+                    p.clone()
+                } else {
+                    continue;
+                };
+                out.push(Case {
+                    path: p,
+                    entry,
+                    kind: kind.to_string(),
+                });
+            }
+        }
+    }
+}
+
+fn sanitizers_on() -> bool {
+    !cfg!(windows) && std::env::var_os("GRIZZLY_SKIP_SANITIZERS").is_none()
+}
+
+fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
+    let src = std::fs::read_to_string(&case.entry).map_err(|e| e.to_string())?;
+    let exp = parse_directives(&src);
+    if case.kind == "fail" {
+        return run_fail(bin, case, &exp);
+    }
+    let mut flag_sets = vec![("warnings", "-Wall -Wextra -Werror")];
+    if sanitizers_on() {
+        flag_sets.push((
+            "sanitizers",
+            "-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer",
+        ));
+    }
+    for (label, flags) in flag_sets {
+        let exe = scratch.join(format!(
+            "{}-{label}{}",
+            case.path.file_stem().unwrap().to_string_lossy(),
+            std::env::consts::EXE_SUFFIX
+        ));
+        let out = Command::new(bin)
+            .arg("build")
+            .arg(&case.path)
+            .arg("-o")
+            .arg(&exe)
+            .env("GRIZZLY_CFLAGS", flags)
+            .output()
+            .map_err(|e| e.to_string())?;
+        if !out.status.success() {
+            return Err(format!(
+                "[{label}] build failed:\n{}",
+                String::from_utf8_lossy(&out.stderr)
+            ));
+        }
+        let mut child = Command::new(&exe)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        {
+            let mut stdin = child.stdin.take().unwrap();
+            let mut input = exp.stdin.join("\n");
+            if !exp.stdin.is_empty() {
+                input.push('\n');
+            }
+            let _ = stdin.write_all(input.as_bytes());
+        }
+        let run = child.wait_with_output().map_err(|e| e.to_string())?;
+        let stdout = String::from_utf8_lossy(&run.stdout).to_string();
+        let stderr = String::from_utf8_lossy(&run.stderr).to_string();
+        let code = run.status.code().unwrap_or(-1);
+        if stderr.contains("runtime error") || stderr.contains("Sanitizer") {
+            return Err(format!("[{label}] the detectors reported:\n{stderr}"));
+        }
+        if case.kind == "trap" {
+            let kind = exp.trap.clone().unwrap_or_default();
+            if code != 101 || !stderr.contains(&format!("trap: {kind}")) {
+                return Err(format!(
+                    "[{label}] expected trap `{kind}` (exit 101), got exit {code}\nstderr: {stderr}"
+                ));
+            }
+        } else if let Some(want) = exp.exit {
+            if code != want {
+                return Err(format!(
+                    "[{label}] expected exit {want}, got {code}\nstderr: {stderr}"
+                ));
+            }
+        }
+        if let Some(lines) = &exp.stdout {
+            let mut want = lines.join("\n");
+            want.push('\n');
+            let got = stdout.replace("\r\n", "\n");
+            if got != want {
+                return Err(format!(
+                    "[{label}] standard output differs\n--- expected\n{want}--- got\n{got}"
+                ));
+            }
+        }
+        let _ = std::fs::remove_file(&exe);
+    }
+    Ok(())
+}
+
+fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+    // A C compiler that does not exist: if it were called, the build would
+    // fail with a different message.
+    let out = Command::new(bin)
+        .arg("build")
+        .arg(&case.path)
+        .arg("-o")
+        .arg(std::env::temp_dir().join("grizzly-suite-never-built"))
+        .env("CC", "grizzly-suite-no-c-compiler")
+        .output()
+        .map_err(|e| e.to_string())?;
+    let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+    if stderr.contains("C compiler") {
+        return Err(format!("the C compiler was called:\n{stderr}"));
+    }
+    if out.status.code() != Some(1) {
+        return Err(format!(
+            "expected exit 1, got {:?}\n{stderr}",
+            out.status.code()
+        ));
+    }
+    let entry_name = case
+        .entry
+        .file_name()
+        .unwrap()
+        .to_string_lossy()
+        .to_string();
+    let mut found = Vec::new();
+    let mut code = None;
+    for line in stderr.lines() {
+        if let Some(rest) = line.strip_prefix("error[") {
+            code = rest.split(']').next().map(String::from);
+        } else if let Some(loc) = line.trim_start().strip_prefix("--> ") {
+            let mut parts = loc.rsplitn(3, ':');
+            let _col = parts.next();
+            let line_no: usize = parts.next().and_then(|l| l.parse().ok()).unwrap_or(0);
+            let file = parts.next().unwrap_or("");
+            if let Some(c) = code.take() {
+                let same_file = Path::new(file)
+                    .file_name()
+                    .is_some_and(|f| f.to_string_lossy() == entry_name);
+                if same_file {
+                    found.push((c, line_no));
+                }
+            }
+        }
+    }
+    for (c, l) in &exp.errors {
+        if !found.iter().any(|(fc, fl)| fc == c && fl == l) {
+            return Err(format!("expected {c} on line {l}, got {found:?}\n{stderr}"));
+        }
+    }
+    if exp.errors.is_empty() {
+        return Err("a `fail` case needs an `expect-error` directive".into());
+    }
+    Ok(())
+}
+
+fn main() {
+    let filter: Option<String> = std::env::args().skip(1).find(|a| !a.starts_with('-'));
+    let bin = PathBuf::from(env!("CARGO_BIN_EXE_grizzly"));
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let mut cases = Vec::new();
+    collect(&root, &mut cases);
+    if let Some(f) = &filter {
+        cases.retain(|c| c.path.to_string_lossy().contains(f.as_str()));
+    }
+    let scratch = std::env::temp_dir().join(format!("grizzly-suite-{}", std::process::id()));
+    std::fs::create_dir_all(&scratch).unwrap();
+    let failures = Mutex::new(Vec::new());
+    let next = Mutex::new(0usize);
+    let workers = std::thread::available_parallelism().map_or(4, |n| n.get());
+    std::thread::scope(|s| {
+        for _ in 0..workers {
+            s.spawn(|| loop {
+                let i = {
+                    let mut n = next.lock().unwrap();
+                    let i = *n;
+                    *n += 1;
+                    i
+                };
+                let Some(case) = cases.get(i) else { break };
+                let rel = case.path.strip_prefix(&root).unwrap_or(&case.path);
+                match run_case(&bin, case, &scratch) {
+                    Ok(()) => println!("ok    {}", rel.display()),
+                    Err(e) => {
+                        println!("FAIL  {}", rel.display());
+                        failures
+                            .lock()
+                            .unwrap()
+                            .push((rel.display().to_string(), e));
+                    }
+                }
+            });
+        }
+    });
+    let _ = std::fs::remove_dir_all(&scratch);
+    let failures = failures.into_inner().unwrap();
+    for (name, why) in &failures {
+        println!("\n---- {name}\n{why}");
+    }
+    println!(
+        "\nsuite: {} cases, {} passed, {} failed{}",
+        cases.len(),
+        cases.len() - failures.len(),
+        failures.len(),
+        if sanitizers_on() {
+            ""
+        } else {
+            " (detectors off)"
+        }
+    );
+    if !failures.is_empty() {
+        std::process::exit(1);
+    }
+}

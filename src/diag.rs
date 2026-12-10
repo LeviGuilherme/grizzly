@@ -1,0 +1,119 @@
+//! Diagnostics: an error code, a position in the source and a message,
+//! rendered in the format the book shows.
+
+use crate::span::{SourceMap, Span};
+
+#[derive(Debug, Clone)]
+pub struct Diagnostic {
+    pub code: &'static str,
+    pub span: Span,
+    pub message: String,
+    /// Text written after the marks under the source excerpt.
+    pub label: Option<String>,
+    pub notes: Vec<String>,
+    pub helps: Vec<String>,
+}
+
+impl Diagnostic {
+    pub fn new(code: &'static str, span: Span, message: impl Into<String>) -> Diagnostic {
+        Diagnostic {
+            code,
+            span,
+            message: message.into(),
+            label: None,
+            notes: Vec::new(),
+            helps: Vec::new(),
+        }
+    }
+
+    pub fn label(mut self, text: impl Into<String>) -> Diagnostic {
+        self.label = Some(text.into());
+        self
+    }
+
+    pub fn note(mut self, text: impl Into<String>) -> Diagnostic {
+        self.notes.push(text.into());
+        self
+    }
+
+    pub fn help(mut self, text: impl Into<String>) -> Diagnostic {
+        self.helps.push(text.into());
+        self
+    }
+
+    /// The diagnostic as the book prints it.
+    pub fn render(&self, sources: &SourceMap) -> String {
+        let (line, col) = sources.line_col(self.span.file, self.span.lo);
+        let (end_line, end_col) = sources.line_col(self.span.file, self.span.hi);
+        let text = sources.line_text(self.span.file, line);
+        let gutter = line.to_string().len();
+        let pad = " ".repeat(gutter);
+        let width = if end_line == line && end_col > col {
+            end_col - col
+        } else {
+            1
+        };
+        let mut out = format!("error[{}]: {}\n", self.code, self.message);
+        out += &format!(
+            "{pad}--> {}:{line}:{col}\n",
+            sources.file(self.span.file).display
+        );
+        out += &format!("{pad} |\n");
+        out += &format!("{line} | {text}\n");
+        let prefix: String = text
+            .chars()
+            .take(col - 1)
+            .map(|c| if c == '\t' { '\t' } else { ' ' })
+            .collect();
+        let mut marks = format!("{pad} | {prefix}{}", "^".repeat(width));
+        if let Some(label) = &self.label {
+            marks += " ";
+            marks += label;
+        }
+        out += &marks;
+        out += "\n";
+        for n in &self.notes {
+            out += &format!("{pad} = note: {n}\n");
+        }
+        for h in &self.helps {
+            out += &format!("{pad} = help: {h}\n");
+        }
+        out
+    }
+}
+
+/// The diagnostics collected by a phase. A phase never stops at the first one.
+#[derive(Default, Debug)]
+pub struct Diags {
+    pub list: Vec<Diagnostic>,
+}
+
+impl Diags {
+    pub fn push(&mut self, d: Diagnostic) {
+        self.list.push(d);
+    }
+
+    pub fn error(&mut self, code: &'static str, span: Span, message: impl Into<String>) {
+        self.push(Diagnostic::new(code, span, message));
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.list.is_empty()
+    }
+
+    pub fn extend(&mut self, other: Diags) {
+        self.list.extend(other.list);
+    }
+
+    /// Diagnostics in source order, rendered one after the other.
+    pub fn render(&self, sources: &SourceMap) -> String {
+        let mut list: Vec<&Diagnostic> = self.list.iter().collect();
+        list.sort_by_key(|d| (d.span.file.0, d.span.lo));
+        let mut out = String::new();
+        for d in list {
+            out += &d.render(sources);
+            out += "\n";
+        }
+        out
+    }
+}

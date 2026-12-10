@@ -158,7 +158,7 @@ Points the book does not settle, which this feature decides in the most conserva
 - D28. Specifications are written in English. The book stays written in Portuguese, with its translations.
 - D29. Stage 1 is done when `hello-world` and `hailstone` run as the book shows (roadmap). The `hailstone` of Chapter 3 and the examples of Chapter 4 read numbers with `io.ask_u8`, `io.ask_u32` and `io.ask_usize`, so `std.io` gets `io.ask_<T>(prompt)` for every integer type `T` in this feature (FR-072).
 - D30. Inside the braces of a format text goes the name of a local variable or a field path, such as `{item.name}`, and the compiler checks that it exists (Chapter 3). It extends FR-040 (FR-073).
-- D31. The book does not say what `io.ask_<T>` does when the input ends before a valid number. Proposed, pending the author: the program stops with `trap: input at file:line` and exit code 101, like the other traps (FR-074).
+- D31. The book does not say what `io.ask_<T>` does when the input ends before a valid number. The author decided: the program stops with `trap: input at file:line` and exit code 101, like the other traps (FR-074).
 
 ## Requirements *(mandatory)*
 
@@ -326,7 +326,7 @@ Slices, `str` as a type, `ref` and `const ref` references, single owner, methods
 
 ### Measurable Outcomes
 
-- **SC-001**: The 38 cases of `tests/etapa-1/` pass with `cargo test`.
+- **SC-001**: The 39 cases (and the new ones) of `tests/etapa-1/` pass with `cargo test`.
 - **SC-006**: Every `pass/` and `trap/` case runs with no report when the generated C is compiled with `-fsanitize=address,undefined` (on Linux and macOS).
 - **SC-002**: Every `pass/` case compiles with `-std=c11 -Wall -Wextra -Werror`.
 - **SC-003**: No `fail/` case reaches the C compiler.

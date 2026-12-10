@@ -4,10 +4,10 @@ project: grizzly
 title: Compiler core
 kind: feature
 version: v0.1.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-10T19:21:36'
-updated_at: '2026-12-10T19:22:31'
+updated_at: '2026-12-10T19:43:34'
 session_id: null
 tags: []
 supersedes: null
@@ -26,15 +26,25 @@ milestones:
 - name: Setup
   done: false
 - name: Foundational
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Compile and run
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Clear errors
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Compound data
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Several modules
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Debug in the source
   done: false
 - name: The book as the test
@@ -50,6 +60,21 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-10T19:43:28'
+  by: LeviGuilherme
+  note: Milestone 'Foundational' completed
+- at: '2026-12-10T19:43:30'
+  by: LeviGuilherme
+  note: Milestone 'Compile and run' completed
+- at: '2026-12-10T19:43:31'
+  by: LeviGuilherme
+  note: Milestone 'Clear errors' completed
+- at: '2026-12-10T19:43:33'
+  by: LeviGuilherme
+  note: Milestone 'Compound data' completed
+- at: '2026-12-10T19:43:34'
+  by: LeviGuilherme
+  note: Milestone 'Several modules' completed
 ---
 
 # Compiler core
@@ -63,7 +88,7 @@ Decisions taken in discovery (recorded as D27 to D31 in the spec):
 - Windows is supported from this release, with the C compiler from `CC` or the `PATH` (ADR-0005).
 - `std.io` gets `io.ask_<T>` for integer types, because the book's `hailstone` reads numbers (FR-072).
 - Format texts accept field paths such as `{item.name}` (FR-073).
-- **Open for the author**: when input ends before `io.ask_<T>` reads a number, the program stops with a new trap kind, `input` (FR-074). The alternative is to treat it as a normal exit with code 1 and no trap.
+- When input ends before `io.ask_<T>` reads a number, the program stops with a new trap kind, `input` (FR-074), as the author decided.
 
 ## Design
 
