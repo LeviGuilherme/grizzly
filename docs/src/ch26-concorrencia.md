@@ -153,6 +153,7 @@ As tarefas foram desenhadas para programas que esperam por muitas coisas ao mesm
 | `std.tls` | Conexões cifradas |
 | `std.http` | Cliente e servidor HTTP |
 | `std.process` | Outros programas: iniciar, conversar, encerrar |
+| `std.serial` | Portas seriais do computador, para falar com um equipamento |
 | `std.crypto` | Resumos, assinaturas e números aleatórios seguros |
 
 Um servidor que devolve o que recebe cabe em poucas linhas:
@@ -229,7 +230,7 @@ O programa escreve cada pedaço assim que ele chega. A memória usada é a do `b
 
 | Operação | O que faz |
 | --- | --- |
-| `client.get(url)` e `client.post(url, body)` | Enviam o pedido e devolvem a resposta assim que o cabeçalho chega |
+| `client.get(url)` e `client.post(url, body)` | Enviam o pedido e devolvem a resposta assim que o cabeçalho chega. O corpo é um `const u8[]`, e portanto um `str` também serve |
 | `client.send(request)` | O mesmo, com método, cabeçalhos e corpo escolhidos por você |
 | `client.limit` | O tempo máximo de um pedido inteiro. Passado ele, a leitura devolve `http.Error.Timeout` |
 | `response.status` e `response.header(name)` | O código da resposta, e um cabeçalho |
@@ -332,6 +333,44 @@ Quem cumpre as permissões é o sistema operacional, e cada um tem os seus meios
 Vale saber o limite. Isto é a proteção que o sistema operacional oferece a um processo, e basta para conter um engano ou um comando malicioso comum. Para rodar código de quem pode atacar o próprio sistema, o passo seguinte é uma máquina virtual, e o processo iniciado por `start_in` pode ser o programa que a controla.
 
 Como `std.io` e `std.fs`, o módulo só existe em alvos com sistema operacional.
+
+### Uma porta serial
+
+Um programa de computador que conversa com um equipamento, como uma placa ligada por um cabo USB, usa uma porta serial. É o outro lado do driver do Capítulo 29. Isso é `std.serial`:
+
+```c
+import std.io;
+import std.serial;
+import std.time;
+
+void!serial.Error main() {
+    serial.Port port = try serial.open("/dev/ttyACM0", 115_200);
+    port.limit = time.s(2);
+
+    try port.write("read 4\n");
+
+    u8[64] buffer = {};
+    const u8[] answer = try port.read(&buffer);
+    io.write(answer);
+}
+```
+
+| Operação | O que faz |
+| --- | --- |
+| `serial.open(name, baud)` | Abre a porta com 8 bits por byte, sem paridade e com um bit de parada, que é o que quase todo equipamento usa |
+| `serial.open_with(name, settings)` | O mesmo, com `bits`, `parity` e `stop` escolhidos numa `serial.Settings` |
+| `serial.ports()` | Um iterador sobre os nomes das portas que o sistema tem no momento |
+| `port.write(bytes)` | Envia os bytes |
+| `port.read(&buffer)` | Os próximos bytes recebidos, como numa conexão. Espera até `port.limit`, e depois devolve `serial.Error.Timeout` |
+| `port.limit` | O tempo máximo de uma leitura. Nasce com 30 segundos |
+
+O nome da porta é o que o sistema operacional usa: `/dev/ttyACM0` ou `/dev/ttyUSB0` no Linux, `/dev/cu.usbmodem101` no macOS, `COM3` no Windows. Um programa que roda em mais de um sistema recebe o nome de fora, pela linha de comando ou por um arquivo de configuração como o do Capítulo 11, ou o escolhe entre os de `serial.ports()`.
+
+Uma velocidade que a porta não aceita é o erro `serial.Error.Unsupported`, devolvido por `open`. Uma porta que outro programa já abriu é `serial.Error.Busy`. A `Port` tem `Drop`, e a porta é liberada quando o valor sai de escopo.
+
+A leitura tem limite, como tudo o que espera neste capítulo. Um equipamento desligado ou um cabo solto viram um erro que o programa trata, e não uma espera sem fim.
+
+O módulo só existe em alvos com sistema operacional. Num microcontrolador, a porta serial é o periférico que o seu programa controla, com um driver como o do Capítulo 29.
 
 ## A pilha de cada tarefa
 
@@ -668,6 +707,7 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - Um valor chega a outra tarefa por empréstimo, com `spawn`, ou por entrega, com `start` ou por um canal.
 - `std.net`, `std.tls`, `std.http` e `std.crypto` trazem a rede sobre o mesmo modelo, sem funções de tipo especial. Um corpo HTTP é lido em pedaços, e todo pedido tem limite de tempo.
 - `std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`. `process.start_in` inicia um processo só com as permissões concedidas, e recusa quando o sistema não as pode cumprir.
+- `std.serial` abre uma porta serial do computador. A leitura tem limite, e a porta é liberada pelo `Drop`.
 - Um canal tem capacidade fixa e se encerra sozinho. O `select` espera por vários, e exige os dois resultados de cada um.
 - A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap.
 - `Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`.

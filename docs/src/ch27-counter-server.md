@@ -412,7 +412,7 @@ Nenhuma dessas entradas derruba o programa, e nenhuma deixa um contador com valo
 
 ## O outro lado: o condutor
 
-O servidor está pronto para ser operado por outro programa. É a hora de escrever a primeira versão do condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é *harness*, a estrutura que conduz um agente de IA.
+O servidor está pronto para ser operado por outro programa. É a hora de escrever o condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é *harness*, a estrutura que conduz um agente de IA.
 
 O trabalho dele é um laço:
 
@@ -564,6 +564,282 @@ São menos de cem linhas, e todas as peças vieram dos Capítulos 24 e 26. Cada 
 
 Repare que `relay` não transforma em texto o que o instrumento responde. O que chega são bytes, em pedaços, e eles são escritos como vieram, com `io.write`. Com um modelo de verdade, esses mesmos bytes iriam no corpo do pedido seguinte, enviado com o cliente de `std.http` do Capítulo 26. O laço não muda.
 
+## Um modelo de verdade
+
+O condutor acima só sabe ler respostas de um arquivo. Para falar com um modelo de verdade ele não precisa ser reescrito. Precisa de uma fronteira: um lugar único por onde as respostas do modelo entram, com duas formas de cumpri-lo. É o trabalho de uma interface, do Capítulo 18:
+
+```c
+interface Model {
+    str!Error next(ref Self model, const u8[] last, ref u8[] space);
+}
+```
+
+Um `Model` recebe o resultado do último passo, em `last`, e devolve o passo seguinte, escrito no `space` de quem chamou. O arquivo de respostas gravadas cumpre a interface ignorando `last`:
+
+```c
+struct Recorded : Model {
+    fs.File replies;
+
+    str!Error next(ref Self model, const u8[] last, ref u8[] space) {
+        return try model.replies.read_line(&space);
+    }
+}
+```
+
+O modelo de verdade a cumpre com um pedido HTTP, que leva o resultado e traz a próxima linha:
+
+```c
+struct Remote : Model {
+    http.Client client;
+    str url;
+
+    str!Error next(ref Self model, const u8[] last, ref u8[] space) {
+        http.Response response = try model.client.post(model.url, last);
+        if (response.status != 200) {
+            return Error.Refused;
+        }
+        for (line in response.lines(&space)) {
+            return line;
+        }
+        return Error.Silent;
+    }
+}
+```
+
+O enum `Error` ganha três variantes: `Http(http.Error cause)`, para o `try` do pedido, `Refused` e `Silent`. O arquivo passa a importar também `std.http`.
+
+Para que o modelo saiba o que aconteceu, `relay` deixa de escrever na tela e passa a devolver o que o instrumento respondeu, guardado num espaço de quem chamou:
+
+```c
+const u8[]!Error relay(ref process.Child probe, str command, ref u8[] space) {
+    try probe.input.write(command);
+    try probe.input.write("\n");
+
+    usize used = 0;
+    while (used < space.len()) {
+        const u8[] part = try probe.output.read(&space[used..space.len()]);
+        if (part.len() == 0) {
+            break;
+        }
+        used += part.len();
+        if (space[used - 1] == '\n') {
+            break;
+        }
+    }
+    return space[0..used];
+}
+```
+
+O laço sai da `main` e vai para uma função genérica, que serve a qualquer `Model`:
+
+```c
+void!Error drive<M: Model>(ref M model, ref process.Child probe) {
+    u8[512] line = {};
+    u8[256] result = {};
+    const u8[] last = "";
+
+    for (step in 0..MAX_STEPS) {
+        str reply = try model.next(last, &line);
+        if (reply.len() == 0) {
+            break;
+        }
+        json.Document doc = try json.parse(reply, mem.heap);
+
+        if (field(doc, "answer") is some answer) {
+            io.println("modelo: {answer}");
+            return;
+        }
+        if (field(doc, "tool") is some command) {
+            if (allowed(command)) {
+                io.println("> {command}");
+                last = try relay(&probe, command, &result);
+            } else {
+                last = "comando recusado\n";
+            }
+            io.write(last);
+        }
+    }
+    io.println("sem resposta final em {} passos", MAX_STEPS);
+}
+```
+
+Uma recusa agora também é um resultado. O modelo recebe `comando recusado` como recebe um `ok`, e pode corrigir o pedido no passo seguinte.
+
+A `main` escolhe o modelo pela linha de comando e entrega o resto a `drive`:
+
+```c
+void!Error main(str[] args) {
+    if (args.len() != 3) {
+        return Error.Usage;
+    }
+    process.Limits limits = {};
+    process.Child probe = try process.start_in({ args[0] }, limits);
+
+    switch (args[1]) {
+        case "file" {
+            Recorded model = { .replies = try fs.open(args[2]) };
+            try drive(&model, &probe);
+        }
+        case "http" {
+            Remote model = { .client = http.client(), .url = args[2] };
+            model.client.limit = time.s(60);
+            try drive(&model, &probe);
+        }
+        default: return Error.Usage;
+    }
+
+    try probe.input.write("quit\n");
+    process.Exit exit = try probe.wait(time.s(5));
+    io.println("instrumento encerrado com código {}", exit.code);
+}
+```
+
+```console
+$ grizzly run ranger -- counter-server/build/counter-server file replies.txt
+$ grizzly run ranger -- counter-server/build/counter-server http http://localhost:8080/next
+```
+
+A primeira linha se comporta como antes. A segunda conversa com um serviço que recebe o resultado de um passo e devolve o seguinte.
+
+Três coisas a notar.
+
+A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao instrumento estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma.
+
+Cada serviço de modelo tem o seu formato de pedido, que costuma levar a conversa inteira e uma chave de acesso. Tudo isso mora dentro de `Remote.next`. Trocar de serviço é reescrever um método, e nada mais no programa fica sabendo.
+
+A chave de acesso fica no condutor, e só nele. O instrumento foi iniciado com a lista de permissões vazia, e por isso não herda nenhuma variável de ambiente. Uma ferramenta nunca enxerga o segredo de quem a chamou.
+
+## Várias ferramentas ao mesmo tempo
+
+O instrumento atende a um comando de cada vez, porque há um fio só. Outras ferramentas são programas, e podem rodar juntas. Dê ao condutor a ferramenta `dump`, que mostra os bytes de arquivos com o `hex-dump` do Capítulo 21. O modelo a pede com uma lista de nomes:
+
+```text
+{"dump": ["sample.txt", "command.txt"]}
+```
+
+Cada arquivo vira um processo, cada processo roda numa tarefa, e os resultados voltam por um canal. É a receita do Capítulo 26, e pede três módulos a mais no começo do arquivo:
+
+```c
+import std.list: List;
+import std.sync: Channel, Sender;
+import std.task;
+```
+
+```c
+const usize MAX_TOOLS = 4;
+
+struct Done {
+    usize index;
+    bool ran;
+    i32 code;
+    List<u8, 2048> output;
+}
+
+i32!process.Error run_tool(str[] command, ref List<u8, 2048> output) {
+    process.Limits limits = {
+        .dir = "work",
+        .read = { "work" },
+        .cpu = time.s(10),
+    };
+    process.Child child = try process.start_in(command, limits);
+
+    u8[512] buffer = {};
+    while (true) {
+        const u8[] part = try child.output.read(&buffer);
+        if (part.len() == 0) {
+            break;
+        }
+        try output.add_all(part) else {
+            break;
+        }
+    }
+    process.Exit exit = try child.wait(time.s(20));
+    return exit.code;
+}
+
+struct Run : task.Job {
+    usize index;
+    str[2] command;
+    Sender<Done> results;
+
+    void run(Self job) {
+        Done done = { .index = job.index };
+        if (run_tool(job.command, &done.output) is ok code) {
+            done.ran = true;
+            done.code = code;
+        }
+        _ = job.results.send(done);
+    }
+}
+
+void dump_all(const ref json.Document doc, json.Id files) {
+    Channel<Done, 4> results = {};
+    task.Group workers = task.group();
+
+    usize count = 0;
+    for (item in doc.items(files)) {
+        if (count == MAX_TOOLS) {
+            break;
+        }
+        if (doc.text(item) is some name) {
+            Run job = {
+                .index = count,
+                .command = { "hex-dump", name },
+                .results = results.sender(),
+            };
+            workers.start(job);
+            count += 1;
+        }
+    }
+
+    if (count > 0) {
+        for (done in results.receiver()) {
+            if (done.ran) {
+                io.println("arquivo {}: código {}", done.index, done.code);
+                io.write(done.output);
+            } else {
+                io.println("arquivo {}: não rodou", done.index);
+            }
+        }
+    }
+    workers.join();
+}
+```
+
+Em `drive`, o pedido novo entra ao lado dos outros dois:
+
+```c
+        if (doc.get(doc.root(), "dump") is some files) {
+            dump_all(doc, files);
+        }
+```
+
+```console
+arquivo 1: código 0
+00000000  72 65 61 64 20 34 0d 0a                          |read 4..|
+8 bytes, 6 de texto, 1 quebras de linha
+arquivo 0: código 0
+00000000  4f 6c c3 a1 2c 20 6d 75 6e 64 6f 21 0a 30 31 32  |Ol.., mundo!.012|
+00000010  33 34 35 36 37 38 39 20 61 62 63 64 65 66 0a     |3456789 abcdef.|
+31 bytes, 27 de texto, 2 quebras de linha
+```
+
+O segundo arquivo terminou antes do primeiro, e a ordem pode mudar de uma execução para outra. O número de cada resultado diz a que pedido ele pertence. A saída, aliás, mostra por que um instrumento recusaria o comando de `command.txt`: depois de `read 4` há um `0d` antes do `0a`, a quebra de linha de outro sistema.
+
+Leia o programa procurando o que protege o condutor.
+
+**O modelo escolhe os argumentos, e nunca o programa.** O nome `hex-dump` está escrito no condutor. O que vem do modelo é só o nome do arquivo, entregue como um argumento da lista.
+
+**O nome do arquivo não precisa ser conferido.** O processo nasce dentro da pasta `work` e só lê o que está nela. Um nome como `../segredo.txt` falha dentro do processo, como se o arquivo não existisse. A proteção está na permissão, e não numa lista de nomes proibidos que alguém sempre consegue contornar.
+
+**Há um teto para tudo.** No máximo quatro processos por pedido, dez segundos de processador para cada um, vinte de espera, e 2048 bytes de saída guardados. Uma saída maior é cortada, e o processo continua sendo aguardado.
+
+**Cada resultado leva consigo o que precisa.** `Done` carrega a saída numa `List`, e não uma referência para o `buffer` da tarefa. É a regra que barrou o `Reader` no começo do capítulo.
+
+**Nenhuma tarefa e nenhum processo ficam para trás.** `dump_all` só termina depois do `join`. Cada tarefa é dona do seu `Child`, e se uma delas falhar, o processo é encerrado junto com ela.
+
+Já as referências que cada `Run` guarda, os nomes dos arquivos, apontam para dentro do documento JSON. Isso é aceito porque o documento existe antes do grupo e continua existindo depois do `join`.
+
 ## Para experimentar
 
 - Acrescente o comando `sub nome valor`. Quantos lugares o compilador aponta depois que você acrescenta a variante ao enum?
@@ -573,7 +849,9 @@ Repare que `relay` não transforma em texto o que o instrumento responde. O que 
 - Mova o tique para uma tarefa própria, que envia `Command.Add` pelo mesmo canal. O que muda na `main`, e quando o canal passa a se encerrar?
 - No `ranger`, acrescente ao arquivo de respostas uma linha que não é JSON. O que o programa escreve, e o instrumento continua rodando depois?
 - Faça o condutor contar quantas vezes cada verbo foi pedido, e recusar o pedido que passar de um limite. O registro do Capítulo 15 serve.
-- Troque o arquivo de respostas por um pedido HTTP a um endereço dado na linha de comando, com `client.post` e `response.text`. Que variante nova o enum `Error` precisa?
+- Escreva um teste que monta um `Recorded` com um pedido recusado e confere que o passo seguinte recebe `comando recusado`.
+- Faça `dump_all` devolver as saídas ao modelo, juntando-as num espaço de quem chamou, como `relay` faz.
+- Peça cinco arquivos num pedido só. O que acontece com o quinto, e como avisar o modelo?
 - Rode os testes com `--schedules 100`. Algum deles tem tarefas? Escreva um que crie o `Reader`, receba do canal e confira o encerramento.
 
 ## O que você fez
@@ -586,6 +864,8 @@ Neste capítulo você:
 - usou `checked` para que nenhuma entrada gere trap;
 - separou a decisão, em `apply`, da escrita na tela, e testou a decisão;
 - viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito;
-- escreveu a primeira versão do condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve.
+- escreveu o condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve;
+- pôs o modelo atrás de uma interface, cumprida por um arquivo de respostas gravadas e por um serviço HTTP;
+- rodou várias ferramentas ao mesmo tempo, cada uma num processo com permissões reduzidas e teto de tempo.
 
 O Capítulo 28 transforma essas escolhas em orientações: como decidir quem é dono de quê, onde tratar cada erro, o que deixar público, e como reconhecer um desenho que vai dar trabalho.

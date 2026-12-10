@@ -48,7 +48,7 @@ msgstr "Ninguno"
 msgid "Interrupções"
 msgstr "Interrupciones"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/ch27-counter-server.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/ch33-biblioteca.md
 msgid "'0'"
 msgstr "'0'"
 
@@ -100,7 +100,7 @@ msgstr "Situación"
 msgid "Generics"
 msgstr "Genéricos"
 
-#: src/ch05-palavras.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/ch27-counter-server.md
+#: src/ch05-palavras.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/ch27-counter-server.md src/ch33-biblioteca.md
 msgid "' '"
 msgstr "' '"
 
@@ -108,7 +108,7 @@ msgstr "' '"
 msgid "\"on\""
 msgstr "\"on\""
 
-#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/ch30-baixo-nivel.md
+#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/ch30-baixo-nivel.md src/ch33-biblioteca.md
 msgid "'\\n'"
 msgstr "'\\norte'"
 
@@ -9820,11 +9820,11 @@ msgstr "El programa hace dos cosas al mismo tiempo. Espera una línea de teclado
 msgid "O Capítulo 26 deu a receita para esse caso: uma tarefa é dona dos dados, e as outras lhe enviam pedidos por um canal."
 msgstr "El capítulo 26 dio la receta para este caso: una tarea posee los datos y las demás le envían solicitudes a través de un canal."
 
-#: src/ch05-palavras.md src/ch27-counter-server.md src/ch30-baixo-nivel.md
+#: src/ch05-palavras.md src/ch27-counter-server.md src/ch30-baixo-nivel.md src/ch33-biblioteca.md
 msgid "Peça"
 msgstr "Parte"
 
-#: src/ch27-counter-server.md
+#: src/ch27-counter-server.md src/ch33-biblioteca.md
 msgid "Onde roda"
 msgstr "Donde corre"
 
@@ -12461,10 +12461,6 @@ msgid "Publicando uma biblioteca"
 msgstr "Publicar una biblioteca"
 
 #: src/ch33-biblioteca.md
-msgid "Uma biblioteca é uma promessa. Quem a usa confia que ela faz o que diz, e que a próxima versão não vai quebrar o programa que funcionava ontem. Nesta última prática você vai transformar a fila num pacote publicado, e conhecer as ferramentas que ajudam a cumprir essa promessa."
-msgstr "Una biblioteca es una promesa. Quienes lo utilizan confían en que hace lo que dice y en que la próxima versión no romperá el programa que funcionó ayer. En esta última práctica, transformará la cola en un paquete publicado y conocerá las herramientas que ayudan a cumplir esta promesa."
-
-#: src/ch33-biblioteca.md
 msgid "De programa a biblioteca"
 msgstr "Del programa a la biblioteca"
 
@@ -12709,10 +12705,6 @@ msgstr "describió la biblioteca, los objetivos y una opción en el archivo del 
 #: src/ch33-biblioteca.md
 msgid "publicou uma versão, e viu o comando conferir tudo antes;"
 msgstr "publicó una versión y vio que el comando verificaba todo primero;"
-
-#: src/ch33-biblioteca.md
-msgid "viu uma mudança que quebra ser recusada, e a trocou por uma função marcada com `@deprecated`."
-msgstr "Vi un cambio importante rechazado y lo reemplacé con una función marcada `@deprecated`."
 
 #: src/ch33-biblioteca.md
 msgid "O Capítulo 34 reúne o comando `grizzly` inteiro num lugar só: todos os subcomandos, as opções de cada um, e o arquivo de projeto campo a campo."
@@ -18121,10 +18113,6 @@ msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(sta
 msgstr "`@as(u32)` dice que toda la estructura se guarda como `u32`. `@bits(start, width)` coloca un campo en un rango de bits, con el mismo orden de argumentos que el método `field` del Capítulo 4: `@bits(8, 1)` es un `bool` en el bit 8, y `@bits(16, 10) u16 tx_count` son ​​diez bits del bit 16. Los bits sin comillas se establecen en cero. Es por eso que el registro de reloj sigue siendo un `u32` cambiado por `with_field`: sus otros bits deben mantenerse."
 
 #: src/ch30-baixo-nivel.md
-msgid "O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica."
-msgstr "El programa repite cada byte dentro del controlador y `main` invierte un LED para cada línea recibida. El LED es común, conectado a un pin libre de la placa, lo que indica `board.LED_PIN`."
-
-#: src/ch30-baixo-nivel.md
 msgid "`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `esp32s3.Irq.Uart0` vem do pacote de alvo, que sabe como aquele chip leva a interrupção até o tratador. Um número de interrupção que o chip não tem não pode ser escrito."
 msgstr "`workers.interrupt` es de la biblioteca estándar y funciona igual en todos los objetivos. Lo que cambia de un chip a otro es el primer argumento. `esp32s3.Irq.Uart0` proviene del paquete de destino, que sabe cómo ese chip lleva la interrupción al controlador. No se puede escribir un número de interrupción que no tenga el chip."
 
@@ -18443,10 +18431,6 @@ msgid "`client.get(url)` e `client.post(url, body)`"
 msgstr "`client.get(url)` y `client.post(url, body)`"
 
 #: src/ch26-concorrencia.md
-msgid "Enviam o pedido e devolvem a resposta assim que o cabeçalho chega"
-msgstr "Envíe la solicitud y devuelva la respuesta tan pronto como llegue el encabezado"
-
-#: src/ch26-concorrencia.md
 msgid "`client.send(request)`"
 msgstr "`client.send(request)`"
 
@@ -18634,7 +18618,7 @@ msgstr "`process.start` le da al nuevo programa todo lo que su programa puede: l
 msgid "`process.start_in` parte do contrário. O processo nasce sem nada, e recebe só o que a lista de permissões concede:"
 msgstr "`process.start_in` parte de lo contrario. El proceso nace sin nada, y sólo recibe lo que otorga la lista de permisos:"
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch27-counter-server.md
 msgid "\"work\""
 msgstr "\"work\""
 
@@ -18782,7 +18766,7 @@ msgstr "Nombre"
 msgid "O instrumento"
 msgstr "El instrumento"
 
-#: src/ch05-palavras.md
+#: src/ch05-palavras.md src/ch33-biblioteca.md
 msgid "`probe`"
 msgstr "`probe`"
 
@@ -18794,7 +18778,7 @@ msgstr "El programa que ejecuta los comandos, primero en la computadora y luego 
 msgid "O protocolo"
 msgstr "El protocolo"
 
-#: src/ch05-palavras.md
+#: src/ch05-palavras.md src/ch33-biblioteca.md
 msgid "`wire`"
 msgstr "`wire`"
 
@@ -18806,7 +18790,7 @@ msgstr "La forma de los comandos, utilizados por ambos lados."
 msgid "O condutor"
 msgstr "El conductor"
 
-#: src/ch05-palavras.md
+#: src/ch05-palavras.md src/ch33-biblioteca.md
 msgid "`ranger`"
 msgstr "`ranger`"
 
@@ -19711,10 +19695,6 @@ msgid "O outro lado: o condutor"
 msgstr "El otro lado: el conductor"
 
 #: src/ch27-counter-server.md
-msgid "O servidor está pronto para ser operado por outro programa. É a hora de escrever a primeira versão do condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é _harness_, a estrutura que conduz um agente de IA."
-msgstr "El servidor está listo para ser operado por otro programa. Es hora de escribir la primera versión del controlador, el `ranger`: el programa que se encuentra entre un modelo de lenguaje y el instrumento. El nombre dado a dicho programa es _arnés_, la estructura que impulsa a un agente de IA."
-
-#: src/ch27-counter-server.md
 msgid "O trabalho dele é um laço:"
 msgstr "Su trabajo es un vínculo:"
 
@@ -19766,7 +19746,7 @@ msgstr ""
 msgid "Crie o pacote com `grizzly new ranger`, ao lado do `counter-server`. O programa inteiro cabe no `main.grz`:"
 msgstr "Cree el paquete con `grizzly new ranger`, junto a `counter-server`. Todo el programa cabe en `main.grz`:"
 
-#: src/ch27-counter-server.md
+#: src/ch27-counter-server.md src/ch33-biblioteca.md
 msgid "\"\\n\""
 msgstr "\"\\n\""
 
@@ -19847,13 +19827,511 @@ msgid "Faça o condutor contar quantas vezes cada verbo foi pedido, e recusar o 
 msgstr "Haga que el conductor cuente cuántas veces se solicitó cada verbo y rechace la solicitud si excede un límite. La presentación del Capítulo 15 será suficiente."
 
 #: src/ch27-counter-server.md
-msgid "Troque o arquivo de respostas por um pedido HTTP a um endereço dado na linha de comando, com `client.post` e `response.text`. Que variante nova o enum `Error` precisa?"
-msgstr "Reemplace el archivo de respuesta con una solicitud HTTP a una dirección proporcionada en la línea de comando, con `client.post` y `response.text`. ¿Qué nueva variante necesita la enumeración `Error`?"
-
-#: src/ch27-counter-server.md
 msgid "viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito;"
 msgstr "vio que el programa salía por la ruta de datos, sin una advertencia explícita;"
 
+#: src/ch26-concorrencia.md
+msgid "Enviam o pedido e devolvem a resposta assim que o cabeçalho chega. O corpo é um `const u8[]`, e portanto um `str` também serve"
+msgstr "Envían la solicitud y devuelven la respuesta tan pronto como llega el encabezado. El cuerpo es un `const u8[]`, y por lo tanto un `str` también sirve"
+
 #: src/ch27-counter-server.md
-msgid "escreveu a primeira versão do condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve."
-msgstr "escribió la primera versión del conductor, que acciona el instrumento a petición de un modelo, sin confiar en lo que escribe el modelo."
+msgid "O servidor está pronto para ser operado por outro programa. É a hora de escrever o condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é _harness_, a estrutura que conduz um agente de IA."
+msgstr "El servidor está listo para ser operado por otro programa. Es hora de escribir el controlador, el `ranger`: el programa que se encuentra entre un modelo de lenguaje y el instrumento. El nombre dado a dicho programa es _arnés_, la estructura que impulsa a un agente de IA."
+
+#: src/ch27-counter-server.md
+msgid "Um modelo de verdade"
+msgstr "Un verdadero modelo"
+
+#: src/ch27-counter-server.md
+msgid "O condutor acima só sabe ler respostas de um arquivo. Para falar com um modelo de verdade ele não precisa ser reescrito. Precisa de uma fronteira: um lugar único por onde as respostas do modelo entram, com duas formas de cumpri-lo. É o trabalho de uma interface, do Capítulo 18:"
+msgstr "El controlador anterior sólo sabe cómo leer respuestas de un archivo. Para hablar con un modelo real no es necesario reescribirlo. Necesita un límite: un lugar único por donde entran las respuestas del modelo, con dos formas de cumplirlo. Es obra de una interfaz, del Capítulo 18:"
+
+#: src/ch27-counter-server.md
+msgid "Um `Model` recebe o resultado do último passo, em `last`, e devolve o passo seguinte, escrito no `space` de quem chamou. O arquivo de respostas gravadas cumpre a interface ignorando `last`:"
+msgstr "Un `Model` recibe el resultado del último paso, en `last`, y devuelve el siguiente paso, escrito en el `space` del llamante. El archivo de respuesta grabado cumple con la interfaz ignorando `last`:"
+
+#: src/ch27-counter-server.md
+msgid "O modelo de verdade a cumpre com um pedido HTTP, que leva o resultado e traz a próxima linha:"
+msgstr "El modelo real lo cumple con una solicitud HTTP, que toma el resultado y devuelve la siguiente línea:"
+
+#: src/ch27-counter-server.md
+msgid "O enum `Error` ganha três variantes: `Http(http.Error cause)`, para o `try` do pedido, `Refused` e `Silent`. O arquivo passa a importar também `std.http`."
+msgstr "La enumeración `Error` tiene tres variantes: `Http(http.Error cause)`, para el `try` de la solicitud, `Refused` y `Silent`. El archivo también comienza a importarse `std.http`."
+
+#: src/ch27-counter-server.md
+msgid "Para que o modelo saiba o que aconteceu, `relay` deixa de escrever na tela e passa a devolver o que o instrumento respondeu, guardado num espaço de quem chamou:"
+msgstr "Para que el modelo sepa lo que pasó, `relay` deja de escribir en la pantalla y comienza a devolver lo que respondió el instrumento, almacenado en un espacio perteneciente al llamante:"
+
+#: src/ch27-counter-server.md
+msgid "O laço sai da `main` e vai para uma função genérica, que serve a qualquer `Model`:"
+msgstr "El bucle sale de `main` y va a una función genérica, que sirve a cualquier `Model`:"
+
+#: src/ch27-counter-server.md
+msgid "\"comando recusado\\n\""
+msgstr "\"comando recusado\\n\""
+
+#: src/ch27-counter-server.md
+msgid "Uma recusa agora também é um resultado. O modelo recebe `comando recusado` como recebe um `ok`, e pode corrigir o pedido no passo seguinte."
+msgstr "Ahora también el resultado es el rechazo. El modelo recibe `comando recusado` al igual que recibe un `ok` y puede corregir la solicitud en el siguiente paso."
+
+#: src/ch27-counter-server.md
+msgid "A `main` escolhe o modelo pela linha de comando e entrega o resto a `drive`:"
+msgstr "`main` elige el modelo a través de la línea de comando y le entrega el resto a `drive`:"
+
+#: src/ch27-counter-server.md
+msgid "\"file\""
+msgstr "\"file\""
+
+#: src/ch27-counter-server.md
+msgid "\"http\""
+msgstr "\"http\""
+
+#: src/ch27-counter-server.md
+msgid ""
+"```console\n"
+"$ grizzly run ranger -- counter-server/build/counter-server file replies.txt\n"
+"$ grizzly run ranger -- counter-server/build/counter-server http http://localhost:8080/next\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run ranger -- counter-server/build/counter-server file replies.txt\n"
+"$ grizzly run ranger -- counter-server/build/counter-server http http://localhost:8080/next\n"
+"```"
+
+#: src/ch27-counter-server.md
+msgid "A primeira linha se comporta como antes. A segunda conversa com um serviço que recebe o resultado de um passo e devolve o seguinte."
+msgstr "La primera línea se comporta como antes. El segundo habla con un servicio que recibe el resultado de un paso y devuelve el siguiente."
+
+#: src/ch27-counter-server.md
+msgid "Três coisas a notar."
+msgstr "Tres cosas a tener en cuenta."
+
+#: src/ch27-counter-server.md
+msgid "A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao instrumento estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma."
+msgstr "La función `drive` no sabe con quién está hablando. Las comprobaciones de pedido, límite de pasos y entrega al instrumento se escriben una vez y son válidas para ambos modelos. El archivo de respuestas ya no es una solución rápida y se ha convertido en una forma de probar el controlador: una prueba crea un `Recorded` con las respuestas difíciles y comprueba qué hace `drive` con cada una."
+
+#: src/ch27-counter-server.md
+msgid "Cada serviço de modelo tem o seu formato de pedido, que costuma levar a conversa inteira e uma chave de acesso. Tudo isso mora dentro de `Remote.next`. Trocar de serviço é reescrever um método, e nada mais no programa fica sabendo."
+msgstr "Cada servicio modelo tiene su propio formato de solicitud, que normalmente requiere toda la conversación y una clave de acceso. Todo esto vive dentro de `Remote.next`. Cambiar servicios es reescribir un método y nada más en el programa lo sabe."
+
+#: src/ch27-counter-server.md
+msgid "A chave de acesso fica no condutor, e só nele. O instrumento foi iniciado com a lista de permissões vazia, e por isso não herda nenhuma variável de ambiente. Uma ferramenta nunca enxerga o segredo de quem a chamou."
+msgstr "La clave de acceso permanece en manos del conductor, y sólo en él. El instrumento se inició con una lista blanca vacía y, por lo tanto, no hereda ninguna variable de entorno. Una herramienta nunca ve el secreto de quien la llamó."
+
+#: src/ch27-counter-server.md
+msgid "Várias ferramentas ao mesmo tempo"
+msgstr "Múltiples herramientas al mismo tiempo"
+
+#: src/ch27-counter-server.md
+msgid "O instrumento atende a um comando de cada vez, porque há um fio só. Outras ferramentas são programas, e podem rodar juntas. Dê ao condutor a ferramenta `dump`, que mostra os bytes de arquivos com o `hex-dump` do Capítulo 21. O modelo a pede com uma lista de nomes:"
+msgstr "El instrumento responde a un comando a la vez, porque solo hay un cable. Otras herramientas son programas y pueden ejecutarse juntas. Proporcione al controlador la herramienta `dump`, que muestra los bytes de los archivos con `hex-dump` del Capítulo 21. La plantilla lo solicita con una lista de nombres:"
+
+#: src/ch27-counter-server.md
+msgid ""
+"```text\n"
+"{\"dump\": [\"sample.txt\", \"command.txt\"]}\n"
+"```"
+msgstr ""
+"```text\n"
+"{\"dump\": [\"sample.txt\", \"command.txt\"]}\n"
+"```"
+
+#: src/ch27-counter-server.md
+msgid "Cada arquivo vira um processo, cada processo roda numa tarefa, e os resultados voltam por um canal. É a receita do Capítulo 26, e pede três módulos a mais no começo do arquivo:"
+msgstr "Cada archivo se convierte en un proceso, cada proceso se ejecuta en una tarea y los resultados regresan a través de un canal. Es la receta del Capítulo 26 y requiere tres módulos más al principio del archivo:"
+
+#: src/ch27-counter-server.md
+msgid "\"hex-dump\""
+msgstr "\"hex-dump\""
+
+#: src/ch27-counter-server.md
+msgid "\"arquivo {}: código {}\""
+msgstr "\"arquivo {}: código {}\""
+
+#: src/ch27-counter-server.md
+msgid "\"arquivo {}: não rodou\""
+msgstr "\"arquivo {}: não rodou\""
+
+#: src/ch27-counter-server.md
+msgid "Em `drive`, o pedido novo entra ao lado dos outros dois:"
+msgstr "En `drive`, la nueva solicitud ingresa junto a las otras dos:"
+
+#: src/ch27-counter-server.md
+msgid "\"dump\""
+msgstr "\"dump\""
+
+#: src/ch27-counter-server.md
+msgid "O segundo arquivo terminou antes do primeiro, e a ordem pode mudar de uma execução para outra. O número de cada resultado diz a que pedido ele pertence. A saída, aliás, mostra por que um instrumento recusaria o comando de `command.txt`: depois de `read 4` há um `0d` antes do `0a`, a quebra de linha de outro sistema."
+msgstr "El segundo archivo terminó antes que el primero y el orden puede cambiar de una ejecución a otra. El número de cada resultado te indica a qué orden pertenece. De hecho, el resultado muestra por qué un instrumento rechazaría el comando `command.txt`: después de `read 4` hay un `0d` antes de `0a`, el salto de línea de otro sistema."
+
+#: src/ch27-counter-server.md
+msgid "Leia o programa procurando o que protege o condutor."
+msgstr "Lea el programa buscando qué protege al conductor."
+
+#: src/ch27-counter-server.md
+msgid "**O modelo escolhe os argumentos, e nunca o programa.** O nome `hex-dump` está escrito no condutor. O que vem do modelo é só o nome do arquivo, entregue como um argumento da lista."
+msgstr "**El modelo elige los argumentos, nunca el programa.** El nombre `hex-dump` está escrito en el conductor. Lo que proviene del modelo es solo el nombre del archivo, entregado como un argumento de lista."
+
+#: src/ch27-counter-server.md
+msgid "**O nome do arquivo não precisa ser conferido.** O processo nasce dentro da pasta `work` e só lê o que está nela. Um nome como `../segredo.txt` falha dentro do processo, como se o arquivo não existisse. A proteção está na permissão, e não numa lista de nomes proibidos que alguém sempre consegue contornar."
+msgstr "**No es necesario verificar el nombre del archivo.** El proceso comienza dentro de la carpeta `work` y solo lee lo que hay en ella. Un nombre como `../segredo.txt` falla dentro del proceso, como si el archivo no existiera. La protección reside en el permiso, no en una lista de nombres prohibidos que alguien siempre puede eludir."
+
+#: src/ch27-counter-server.md
+msgid "**Há um teto para tudo.** No máximo quatro processos por pedido, dez segundos de processador para cada um, vinte de espera, e 2048 bytes de saída guardados. Uma saída maior é cortada, e o processo continua sendo aguardado."
+msgstr "**Hay un límite para todo.** Un máximo de cuatro procesos por solicitud, diez segundos de procesador para cada uno, veinte en espera y 2048 bytes de salida guardados. Se corta una producción mayor y el proceso continúa esperando."
+
+#: src/ch27-counter-server.md
+msgid "**Cada resultado leva consigo o que precisa.** `Done` carrega a saída numa `List`, e não uma referência para o `buffer` da tarefa. É a regra que barrou o `Reader` no começo do capítulo."
+msgstr "**Cada resultado lleva consigo lo que necesita.** `Done` lleva la salida en un `List`, no una referencia al `buffer` de la tarea. Es la regla que detuvo `Reader` al comienzo del capítulo."
+
+#: src/ch27-counter-server.md
+msgid "**Nenhuma tarefa e nenhum processo ficam para trás.** `dump_all` só termina depois do `join`. Cada tarefa é dona do seu `Child`, e se uma delas falhar, o processo é encerrado junto com ela."
+msgstr "**Ninguna tarea ni ningún proceso quedan atrás.** `dump_all` solo finaliza después de `join`. Cada tarea posee su `Child`, y si una de ellas falla, el proceso finaliza junto con ella."
+
+#: src/ch27-counter-server.md
+msgid "Já as referências que cada `Run` guarda, os nomes dos arquivos, apontam para dentro do documento JSON. Isso é aceito porque o documento existe antes do grupo e continua existindo depois do `join`."
+msgstr "Las referencias que almacena cada `Run`, los nombres de los archivos, apuntan al documento JSON. Esto se acepta porque el documento existe antes del grupo y continúa existiendo después de `join`."
+
+#: src/ch27-counter-server.md
+msgid "Escreva um teste que monta um `Recorded` com um pedido recusado e confere que o passo seguinte recebe `comando recusado`."
+msgstr "Escriba una prueba que configure un `Recorded` con una solicitud rechazada y verifique que el siguiente paso reciba `comando recusado`."
+
+#: src/ch27-counter-server.md
+msgid "Faça `dump_all` devolver as saídas ao modelo, juntando-as num espaço de quem chamou, como `relay` faz."
+msgstr "Haga que `dump_all` devuelva las salidas al modelo, uniéndolas en un espacio de llamada, como lo hace `relay`."
+
+#: src/ch27-counter-server.md
+msgid "Peça cinco arquivos num pedido só. O que acontece com o quinto, e como avisar o modelo?"
+msgstr "Ordene cinco archivos en un solo pedido. ¿Qué pasa con el quinto y cómo notificarlo al modelo?"
+
+#: src/ch27-counter-server.md
+msgid "escreveu o condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve;"
+msgstr "escribió el director, que opera el instrumento a petición de un modelo, sin confiar en lo que escribe el modelo;"
+
+#: src/ch27-counter-server.md
+msgid "pôs o modelo atrás de uma interface, cumprida por um arquivo de respostas gravadas e por um serviço HTTP;"
+msgstr "poner el modelo detrás de una interfaz, realizada por un archivo de respuestas grabadas y un servicio HTTP;"
+
+#: src/ch27-counter-server.md
+msgid "rodou várias ferramentas ao mesmo tempo, cada uma num processo com permissões reduzidas e teto de tempo."
+msgstr "Ejecutó varias herramientas al mismo tiempo, cada una en un proceso con permisos y límites de tiempo reducidos."
+
+#: src/ch26-concorrencia.md
+msgid "`std.serial`"
+msgstr "`std.serial`"
+
+#: src/ch26-concorrencia.md
+msgid "Portas seriais do computador, para falar com um equipamento"
+msgstr "Puertos serie de computadora, para hablar con un dispositivo."
+
+#: src/ch26-concorrencia.md
+msgid "Uma porta serial"
+msgstr "Un puerto serie"
+
+#: src/ch26-concorrencia.md
+msgid "Um programa de computador que conversa com um equipamento, como uma placa ligada por um cabo USB, usa uma porta serial. É o outro lado do driver do Capítulo 29. Isso é `std.serial`:"
+msgstr "Un programa de computadora que se comunica con un equipo, como una placa conectada mediante un cable USB, utiliza un puerto serie. Es el otro lado del conductor del Capítulo 29. Este es `std.serial`:"
+
+#: src/ch26-concorrencia.md
+msgid "\"/dev/ttyACM0\""
+msgstr "\"/dev/ttyACM0\""
+
+#: src/ch26-concorrencia.md
+msgid "\"read 4\\n\""
+msgstr "\"read 4\\n\""
+
+#: src/ch26-concorrencia.md
+msgid "`serial.open(name, baud)`"
+msgstr "`serial.open(name, baud)`"
+
+#: src/ch26-concorrencia.md
+msgid "Abre a porta com 8 bits por byte, sem paridade e com um bit de parada, que é o que quase todo equipamento usa"
+msgstr "Abre el puerto con 8 bits por byte, sin paridad y con bit de parada, que es lo que utilizan casi todos los equipos"
+
+#: src/ch26-concorrencia.md
+msgid "`serial.open_with(name, settings)`"
+msgstr "`serial.open_with(name, settings)`"
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo, com `bits`, `parity` e `stop` escolhidos numa `serial.Settings`"
+msgstr "Lo mismo, con `bits`, `parity` y `stop` elegidos en un `serial.Settings`"
+
+#: src/ch26-concorrencia.md
+msgid "`serial.ports()`"
+msgstr "`serial.ports()`"
+
+#: src/ch26-concorrencia.md
+msgid "Um iterador sobre os nomes das portas que o sistema tem no momento"
+msgstr "Un iterador sobre los nombres de puertos que tiene actualmente el sistema."
+
+#: src/ch26-concorrencia.md
+msgid "`port.write(bytes)`"
+msgstr "`port.write(bytes)`"
+
+#: src/ch26-concorrencia.md
+msgid "Envia os bytes"
+msgstr "Enviar los bytes"
+
+#: src/ch26-concorrencia.md
+msgid "`port.read(&buffer)`"
+msgstr "`port.read(&buffer)`"
+
+#: src/ch26-concorrencia.md
+msgid "Os próximos bytes recebidos, como numa conexão. Espera até `port.limit`, e depois devolve `serial.Error.Timeout`"
+msgstr "Los siguientes bytes recibidos, como en una conexión. Espera hasta `port.limit` y luego devuelve `serial.Error.Timeout`"
+
+#: src/ch26-concorrencia.md
+msgid "`port.limit`"
+msgstr "`port.limit`"
+
+#: src/ch26-concorrencia.md
+msgid "O tempo máximo de uma leitura. Nasce com 30 segundos"
+msgstr "El tiempo máximo para una lectura. Nacido en 30 segundos"
+
+#: src/ch26-concorrencia.md
+msgid "O nome da porta é o que o sistema operacional usa: `/dev/ttyACM0` ou `/dev/ttyUSB0` no Linux, `/dev/cu.usbmodem101` no macOS, `COM3` no Windows. Um programa que roda em mais de um sistema recebe o nome de fora, pela linha de comando ou por um arquivo de configuração como o do Capítulo 11, ou o escolhe entre os de `serial.ports()`."
+msgstr "El nombre del puerto es el que utiliza el sistema operativo: `/dev/ttyACM0` o `/dev/ttyUSB0` en Linux, `/dev/cu.usbmodem101` en macOS, `COM3` en Windows. Un programa que se ejecuta en más de un sistema recibe su nombre desde fuera, a través de la línea de comando o de un archivo de configuración como el del Capítulo 11, o lo elige entre los de `serial.ports()`."
+
+#: src/ch26-concorrencia.md
+msgid "Uma velocidade que a porta não aceita é o erro `serial.Error.Unsupported`, devolvido por `open`. Uma porta que outro programa já abriu é `serial.Error.Busy`. A `Port` tem `Drop`, e a porta é liberada quando o valor sai de escopo."
+msgstr "Una velocidad que el puerto no acepta es el error `serial.Error.Unsupported`, devuelto por `open`. Una puerta que ya ha abierto otro programa es `serial.Error.Busy`. Un `Port` tiene `Drop` y el puerto se libera cuando el valor sale del alcance."
+
+#: src/ch26-concorrencia.md
+msgid "A leitura tem limite, como tudo o que espera neste capítulo. Um equipamento desligado ou um cabo solto viram um erro que o programa trata, e não uma espera sem fim."
+msgstr "Hay un límite para la lectura, como todo lo que te espera en este capítulo. Un dispositivo desconectado o un cable suelto se convierte en un error que el programa maneja, no en una espera interminable."
+
+#: src/ch26-concorrencia.md
+msgid "O módulo só existe em alvos com sistema operacional. Num microcontrolador, a porta serial é o periférico que o seu programa controla, com um driver como o do Capítulo 29."
+msgstr "El módulo sólo existe en objetivos con un sistema operativo. En un microcontrolador, el puerto serie es el periférico que controla su programa, con un controlador como el del Capítulo 29."
+
+#: src/ch26-concorrencia.md
+msgid "`std.serial` abre uma porta serial do computador. A leitura tem limite, e a porta é liberada pelo `Drop`."
+msgstr "`std.serial` abre un puerto serie en la computadora. La lectura tiene un límite y el puerto se libera mediante `Drop`."
+
+#: src/ch30-baixo-nivel.md
+msgid "O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica. O tipo `Gpio` vem do pacote de alvo, com `import esp32s3: Gpio;`."
+msgstr "El programa repite cada byte dentro del controlador y `main` invierte un LED para cada línea recibida. El LED es común, conectado a un pin libre de la placa, lo que indica `board.LED_PIN`. El tipo `Gpio` proviene del paquete de destino, con `import esp32s3: Gpio;`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Os pinos de uso geral têm o mesmo tratamento. O pacote traz o tipo `Gpio`, que a seção das interrupções usou para inverter um LED:"
+msgstr "Los pines de uso general tienen el mismo tratamiento. El paquete tiene el tipo `Gpio`, que la sección de interrupciones utilizó para invertir un LED:"
+
+#: src/ch30-baixo-nivel.md
+msgid "`pins.output(pin)`"
+msgstr "`pins.output(pin)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Faz do pino uma saída"
+msgstr "Hace que el pin sea una salida"
+
+#: src/ch30-baixo-nivel.md
+msgid "`pins.input(pin, pull)`"
+msgstr "`pins.input(pin, pull)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Faz do pino uma entrada. `Pull.Up` e `Pull.Down` ligam o resistor interno que define o valor de um pino solto, e `Pull.None` o deixa sem nenhum"
+msgstr "Convierte el pin en una entrada. `Pull.Up` y `Pull.Down` encienden la resistencia interna que fija el valor de un pin suelto, y `Pull.None` lo deja sin ningún"
+
+#: src/ch30-baixo-nivel.md
+msgid "`pins.set(pin, value)`"
+msgstr "`pins.set(pin, value)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Põe a saída em nível alto, com `true`, ou baixo, com `false`"
+msgstr "Establezca la salida en alto, con `true`, o en bajo, con `false`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`pins.get(pin)`"
+msgstr "`pins.get(pin)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Lê o pino, e devolve um `bool`"
+msgstr "Lee el pin y devuelve un `bool`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`pins.toggle(pin)`"
+msgstr "`pins.toggle(pin)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Inverte a saída"
+msgstr "Invertir la salida"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um número de pino que o chip não tem é um trap `bounds`, e não uma escrita num registrador vizinho."
+msgstr "Un número de pin que el chip no tiene es trap `bounds`, no una escritura en un registro vecino."
+
+#: src/ch33-biblioteca.md
+msgid "Uma biblioteca é uma promessa. Quem a usa confia que ela faz o que diz, e que a próxima versão não vai quebrar o programa que funcionava ontem. Nesta última prática você vai transformar a fila num pacote publicado, e conhecer as ferramentas que ajudam a cumprir essa promessa. No fim, as três peças do livro funcionam juntas pela primeira vez."
+msgstr "Una biblioteca es una promesa. Quienes lo utilizan confían en que hace lo que dice y en que la próxima versión no romperá el programa que funcionó ayer. En esta última práctica, transformará la cola en un paquete publicado y conocerá las herramientas que ayudan a cumplir esta promesa. Al final, las tres piezas del libro funcionan juntas por primera vez."
+
+#: src/ch33-biblioteca.md
+msgid "As três peças juntas"
+msgstr "Las tres piezas juntas"
+
+#: src/ch33-biblioteca.md
+msgid "O protocolo está publicado. Falta ver o sistema inteiro funcionar: o instrumento na placa, o condutor no computador, e um modelo decidindo o que medir."
+msgstr "El protocolo está publicado. Lo que queda es ver funcionar todo el sistema: el instrumento en la placa, el controlador en la computadora y un modelo que decide qué medir."
+
+#: src/ch33-biblioteca.md
+msgid "O problema é de bancada. Quatro pinos livres da placa, do 4 ao 7, estão à vista, e um fio liga dois deles. Qual par? Uma pessoa resolveria com um multímetro. O agente vai resolver com dois comandos: `write`, que põe um pino em nível alto ou baixo, e `read`, que lê um pino."
+msgstr "El problema está en el banquillo. Se ven cuatro pines libres en el tablero, del 4 al 7, y un cable conecta dos de ellos. ¿Qué par? Una persona podría solucionarlo con un multímetro. El agente resolverá con dos comandos: `write`, que establece un pin alto o bajo, y `read`, que lee un pin."
+
+#: src/ch33-biblioteca.md
+msgid "O instrumento, na placa"
+msgstr "El instrumento, en el tablero."
+
+#: src/ch33-biblioteca.md
+msgid "O programa parte do eco do Capítulo 29. Em vez de devolver cada byte, ele junta os bytes de uma linha e responde ao comando:"
+msgstr "El programa se basa en el eco del Capítulo 29. En lugar de devolver cada byte, une los bytes de una línea y responde al comando:"
+
+#: src/ch33-biblioteca.md
+msgid "\"read \""
+msgstr "\"read \""
+
+#: src/ch33-biblioteca.md
+msgid "\"1\\n\""
+msgstr "\"1\\n\""
+
+#: src/ch33-biblioteca.md
+msgid "\"0\\n\""
+msgstr "\"0\\n\""
+
+#: src/ch33-biblioteca.md
+msgid "\"write \""
+msgstr "\"write \""
+
+#: src/ch33-biblioteca.md
+msgid "'1'"
+msgstr "'1'"
+
+#: src/ch33-biblioteca.md
+msgid "\"ok\\n\""
+msgstr "\"ok\\n\""
+
+#: src/ch33-biblioteca.md
+msgid "\"?\\n\""
+msgstr "\"?\\n\""
+
+#: src/ch33-biblioteca.md
+msgid "O instrumento também não confia em quem está do outro lado. Só os pinos da lista `FREE` são aceitos. Os pinos 43 e 44 são os da própria porta serial, e outros estão ligados à memória da placa. Um comando que mexesse neles derrubaria o instrumento, e por isso ele responde `?` e não toca em nada. Uma linha longa demais é cortada, e também termina em `?`."
+msgstr "El instrumento tampoco confía en quien esté del otro lado. Sólo se aceptan pines de la lista `FREE`. Los pines 43 y 44 son los del propio puerto serie, y otros están conectados a la memoria de la placa. Un comando que los mueva derribaría el instrumento, por eso responde `?` y no toca nada. Una línea que es demasiado larga se corta y también termina en `?`."
+
+#: src/ch33-biblioteca.md
+msgid "A leitura usa `Pull.Down`. Um pino solto lê zero, e só lê um quando um fio o liga a um pino em nível alto."
+msgstr "La lectura utiliza `Pull.Down`. Un pin suelto indica cero y solo lee uno cuando un cable lo conecta a un pin alto."
+
+#: src/ch33-biblioteca.md
+msgid "O condutor, no computador"
+msgstr "El conductor, en el ordenador."
+
+#: src/ch33-biblioteca.md
+msgid "No Capítulo 27 o condutor falava com o instrumento por um processo. Agora há uma segunda forma de chegar a ele, e a saída é a mesma que serviu para o modelo: uma interface."
+msgstr "En el Capítulo 27, el director le habló al instrumento a través de un proceso. Ahora hay una segunda forma de llegar a él, y el resultado es el mismo que el utilizado para el modelo: una interfaz."
+
+#: src/ch33-biblioteca.md
+msgid "A função `relay` do Capítulo 27 vira o método `exchange` de um tipo `Local`, que guarda o `process.Child`. A placa ganha o seu:"
+msgstr "La función `relay` del Capítulo 27 convierte el método `exchange` de un tipo `Local`, que almacena el `process.Child`. La junta gana su:"
+
+#: src/ch33-biblioteca.md
+msgid "O corpo é o de `relay`, com a porta no lugar do processo. A função `drive` passa a receber os dois lados por interface, `void!Error drive<M: Model, L: Link>(ref M model, ref L link)`, e chama `link.exchange` onde chamava `relay`. A lista de `allowed` troca os verbos dos contadores por `read` e `write`. O enum `Error` ganha a variante `Serial(serial.Error cause)`."
+msgstr "El cuerpo es el de `relay`, con la puerta en lugar del proceso. La función `drive` ahora recibe ambos lados por interfaz, `void!Error drive<M: Model, L: Link>(ref M model, ref L link)`, y llama a `link.exchange` donde llamó a `relay`. La lista de `allowed` intercambia los verbos contrarios por `read` y `write`. La enumeración `Error` gana la variante `Serial(serial.Error cause)`."
+
+#: src/ch33-biblioteca.md
+msgid "Na `main`, a placa é aberta com a velocidade que o instrumento usa:"
+msgstr "En `main`, la placa se abre a la velocidad que utiliza el instrumento:"
+
+#: src/ch33-biblioteca.md
+msgid "Se a placa não responder em dois segundos, `read` devolve `serial.Error.Timeout`, o `try` o leva até a `main`, e o condutor termina dizendo o que houve. Um cabo solto não deixa o programa parado."
+msgstr "Si el cartel no responde en dos segundos, `read` devuelve `serial.Error.Timeout`, `try` lo lleva a `main`, y el conductor termina diciendo lo sucedido. Un cable suelto no detiene el programa."
+
+#: src/ch33-biblioteca.md
+msgid "A demonstração"
+msgstr "La demostracion"
+
+#: src/ch33-biblioteca.md
+msgid "Ligue um fio entre dois dos quatro pinos, grave o instrumento na placa e rode o condutor. Com o modelo gravado, as respostas ficam em `wire-hunt.txt`:"
+msgstr "Conecte un cable entre dos de los cuatro pines, grabe el instrumento en el tablero y gire el conductor. Con el modelo guardado, las respuestas son `wire-hunt.txt`:"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"```text\n"
+"{\"tool\": \"write 4 1\"}\n"
+"{\"tool\": \"read 5\"}\n"
+"{\"tool\": \"read 6\"}\n"
+"{\"tool\": \"write 4 0\"}\n"
+"{\"tool\": \"read 6\"}\n"
+"{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}\n"
+"```"
+msgstr ""
+"```text\n"
+"{\"tool\": \"write 4 1\"}\n"
+"{\"tool\": \"read 5\"}\n"
+"{\"tool\": \"read 6\"}\n"
+"{\"tool\": \"write 4 0\"}\n"
+"{\"tool\": \"read 6\"}\n"
+"{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}\n"
+"```"
+
+#: src/ch33-biblioteca.md
+msgid "O primeiro comando grava a placa e fica mostrando a porta serial. Encerre-o antes de rodar o segundo, porque uma porta só pode ser aberta por um programa de cada vez."
+msgstr "El primer comando registra la tarjeta y muestra el puerto serie. Apáguelo antes de ejecutar el segundo, porque un puerto solo puede ser abierto por un programa a la vez."
+
+#: src/ch33-biblioteca.md
+msgid "O pino 6 acompanhou o pino 4 na subida e na descida, e é isso que prova a ligação. Com um modelo de verdade no lugar do arquivo, troque `file wire-hunt.txt` por `http` e o endereço do serviço. Mude o fio de lugar, e a conversa muda sozinha."
+msgstr "El pin 6 siguió al pin 4 en el camino hacia arriba y hacia abajo, y esto es lo que prueba la conexión. Con un modelo real en lugar del archivo, reemplace `file wire-hunt.txt` con `http` y la dirección del servicio. Cambia el hilo y la conversación cambia por sí sola."
+
+#: src/ch33-biblioteca.md
+msgid "Olhe o que cada peça garante, porque é o resumo do livro."
+msgstr "Fíjate en lo que garantiza cada pieza, porque es el resumen del libro."
+
+#: src/ch33-biblioteca.md
+msgid "O que não pode acontecer"
+msgstr "¿Qué no puede pasar?"
+
+#: src/ch33-biblioteca.md
+msgid "Num chip, sem sistema operacional"
+msgstr "En un chip, sin sistema operativo"
+
+#: src/ch33-biblioteca.md
+msgid "Um comando malformado travar a placa, ou alcançar um pino fora da lista"
+msgstr "Un comando mal formado bloqueará el tablero o alcanzará un pin fuera de la lista"
+
+#: src/ch33-biblioteca.md
+msgid "Nos dois lados"
+msgstr "En ambos lados"
+
+#: src/ch33-biblioteca.md
+msgid "Uma versão nova quebrar quem usa a anterior sem aviso"
+msgstr "Una nueva versión arruinará a cualquiera que use la anterior sin previo aviso"
+
+#: src/ch33-biblioteca.md
+msgid "No computador"
+msgstr "En la computadora"
+
+#: src/ch33-biblioteca.md
+msgid "O modelo rodar um comando que ninguém permitiu, ou uma espera durar para sempre"
+msgstr "El modelo ejecuta un comando que nadie permitió, o una espera dura para siempre."
+
+#: src/ch33-biblioteca.md
+msgid "Nenhuma dessas garantias depende de disciplina. Um índice fora do array é um trap, e não uma escrita na memória vizinha. Um erro ignorado não compila. Uma referência não sobrevive ao dado. Uma tarefa não fica solta. É a mesma linguagem no chip de poucos kilobytes e no programa que conduz um agente, e foi para isso que ela foi desenhada."
+msgstr "Ninguna de estas garantías depende de la disciplina. Un índice fuera de la matriz es un trap, no una escritura en la memoria vecina. Un error ignorado no se compila. Una referencia no sobrevive a los datos. Una tarea no se deja desatendida. Es el mismo lenguaje en el chip que pesa unos pocos kilobytes y en el programa que impulsa a un agente, y para eso fue diseñado."
+
+#: src/ch33-biblioteca.md
+msgid "No instrumento, mande `write 43 1` e `read 9`. O que ele responde, e por quê?"
+msgstr "En el instrumento, envíe `write 43 1` y `read 9`. ¿Qué responde y por qué?"
+
+#: src/ch33-biblioteca.md
+msgid "Faça o condutor escolher a porta entre as de `serial.ports()` quando nenhuma for dada."
+msgstr "Haga que el conductor elija la puerta entre `serial.ports()` cuando no se indique ninguna."
+
+#: src/ch33-biblioteca.md
+msgid "Escreva um teste do condutor com um `Link` falso, que responde de uma tabela, e um `Recorded`. Nenhuma placa é necessária."
+msgstr "Escribe una prueba de manejo con un `Link` falso, que responda de una tabla, y un `Recorded`. No se requiere matrícula."
+
+#: src/ch33-biblioteca.md
+msgid "viu uma mudança que quebra ser recusada, e a trocou por uma função marcada com `@deprecated`;"
+msgstr "vi un cambio importante rechazado y lo reemplacé con una función marcada `@deprecated`;"
+
+#: src/ch33-biblioteca.md
+msgid "pôs as três peças para funcionar juntas: o instrumento na placa, o condutor no computador e um modelo decidindo o que medir."
+msgstr "Ponga las tres piezas a trabajar juntas: el instrumento en el tablero, el controlador en la computadora y un modelo que decide qué medir."
