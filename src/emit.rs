@@ -41,10 +41,8 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile>
             sources.file(m.file).display
         );
         let _ = writeln!(text, "#include \"{PROGRAM_HEADER}\"");
-        for f in fns.iter().filter(|f| sigs.fns[f.id].module == mi) {
-            text.push('\n');
-            text += &function(sigs, f, sources);
-        }
+        // The C entry point comes before any `#line`, so a debugger shows it
+        // in the generated file and not on a line of the Grizzly source.
         if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
                 let _ = write!(
@@ -53,6 +51,10 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile>
                     sigs.fns[main].c_name
                 );
             }
+        }
+        for f in fns.iter().filter(|f| sigs.fns[f.id].module == mi) {
+            text.push('\n');
+            text += &function(sigs, f, sources);
         }
         files.push(CFile {
             name: format!("{}.c", m.c_prefix),
@@ -248,6 +250,11 @@ fn float_lit(ft: FloatTy, v: f64) -> String {
 
 fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
     let info = &sigs.fns[f.id];
+    let head = format!(
+        "#line {} {}",
+        sources.line_col(info.span.file, info.span.lo).0,
+        c_string(sources.file(info.span.file).display.as_bytes())
+    );
     let mut e = FnEmitter {
         sigs,
         f,
@@ -255,6 +262,8 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         out: String::new(),
         indent: 1,
         tmp: 0,
+        at: head.clone(),
+        fresh_at: false,
     };
     for &p in &f.params {
         let name = f.locals[p].c_name.clone();
@@ -273,7 +282,7 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
             .join(", ")
     };
     format!(
-        "{} {}({params}) {{\n{}}}\n",
+        "{head}\n{} {}({params}) {{\n{}}}\n",
         c_type(sigs, &info.ret),
         info.c_name,
         e.out
@@ -287,10 +296,21 @@ struct FnEmitter<'a> {
     out: String,
     indent: usize,
     tmp: usize,
+    /// The `#line` in force. C counts the lines after a `#line` upwards, so
+    /// it is repeated before every C line that is not the first after it:
+    /// otherwise a statement that takes several C lines would run into the
+    /// lines of the Grizzly statements that follow it.
+    at: String,
+    fresh_at: bool,
 }
 
 impl FnEmitter<'_> {
     fn line(&mut self, s: &str) {
+        if !self.fresh_at {
+            self.out += &self.at;
+            self.out.push('\n');
+        }
+        self.fresh_at = false;
         for _ in 0..self.indent {
             self.out += "    ";
         }
@@ -315,6 +335,8 @@ impl FnEmitter<'_> {
         let d = format!("#line {} {}", self.line_no(span), self.file_lit(span));
         self.out += &d;
         self.out.push('\n');
+        self.at = d;
+        self.fresh_at = true;
     }
 
     fn temp(&mut self, ty: &Ty, value: &str) -> String {

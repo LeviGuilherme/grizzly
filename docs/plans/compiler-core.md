@@ -4,10 +4,10 @@ project: grizzly
 title: Compiler core
 kind: feature
 version: v0.1.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-10T19:21:36'
-updated_at: '2026-12-10T19:43:34'
+updated_at: '2026-12-10T19:49:40'
 session_id: null
 tags: []
 supersedes: null
@@ -24,7 +24,9 @@ backlog_items:
 spec_dir: specs/001-nucleo
 milestones:
 - name: Setup
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Foundational
   done: true
   done_at: '2026-12-10'
@@ -46,11 +48,17 @@ milestones:
   done_at: '2026-12-10'
   by: LeviGuilherme
 - name: Debug in the source
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: The book as the test
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Polish
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-10T19:21:36'
   by: LeviGuilherme
@@ -75,6 +83,22 @@ status_log:
 - at: '2026-12-10T19:43:34'
   by: LeviGuilherme
   note: Milestone 'Several modules' completed
+- at: '2026-12-10T19:49:35'
+  by: LeviGuilherme
+  note: Milestone 'Setup' completed
+- at: '2026-12-10T19:49:37'
+  by: LeviGuilherme
+  note: Milestone 'Debug in the source' completed
+- at: '2026-12-10T19:49:39'
+  by: LeviGuilherme
+  note: Milestone 'The book as the test' completed
+- at: '2026-12-10T19:49:40'
+  by: LeviGuilherme
+  note: Milestone 'Polish' completed
+- at: '2026-12-10T19:49:40'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Compiler core

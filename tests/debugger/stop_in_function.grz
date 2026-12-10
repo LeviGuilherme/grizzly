@@ -1,0 +1,11 @@
+import std.io;
+
+i32 add(i32 a, i32 b) {
+    i32 c = a + b;
+    return c;
+}
+
+void main() {
+    i32 x = add(2, 3);
+    io.println("{x}");
+}

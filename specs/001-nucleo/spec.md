@@ -160,6 +160,16 @@ Points the book does not settle, which this feature decides in the most conserva
 - D30. Inside the braces of a format text goes the name of a local variable or a field path, such as `{item.name}`, and the compiler checks that it exists (Chapter 3). It extends FR-040 (FR-073).
 - D31. The book does not say what `io.ask_<T>` does when the input ends before a valid number. The author decided: the program stops with `trap: input at file:line` and exit code 101, like the other traps (FR-074).
 
+Decided during implementation, where this specification and the book were silent (to confirm with the author):
+
+- D32. The C compiler is called with `-std=c11 -g -O0`. At `-O1`, and even at `-Og`, small functions are inlined and a breakpoint on their lines stops in the caller, which breaks SC-004. An optimized build is left to a later option. `GRIZZLY_CFLAGS` adds flags at the end, for the suite and for whoever needs them.
+- D33. The `#line` in force is repeated before every C line that a Grizzly statement produces, and every function starts with the `#line` of its signature. C counts lines upwards after a `#line`, so without this a statement that takes several C lines would claim the lines of the statements below it (FR-051). The C `main` comes before any `#line`.
+- D34. A Grizzly name that is a C keyword, a name the C headers of the runtime define, or that starts with `grz` or ends with `_t`, gets a `_` at the end in C (`int` becomes `int_`). A name that starts with `_` gets the prefix `grz_v`, because C reserves `_X` and `__x` (FR-052, FR-053).
+- D35. Checked arithmetic uses the overflow builtins of GCC and Clang, which have no undefined behaviour; wrapping arithmetic is done in the unsigned type. The supported C compilers are therefore GCC and Clang (D27).
+- D36. A missing `;` is reported at the end of the last token of the statement, as Chapter 1 shows.
+- D37. The complete programs of Chapters 1 to 4 are acceptance cases (SC-008). A program that waits for input the book does not show, or that never ends, is only compiled (`tests/book/build/`).
+- D38. Chapter 4 uses the integer methods `.bit()`, `.field()` and `.with_field()` in a piece of code. This specification does not have them; they are left out of this feature and reported to the author.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements

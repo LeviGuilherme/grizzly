@@ -210,7 +210,9 @@ fn build(files: &[CFile], out: &Path) -> Result<(), String> {
     }
     let mut cmd = Command::new(&cc[0]);
     cmd.args(&cc[1..]);
-    cmd.args(["-std=c11", "-g", "-O1"]);
+    // No optimization: at -O1 and -Og the C compiler inlines small functions
+    // and a breakpoint on their lines lands in the caller (SC-004).
+    cmd.args(["-std=c11", "-g", "-O0"]);
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
         cmd.args(extra.split_whitespace());
     }

@@ -57,5 +57,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: C compiler
         run: ${{ matrix.cc }} --version
+      - name: Debugger (Linux)
+        if: runner.os == 'Linux'
+        run: command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)
       - name: Tests and acceptance suite
         run: cargo test

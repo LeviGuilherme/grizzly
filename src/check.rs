@@ -34,23 +34,33 @@ pub fn check_program(sigs: &Sigs, prog: &Program) -> (Vec<TFn>, Diags) {
 
 /// Words that cannot be C identifiers, or that would clash with the C the
 /// emitter writes.
+#[rustfmt::skip]
 const C_RESERVED: &[&str] = &[
     "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else",
     "enum", "extern", "float", "for", "goto", "if", "inline", "int", "long", "register",
     "restrict", "return", "short", "signed", "sizeof", "static", "struct", "switch", "typedef",
     "union", "unsigned", "void", "volatile", "while", "bool", "true", "false", "main", "errno",
     "stdin", "stdout", "stderr", "assert", "offsetof", "NULL", "EOF", "memset", "memcpy", "exit",
-    "printf", "fprintf", "fflush", "fgets", "fputs", "fwrite", "putchar",
+    "printf", "fprintf", "fflush", "fgets", "fputs", "fwrite", "putchar", "getchar", "strlen",
+    "feof", "FILE", "BUFSIZ", "FILENAME_MAX", "FOPEN_MAX", "L_tmpnam", "SEEK_CUR", "SEEK_END",
+    "SEEK_SET", "TMP_MAX", "EXIT_SUCCESS", "EXIT_FAILURE", "MB_CUR_MAX", "RAND_MAX",
+];
+
+/// Prefixes of the macros of the C headers the runtime includes.
+#[rustfmt::skip]
+const C_RESERVED_PREFIXES: &[&str] = &[
+    "grz", "INT", "UINT", "SIZE", "PTRDIFF", "SIG_ATOMIC", "WCHAR", "WINT",
 ];
 
 pub fn c_ident(name: &str) -> String {
+    // C reserves every name that starts with `_` and a capital letter or a
+    // second `_`: the suffix would not help, so these get a prefix.
+    if name.starts_with('_') {
+        return format!("grz_v{name}");
+    }
     let clash = C_RESERVED.contains(&name)
-        || name.starts_with("grz")
-        || name.starts_with('_')
         || name.ends_with("_t")
-        || name.starts_with("INT")
-        || name.starts_with("UINT")
-        || name.starts_with("SIZE");
+        || C_RESERVED_PREFIXES.iter().any(|p| name.starts_with(p));
     if clash {
         format!("{name}_")
     } else {

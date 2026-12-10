@@ -42,7 +42,7 @@ src/
 ├── ast.rs         # untyped syntax tree
 ├── parser.rs      # recursive descent; Pratt for expressions
 ├── modules.rs     # finds and loads modules
-├── types.rs       # interned types; widening and conversion
+├── types.rs       # types as small values (an enum); widening and conversion
 ├── sigs.rs        # phase 2: signature table
 ├── check.rs       # phase 3: names, types, return on every path
 ├── tast.rs        # typed tree
