@@ -1,50 +1,176 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!-- dev-cycle-constitution
+generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
+sources-sha256: 005c2217d813ce42d5f4a5224c1f4471ecdcdf17383e0c6db1bbdd85b1472be5
+content-sha256: e3f0909187949df7a761b5b3756ecc31d6821002cb5bd4cce5ac22af8ef3de06
+-->
+# grizzly Constitution
+
+The non-negotiable rules every specification, plan and task of this project follows. It is generated from the project's sources of truth by `dev-cycle-protocol/constitution.py`; change a source and regenerate it, never edit it.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Design
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+*Source: software-design*
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+#### Modularity and separation of responsibilities
+- One module, type or function has **one reason to change**. When a description needs "and", split it.
+- Group code by what it is about (a domain concept or a feature), not by what kind of file it is, unless the architecture style says otherwise.
+- Business rules never live in the user interface, in transport code (HTTP handlers, CLI argument parsing) or in persistence code.
+- Dependencies point toward stable code: details (frameworks, databases, network, UI) depend on the core, never the other way around.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+#### SOLID, in practice
+| Principle | What it means when writing code | Smell that it is violated |
+|---|---|---|
+| **S**ingle responsibility | Each unit does one job and can be named without "and". | A 600-line file mixing parsing, rules and output. |
+| **O**pen/closed | Add behavior by adding a new implementation, not by growing an `if/else` chain in stable code. | Every new provider edits the same `match` in five places. |
+| **L**iskov substitution | Any implementation of an interface can replace another without surprises. | An implementation that panics or ignores half the contract. |
+| **I**nterface segregation | Small interfaces shaped by what the caller needs. | Callers implementing methods they never use. |
+| **D**ependency inversion | High-level code depends on abstractions it owns; adapters implement them. | Core code constructing an HTTP client or a database driver. |
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+#### Clean Code
+- **Names** say what something is or does; no abbreviations a newcomer cannot decode; no `data`, `info`, `manager`, `util` as whole names.
+- **Small functions** that do one thing at one level of abstraction; early returns instead of deep nesting.
+- **No magic values**: named constants with units in the name (`TIMEOUT_MS`).
+- **Comments explain why**, never what; delete commented-out code and dead code.
+- **Consistency over preference**: follow the conventions already in the codebase (naming, error types, layout) unless the change is an agreed refactor.
+- **Duplication**: remove it when the same rule exists twice; tolerate it when two pieces only look alike today.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+#### Explicit error handling
+- Never swallow an error (`except: pass`, `let _ =` on a meaningful result, an empty `catch`, a blind `.unwrap()` on input that can fail).
+- Errors carry context (what was being done, with which input) and use the project's canonical error types.
+- Decide at each boundary: recover, translate into the caller's error type, or propagate. Report to the user once, at the edge.
+- Fallbacks are allowed only when they are explicit, logged and visible in status output; a silent fallback that changes behavior is a defect.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+#### Testability
+- Pure logic is separated from I/O so it can be unit-tested without mocks.
+- External services sit behind an interface the tests can replace.
+- A structure that is hard to test is a design problem, not a testing problem.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### II. Simplicity First
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+*Source: software-design*
+
+Principles applied mechanically produce over-engineering. The rule: **the simplest solution that keeps responsibilities separate.**
+
+- Introduce an abstraction (trait, interface, base class, factory) only when at least one of these is true:
+  1. there is a **second implementation** now (not "maybe later");
+  2. it creates a **test seam** you need today;
+  3. it isolates an **external dependency** (framework, service, database, OS API).
+- No speculative configuration, plugin systems or generic frameworks for a single use case.
+- Prefer composition over inheritance; prefer plain data and functions over class hierarchies.
+- Three similar lines are better than a premature helper with five parameters.
+
+#### Design patterns: only when they solve a real problem
+| Problem actually present | Pattern that fits |
+|---|---|
+| Several interchangeable algorithms or providers chosen at runtime | Strategy |
+| A third-party or legacy interface that does not match yours | Adapter |
+| Construction is complex or depends on configuration | Factory / Builder |
+| Behavior changes with an explicit lifecycle state | State machine |
+| Actions must be queued, logged, undone or dispatched uniformly | Command |
+| Persistence must be swappable or mocked | Repository |
+| Several parts react to an event without knowing each other | Observer / event channel |
+
+If you cannot point to the problem in the left column, do not use the pattern. Name the pattern in code or docs only when it helps the reader.
+
+### III. Architecture Style: pipeline
+
+*Source: software-design/styles/pipeline.md*
+
+##### Structure
+
+- **Stages**: each one takes a well-defined input type and returns a well-defined output type (scan → parse → transform → enrich → write).
+- **Stage contracts**: the data types passed between stages are the architecture; keep them explicit, versionable and serializable when stages may run in different processes.
+- **Orchestrator**: runs the stages in order, owns retries, cancellation, progress reporting and the overall result. Stages do not call each other.
+- **Sources and sinks**: reading inputs and writing outputs are stages too, behind interfaces, so the pipeline can run on fixtures in tests.
+
+##### Where things go
+
+| Piece | Location |
+|---|---|
+| Detecting what changed | Source/scan stage |
+| Format-specific parsing | One parser per format behind a common interface |
+| Filtering and quality checks | A dedicated stage, with reasons recorded |
+| Writing to storage or indexes | Sink stage(s) |
+| Order, retries, progress, cancellation | Orchestrator |
+
+##### Common mistakes
+
+- An orchestrator function that also parses, filters and writes (one giant loop).
+- Stages communicating through shared mutable state or global variables.
+- Re-processing everything on every run because change detection was bolted on late.
+- Appending outputs without removing the previous version of the same item (duplicates).
+
+### IV. Development Cycle
+
+*Source: dev-cycle-protocol*
+
+1. **Design**: modular code with clear responsibilities, SOLID, Clean Code, explicit errors, patterns only when needed, in the project's architecture style (`software-design`).
+2. **Evidence**: every change is proven by automated tests; manual tests cover only what cannot be automated, in one curated suite (`quality-assurance`).
+3. **Documentation describes today**: technical docs and README are edited in place; history lives in Git and release notes (`architecture-docs`, `user-docs`).
+4. **Plans are shared and complete**: approved plans are versioned files in the project (`plan-memory`).
+5. **Safe delivery**: short-lived branches on the project's branching model, CI on every pull request, release candidates, the user's release gate (`devops-release`).
+6. **Security**: no secrets in Git, backward-compatible data migrations, a rollback path for every release.
+7. **Bugs first**: open `critical`, `high` and `medium` bugs are planned and fixed before new features, improvements and adjustments; a `low` bug goes into the next release at the latest; no known bug stays untriaged (a severity, and a release for the ones that do not block). Only the user can explicitly accept the risk. Nothing found is lost, it is fixed now or captured in the backlog.
+8. **Follow-through**: the agent follows CI and releases to the end and fixes what fails; the user's decisions (plan approval, candidate acceptance, the release gate) are never taken by the agent.
+9. **No AI attribution, anywhere**: no artifact names an AI, a model or a coding agent as author, co-author, reviewer or source: commits and their trailers, tags, branches, pull and merge requests, reviews and review comments, issues, plans, documentation, release notes and code comments. Everything is authored by the repository's Git identity (`devops-release`). Configuration a project needs for its tools (an agent's settings folder, an integration name) is technical, not attribution. Text posted through any tool other than `pr_sync` (a platform tool, a connector, the web page) is checked first with `"<skills_root>/dev-cycle-protocol/bin/dev-cycle" dev-cycle-protocol _no_ai --file <text>`, and read back after posting: a footer, link or marker the tool appended ("Generated by ...", an agent's session or thread link) is edited out at once. Gate 8 also refuses commits whose author or committer is an AI identity.
+
+## Product Requirements and Constraints
+
+*Source: docs/product/TECH_SPEC.md*
+
+### Non-Functional Requirements
+
+#### Correctness and safety
+
+- No undefined behaviour is reachable from a Grizzly program that compiles: the emitted C follows the emission profile (FR-053 of `specs/001-nucleo/spec.md`), and the acceptance suite of every stage runs with `-fsanitize=address,undefined` with no report (Linux and macOS).
+- The emitted C compiles with `-std=c11 -Wall -Wextra -Werror`. Any complaint from the C compiler about an accepted program is a compiler defect.
+- Every run-time check stops the program with `trap: <kind> at file:line` on standard error and exit code 101.
+- Diagnostics follow the book's format (`error[E0000]: message`, ` --> file:line:column`, source excerpt, `note:` and `help:`), in English, and independent errors are reported in one run.
+- The acceptance suite of the current and every earlier stage passes on Linux, macOS and Windows in CI before a release.
+
+#### Performance
+
+- Stage 1 has no compile-speed target. From stage 5, `grizzly build` on an unchanged project must not recompile modules whose public interface did not change.
+- The cost of the always-on checks against the same program in C is measured by the risk prototype after stage 2; its target is set by that report.
+- No garbage collector and no mandatory runtime: a program uses the heap only through an allocator it passes explicitly.
+
+#### Security and Privacy
+
+The compiler reads source files and writes generated C and executables; it makes no network access until package dependencies arrive in stage 5. It collects no telemetry. Package downloads (stage 5) are verified against `grizzly.lock`.
+
+#### Availability and Recovery
+
+Not applicable: Grizzly is a local tool, not a service.
+
+#### Accessibility and Localization
+
+Compiler messages are in English. The book is written in Portuguese and published in Portuguese, English, French and Spanish by machine translation with hand corrections. Specifications, product and technical documents are in English.
+
+### Constraints
+
+- The compiler is licensed under FSL-1.1-ALv2 and the runtime under MIT-0; contributions require the CLA.
+- The book defines the language; the specifications and the compiler follow it ([ADR-0004](../adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md)).
+- One release per roadmap stage ([ADR-0006](../adr/0006-one-release-per-roadmap-stage.md)).
+- One maintainer: each stage must leave a usable language on its own.
+- No macros, no lifetime annotations, no way to turn the always-on checks off.
+
+## Architecture Decisions
+
+Accepted decisions; a plan that contradicts one needs a new ADR that supersedes it.
+
+- ADR-0001: Pipeline architecture for the compiler (`docs/adr/0001-pipeline-architecture-for-the-compiler.md`)
+- ADR-0002: Compiler written in Rust with no dependencies (`docs/adr/0002-compiler-written-in-rust-with-no-dependencies.md`)
+- ADR-0003: Emit C11 and rely on an existing C compiler (`docs/adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md`)
+- ADR-0004: The book defines the language and is the acceptance test (`docs/adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md`)
+- ADR-0005: Linux, macOS and Windows from the first release (`docs/adr/0005-linux-macos-and-windows-from-the-first-release.md`)
+- ADR-0006: One release per roadmap stage (`docs/adr/0006-one-release-per-roadmap-stage.md`)
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution supersedes other practices for specifications, plans and tasks. A plan passes the Constitution Check or records each justified violation in its Complexity Tracking table; a lasting exception becomes an ADR.
+- Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
+- Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10

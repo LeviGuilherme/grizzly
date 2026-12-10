@@ -1,26 +1,26 @@
-# Suíte de aceitação
+# Acceptance suite
 
-Cada caso é um arquivo `.grz`, ou um diretório com `main.grz` quando o caso usa vários módulos. As diretivas ficam em comentários no início do arquivo de entrada.
+Each case is a `.grz` file, or a directory with `main.grz` when the case uses several modules. The directives are comments at the top of the entry file.
 
-## Pastas
+## Folders
 
-- `pass/` — o programa compila e roda. Confere código de saída e saída padrão.
-- `trap/` — o programa compila e termina com um trap em execução.
-- `fail/` — o compilador rejeita o programa com o erro indicado.
+- `pass/`: the program compiles and runs. Checks the exit code and the standard output.
+- `trap/`: the program compiles and ends with a run-time trap.
+- `fail/`: the compiler refuses the program with the given error.
 
-## Diretivas
+## Directives
 
-| Diretiva | Significado |
+| Directive | Meaning |
 | --- | --- |
-| `// expect-exit: N` | O processo termina com código `N` |
-| `// expect-stdout:` | As linhas `// texto` seguintes são a saída padrão esperada, uma por linha. O bloco termina na primeira linha em branco ou que não seja comentário |
-| `// expect-trap: tipo` | Código de saída 101 e a saída de erro contém `trap: tipo` |
-| `// expect-error: E0000 @ L` | O compilador sai com código 1 e reporta `E0000` na linha `L` do arquivo |
+| `// expect-exit: N` | The process exits with code `N` |
+| `// expect-stdout:` | The following `// text` lines are the expected standard output, one per line. The block ends at the first blank line or line that is not a comment |
+| `// expect-trap: kind` | Exit code 101 and standard error contains `trap: kind` |
+| `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |
 
-Num caso de `fail/`, o compilador pode reportar erros adicionais, mas o erro esperado precisa aparecer, e o compilador C não pode ser chamado.
+In a `fail/` case, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called.
 
-## Regras
+## Rules
 
-- Os testes conferem código e linha do erro, nunca o texto da mensagem.
-- Um teste existente não é alterado para passar. Se estiver errado, corrige-se junto com o requisito correspondente.
-- Cada regra nova da linguagem entra com um caso em `pass/` e um em `fail/`.
+- Tests check the code and line of the error, never the text of the message.
+- An existing test is not changed to make it pass. If it is wrong, it is fixed together with the matching requirement.
+- Every new rule of the language comes with a case in `pass/` and one in `fail/`.
