@@ -229,7 +229,7 @@ O programa escreve cada pedaço assim que ele chega. A memória usada é a do `b
 
 | Operação | O que faz |
 | --- | --- |
-| `client.get(url)` e `client.post(url, body)` | Enviam o pedido e devolvem a resposta assim que o cabeçalho chega |
+| `client.get(url)` e `client.post(url, body)` | Enviam o pedido e devolvem a resposta assim que o cabeçalho chega. O corpo é um `const u8[]`, e portanto um `str` também serve |
 | `client.send(request)` | O mesmo, com método, cabeçalhos e corpo escolhidos por você |
 | `client.limit` | O tempo máximo de um pedido inteiro. Passado ele, a leitura devolve `http.Error.Timeout` |
 | `response.status` e `response.header(name)` | O código da resposta, e um cabeçalho |

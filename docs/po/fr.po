@@ -18443,10 +18443,6 @@ msgid "`client.get(url)` e `client.post(url, body)`"
 msgstr "`client.get(url)` et `client.post(url, body)`"
 
 #: src/ch26-concorrencia.md
-msgid "Enviam o pedido e devolvem a resposta assim que o cabeçalho chega"
-msgstr "Envoyez la demande et renvoyez la réponse dès que l'en-tête arrive"
-
-#: src/ch26-concorrencia.md
 msgid "`client.send(request)`"
 msgstr "`client.send(request)`"
 
@@ -18634,7 +18630,7 @@ msgstr "`process.start` donne au nouveau programme tout ce que votre programme p
 msgid "`process.start_in` parte do contrário. O processo nasce sem nada, e recebe só o que a lista de permissões concede:"
 msgstr "`process.start_in` partie du contraire. Le processus naît sans rien et ne reçoit que ce que la liste d'autorisations accorde :"
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ch27-counter-server.md
 msgid "\"work\""
 msgstr "\"work\""
 
@@ -19711,10 +19707,6 @@ msgid "O outro lado: o condutor"
 msgstr "L'autre côté : le conducteur"
 
 #: src/ch27-counter-server.md
-msgid "O servidor está pronto para ser operado por outro programa. É a hora de escrever a primeira versão do condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é _harness_, a estrutura que conduz um agente de IA."
-msgstr "Le serveur est prêt à être exploité par un autre programme. Il est temps d'écrire la première version du pilote, le `ranger` : le programme qui se situe entre un modèle de langage et l'instrument. Le nom donné à un tel programme est _harness_, la structure qui pilote un agent IA."
-
-#: src/ch27-counter-server.md
 msgid "O trabalho dele é um laço:"
 msgstr "Son travail est un lien :"
 
@@ -19847,13 +19839,191 @@ msgid "Faça o condutor contar quantas vezes cada verbo foi pedido, e recusar o 
 msgstr "Demandez au conducteur de compter combien de fois chaque verbe a été demandé et refusez la demande si elle dépasse une limite. Le dépôt du chapitre 15 fera l’affaire."
 
 #: src/ch27-counter-server.md
-msgid "Troque o arquivo de respostas por um pedido HTTP a um endereço dado na linha de comando, com `client.post` e `response.text`. Que variante nova o enum `Error` precisa?"
-msgstr "Remplacez le fichier de réponses par une requête HTTP à une adresse indiquée sur la ligne de commande, par `client.post` et `response.text`. De quelle nouvelle variante l'énumération `Error` a-t-elle besoin ?"
-
-#: src/ch27-counter-server.md
 msgid "viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito;"
 msgstr "vu le programme se terminer le long du chemin des données, sans avertissement explicite ;"
 
+#: src/ch26-concorrencia.md
+msgid "Enviam o pedido e devolvem a resposta assim que o cabeçalho chega. O corpo é um `const u8[]`, e portanto um `str` também serve"
+msgstr "Ils envoient la demande et renvoient la réponse dès que l'en-tête arrive. Le corps est un `const u8[]`, et donc un `str` sert également"
+
 #: src/ch27-counter-server.md
-msgid "escreveu a primeira versão do condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve."
-msgstr "» a écrit la première version du conducteur, qui actionne l'instrument à la demande d'un modèle, sans se fier à ce que le modèle écrit."
+msgid "O servidor está pronto para ser operado por outro programa. É a hora de escrever o condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é _harness_, a estrutura que conduz um agente de IA."
+msgstr "Le serveur est prêt à être exploité par un autre programme. Il est temps d'écrire le pilote, le `ranger` : le programme qui se situe entre un modèle de langage et l'instrument. Le nom donné à un tel programme est _harness_, la structure qui pilote un agent IA."
+
+#: src/ch27-counter-server.md
+msgid "Um modelo de verdade"
+msgstr "Un vrai modèle"
+
+#: src/ch27-counter-server.md
+msgid "O condutor acima só sabe ler respostas de um arquivo. Para falar com um modelo de verdade ele não precisa ser reescrito. Precisa de uma fronteira: um lugar único por onde as respostas do modelo entram, com duas formas de cumpri-lo. É o trabalho de uma interface, do Capítulo 18:"
+msgstr "Le pilote ci-dessus sait uniquement comment lire les réponses d'un fichier. Pour parler d'un modèle réel, il n'est pas nécessaire de le réécrire. Il lui faut une frontière : un lieu unique où entrent les réponses du modèle, avec deux manières de le réaliser. C'est le travail d'une interface, du chapitre 18 :"
+
+#: src/ch27-counter-server.md
+msgid "Um `Model` recebe o resultado do último passo, em `last`, e devolve o passo seguinte, escrito no `space` de quem chamou. O arquivo de respostas gravadas cumpre a interface ignorando `last`:"
+msgstr "Un `Model` reçoit le résultat de la dernière étape, dans `last`, et renvoie l'étape suivante, écrite dans le `space` de l'appelant. Le fichier de réponses enregistré est conforme à l'interface en ignorant `last` :"
+
+#: src/ch27-counter-server.md
+msgid "O modelo de verdade a cumpre com um pedido HTTP, que leva o resultado e traz a próxima linha:"
+msgstr "Le modèle actuel le remplit avec une requête HTTP, qui prend le résultat et renvoie la ligne suivante :"
+
+#: src/ch27-counter-server.md
+msgid "O enum `Error` ganha três variantes: `Http(http.Error cause)`, para o `try` do pedido, `Refused` e `Silent`. O arquivo passa a importar também `std.http`."
+msgstr "L'énumération `Error` a trois variantes : `Http(http.Error cause)`, pour le `try` de la requête, `Refused` et `Silent`. Le fichier commence également à importer `std.http`."
+
+#: src/ch27-counter-server.md
+msgid "Para que o modelo saiba o que aconteceu, `relay` deixa de escrever na tela e passa a devolver o que o instrumento respondeu, guardado num espaço de quem chamou:"
+msgstr "Pour que le modèle sache ce qui s'est passé, `relay` arrête d'écrire sur l'écran et commence à renvoyer ce que l'instrument a répondu, stocké dans un espace appartenant à l'appelant :"
+
+#: src/ch27-counter-server.md
+msgid "O laço sai da `main` e vai para uma função genérica, que serve a qualquer `Model`:"
+msgstr "La boucle quitte `main` et va vers une fonction générique, qui sert n'importe quel `Model` :"
+
+#: src/ch27-counter-server.md
+msgid "\"comando recusado\\n\""
+msgstr "\"comando recusado\\n\""
+
+#: src/ch27-counter-server.md
+msgid "Uma recusa agora também é um resultado. O modelo recebe `comando recusado` como recebe um `ok`, e pode corrigir o pedido no passo seguinte."
+msgstr "Un refus est désormais aussi un résultat. Le modèle reçoit `comando recusado` lorsqu'il reçoit un `ok` et peut corriger la demande à l'étape suivante."
+
+#: src/ch27-counter-server.md
+msgid "A `main` escolhe o modelo pela linha de comando e entrega o resto a `drive`:"
+msgstr "`main` choisit le modèle via la ligne de commande et confie le reste à `drive` :"
+
+#: src/ch27-counter-server.md
+msgid "\"file\""
+msgstr "\"file\""
+
+#: src/ch27-counter-server.md
+msgid "\"http\""
+msgstr "\"http\""
+
+#: src/ch27-counter-server.md
+msgid ""
+"```console\n"
+"$ grizzly run ranger -- counter-server/build/counter-server file replies.txt\n"
+"$ grizzly run ranger -- counter-server/build/counter-server http http://localhost:8080/next\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run ranger -- counter-server/build/counter-server file replies.txt\n"
+"$ grizzly run ranger -- counter-server/build/counter-server http http://localhost:8080/next\n"
+"```"
+
+#: src/ch27-counter-server.md
+msgid "A primeira linha se comporta como antes. A segunda conversa com um serviço que recebe o resultado de um passo e devolve o seguinte."
+msgstr "La première ligne se comporte comme avant. Le second parle à un service qui reçoit le résultat d'une étape et renvoie la suivante."
+
+#: src/ch27-counter-server.md
+msgid "Três coisas a notar."
+msgstr "Trois choses à noter."
+
+#: src/ch27-counter-server.md
+msgid "A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao instrumento estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma."
+msgstr "La fonction `drive` ne sait pas à qui elle s'adresse. Les contrôles de commande, la limite de pas et la livraison à l'instrument sont rédigés une seule fois et sont valables pour les deux modèles. Le fichier de réponses n'est plus une solution miracle et est devenu un moyen de tester le pilote : un test crée un `Recorded` avec les réponses difficiles et vérifie ce que `drive` fait avec chacune d'elles."
+
+#: src/ch27-counter-server.md
+msgid "Cada serviço de modelo tem o seu formato de pedido, que costuma levar a conversa inteira e uma chave de acesso. Tudo isso mora dentro de `Remote.next`. Trocar de serviço é reescrever um método, e nada mais no programa fica sabendo."
+msgstr "Chaque service modèle possède son propre format de requête, qui prend généralement la totalité de la conversation et une clé d'accès. Tout cela vit à l’intérieur de `Remote.next`. Changer de service, c'est réécrire une méthode, et rien d'autre dans le programme n'en sait rien."
+
+#: src/ch27-counter-server.md
+msgid "A chave de acesso fica no condutor, e só nele. O instrumento foi iniciado com a lista de permissões vazia, e por isso não herda nenhuma variável de ambiente. Uma ferramenta nunca enxerga o segredo de quem a chamou."
+msgstr "La clé d'accès reste chez le conducteur, et uniquement chez lui. L'instrument a été démarré avec une liste blanche vide et n'hérite donc d'aucune variable d'environnement. Un outil ne découvre jamais le secret de celui qui l'a appelé."
+
+#: src/ch27-counter-server.md
+msgid "Várias ferramentas ao mesmo tempo"
+msgstr "Plusieurs outils en même temps"
+
+#: src/ch27-counter-server.md
+msgid "O instrumento atende a um comando de cada vez, porque há um fio só. Outras ferramentas são programas, e podem rodar juntas. Dê ao condutor a ferramenta `dump`, que mostra os bytes de arquivos com o `hex-dump` do Capítulo 21. O modelo a pede com uma lista de nomes:"
+msgstr "L'instrument répond à une commande à la fois, car il n'y a qu'un seul fil. D'autres outils sont des programmes et peuvent fonctionner ensemble. Donnez au pilote l'outil `dump`, qui affiche les octets des fichiers avec le `hex-dump` du chapitre 21. Le modèle le demande avec une liste de noms :"
+
+#: src/ch27-counter-server.md
+msgid ""
+"```text\n"
+"{\"dump\": [\"sample.txt\", \"command.txt\"]}\n"
+"```"
+msgstr ""
+"```text\n"
+"{\"dump\": [\"sample.txt\", \"command.txt\"]}\n"
+"```"
+
+#: src/ch27-counter-server.md
+msgid "Cada arquivo vira um processo, cada processo roda numa tarefa, e os resultados voltam por um canal. É a receita do Capítulo 26, e pede três módulos a mais no começo do arquivo:"
+msgstr "Chaque fichier devient un processus, chaque processus s'exécute sur une tâche et les résultats sont renvoyés via un canal. C'est la recette du chapitre 26, et nécessite trois modules supplémentaires au début du fichier :"
+
+#: src/ch27-counter-server.md
+msgid "\"hex-dump\""
+msgstr "\"hex-dump\""
+
+#: src/ch27-counter-server.md
+msgid "\"arquivo {}: código {}\""
+msgstr "\"arquivo {}: código {}\""
+
+#: src/ch27-counter-server.md
+msgid "\"arquivo {}: não rodou\""
+msgstr "\"arquivo {}: não rodou\""
+
+#: src/ch27-counter-server.md
+msgid "Em `drive`, o pedido novo entra ao lado dos outros dois:"
+msgstr "A `drive`, la nouvelle requête entre aux côtés des deux autres :"
+
+#: src/ch27-counter-server.md
+msgid "\"dump\""
+msgstr "\"dump\""
+
+#: src/ch27-counter-server.md
+msgid "O segundo arquivo terminou antes do primeiro, e a ordem pode mudar de uma execução para outra. O número de cada resultado diz a que pedido ele pertence. A saída, aliás, mostra por que um instrumento recusaria o comando de `command.txt`: depois de `read 4` há um `0d` antes do `0a`, a quebra de linha de outro sistema."
+msgstr "Le deuxième fichier s'est terminé avant le premier et l'ordre peut changer d'une exécution à l'autre. Le numéro de chaque résultat vous indique à quel ordre il appartient. Le résultat montre en fait pourquoi un instrument refuserait la commande `command.txt` : après `read 4` il y a un `0d` avant `0a`, le saut de ligne d'un autre système."
+
+#: src/ch27-counter-server.md
+msgid "Leia o programa procurando o que protege o condutor."
+msgstr "Lisez le programme pour rechercher ce qui protège le conducteur."
+
+#: src/ch27-counter-server.md
+msgid "**O modelo escolhe os argumentos, e nunca o programa.** O nome `hex-dump` está escrito no condutor. O que vem do modelo é só o nome do arquivo, entregue como um argumento da lista."
+msgstr "**Le modèle choisit les arguments, jamais le programme.** Le nom `hex-dump` est écrit dans le conducteur. Ce qui vient du modèle est simplement le nom du fichier, fourni sous forme d'argument de liste."
+
+#: src/ch27-counter-server.md
+msgid "**O nome do arquivo não precisa ser conferido.** O processo nasce dentro da pasta `work` e só lê o que está nela. Um nome como `../segredo.txt` falha dentro do processo, como se o arquivo não existisse. A proteção está na permissão, e não numa lista de nomes proibidos que alguém sempre consegue contornar."
+msgstr "**Le nom du fichier n'a pas besoin d'être vérifié.** Le processus démarre dans le dossier `work` et lit uniquement ce qu'il contient. Un nom comme `../segredo.txt` échoue dans le processus, comme si le fichier n'existait pas. La protection réside dans la permission, et non dans une liste de noms interdits que quelqu'un peut toujours contourner."
+
+#: src/ch27-counter-server.md
+msgid "**Há um teto para tudo.** No máximo quatro processos por pedido, dez segundos de processador para cada um, vinte de espera, e 2048 bytes de saída guardados. Uma saída maior é cortada, e o processo continua sendo aguardado."
+msgstr "**Il y a un plafond pour tout.** Un maximum de quatre processus par requête, dix secondes de processeur pour chacun, vingt en attente et 2 048 octets de sortie enregistrés. Une production plus importante est interrompue et le processus continue d'attendre."
+
+#: src/ch27-counter-server.md
+msgid "**Cada resultado leva consigo o que precisa.** `Done` carrega a saída numa `List`, e não uma referência para o `buffer` da tarefa. É a regra que barrou o `Reader` no começo do capítulo."
+msgstr "**Chaque résultat emporte avec lui ce dont il a besoin.** `Done` transporte la sortie dans un `List`, et non dans une référence au `buffer` de la tâche. C'est la règle qui s'est arrêtée à `Reader` au début du chapitre."
+
+#: src/ch27-counter-server.md
+msgid "**Nenhuma tarefa e nenhum processo ficam para trás.** `dump_all` só termina depois do `join`. Cada tarefa é dona do seu `Child`, e se uma delas falhar, o processo é encerrado junto com ela."
+msgstr "**Aucune tâche ni aucun processus ne sont laissés pour compte.** `dump_all` ne se termine qu'après `join`. Chaque tâche possède son `Child`, et si l'une d'elles échoue, le processus se termine avec elle."
+
+#: src/ch27-counter-server.md
+msgid "Já as referências que cada `Run` guarda, os nomes dos arquivos, apontam para dentro do documento JSON. Isso é aceito porque o documento existe antes do grupo e continua existindo depois do `join`."
+msgstr "Les références que chaque `Run` stocke, les noms de fichiers, pointent vers le document JSON. Ceci est accepté car le document existe avant le groupe et continue d'exister après `join`."
+
+#: src/ch27-counter-server.md
+msgid "Escreva um teste que monta um `Recorded` com um pedido recusado e confere que o passo seguinte recebe `comando recusado`."
+msgstr "Écrivez un test qui configure un `Recorded` avec une demande rejetée et vérifie que l'étape suivante reçoit `comando recusado`."
+
+#: src/ch27-counter-server.md
+msgid "Faça `dump_all` devolver as saídas ao modelo, juntando-as num espaço de quem chamou, como `relay` faz."
+msgstr "Faites en sorte que `dump_all` renvoie les sorties au modèle, en les rejoignant dans un espace appelant, comme le fait `relay`."
+
+#: src/ch27-counter-server.md
+msgid "Peça cinco arquivos num pedido só. O que acontece com o quinto, e como avisar o modelo?"
+msgstr "Commandez cinq fichiers en une seule commande. Qu'arrive-t-il au cinquième, et comment avertir le modèle ?"
+
+#: src/ch27-counter-server.md
+msgid "escreveu o condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve;"
+msgstr "» a écrit le chef d'orchestre, qui manie l'instrument à la demande d'un modèle, sans se fier à ce qu'écrit le modèle ;"
+
+#: src/ch27-counter-server.md
+msgid "pôs o modelo atrás de uma interface, cumprida por um arquivo de respostas gravadas e por um serviço HTTP;"
+msgstr "mettre le modèle derrière une interface, remplie par un fichier de réponses enregistrées et un service HTTP ;"
+
+#: src/ch27-counter-server.md
+msgid "rodou várias ferramentas ao mesmo tempo, cada uma num processo com permissões reduzidas e teto de tempo."
+msgstr "a exécuté plusieurs outils en même temps, chacun dans un processus avec des autorisations et des délais réduits."
