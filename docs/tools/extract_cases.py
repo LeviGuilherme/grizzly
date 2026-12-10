@@ -29,6 +29,9 @@ OUT = ROOT / "tests" / "book"
 CHAPTERS = ["ch01-hello-world", "ch02-primeiros-passos", "ch03-hailstone", "ch04-conceitos-comuns"]
 
 MARKS = {"**Não compila**": "fail", "**Gera trap**": "trap", "**Comportamento indesejado**": "skip"}
+# Grizzly blocks are fenced as `c,grizzly`: the translation tools extract
+# their comments and strings as C, and the book colors them as Grizzly.
+GRIZZLY = "c,grizzly"
 C_MARKS = ("#include", "#line", "typedef", "int32_t", "volatile", "->")
 
 
@@ -38,7 +41,7 @@ def fenced_blocks(text):
     i = 0
     last_text = ""
     while i < len(lines):
-        m = re.match(r"^```(\w*)\s*$", lines[i])
+        m = re.match(r"^```([\w,]*)\s*$", lines[i])
         if not m:
             if lines[i].strip():
                 last_text = lines[i].strip()
@@ -145,11 +148,12 @@ def extract():
         blocks = list(fenced_blocks(text))
         n = 0
         for i, (lang, body, marker) in enumerate(blocks):
-            if lang != "c":
+            if lang not in (GRIZZLY, "c"):
                 continue
+            # C blocks still count, so the case names stay stable.
             n += 1
             where = f"{chapter}.md, block {n}"
-            program = as_program(body)
+            program = as_program(body) if lang == GRIZZLY else None
             if program is None or marker == "skip":
                 skipped.append(where)
                 continue

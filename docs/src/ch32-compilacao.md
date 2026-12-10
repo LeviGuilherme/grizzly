@@ -8,7 +8,7 @@ Em C essa tarefa é do pré-processador, uma segunda linguagem que troca texto a
 
 Uma constante é um valor que o compilador conhece. Ela vai para a parte do executável que só é lida. Num microcontrolador isso significa a memória flash, e não a RAM, que é o recurso mais escasso.
 
-```c
+```c,grizzly
 const u32 BAUD = 115_200;
 const u32 DIVIDER = 40_000_000 / BAUD;
 const Preset[3] PRESETS = { ... };
@@ -20,7 +20,7 @@ O valor de uma constante pode vir de uma conta com outras constantes, como `DIVI
 
 O valor de uma constante também pode vir de uma função. O compilador a executa e guarda o resultado:
 
-```c
+```c,grizzly
 u32[256] make_table() {
     u32[256] table = {};
     for (i in 0..256) {
@@ -55,7 +55,7 @@ O compilador descobre sozinho de que lado cada função está, e avisa quando um
 
 **Não compila**
 
-```c
+```c,grizzly
 import std.fs;
 
 u32 read_limit() {
@@ -86,7 +86,7 @@ As conferências valem para o código que roda na compilação:
 
 **Não compila**
 
-```c
+```c,grizzly
 u8 scale(u8 percent) {
     return percent * 10;
 }
@@ -113,7 +113,7 @@ Um `assert` fora das funções, com uma condição constante, é conferido na co
 
 **Não compila**
 
-```c
+```c,grizzly
 struct Header {
     u8 kind;
     u32 length;
@@ -134,7 +134,7 @@ error[E0903]: this assertion is false
 
 Use-o para escrever no código as suposições que hoje ficam em comentários: o tamanho de uma struct que precisa bater com um formato de arquivo, uma tabela que precisa ter uma entrada por variante de um enum, um buffer que precisa caber num pacote.
 
-```c
+```c,grizzly
 assert(PRESETS.len() == 3);
 assert(BUFFER_SIZE >= Header.size + MAX_PAYLOAD);
 ```
@@ -169,7 +169,7 @@ O módulo `std.build` diz como o programa está sendo compilado:
 | `build.release` | A compilação é a otimizada, com `--release` |
 | `build.test` | O código está rodando sob `grizzly test` |
 
-```c
+```c,grizzly
     if (build.debug) {
         io.println("fila: {} de {}", queue.len(), queue.cap());
     }
@@ -189,7 +189,7 @@ buffer_size = 256
 
 O código as lê pelo módulo `options`, um nome reservado para as opções do próprio pacote:
 
-```c
+```c,grizzly
 import options;
 
 const usize BUFFER_SIZE = options.buffer_size;
@@ -216,7 +216,7 @@ As opções têm tipo, e os nomes são conferidos:
 
 **Não compila**
 
-```c
+```c,grizzly
 import options;
 
 const usize BUFFER = options.buffer;
@@ -237,7 +237,7 @@ Em C, uma macro de configuração com o nome errado vale zero em silêncio, e o 
 
 Num molde, o que se sabe sobre `T` é constante em cada cópia, e um `if` pode escolher com base nisso:
 
-```c
+```c,grizzly
 pub usize per_block<T>() {
     if (T.size == 0) {
         return 0;
@@ -254,7 +254,7 @@ Há um tipo de código que se repete para cada struct do programa: escrevê-la n
 
 Num molde, o compilador conhece o tipo `T`, e deixa você percorrer os campos dele:
 
-```c
+```c,grizzly
 import std.io;
 
 struct Reading {
@@ -296,7 +296,7 @@ Reading
 
 Com `T.kind` num `switch`, uma função trata números de um jeito, textos de outro, e chama a si mesma para os campos que são structs. É assim que o módulo `std.json` converte qualquer struct sem que você escreva nada por tipo:
 
-```c
+```c,grizzly
     try json.write(&out, reading);
 ```
 
@@ -306,7 +306,7 @@ Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a
 
 **Não compila**
 
-```c
+```c,grizzly
 struct Probe {
     str place;
     bool fn(u8) test;

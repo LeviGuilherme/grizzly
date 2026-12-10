@@ -50,7 +50,7 @@ Um trap não é um erro para ser tratado. Não existe uma forma de "capturar" um
 
 Há defeitos que só o programa sabe reconhecer. Para eles existe `panic`, que provoca um trap com uma mensagem sua:
 
-```c
+```c,grizzly
 u8 digit_value(u8 ch) {
     if (ch < '0' || ch > '9') {
         panic("digit_value: not a digit");
@@ -71,7 +71,7 @@ Use `panic` para o que nunca deveria acontecer. Se a situação pode ocorrer num
 
 Um trap chama uma função, o **tratador de trap**. Num computador, o tratador padrão é o que escreve a mensagem e encerra. Num microcontrolador não há tela nem sistema operacional para onde voltar, e é o programa que define o tratador:
 
-```c
+```c,grizzly
 import std.trap;
 
 void on_trap(trap.Info info) {
@@ -104,7 +104,7 @@ Cada linha é uma pergunta: este caso pode acontecer? Se pode, ele merece um err
 
 Uma falha esperada é um valor, devolvido pela função como qualquer outro. O tipo `T!E` é um `T`, quando deu certo, ou um `E`, quando não deu.
 
-```c
+```c,grizzly
 enum ConfigError {
     BadNumber,
     TooBig,
@@ -121,7 +121,7 @@ Um `T!E` não é um `T`. Para chegar ao valor é preciso decidir o que fazer com
 
 ### `try`: passar adiante
 
-```c
+```c,grizzly
 u32 baud = try parse_number(value);
 ```
 
@@ -133,7 +133,7 @@ O `try` só vale numa função que também devolve um erro:
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u32 baud = try parse_number("9600");
 }
@@ -150,7 +150,7 @@ error[E0605]: `try` needs a function that returns `ConfigError`, and `main` retu
 
 ### `try` com `else`: um valor no lugar
 
-```c
+```c,grizzly
 u32 baud = try parse_number(value) else 9600;
 ```
 
@@ -158,7 +158,7 @@ Leia como uma frase: tente ler o número, senão use 9600. Se deu erro, o erro p
 
 O `else` é o mesmo dos opcionais, com uma diferença na escrita: num opcional não há erro, e por isso não há `try`. Como lá, ele também aceita um bloco, que precisa sair dali:
 
-```c
+```c,grizzly
 u32 baud = try parse_number(value) else {
     io.println("velocidade inválida");
     return;
@@ -169,13 +169,13 @@ u32 baud = try parse_number(value) else {
 
 Quando o erro em si interessa, os padrões `ok` e `err` dão acesso às duas possibilidades:
 
-```c
+```c,grizzly
 if (apply_line(&settings, line) is err e) {
     report(number, e);
 }
 ```
 
-```c
+```c,grizzly
 switch (parse_number(value)) {
     case ok baud: settings.baud = baud;
     case err ConfigError.TooBig: io.println("grande demais");
@@ -189,7 +189,7 @@ O segundo exemplo mostra que um padrão pode ir fundo: `err ConfigError.TooBig` 
 
 Às vezes você sabe que a chamada não tem como falhar, embora o tipo diga que pode:
 
-```c
+```c,grizzly
 u32 limit = try parse_number("115200") else {
     panic("the built-in limit is not a number");
 }
@@ -203,7 +203,7 @@ Um programa de verdade tem mais de um tipo de erro. Ler um arquivo pode falhar c
 
 A solução é dar ao erro de fora uma variante que carrega o erro de dentro:
 
-```c
+```c,grizzly
 enum ConfigError {
     BadNumber,
     TooBig,
@@ -224,7 +224,7 @@ Quando não há uma variante assim, o `try` não compila, e você converte à m�
 
 A `main` também pode devolver um erro:
 
-```c
+```c,grizzly
 void!ConfigError main() {
     Settings settings = {};
     try load(&settings, "serial.conf");
@@ -252,7 +252,7 @@ Para os valores que têm dono, nada de especial. Como você viu no Capítulo 6, 
 
 Para as outras providências existe `defer`. Ele agenda um comando para o fim do bloco, qualquer que seja a saída:
 
-```c
+```c,grizzly
 void!ConfigError update(ref Wave wave, str line) {
     wave.busy = true;
     defer wave.busy = false;
@@ -272,7 +272,7 @@ Muitas funções só fazem sentido para parte dos valores que o tipo aceita. Uma
 
 Um **contrato** escreve a regra na assinatura, com a palavra `where`:
 
-```c
+```c,grizzly
 u8 double(u8 percent) where percent <= 100 {
     return percent * 2;
 }
@@ -284,7 +284,7 @@ O contrato vale nas duas direções.
 
 **Não compila**
 
-```c
+```c,grizzly
 u8 double(u8 percent) where percent <= 100 {
     return percent * 2;
 }
@@ -315,7 +315,7 @@ Um contrato não substitui um erro. Ele é para o que só acontece se o programa
 
 Quando a mesma regra acompanha um valor por todo o programa, ela pode fazer parte do tipo:
 
-```c
+```c,grizzly
 type Percent = u8 in 0..101;
 type Hour = u8 in 0..24;
 ```
@@ -324,7 +324,7 @@ Um `Percent` é um `u8` que só guarda de 0 a 100. A regra é conferida uma vez,
 
 **Não compila**
 
-```c
+```c,grizzly
 type Percent = u8 in 0..101;
 
 void main() {
@@ -350,7 +350,7 @@ error[E0214]: 150 is outside `Percent`, which holds 0 to 100
 
 Com o tipo, a função do começo da seção dispensa o contrato, porque a assinatura já diz tudo:
 
-```c
+```c,grizzly
 u8 double(Percent percent) {
     return percent * 2;
 }
@@ -358,7 +358,7 @@ u8 double(Percent percent) {
 
 As faixas rendem mais nas posições. Uma posição de um tipo com a faixa do array nunca está fora dele, e a conferência de `bounds` deixa de existir:
 
-```c
+```c,grizzly
 type Slot = usize in 0..8;
 
 u32 read(const ref u32[8] table, Slot slot) {
@@ -379,7 +379,7 @@ Um tipo cuja faixa não inclui o zero não tem valor zero, e segue a regra do Ca
 
 Passar de uma para outra é simples. Um opcional vira erro com `else`, como você fez com `checked` no Capítulo 11:
 
-```c
+```c,grizzly
 value = checked(value * 10 + digit) else {
     return ConfigError.TooBig;
 }

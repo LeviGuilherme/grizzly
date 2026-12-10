@@ -373,6 +373,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it.
 
+### FEAT-056: Syntax highlighting in editors and in the book
+- **Priority**: high
+- **Epic**: EPIC-005
+- **Status**: planned
+- **Found**: 2026-12-10, 2026-12-10, after v0.1.0-rc.2
+- **Plan**: editor-highlighting
+- **Description**: Color Grizzly code in editors and in the book: a TextMate grammar, a VS Code extension that uses it (Marketplace and Open VSX), and a highlight.js definition so the book's grizzly code blocks are colored.
+
+### FEAT-057: Tree-sitter grammar
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10, 2026-12-10
+- **Plan**: -
+- **Description**: A Tree-sitter grammar for Grizzly, for Neovim, Zed, Helix and GitHub.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe

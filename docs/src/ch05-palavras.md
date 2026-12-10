@@ -20,7 +20,7 @@ Crie o arquivo `probe.grz` na sua pasta de práticas.
 
 Comece com um comando fixo:
 
-```c
+```c,grizzly
 import std.io;
 
 usize count_words(str text) {
@@ -56,7 +56,7 @@ Quase tudo aqui você já conhece do Capítulo 4. O texto se comporta como um ar
 
 Agora o comando vem de quem usa o programa. Troque a `main`:
 
-```c
+```c,grizzly
 void main() {
     u8[256] buffer = {};
 
@@ -83,7 +83,7 @@ O `&` não é enfeite nem é opcional. Se você o esquecer, o programa não comp
 
 **Não compila**
 
-```c
+```c,grizzly
     str line = io.read_line(buffer);
 ```
 
@@ -115,7 +115,7 @@ As duas funções também têm papéis diferentes:
 
 `io.read_line` é a leitura básica: ela só lê. As funções `ask_` são feitas para conversar com uma pessoa, e existe uma para cada tipo, inclusive para texto. `io.ask_str` escreve a pergunta e lê a resposta, e como a resposta é um texto, ela também pede um `buffer`:
 
-```c
+```c,grizzly
 str line = io.ask_str("Digite um comando: ", &buffer);
 ```
 
@@ -125,7 +125,7 @@ Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lug
 
 Um instrumento recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:
 
-```c
+```c,grizzly
 void tally(ref usize lines, ref usize words, str line) {
     lines += 1;
     words += count_words(line);
@@ -168,7 +168,7 @@ Repare também que o mesmo `buffer` é usado em todas as voltas do laço. Cada l
 
 A primeira palavra de um comando diz o que fazer: `read`, `write`. Acrescente uma função que a encontra:
 
-```c
+```c,grizzly
 str first_word(str text) {
     for (i in 0..text.len()) {
         if (text[i] == ' ') {
@@ -185,7 +185,7 @@ Se o texto não tem espaço, ele inteiro é a primeira palavra, e a função o d
 
 Para testar, mostre o verbo de cada comando. Dentro do laço da `main`, depois da chamada a `tally`, acrescente:
 
-```c
+```c,grizzly
         io.println("  verbo: {}", first_word(line));
 ```
 
@@ -202,7 +202,7 @@ Quem testa um circuito repete muito o mesmo comando. O próximo passo parece peq
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u8[256] buffer = {};
     usize lines = 0;
@@ -256,7 +256,7 @@ Repare no que ele **não** proibiu. A janela `line` também aponta para o `buffe
 
 A solução é o programa ter um lugar próprio para o último comando e copiar as letras para lá. Acrescente esta função:
 
-```c
+```c,grizzly
 usize keep(ref u8[] space, str word) {
     usize n = word.len();
     if (n > space.len()) {
@@ -273,7 +273,7 @@ Ela copia os bytes de `word` para `space`, até onde couber, e devolve quantos c
 
 A `main` fica assim:
 
-```c
+```c,grizzly
 void main() {
     u8[256] buffer = {};
     u8[64] last = {};

@@ -14,7 +14,7 @@ Turning the compiler built by the release workflow into something a person insta
 
 ## Structure
 
-- `.github/workflows/release.yml`: builds `grizzly` and `grz` per target and publishes, for each tag, `grizzly-<tag>-<target>.tar.gz` (Linux, macOS) or `.zip` (Windows), the folder `grizzly-<tag>-<target>/` holding the programs, `README.md`, `LICENSE`, `LICENSE-RUNTIME` and `NOTICE`; `grizzly-<tag>-x86_64-windows-setup.exe`; `install.sh`; and `SHA256SUMS` for all of them.
+- `.github/workflows/release.yml`: builds `grizzly` and `grz` per target and publishes, for each tag, `grizzly-<tag>-<target>.tar.gz` (Linux, macOS) or `.zip` (Windows), the folder `grizzly-<tag>-<target>/` holding the programs, `README.md`, `LICENSE`, `LICENSE-RUNTIME` and `NOTICE`; `grizzly-<tag>-x86_64-windows-setup.exe`; `install.sh`; `grizzly-<tag>.vsix`, the VS Code extension ([editor support](editors.md)); and `SHA256SUMS` for all of them.
 - `install.sh`: the Linux and macOS installer and uninstaller.
 - `installer/windows/grizzly.iss`: the Inno Setup script; `installer/windows/build.ps1` builds it, installing Inno Setup when the machine lacks it.
 - `installer/test/`: CI helpers that package a local release like the release workflow and test both installers, the Clang download included (a second `setup.exe` built with a wrong `ClangSha256` must skip the toolchain).

@@ -15,7 +15,7 @@ Como na prática anterior, digite, rode e observe. O Capítulo 4 explica cada pe
 
 Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:
 
-```c
+```c,grizzly
 import std.io;
 
 void main() {
@@ -49,7 +49,7 @@ Há quatro novidades aqui, e por enquanto basta uma frase para cada:
 
 Um passo só não é uma sequência. Envolva a regra num `while`, que repete o bloco enquanto a condição for verdadeira:
 
-```c
+```c,grizzly
 import std.io;
 
 void main() {
@@ -85,7 +85,7 @@ Agora troque o número inicial por 27, que tem uma sequência famosa por ser lon
 
 **Gera trap**
 
-```c
+```c,grizzly
 import std.io;
 
 void main() {
@@ -127,7 +127,7 @@ Vale parar um instante aqui, porque este é um dos comportamentos que definem Gr
 
 A correção é dar mais espaço à variável. Troque `u8` por `u32`, que tem 32 bits e guarda números até pouco mais de 4 bilhões:
 
-```c
+```c,grizzly
     u32 n = 27;
 ```
 
@@ -137,7 +137,7 @@ Rode de novo. Agora a sequência vai até o fim: sobe até 9232 antes de cair, e
 
 Cento e onze linhas são muitas para contar com o dedo. Faça o programa contar, com uma segunda variável:
 
-```c
+```c,grizzly
 import std.io;
 
 void main() {
@@ -166,7 +166,7 @@ Chegou a 1 em 111 passos.
 
 Mudar o programa a cada número novo cansa. Peça o número a quem está usando o programa:
 
-```c
+```c,grizzly
     u32 n = io.ask_u32("Digite um número: ");
 ```
 
@@ -203,7 +203,7 @@ O programa não para mais. Zero é par, a metade de zero é zero, e a condição
 
 Repare que desta vez o compilador não reclamou e não houve trap. O programa faz exatamente o que você escreveu; o que você escreveu é que não era o que queria. Esse tipo de erro é seu para resolver. Recuse o zero antes de começar:
 
-```c
+```c,grizzly
     u32 n = io.ask_u32("Digite um número: ");
     if (n == 0) {
         io.println("O zero não vale: a sequência nunca sairia dele.");
@@ -217,7 +217,7 @@ O `==` compara dois valores, e o `return` encerra a função ali mesmo. Como a f
 
 A regra da sequência está misturada com o resto do programa. Ela merece uma função própria:
 
-```c
+```c,grizzly
 import std.io;
 
 // Calcula o termo seguinte da sequência.
@@ -255,7 +255,7 @@ O programa faz o mesmo que antes, mas o laço da `main` ficou mais fácil de ler
 
 Para fechar, uma variação. Em vez de mostrar a sequência de um número, mostre quantos passos leva cada número de 1 a 10. Guarde o programa anterior e troque a `main` por estas duas funções:
 
-```c
+```c,grizzly
 // Conta quantos passos a sequência leva para ir de `start` até 1.
 u32 count_steps(u32 start) {
     u32 n = start;

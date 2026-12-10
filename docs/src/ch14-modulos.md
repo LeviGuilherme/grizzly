@@ -44,7 +44,7 @@ A forma com `as` existe para resolver colisões. Dois módulos chamados `text`, 
 
 **Não compila**
 
-```c
+```c,grizzly
 import util.text;
 import screen.text;
 ```
@@ -70,7 +70,7 @@ Um caminho que não leva a lugar nenhum é um erro que diz onde a busca foi feit
 
 **Não compila**
 
-```c
+```c,grizzly
 import std.io;
 import comand;
 ```
@@ -99,7 +99,7 @@ Que seja possível não quer dizer que seja bom. Dois módulos que dependem um d
 
 Tudo o que um módulo declara é privado, a menos que esteja marcado com `pub`. A marca vale para funções, structs, campos e métodos de struct, enums e constantes:
 
-```c
+```c,grizzly
 pub const u8 MAX_LEVEL = 100;
 
 pub struct Wave {
@@ -127,7 +127,7 @@ A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, vi
 
 Para outros tipos, deixar os campos privados é o que os mantém corretos. Pense na `Ring` do Capítulo 7. Ela só funciona se `count` nunca passar de 8 e se `head` estiver sempre dentro do array. Os métodos `push` e `pop` garantem isso. Se os campos fossem públicos, qualquer módulo poderia escrever `ring.count = 99;`, e a garantia acabaria.
 
-```c
+```c,grizzly
 pub struct Ring : Zero {
     u8[8] data;
     usize head;
@@ -143,7 +143,7 @@ O tipo e o método são públicos, e os campos não. De fora, uma `Ring` pode se
 
 **Não compila**
 
-```c
+```c,grizzly
 import ring: Ring;
 
 void main() {
@@ -168,7 +168,7 @@ Um tipo de campos privados que não faz a promessa não pode ser criado de fora 
 
 **Não compila**
 
-```c
+```c,grizzly
 import parser: Parser;
 
 void main() {
@@ -199,7 +199,7 @@ Num tipo público, ela seria uma armadilha. Trocar um campo de `u8[16]` para `st
 
 **Não compila**
 
-```c
+```c,grizzly
 pub struct Entry {
     pub str key;
     pub str value;
@@ -215,7 +215,7 @@ error[E0507]: a `pub struct` that holds references must be declared `pub ref str
   help: write `pub ref struct Entry`
 ```
 
-```c
+```c,grizzly
 pub ref struct Entry {
     pub str key;
     pub str value;
@@ -314,7 +314,7 @@ $ grizzly add ansi --path ../ansi
 
 A partir daí, os módulos da dependência são importados pelo nome dela, como os do próprio pacote:
 
-```c
+```c,grizzly
 import ansi.color;
 
 void main() {

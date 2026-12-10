@@ -12,7 +12,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.2.0: References and single owner
 - **Status**: planned
 - **Goal**: Work with slices, text and references under single ownership; probe and ring-buffer run; the risk prototype reports its four answers.
-- **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012, FEAT-013, FEAT-054
+- **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012, FEAT-013, FEAT-054, FEAT-056
 
 ## v0.3.0: Cases and errors
 - **Status**: planned
@@ -27,7 +27,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.5.0: Packages and tools
 - **Status**: planned
 - **Goal**: Build packages with dependencies and use the language server, doc, fix and fuzzing.
-- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030
+- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057
 
 ## v0.6.0: Closures and pools
 - **Status**: planned

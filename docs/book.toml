@@ -19,4 +19,4 @@ optional = true
 default-theme = "light"
 preferred-dark-theme = "navy"
 additional-css = ["theme/lang.css"]
-additional-js = ["theme/lang.js"]
+additional-js = ["theme/lang.js", "theme/grizzly-highlight.js"]

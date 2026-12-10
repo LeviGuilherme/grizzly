@@ -32,7 +32,7 @@ Nada mudou no programa. O compilador recebeu uma pasta, procurou o `main.grz` de
 
 Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela saída: crie `wave.grz` ao lado de `main.grz` e mova para lá a struct `Wave`, com os métodos `show` e `apply`.
 
-```c
+```c,grizzly
 import std.io;
 
 struct Wave {
@@ -55,7 +55,7 @@ struct Wave {
 
 No começo de `main.grz`, importe o tipo:
 
-```c
+```c,grizzly
 import std.io;
 import wave: Wave;
 ```
@@ -84,7 +84,7 @@ error[E0103]: unknown type `Command`
 
 São dois erros. O segundo aparece porque o tipo `Command` ficou na `main`, e será resolvido daqui a pouco, quando os comandos ganharem o seu módulo. O primeiro mostra a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:
 
-```c
+```c,grizzly
 pub struct Wave {
     pub bool on;
     pub u8 level;
@@ -105,7 +105,7 @@ O primeiro erro some. Repare que cada campo e cada método também foi marcado. 
 
 Crie `command.grz` e mova para lá o `enum Command` e as três funções que tratam de texto: `word_end`, `parse_percent` e `parse`. Marque com `pub` só o que alguém de fora precisa:
 
-```c
+```c,grizzly
 pub enum Command {
     On,
     Off,
@@ -135,7 +135,7 @@ Essa escolha tem consequência prática. Enquanto uma função é privada, você
 
 Falta o erro que ficou em `wave.grz`. O método `apply` precisa do tipo `Command`, que agora mora em outro módulo. Um módulo importa outro do mesmo jeito que a `main` faz:
 
-```c
+```c,grizzly
 import std.io;
 import command: Command;
 
@@ -165,7 +165,7 @@ pub struct Wave {
 
 Com isso a `main` ficou só com o que é dela, a conversa com a pessoa:
 
-```c
+```c,grizzly
 import std.io;
 import command;
 import wave: Wave;
@@ -196,7 +196,7 @@ Repare em `output.apply(cmd)`. A `main` não importou nada chamado `apply`, e a 
 
 As funções `word_end` e `parse_percent` não têm nada de específico dos comandos. Elas tratam de texto, e outro programa poderia aproveitá-las. Módulos de uso geral costumam ganhar uma pasta própria. Crie a pasta `util` e, dentro dela, o arquivo `text.grz`, com as duas funções, agora públicas:
 
-```c
+```c,grizzly
 pub usize word_end(str text) {
     for (i in 0..text.len()) {
         if (text[i] == ' ') {
@@ -213,7 +213,7 @@ pub u8? parse_percent(str text) {
 
 Em `command.grz`, apague as duas funções e importe o módulo novo. O caminho do `import` segue o caminho das pastas, com um ponto no lugar da barra:
 
-```c
+```c,grizzly
 import util.text;
 
 pub enum Command {
@@ -295,7 +295,7 @@ Se você conhece C, compare com o que seria necessário lá: um arquivo de cabe�
 
 Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o instrumento for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:
 
-```c
+```c,grizzly
 import std.io;
 
 pub struct Ring {

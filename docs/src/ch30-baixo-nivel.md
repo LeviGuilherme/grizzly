@@ -28,7 +28,7 @@ Em todo o livro, o compilador conferiu as garantias sozinho. Existem alguns pouc
 
 A palavra vai antes de uma expressão, como o `try`:
 
-```c
+```c,grizzly
     ref Uart serial = unsafe hardware.at(0x6000_0000);
 ```
 
@@ -44,7 +44,7 @@ E não desliga nada. Dentro de uma expressão `unsafe`, as contas continuam conf
 
 Uma função sua pode exigir a assinatura de quem a chama. Basta declará-la `unsafe` e dizer, num comentário, o que precisa ser verdade:
 
-```c
+```c,grizzly
 // O endereço precisa conter um valor do tipo T, e ser pedido uma vez só.
 pub unsafe ref T at<T>(usize address) {
     ...
@@ -95,7 +95,7 @@ Você raramente vai escrever `Ptr` num programa. Ele aparece em três lugares: n
 
 No Capítulo 29, as posições dos bits eram constantes soltas, usadas com `field` e `with_field`. Funciona, e deixa um engano possível: usar a constante de um registrador em outro. Um registrador de bits pode ser descrito como uma struct:
 
-```c
+```c,grizzly
 @as(u32)
 struct Status {
     @bits(0, 10) u16 rx_count;
@@ -121,7 +121,7 @@ pub struct Uart {
 
 Com isso o driver deixa de ter números soltos:
 
-```c
+```c,grizzly
     pub void enable_rx_interrupt(ref Self uart) {
         uart.interrupt_enable.write({ .rx_full = true, .rx_timeout = true });
     }
@@ -137,7 +137,7 @@ O compilador confere que os campos cabem e não se sobrepõem:
 
 **Não compila**
 
-```c
+```c,grizzly
 @as(u8)
 struct Mode {
     @bits(0, 4) u8 speed;
@@ -158,7 +158,7 @@ Um campo de bits tem a faixa da sua largura, como os tipos com faixa do Capítul
 
 **Não compila**
 
-```c
+```c,grizzly
 @as(u8)
 struct Mode {
     @bits(0, 3) u8 speed;
@@ -189,7 +189,7 @@ Por isso Grizzly não tem tipos como `u3` ou `u5`. A largura pertence ao campo, 
 
 Para guardar um valor que só se conhece com o programa rodando, dê um nome à faixa e use-o como tipo do campo:
 
-```c
+```c,grizzly
 type Speed = u8 in 0..8;
 
 @as(u8)
@@ -205,7 +205,7 @@ O compilador confere que a faixa do tipo cabe nos bits do campo:
 
 **Não compila**
 
-```c
+```c,grizzly
 type Percent = u8 in 0..101;
 
 @as(u8)
@@ -241,7 +241,7 @@ Por padrão, uma struct tem o formato que o C daria à mesma declaração: os ca
 
 Todo tipo tem duas constantes, ao lado de `min` e `max`: `T.size` e `T.align`, em bytes.
 
-```c
+```c,grizzly
 @packed
 struct Header {
     u8 kind;
@@ -261,7 +261,7 @@ O Capítulo 26 já disse como Grizzly enxerga isso: um tratador de interrupção
 
 Um tratador é um valor que declara `task.Handler`, entregue a um grupo:
 
-```c
+```c,grizzly
 struct SerialHandler : task.Handler {
     ref Uart uart;
     Sender<u8> received;
@@ -275,7 +275,7 @@ struct SerialHandler : task.Handler {
 }
 ```
 
-```c
+```c,grizzly
 void main() {
     board.init();
     ref Uart serial = unsafe hardware.at(board.UART0);
@@ -320,7 +320,7 @@ Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por
 
 **Não compila**
 
-```c
+```c,grizzly
 struct SerialHandler : task.Handler {
     ref Uart uart;
     Sender<u8> received;
@@ -363,7 +363,7 @@ O canal resolve a maior parte dos casos. Para o resto valem as ferramentas do Ca
 
 O driver do Capítulo 29 esperava o chip com um laço sem fim:
 
-```c
+```c,grizzly
         while (uart.status.read().tx_count >= FIFO_SIZE) {
         }
 ```
@@ -372,7 +372,7 @@ Se o chip nunca responder, por um fio solto ou um relógio que não foi ligado, 
 
 `hardware.wait_until` espera por uma condição até um limite de tempo, e diz se ela aconteceu:
 
-```c
+```c,grizzly
     pub void!Error write_byte(ref Self uart, u8 byte) {
         if (!hardware.wait_until(() => uart.status.read().tx_count < FIFO_SIZE, time.ms(10))) {
             return Error.Timeout;
@@ -393,7 +393,7 @@ Em Grizzly esse engano não compila, e não foi preciso regra nova. Bastam duas 
 
 **Não compila**
 
-```c
+```c,grizzly
 u8!hardware.Error first_byte(ref Dma dma) {
     u8[512] buffer = {};
     hardware.Loan loan = dma.receive(&buffer);
@@ -427,7 +427,7 @@ O tipo `Loan` é da biblioteca padrão e serve a qualquer chip. A função que i
 
 Os processadores atuais fazem a mesma conta sobre vários números de uma vez. Em C isso se alcança com funções próprias de cada processador, e o código deixa de servir aos outros. O módulo `std.vector` oferece a ideia de forma portátil:
 
-```c
+```c,grizzly
 import std.vector: Vector;
 
 f32 dot(const f32[] a, const f32[] b) where a.len() == b.len() {
@@ -533,7 +533,7 @@ Um número de pino que o chip não tem é um trap `bounds`, e não uma escrita n
 
 A lista de interrupções é um enum com os números que o fabricante definiu:
 
-```c
+```c,grizzly
 pub enum Irq : u8 {
     Gpio = 16,
     Uart0 = 27,
@@ -579,7 +579,7 @@ Nenhum programa de sistema começa do zero. Há bibliotecas do fabricante do chi
 
 Um cabeçalho C é importado com a forma de sempre, com `c` e o nome do arquivo no lugar do caminho do módulo:
 
-```c
+```c,grizzly
 import c "crc.h" as crc: crc32_update;
 ```
 
@@ -587,7 +587,7 @@ O compilador lê o cabeçalho e torna as declarações disponíveis. Não se esc
 
 **Não compila**
 
-```c
+```c,grizzly
 import c "crc.h" as crc: crc32_update;
 
 pub u32 checksum(const u8[] data) {
@@ -604,7 +604,7 @@ error[E0801]: `crc32_update` is a C function, and this call is not marked
   help: write `unsafe crc32_update(...)`, after reading what the function requires
 ```
 
-```c
+```c,grizzly
 pub u32 checksum(const u8[] data) {
     return unsafe crc32_update(0, Ptr.to(data), data.len());
 }
@@ -658,7 +658,7 @@ return = "text, not_null"
 
 Com a descrição, o compilador gera a função segura, e o `import` a entrega pronta:
 
-```c
+```c,grizzly
 import c "crc.h" as crc: crc32_update;
 
 pub u32 checksum(const u8[] data) {
@@ -676,7 +676,7 @@ Vale saber o limite. A descrição torna segura a fronteira, e não o interior. 
 
 O caminho contrário usa um atributo. `@export` dá a uma função o nome que o C vai enxergar:
 
-```c
+```c,grizzly
 @export("grz_checksum")
 pub u32 checksum_for_c(Ptr<u8> data, usize len) {
     ...

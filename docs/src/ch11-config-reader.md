@@ -17,7 +17,7 @@ Crie o arquivo `config-reader.grz` na sua pasta de práticas.
 
 Comece pela função que transforma texto em número. No Capítulo 9 ela devolvia um opcional. Agora ela devolve um `u32!ConfigError`: um `u32`, ou um erro do tipo `ConfigError`. O erro é um `enum` comum, que você mesmo declara:
 
-```c
+```c,grizzly
 import std.io;
 
 enum ConfigError {
@@ -67,7 +67,7 @@ Quem chama recebe um valor que precisa ser examinado antes de ser usado, como um
 
 Teste um número grande demais. Acrescente à `main`:
 
-```c
+```c,grizzly
     show("99999999999");
 ```
 
@@ -91,14 +91,14 @@ O conserto é fazer do caso esquecido um caso previsto. No Capítulo 4 você con
 
 Acrescente uma variante ao `enum` e troque a linha da conta:
 
-```c
+```c,grizzly
 enum ConfigError {
     BadNumber,
     TooBig,
 }
 ```
 
-```c
+```c,grizzly
         value = checked(value * 10 + (ch - '0')) else {
             return ConfigError.TooBig;
         }
@@ -122,7 +122,7 @@ Uma linha de configuração tem uma chave e um valor separados por `=`. O progra
 
 Tratar uma linha envolve várias etapas, e cada uma pode falhar. Escrever um `switch` depois de cada chamada, só para devolver o erro a quem chamou, encheria a função de repetições. A palavra `try` faz exatamente isso em uma palavra:
 
-```c
+```c,grizzly
 usize!ConfigError find_equals(str line) {
     for (i in 0..line.len()) {
         if (line[i] == '=') {
@@ -167,7 +167,7 @@ O `try` só pode ser usado numa função que também devolve um erro, e do mesmo
 
 Faltam a função que lê `on` e `off`, a que explica um erro para a pessoa, e a `main`. Este é o programa inteiro:
 
-```c
+```c,grizzly
 import std.io;
 
 enum ConfigError {
@@ -297,7 +297,7 @@ Tire o `try` da linha do `baud`:
 
 **Não compila**
 
-```c
+```c,grizzly
         case "baud": settings.baud = parse_number(value);
 ```
 

@@ -42,7 +42,7 @@ O compilador confere tipos. Tudo o que você conseguir dizer com um tipo passa a
 
 Uma porta que pode estar aberta, fechada ou trancada, escrita com dois campos:
 
-```c
+```c,grizzly
 struct Door {
     bool open;
     bool locked;
@@ -51,7 +51,7 @@ struct Door {
 
 Dois `bool` dão quatro combinações, e a porta só tem três estados. A quarta, aberta e trancada, é um valor que o tipo aceita e o programa não sabe tratar. Cada função que recebe uma `Door` precisa decidir o que fazer com ela, e alguma vai esquecer.
 
-```c
+```c,grizzly
 enum Door {
     Open,
     Closed,
@@ -67,7 +67,7 @@ Dois números com significados diferentes podem ser trocados por engano, e o com
 
 **Não compila**
 
-```c
+```c,grizzly
 struct Millis {
     u32 value;
 }

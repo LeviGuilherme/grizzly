@@ -20,7 +20,7 @@ Uma fila circular precisa de três informações:
 
 Com o que você conhece até aqui, seriam três variáveis soltas, e a função que põe um valor na fila teria esta cara:
 
-```c
+```c,grizzly
 bool push(ref u8[8] data, ref usize head, ref usize count, u8 value) {
 ```
 
@@ -30,7 +30,7 @@ Funciona, mas é frágil. Toda chamada precisa levar as três variáveis, na ord
 
 Uma `struct` cria um tipo novo, formado por outros tipos. Cada parte tem um nome e se chama **campo**.
 
-```c
+```c,grizzly
 import std.io;
 
 struct Ring {
@@ -58,7 +58,7 @@ Um campo é alcançado com um ponto: `ring.count` é o campo `count` da variáve
 
 A função `push` põe um valor no fim da fila. Ela recebe a fila com `ref`, porque vai alterá-la:
 
-```c
+```c,grizzly
 import std.io;
 
 struct Ring {
@@ -117,13 +117,13 @@ A função `push` devolve uma resposta, e a `main` não olhou para ela. Em Grizz
 
 Há duas saídas. Quando você realmente não precisa da resposta, diz isso com `_ =`:
 
-```c
+```c,grizzly
     _ = push(&ring, 10);
 ```
 
 Aqui a resposta interessa, e o melhor é usá-la. Troque a `main` por esta, que enche a fila até ela recusar:
 
-```c
+```c,grizzly
 void main() {
     Ring ring = {};
 
@@ -147,7 +147,7 @@ Entraram oito valores, de 10 a 80. A nona chamada devolveu `false` e o laço ter
 
 A função `pop` retira o valor mais antigo. Ela tem duas coisas a entregar: o valor retirado e a informação de que havia um valor para retirar. O valor sai por um parâmetro `ref`, e a função devolve um `bool`:
 
-```c
+```c,grizzly
 bool pop(ref Ring ring, ref u8 value) {
     if (ring.count == 0) {
         return false;
@@ -163,7 +163,7 @@ Retirar não apaga nada. A função copia o valor, avança `head` para o seguint
 
 Acrescente à `main` um laço que esvazia a fila:
 
-```c
+```c,grizzly
 void main() {
     Ring ring = {};
 
@@ -198,7 +198,7 @@ No Capítulo 10 você vai conhecer um jeito melhor de devolver "um valor, ou nad
 
 As funções `push` e `pop` existem para trabalhar com uma `Ring`. Em Grizzly, o lugar de uma função assim é dentro da struct, depois dos campos. Mova as duas para lá:
 
-```c
+```c,grizzly
 struct Ring {
     u8[8] data;
     usize head;
@@ -228,7 +228,7 @@ struct Ring {
 
 O corpo das funções não mudou, só o lugar. Uma função escrita dentro da struct se chama **método**, e é chamada com um ponto depois do valor:
 
-```c
+```c,grizzly
     while (ring.push(value)) {
         value += 10;
     }
@@ -246,7 +246,7 @@ A struct agora diz num lugar só o que a fila guarda e o que se pode fazer com e
 
 Nem todo método precisa mudar a fila. Um método que só mostra o conteúdo a recebe com `const ref`. Acrescente este dentro da struct:
 
-```c
+```c,grizzly
     void show(const ref Ring ring) {
         io.print("[");
         for (i in 0..ring.count) {
@@ -261,7 +261,7 @@ O método percorre os valores do mais antigo ao mais novo, usando a mesma conta 
 
 Agora dá para ver a fila dando a volta. Encha a fila, retire três valores e coloque três novos:
 
-```c
+```c,grizzly
 void main() {
     Ring ring = {};
 
@@ -306,7 +306,7 @@ Para terminar, uma simulação do que vai acontecer na placa. A porta serial ent
 
 Este é o programa completo:
 
-```c
+```c,grizzly
 import std.io;
 
 struct Ring {

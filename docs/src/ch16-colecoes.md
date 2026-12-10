@@ -65,7 +65,7 @@ Um slice de uma lista, ou um `for` sobre ela, é uma referência para os element
 
 **Não compila**
 
-```c
+```c,grizzly
 for (x in xs) {
     if (x > 100) {
         try xs.push(x / 2);
@@ -84,7 +84,7 @@ error[E0501]: `xs` is changed while a reference to it is still in use
 
 Em outras linguagens, alterar uma coleção enquanto ela é percorrida é uma fonte clássica de defeitos: o laço pula elementos, repete, ou lê memória que a coleção já abandonou. Aqui é só mais um caso da regra das referências do Capítulo 6. Para alterar durante o percurso, use as posições, que não são referências:
 
-```c
+```c,grizzly
 for (i in rev 0..xs.len()) {
     if (xs[i] == 0) {
         _ = xs.remove(i);
@@ -98,7 +98,7 @@ O percurso vai do fim para o começo, para que a retirada de um elemento não de
 
 Um `Text<N>` é um texto de até `N` bytes, que carrega as próprias letras. É uma lista de bytes com uma promessa a mais, a mesma do `str`: o conteúdo é sempre UTF-8 válido.
 
-```c
+```c,grizzly
 import std.text: Text;
 
 Text<16> unit = "caixa";
@@ -108,7 +108,7 @@ Um literal pode dar o valor inicial. O compilador conhece o tamanho dos dois lad
 
 **Não compila**
 
-```c
+```c,grizzly
 Text<8> unit = "embalagem";
 ```
 
@@ -136,7 +136,7 @@ A capacidade é contada em bytes, e não em letras. Em UTF-8, as letras sem acen
 
 Quando a coleção nasce com o seu conteúdo e não vai crescer, o compilador pode contar por você. `auto` no lugar da capacidade pede o tamanho exato do valor inicial:
 
-```c
+```c,grizzly
 Text<auto> unit = "embalagem";
 List<u32, auto> primes = { 2, 3, 5, 7, 11 };
 ```
@@ -161,7 +161,7 @@ O caminho inverso é sempre explícito, com `set`. Guardar um `str` copia as let
 
 No Capítulo 11 você escreveu `parse_number` à mão, para ver como os erros funcionam. Num programa de verdade, use o que a biblioteca traz. Todo tipo numérico tem a função `parse`, chamada no tipo:
 
-```c
+```c,grizzly
 u32 baud = try u32.parse("115200");
 i16 offset = try i16.parse("-40");
 f64 ratio = try f64.parse("0.75");
@@ -190,7 +190,7 @@ O caminho de volta, de número para texto, é o `format` da tabela acima.
 
 Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a partir da chave sem percorrer os pares um a um. O registro do Capítulo 15 é um caso típico: dado o nome de uma ferramenta, quantas chamadas ela tem?
 
-```c
+```c,grizzly
 import std.io;
 import std.map: Map;
 import std.text: Text;
@@ -256,7 +256,7 @@ u8[1024] space
                                   marca
 ```
 
-```c
+```c,grizzly
 import std.mem;
 
 u8[1024] space = {};
@@ -290,7 +290,7 @@ A regra existe para proteger quem está olhando para um dado. Se duas partes do 
 
 Por isso pedir memória conta como leitura, e uma arena pode servir a várias coleções ao mesmo tempo:
 
-```c
+```c,grizzly
 List<u32> ids = list.new(arena);
 List<str> names = list.new(arena);
 ```
@@ -301,7 +301,7 @@ List<str> names = list.new(arena);
 
 Um uso muito comum da arena é o trabalho em rodadas: a cada linha lida, a cada mensagem recebida, a cada quadro desenhado, o programa precisa de memória temporária, e ao fim da rodada nada daquilo interessa mais.
 
-```c
+```c,grizzly
 u8[4096] space = {};
 mem.Arena arena = mem.arena(&space);
 u8[128] buffer = {};
@@ -326,7 +326,7 @@ A cada volta a arena é reiniciada, e o programa pode rodar para sempre com os m
 
 **Não compila**
 
-```c
+```c,grizzly
     arena.reset();
     io.println("{} palavras", words.len());
 ```
@@ -349,7 +349,7 @@ Uma lista com alocador começa sem memória nenhuma. No primeiro `push` ela pede
 
 Numa arena, o bloco antigo não é reaproveitado até o próximo `reset`. Uma lista que cresceu de 4 para 64 elementos deixou para trás os blocos de 4, 8, 16 e 32. Quando você tem ideia do tamanho final, peça o espaço de uma vez:
 
-```c
+```c,grizzly
 List<u32> ids = list.new(arena);
 try ids.reserve(64);
 ```
@@ -360,7 +360,7 @@ Depois do `reserve`, os próximos 64 `push` não pedem memória.
 
 Uma função que precisa de memória recebe o alocador como parâmetro:
 
-```c
+```c,grizzly
 List<u32>!mem.Error squares(const ref mem.Arena arena, u32 count) {
     List<u32> result = list.new(arena);
     try result.reserve(count);
@@ -379,7 +379,7 @@ A assinatura conta tudo: a função aloca, a memória vem de onde quem chama dec
 
 Num computador, com sistema operacional, existe um segundo alocador pronto: `mem.heap`, que pede memória ao sistema conforme a necessidade.
 
-```c
+```c,grizzly
 List<u32> ids = list.new(mem.heap);
 ```
 

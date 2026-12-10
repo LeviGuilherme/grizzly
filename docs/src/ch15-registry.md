@@ -22,7 +22,7 @@ write: 250
 
 Um array tem sempre o mesmo número de elementos. Uma `List` começa vazia e recebe elementos um a um, até um limite que você escolhe:
 
-```c
+```c,grizzly
 import std.list: List;
 
 struct Entry {
@@ -31,7 +31,7 @@ struct Entry {
 }
 ```
 
-```c
+```c,grizzly
     List<Entry, 32> tools = {};
 ```
 
@@ -50,7 +50,7 @@ Por dentro, uma `List<Entry, 32>` é um array de 32 itens e um contador, como a 
 
 Com isso dá para escrever o programa inteiro:
 
-```c
+```c,grizzly
 import std.io;
 import std.list: List;
 
@@ -107,7 +107,7 @@ O primeiro erro é o do Capítulo 11. A lista tem 32 lugares, e o que acontece c
 
 Em C, o código equivalente escreve o item 33 depois do fim do array, por cima do que estiver ali. É o defeito mais explorado da história da linguagem. Aqui, a posição fora do limite não existe, e esquecer do caso em que a lista está cheia não compila. Para o `registry`, a melhor saída é avisar e parar de ler:
 
-```c
+```c,grizzly
         try tools.push(tool) else {
             io.println("registro cheio, {} ficou de fora", name);
             break;
@@ -124,7 +124,7 @@ Em C, este programa compila, roda, e mostra um registro em que todas as ferramen
 
 A solução é cada item guardar as letras do próprio nome, e não uma referência para letras de outro lugar. No Capítulo 5 você fez isso à mão, com um array `last`, um contador `last_len` e a função `keep`. A biblioteca padrão tem esse conjunto pronto, no tipo `Text`:
 
-```c
+```c,grizzly
 import std.text: Text;
 
 struct Entry {
@@ -135,7 +135,7 @@ struct Entry {
 
 Um `Text<16>` é um texto de até 16 bytes, que carrega as próprias letras. Está para o `str` como a `List` está para o slice: o `str` olha para um texto que mora em outro lugar, e o `Text` é o lugar. Ele começa vazio e recebe um conteúdo com `set`:
 
-```c
+```c,grizzly
         Entry tool = { .calls = calls };
         try tool.name.set(name) else {
             io.println("nome longo demais: {}", name);
@@ -151,7 +151,7 @@ Um `Text` pode ser entregue onde se espera um `str`. É por isso que as linhas q
 
 Falta um comportamento: quando a pessoa digita uma ferramenta que já está no registro, as chamadas devem ser somadas, em vez de aparecer uma segunda linha. Para isso o programa precisa procurar o nome na lista:
 
-```c
+```c,grizzly
 usize? find(const Entry[] tools, str name) {
     for (i in 0..tools.len()) {
         if (tools[i].name == name) {
@@ -168,7 +168,7 @@ O `==` entre dois textos compara as letras, byte por byte, e não os endereços.
 
 No laço, a busca vem antes de montar o item:
 
-```c
+```c,grizzly
         if (find(tools, name) is some i) {
             tools[i].calls += calls;
             continue;
@@ -177,7 +177,7 @@ No laço, a busca vem antes de montar o item:
 
 ## O programa completo
 
-```c
+```c,grizzly
 import std.io;
 import std.list: List;
 import std.text: Text;
@@ -272,11 +272,11 @@ Como não guarda referência nenhuma, uma `List<Entry, 32>` é um valor comum. P
 
 O preço dessa simplicidade é o espaço reservado. Cada item ocupa 16 bytes de nome, mesmo que se chame `read`, e a lista ocupa 32 lugares mesmo com dois itens. Para a maioria dos programas é um bom negócio. Para os outros, a biblioteca tem a **arena**: um bloco de memória que é distribuído em pedaços do tamanho pedido, um depois do outro.
 
-```c
+```c,grizzly
 import std.mem;
 ```
 
-```c
+```c,grizzly
     u8[1024] space = {};
     mem.Arena arena = mem.arena(&space);
 ```
@@ -285,7 +285,7 @@ import std.mem;
 
 Uma arena fornece um lugar para um texto de qualquer tamanho, e para uma lista que cresce enquanto houver espaço. A função que cria essa lista é `list.new`. O módulo `list` já está disponível, porque veio com o `import std.list: List;` do começo:
 
-```c
+```c,grizzly
     str kept = try arena.copy(name);
     List<Entry> tools = list.new(arena);
 ```
@@ -294,7 +294,7 @@ A lista sem a capacidade no tipo se usa exatamente como a outra. A diferença es
 
 **Não compila**
 
-```c
+```c,grizzly
 List<u32> make() {
     u8[256] space = {};
     mem.Arena arena = mem.arena(&space);
