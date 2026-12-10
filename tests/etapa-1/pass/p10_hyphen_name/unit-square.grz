@@ -1,0 +1,3 @@
+pub i32 area(i32 side) {
+    return side * side;
+}

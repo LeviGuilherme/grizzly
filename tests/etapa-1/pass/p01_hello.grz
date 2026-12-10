@@ -1,0 +1,13 @@
+// expect-exit: 0
+// expect-stdout:
+// 42
+// total: 42, ok: true
+import std.io;
+
+void main() {
+    i32 answer = 42;
+    bool ready = true;
+    io.println("{}", answer);
+    io.print("total: {answer}, ");
+    io.println("ok: {}", ready);
+}

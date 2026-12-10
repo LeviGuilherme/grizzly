@@ -1,0 +1,11 @@
+// expect-trap: overflow
+
+// Num tipo sem sinal, subtrair além do zero também é overflow.
+u32 three() {
+    return 3;
+}
+
+void main() {
+    u32 stock = three();
+    stock -= 5;
+}

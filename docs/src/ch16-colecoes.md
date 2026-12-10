@@ -1,0 +1,423 @@
+# Coleções e alocadores
+
+No Capítulo 15 você guardou um estoque numa `List` e o nome de cada item num `Text`, e os dois foram declarados como um array. Este capítulo apresenta as coleções da biblioteca padrão, mostra o que há dentro delas, e explica de onde vem a memória quando a capacidade fixa não serve.
+
+Uma **coleção** é um tipo que guarda uma quantidade variável de valores. As três mais usadas são:
+
+| Coleção | Guarda | Módulo |
+| --- | --- | --- |
+| `List` | Valores em sequência | `std.list` |
+| `Text` | Letras | `std.text` |
+| `Map` | Valores encontrados por uma chave | `std.map` |
+
+## Duas formas de cada coleção
+
+Toda coleção existe em duas formas, que se usam do mesmo jeito e diferem em onde os elementos moram.
+
+| | Com capacidade no tipo | Com alocador |
+| --- | --- | --- |
+| Declaração | `List<u32, 32> xs = {};` | `List<u32> xs = list.new(arena);` |
+| Onde moram os elementos | Dentro da própria variável | Em memória fornecida por um alocador |
+| Limite | A capacidade escrita no tipo | A memória do alocador |
+| É uma referência? | Não: é um valor comum | Sim: não vive mais que o alocador |
+| Memória usada | Sempre a capacidade inteira | Só o necessário |
+
+A regra prática é a do Capítulo 15: comece pela capacidade no tipo. Ela não depende de nada, o tamanho aparece na declaração, e o valor pode ser devolvido, copiado e guardado em structs sem restrição. Passe para o alocador quando o limite for difícil de escolher ou quando o espaço reservado e não usado pesar.
+
+Como as duas formas têm as mesmas operações, este capítulo as apresenta com a primeira. A segunda aparece na seção sobre alocadores.
+
+Os exemplos importam cada tipo pelo nome, como em `import std.list: List;`, e escrevem só `List`. O mesmo `import` traz o módulo, `list`, que aparece quando se usa uma função dele, como `list.new`, ou um erro, como `list.Error`.
+
+## `List`
+
+Uma `List<T, N>` é um array de `N` elementos e um contador:
+
+```text
+List<u32, 4> xs      depois de push(7) e push(9)
+
+        +-----+-----+-----+-----+
+ data   |  7  |  9  |  -  |  -  |
+        +-----+-----+-----+-----+
+ len       2
+```
+
+As posições além de `len` existem na memória, mas não existem para o programa: `xs[2]` é um trap `bounds`, embora o array tenha quatro lugares.
+
+| Operação | O que faz | Devolve |
+| --- | --- | --- |
+| `xs.push(v)` | Acrescenta no fim | `void!list.Error` |
+| `xs.pop()` | Retira do fim | `T?` |
+| `xs.insert(i, v)` | Põe na posição `i` e empurra os seguintes | `void!list.Error` |
+| `xs.remove(i)` | Tira da posição `i` e puxa os seguintes | `T` |
+| `xs.clear()` | Esvazia | |
+| `xs.len()` | Quantos elementos há | `usize` |
+| `xs.cap()` | Quantos cabem | `usize` |
+| `xs[i]` | O elemento da posição `i` | `T` |
+| `xs[a..b]` | Um slice de parte da lista | `const T[]` |
+
+Os tipos de retorno contam o que pode acontecer. `push` pode não ter lugar, e devolve um erro. `pop` pode não ter o que retirar, e devolve um opcional. `remove` de uma posição que não existe é um defeito do programa, e é um trap.
+
+Uma lista é aceita onde se espera um slice, como você viu com `find`. É a forma recomendada de escrever funções que só leem: elas servem para arrays, para listas de qualquer capacidade e para as duas formas de lista.
+
+### Alterar enquanto se olha
+
+Um slice de uma lista, ou um `for` sobre ela, é uma referência para os elementos. Enquanto a referência está em uso, a lista fica congelada:
+
+**Não compila**
+
+```c
+for (x in xs) {
+    if (x > 100) {
+        try xs.push(x / 2);
+    }
+}
+```
+
+```console
+error[E0501]: `xs` is changed while a reference to it is still in use
+ --> exemplo.grz:3:13
+  |
+3 |         try xs.push(x / 2);
+  |             ^^ `xs` is changed here
+  note: the `for` on line 1 uses `xs` until line 5
+```
+
+Em outras linguagens, alterar uma coleção enquanto ela é percorrida é uma fonte clássica de defeitos: o laço pula elementos, repete, ou lê memória que a coleção já abandonou. Aqui é só mais um caso da regra das referências do Capítulo 6. Para alterar durante o percurso, use as posições, que não são referências:
+
+```c
+for (i in rev 0..xs.len()) {
+    if (xs[i] == 0) {
+        _ = xs.remove(i);
+    }
+}
+```
+
+O percurso vai do fim para o começo, para que a retirada de um elemento não desloque os que ainda serão visitados.
+
+## `Text`
+
+Um `Text<N>` é um texto de até `N` bytes, que carrega as próprias letras. É uma lista de bytes com uma promessa a mais, a mesma do `str`: o conteúdo é sempre UTF-8 válido.
+
+```c
+import std.text: Text;
+
+Text<16> unit = "caixa";
+```
+
+Um literal pode dar o valor inicial. O compilador conhece o tamanho dos dois lados, e um literal que não cabe é um erro de compilação:
+
+**Não compila**
+
+```c
+Text<8> unit = "embalagem";
+```
+
+```console
+error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8
+ --> exemplo.grz:1:16
+  |
+1 | Text<8> unit = "embalagem";
+  |                ^^^^^^^^^^^ 9 bytes
+  help: use a `Text<9>` or larger
+```
+
+| Operação | O que faz | Devolve |
+| --- | --- | --- |
+| `t.set(s)` | Troca o conteúdo por `s` | `void!text.Error` |
+| `t.append(s)` | Acrescenta `s` no fim | `void!text.Error` |
+| `t.format("{}-{}", a, b)` | Troca o conteúdo por um texto montado, como em `io.println` | `void!text.Error` |
+| `t.clear()` | Esvazia | |
+| `t.len()` | Quantos bytes há | `usize` |
+| `t.cap()` | Quantos cabem | `usize` |
+
+A capacidade é contada em bytes, e não em letras. Em UTF-8, as letras sem acento ocupam um byte e as acentuadas ocupam dois: `"porca"` tem 5 bytes, e `"ação"` tem 6.
+
+### Capacidade calculada
+
+Quando a coleção nasce com o seu conteúdo e não vai crescer, o compilador pode contar por você. `auto` no lugar da capacidade pede o tamanho exato do valor inicial:
+
+```c
+Text<auto> unit = "embalagem";
+List<u32, auto> primes = { 2, 3, 5, 7, 11 };
+```
+
+`unit` é um `Text<9>`, e `primes` é uma `List<u32, 5>`. As duas nascem cheias. Para uma coleção que ainda vai receber valores, escreva a capacidade, porque ela é uma decisão sua. Como você verá no Capítulo 22, o `auto` não vale em campos de struct nem em itens `pub`.
+
+### `Text` e `str`
+
+Os dois tipos de texto têm papéis diferentes, e a escolha é sempre a mesma:
+
+| | `str` | `Text<N>` |
+| --- | --- | --- |
+| O que é | Uma referência para letras que moram em outro lugar | O lugar onde as letras moram |
+| Use para | Parâmetros, e textos que só passam pela função | Campos de struct, e textos que precisam durar |
+| Copiar custa | Nada: são um endereço e um tamanho | A cópia dos bytes |
+
+Um `Text` é aceito onde se espera um `str`. Por isso as funções recebem `str`, e servem para literais, para pedaços de um `buffer` e para um `Text` de qualquer capacidade.
+
+O caminho inverso é sempre explícito, com `set`. Guardar um `str` copia as letras, e a cópia aparece escrita no programa.
+
+### Texto que vira número
+
+No Capítulo 11 você escreveu `parse_number` à mão, para ver como os erros funcionam. Num programa de verdade, use o que a biblioteca traz. Todo tipo numérico tem a função `parse`, chamada no tipo:
+
+```c
+u32 baud = try u32.parse("115200");
+i16 offset = try i16.parse("-40");
+f64 ratio = try f64.parse("0.75");
+u8 mask = try u8.parse_base("ff", 16);
+```
+
+| Função | O que aceita | Devolve |
+| --- | --- | --- |
+| `T.parse(text)` | Um número em decimal, com sinal nos tipos que têm sinal | `T!text.ParseError` |
+| `T.parse_base(text, base)` | Um inteiro numa base de 2 a 36 | `T!text.ParseError` |
+| `bool.parse(text)` | `"true"` ou `"false"` | `bool!text.ParseError` |
+
+O erro diz o que houve, e é o `switch` de sempre que o examina:
+
+| Variante | Quando |
+| --- | --- |
+| `ParseError.Empty` | O texto está vazio |
+| `ParseError.Invalid` | Há um caractere que não faz parte de um número |
+| `ParseError.Range` | O número é válido, mas não cabe no tipo |
+
+A função recusa o que uma conversão descuidada deixaria passar: espaços nas pontas, um sinal de mais, texto sobrando depois do número. Em C, `atoi("12abc")` devolve 12 e `atoi("abc")` devolve 0, sem avisar em nenhum dos dois casos. Aqui os dois são `ParseError.Invalid`.
+
+O caminho de volta, de número para texto, é o `format` da tabela acima.
+
+## `Map`
+
+Um `Map<K, V, N>` guarda até `N` pares de chave e valor, e encontra o valor a partir da chave sem percorrer os pares um a um. O estoque do Capítulo 15 é um caso típico: dado um nome, qual é a quantidade?
+
+```c
+import std.io;
+import std.map: Map;
+import std.text: Text;
+
+void main() {
+    Map<Text<16>, u32, 32> stock = {};
+
+    try stock.put("parafuso", 100) else { return; }
+    try stock.put("porca", 250) else { return; }
+
+    if (stock.get("porca") is some quantity) {
+        io.println("porca: {}", quantity);
+    }
+
+    u32 washers = stock.get("arruela") else 0;
+    io.println("arruela: {}", washers);
+
+    for (entry in stock) {
+        io.println("{}: {}", entry.key, entry.value);
+    }
+}
+```
+
+```console
+porca: 250
+arruela: 0
+parafuso: 100
+porca: 250
+```
+
+| Operação | O que faz | Devolve |
+| --- | --- | --- |
+| `m.put(k, v)` | Guarda `v` na chave `k`, e substitui o valor se a chave já existe | `void!map.Error` |
+| `m.get(k)` | Procura a chave | `V?` |
+| `m.has(k)` | Diz se a chave existe | `bool` |
+| `m.remove(k)` | Tira a chave | `V?` |
+| `m.len()` | Quantos pares há | `usize` |
+| `for (entry in m)` | Percorre os pares, com `entry.key` e `entry.value` | |
+
+`get` devolve um opcional, porque a chave pode não existir. Não há como ler um valor que não está lá: o `else` e o `is some` do Capítulo 10 são as únicas portas.
+
+O `for` percorre os pares na ordem em que foram guardados. O resultado é o mesmo em toda execução, o que facilita testar o programa.
+
+Os números, `bool`, `Text` e os enums simples servem de chave. O Capítulo 18 mostra o que um tipo seu precisa oferecer para servir também.
+
+## Alocadores
+
+As coleções com capacidade no tipo resolvem a maior parte dos programas. Elas têm dois limites. O primeiro é o desperdício: um `Text<64>` ocupa 64 bytes para guardar `"pá"`. O segundo é que a capacidade precisa ser escolhida na compilação, e há dados cujo tamanho só se conhece quando o programa roda, como o conteúdo de um arquivo.
+
+Para esses casos, a memória vem de um **alocador**: um valor que administra um bloco de memória e entrega pedaços dele a quem pede. Em Grizzly um alocador nunca é usado às escondidas. Ele é um valor como os outros, entregue como argumento a quem precisa de memória. Lendo uma função, você sabe se ela aloca: basta ver se ela recebe um alocador.
+
+### A arena
+
+O alocador mais simples, e o mais usado, é a **arena**. Ela entrega os pedaços um depois do outro, avançando uma marca:
+
+```text
+u8[1024] space
+
++----------+-------+--------------+---------------------------+
+| parafuso | porca | lista, 4 un. |           livre           |
++----------+-------+--------------+---------------------------+
+                                  ^
+                                  marca
+```
+
+```c
+import std.mem;
+
+u8[1024] space = {};
+mem.Arena arena = mem.arena(&space);
+```
+
+Uma arena não libera pedaços individualmente. Toda a memória volta de uma vez, quando a arena acaba ou é reiniciada. Parece uma limitação, e é a sua maior qualidade:
+
+- **É rápida.** Alocar é somar um número à marca.
+- **Não fragmenta.** Não há buracos entre pedaços liberados, e o programa que rodou uma hora se comporta como o que rodou um minuto.
+- **Não tem como errar.** Sem liberação individual, não existe liberar duas vezes, esquecer de liberar ou usar depois de liberar.
+
+O que se pede a uma arena:
+
+| Escrita | O que entrega | Devolve |
+| --- | --- | --- |
+| `arena.copy(s)` | Uma cópia do texto `s` | `str!mem.Error` |
+| `list.new(arena)` | Uma lista vazia que cresce | `List<T>` |
+| `text.new(arena)` | Um texto vazio que cresce | `Text` |
+| `map.new(arena)` | Um mapa vazio que cresce | `Map<K, V>` |
+| `arena.used` | Quantos bytes já foram entregues | `usize` |
+| `arena.reset()` | Devolve tudo, e a arena recomeça vazia | |
+
+Toda operação que pode precisar de memória devolve um erro. Numa lista com alocador, `push` devolve `void!mem.Error`.
+
+### Por que não há `&` ao pedir memória
+
+`list.new(arena)` e `arena.copy(s)` recebem a arena sem `&`, e mesmo assim a marca dela avança. Parece contrariar a regra de que só se altera o que foi entregue com `&`.
+
+A regra existe para proteger quem está olhando para um dado. Se duas partes do programa têm acesso a uma lista e uma delas a altera, a outra é surpreendida. Com uma arena isso não acontece: pedir um pedaço novo não muda nenhum pedaço já entregue. Quem está usando a arena não tem como perceber que outro também pediu memória.
+
+Por isso pedir memória conta como leitura, e uma arena pode servir a várias coleções ao mesmo tempo:
+
+```c
+List<u32> ids = list.new(arena);
+List<str> names = list.new(arena);
+```
+
+`arena.reset()` é diferente. Ela invalida tudo o que a arena entregou, e exige acesso exclusivo.
+
+### Reiniciar uma arena
+
+Um uso muito comum da arena é o trabalho em rodadas: a cada linha lida, a cada mensagem recebida, a cada quadro desenhado, o programa precisa de memória temporária, e ao fim da rodada nada daquilo interessa mais.
+
+```c
+u8[4096] space = {};
+mem.Arena arena = mem.arena(&space);
+u8[128] buffer = {};
+
+while (true) {
+    str line = io.ask_str("> ", &buffer);
+    if (line.len() == 0) {
+        break;
+    }
+
+    List<str> words = list.new(arena);
+    try split(&words, line) else {
+        io.println("linha longa demais");
+    }
+    io.println("{} palavras", words.len());
+
+    arena.reset();
+}
+```
+
+A cada volta a arena é reiniciada, e o programa pode rodar para sempre com os mesmos 4096 bytes. O que impede o uso de `words` depois do `reset`?
+
+**Não compila**
+
+```c
+    arena.reset();
+    io.println("{} palavras", words.len());
+```
+
+```console
+error[E0501]: `arena` is changed while a reference to it is still in use
+ --> exemplo.grz:17:5
+   |
+17 |     arena.reset();
+   |     ^^^^^ `arena` is changed here
+  note: `words` has held a reference to `arena` since line 11
+  note: `words` is used again on line 18
+```
+
+É a regra de sempre. `words` é uma referência para a arena. `reset` exige a arena travada, e ela não pode ser travada enquanto uma referência a ela ainda vai ser usada. Em C, usar memória de uma arena depois de reiniciá-la é um defeito silencioso e muito difícil de achar.
+
+### Como uma lista cresce
+
+Uma lista com alocador começa sem memória nenhuma. No primeiro `push` ela pede um bloco pequeno. Quando o bloco enche, pede outro com o dobro do tamanho, copia os elementos para lá e passa a usar o novo.
+
+Numa arena, o bloco antigo não é reaproveitado até o próximo `reset`. Uma lista que cresceu de 4 para 64 elementos deixou para trás os blocos de 4, 8, 16 e 32. Quando você tem ideia do tamanho final, peça o espaço de uma vez:
+
+```c
+List<u32> ids = list.new(arena);
+try ids.reserve(64);
+```
+
+Depois do `reserve`, os próximos 64 `push` não pedem memória.
+
+### Funções que alocam
+
+Uma função que precisa de memória recebe o alocador como parâmetro:
+
+```c
+List<u32>!mem.Error squares(const ref mem.Arena arena, u32 count) {
+    List<u32> result = list.new(arena);
+    try result.reserve(count);
+    for (i in 0..count) {
+        try result.push(i * i);
+    }
+    return result;
+}
+```
+
+A lista pode ser devolvida, porque a arena veio de fora e continua existindo depois que a função termina. Pela regra do Capítulo 6, o compilador trata o resultado como uma referência para a arena recebida, e quem chama fica impedido de reiniciar a arena enquanto usar a lista.
+
+A assinatura conta tudo: a função aloca, a memória vem de onde quem chama decidir, e pode faltar.
+
+### A memória do sistema
+
+Num computador, com sistema operacional, existe um segundo alocador pronto: `mem.heap`, que pede memória ao sistema conforme a necessidade.
+
+```c
+List<u32> ids = list.new(mem.heap);
+```
+
+Diferente da arena, o `heap` devolve cada bloco individualmente. Uma coleção criada a partir dele devolve a sua memória quando o dono dela acaba, pela regra do dono único. O limite é a memória da máquina, e a coleção pode viver o programa inteiro, porque o `heap` vive o programa inteiro.
+
+O `heap` é a escolha natural para ferramentas de linha de comando e programas de computador em geral. Num microcontrolador ele simplesmente não existe, e um programa que o usa não compila para esse alvo.
+
+Uma função escrita para `mem.Arena` só aceita arenas. O Capítulo 18 mostra como escrever uma função que aceita qualquer alocador.
+
+## Como escolher
+
+| Situação | Escolha |
+| --- | --- |
+| Há um limite razoável, conhecido na compilação | Capacidade no tipo: `List<T, N>`, `Text<N>`, `Map<K, V, N>` |
+| O dado vai num campo de struct, ou é devolvido por uma função | Capacidade no tipo |
+| Memória temporária, usada numa rodada e descartada | Arena, com `reset` a cada rodada |
+| Muitos dados de tamanhos muito diferentes, com um total limitado | Arena sobre um array |
+| Programa de computador, sem limite prático de memória | `mem.heap` |
+| Estruturas com ligações entre os elementos, como grafos e árvores | Pools, no Capítulo 24 |
+
+## O que isso custa
+
+Uma `List<T, N>` no C gerado é uma struct com um array e um inteiro, e `push` é uma comparação, uma escrita e uma soma. Não há ponteiro nem chamada escondida, e o compilador C a trata como trataria o código escrito à mão.
+
+Uma arena é um ponteiro para o bloco, o tamanho e a marca. Alocar é uma comparação e uma soma.
+
+A verificação de que uma coleção não vive mais que o seu alocador, e de que ninguém a altera enquanto ela é percorrida, é feita na compilação e não deixa rastro no programa.
+
+## Resumo
+
+- As coleções mais usadas são `List`, `Text` e `Map`.
+- Cada uma tem duas formas: com a capacidade no tipo, que é um valor comum, e com alocador, que é uma referência para o alocador.
+- Toda operação que pode não ter espaço devolve um erro, e toda busca que pode não achar devolve um opcional.
+- Uma coleção fica congelada enquanto é percorrida ou enquanto um slice dela está em uso.
+- `str` é uma referência para um texto, e `Text` é o lugar onde o texto mora. Funções recebem `str`.
+- `T.parse(text)` converte um texto em número, e devolve um erro quando o texto não é um número ou não cabe no tipo.
+- Um alocador é um valor entregue como argumento. Nenhuma memória é alocada às escondidas.
+- A arena entrega pedaços em sequência e devolve tudo de uma vez. Pedir memória não exige `&`, e reiniciar exige.
+- `mem.heap` é a memória do sistema, disponível só onde há um sistema operacional.
+
+A `List` aceita qualquer tipo de elemento, e você a usou sem saber como isso é possível. No Capítulo 17 você vai escrever a sua própria coleção genérica, a `generic-queue`: a fila circular do Capítulo 7, agora para qualquer tipo e qualquer capacidade.

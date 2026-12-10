@@ -1,6 +1,6 @@
 // expect-error: E0302 @ 5
 import util;
 
-i32 main() {
-    return util.secret();
+void main() {
+    i32 n = util.secret();
 }

@@ -7,6 +7,6 @@ i32 f() {
     return 2;
 }
 
-i32 main() {
-    return f();
+void main() {
+    i32 n = f();
 }

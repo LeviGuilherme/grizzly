@@ -1,0 +1,17 @@
+// expect-exit: 0
+// expect-stdout:
+// true
+// false
+import std.io;
+
+void main() {
+    i32 a = 1;
+    i32 b = 2;
+    bool same = true;
+
+    // Com parênteses, uma comparação pode ser comparada com outro valor.
+    bool first = (a < b) == same;
+    bool second = (a > b) == same;
+    io.println("{}", first);
+    io.println("{}", second);
+}

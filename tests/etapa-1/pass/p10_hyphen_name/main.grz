@@ -1,0 +1,10 @@
+// expect-exit: 0
+// expect-stdout:
+// 9
+import std.io;
+import unit_square;
+
+// O arquivo unit-square.grz é o módulo unit_square.
+void main() {
+    io.println("{}", unit_square.area(3));
+}

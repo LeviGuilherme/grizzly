@@ -1,0 +1,56 @@
+// expect-exit: 0
+// expect-stdout:
+// 4
+// 255
+// 0
+// -56
+// 127
+// 282
+// 3705032704
+// 0
+import std.io;
+
+u8 high() {
+    return 250;
+}
+
+u8 low() {
+    return 3;
+}
+
+i8 hundred() {
+    return 100;
+}
+
+u32 count() {
+    return 32;
+}
+
+void main() {
+    // wrap dá a volta, e sat para no limite do tipo.
+    u8 around = wrap(high() + 10);
+    u8 top = sat(high() + 10);
+    u8 bottom = sat(low() - 5);
+    io.println("{}", around);
+    io.println("{}", top);
+    io.println("{}", bottom);
+
+    i8 signed_around = wrap(hundred() + hundred());
+    i8 signed_top = sat(hundred() + hundred());
+    io.println("{}", signed_around);
+    io.println("{}", signed_top);
+
+    // O efeito vale para a expressão inteira.
+    u32 hash = 7;
+    hash = wrap(hash * 31 + 65);
+    io.println("{}", hash);
+
+    u32 big = 4_000_000_000;
+    big = wrap(big * 2);
+    io.println("{}", big);
+
+    // Dentro de wrap, deslocar a largura inteira do tipo vale zero.
+    u32 one = 1;
+    u32 gone = wrap(one << count());
+    io.println("{}", gone);
+}

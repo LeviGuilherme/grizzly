@@ -1,0 +1,273 @@
+# O comando `grizzly`
+
+Ao longo do livro, um único comando compilou, rodou, testou, formatou, documentou e publicou os seus programas. Este capítulo o reúne num lugar só. É um capítulo para consultar, e não para ler de uma vez.
+
+Duas ideias valem para o comando inteiro.
+
+**Um comando, e nenhuma outra ferramenta para instalar.** Formatador, testes, documentação e dependências fazem parte dele, na mesma versão do compilador. Um projeto de Grizzly se constrói do mesmo jeito em qualquer máquina.
+
+**O silêncio quer dizer que deu certo.** Um comando que não tem nada a dizer não escreve nada, e termina com o código 0. Qualquer erro termina com um código diferente de 0, e é isso que a integração contínua confere.
+
+## Sobre o que o comando age
+
+Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:
+
+| Forma | Exemplo | O que é |
+| --- | --- | --- |
+| Nada | `grizzly test` | O pacote da pasta em que você está |
+| Uma pasta | `grizzly test queue` | O pacote daquela pasta |
+| Um arquivo | `grizzly run hello-world.grz` | Um programa de um arquivo só, sem arquivo de projeto |
+
+## Os subcomandos
+
+| Subcomando | O que faz | Capítulo |
+| --- | --- | --- |
+| `new` | Cria um pacote | 14 |
+| `check` | Confere o programa, sem gerar nada | 2 |
+| `build` | Compila | 1 |
+| `run` | Compila e roda | 1 |
+| `test` | Roda os testes | 19 e 20 |
+| `bench` | Roda as medições de tempo | 20 |
+| `fmt` | Arruma a formatação | 2 |
+| `fix` | Aplica as correções que o compilador sabe fazer | |
+| `doc` | Gera a documentação | 33 |
+| `add`, `remove`, `update`, `vendor` | Cuidam das dependências | 14 |
+| `publish` | Publica uma versão de uma biblioteca | 33 |
+| `emit-c` | Mostra o C gerado | 1 |
+| `clean` | Apaga o que a compilação gerou | |
+| `lsp` | Serve ao editor: erros ao digitar, completar, ir à definição | 2 |
+| `help` | Explica um subcomando ou um código de erro | |
+
+### Opções comuns
+
+Estas opções valem para `check`, `build`, `run` e `test`:
+
+| Opção | O que faz |
+| --- | --- |
+| `--target nome` | Escolhe o alvo, no lugar do primeiro da lista do arquivo de projeto |
+| `--release` | Compila com otimização. As conferências continuam ligadas |
+| `--option nome=valor` | Dá valor a uma opção do pacote |
+
+### `grizzly new`
+
+```console
+$ grizzly new inventory
+```
+
+| Opção | O que faz |
+| --- | --- |
+| `--lib` | Cria uma biblioteca, com `src/lib.grz` |
+| `--container` | Acrescenta a pasta `.devcontainer`, com um ambiente Linux pronto |
+
+### `grizzly check`
+
+Confere o programa e para. É o comando mais rápido, porque não chama o compilador C, e o que você mais vai rodar.
+
+| Opção | O que faz |
+| --- | --- |
+| `--all-targets` | Confere uma vez para cada alvo do arquivo de projeto |
+| `--all-options` | Confere cada opção booleana ligada e desligada |
+| `--traps` | Lista os lugares em que o programa ainda pode parar com um trap |
+| `--unsafe` | Lista cada `unsafe` do programa e das dependências, e cada linha dos arquivos `.bind.toml` |
+| `--docs` | Aponta os itens públicos sem documentação |
+
+### `grizzly build`
+
+Compila o pacote. O resultado vai para a pasta `build`, na raiz do pacote, que o `.gitignore` criado por `grizzly new` já ignora. Para um programa de um arquivo só, o executável fica ao lado do arquivo.
+
+| Opção | O que faz |
+| --- | --- |
+| `--stacks` | Mostra a pilha calculada para cada tarefa |
+| `--lib` | Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export` |
+
+O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro.
+
+A compilação de desenvolvimento não otimiza o C, e por isso é rápida. Com `--release`, o C é otimizado, e a compilação demora mais. As conferências são as mesmas nas duas.
+
+O compilador guarda um resumo da interface pública de cada módulo. Uma mudança dentro de uma função recompila só o módulo dela, e os módulos são compilados ao mesmo tempo, um por núcleo do processador.
+
+### `grizzly run`
+
+Compila e roda. O que vier depois de `--` é entregue ao programa:
+
+```console
+$ grizzly run counter-server -- --port 8080
+```
+
+Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa.
+
+Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`.
+
+### `grizzly test`
+
+```console
+$ grizzly test queue wraps
+```
+
+Um texto depois do pacote escolhe os testes cujo nome o contém.
+
+| Opção | O que faz |
+| --- | --- |
+| `--list` | Mostra os nomes dos testes, sem rodar |
+| `--schedules n` | Roda cada teste com as tarefas em `n` ordens diferentes |
+| `--seed n` | Repete a ordem de tarefas que fez um teste falhar |
+| `--fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
+| `--seconds n` | Limita o tempo de `--fuzz` |
+| `--checked` | Acompanha cada ponteiro cru e acusa o uso errado |
+| `--watch` | Roda de novo a cada vez que um arquivo é gravado |
+
+Os exemplos da documentação rodam junto com os testes. O C gerado é compilado com os detectores de erro de memória do compilador C.
+
+### `grizzly bench`
+
+```console
+$ grizzly bench stock finds
+```
+
+Roda as funções `@bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles.
+
+### `grizzly fmt`
+
+Reescreve os arquivos no estilo único da linguagem, que não tem opções. Com `--check`, ele não altera nada e termina com erro se algum arquivo está fora do estilo, o que serve à integração contínua.
+
+### `grizzly fix`
+
+Muitas mensagens do compilador terminam com um `help:` que diz exatamente o que escrever. `grizzly fix` aplica essas correções ao código:
+
+```console
+$ grizzly fix stock
+stock/src/main.grz:14  E0603  removed a `case` that is never reached
+stock/src/items.grz:31  E0215  `Closure<u32 fn(u32), 4>` became `Closure<u32 fn(u32), 8>`
+2 fixes applied, 1 error left
+```
+
+Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa. As outras continuam com você, e o comando as lista no fim. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro.
+
+### `grizzly doc`
+
+Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`.
+
+| Opção | O que faz |
+| --- | --- |
+| `--list` | Escreve a interface pública no terminal, sem gerar páginas |
+| `--open` | Abre o resultado no navegador |
+
+### `grizzly add`, `remove`, `update` e `vendor`
+
+```console
+$ grizzly add queue --git https://example.com/voce/queue.git
+$ grizzly add ansi --path ../ansi
+$ grizzly remove ansi
+$ grizzly update
+```
+
+`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede.
+
+### `grizzly publish`
+
+Roda todas as conferências, compara a interface pública com a da versão anterior, e marca a versão no repositório Git. Com `--dry-run`, faz tudo menos publicar.
+
+### `grizzly emit-c`
+
+Mostra o C que o compilador gera. O C é legível de propósito: as funções saem como `modulo_funcao`, e as variáveis mantêm o nome.
+
+### `grizzly help`
+
+```console
+$ grizzly help test
+$ grizzly help E0501
+```
+
+Com o nome de um subcomando, mostra as opções dele. Com um código de erro, mostra uma explicação mais longa do que a mensagem, com um exemplo do erro e do conserto.
+
+## O arquivo de projeto
+
+O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado.
+
+### `[package]`
+
+| Campo | Para que serve | Obrigatório |
+| --- | --- | --- |
+| `name` | O nome do pacote, pelo qual ele é importado | Sim |
+| `version` | A versão, com três partes | Sim |
+| `description` | Uma linha sobre o que o pacote é | Para publicar |
+| `license` | A licença | Para publicar |
+| `repository` | O endereço do repositório | Para publicar |
+| `unsafe` | `true` se o pacote contém `unsafe`. O padrão é `false` | Não |
+| `forbid` | O que o pacote proíbe a si mesmo: `recursion`, `allocator`, `float`, `panic`, `trap` | Não |
+
+### `[build]`
+
+| Campo | Para que serve |
+| --- | --- |
+| `target` | O alvo do pacote, quando é um só |
+| `targets` | A lista de alvos. O primeiro é o padrão |
+| `c_sources` | Arquivos C compilados junto com o pacote |
+| `const_steps` | O limite de trabalho para calcular cada constante |
+
+Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda.
+
+### `[dependencies]`
+
+```toml
+[dependencies]
+ansi = { path = "../ansi" }
+queue = { git = "https://example.com/voce/queue.git", version = "1.2", options = { stats = true } }
+```
+
+| Campo | Para que serve |
+| --- | --- |
+| `path` | Uma pasta no seu computador |
+| `git` | O endereço de um repositório |
+| `version` | A versão aceita. `"1.2"` aceita qualquer `1.x` a partir da `1.2` |
+| `options` | Valores para as opções da dependência |
+
+### `[mirror]`
+
+O campo `url` dá um segundo lugar de onde baixar as dependências. O conteúdo é conferido contra o `grizzly.lock`.
+
+### `[options]`
+
+As opções do próprio pacote, cada uma com o valor padrão, que também define o tipo. Os tipos aceitos são `bool`, inteiro e texto.
+
+### Os outros arquivos
+
+| Arquivo | Quem escreve | Guardar no repositório |
+| --- | --- | --- |
+| `grizzly.toml` | Você | Sim |
+| `grizzly.lock` | O comando | Sim |
+| `nome.bind.toml` | Você, ao lado de um cabeçalho C | Sim |
+| `build/` | O comando | Não |
+
+## Depurando
+
+O executável aponta para o código Grizzly, e não para o C gerado. Use o depurador que você já usa, como o GDB ou o LLDB:
+
+- os pontos de parada são marcados por arquivo `.grz` e linha;
+- as variáveis têm o nome que você deu a elas;
+- slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam.
+
+Uma mensagem do compilador C nunca deveria aparecer. Todo erro do seu programa é encontrado antes de o C ser gerado, e uma reclamação do compilador C é um defeito do compilador Grizzly, a ser relatado.
+
+## Na integração contínua
+
+Quatro linhas conferem um projeto inteiro:
+
+```console
+$ grizzly fmt --check
+$ grizzly check --all-targets --all-options --docs
+$ grizzly test --schedules 100
+$ grizzly publish --dry-run
+```
+
+A última só se aplica a bibliotecas, e avisa de uma mudança que quebra antes do dia de publicar.
+
+## Resumo
+
+- Um comando faz tudo, com um arquivo de projeto e um arquivo de versões exatas.
+- `check` confere, `build` compila, `run` roda, `test` testa, `fmt` formata, `doc` documenta e `publish` publica.
+- `--target`, `--release` e `--option` valem para os quatro primeiros.
+- Nenhuma opção desliga conferências.
+- `grizzly help` explica qualquer subcomando e qualquer código de erro.
+
+O Capítulo 35 encerra o livro, com um mapa do caminho percorrido e sugestões de por onde seguir.

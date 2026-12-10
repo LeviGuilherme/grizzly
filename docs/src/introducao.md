@@ -1,26 +1,120 @@
 # Introdução
 
-Grizzly é uma linguagem de sistemas e embarcados com a sintaxe do C e a segurança de memória e de concorrência do Rust, verificadas na compilação. A meta de projeto é não perder para nenhuma das duas em nada que dependa da linguagem.
+Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas e embarcados que se escreve como C e é verificada como Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados.
 
-O nome vem do urso-pardo das Montanhas Rochosas, que é o símbolo da linguagem. Os arquivos-fonte usam a extensão `.grz`. O compilador se chama `grizzly`, e `grz` é um alias com o mesmo comportamento.
+O nome vem do urso-pardo das Montanhas Rochosas, que é o símbolo da linguagem.
 
-O alvo são programas limitados por CPU, com pouca memória: firmware, drivers, núcleos de sistema operacional, bases de dados, núcleos numéricos e bibliotecas de baixo nível.
+## Para quem é o Grizzly
 
-## Princípios
+Grizzly serve a muita gente, por motivos diferentes. Vamos ver os grupos mais importantes.
 
-Seis princípios decidem os casos duvidosos:
+### Equipes de desenvolvedores
 
-1. **Paridade com C.** Tudo o que C faz, Grizzly faz com o mesmo custo. No pior caso, dentro de um bloco `unsafe`.
-2. **Paridade com Rust.** Código seguro não tem use-after-free, double-free, acesso fora dos limites, ponteiro nulo nem corrida de dados.
-3. **Custo zero.** As garantias são provadas na compilação. Uma checagem em execução só existe onde a prova falha, e sempre pode ser vista e evitada.
-4. **Sem runtime.** Não há coletor de lixo, o heap é opcional e todo alocador é passado explicitamente.
-5. **Simplicidade.** A linguagem e o compilador cabem na cabeça de uma pessoa. O caso comum não exige anotações de lifetime.
-6. **Saída em C.** O compilador gera C11, o que dá otimização, portabilidade e acesso a todas as bibliotecas C.
+Código de baixo nível é terreno fértil para defeitos sutis. Na maioria das linguagens, eles só são encontrados com muito teste e com a revisão cuidadosa de quem tem anos de experiência. Em Grizzly, o compilador faz o papel de porteiro: ele se recusa a compilar código com esses defeitos, inclusive os de concorrência. Uma equipe com níveis variados de experiência pode então gastar o tempo de revisão na lógica do programa, e não na caça a um ponteiro solto.
 
-## Estado do projeto
+O que não pode ser provado fica à vista. O código que precisa contornar as regras vai dentro de blocos `unsafe`, pequenos e fáceis de localizar, e é neles que a revisão se concentra.
 
-A linguagem está especificada, e o compilador ainda não existe. Este livro descreve o desenho completo. O [roteiro](roteiro.md) diz em que etapa cada parte é implementada, e a página [Decisões a confirmar](decisoes.md) lista os pontos ainda não fechados.
+Grizzly também traz ferramentas atuais para a programação de sistemas, todas no mesmo comando:
 
-## Como ler
+- `grizzly build` compila o projeto e resolve as dependências, sem Makefile e sem headers.
+- `grizzly fmt` formata o código num estilo único, o que encerra as discussões de estilo.
+- `grizzly test` roda os testes escritos ao lado do código.
+- `grizzly emit-c` mostra o C que o compilador gera, para quem quer conferir o custo de cada construção.
 
-Os capítulos de "A linguagem" podem ser lidos em ordem. Quem conhece C pode começar pela [Sintaxe](sintaxe.md) e seguir para [Segurança de memória](memoria.md), que é o capítulo central. O [Exemplo completo](exemplo.md) mostra todas as partes juntas num firmware pequeno.
+### Estudantes
+
+Grizzly é para estudantes e para quem quer aprender como um computador funciona por baixo: memória, ponteiros, interrupções, sistemas operacionais. A linguagem é pequena o bastante para caber na cabeça de uma pessoa, e as mensagens do compilador explicam o que está errado antes que o erro vire uma falha difícil de reproduzir. Este livro existe para tornar esses assuntos acessíveis a mais gente.
+
+### Empresas
+
+Grizzly foi feito para programas limitados por CPU e por memória: firmware, drivers, núcleos de sistema operacional, bancos de dados, núcleos numéricos e bibliotecas de baixo nível. O compilador gera C11, e isso tem duas consequências práticas para quem mantém um produto. A primeira é que Grizzly roda em qualquer lugar onde exista um compilador C, do menor microcontrolador ao servidor. A segunda é que a adoção pode ser gradual: um módulo em Grizzly chama e é chamado por código C já existente, sem camada de adaptação e sem custo em execução.
+
+### Desenvolvedores de código aberto
+
+Grizzly é para quem quer construir a própria linguagem, suas ferramentas, suas bibliotecas e sua comunidade. O compilador, a especificação e este livro são abertos, e contribuições são bem-vindas.
+
+### Pessoas que valorizam velocidade e estabilidade
+
+Grizzly é para quem quer velocidade e estabilidade numa linguagem. Velocidade tem aqui dois sentidos: a rapidez com que o programa roda e a rapidez com que se escreve um programa correto. As garantias são provadas na compilação e não custam nada em execução. Não há coletor de lixo nem runtime, o heap é opcional e todo alocador é passado explicitamente. Uma checagem em execução só existe onde a prova não é possível, e sempre pode ser vista e evitada.
+
+A estabilidade vem das mesmas verificações. Elas continuam valendo quando o código cresce e é reorganizado, e por isso mudar um programa em Grizzly não dá o medo que dá mexer em código antigo escrito numa linguagem sem essas checagens.
+
+Grizzly espera servir a muitas outras pessoas; os grupos acima são só os mais visíveis. A ambição da linguagem é acabar com uma troca que programadores aceitam há décadas: ter segurança _e_ simplicidade, controle _e_ garantias. Experimente Grizzly e veja se as escolhas dele funcionam para você.
+
+## Para quem é este livro
+
+Este livro supõe que você já programou em alguma linguagem, mas não supõe qual. Quem conhece C vai reconhecer a sintaxe desde a primeira página, e quem conhece Rust vai reconhecer as garantias, mas nenhuma das duas é pré-requisito. Não gastamos tempo explicando o que é programar. Se você nunca programou, vai aproveitar melhor um livro que seja uma introdução à programação.
+
+## Como usar este livro
+
+O livro foi escrito para ser lido em ordem, do começo ao fim, e os capítulos andam em pares. O capítulo ímpar é uma **prática**: você digita, compila e roda um programa pequeno, guiado passo a passo. O capítulo par que vem logo depois é o **conceito**: ele explica com calma tudo o que apareceu naquele programa.
+
+A ordem é de propósito. Primeiro você vê o programa funcionando, e só depois lê a explicação, já com um exemplo concreto na cabeça. Cada prática usa apenas o que os capítulos anteriores já explicaram e o que o capítulo seguinte vai explicar. Por isso, numa prática, é normal encontrar uma linha que você ainda não entende por completo. Siga em frente: a explicação está a poucas páginas dali.
+
+Os programas das práticas têm nome, e alguns voltam mais de uma vez ao longo do livro para crescer com os conceitos novos.
+
+### O começo
+
+No **Capítulo 1** você escreve, compila e roda o `hello-world`. O **Capítulo 2** explica o que acabou de acontecer: como instalar Grizzly, as partes de um programa, o comando `grizzly` e os arquivos `.grz`.
+
+No **Capítulo 3** você escreve o `hailstone`, que parte de um número digitado por você e calcula a sequência de Collatz: se o número é par, divide por 2; se é ímpar, multiplica por 3 e soma 1, até chegar em 1. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo.
+
+### Memória e tipos
+
+No **Capítulo 5** você escreve um contador de palavras, o `word-count`, que passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências.
+
+No **Capítulo 7** você constrói uma fila circular, o `ring-buffer`. O **Capítulo 8** trata de structs e métodos.
+
+No **Capítulo 9** você faz um interpretador de comandos, o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões.
+
+No **Capítulo 11** você escreve um leitor de configuração, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`.
+
+### Programas maiores
+
+No **Capítulo 13** você volta ao `command-parser` e o divide em vários arquivos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública.
+
+No **Capítulo 15** você monta um inventário, o `inventory`. O **Capítulo 16** apresenta as coleções mais usadas (listas, texto e tabelas de chave e valor), que podem ter a capacidade fixada no tipo, como um array, ou tirar memória de um alocador, que em Grizzly é sempre passado explicitamente.
+
+No **Capítulo 17** você escreve uma fila que serve para qualquer tipo, a `generic-queue`. O **Capítulo 18** entra em generics, interfaces e na origem das referências, que permitem escrever código válido para vários tipos.
+
+No **Capítulo 19** você escreve os testes da `generic-queue`. O **Capítulo 20** é todo sobre testes, que continuam necessários mesmo com as garantias da linguagem, porque o compilador não sabe se a lógica do seu programa está certa.
+
+No **Capítulo 21** você constrói o `hex-dump`, uma ferramenta de linha de comando que mostra o conteúdo de um arquivo em hexadecimal. O **Capítulo 22** explora closures e iteradores, recursos que vêm das linguagens funcionais, e mostra que eles custam o mesmo que um laço escrito à mão.
+
+No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `Drop` e `Linear`.
+
+### Concorrência
+
+No **Capítulo 25** você liga um produtor e um consumidor em threads diferentes, no `sensor-pipeline`. O **Capítulo 26** percorre os modelos de programação concorrente e mostra como Grizzly permite usar várias threads sem medo.
+
+No **Capítulo 27** você roda vários temporizadores ao mesmo tempo numa única thread, no `async-timers`. O **Capítulo 28** explica corrotinas e funções `async`, o modelo leve de concorrência que serve tanto a um servidor quanto a um microcontrolador.
+
+### Até o metal
+
+No **Capítulo 29** você faz um LED piscar num microcontrolador, com o `blink-led`. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções.
+
+No **Capítulo 31** você gera uma tabela de CRC durante a compilação, no `crc-table`. O **Capítulo 32** explica `comptime` e reúne outros recursos avançados da linguagem.
+
+No **Capítulo 33** você publica a `generic-queue` como biblioteca. O **Capítulo 34** olha o comando `grizzly` mais de perto e fala das boas práticas para compartilhar código.
+
+O **Capítulo 35** é o projeto final e não tem capítulo de conceito depois dele. Nele você junta tudo o que aprendeu para escrever o firmware de um console serial, o `serial-console`.
+
+### Apêndices
+
+Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras da linguagem e os tipos básicos, o **Apêndice B** os operadores e símbolos, o **Apêndice C** os códigos de erro e os traps, o **Apêndice D** os atributos e o **Apêndice E** a gramática. O **Apêndice F** é um guia para quem vem do C e quer trazer um projeto que já existe.
+
+Não existe jeito errado de ler este livro. Se quiser pular adiante, pule. Talvez você precise voltar a um capítulo anterior quando algo não fizer sentido, e tudo bem.
+
+Uma parte importante de aprender Grizzly é aprender a ler as mensagens de erro do compilador, porque são elas que levam você ao código que funciona. Por isso o livro traz muitos exemplos que não compilam, acompanhados da mensagem que o compilador mostra em cada caso. Se você copiar e rodar um exemplo qualquer, ele pode não compilar. Leia o texto em volta para saber se aquele exemplo deveria mesmo dar erro. Uma marca acima do código ajuda a reconhecer os exemplos que não foram feitos para funcionar:
+
+| Marca | Significado |
+| --- | --- |
+| **Não compila** | O compilador recusa este código. |
+| **Gera trap** | Este código compila, mas para com um trap ao rodar. |
+| **Comportamento indesejado** | Este código compila e roda, mas não faz o que se queria. |
+
+Na maioria dos casos, o texto leva você à versão correta do código que não compila.
+
+## Código-fonte
+
+Os arquivos a partir dos quais este livro é gerado estão no [GitHub](https://github.com/LeviGuilherme/grizzly/tree/main/docs/src).

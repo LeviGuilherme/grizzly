@@ -1,5 +1,4 @@
 // expect-error: E0209 @ 3
-i32 main() {
+void main() {
     i32 x;
-    return 0;
 }

@@ -9,8 +9,11 @@ extra-watch-dirs = ["po"]
 
 # Traduz o livro com o catálogo po/<idioma>.po. Sem catálogo para o idioma
 # (caso do português, que é a fonte), o texto sai como está em src/.
+# É opcional para que `mdbook serve` funcione em português sem o
+# mdbook-i18n-helpers instalado; tools/book.py exige a ferramenta.
 [preprocessor.gettext]
 after = ["links"]
+optional = true
 
 [output.html]
 default-theme = "light"

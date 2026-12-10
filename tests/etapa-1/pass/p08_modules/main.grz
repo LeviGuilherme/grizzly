@@ -1,7 +1,10 @@
-// expect-exit: 25
+// expect-exit: 0
+// expect-stdout:
+// 25
+import std.io;
 import geom.vec;
 
-i32 main() {
-    vec.Vec2 v = { 3, 4 };
-    return vec.norm2(v);
+void main() {
+    vec.Vec2 v = { .x = 3, .y = 4 };
+    io.println("{}", vec.norm2(v));
 }

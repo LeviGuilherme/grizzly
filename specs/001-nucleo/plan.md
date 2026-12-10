@@ -57,7 +57,8 @@ tests/
     └── fail/
 docs/
 ├── book.toml      # configuração do mdBook
-└── src/           # especificação da linguagem, em capítulos
+├── src/           # o livro, que define a linguagem
+└── archive/       # as primeiras notas de desenho, guardadas como histórico
 ```
 
 ## Fases do compilador
@@ -100,7 +101,8 @@ As fases 1, 3 e 4 trabalham em unidades independentes (arquivo, função, módul
 
 - `grz_trap(tipo, arquivo, linha)`: imprime a mensagem e chama `exit(101)`.
 - Funções `static inline` para índice, divisão, conversão e deslocamento checados.
-- `print_i64` e `print_char`.
+- Funções `static inline` de soma, subtração, multiplicação e negação em três variantes por tipo: a que confere e chama o trap `overflow`, a de `wrap` e a de `sat`.
+- As funções de escrita usadas por `std.io`: inteiro em decimal, `bool` e texto.
 
 ## Nomes no C gerado
 
@@ -110,5 +112,5 @@ As fases 1, 3 e 4 trabalham em unidades independentes (arquivo, função, módul
 
 ## Riscos
 
-- **Overflow com sinal.** É indefinido em C, e o trap de overflow só chega na etapa 2. Até lá, a aritmética com sinal é emitida por meio de tipos sem sinal, com conversão de volta.
+- **Overflow.** O estouro com sinal é indefinido em C, e o sem sinal dá a volta em silêncio. Toda soma, subtração, multiplicação e negação de inteiros é emitida por uma função do runtime que confere o resultado e chama o trap `overflow`. Dentro de `wrap(...)` e de `sat(...)` a emissão troca essa função pela variante que dá a volta ou que para no limite. A aritmética com sinal continua feita em tipos sem sinal, com conversão de volta.
 - **Avisos do compilador C.** Variáveis não usadas no Grizzly precisam de `(void)x;` no C.

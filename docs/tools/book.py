@@ -9,7 +9,7 @@ changed are translated, so a translation corrected by hand is never overwritten.
 Commands:
     python docs/tools/book.py sync      extract the text, update the catalogs,
                                         translate what is missing
-    python docs/tools/book.py build     build every language into docs/book/
+    python docs/tools/book.py build     build every language into docs/site/
     python docs/tools/book.py all       sync, then build
 
 Requirements: mdbook, mdbook-i18n-helpers and the packages in requirements.txt.
@@ -36,7 +36,8 @@ import polib
 
 DOCS = Path(__file__).resolve().parent.parent
 PO_DIR = DOCS / "po"
-OUT_DIR = DOCS / "book"
+# Not docs/book: that is where `mdbook serve` writes, and it empties the folder.
+OUT_DIR = DOCS / "site"
 GLOSSARY = PO_DIR / "glossary.txt"
 FIXES = PO_DIR / "fixes.toml"
 
@@ -117,6 +118,7 @@ HEADING_ID = re.compile(r"\{#[^}]+\}")
 HTML_TAG = re.compile(r"<[^>]+>")
 # Messages taken from code samples: a comment or a string literal.
 CODE_COMMENT = re.compile(r"^(?P<mark>(?://+|/\*+|#)\s*)(?P<text>.*?)(?P<end>\s*)$", re.DOTALL)
+CODE_FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 STRING_LITERAL = re.compile(r'^\s*"[^"]*"\s*$')
 
 
@@ -204,6 +206,8 @@ def translate_message(text: str, target: str, glossary: re.Pattern[str] | None) 
     """Translate one catalog message. Returns None when the result is unusable."""
     if STRING_LITERAL.match(text):
         return text  # string literals taken from code samples stay as written
+    if CODE_FENCE.match(text):
+        return text  # whole code blocks (terminal sessions) stay as written
     comment = CODE_COMMENT.match(text)
     if comment is not None:
         body = translate_prose(comment["text"], target, glossary)
@@ -217,8 +221,12 @@ def translate_message(text: str, target: str, glossary: re.Pattern[str] | None) 
 
 
 def run_mdbook(args: list[str], env: dict[str, str]) -> None:
-    if shutil.which("mdbook") is None:
-        sys.exit("error: mdbook was not found in PATH")
+    for tool in ("mdbook", "mdbook-gettext", "mdbook-xgettext"):
+        if shutil.which(tool) is None:
+            sys.exit(
+                f"error: {tool} was not found in PATH; "
+                "install it with: cargo install mdbook mdbook-i18n-helpers"
+            )
     subprocess.run(["mdbook", *args], cwd=DOCS, env={**os.environ, **env}, check=True)
 
 

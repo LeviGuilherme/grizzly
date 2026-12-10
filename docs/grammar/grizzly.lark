@@ -1,0 +1,144 @@
+// The grammar of Grizzly, in Lark notation (EBNF).
+// docs/tools/check_grammar.py parses every code block of the book with it,
+// and reports any block that does not parse or that parses in two ways.
+
+// ---- a file
+module: item*
+item: attr* PUB? (decl | var_decl)
+decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl
+    | type_decl | pool_decl | func_decl
+
+attr: ATTR ("(" [value ("," value)*] ")")?
+
+import_decl: "import" (NAME STRING "as" NAME | path ("as" NAME)?) (":" NAME ("," NAME)*)? ";"
+type_decl: "type" NAME "=" type "in" range ";"
+pool_decl: "pool" NAME ":" type_name "[" expr? "]" ("in" expr)? ";"
+
+struct_decl: REF? "struct" NAME generic_params? implements? where? "{" member* "}"
+implements: ":" type_name ("," type_name)* ("if" constraint)?
+member: attr* PUB? (var_decl | func_decl | pool_decl)
+
+enum_decl: "enum" NAME generic_params? (":" type_name)? "{" (variant ",")* variant? enum_member* "}"
+variant: NAME ("(" variant_field ("," variant_field)* ")")? ("=" expr)?
+variant_field: type NAME?
+enum_member: attr* PUB? func_decl
+
+interface_decl: "interface" NAME generic_params? "{" (signature ";" | func_decl)* "}"
+extend_decl: "extend" type ":" type_name ("," type_name)* "{" func_decl* "}"
+
+func_decl: signature block
+signature: UNSAFE? type NAME generic_params? "(" params? ")" from? where?
+
+params: param ("," param)*
+param: attr* type NAME
+generic_params: "<" generic_param ("," generic_param)* ">"
+generic_param: NAME (":" bounds)? | type NAME
+from: "from" "(" (NAME ":")? expr ")"
+where: "where" constraint ("," constraint)*
+constraint: NAME ":" bounds | expr
+bounds: type ("+" type)*
+
+// ---- types
+// `const` and `ref` are written once, at the front, and apply to the whole type.
+type: CONST? (REF DYN?)? plain_type
+plain_type: plain_type "[" expr? "]"
+    | plain_type "?"
+    | plain_type "!" type_name
+    | plain_type "fn" "(" [type ("," type)*] ")"
+    | type_name
+type_name: path generic_args?
+generic_args: "<" generic_arg ("," generic_arg)* ">"
+generic_arg: type | NUMBER | AUTO
+
+// ---- statements
+block: "{" stmt* "}"
+stmt: var_decl | simple_stmt
+simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt
+    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block
+
+var_decl: (AUTO | type) NAME ("=" value or_else?)? ";"
+    | (AUTO | type) NAME "=" value "else" block
+assign: target ASSIGN_OP value or_else? ";"
+    | target ASSIGN_OP value "else" block
+target: postfix | "_"
+expr_stmt: expr or_else? ";" | expr "else" block
+or_else: "else" value
+
+if_stmt: "if" "(" expr ")" block ("else" (if_stmt | block))?
+while_stmt: "while" "(" expr ")" block
+for_stmt: "for" "(" (NAME | "_") "in" REV? expr ("by" expr)? ")" block
+switch_stmt: "switch" "(" expr ")" "{" switch_case* "}"
+switch_case: ("case" pattern ("," pattern)* | "default") (":" stmt | block)
+select_stmt: "select" "{" select_case* "}"
+select_case: "case" expr block ("else" block)?
+return_stmt: "return" value? ";"
+break_stmt: "break" ";"
+continue_stmt: "continue" ";"
+defer_stmt: "defer" stmt
+
+// ---- patterns
+pattern: "some" pattern? | "none" | "ok" pattern? | "err" pattern?
+    | path ("(" pattern ("," pattern)* ")")?
+    | NUMBER | STRING | CHAR | "_"
+
+// ---- values
+// A closure and a value in braces are whole values: they are never the
+// operand of an operator. A closure's body goes as far to the right as it can.
+value: expr | braces | closure
+braces: "{" "}" | "{" field_init ("," field_init)* ","? "}" | "{" value ("," value)* ","? "}"
+field_init: "." NAME "=" value
+closure: capture? (NAME | "(" [NAME ("," NAME)*] ")") "=>" (expr | block)
+capture: "[" NAME ("," NAME)* "]"
+
+// ---- expressions, from the loosest to the tightest
+expr: range
+range: or_expr (".." or_expr)?
+or_expr: and_expr ("||" and_expr)*
+and_expr: compare ("&&" compare)*
+// Comparisons do not chain: `a < b < c` is not an expression.
+compare: bits (COMPARE_OP bits | "is" pattern | "in" range)?
+bits: sum (BIT_OP sum)*
+sum: product (SUM_OP product)*
+product: unary (PRODUCT_OP unary)*
+unary: UNARY_OP unary | "try" unary | UNSAFE unary | postfix
+postfix: primary
+    | postfix "(" [argument ("," argument)*] ")"
+    | postfix "[" expr "]"
+    | postfix "." NAME
+    | postfix generic_args "(" [argument ("," argument)*] ")"
+    | postfix generic_args "." NAME
+argument: "." NAME "=" value | value
+primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | "(" expr ")"
+path: (NAME | SELF) ("." NAME)*
+
+// ---- tokens
+PUB: "pub"
+REF: "ref"
+DYN: "dyn"
+REV: "rev"
+AUTO: "auto"
+CONST: "const"
+UNSAFE: "unsafe"
+TRUE: "true"
+FALSE: "false"
+NONE: "none"
+SELF: "Self"
+ATTR: /@[a-z_]+/
+ASSIGN_OP: "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>="
+COMPARE_OP: "==" | "!=" | "<=" | ">=" | "<" | ">"
+BIT_OP: "<<" | ">>" | /&(?!&)/ | "^" | /\|(?!\|)/
+SUM_OP: "+" | "-"
+PRODUCT_OP: "*" | "/" | "%"
+UNARY_OP: "-" | /!(?!=)/ | "~" | /&(?!&)/
+NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\b)[A-Za-z_][A-Za-z0-9_]*/
+    | "void"
+NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\.[0-9][0-9_]*)?/
+STRING: /"(\\.|[^"\n])*"/
+CHAR: /'(\\.|[^'\n])'/
+COMMENT: /\/\/[^\n]*/ | /\/\*(.|\n)*?\*\//
+%import common.WS
+%ignore WS
+%ignore COMMENT
+
+// ---- only for the checker: a piece of a file, as the book shows them
+fragment: (attr* PUB? (decl | var_decl) | simple_stmt | switch_case)*
