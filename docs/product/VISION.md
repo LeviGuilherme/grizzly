@@ -50,7 +50,7 @@ The complete language and toolchain described by the book *The Grizzly Language*
 8. **Hardware and C**: ESP32-S3 and Arduino Uno targets, `unsafe`, `std.hardware`, `import c`, `@export`, compile-time functions, type reflection.
 9. **Library and publishing**: `grizzly publish`, benchmarks, `std.net`, `std.tls`, `std.http`, `std.process`, `std.serial`, `std.crypto`, `std.json`.
 
-Around the language: the book in four languages, a self-hosted compiler rewritten in Grizzly after stage 6, and the three-piece system the book builds (the `probe` bench instrument, the `wire` protocol and the `ranger` conductor).
+Around the language: the book in four languages, a self-hosted compiler rewritten in Grizzly after stage 9, and the three-piece system the book builds (the `probe` bench instrument, the `wire` protocol and the `ranger` conductor).
 
 ## Non-Goals
 

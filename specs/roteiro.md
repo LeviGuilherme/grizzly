@@ -1,70 +1,70 @@
-# Roteiro de implementação
+# Implementation roadmap
 
-A linguagem é definida pelo livro, em `docs/src/`. Este roteiro diz em que ordem o compilador a alcança. São nove etapas. Cada uma cobre um bloco de capítulos e termina com uma linguagem usável.
+The language is defined by the book, in `docs/src/`. This roadmap says in what order the compiler reaches it. There are nine stages. Each one covers a block of chapters and ends with a usable language.
 
-## Como uma etapa termina
+## When a stage is done
 
-Uma etapa está pronta quando as três condições valem:
+A stage is done when three conditions hold:
 
-1. **Os programas de prática do bloco rodam como o livro mostra.** A saída no terminal é a do livro, linha por linha.
-2. **Os exemplos do bloco são aceitos ou recusados como o livro diz.** Um exemplo comum compila. Um exemplo marcado com "Não compila" é recusado com o código de erro que o livro mostra, na linha que ele mostra. Um exemplo marcado com "Gera trap" para com o trap que ele mostra.
-3. **A suíte da etapa passa,** em `tests/etapa-N/`, também com os detectores de erro de memória do compilador C ligados.
+1. **The practice programs of the block run as the book shows.** The terminal output is the book's, line by line.
+2. **The examples of the block are accepted or refused as the book says.** An ordinary example compiles. An example marked "Não compila" (does not compile) is refused with the error code the book shows, on the line it shows. An example marked "Gera trap" (raises a trap) stops with the trap it shows.
+3. **The stage's suite passes,** in `tests/etapa-N/`, also with the C compiler's memory error detectors on.
 
-## O livro é o teste
+## The book is the test
 
-Os blocos de código e as saídas de terminal do livro são extraídos por um programa e viram casos de aceitação. Se o compilador e o livro discordarem, um dos dois está errado, e a diferença aparece no mesmo dia. O extrator entra na etapa 1, ao lado de `docs/tools/check_grammar.py`, que já confere a forma de todos os blocos contra a gramática do Apêndice E.
+The code blocks and terminal outputs of the book are extracted by a program and become acceptance cases. If the compiler and the book disagree, one of them is wrong, and the difference shows up the same day. The extractor arrives in stage 1, next to `docs/tools/check_grammar.py`, which already checks the shape of every block against the grammar of Appendix E.
 
-Quando a diferença mostra um defeito do livro, corrige-se o livro. Quando mostra uma regra que não dá para cumprir, a decisão volta ao autor antes de qualquer mudança.
+When the difference shows a defect in the book, the book is fixed. When it shows a rule that cannot be met, the decision goes back to the author before any change.
 
-## As etapas
+## The stages
 
-| Etapa | Capítulos | O que entra | Programas que precisam rodar |
+| Stage | Chapters | What comes in | Programs that must run |
 | --- | --- | --- | --- |
-| 1. Núcleo | 1 a 4 | Tipos primitivos, arrays, structs sem métodos, funções, controle de fluxo, módulos de um programa simples, `std.io`, traps `overflow`, `bounds`, `convert`, `div` e `shift`, `wrap` e `sat`, emissão de C com `#line` | `hello-world`, `hailstone` |
-| 2. Referências e dono único | 5 a 8 | Slices, `str`, `ref` e `const ref`, as duas regras das referências, dono único e movimento, métodos, argumentos com nome, `rotl` e `rotr` | `probe`, `ring-buffer` |
-| 3. Casos e erros | 9 a 12 | `enum` com dados, `switch` completo, `T?`, `T!E`, `try`, `defer`, `checked`, contratos com `where`, tipos com faixa, `panic`. `@test`, `grizzly test` e `grizzly fmt` | `command-parser`, `config-reader` |
-| 4. Moldes e coleções | 15 a 18 | Moldes, interfaces, `extend`, `dyn`, `from`, `List`, `Text`, `Map`, arenas e `mem.heap`, conversão de texto em número | `registry`, e a fila do `wire` |
-| 5. Pacotes e ferramentas | 13, 14, 19 e 20 | `grizzly.toml`, a pasta `src`, dependências e `grizzly.lock`, `vendor`, testes de integração, `--fuzz`, `grizzly doc`, `grizzly lsp`, `grizzly fix`, `--watch` | O programa do Capítulo 13 como pacote, e os testes do Capítulo 19 |
-| 6. Closures e pools | 21 a 24 | Tipos `fn`, closures, `Closure<F, N>`, iteradores, pools de módulo, que crescem e de struct, handles, `Drop`, `Linear` | `hex-dump`, `task-graph` |
-| 7. Tarefas | 25 a 28 | Grupos, `spawn` e `start`, canais, `select`, `Atomic`, `Mutex`, ordem das travas, análise de pilha, trap `deadlock`, grupos supervisionados, `--schedules` | `sensor-pipeline`, `counter-server` |
-| 8. Hardware e C | 29 a 32 | Alvos ESP32-S3 e Arduino Uno, `unsafe`, `std.hardware`, atributos de formato, `import c` e o arquivo `.bind.toml`, `@export`, vários alvos, funções que rodam na compilação, reflexão de tipos, `[options]`, `forbid`, `check --traps` | `uart-driver`, `heartbeat` |
-| 9. Biblioteca e publicação | 33 e 34 | `grizzly publish`, `@deprecated`, `grizzly bench`, `std.net`, `std.tls`, `std.http`, `std.process`, `std.serial`, `std.crypto`, `std.vector`, `std.json` | O `wire` publicado, um servidor de rede, e o `ranger` do Capítulo 27 conduzindo o `counter-server`, e a demonstração do Capítulo 33 na placa |
+| 1. Core | 1 to 4 | Primitive types, arrays, structs without methods, functions, control flow, modules of a simple program, `std.io`, traps `overflow`, `bounds`, `convert`, `div` and `shift`, `wrap` and `sat`, C emission with `#line` | `hello-world`, `hailstone` |
+| 2. References and single owner | 5 to 8 | Slices, `str`, `ref` and `const ref`, the two rules of references, single owner and move, methods, named arguments, `rotl` and `rotr` | `probe`, `ring-buffer` |
+| 3. Cases and errors | 9 to 12 | `enum` with data, exhaustive `switch`, `T?`, `T!E`, `try`, `defer`, `checked`, contracts with `where`, ranged types, `panic`. `@test`, `grizzly test` and `grizzly fmt` | `command-parser`, `config-reader` |
+| 4. Generics and collections | 15 to 18 | Generics, interfaces, `extend`, `dyn`, `from`, `List`, `Text`, `Map`, arenas and `mem.heap`, text-to-number conversion | `registry`, and the `wire` queue |
+| 5. Packages and tools | 13, 14, 19 and 20 | `grizzly.toml`, the `src` folder, dependencies and `grizzly.lock`, `vendor`, integration tests, `--fuzz`, `grizzly doc`, `grizzly lsp`, `grizzly fix`, `--watch` | The Chapter 13 program as a package, and the Chapter 19 tests |
+| 6. Closures and pools | 21 to 24 | `fn` types, closures, `Closure<F, N>`, iterators, module pools, growing pools and struct pools, handles, `Drop`, `Linear` | `hex-dump`, `task-graph` |
+| 7. Tasks | 25 to 28 | Groups, `spawn` and `start`, channels, `select`, `Atomic`, `Mutex`, lock order, stack analysis, trap `deadlock`, supervised groups, `--schedules` | `sensor-pipeline`, `counter-server` |
+| 8. Hardware and C | 29 to 32 | ESP32-S3 and Arduino Uno targets, `unsafe`, `std.hardware`, format attributes, `import c` and the `.bind.toml` file, `@export`, several targets, functions that run at compile time, type reflection, `[options]`, `forbid`, `check --traps` | `uart-driver`, `heartbeat` |
+| 9. Library and publishing | 33 and 34 | `grizzly publish`, `@deprecated`, `grizzly bench`, `std.net`, `std.tls`, `std.http`, `std.process`, `std.serial`, `std.crypto`, `std.vector`, `std.json` | The published `wire`, a network server, the `ranger` of Chapter 27 driving the `counter-server`, and the Chapter 33 demonstration on the board |
 
-As práticas do livro constroem um sistema em três peças: o instrumento de bancada (`probe`), o protocolo (`wire`) e o condutor (`ranger`), que opera o instrumento a pedido de um modelo de linguagem. O `ranger` usa `std.process` e `std.json`, e por isso só roda inteiro na etapa 9, embora o livro o apresente no Capítulo 27.
+The book's practices build a system in three pieces: the bench instrument (`probe`), the protocol (`wire`) and the conductor (`ranger`), which operates the instrument at the request of a language model. The `ranger` uses `std.process` and `std.json`, so it only runs in full in stage 9, although the book introduces it in Chapter 27.
 
-Os capítulos 13 e 14 aparecem em duas etapas. Os módulos de um programa simples, com `import` e `pub`, são da etapa 1. Os pacotes, com arquivo de projeto e dependências, são da etapa 5.
+Chapters 13 and 14 appear in two stages. The modules of a simple program, with `import` and `pub`, belong to stage 1. Packages, with a project file and dependencies, belong to stage 5.
 
-## Por que esta ordem
+## Why this order
 
-**O dono único vem cedo.** O livro o ensina no Capítulo 6, e quase tudo o que vem depois depende dele. Adiá-lo obrigaria a refazer a emissão de C.
+**The single owner comes early.** The book teaches it in Chapter 6, and almost everything after depends on it. Postponing it would mean redoing C emission.
 
-**Moldes antes de pacotes.** O livro apresenta as coleções antes dos moldes, mas `List<T, N>` é um molde por dentro. Por isso a etapa 4 junta os Capítulos 15 a 18, e os pacotes ficam para a etapa 5.
+**Generics before packages.** The book presents collections before generics, but `List<T, N>` is a generic underneath. So stage 4 groups Chapters 15 to 18, and packages are left to stage 5.
 
-**Testes na etapa 3.** O `@test` não depende de pacotes, e a partir da etapa 3 a biblioteca padrão é escrita em Grizzly e precisa ser testada em Grizzly.
+**Tests in stage 3.** `@test` does not depend on packages, and from stage 3 on the standard library is written in Grizzly and must be tested in Grizzly.
 
-**Ferramentas junto com o que elas servem.** O servidor de linguagem e o `grizzly fix` entram na etapa 5, quando já existe linguagem bastante para valerem a pena, e crescem com as etapas seguintes.
+**Tools together with what they serve.** The language server and `grizzly fix` arrive in stage 5, when there is enough language for them to be worth it, and they grow with the following stages.
 
-## O protótipo de risco
+## The risk prototype
 
-Algumas promessas do livro só o compilador pronto prova. Quatro delas sustentam etapas tardias, e descobrir um impedimento na etapa 7 custaria caro. Por isso, logo depois da etapa 2, há um protótipo curto e descartável, que responde a quatro perguntas:
+Some promises of the book can only be proved by the finished compiler. Four of them support late stages, and finding a blocker in stage 7 would be expensive. So, right after stage 2, there is a short, throwaway prototype that answers four questions:
 
-| Pergunta | Como se responde | O que acontece se a resposta for ruim |
+| Question | How it is answered | What happens if the answer is bad |
 | --- | --- | --- |
-| Quanto custam as conferências sempre ligadas? | Medir programas das etapas 1 e 2 contra o mesmo código em C | Rever o que a eliminação de conferências por faixa precisa alcançar |
-| Dá para deduzir os pools que cada função altera? | Um analisador pequeno sobre um subconjunto com pools e chamadas, inclusive por `fn` e por interface | Rever a regra dos Capítulos 24 e 26, antes da etapa 6 |
-| Quanto ocupa um programa num chip pequeno? | Um pisca-LED e um eco de porta serial para o Arduino Uno, comparados com o mesmo programa em C | Rever o que o Capítulo 30 promete sobre chips pequenos |
-| A análise de pilha fecha? | O mesmo analisador, com recursão e chamadas indiretas | Rever o que o Capítulo 26 promete sobre o trap `stack` |
+| How much do the always-on checks cost? | Measure programs of stages 1 and 2 against the same code in C | Review what range-based check elimination must reach |
+| Can the pools each function changes be inferred? | A small analyzer over a subset with pools and calls, including through `fn` and interfaces | Review the rule of Chapters 24 and 26, before stage 6 |
+| How much space does a program take on a small chip? | A blinking LED and a serial echo for the Arduino Uno, compared with the same program in C | Review what Chapter 30 promises about small chips |
+| Does the stack analysis close? | The same analyzer, with recursion and indirect calls | Review what Chapter 26 promises about trap `stack` |
 
-Outra promessa, o trap `deadlock`, depende do escalonador e só se mede na etapa 7.
+Another promise, trap `deadlock`, depends on the scheduler and can only be measured in stage 7.
 
-O protótipo não vira parte do compilador. O que ele entrega é um relatório curto com as quatro respostas, e as mudanças no livro que elas pedirem, decididas pelo autor.
+The prototype does not become part of the compiler. What it delivers is a short report with the four answers, and the changes to the book they call for, decided by the author.
 
-## Depois da etapa 9
+## After stage 9
 
-O compilador é escrito primeiro em Rust. Depois da etapa 9 ele é reescrito em Grizzly, como teste de estresse da linguagem: um programa grande, com árvores, tabelas e muitos módulos, que mostra se os pools e as coleções dão conta do que prometem.
+The compiler is written first in Rust. After stage 9 it is rewritten in Grizzly, as a stress test of the language: a large program, with trees, tables and many modules, that shows whether pools and collections deliver what they promise.
 
-## Onde está cada coisa
+## Where everything is
 
-- A etapa 1 está detalhada em `specs/001-nucleo/`, com a suíte de aceitação em `tests/etapa-1/`.
-- As etapas seguintes ganham a sua pasta em `specs/` quando chegar a vez de cada uma.
-- O roteiro anterior, escrito antes do livro, está em `docs/archive/roteiro.md`.
+- Stage 1 is detailed in `specs/001-nucleo/`, with the acceptance suite in `tests/etapa-1/`.
+- The following stages get their own folder in `specs/` when their turn comes.
+- The earlier roadmap, written before the book, is in `docs/archive/roteiro.md`.
