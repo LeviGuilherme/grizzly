@@ -344,6 +344,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: std.crypto and std.vector.
 
+### FEAT-050: Integer bit methods
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Chapter 4: x.bit(i), x.with_bit(i, b), x.field(start, width) and x.with_field(start, width, v) on every integer type, with positions and values checked at compile time or by a trap.
+
 ## Improvements
 
 ## Adjustments
