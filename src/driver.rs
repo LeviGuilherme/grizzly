@@ -17,8 +17,9 @@ commands:
   check    check the program without generating C
   emit-c   write the generated C to standard output
 
-The C compiler is the one in the CC environment variable, otherwise the first
-of clang, cc and gcc found on the PATH. GRIZZLY_CFLAGS adds flags to it.
+The C compiler is the one in the CC environment variable, otherwise the Clang
+installed with Grizzly, otherwise the first of clang, cc and gcc found on the
+PATH. GRIZZLY_CFLAGS adds flags to it.
 ";
 
 /// Runs one command and returns the process exit code.
@@ -177,25 +178,53 @@ fn scratch_dir() -> PathBuf {
     dir
 }
 
-/// The C compiler: `CC`, otherwise `clang`, `cc` or `gcc` on the `PATH`
-/// (Clang is the reference, ADR-0007).
+/// The C compiler: `CC`, otherwise the Clang installed with Grizzly, otherwise
+/// `clang`, `cc` or `gcc` on the `PATH` (Clang is the reference, ADR-0007;
+/// the installed toolchain, ADR-0009).
 fn c_compiler() -> Result<Vec<String>, String> {
-    if let Ok(cc) = std::env::var("CC") {
+    let cc = std::env::var("CC").ok();
+    let exe = std::env::current_exe().ok();
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    find_c_compiler(cc.as_deref(), exe.as_deref(), &path, &|p: &Path| {
+        p.is_file()
+    })
+    .ok_or_else(|| "no C compiler found: install clang or gcc, or set CC".to_string())
+}
+
+/// The search of [`c_compiler`], with its inputs passed in so it can be tested.
+/// `exe` is the running `grizzly`; the installers put the toolchain in
+/// `<install folder>/toolchain`, next to `<install folder>/bin`.
+fn find_c_compiler(
+    cc: Option<&str>,
+    exe: Option<&Path>,
+    path: &std::ffi::OsStr,
+    is_file: &dyn Fn(&Path) -> bool,
+) -> Option<Vec<String>> {
+    if let Some(cc) = cc {
         let parts: Vec<String> = cc.split_whitespace().map(String::from).collect();
         if !parts.is_empty() {
-            return Ok(parts);
+            return Some(parts);
         }
     }
-    let path = std::env::var_os("PATH").unwrap_or_default();
+    let suffix = std::env::consts::EXE_SUFFIX;
+    if let Some(install) = exe.and_then(Path::parent).and_then(Path::parent) {
+        let clang = install
+            .join("toolchain")
+            .join("bin")
+            .join(format!("clang{suffix}"));
+        if is_file(&clang) {
+            return Some(vec![clang.to_string_lossy().to_string()]);
+        }
+    }
     for name in ["clang", "cc", "gcc"] {
-        for dir in std::env::split_paths(&path) {
-            let candidate = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
-            if candidate.is_file() {
-                return Ok(vec![candidate.to_string_lossy().to_string()]);
+        for dir in std::env::split_paths(path) {
+            let candidate = dir.join(format!("{name}{suffix}"));
+            if is_file(&candidate) {
+                return Some(vec![candidate.to_string_lossy().to_string()]);
             }
         }
     }
-    Err("no C compiler found: install clang or gcc, or set CC".into())
+    None
 }
 
 fn build(files: &[CFile], out: &Path) -> Result<(), String> {
@@ -231,4 +260,87 @@ fn build(files: &[CFile], out: &Path) -> Result<(), String> {
         ));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::find_c_compiler;
+    use std::ffi::OsString;
+    use std::path::{Path, PathBuf};
+
+    const EXE: &str = std::env::consts::EXE_SUFFIX;
+
+    fn install() -> PathBuf {
+        std::env::temp_dir().join("grizzly-install")
+    }
+
+    fn grizzly() -> PathBuf {
+        install().join("bin").join(format!("grizzly{EXE}"))
+    }
+
+    fn toolchain_clang() -> PathBuf {
+        install()
+            .join("toolchain")
+            .join("bin")
+            .join(format!("clang{EXE}"))
+    }
+
+    fn path_dir() -> PathBuf {
+        std::env::temp_dir().join("grizzly-path")
+    }
+
+    fn path() -> OsString {
+        std::env::join_paths([path_dir()]).unwrap()
+    }
+
+    fn files(existing: Vec<PathBuf>) -> impl Fn(&Path) -> bool {
+        move |p: &Path| existing.iter().any(|e| e == p)
+    }
+
+    fn one(p: PathBuf) -> Option<Vec<String>> {
+        Some(vec![p.to_string_lossy().to_string()])
+    }
+
+    #[test]
+    fn cc_comes_first() {
+        let exists = files(vec![
+            toolchain_clang(),
+            path_dir().join(format!("clang{EXE}")),
+        ]);
+        let found = find_c_compiler(Some("gcc -m64"), Some(&grizzly()), &path(), &exists);
+        assert_eq!(found, Some(vec!["gcc".to_string(), "-m64".to_string()]));
+    }
+
+    #[test]
+    fn empty_cc_is_ignored() {
+        let exists = files(vec![toolchain_clang()]);
+        let found = find_c_compiler(Some("  "), Some(&grizzly()), &path(), &exists);
+        assert_eq!(found, one(toolchain_clang()));
+    }
+
+    #[test]
+    fn installed_toolchain_before_path() {
+        let exists = files(vec![
+            toolchain_clang(),
+            path_dir().join(format!("clang{EXE}")),
+        ]);
+        let found = find_c_compiler(None, Some(&grizzly()), &path(), &exists);
+        assert_eq!(found, one(toolchain_clang()));
+    }
+
+    #[test]
+    fn path_when_no_toolchain() {
+        let exists = files(vec![
+            path_dir().join(format!("gcc{EXE}")),
+            path_dir().join(format!("clang{EXE}")),
+        ]);
+        let found = find_c_compiler(None, Some(&grizzly()), &path(), &exists);
+        assert_eq!(found, one(path_dir().join(format!("clang{EXE}"))));
+    }
+
+    #[test]
+    fn nothing_found() {
+        let found = find_c_compiler(None, Some(&grizzly()), &path(), &files(vec![]));
+        assert_eq!(found, None);
+    }
 }
