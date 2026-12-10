@@ -1,8 +1,8 @@
 # Um driver de UART
 
-Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip.
+Chegou a hora de o instrumento ir para a placa. Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip.
 
-Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova.
+Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova. Para o instrumento ela é mais do que isso: é por esses dois fios que os comandos do condutor chegam e as respostas voltam.
 
 É também onde você encontra a palavra `unsafe` pela primeira vez. O Capítulo 30 explica tudo o que ela abrange.
 
@@ -378,6 +378,7 @@ Com um pacote assim, os `unsafe` ficam dentro dele, assinados por quem o mantém
 
 Neste capítulo você:
 
+- pôs para funcionar a porta serial por onde o instrumento vai receber os comandos;
 - compilou um programa para um microcontrolador e o rodou na placa ou num emulador;
 - descreveu um periférico como uma struct de registradores, com os deslocamentos dados por `@at`;
 - obteve uma referência para um endereço com `unsafe hardware.at`, afirmando o que só o manual confirma;

@@ -2,7 +2,9 @@
 
 Todo arquivo é uma fila de bytes. Um editor de texto mostra esses bytes como letras, e esconde o que não é letra. Quando o que interessa é o conteúdo exato, como num arquivo binário, num pacote de rede ou num texto que "parece certo" e não funciona, a ferramenta é um **hex dump**: uma listagem que mostra cada byte como um número, dezesseis por linha.
 
-Nesta prática você vai escrever o `hex-dump`. Pelo caminho aparecem três novidades: um tipo que entrega valores um de cada vez, chamado **iterador**, uma função passada como argumento para outra, e uma função escrita no próprio lugar em que é usada, chamada **closure**. O Capítulo 22 explica as três em detalhe.
+É a ferramenta de quem depura um protocolo. Quando o instrumento não entende um comando que parece correto, a resposta costuma estar num byte que o terminal não mostra: um espaço a mais, uma quebra de linha de outro sistema, uma letra acentuada que ocupa dois bytes.
+
+Nesta prática você vai escrever o `hex-dump`, que mais adiante vira uma das ferramentas que o condutor oferece. Pelo caminho aparecem três novidades: um tipo que entrega valores um de cada vez, chamado **iterador**, uma função passada como argumento para outra, e uma função escrita no próprio lugar em que é usada, chamada **closure**. O Capítulo 22 explica as três em detalhe.
 
 Crie o arquivo `hex-dump.grz` na sua pasta de práticas. Na mesma pasta, crie com o seu editor um arquivo `sample.txt` com estas duas linhas, para ter o que mostrar:
 
@@ -352,6 +354,7 @@ $ grizzly run hex-dump.grz sample.txt
 
 Neste capítulo você:
 
+- escreveu a ferramenta que mostra os bytes exatos de um arquivo;
 - recebeu argumentos da linha de comando, na `main`;
 - leu um arquivo em blocos, com um buffer de tamanho fixo;
 - escolheu o formato dos números no texto, como em `{b:02x}`;

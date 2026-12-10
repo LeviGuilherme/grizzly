@@ -7493,10 +7493,6 @@ msgid "Todo arquivo é uma fila de bytes. Um editor de texto mostra esses bytes 
 msgstr "Chaque fichier est une file d'attente d'octets. Un éditeur de texte affiche ces octets sous forme de lettres et masque ce qui n'est pas une lettre. Lorsque ce qui compte est le contenu exact, comme dans un fichier binaire, un paquet réseau ou un texte qui « semble correct » et ne fonctionne pas, l'outil est un **hex dump** : une liste qui affiche chaque octet sous la forme d'un nombre, seize par ligne."
 
 #: src/ch21-hex-dump.md
-msgid "Nesta prática você vai escrever o `hex-dump`. Pelo caminho aparecem três novidades: um tipo que entrega valores um de cada vez, chamado **iterador**, uma função passada como argumento para outra, e uma função escrita no próprio lugar em que é usada, chamada **closure**. O Capítulo 22 explica as três em detalhe."
-msgstr "Dans cet exercice pratique, vous écrirez `hex-dump`. Chemin faisant, trois nouvelles fonctionnalités apparaissent : un type qui délivre les valeurs une à une, appelé **iterator**, une fonction passée en argument à une autre, et une fonction écrite à l'endroit où elle est utilisée, appelée **closure**. Le chapitre 22 explique les trois en détail."
-
-#: src/ch21-hex-dump.md
 msgid "Crie o arquivo `hex-dump.grz` na sua pasta de práticas. Na mesma pasta, crie com o seu editor um arquivo `sample.txt` com estas duas linhas, para ter o que mostrar:"
 msgstr "Créez le fichier `hex-dump.grz` dans votre dossier de pratiques. Dans le même dossier, utilisez votre éditeur pour créer un fichier `sample.txt` avec ces deux lignes, pour avoir quelque chose à afficher :"
 
@@ -8241,40 +8237,12 @@ msgid "\"{left} tarefas presas num ciclo\""
 msgstr "\"{left} tarefas presas num ciclo\""
 
 #: src/ch23-task-graph.md
-msgid "\"ferver água\""
-msgstr "\"ferver água\""
-
-#: src/ch23-task-graph.md
-msgid "\"moer café\""
-msgstr "\"moer café\""
-
-#: src/ch23-task-graph.md
-msgid "\"passar café\""
-msgstr "\"passar café\""
-
-#: src/ch23-task-graph.md
-msgid "\"servir\""
-msgstr "\"servir\""
-
-#: src/ch23-task-graph.md
-msgid "\"lavar a xícara\""
-msgstr "\"lavar a xícara\""
-
-#: src/ch23-task-graph.md
 msgid "Cada tarefa tem uma lista com as posições das tarefas de que depende. `ready` diz se todas as dependências de uma tarefa já foram feitas. `next_ready` procura a primeira tarefa pendente que está pronta. `run` repete a busca, mostra a tarefa e a marca como feita, até não achar mais nenhuma. Se sobrarem tarefas, é porque uma espera pela outra em círculo."
 msgstr "Chaque tâche possède une liste des positions des tâches dont elle dépend. `ready` indique si toutes les dépendances d'une tâche ont déjà été effectuées. `next_ready` recherche la première tâche en attente prête. `run` répète la recherche, affiche la tâche et la marque comme terminée, jusqu'à ce qu'il n'en trouve plus. S’il reste des tâches en suspens, c’est que l’une attend l’autre en cercle."
 
 #: src/ch23-task-graph.md
 msgid "Repare que uma `Task` não poderia conter outra `Task`, que conteria outra, sem fim. Conter a posição de outra não tem problema: é um número de tamanho fixo."
 msgstr "Notez qu'un `Task` ne peut pas contenir un autre `Task`, qui en contiendrait un autre, sans fin. Contenir la position d'un autre ne pose aucun problème : c'est un nombre de taille fixe."
-
-#: src/ch23-task-graph.md
-msgid "O programa funciona. O defeito aparece quando a lista muda. Você comprou café já moído, e a tarefa de moer saiu da lista. Acrescente esta linha antes de `run`:"
-msgstr "Le programme fonctionne. Le défaut apparaît lorsque la liste change. Vous avez acheté du café prémoulu et la tâche de mouture n'est plus sur la liste. Ajoutez cette ligne avant `run` :"
-
-#: src/ch23-task-graph.md
-msgid "Não houve erro de compilação nem trap, e a resposta está errada. Não existe ciclo nenhum. Ao remover a posição 1, a lista puxou as tarefas seguintes uma casa para trás, e os números guardados continuaram os mesmos. \"Passar café\" foi para a posição 1 e continua dependendo das posições 0 e 1, ou seja, de si mesma. \"Servir\" foi para a posição 2 e depende da posição 2."
-msgstr "Il n'y a eu aucune erreur de compilation ni trap, et la réponse est fausse. Il n'y a pas de cycle. En supprimant la position 1, la liste a reculé d'une place les tâches suivantes et les numéros enregistrés sont restés les mêmes. \"Passing Coffee\" est passé en position 1 et continue de dépendre des positions 0 et 1, c'est-à-dire de lui-même. \"Servir\" est passé en position 2 et dépend de la position 2."
 
 #: src/ch23-task-graph.md
 msgid "Uma posição é um número como outro qualquer, e é esse o problema:"
@@ -8321,10 +8289,6 @@ msgid "Um ciclo de verdade"
 msgstr "Un vrai cycle"
 
 #: src/ch23-task-graph.md
-msgid "Handles permitem o que as referências não permitiam: duas tarefas que se apontam. Basta registrar a ligação depois que as duas existem. Diga que ferver a água depende de servir:"
-msgstr "Handles autorisent ce que les références ne permettent pas : deux tâches qui pointent l'une vers l'autre. Enregistrez simplement la connexion une fois que les deux existent. Disons que l’eau bouillante dépend du service :"
-
-#: src/ch23-task-graph.md
 msgid "Em vez de ignorar a dependência removida, faça `ready` devolver `false` e veja o que `run` passa a dizer."
 msgstr "Au lieu d'ignorer la dépendance supprimée, demandez à `ready` de renvoyer `false` et voyez ce que `run` continue à dire."
 
@@ -8365,20 +8329,12 @@ msgid "`Tasks` guarda até 16 tarefas. Ele se parece com uma lista, com três di
 msgstr "`Tasks` stocke jusqu'à 16 tâches. Cela ressemble à une liste, avec trois différences. Une valeur ne change jamais d'emplacement lorsqu'elle se trouve dans pool. Lors du stockage d'une valeur, pool délivre un **handle**, qui est le seul moyen d'y accéder. Et le type de handle appartient à pool : celui de `Tasks` est appelé `Tasks.Id`."
 
 #: src/ch23-task-graph.md
-msgid "Um `Tasks.Id` não é um número. Não aceita contas, não pode ser inventado, e só serve para o pool `Tasks`. Com ele, `Tasks[boil]` é a tarefa, para ler e para alterar."
-msgstr "Un `Tasks.Id` n'est pas un nombre. Il n'accepte pas de comptes, ne peut pas être inventé et n'est utile que pour pool `Tasks`. Avec cela, `Tasks[boil]` est la tâche, lire et changer."
-
-#: src/ch23-task-graph.md
 msgid "As funções ficam mais curtas. Como o pool tem nome e existe uma vez só no programa, ele não precisa ser passado de função em função. Onde havia `usize`, entra `Tasks.Id`. Onde o laço percorria as posições, ele percorre `Tasks.ids()`, um iterador com os handles dos valores que estão no pool:"
 msgstr "Les fonctions deviennent plus courtes. Comme pool a un nom et n'existe qu'une seule fois dans le programme, il n'est pas nécessaire de le transmettre de fonction en fonction. Là où il y avait `usize`, entrez `Tasks.Id`. Là où la boucle parcourt les positions, elle parcourt `Tasks.ids()`, un itérateur avec les handles des valeurs qui sont dans pool :"
 
 #: src/ch23-task-graph.md
 msgid "A função `link` registra que uma tarefa depende de outra. Agora há dois tipos de erro em jogo, o do pool cheio e o da lista de dependências cheia, e a `main` junta os dois num enum, como no Capítulo 12:"
 msgstr "La fonction `link` enregistre qu'une tâche dépend d'une autre. Il y a maintenant deux types d'erreurs en jeu, celle de pool full et celle de la liste de dépendances full, et `main` combine les deux dans une énumération, comme au chapitre 12 :"
-
-#: src/ch23-task-graph.md
-msgid "A saída é a mesma do começo. Os handles têm nome, e `link(brew, grind)` diz o que faz sem que você precise lembrar qual tarefa está em qual posição."
-msgstr "Le résultat est le même qu’au début. Le handles a un nom et `link(brew, grind)` vous indique ce qu'il fait sans que vous ayez à vous rappeler quelle tâche se trouve dans quelle position."
 
 #: src/ch23-task-graph.md
 msgid "Cada pool com o seu handle"
@@ -8391,26 +8347,6 @@ msgstr "Handle appartenant à pool est ce qui ferme la première porte de la lis
 #: src/ch23-task-graph.md
 msgid "Os dois pools guardam o mesmo tipo de valor, e mesmo assim os handles não se misturam. `Tasks.Id` e `Later.Id` são tipos diferentes, e trocar um pelo outro é um erro de compilação, não uma tarefa errada alterada em silêncio."
 msgstr "Les deux pools détiennent le même type de valeur, et pourtant les handles ne se mélangent pas. `Tasks.Id` et `Later.Id` sont des types différents, et l'échange de l'un contre l'autre est une erreur de compilation, pas une mauvaise tâche modifiée silencieusement."
-
-#: src/ch23-task-graph.md
-msgid "Repita a experiência da primeira tentativa. Remova a tarefa de moer antes de `run`:"
-msgstr "Répétez l'expérience dès la première tentative. Supprimer la tâche de broyage avant `run` :"
-
-#: src/ch23-task-graph.md
-msgid "O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 19, a que lê `Tasks[need]`, e o tipo do trap, `handle`, diz o que houve: \"passar café\" ainda guarda o handle de uma tarefa que saiu do pool."
-msgstr "Le défaut est le même, et cette fois le programme n'a pas répondu de manière incorrecte. Il s'est arrêté à la ligne 19, celle qui dit `Tasks[need]`, et le gars de trap, `handle`, dit ce qui s'est passé : \"passer du café\" conserve toujours le handle d'une tâche qui venait de pool."
-
-#: src/ch23-task-graph.md
-msgid "Desta vez o ciclo existe: ferver espera servir, que espera passar, que espera ferver. O programa o encontrou sem nenhum cuidado especial, porque um ciclo de handles é só um conjunto de valores que se indicam. Nada fica congelado, e nada precisa existir antes de todo o resto."
-msgstr "Cette fois, le cycle existe : l’ébullition attend de servir, attend de passer, attend d’ébullition. Le programme l'a trouvé sans aucun soin particulier, car un cycle de handles n'est qu'un ensemble de valeurs qui s'indiquent les unes les autres. Rien ne reste figé et rien ne doit exister avant tout le reste."
-
-#: src/ch23-task-graph.md
-msgid "Tente escrever `Tasks[boil + 1]`. O que o compilador diz?"
-msgstr "Essayez d'écrire `Tasks[boil + 1]`. Que dit le compilateur ?"
-
-#: src/ch23-task-graph.md
-msgid "Depois de remover `grind`, acrescente uma tarefa nova e confira com `Tasks.has(grind)` que o handle antigo não passou a valer para ela."
-msgstr "Après avoir supprimé `grind`, ajoutez une nouvelle tâche et vérifiez avec `Tasks.has(grind)` que l'ancien handle n'est pas devenu efficace pour elle."
 
 #: src/ch23-task-graph.md
 msgid "Acrescente dezessete tarefas. Qual erro chega à `main`?"
@@ -9067,10 +9003,6 @@ msgstr "\"{count} leituras, {high} acima de 30\""
 #: src/ch25-sensor-pipeline.md
 msgid "Tente usar `indoor.place` na `main` depois de `workers.start(indoor)`. Que erro aparece? É um que você conhece do Capítulo 6."
 msgstr "Essayez d'utiliser `indoor.place` dans `main` après `workers.start(indoor)`. Quelle erreur apparaît ? C'est celui que vous connaissez du chapitre 6."
-
-#: src/ch25-sensor-pipeline.md
-msgid "Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. Um equipamento de verdade lê um sensor enquanto atende a rede e atualiza uma tela, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**."
-msgstr "Jusqu'à présent, chaque programme du livre a fait une chose à la fois. Un appareil réel lit un capteur tout en servant le réseau et en mettant à jour un écran, et un ordinateur dispose de plusieurs cœurs en attente de travail. Dans Grizzly, une partie du programme qui s'exécute en même temps que les autres est une **tâche**."
 
 #: src/ch25-sensor-pipeline.md
 msgid "Programar assim tem má fama, e ela é merecida. Em C, duas threads que mexem na mesma variável produzem resultados que mudam de uma execução para outra, e o defeito some quando se tenta observá-lo. Nesta prática você vai escrever o `sensor-pipeline`, em que sensores produzem leituras, cada um na sua tarefa, e outra parte do programa as consome. Pelo caminho você vai tentar cometer o erro clássico, e ver o compilador recusá-lo. O Capítulo 26 explica as regras."
@@ -10741,14 +10673,6 @@ msgid "Um driver de UART"
 msgstr "Un pilote UART"
 
 #: src/ch29-uart-driver.md
-msgid "Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip."
-msgstr "Jusqu'à présent, vos programmes fonctionnaient sur un système d'exploitation qui s'occupait du clavier, de l'écran et des fichiers. Dans un microcontrôleur, il n'y a rien de tel. Le programme est la seule chose qui fonctionne, et pour écrire une lettre, il doit parler directement à la puce."
-
-#: src/ch29-uart-driver.md
-msgid "Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova."
-msgstr "Dans cet exercice pratique, vous écrirez un **driver** : le code qui contrôle un périphérique. Le périphérique est l'UART, le port série, qui envoie et reçoit des octets sur deux fils. C'est le `println` du monde embarqué, et c'est généralement la première chose à faire pour commencer à travailler sur une nouvelle carte."
-
-#: src/ch29-uart-driver.md
 msgid "É também onde você encontra a palavra `unsafe` pela primeira vez. O Capítulo 30 explica tudo o que ela abrange."
 msgstr "C'est aussi là que vous rencontrez le mot `unsafe` pour la première fois. Le chapitre 30 explique tout ce qu'il couvre."
 
@@ -11785,10 +11709,6 @@ msgid "Um programa comum de computador não pode usar `std.hardware`. O sistema 
 msgstr "Un programme informatique ordinaire ne peut pas utiliser `std.hardware`. Le système d'exploitation ne lui permet pas d'atteindre les adresses matérielles et la tentative se terminerait par la fermeture du programme. Le module n'existe que sur des cibles non-OS et des cibles pour l'écriture de pilotes et de cœurs, et son utilisation en dehors d'eux est une erreur de compilation."
 
 #: src/ch31-heartbeat.md
-msgid "O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. Uma biblioteca útil serve aos dois."
-msgstr "Le pilote du chapitre 29 ne fonctionne que sur le microcontrôleur et les programmes précédents ne fonctionnent que sur l'ordinateur. En pratique, les deux mondes se mélangent. La logique d'un appareil est testée sur l'ordinateur, où tout est plus rapide, puis s'exécute sur la puce. Une bibliothèque utile sert les deux."
-
-#: src/ch31-heartbeat.md
 msgid "Em C isso se faz com o pré-processador, e os blocos `#ifdef` espalhados pelo código têm a fama que merecem. Grizzly não tem pré-processador. A ferramenta é o `if` que você conhece desde o Capítulo 4."
 msgstr "En C, cela se fait avec le préprocesseur, et les blocs `#ifdef` répartis dans le code ont la renommée qu'ils méritent. Grizzly n'a pas de préprocesseur. L'outil est le `if` que vous connaissez du chapitre 4."
 
@@ -12589,20 +12509,12 @@ msgid "Publicando uma biblioteca"
 msgstr "Publier une bibliothèque"
 
 #: src/ch33-biblioteca.md
-msgid "No Capítulo 17 você escreveu uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver."
-msgstr "Au chapitre 17, vous avez écrit une file d'attente générique, et aux chapitres 19 et 20 vous l'avez couverte avec des tests. Il est prêt à franchir une étape qui changera la nature du code : être utilisé par d'autres personnes, dans des programmes que vous ne verrez jamais."
-
-#: src/ch33-biblioteca.md
 msgid "Uma biblioteca é uma promessa. Quem a usa confia que ela faz o que diz, e que a próxima versão não vai quebrar o programa que funcionava ontem. Nesta última prática você vai transformar a fila num pacote publicado, e conhecer as ferramentas que ajudam a cumprir essa promessa."
 msgstr "Une bibliothèque est une promesse. Ceux qui l'utilisent sont convaincus qu'il fait ce qu'il dit et que la prochaine version ne brisera pas le programme qui fonctionnait hier. Dans cette dernière pratique, vous transformerez la file d'attente en package publié et découvrirez les outils qui permettent de tenir cette promesse."
 
 #: src/ch33-biblioteca.md
 msgid "De programa a biblioteca"
 msgstr "Du programme à la bibliothèque"
-
-#: src/ch33-biblioteca.md
-msgid "Crie o pacote com `--lib`:"
-msgstr "Créez le package avec `--lib` :"
 
 #: src/ch33-biblioteca.md
 msgid "Uma biblioteca não tem `main`, e `grizzly run` não se aplica a ela. Os testes são a única forma de vê-la funcionar, o que é mais um motivo para tê-los."
@@ -12779,28 +12691,6 @@ msgid "A partir daí, qualquer pessoa usa a fila:"
 msgstr "À partir de là, n'importe qui utilise la file d'attente :"
 
 #: src/ch33-biblioteca.md
-msgid ""
-"```console\n"
-"$ grizzly add queue --git https://example.com/voce/queue.git\n"
-"```"
-msgstr ""
-"```console\n"
-"$ grizzly add queue --git https://example.com/voce/queue.git\n"
-"```"
-
-#: src/ch33-biblioteca.md
-msgid ""
-"```toml\n"
-"[dependencies]\n"
-"queue = { git = \"https://example.com/voce/queue.git\", version = \"1.0\" }\n"
-"```"
-msgstr ""
-"```toml\n"
-"[dependencies]\n"
-"queue = { git = \"https://example.com/voce/queue.git\", version = \"1.0\" }\n"
-"```"
-
-#: src/ch33-biblioteca.md
 msgid "O `grizzly.lock` de quem usa guarda a versão exata e uma impressão digital do código. Se o conteúdo de uma versão publicada mudar depois, a compilação de quem a usa para com um aviso, em vez de aceitar em silêncio um código diferente."
 msgstr "Le `grizzly.lock` de l'utilisateur conserve la version exacte et une empreinte digitale du code. Si le contenu d'une version publiée change ultérieurement, la construction de l'utilisateur s'arrête avec un avertissement, plutôt que d'accepter silencieusement un code différent."
 
@@ -12892,10 +12782,6 @@ msgstr "Le code est séparé des fichiers du projet. Dans un package avec un fic
 msgid "Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `src/lib.grz` no lugar do `src/main.grz`."
 msgstr "Si le dossier se trouve déjà dans un référentiel Git, la commande n'en crée pas un autre. Avec `--lib`, il crée une bibliothèque, avec un `src/lib.grz` au lieu de `src/main.grz`."
 
-#: src/ch33-biblioteca.md
-msgid "Na pasta `src`, no lugar do `main.grz`, há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import queue: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`."
-msgstr "Dans le dossier `src`, à la place de `main.grz`, se trouve un `lib.grz`, la passerelle de la bibliothèque. Quel que soit le contenu de `pub`, c'est ce qui intéressera les utilisateurs `import queue: Queue;`. Copiez le contenu de `queue.grz`, du chapitre 17, avec les tests unitaires à la fin, et placez les tests d'intégration du chapitre 20 dans le dossier `tests`."
-
 #: src/ch34-comando.md
 msgid "Ao longo do livro, um único comando compilou, rodou, testou, formatou, documentou e publicou os seus programas. Este capítulo o reúne num lugar só. É um capítulo para consultar, e não para ler de uma vez."
 msgstr "Tout au long du livre, une seule commande a compilé, exécuté, testé, formaté, documenté et publié ses programmes. Ce chapitre le rassemble en un seul endroit. C'est un chapitre à consulter, pas à lire d'un seul coup."
@@ -12931,10 +12817,6 @@ msgstr "Le package du dossier dans lequel vous vous trouvez"
 #: src/ch34-comando.md
 msgid "Uma pasta"
 msgstr "Un dossier"
-
-#: src/ch34-comando.md
-msgid "`grizzly test queue`"
-msgstr "`grizzly test queue`"
 
 #: src/ch34-comando.md
 msgid "O pacote daquela pasta"
@@ -13395,20 +13277,6 @@ msgstr "Sans `target` ni `targets`, la cible est `host`, l'ordinateur sur lequel
 #: src/ch34-comando.md
 msgid "`[dependencies]`"
 msgstr "`[dependencies]`"
-
-#: src/ch34-comando.md
-msgid ""
-"```toml\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"queue = { git = \"https://example.com/voce/queue.git\", version = \"1.2\", options = { stats = true } }\n"
-"```"
-msgstr ""
-"```toml\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"queue = { git = \"https://example.com/voce/queue.git\", version = \"1.2\", options = { stats = true } }\n"
-"```"
 
 #: src/ch34-comando.md
 msgid "`path`"
@@ -15717,10 +15585,6 @@ msgstr "`R fn(A)`"
 #: src/ap-c-erros.md
 msgid "Um caso de `select` sem o `else` do canal fechado"
 msgstr "Un cas de `select` sans le `else` du canal fermé"
-
-#: src/introducao.md
-msgid "No **Capítulo 23** você faz uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `Drop` e `Linear`."
-msgstr "Dans le **Chapitre 23**, vous dressez une liste de tâches avec des dépendances entre elles, les `task-graph`. **Le chapitre 24** traite de pools et handles, qui expliquent comment Grizzly créer des structures de données liées et libérer des ressources avec `Drop` et `Linear`."
 
 #: src/ch16-colecoes.md
 msgid "Texto que vira número"
@@ -18427,10 +18291,6 @@ msgid "A linguagem e a biblioteca padrão servem a todo hardware. O que é de um
 msgstr "Le langage et la bibliothèque standard servent tout le matériel. Ce qui appartient à une puce reste dans le package cible, ce qui ajuste également la taille des garanties pour les petites puces."
 
 #: src/ch31-heartbeat.md
-msgid "Nesta prática você vai escrever o `heartbeat`, um programa que a cada segundo escreve há quanto tempo está ligado. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
-msgstr "Dans cet exercice pratique, vous écrirez `heartbeat`, un programme qui écrit chaque seconde depuis combien de temps il est actif. Sur l'ordinateur, il écrit sur l'écran. Sur l'ESP32-S3 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
-
-#: src/ch31-heartbeat.md
 msgid ""
 "```toml\n"
 "[package]\n"
@@ -18485,38 +18345,6 @@ msgstr ""
 #: src/ch32-compilacao.md
 msgid "O nome do alvo, como `\"esp32s3\"`"
 msgstr "Le nom de la cible, tel que `\"esp32s3\"`"
-
-#: src/ch33-biblioteca.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"queue\"\n"
-"version = \"1.0.0\"\n"
-"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
-"license = \"MIT\"\n"
-"repository = \"https://example.com/voce/queue\"\n"
-"\n"
-"[build]\n"
-"targets = [\"host\", \"esp32s3\"]\n"
-"\n"
-"[options]\n"
-"stats = false\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"queue\"\n"
-"version = \"1.0.0\"\n"
-"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
-"license = \"MIT\"\n"
-"repository = \"https://example.com/voce/queue\"\n"
-"\n"
-"[build]\n"
-"targets = [\"host\", \"esp32s3\"]\n"
-"\n"
-"[options]\n"
-"stats = false\n"
-"```"
 
 #: src/ch35-encerramento.md
 msgid "Programar uma placa por gosto, como um ESP32 ou um Arduino"
@@ -19677,3 +19505,207 @@ msgstr "Ce que le compilateur ne sait pas, vous vérifiez avec **tests** : de pe
 #: src/ch20-testes.md
 msgid "No Capítulo 19 você escreveu seis testes para a fila do `wire` e viu dois deles pegarem defeitos que o compilador aceitou. Este capítulo organiza o assunto: o que as garantias da linguagem tiram da sua lista de testes, o que continua nela, e as ferramentas que o comando `grizzly test` oferece."
 msgstr "Au chapitre 19, vous avez écrit six tests pour la file d'attente `wire` et vous avez vu deux d'entre eux détecter des défauts acceptés par le compilateur. Ce chapitre organise le sujet : quelle langue les garanties retirent de votre liste de tests, ce qui reste dedans et les outils fournis par la commande `grizzly test`."
+
+#: src/introducao.md
+msgid "No **Capítulo 23** você guarda o plano de um teste de bancada, uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `Drop` e `Linear`."
+msgstr "Dans le **Chapitre 23**, vous conservez le plan d'un banc de test, une liste de tâches avec des dépendances entre elles, le `task-graph`. **Le chapitre 24** traite de pools et handles, qui expliquent comment Grizzly créer des structures de données liées et libérer des ressources avec `Drop` et `Linear`."
+
+#: src/ch21-hex-dump.md
+msgid "É a ferramenta de quem depura um protocolo. Quando o instrumento não entende um comando que parece correto, a resposta costuma estar num byte que o terminal não mostra: um espaço a mais, uma quebra de linha de outro sistema, uma letra acentuada que ocupa dois bytes."
+msgstr "C'est l'outil pour ceux qui déboguent un protocole. Lorsque l'instrument ne comprend pas une commande qui semble correcte, la réponse est généralement dans un octet que le terminal n'affiche pas : un espace supplémentaire, un saut de ligne d'un autre système, une lettre accentuée qui occupe deux octets."
+
+#: src/ch21-hex-dump.md
+msgid "Nesta prática você vai escrever o `hex-dump`, que mais adiante vira uma das ferramentas que o condutor oferece. Pelo caminho aparecem três novidades: um tipo que entrega valores um de cada vez, chamado **iterador**, uma função passada como argumento para outra, e uma função escrita no próprio lugar em que é usada, chamada **closure**. O Capítulo 22 explica as três em detalhe."
+msgstr "Dans cette pratique, vous écrirez `hex-dump`, qui deviendra plus tard l'un des outils proposés par le pilote. Chemin faisant, trois nouvelles fonctionnalités apparaissent : un type qui délivre les valeurs une à une, appelé **iterator**, une fonction passée en argument à une autre, et une fonction écrite à l'endroit où elle est utilisée, appelée **closure**. Le chapitre 22 explique les trois en détail."
+
+#: src/ch21-hex-dump.md
+msgid "escreveu a ferramenta que mostra os bytes exatos de um arquivo;"
+msgstr "a écrit l'outil qui affiche les octets exacts d'un fichier ;"
+
+#: src/ch23-task-graph.md
+msgid "Um teste de bancada tem essa forma. Antes de medir uma tensão é preciso ligar a fonte, e antes de anotar o resultado é preciso medir. Quando um agente planeja um teste, o condutor precisa guardar o plano e saber o que pode ser feito agora."
+msgstr "Un test au banc prend cette forme. Avant de mesurer une tension, vous devez allumer la source et avant d'écrire le résultat, vous devez le mesurer. Lorsqu'un agent planifie un test, le conducteur doit enregistrer le plan et savoir ce qui peut être fait maintenant."
+
+#: src/ch23-task-graph.md
+msgid "\"ligar a fonte\""
+msgstr "\"ligar a fonte\""
+
+#: src/ch23-task-graph.md
+msgid "\"soldar o resistor\""
+msgstr "\"soldar o resistor\""
+
+#: src/ch23-task-graph.md
+msgid "\"medir a tensão\""
+msgstr "\"medir a tensão\""
+
+#: src/ch23-task-graph.md
+msgid "\"anotar o resultado\""
+msgstr "\"anotar o resultado\""
+
+#: src/ch23-task-graph.md
+msgid "\"guardar as pontas\""
+msgstr "\"guardar as pontas\""
+
+#: src/ch23-task-graph.md
+msgid "O programa funciona. O defeito aparece quando a lista muda. O resistor já veio soldado na placa, e a tarefa de soldar saiu da lista. Acrescente esta linha antes de `run`:"
+msgstr "Le programme fonctionne. Le défaut apparaît lorsque la liste change. La résistance était déjà soudée sur la carte et la tâche de soudure n'était pas sur la liste. Ajoutez cette ligne avant `run` :"
+
+#: src/ch23-task-graph.md
+msgid "Não houve erro de compilação nem trap, e a resposta está errada. Não existe ciclo nenhum. Ao remover a posição 1, a lista puxou as tarefas seguintes uma casa para trás, e os números guardados continuaram os mesmos. \"Medir a tensão\" foi para a posição 1 e continua dependendo das posições 0 e 1, ou seja, de si mesma. \"Anotar o resultado\" foi para a posição 2 e depende da posição 2."
+msgstr "Il n'y a eu aucune erreur de compilation ni trap, et la réponse est fausse. Il n'y a pas de cycle. En supprimant la position 1, la liste a reculé d'une place les tâches suivantes et les numéros enregistrés sont restés les mêmes. \"Mesurer la tension\" est passé en position 1 et continue de dépendre des positions 0 et 1, c'est-à-dire d'elle-même. \"Écrivez le résultat\" est passé en position 2 et dépend de la position 2."
+
+#: src/ch23-task-graph.md
+msgid "Um `Tasks.Id` não é um número. Não aceita contas, não pode ser inventado, e só serve para o pool `Tasks`. Com ele, `Tasks[power]` é a tarefa, para ler e para alterar."
+msgstr "Un `Tasks.Id` n'est pas un nombre. Il n'accepte pas de comptes, ne peut pas être inventé et n'est utile que pour pool `Tasks`. Avec cela, `Tasks[power]` est la tâche, lire et changer."
+
+#: src/ch23-task-graph.md
+msgid "A saída é a mesma do começo. Os handles têm nome, e `link(measure, solder)` diz o que faz sem que você precise lembrar qual tarefa está em qual posição."
+msgstr "Le résultat est le même qu’au début. Le handles a un nom et `link(measure, solder)` vous indique ce qu'il fait sans que vous ayez à vous rappeler quelle tâche se trouve dans quelle position."
+
+#: src/ch23-task-graph.md
+msgid "Repita a experiência da primeira tentativa. Remova a tarefa de soldar antes de `run`:"
+msgstr "Répétez l'expérience dès la première tentative. Supprimez la tâche de soudure avant `run` :"
+
+#: src/ch23-task-graph.md
+msgid "O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 19, a que lê `Tasks[need]`, e o tipo do trap, `handle`, diz o que houve: \"medir a tensão\" ainda guarda o handle de uma tarefa que saiu do pool."
+msgstr "Le défaut est le même, et cette fois le programme n'a pas répondu de manière incorrecte. Il s'est arrêté à la ligne 19, celle qui lit `Tasks[need]`, et le type de trap, `handle`, dit ce qui s'est passé : \"mesurer la tension\" stocke toujours le handle d'une tâche provenant de pool."
+
+#: src/ch23-task-graph.md
+msgid "Handles permitem o que as referências não permitiam: duas tarefas que se apontam. Basta registrar a ligação depois que as duas existem. Diga que ligar a fonte depende de anotar o resultado:"
+msgstr "Handles autorisent ce que les références ne permettent pas : deux tâches qui pointent l'une vers l'autre. Enregistrez simplement la connexion une fois que les deux existent. Disons que l'activation de la source dépend de l'écriture du résultat :"
+
+#: src/ch23-task-graph.md
+msgid "Desta vez o ciclo existe: ligar espera anotar, que espera medir, que espera ligar. O programa o encontrou sem nenhum cuidado especial, porque um ciclo de handles é só um conjunto de valores que se indicam. Nada fica congelado, e nada precisa existir antes de todo o resto."
+msgstr "Cette fois, le cycle existe : appeler, attendre d'enregistrer, attendre de mesurer, attendre d'appeler. Le programme l'a trouvé sans aucun soin particulier, car un cycle de handles n'est qu'un ensemble de valeurs qui s'indiquent les unes les autres. Rien ne reste figé et rien ne doit exister avant tout le reste."
+
+#: src/ch23-task-graph.md
+msgid "Tente escrever `Tasks[power + 1]`. O que o compilador diz?"
+msgstr "Essayez d'écrire `Tasks[power + 1]`. Que dit le compilateur ?"
+
+#: src/ch23-task-graph.md
+msgid "Depois de remover `solder`, acrescente uma tarefa nova e confira com `Tasks.has(solder)` que o handle antigo não passou a valer para ela."
+msgstr "Après avoir supprimé `solder`, ajoutez une nouvelle tâche et vérifiez avec `Tasks.has(solder)` que l'ancien handle n'est pas devenu efficace pour elle."
+
+#: src/ch23-task-graph.md
+msgid "guardou o plano de um teste de bancada, com tarefas que esperam por outras;"
+msgstr "enregistré le plan pour un test au banc, avec des tâches en attente pour d'autres ;"
+
+#: src/ch25-sensor-pipeline.md
+msgid "Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. O instrumento não pode ser assim. Ele mede em vários pontos do circuito enquanto atende aos comandos que chegam, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**."
+msgstr "Jusqu'à présent, chaque programme du livre a fait une chose à la fois. L’instrument ne peut pas être ainsi. Il mesure à différents points du circuit lorsqu'il répond aux commandes entrantes, et un ordinateur dispose de plusieurs cœurs en attente de travail. Dans Grizzly, une partie du programme qui s'exécute en même temps que les autres est une **tâche**."
+
+#: src/ch25-sensor-pipeline.md
+msgid "fez o instrumento medir em vários pontos ao mesmo tempo, cada um na sua tarefa;"
+msgstr "faire mesurer l'instrument en plusieurs points à la fois, chacun dans sa tâche propre ;"
+
+#: src/ch29-uart-driver.md
+msgid "Chegou a hora de o instrumento ir para a placa. Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip."
+msgstr "Le moment est venu pour l’instrument d’entrer au tableau. Jusqu'à présent, vos programmes fonctionnaient sur un système d'exploitation qui s'occupait du clavier, de l'écran et des fichiers. Dans un microcontrôleur, il n'y a rien de tel. Le programme est la seule chose qui fonctionne, et pour écrire une lettre, il doit parler directement à la puce."
+
+#: src/ch29-uart-driver.md
+msgid "Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova. Para o instrumento ela é mais do que isso: é por esses dois fios que os comandos do condutor chegam e as respostas voltam."
+msgstr "Dans cet exercice pratique, vous écrirez un **driver** : le code qui contrôle un périphérique. Le périphérique est l'UART, le port série, qui envoie et reçoit des octets sur deux fils. C'est le `println` du monde embarqué, et c'est généralement la première chose à faire pour commencer à travailler sur une nouvelle carte. Pour l'instrument, c'est bien plus que cela : c'est par ces deux fils qu'arrivent les ordres du chef d'orchestre et que reviennent les réponses."
+
+#: src/ch29-uart-driver.md
+msgid "pôs para funcionar a porta serial por onde o instrumento vai receber os comandos;"
+msgstr "démarré le port série à travers lequel l'instrument recevra les commandes ;"
+
+#: src/ch31-heartbeat.md
+msgid "O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. É o caso do instrumento: os comandos foram escritos e testados no computador, e a placa só entrou no Capítulo 29. Uma biblioteca útil serve aos dois."
+msgstr "Le pilote du chapitre 29 ne fonctionne que sur le microcontrôleur et les programmes précédents ne fonctionnent que sur l'ordinateur. En pratique, les deux mondes se mélangent. La logique d'un appareil est testée sur l'ordinateur, où tout est plus rapide, puis s'exécute sur la puce. C'est le cas de l'instrument : les commandes ont été écrites et testées sur l'ordinateur, et la carte n'est entrée que dans le chapitre 29. Une bibliothèque utile sert les deux."
+
+#: src/ch31-heartbeat.md
+msgid "Nesta prática você vai escrever o `heartbeat`, o sinal de vida do instrumento: um programa que a cada segundo escreve há quanto tempo está ligado. É por ele que o condutor sabe que o instrumento continua do outro lado do fio. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
+msgstr "Dans cette pratique, vous écrirez le `heartbeat`, le signe de vie de l'instrument : un programme qui écrit chaque seconde depuis combien de temps il est allumé. C'est pourquoi le chef d'orchestre sait que l'instrument est toujours de l'autre côté du fil. Sur l'ordinateur, il écrit sur l'écran. Sur l'ESP32-S3 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
+
+#: src/ch31-heartbeat.md
+msgid "escreveu o sinal de vida do instrumento, que roda igual no computador e na placa;"
+msgstr "écrit le signe de vie de l'instrument, qui fonctionne de la même manière sur l'ordinateur et sur le tableau ;"
+
+#: src/ch33-biblioteca.md
+msgid "No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O instrumento e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver."
+msgstr "Au chapitre 17, vous avez démarré `wire` avec une file d'attente générique, et aux chapitres 19 et 20 vous l'avez couvert avec des tests. L'instrument et le conducteur en dépendent, et chacun vit dans son propre package. Il est prêt à franchir une étape qui changera la nature du code : être utilisé par d'autres personnes, dans des programmes que vous ne verrez jamais."
+
+#: src/ch33-biblioteca.md
+msgid "A pasta `wire` do Capítulo 17 era um programa de experiência, com uma `main`. Mude o nome dela para `wire-draft` e crie o pacote de verdade com `--lib`:"
+msgstr "Le dossier `wire` du chapitre 17 était un programme expérimental, avec un `main`. Changez son nom en `wire-draft` et créez le package réel avec `--lib` :"
+
+#: src/ch33-biblioteca.md
+msgid "Na pasta `src`, no lugar do `main.grz`, há um `lib.grz`, a porta de entrada da biblioteca. O que for `pub` nele é o que os usuários vão importar com `import wire: Queue;`. Copie para lá o conteúdo de `queue.grz`, do Capítulo 17, com os testes de unidade no fim, e ponha os testes de integração do Capítulo 20 na pasta `tests`."
+msgstr "Dans le dossier `src`, à la place de `main.grz`, se trouve un `lib.grz`, la passerelle de la bibliothèque. Quel que soit le contenu de `pub`, c'est ce qui intéressera les utilisateurs `import wire: Queue;`. Copiez le contenu de `queue.grz`, du chapitre 17, avec les tests unitaires à la fin, et placez les tests d'intégration du chapitre 20 dans le dossier `tests`."
+
+#: src/ch33-biblioteca.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"wire\"\n"
+"version = \"1.0.0\"\n"
+"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
+"license = \"MIT\"\n"
+"repository = \"https://example.com/voce/wire\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"esp32s3\"]\n"
+"\n"
+"[options]\n"
+"stats = false\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"wire\"\n"
+"version = \"1.0.0\"\n"
+"description = \"Uma fila de capacidade fixa, sem alocador\"\n"
+"license = \"MIT\"\n"
+"repository = \"https://example.com/voce/wire\"\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"esp32s3\"]\n"
+"\n"
+"[options]\n"
+"stats = false\n"
+"```"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"```console\n"
+"$ grizzly add wire --git https://example.com/voce/wire.git\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly add wire --git https://example.com/voce/wire.git\n"
+"```"
+
+#: src/ch33-biblioteca.md
+msgid ""
+"```toml\n"
+"[dependencies]\n"
+"wire = { git = \"https://example.com/voce/wire.git\", version = \"1.0\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[dependencies]\n"
+"wire = { git = \"https://example.com/voce/wire.git\", version = \"1.0\" }\n"
+"```"
+
+#: src/ch33-biblioteca.md
+msgid "publicou o `wire`, a peça que o instrumento e o condutor têm em comum;"
+msgstr "publié le `wire`, la partie que l'instrument et le chef d'orchestre ont en commun ;"
+
+#: src/ch34-comando.md
+msgid "`grizzly test wire`"
+msgstr "`grizzly test wire`"
+
+#: src/ch34-comando.md
+msgid ""
+"```toml\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"wire = { git = \"https://example.com/voce/wire.git\", version = \"1.2\", options = { stats = true } }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"wire = { git = \"https://example.com/voce/wire.git\", version = \"1.2\", options = { stats = true } }\n"
+"```"

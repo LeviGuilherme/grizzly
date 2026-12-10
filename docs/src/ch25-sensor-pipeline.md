@@ -1,6 +1,6 @@
 # Um produtor e um consumidor
 
-Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. Um equipamento de verdade lê um sensor enquanto atende a rede e atualiza uma tela, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**.
+Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. O instrumento não pode ser assim. Ele mede em vários pontos do circuito enquanto atende aos comandos que chegam, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**.
 
 Programar assim tem má fama, e ela é merecida. Em C, duas threads que mexem na mesma variável produzem resultados que mudam de uma execução para outra, e o defeito some quando se tenta observá-lo. Nesta prática você vai escrever o `sensor-pipeline`, em que sensores produzem leituras, cada um na sua tarefa, e outra parte do programa as consome. Pelo caminho você vai tentar cometer o erro clássico, e ver o compilador recusá-lo. O Capítulo 26 explica as regras.
 
@@ -394,6 +394,7 @@ void main() {
 
 Neste capítulo você:
 
+- fez o instrumento medir em vários pontos ao mesmo tempo, cada um na sua tarefa;
 - criou tarefas com um grupo, e viu o compilador exigir o `join`;
 - viu a regra das referências recusar duas tarefas escrevendo na mesma variável;
 - entregou um valor a uma tarefa, que passou a ser dona dele;

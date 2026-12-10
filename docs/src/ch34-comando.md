@@ -15,7 +15,7 @@ Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:
 | Forma | Exemplo | O que é |
 | --- | --- | --- |
 | Nada | `grizzly test` | O pacote da pasta em que você está |
-| Uma pasta | `grizzly test queue` | O pacote daquela pasta |
+| Uma pasta | `grizzly test wire` | O pacote daquela pasta |
 | Um arquivo | `grizzly run hello-world.grz` | Um programa de um arquivo só, sem arquivo de projeto |
 
 ## Os subcomandos
@@ -101,7 +101,7 @@ Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que u
 ### `grizzly test`
 
 ```console
-$ grizzly test queue wraps
+$ grizzly test wire wraps
 ```
 
 Um texto depois do pacote escolhe os testes cujo nome o contém.
@@ -212,7 +212,7 @@ Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda
 ```toml
 [dependencies]
 ansi = { path = "../ansi" }
-queue = { git = "https://example.com/voce/queue.git", version = "1.2", options = { stats = true } }
+wire = { git = "https://example.com/voce/wire.git", version = "1.2", options = { stats = true } }
 ```
 
 | Campo | Para que serve |
