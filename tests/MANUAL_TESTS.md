@@ -16,6 +16,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   3. Open a new terminal and run `grizzly --version`.
   4. Write `hello.grz` from the README's Quick Start and run `grizzly run hello.grz`.
 - **Expected**:
+  - `setup.exe` shows the Grizzly icon in Explorer, and the wizard shows the Grizzly logo on the welcome and finish pages and the icon at the top of the other pages.
   - The wizard is in Portuguese, asks for no administrator rights and ends without errors; the finish page says to open a new terminal and does not mention a missing C compiler.
   - `grizzly --version` prints the candidate's version.
   - The program prints `Olá, mundo!`.
@@ -61,6 +62,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   1. In Settings > Apps > Installed apps, uninstall Grizzly.
   2. Open a new terminal and run `grizzly --version`.
 - **Expected**:
+  - Before uninstalling, Installed apps shows Grizzly with its icon.
   - `%LOCALAPPDATA%\Programs\Grizzly` is gone and Grizzly is no longer listed.
   - The terminal does not find `grizzly`; the user's `Path` no longer has the Grizzly folder.
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
