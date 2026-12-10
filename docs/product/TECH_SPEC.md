@@ -6,7 +6,7 @@ Grizzly is a compiled language and its toolchain: a command-line compiler (`griz
 
 - **Compiler host**: Linux, macOS and Windows from `v0.1.0` ([ADR-0005](../adr/0005-linux-macos-and-windows-from-the-first-release.md)).
 - **Compiler language**: stable Rust, 2021 edition, a single crate, no `unsafe`, no third-party dependencies, hand-written lexer and parser ([ADR-0002](../adr/0002-compiler-written-in-rust-with-no-dependencies.md)). Rewritten in Grizzly after stage 9.
-- **Output**: C11, compiled by the C compiler named in `CC`, otherwise `cc`, `clang` or `gcc` from the `PATH` ([ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md)).
+- **Output**: C11, compiled by the C compiler named in `CC`, otherwise `clang`, `cc` or `gcc` from the `PATH` ([ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md)). Clang is the reference compiler and GCC stays supported ([ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md)).
 - **Program targets**: the host systems from stage 1; ESP32-S3 and Arduino Uno from stage 8.
 - **The book**: mdBook with `mdbook-i18n-helpers`, Python tools for translation and the grammar check (Lark).
 

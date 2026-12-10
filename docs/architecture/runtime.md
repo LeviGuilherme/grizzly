@@ -32,3 +32,4 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 ## Decisions
 
 - [ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md): emit C11, with all checked operations in the runtime.
+- [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): Clang as the reference C compiler; the runtime relies on the builtins GCC and Clang share.

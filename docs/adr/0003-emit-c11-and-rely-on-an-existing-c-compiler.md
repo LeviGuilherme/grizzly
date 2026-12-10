@@ -8,7 +8,7 @@ subsystems: [compiler, runtime]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [7]
 ---
 
 # ADR-0003: Emit C11 and rely on an existing C compiler

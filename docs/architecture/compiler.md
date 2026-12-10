@@ -42,7 +42,7 @@ flowchart LR
 - Commands: `build`, `run`, `emit-c`, `check`. Exit code 0 on success, 1 on a compile error.
 - Errors do not stop a phase: the parser recovers at the next `;` or `}`, and checking marks a failed expression with an error type, so independent errors are reported in one run.
 - Emission only reads the typed tree; no type decision happens there.
-- The C compiler is the one in `CC`, otherwise the first of `cc`, `clang` and `gcc` on the `PATH`. It is called with `-std=c11 -g -O0`, so a debugger stops on every Grizzly line; `GRIZZLY_CFLAGS` adds flags at the end. A failure of the C compiler is reported as a defect of the Grizzly compiler.
+- The C compiler is the one in `CC`, otherwise the first of `clang`, `cc` and `gcc` on the `PATH`; Clang is the reference and GCC stays supported. It is called with `-std=c11 -g -O0`, so a debugger stops on every Grizzly line; `GRIZZLY_CFLAGS` adds flags at the end. A failure of the C compiler is reported as a defect of the Grizzly compiler.
 - Every function starts with the `#line` of its signature, and the `#line` in force is repeated before every C line, so the debugger and the traps always point to the Grizzly line.
 - Operands and arguments are evaluated from left to right: every subexpression that has a side effect or can trap goes to its own temporary variable, in order.
 - Grizzly names keep their name in C; a name that clashes with C (a keyword, a macro of the included headers, `_` at the start) is renamed as `specs/001-nucleo/spec.md` D34 says.
@@ -57,4 +57,5 @@ flowchart LR
 - [ADR-0001](../adr/0001-pipeline-architecture-for-the-compiler.md): four phases in the pipeline style.
 - [ADR-0002](../adr/0002-compiler-written-in-rust-with-no-dependencies.md): Rust, no dependencies, hand-written parser.
 - [ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md): emit C11 and call an existing C compiler.
+- [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): Clang as the reference C compiler, GCC still supported.
 - [ADR-0005](../adr/0005-linux-macos-and-windows-from-the-first-release.md): Linux, macOS and Windows.

@@ -1,4 +1,5 @@
-; Grizzly installer for Windows (Inno Setup 6).
+﻿; Grizzly installer for Windows (Inno Setup 6). Saved as UTF-8 with a BOM, so
+; Inno Setup reads the Portuguese messages correctly.
 ;
 ; Built by the release workflow from the files of the Windows release archive:
 ;
@@ -61,8 +62,8 @@ english.AddToPath=&Add Grizzly to the PATH (recommended)
 brazilianportuguese.AddToPath=&Adicionar o Grizzly ao PATH (recomendado)
 english.NewTerminal=Open a new terminal and run: grizzly --version
 brazilianportuguese.NewTerminal=Abra um novo terminal e rode: grizzly --version
-english.NoCCompiler=Grizzly needs a C compiler (GCC or Clang) to build programs, and none was found on the PATH. Install one in a terminal, for example:%n%n    winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT%n%nor%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%nthen open a new terminal.
-brazilianportuguese.NoCCompiler=O Grizzly precisa de um compilador C (GCC ou Clang) para gerar os programas, e nenhum foi encontrado no PATH. Instale um pelo terminal, por exemplo:%n%n    winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT%n%nou%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%ne depois abra um novo terminal.
+english.NoCCompiler=Grizzly needs a C compiler (Clang, the reference, or GCC) to build programs, and none was found on the PATH. Install one in a terminal, for example:%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%nor%n%n    winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT%n%nthen open a new terminal.
+brazilianportuguese.NoCCompiler=O Grizzly precisa de um compilador C (Clang, o de referência, ou GCC) para gerar os programas, e nenhum foi encontrado no PATH. Instale um pelo terminal, por exemplo:%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%nou%n%n    winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT%n%ne depois abra um novo terminal.
 
 [Tasks]
 Name: "addtopath"; Description: "{cm:AddToPath}"
@@ -178,14 +179,14 @@ begin
   end;
 end;
 
-{ The driver's order (ADR 0005): CC, then cc, clang and gcc on the PATH. }
+{ The driver's order (ADR 0007): CC, then clang, cc and gcc on the PATH. }
 function HasCCompiler: Boolean;
 var
   Dirs: String;
 begin
   Dirs := GetEnv('PATH');
-  Result := (GetEnv('CC') <> '') or (FileSearch('cc.exe', Dirs) <> '') or
-    (FileSearch('clang.exe', Dirs) <> '') or (FileSearch('gcc.exe', Dirs) <> '');
+  Result := (GetEnv('CC') <> '') or (FileSearch('clang.exe', Dirs) <> '') or
+    (FileSearch('cc.exe', Dirs) <> '') or (FileSearch('gcc.exe', Dirs) <> '');
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

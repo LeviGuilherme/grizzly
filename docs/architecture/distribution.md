@@ -6,7 +6,7 @@ code: [install.sh, installer]
 
 # Distribution
 
-How a release is packaged and installed: the release archives, `install.sh` on Linux and macOS and the `setup.exe` on Windows (ADR 0007).
+How a release is packaged and installed: the release archives, `install.sh` on Linux and macOS and the `setup.exe` on Windows (ADR 0008).
 
 ## Responsibilities
 
@@ -24,7 +24,7 @@ Turning the compiler built by the release workflow into something a person insta
 
 **`install.sh`** maps `uname` to a target (stops with a hint to build from source on any other), finds the latest release from the redirect of `releases/latest` unless `--version` is given, downloads the archive and `SHA256SUMS` into a temporary folder, stops unless the SHA-256 matches, runs the unpacked `grizzly --version` to be sure it works on this system, and only then copies the programs into `<prefix>/bin` (default `~/.grizzly`), each renamed over the old one. It writes `<prefix>/env` and `env.fish`, and adds one line marked `# added by the grizzly installer` to `~/.profile`, to `~/.bash_profile`, `~/.bashrc` and `~/.zshrc` when they exist or belong to the login shell, and a file in fish's `conf.d`. `--uninstall` removes only the files it wrote and the marked lines. `GRIZZLY_DOWNLOAD_URL` points it to another releases address or a local folder, for the tests.
 
-**The `setup.exe`** runs for the current user (`%LOCALAPPDATA%\Programs\Grizzly`) or, when chosen with administrator rights, for all users (`Program Files\Grizzly`). The task "Add Grizzly to the PATH", checked by default, adds `<app>\bin` to the user's or the system's `Path` once, as an expandable string, and the uninstaller removes that entry; the change is broadcast so new terminals see it. A fixed `AppId` makes each version upgrade the last one in place. After installing it looks for `CC`, `cc.exe`, `clang.exe` or `gcc.exe` on the `PATH` and, when none is there, the finish page shows `winget` commands for MinGW-w64 and LLVM-MinGW. English and Brazilian Portuguese follow the system's language. Silent options: `/VERYSILENT`, `/CURRENTUSER`, `/ALLUSERS`, `/DIR=`, `/MERGETASKS=!addtopath`.
+**The `setup.exe`** runs for the current user (`%LOCALAPPDATA%\Programs\Grizzly`) or, when chosen with administrator rights, for all users (`Program Files\Grizzly`). The task "Add Grizzly to the PATH", checked by default, adds `<app>\bin` to the user's or the system's `Path` once, as an expandable string, and the uninstaller removes that entry; the change is broadcast so new terminals see it. A fixed `AppId` makes each version upgrade the last one in place. After installing it looks for `CC`, `clang.exe`, `cc.exe` or `gcc.exe` on the `PATH` and, when none is there, the finish page shows `winget` commands for LLVM-MinGW (Clang, the reference compiler, ADR 0007) and MinGW-w64 GCC. English and Brazilian Portuguese follow the system's language. Silent options: `/VERYSILENT`, `/CURRENTUSER`, `/ALLUSERS`, `/DIR=`, `/MERGETASKS=!addtopath`.
 
 ## Interfaces
 

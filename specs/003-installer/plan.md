@@ -24,8 +24,8 @@ Windows gets a graphical installer, `grizzly-<tag>-x86_64-windows-setup.exe`, bu
 | I. Design | Each installer does one thing in steps (detect, download, verify, install, path, check C compiler); errors stop with a message |
 | II. Simplicity First | No installer framework of our own; Inno Setup's built-in wizard, tasks and uninstaller; `install.sh` has no dependency beyond base tools |
 | III. Architecture Style: pipeline | The compiler is untouched |
-| IV. Development Cycle | CI tests written with the installers; decisions in the spec's Clarifications and in ADR 0007 |
-| Architecture decisions | Follows ADR 0002 (no dependency in the crate) and ADR 0005 (three systems); new ADR 0007 |
+| IV. Development Cycle | CI tests written with the installers; decisions in the spec's Clarifications and in ADR 0008 |
+| Architecture decisions | Follows ADR 0002 (no dependency in the crate) and ADR 0005 (three systems); new ADR 0008 |
 
 ## Project Structure
 
@@ -46,7 +46,7 @@ tests/MANUAL_TESTS.md            # wizard install on the owner's Windows machine
 ## Design
 
 - **`install.sh`**: `set -eu`, functions per step. Options `--version`, `--prefix`, `--no-modify-path`, `--uninstall`, `--help`, and the same through `GRIZZLY_VERSION`, `GRIZZLY_HOME`, `GRIZZLY_NO_MODIFY_PATH`; `GRIZZLY_DOWNLOAD_URL` replaces `https://github.com/LeviGuilherme/grizzly/releases/download` for tests. The latest tag comes from the redirect of `releases/latest` (no API token, no rate limit). Download into a `mktemp -d` folder removed by a `trap`; verify; unpack; move into `<prefix>` only then. `PATH`: writes `<prefix>/env` (and `env.fish`) and adds one marked line to each existing profile; `--uninstall` removes the marked lines and `<prefix>`.
-- **`grizzly.iss`**: `PrivilegesRequired=lowest` with `PrivilegesRequiredOverridesAllowed=dialog commandline` (the first page asks "only for me" or "for all users"); `DefaultDirName={autopf}\Grizzly`; `ArchitecturesAllowed=x64compatible`; a fixed `AppId` so new versions upgrade in place; `LicenseFile=LICENSE`; English and Brazilian Portuguese; task `addtopath` (checked) and `ChangesEnvironment=yes`; Pascal Script adds `{app}\bin` to `HKCU\Environment\Path` (or the system `Path` in all-users mode) only when missing and removes it on uninstall; at the end it looks for `CC`, `gcc.exe`, `clang.exe` and `cc.exe` on the `PATH` and, when none is found, the finished page shows the `winget` commands for MinGW-w64 (WinLibs) and LLVM. Version and source folder come from the command line (`/DAppVersion=`, `/DSourceDir=`).
+- **`grizzly.iss`**: `PrivilegesRequired=lowest` with `PrivilegesRequiredOverridesAllowed=dialog commandline` (the first page asks "only for me" or "for all users"); `DefaultDirName={autopf}\Grizzly`; `ArchitecturesAllowed=x64compatible`; a fixed `AppId` so new versions upgrade in place; `LicenseFile=LICENSE`; English and Brazilian Portuguese; task `addtopath` (checked) and `ChangesEnvironment=yes`; Pascal Script adds `{app}\bin` to `HKCU\Environment\Path` (or the system `Path` in all-users mode) only when missing and removes it on uninstall; at the end it looks for `CC`, `gcc.exe`, `clang.exe` and `cc.exe` on the `PATH` and, when none is found, the finished page shows the `winget` commands for LLVM-MinGW (Clang) and MinGW-w64 (GCC). Version and source folder come from the command line (`/DAppVersion=`, `/DSourceDir=`).
 - **Release workflow**: in the Windows job, after packaging, `iscc` builds the `setup.exe` into `dist/` from the same binaries; the publish job adds `install.sh`; `SHA256SUMS` already covers everything in `dist/`.
 - **Not abstracted**: no PowerShell script and no `.msi`; no shared code between the two installers (different systems, different tools); no package managers yet.
 
@@ -62,7 +62,7 @@ FEAT-051. Proposed for release `v0.1.0`, so the first release can be installed; 
 
 ### Documentation (architecture-docs, user-docs)
 
-ADR 0007: setup.exe with Inno Setup on Windows and `install.sh` on Linux and macOS (alternatives: WiX `.msi`, PowerShell script, package managers). `docs/architecture/distribution.md`: what each release holds and how each installer works. README "Installation": the Windows download, the one-line command, SmartScreen's warning, uninstalling.
+ADR 0008: setup.exe with Inno Setup on Windows and `install.sh` on Linux and macOS (alternatives: WiX `.msi`, PowerShell script, package managers). `docs/architecture/distribution.md`: what each release holds and how each installer works. README "Installation": the Windows download, the one-line command, SmartScreen's warning, uninstalling.
 
 ### CI, release and observability (devops-release)
 

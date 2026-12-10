@@ -55,7 +55,7 @@ status_log:
 
 ## Goal and decisions
 
-Make Grizzly installable without Rust (FEAT-051): a graphical `setup.exe` on Windows, built with Inno Setup by the release workflow, and a one-line `install.sh` on Linux and macOS that checks the archive against `SHA256SUMS`. The owner chose the graphical installer on Windows on 2026-12-10 (spec Clarifications Q1); the other points (Q2 to Q7) are confirmed at approval. Decision recorded in ADR 0007. Depends on PR 11 (release workflow) for the release step.
+Make Grizzly installable without Rust (FEAT-051): a graphical `setup.exe` on Windows, built with Inno Setup by the release workflow, and a one-line `install.sh` on Linux and macOS that checks the archive against `SHA256SUMS`. The owner chose the graphical installer on Windows on 2026-12-10 (spec Clarifications Q1); the other points (Q2 to Q7) are confirmed at approval. Decision recorded in ADR 0008. Depends on PR 11 (release workflow) for the release step.
 
 ## Detail
 

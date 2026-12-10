@@ -358,6 +358,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The release has builds only for x86_64-linux (glibc), aarch64-macos and x86_64-windows; install.sh sends every other system to cargo install. Found with FEAT-051.
 
+### FEAT-054: Microcontroller targets with --target
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe

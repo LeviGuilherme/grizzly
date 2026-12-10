@@ -1,5 +1,5 @@
 ---
-id: 7
+id: 8
 title: A setup.exe on Windows and install.sh on Linux and macOS
 status: accepted
 date: '2026-12-10'
@@ -11,7 +11,7 @@ amends: []
 amended_by: []
 ---
 
-# ADR-0007: A setup.exe on Windows and install.sh on Linux and macOS
+# ADR-0008: A setup.exe on Windows and install.sh on Linux and macOS
 
 ## Context
 

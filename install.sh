@@ -278,7 +278,7 @@ sha256_of() {
 
 # --------------------------------------------------------------- C compiler
 
-# The driver's order (ADR 0005): CC, then cc, clang and gcc on the PATH.
+# The driver's order (ADR 0007): CC, then clang, cc and gcc on the PATH.
 check_c_compiler() {
     if [ -n "${CC:-}" ]; then
         # CC may carry flags; the program is its first word.
@@ -289,25 +289,25 @@ check_c_compiler() {
         fi
         warn "CC is set to '$CC', but that program was not found"
     fi
-    for cc_prog in cc clang gcc; do
+    for cc_prog in clang cc gcc; do
         if command -v "$cc_prog" >/dev/null 2>&1; then
             say "C compiler: $cc_prog"
             return 0
         fi
     done
-    warn "no C compiler found. Grizzly translates programs to C and needs GCC or Clang to build them."
+    warn "no C compiler found. Grizzly translates programs to C and needs Clang (the reference) or GCC to build them."
     if [ "$TARGET" = aarch64-macos ]; then
         warn "  install Apple's command line tools: xcode-select --install"
     elif command -v apt-get >/dev/null 2>&1; then
-        warn "  install GCC: sudo apt-get install gcc"
+        warn "  install Clang: sudo apt-get install clang"
     elif command -v dnf >/dev/null 2>&1; then
-        warn "  install GCC: sudo dnf install gcc"
+        warn "  install Clang: sudo dnf install clang"
     elif command -v pacman >/dev/null 2>&1; then
-        warn "  install GCC: sudo pacman -S gcc"
+        warn "  install Clang: sudo pacman -S clang"
     elif command -v zypper >/dev/null 2>&1; then
-        warn "  install GCC: sudo zypper install gcc"
+        warn "  install Clang: sudo zypper install clang"
     else
-        warn "  install GCC or Clang with your system's package manager"
+        warn "  install Clang or GCC with your system's package manager"
     fi
 }
 

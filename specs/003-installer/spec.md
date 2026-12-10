@@ -67,7 +67,7 @@ On Windows, the wizard's folder page and the release the person downloads give t
 
 **Acceptance Scenarios**:
 
-1. **Given** no `CC`, `cc`, `clang` or `gcc`, **When** the installer finishes, **Then** it warns that a C compiler is needed and shows how to get one on that system (Xcode command line tools, the distribution's package; on Windows the last wizard page, with the `winget` command for MinGW-w64 or LLVM and a link).
+1. **Given** no `CC`, `cc`, `clang` or `gcc`, **When** the installer finishes, **Then** it warns that a C compiler is needed and shows how to get one on that system (Xcode command line tools, the distribution's package; on Windows the last wizard page, with the `winget` commands for LLVM-MinGW (Clang) or MinGW-w64 (GCC)).
 
 ### User Story 5 - Uninstall (Priority: P3)
 
@@ -97,7 +97,7 @@ On Windows, the wizard's folder page and the release the person downloads give t
 - **FR-005**: It MUST install `grizzly`, `grz`, the README and the licenses in `<prefix>` (`bin/` for the programs), default `~/.grizzly`, without administrator rights, replacing an earlier install only after the new one is verified and unpacked.
 - **FR-006**: Unless `--no-modify-path`, it MUST put `<prefix>/bin` on the `PATH` through an `env` file sourced once from the profiles of the shells present (`~/.profile`, `~/.bashrc`, `~/.zshrc`, fish's `conf.d`). Running it again adds nothing twice.
 - **FR-007**: It MUST run `grizzly --version` from the new folder and print it, with the command to open a new shell or reload the profile.
-- **FR-008**: It MUST check for a C compiler (`CC`, then `cc`, `clang`, `gcc`, the driver's order from ADR 0005) and warn with per-system instructions when none is found. It MUST NOT install one.
+- **FR-008**: It MUST check for a C compiler (`CC`, then `clang`, `cc`, `gcc`, the driver's order from ADR 0007) and warn with per-system instructions when none is found. It MUST NOT install one.
 - **FR-009**: `--uninstall` MUST remove `<prefix>` and the `PATH` changes the installer made.
 - **FR-010**: Every error MUST stop the installer with a message and a non-zero exit code and remove its temporary files.
 - **FR-011**: The release workflow MUST attach `install.sh` and the `setup.exe` to every release, with the `setup.exe` listed in `SHA256SUMS`.
