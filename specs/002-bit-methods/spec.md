@@ -4,9 +4,22 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Clarified
 
 **Input**: Chapter 4 of the book, section "Bits pelo nome" (`docs/src/ch04-conceitos-comuns.md`): every integer type has the methods `bit`, `with_bit`, `field` and `with_field`. Backlog item FEAT-050, release v0.1.0. Builds on `specs/001-nucleo`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+The book (Chapter 4) defines the four methods, bit 0 as the least significant, and checking positions like an array index and values with the same rule. The author confirmed the points it does not settle:
+
+- Q1. Positions and widths take any integer type; a negative one is out of range. → FR-003
+- Q2. A `with_field` value known only at run time that does not fit is trap `convert`; a position out of range stays trap `bounds`. → FR-005
+- Q3. A field of width 0 is out of range: `E0401` or trap `bounds`. → FR-004
+- Q4. On signed types, `field` returns the raw bits without sign, and the `with_field` value must be within `0 .. 2^width - 1`. → FR-001, FR-005
+- Q5. Inside `wrap(...)` and `sat(...)` the methods are still checked. → FR-004, FR-005
+- Q6. A method that does not exist on an integer is `E0207`. → FR-008
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -39,14 +52,14 @@ A position the type does not have, or a value that does not fit the field, never
 2. **Given** `u8 s`, a variable `i` that is 8 at run time and `s.bit(i)`, **When** it runs, **Then** trap `bounds`.
 3. **Given** `s.field(6, 3)` on a `u8` (bits 6 to 8), **When** it is compiled, **Then** error `E0401`.
 4. **Given** `s.with_field(4, 3, 9)`, **When** it is compiled, **Then** error `E0214`: 9 does not fit in three bits.
-5. **Given** a value only known at run time that does not fit the field, **When** it runs, **Then** a trap [NEEDS CLARIFICATION: Q2].
+5. **Given** a value only known at run time that does not fit the field, **When** it runs, **Then** trap `convert`.
 
 ### Edge Cases
 
-- A field of width 0. [NEEDS CLARIFICATION: Q3]
+- A field of width 0 is error `E0401` when written, trap `bounds` at run time (Q3).
 - A field as wide as the type, such as `x.field(0, 32)` on a `u32`: allowed, returns `x`.
-- Signed types: `field` of an `i8` returns the raw bits, without sign. [NEEDS CLARIFICATION: Q4]
-- The methods inside `wrap(...)` and `sat(...)`. [NEEDS CLARIFICATION: Q5]
+- Signed types: `field` returns the raw bits, without sign: `i8` -1 `.field(4, 4)` is 15. A `with_field` value must be within `0 .. 2^width - 1` (Q4).
+- Inside `wrap(...)` and `sat(...)` the methods are still checked: those forms reach only operators (Q5).
 - A negative position, such as `x.bit(-1)`: `E0401` when written, trap `bounds` at run time, like an array index.
 
 ## Requirements *(mandatory)*
@@ -55,12 +68,12 @@ A position the type does not have, or a value that does not fit the field, never
 
 - **FR-001**: Every integer type `T` MUST have the methods `bit(pos) -> bool`, `with_bit(pos, bool) -> T`, `field(start, width) -> T` and `with_field(start, width, value) -> T`. Bit 0 is the least significant.
 - **FR-002**: The methods MUST NOT change the value they are called on; `with_bit` and `with_field` return a new value.
-- **FR-003**: Positions and widths take any integer type, like an array index. [NEEDS CLARIFICATION: Q1]
-- **FR-004**: A position outside the type (`pos >= bits of T`, or a field with `start + width > bits of T`) MUST be error `E0401` when it is a constant, and trap `bounds` when it is known only at run time.
-- **FR-005**: A `with_field` value outside `0 .. 2^width - 1` MUST be error `E0214` when it is a constant, and a trap when it is known only at run time [NEEDS CLARIFICATION: Q2]. The value has the type `T`.
+- **FR-003**: Positions and widths take any integer type, like an array index; a negative one is out of range (Q1).
+- **FR-004**: A position outside the type (`pos >= bits of T`, a negative position, a field of width 0, or a field with `start + width > bits of T`) MUST be error `E0401` when it is a constant, and trap `bounds` when it is known only at run time.
+- **FR-005**: A `with_field` value outside `0 .. 2^width - 1` MUST be error `E0214` when it is a constant, and trap `convert` when it is known only at run time (Q2). The value has the type `T`.
 - **FR-006**: In the generated C, each method MUST become the mask and shift a person would write, through the runtime, with no undefined behaviour (emission profile of `specs/001-nucleo` FR-053).
 - **FR-007**: Operands MUST be evaluated from left to right: the receiver, then the arguments in order.
-- **FR-008**: A method that does not exist on an integer, such as `x.bits(1)`, MUST be error `E0207` [NEEDS CLARIFICATION: Q6], and a wrong number or type of arguments MUST be `E0205`.
+- **FR-008**: A method that does not exist on an integer, such as `x.bits(1)`, MUST be error `E0207`, as for a field that does not exist (Q6), and a wrong number or type of arguments MUST be `E0205`.
 
 ### Key Entities
 
@@ -76,5 +89,5 @@ A position the type does not have, or a value that does not fit the field, never
 
 ## Assumptions
 
-- The book defines the behaviour (ADR 0004). Where it is silent, the questions Q1 to Q6 below decide it.
+- The book defines the behaviour (ADR 0004). Where it is silent, the Clarifications decide it.
 - `rotl` and `rotr` stay in FEAT-012 (stage 2), as D24 of `specs/001-nucleo` decided.
