@@ -366,14 +366,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it.
 
-### FEAT-055: Installers bring the Clang C compiler
-- **Priority**: high
-- **Epic**: EPIC-001
-- **Status**: planned
-- **Found**: 2026-12-10
-- **Plan**: installer-clang
-- **Description**: The Windows setup.exe offers to download a pinned LLVM-MinGW (Clang) release, checked by SHA-256, when no C compiler is found, and the compiler uses it; install.sh offers the system's Clang (xcode-select on macOS, the package manager on Linux) with the person's confirmation. Decided 2026-12-10: download during installation, not bundled.
-
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -529,3 +521,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: installer
 - **Closed**: 2026-12-10, plan installer
 - **Description**: One-line installers (install.sh and install.ps1) that download the release archive for the system, check it against SHA256SUMS, install grizzly and grz in the user's home, put them on the PATH, warn when no C compiler is found, and uninstall.
+
+### FEAT-055: Installers bring the Clang C compiler
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: installer-clang
+- **Closed**: 2026-12-10, plan installer-clang
+- **Description**: The Windows setup.exe offers to download a pinned LLVM-MinGW (Clang) release, checked by SHA-256, when no C compiler is found, and the compiler uses it; install.sh offers the system's Clang (xcode-select on macOS, the package manager on Linux) with the person's confirmation. Decided 2026-12-10: download during installation, not bundled.

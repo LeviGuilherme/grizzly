@@ -25,7 +25,7 @@ The language is being built stage by stage, following the book; today the compil
 
 ## Installation
 
-**Windows**: download `grizzly-<version>-x86_64-windows-setup.exe` from the [releases page](https://github.com/LeviGuilherme/grizzly/releases/latest) and run it. It installs for your user without administrator rights (or for every user, if you choose), and adds Grizzly to the `PATH`. The installer is not signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. If it reports that no C compiler was found, install one, for example:
+**Windows**: download `grizzly-<version>-x86_64-windows-setup.exe` from the [releases page](https://github.com/LeviGuilherme/grizzly/releases/latest) and run it. It installs for your user without administrator rights (or for every user, if you choose), and adds Grizzly to the `PATH`. If you have no C compiler, it also downloads Clang (LLVM-MinGW, 182 MB), checks it and installs it with Grizzly, which uses it automatically; check "Also add Clang to the PATH" to call `clang` yourself. The installer is not signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. If the download fails, the last page says why; install a compiler yourself, for example:
 
 ```
 winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
@@ -39,7 +39,7 @@ For scripts: `setup.exe /VERYSILENT /CURRENTUSER`. Uninstall from Settings > App
 curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
 ```
 
-The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it. Run `sh install.sh --help` for the full list.
+The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. If you have no C compiler, it asks whether to install the system's Clang (`xcode-select --install` on macOS, the package manager with `sudo` on Linux). Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer the compiler question in advance. Run `sh install.sh --help` for the full list.
 
 **By hand**: download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`.
 

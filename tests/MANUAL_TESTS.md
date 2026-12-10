@@ -23,6 +23,21 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
+### MT-INST-004: Install on Windows without a C compiler: Clang is downloaded
+
+- **Covers**: the `setup.exe`'s Clang task, the driver's toolchain lookup
+- **Prerequisites**: Windows 10 or 11 x64 with no `clang`, `gcc` or `cc` on the `PATH` and no `CC` (a new user account or a virtual machine), with internet access; the candidate's `setup.exe`.
+- **Steps**:
+  1. Run the `setup.exe`; on the tasks page check that "Compilador C Clang" is already checked and "Adicionar também o Clang ao PATH" is not; finish.
+  2. Open a new terminal and run `grizzly run hello.grz` with the README's Quick Start program.
+  3. Run `clang --version`.
+- **Expected**:
+  - The wizard shows the download progress, and the finish page says the Clang C compiler was installed with Grizzly.
+  - The program prints `Olá, mundo!`.
+  - `clang` is not found, because the PATH option was not checked.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
 ### MT-INST-002: Uninstall on Windows
 
 - **Covers**: the `setup.exe` uninstaller
