@@ -133,6 +133,11 @@ try {
     if (-not (Test-Path $Clang)) { Fail 'the toolchain is gone after reinstalling' }
 
     Step 'the Clang PATH task adds the toolchain at the end of the PATH'
+    # Another Clang folder already on the PATH must survive the uninstall.
+    $otherClang = Join-Path $env:RUNNER_TEMP 'other-llvm\bin'
+    if (-not $env:RUNNER_TEMP) { $otherClang = Join-Path $env:TEMP 'other-llvm\bin' }
+    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    [Environment]::SetEnvironmentVariable('Path', (@($userPath, $otherClang) | Where-Object { $_ }) -join ';', 'User')
     Invoke-Setup @('/CURRENTUSER', '/MERGETASKS=clang,clang\path') 'clang-path.log'
     $entries = Get-PathEntries 'User'
     if ($entries[-1].TrimEnd('\') -ine (Join-Path $Toolchain 'bin')) { Fail "the toolchain is not last in the user Path: $($entries -join ';')" }
@@ -141,6 +146,7 @@ try {
     Invoke-Uninstall $App
     if (Test-Path $Toolchain) { Fail "$Toolchain is still there" }
     if ((Get-EntryCount 'User' (Join-Path $Toolchain 'bin')) -ne 0) { Fail 'the toolchain is still on the user Path' }
+    if ((Get-EntryCount 'User' $otherClang) -ne 1) { Fail "uninstall removed another Clang from the Path: $otherClang" }
 
     if ($BadHashSetup) {
         Step 'a download that does not match the pinned SHA-256 is refused, Grizzly is installed'
