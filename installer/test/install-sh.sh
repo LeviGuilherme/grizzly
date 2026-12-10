@@ -83,7 +83,7 @@ rm -rf "${BAD:?}"
 # fake clang in place.
 FAKE="$(mktemp -d)"
 for tool in sh cat grep sed awk tar gzip mktemp cp mv rm chmod mkdir rmdir uname \
-    basename dirname cut tr tail env pwd id sha256sum shasum sysctl; do
+    basename dirname cut tr tail env pwd id touch sha256sum shasum sysctl; do
     # A small script rather than a link, so a tool that is itself a wrapper
     # still sees its own name.
     p="$(command -v "$tool" 2>/dev/null)" || continue
@@ -95,22 +95,31 @@ cat >"$FAKE/sudo" <<'FAKE_SUDO'
 echo "sudo $*" >>"$FAKE_LOG"
 exec "$@"
 FAKE_SUDO
-if [ "$(uname -s)" = Darwin ]; then FAKE_PM=xcode-select; else FAKE_PM=apt-get; fi
+# On macOS: softwareupdate lists the command line tools only while Apple's
+# marker file exists, and xcode-select -p says they are not installed yet.
+if [ "$(uname -s)" = Darwin ]; then FAKE_PM=softwareupdate; else FAKE_PM=apt-get; fi
 cat >"$FAKE/$FAKE_PM" <<FAKE_PM_SCRIPT
 #!/bin/sh
-[ "\$1" = -p ] && exit 2
+if [ "\$1" = -l ]; then
+    [ -e /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress ] || exit 0
+    printf 'Software Update found the following new or updated software:\n* Label: Command Line Tools for Xcode-99.0\n\tTitle: Command Line Tools for Xcode, Version: 99.0\n'
+    exit 0
+fi
 echo "$FAKE_PM \$*" >>"\$FAKE_LOG"
 printf '#!/bin/sh\nexit 0\n' >"$FAKE/clang"
 chmod +x "$FAKE/clang"
 FAKE_PM_SCRIPT
-chmod +x "$FAKE/sudo" "$FAKE/$FAKE_PM"
+# shellcheck disable=SC2016 # expanded by the fake when it runs
+printf '#!/bin/sh\n[ "$1" = -p ] && exit 2\necho "xcode-select $*" >>"$FAKE_LOG"\n' >"$FAKE/xcode-select"
+chmod +x "$FAKE/sudo" "$FAKE/$FAKE_PM" "$FAKE/xcode-select"
 export FAKE_LOG="$FAKE/calls.log"
 bare() { env -u CC HOME="$T_HOME" PATH="$FAKE" GRIZZLY_DOWNLOAD_URL="$RELEASES" "$@" </dev/null; }
 
 step "no C compiler, no terminal: only the command is printed"
 bare sh "$INSTALL" --version "$TAG" --no-modify-path 2>"$FAKE/err" >/dev/null || fail "install failed: $(cat "$FAKE/err")"
 [ ! -e "$FAKE_LOG" ] || fail "something was installed without an answer: $(cat "$FAKE_LOG")"
-grep -q "install it with: .*$FAKE_PM" "$FAKE/err" || fail "the command was not printed: $(cat "$FAKE/err")"
+if [ "$FAKE_PM" = apt-get ]; then hint="install it with: .*apt-get install -y clang"; else hint="xcode-select --install"; fi
+grep -q "$hint" "$FAKE/err" || fail "the command was not printed: $(cat "$FAKE/err")"
 
 step "--no-c-compiler: not even offered"
 bare sh "$INSTALL" --version "$TAG" --no-modify-path --no-c-compiler 2>/dev/null >/dev/null
@@ -122,7 +131,7 @@ bare sh "$INSTALL" --version "$TAG" --no-modify-path --with-c-compiler >"$FAKE/o
 if [ "$FAKE_PM" = apt-get ]; then
     if [ "$(id -u)" = 0 ]; then want="apt-get install -y clang"; else want="sudo apt-get install -y clang"; fi
 else
-    want="xcode-select --install"
+    want="softwareupdate -i Command Line Tools for Xcode-99.0 --verbose"
 fi
 grep -qxF "$want" "$FAKE_LOG" || fail "expected '$want', the log has: $(cat "$FAKE_LOG")"
 bare sh "$INSTALL" --uninstall >/dev/null 2>&1

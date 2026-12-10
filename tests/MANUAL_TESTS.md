@@ -28,13 +28,28 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Covers**: the `setup.exe`'s Clang task, the driver's toolchain lookup
 - **Prerequisites**: Windows 10 or 11 x64 with no `clang`, `gcc` or `cc` on the `PATH` and no `CC` (a new user account or a virtual machine), with internet access; the candidate's `setup.exe`.
 - **Steps**:
-  1. Run the `setup.exe`; on the tasks page check that "Compilador C Clang" is already checked and "Adicionar também o Clang ao PATH" is not; finish.
+  1. Run the `setup.exe`; on the tasks page check that "Compilador C Clang" is already checked and "Adicionar também o Clang ao PATH" is not. Click "Compilador C Clang" twice: it unchecks and checks again, on its own; finish.
   2. Open a new terminal and run `grizzly run hello.grz` with the README's Quick Start program.
   3. Run `clang --version`.
 - **Expected**:
   - The wizard shows the download progress, and the finish page says the Clang C compiler was installed with Grizzly.
   - The program prints `Olá, mundo!`.
   - `clang` is not found, because the PATH option was not checked.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-005: Install Clang from the finish page
+
+- **Covers**: the `setup.exe`'s finish page when there is no C compiler
+- **Prerequisites**: the same machine as MT-INST-004, with Grizzly uninstalled; internet access.
+- **Steps**:
+  1. Run the `setup.exe` and uncheck "Compilador C Clang" on the tasks page; finish the installation.
+  2. On the last page, read the text and keep "Baixar e instalar o compilador C Clang agora (recomendado)" checked; click **Concluir**.
+  3. Open a new terminal and run `grizzly run hello.grz`.
+- **Expected**:
+  - The last page says no C compiler was found, shows the checked box and, below the text, the `winget` command as an alternative.
+  - After **Concluir**, the installer shows the download progress, unpacks Clang and says it was installed, without opening any other window or terminal.
+  - The program prints `Olá, mundo!`.
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
@@ -61,6 +76,21 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - The installer prints `checksum verified`, the installed version and the C compiler it found.
   - The program prints `Olá, mundo!`; macOS shows no warning about the program's origin.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+
+### MT-INST-006: Install on a Mac without the command line tools
+
+- **Covers**: `install.sh` installing Apple's command line tools from the terminal
+- **Prerequisites**: a Mac with Apple silicon without the command line tools (`xcode-select -p` fails), an administrator account, internet access; the candidate published.
+- **Steps**:
+  1. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`.
+  2. Answer Enter (yes) to "Install the Clang C compiler now (recommended)?" and type your password for `sudo`.
+  3. Open a new terminal and run `grizzly run hello.grz`.
+- **Expected**:
+  - The installer installs "Command Line Tools for Xcode" in the same terminal, without Apple's window, and then prints the C compiler it found.
+  - The program prints `Olá, mundo!`.
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 

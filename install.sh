@@ -325,13 +325,14 @@ find_c_compiler() {
 }
 
 # Sets COMPILER_CMD to the command that installs the system's Clang, with sudo
-# when not running as root, or leaves it empty when there is none.
+# when not running as root, or leaves it empty when there is none. On macOS it
+# names what install_macos_tools runs.
 compiler_command() {
     COMPILER_CMD=""
     sudo_cmd=""
     if [ "$(id -u)" != 0 ]; then sudo_cmd="sudo "; fi
     if [ "$TARGET" = aarch64-macos ]; then
-        COMPILER_CMD="xcode-select --install"
+        COMPILER_CMD="${sudo_cmd}softwareupdate -i \"Command Line Tools for Xcode\""
     elif command -v apt-get >/dev/null 2>&1; then
         COMPILER_CMD="${sudo_cmd}apt-get install -y clang"
     elif command -v dnf >/dev/null 2>&1; then
@@ -357,6 +358,32 @@ ask_yes() {
     esac
 }
 
+# Installs Apple's command line tools from the terminal, the way Apple's own
+# window does: the marker file makes softwareupdate list them. Falls back to
+# that window when they are not listed.
+install_macos_tools() {
+    marker=/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
+    touch "$marker"
+    label="$(softwareupdate -l 2>/dev/null |
+        sed -n 's/^[[:space:]]*\* Label: \(Command Line Tools.*\)$/\1/p' | tail -n 1)"
+    if [ -z "$label" ]; then
+        rm -f "$marker"
+        say "Apple's command line tools are not listed by softwareupdate; opening Apple's installer"
+        xcode-select --install || return 1
+        say "finish the installation in the window that opened, then open a new terminal"
+        return 0
+    fi
+    say "installing $label (this can take several minutes)"
+    status=0
+    if [ "$(id -u)" = 0 ]; then
+        softwareupdate -i "$label" --verbose || status=$?
+    else
+        sudo softwareupdate -i "$label" --verbose || status=$?
+    fi
+    rm -f "$marker"
+    return "$status"
+}
+
 check_c_compiler() {
     find_c_compiler && return 0
     warn "no C compiler found. Grizzly translates programs to C and needs Clang (the reference) or GCC to build them."
@@ -370,23 +397,32 @@ check_c_compiler() {
         yes) install_it=1 ;;
         *)
             install_it=0
-            if ask_yes "Install the C compiler now with: $COMPILER_CMD ?"; then install_it=1; fi
+            if ask_yes "Install the Clang C compiler now (recommended)? It runs: $COMPILER_CMD"; then install_it=1; fi
             ;;
     esac
     if [ "$install_it" = 0 ]; then
-        warn "  install it with: $COMPILER_CMD"
-        return 0
-    fi
-    say "running: $COMPILER_CMD"
-    # COMPILER_CMD is one of the fixed commands above; it is split on spaces.
-    # shellcheck disable=SC2086
-    if ! $COMPILER_CMD; then
-        warn "the C compiler was not installed; run it yourself: $COMPILER_CMD"
+        if [ "$TARGET" = aarch64-macos ]; then
+            warn "  install Apple's command line tools with: xcode-select --install"
+        else
+            warn "  install it with: $COMPILER_CMD"
+        fi
         return 0
     fi
     if [ "$TARGET" = aarch64-macos ]; then
-        say "finish the installation in the window that opened, then open a new terminal"
-    elif find_c_compiler; then
+        if ! install_macos_tools; then
+            warn "the command line tools were not installed; run: xcode-select --install"
+            return 0
+        fi
+    else
+        say "running: $COMPILER_CMD"
+        # COMPILER_CMD is one of the fixed commands above; it is split on spaces.
+        # shellcheck disable=SC2086
+        if ! $COMPILER_CMD; then
+            warn "the C compiler was not installed; run it yourself: $COMPILER_CMD"
+            return 0
+        fi
+    fi
+    if find_c_compiler; then
         :
     else
         warn "the command finished, but no C compiler is on the PATH yet; open a new terminal"
