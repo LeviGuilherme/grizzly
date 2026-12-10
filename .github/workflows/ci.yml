@@ -62,6 +62,10 @@ jobs:
         run: npm test
       - name: Package the extension
         run: npx vsce package --out grizzly.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-extension
+          path: editors/vscode/grizzly.vsix
 
   test:
     strategy:
