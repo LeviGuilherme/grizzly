@@ -347,12 +347,33 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-051: Installer for Linux, macOS and Windows
 - **Priority**: high
 - **Epic**: EPIC-001
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: installer
 - **Description**: One-line installers (install.sh and install.ps1) that download the release archive for the system, check it against SHA256SUMS, install grizzly and grz in the user's home, put them on the PATH, warn when no C compiler is found, and uninstall.
 
+### FEAT-052: Homebrew, winget and .deb packages
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Publish Grizzly to Homebrew, winget and as a .deb, on top of the release archives and the setup.exe. Found with FEAT-051.
+
+### FEAT-053: Release builds for Intel macOS, Linux on ARM and musl
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: The release has builds only for x86_64-linux (glibc), aarch64-macos and x86_64-windows; install.sh sends every other system to cargo install. Found with FEAT-051.
+
 ## Improvements
+
+### IMP-001: Code-sign the Windows setup.exe
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Sign grizzly-<tag>-x86_64-windows-setup.exe (and the programs) with an Authenticode certificate in the release workflow, so Windows SmartScreen stops warning. Found with FEAT-051.
 
 ## Adjustments
 

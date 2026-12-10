@@ -25,6 +25,7 @@ flowchart LR
 | [Acceptance Suite](docs/architecture/acceptance.md) | Cases per stage that the compiler must accept, refuse or stop with a trap, as the book says. |
 | [C Runtime](docs/architecture/runtime.md) | The C header embedded in every generated program: traps, checked operations and output. |
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
+| [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
 | [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations and the grammar check. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -33,6 +34,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0007](docs/adr/0007-setup-exe-on-windows-and-install-sh-on-linux-and-macos.md) | A setup.exe on Windows and install.sh on Linux and macOS | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0006](docs/adr/0006-one-release-per-roadmap-stage.md) | One release per roadmap stage | accepted |  | 2026-12-10 |
 | [ADR-0005](docs/adr/0005-linux-macos-and-windows-from-the-first-release.md) | Linux, macOS and Windows from the first release | accepted |  | 2026-12-10 |
 | [ADR-0004](docs/adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md) | The book defines the language and is the acceptance test | accepted |  | 2026-12-10 |

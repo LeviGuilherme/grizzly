@@ -4,10 +4,10 @@ project: grizzly
 title: Installer for Linux, macOS and Windows
 kind: feature
 version: v0.1.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-10T20:20:31'
-updated_at: '2026-12-10T20:22:51'
+updated_at: '2026-12-10T20:30:55'
 session_id: null
 tags: []
 supersedes: null
@@ -18,9 +18,13 @@ backlog_items:
 spec_dir: specs/003-installer
 milestones:
 - name: Linux and macOS
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Windows
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Release and documentation
   done: false
 status_log:
@@ -32,6 +36,12 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-10T20:30:54'
+  by: LeviGuilherme
+  note: Milestone 'Linux and macOS' completed
+- at: '2026-12-10T20:30:55'
+  by: LeviGuilherme
+  note: Milestone 'Windows' completed
 ---
 
 ## Goal and decisions
