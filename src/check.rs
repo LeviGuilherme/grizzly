@@ -1320,6 +1320,9 @@ impl Checker<'_> {
                     }
                 }
                 let b = self.expr(base, None);
+                if let Ty::Int(it) = b.ty {
+                    return self.bit_method(it, b, method, *mspan, args, span);
+                }
                 if !b.ty.is_error() {
                     self.diags.error(
                         "E0201",
@@ -1340,6 +1343,159 @@ impl Checker<'_> {
                 error_expr(span)
             }
         }
+    }
+
+    /// `bit`, `with_bit`, `field` and `with_field` on an integer. Positions
+    /// and values known at compile time are checked here (`E0401`, `E0214`);
+    /// the others by the runtime (traps `bounds` and `convert`).
+    fn bit_method(
+        &mut self,
+        it: IntTy,
+        recv: TExpr,
+        method: &str,
+        mspan: Span,
+        args: &[Expr],
+        span: Span,
+    ) -> TExpr {
+        let Some(op) = BitOp::from_name(method) else {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0207",
+                    mspan,
+                    format!("`{}` has no method `{method}`", it.name()),
+                )
+                .help("integers have `bit`, `with_bit`, `field` and `with_field`"),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        };
+        if args.len() != op.arity() {
+            self.diags.error(
+                "E0205",
+                span,
+                format!(
+                    "`{}` takes {} argument{}: `{}{}`, found {}",
+                    op.name(),
+                    op.arity(),
+                    if op.arity() == 1 { "" } else { "s" },
+                    op.name(),
+                    op.params(),
+                    args.len()
+                ),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        let width = it.bits() as i128;
+        let positions = if op == BitOp::Bit || op == BitOp::WithBit {
+            1
+        } else {
+            2
+        };
+        let mut targs = Vec::new();
+        let mut ok = true;
+        for (i, a) in args.iter().enumerate() {
+            let t = if i < positions {
+                let t = self.expr(a, None);
+                if !t.ty.is_error() && !matches!(t.ty, Ty::Int(_)) {
+                    self.diags.error(
+                        "E0202",
+                        a.span,
+                        format!(
+                            "a bit position must be an integer, found `{}`",
+                            self.tyname(&t.ty)
+                        ),
+                    );
+                    ok = false;
+                }
+                t
+            } else if op == BitOp::WithBit {
+                let t = self.expr(a, Some(&Ty::Bool));
+                self.coerce(t, &Ty::Bool, a.span)
+            } else {
+                let t = self.expr(a, Some(&Ty::Int(it)));
+                self.coerce(t, &Ty::Int(it), a.span)
+            };
+            ok &= !t.ty.is_error();
+            targs.push(t);
+        }
+        if !ok || recv.ty.is_error() {
+            return error_expr(span);
+        }
+        let out_of_range = |what: &str, v: i128| {
+            Diagnostic::new(
+                "E0401",
+                span,
+                format!("{what} {v} is out of range for `{}`", it.name()),
+            )
+        };
+        let cv = |k: usize| targs[k].cval;
+        match op {
+            BitOp::Bit | BitOp::WithBit => {
+                if let Some(p) = cv(0) {
+                    if p < 0 || p >= width {
+                        self.diags.push(out_of_range("bit", p).label(format!(
+                            "`{}` has bits 0 to {}",
+                            it.name(),
+                            width - 1
+                        )));
+                        return error_expr(span);
+                    }
+                }
+            }
+            BitOp::Field | BitOp::WithField => {
+                let (s, w) = (cv(0), cv(1));
+                let label = format!("`{}` has bits 0 to {}", it.name(), width - 1);
+                if let Some(s) = s.filter(|&s| s < 0 || s >= width) {
+                    self.diags.push(out_of_range("start bit", s).label(label));
+                    return error_expr(span);
+                }
+                if let Some(w) = w.filter(|&w| w < 1 || w > width) {
+                    self.diags
+                        .push(out_of_range("field width", w).label("a field has 1 bit or more"));
+                    return error_expr(span);
+                }
+                if let (Some(s), Some(w)) = (s, w) {
+                    if s + w > width {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0401",
+                                span,
+                                format!(
+                                    "a field of {w} bits from bit {s} goes past bit {} of `{}`",
+                                    width - 1,
+                                    it.name()
+                                ),
+                            )
+                            .label(label),
+                        );
+                        return error_expr(span);
+                    }
+                }
+                if op == BitOp::WithField {
+                    if let (Some(w), Some(v)) = (w, cv(2)) {
+                        let max = (1i128 << w) - 1;
+                        if v < 0 || v > max {
+                            self.diags.push(
+                                Diagnostic::new(
+                                    "E0214",
+                                    args[2].span,
+                                    format!("{v} does not fit in a field of {w} bits"),
+                                )
+                                .label(format!("a field of {w} bits holds 0 to {max}")),
+                            );
+                            return error_expr(span);
+                        }
+                    }
+                }
+            }
+        }
+        let ty = if op == BitOp::Bit {
+            Ty::Bool
+        } else {
+            Ty::Int(it)
+        };
+        texpr(TExprKind::BitMethod(op, Box::new(recv), targs), ty, span)
     }
 
     fn args_only(&mut self, args: &[Expr]) {

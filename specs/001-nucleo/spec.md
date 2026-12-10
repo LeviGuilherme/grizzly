@@ -168,7 +168,7 @@ Decided during implementation, where this specification and the book were silent
 - D35. Checked arithmetic uses the overflow builtins of GCC and Clang, which have no undefined behaviour; wrapping arithmetic is done in the unsigned type. The supported C compilers are therefore GCC and Clang (D27).
 - D36. A missing `;` is reported at the end of the last token of the statement, as Chapter 1 shows.
 - D37. The complete programs of Chapters 1 to 4 are acceptance cases (SC-008). A program that waits for input the book does not show, or that never ends, is only compiled (`tests/book/build/`).
-- D38. Chapter 4 uses the integer methods `.bit()`, `.field()` and `.with_field()` in a piece of code. This specification does not have them; they are left out of this feature and reported to the author.
+- D38. Chapter 4 uses the integer methods `.bit()`, `.field()` and `.with_field()` in a piece of code. This specification does not have them; they were left out of this feature and are specified in `specs/002-bit-methods`.
 
 ## Requirements *(mandatory)*
 

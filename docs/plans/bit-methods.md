@@ -4,10 +4,10 @@ project: grizzly
 title: Integer bit methods
 kind: feature
 version: v0.1.0
-status: active
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-10T20:01:45'
-updated_at: '2026-12-10T20:01:52'
+updated_at: '2026-12-10T20:04:20'
 session_id: null
 tags: []
 supersedes: null
@@ -18,11 +18,17 @@ backlog_items:
 spec_dir: specs/002-bit-methods
 milestones:
 - name: Tests first
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Implementation
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 - name: Polish
-  done: false
+  done: true
+  done_at: '2026-12-10'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-10T20:01:45'
   by: LeviGuilherme
@@ -32,6 +38,19 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-10T20:04:17'
+  by: LeviGuilherme
+  note: Milestone 'Tests first' completed
+- at: '2026-12-10T20:04:19'
+  by: LeviGuilherme
+  note: Milestone 'Implementation' completed
+- at: '2026-12-10T20:04:20'
+  by: LeviGuilherme
+  note: Milestone 'Polish' completed
+- at: '2026-12-10T20:04:20'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 ## Goal and decisions

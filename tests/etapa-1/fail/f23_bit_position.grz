@@ -1,0 +1,6 @@
+// expect-error: E0401 @ 5
+
+void main() {
+    u8 s = 0b0101_0010;
+    bool b = s.bit(8);
+}

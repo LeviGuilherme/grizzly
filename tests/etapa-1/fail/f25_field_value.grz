@@ -1,0 +1,6 @@
+// expect-error: E0214 @ 5
+
+void main() {
+    u8 s = 0;
+    s = s.with_field(4, 3, 9);
+}

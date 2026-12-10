@@ -65,7 +65,58 @@ pub enum TExprKind {
         parts: Vec<FmtPart>,
     },
     Ask(IntTy, Vec<u8>),
+    /// `x.bit(p)`, `x.with_bit(p, b)`, `x.field(s, w)`, `x.with_field(s, w, v)`:
+    /// the receiver, then the arguments in the order written.
+    BitMethod(BitOp, Box<TExpr>, Vec<TExpr>),
     Error,
+}
+
+/// The bit methods every integer type has (Chapter 4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BitOp {
+    Bit,
+    WithBit,
+    Field,
+    WithField,
+}
+
+impl BitOp {
+    pub fn from_name(name: &str) -> Option<BitOp> {
+        Some(match name {
+            "bit" => BitOp::Bit,
+            "with_bit" => BitOp::WithBit,
+            "field" => BitOp::Field,
+            "with_field" => BitOp::WithField,
+            _ => return None,
+        })
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            BitOp::Bit => "bit",
+            BitOp::WithBit => "with_bit",
+            BitOp::Field => "field",
+            BitOp::WithField => "with_field",
+        }
+    }
+
+    /// The parameters, as the book writes them.
+    pub fn params(self) -> &'static str {
+        match self {
+            BitOp::Bit => "(position)",
+            BitOp::WithBit => "(position, on)",
+            BitOp::Field => "(start, width)",
+            BitOp::WithField => "(start, width, value)",
+        }
+    }
+
+    pub fn arity(self) -> usize {
+        match self {
+            BitOp::Bit => 1,
+            BitOp::WithBit | BitOp::Field => 2,
+            BitOp::WithField => 3,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]

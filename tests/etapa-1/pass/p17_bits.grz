@@ -1,0 +1,60 @@
+// expect-exit: 0
+// expect-stdout:
+// true
+// 5
+// 34
+// 8
+// 0
+// 4294967295
+// 17293822569102704640
+// 7
+// 15
+// -16
+// 127
+// true
+// 1,2,
+import std.io;
+
+u8 pos(u8 p) {
+    io.print("{},", p);
+    return p;
+}
+
+void main() {
+    // O exemplo do Capítulo 4.
+    u8 status = 0b0101_0010;
+    bool ready = status.bit(1);
+    u8 mode = status.field(4, 3);
+    io.println("{}", ready);
+    io.println("{}", mode);
+    status = status.with_field(4, 3, 2);
+    io.println("{}", status);
+
+    // with_bit devolve um valor novo e não muda o original.
+    u8 x = 0;
+    io.println("{}", x.with_bit(3, true));
+    io.println("{}", x);
+
+    // Um campo da largura do tipo.
+    u32 all = 0xFFFF_FFFF;
+    io.println("{}", all.field(0, 32));
+    u64 big = 0;
+    io.println("{}", big.with_field(60, 4, 15));
+    io.println("{}", big.with_field(0, 64, 7));
+
+    // Com sinal: o campo são os bits crus.
+    i8 minus = -1;
+    io.println("{}", minus.field(4, 4));
+    io.println("{}", minus.with_field(0, 4, 0));
+    io.println("{}", minus.with_bit(7, false));
+
+    // Posições de outros tipos inteiros.
+    i64 seven = 7;
+    usize three = 3;
+    u16 word = 0x8008;
+    io.println("{}", word.bit(seven + 8) && word.bit(three));
+
+    // Os argumentos são avaliados da esquerda para a direita.
+    u16 got = word.field(pos(1), pos(2));
+    io.println("");
+}

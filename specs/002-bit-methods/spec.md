@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Clarified
+**Status**: Implemented
 
 **Input**: Chapter 4 of the book, section "Bits pelo nome" (`docs/src/ch04-conceitos-comuns.md`): every integer type has the methods `bit`, `with_bit`, `field` and `with_field`. Backlog item FEAT-050, release v0.1.0. Builds on `specs/001-nucleo`.
 
@@ -57,7 +57,7 @@ A position the type does not have, or a value that does not fit the field, never
 ### Edge Cases
 
 - A field of width 0 is error `E0401` when written, trap `bounds` at run time (Q3).
-- A field as wide as the type, such as `x.field(0, 32)` on a `u32`: allowed, returns `x`.
+- A field as wide as the type, such as `x.field(0, 32)` on a `u32`: allowed, returns `x` (on a signed type too: its raw bits are `x` itself).
 - Signed types: `field` returns the raw bits, without sign: `i8` -1 `.field(4, 4)` is 15. A `with_field` value must be within `0 .. 2^width - 1` (Q4).
 - Inside `wrap(...)` and `sat(...)` the methods are still checked: those forms reach only operators (Q5).
 - A negative position, such as `x.bit(-1)`: `E0401` when written, trap `bounds` at run time, like an array index.

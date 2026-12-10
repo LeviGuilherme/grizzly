@@ -344,14 +344,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: std.crypto and std.vector.
 
-### FEAT-050: Integer bit methods
-- **Priority**: high
-- **Epic**: EPIC-001
-- **Status**: planned
-- **Found**: 2026-12-10
-- **Plan**: bit-methods
-- **Description**: Chapter 4: x.bit(i), x.with_bit(i, b), x.field(start, width) and x.with_field(start, width, v) on every integer type, with positions and values checked at compile time or by a trap.
-
 ## Improvements
 
 ## Adjustments
@@ -482,3 +474,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: compiler-core
 - **Closed**: 2026-12-10, plan compiler-core
 - **Description**: Build, lint and run the acceptance suite on the three systems, with the sanitizer run on Linux and macOS.
+
+### FEAT-050: Integer bit methods
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: bit-methods
+- **Closed**: 2026-12-10, plan bit-methods
+- **Description**: Chapter 4: x.bit(i), x.with_bit(i, b), x.field(start, width) and x.with_field(start, width, v) on every integer type, with positions and values checked at compile time or by a trap.
