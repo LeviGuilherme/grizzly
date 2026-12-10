@@ -300,7 +300,7 @@ void main() {
 }
 ```
 
-O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica.
+O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica. O tipo `Gpio` vem do pacote de alvo, com `import esp32s3: Gpio;`.
 
 `workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `esp32s3.Irq.Uart0` vem do pacote de alvo, que sabe como aquele chip leva a interrupção até o tratador. Um número de interrupção que o chip não tem não pode ser escrito.
 
@@ -490,6 +490,7 @@ esp32s3/
 └── src/
     ├── lib.grz
     ├── irq.grz
+    ├── gpio.grz
     └── uart.grz
 ```
 
@@ -517,6 +518,18 @@ run = "tools/flash"
 | `run` | O programa que `grizzly run` chama para gravar na placa ou para emular |
 | `irq.grz` | A lista das interrupções do chip |
 | `uart.grz` e os outros | As structs de registradores dos periféricos, como a do Capítulo 29 |
+
+Os pinos de uso geral têm o mesmo tratamento. O pacote traz o tipo `Gpio`, que a seção das interrupções usou para inverter um LED:
+
+| Operação | O que faz |
+| --- | --- |
+| `pins.output(pin)` | Faz do pino uma saída |
+| `pins.input(pin, pull)` | Faz do pino uma entrada. `Pull.Up` e `Pull.Down` ligam o resistor interno que define o valor de um pino solto, e `Pull.None` o deixa sem nenhum |
+| `pins.set(pin, value)` | Põe a saída em nível alto, com `true`, ou baixo, com `false` |
+| `pins.get(pin)` | Lê o pino, e devolve um `bool` |
+| `pins.toggle(pin)` | Inverte a saída |
+
+Um número de pino que o chip não tem é um trap `bounds`, e não uma escrita num registrador vizinho.
 
 A lista de interrupções é um enum com os números que o fabricante definiu:
 
