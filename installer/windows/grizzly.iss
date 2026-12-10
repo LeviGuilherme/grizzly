@@ -263,8 +263,7 @@ begin
     else
       WizardSelectTasks('clang');
   end;
-  Log('C compiler on the PATH: ' + IntToStr(Ord(HasCCompilerOnPath)) +
-    '; Clang task selected: ' + IntToStr(Ord(WizardIsTaskSelected('clang'))));
+  Log('C compiler on the PATH: ' + IntToStr(Ord(HasCCompilerOnPath)));
 end;
 
 { Downloads the pinned archive to the temporary folder; Inno Setup checks its SHA-256 and
