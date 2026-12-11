@@ -11,7 +11,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Items**: FEAT-001, FEAT-002, FEAT-003, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-050, FEAT-051, FEAT-055, FEAT-056, BUG-002, BUG-003
 
 ## v0.2.0: References and single owner
-- **Status**: planned
+- **Status**: in_progress
 - **Goal**: Work with slices, text and references under single ownership; probe and ring-buffer run; the risk prototype reports its four answers.
 - **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012, FEAT-013, FEAT-054, FEAT-058
 

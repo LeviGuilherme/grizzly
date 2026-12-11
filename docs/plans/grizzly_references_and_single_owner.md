@@ -4,10 +4,10 @@ project: grizzly
 title: References and single owner
 kind: feature
 version: v0.2.0
-status: draft
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-11T02:22:51'
-updated_at: '2026-12-11T02:29:10'
+updated_at: '2026-12-11T02:29:44'
 session_id: null
 tags: []
 supersedes: null
@@ -44,6 +44,10 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan updated
+- at: '2026-12-11T02:29:44'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-11; implementation started.
 ---
 
 # References and single owner

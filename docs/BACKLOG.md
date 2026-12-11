@@ -11,7 +11,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-008: Slices and str
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_references_and_single_owner
 - **Description**: Slices and str.
@@ -19,7 +19,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-009: References ref and const ref with the two rules
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_references_and_single_owner
 - **Description**: References ref and const ref with the two rules.
@@ -27,7 +27,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-010: Single owner and move
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_references_and_single_owner
 - **Description**: Single owner and move.
@@ -35,7 +35,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-011: Methods and named arguments
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_references_and_single_owner
 - **Description**: Methods and named arguments.
@@ -43,7 +43,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-012: rotl and rotr
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_references_and_single_owner
 - **Description**: rotl and rotr.
