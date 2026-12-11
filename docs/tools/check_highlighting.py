@@ -56,7 +56,7 @@ def textmate_words():
                 found |= alternatives(item["match"])
         return found
 
-    return (collect("keywords"), collect("types", "support.type.primitive"),
+    return (collect("keywords"), collect("types", "storage.type.built-in.primitive"),
             collect("functions", "support.function.builtin"))
 
 
