@@ -155,6 +155,23 @@ case "$FAKE_PM" in
 esac
 grep -qxF "$want" "$FAKE_LOG" || fail "expected '$want', the log has: $(cat "$FAKE_LOG")"
 bare sh "$INSTALL" --uninstall >/dev/null 2>&1
+
+if [ "$FAKE_PM" = winget ]; then
+    step "MSYS2 (UCRT64): Clang comes from pacman"
+    rm -f "$FAKE/clang" "$FAKE_LOG"
+    cat >"$FAKE/pacman" <<FAKE_PACMAN
+#!/bin/sh
+echo "pacman \$*" >>"\$FAKE_LOG"
+printf '#!/bin/sh\nexit 0\n' >"$FAKE/clang"
+chmod +x "$FAKE/clang"
+FAKE_PACMAN
+    chmod +x "$FAKE/pacman"
+    bare env MSYSTEM=UCRT64 sh "$INSTALL" --version "$TAG" --no-modify-path --with-c-compiler >"$FAKE/out" 2>&1 ||
+        fail "install failed: $(cat "$FAKE/out")"
+    want="pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-clang"
+    grep -qxF "$want" "$FAKE_LOG" || fail "expected '$want', the log has: $(cat "$FAKE_LOG")"
+    bare sh "$INSTALL" --uninstall >/dev/null 2>&1
+fi
 rm -rf "${FAKE:?}"
 
 printf '\nall install.sh tests passed\n'

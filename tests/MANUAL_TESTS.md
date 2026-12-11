@@ -17,6 +17,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   4. Write `hello.grz` from the README's Quick Start and run `grizzly run hello.grz`.
 - **Expected**:
   - `setup.exe` shows the Grizzly icon in Explorer, and the wizard shows the Grizzly logo on the welcome and finish pages and the icon at the top of the other pages.
+  - The license page shows the license as formatted text, with bold headings and no Markdown marks such as `#`.
   - The wizard is in Portuguese, asks for no administrator rights and ends without errors; the finish page says to open a new terminal and does not mention a missing C compiler.
   - `grizzly --version` prints the candidate's version.
   - The program prints `Olá, mundo!`.

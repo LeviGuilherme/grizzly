@@ -1,30 +1,30 @@
-@	meta.attribute.grizzly punctuation.definition.attribute.grizzly
-as	meta.attribute.grizzly entity.other.attribute-name.grizzly
+@	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly punctuation.definition.directive.grizzly
+as	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly
 (	-
-u8	support.type.primitive.grizzly
+u8	storage.type.built-in.primitive.grizzly
 )	-
 struct	storage.type.grizzly
 Control	entity.name.type.grizzly
 {	-
-@	meta.attribute.grizzly punctuation.definition.attribute.grizzly
-bits	meta.attribute.grizzly entity.other.attribute-name.grizzly
+@	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly punctuation.definition.directive.grizzly
+bits	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly
 (	-
 0	constant.numeric.decimal.grizzly
 ,	punctuation.separator.grizzly
 4	constant.numeric.decimal.grizzly
 )	-
-u8	support.type.primitive.grizzly
-mode	variable.other.grizzly
+u8	storage.type.built-in.primitive.grizzly
+mode	-
 ;	punctuation.terminator.statement.grizzly
-@	meta.attribute.grizzly punctuation.definition.attribute.grizzly
-bits	meta.attribute.grizzly entity.other.attribute-name.grizzly
+@	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly punctuation.definition.directive.grizzly
+bits	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly
 (	-
 4	constant.numeric.decimal.grizzly
 ,	punctuation.separator.grizzly
 4	constant.numeric.decimal.grizzly
 )	-
-u8	support.type.primitive.grizzly
-speed	variable.other.grizzly
+u8	storage.type.built-in.primitive.grizzly
+speed	-
 ;	punctuation.terminator.statement.grizzly
 }	-
 pub	storage.modifier.grizzly
@@ -33,21 +33,19 @@ Shape	entity.name.type.grizzly
 {	-
 Circle	entity.name.type.grizzly
 (	-
-f32	support.type.primitive.grizzly
-radius	variable.other.grizzly
-)	-
+f32	storage.type.built-in.primitive.grizzly
+radius)	-
 ,	punctuation.separator.grizzly
 Square	entity.name.type.grizzly
 (	-
-f32	support.type.primitive.grizzly
-side	variable.other.grizzly
-)	-
+f32	storage.type.built-in.primitive.grizzly
+side)	-
 ,	punctuation.separator.grizzly
 }	-
 type	storage.type.grizzly
 Percent	entity.name.type.grizzly
 =	keyword.operator.assignment.grizzly
-u8	support.type.primitive.grizzly
+u8	storage.type.built-in.primitive.grizzly
 in	keyword.control.grizzly
 0	constant.numeric.decimal.grizzly
 ..	keyword.operator.range.grizzly
@@ -56,13 +54,12 @@ in	keyword.control.grizzly
 interface	storage.type.grizzly
 Sensor	entity.name.type.grizzly
 {	-
-i32	support.type.primitive.grizzly
+i32	storage.type.built-in.primitive.grizzly
 read	entity.name.function.grizzly
 (	-
 ref	storage.modifier.grizzly
-Self	variable.language.self.grizzly
-self	variable.other.grizzly
-)	-
+Self	storage.type.self.grizzly
+self)	-
 ;	punctuation.terminator.statement.grizzly
 }	-
 extend	storage.type.grizzly
@@ -70,16 +67,15 @@ Thermometer	entity.name.type.grizzly
 :	punctuation.separator.grizzly
 Sensor	entity.name.type.grizzly
 {	-
-i32	support.type.primitive.grizzly
+i32	storage.type.built-in.primitive.grizzly
 read	entity.name.function.grizzly
 (	-
 ref	storage.modifier.grizzly
-Self	variable.language.self.grizzly
-self	variable.other.grizzly
-) {	-
+Self	storage.type.self.grizzly
+self) {	-
 return	keyword.control.grizzly
-self	variable.other.grizzly
-.	punctuation.accessor.grizzly
+self	-
+.	punctuation.separator.dot-access.grizzly
 value	variable.other.member.grizzly
 ;	punctuation.terminator.statement.grizzly
 }	-
@@ -110,29 +106,24 @@ N	entity.name.type.grizzly
 T	entity.name.type.grizzly
 [	-
 N	entity.name.type.grizzly
-]	-
-items	variable.other.grizzly
+] items	-
 ;	punctuation.terminator.statement.grizzly
-usize	support.type.primitive.grizzly
-head	variable.other.grizzly
+usize	storage.type.built-in.primitive.grizzly
+head	-
 ;	punctuation.terminator.statement.grizzly
 }	-
-u16	support.type.primitive.grizzly
+u16	storage.type.built-in.primitive.grizzly
 ?	keyword.operator.optional.grizzly
 average	entity.name.function.grizzly
 (	-
 const	storage.modifier.grizzly
-u16	support.type.primitive.grizzly
-[]	-
-samples	variable.other.grizzly
-)	-
+u16	storage.type.built-in.primitive.grizzly
+[] samples)	-
 from	keyword.other.grizzly
-(	-
-samples	variable.other.grizzly
-) {	-
+(samples) {	-
 defer	keyword.control.grizzly
-io	variable.other.grizzly
-.	punctuation.accessor.grizzly
+io	-
+.	punctuation.separator.dot-access.grizzly
 println	entity.name.function.member.grizzly
 (	-
 "	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
@@ -140,42 +131,32 @@ done	string.quoted.double.grizzly
 "	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
 )	-
 ;	punctuation.terminator.statement.grizzly
-u16	support.type.primitive.grizzly
-sum	variable.other.grizzly
+u16	storage.type.built-in.primitive.grizzly
+sum	-
 =	keyword.operator.assignment.grizzly
 try	keyword.control.grizzly
 total	entity.name.function.grizzly
-(	-
-samples	variable.other.grizzly
-)	-
+(samples)	-
 ;	punctuation.terminator.statement.grizzly
 switch	keyword.control.grizzly
-(	-
-shape	variable.other.grizzly
-) {	-
+(shape) {	-
 case	keyword.control.grizzly
 Shape	entity.name.type.grizzly
-.	punctuation.accessor.grizzly
+.	punctuation.separator.dot-access.grizzly
 Circle	variable.other.enummember.grizzly
-(	-
-r	variable.other.grizzly
-)	-
+(r)	-
 :	punctuation.separator.grizzly
 return	keyword.control.grizzly
 wrap	support.function.builtin.grizzly
-(	-
-r	variable.other.grizzly
+(r	-
 *	keyword.operator.arithmetic.grizzly
-r	variable.other.grizzly
-)	-
+r)	-
 ;	punctuation.terminator.statement.grizzly
 case	keyword.control.grizzly
 none	constant.language.grizzly
 ,	punctuation.separator.grizzly
 some	keyword.other.constructor.grizzly
-(	-
-_	variable.other.grizzly
-)	-
+(_)	-
 :	punctuation.separator.grizzly
 {}	-
 default	keyword.control.grizzly
@@ -189,15 +170,12 @@ unreachable	string.quoted.double.grizzly
 ;	punctuation.terminator.statement.grizzly
 }	-
 if	keyword.control.grizzly
-(	-
-value	variable.other.grizzly
+(value	-
 is	keyword.operator.word.grizzly
 ok	keyword.other.constructor.grizzly
-(	-
-v	variable.other.grizzly
-)	-
+(v)	-
 &&	keyword.operator.logical.grizzly
-v	variable.other.grizzly
+v	-
 in	keyword.control.grizzly
 0	constant.numeric.decimal.grizzly
 ..	keyword.operator.range.grizzly
@@ -207,8 +185,7 @@ return	keyword.control.grizzly
 some	keyword.other.constructor.grizzly
 (	-
 sat	support.function.builtin.grizzly
-(	-
-v	variable.other.grizzly
+(v	-
 +	keyword.operator.arithmetic.grizzly
 1	constant.numeric.decimal.grizzly
 ))	-
@@ -222,24 +199,23 @@ write_reg	entity.name.function.grizzly
 1	constant.numeric.decimal.grizzly
 )	-
 ;	punctuation.terminator.statement.grizzly
-u32	support.type.primitive.grizzly
+u32	storage.type.built-in.primitive.grizzly
 fn	storage.type.grizzly
 (	-
-u32	support.type.primitive.grizzly
-)	-
-twice	variable.other.grizzly
+u32	storage.type.built-in.primitive.grizzly
+) twice	-
 =	keyword.operator.assignment.grizzly
-x	variable.other.grizzly
+x	-
 =>	keyword.operator.arrow.grizzly
-x	variable.other.grizzly
+x	-
 *	keyword.operator.arithmetic.grizzly
 2	constant.numeric.decimal.grizzly
 ;	punctuation.terminator.statement.grizzly
 select	keyword.control.grizzly
 {	-
 case	keyword.control.grizzly
-channel	variable.other.grizzly
-.	punctuation.accessor.grizzly
+channel	-
+.	punctuation.separator.dot-access.grizzly
 receive	entity.name.function.member.grizzly
 () {	-
 break	keyword.control.grizzly
@@ -250,24 +226,20 @@ return	keyword.control.grizzly
 none	constant.language.grizzly
 ;	punctuation.terminator.statement.grizzly
 }	-
-@	meta.attribute.grizzly punctuation.definition.attribute.grizzly
-test	meta.attribute.grizzly entity.other.attribute-name.grizzly
-@	meta.attribute.grizzly punctuation.definition.attribute.grizzly
-trap	meta.attribute.grizzly entity.other.attribute-name.grizzly
-(	-
-bounds	variable.other.grizzly
-)	-
-void	support.type.primitive.grizzly
+@	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly punctuation.definition.directive.grizzly
+test	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly
+@	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly punctuation.definition.directive.grizzly
+trap	meta.preprocessor.attribute.grizzly keyword.control.directive.attribute.grizzly
+(bounds)	-
+void	storage.type.built-in.primitive.grizzly
 reads_past_the_end	entity.name.function.grizzly
 () {	-
 assert	support.function.builtin.grizzly
 (	-
 checked	support.function.builtin.grizzly
-(	-
-a	variable.other.grizzly
+(a	-
 +	keyword.operator.arithmetic.grizzly
-b	variable.other.grizzly
-)	-
+b)	-
 ==	keyword.operator.comparison.grizzly
 none	constant.language.grizzly
 )	-
@@ -275,10 +247,10 @@ none	constant.language.grizzly
 ref	storage.modifier.grizzly
 dyn	storage.modifier.grizzly
 Sensor	entity.name.type.grizzly
-s	variable.other.grizzly
+s	-
 =	keyword.operator.assignment.grizzly
 ref	storage.modifier.grizzly
-sensor	variable.other.grizzly
+sensor	-
 ;	punctuation.terminator.statement.grizzly
 continue	keyword.control.grizzly
 ;	punctuation.terminator.statement.grizzly

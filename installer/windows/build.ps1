@@ -24,6 +24,41 @@ function Find-Iscc {
     return $null
 }
 
+# The license page shows LICENSE, which is Markdown, as rich text: headings in
+# bold, the lines of each paragraph joined so the page wraps them, and list
+# items with a hanging indent.
+function Convert-MarkdownToRtf([string]$Path) {
+    function Escape([string]$Text) {
+        $sb = [System.Text.StringBuilder]::new()
+        foreach ($c in $Text.ToCharArray()) {
+            $n = [int]$c
+            if ($c -eq '\' -or $c -eq '{' -or $c -eq '}') { [void]$sb.Append('\').Append($c) }
+            elseif ($n -gt 127) { [void]$sb.Append("\u$(if ($n -gt 32767) { $n - 65536 } else { $n })?") }
+            else { [void]$sb.Append($c) }
+        }
+        return $sb.ToString()
+    }
+    $text = (Get-Content -Raw -Encoding UTF8 $Path) -replace "`r", ''
+    $rtf = [System.Text.StringBuilder]::new()
+    [void]$rtf.Append('{\rtf1\ansi\deff0{\fonttbl{\f0\fswiss Segoe UI;}}\f0\fs18' + "`n")
+    foreach ($block in ($text -split "`n\s*`n")) {
+        $lines = @($block -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        if ($lines.Count -eq 0) { continue }
+        $joined = Escape ($lines -join ' ')
+        if ($joined -match '^(#{1,6}) +(.*)$') {
+            $size = @{ 1 = 28; 2 = 24 }[$Matches[1].Length]
+            if (-not $size) { $size = 20 }
+            [void]$rtf.Append("\pard\sb120\sa120\keepn\b\fs$size $($Matches[2])\b0\fs18\par`n")
+        } elseif ($joined -match '^(\d+\.|[-*]) +(.*)$') {
+            [void]$rtf.Append("\pard\li360\fi-360\sa80 $($Matches[1])\tab $($Matches[2])\par`n")
+        } else {
+            [void]$rtf.Append("\pard\sa120 $joined\par`n")
+        }
+    }
+    [void]$rtf.Append('}')
+    return $rtf.ToString()
+}
+
 $iscc = Find-Iscc
 if (-not $iscc) {
     Write-Host 'Inno Setup not found; installing it with Chocolatey'
@@ -39,9 +74,13 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $out = (Resolve-Path $OutDir).Path
 $name = if ($Name) { $Name } else { "grizzly-$Tag-x86_64-windows-setup" }
 $defines = @($Define | ForEach-Object { "/D$_" })
+$licenseRtf = Join-Path ([System.IO.Path]::GetTempPath()) "grizzly-license-$PID.rtf"
+[System.IO.File]::WriteAllText($licenseRtf, (Convert-MarkdownToRtf (Join-Path $source 'LICENSE')), [System.Text.Encoding]::ASCII)
+$defines += "/DLicenseRtf=$licenseRtf"
 
 $output = & $iscc "/DAppVersion=$version" "/DSourceDir=$source" @defines "/O$out" "/F$name" $script 2>&1
 $code = $LASTEXITCODE
+Remove-Item -Force -ErrorAction SilentlyContinue $licenseRtf
 $output | Out-Host
 if ($code -ne 0) { throw "Inno Setup failed with exit code $code" }
 $warnings = @($output | Where-Object { "$_" -match '^\s*Warning' })
