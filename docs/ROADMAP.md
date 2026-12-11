@@ -5,7 +5,8 @@ The releases of the product in delivery order, from the MVP onwards. Each releas
 Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress, released), an optional `Target`, `Released` (the date, once released), `Goal` and `Items` (backlog ids separated by commas, `-` when empty). Edit this file with `plan-memory/roadmap.py` or by hand, and check it with `roadmap.py validate`.
 
 ## v0.1.0: Core
-- **Status**: planned
+- **Status**: released
+- **Released**: 2026-12-11
 - **Goal**: Write, compile and run single- and multi-module programs with primitive types, structs and arrays; hello-world and hailstone run as the book shows, on Linux, macOS and Windows.
 - **Items**: FEAT-001, FEAT-002, FEAT-003, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-050, FEAT-051, FEAT-055, FEAT-056, BUG-002, BUG-003
 
