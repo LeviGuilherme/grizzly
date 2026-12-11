@@ -1,0 +1,64 @@
+/* Colors of the Grizzly code blocks: the same as the VS Code extension shows
+   with the default themes, Light+ for the light themes and Dark+ for the dark
+   ones (docs/theme/grizzly-highlight.js names the classes). */
+code.grizzly .hljs-keyword,
+code.grizzly .hljs-type,
+code.grizzly .hljs-literal { color: #0000ff; }
+code.grizzly .hljs-control { color: #af00db; }
+code.grizzly .hljs-variable,
+code.grizzly .hljs-subst { color: #001080; }
+code.grizzly .hljs-title,
+code.grizzly .hljs-built_in { color: #795e26; }
+code.grizzly .hljs-typename,
+code.grizzly .hljs-namespace,
+code.grizzly .hljs-meta { color: #267f99; }
+code.grizzly .hljs-number { color: #098658; }
+code.grizzly .hljs-string { color: #a31515; }
+code.grizzly .hljs-escape { color: #ee0000; }
+code.grizzly .hljs-comment { color: #008000; font-style: normal; }
+
+.coal code.grizzly .hljs-keyword,
+.navy code.grizzly .hljs-keyword,
+.ayu code.grizzly .hljs-keyword,
+.coal code.grizzly .hljs-type,
+.navy code.grizzly .hljs-type,
+.ayu code.grizzly .hljs-type,
+.coal code.grizzly .hljs-literal,
+.navy code.grizzly .hljs-literal,
+.ayu code.grizzly .hljs-literal { color: #569cd6; }
+.coal code.grizzly .hljs-control,
+.navy code.grizzly .hljs-control,
+.ayu code.grizzly .hljs-control { color: #c586c0; }
+.coal code.grizzly .hljs-variable,
+.navy code.grizzly .hljs-variable,
+.ayu code.grizzly .hljs-variable,
+.coal code.grizzly .hljs-subst,
+.navy code.grizzly .hljs-subst,
+.ayu code.grizzly .hljs-subst { color: #9cdcfe; }
+.coal code.grizzly .hljs-title,
+.navy code.grizzly .hljs-title,
+.ayu code.grizzly .hljs-title,
+.coal code.grizzly .hljs-built_in,
+.navy code.grizzly .hljs-built_in,
+.ayu code.grizzly .hljs-built_in { color: #dcdcaa; }
+.coal code.grizzly .hljs-typename,
+.navy code.grizzly .hljs-typename,
+.ayu code.grizzly .hljs-typename,
+.coal code.grizzly .hljs-namespace,
+.navy code.grizzly .hljs-namespace,
+.ayu code.grizzly .hljs-namespace,
+.coal code.grizzly .hljs-meta,
+.navy code.grizzly .hljs-meta,
+.ayu code.grizzly .hljs-meta { color: #4ec9b0; }
+.coal code.grizzly .hljs-number,
+.navy code.grizzly .hljs-number,
+.ayu code.grizzly .hljs-number { color: #b5cea8; }
+.coal code.grizzly .hljs-string,
+.navy code.grizzly .hljs-string,
+.ayu code.grizzly .hljs-string { color: #ce9178; }
+.coal code.grizzly .hljs-escape,
+.navy code.grizzly .hljs-escape,
+.ayu code.grizzly .hljs-escape { color: #d7ba7d; }
+.coal code.grizzly .hljs-comment,
+.navy code.grizzly .hljs-comment,
+.ayu code.grizzly .hljs-comment { color: #6a9955; }

@@ -18,5 +18,5 @@ optional = true
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "navy"
-additional-css = ["theme/lang.css"]
+additional-css = ["theme/lang.css", "theme/grizzly-code.css"]
 additional-js = ["theme/lang.js", "theme/grizzly-highlight.js"]

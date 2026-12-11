@@ -66,7 +66,7 @@ def hljs_words():
     lists = {}
     for key, value in re.findall(r"(\w+):\s*((?:\"[^\"]*\"\s*\+?\s*)+)", block):
         lists[key] = set(" ".join(re.findall(r"\"([^\"]*)\"", value)).split())
-    keywords = lists.get("keyword", set()) | lists.get("literal", set())
+    keywords = lists.get("keyword", set()) | lists.get("control", set()) | lists.get("literal", set())
     return keywords, lists.get("type", set()), lists.get("built_in", set())
 
 
