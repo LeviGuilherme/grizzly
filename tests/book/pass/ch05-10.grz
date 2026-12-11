@@ -28,15 +28,6 @@ usize count_words(str text) {
     return words;
 }
 
-str first_word(str text) {
-    for (i in 0..text.len()) {
-        if (text[i] == ' ') {
-            return text[0..i];
-        }
-    }
-    return text;
-}
-
 void tally(ref usize lines, ref usize words, str line) {
     lines += 1;
     words += count_words(line);
@@ -51,6 +42,15 @@ usize keep(ref u8[] space, str word) {
         space[i] = word[i];
     }
     return n;
+}
+
+str first_word(str text) {
+    for (i in 0..text.len()) {
+        if (text[i] == ' ') {
+            return text[0..i];
+        }
+    }
+    return text;
 }
 
 void main() {

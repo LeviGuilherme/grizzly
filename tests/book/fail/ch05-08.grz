@@ -17,6 +17,11 @@ usize count_words(str text) {
     return words;
 }
 
+void tally(ref usize lines, ref usize words, str line) {
+    lines += 1;
+    words += count_words(line);
+}
+
 str first_word(str text) {
     for (i in 0..text.len()) {
         if (text[i] == ' ') {
@@ -24,11 +29,6 @@ str first_word(str text) {
         }
     }
     return text;
-}
-
-void tally(ref usize lines, ref usize words, str line) {
-    lines += 1;
-    words += count_words(line);
 }
 
 void main() {

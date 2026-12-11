@@ -131,7 +131,7 @@ def as_program(body, earlier=None):
     added = []
     need = missing(code)
     while need:
-        name = need.pop()
+        name = min(need)  # a fixed order, so the cases do not change between runs
         if not earlier or name not in earlier:
             return None
         added = earlier[name] + [""] + added

@@ -22,12 +22,6 @@ bool push(ref Ring ring, u8 value) {
     return true;
 }
 
-struct Ring {
-    u8[8] data;
-    usize head;
-    usize count;
-}
-
 bool pop(ref Ring ring, ref u8 value) {
     if (ring.count == 0) {
         return false;
@@ -36,6 +30,12 @@ bool pop(ref Ring ring, ref u8 value) {
     ring.head = (ring.head + 1) % ring.data.len();
     ring.count -= 1;
     return true;
+}
+
+struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
 }
 
 void main() {
