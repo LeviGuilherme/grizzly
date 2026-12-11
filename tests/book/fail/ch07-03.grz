@@ -1,0 +1,28 @@
+// Extracted from docs/src/ch07-ring-buffer.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0210 @ 24
+
+import std.io;
+
+struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
+}
+
+bool push(ref Ring ring, u8 value) {
+    if (ring.count == ring.data.len()) {
+        return false;
+    }
+    usize tail = (ring.head + ring.count) % ring.data.len();
+    ring.data[tail] = value;
+    ring.count += 1;
+    return true;
+}
+
+void main() {
+    Ring ring = {};
+    push(&ring, 10);
+    push(&ring, 20);
+
+    io.println("{} de {}", ring.count, ring.data.len());
+}

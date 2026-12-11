@@ -7030,10 +7030,6 @@ msgstr "Una estructura Grizzly se convierte en una estructura C con los mismos c
 msgid "Um método é uma função escrita dentro da struct, e só ele é chamado com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`."
 msgstr "Un método es una función escrita dentro de la estructura y solo se llama con un punto. El valor antes del punto es el primer argumento y el punto proporciona `&` cuando el parámetro es `ref`."
 
-#: src/ch08-structs.md
-msgid "Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Uma função solta é chamada pelo nome."
-msgstr "Cada estructura tiene sus métodos y dos tipos pueden tener métodos con el mismo nombre. Una función flexible se llama por su nombre."
-
 #: src/ch10-enums.md
 msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, o método devolve as duas informações de uma vez:"
 msgstr "Funciona bajo cualquier condición, incluida la de un `while`. Esto es lo que le faltaba a la función `pop` del Capítulo 7, que devolvía un `bool` y entregaba el valor a través de un parámetro `ref`. Con un opcional, el método devuelve ambas informaciones a la vez:"
@@ -18943,8 +18939,8 @@ msgid "O primeiro argumento empresta `last` para escrita. O segundo empresta um 
 msgstr "El primer argumento presta `last` para escribir. El segundo presta un trozo del mismo `last` para leer al mismo tiempo. La función leería los bytes mientras los sobrescribía."
 
 #: src/ch06-dono-unico.md
-msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&last, line)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
-msgstr "Una función que toma un slice acepta una matriz completa, un fragmento de una matriz u otro slice. Por eso `keep(&last, line)` trabajó con un `u8[32]`: el array pasó a ser un slice que cubre todos sus elementos."
+msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&last, line)` funcionou com um `u8[64]`: o array virou um slice que cobre todos os seus elementos."
+msgstr "Una función que toma un slice acepta una matriz completa, un fragmento de una matriz u otro slice. Por eso `keep(&last, line)` trabajó con un `u8[64]`: el array pasó a ser un slice que cubre todos sus elementos."
 
 #: src/ch06-dono-unico.md
 msgid "Um texto escrito entre aspas no programa, como `\"Olá, mundo!\"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str last = \"\";` no Capítulo 5, antes de `last` passar a apontar para o `buffer`."
@@ -20351,3 +20347,15 @@ msgstr "Es el mismo error que el literal que no encaja, como `u8 n = 300;`. Dent
 #: src/ch04-conceitos-comuns.md
 msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`. Se o compilador já conhece o resultado, é um erro de compilação."
 msgstr "Una cuenta que no se ajusta al tipo es trap, a menos que solicites otro comportamiento con `wrap` o `sat`. Si el compilador ya conoce el resultado, es un error de compilación."
+
+#: src/ch08-structs.md
+msgid "Dentro de uma mesma struct, porém, um campo e um método não dividem o nome. Se dividissem, `p.len` e `p.len()` poderiam fazer coisas diferentes, e a diferença entre os dois seria só um par de parênteses:"
+msgstr "Sin embargo, dentro de la misma estructura, un campo y un método no comparten nombre. Si lo compartieran, `p.len` y `p.len()` podrían hacer cosas diferentes, y la diferencia entre los dos sería solo un par de paréntesis:"
+
+#: src/ch08-structs.md
+msgid "O campo `len` sozinho é permitido: o `len()` de arrays e slices é um método deles, não uma palavra reservada, e não colide com o campo de uma struct sua."
+msgstr "El campo `len` por sí solo está permitido: el `len()` de los arrays y slices es un método de ellos, no una palabra reservada, y no choca con el campo de una estructura tuya."
+
+#: src/ch08-structs.md
+msgid "Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Dentro de uma struct, um campo e um método não têm o mesmo nome. Uma função solta é chamada pelo nome."
+msgstr "Cada estructura tiene sus métodos y dos tipos pueden tener métodos con el mismo nombre. Dentro de una estructura, un campo y un método no tienen el mismo nombre. Una función libre se llama por su nombre."

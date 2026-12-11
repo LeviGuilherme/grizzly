@@ -183,6 +183,17 @@ static void grz_trap(const char *kind, const char *file, int line) {
         if ((SIGNED && v < (T)0) || ((U)v & (U)~m) != 0) grz_trap("convert", f, l);    \
         U place = (U)(m << s);                                                         \
         return (T)(U)(((U)x & (U)~place) | (U)((U)v << s));                            \
+    }                                                                                  \
+    /* Rotations: the count is taken modulo the width and never traps. */             \
+    static inline T grz_rotl_##N(T x, uint64_t c) {                                    \
+        c %= (uint64_t)(WIDTH);                                                        \
+        if (c == 0) return x;                                                          \
+        return (T)(U)(((U)x << c) | ((U)x >> ((WIDTH) - c)));                          \
+    }                                                                                  \
+    static inline T grz_rotr_##N(T x, uint64_t c) {                                    \
+        c %= (uint64_t)(WIDTH);                                                        \
+        if (c == 0) return x;                                                          \
+        return (T)(U)(((U)x >> c) | ((U)x << ((WIDTH) - c)));                          \
     }
 
 GRZ_INT_OPS(i8, int8_t, uint8_t, INT8_MIN, INT8_MAX, 1, 8)
@@ -208,6 +219,18 @@ static inline size_t grz_index_u(uint64_t i, uint64_t n, const char *f, int l) {
     return (size_t)i;
 }
 
+/* A slice: a pointer to the first element and the number of elements. `str`
+ * is a slice of bytes. */
+typedef struct grz_sl_u8 {
+    uint8_t *ptr;
+    size_t len;
+} grz_sl_u8;
+
+/* A range `lo..hi` of something with `n` elements (trap `bounds`). */
+static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const char *f, int l) {
+    if (lo > hi || hi > n) grz_trap("bounds", f, l);
+}
+
 /* Output used by `std.io`. */
 static inline void grz_print_s(int64_t v) { printf("%lld", (long long)v); }
 static inline void grz_print_u(uint64_t v) { printf("%llu", (unsigned long long)v); }
@@ -215,6 +238,61 @@ static inline void grz_print_bool(bool v) { fputs(v ? "true" : "false", stdout);
 static inline void grz_print_f(double v) { printf("%g", v); }
 static inline void grz_print_text(const char *s, size_t n) { fwrite(s, 1, n, stdout); }
 static inline void grz_print_nl(void) { putchar('\n'); }
+static inline void grz_print_str(grz_sl_u8 s) {
+    if (s.len > 0) fwrite(s.ptr, 1, s.len, stdout);
+}
+
+/* One line of `in` into `buf`, without the line break. A line longer than the
+ * buffer is cut to its size; the rest of the line is skipped. At the end of
+ * the input the line is empty. */
+static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf) {
+    size_t n = 0;
+    int c;
+    while ((c = getc(in)) != EOF && c != '\n') {
+        if (n < buf.len) buf.ptr[n++] = (uint8_t)c;
+    }
+    if (n > 0 && buf.ptr[n - 1] == '\r') n--;
+    grz_sl_u8 r = {buf.ptr, n};
+    return r;
+}
+static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
+    fflush(stdout);
+    return grz_read_line_from(stdin, buf);
+}
+static grz_sl_u8 grz_ask_str(grz_sl_u8 q, grz_sl_u8 buf) {
+    grz_print_str(q);
+    return grz_read_line_sl(buf);
+}
+
+/* `std.fs`: an open file, closed by the end of its owner. A file that cannot
+ * be opened, read or written is trap `io`. */
+typedef struct grz_file {
+    FILE *f;
+} grz_file;
+static grz_file grz_fs_open(grz_sl_u8 path, const char *mode, const char *f, int l) {
+    char name[4096];
+    if (path.len >= sizeof name) grz_trap("io", f, l);
+    if (path.len > 0) memcpy(name, path.ptr, path.len);
+    name[path.len] = '\0';
+    grz_file r;
+    r.f = fopen(name, mode);
+    if (!r.f) grz_trap("io", f, l);
+    return r;
+}
+static void grz_fs_write(grz_file *file, grz_sl_u8 s, const char *f, int l) {
+    if (!file->f) grz_trap("io", f, l);
+    if (s.len > 0 && fwrite(s.ptr, 1, s.len, file->f) != s.len) grz_trap("io", f, l);
+}
+static grz_sl_u8 grz_fs_read_line(grz_file *file, grz_sl_u8 buf, const char *f, int l) {
+    if (!file->f) grz_trap("io", f, l);
+    return grz_read_line_from(file->f, buf);
+}
+static inline void grz_drop_grz_file(grz_file *file) {
+    if (file->f) {
+        fclose(file->f);
+        file->f = NULL;
+    }
+}
 
 /* `io.ask_<T>`: writes the question, reads a line and asks again until the
  * line is a decimal number within [min, max]. The end of the input is trap

@@ -277,7 +277,7 @@ struct Parser {
 ```
 
 ```c,grizzly
-str current = p.buffer[p.start..p.start + p.len()];
+str current = p.buffer[p.start..p.start + p.len];
 ```
 
 ## Structs e funções
@@ -403,6 +403,33 @@ struct Time {
 
 `ring.show()` chama o método da `Ring`, e `now.show()`, o de `Time`. Os nomes não colidem, porque cada um mora dentro do seu tipo. Já duas funções soltas com o mesmo nome, no mesmo módulo, são um erro.
 
+Dentro de uma mesma struct, porém, um campo e um método não dividem o nome. Se dividissem, `p.len` e `p.len()` poderiam fazer coisas diferentes, e a diferença entre os dois seria só um par de parênteses:
+
+**Não compila**
+
+```c,grizzly
+struct Parser {
+    u8[64] buffer;
+    usize start;
+    usize len;
+
+    usize len(const ref Parser p) {
+        return p.len - p.start;
+    }
+}
+```
+
+```console
+error[E0102]: `len` is both a field and a function of `Parser`
+ --> main.grz:6:11
+  |
+6 |     usize len(const ref Parser p) {
+  |           ^^^ a function with the name of a field
+  help: rename the field or the function
+```
+
+O campo `len` sozinho é permitido: o `len()` de arrays e slices é um método deles, não uma palavra reservada, e não colide com o campo de uma struct sua.
+
 ### Tipos que não são seus
 
 Os números, os textos e os tipos de outros módulos não foram declarados por você, e não há onde escrever um método para eles. Para esses, escreva uma função comum: a `count_words(str text)` do Capítulo 5 é chamada como `count_words(line)`.
@@ -497,7 +524,7 @@ Não há nada escondido dentro da struct: nenhum campo extra, nenhuma tabela de 
 - Uma struct feita de dados simples é copiada. Uma struct que contém um recurso é movida.
 - Structs podem conter outras structs e ser elementos de arrays. Um array `const` de structs é uma tabela montada na compilação. Uma struct que guarda uma referência segue as regras das referências: não vive mais que a origem.
 - Um método é uma função escrita dentro da struct, e só ele é chamado com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`.
-- Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Uma função solta é chamada pelo nome.
+- Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Dentro de uma struct, um campo e um método não têm o mesmo nome. Uma função solta é chamada pelo nome.
 - Uma função de dentro da struct que não a recebe é chamada no tipo: `Time.from_minutes(750)`.
 - Uma struct não guarda referência para um campo dela mesma. Guarde a posição e o tamanho.
 - Uma chamada pode dar nome aos argumentos, como em `set_alarm(&clock, .hour = 7, .minute = 30)`.

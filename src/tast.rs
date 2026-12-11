@@ -14,6 +14,12 @@ pub struct Local {
     /// Constants and loop variables cannot be assigned.
     pub mutable: bool,
     pub c_name: String,
+    /// A `ref` or `const ref` parameter: in C, a pointer to the caller's value.
+    pub by_ref: bool,
+    /// A `const ref` parameter: it can only be read.
+    pub read_only: bool,
+    /// Where the variable is declared, for the notes of the borrow checker.
+    pub span: Span,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,9 +54,39 @@ pub enum TExprKind {
     Float(f64),
     Bool(bool),
     Local(LocalId),
+    /// A text literal: a `str` that lives for the whole program.
+    Str(Vec<u8>),
+    /// A module constant that is not a number (a struct, an array, a `str`):
+    /// it lives in read-only memory.
+    Global(usize),
     Call(usize, Vec<TExpr>),
     Field(Box<TExpr>, usize),
-    Index(Box<TExpr>, Box<TExpr>, u64),
+    /// `base[idx]` on an array (`len` is its length) or a slice (`len` is
+    /// `None`). `proven` when the position is known to be in range, so the
+    /// check is not emitted (FR-052).
+    Index {
+        base: Box<TExpr>,
+        idx: Box<TExpr>,
+        len: Option<u64>,
+        proven: bool,
+    },
+    /// `.len()` of a slice.
+    Len(Box<TExpr>),
+    /// A slice of an array or slice: `base[lo..hi]`, or all of it when there
+    /// is no range (an array passed where a slice is expected). `mutable`
+    /// when it was written with `&`.
+    SliceOf {
+        base: Box<TExpr>,
+        range: Option<(Box<TExpr>, Box<TExpr>)>,
+        mutable: bool,
+    },
+    /// `&place`, the argument of a `ref` parameter.
+    Borrow(Box<TExpr>),
+    /// A read of a resource that moves it out of a variable: the variable is
+    /// no longer cleaned up at the end of its scope.
+    Move(LocalId),
+    /// A function of the standard library that is not a format.
+    Builtin(Builtin, Vec<TExpr>),
     Unary(UnOp, Box<TExpr>, ArithMode),
     Binary(BinOp, Box<TExpr>, Box<TExpr>, ArithMode),
     /// Implicit widening between integer types.
@@ -71,6 +107,22 @@ pub enum TExprKind {
     Error,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Builtin {
+    /// `io.read_line(ref u8[] buffer)`.
+    ReadLine,
+    /// `io.ask_str(str prompt, ref u8[] buffer)`.
+    AskStr,
+    /// `fs.open(str path)`, to read.
+    FsOpen,
+    /// `fs.create(str path)`, to write.
+    FsCreate,
+    /// `fs.write(ref fs.File file, str text)`.
+    FsWrite,
+    /// `fs.read_line(ref fs.File file, ref u8[] buffer)`.
+    FsReadLine,
+}
+
 /// The bit methods every integer type has (Chapter 4).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BitOp {
@@ -78,6 +130,8 @@ pub enum BitOp {
     WithBit,
     Field,
     WithField,
+    Rotl,
+    Rotr,
 }
 
 impl BitOp {
@@ -87,6 +141,8 @@ impl BitOp {
             "with_bit" => BitOp::WithBit,
             "field" => BitOp::Field,
             "with_field" => BitOp::WithField,
+            "rotl" => BitOp::Rotl,
+            "rotr" => BitOp::Rotr,
             _ => return None,
         })
     }
@@ -97,6 +153,8 @@ impl BitOp {
             BitOp::WithBit => "with_bit",
             BitOp::Field => "field",
             BitOp::WithField => "with_field",
+            BitOp::Rotl => "rotl",
+            BitOp::Rotr => "rotr",
         }
     }
 
@@ -107,12 +165,13 @@ impl BitOp {
             BitOp::WithBit => "(position, on)",
             BitOp::Field => "(start, width)",
             BitOp::WithField => "(start, width, value)",
+            BitOp::Rotl | BitOp::Rotr => "(count)",
         }
     }
 
     pub fn arity(self) -> usize {
         match self {
-            BitOp::Bit => 1,
+            BitOp::Bit | BitOp::Rotl | BitOp::Rotr => 1,
             BitOp::WithBit | BitOp::Field => 2,
             BitOp::WithField => 3,
         }
@@ -125,6 +184,8 @@ pub enum TStmt {
     /// `place = value` or `place op= value`.
     Assign(TExpr, Option<(BinOp, ArithMode)>, TExpr, Span),
     Expr(TExpr, Span),
+    /// `_ = e;`
+    Discard(TExpr, Span),
     If(TExpr, Vec<TStmt>, Vec<TStmt>, Span),
     While(TExpr, Vec<TStmt>, Span),
     For {
@@ -134,6 +195,13 @@ pub enum TStmt {
         start: TExpr,
         end: TExpr,
         step: u64,
+        body: Vec<TStmt>,
+        span: Span,
+    },
+    /// `for (var in iter)`: `iter` is an array or a slice.
+    ForEach {
+        var: LocalId,
+        iter: TExpr,
         body: Vec<TStmt>,
         span: Span,
     },

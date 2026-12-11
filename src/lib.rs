@@ -2,6 +2,8 @@
 //! emits C11 that an existing C compiler turns into an executable.
 
 pub mod ast;
+pub mod borrow;
+pub mod bounds;
 pub mod check;
 pub mod diag;
 pub mod driver;

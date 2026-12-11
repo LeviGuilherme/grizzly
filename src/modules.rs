@@ -15,6 +15,7 @@ use crate::span::{FileId, SourceMap, Span};
 pub enum Target {
     Module(usize),
     StdIo,
+    StdFs,
 }
 
 pub struct LoadedModule {
@@ -115,6 +116,10 @@ impl Loader<'_> {
             }
             if imp.path == ["std", "io"] {
                 resolved.push((alias, Target::StdIo, imp.span));
+                continue;
+            }
+            if imp.path == ["std", "fs"] {
+                resolved.push((alias, Target::StdFs, imp.span));
                 continue;
             }
             let key = imp.path.join(".");

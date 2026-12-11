@@ -3,13 +3,13 @@
 
 use std::collections::HashMap;
 
-use crate::ast::{self, ArithMode, BinOp, Expr, ExprKind, InitItem, Stmt, UnOp};
+use crate::ast::{self, ArithMode, BinOp, Expr, ExprKind, InitItem, ParamMode, Stmt, UnOp};
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
-use crate::sigs::{ConstVal, ItemRef, Sigs};
+use crate::sigs::{ConstVal, ItemRef, ParamInfo, Sigs};
 use crate::span::Span;
 use crate::tast::*;
-use crate::types::{FloatTy, IntTy, Ty};
+use crate::types::{FloatTy, IntTy, StructId, Ty};
 
 /// Checks every function of the program. Each body is checked independently.
 pub fn check_program(sigs: &Sigs, prog: &Program) -> (Vec<TFn>, Diags) {
@@ -17,16 +17,36 @@ pub fn check_program(sigs: &Sigs, prog: &Program) -> (Vec<TFn>, Diags) {
     let mut diags = Diags::default();
     for (mi, m) in prog.modules.iter().enumerate() {
         for item in &m.ast.items {
-            let ast::Item::Fn(f) = item else { continue };
-            let Some(ItemRef::Fn(id)) = sigs.lookup(mi, &f.name) else {
-                continue;
-            };
-            if sigs.fns[id].span != f.name_span {
-                continue;
+            match item {
+                ast::Item::Fn(f) => {
+                    let Some(ItemRef::Fn(id)) = sigs.lookup(mi, &f.name) else {
+                        continue;
+                    };
+                    if sigs.fns[id].span != f.name_span {
+                        continue;
+                    }
+                    let (tfn, d) = check_fn(sigs, mi, id, f);
+                    fns.push(tfn);
+                    diags.extend(d);
+                }
+                ast::Item::Struct(sd) => {
+                    let Some(ItemRef::Struct(sid)) = sigs.lookup(mi, &sd.name) else {
+                        continue;
+                    };
+                    for f in &sd.fns {
+                        let Some(&id) = sigs.structs[sid.0].fns.get(&f.name) else {
+                            continue;
+                        };
+                        if sigs.fns[id].span != f.name_span {
+                            continue;
+                        }
+                        let (tfn, d) = check_fn(sigs, mi, id, f);
+                        fns.push(tfn);
+                        diags.extend(d);
+                    }
+                }
+                _ => {}
             }
-            let (tfn, d) = check_fn(sigs, mi, id, f);
-            fns.push(tfn);
-            diags.extend(d);
         }
     }
     (fns, diags)
@@ -73,6 +93,7 @@ fn check_fn(sigs: &Sigs, module: usize, id: usize, f: &ast::FnDecl) -> (TFn, Dia
     let mut c = Checker {
         sigs,
         module,
+        owner: info.owner,
         ret: info.ret.clone(),
         locals: Vec::new(),
         scopes: vec![Vec::new()],
@@ -82,8 +103,12 @@ fn check_fn(sigs: &Sigs, module: usize, id: usize, f: &ast::FnDecl) -> (TFn, Dia
         c_names: HashMap::new(),
     };
     let mut params = Vec::new();
-    for (name, ty, _) in &info.params {
-        params.push(c.declare(name, ty.clone(), true));
+    for p in &info.params {
+        let id = c.declare(&p.name, p.ty.clone(), true, p.span);
+        let l = &mut c.locals[id];
+        l.by_ref = p.by_pointer();
+        l.read_only = p.mode == ParamMode::ConstRef;
+        params.push(id);
     }
     let body = c.block(&f.body, false);
     if info.ret != Ty::Void && !info.ret.is_error() && !returns(&body) {
@@ -151,6 +176,8 @@ fn flexible(e: &Expr) -> bool {
 struct Checker<'a> {
     sigs: &'a Sigs,
     module: usize,
+    /// The struct the function is declared in, which `Self` names.
+    owner: Option<StructId>,
     ret: Ty,
     locals: Vec<Local>,
     scopes: Vec<Vec<(String, LocalId)>>,
@@ -178,7 +205,7 @@ impl Checker<'_> {
         self.sigs.type_name(t)
     }
 
-    fn declare(&mut self, name: &str, ty: Ty, mutable: bool) -> LocalId {
+    fn declare(&mut self, name: &str, ty: Ty, mutable: bool, span: Span) -> LocalId {
         let base = c_ident(name);
         let n = self.c_names.entry(base.clone()).or_insert(0);
         let c_name = if *n == 0 {
@@ -192,6 +219,9 @@ impl Checker<'_> {
             ty,
             mutable,
             c_name,
+            by_ref: false,
+            read_only: false,
+            span,
         });
         let id = self.locals.len() - 1;
         self.scopes
@@ -212,7 +242,7 @@ impl Checker<'_> {
                     .label("a second declaration in the same block"),
             );
         }
-        self.declare(name, ty, mutable)
+        self.declare(name, ty, mutable, span)
     }
 
     fn find_local(&self, name: &str) -> Option<LocalId> {
@@ -265,7 +295,19 @@ impl Checker<'_> {
                 span,
             } => {
                 let declared = ty.as_ref().map(|t| {
-                    crate::sigs::resolve_type(self.sigs, self.module, t, false, &mut self.diags)
+                    let r = crate::sigs::resolve_type(
+                        self.sigs,
+                        self.module,
+                        self.owner,
+                        t,
+                        false,
+                        &mut self.diags,
+                    );
+                    // `const T[] x`: a slice that only reads.
+                    match r {
+                        Ty::Slice(elem, _) if *is_const => Ty::Slice(elem, false),
+                        other => other,
+                    }
                 });
                 let Some(init) = init else {
                     let shown = declared
@@ -287,7 +329,8 @@ impl Checker<'_> {
                 let value = match &declared {
                     Some(t) => {
                         let v = self.expr(init, Some(t));
-                        self.coerce(v, t, init.span)
+                        let v = self.coerce(v, t, init.span);
+                        self.consume(v)
                     }
                     None => {
                         let v = self.expr(init, None);
@@ -298,7 +341,7 @@ impl Checker<'_> {
                                 "this expression has no value to store",
                             );
                         }
-                        v
+                        self.consume(v)
                     }
                 };
                 let t = declared.unwrap_or_else(|| value.ty.clone());
@@ -316,7 +359,8 @@ impl Checker<'_> {
                 let v = match op {
                     None => {
                         let v = self.expr(value, Some(&ty));
-                        self.coerce(v, &ty, value.span)
+                        let v = self.coerce(v, &ty, value.span);
+                        self.consume(v)
                     }
                     Some(op) => self.compound(*op, &place, value),
                 };
@@ -324,7 +368,65 @@ impl Checker<'_> {
             }
             Stmt::Expr(e) => {
                 let t = self.expr(e, None);
+                if t.ty != Ty::Void && !t.ty.is_error() {
+                    self.unused(&t, e.span);
+                }
                 TStmt::Expr(t, e.span)
+            }
+            Stmt::Discard(e, span) => {
+                let t = self.expr(e, None);
+                if t.ty == Ty::Void {
+                    self.diags
+                        .error("E0201", e.span, "this expression has no value to discard");
+                }
+                let t = self.consume(t);
+                TStmt::Discard(t, *span)
+            }
+            Stmt::ForEach {
+                var,
+                var_span,
+                iter,
+                body,
+                span,
+            } => {
+                let it = self.expr(iter, None);
+                let elem = match &it.ty {
+                    Ty::Array(t, _) | Ty::Slice(t, _) => (**t).clone(),
+                    Ty::Error => Ty::Error,
+                    other => {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0201",
+                                iter.span,
+                                format!(
+                                    "`for` goes through an array or a slice, found `{}`",
+                                    self.tyname(other)
+                                ),
+                            )
+                            .help("for a range of numbers, write `for (i in 0..n)`"),
+                        );
+                        Ty::Error
+                    }
+                };
+                if self.sigs.is_resource(&elem) {
+                    self.diags.error(
+                        "E0201",
+                        iter.span,
+                        "`for` cannot copy the elements of an array of resources",
+                    );
+                }
+                self.scopes.push(Vec::new());
+                let id = self.declare(var, elem, false, *var_span);
+                self.loops += 1;
+                let b = self.scoped_block(body);
+                self.loops -= 1;
+                self.scopes.pop();
+                TStmt::ForEach {
+                    var: id,
+                    iter: it,
+                    body: b,
+                    span: *span,
+                }
             }
             Stmt::If {
                 cond,
@@ -400,8 +502,7 @@ impl Checker<'_> {
                     }
                 };
                 self.scopes.push(Vec::new());
-                let id = self.declare(var, Ty::Int(ty), false);
-                let _ = var_span;
+                let id = self.declare(var, Ty::Int(ty), false, *var_span);
                 self.loops += 1;
                 let b = self.scoped_block(body);
                 self.loops -= 1;
@@ -452,6 +553,7 @@ impl Checker<'_> {
                         }
                         let t = self.expr(v, Some(&ret));
                         let t = self.coerce(t, &ret, v.span);
+                        let t = self.consume(t);
                         TStmt::Return(Some(t), *sp)
                     }
                 }
@@ -499,22 +601,8 @@ impl Checker<'_> {
 
     /// An expression that can be assigned to.
     fn place(&mut self, e: &Expr) -> TExpr {
-        match &e.kind {
-            ExprKind::Name(n) => {
-                if let Some(id) = self.find_local(n) {
-                    let l = &self.locals[id];
-                    if !l.mutable {
-                        self.diags.push(
-                            Diagnostic::new(
-                                "E0208",
-                                e.span,
-                                format!("cannot assign to `{n}`, which is a constant"),
-                            )
-                            .label(format!("`{n}` cannot change")),
-                        );
-                    }
-                    return texpr(TExprKind::Local(id), l.ty.clone(), e.span);
-                }
+        if let ExprKind::Name(n) = &e.kind {
+            if self.find_local(n).is_none() {
                 if let Some(ItemRef::Const(_)) = self.sigs.lookup(self.module, n) {
                     self.diags.push(
                         Diagnostic::new(
@@ -526,62 +614,246 @@ impl Checker<'_> {
                     );
                     return error_expr(e.span);
                 }
-                self.expr(e, None)
             }
-            ExprKind::Field(base, _, _) | ExprKind::Index(base, _) => {
-                if let ExprKind::Name(n) = &base.kind {
-                    if self.find_local(n).is_none() {
-                        let t = self.expr(e, None);
-                        if !t.ty.is_error() {
-                            self.diags.error(
-                                "E0201",
-                                e.span,
-                                "this expression cannot be assigned to",
-                            );
-                        }
-                        return error_expr(e.span);
-                    }
+        }
+        let t = self.expr(e, None);
+        if t.ty.is_error() {
+            return t;
+        }
+        if !self.writable(&t, true) {
+            return error_expr(e.span);
+        }
+        t
+    }
+
+    /// Whether `t` is a place that can be changed: a variable, or a field or
+    /// element of one, that is not a constant, a `const ref` or a read-only
+    /// slice. Reports the error when it is not. `assign` chooses the words
+    /// of the error for a whole variable.
+    fn writable(&mut self, t: &TExpr, assign: bool) -> bool {
+        match &t.kind {
+            TExprKind::Local(id) => {
+                let l = &self.locals[*id];
+                let n = l.name.clone();
+                if l.read_only {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0505",
+                            t.span,
+                            format!("cannot change `{n}`, which is a `const ref`"),
+                        )
+                        .label(format!("`{n}` can only be read"))
+                        .help("declare the parameter as `ref` to change it"),
+                    );
+                    return false;
                 }
-                // Check the base as a place first, for the constant check.
-                let _ = self.place_root_mutable(base);
-                self.expr(e, None)
+                if !l.mutable {
+                    let msg = if assign {
+                        format!("cannot assign to `{n}`, which is a constant")
+                    } else {
+                        format!("cannot change `{n}`, which is a constant")
+                    };
+                    self.diags.push(
+                        Diagnostic::new("E0208", t.span, msg).label(format!("`{n}` cannot change")),
+                    );
+                    return false;
+                }
+                true
             }
+            TExprKind::Global(c) => {
+                let n = self.sigs.consts[*c].name.clone();
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0208",
+                        t.span,
+                        format!("cannot assign to `{n}`, which is a constant"),
+                    )
+                    .label(format!("`{n}` is declared with `const`")),
+                );
+                false
+            }
+            TExprKind::Field(b, _) => self.writable_part(b),
+            TExprKind::Index { base, .. } => match &base.ty {
+                Ty::Slice(_, true) => true,
+                Ty::Slice(..) => {
+                    let what = self.root_name(base);
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0505",
+                            base.span,
+                            format!(
+                                "cannot change the elements of {what}, a `{}`",
+                                self.tyname(&base.ty)
+                            ),
+                        )
+                        .label("it can only be read")
+                        .help("take a `ref` slice to change the elements"),
+                    );
+                    false
+                }
+                _ => self.writable_part(base),
+            },
+            TExprKind::Error => false,
             _ => {
-                let t = self.expr(e, None);
-                if !t.ty.is_error() {
-                    self.diags
-                        .error("E0201", e.span, "this expression cannot be assigned to");
-                }
-                error_expr(e.span)
+                self.diags
+                    .error("E0201", t.span, "this expression cannot be changed");
+                false
             }
         }
     }
 
-    fn place_root_mutable(&mut self, e: &Expr) -> bool {
-        match &e.kind {
-            ExprKind::Name(n) => match self.find_local(n) {
-                Some(id) => {
-                    if !self.locals[id].mutable {
-                        self.diags.error(
-                            "E0208",
-                            e.span,
-                            format!("cannot assign to a part of `{n}`, which is a constant"),
-                        );
-                        return false;
-                    }
-                    true
-                }
-                None => true,
-            },
-            ExprKind::Field(b, _, _) | ExprKind::Index(b, _) => self.place_root_mutable(b),
-            _ => true,
+    /// `writable` for the variable a field or element belongs to.
+    fn writable_part(&mut self, base: &TExpr) -> bool {
+        if let TExprKind::Local(id) = base.kind {
+            let l = &self.locals[id];
+            if !l.mutable && !l.read_only {
+                let n = l.name.clone();
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0208",
+                        base.span,
+                        format!("cannot assign to a part of `{n}`, which is a constant"),
+                    )
+                    .label(format!("`{n}` cannot change")),
+                );
+                return false;
+            }
         }
+        self.writable(base, true)
+    }
+
+    fn root_name(&self, t: &TExpr) -> String {
+        match &t.kind {
+            TExprKind::Local(id) => format!("`{}`", self.locals[*id].name),
+            TExprKind::Field(b, _) | TExprKind::Index { base: b, .. } => self.root_name(b),
+            TExprKind::Global(c) => format!("`{}`", self.sigs.consts[*c].name),
+            _ => "this value".into(),
+        }
+    }
+
+    /// Whether the expression names a place in memory: a variable, a
+    /// constant, or a field or element of one.
+    fn is_place(t: &TExpr) -> bool {
+        match &t.kind {
+            TExprKind::Local(_) | TExprKind::Global(_) => true,
+            TExprKind::Field(b, _) => Self::is_place(b),
+            TExprKind::Index { base, .. } => base.ty.is_slice() || Self::is_place(base),
+            _ => false,
+        }
+    }
+
+    /// A value used where it is stored or handed over. A resource read from
+    /// a variable is moved out of it.
+    fn consume(&mut self, t: TExpr) -> TExpr {
+        if !self.sigs.is_resource(&t.ty) {
+            return t;
+        }
+        match &t.kind {
+            TExprKind::Local(id) => {
+                let l = &self.locals[*id];
+                if l.by_ref {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0503",
+                            t.span,
+                            format!(
+                                "cannot move `{}`, which is only lent to this function",
+                                l.name
+                            ),
+                        )
+                        .label("moved here"),
+                    );
+                    return error_expr(t.span);
+                }
+                let mut m = t.clone();
+                m.kind = TExprKind::Move(*id);
+                m
+            }
+            TExprKind::Field(..) | TExprKind::Index { .. } | TExprKind::Global(_) => {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0503",
+                        t.span,
+                        "cannot move a resource out of a part of a value",
+                    )
+                    .label("moved here")
+                    .help("move the whole value"),
+                );
+                error_expr(t.span)
+            }
+            _ => t,
+        }
+    }
+
+    /// `E0210`: the result of a call that nobody uses.
+    fn unused(&mut self, t: &TExpr, span: Span) {
+        let name = match &t.kind {
+            TExprKind::Call(f, _) => self.sigs.fns[*f].name.clone(),
+            TExprKind::Builtin(b, _) => match b {
+                Builtin::ReadLine => "io.read_line".into(),
+                Builtin::AskStr => "io.ask_str".into(),
+                Builtin::FsOpen => "fs.open".into(),
+                Builtin::FsCreate => "fs.create".into(),
+                Builtin::FsWrite => "fs.write".into(),
+                Builtin::FsReadLine => "fs.read_line".into(),
+            },
+            TExprKind::Ask(it, _) => format!("io.ask_{}", it.name()),
+            _ => {
+                self.diags.push(
+                    Diagnostic::new("E0210", span, "the value of this expression is not used")
+                        .label(format!("a `{}`", self.tyname(&t.ty)))
+                        .help("write `_ = ...` to discard it on purpose"),
+                );
+                return;
+            }
+        };
+        self.diags.push(
+            Diagnostic::new("E0210", span, format!("the result of `{name}` is not used"))
+                .label(format!("returns a `{}`", self.tyname(&t.ty)))
+                .help(format!("write `_ = {name}(...)` to discard it on purpose")),
+        );
     }
 
     /// Makes `e` fit `target`, widening when every value fits (FR-024).
     fn coerce(&mut self, e: TExpr, target: &Ty, span: Span) -> TExpr {
         if e.ty == *target || e.ty.is_error() || target.is_error() {
             return e;
+        }
+        match (&e.ty, target) {
+            // A slice that changes its elements is also one that reads them.
+            (Ty::Slice(a, true), Ty::Slice(b, false)) if a == b => {
+                let mut e = e;
+                e.ty = target.clone();
+                return e;
+            }
+            // An array where a read-only slice is expected: all its elements.
+            (Ty::Array(a, _), Ty::Slice(b, false)) if a == b => {
+                return texpr(
+                    TExprKind::SliceOf {
+                        base: Box::new(e),
+                        range: None,
+                        mutable: false,
+                    },
+                    target.clone(),
+                    span,
+                );
+            }
+            (Ty::Array(a, _) | Ty::Slice(a, false), Ty::Slice(b, true)) if a == b => {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        span,
+                        format!(
+                            "expected `{}`, found `{}`",
+                            self.tyname(target),
+                            self.tyname(&e.ty)
+                        ),
+                    )
+                    .help("a slice that changes the elements is made with `&`, as in `&a[0..n]`"),
+                );
+                return error_expr(span);
+            }
+            _ => {}
         }
         if let (Ty::Int(from), Ty::Int(to)) = (&e.ty, target) {
             if from.widens_to(*to) {
@@ -774,12 +1046,32 @@ impl Checker<'_> {
                 texpr(TExprKind::Float(*f), ty, e.span)
             }
             ExprKind::Bool(b) => texpr(TExprKind::Bool(*b), Ty::Bool, e.span),
-            ExprKind::Str(_) => {
-                self.diags.push(
-                    Diagnostic::new("E0201", e.span, "text values arrive in stage 2").note(
-                        "here a text literal is only the format of `io.print` and `io.println`",
-                    ),
+            ExprKind::Str(s) => texpr(TExprKind::Str(s.clone()), Ty::str(), e.span),
+            ExprKind::Borrow(inner) => match &inner.kind {
+                // `&a[i..j]`: a slice that changes the elements.
+                ExprKind::Slice(base, lo, hi) => self.slice(base, lo, hi, true, e.span),
+                _ => {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0502",
+                            e.span,
+                            "`&` only marks an argument that the function changes",
+                        )
+                        .label("not an argument of a `ref` parameter")
+                        .help("for a slice that changes the elements, write `&a[i..j]`"),
+                    );
+                    self.expr(inner, None);
+                    error_expr(e.span)
+                }
+            },
+            ExprKind::Slice(base, lo, hi) => self.slice(base, lo, hi, false, e.span),
+            ExprKind::NamedArg(name, nspan, inner) => {
+                self.diags.error(
+                    "E0002",
+                    *nspan,
+                    format!("`.{name} = ...` names an argument, and only goes inside a call"),
                 );
+                self.expr(inner, None);
                 error_expr(e.span)
             }
             ExprKind::Name(n) => self.name(n, e.span),
@@ -824,15 +1116,18 @@ impl Checker<'_> {
 
     fn const_value(&mut self, c: usize, span: Span) -> TExpr {
         let info = &self.sigs.consts[c];
-        match info.value {
+        match &info.value {
             ConstVal::Int(v) => {
-                let mut t = texpr(TExprKind::Int(v), info.ty.clone(), span);
-                t.cval = Some(v);
+                let mut t = texpr(TExprKind::Int(*v), info.ty.clone(), span);
+                t.cval = Some(*v);
                 t
             }
-            ConstVal::Float(f) => texpr(TExprKind::Float(f), info.ty.clone(), span),
-            ConstVal::Bool(b) => texpr(TExprKind::Bool(b), Ty::Bool, span),
+            ConstVal::Float(f) => texpr(TExprKind::Float(*f), info.ty.clone(), span),
+            ConstVal::Bool(b) => texpr(TExprKind::Bool(*b), Ty::Bool, span),
             ConstVal::Error => error_expr(span),
+            ConstVal::Str(_) | ConstVal::Zero | ConstVal::Struct(_) | ConstVal::Array(_) => {
+                texpr(TExprKind::Global(c), info.ty.clone(), span)
+            }
         }
     }
 
@@ -983,7 +1278,11 @@ impl Checker<'_> {
         let ty = a.ty.clone();
         let ok = if op.is_comparison() {
             match op {
-                BinOp::Eq | BinOp::Ne => ty.is_numeric() || ty == Ty::Bool,
+                BinOp::Eq | BinOp::Ne => {
+                    ty.is_numeric()
+                        || ty == Ty::Bool
+                        || (matches!(ty, Ty::Struct(_)) && self.comparable(&ty))
+                }
                 _ => ty.is_numeric(),
             }
         } else if op.is_bitwise() || op == BinOp::Rem {
@@ -1158,19 +1457,37 @@ impl Checker<'_> {
         );
     }
 
+    /// Whether `==` applies to values of the type (FR-038): every field
+    /// compares, and none is a resource.
+    fn comparable(&self, ty: &Ty) -> bool {
+        match ty {
+            Ty::Int(_) | Ty::Float(_) | Ty::Bool => true,
+            Ty::Slice(t, _) | Ty::Array(t, _) => self.comparable(t),
+            Ty::Struct(s) => self.sigs.structs[s.0]
+                .fields
+                .iter()
+                .all(|f| self.comparable(&f.ty)),
+            _ => false,
+        }
+    }
+
     fn index(&mut self, base: &Expr, idx: &Expr, span: Span) -> TExpr {
         let b = self.expr(base, None);
         let i = self.expr(idx, Some(&Ty::Int(IntTy::Usize)));
         if b.ty.is_error() || i.ty.is_error() {
             return error_expr(span);
         }
-        let Ty::Array(elem, n) = b.ty.clone() else {
-            self.diags.error(
-                "E0201",
-                base.span,
-                format!("`{}` cannot be indexed", self.tyname(&b.ty)),
-            );
-            return error_expr(span);
+        let (elem, len) = match b.ty.clone() {
+            Ty::Array(elem, n) => (*elem, Some(n)),
+            Ty::Slice(elem, _) => (*elem, None),
+            other => {
+                self.diags.error(
+                    "E0201",
+                    base.span,
+                    format!("`{}` cannot be indexed", self.tyname(&other)),
+                );
+                return error_expr(span);
+            }
         };
         if !matches!(i.ty, Ty::Int(_)) {
             self.diags.error(
@@ -1184,23 +1501,115 @@ impl Checker<'_> {
             return error_expr(span);
         }
         if let Some(v) = i.cval {
-            if v < 0 || v >= n as i128 {
+            let out = v < 0 || len.is_some_and(|n| v >= n as i128);
+            if out {
                 let what = match &base.kind {
                     ExprKind::Name(nm) => format!("`{nm}`"),
                     _ => "the array".into(),
                 };
+                let n = len.unwrap_or(0);
+                let mut d = Diagnostic::new(
+                    "E0401",
+                    idx.span,
+                    format!("index {v} is out of bounds for an array of {n} elements"),
+                );
+                if n > 0 {
+                    d = d.label(format!("{what} has positions 0 to {}", n - 1));
+                }
+                self.diags.push(d);
+                return error_expr(span);
+            }
+        }
+        texpr(
+            TExprKind::Index {
+                base: Box::new(b),
+                idx: Box::new(i),
+                len,
+                proven: false,
+            },
+            elem,
+            span,
+        )
+    }
+
+    /// `base[lo..hi]`, or `&base[lo..hi]` when `mutable`.
+    fn slice(&mut self, base: &Expr, lo: &Expr, hi: &Expr, mutable: bool, span: Span) -> TExpr {
+        let b = self.expr(base, None);
+        let usize_ty = Ty::Int(IntTy::Usize);
+        let l = self.expr(lo, Some(&usize_ty));
+        let l = self.coerce(l, &usize_ty, lo.span);
+        let h = self.expr(hi, Some(&usize_ty));
+        let h = self.coerce(h, &usize_ty, hi.span);
+        if b.ty.is_error() || l.ty.is_error() || h.ty.is_error() {
+            return error_expr(span);
+        }
+        let (elem, len) = match b.ty.clone() {
+            Ty::Array(elem, n) => (*elem, Some(n)),
+            Ty::Slice(elem, m) => {
+                if mutable && !m {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0505",
+                            span,
+                            format!(
+                                "cannot change the elements of {}, a `{}`",
+                                self.root_name(&b),
+                                self.tyname(&b.ty)
+                            ),
+                        )
+                        .label("it can only be read"),
+                    );
+                    return error_expr(span);
+                }
+                (*elem, None)
+            }
+            other => {
+                self.diags.error(
+                    "E0201",
+                    base.span,
+                    format!("`{}` cannot be sliced", self.tyname(&other)),
+                );
+                return error_expr(span);
+            }
+        };
+        if mutable && matches!(b.ty, Ty::Array(..)) && !self.writable(&b, false) {
+            return error_expr(span);
+        }
+        if let (Some(x), Some(y)) = (l.cval, h.cval) {
+            if x > y {
                 self.diags.push(
                     Diagnostic::new(
                         "E0401",
-                        idx.span,
-                        format!("index {v} is out of bounds for an array of {n} elements"),
+                        lo.span.to(hi.span),
+                        format!("the range {x}..{y} ends before it starts"),
                     )
-                    .label(format!("{what} has positions 0 to {}", n - 1)),
+                    .label("a range goes from the first position up to before the second"),
                 );
                 return error_expr(span);
             }
         }
-        texpr(TExprKind::Index(Box::new(b), Box::new(i), n), *elem, span)
+        if let (Some(n), Some(y)) = (len, h.cval) {
+            if y > n as i128 {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0401",
+                        hi.span,
+                        format!("the range ends at {y}, past the end of an array of {n} elements"),
+                    )
+                    .label(format!("a range can end at {n} at most")),
+                );
+                return error_expr(span);
+            }
+        }
+        texpr(
+            TExprKind::SliceOf {
+                base: Box::new(b),
+                range: Some((Box::new(l), Box::new(h))),
+                mutable,
+            },
+            Ty::Slice(Box::new(elem), mutable),
+            span,
+        )
     }
 
     fn call(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
@@ -1213,7 +1622,7 @@ impl Checker<'_> {
                     return self.convert_float(t, args, span);
                 }
                 match self.sigs.lookup(self.module, n) {
-                    Some(ItemRef::Fn(f)) => self.call_fn(f, args, span),
+                    Some(ItemRef::Fn(f)) => self.call_fn(f, None, args, span),
                     Some(_) => {
                         self.diags
                             .error("E0201", callee.span, format!("`{n}` is not a function"));
@@ -1221,14 +1630,22 @@ impl Checker<'_> {
                         error_expr(span)
                     }
                     None => {
-                        self.diags.push(
-                            Diagnostic::new(
-                                "E0101",
-                                callee.span,
-                                format!("cannot find function `{n}` in this scope"),
-                            )
-                            .label("not declared"),
-                        );
+                        let mut d = Diagnostic::new(
+                            "E0101",
+                            callee.span,
+                            format!("cannot find function `{n}` in this scope"),
+                        )
+                        .label("not declared");
+                        if let Some(s) = self.struct_with_fn(n) {
+                            let info = &self.sigs.fns[self.sigs.structs[s.0].fns[n]];
+                            let sname = &self.sigs.structs[s.0].name;
+                            d = d.help(if info.is_method() {
+                                format!("`{n}` is a method of `{sname}`: call it with a dot, as in `value.{n}(...)`")
+                            } else {
+                                format!("`{n}` is declared in `{sname}`: call it as `{sname}.{n}(...)`")
+                            });
+                        }
+                        self.diags.push(d);
                         self.args_only(args);
                         error_expr(span)
                     }
@@ -1252,17 +1669,26 @@ impl Checker<'_> {
                             };
                             return self.convert(kind, it, args, span);
                         }
+                        let sid = match self.sigs.lookup(self.module, b) {
+                            Some(ItemRef::Struct(s)) => Some(s),
+                            None if b == "Self" => self.owner,
+                            _ => None,
+                        };
+                        if let Some(sid) = sid {
+                            return self.type_call(sid, method, *mspan, args, span);
+                        }
                     }
                 }
                 if let Some((alias, target)) = self.module_alias(base) {
                     return match target {
                         Target::StdIo => self.io_call(method, *mspan, args, span),
+                        Target::StdFs => self.fs_call(method, *mspan, args, span),
                         Target::Module(m) => match self.sigs.lookup(m, method) {
                             Some(ItemRef::Fn(f)) => {
                                 if !self.sigs.fns[f].is_pub {
                                     self.private(method, &alias, span);
                                 }
-                                self.call_fn(f, args, span)
+                                self.call_fn(f, None, args, span)
                             }
                             _ => {
                                 self.diags.error(
@@ -1276,8 +1702,27 @@ impl Checker<'_> {
                         },
                     };
                 }
-                if method == "len" {
-                    let b = self.expr(base, None);
+                if let ExprKind::Name(b) = &base.kind {
+                    if self.find_local(b).is_none() && self.sigs.lookup(self.module, b).is_none() {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0101",
+                                base.span,
+                                format!("cannot find `{b}` in this scope"),
+                            )
+                            .label("not declared")
+                            .help(match b.as_str() {
+                                "io" => "add `import std.io;` at the top of the file",
+                                "fs" => "add `import std.fs;` at the top of the file",
+                                _ => "import the module that declares it",
+                            }),
+                        );
+                        self.args_only(args);
+                        return error_expr(span);
+                    }
+                }
+                let b = self.expr(base, None);
+                if method == "len" && matches!(b.ty, Ty::Array(..) | Ty::Slice(..) | Ty::Error) {
                     if !args.is_empty() {
                         self.diags
                             .error("E0205", span, "`len()` takes no arguments");
@@ -1289,39 +1734,17 @@ impl Checker<'_> {
                             t.cval = Some(n as i128);
                             t
                         }
-                        Ty::Error => error_expr(span),
-                        ref other => {
-                            self.diags.error(
-                                "E0207",
-                                *mspan,
-                                format!("`{}` has no `len()`", self.tyname(other)),
-                            );
-                            error_expr(span)
+                        Ty::Slice(..) => {
+                            texpr(TExprKind::Len(Box::new(b)), Ty::Int(IntTy::Usize), span)
                         }
+                        _ => error_expr(span),
                     };
                 }
-                if let ExprKind::Name(b) = &base.kind {
-                    if self.find_local(b).is_none() && self.sigs.lookup(self.module, b).is_none() {
-                        self.diags.push(
-                            Diagnostic::new(
-                                "E0101",
-                                base.span,
-                                format!("cannot find `{b}` in this scope"),
-                            )
-                            .label("not declared")
-                            .help(if b == "io" {
-                                "add `import std.io;` at the top of the file"
-                            } else {
-                                "import the module that declares it"
-                            }),
-                        );
-                        self.args_only(args);
-                        return error_expr(span);
-                    }
-                }
-                let b = self.expr(base, None);
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
+                }
+                if let Ty::Struct(sid) = b.ty {
+                    return self.method_call(sid, b, method, *mspan, args, span);
                 }
                 if !b.ty.is_error() {
                     self.diags.error(
@@ -1345,6 +1768,417 @@ impl Checker<'_> {
         }
     }
 
+    /// A struct of this module that declares a function with this name.
+    fn struct_with_fn(&self, name: &str) -> Option<StructId> {
+        self.sigs
+            .structs
+            .iter()
+            .position(|s| s.module == self.module && s.fns.contains_key(name))
+            .map(StructId)
+    }
+
+    /// `Type.name(...)`: a function of the struct that does not take the
+    /// struct first (FR-031).
+    fn type_call(
+        &mut self,
+        sid: StructId,
+        name: &str,
+        nspan: Span,
+        args: &[Expr],
+        span: Span,
+    ) -> TExpr {
+        let info = &self.sigs.structs[sid.0];
+        let sname = info.name.clone();
+        let Some(&f) = info.fns.get(name) else {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0101",
+                    nspan,
+                    format!("`{sname}` has no function `{name}`"),
+                )
+                .label("not declared in the struct"),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        };
+        if self.sigs.fns[f].is_method() {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    nspan,
+                    format!("`{name}` is a method: call it on a value of `{sname}`"),
+                )
+                .help(format!("write `value.{name}(...)`")),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        if info.module != self.module && !self.sigs.fns[f].is_pub {
+            self.private(name, &sname, span);
+        }
+        self.call_fn(f, None, args, span)
+    }
+
+    /// `value.name(...)`: a method of the value's struct (FR-030). The value
+    /// is the first argument, and the dot supplies its `&`.
+    fn method_call(
+        &mut self,
+        sid: StructId,
+        recv: TExpr,
+        name: &str,
+        nspan: Span,
+        args: &[Expr],
+        span: Span,
+    ) -> TExpr {
+        let info = &self.sigs.structs[sid.0];
+        let sname = info.name.clone();
+        let Some(&f) = info.fns.get(name) else {
+            let field = info.fields.iter().any(|x| x.name == name);
+            let mut d =
+                Diagnostic::new("E0207", nspan, format!("`{sname}` has no method `{name}`"))
+                    .label("unknown method");
+            if field {
+                d = d.help(format!("`{name}` is a field: write it without `()`"));
+            }
+            self.diags.push(d);
+            self.args_only(args);
+            return error_expr(span);
+        };
+        if !self.sigs.fns[f].is_method() {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    nspan,
+                    format!("`{name}` does not take a `{sname}` first: call it on the type"),
+                )
+                .help(format!("write `{sname}.{name}(...)`")),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        if info.module != self.module && !self.sigs.fns[f].is_pub {
+            self.private(name, &sname, span);
+        }
+        self.call_fn(f, Some(recv), args, span)
+    }
+
+    fn args_only(&mut self, args: &[Expr]) {
+        for a in args {
+            let a = match &a.kind {
+                ExprKind::NamedArg(_, _, v) => v.as_ref(),
+                ExprKind::Borrow(v) => v.as_ref(),
+                _ => a,
+            };
+            if !matches!(a.kind, ExprKind::Str(_)) {
+                self.expr(a, None);
+            }
+        }
+    }
+
+    fn call_fn(&mut self, f: usize, recv: Option<TExpr>, args: &[Expr], span: Span) -> TExpr {
+        let info = self.sigs.fns[f].clone();
+        let ret = info.ret.clone();
+        match self.call_args(&info.name, &info.params, recv, args, span) {
+            Some(targs) => texpr(TExprKind::Call(f, targs), ret, span),
+            None => error_expr(span),
+        }
+    }
+
+    /// Matches the arguments of a call to the parameters: positional ones
+    /// first, then the ones given by name (FR-036), and checks the `&` of
+    /// each one (FR-010). `recv` is the value before the dot of a method.
+    fn call_args(
+        &mut self,
+        fname: &str,
+        params: &[ParamInfo],
+        recv: Option<TExpr>,
+        args: &[Expr],
+        span: Span,
+    ) -> Option<Vec<TExpr>> {
+        let skip = usize::from(recv.is_some());
+        let mut slots: Vec<Option<&Expr>> = vec![None; params.len()];
+        let mut positional = 0;
+        let mut ok = true;
+        let mut extra = 0;
+        let mut seen_named = false;
+        for a in args {
+            if let ExprKind::NamedArg(name, nspan, value) = &a.kind {
+                seen_named = true;
+                match params.iter().skip(skip).position(|p| p.name == *name) {
+                    Some(i) => {
+                        let i = i + skip;
+                        if slots[i].is_some() {
+                            self.diags
+                                .error("E0205", *nspan, format!("`{name}` is given twice"));
+                            ok = false;
+                        }
+                        slots[i] = Some(value);
+                    }
+                    None => {
+                        let mut d = Diagnostic::new(
+                            "E0205",
+                            *nspan,
+                            format!("`{fname}` has no parameter named `{name}`"),
+                        )
+                        .label("unknown name");
+                        if let Some(close) =
+                            closest(name, params.iter().skip(skip).map(|p| p.name.as_str()))
+                        {
+                            d = d.help(format!("there is a parameter named `{close}`"));
+                        }
+                        self.diags.push(d);
+                        self.expr(value, None);
+                        ok = false;
+                    }
+                }
+            } else {
+                if seen_named {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0205",
+                            a.span,
+                            "an argument without a name comes before the named ones",
+                        )
+                        .label("after a named argument"),
+                    );
+                    ok = false;
+                }
+                if positional + skip < params.len() {
+                    slots[positional + skip] = Some(a);
+                } else {
+                    extra += 1;
+                }
+                positional += 1;
+            }
+        }
+        let missing: Vec<&str> = params
+            .iter()
+            .enumerate()
+            .skip(skip)
+            .filter(|(i, _)| slots[*i].is_none())
+            .map(|(_, p)| p.name.as_str())
+            .collect();
+        if extra > 0 || (!missing.is_empty() && ok) {
+            let given = args.len();
+            let want = params.len() - skip;
+            let mut d = Diagnostic::new(
+                "E0205",
+                span,
+                format!(
+                    "`{fname}` takes {want} argument{}, but {given} {} given",
+                    if want == 1 { "" } else { "s" },
+                    if given == 1 { "was" } else { "were" }
+                ),
+            )
+            .label("wrong number of arguments");
+            if extra == 0 {
+                d = d.help(format!(
+                    "missing: {}",
+                    missing
+                        .iter()
+                        .map(|m| format!("`{m}`"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                ));
+            }
+            self.diags.push(d);
+            ok = false;
+        }
+        if !ok {
+            for a in args {
+                if !matches!(a.kind, ExprKind::NamedArg(..)) {
+                    self.args_only(std::slice::from_ref(a));
+                }
+            }
+            return None;
+        }
+        let mut out = Vec::new();
+        if let Some(r) = recv {
+            out.push(self.receiver(fname, &params[0], r));
+        }
+        for (i, p) in params.iter().enumerate().skip(skip) {
+            let a = slots[i].expect("every parameter has an argument");
+            out.push(self.argument(fname, p, a));
+        }
+        if out.iter().any(|t| t.ty.is_error()) {
+            return None;
+        }
+        Some(out)
+    }
+
+    /// The value before the dot, as the first argument of a method.
+    fn receiver(&mut self, fname: &str, p: &ParamInfo, r: TExpr) -> TExpr {
+        let _ = fname;
+        match p.mode {
+            ParamMode::Ref => {
+                if !Self::is_place(&r) {
+                    self.diags.error(
+                        "E0201",
+                        r.span,
+                        "this method changes the value, which must be a variable",
+                    );
+                    return error_expr(r.span);
+                }
+                if !self.writable(&r, false) {
+                    return error_expr(r.span);
+                }
+                let span = r.span;
+                texpr(TExprKind::Borrow(Box::new(r)), p.ty.clone(), span)
+            }
+            ParamMode::ConstRef => {
+                let span = r.span;
+                texpr(TExprKind::Borrow(Box::new(r)), p.ty.clone(), span)
+            }
+            ParamMode::Value => self.consume(r),
+        }
+    }
+
+    /// One argument, for parameter `p`.
+    fn argument(&mut self, fname: &str, p: &ParamInfo, a: &Expr) -> TExpr {
+        let amp = matches!(a.kind, ExprKind::Borrow(_));
+        if p.takes_amp() {
+            let ExprKind::Borrow(inner) = &a.kind else {
+                let shown = self.sigs_source_name(a);
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0502",
+                        a.span,
+                        format!(
+                            "`{fname}` changes this argument, so it must be passed as `&{shown}`"
+                        ),
+                    )
+                    .label(format!("write `&{shown}`")),
+                );
+                self.expr(a, None);
+                return error_expr(a.span);
+            };
+            let span = a.span;
+            if let Ty::Slice(elem, _) = &p.ty {
+                // `&buffer` for a `ref u8[]`: a slice of all of `buffer` that
+                // can change it; `&a[i..j]` is already one.
+                if let ExprKind::Slice(base, lo, hi) = &inner.kind {
+                    return self.slice(base, lo, hi, true, span);
+                }
+                let t = self.expr(inner, None);
+                if t.ty.is_error() {
+                    return t;
+                }
+                return match &t.ty {
+                    Ty::Array(e, _) if e == elem => {
+                        if !self.writable(&t, false) {
+                            return error_expr(span);
+                        }
+                        texpr(
+                            TExprKind::SliceOf {
+                                base: Box::new(t),
+                                range: None,
+                                mutable: true,
+                            },
+                            p.ty.clone(),
+                            span,
+                        )
+                    }
+                    Ty::Slice(e, true) if e == elem => t,
+                    other => {
+                        self.diags.error(
+                            "E0205",
+                            inner.span,
+                            format!(
+                                "expected an argument of type `{}`, found `{}`",
+                                self.tyname(&p.ty),
+                                self.tyname(other)
+                            ),
+                        );
+                        error_expr(span)
+                    }
+                };
+            }
+            let t = self.expr(inner, None);
+            if t.ty.is_error() {
+                return t;
+            }
+            if t.ty != p.ty {
+                self.diags.error(
+                    "E0205",
+                    inner.span,
+                    format!(
+                        "expected an argument of type `{}`, found `{}`",
+                        self.tyname(&p.ty),
+                        self.tyname(&t.ty)
+                    ),
+                );
+                return error_expr(span);
+            }
+            if !Self::is_place(&t) {
+                self.diags.error(
+                    "E0201",
+                    inner.span,
+                    "`&` lends a variable, or a field or element of one",
+                );
+                return error_expr(span);
+            }
+            if !self.writable(&t, false) {
+                return error_expr(span);
+            }
+            return texpr(TExprKind::Borrow(Box::new(t)), p.ty.clone(), span);
+        }
+        if amp {
+            let ExprKind::Borrow(inner) = &a.kind else {
+                unreachable!()
+            };
+            let shown = self.sigs_source_name(inner);
+            self.diags.push(
+                Diagnostic::new(
+                    "E0502",
+                    a.span,
+                    format!("`{fname}` only reads this argument, so it takes no `&`"),
+                )
+                .label(format!("write `{shown}`")),
+            );
+            self.expr(inner, None);
+            return error_expr(a.span);
+        }
+        let t = self.expr(a, Some(&p.ty));
+        if t.ty.is_error() || p.ty.is_error() {
+            return t;
+        }
+        if t.ty != p.ty {
+            let ok = matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
+                || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, false)) if a == b);
+            if !ok {
+                self.diags.push(Diagnostic::new(
+                    "E0205",
+                    a.span,
+                    format!(
+                        "expected an argument of type `{}`, found `{}`",
+                        self.tyname(&p.ty),
+                        self.tyname(&t.ty)
+                    ),
+                ));
+                return error_expr(a.span);
+            }
+        }
+        let t = self.coerce(t, &p.ty, a.span);
+        if p.mode == ParamMode::ConstRef {
+            let span = t.span;
+            return texpr(TExprKind::Borrow(Box::new(t)), p.ty.clone(), span);
+        }
+        self.consume(t)
+    }
+
+    /// The text of an argument as written, for the help of `E0502`.
+    fn sigs_source_name(&self, e: &Expr) -> String {
+        fn show(e: &Expr) -> Option<String> {
+            Some(match &e.kind {
+                ExprKind::Name(n) => n.clone(),
+                ExprKind::Field(b, f, _) => format!("{}.{f}", show(b)?),
+                ExprKind::Borrow(x) => show(x)?,
+                _ => return None,
+            })
+        }
+        show(e).unwrap_or_else(|| "...".into())
+    }
+
     /// `bit`, `with_bit`, `field` and `with_field` on an integer. Positions
     /// and values known at compile time are checked here (`E0401`, `E0214`);
     /// the others by the runtime (traps `bounds` and `convert`).
@@ -1364,7 +2198,7 @@ impl Checker<'_> {
                     mspan,
                     format!("`{}` has no method `{method}`", it.name()),
                 )
-                .help("integers have `bit`, `with_bit`, `field` and `with_field`"),
+                .help("integers have `bit`, `with_bit`, `field`, `with_field`, `rotl` and `rotr`"),
             );
             self.args_only(args);
             return error_expr(span);
@@ -1387,10 +2221,9 @@ impl Checker<'_> {
             return error_expr(span);
         }
         let width = it.bits() as i128;
-        let positions = if op == BitOp::Bit || op == BitOp::WithBit {
-            1
-        } else {
-            2
+        let positions = match op {
+            BitOp::Bit | BitOp::WithBit | BitOp::Rotl | BitOp::Rotr => 1,
+            BitOp::Field | BitOp::WithField => 2,
         };
         let mut targs = Vec::new();
         let mut ok = true;
@@ -1431,6 +2264,7 @@ impl Checker<'_> {
         };
         let cv = |k: usize| targs[k].cval;
         match op {
+            BitOp::Rotl | BitOp::Rotr => {}
             BitOp::Bit | BitOp::WithBit => {
                 if let Some(p) = cv(0) {
                     if p < 0 || p >= width {
@@ -1496,66 +2330,6 @@ impl Checker<'_> {
             Ty::Int(it)
         };
         texpr(TExprKind::BitMethod(op, Box::new(recv), targs), ty, span)
-    }
-
-    fn args_only(&mut self, args: &[Expr]) {
-        for a in args {
-            if !matches!(a.kind, ExprKind::Str(_)) {
-                self.expr(a, None);
-            }
-        }
-    }
-
-    fn call_fn(&mut self, f: usize, args: &[Expr], span: Span) -> TExpr {
-        let info = &self.sigs.fns[f];
-        if args.len() != info.params.len() {
-            self.diags.push(
-                Diagnostic::new(
-                    "E0205",
-                    span,
-                    format!(
-                        "`{}` takes {} argument{}, but {} {} given",
-                        info.name,
-                        info.params.len(),
-                        if info.params.len() == 1 { "" } else { "s" },
-                        args.len(),
-                        if args.len() == 1 { "was" } else { "were" }
-                    ),
-                )
-                .label("wrong number of arguments"),
-            );
-            self.args_only(args);
-            return error_expr(span);
-        }
-        let params: Vec<Ty> = info.params.iter().map(|p| p.1.clone()).collect();
-        let ret = info.ret.clone();
-        let mut targs = Vec::new();
-        for (a, pt) in args.iter().zip(&params) {
-            let t = self.expr(a, Some(pt));
-            if t.ty.is_error() || pt.is_error() {
-                targs.push(t);
-                continue;
-            }
-            if t.ty != *pt {
-                let ok = matches!((&t.ty, pt), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y));
-                if !ok {
-                    self.diags.push(Diagnostic::new(
-                        "E0205",
-                        a.span,
-                        format!(
-                            "expected an argument of type `{}`, found `{}`",
-                            self.tyname(pt),
-                            self.tyname(&t.ty)
-                        ),
-                    ));
-                    targs.push(error_expr(a.span));
-                    continue;
-                }
-            }
-            let t = self.coerce(t, pt, a.span);
-            targs.push(t);
-        }
-        texpr(TExprKind::Call(f, targs), ret, span)
     }
 
     fn convert(&mut self, kind: ConvKind, to: IntTy, args: &[Expr], span: Span) -> TExpr {
@@ -1645,13 +2419,89 @@ impl Checker<'_> {
             };
             return texpr(TExprKind::Ask(it, prompt), Ty::Int(it), span);
         }
-        self.diags.error(
-            "E0101",
-            nspan,
-            format!("module `io` has no function `{name}`"),
-        );
-        self.args_only(args);
-        error_expr(span)
+        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), true);
+        let (b, params) = match name {
+            "read_line" => (
+                Builtin::ReadLine,
+                vec![param("buffer", u8s(), ParamMode::Ref)],
+            ),
+            "ask_str" => (
+                Builtin::AskStr,
+                vec![
+                    param("prompt", Ty::str(), ParamMode::Value),
+                    param("buffer", u8s(), ParamMode::Ref),
+                ],
+            ),
+            _ => {
+                self.diags.error(
+                    "E0101",
+                    nspan,
+                    format!("module `io` has no function `{name}`"),
+                );
+                self.args_only(args);
+                return error_expr(span);
+            }
+        };
+        self.builtin(b, &format!("io.{name}"), &params, Ty::str(), args, span)
+    }
+
+    /// `fs.open`, `fs.create`, `fs.write` and `fs.read_line` (FR-023).
+    fn fs_call(&mut self, name: &str, nspan: Span, args: &[Expr], span: Span) -> TExpr {
+        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), true);
+        let (b, params, ret) = match name {
+            "open" => (
+                Builtin::FsOpen,
+                vec![param("path", Ty::str(), ParamMode::Value)],
+                Ty::File,
+            ),
+            "create" => (
+                Builtin::FsCreate,
+                vec![param("path", Ty::str(), ParamMode::Value)],
+                Ty::File,
+            ),
+            "write" => (
+                Builtin::FsWrite,
+                vec![
+                    param("file", Ty::File, ParamMode::Ref),
+                    param("text", Ty::str(), ParamMode::Value),
+                ],
+                Ty::Void,
+            ),
+            "read_line" => (
+                Builtin::FsReadLine,
+                vec![
+                    param("file", Ty::File, ParamMode::Ref),
+                    param("buffer", u8s(), ParamMode::Ref),
+                ],
+                Ty::str(),
+            ),
+            _ => {
+                self.diags.error(
+                    "E0101",
+                    nspan,
+                    format!("module `fs` has no function `{name}`"),
+                );
+                self.args_only(args);
+                return error_expr(span);
+            }
+        };
+        self.builtin(b, &format!("fs.{name}"), &params, ret, args, span)
+    }
+
+    fn builtin(
+        &mut self,
+        b: Builtin,
+        name: &str,
+        params: &[ParamInfo],
+        ret: Ty,
+        args: &[Expr],
+        span: Span,
+    ) -> TExpr {
+        let short = name.rsplit('.').next().unwrap_or(name).to_string();
+        match self.call_args(&short, params, None, args, span) {
+            Some(targs) => texpr(TExprKind::Builtin(b, targs), ret, span),
+            None => error_expr(span),
+        }
     }
 
     fn print(&mut self, newline: bool, args: &[Expr], span: Span) -> TExpr {
@@ -1742,7 +2592,8 @@ impl Checker<'_> {
         }
         for p in &parts {
             if let FmtPart::Value(v) = p {
-                if !(v.ty.is_numeric() || v.ty == Ty::Bool || v.ty.is_error()) {
+                if !(v.ty.is_numeric() || v.ty == Ty::Bool || v.ty == Ty::str() || v.ty.is_error())
+                {
                     self.diags.error(
                         "E0201",
                         v.span,
@@ -1935,6 +2786,16 @@ impl Checker<'_> {
     }
 }
 
+/// A parameter of a function of the standard library.
+fn param(name: &str, ty: Ty, mode: ParamMode) -> ParamInfo {
+    ParamInfo {
+        name: name.into(),
+        ty,
+        mode,
+        span: Span::new(crate::span::FileId(0), 0, 0),
+    }
+}
+
 /// The value that `v` becomes when it wraps around in `it`.
 pub fn wrap_value(v: i128, it: IntTy) -> i128 {
     let bits = it.bits();
@@ -1944,4 +2805,37 @@ pub fn wrap_value(v: i128, it: IntTy) -> i128 {
     } else {
         m
     }
+}
+
+/// The name among `names` closest to `name`, when it is close enough to be
+/// a likely typo.
+fn closest<'n>(name: &str, names: impl Iterator<Item = &'n str>) -> Option<&'n str> {
+    let mut best: Option<(usize, &str)> = None;
+    for n in names {
+        let d = distance(name, n);
+        if d <= name.len().max(n.len()) / 3 + 1 && best.is_none_or(|(b, _)| d < b) {
+            best = Some((d, n));
+        }
+    }
+    best.map(|(_, n)| n)
+}
+
+/// Edit distance between two names.
+fn distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.chars().enumerate() {
+        let mut prev = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let cur = row[j + 1];
+            row[j + 1] = if ca == *cb {
+                prev
+            } else {
+                1 + prev.min(row[j]).min(cur)
+            };
+            prev = cur;
+        }
+    }
+    row[b.len()]
 }

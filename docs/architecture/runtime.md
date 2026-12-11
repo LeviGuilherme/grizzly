@@ -10,7 +10,7 @@ The C header embedded in every generated program: traps, checked operations and 
 
 ## Responsibilities
 
-The C header `grz_rt.h`, embedded in the compiler binary and included by every generated file. It holds every operation that can fail at run time, so the emitter never writes raw C arithmetic, division, shift or conversion. It has no allocator, no threads and no global state. It is licensed under MIT-0 because it ends up in every compiled program.
+The C header `grz_rt.h`, embedded in the compiler binary and included by every generated file. It holds every operation that can fail at run time, so the emitter never writes raw C arithmetic, division, shift or conversion. It has no allocator, no threads and no global state; a file is the only resource it holds. It is licensed under MIT-0 because it ends up in every compiled program.
 
 ## Structure
 
@@ -20,10 +20,13 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 - Bits by name: `bit`, `with_bit`, `field` and `with_field` per integer type, done with masks in the unsigned type; a position out of the type is trap `bounds`, and a `with_field` value that does not fit the field is trap `convert`.
 - Output functions used by `std.io`: integers in decimal, `bool`, floating point and text.
 - `io.ask_<T>` support: writes the question, reads a line and asks again until it is a number in range; the end of the input is trap `input`.
+- Rotations `rotl` and `rotr` per integer type: the count is taken modulo the width and never traps.
+- Slices: `grz_sl_u8`, the C type of `str` (a pointer and a length), and `grz_slice_check`, the range check of `a[i..j]` (trap `bounds`). `io.read_line` and `io.ask_str` read one line into a buffer, cut to its size, and return the slice of it that was filled.
+- `std.fs`: `grz_file` (a `FILE *`), `grz_fs_open` (trap `io` when the file cannot be opened), `grz_fs_write`, `grz_fs_read_line`, and `grz_drop_grz_file`, which closes a file once and does nothing on a file that was moved out (zero).
 
 ## Behavior
 
-Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds in stage 1: `bounds`, `convert`, `div`, `shift`, `overflow`, `input`. The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
+Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1) and `io` (stage 2). The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
 
 ## Interfaces
 

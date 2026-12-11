@@ -232,7 +232,7 @@ for (p in primes) {
 
 As posições de um slice são conferidas como as de um array. Uma faixa que passa do fim, como `primes[3..9]`, é um erro de compilação quando o compilador conhece os números, e um trap quando só os conhece ao rodar.
 
-Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&last, line)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos.
+Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&last, line)` funcionou com um `u8[64]`: o array virou um slice que cobre todos os seus elementos.
 
 Um slice também serve para alterar os elementos, e aqui valem as regras que você já conhece. Um `const u32[]` só permite ler. Um `u32[]`, sem o `const`, permite também alterar, e é criado com `&`, a marca de quem entrega permissão de escrita: depois de `u32[] part = &primes[1..4];` e `part[0] = 13;`, o segundo elemento de `primes` é 13.
 

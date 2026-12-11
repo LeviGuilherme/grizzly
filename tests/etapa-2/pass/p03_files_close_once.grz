@@ -1,0 +1,29 @@
+// expect-exit: 0
+// expect-stdout:
+// [início]
+// [fim]
+import std.io;
+import std.fs;
+
+void finish(fs.File file) {
+    fs.write(&file, "fim\n");
+}
+
+void report(fs.File log) {
+    fs.write(&log, "início\n");
+    finish(log);
+}
+
+void main() {
+    fs.File f = fs.create("target/grz_etapa2_fs.txt");
+    report(f);
+    fs.File g = fs.open("target/grz_etapa2_fs.txt");
+    u8[64] buf = {};
+    str a = fs.read_line(&g, &buf);
+    io.println("[{}]", a);
+    str b = fs.read_line(&g, &buf);
+    io.println("[{}]", b);
+    fs.File h = fs.create("target/grz_etapa2_fs.txt");
+    h = fs.create("target/grz_etapa2_fs.txt");
+    _ = fs.read_line(&g, &buf);
+}

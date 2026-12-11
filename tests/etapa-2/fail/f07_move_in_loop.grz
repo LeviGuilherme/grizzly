@@ -1,0 +1,11 @@
+// expect-error: E0503 @ 9
+import std.fs;
+
+void take(fs.File f) {}
+
+void main() {
+    fs.File f = fs.create("x.txt");
+    for (i in 0..2) {
+        take(f);
+    }
+}

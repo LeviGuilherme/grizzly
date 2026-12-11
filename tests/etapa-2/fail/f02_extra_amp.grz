@@ -1,0 +1,10 @@
+// expect-error: E0502 @ 9
+
+usize count(str text) {
+    return text.len();
+}
+
+void main() {
+    str s = "abc";
+    usize n = count(&s);
+}

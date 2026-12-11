@@ -117,6 +117,11 @@ pub enum Ty {
     Void,
     Struct(StructId),
     Array(Box<Ty>, u64),
+    /// `T[]` (`true`: the elements can be changed) or `const T[]`. `str` is
+    /// `const u8[]`.
+    Slice(Box<Ty>, bool),
+    /// `fs.File`, an open file: the first resource of the language.
+    File,
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,
@@ -138,6 +143,23 @@ impl Ty {
         matches!(self, Ty::Int(_) | Ty::Float(_))
     }
 
+    /// `str`, the read-only slice of bytes.
+    pub fn str() -> Ty {
+        Ty::Slice(Box::new(Ty::Int(IntTy::U8)), false)
+    }
+
+    pub fn is_slice(&self) -> bool {
+        matches!(self, Ty::Slice(..))
+    }
+
+    /// The element of an array or slice.
+    pub fn elem(&self) -> Option<&Ty> {
+        match self {
+            Ty::Array(t, _) | Ty::Slice(t, _) => Some(t),
+            _ => None,
+        }
+    }
+
     pub fn from_primitive(name: &str) -> Option<Ty> {
         if let Some(i) = IntTy::from_name(name) {
             return Some(Ty::Int(i));
@@ -146,6 +168,7 @@ impl Ty {
             "f32" => Ty::Float(FloatTy::F32),
             "f64" => Ty::Float(FloatTy::F64),
             "bool" => Ty::Bool,
+            "str" => Ty::str(),
             _ => return None,
         })
     }

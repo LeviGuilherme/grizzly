@@ -1,0 +1,7 @@
+// expect-error: E0502 @ 6
+import std.io;
+
+void main() {
+    u8[256] buffer = {};
+    str line = io.read_line(buffer);
+}

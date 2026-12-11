@@ -1,0 +1,33 @@
+// Extracted from docs/src/ch07-ring-buffer.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// 8 de 8
+
+import std.io;
+
+bool push(ref Ring ring, u8 value) {
+    if (ring.count == ring.data.len()) {
+        return false;
+    }
+    usize tail = (ring.head + ring.count) % ring.data.len();
+    ring.data[tail] = value;
+    ring.count += 1;
+    return true;
+}
+
+struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
+}
+
+void main() {
+    Ring ring = {};
+
+    u8 value = 10;
+    while (push(&ring, value)) {
+        value += 10;
+    }
+
+    io.println("{} de {}", ring.count, ring.data.len());
+}

@@ -1,0 +1,16 @@
+// expect-exit: 0
+// stdin:
+// uma linha comprida
+// expect-stdout:
+// Comando: [uma linh] 8
+// 3 192 1 192
+import std.io;
+
+void main() {
+    u8[8] buffer = {};
+    str line = io.ask_str("Comando: ", &buffer);
+    io.println("[{}] {}", line, line.len());
+    u8 x = 0b1000_0001;
+    i8 y = -128;
+    io.println("{} {} {} {}", x.rotl(1), x.rotr(9), y.rotl(1), x.rotl(-1));
+}

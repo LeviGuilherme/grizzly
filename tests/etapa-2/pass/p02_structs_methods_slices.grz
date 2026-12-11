@@ -1,0 +1,103 @@
+// expect-exit: 0
+// expect-stdout:
+// 0:15
+// 9 10
+// diferentes
+// Acordar às 6:50
+// Acordar
+// cedo: 6:0
+// almoço: 12:30
+// noite: 22:0
+// 30 7
+// 12 true
+// 3 192
+// 3 3
+// 2 13 5 7 11 
+import std.io;
+
+struct Time {
+    u8 hour;
+    u8 minute;
+
+    Time from_minutes(u32 total) {
+        return { .hour = u8(total / 60 % 24), .minute = u8(total % 60) };
+    }
+
+    u32 minutes(Time t) {
+        return u32(t.hour) * 60 + t.minute;
+    }
+
+    bool is_before(Time a, Time b) {
+        return a.minutes() < b.minutes();
+    }
+
+    void advance(ref Time t, u32 amount) {
+        u32 total = (t.minutes() + amount) % (24 * 60);
+        t = Time.from_minutes(total);
+    }
+}
+
+struct Alarm {
+    Time at;
+    bool on;
+    str label;
+}
+
+struct Preset {
+    str name;
+    Time at;
+}
+
+const Preset[3] PRESETS = {
+    { .name = "cedo", .at = { .hour = 6 } },
+    { .name = "almoço", .at = { .hour = 12, .minute = 30 } },
+    { .name = "noite", .at = { .hour = 22 } },
+};
+
+void swap(ref u8 a, ref u8 b) {
+    u8 old = a;
+    a = b;
+    b = old;
+}
+
+void main() {
+    Time now = { .hour = 23, .minute = 50 };
+    now.advance(25);
+    io.println("{}:{}", now.hour, now.minute);
+    Time a = { .hour = 9, .minute = 15 };
+    Time b = a;
+    b.hour = 10;
+    io.println("{} {}", a.hour, b.hour);
+    if (a != b) { io.println("diferentes"); }
+    Alarm wake = {
+        .at = { .hour = 6, .minute = 45 },
+        .on = true,
+        .label = "Acordar",
+    };
+    wake.at.minute = 50;
+    io.println("{} às {}:{}", wake.label, wake.at.hour, wake.at.minute);
+    Alarm[4] alarms = {};
+    alarms[0] = wake;
+    for (x in alarms) {
+        if (x.on) {
+            io.println("{}", x.label);
+        }
+    }
+    for (p in PRESETS) {
+        io.println("{}: {}:{}", p.name, p.at.hour, p.at.minute);
+    }
+    Time t = { .hour = 7, .minute = 30 };
+    swap(&t.hour, &t.minute);
+    io.println("{} {}", t.hour, t.minute);
+    Time lunch = Time.from_minutes(750);
+    io.println("{} {}", lunch.hour, a.is_before(lunch));
+    u8 r = 0b1000_0001;
+    io.println("{} {}", r.rotl(1), r.rotr(1));
+    u32[5] primes = { 2, 3, 5, 7, 11 };
+    const u32[] middle = primes[1..4];
+    io.println("{} {}", middle.len(), middle[0]);
+    u32[] part = &primes[1..4];
+    part[0] = 13;
+    for (p in primes) { io.print("{} ", p); }
+    io.println("");
+}

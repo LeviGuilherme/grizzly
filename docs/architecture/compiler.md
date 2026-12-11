@@ -10,7 +10,7 @@ Translates Grizzly source into C11 in four phases and calls the C compiler.
 
 ## Responsibilities
 
-Reads Grizzly source, reports every error with code, file, line and column, and emits C11 that compiles without warnings and has no reachable undefined behaviour. It does not optimise machine code: that is the C compiler's job. Stage 1 (`specs/001-nucleo`) built it.
+Reads Grizzly source, reports every error with code, file, line and column, and emits C11 that compiles without warnings and has no reachable undefined behaviour. It does not optimise machine code: that is the C compiler's job. Stage 1 (`specs/001-nucleo`) built it; stage 2 (`specs/006-references-single-owner`) added slices, references, moves, methods and `std.fs`.
 
 ## Structure
 
@@ -21,7 +21,8 @@ flowchart LR
     F[.grz files] --> R[Reading: lexer, parser]
     R --> S[Signatures: sigs]
     S --> B[Bodies: check]
-    B --> E[Emission: emit]
+    B --> O[Rules: borrow, bounds]
+    O --> E[Emission: emit]
     E --> C[C compiler]
     C --> X[Executable]
 ```
@@ -34,6 +35,8 @@ flowchart LR
 | `modules` | Finds and loads imported modules |
 | `types`, `sigs` | Phase 2: types as small values and the immutable signature table, with the constant evaluator |
 | `check`, `tast` | Phase 3: names and types per function, to a typed tree |
+| `borrow` | Phase 3, second part: single ownership and the rules of references over the typed tree (`E0501`, `E0503`, `E0504`, `E0509`), [ADR-0011](../adr/0011-ownership-and-references-checked-over-the-typed-tree.md) |
+| `bounds` | Marks the positions proven in range, whose check is not emitted (FR-052 of `specs/006-references-single-owner`) |
 | `emit` | Phase 4: one C file per module and the internal header |
 | `rt/grz_rt.h` | The [C runtime](runtime.md), embedded in the binary |
 
@@ -45,6 +48,8 @@ flowchart LR
 - The C compiler is the one in `CC`, otherwise the Clang installed with Grizzly (`<folder of grizzly>/../toolchain/bin/clang`, put there by the Windows installer), otherwise the first of `clang`, `cc` and `gcc` on the `PATH`; Clang is the reference and GCC stays supported. It is called with `-std=c11 -g -O0`, so a debugger stops on every Grizzly line; `GRIZZLY_CFLAGS` adds flags at the end. A failure of the C compiler is reported as a defect of the Grizzly compiler.
 - Every function starts with the `#line` of its signature, and the `#line` in force is repeated before every C line, so the debugger and the traps always point to the Grizzly line.
 - Operands and arguments are evaluated from left to right: every subexpression that has a side effect or can trap goes to its own temporary variable, in order.
+- A `ref` parameter is a `T *restrict` in C and a `const ref` a `const T *`; a slice is a struct with a pointer and a length; a method is a C function named with the module prefix, the type and the method (`clock_Time_advance`). A module constant that is a struct, an array or a `str` is a `const` object in read-only memory.
+- A resource (`fs.File`, or a struct or array holding one) is cleaned up at the end of every block of its owner and before `return`, `break` and `continue`; moving it out leaves zeros, which cleaning up ignores.
 - Grizzly names keep their name in C; a name that clashes with C (a keyword, a macro of the included headers, `_` at the start) is renamed as `specs/001-nucleo/spec.md` D34 says.
 
 ## Interfaces
@@ -60,3 +65,4 @@ flowchart LR
 - [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): Clang as the reference C compiler, GCC still supported.
 - [ADR-0009](../adr/0009-installers-bring-clang-download-on-windows-system-compiler-elsewhere.md): the installers bring Clang; the driver looks in the installed toolchain.
 - [ADR-0005](../adr/0005-linux-macos-and-windows-from-the-first-release.md): Linux, macOS and Windows.
+- [ADR-0011](../adr/0011-ownership-and-references-checked-over-the-typed-tree.md): ownership and references checked by a phase over the typed tree.
