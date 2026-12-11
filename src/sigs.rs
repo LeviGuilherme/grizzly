@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use crate::ast::{self, ArithMode, BinOp, ExprKind, TypeExpr, TypeKind, UnOp};
+use crate::ast::{self, ArithMode, BinOp, ExprKind, InitItem, ParamMode, TypeExpr, TypeKind, UnOp};
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
 use crate::span::{FileId, Span};
@@ -26,6 +26,30 @@ pub struct StructInfo {
     pub span: Span,
     pub fields: Vec<FieldInfo>,
     pub c_name: String,
+    /// The functions declared inside the struct, by name.
+    pub fns: HashMap<String, usize>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ParamInfo {
+    pub name: String,
+    pub ty: Ty,
+    pub mode: ParamMode,
+    pub span: Span,
+}
+
+impl ParamInfo {
+    /// Whether the argument is written with `&`: a `ref` parameter, also
+    /// `ref T[]`.
+    pub fn takes_amp(&self) -> bool {
+        self.mode == ParamMode::Ref
+    }
+
+    /// Whether the parameter is a C pointer to the caller's value. A slice is
+    /// already a reference and is passed as it is.
+    pub fn by_pointer(&self) -> bool {
+        self.mode != ParamMode::Value && !self.ty.is_slice()
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -34,16 +58,33 @@ pub struct FnInfo {
     pub name: String,
     pub is_pub: bool,
     pub span: Span,
-    pub params: Vec<(String, Ty, Span)>,
+    pub params: Vec<ParamInfo>,
     pub ret: Ty,
     pub c_name: String,
+    /// The struct the function is declared in.
+    pub owner: Option<StructId>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+impl FnInfo {
+    /// A function of a struct whose first parameter is the struct: it is
+    /// called with a dot on a value (Chapter 8).
+    pub fn is_method(&self) -> bool {
+        matches!((self.owner, self.params.first()), (Some(s), Some(p)) if p.ty == Ty::Struct(s))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub enum ConstVal {
     Int(i128),
     Float(f64),
     Bool(bool),
+    /// A text literal.
+    Str(Vec<u8>),
+    /// `{}`: every byte zero.
+    Zero,
+    /// The fields of a struct, in declaration order; `None` for zero.
+    Struct(Vec<Option<ConstVal>>),
+    Array(Vec<ConstVal>),
     /// The value could not be computed; an error was reported.
     Error,
 }
@@ -105,7 +146,44 @@ impl Sigs {
             Ty::Void => "void".into(),
             Ty::Struct(s) => self.structs[s.0].name.clone(),
             Ty::Array(t, n) => format!("{}[{n}]", self.type_name(t)),
+            Ty::Slice(t, mutable) => {
+                if !mutable && **t == Ty::Int(IntTy::U8) {
+                    "str".into()
+                } else if *mutable {
+                    format!("{}[]", self.type_name(t))
+                } else {
+                    format!("const {}[]", self.type_name(t))
+                }
+            }
+            Ty::File => "fs.File".into(),
             Ty::Error => "{error}".into(),
+        }
+    }
+
+    /// Whether a value of the type holds a reference: a slice, or a struct or
+    /// array with one inside (Chapter 8).
+    pub fn holds_refs(&self, ty: &Ty) -> bool {
+        match ty {
+            Ty::Slice(..) => true,
+            Ty::Array(t, _) => self.holds_refs(t),
+            Ty::Struct(s) => self.structs[s.0]
+                .fields
+                .iter()
+                .any(|f| self.holds_refs(&f.ty)),
+            _ => false,
+        }
+    }
+
+    /// Whether the type is a resource, moved and never copied (Chapter 6).
+    pub fn is_resource(&self, ty: &Ty) -> bool {
+        match ty {
+            Ty::File => true,
+            Ty::Array(t, _) => self.is_resource(t),
+            Ty::Struct(s) => self.structs[s.0]
+                .fields
+                .iter()
+                .any(|f| self.is_resource(&f.ty)),
+            _ => false,
         }
     }
 }
@@ -152,19 +230,48 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         params: Vec::new(),
                         ret: Ty::Void,
                         c_name,
+                        owner: None,
                     });
                     ItemRef::Fn(sigs.fns.len() - 1)
                 }
                 ast::Item::Struct(s) => {
+                    let sid = StructId(sigs.structs.len());
+                    let struct_c = format!("{}_{}", m.c_prefix, s.name);
+                    let mut fns = HashMap::new();
+                    for f in &s.fns {
+                        if fns.contains_key(&f.name) {
+                            diags.push(
+                                Diagnostic::new(
+                                    "E0102",
+                                    f.name_span,
+                                    format!("`{}` is declared twice in `{}`", f.name, s.name),
+                                )
+                                .label("a second function with this name in the struct"),
+                            );
+                            continue;
+                        }
+                        sigs.fns.push(FnInfo {
+                            module: mi,
+                            name: f.name.clone(),
+                            is_pub: f.is_pub,
+                            span: f.name_span,
+                            params: Vec::new(),
+                            ret: Ty::Void,
+                            c_name: format!("{struct_c}_{}", f.name),
+                            owner: Some(sid),
+                        });
+                        fns.insert(f.name.clone(), sigs.fns.len() - 1);
+                    }
                     sigs.structs.push(StructInfo {
                         module: mi,
                         name: s.name.clone(),
                         is_pub: s.is_pub,
                         span: s.name_span,
                         fields: Vec::new(),
-                        c_name: format!("{}_{}", m.c_prefix, s.name),
+                        c_name: struct_c,
+                        fns,
                     });
-                    ItemRef::Struct(StructId(sigs.structs.len() - 1))
+                    ItemRef::Struct(sid)
                 }
                 ast::Item::Const(c) => {
                     sigs.consts.push(ConstInfo {
@@ -199,19 +306,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                     if sigs.fns[id].span != f.name_span {
                         continue;
                     }
-                    let ret = resolve_type(&sigs, mi, &f.ret, true, diags);
-                    let mut params: Vec<(String, Ty, Span)> = Vec::new();
-                    for p in &f.params {
-                        let ty = resolve_type(&sigs, mi, &p.ty, false, diags);
-                        if params.iter().any(|(n, _, _)| *n == p.name) {
-                            diags.error(
-                                "E0102",
-                                p.span,
-                                format!("parameter `{}` is declared twice", p.name),
-                            );
-                        }
-                        params.push((p.name.clone(), ty, p.span));
-                    }
+                    let (params, ret) = fn_signature(&sigs, mi, None, f, diags);
                     sigs.fns[id].params = params;
                     sigs.fns[id].ret = ret;
                 }
@@ -224,7 +319,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                     }
                     let mut fields: Vec<FieldInfo> = Vec::new();
                     for f in &s.fields {
-                        let ty = resolve_type(&sigs, mi, &f.ty, false, diags);
+                        let ty = resolve_type(&sigs, mi, Some(id), &f.ty, false, diags);
                         if fields.iter().any(|x| x.name == f.name) {
                             diags.error(
                                 "E0102",
@@ -240,6 +335,17 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         });
                     }
                     sigs.structs[id.0].fields = fields;
+                    for f in &s.fns {
+                        let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
+                            continue;
+                        };
+                        if sigs.fns[fid].span != f.name_span {
+                            continue;
+                        }
+                        let (params, ret) = fn_signature(&sigs, mi, Some(id), f, diags);
+                        sigs.fns[fid].params = params;
+                        sigs.fns[fid].ret = ret;
+                    }
                 }
                 ast::Item::Const(c) => {
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {
@@ -248,7 +354,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                     if sigs.consts[id].span != c.name_span {
                         continue;
                     }
-                    sigs.consts[id].ty = resolve_type(&sigs, mi, &c.ty, false, diags);
+                    sigs.consts[id].ty = resolve_type(&sigs, mi, None, &c.ty, false, diags);
                 }
             }
         }
@@ -334,15 +440,105 @@ fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
     }
 }
 
-/// Resolves a written type in the context of a module.
+/// The parameters and result of a function. `owner` is the struct the
+/// function is declared in, which `Self` names.
+fn fn_signature(
+    sigs: &Sigs,
+    module: usize,
+    owner: Option<StructId>,
+    f: &ast::FnDecl,
+    diags: &mut Diags,
+) -> (Vec<ParamInfo>, Ty) {
+    let ret = resolve_type(sigs, module, owner, &f.ret, true, diags);
+    let mut params: Vec<ParamInfo> = Vec::new();
+    for p in &f.params {
+        let ty = resolve_type(sigs, module, owner, &p.ty, false, diags);
+        if params.iter().any(|x| x.name == p.name) {
+            diags.error(
+                "E0102",
+                p.span,
+                format!("parameter `{}` is declared twice", p.name),
+            );
+        }
+        let (ty, mode) = param_type(sigs, ty, p, diags);
+        params.push(ParamInfo {
+            name: p.name.clone(),
+            ty,
+            mode,
+            span: p.span,
+        });
+    }
+    (params, ret)
+}
+
+/// The type and mode of a parameter. A slice parameter says whether the
+/// function only reads it (`const T[]`, or `str`) or changes it (`ref T[]`).
+fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, ParamMode) {
+    let Ty::Slice(elem, mutable) = ty else {
+        return (ty, p.mode);
+    };
+    match p.mode {
+        ParamMode::Ref if mutable => (Ty::Slice(elem, true), ParamMode::Ref),
+        ParamMode::Ref => {
+            diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    p.ty.span,
+                    "a `str` cannot be changed through a parameter",
+                )
+                .help("to let the function write text, pass `ref u8[]`"),
+            );
+            (Ty::Error, ParamMode::Value)
+        }
+        ParamMode::ConstRef => (Ty::Slice(elem, false), ParamMode::Value),
+        ParamMode::Value if p.is_const || !mutable => (Ty::Slice(elem, false), ParamMode::Value),
+        ParamMode::Value => {
+            let t = sigs.type_name(&elem);
+            diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    p.ty.span,
+                    "a slice parameter says whether the function changes it",
+                )
+                .label("write `const` or `ref` before the type")
+                .help(format!(
+                    "`const {t}[] {0}` only reads it; `ref {t}[] {0}` changes it",
+                    p.name
+                )),
+            );
+            (Ty::Error, ParamMode::Value)
+        }
+    }
+}
+
+/// Resolves a written type in the context of a module. `self_ty` is the
+/// struct whose body the type is written in, which `Self` names.
 pub fn resolve_type(
     sigs: &Sigs,
     module: usize,
+    self_ty: Option<StructId>,
     te: &TypeExpr,
     allow_void: bool,
     diags: &mut Diags,
 ) -> Ty {
     match &te.kind {
+        TypeKind::Slice(inner) => {
+            let t = resolve_type(sigs, module, self_ty, inner, false, diags);
+            if t.is_error() {
+                return Ty::Error;
+            }
+            Ty::Slice(Box::new(t), true)
+        }
+        TypeKind::Named(None, name) if name == "Self" => match self_ty {
+            Some(s) => Ty::Struct(s),
+            None => {
+                diags.push(
+                    Diagnostic::new("E0103", te.span, "`Self` is only used inside a struct")
+                        .label("not inside a struct"),
+                );
+                Ty::Error
+            }
+        },
         TypeKind::Void => {
             if allow_void {
                 Ty::Void
@@ -352,7 +548,7 @@ pub fn resolve_type(
             }
         }
         TypeKind::Array(inner, n) => {
-            let t = resolve_type(sigs, module, inner, false, diags);
+            let t = resolve_type(sigs, module, self_ty, inner, false, diags);
             if *n == 0 {
                 diags.error("E0201", te.span, "an array needs at least one element");
                 return Ty::Error;
@@ -379,6 +575,9 @@ pub fn resolve_type(
         }
         TypeKind::Named(Some(m), name) => {
             let target = sigs.modules[module].imports.get(m).copied();
+            if target == Some(Target::StdFs) && name == "File" {
+                return Ty::File;
+            }
             let Some(Target::Module(other)) = target else {
                 diags.push(Diagnostic::new(
                     "E0103",
@@ -424,7 +623,7 @@ fn eval_const(
     diags: &mut Diags,
 ) -> ConstVal {
     match state[id] {
-        2 => return sigs.consts[id].value,
+        2 => return sigs.consts[id].value.clone(),
         1 => {
             diags.error(
                 "E0201",
@@ -457,7 +656,7 @@ fn eval_const(
         }
         _ => ConstVal::Error,
     };
-    sigs.consts[id].value = value;
+    sigs.consts[id].value = value.clone();
     state[id] = 2;
     value
 }
@@ -525,6 +724,11 @@ impl ConstEval<'_, '_> {
         mode: ArithMode,
     ) -> Option<ConstVal> {
         match &e.kind {
+            ExprKind::Str(b) => match ty {
+                Ty::Slice(t, false) if **t == Ty::Int(IntTy::U8) => Some(ConstVal::Str(b.clone())),
+                _ => self.mismatch(sigs, e.span, ty, "a text literal"),
+            },
+            ExprKind::InitList(items) => self.init_list(sigs, items, ty, e.span),
             ExprKind::Int(v) => match ty {
                 Ty::Int(it) => self.fit(*v as i128, *it, mode, e.span),
                 Ty::Float(_) => Some(ConstVal::Float(*v as f64)),
@@ -665,6 +869,82 @@ impl ConstEval<'_, '_> {
                 }
             }
             _ => self.not_const(e.span),
+        }
+    }
+
+    /// `{ ... }` for a struct or array constant: a table built at compile
+    /// time (Chapter 8).
+    fn init_list(
+        &mut self,
+        sigs: &mut Sigs,
+        items: &[InitItem],
+        ty: &Ty,
+        span: Span,
+    ) -> Option<ConstVal> {
+        if items.is_empty() {
+            return match ty {
+                Ty::Struct(_) | Ty::Array(..) | Ty::Int(_) | Ty::Float(_) | Ty::Bool => {
+                    Some(ConstVal::Zero)
+                }
+                _ => self.mismatch(sigs, span, ty, "`{}`"),
+            };
+        }
+        match ty {
+            Ty::Struct(sid) => {
+                let sid = *sid;
+                let mut out: Vec<Option<ConstVal>> = vec![None; sigs.structs[sid.0].fields.len()];
+                let mut ok = true;
+                for it in items {
+                    let InitItem::Named(name, nspan, e) = it else {
+                        self.diags
+                            .error("E0002", span, "the fields of a struct are given by name");
+                        return None;
+                    };
+                    let info = &sigs.structs[sid.0];
+                    let Some(idx) = info.fields.iter().position(|f| f.name == *name) else {
+                        let sname = info.name.clone();
+                        self.diags.error(
+                            "E0207",
+                            *nspan,
+                            format!("struct `{sname}` has no field `{name}`"),
+                        );
+                        ok = false;
+                        continue;
+                    };
+                    let fty = info.fields[idx].ty.clone();
+                    match self.eval(sigs, e, &fty, ArithMode::Checked) {
+                        Some(v) => out[idx] = Some(v),
+                        None => ok = false,
+                    }
+                }
+                ok.then_some(ConstVal::Struct(out))
+            }
+            Ty::Array(elem, n) => {
+                let elem = (**elem).clone();
+                let mut out = Vec::new();
+                let mut ok = true;
+                for it in items {
+                    let InitItem::Positional(e) = it else {
+                        self.diags
+                            .error("E0002", span, "the elements of an array have no names");
+                        return None;
+                    };
+                    match self.eval(sigs, e, &elem, ArithMode::Checked) {
+                        Some(v) => out.push(v),
+                        None => ok = false,
+                    }
+                }
+                if ok && out.len() as u64 != *n {
+                    self.diags.error(
+                        "E0201",
+                        span,
+                        format!("expected {n} elements, found {}", out.len()),
+                    );
+                    return None;
+                }
+                ok.then_some(ConstVal::Array(out))
+            }
+            _ => self.mismatch(sigs, span, ty, "`{ ... }`"),
         }
     }
 

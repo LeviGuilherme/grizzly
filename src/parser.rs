@@ -86,6 +86,7 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Pub => "pub",
         Tok::Struct => "struct",
         Tok::Const => "const",
+        Tok::Ref => "ref",
         Tok::Auto => "auto",
         Tok::Void => "void",
         Tok::If => "if",
@@ -317,10 +318,15 @@ impl Parser<'_> {
                 let (name, name_span) = self.ident("a struct name")?;
                 self.expect(Tok::LBrace)?;
                 let mut fields = Vec::new();
+                let mut fns = Vec::new();
                 while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
                     let fpub = self.eat(&Tok::Pub);
                     let ty = self.type_expr()?;
                     let (fname, span) = self.ident("a field name")?;
+                    if self.peek() == &Tok::LParen {
+                        fns.push(self.fn_rest(fpub, ty, fname, span)?);
+                        continue;
+                    }
                     self.expect(Tok::Semi)?;
                     fields.push(FieldDecl {
                         is_pub: fpub,
@@ -335,6 +341,7 @@ impl Parser<'_> {
                     name,
                     name_span,
                     fields,
+                    fns,
                 }))
             }
             Tok::Const => {
@@ -355,38 +362,63 @@ impl Parser<'_> {
             Tok::Void | Tok::Ident(_) => {
                 let ret = self.type_expr()?;
                 let (name, name_span) = self.ident("a function name")?;
-                self.expect(Tok::LParen)?;
-                let mut params = Vec::new();
-                if self.peek() != &Tok::RParen {
-                    loop {
-                        let ty = self.type_expr()?;
-                        let (pname, span) = self.ident("a parameter name")?;
-                        params.push(Param {
-                            ty,
-                            name: pname,
-                            span,
-                        });
-                        if !self.eat(&Tok::Comma) {
-                            break;
-                        }
-                    }
-                }
-                self.expect(Tok::RParen)?;
-                if self.peek() != &Tok::LBrace {
-                    return Err(self.syntax_error("`{`"));
-                }
-                let body = self.block();
-                Ok(Item::Fn(FnDecl {
-                    is_pub,
-                    ret,
-                    name,
-                    name_span,
-                    params,
-                    body,
-                }))
+                Ok(Item::Fn(self.fn_rest(is_pub, ret, name, name_span)?))
             }
             _ => Err(self.syntax_error("a function, `struct`, `const` or `import`")),
         }
+    }
+
+    /// The parameters and body of a function, after its name.
+    fn fn_rest(
+        &mut self,
+        is_pub: bool,
+        ret: TypeExpr,
+        name: String,
+        name_span: Span,
+    ) -> PResult<FnDecl> {
+        self.expect(Tok::LParen)?;
+        let mut params = Vec::new();
+        if self.peek() != &Tok::RParen {
+            loop {
+                params.push(self.param()?);
+                if !self.eat(&Tok::Comma) {
+                    break;
+                }
+            }
+        }
+        self.expect(Tok::RParen)?;
+        if self.peek() != &Tok::LBrace {
+            return Err(self.syntax_error("`{`"));
+        }
+        let body = self.block();
+        Ok(FnDecl {
+            is_pub,
+            ret,
+            name,
+            name_span,
+            params,
+            body,
+        })
+    }
+
+    /// `T x`, `ref T x`, `const ref T x` or `const T[] x`.
+    fn param(&mut self) -> PResult<Param> {
+        let is_const = self.eat(&Tok::Const);
+        let is_ref = self.eat(&Tok::Ref);
+        let mode = match (is_const, is_ref) {
+            (_, false) => ParamMode::Value,
+            (false, true) => ParamMode::Ref,
+            (true, true) => ParamMode::ConstRef,
+        };
+        let ty = self.type_expr()?;
+        let (name, span) = self.ident("a parameter name")?;
+        Ok(Param {
+            mode,
+            is_const: is_const && !is_ref,
+            ty,
+            name,
+            span,
+        })
     }
 
     fn type_expr(&mut self) -> PResult<TypeExpr> {
@@ -414,6 +446,15 @@ impl Parser<'_> {
         };
         while self.peek() == &Tok::LBracket {
             self.bump();
+            if self.peek() == &Tok::RBracket {
+                let end = self.bump().span;
+                let span = ty.span.to(end);
+                ty = TypeExpr {
+                    kind: TypeKind::Slice(Box::new(ty)),
+                    span,
+                };
+                continue;
+            }
             let n = match self.peek().clone() {
                 Tok::Int(v) => {
                     self.bump();
@@ -442,11 +483,17 @@ impl Parser<'_> {
         if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
             i += 2;
         }
-        while self.peek_at(i) == &Tok::LBracket
-            && matches!(self.peek_at(i + 1), Tok::Int(_))
-            && self.peek_at(i + 2) == &Tok::RBracket
-        {
-            i += 3;
+        loop {
+            if self.peek_at(i) == &Tok::LBracket
+                && matches!(self.peek_at(i + 1), Tok::Int(_))
+                && self.peek_at(i + 2) == &Tok::RBracket
+            {
+                i += 3;
+            } else if self.peek_at(i) == &Tok::LBracket && self.peek_at(i + 1) == &Tok::RBracket {
+                i += 2;
+            } else {
+                break;
+            }
         }
         matches!(self.peek_at(i), Tok::Ident(_))
             && matches!(self.peek_at(i + 1), Tok::Eq | Tok::Semi)
@@ -523,6 +570,17 @@ impl Parser<'_> {
                 self.expect(Tok::In)?;
                 let rev = self.eat(&Tok::Rev);
                 let start_e = self.binary(4)?;
+                if !rev && self.peek() == &Tok::RParen {
+                    self.bump();
+                    let body = self.body("for")?;
+                    return Ok(Stmt::ForEach {
+                        var,
+                        var_span,
+                        iter: start_e,
+                        span: start.to(body.span),
+                        body,
+                    });
+                }
                 self.expect(Tok::DotDot)?;
                 let end_e = self.binary(4)?;
                 let step = if self.eat(&Tok::By) {
@@ -561,6 +619,13 @@ impl Parser<'_> {
                 let e = self.expr()?;
                 self.expect(Tok::Semi)?;
                 Ok(Stmt::Return(Some(e), start))
+            }
+            Tok::Ident(n) if n == "_" && self.peek_at(1) == &Tok::Eq => {
+                self.bump();
+                self.bump();
+                let value = self.expr()?;
+                let end = self.expect(Tok::Semi)?;
+                Ok(Stmt::Discard(value, start.to(end)))
             }
             _ if self.looks_like_decl() => self.decl(),
             _ => {
@@ -702,6 +767,16 @@ impl Parser<'_> {
 
     fn unary(&mut self) -> PResult<Expr> {
         let start = self.span();
+        if self.peek() == &Tok::Amp {
+            self.bump();
+            let e = self.unary()?;
+            let span = start.to(e.span);
+            return Ok(Expr {
+                kind: ExprKind::Borrow(Box::new(e)),
+                span,
+                paren: false,
+            });
+        }
         let op = match self.peek() {
             Tok::Minus => Some(UnOp::Neg),
             Tok::Bang => Some(UnOp::Not),
@@ -730,7 +805,7 @@ impl Parser<'_> {
                     let mut args = Vec::new();
                     if self.peek() != &Tok::RParen {
                         loop {
-                            args.push(self.expr()?);
+                            args.push(self.arg()?);
                             if !self.eat(&Tok::Comma) {
                                 break;
                             }
@@ -757,6 +832,17 @@ impl Parser<'_> {
                 Tok::LBracket => {
                     self.bump();
                     let idx = self.expr()?;
+                    if self.eat(&Tok::DotDot) {
+                        let hi = self.expr()?;
+                        let end = self.expect(Tok::RBracket)?;
+                        let span = e.span.to(end);
+                        e = Expr {
+                            kind: ExprKind::Slice(Box::new(e), Box::new(idx), Box::new(hi)),
+                            span,
+                            paren: false,
+                        };
+                        continue;
+                    }
                     let end = self.expect(Tok::RBracket)?;
                     let span = e.span.to(end);
                     e = Expr {
@@ -768,6 +854,23 @@ impl Parser<'_> {
                 _ => return Ok(e),
             }
         }
+    }
+
+    /// An argument of a call: an expression, or `.name = e`.
+    fn arg(&mut self) -> PResult<Expr> {
+        if self.peek() != &Tok::Dot {
+            return self.expr();
+        }
+        let start = self.bump().span;
+        let (name, nsp) = self.ident("a parameter name")?;
+        self.expect(Tok::Eq)?;
+        let value = self.expr()?;
+        let span = start.to(value.span);
+        Ok(Expr {
+            kind: ExprKind::NamedArg(name, start.to(nsp), Box::new(value)),
+            span,
+            paren: false,
+        })
     }
 
     fn primary(&mut self) -> PResult<Expr> {

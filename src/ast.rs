@@ -33,9 +33,23 @@ pub struct FnDecl {
 
 #[derive(Debug, Clone)]
 pub struct Param {
+    pub mode: ParamMode,
+    /// Written with `const` before the type, as in `const u8[] data`.
+    pub is_const: bool,
     pub ty: TypeExpr,
     pub name: String,
     pub span: Span,
+}
+
+/// How a parameter receives its argument (Chapter 6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParamMode {
+    /// A copy, or the ownership of a resource.
+    Value,
+    /// `ref T`: the caller's variable, lent for reading and writing.
+    Ref,
+    /// `const ref T`: the caller's value, lent for reading.
+    ConstRef,
 }
 
 #[derive(Debug, Clone)]
@@ -44,6 +58,8 @@ pub struct StructDecl {
     pub name: String,
     pub name_span: Span,
     pub fields: Vec<FieldDecl>,
+    /// The functions written inside the struct, after the fields.
+    pub fns: Vec<FnDecl>,
 }
 
 #[derive(Debug, Clone)]
@@ -69,6 +85,8 @@ pub enum TypeKind {
     /// A type name, optionally qualified by a module: `u8`, `Point`, `vec.Vec2`.
     Named(Option<String>, String),
     Array(Box<TypeExpr>, u64),
+    /// `T[]`: a slice.
+    Slice(Box<TypeExpr>),
 }
 
 #[derive(Debug, Clone)]
@@ -122,6 +140,16 @@ pub enum Stmt {
         body: Block,
         span: Span,
     },
+    /// `for (x in a)`, over the elements of an array or slice.
+    ForEach {
+        var: String,
+        var_span: Span,
+        iter: Expr,
+        body: Block,
+        span: Span,
+    },
+    /// `_ = e;`: evaluates `e` and discards its value.
+    Discard(Expr, Span),
     Break(Span),
     Continue(Span),
     Return(Option<Expr>, Span),
@@ -243,6 +271,12 @@ pub enum ExprKind {
     /// `wrap(e)` and `sat(e)`.
     Mode(ArithMode, Box<Expr>),
     InitList(Vec<InitItem>),
+    /// `&e`: an argument the callee changes, or a slice that changes its elements.
+    Borrow(Box<Expr>),
+    /// `a[lo..hi]`.
+    Slice(Box<Expr>, Box<Expr>, Box<Expr>),
+    /// `.name = e`, an argument given by name.
+    NamedArg(String, Span, Box<Expr>),
     /// Stands in for an expression that failed to parse.
     Error,
 }
