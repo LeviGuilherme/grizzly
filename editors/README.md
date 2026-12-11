@@ -18,7 +18,7 @@ Neovim, Zed and Helix need a Tree-sitter grammar, which is planned separately.
 
 ## Colors
 
-The grammar uses the same scope names as the C grammar of VS Code (`storage.type.built-in.primitive` for the basic types, `keyword.control` for control flow, `keyword.control.directive` for `import` and attributes, `constant.other.placeholder` for `{}` in strings), so every color theme colors Grizzly as it colors C. To see the scope of a token, run **Developer: Inspect Editor Tokens and Scopes** in VS Code. To change a color only on your machine, use `editor.tokenColorCustomizations` in your settings:
+The grammar uses the scope names that make a theme color Grizzly like C# in VS Code: keywords and basic types blue (`storage.type`, `storage.modifier`), control flow and `import` pink (`keyword.control`), variables light blue (`variable.other.readwrite`), functions yellow, type names, modules and attributes green (`entity.name.type`, `entity.name.namespace`), numbers light green and strings orange. To see the scope of a token, run **Developer: Inspect Editor Tokens and Scopes** in VS Code. To change a color only on your machine, use `editor.tokenColorCustomizations` in your settings:
 
 ```json
 "editor.tokenColorCustomizations": {
