@@ -41,9 +41,6 @@
           "include": "#functions"
         },
         {
-          "include": "#names"
-        },
-        {
           "include": "#operators"
         },
         {
@@ -84,13 +81,13 @@
       "patterns": [
         {
           "match": "(@)([a-z_][A-Za-z0-9_]*)",
-          "name": "meta.attribute.grizzly",
+          "name": "meta.preprocessor.attribute.grizzly",
           "captures": {
             "1": {
-              "name": "punctuation.definition.attribute.grizzly"
+              "name": "keyword.control.directive.attribute.grizzly punctuation.definition.directive.grizzly"
             },
             "2": {
-              "name": "entity.other.attribute-name.grizzly"
+              "name": "keyword.control.directive.attribute.grizzly"
             }
           }
         }
@@ -148,17 +145,17 @@
           "end": "\\}",
           "beginCaptures": {
             "0": {
-              "name": "punctuation.section.interpolation.begin.grizzly"
+              "name": "constant.other.placeholder.grizzly"
             }
           },
           "endCaptures": {
             "0": {
-              "name": "punctuation.section.interpolation.end.grizzly"
+              "name": "constant.other.placeholder.grizzly"
             }
           },
           "patterns": [
             {
-              "name": "constant.other.format-spec.grizzly",
+              "name": "constant.other.placeholder.grizzly",
               "match": ":[^}\\\"]*(?=\\})"
             },
             {
@@ -175,9 +172,6 @@
             },
             {
               "include": "#functions"
-            },
-            {
-              "include": "#names"
             },
             {
               "include": "#operators"
@@ -242,7 +236,7 @@
           "match": "(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\b",
           "captures": {
             "1": {
-              "name": "punctuation.accessor.grizzly"
+              "name": "punctuation.separator.dot-access.grizzly"
             },
             "2": {
               "name": "variable.other.enummember.grizzly"
@@ -253,7 +247,7 @@
           "match": "(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
           "captures": {
             "1": {
-              "name": "punctuation.accessor.grizzly"
+              "name": "punctuation.separator.dot-access.grizzly"
             },
             "2": {
               "name": "entity.name.function.member.grizzly"
@@ -264,7 +258,7 @@
           "match": "(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
-              "name": "punctuation.accessor.grizzly"
+              "name": "punctuation.separator.dot-access.grizzly"
             },
             "2": {
               "name": "variable.other.member.grizzly"
@@ -280,8 +274,12 @@
           "match": "\\b(?:if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer)\\b"
         },
         {
+          "name": "keyword.control.directive.import.grizzly",
+          "match": "\\b(?:import|as)\\b"
+        },
+        {
           "name": "keyword.other.grizzly",
-          "match": "\\b(?:import|as|where|from)\\b"
+          "match": "\\b(?:where|from)\\b"
         },
         {
           "name": "storage.type.grizzly",
@@ -304,7 +302,7 @@
           "match": "\\b(?:is)\\b"
         },
         {
-          "name": "variable.language.self.grizzly",
+          "name": "storage.type.self.grizzly",
           "match": "\\b(?:Self)\\b"
         }
       ]
@@ -312,16 +310,12 @@
     "types": {
       "patterns": [
         {
-          "name": "support.type.primitive.grizzly",
+          "name": "storage.type.built-in.primitive.grizzly",
           "match": "\\b(?:void|bool|i8|i16|i32|i64|u8|u16|u32|u64|usize|f32|f64|str)\\b"
         },
         {
-          "name": "variable.other.constant.grizzly",
-          "match": "\\b[A-Z][A-Z0-9]*_[A-Z0-9_]*\\b|\\b[A-Z][A-Z0-9]{2,}\\b"
-        },
-        {
           "name": "entity.name.type.grizzly",
-          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+          "match": "\\b[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b|\\b[A-Z]\\b"
         }
       ]
     },
@@ -334,14 +328,6 @@
         {
           "name": "entity.name.function.grizzly",
           "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
-        }
-      ]
-    },
-    "names": {
-      "patterns": [
-        {
-          "name": "variable.other.grizzly",
-          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
         }
       ]
     },
@@ -392,7 +378,7 @@
           "match": "[,:]"
         },
         {
-          "name": "punctuation.accessor.grizzly",
+          "name": "punctuation.separator.dot-access.grizzly",
           "match": "\\."
         }
       ]
