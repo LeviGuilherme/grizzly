@@ -39,6 +39,8 @@ PO_DIR = DOCS / "po"
 # Not docs/book: that is where `mdbook serve` writes, and it empties the folder.
 OUT_DIR = DOCS / "site"
 GLOSSARY = PO_DIR / "glossary.txt"
+# Published file name of each page, per language.
+PAGES = DOCS / "pages.toml"
 FIXES = PO_DIR / "fixes.toml"
 
 SOURCE = "pt"
@@ -351,6 +353,85 @@ REDIRECT = """<!DOCTYPE html>
 """
 
 
+REDIRECT_PAGE = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Grizzly</title>
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{target}">
+<script>location.replace("{target}" + location.search + location.hash);</script>
+</head>
+<body>
+<p><a href="{target}">{target}</a></p>
+</body>
+</html>
+"""
+
+
+def page_names() -> dict[str, dict[str, str]]:
+    """Language -> source page name -> published page name.
+
+    A page without a name for a language takes its English name; a page
+    without an English name keeps the source name.
+    """
+    table = tomllib.loads(PAGES.read_text(encoding="utf-8")) if PAGES.exists() else {}
+    sources = sorted(
+        page.stem for page in (DOCS / "src").glob("*.md") if page.name != "SUMMARY.md"
+    )
+    for unknown in sorted(set(table) - set(sources)):
+        print(f"warning: {PAGES.name} names [{unknown}], which is not a page in src/")
+    names: dict[str, dict[str, str]] = {}
+    for lang in LANGUAGES:
+        names[lang] = {}
+        for source in sources:
+            entry = table.get(source, {})
+            name = entry.get(lang) or entry.get(FALLBACK) or source
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+                sys.exit(f"error: {PAGES.name}: [{source}] {lang} = {name!r} is not a plain file name")
+            if lang not in entry:
+                print(f"warning: {PAGES.name} has no {lang} name for [{source}]; using {name}")
+            names[lang][source] = name
+        published = list(names[lang].values())
+        if len(set(published)) != len(published) or "index" in published or "print" in published:
+            sys.exit(f"error: {PAGES.name}: two pages share a {lang} name")
+    return names
+
+
+def rename_pages(
+    site: Path, names: dict[str, str], every: dict[str, dict[str, str]]
+) -> None:
+    """Give the pages of one language their published names.
+
+    Renames each page, fixes every link to it (pages, sidebar, search index)
+    and leaves at the source name a page that redirects to the new one. The
+    language selector gets the names of every language.
+    """
+    moves = {source: name for source, name in names.items() if source != name}
+    if moves:
+        link = re.compile(
+            r"(?<![\w.-])(" + "|".join(map(re.escape, moves)) + r")\.html(?=[#\"'?\\)\s]|$)"
+        )
+        for path in site.iterdir():
+            if path.suffix not in (".html", ".js") or not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8")
+            fixed = link.sub(lambda m: moves[m.group(1)] + ".html", text)
+            if fixed != text:
+                path.write_text(fixed, encoding="utf-8")
+        for source, name in moves.items():
+            (site / f"{source}.html").replace(site / f"{name}.html")
+            (site / f"{source}.html").write_text(
+                REDIRECT_PAGE.format(target=f"{name}.html"), encoding="utf-8"
+            )
+    for selector in (site / "theme").glob("lang-*.js"):
+        text = selector.read_text(encoding="utf-8")
+        selector.write_text(
+            text.replace("var PAGES = {};", "var PAGES = " + json.dumps(every) + ";"),
+            encoding="utf-8",
+        )
+
+
 def build() -> int:
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
@@ -364,6 +445,9 @@ def build() -> int:
                 "MDBOOK_BOOK__DESCRIPTION": meta["description"],
             },
         )
+    names = page_names()
+    for lang in LANGUAGES:
+        rename_pages(OUT_DIR / lang, names[lang], names)
     links = " · ".join(
         f'<a href="{lang}/index.html">{meta["title"]}</a>' for lang, meta in LANGUAGES.items()
     )
