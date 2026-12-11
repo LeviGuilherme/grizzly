@@ -35,6 +35,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0010](docs/adr/0010-install-sh-also-in-the-unix-shells-of-windows.md) | install.sh also in the Unix shells of Windows | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0009](docs/adr/0009-installers-bring-clang-download-on-windows-system-compiler-elsewhere.md) | Installers bring Clang: a pinned download on Windows, the system compiler elsewhere | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0008](docs/adr/0008-setup-exe-on-windows-and-install-sh-on-linux-and-macos.md) | A setup.exe on Windows and install.sh on Linux and macOS | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0007](docs/adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md) | Clang as the reference C compiler, GCC still supported | accepted |  | 2026-12-10 |

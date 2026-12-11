@@ -96,6 +96,21 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
+### MT-INST-007: Install in MSYS2 or Git Bash on Windows
+
+- **Covers**: `install.sh` in the Unix shells of Windows (ADR 0010)
+- **Prerequisites**: Windows 10 or 11 x64 with MSYS2 (UCRT64 shell) or Git Bash; the candidate published.
+- **Steps**:
+  1. In the shell, run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`. If it offers to install Clang, answer Enter (yes).
+  2. Open a new window of the same shell, write `hello.grz` from the README's Quick Start and run `grizzly run hello.grz`, then `grz --version`.
+  3. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --uninstall` and open a new window of the shell.
+- **Expected**:
+  - The installer prints `checksum verified`, the installed version, a note that the PATH change reaches this kind of shell only, and the C compiler it found or installed (in MSYS2 through `pacman`, in Git Bash through `winget`).
+  - The program prints `Olá, mundo!`, and `grz --version` prints the candidate's version.
+  - After the uninstall, `~/.grizzly` is gone and the shell does not find `grizzly`.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
 ## Release archives
 
 ### MT-REL-001: Unpack a release archive and run the compiler on your system
