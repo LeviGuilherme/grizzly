@@ -32,6 +32,9 @@
           "include": "#members"
         },
         {
+          "include": "#imports"
+        },
+        {
           "include": "#keywords"
         },
         {
@@ -39,6 +42,9 @@
         },
         {
           "include": "#functions"
+        },
+        {
+          "include": "#names"
         },
         {
           "include": "#operators"
@@ -81,13 +87,13 @@
       "patterns": [
         {
           "match": "(@)([a-z_][A-Za-z0-9_]*)",
-          "name": "meta.preprocessor.attribute.grizzly",
+          "name": "meta.attribute.grizzly",
           "captures": {
             "1": {
-              "name": "keyword.control.directive.attribute.grizzly punctuation.definition.directive.grizzly"
+              "name": "punctuation.definition.attribute.grizzly"
             },
             "2": {
-              "name": "keyword.control.directive.attribute.grizzly"
+              "name": "entity.name.type.attribute.grizzly"
             }
           }
         }
@@ -145,12 +151,12 @@
           "end": "\\}",
           "beginCaptures": {
             "0": {
-              "name": "constant.other.placeholder.grizzly"
+              "name": "punctuation.definition.interpolation.begin.grizzly"
             }
           },
           "endCaptures": {
             "0": {
-              "name": "constant.other.placeholder.grizzly"
+              "name": "punctuation.definition.interpolation.end.grizzly"
             }
           },
           "patterns": [
@@ -172,6 +178,9 @@
             },
             {
               "include": "#functions"
+            },
+            {
+              "include": "#names"
             },
             {
               "include": "#operators"
@@ -380,6 +389,29 @@
         {
           "name": "punctuation.separator.dot-access.grizzly",
           "match": "\\."
+        }
+      ]
+    },
+    "imports": {
+      "patterns": [
+        {
+          "match": "\\b(import)\\s+((?:[A-Za-z_][A-Za-z0-9_]*)(?:\\s*\\.\\s*[A-Za-z_][A-Za-z0-9_]*)*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.import.grizzly"
+            },
+            "2": {
+              "name": "entity.name.namespace.grizzly"
+            }
+          }
+        }
+      ]
+    },
+    "names": {
+      "patterns": [
+        {
+          "name": "variable.other.readwrite.grizzly",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
         }
       ]
     }
