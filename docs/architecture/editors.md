@@ -20,6 +20,7 @@ Coloring Grizzly the same way wherever people read or write it: in editors and i
 | `editors/vscode/` | The VS Code extension: manifest, language configuration, icon; it copies the grammar at packaging time |
 | `editors/test/` | Samples and the scope snapshots they must produce |
 | `docs/theme/grizzly-highlight.js` | The book's highlight.js definition, a smaller copy of the same word lists |
+| `docs/theme/grizzly-code.css` | The book's code colors, matching the extension in VS Code's Light+ and Dark+ themes |
 | `docs/tools/check_highlighting.py` | Checks that both highlighters know exactly the words of the language |
 
 ## Behavior
