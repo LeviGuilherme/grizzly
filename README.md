@@ -1,8 +1,12 @@
+<p align="center"><img src="docs/brand/grizzly-icon.svg" alt="Grizzly" width="120"></p>
+
 # Grizzly
 
 Grizzly is a systems programming language written like C and checked like Rust, for people who want C's control without its undefined behaviour.
 
 The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
+
+**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)).
 
 ## Features
 
@@ -85,6 +89,10 @@ grizzly --version
 | `grizzly emit-c <input>` | Writes the generated C to standard output |
 
 `grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
+
+## Editors
+
+Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS Code, VSCodium and Cursor: install it with `code --install-extension grizzly-<version>.vsix`. The grammar it uses, `editors/grizzly.tmLanguage.json`, also works in Sublime Text and JetBrains IDEs ([editors/README.md](editors/README.md)).
 
 ## Configuration
 

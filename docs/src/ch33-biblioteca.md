@@ -57,7 +57,7 @@ Essa lista é a sua promessa. Cada item dela pode estar em uso no programa de al
 
 Um comentário que começa com três barras, logo antes de um item, é a **documentação** dele:
 
-```c
+```c,grizzly
 /// Uma fila de capacidade fixa, em que o primeiro valor a entrar é o primeiro a sair.
 ///
 /// A fila não usa alocador: os `N` lugares fazem parte do próprio valor.
@@ -133,11 +133,11 @@ A lista de alvos diz onde a biblioteca promete funcionar. Como a fila não usa `
 
 A seção `[options]`, do Capítulo 32, permite oferecer algo que nem todo usuário quer pagar. Com `stats` ligada, a fila registra o maior número de valores que já guardou, útil para escolher a capacidade:
 
-```c
+```c,grizzly
 import options;
 ```
 
-```c
+```c,grizzly
         queue.count += 1;
         if (options.stats && queue.count > queue.peak) {
             queue.peak = queue.count;
@@ -210,7 +210,7 @@ O comando comparou a interface pública com a da versão anterior. Tirar uma fun
 
 Há uma saída melhor do que quebrar. Mantenha a função antiga, avisando que ela vai sair:
 
-```c
+```c,grizzly
     /// Quantos valores há na fila.
     pub usize count(const ref Self queue) {
         return queue.count;
@@ -244,7 +244,7 @@ O problema é de bancada. Quatro pinos livres da placa, do 4 ao 7, estão à vis
 
 O programa parte do eco do Capítulo 29. Em vez de devolver cada byte, ele junta os bytes de uma linha e responde ao comando:
 
-```c
+```c,grizzly
 import std.hardware;
 import esp32s3: Gpio, Pull;
 import board;
@@ -329,7 +329,7 @@ A leitura usa `Pull.Down`. Um pino solto lê zero, e só lê um quando um fio o 
 
 No Capítulo 27 o condutor falava com o instrumento por um processo. Agora há uma segunda forma de chegar a ele, e a saída é a mesma que serviu para o modelo: uma interface.
 
-```c
+```c,grizzly
 interface Link {
     const u8[]!Error exchange(ref Self link, str command, ref u8[] space);
 }
@@ -337,7 +337,7 @@ interface Link {
 
 A função `relay` do Capítulo 27 vira o método `exchange` de um tipo `Local`, que guarda o `process.Child`. A placa ganha o seu:
 
-```c
+```c,grizzly
 struct Board : Link {
     serial.Port port;
 
@@ -362,7 +362,7 @@ O corpo é o de `relay`, com a porta no lugar do processo. A função `drive` pa
 
 Na `main`, a placa é aberta com a velocidade que o instrumento usa:
 
-```c
+```c,grizzly
     Board link = { .port = try serial.open(args[0], 115_200) };
     link.port.limit = time.s(2);
 ```

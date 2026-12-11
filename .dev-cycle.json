@@ -7,7 +7,10 @@
     "branching": "integration",
     "integration_branch": "dev",
     "production_branch": "main",
-    "version_files": ["Cargo.toml"]
+    "version_files": [
+      "Cargo.toml",
+      "editors/vscode/package.json"
+    ]
   },
   "speckit": {
     "enabled": true,

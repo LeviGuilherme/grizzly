@@ -11,7 +11,7 @@ Um **parâmetro** entre `<` e `>` transforma uma struct ou uma função num mold
 | De tipo | `T` | Um tipo qualquer |
 | De valor | `usize N` | Um valor conhecido na compilação |
 
-```c
+```c,grizzly
 struct Pair<T> {
     T first;
     T second;
@@ -31,7 +31,7 @@ Numa struct, os parâmetros vêm depois do nome. Numa função também, antes do
 
 Ao usar uma struct genérica, você escreve os argumentos: `Pair<u32>`, `Queue<u8, 4>`. Ao chamar uma função genérica, o compilador os deduz pelos argumentos da chamada:
 
-```c
+```c,grizzly
 u32 smaller = pick(true, 10, 20);
 ```
 
@@ -47,7 +47,7 @@ A consequência boa é que um molde não custa nada ao rodar. O código gerado �
 
 Os métodos de uma struct genérica não declaram os parâmetros de novo. Dentro da struct eles já são conhecidos, e `Self` é a struct com os parâmetros que tiver:
 
-```c
+```c,grizzly
 struct Pair<T> {
     T first;
     T second;
@@ -60,7 +60,7 @@ struct Pair<T> {
 
 Um método que exige do tipo mais do que a struct exige diz isso com `where`. Foi o caso de `contains` no Capítulo 17, que só existe nas filas cujo `T` pode ser comparado:
 
-```c
+```c,grizzly
     pub bool contains(const ref Self queue, T value) where T: Eq {
 ```
 
@@ -68,7 +68,7 @@ Um método que exige do tipo mais do que a struct exige diz isso com `where`. Fo
 
 Uma `Queue<u8, 0>` não faz sentido, e o código do Capítulo 17 dividiria por zero ao usá-la. Uma cláusula `where` impõe uma condição aos parâmetros de valor:
 
-```c
+```c,grizzly
 pub struct Queue<T, usize N> : Zero where N > 0 {
     T[N] data;
     usize head;
@@ -78,7 +78,7 @@ pub struct Queue<T, usize N> : Zero where N > 0 {
 
 **Não compila**
 
-```c
+```c,grizzly
 Queue<u8, 0> empty = {};
 ```
 
@@ -96,7 +96,7 @@ O defeito deixou de ser um trap ao rodar e passou a ser um erro de compilação,
 
 Há uma linha do Capítulo 17 que merece explicação:
 
-```c
+```c,grizzly
     T value = take(queue.data[queue.head]);
 ```
 
@@ -112,7 +112,7 @@ Dentro de um molde, um `T` é um desconhecido. Você pode guardá-lo, entregá-l
 
 Uma **interface** é uma lista de funções que um tipo precisa ter:
 
-```c
+```c,grizzly
 interface Sensor {
     str name(const ref Self sensor);
     i32 read(ref Self sensor);
@@ -125,7 +125,7 @@ interface Sensor {
 
 Um tipo satisfaz uma interface quando declara isso, depois do nome, e traz entre os seus métodos as funções pedidas:
 
-```c
+```c,grizzly
 struct Thermometer : Sensor {
     u8 pin;
     i32 offset;
@@ -144,13 +144,13 @@ A declaração e os métodos ficam no mesmo lugar. Quem lê a struct vê o que e
 
 `Thermometer` é um `Sensor`. Uma função genérica pode exigir a interface e usar o que ela promete:
 
-```c
+```c,grizzly
 void log<S: Sensor>(ref S sensor) {
     io.println("{}: {}", sensor.name(), sensor.read());
 }
 ```
 
-```c
+```c,grizzly
 Thermometer probe = { .pin = 3 };
 log(&probe);
 ```
@@ -163,7 +163,7 @@ O segundo é que a declaração é conferida no próprio tipo. Se uma função f
 
 **Não compila**
 
-```c
+```c,grizzly
 struct Barometer : Sensor {
     u8 pin;
 
@@ -187,7 +187,7 @@ Duas interfaces declaradas no mesmo tipo não podem pedir uma função com o mes
 
 **Não compila**
 
-```c
+```c,grizzly
 struct Probe : Sensor, Reader {
     u8 pin;
 }
@@ -210,7 +210,7 @@ Quem lê a primeira linha de uma struct fica sabendo tudo o que ela se propõe a
 
 A declaração na struct resolve os tipos que são seus. Para dar uma interface sua a um tipo que você não escreveu, como `u32` ou um tipo de outro pacote, a declaração é feita no módulo da interface, com `extend`. A forma é a mesma, com as funções dentro das chaves:
 
-```c
+```c,grizzly
 interface Sensor {
     str name(const ref Self sensor);
     i32 read(ref Self sensor);
@@ -233,7 +233,7 @@ Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interf
 
 Um tipo genérico às vezes só pode cumprir uma interface quando o seu parâmetro também cumpre. Um par só pode ser escrito na tela se os seus dois valores puderem. A condição vai na declaração, com `if`:
 
-```c
+```c,grizzly
 struct Pair<T> : Show if T: Show {
     T first;
     T second;
@@ -256,7 +256,7 @@ Quem usa o molde precisa entregar um tipo que cumpre a interface:
 
 **Não compila**
 
-```c
+```c,grizzly
 u32 counter = 0;
 log(&counter);
 ```
@@ -276,7 +276,7 @@ A mensagem fala do seu código e diz o que falta. Ela não mostra nenhuma linha 
 
 Um parâmetro pode exigir várias interfaces, com `+`:
 
-```c
+```c,grizzly
 void record<T: Eq + Show>(ref List<T, 16> seen, T value) {
 ```
 
@@ -299,7 +299,7 @@ Os tipos primitivos satisfazem as que fazem sentido para eles. Três delas são 
 
 As outras você declara e escreve, e com isso os operadores passam a valer para o seu tipo:
 
-```c
+```c,grizzly
 struct Task : Ord {
     u32 wake_at;
     u8 priority;
@@ -316,7 +316,7 @@ Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode se
 
 Uma função genérica escrita sobre uma interface serve a todos os tipos que a satisfazem, inclusive os que ainda não existem:
 
-```c
+```c,grizzly
 i32 hottest<S: Sensor>(ref S sensor, u32 samples) {
     i32 best = sensor.read();
     for (i in 1..samples) {
@@ -329,7 +329,7 @@ i32 hottest<S: Sensor>(ref S sensor, u32 samples) {
 }
 ```
 
-```c
+```c,grizzly
 i32 peak = hottest(&probe, 10);
 ```
 
@@ -341,7 +341,7 @@ Um tipo cumpre cada interface de um jeito só, o que foi escrito junto da declar
 
 Às vezes um tipo tem mais de um jeito razoável de ser ordenado. Tarefas podem ser comparadas pela hora ou pela prioridade. A segunda ordem ganha um tipo próprio, que embrulha o primeiro:
 
-```c
+```c,grizzly
 struct ByPriority : Ord {
     Task task;
 
@@ -357,7 +357,7 @@ Uma lista de `ByPriority` é ordenada pela prioridade, e o nome do tipo diz isso
 
 No Capítulo 16, a função `squares` recebia uma `mem.Arena`, e só servia para arenas. Os alocadores da biblioteca satisfazem a interface `mem.Allocator`, e uma função escrita sobre ela aceita todos:
 
-```c
+```c,grizzly
 List<u32>!mem.Error squares<A: mem.Allocator>(const ref A alloc, u32 count) {
     List<u32> result = list.new(alloc);
     try result.reserve(count);
@@ -374,7 +374,7 @@ A mesma função roda com uma arena num microcontrolador e com `mem.heap` num co
 
 Um molde gera uma cópia por tipo. Num programa com trinta tipos de sensor, `log` aparece trinta vezes no executável. Quando o espaço importa mais que a velocidade, `dyn` pede uma versão só:
 
-```c
+```c,grizzly
 void log(ref dyn Sensor sensor) {
     io.println("{}: {}", sensor.name(), sensor.read());
 }
@@ -396,7 +396,7 @@ No Capítulo 6 você aprendeu que uma referência não pode viver mais que a sua
 
 A regra, que você usa desde o Capítulo 5 sem escrever nada, é a mais segura possível: **o que uma função devolve pode vir de qualquer referência que ela recebeu.**
 
-```c
+```c,grizzly
 str longest(str a, str b) {
     if (a.len() >= b.len()) {
         return a;
@@ -409,7 +409,7 @@ Para quem chama, o resultado de `longest(x, y)` depende de `x` e de `y`. Os dois
 
 ### Quando a regra é cautelosa demais
 
-```c
+```c,grizzly
 str first_word(str text, const u8[] separators) {
     for (i in 0..text.len()) {
         for (mark in separators) {
@@ -426,7 +426,7 @@ O resultado é sempre um pedaço de `text`. Só que a assinatura não diz isso, 
 
 **Não compila**
 
-```c
+```c,grizzly
 u8[4] marks = { ' ', ',', ';', 0 };
 str word = first_word(line, marks);
 marks[3] = '.';
@@ -445,7 +445,7 @@ error[E0501]: `marks` is changed while a reference to it is still in use
 
 O programa está correto, e o compilador não tem como saber. A anotação `from` dá a ele a informação que falta:
 
-```c
+```c,grizzly
 str first_word(str text, const u8[] separators) from(text) {
 ```
 
@@ -455,7 +455,7 @@ A anotação é conferida. Se o corpo da função devolver algo que não vem do 
 
 **Não compila**
 
-```c
+```c,grizzly
 str first_word(str text, str separators) from(text) {
     return separators;
 }
@@ -475,7 +475,7 @@ Quem conhece Rust reconhece aqui o papel dos parâmetros de lifetime. A informa�
 
 Falta o caso que ficou em aberto no Capítulo 15: uma função que recebe uma coleção e guarda nela uma referência.
 
-```c
+```c,grizzly
 struct Item {
     str name;
     u32 quantity;
@@ -500,7 +500,7 @@ error[E0508]: a reference to `arena` is stored in `items`, and the signature doe
 
 Sem saber disso, quem chama poderia reiniciar a arena e continuar usando a lista, com os nomes apontando para memória devolvida. A assinatura precisa contar:
 
-```c
+```c,grizzly
 void!mem.Error add(ref List<Item> items, const ref mem.Arena arena, str name, u32 quantity)
     from(items: arena) {
 ```

@@ -4,7 +4,7 @@ No Capítulo 7 você juntou um array e dois números num tipo chamado `Ring`, e 
 
 Os exemplos usam um tipo pequeno, um horário do dia:
 
-```c
+```c,grizzly
 struct Time {
     u8 hour;
     u8 minute;
@@ -23,7 +23,7 @@ Um campo pode ter qualquer tipo: um número, um `bool`, um array, e também outr
 
 Uma variável de um tipo struct segue a regra de todas as variáveis: nasce com um valor. Há três formas de escrevê-lo.
 
-```c
+```c,grizzly
 Time start = {};
 Time lunch = { .hour = 12, .minute = 30 };
 Time noon = { .hour = 12 };
@@ -39,7 +39,7 @@ Os campos são sempre dados pelo nome. Escrever `{ 12, 30 }`, contando com a ord
 
 A mesma forma serve onde o tipo já é conhecido, como no `return` de uma função:
 
-```c
+```c,grizzly
 Time make_time(u32 total) {
     return { .hour = u8(total / 60 % 24), .minute = u8(total % 60) };
 }
@@ -51,7 +51,7 @@ A função recebe uma quantidade de minutos contada desde a meia-noite e devolve
 
 Um campo é alcançado com um ponto depois do nome da variável, e se comporta como uma variável do tipo dele:
 
-```c
+```c,grizzly
 Time lunch = { .hour = 12, .minute = 30 };
 lunch.minute += 15;
 io.println("{}:{}", lunch.hour, lunch.minute);
@@ -63,7 +63,7 @@ Pedir um campo que não existe é um erro de compilação:
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     Time lunch = { .hour = 12, .minute = 30 };
     io.println("{}", lunch.second);
@@ -82,7 +82,7 @@ Uma struct declarada com `const` não muda, e isso vale para cada campo dela:
 
 **Não compila**
 
-```c
+```c,grizzly
 const Time NOON = { .hour = 12 };
 
 void main() {
@@ -102,7 +102,7 @@ error[E0208]: cannot assign to `NOON`, which is a constant
 
 No Capítulo 6 você viu que dados simples são copiados e recursos são movidos. Uma struct segue os seus campos. `Time` é feita de dois números, logo é um dado simples, e atribuí-la faz uma cópia:
 
-```c
+```c,grizzly
 Time a = { .hour = 9, .minute = 15 };
 Time b = a;
 b.hour = 10;
@@ -115,7 +115,7 @@ Uma struct que tenha entre os campos um recurso, como um arquivo aberto, passa a
 
 Duas structs do mesmo tipo podem ser comparadas com `==` e `!=`. Elas são iguais quando todos os campos são iguais:
 
-```c
+```c,grizzly
 if (a == b) {
     io.println("mesmo horário");
 }
@@ -125,7 +125,7 @@ if (a == b) {
 
 Um campo pode ser outra struct. Um despertador tem um horário, um interruptor e um nome:
 
-```c
+```c,grizzly
 struct Alarm {
     Time at;
     bool on;
@@ -135,7 +135,7 @@ struct Alarm {
 
 Os valores se escrevem um dentro do outro, e os pontos se encadeiam para alcançar um campo de dentro:
 
-```c
+```c,grizzly
 Alarm wake = {
     .at = { .hour = 6, .minute = 45 },
     .on = true,
@@ -150,7 +150,7 @@ Este trecho escreve `Acordar às 6:50`.
 
 Structs também podem ser elementos de um array. Tudo o que você sabe sobre arrays continua valendo:
 
-```c
+```c,grizzly
 Alarm[4] alarms = {};
 alarms[0] = wake;
 
@@ -167,7 +167,7 @@ O array nasce com quatro despertadores zerados: horário 0:00, desligados e com 
 
 Um array de structs declarado com `const`, fora das funções, é uma tabela pronta para consulta:
 
-```c
+```c,grizzly
 struct Preset {
     str name;
     Time at;
@@ -180,7 +180,7 @@ const Preset[3] PRESETS = {
 };
 ```
 
-```c
+```c,grizzly
 for (p in PRESETS) {
     io.println("{}: {}:{}", p.name, p.at.hour, p.at.minute);
 }
@@ -194,7 +194,7 @@ O compilador confere a tabela inteira. O tipo declara três linhas, e escrever d
 
 O campo `label` é um `str`, e um `str` é uma referência. Uma struct pode guardar referências, e quando guarda passa a se comportar como uma: ela tem uma origem e segue as duas regras do Capítulo 6.
 
-```c
+```c,grizzly
 void main() {
     u8[32] buffer = {};
     Alarm wake = {};
@@ -207,7 +207,7 @@ Este programa compila. A partir da quarta linha, `wake` depende do `buffer`. Enq
 
 **Não compila**
 
-```c
+```c,grizzly
 Alarm make_alarm() {
     u8[32] buffer = {};
     Alarm wake = {};
@@ -228,7 +228,7 @@ Você não precisa declarar nada no tipo para que isso funcione. O compilador sa
 
 Quando o texto precisa durar mais do que o lugar de onde veio, a saída é a do Capítulo 5: a struct passa a ser a dona de um lugar para ele. Ela ganha um array e um tamanho, e o texto é copiado para lá.
 
-```c
+```c,grizzly
 struct Alarm {
     Time at;
     bool on;
@@ -243,7 +243,7 @@ Há uma referência que uma struct não pode guardar: a que aponta para um campo
 
 **Não compila**
 
-```c
+```c,grizzly
 struct Parser {
     u8[64] buffer;
     str current;
@@ -268,7 +268,7 @@ O motivo é a cópia. Uma struct é copiada, devolvida e guardada em arrays, e a
 
 A saída aqui é simples. Guarde a posição e o tamanho, que são números e acompanham qualquer cópia, e peça o trecho na hora de usar:
 
-```c
+```c,grizzly
 struct Parser {
     u8[64] buffer;
     usize start;
@@ -276,7 +276,7 @@ struct Parser {
 }
 ```
 
-```c
+```c,grizzly
 str current = p.buffer[p.start..p.start + p.len()];
 ```
 
@@ -298,7 +298,7 @@ Uma função também pode devolver uma struct, como fez `make_time`. O valor é 
 
 Um campo pode ser emprestado sozinho, sem emprestar a struct inteira. E o compilador acompanha cada campo em separado: emprestar dois campos diferentes para escrita, ao mesmo tempo, é permitido.
 
-```c
+```c,grizzly
 void swap(ref u8 a, ref u8 b) {
     u8 old = a;
     a = b;
@@ -317,7 +317,7 @@ A regra de que quem escreve fica sozinho continua valendo, e ela é respeitada: 
 
 Um **método** é uma função escrita dentro da struct, que recebe a própria struct como primeiro parâmetro. Ele é chamado com ponto, e o valor antes do ponto vira o primeiro argumento.
 
-```c
+```c,grizzly
 struct Time {
     u8 hour;
     u8 minute;
@@ -341,7 +341,7 @@ struct Time {
 }
 ```
 
-```c
+```c,grizzly
 void main() {
     Time now = { .hour = 23, .minute = 50 };
     now.advance(25);
@@ -376,7 +376,7 @@ As duas chamadas não se misturam. Só um método é chamado com ponto, e um mé
 
 Uma função pode morar dentro da struct sem receber a struct. É o caso das que criam um valor, como `from_minutes`, que é a `make_time` do começo do capítulo no lugar a que pertence. Como ainda não há um valor para pôr antes do ponto, ela é chamada no nome do tipo:
 
-```c
+```c,grizzly
 Time lunch = Time.from_minutes(750);
 ```
 
@@ -390,7 +390,7 @@ Dentro de uma struct, `Self` é outro nome para o tipo dela. Em `Time`, `void ad
 
 Cada struct tem os seus métodos. A `Ring` do Capítulo 7 tem um `show`, e `Time` pode ter outro:
 
-```c
+```c,grizzly
 struct Time {
     u8 hour;
     u8 minute;
@@ -411,7 +411,7 @@ Os números, os textos e os tipos de outros módulos não foram declarados por v
 
 Veja esta chamada:
 
-```c
+```c,grizzly
 set_alarm(&clock, 30, 7);
 ```
 
@@ -419,7 +419,7 @@ O despertador é para as 7h30 ou para as 30h07? A função espera a hora e depoi
 
 A forma que dá nome aos campos de uma struct também dá nome aos argumentos de uma chamada:
 
-```c
+```c,grizzly
 set_alarm(&clock, .hour = 7, .minute = 30);
 ```
 
@@ -429,7 +429,7 @@ Um nome errado não compila:
 
 **Não compila**
 
-```c
+```c,grizzly
 void set_alarm(ref Clock clock, u8 hour, u8 minute) {
     clock.alarm = { .hour = hour, .minute = minute };
 }
@@ -455,7 +455,7 @@ Dar nome é uma escolha de quem chama. Use quando dois argumentos vizinhos têm 
 
 No Capítulo 7 o compilador recusou esta linha:
 
-```c
+```c,grizzly
     push(&ring, 10);
 ```
 
@@ -465,7 +465,7 @@ O motivo é o uso mais comum de um valor devolvido, que é avisar se a operaçã
 
 Quando a resposta realmente não interessa, você diz isso por escrito:
 
-```c
+```c,grizzly
     _ = ring.push(10);
 ```
 

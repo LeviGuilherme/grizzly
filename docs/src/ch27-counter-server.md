@@ -44,7 +44,7 @@ O programa terá três módulos: `command.grz`, que entende o texto; `store.grz`
 
 Um comando é um enum, como no Capítulo 9. A primeira ideia é guardar o nome do contador como `str`:
 
-```c
+```c,grizzly
 pub enum Command {
     Set(str name, i32 value),
     Add(str name, i32 amount),
@@ -62,7 +62,7 @@ Em `main.grz`, o leitor é um tipo com `task.Job`, como o sensor do Capítulo 25
 
 **Não compila**
 
-```c
+```c,grizzly
     void run(Self reader) {
         u8[128] buffer = {};
         while (true) {
@@ -90,7 +90,7 @@ A regra é a do Capítulo 6, aplicada a tarefas: **um valor que atravessa um can
 
 Com `Text<16>` nos nomes, o módulo fica assim:
 
-```c
+```c,grizzly
 import std.text: Text;
 
 pub enum Command {
@@ -211,7 +211,7 @@ Os dois testes ficam no fim do módulo, como no Capítulo 20, e o segundo confer
 
 Os contadores moram num `Map`, dentro de uma struct de campos privados:
 
-```c
+```c,grizzly
 import std.map: Map;
 import std.text: Text;
 import command: Command;
@@ -289,7 +289,7 @@ Repare no que este módulo não tem: nenhum `Mutex`, nenhum `Atomic`, nenhuma me
 
 ## `main.grz`
 
-```c
+```c,grizzly
 import std.io;
 import std.sync: Channel, Receiver, Sender;
 import std.task;
@@ -436,7 +436,7 @@ Nesta versão o modelo é simulado. As respostas dele estão gravadas num arquiv
 
 Crie o pacote com `grizzly new ranger`, ao lado do `counter-server`. O programa inteiro cabe no `main.grz`:
 
-```c
+```c,grizzly
 import std.fs;
 import std.io;
 import std.json;
@@ -568,7 +568,7 @@ Repare que `relay` não transforma em texto o que o instrumento responde. O que 
 
 O condutor acima só sabe ler respostas de um arquivo. Para falar com um modelo de verdade ele não precisa ser reescrito. Precisa de uma fronteira: um lugar único por onde as respostas do modelo entram, com duas formas de cumpri-lo. É o trabalho de uma interface, do Capítulo 18:
 
-```c
+```c,grizzly
 interface Model {
     str!Error next(ref Self model, const u8[] last, ref u8[] space);
 }
@@ -576,7 +576,7 @@ interface Model {
 
 Um `Model` recebe o resultado do último passo, em `last`, e devolve o passo seguinte, escrito no `space` de quem chamou. O arquivo de respostas gravadas cumpre a interface ignorando `last`:
 
-```c
+```c,grizzly
 struct Recorded : Model {
     fs.File replies;
 
@@ -588,7 +588,7 @@ struct Recorded : Model {
 
 O modelo de verdade a cumpre com um pedido HTTP, que leva o resultado e traz a próxima linha:
 
-```c
+```c,grizzly
 struct Remote : Model {
     http.Client client;
     str url;
@@ -610,7 +610,7 @@ O enum `Error` ganha três variantes: `Http(http.Error cause)`, para o `try` do 
 
 Para que o modelo saiba o que aconteceu, `relay` deixa de escrever na tela e passa a devolver o que o instrumento respondeu, guardado num espaço de quem chamou:
 
-```c
+```c,grizzly
 const u8[]!Error relay(ref process.Child probe, str command, ref u8[] space) {
     try probe.input.write(command);
     try probe.input.write("\n");
@@ -632,7 +632,7 @@ const u8[]!Error relay(ref process.Child probe, str command, ref u8[] space) {
 
 O laço sai da `main` e vai para uma função genérica, que serve a qualquer `Model`:
 
-```c
+```c,grizzly
 void!Error drive<M: Model>(ref M model, ref process.Child probe) {
     u8[512] line = {};
     u8[256] result = {};
@@ -667,7 +667,7 @@ Uma recusa agora também é um resultado. O modelo recebe `comando recusado` com
 
 A `main` escolhe o modelo pela linha de comando e entrega o resto a `drive`:
 
-```c
+```c,grizzly
 void!Error main(str[] args) {
     if (args.len() != 3) {
         return Error.Usage;
@@ -719,13 +719,13 @@ O instrumento atende a um comando de cada vez, porque há um fio só. Outras fer
 
 Cada arquivo vira um processo, cada processo roda numa tarefa, e os resultados voltam por um canal. É a receita do Capítulo 26, e pede três módulos a mais no começo do arquivo:
 
-```c
+```c,grizzly
 import std.list: List;
 import std.sync: Channel, Sender;
 import std.task;
 ```
 
-```c
+```c,grizzly
 const usize MAX_TOOLS = 4;
 
 struct Done {
@@ -808,7 +808,7 @@ void dump_all(const ref json.Document doc, json.Id files) {
 
 Em `drive`, o pedido novo entra ao lado dos outros dois:
 
-```c
+```c,grizzly
         if (doc.get(doc.root(), "dump") is some files) {
             dump_all(doc, files);
         }

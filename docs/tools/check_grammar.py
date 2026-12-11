@@ -15,17 +15,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 GRAMMAR = (ROOT / "grammar" / "grizzly.lark").read_text(encoding="utf-8")
 
 
-C_MARKS = ("#include", "#line", "typedef", "uint", "int32_t", "volatile", "static ", "->")
-
-
 def blocks():
     """Yields (page, line, code, may_fail) for each Grizzly block of the book."""
     for page in sorted((ROOT / "src").glob("*.md")):
         text = page.read_text(encoding="utf-8")
-        for match in re.finditer(r"```c\n(.*?)```", text, re.S):
+        for match in re.finditer(r"```c,grizzly\n(.*?)```", text, re.S):
             code = match.group(1)
-            if any(mark in code for mark in C_MARKS):
-                continue  # generated C, shown for comparison
             line = text.count("\n", 0, match.start()) + 2
             may_fail = "**Não compila**" in text[max(0, match.start() - 60):match.start()]
             # The book shows pieces: `...` stands for omitted code, and a

@@ -6,7 +6,7 @@ No Capítulo 23 você declarou um pool, guardou tarefas nele e chegou a elas por
 
 Um **pool** é um conjunto de valores do mesmo tipo, em que cada valor tem um lugar que não muda. A forma mais comum tem capacidade fixa e é declarada fora das funções:
 
-```c
+```c,grizzly
 pool Tasks : Task[16];
 ```
 
@@ -38,7 +38,7 @@ Um pool declarado assim existe uma vez no programa e tem um tamanho escolhido na
 
 A árvore de um documento, o grafo lido de um arquivo, os nós que um compilador cria: nesses casos o tamanho só se conhece com o programa rodando. Um pool sem número entre os colchetes cresce conforme a necessidade, e diz de onde vem a memória:
 
-```c
+```c,grizzly
 pool Nodes : Node[] in mem.heap;
 ```
 
@@ -54,7 +54,7 @@ O alocador de um pool de módulo precisa durar o programa inteiro, e por isso é
 
 Às vezes um pool só não basta. Um editor com vários documentos abertos quer liberar os nós de um documento de uma vez, quando ele fecha. Um servidor quer que cada conexão tenha os seus dados, para que duas tarefas não disputem o mesmo pool. Nesses casos, o pool é declarado dentro de uma struct:
 
-```c
+```c,grizzly
 struct Document {
     pool Nodes : Node[] in mem.heap;
     Nodes.Id? root;
@@ -84,7 +84,7 @@ Uma struct com um pool não é copiada, só movida, como as que têm `Drop`. Com
 
 O Capítulo 32 mostra como `std.json` lê e escreve uma struct cujos campos você conhece. Há casos em que o formato só se conhece com o programa rodando: a configuração de um plugin, a resposta de um serviço, os argumentos que um modelo de linguagem escolheu para uma ferramenta. Para esses, o módulo entrega o texto como uma árvore, e a árvore é um `json.Document`, uma struct com um pool por dentro:
 
-```c
+```c,grizzly
 import std.io;
 import std.json;
 import std.mem;
@@ -149,7 +149,7 @@ O que um handle não faz é tão importante quanto o que faz:
 
 **Não compila**
 
-```c
+```c,grizzly
 Tasks.Id first = {};
 ```
 
@@ -184,7 +184,7 @@ A primeira linha merece atenção. Tarefas, temporizadores e conexões de um equ
 
 **Não compila**
 
-```c
+```c,grizzly
 void clear_done() {
     for (id in Tasks.ids()) {
         if (Tasks[id].done) {
@@ -205,7 +205,7 @@ error[E0501]: `Tasks` is changed while a reference to it is still in use
 
 O iterador está percorrendo o pool, e a remoção o alteraria no meio do caminho. A correção é a de qualquer coleção: juntar primeiro, alterar depois.
 
-```c
+```c,grizzly
 void!list.Error clear_done() {
     List<Tasks.Id, 16> done = {};
     try done.add_all(Tasks.ids().filter(id => Tasks[id].done));
@@ -228,7 +228,7 @@ Há uma restrição no outro sentido. Um pool vive o programa inteiro, e por iss
 
 **Não compila**
 
-```c
+```c,grizzly
 void!Tasks.Error add_typed() {
     u8[32] buffer = {};
     str name = io.ask_str("tarefa: ", &buffer);
@@ -253,7 +253,7 @@ Com handles se constrói tudo o que em C se faz com ponteiros entre nós.
 
 Uma lista ligada tem, em cada valor, o handle do seguinte. O handle é opcional, porque o último não tem seguinte:
 
-```c
+```c,grizzly
 pool Timers : Timer[16];
 
 struct Timer {
@@ -306,7 +306,7 @@ No Capítulo 6 você viu que todo valor tem um dono, e que o valor acaba quando 
 
 Um tipo que declara a interface `Drop` tem um método chamado pelo compilador no momento em que um valor seu deixa de existir:
 
-```c
+```c,grizzly
 struct Guard : Drop {
     str name;
 
@@ -363,7 +363,7 @@ Os handles e os valores `fn` têm o mesmo comportamento sem precisar do byte. Um
 
 As duas metades deste capítulo se encontram aqui. Um handle é um valor comum, e pode ser copiado e esquecido. Quando uma tarefa deve sair do pool junto com quem a criou, um tipo com `Drop` cuida disso:
 
-```c
+```c,grizzly
 struct Job : Drop {
     Tasks.Id id;
 
@@ -381,7 +381,7 @@ O `Drop` garante que algo acontece quando um valor é esquecido. Há casos em qu
 
 Um tipo que declara a interface `Linear` tem valores que não podem ser simplesmente abandonados. Cada um precisa ser entregue a um método do próprio tipo que o receba por valor:
 
-```c
+```c,grizzly
 struct Transfer : Linear {
     u32 amount;
 
@@ -403,7 +403,7 @@ struct Transfer : Linear {
 
 **Não compila**
 
-```c
+```c,grizzly
 void!Error pay(u32 amount) {
     Transfer transfer = Transfer.begin(amount);
     try check_balance(amount);
@@ -423,7 +423,7 @@ error[E0510]: `transfer` must be consumed, and this `try` can leave the function
 
 O `try` da linha 3 pode sair da função com a transferência aberta. O compilador exige uma decisão para esse caminho:
 
-```c
+```c,grizzly
     try check_balance(amount) else {
         transfer.cancel();
         return Error.NoFunds;

@@ -19,7 +19,7 @@ Um valor desses pode ser guardado numa variável, passado como argumento e guard
 
 O uso mais comum, além do argumento que você já viu, é a tabela de ações:
 
-```c
+```c,grizzly
 struct Entry {
     str name;
     void fn(ref Wave) run;
@@ -39,7 +39,7 @@ const Entry[2] COMMANDS = {
 };
 ```
 
-```c
+```c,grizzly
 for (entry in COMMANDS) {
     if (entry.name == word) {
         entry.run(&wave);
@@ -51,7 +51,7 @@ Um campo `fn` é chamado como uma função, com os argumentos e o `&` de sempre.
 
 **Não compila**
 
-```c
+```c,grizzly
 Entry empty = {};
 ```
 
@@ -78,7 +78,7 @@ Na forma com bloco, o resultado é dado com `return`, como numa função.
 
 Os tipos não são escritos. Uma closure só pode aparecer onde se espera um `fn`, e é desse tipo que o compilador tira o tipo de cada parâmetro e o do resultado:
 
-```c
+```c,grizzly
 bool fn(u8) is_digit = b => b >= '0' && b <= '9';
 usize digits = count(data, b => b >= '0' && b <= '9');
 ```
@@ -89,7 +89,7 @@ Na primeira linha, o tipo vem da variável. Na segunda, do parâmetro de `count`
 
 Uma closure enxerga as variáveis da função em que foi escrita. Usar uma delas é **capturá-la**.
 
-```c
+```c,grizzly
 u8 newline = '\n';
 usize lines = count(data, b => b == newline);
 ```
@@ -98,7 +98,7 @@ A captura é um empréstimo, igual aos do Capítulo 6. A closure não copia `new
 
 Quando a closure só lê a variável, o empréstimo é para leitura. Quando altera, é para escrita:
 
-```c
+```c,grizzly
 u32 sum = 0;
 each(data, b => { sum += b; });
 io.println("{sum}");
@@ -110,7 +110,7 @@ As duas regras das referências valem aqui sem mudança. Enquanto a closure aind
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u32 sum = 0;
     void fn(u8) add = b => { sum += b; };
@@ -139,7 +139,7 @@ A segunda regra das referências diz que uma referência não vive mais que a or
 
 **Não compila**
 
-```c
+```c,grizzly
 u32 fn(u32) adder(u32 n) {
     return x => x + n;
 }
@@ -158,7 +158,7 @@ Em outras linguagens esse código funciona, porque a closure leva `n` consigo pa
 
 Quando um comportamento precisa durar mais, ele ganha um tipo. Uma struct guarda os dados, um método faz o trabalho, e o valor pode ser devolvido, copiado e guardado como qualquer outro:
 
-```c
+```c,grizzly
 struct Adder {
     u32 n;
 
@@ -178,7 +178,7 @@ Há casos em que escrever uma struct para cada comportamento pesa: a ação de u
 
 Uma lista entre colchetes, antes dos parâmetros, diz o que a closure **copia** para dentro de si:
 
-```c
+```c,grizzly
 import std.closure: Closure;
 
 Closure<u32 fn(u32), 4> adder(u32 n) {
@@ -199,7 +199,7 @@ O que não cabe é recusado na compilação:
 
 **Não compila**
 
-```c
+```c,grizzly
 import std.closure: Closure;
 
 Closure<u32 fn(u32), 4> scaler(u32 a, u32 b) {
@@ -218,7 +218,7 @@ error[E0215]: this closure carries 8 bytes, and a `Closure<u32 fn(u32), 4>` hold
 
 Contar bytes à mão é um trabalho que o compilador faz melhor. No lugar do número, `auto` pede a ele o tamanho exato:
 
-```c
+```c,grizzly
 Closure<u32 fn(u32), auto> adder(u32 n) {
     return [n] x => x + n;
 }
@@ -228,7 +228,7 @@ O tipo continua fixo e conhecido na compilação: aqui ele é `Closure<u32 fn(u3
 
 **Não compila**
 
-```c
+```c,grizzly
 pub Closure<u32 fn(u32), auto> adder(u32 n) {
     return [n] x => x + n;
 }
@@ -258,7 +258,7 @@ Um parâmetro do tipo `bool fn(u8)` recebe dois endereços: o do código e o das
 
 Quando esse salto importa, o `fn` pode ser usado como exigência de um molde, do mesmo jeito que uma interface:
 
-```c
+```c,grizzly
 usize count<F: bool fn(u8)>(const u8[] bytes, F test) {
 ```
 
@@ -275,7 +275,7 @@ A biblioteca padrão usa a segunda forma nos métodos de iterador, que rodam den
 
 Um **iterador** é um valor que entrega outros valores, um de cada vez. A interface vem com a linguagem:
 
-```c
+```c,grizzly
 interface Iterator<T> {
     T? next(ref Self it);
 }
@@ -285,13 +285,13 @@ Uma interface pode ter parâmetros, como uma struct. `Iterator<u64>` é um itera
 
 O `for` é escrito sobre essa interface. Estes dois trechos são o mesmo programa:
 
-```c
+```c,grizzly
 for (row in Chunks.over(data, 16)) {
     print_row(offset, row);
 }
 ```
 
-```c
+```c,grizzly
 Chunks rows = Chunks.over(data, 16);
 while (rows.next() is some row) {
     print_row(offset, row);
@@ -308,7 +308,7 @@ O que pode vir depois do `in` é, portanto:
 
 O iterador do Capítulo 21 percorria bytes que já existiam. Um iterador também pode calcular cada valor na hora de entregá-lo. Este produz a sequência do Capítulo 3:
 
-```c
+```c,grizzly
 struct Hailstone : Iterator<u64> {
     u64 n;
     bool done;
@@ -334,7 +334,7 @@ struct Hailstone : Iterator<u64> {
 }
 ```
 
-```c
+```c,grizzly
 for (n in Hailstone.start(6)) {
     io.print("{n} ");
 }
@@ -346,7 +346,7 @@ Este trecho escreve `6 3 10 5 16 8 4 2 1`. Nenhum array foi criado. O iterador o
 
 Uma interface pode trazer métodos já escritos, além dos que ela exige. Eles são escritos dentro da interface, com corpo, e usam só o que a interface promete. Todo tipo que a satisfaz os recebe.
 
-```c
+```c,grizzly
 interface Iterator<T> {
     T? next(ref Self it);
 
@@ -362,7 +362,7 @@ interface Iterator<T> {
 
 O método `count` foi escrito uma vez, e vale para `Chunks`, para `Hailstone` e para os iteradores que você ainda vai escrever:
 
-```c
+```c,grizzly
 usize steps = Hailstone.start(27).count();
 ```
 
@@ -383,7 +383,7 @@ A `Iterator` da biblioteca traz estes métodos:
 
 Os quatro últimos devolvem outro iterador, e por isso as chamadas se encadeiam:
 
-```c
+```c,grizzly
 u64 ceiling = 1000;
 bool high = Hailstone.start(27).any(n => n > ceiling);
 
@@ -396,7 +396,7 @@ for (n in Hailstone.start(27).filter(n => n % 2 == 1).limit(4)) {
 
 Para usar esses métodos sobre um array, um slice ou uma lista, peça o iterador com `iter()`:
 
-```c
+```c,grizzly
 usize text = data.iter().filter(printable).count();
 ```
 
@@ -404,7 +404,7 @@ Uma cadeia dessas é **preguiçosa**. `filter` e `limit` não percorrem nada: s�
 
 Para guardar os valores, a lista tem o método `add_all`, que recebe um iterador e pode falhar quando a capacidade acaba:
 
-```c
+```c,grizzly
 List<u64, 16> odd = {};
 try odd.add_all(Hailstone.start(27).filter(n => n % 2 == 1).limit(16));
 ```
@@ -419,7 +419,7 @@ Para alguns iteradores isso é a verdade exata. Um iterador que lê linhas de um
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u8[6] data = { 1, 2, 3, 4, 5, 6 };
     Chunks rows = Chunks.over(data, 2);
@@ -441,7 +441,7 @@ error[E0501]: `rows` is changed while a reference to it is still in use
 
 Só que os pedaços de `Chunks` não moram no iterador. Eles são partes de `data`, e os dois poderiam existir juntos sem perigo. A regra padrão foi cautelosa demais, e a saída é a que você conhece, o `from`. Aqui ele nomeia um campo do parâmetro:
 
-```c
+```c,grizzly
     const u8[]? next(ref Self it) from(it.rest) {
 ```
 

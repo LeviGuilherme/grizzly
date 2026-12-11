@@ -29,7 +29,7 @@ A linha do trap merece uma observação. Um trap impede o estrago, mas acontece 
 
 Um teste é uma função marcada com o atributo `@test`, na linha anterior, e sem parâmetros:
 
-```c
+```c,grizzly
 @test
 void starts_empty() {
     Queue<u8, 4> queue = {};
@@ -49,7 +49,7 @@ Um teste passa quando chega ao fim. Ele falha de três maneiras:
 
 `assert(condição)` afirma que a condição é verdadeira. A mensagem de falha traz o texto da condição, e isso costuma bastar. Quando não basta, acrescente um texto, com a mesma forma de `io.println`:
 
-```c
+```c,grizzly
 assert(total == expected, "total de {} itens: {}", items.len(), total);
 ```
 
@@ -64,7 +64,7 @@ assert(total == expected, "total de {} itens: {}", items.len(), total);
 
 Um teste pode ter o tipo `void!E`. Com isso ele usa `try` nas chamadas que não são o assunto do teste, e um erro inesperado vira uma falha, com o nome do erro:
 
-```c
+```c,grizzly
 @test
 void!Error keeps_the_order() {
     Queue<u8, 4> queue = {};
@@ -76,7 +76,7 @@ void!Error keeps_the_order() {
 
 Quando o erro é o assunto do teste, ele é conferido com um padrão:
 
-```c
+```c,grizzly
     assert(queue.push(3) is err Error.Full);
 ```
 
@@ -84,7 +84,7 @@ Quando o erro é o assunto do teste, ele é conferido com um padrão:
 
 Às vezes o comportamento correto é parar. Uma função que recebe uma posição inválida deve provocar um trap, e isso também se testa. O trap esperado vai num atributo, antes do teste:
 
-```c
+```c,grizzly
 @trap(bounds)
 @test
 void rejects_a_bad_position() {
@@ -115,7 +115,7 @@ Os testes de unidade ficam no fim de `queue.grz`, e os de integração, em `test
 
 Ficam no próprio módulo, depois do código. Conferem uma função ou um tipo de cada vez, e por estarem dentro do módulo enxergam o que é privado:
 
-```c
+```c,grizzly
 @test
 void!Error head_returns_to_zero() {
     Queue<u8, 4> queue = {};
@@ -133,7 +133,7 @@ Use o acesso ao que é privado com parcimônia. Um teste que confere `queue.head
 
 Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:
 
-```c
+```c,grizzly
 import queue: Queue;
 
 @test
@@ -150,7 +150,7 @@ Esses testes conferem a interface. Se um deles não compila porque uma função 
 
 Não há mecanismo especial para preparar um teste. O que vários testes têm em comum vai para uma função comum:
 
-```c
+```c,grizzly
 Queue<u8, 4>!Error filled(u8 count) {
     Queue<u8, 4> queue = {};
     for (i in 0..count) {
@@ -172,7 +172,7 @@ Uma função, uma struct ou uma constante que só é usada por testes não entra
 
 Funções que transformam uma entrada numa saída pedem muitos exemplos. Em vez de um teste por exemplo, ponha os exemplos numa tabela. Para o `parse_number` do Capítulo 11:
 
-```c
+```c,grizzly
 struct Case {
     str input;
     u32 expected;
@@ -201,7 +201,7 @@ Vale fazer uma segunda tabela para as entradas que devem ser recusadas, com o er
 
 Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. Um teste que recebe um slice de bytes deixa o comando procurar por elas:
 
-```c
+```c,grizzly
 @test
 void parse_survives_anything(const u8[] data) {
     _ = config.parse_number(data);
@@ -227,7 +227,7 @@ Todo código que lê o que vem de fora merece um teste assim: analisadores de te
 
 O caminho em que a memória acaba é um dos menos testados em qualquer linguagem, porque é difícil de provocar. Aqui é simples, e não exige nada de especial: como o alocador é um argumento, o teste entrega um que tem pouca memória.
 
-```c
+```c,grizzly
 @test
 void reports_out_of_memory() {
     u8[16] space = {};
@@ -251,7 +251,7 @@ Quando separar a lógica da entrada e da saída fica difícil, costuma ser sinal
 
 Um teste diz se a função está certa. Uma **medição** diz quanto tempo ela leva, e avisa quando uma mudança a deixou mais lenta. Ela se escreve como um teste, com `@bench` no lugar de `@test`:
 
-```c
+```c,grizzly
 import std.bench;
 
 @bench
