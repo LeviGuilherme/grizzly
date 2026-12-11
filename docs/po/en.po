@@ -7030,10 +7030,6 @@ msgstr "A Grizzly struct becomes a C struct with the same fields, in the same or
 msgid "Um método é uma função escrita dentro da struct, e só ele é chamado com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`."
 msgstr "A method is a function written inside the struct, and only it is called with a dot. The value before the dot is the first argument, and the dot gives the `&` when the parameter is `ref`."
 
-#: src/ch08-structs.md
-msgid "Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Uma função solta é chamada pelo nome."
-msgstr "Each struct has its methods, and two types can have methods with the same name. A loose function is called by name."
-
 #: src/ch10-enums.md
 msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, o método devolve as duas informações de uma vez:"
 msgstr "It works under any condition, including that of a `while`. This is what was missing for the function `pop` from Chapter 7, which returned a `bool` and delivered the value through a parameter `ref`. With an optional, the method returns both information at once:"
@@ -20351,3 +20347,15 @@ msgstr "It's the same error as the literal that doesn't fit, like `u8 n = 300;`.
 #: src/ch04-conceitos-comuns.md
 msgid "Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`. Se o compilador já conhece o resultado, é um erro de compilação."
 msgstr "An account that doesn't fit the type is a trap, unless you request other behavior with `wrap` or `sat`. If the compiler already knows the result, it is a compilation error."
+
+#: src/ch08-structs.md
+msgid "Dentro de uma mesma struct, porém, um campo e um método não dividem o nome. Se dividissem, `p.len` e `p.len()` poderiam fazer coisas diferentes, e a diferença entre os dois seria só um par de parênteses:"
+msgstr "Within the same struct, however, a field and a method do not share a name. If they did, `p.len` and `p.len()` could do different things, and the difference between the two would just be a pair of parentheses:"
+
+#: src/ch08-structs.md
+msgid "O campo `len` sozinho é permitido: o `len()` de arrays e slices é um método deles, não uma palavra reservada, e não colide com o campo de uma struct sua."
+msgstr "The field `len` alone is allowed: the `len()` of arrays and slices is a method of theirs, not a reserved word, and does not collide with a field of a struct of yours."
+
+#: src/ch08-structs.md
+msgid "Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Dentro de uma struct, um campo e um método não têm o mesmo nome. Uma função solta é chamada pelo nome."
+msgstr "Each struct has its methods, and two types can have methods with the same name. Within a struct, a field and a method do not have the same name. A free function is called by name."

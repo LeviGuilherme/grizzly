@@ -334,6 +334,27 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                             span: f.span,
                         });
                     }
+                    // A field and a function of the same struct never share a
+                    // name, so `p.len` and `p.len()` cannot mean different things.
+                    for f in &s.fns {
+                        if fields.iter().any(|x| x.name == f.name) {
+                            diags.push(
+                                Diagnostic::new(
+                                    "E0102",
+                                    f.name_span,
+                                    format!(
+                                        "`{}` is both a field and a function of `{}`",
+                                        f.name, s.name
+                                    ),
+                                )
+                                .label("a function with the name of a field")
+                                .help(format!(
+                                    "give the function another name, such as `get_{}`",
+                                    f.name
+                                )),
+                            );
+                        }
+                    }
                     sigs.structs[id.0].fields = fields;
                     for f in &s.fns {
                         let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
