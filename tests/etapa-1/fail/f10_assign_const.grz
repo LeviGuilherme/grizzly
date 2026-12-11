@@ -1,7 +1,6 @@
 // expect-error: E0208 @ 5
 const i32 LIMIT = 10;
 
-i32 main() {
+void main() {
     LIMIT = 11;
-    return 0;
 }

@@ -1,0 +1,56 @@
+@as(u8)
+struct Control {
+    @bits(0, 4) u8 mode;
+    @bits(4, 4) u8 speed;
+}
+
+pub enum Shape {
+    Circle(f32 radius),
+    Square(f32 side),
+}
+
+type Percent = u8 in 0..100;
+
+interface Sensor {
+    i32 read(ref Self self);
+}
+
+extend Thermometer: Sensor {
+    i32 read(ref Self self) {
+        return self.value;
+    }
+}
+
+pool Nodes: Node[64];
+
+pub ref struct Queue<T, auto N> where N > 0 {
+    T[N] items;
+    usize head;
+}
+
+u16? average(const u16[] samples) from (samples) {
+    defer io.println("done");
+    u16 sum = try total(samples);
+    switch (shape) {
+        case Shape.Circle(r): return wrap(r * r);
+        case none, some(_): {}
+        default: panic("unreachable");
+    }
+    if (value is ok(v) && v in 0..10) {
+        return some(sat(v + 1));
+    }
+    unsafe write_reg(0x4000_0000, 1);
+    u32 fn(u32) twice = x => x * 2;
+    select {
+        case channel.receive() { break; }
+    }
+    return none;
+}
+
+@test
+@trap(bounds)
+void reads_past_the_end() {
+    assert(checked(a + b) == none);
+    ref dyn Sensor s = ref sensor;
+    continue;
+}

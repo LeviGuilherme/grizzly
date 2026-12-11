@@ -1,0 +1,35 @@
+---
+title: C Runtime
+summary: 'The C header embedded in every generated program: traps, checked operations and output.'
+code: [src/rt]
+---
+
+# C Runtime
+
+The C header embedded in every generated program: traps, checked operations and output.
+
+## Responsibilities
+
+The C header `grz_rt.h`, embedded in the compiler binary and included by every generated file. It holds every operation that can fail at run time, so the emitter never writes raw C arithmetic, division, shift or conversion. It has no allocator, no threads and no global state. It is licensed under MIT-0 because it ends up in every compiled program.
+
+## Structure
+
+- `grz_trap(kind, file, line)`: writes `trap: <kind> at file:line` to standard error and exits with code 101.
+- `static inline` functions for checked index, division, conversion and shift.
+- Addition, subtraction, multiplication and negation in three variants per integer type: checked (trap `overflow`), `wrap` and `sat`.
+- Bits by name: `bit`, `with_bit`, `field` and `with_field` per integer type, done with masks in the unsigned type; a position out of the type is trap `bounds`, and a `with_field` value that does not fit the field is trap `convert`.
+- Output functions used by `std.io`: integers in decimal, `bool`, floating point and text.
+- `io.ask_<T>` support: writes the question, reads a line and asks again until it is a number in range; the end of the input is trap `input`.
+
+## Behavior
+
+Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds in stage 1: `bounds`, `convert`, `div`, `shift`, `overflow`, `input`. The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
+
+## Interfaces
+
+Included by the C that the [compiler](compiler.md) emits. Calls only the C standard library.
+
+## Decisions
+
+- [ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md): emit C11, with all checked operations in the runtime.
+- [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): Clang as the reference C compiler; the runtime relies on the builtins GCC and Clang share.

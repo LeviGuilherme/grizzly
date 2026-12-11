@@ -1,0 +1,8 @@
+// Extracted from docs/src/ch02-primeiros-passos.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-build
+
+import std.io;
+
+void main() {
+    io.println("Olá, mundo!");
+}

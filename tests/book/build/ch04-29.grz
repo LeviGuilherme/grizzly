@@ -1,0 +1,14 @@
+// Extracted from docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-build
+
+import std.io;
+
+void halve(u32 n) {
+    n = n / 2;
+}
+
+void main() {
+    u32 x = 10;
+    halve(x);
+    io.println("{}", x);
+}

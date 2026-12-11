@@ -1,0 +1,419 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Grizzly",
+  "scopeName": "source.grizzly",
+  "fileTypes": [
+    "grz"
+  ],
+  "patterns": [
+    {
+      "include": "#expression"
+    }
+  ],
+  "repository": {
+    "expression": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#characters"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#members"
+        },
+        {
+          "include": "#imports"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#functions"
+        },
+        {
+          "include": "#names"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.grizzly",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.grizzly"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.grizzly"
+            }
+          }
+        },
+        {
+          "name": "comment.line.double-slash.grizzly",
+          "begin": "//",
+          "end": "$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.grizzly"
+            }
+          }
+        }
+      ]
+    },
+    "attributes": {
+      "patterns": [
+        {
+          "match": "(@)([a-z_][A-Za-z0-9_]*)",
+          "name": "meta.attribute.grizzly",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.attribute.grizzly"
+            },
+            "2": {
+              "name": "entity.name.type.attribute.grizzly"
+            }
+          }
+        }
+      ]
+    },
+    "escapes": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.grizzly",
+          "match": "\\\\[ntr0\\\\'\\\"]"
+        },
+        {
+          "name": "invalid.illegal.escape.grizzly",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.grizzly",
+          "begin": "\"",
+          "end": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.grizzly"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.grizzly"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#escapes"
+            },
+            {
+              "include": "#interpolation"
+            }
+          ]
+        }
+      ]
+    },
+    "interpolation": {
+      "patterns": [
+        {
+          "name": "constant.other.placeholder.grizzly",
+          "match": "\\{(?::[^}\\\"]*)?\\}"
+        },
+        {
+          "name": "meta.interpolation.grizzly",
+          "contentName": "meta.embedded.grizzly",
+          "begin": "\\{(?=[^\\\"{}]*\\})",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.interpolation.begin.grizzly"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.interpolation.end.grizzly"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.other.placeholder.grizzly",
+              "match": ":[^}\\\"]*(?=\\})"
+            },
+            {
+              "include": "#numbers"
+            },
+            {
+              "include": "#members"
+            },
+            {
+              "include": "#keywords"
+            },
+            {
+              "include": "#types"
+            },
+            {
+              "include": "#functions"
+            },
+            {
+              "include": "#names"
+            },
+            {
+              "include": "#operators"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        }
+      ]
+    },
+    "characters": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.grizzly",
+          "match": "(')(\\\\.|[^'\\\\])(')",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.grizzly"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#escapes"
+                }
+              ]
+            },
+            "3": {
+              "name": "punctuation.definition.string.end.grizzly"
+            }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.grizzly",
+          "match": "\\b0x[0-9A-Fa-f_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.grizzly",
+          "match": "\\b0b[01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.grizzly",
+          "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*\\b"
+        },
+        {
+          "name": "constant.numeric.decimal.grizzly",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    },
+    "members": {
+      "patterns": [
+        {
+          "name": "keyword.operator.range.grizzly",
+          "match": "\\.\\."
+        },
+        {
+          "match": "(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "2": {
+              "name": "variable.other.enummember.grizzly"
+            }
+          }
+        },
+        {
+          "match": "(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "2": {
+              "name": "entity.name.function.member.grizzly"
+            }
+          }
+        },
+        {
+          "match": "(\\.)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "2": {
+              "name": "variable.other.member.grizzly"
+            }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.grizzly",
+          "match": "\\b(?:if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer)\\b"
+        },
+        {
+          "name": "keyword.control.directive.import.grizzly",
+          "match": "\\b(?:import|as)\\b"
+        },
+        {
+          "name": "keyword.other.grizzly",
+          "match": "\\b(?:where|from)\\b"
+        },
+        {
+          "name": "storage.type.grizzly",
+          "match": "\\b(?:struct|enum|type|interface|extend|pool|fn|auto)\\b"
+        },
+        {
+          "name": "storage.modifier.grizzly",
+          "match": "\\b(?:pub|const|ref|dyn|unsafe)\\b"
+        },
+        {
+          "name": "constant.language.grizzly",
+          "match": "\\b(?:true|false|none)\\b"
+        },
+        {
+          "name": "keyword.other.constructor.grizzly",
+          "match": "\\b(?:some|ok|err)\\b"
+        },
+        {
+          "name": "keyword.operator.word.grizzly",
+          "match": "\\b(?:is)\\b"
+        },
+        {
+          "name": "storage.type.self.grizzly",
+          "match": "\\b(?:Self)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.built-in.primitive.grizzly",
+          "match": "\\b(?:void|bool|i8|i16|i32|i64|u8|u16|u32|u64|usize|f32|f64|str)\\b"
+        },
+        {
+          "name": "entity.name.type.grizzly",
+          "match": "\\b[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b|\\b[A-Z]\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.grizzly",
+          "match": "\\b(?:assert|panic|wrap|sat|checked)\\b(?=\\s*\\()"
+        },
+        {
+          "name": "entity.name.function.grizzly",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.grizzly",
+          "match": "=>"
+        },
+        {
+          "name": "keyword.operator.assignment.compound.grizzly",
+          "match": "<<=|>>=|[-+*/%&|^]="
+        },
+        {
+          "name": "keyword.operator.comparison.grizzly",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.grizzly",
+          "match": "&&|\\|\\||!"
+        },
+        {
+          "name": "keyword.operator.bitwise.grizzly",
+          "match": "<<|>>|[&|^~]"
+        },
+        {
+          "name": "keyword.operator.assignment.grizzly",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.arithmetic.grizzly",
+          "match": "[-+*/%]"
+        },
+        {
+          "name": "keyword.operator.optional.grizzly",
+          "match": "\\?"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.terminator.statement.grizzly",
+          "match": ";"
+        },
+        {
+          "name": "punctuation.separator.grizzly",
+          "match": "[,:]"
+        },
+        {
+          "name": "punctuation.separator.dot-access.grizzly",
+          "match": "\\."
+        }
+      ]
+    },
+    "imports": {
+      "patterns": [
+        {
+          "match": "\\b(import)\\s+((?:[A-Za-z_][A-Za-z0-9_]*)(?:\\s*\\.\\s*[A-Za-z_][A-Za-z0-9_]*)*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.import.grizzly"
+            },
+            "2": {
+              "name": "entity.name.namespace.grizzly"
+            }
+          }
+        }
+      ]
+    },
+    "names": {
+      "patterns": [
+        {
+          "name": "variable.other.readwrite.grizzly",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    }
+  }
+}

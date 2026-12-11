@@ -1,9 +1,8 @@
 // expect-error: E0203 @ 5
-i32 main() {
+void main() {
     i32 a = 1;
     u32 b = 2;
     if (a < b) {
-        return 1;
+        return;
     }
-    return 0;
 }

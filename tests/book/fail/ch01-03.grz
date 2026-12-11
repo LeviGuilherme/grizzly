@@ -1,0 +1,8 @@
+// Extracted from docs/src/ch01-hello-world.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0002 @ 7
+
+import std.io;
+
+void main() {
+    io.println("Olá, mundo!")
+}

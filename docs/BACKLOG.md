@@ -1,0 +1,588 @@
+# Backlog
+
+Work captured for later planning: bugs, features, improvements and adjustments, grouped under epics when the product is planned as a whole. Capturing an item takes no discovery; when the user decides to work on items, they are promoted into a plan (`plan-memory/backlog.py promote`), where the discovery and the planning happen. Open bugs come before new work.
+
+Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high, medium, low) or `Priority` (others: high, medium, low), an optional `Epic`, `Status` (open, planned, in_progress), `Found`, `Plan` and `Description`. Epics (`EPIC-NNN`) group items of the complete product; they have no `Plan` and are never promoted: their items are. The roadmap (`docs/ROADMAP.md`) says which items go into which release. Closed items (done, dropped, duplicate, superseded by better defined items) move to `Closed` with a `Closed` note and keep their ids, which are never reused. Edit this file with `plan-memory/backlog.py` or by hand, and check it with `backlog.py validate`.
+
+## Bugs
+
+## Features
+
+### FEAT-008: Slices and str
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Slices and str.
+
+### FEAT-009: References ref and const ref with the two rules
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: References ref and const ref with the two rules.
+
+### FEAT-010: Single owner and move
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Single owner and move.
+
+### FEAT-011: Methods and named arguments
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Methods and named arguments.
+
+### FEAT-012: rotl and rotr
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: rotl and rotr.
+
+### FEAT-013: Risk prototype
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Throwaway prototype after stage 2 answering four questions: cost of always-on checks, inference of the pools each function changes, size on the Arduino Uno, closing the stack analysis. Delivers a short report.
+
+### FEAT-014: Enums with data and exhaustive switch
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Enums with data and exhaustive switch.
+
+### FEAT-015: Optionals and error unions with try
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Optionals and error unions with try.
+
+### FEAT-016: defer, checked and panic
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: defer, checked and panic.
+
+### FEAT-017: Contracts with where and ranged types
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Contracts with where and ranged types.
+
+### FEAT-018: @test and grizzly test
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: @test and grizzly test.
+
+### FEAT-019: grizzly fmt
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: grizzly fmt.
+
+### FEAT-020: Generics and interfaces with extend, dyn and from
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Generics and interfaces with extend, dyn and from.
+
+### FEAT-021: List, Text and Map
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: List, Text and Map.
+
+### FEAT-022: Arenas and mem.heap
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Arenas and mem.heap.
+
+### FEAT-023: Text to number conversion
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Text to number conversion.
+
+### FEAT-024: grizzly.toml, dependencies and grizzly.lock
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: grizzly.toml, dependencies and grizzly.lock.
+
+### FEAT-025: grizzly vendor
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: grizzly vendor.
+
+### FEAT-026: Integration tests and fuzzing
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Integration tests and fuzzing.
+
+### FEAT-027: grizzly doc
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: grizzly doc.
+
+### FEAT-028: grizzly lsp
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: grizzly lsp.
+
+### FEAT-029: grizzly fix and --watch
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: grizzly fix and --watch.
+
+### FEAT-030: Incremental builds from module interfaces
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Incremental builds from module interfaces.
+
+### FEAT-031: fn types, closures and Closure<F, N>
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: fn types, closures and Closure<F, N>.
+
+### FEAT-032: Iterators
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Iterators.
+
+### FEAT-033: Module, growing and struct pools with handles
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Module, growing and struct pools with handles.
+
+### FEAT-034: Drop and Linear
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Drop and Linear.
+
+### FEAT-035: Task groups with spawn and start
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Task groups with spawn and start.
+
+### FEAT-036: Channels and select
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Channels and select.
+
+### FEAT-037: Atomic and Mutex with lock order
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Atomic and Mutex with lock order.
+
+### FEAT-038: Stack analysis and the deadlock trap
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Stack analysis and the deadlock trap.
+
+### FEAT-039: Supervised groups and --schedules
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Supervised groups and --schedules.
+
+### FEAT-040: ESP32-S3 and Arduino Uno targets
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: ESP32-S3 and Arduino Uno targets.
+
+### FEAT-041: unsafe and std.hardware
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: unsafe and std.hardware.
+
+### FEAT-042: import c, .bind.toml and @export
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: import c, .bind.toml and @export.
+
+### FEAT-043: Compile-time functions and type reflection
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Compile-time functions and type reflection.
+
+### FEAT-044: Build options, forbid and check --traps
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Build options, forbid and check --traps.
+
+### FEAT-045: grizzly publish and @deprecated
+- **Priority**: medium
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: grizzly publish and @deprecated.
+
+### FEAT-046: grizzly bench
+- **Priority**: medium
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: grizzly bench.
+
+### FEAT-047: std.net, std.tls and std.http
+- **Priority**: medium
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: std.net, std.tls and std.http.
+
+### FEAT-048: std.process, std.serial and std.json
+- **Priority**: medium
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: std.process, std.serial and std.json.
+
+### FEAT-049: std.crypto and std.vector
+- **Priority**: medium
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: std.crypto and std.vector.
+
+### FEAT-052: Homebrew, winget and .deb packages
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Publish Grizzly to Homebrew, winget and as a .deb, on top of the release archives and the setup.exe. Found with FEAT-051.
+
+### FEAT-053: Release builds for Intel macOS, Linux on ARM and musl
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: The release has builds only for x86_64-linux (glibc), aarch64-macos and x86_64-windows; install.sh sends every other system to cargo install. Found with FEAT-051.
+
+### FEAT-054: Microcontroller targets with --target
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it.
+
+### FEAT-057: Tree-sitter grammar
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-10, 2026-12-10
+- **Plan**: -
+- **Description**: A Tree-sitter grammar for Grizzly, for Neovim, Zed, Helix and GitHub.
+
+### FEAT-058: The debugger shows Grizzly, not C
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-10, 2026-12-10, manual test of v0.1.0-rc.2 in VS Code
+- **Plan**: -
+- **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
+
+## Improvements
+
+### IMP-001: Code-sign the Windows setup.exe
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Plan**: -
+- **Description**: Sign grizzly-<tag>-x86_64-windows-setup.exe (and the programs) with an Authenticode certificate in the release workflow, so Windows SmartScreen stops warning. Found with FEAT-051.
+
+### IMP-002: install.sh in the Unix shells of Windows
+- **Priority**: medium
+- **Epic**: EPIC-001
+- **Status**: open
+- **Found**: 2026-12-10, v0.1.0-rc.2
+- **Plan**: -
+- **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
+
+## Adjustments
+
+## Epics
+
+### EPIC-001: Stage 1: Core
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 1 to 4: primitive types, arrays, structs, functions, control flow, simple modules, std.io, located traps, wrap and sat, C emission with #line. Detailed in specs/001-nucleo.
+
+### EPIC-002: Stage 2: References and single owner
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 5 to 8: slices, str, ref and const ref, single owner and move, methods, named arguments, rotl and rotr. Programs probe and ring-buffer.
+
+### EPIC-003: Stage 3: Cases and errors
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 9 to 12. Programs command-parser and config-reader.
+
+### EPIC-004: Stage 4: Generics and collections
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 15 to 18. Programs registry and the wire queue.
+
+### EPIC-005: Stage 5: Packages and tools
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 13, 14, 19 and 20.
+
+### EPIC-006: Stage 6: Closures and pools
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 21 to 24. Programs hex-dump and task-graph.
+
+### EPIC-007: Stage 7: Tasks
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 25 to 28. Programs sensor-pipeline and counter-server.
+
+### EPIC-008: Stage 8: Hardware and C
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 29 to 32. Programs uart-driver and heartbeat.
+
+### EPIC-009: Stage 9: Library and publishing
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Chapters 33 and 34. The published wire, a network server, ranger driving counter-server, the board demonstration.
+
+### EPIC-010: Self-hosted compiler
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: Rewrite the compiler in Grizzly after stage 9, as a stress test of pools and collections.
+
+## Closed
+
+### FEAT-001: Compile and run a program
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: compiler-core
+- **Closed**: 2026-12-10, plan compiler-core
+- **Description**: User story 1 of specs/001-nucleo: functions, variables, expressions, control flow, overflow traps, wrap and sat; hello-world and hailstone run as the book shows.
+
+### FEAT-002: Clear errors for invalid programs
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: compiler-core
+- **Closed**: 2026-12-10, plan compiler-core
+- **Description**: User story 2 of specs/001-nucleo: diagnostics in the book's format, several per run, the C compiler never called.
+
+### FEAT-003: Structs, fixed arrays and checked conversions
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: compiler-core
+- **Closed**: 2026-12-10, plan compiler-core
+- **Description**: User story 3 of specs/001-nucleo: compound data copied by value, bounds and convert traps, E0401.
+
+### FEAT-004: Programs in several modules
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: compiler-core
+- **Closed**: 2026-12-10, plan compiler-core
+- **Description**: User story 4 of specs/001-nucleo: import, pub items and fields, circular imports, hyphenated file names.
+
+### FEAT-005: Debugging in the Grizzly source
+- **Priority**: medium
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: compiler-core
+- **Closed**: 2026-12-10, plan compiler-core
+- **Description**: User story 5 of specs/001-nucleo: #line on every statement, C without warnings, gdb breakpoints on Grizzly lines.
+
+### FEAT-006: Book examples as acceptance cases
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: compiler-core
+- **Closed**: 2026-12-10, plan compiler-core
+- **Description**: An extractor that turns the book's code blocks and terminal outputs for chapters 1 to 4 into acceptance cases, next to check_grammar.py.
+
+### FEAT-007: CI on Linux, macOS and Windows
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: compiler-core
+- **Closed**: 2026-12-10, plan compiler-core
+- **Description**: Build, lint and run the acceptance suite on the three systems, with the sanitizer run on Linux and macOS.
+
+### FEAT-050: Integer bit methods
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: bit-methods
+- **Closed**: 2026-12-10, plan bit-methods
+- **Description**: Chapter 4: x.bit(i), x.with_bit(i, b), x.field(start, width) and x.with_field(start, width, v) on every integer type, with positions and values checked at compile time or by a trap.
+
+### FEAT-051: Installer for Linux, macOS and Windows
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: installer
+- **Closed**: 2026-12-10, plan installer
+- **Description**: One-line installers (install.sh and install.ps1) that download the release archive for the system, check it against SHA256SUMS, install grizzly and grz in the user's home, put them on the PATH, warn when no C compiler is found, and uninstall.
+
+### FEAT-055: Installers bring the Clang C compiler
+- **Priority**: high
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: installer-clang
+- **Closed**: 2026-12-10, plan installer-clang
+- **Description**: The Windows setup.exe offers to download a pinned LLVM-MinGW (Clang) release, checked by SHA-256, when no C compiler is found, and the compiler uses it; install.sh offers the system's Clang (xcode-select on macOS, the package manager on Linux) with the person's confirmation. Decided 2026-12-10: download during installation, not bundled.
+
+### FEAT-056: Syntax highlighting in editors and in the book
+- **Priority**: high
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10, 2026-12-10, after v0.1.0-rc.2
+- **Plan**: editor-highlighting
+- **Closed**: 2026-12-11, plan editor-highlighting
+- **Description**: Color Grizzly code in editors and in the book: a TextMate grammar, a VS Code extension that uses it (Marketplace and Open VSX), and a highlight.js definition so the book's grizzly code blocks are colored.
+
+### BUG-001: Windows installer: the Clang box cannot be clicked, and the finish page cannot install Clang
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-10, v0.1.0-rc.1
+- **Plan**: -
+- **Closed**: 2026-12-11, manual run v0.1.0-rc.5
+- **Description**: MT-INST-001 in v0.1.0-rc.1: the 'Clang C compiler' task only changes through its subtask, and when Clang is not installed the finish page shows a command instead of a checked box that downloads and installs Clang without leaving the installer. On macOS, install.sh opens Apple's window instead of installing the command line tools itself.
+
+### BUG-002: Windows installer: the license page shows Markdown marks
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-11, v0.1.0-rc.2
+- **Plan**: -
+- **Closed**: 2026-12-11, manual run v0.1.0-rc.5
+- **Description**: The license page of the setup.exe shows LICENSE as plain Markdown (# headings, hard-wrapped lines). Found by the owner in the v0.1.0-rc.2 manual run.
+
+### BUG-003: install.sh in MSYS2 does not offer to install Clang
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-11, v0.1.0-rc.3
+- **Plan**: -
+- **Closed**: 2026-12-11, manual run v0.1.0-rc.5
+- **Description**: In the MSYS2 UCRT64 shell, install.sh found no C compiler and only printed a generic hint: it read the package prefix from MINGW_PACKAGE_PREFIX, which is not exported to the piped sh, and winget is not on MSYS2's PATH. Found by the owner in the v0.1.0-rc.3 manual run (MT-INST-007).

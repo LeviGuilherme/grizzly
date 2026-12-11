@@ -1,1 +1,7 @@
 artifacts/
+target/
+__pycache__/
+node_modules/
+*.vsix
+editors/vscode/syntaxes/
+editors/vscode/LICENSE

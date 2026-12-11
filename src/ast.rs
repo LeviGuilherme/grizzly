@@ -1,0 +1,254 @@
+//! The untyped syntax tree that the parser produces, one per module.
+
+use crate::span::Span;
+
+#[derive(Debug, Clone)]
+pub struct Module {
+    pub imports: Vec<Import>,
+    pub items: Vec<Item>,
+}
+
+#[derive(Debug, Clone)]
+pub struct Import {
+    pub path: Vec<String>,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub enum Item {
+    Fn(FnDecl),
+    Struct(StructDecl),
+    Const(ConstDecl),
+}
+
+#[derive(Debug, Clone)]
+pub struct FnDecl {
+    pub is_pub: bool,
+    pub ret: TypeExpr,
+    pub name: String,
+    pub name_span: Span,
+    pub params: Vec<Param>,
+    pub body: Block,
+}
+
+#[derive(Debug, Clone)]
+pub struct Param {
+    pub ty: TypeExpr,
+    pub name: String,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub struct StructDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    pub fields: Vec<FieldDecl>,
+}
+
+#[derive(Debug, Clone)]
+pub struct FieldDecl {
+    pub is_pub: bool,
+    pub ty: TypeExpr,
+    pub name: String,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConstDecl {
+    pub is_pub: bool,
+    pub ty: TypeExpr,
+    pub name: String,
+    pub name_span: Span,
+    pub value: Expr,
+}
+
+#[derive(Debug, Clone)]
+pub enum TypeKind {
+    Void,
+    /// A type name, optionally qualified by a module: `u8`, `Point`, `vec.Vec2`.
+    Named(Option<String>, String),
+    Array(Box<TypeExpr>, u64),
+}
+
+#[derive(Debug, Clone)]
+pub struct TypeExpr {
+    pub kind: TypeKind,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub struct Block {
+    pub stmts: Vec<Stmt>,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub enum Stmt {
+    /// `T x = e;`, `auto x = e;` or `const T X = e;`. `ty` is `None` for `auto`.
+    Let {
+        ty: Option<TypeExpr>,
+        is_const: bool,
+        name: String,
+        name_span: Span,
+        init: Option<Expr>,
+        span: Span,
+    },
+    Assign {
+        target: Expr,
+        op: Option<BinOp>,
+        value: Expr,
+        span: Span,
+    },
+    Expr(Expr),
+    If {
+        cond: Expr,
+        then: Block,
+        els: Option<Box<Stmt>>,
+        span: Span,
+    },
+    While {
+        cond: Expr,
+        body: Block,
+        span: Span,
+    },
+    For {
+        var: String,
+        var_span: Span,
+        rev: bool,
+        start: Expr,
+        end: Expr,
+        step: Option<Expr>,
+        body: Block,
+        span: Span,
+    },
+    Break(Span),
+    Continue(Span),
+    Return(Option<Expr>, Span),
+    Block(Block),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BinOp {
+    Add,
+    Sub,
+    Mul,
+    Div,
+    Rem,
+    Shl,
+    Shr,
+    BitAnd,
+    BitOr,
+    BitXor,
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+    And,
+    Or,
+}
+
+impl BinOp {
+    pub fn symbol(self) -> &'static str {
+        match self {
+            BinOp::Add => "+",
+            BinOp::Sub => "-",
+            BinOp::Mul => "*",
+            BinOp::Div => "/",
+            BinOp::Rem => "%",
+            BinOp::Shl => "<<",
+            BinOp::Shr => ">>",
+            BinOp::BitAnd => "&",
+            BinOp::BitOr => "|",
+            BinOp::BitXor => "^",
+            BinOp::Eq => "==",
+            BinOp::Ne => "!=",
+            BinOp::Lt => "<",
+            BinOp::Le => "<=",
+            BinOp::Gt => ">",
+            BinOp::Ge => ">=",
+            BinOp::And => "&&",
+            BinOp::Or => "||",
+        }
+    }
+
+    pub fn is_arith(self) -> bool {
+        matches!(
+            self,
+            BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::Div | BinOp::Rem
+        )
+    }
+
+    pub fn is_bitwise(self) -> bool {
+        matches!(
+            self,
+            BinOp::Shl | BinOp::Shr | BinOp::BitAnd | BinOp::BitOr | BinOp::BitXor
+        )
+    }
+
+    pub fn is_shift(self) -> bool {
+        matches!(self, BinOp::Shl | BinOp::Shr)
+    }
+
+    pub fn is_comparison(self) -> bool {
+        matches!(
+            self,
+            BinOp::Eq | BinOp::Ne | BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge
+        )
+    }
+
+    pub fn is_logic(self) -> bool {
+        matches!(self, BinOp::And | BinOp::Or)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnOp {
+    Neg,
+    Not,
+    BitNot,
+}
+
+/// How the arithmetic operators written inside an expression behave.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArithMode {
+    Checked,
+    Wrap,
+    Sat,
+}
+
+#[derive(Debug, Clone)]
+pub struct Expr {
+    pub kind: ExprKind,
+    pub span: Span,
+    /// Written between parentheses, which allows operator mixes (FR-064, FR-066).
+    pub paren: bool,
+}
+
+#[derive(Debug, Clone)]
+pub enum ExprKind {
+    Int(u128),
+    Float(f64),
+    Bool(bool),
+    Char(u8),
+    Str(Vec<u8>),
+    Name(String),
+    Field(Box<Expr>, String, Span),
+    Index(Box<Expr>, Box<Expr>),
+    Call(Box<Expr>, Vec<Expr>),
+    Unary(UnOp, Box<Expr>),
+    Binary(BinOp, Box<Expr>, Box<Expr>, Span),
+    /// `wrap(e)` and `sat(e)`.
+    Mode(ArithMode, Box<Expr>),
+    InitList(Vec<InitItem>),
+    /// Stands in for an expression that failed to parse.
+    Error,
+}
+
+#[derive(Debug, Clone)]
+pub enum InitItem {
+    Positional(Expr),
+    Named(String, Span, Expr),
+}

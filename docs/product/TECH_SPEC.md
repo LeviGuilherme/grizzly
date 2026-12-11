@@ -1,0 +1,66 @@
+# Grizzly: Technical Specification
+
+Grizzly is a compiled language and its toolchain: a command-line compiler (`grizzly`, alias `grz`) that translates Grizzly source into C11 and calls an existing C compiler, a small C runtime embedded in every program, a standard library written in Grizzly from stage 3 on, and the book that defines the language. The compiler follows the `pipeline` architecture style. How each part works is described in [TECDOC.md](../../TECDOC.md); this document holds the product-wide technical decisions and requirements.
+
+## Platforms and Stack
+
+- **Compiler host**: Linux, macOS and Windows from `v0.1.0` ([ADR-0005](../adr/0005-linux-macos-and-windows-from-the-first-release.md)).
+- **Compiler language**: stable Rust, 2021 edition, a single crate, no `unsafe`, no third-party dependencies, hand-written lexer and parser ([ADR-0002](../adr/0002-compiler-written-in-rust-with-no-dependencies.md)). Rewritten in Grizzly after stage 9.
+- **Output**: C11, compiled by the C compiler named in `CC`, otherwise `clang`, `cc` or `gcc` from the `PATH` ([ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md)). Clang is the reference compiler and GCC stays supported ([ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md)).
+- **Program targets**: the host systems from stage 1; ESP32-S3 and Arduino Uno from stage 8.
+- **The book**: mdBook with `mdbook-i18n-helpers`, Python tools for translation and the grammar check (Lark).
+
+## Architecture Overview
+
+Four phases: reading (lexer and parser, one file at a time), signatures (the only global phase, producing an immutable table), bodies (types and rules checked one function at a time with only the signature table) and emission (one C file per module, an internal header and the runtime). The driver runs the phases and calls the C compiler. Every check is local to a function, which is what lets later stages run phases 1, 3 and 4 in parallel and recompile incrementally. See [ADR-0001](../adr/0001-pipeline-architecture-for-the-compiler.md) and the [compiler page](../architecture/compiler.md).
+
+## Non-Functional Requirements
+
+### Correctness and safety
+
+- No undefined behaviour is reachable from a Grizzly program that compiles: the emitted C follows the emission profile (FR-053 of `specs/001-nucleo/spec.md`), and the acceptance suite of every stage runs with `-fsanitize=address,undefined` with no report (Linux and macOS).
+- The emitted C compiles with `-std=c11 -Wall -Wextra -Werror`. Any complaint from the C compiler about an accepted program is a compiler defect.
+- Every run-time check stops the program with `trap: <kind> at file:line` on standard error and exit code 101.
+- Diagnostics follow the book's format (`error[E0000]: message`, ` --> file:line:column`, source excerpt, `note:` and `help:`), in English, and independent errors are reported in one run.
+- The acceptance suite of the current and every earlier stage passes on Linux, macOS and Windows in CI before a release.
+
+### Performance
+
+- Stage 1 has no compile-speed target. From stage 5, `grizzly build` on an unchanged project must not recompile modules whose public interface did not change.
+- The cost of the always-on checks against the same program in C is measured by the risk prototype after stage 2; its target is set by that report.
+- No garbage collector and no mandatory runtime: a program uses the heap only through an allocator it passes explicitly.
+
+### Security and Privacy
+
+The compiler reads source files and writes generated C and executables; it makes no network access until package dependencies arrive in stage 5. It collects no telemetry. Package downloads (stage 5) are verified against `grizzly.lock`.
+
+### Availability and Recovery
+
+Not applicable: Grizzly is a local tool, not a service.
+
+### Accessibility and Localization
+
+Compiler messages are in English. The book is written in Portuguese and published in Portuguese, English, French and Spanish by machine translation with hand corrections. Specifications, product and technical documents are in English.
+
+## Integrations
+
+- **C compiler** (required): a child process called by the driver. If none is found, `build` and `run` fail with a clear message; `check` and `emit-c` still work.
+- **C code** (from stage 8): `import c` with a `.bind.toml` file, and `@export` for C callers.
+- **Debuggers**: `#line` directives let `gdb` and other debuggers stop on Grizzly lines.
+- **Package registry** (from stage 5, published in stage 9): not designed yet.
+
+## Data
+
+The compiler keeps no data between runs in stage 1. From stage 5 it reads `grizzly.toml` and `grizzly.lock` and keeps a cache of each module's public interface for incremental builds. Formats change additively before `v1.0.0` whenever possible.
+
+## Constraints
+
+- The compiler is licensed under FSL-1.1-ALv2 and the runtime under MIT-0; contributions require the CLA.
+- The book defines the language; the specifications and the compiler follow it ([ADR-0004](../adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md)).
+- One release per roadmap stage ([ADR-0006](../adr/0006-one-release-per-roadmap-stage.md)).
+- One maintainer: each stage must leave a usable language on its own.
+- No macros, no lifetime annotations, no way to turn the always-on checks off.
+
+## Open Questions
+
+None.

@@ -1,0 +1,13 @@
+// Extracted from docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-build
+
+import std.io;
+
+void main() {
+    u32 n = 6;
+    if (n % 2 == 0) {
+        u32 half = n / 2;
+        io.println("{}", half);
+    }
+    // Aqui `half` não existe mais, e `n` ainda existe.
+}

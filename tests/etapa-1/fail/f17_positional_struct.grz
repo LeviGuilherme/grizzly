@@ -1,0 +1,8 @@
+// expect-error: E0002 @ 7
+
+// Os campos são sempre dados pelo nome.
+struct Point { i32 x; i32 y; }
+
+void main() {
+    Point p = { 1, 2 };
+}

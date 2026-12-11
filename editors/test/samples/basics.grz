@@ -1,0 +1,34 @@
+// A line comment with a "string" inside
+import std.io;
+import "drivers/uart.grz" as uart: write, flush;
+
+/* A block comment
+   over two lines */
+const u32 LIMIT = 40_000;
+const u8 MASK = 0b1010_0101;
+const u16 BASE = 0x1F_FF;
+f64 ratio = 1.5;
+
+void main() {
+    u64 n = 27;
+    auto steps = 0;
+    while (n != 1) {
+        if (n % 2 == 0) {
+            n /= 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        steps += 1;
+    }
+    for (i in rev 0..10 by 2) {
+        io.println("step {i}: {steps} and {}", n);
+        io.println("{offset:08x} {Tasks[id].name} {:x}", n);
+    }
+    u8 c = '\n';
+    u8 brace = '{';
+    str path = "a // not a comment \t\"quoted\"";
+    bool reverse = true;
+    usize bytes = index.len();
+    u8 low = n.field(0, 4).with_bit(7, false);
+    x.type = u8.max;
+}

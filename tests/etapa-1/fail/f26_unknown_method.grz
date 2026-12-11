@@ -1,0 +1,6 @@
+// expect-error: E0207 @ 5
+
+void main() {
+    u32 s = 0;
+    bool b = s.bits(1);
+}

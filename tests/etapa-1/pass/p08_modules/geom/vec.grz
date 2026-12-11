@@ -1,4 +1,7 @@
-pub struct Vec2 { i32 x; i32 y; }
+pub struct Vec2 {
+    pub i32 x;
+    pub i32 y;
+}
 
 pub i32 norm2(Vec2 v) {
     return square(v.x) + square(v.y);

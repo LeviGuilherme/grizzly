@@ -13,7 +13,7 @@ Um gerador produz programas Grizzly aleatórios e os submete ao compilador.
 - Todo programa aceito é compilado com os sanitizadores de endereço e de comportamento indefinido do compilador C e executado. Qualquer relato do sanitizador é um furo de segurança do Grizzly.
 - Um segundo gerador produz programas com uma violação conhecida (uso depois de mover, view que escapa). Qualquer um que seja aceito é um furo do verificador.
 
-## Regras de unsafe e modo verificado
+## Regras de unsafe e modo verificado {#regras-de-unsafe}
 
 Código `unsafe` deve garantir seis condições, porque o código seguro e o otimizador contam com elas:
 

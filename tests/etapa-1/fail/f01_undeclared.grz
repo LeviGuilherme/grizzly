@@ -1,4 +1,4 @@
 // expect-error: E0101 @ 3
-i32 main() {
-    return x;
+void main() {
+    i32 y = x;
 }

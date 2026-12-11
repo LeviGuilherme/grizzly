@@ -2,21 +2,31 @@
 // expect-stdout:
 // 300
 // 44
+// 255
 // 200
 // 97
-i32 main() {
+// 255
+// -128
+import std.io;
+
+void main() {
     u8 small = 200;
     u32 wide = small;
     wide += 100;
-    print_i64(wide);
+    io.println("{}", wide);
 
     u8 low = u8.wrap(wide);
-    print_i64(low);
+    io.println("{}", low);
+
+    u8 limited = u8.sat(wide);
+    io.println("{}", limited);
 
     u8 back = u8(wide - 100);
-    print_i64(back);
+    io.println("{}", back);
 
     u8 letter = 'a';
-    print_i64(letter);
-    return 0;
+    io.println("{}", letter);
+
+    io.println("{}", u8.max);
+    io.println("{}", i8.min);
 }

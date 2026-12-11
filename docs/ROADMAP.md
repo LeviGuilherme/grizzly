@@ -1,0 +1,50 @@
+# Roadmap
+
+The releases of the product in delivery order, from the MVP onwards. Each release has a goal and the backlog items (`docs/BACKLOG.md`) it delivers; the roadmap is the only place that says which item goes into which release. Discovery starts from the open items of the current release (the first one not released), after the bugs that come first.
+
+Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress, released), an optional `Target`, `Released` (the date, once released), `Goal` and `Items` (backlog ids separated by commas, `-` when empty). Edit this file with `plan-memory/roadmap.py` or by hand, and check it with `roadmap.py validate`.
+
+## v0.1.0: Core
+- **Status**: planned
+- **Goal**: Write, compile and run single- and multi-module programs with primitive types, structs and arrays; hello-world and hailstone run as the book shows, on Linux, macOS and Windows.
+- **Items**: FEAT-001, FEAT-002, FEAT-003, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-050, FEAT-051, FEAT-055, FEAT-056, BUG-002, BUG-003
+
+## v0.2.0: References and single owner
+- **Status**: planned
+- **Goal**: Work with slices, text and references under single ownership; probe and ring-buffer run; the risk prototype reports its four answers.
+- **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012, FEAT-013, FEAT-054, FEAT-058
+
+## v0.3.0: Cases and errors
+- **Status**: planned
+- **Goal**: Model cases and errors and test code in Grizzly; command-parser and config-reader run.
+- **Items**: FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019
+
+## v0.4.0: Generics and collections
+- **Status**: planned
+- **Goal**: Write generic code and use the standard collections with explicit allocators; registry runs.
+- **Items**: FEAT-020, FEAT-021, FEAT-022, FEAT-023
+
+## v0.5.0: Packages and tools
+- **Status**: planned
+- **Goal**: Build packages with dependencies and use the language server, doc, fix and fuzzing.
+- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057
+
+## v0.6.0: Closures and pools
+- **Status**: planned
+- **Goal**: Use closures, iterators and pools with handles; hex-dump and task-graph run.
+- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034
+
+## v0.7.0: Tasks
+- **Status**: planned
+- **Goal**: Split work into tasks and channels with data races and lock-order errors refused; sensor-pipeline and counter-server run.
+- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039
+
+## v0.8.0: Hardware and C
+- **Status**: planned
+- **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044
+
+## v0.9.0: Library and publishing
+- **Status**: planned
+- **Goal**: Publish packages and write network services; ranger drives counter-server and the board demonstration runs.
+- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049

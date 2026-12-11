@@ -2,26 +2,47 @@
 
 [Introdução](introducao.md)
 
-# A linguagem
-
-- [Sintaxe](sintaxe.md)
-- [Segurança de memória](memoria.md)
-- [Pools e handles](pools.md)
-- [Concorrência](concorrencia.md)
-- [Generics, interfaces, erros e comptime](generics.md)
-- [Baixo nível e embarcados](baixo-nivel.md)
-
-# O compilador
-
-- [Compilador e depuração](compilador.md)
-- [Verificação da linguagem e do compilador](verificacao.md)
-
-# O projeto
-
-- [Comparação com C e Rust](comparacao.md)
-- [Roteiro de implementação](roteiro.md)
-- [Exemplo completo: console serial](exemplo.md)
+- [Olá, mundo](ch01-hello-world.md)
+- [Primeiros passos](ch02-primeiros-passos.md)
+- [A sequência de granizo](ch03-hailstone.md)
+- [Conceitos comuns de programação](ch04-conceitos-comuns.md)
+- [As palavras de um comando](ch05-palavras.md)
+- [Entendendo o dono único](ch06-dono-unico.md)
+- [Uma fila circular](ch07-ring-buffer.md)
+- [Structs e métodos](ch08-structs.md)
+- [Interpretando comandos](ch09-command-parser.md)
+- [Enums, `switch` e opcionais](ch10-enums.md)
+- [Lendo configurações](ch11-config-reader.md)
+- [Tratando erros](ch12-erros.md)
+- [Dividindo o programa em módulos](ch13-modulos-pratica.md)
+- [Pacotes e módulos](ch14-modulos.md)
+- [O registro de ferramentas](ch15-registry.md)
+- [Coleções e alocadores](ch16-colecoes.md)
+- [Uma fila para qualquer tipo](ch17-generic-queue.md)
+- [Generics, interfaces e a origem das referências](ch18-generics.md)
+- [Testando a fila](ch19-testes-pratica.md)
+- [Testes](ch20-testes.md)
+- [Um visualizador de bytes](ch21-hex-dump.md)
+- [Closures e iteradores](ch22-closures-iteradores.md)
+- [Tarefas que dependem de tarefas](ch23-task-graph.md)
+- [Pools, handles e recursos](ch24-pools.md)
+- [Um produtor e um consumidor](ch25-sensor-pipeline.md)
+- [Tarefas, canais e dados divididos](ch26-concorrencia.md)
+- [O servidor de comandos e o condutor](ch27-counter-server.md)
+- [Desenhando um programa](ch28-desenho.md)
+- [Um driver de UART](ch29-uart-driver.md)
+- [Baixo nível](ch30-baixo-nivel.md)
+- [Um programa, dois alvos](ch31-heartbeat.md)
+- [Na compilação](ch32-compilacao.md)
+- [Publicando uma biblioteca](ch33-biblioteca.md)
+- [O comando `grizzly`](ch34-comando.md)
+- [Por onde seguir](ch35-encerramento.md)
 
 ---
 
-[Decisões a confirmar](decisoes.md)
+[Apêndice A: palavras e tipos](ap-a-palavras.md)
+[Apêndice B: operadores e símbolos](ap-b-operadores.md)
+[Apêndice C: erros e traps](ap-c-erros.md)
+[Apêndice D: atributos](ap-d-atributos.md)
+[Apêndice E: a gramática](ap-e-gramatica.md)
+[Apêndice F: vindo do C](ap-f-vindo-do-c.md)

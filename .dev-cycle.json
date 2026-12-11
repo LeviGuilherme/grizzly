@@ -7,6 +7,26 @@
     "branching": "integration",
     "integration_branch": "dev",
     "production_branch": "main",
-    "version_files": []
+    "version_files": [
+      "Cargo.toml",
+      "editors/vscode/package.json"
+    ]
+  },
+  "speckit": {
+    "enabled": true,
+    "version": "v1.4.9",
+    "script": "py",
+    "branch_prefix": "feat"
+  },
+  "architecture": {
+    "style": "pipeline",
+    "core_path": "src"
+  },
+  "architecture_docs": {
+    "language": "en"
+  },
+  "product": {
+    "vision": "docs/product/VISION.md",
+    "tech_spec": "docs/product/TECH_SPEC.md"
   }
 }

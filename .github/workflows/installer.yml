@@ -1,0 +1,145 @@
+name: Installer
+
+# Tests the installers against a release packaged from the same commit:
+# install.sh on Linux and macOS, the setup.exe on Windows (specs/003-installer).
+
+on:
+  pull_request:
+    paths:
+      - install.sh
+      - installer/**
+      - .github/workflows/installer.yml
+      - .github/workflows/release.yml
+  push:
+    branches: [dev, main, 'feat/**']
+    paths:
+      - install.sh
+      - installer/**
+      - .github/workflows/installer.yml
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck install.sh installer/test/*.sh
+
+  install-sh:
+    name: install.sh (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux
+          - os: macos-latest
+            target: aarch64-macos
+          # Git Bash, the Unix shell of Git for Windows.
+          - os: windows-latest
+            target: x86_64-windows
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: cargo build --release --locked
+      - name: Package a local release
+        run: |
+          TAG="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          TEMP_DIR="$RUNNER_TEMP"
+          if command -v cygpath > /dev/null; then TEMP_DIR="$(cygpath -u "$RUNNER_TEMP")"; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "TEMP_DIR=$TEMP_DIR" >> "$GITHUB_ENV"
+          installer/test/package.sh "$TAG" "${{ matrix.target }}" "$TEMP_DIR/releases"
+      - name: Install, reinstall, altered archive, uninstall
+        run: installer/test/install-sh.sh "$TEMP_DIR/releases" "$TAG"
+      - name: Piped install over HTTP
+        run: |
+          cp install.sh "$TEMP_DIR/releases/"
+          PYTHON="$(command -v python3 || command -v python)"
+          "$PYTHON" -m http.server 8765 --bind 127.0.0.1 --directory "$TEMP_DIR/releases" > /dev/null 2>&1 &
+          sleep 2
+          export HOME="$TEMP_DIR/home" GRIZZLY_DOWNLOAD_URL=http://127.0.0.1:8765
+          mkdir -p "$HOME"
+          curl -fsSL http://127.0.0.1:8765/install.sh | sh -s -- --version "$TAG"
+          . "$HOME/.grizzly/env"
+          grizzly --version
+          printf 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}\n' > "$TEMP_DIR/hello.grz"
+          test "$(grizzly run "$TEMP_DIR/hello.grz" | tr -d '\r')" = ok
+
+  setup-exe:
+    name: setup.exe (x86_64-windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: cargo build --release --locked
+      - name: Build the setup.exe
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+          $stage = Join-Path $env:RUNNER_TEMP 'stage'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item README.md, LICENSE, LICENSE-RUNTIME, NOTICE, target\release\grizzly.exe, target\release\grz.exe $stage
+          installer\windows\build.ps1 -Tag "v$version" -SourceDir $stage -OutDir (Join-Path $env:RUNNER_TEMP 'dist')
+      - name: Build with a candidate tag
+        shell: pwsh
+        run: installer\windows\build.ps1 -Tag "v$env:VERSION-rc.1" -SourceDir (Join-Path $env:RUNNER_TEMP 'stage') -OutDir (Join-Path $env:RUNNER_TEMP 'dist-rc')
+      - name: Build with a wrong Clang SHA-256
+        shell: pwsh
+        run: installer\windows\build.ps1 -Tag "v$env:VERSION" -SourceDir (Join-Path $env:RUNNER_TEMP 'stage') -OutDir (Join-Path $env:RUNNER_TEMP 'dist-badhash') -Name badhash-setup -Define 'ClangSha256=0000000000000000000000000000000000000000000000000000000000000000'
+      - name: Install, upgrade, uninstall, Clang download
+        shell: pwsh
+        run: installer\test\setup-exe.ps1 -Setup (Join-Path $env:RUNNER_TEMP "dist\grizzly-v$env:VERSION-x86_64-windows-setup.exe") -Version $env:VERSION -BadHashSetup (Join-Path $env:RUNNER_TEMP 'dist-badhash\badhash-setup.exe')
+
+  suite-llvm-mingw:
+    name: acceptance suite with the pinned LLVM-MinGW
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Download the pinned LLVM-MinGW
+        shell: pwsh
+        run: |
+          $iss = Get-Content -Raw installer\windows\grizzly.iss
+          $tag = [regex]::Match($iss, '#define ClangTag "([^"]+)"').Groups[1].Value
+          $sha = [regex]::Match($iss, '#define ClangSha256 "([0-9a-f]{64})"').Groups[1].Value
+          $name = "llvm-mingw-$tag-ucrt-x86_64"
+          $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/$tag/$name.zip" -OutFile $zip
+          $got = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+          if ($got -ne $sha) { throw "pinned SHA-256 $sha, downloaded $got" }
+          tar -xf $zip -C $env:RUNNER_TEMP
+          "CC=$(Join-Path $env:RUNNER_TEMP "$name\bin\clang.exe")" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Acceptance suite
+        run: cargo test --test suite
+      - name: Installer logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-logs
+          path: ${{ runner.temp }}/installer-logs
+          if-no-files-found: ignore
+      - name: Setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-exe
+          path: ${{ runner.temp }}/dist/*.exe

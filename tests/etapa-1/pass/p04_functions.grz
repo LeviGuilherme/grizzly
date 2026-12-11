@@ -1,13 +1,15 @@
-// expect-exit: 55
+// expect-exit: 0
 // expect-stdout:
-// 1
-// 0
+// true
+// false
+// 55
+import std.io;
 
 // Funções podem ser usadas antes de serem declaradas.
-i32 main() {
-    print_i64(is_even(10));
-    print_i64(is_even(7));
-    return fib(10);
+void main() {
+    io.println("{}", is_even(10));
+    io.println("{}", is_even(7));
+    io.println("{}", fib(10));
 }
 
 i32 fib(i32 n) {
@@ -18,16 +20,16 @@ i32 fib(i32 n) {
 }
 
 // Recursão mútua.
-i32 is_even(i32 n) {
+bool is_even(i32 n) {
     if (n == 0) {
-        return 1;
+        return true;
     }
     return is_odd(n - 1);
 }
 
-i32 is_odd(i32 n) {
+bool is_odd(i32 n) {
     if (n == 0) {
-        return 0;
+        return false;
     }
     return is_even(n - 1);
 }

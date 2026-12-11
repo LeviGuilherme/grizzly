@@ -1,0 +1,25 @@
+[package]
+name = "grizzly"
+version = "0.1.0"
+edition = "2021"
+description = "The Grizzly compiler: systems code written like C and checked like Rust, emitted as C11."
+license-file = "LICENSE"
+publish = false
+
+[[bin]]
+name = "grizzly"
+path = "src/main.rs"
+
+[[bin]]
+name = "grz"
+path = "src/bin/grz.rs"
+
+[[test]]
+name = "suite"
+path = "tests/suite.rs"
+harness = false
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"

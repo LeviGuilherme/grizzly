@@ -1,0 +1,9 @@
+// expect-trap: convert
+u8 nine() {
+    return 9;
+}
+
+void main() {
+    u8 s = 0;
+    s = s.with_field(4, 3, nine());
+}

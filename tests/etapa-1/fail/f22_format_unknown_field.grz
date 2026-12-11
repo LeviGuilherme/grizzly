@@ -1,0 +1,9 @@
+// expect-error: E0207 @ 8
+import std.io;
+
+struct Item { u32 id; }
+
+void main() {
+    Item item = { .id = 7 };
+    io.println("{item.name}");
+}

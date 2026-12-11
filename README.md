@@ -1,5 +1,155 @@
-# grizzly
-Programming Language
+<p align="center"><img src="docs/brand/grizzly-icon.svg" alt="Grizzly" width="120"></p>
+
+# Grizzly
+
+Grizzly is a systems programming language written like C and checked like Rust, for people who want C's control without its undefined behaviour.
+
+The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
+
+**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)).
+
+## Features
+
+- Fixed-width integers (`i8` to `i64`, `u8` to `u64`, `usize`), `f32`, `f64` and `bool`, with no implicit narrowing.
+- Overflow, division by zero, out-of-range indexes and conversions stop the program with a trap; `wrap(...)` and `sat(...)` choose wrapping or saturating arithmetic where it is wanted.
+- Bits read and changed by name, with checked positions: `x.bit(3)`, `x.with_bit(3, true)`, `x.field(4, 3)`, `x.with_field(4, 3, 5)`.
+- Functions, `if`, `while`, `for` over ranges, arrays and structs.
+- Modules, one per file, with `pub` for what other modules may use.
+- `std.io` for output (`io.println("{x}")`) and for reading numbers (`io.ask_u32("...")`).
+- Errors with a code, the source line and a mark under the problem, all reported in one run.
+- Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them.
+
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 4. See `docs/ROADMAP.md`.
+
+## Requirements
+
+- Linux (x86_64), macOS (Apple silicon) or Windows (x64).
+- A C compiler: Clang, the reference, or GCC. On Windows, Clang from LLVM (with the Visual Studio Build Tools), LLVM-MinGW or MinGW-w64 GCC, on the `PATH`.
+- [Rust](https://rustup.rs), only to build the compiler from source.
+
+## Installation
+
+**Windows**: download `grizzly-<version>-x86_64-windows-setup.exe` from the [releases page](https://github.com/LeviGuilherme/grizzly/releases/latest) and run it. It installs for your user without administrator rights (or for every user, if you choose), and adds Grizzly to the `PATH`. If you have no C compiler, it also downloads Clang (LLVM-MinGW, 182 MB), checks it and installs it with Grizzly, which uses it automatically; check "Also add Clang to the PATH" to call `clang` yourself. The installer is not signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. If you unchecked it, or the download failed, the last page offers a checked box to download and install Clang before closing; you can also install a compiler yourself, for example:
+
+```
+winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
+```
+
+For scripts: `setup.exe /VERYSILENT /CURRENTUSER`. Uninstall from Settings > Apps > Installed apps.
+
+**Linux, macOS and the Unix shells of Windows**:
+
+```
+curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
+```
+
+The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. If you have no C compiler, it asks whether to install Clang (recommended) and does it in the same terminal: Apple's command line tools on macOS, the package manager with `sudo` on Linux. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer the compiler question in advance. Run `sh install.sh --help` for the full list.
+
+The same command works in MSYS2, Git Bash and Cygwin on Windows: it installs the Windows build in `~/.grizzly/bin` and offers Clang through `pacman` in MSYS2 or `winget` in the other shells. The `PATH` change reaches that kind of shell only; for cmd and PowerShell, use the `setup.exe`.
+
+**By hand**: download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`.
+
+**From source**, on any system with Rust and a C compiler, in a clone of this repository:
+
+```
+cargo install --path .
+```
+
+Open a new terminal and check the install:
+
+```
+grizzly --version
+```
+
+## Quick Start
+
+1. Write `hello.grz`:
+
+   ```
+   import std.io;
+
+   void main() {
+       io.println("Olá, mundo!");
+   }
+   ```
+
+2. Run it:
+
+   ```
+   grizzly run hello.grz
+   ```
+
+3. Build an executable next to the file with `grizzly build hello.grz`.
+
+## Usage
+
+| Command | What it does |
+| --- | --- |
+| `grizzly build <file.grz or folder>` | Compiles to an executable next to the input; `-o <path>` chooses another place |
+| `grizzly run <input>` | Compiles and runs, without leaving the executable behind |
+| `grizzly check <input>` | Checks the program without generating C |
+| `grizzly emit-c <input>` | Writes the generated C to standard output |
+
+`grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
+
+## Editors
+
+Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS Code, VSCodium and Cursor: install it with `code --install-extension grizzly-<version>.vsix`. The grammar it uses, `editors/grizzly.tmLanguage.json`, also works in Sublime Text and JetBrains IDEs ([editors/README.md](editors/README.md)).
+
+## Configuration
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `CC` | the first of `clang`, `cc`, `gcc` on the `PATH` | The C compiler to call |
+| `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` |
+
+## Troubleshooting
+
+- **`no C compiler found`**: install Clang or GCC, or set `CC` to the compiler's path.
+- **`grizzly` is not found after installing**: open a new terminal, so it reads the new `PATH`. On Linux and macOS you can also run `. ~/.grizzly/env` in the current one.
+- **`install.sh` says there is no build for your system**: build from source with `cargo install --path .`.
+- **`the C compiler failed; this is a defect of the Grizzly compiler`**: the program is valid Grizzly and the generated C should always compile. Please open an issue with the program.
+
+## Documentation
+
+### The book
+
+Read it online at [leviguilherme.github.io/grizzly](https://leviguilherme.github.io/grizzly/), the book of the latest release (`main`). The book being written (`dev`) is at [leviguilherme.github.io/grizzly/dev](https://leviguilherme.github.io/grizzly/dev/).
+
+The language is described in a book written with [mdBook](https://rust-lang.github.io/mdBook/), in `docs/`. It is written in Portuguese (`docs/src`) and published in Portuguese, English, French and Spanish. The translations are kept in `docs/po`, one catalog per language, and are produced by machine translation.
+
+To build it you need `mdbook`, `mdbook-i18n-helpers` and Python:
+
+```
+cargo install mdbook mdbook-i18n-helpers
+pip install -r docs/tools/requirements.txt
+```
+
+| Command | What it does |
+| --- | --- |
+| `python docs/tools/book.py sync` | Translates the Portuguese text that is new or has changed |
+| `python docs/tools/book.py build` | Builds the four languages into `docs/site/` |
+| `python docs/tools/book.py all` | Does both |
+| `python docs/tools/check_grammar.py` | Parses every code block of the book with the grammar in `docs/grammar/grizzly.lark` |
+
+Edit only the Portuguese text. A translation can be corrected by hand in its `.po` file, and the correction is kept as long as the Portuguese sentence does not change. Terms listed in `docs/po/glossary.txt` are never translated.
+
+### Technical documentation
+
+- `TECDOC.md`: index of the architecture pages and decision records.
+- `docs/product/`: vision and technical specification.
+- `tests/README.md`: the acceptance suite.
+
+## Contributing
+
+Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+| Command | What it does |
+| --- | --- |
+| `cargo test` | Unit tests, the debugger test and the acceptance suite |
+| `cargo test --test suite -- <filter>` | Only the suite cases whose path contains the filter |
+| `python3 docs/tools/extract_cases.py` | Regenerates `tests/book/` from the book's programs |
+| `cargo fmt --all --check` and `cargo clippy --all-targets -- -D warnings` | Format and lint, as CI runs them |
 
 ## License
 
@@ -9,6 +159,6 @@ Grizzly is source-available. You can read, use, study and modify it, and contrib
 - **Runtime (`src/rt/`):** [MIT No Attribution](LICENSE-RUNTIME) (MIT-0).
 - **Your programs:** programs compiled with Grizzly, including the generated C code, are yours, with no obligation toward this project.
 
-Copies and forks must keep the [NOTICE](NOTICE) and may not use the Grizzly name or logo; see [TRADEMARKS.md](TRADEMARKS.md). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
+Copies and forks must keep the [NOTICE](NOTICE) and may not use the Grizzly name or logo; see [TRADEMARKS.md](TRADEMARKS.md).
 
 Versions published before this change remain available under the MIT license.

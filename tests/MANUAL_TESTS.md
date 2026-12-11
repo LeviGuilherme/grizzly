@@ -1,0 +1,193 @@
+# Manual Tests
+
+Curated manual test suite: one section per feature, each test describing how the software behaves **today**. Tests are edited in place when behavior changes and removed when they no longer apply. Only what cannot be automated is tested here: the acceptance suite (`tests/README.md`) and CI already check the language on Linux, macOS and Windows.
+
+How to record a run: in each test of the current run, mark exactly one box of the `Result` line with `x` and, for `Fail` or `Blocked`, describe what happened in `Notes`.
+
+## Installer
+
+### MT-INST-001: Install on Windows with the wizard and run a program
+
+- **Covers**: `installer/windows/grizzly.iss`, the release's `setup.exe`
+- **Prerequisites**: Windows 10 or 11 x64 with Portuguese as the display language; GCC or Clang on the `PATH`; the candidate's `grizzly-<tag>-x86_64-windows-setup.exe` downloaded from its release page.
+- **Steps**:
+  1. Run the `setup.exe`. If SmartScreen appears, choose **Mais informações**, then **Executar assim mesmo**.
+  2. Choose to install only for you, accept the license, keep the folder and keep "Adicionar o Grizzly ao PATH" checked; finish.
+  3. Open a new terminal and run `grizzly --version`.
+  4. Write `hello.grz` from the README's Quick Start and run `grizzly run hello.grz`.
+- **Expected**:
+  - `setup.exe` shows the Grizzly icon in Explorer, and the wizard shows the Grizzly logo on the welcome and finish pages and the icon at the top of the other pages.
+  - The license page shows the license as formatted text, with bold headings and no Markdown marks such as `#`.
+  - The wizard is in Portuguese, asks for no administrator rights and ends without errors; the finish page says to open a new terminal and does not mention a missing C compiler.
+  - `grizzly --version` prints the candidate's version.
+  - The program prints `Olá, mundo!`.
+  - Grizzly appears in Settings > Apps > Installed apps with the candidate's version.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-004: Install on Windows without a C compiler: Clang is downloaded
+
+- **Covers**: the `setup.exe`'s Clang task, the driver's toolchain lookup
+- **Prerequisites**: Windows 10 or 11 x64 with no `clang`, `gcc` or `cc` on the `PATH` and no `CC` (a new user account or a virtual machine), with internet access; the candidate's `setup.exe`.
+- **Steps**:
+  1. Run the `setup.exe`; on the tasks page check that "Compilador C Clang" is already checked and "Adicionar também o Clang ao PATH" is not. Click "Compilador C Clang" twice: it unchecks and checks again, on its own; finish.
+  2. Open a new terminal and run `grizzly run hello.grz` with the README's Quick Start program.
+  3. Run `clang --version`.
+- **Expected**:
+  - The wizard shows the download progress, and the finish page says the Clang C compiler was installed with Grizzly.
+  - The program prints `Olá, mundo!`.
+  - `clang` is not found, because the PATH option was not checked.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-005: Install Clang from the finish page
+
+- **Covers**: the `setup.exe`'s finish page when there is no C compiler
+- **Prerequisites**: the same machine as MT-INST-004, with Grizzly uninstalled; internet access.
+- **Steps**:
+  1. Run the `setup.exe` and uncheck "Compilador C Clang" on the tasks page; finish the installation.
+  2. On the last page, read the text and keep "Baixar e instalar o compilador C Clang agora (recomendado)" checked; click **Concluir**.
+  3. Open a new terminal and run `grizzly run hello.grz`.
+- **Expected**:
+  - The last page says no C compiler was found, shows the checked box and, below the text, the `winget` command as an alternative.
+  - After **Concluir**, the installer shows the download progress, unpacks Clang and says it was installed, without opening any other window or terminal.
+  - The program prints `Olá, mundo!`.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-002: Uninstall on Windows
+
+- **Covers**: the `setup.exe` uninstaller
+- **Prerequisites**: Grizzly installed with MT-INST-001.
+- **Steps**:
+  1. In Settings > Apps > Installed apps, uninstall Grizzly.
+  2. Open a new terminal and run `grizzly --version`.
+- **Expected**:
+  - Before uninstalling, Installed apps shows Grizzly with its icon.
+  - `%LOCALAPPDATA%\Programs\Grizzly` is gone and Grizzly is no longer listed.
+  - The terminal does not find `grizzly`; the user's `Path` no longer has the Grizzly folder.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-003: Install on macOS with the one-line command
+
+- **Covers**: `install.sh` against the published release
+- **Prerequisites**: a Mac with Apple silicon and the Xcode command line tools; the candidate published.
+- **Steps**:
+  1. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`.
+  2. Open a new terminal and run `grizzly run hello.grz` with the README's Quick Start program.
+- **Expected**:
+  - The installer prints `checksum verified`, the installed version and the C compiler it found.
+  - The program prints `Olá, mundo!`; macOS shows no warning about the program's origin.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+
+### MT-INST-006: Install on a Mac without the command line tools
+
+- **Covers**: `install.sh` installing Apple's command line tools from the terminal
+- **Prerequisites**: a Mac with Apple silicon without the command line tools (`xcode-select -p` fails), an administrator account, internet access; the candidate published.
+- **Steps**:
+  1. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`.
+  2. Answer Enter (yes) to "Install the Clang C compiler now (recommended)?" and type your password for `sudo`.
+  3. Open a new terminal and run `grizzly run hello.grz`.
+- **Expected**:
+  - The installer installs "Command Line Tools for Xcode" in the same terminal, without Apple's window, and then prints the C compiler it found.
+  - The program prints `Olá, mundo!`.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-007: Install in MSYS2 or Git Bash on Windows
+
+- **Covers**: `install.sh` in the Unix shells of Windows (ADR 0010)
+- **Prerequisites**: Windows 10 or 11 x64 with MSYS2 (UCRT64 shell) or Git Bash; the candidate published.
+- **Steps**:
+  1. In the shell, run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`. If it offers to install Clang, answer Enter (yes).
+  2. Open a new window of the same shell, write `hello.grz` from the README's Quick Start and run `grizzly run hello.grz`, then `grz --version`.
+  3. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --uninstall` and open a new window of the shell.
+- **Expected**:
+  - The installer prints `checksum verified`, the installed version, a note that the PATH change reaches this kind of shell only, and the C compiler it found or installed (in MSYS2 through `pacman`, in Git Bash through `winget`).
+  - The program prints `Olá, mundo!`, and `grz --version` prints the candidate's version.
+  - After the uninstall, `~/.grizzly` is gone and the shell does not find `grizzly`.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+## Release archives
+
+### MT-REL-001: Unpack a release archive and run the compiler on your system
+
+- **Covers**: `.github/workflows/release.yml`, the published archives
+- **Prerequisites**: a computer with Linux, macOS (Apple silicon) or Windows, and Clang or GCC on the `PATH` (on Windows, Clang from LLVM with the Visual Studio Build Tools, or MinGW-w64 GCC)
+- **Steps**:
+  1. Open the release page of the version under test and download the archive for your system (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`) and `SHA256SUMS`.
+  2. Check the archive: `sha256sum -c SHA256SUMS --ignore-missing` (macOS: `shasum -a 256 -c SHA256SUMS --ignore-missing`; Windows PowerShell: compare `Get-FileHash <archive>` with the line in `SHA256SUMS`).
+  3. Unpack it and run `./grizzly --version` and `./grz --version` from the unpacked folder.
+- **Expected**:
+  - The checksum matches.
+  - The folder holds `grizzly`, `grz`, `README.md`, `LICENSE`, `LICENSE-RUNTIME` and `NOTICE`.
+  - Both commands print `grizzly` followed by the version under test, without the `-rc` suffix.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+## Compile and run
+
+### MT-RUN-001: Run hello-world and hailstone as the book shows
+
+- **Covers**: `grizzly run`, `grizzly build`, `std.io`
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001), with `grizzly` on the `PATH`
+- **Steps**:
+  1. Write `hello.grz` with the program of Chapter 1 of the book and run `grizzly run hello.grz`.
+  2. Write `hailstone.grz` with the last program of Chapter 3, run `grizzly run hailstone.grz` and answer `6`.
+  3. Run `grizzly build hailstone.grz` and then the executable it leaves next to the file (`./hailstone`, or `hailstone.exe` on Windows); answer `0`.
+- **Expected**:
+  - Step 1 prints `Olá, mundo!`, with the accent shown correctly.
+  - Step 2 prints the sequence `3 10 5 16 8 4 2 1`, one number per line, then `Chegou a 1 em 8 passos.`
+  - Step 3 prints `O zero não vale: a sequência nunca sairia dele.` and ends.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-RUN-002: An invalid program shows the error in the book's format, and a trap names the line
+
+- **Covers**: diagnostics, traps
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001)
+- **Steps**:
+  1. Write `broken.grz` with the program of Chapter 1 that misses a `;` and run `grizzly run broken.grz`.
+  2. Write `trap.grz` with `void main() { u8 a = 200; u8 b = 100; u8 c = a + b; }` split over lines as you like, and run `grizzly run trap.grz`.
+- **Expected**:
+  - Step 1 prints `error[E0002]`, the file, line and column, the source line and a `^` under the end of the statement, and no C compiler message.
+  - Step 2 prints `trap: overflow at trap.grz:<line of the sum>`, and the exit code is 101 (`echo $?`, or `$LASTEXITCODE` in PowerShell).
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+## Debugging
+
+### MT-DBG-001: Stop on a Grizzly line in the debugger of your system
+
+- **Covers**: `#line` directives and debug information
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001); `gdb` (Linux, Windows with GCC), `lldb` (macOS) or Visual Studio (Windows with Clang)
+- **Steps**:
+  1. Build the hailstone of MT-RUN-001 with `grizzly build hailstone.grz`.
+  2. Open the executable in the debugger, set a breakpoint on the line of `return n / 2;` in `hailstone.grz`, run and answer `6`.
+- **Expected**:
+  - The program stops on that line of `hailstone.grz`, and the debugger shows `n` with the value `6`.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+## Editors
+
+### MT-EDIT-001: Grizzly code is colored in VS Code
+
+- **Covers**: `editors/vscode/`, the release's `grizzly-<tag>.vsix`
+- **Prerequisites**: VS Code 1.80 or later; the candidate's `.vsix` downloaded from its release page; `hailstone.grz` from MT-RUN-001
+- **Steps**:
+  1. Run `code --install-extension grizzly-<tag>.vsix`, or use **Extensions > ... > Install from VSIX**.
+  2. Open `hailstone.grz` with the default dark theme, then with a light theme.
+  3. On a line of code, press `Ctrl+/` (macOS: `Cmd+/`), and press it again.
+  4. Type `io.println("{n}` at the end of the file.
+- **Expected**:
+  - The status bar shows the language Grizzly, the extension list shows the Grizzly icon, and `hailstone.grz` shows it in the explorer and in its tab.
+  - Keywords (`import`, `if`, `while`, `return`), types (`u32`, `void`), numbers, strings, the `{}` in strings and comments have distinct colors in both themes.
+  - `Ctrl+/` adds `// ` at the start of the line and removes it the second time.
+  - The quote and the parenthesis close on their own, and `{n}` inside the string is colored apart from the text.
+- **Result** (v0.1.0-rc.5): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**:

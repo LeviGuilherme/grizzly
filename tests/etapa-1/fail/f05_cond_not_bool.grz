@@ -1,8 +1,7 @@
 // expect-error: E0204 @ 4
-i32 main() {
+void main() {
     i32 n = 1;
     if (n) {
-        return 1;
+        return;
     }
-    return 0;
 }

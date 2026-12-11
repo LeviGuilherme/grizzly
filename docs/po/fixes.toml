@@ -1,0 +1,36 @@
+# Correções aplicadas depois da tradução automática, por idioma.
+# Cada linha troca um termo que o tradutor erra pelo termo certo.
+# Só palavras inteiras são trocadas, respeitando maiúsculas e minúsculas.
+
+[en]
+"Competition" = "Concurrency"
+"competition" = "concurrency"
+"Memory security" = "Memory safety"
+"memory security" = "memory safety"
+"Loans" = "Borrows"
+"loans" = "borrows"
+"by loan" = "by borrow"
+"Data racing" = "A data race"
+"secure code" = "safe code"
+
+[fr]
+"Concours" = "Concurrence"
+"concours" = "concurrence"
+"La langue" = "Le langage"
+"la langue" = "le langage"
+"de la langue" = "du langage"
+"Bas niveau et intégré" = "Bas niveau et embarqué"
+"prêts" = "emprunts"
+"Prêts" = "Emprunts"
+"annotation à vie" = "annotation de lifetime"
+
+[es]
+"Competencia" = "Concurrencia"
+"competencia" = "concurrencia"
+"el idioma" = "el lenguaje"
+"El idioma" = "El lenguaje"
+"del idioma" = "del lenguaje"
+"de idioma" = "del lenguaje"
+"Bajo nivel e integrado" = "Bajo nivel y embebido"
+"sistemas integrados" = "sistemas embebidos"
+"anotación de por vida" = "anotación de lifetime"

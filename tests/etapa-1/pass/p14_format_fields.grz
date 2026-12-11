@@ -1,0 +1,13 @@
+// expect-exit: 0
+// expect-stdout:
+// item 7 costs 12 {ok}
+import std.io;
+
+struct Price { u32 amount; }
+struct Item { u32 id; Price price; }
+
+// A format can name a variable or a field path.
+void main() {
+    Item item = { .id = 7, .price = { .amount = 12 } };
+    io.println("item {item.id} costs {item.price.amount} {{ok}}");
+}
