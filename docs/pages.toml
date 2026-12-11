@@ -1,0 +1,260 @@
+# Published file name of each page of the book, per language.
+#
+# Sections are the source files in docs/src (without .md). The build
+# (tools/book.py) renames every page of a language to the name given here,
+# fixes the links to it and leaves a redirect at the source name. A page
+# without a name for a language uses its English name; a page without an
+# English name keeps the source name. Changing a published name breaks the
+# links people keep, so a name is changed only with a reason.
+
+[introducao]
+pt = "introducao"
+en = "introduction"
+fr = "introduction"
+es = "introduccion"
+
+[ch01-hello-world]
+pt = "ch01-ola-mundo"
+en = "ch01-hello-world"
+fr = "ch01-bonjour-le-monde"
+es = "ch01-hola-mundo"
+
+[ch02-primeiros-passos]
+pt = "ch02-primeiros-passos"
+en = "ch02-getting-started"
+fr = "ch02-premiers-pas"
+es = "ch02-primeros-pasos"
+
+[ch03-hailstone]
+pt = "ch03-granizo"
+en = "ch03-hailstone"
+fr = "ch03-grele"
+es = "ch03-granizo"
+
+[ch04-conceitos-comuns]
+pt = "ch04-conceitos-comuns"
+en = "ch04-common-concepts"
+fr = "ch04-concepts-communs"
+es = "ch04-conceptos-comunes"
+
+[ch05-palavras]
+pt = "ch05-palavras"
+en = "ch05-words"
+fr = "ch05-mots"
+es = "ch05-palabras"
+
+[ch06-dono-unico]
+pt = "ch06-dono-unico"
+en = "ch06-single-owner"
+fr = "ch06-proprietaire-unique"
+es = "ch06-dueno-unico"
+
+[ch07-ring-buffer]
+pt = "ch07-fila-circular"
+en = "ch07-ring-buffer"
+fr = "ch07-file-circulaire"
+es = "ch07-cola-circular"
+
+[ch08-structs]
+pt = "ch08-structs"
+en = "ch08-structs"
+fr = "ch08-structs"
+es = "ch08-structs"
+
+[ch09-command-parser]
+pt = "ch09-interpretador-de-comandos"
+en = "ch09-command-parser"
+fr = "ch09-interpreteur-de-commandes"
+es = "ch09-interprete-de-comandos"
+
+[ch10-enums]
+pt = "ch10-enums"
+en = "ch10-enums"
+fr = "ch10-enums"
+es = "ch10-enums"
+
+[ch11-config-reader]
+pt = "ch11-leitor-de-configuracao"
+en = "ch11-config-reader"
+fr = "ch11-lecteur-de-configuration"
+es = "ch11-lector-de-configuracion"
+
+[ch12-erros]
+pt = "ch12-erros"
+en = "ch12-errors"
+fr = "ch12-erreurs"
+es = "ch12-errores"
+
+[ch13-modulos-pratica]
+pt = "ch13-modulos-na-pratica"
+en = "ch13-modules-in-practice"
+fr = "ch13-modules-en-pratique"
+es = "ch13-modulos-en-practica"
+
+[ch14-modulos]
+pt = "ch14-modulos"
+en = "ch14-modules"
+fr = "ch14-modules"
+es = "ch14-modulos"
+
+[ch15-registry]
+pt = "ch15-registro"
+en = "ch15-registry"
+fr = "ch15-registre"
+es = "ch15-registro"
+
+[ch16-colecoes]
+pt = "ch16-colecoes"
+en = "ch16-collections"
+fr = "ch16-collections"
+es = "ch16-colecciones"
+
+[ch17-generic-queue]
+pt = "ch17-fila-generica"
+en = "ch17-generic-queue"
+fr = "ch17-file-generique"
+es = "ch17-cola-generica"
+
+[ch18-generics]
+pt = "ch18-generics"
+en = "ch18-generics"
+fr = "ch18-generiques"
+es = "ch18-genericos"
+
+[ch19-testes-pratica]
+pt = "ch19-testes-na-pratica"
+en = "ch19-testing-in-practice"
+fr = "ch19-tests-en-pratique"
+es = "ch19-pruebas-en-practica"
+
+[ch20-testes]
+pt = "ch20-testes"
+en = "ch20-tests"
+fr = "ch20-tests"
+es = "ch20-pruebas"
+
+[ch21-hex-dump]
+pt = "ch21-visualizador-de-bytes"
+en = "ch21-hex-dump"
+fr = "ch21-visionneuse-d-octets"
+es = "ch21-visor-de-bytes"
+
+[ch22-closures-iteradores]
+pt = "ch22-closures-iteradores"
+en = "ch22-closures-iterators"
+fr = "ch22-closures-iterateurs"
+es = "ch22-closures-iteradores"
+
+[ch23-task-graph]
+pt = "ch23-grafo-de-tarefas"
+en = "ch23-task-graph"
+fr = "ch23-graphe-de-taches"
+es = "ch23-grafo-de-tareas"
+
+[ch24-pools]
+pt = "ch24-pools"
+en = "ch24-pools"
+fr = "ch24-pools"
+es = "ch24-pools"
+
+[ch25-sensor-pipeline]
+pt = "ch25-produtor-e-consumidor"
+en = "ch25-sensor-pipeline"
+fr = "ch25-producteur-et-consommateur"
+es = "ch25-productor-y-consumidor"
+
+[ch26-concorrencia]
+pt = "ch26-concorrencia"
+en = "ch26-concurrency"
+fr = "ch26-concurrence"
+es = "ch26-concurrencia"
+
+[ch27-counter-server]
+pt = "ch27-servidor-de-comandos"
+en = "ch27-counter-server"
+fr = "ch27-serveur-de-commandes"
+es = "ch27-servidor-de-comandos"
+
+[ch28-desenho]
+pt = "ch28-desenho"
+en = "ch28-design"
+fr = "ch28-conception"
+es = "ch28-diseno"
+
+[ch29-uart-driver]
+pt = "ch29-driver-uart"
+en = "ch29-uart-driver"
+fr = "ch29-pilote-uart"
+es = "ch29-driver-uart"
+
+[ch30-baixo-nivel]
+pt = "ch30-baixo-nivel"
+en = "ch30-low-level"
+fr = "ch30-bas-niveau"
+es = "ch30-bajo-nivel"
+
+[ch31-heartbeat]
+pt = "ch31-dois-alvos"
+en = "ch31-heartbeat"
+fr = "ch31-deux-cibles"
+es = "ch31-dos-objetivos"
+
+[ch32-compilacao]
+pt = "ch32-compilacao"
+en = "ch32-compile-time"
+fr = "ch32-compilation"
+es = "ch32-compilacion"
+
+[ch33-biblioteca]
+pt = "ch33-biblioteca"
+en = "ch33-library"
+fr = "ch33-bibliotheque"
+es = "ch33-biblioteca"
+
+[ch34-comando]
+pt = "ch34-comando"
+en = "ch34-command"
+fr = "ch34-commande"
+es = "ch34-comando"
+
+[ch35-encerramento]
+pt = "ch35-por-onde-seguir"
+en = "ch35-where-next"
+fr = "ch35-pour-aller-plus-loin"
+es = "ch35-por-donde-seguir"
+
+[ap-a-palavras]
+pt = "apendice-a-palavras"
+en = "appendix-a-keywords"
+fr = "annexe-a-mots-cles"
+es = "apendice-a-palabras"
+
+[ap-b-operadores]
+pt = "apendice-b-operadores"
+en = "appendix-b-operators"
+fr = "annexe-b-operateurs"
+es = "apendice-b-operadores"
+
+[ap-c-erros]
+pt = "apendice-c-erros"
+en = "appendix-c-errors"
+fr = "annexe-c-erreurs"
+es = "apendice-c-errores"
+
+[ap-d-atributos]
+pt = "apendice-d-atributos"
+en = "appendix-d-attributes"
+fr = "annexe-d-attributs"
+es = "apendice-d-atributos"
+
+[ap-e-gramatica]
+pt = "apendice-e-gramatica"
+en = "appendix-e-grammar"
+fr = "annexe-e-grammaire"
+es = "apendice-e-gramatica"
+
+[ap-f-vindo-do-c]
+pt = "apendice-f-vindo-do-c"
+en = "appendix-f-coming-from-c"
+fr = "annexe-f-venir-du-c"
+es = "apendice-f-viniendo-de-c"
