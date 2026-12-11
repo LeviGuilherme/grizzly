@@ -11,41 +11,41 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-008: Slices and str
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_references_and_single_owner
 - **Description**: Slices and str.
 
 ### FEAT-009: References ref and const ref with the two rules
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_references_and_single_owner
 - **Description**: References ref and const ref with the two rules.
 
 ### FEAT-010: Single owner and move
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_references_and_single_owner
 - **Description**: Single owner and move.
 
 ### FEAT-011: Methods and named arguments
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_references_and_single_owner
 - **Description**: Methods and named arguments.
 
 ### FEAT-012: rotl and rotr
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_references_and_single_owner
 - **Description**: rotl and rotr.
 
 ### FEAT-013: Risk prototype
