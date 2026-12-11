@@ -53,7 +53,12 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 ChangesEnvironment=yes
+; build.ps1 passes LICENSE converted to rich text; without it, the plain file.
+#ifdef LicenseRtf
+LicenseFile={#LicenseRtf}
+#else
 LicenseFile={#SourceDir}\LICENSE
+#endif
 UninstallDisplayIcon={app}\grizzly.ico
 UninstallDisplayName=Grizzly {#AppVersion}
 OutputBaseFilename=grizzly-{#AppVersion}-setup

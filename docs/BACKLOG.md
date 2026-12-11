@@ -13,6 +13,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: MT-INST-001 in v0.1.0-rc.1: the 'Clang C compiler' task only changes through its subtask, and when Clang is not installed the finish page shows a command instead of a checked box that downloads and installs Clang without leaving the installer. On macOS, install.sh opens Apple's window instead of installing the command line tools itself.
 
+### BUG-002: Windows installer: the license page shows Markdown marks
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-11, v0.1.0-rc.2
+- **Plan**: -
+- **Description**: The license page of the setup.exe shows LICENSE as plain Markdown (# headings, hard-wrapped lines). Found by the owner in the v0.1.0-rc.2 manual run.
+
 ## Features
 
 ### FEAT-008: Slices and str
