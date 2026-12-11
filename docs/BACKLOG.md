@@ -13,7 +13,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: MT-INST-001 in v0.1.0-rc.1: the 'Clang C compiler' task only changes through its subtask, and when Clang is not installed the finish page shows a command instead of a checked box that downloads and installs Clang without leaving the installer. On macOS, install.sh opens Apple's window instead of installing the command line tools itself.
 
-### BUG-002: install.sh in MSYS2 does not offer to install Clang
+### BUG-003: install.sh in MSYS2 does not offer to install Clang
 - **Severity**: medium
 - **Status**: open
 - **Found**: 2026-12-11, v0.1.0-rc.3
