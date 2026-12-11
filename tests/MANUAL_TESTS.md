@@ -169,7 +169,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   3. On a line of code, press `Ctrl+/` (macOS: `Cmd+/`), and press it again.
   4. Type `io.println("{n}` at the end of the file.
 - **Expected**:
-  - The status bar shows the language Grizzly, and the extension list shows the Grizzly icon.
+  - The status bar shows the language Grizzly, the extension list shows the Grizzly icon, and `hailstone.grz` shows it in the explorer and in its tab.
   - Keywords (`import`, `if`, `while`, `return`), types (`u32`, `void`), numbers, strings, the `{}` in strings and comments have distinct colors in both themes.
   - `Ctrl+/` adds `// ` at the start of the line and removes it the second time.
   - The quote and the parenthesis close on their own, and `{n}` inside the string is colored apart from the text.
