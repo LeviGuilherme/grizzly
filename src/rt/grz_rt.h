@@ -277,6 +277,10 @@ static grz_file grz_fs_open(grz_sl_u8 path, const char *mode, const char *f, int
     grz_file r;
     r.f = fopen(name, mode);
     if (!r.f) grz_trap("io", f, l);
+    /* A file written by the program has no buffer of its own: every
+     * `fs.write` reaches the system at once, so a failure is reported at
+     * the line that wrote, and closing the file has nothing left to lose. */
+    if (mode[0] != 'r' && setvbuf(r.f, NULL, _IONBF, 0) != 0) grz_trap("io", f, l);
     return r;
 }
 static void grz_fs_write(grz_file *file, grz_sl_u8 s, const char *f, int l) {

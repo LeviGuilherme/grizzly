@@ -22,7 +22,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 - `io.ask_<T>` support: writes the question, reads a line and asks again until it is a number in range; the end of the input is trap `input`.
 - Rotations `rotl` and `rotr` per integer type: the count is taken modulo the width and never traps.
 - Slices: `grz_sl_u8`, the C type of `str` (a pointer and a length), and `grz_slice_check`, the range check of `a[i..j]` (trap `bounds`). `io.read_line` and `io.ask_str` read one line into a buffer, cut to its size, and return the slice of it that was filled.
-- `std.fs`: `grz_file` (a `FILE *`), `grz_fs_open` (trap `io` when the file cannot be opened), `grz_fs_write`, `grz_fs_read_line`, and `grz_drop_grz_file`, which closes a file once and does nothing on a file that was moved out (zero).
+- `std.fs`: `grz_file` (a `FILE *`), `grz_fs_open` (trap `io` when the file cannot be opened), `grz_fs_write`, `grz_fs_read_line`, and `grz_drop_grz_file`, which closes a file once and does nothing on a file that was moved out (zero). A file opened for writing has no stdio buffer (`setvbuf` with `_IONBF`): each `fs.write` reaches the system at once, so a failure such as a full disk is trap `io` on the line of the write instead of a loss at close, and another handle on the same file sees what was written. Buffered writing, when the book needs it, is an explicit writer with a `flush` that reports its error.
 
 ## Behavior
 
