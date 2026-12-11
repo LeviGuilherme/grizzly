@@ -338,11 +338,25 @@ compiler_command() {
     sudo_cmd=""
     if [ "$(id -u)" != 0 ]; then sudo_cmd="sudo "; fi
     if [ "$TARGET" = x86_64-windows ]; then
-        # MSYS2 names the packages of the current environment (UCRT64,
-        # CLANG64, MINGW64) by this prefix; the other shells have winget.
-        if [ -n "${MINGW_PACKAGE_PREFIX:-}" ] && command -v pacman >/dev/null 2>&1; then
-            COMPILER_CMD="pacman -S --needed --noconfirm ${MINGW_PACKAGE_PREFIX}-clang"
-        elif command -v winget >/dev/null 2>&1; then
+        # MSYS2 has pacman and names the packages of each environment by a
+        # prefix; the other shells have winget.
+        pkg_prefix="${MINGW_PACKAGE_PREFIX:-}"
+        case "${MSYSTEM:-}" in
+            UCRT64) pkg_prefix=mingw-w64-ucrt-x86_64 ;;
+            CLANG64) pkg_prefix=mingw-w64-clang-x86_64 ;;
+            MINGW64) pkg_prefix=mingw-w64-x86_64 ;;
+        esac
+        if [ -n "$pkg_prefix" ] && command -v pacman >/dev/null 2>&1; then
+            COMPILER_CMD="pacman -S --needed --noconfirm ${pkg_prefix}-clang"
+            return 0
+        fi
+        # MSYS2 leaves the Windows PATH out by default, so winget is looked
+        # for in its own folder too.
+        if ! command -v winget >/dev/null 2>&1 && [ -n "${LOCALAPPDATA:-}" ]; then
+            apps="$(cygpath -u "$LOCALAPPDATA" 2>/dev/null)/Microsoft/WindowsApps"
+            if [ -f "$apps/winget.exe" ]; then PATH="$PATH:$apps"; fi
+        fi
+        if command -v winget >/dev/null 2>&1; then
             COMPILER_CMD="winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT"
         fi
     elif [ "$TARGET" = aarch64-macos ]; then
@@ -403,7 +417,12 @@ check_c_compiler() {
     warn "no C compiler found. Grizzly translates programs to C and needs Clang (the reference) or GCC to build them."
     compiler_command
     if [ -z "$COMPILER_CMD" ]; then
-        warn "  install Clang or GCC with your system's package manager"
+        if [ "$TARGET" = x86_64-windows ]; then
+            warn "  install Clang with: winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT"
+            warn "  (in MSYS2: pacman -S mingw-w64-ucrt-x86_64-clang), then open a new terminal"
+        else
+            warn "  install Clang or GCC with your system's package manager"
+        fi
         return 0
     fi
     case "$C_COMPILER" in
