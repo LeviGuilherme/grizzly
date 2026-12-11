@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,4 +32,4 @@
 ## Notes
 
 - The users of this feature are programmers and the product is a compiler, so the language's own words (`ref`, `str`, error codes) and the emitted C are the user-facing surface, as in `specs/001-nucleo`.
-- Two [NEEDS CLARIFICATION] markers (FR-023, FR-052) wait for the author.
+- The two open points (FR-023, FR-052) were answered by the author on 2026-12-11.

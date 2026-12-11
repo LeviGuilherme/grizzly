@@ -132,6 +132,13 @@ A programmer rotates the bits of an integer with `x.rotl(n)` and `x.rotr(n)`.
 - A `ref` method cannot be called on a variable while a reference to it is still in use (`E0501`).
 - A free function cannot be called with a dot, and a method cannot be called by its bare name.
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Does stage 2 ship a minimal `std.fs` with a working `fs.File`, or only the type? → A: A minimal working `std.fs` (FR-023), so that moves and the single cleanup are tested with a real resource.
+- Q: Is the removal of bounds checks promised in Chapter 6 part of stage 2? → A: Yes, the three cases (FR-052), so the risk prototype measures the real cost.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -164,7 +171,7 @@ A programmer rotates the bits of an integer with `x.rotl(n)` and `x.rotr(n)`.
 - **FR-020**: Plain data (numbers, `bool`, arrays and structs made only of plain data and references) MUST be copied on assignment and when passed by value.
 - **FR-021**: A resource (a value that needs cleanup at the end of its life, or a struct or array that contains one) MUST be moved on assignment and when passed by value. Using a moved variable MUST raise `E0503` with the note `` `X` was moved into `f` on line N`` (or `` moved to `y` `` for an assignment). Assigning a new value to a moved variable MUST make it valid again.
 - **FR-022**: A resource MUST be cleaned up exactly once, when its owner reaches the end of its scope, and never when it has been moved out.
-- **FR-023**: The first resource of the language MUST be [NEEDS CLARIFICATION: does stage 2 ship a minimal `std.fs` with a working `fs.File` (open, create, write and close at the end of the owner), or only the type, so that Chapter 6's example is refused without a usable file API?]
+- **FR-023**: The first resource of the language MUST be `fs.File`, from a minimal `std.fs` module: `fs.open(path)` to read, `fs.create(path)` to write, `fs.write(ref fs.File file, str text)`, `fs.read_line(ref fs.File file, ref u8[] buffer)`, and closing done only by the end of the owner. A file that cannot be opened MUST stop the program with trap `io` and exit code 101, since optionals and errors arrive only in stage 3.
 
 **Methods, named arguments and results (FEAT-011)**
 
@@ -187,7 +194,7 @@ A programmer rotates the bits of an integer with `x.rotl(n)` and `x.rotr(n)`.
 
 - **FR-050**: A `ref` or `const ref` MUST become a C pointer and a slice a pointer with a length. A `ref` parameter MUST be declared `restrict`, since the rules guarantee it does not overlap another parameter (Chapter 6).
 - **FR-051**: A method MUST become a C function named with the module prefix, the type and the method (`clock_Time_advance`), and a struct MUST have no hidden fields.
-- **FR-052**: The bounds check MUST be removed in the three cases Chapter 6 promises: a `for (x in a)`, an index masked to the size of a power-of-two array (`data[i & 63]` on 64 elements), and an index already guarded by a condition such as `if (i < a.len())`. [NEEDS CLARIFICATION: is this elimination part of stage 2, so the risk prototype measures it, or left to a later stage with the range analysis?]
+- **FR-052**: The bounds check MUST be removed in the three cases Chapter 6 promises: a `for (x in a)`, an index masked to the size of a power-of-two array (`data[i & 63]` on 64 elements), and an index already guarded by a condition such as `if (i < a.len())`. This is part of stage 2, so the risk prototype measures the cost the book promises.
 
 **The book**
 
