@@ -448,8 +448,19 @@ impl Parser<'_> {
         {
             i += 3;
         }
-        matches!(self.peek_at(i), Tok::Ident(_))
-            && matches!(self.peek_at(i + 1), Tok::Eq | Tok::Semi)
+        if !matches!(self.peek_at(i), Tok::Ident(_)) {
+            return false;
+        }
+        // `u32 primes[5] = ...`, the C way: parsed as a declaration so that
+        // the error can show the Grizzly way.
+        let mut j = i + 1;
+        while self.peek_at(j) == &Tok::LBracket
+            && matches!(self.peek_at(j + 1), Tok::Int(_))
+            && self.peek_at(j + 2) == &Tok::RBracket
+        {
+            j += 3;
+        }
+        matches!(self.peek_at(j), Tok::Eq | Tok::Semi)
     }
 
     /// A block. Errors inside are reported and the block still comes back.
@@ -591,6 +602,52 @@ impl Parser<'_> {
             Some(self.type_expr()?)
         };
         let (name, name_span) = self.ident("a variable name")?;
+        let mut ty = ty;
+        let mut dims = Vec::new();
+        let mut c_end = name_span;
+        while self.peek() == &Tok::LBracket {
+            self.bump();
+            let Tok::Int(n) = self.peek().clone() else {
+                return Err(self.syntax_error("the array length"));
+            };
+            self.bump();
+            c_end = self.expect(Tok::RBracket)?;
+            dims.push(n as u64);
+        }
+        if !dims.is_empty() {
+            let shown_ty = match &ty {
+                Some(TypeExpr {
+                    kind: TypeKind::Named(None, t),
+                    ..
+                }) => t.clone(),
+                Some(TypeExpr {
+                    kind: TypeKind::Named(Some(m), t),
+                    ..
+                }) => format!("{m}.{t}"),
+                _ => "T".into(),
+            };
+            let sizes: String = dims.iter().map(|n| format!("[{n}]")).collect();
+            self.diags.push(
+                Diagnostic::new(
+                    "E0002",
+                    name_span.to(c_end),
+                    "the length of an array is part of its type, written before the name",
+                )
+                .label(format!("write `{shown_ty}{sizes} {name}`"))
+                .help("Grizzly writes the whole type first, as in `u32[5] primes`"),
+            );
+            if let Some(t) = ty.take() {
+                let mut t = t;
+                for n in dims {
+                    let span = t.span.to(c_end);
+                    t = TypeExpr {
+                        kind: TypeKind::Array(Box::new(t), n),
+                        span,
+                    };
+                }
+                ty = Some(t);
+            }
+        }
         let init = if self.eat(&Tok::Eq) {
             Some(self.expr()?)
         } else {
