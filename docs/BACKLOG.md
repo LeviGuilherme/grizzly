@@ -6,27 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-001: Windows installer: the Clang box cannot be clicked, and the finish page cannot install Clang
-- **Severity**: high
-- **Status**: open
-- **Found**: 2026-12-10, v0.1.0-rc.1
-- **Plan**: -
-- **Description**: MT-INST-001 in v0.1.0-rc.1: the 'Clang C compiler' task only changes through its subtask, and when Clang is not installed the finish page shows a command instead of a checked box that downloads and installs Clang without leaving the installer. On macOS, install.sh opens Apple's window instead of installing the command line tools itself.
-
-### BUG-002: Windows installer: the license page shows Markdown marks
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-11, v0.1.0-rc.2
-- **Plan**: -
-- **Description**: The license page of the setup.exe shows LICENSE as plain Markdown (# headings, hard-wrapped lines). Found by the owner in the v0.1.0-rc.2 manual run.
-
-### BUG-003: install.sh in MSYS2 does not offer to install Clang
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-11, v0.1.0-rc.3
-- **Plan**: -
-- **Description**: In the MSYS2 UCRT64 shell, install.sh found no C compiler and only printed a generic hint: it read the package prefix from MINGW_PACKAGE_PREFIX, which is not exported to the piped sh, and winget is not on MSYS2's PATH. Found by the owner in the v0.1.0-rc.3 manual run (MT-INST-007).
-
 ## Features
 
 ### FEAT-008: Slices and str
@@ -583,3 +562,27 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: editor-highlighting
 - **Closed**: 2026-12-11, plan editor-highlighting
 - **Description**: Color Grizzly code in editors and in the book: a TextMate grammar, a VS Code extension that uses it (Marketplace and Open VSX), and a highlight.js definition so the book's grizzly code blocks are colored.
+
+### BUG-001: Windows installer: the Clang box cannot be clicked, and the finish page cannot install Clang
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-10, v0.1.0-rc.1
+- **Plan**: -
+- **Closed**: 2026-12-11, manual run v0.1.0-rc.5
+- **Description**: MT-INST-001 in v0.1.0-rc.1: the 'Clang C compiler' task only changes through its subtask, and when Clang is not installed the finish page shows a command instead of a checked box that downloads and installs Clang without leaving the installer. On macOS, install.sh opens Apple's window instead of installing the command line tools itself.
+
+### BUG-002: Windows installer: the license page shows Markdown marks
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-11, v0.1.0-rc.2
+- **Plan**: -
+- **Closed**: 2026-12-11, manual run v0.1.0-rc.5
+- **Description**: The license page of the setup.exe shows LICENSE as plain Markdown (# headings, hard-wrapped lines). Found by the owner in the v0.1.0-rc.2 manual run.
+
+### BUG-003: install.sh in MSYS2 does not offer to install Clang
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-11, v0.1.0-rc.3
+- **Plan**: -
+- **Closed**: 2026-12-11, manual run v0.1.0-rc.5
+- **Description**: In the MSYS2 UCRT64 shell, install.sh found no C compiler and only printed a generic hint: it read the package prefix from MINGW_PACKAGE_PREFIX, which is not exported to the piped sh, and winget is not on MSYS2's PATH. Found by the owner in the v0.1.0-rc.3 manual run (MT-INST-007).
