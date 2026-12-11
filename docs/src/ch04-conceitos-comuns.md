@@ -8,7 +8,7 @@ Nada aqui é exclusivo de Grizzly. Quase toda linguagem tem esses conceitos, e s
 
 Uma **variável** é um lugar com nome onde o programa guarda um valor. No `hailstone` havia duas:
 
-```c
+```c,grizzly
 u32 n = 27;
 u32 steps = 0;
 ```
@@ -21,7 +21,7 @@ Em Grizzly não existe variável sem valor inicial.
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u32 n;
 }
@@ -43,7 +43,7 @@ Uma variável pode receber um valor novo a qualquer momento. É o que o nome pro
 
 Quando um valor não deve mudar, declare-o com `const`:
 
-```c
+```c,grizzly
 const u32 LAST = 10;
 ```
 
@@ -51,7 +51,7 @@ Uma constante não pode ser alterada depois de criada.
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     const u32 LAST = 10;
     LAST = 20;
@@ -74,7 +74,7 @@ Uma constante também pode ser declarada fora de qualquer função. Nesse caso e
 
 Quando o valor inicial já deixa o tipo claro, você pode pedir ao compilador que o deduza:
 
-```c
+```c,grizzly
 auto steps = count_steps(27);
 ```
 
@@ -84,7 +84,7 @@ A função `count_steps` devolve `u32`, e portanto `steps` é `u32`. A variável
 
 Uma variável existe da linha em que é declarada até o fim do bloco, isto é, até a chave que fecha o bloco onde ela está. Fora dali o nome não existe.
 
-```c
+```c,grizzly
 void main() {
     u32 n = 6;
     if (n % 2 == 0) {
@@ -116,7 +116,7 @@ Um tipo sem sinal de _n_ bits guarda de 0 a 2ⁿ − 1. É por isso que `u8` vai
 
 Os limites de um tipo não precisam ser decorados nem escritos à mão. Todo tipo numérico tem duas constantes, `min` e `max`, com o menor e o maior valor que ele guarda:
 
-```c
+```c,grizzly
 u8 top = u8.max;          // 255
 i8 bottom = i8.min;       // -128
 i32 largest = i32.max;    // 2147483647
@@ -130,7 +130,7 @@ Em C, o tamanho de `int` e de `long` depende do computador. Em Grizzly, `i32` te
 
 Um número escrito no programa pode vir em três bases, e aceita `_` para separar grupos de dígitos:
 
-```c
+```c,grizzly
 u32 million = 1_000_000;
 u32 mask = 0xFF00;
 u8 flags = 0b1010_0001;
@@ -142,7 +142,7 @@ Um número escrito assim, um **literal**, não tem tipo próprio. Ele assume o t
 
 Para números com parte fracionária existem `f32` e `f64`, de 32 e 64 bits. Na dúvida, use `f64`, que é mais preciso.
 
-```c
+```c,grizzly
 f64 ratio = 0.75;
 ```
 
@@ -160,7 +160,7 @@ Um texto entre aspas duplas tem o tipo `str`. Você tem usado `str` desde o prim
 
 Um **array** é uma fila de valores do mesmo tipo, de tamanho fixo. O tamanho faz parte do tipo:
 
-```c
+```c,grizzly
 u32[5] primes = { 2, 3, 5, 7, 11 };
 u8[64] buffer = {};
 ```
@@ -169,7 +169,7 @@ A primeira linha cria um array de cinco `u32`. A segunda cria um array de 64 byt
 
 Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O tamanho do array é dado por `.len()`:
 
-```c
+```c,grizzly
 u32 first = primes[0];
 primes[4] = 13;
 io.println("{}", primes.len());
@@ -181,7 +181,7 @@ E se a posição não existe? Depende de quando o compilador fica sabendo. Se el
 
 **Não compila**
 
-```c
+```c,grizzly
 u32 sixth = primes[5];
 ```
 
@@ -197,7 +197,7 @@ Se a posição só é conhecida quando o programa roda, a conferência acontece 
 
 **Gera trap**
 
-```c
+```c,grizzly
 usize position = io.ask_usize("Posição: ");
 io.println("{}", primes[position]);
 ```
@@ -256,7 +256,7 @@ Em três misturas, nenhuma ordem é óbvia para quem lê. Nelas o compilador nã
 
 **Não compila**
 
-```c
+```c,grizzly
 u32 mask = 1 << bit + 1;
 ```
 
@@ -277,14 +277,14 @@ Uma conta cujo resultado não cabe no tipo é um **overflow**, e em Grizzly um o
 
 **Gera trap**
 
-```c
+```c,grizzly
 u32 stock = 3;
 stock -= 5;
 ```
 
 Há situações em que dar a volta é exatamente o que se quer, como num contador que gira ou num cálculo de checksum. Em outras, o certo é parar no limite do tipo, como no volume de um som, que não deve passar do máximo. Para as duas existe uma palavra, que envolve a conta:
 
-```c
+```c,grizzly
 u8 level = io.ask_u8("Nível: ");    // a pessoa digita 250
 u8 a = level + 10;          // trap
 u8 b = wrap(level + 10);    // dá a volta: 4
@@ -295,7 +295,7 @@ u8 c = sat(level + 10);     // para no limite: 255
 
 A regra completa cabe numa frase: toda conta que não cabe no tipo é um trap, exceto as que estão escritas dentro de `wrap(...)` ou de `sat(...)`. Ela vale para qualquer operador e para a expressão inteira de uma vez:
 
-```c
+```c,grizzly
 hash = wrap(hash * 31 + byte);
 ```
 
@@ -305,7 +305,7 @@ O trap é para a conta cujo resultado só se conhece com o programa rodando. Qua
 
 **Não compila**
 
-```c
+```c,grizzly
 u8 a = 250 + 10;
 ```
 
@@ -341,7 +341,7 @@ Em C, ler ou alterar alguns bits de um número é feito com máscaras e deslocam
 
 O bit 0 é o de menor valor.
 
-```c
+```c,grizzly
 u8 status = 0b0101_0010;
 bool ready = status.bit(1);            // true
 u8 mode = status.field(4, 3);          // 5
@@ -356,7 +356,7 @@ No C gerado, cada método vira a máscara e o deslocamento que você escreveria 
 
 Os dois lados de uma conta precisam ter o mesmo tipo. Grizzly faz uma única conversão por conta própria: de um tipo menor para um maior que guarda todos os valores dele. Um `u8` vira `u32` sem que você peça, porque nada se perde.
 
-```c
+```c,grizzly
 u8 small = 200;
 u32 wide = small;
 wide += 100;
@@ -366,7 +366,7 @@ No sentido contrário, do maior para o menor, a conversão pode perder informaç
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u32 wide = 300;
     u8 small = wide;
@@ -384,7 +384,7 @@ error[E0202]: cannot convert `u32` to `u8` implicitly
 
 Você escolhe o que fazer, e há três respostas possíveis:
 
-```c
+```c,grizzly
 u8 checked = u8(wide);
 u8 wrapped = u8.wrap(wide);
 u8 limited = u8.sat(wide);
@@ -396,7 +396,7 @@ Misturar um tipo com sinal e um sem sinal também não é automático, porque ne
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     i32 delta = -5;
     u32 total = 100;
@@ -421,7 +421,7 @@ Em C essa conta compila, converte o −5 num número enorme e devolve um resulta
 
 **Não compila**
 
-```c
+```c,grizzly
 if (n = 1) {
     io.println("um");
 }
@@ -442,7 +442,7 @@ Pelo mesmo motivo, não se escreve `a = b = 0;`. São duas instruções: `a = 0;
 
 A ordem é a da matemática e a do C: multiplicação e divisão antes de soma e subtração, e parênteses para mudar isso. Há uma diferença em relação ao C, para melhor. Os operadores de bits são calculados antes das comparações, e portanto
 
-```c
+```c,grizzly
 if (n & 1 == 0) {
 ```
 
@@ -454,7 +454,7 @@ Há uma segunda diferença, que não se vê no texto do programa. As partes de u
 
 Uma **função** é um trecho de programa com nome, que recebe valores e pode devolver um. Você escreveu três no Capítulo 3. Esta era uma delas:
 
-```c
+```c,grizzly
 u32 next(u32 n) {
     if (n % 2 == 0) {
         return n / 2;
@@ -465,7 +465,7 @@ u32 next(u32 n) {
 
 A primeira linha é a **assinatura**, e ela diz tudo o que alguém precisa para usar a função: o tipo do valor devolvido, o nome e os **parâmetros**, cada um com o seu tipo. Uma função com mais de um parâmetro os separa com vírgula:
 
-```c
+```c,grizzly
 u32 largest(u32 a, u32 b) {
     if (a > b) {
         return a;
@@ -482,7 +482,7 @@ O `return` encerra a função e entrega o valor a quem chamou. Uma função que 
 
 **Não compila**
 
-```c
+```c,grizzly
 u32 next(u32 n) {
     if (n % 2 == 0) {
         return n / 2;
@@ -506,7 +506,7 @@ Uma função `void` não devolve nada. Ela termina quando chega à última chave
 
 Quando você chama uma função, cada parâmetro recebe uma cópia do valor que você passou. A função pode mudar o parâmetro à vontade, e nada acontece com a variável original.
 
-```c
+```c,grizzly
 void halve(u32 n) {
     n = n / 2;
 }
@@ -524,7 +524,7 @@ Existe uma forma de deixar uma função mexer numa variável de quem a chamou. E
 
 ### Uma função pode chamar a si mesma
 
-```c
+```c,grizzly
 u32 count_steps(u32 n) {
     if (n == 1) {
         return 0;
@@ -539,7 +539,7 @@ Esta versão de `count_steps` não tem laço. Ela diz: do 1 até o 1 são zero p
 
 Um comentário é um texto para quem lê o programa. O compilador o ignora. Há duas formas:
 
-```c
+```c,grizzly
 // Vai até o fim da linha.
 
 /* Começa aqui
@@ -554,7 +554,7 @@ Um programa não roda sempre em linha reta. Ele escolhe caminhos e repete trecho
 
 ### `if`
 
-```c
+```c,grizzly
 if (n == 0) {
     io.println("zero");
 } else if (n % 2 == 0) {
@@ -572,7 +572,7 @@ A primeira: a condição precisa ser um `bool`. Um número não serve como condi
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u32 n = 3;
     if (n) {
@@ -598,7 +598,7 @@ A segunda: as chaves são obrigatórias, mesmo com uma instrução só. Em C, as
 
 O `while` repete o bloco enquanto a condição for verdadeira. A condição é testada antes de cada volta, e se já começa falsa o bloco não roda nenhuma vez.
 
-```c
+```c,grizzly
 while (n != 1) {
     n = next(n);
 }
@@ -606,7 +606,7 @@ while (n != 1) {
 
 Dentro de um laço, `break` sai dele na hora e `continue` pula para a próxima volta. Um laço sem fim natural se escreve com `while (true)` e termina com um `break`:
 
-```c
+```c,grizzly
 while (true) {
     u32 n = io.ask_u32("Número (0 para sair): ");
     if (n == 0) {
@@ -620,7 +620,7 @@ while (true) {
 
 O `for` percorre uma faixa de números:
 
-```c
+```c,grizzly
 for (i in 0..5) {
     io.println("{}", i);
 }
@@ -628,7 +628,7 @@ for (i in 0..5) {
 
 Este laço escreve 0, 1, 2, 3 e 4. A faixa `a..b` começa em `a` e termina antes de `b`. Parece estranho no começo, mas combina com a contagem a partir de zero: `0..primes.len()` passa por todas as posições de um array, sem sobra e sem falta.
 
-```c
+```c,grizzly
 for (i in 0..primes.len()) {
     io.println("{}", primes[i]);
 }
@@ -636,7 +636,7 @@ for (i in 0..primes.len()) {
 
 Há mais duas formas. Com `by`, o laço anda em passos maiores que 1. Com `rev`, ele percorre a mesma faixa de trás para a frente.
 
-```c
+```c,grizzly
 for (i in 0..10 by 3) {
     io.println("{}", i);
 }

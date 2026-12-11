@@ -129,7 +129,7 @@ A tradução, passo a passo:
 | O resultado por ponteiro, e `-1` quando não há leituras | A média pode faltar | Devolver `u16?` |
 | O laço com índice | | `for (sample in samples)` |
 
-```c
+```c,grizzly
 pub u16? average(const u16[] samples) {
     if (samples.len() == 0) {
         return none;
@@ -144,7 +144,7 @@ pub u16? average(const u16[] samples) {
 
 A função ficou menor, e quem a chama é obrigado a tratar o caso sem leituras. O defeito da soma foi traduzido junto, de propósito. Veja o que acontece no primeiro teste com valores altos:
 
-```c
+```c,grizzly
 @test
 void averages_high_readings() {
     u16[3] samples = { 40_000, 40_000, 40_000 };
@@ -162,7 +162,7 @@ running 1 test
 
 O que em C era uma média errada no equipamento do cliente aqui é um trap na sua mesa, com o arquivo e a linha. O conserto é somar num tipo maior:
 
-```c
+```c,grizzly
 pub u16? average(const u16[] samples) {
     if (samples.len() == 0) {
         return none;

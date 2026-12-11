@@ -8,7 +8,7 @@ O que o compilador não sabe, você confere com **testes**: pequenos trechos de 
 
 Um teste é uma função marcada com o atributo `@test`. Abra `queue.grz` e acrescente no fim do arquivo:
 
-```c
+```c,grizzly
 @test
 void starts_empty() {
     Queue<u8, 4> queue = {};
@@ -36,7 +36,7 @@ O teste foi escrito no próprio módulo da fila. É o costume, por dois motivos.
 
 Agora a propriedade que define uma fila:
 
-```c
+```c,grizzly
 @test
 void!Error keeps_the_order() {
     Queue<u8, 4> queue = {};
@@ -58,7 +58,7 @@ A segunda é o padrão `some 1`. Você conhece `is some value`, que dá um nome 
 
 Um bom teste confere também o caminho em que as coisas dão errado:
 
-```c
+```c,grizzly
 @test
 void!Error refuses_when_full() {
     Queue<u8, 2> queue = {};
@@ -77,7 +77,7 @@ Como a capacidade é um parâmetro, o teste usa uma fila de 2 lugares. Testar o 
 
 A parte delicada de uma fila circular é a volta: o momento em que a posição passa do fim do array e recomeça do zero. Um teste que só enche e esvazia a fila uma vez nunca passa por ali.
 
-```c
+```c,grizzly
 @test
 void!Error wraps_around() {
     Queue<u8, 3> queue = {};
@@ -97,7 +97,7 @@ Dez rodadas de dois elementos numa fila de três lugares fazem a posição dar a
 
 O último teste é para `contains`:
 
-```c
+```c,grizzly
 @test
 void!Error finds_only_what_is_inside() {
     Queue<u8, 4> queue = {};
@@ -122,7 +122,7 @@ running 5 tests
 
 Todos passam. Para ver o que acontece quando um defeito aparece, ponha um na função `contains`. Troque o limite do laço, de `queue.count` para `N`:
 
-```c
+```c,grizzly
     for (i in 0..N) {
 ```
 
@@ -150,7 +150,7 @@ Desfaça a mudança e rode de novo, para ver os cinco passarem.
 
 Um defeito pode provocar um trap em vez de uma afirmação falsa. Em `pop`, tire o `% N` da linha que avança a posição:
 
-```c
+```c,grizzly
         queue.head = queue.head + 1;
 ```
 
@@ -174,7 +174,7 @@ Só o teste da volta pegou o defeito. Os outros nunca chegam ao fim do array. É
 
 Os testes até aqui usaram bytes. A fila é genérica, e vale conferir um tipo que não seja um número:
 
-```c
+```c,grizzly
 struct Point {
     i16 x;
     i16 y;

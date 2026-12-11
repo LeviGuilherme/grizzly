@@ -17,7 +17,7 @@ Crie o arquivo `command-parser.grz` na sua pasta de práticas.
 
 Comece pela saída e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:
 
-```c
+```c,grizzly
 import std.io;
 
 enum Command {
@@ -71,7 +71,7 @@ O `switch` olha para um valor e executa o `case` que corresponde a ele, e só es
 
 Acrescente um comando que inverte o estado da saída. Ponha `Toggle` na lista, depois de `Off`:
 
-```c
+```c,grizzly
 enum Command {
     On,
     Off,
@@ -96,7 +96,7 @@ Você mudou só a lista, e o compilador apontou o lugar que ficou para trás. Um
 
 Acrescente o caso que falta:
 
-```c
+```c,grizzly
         case Command.Toggle: wave.on = !wave.on;
 ```
 
@@ -106,7 +106,7 @@ Os comandos vão chegar como texto digitado. Uma função precisa transformar `"
 
 Em C, o costume é reservar um valor especial para dizer "nada", como −1 ou um ponteiro nulo, e confiar que quem chama vai lembrar de conferir. Grizzly tem um tipo para isso. `Command?`, com um ponto de interrogação, é um **opcional**: um valor que ou é um `Command`, ou é `none`.
 
-```c
+```c,grizzly
 Command? parse(str line) {
     switch (line) {
         case "on": return Command.On;
@@ -122,7 +122,7 @@ O `switch` também trabalha com texto. Como é impossível listar todos os texto
 
 Um opcional não pode ser usado como se fosse o valor. Antes é preciso perguntar se há um valor ali, e a pergunta se escreve com `is some`. Troque a `main`:
 
-```c
+```c,grizzly
 void main() {
     Wave wave = { .level = 100 };
     u8[64] buffer = {};
@@ -166,7 +166,7 @@ A função `io.ask_str` apareceu de passagem no Capítulo 5: ela escreve a pergu
 
 Falta ajustar o nível. O comando `level 40` é diferente dos outros: ele carrega um número. Uma variante de um `enum` pode levar dados consigo:
 
-```c
+```c,grizzly
 enum Command {
     On,
     Off,
@@ -180,7 +180,7 @@ Agora um `Command` é `On`, ou `Off`, ou `Toggle`, ou `Status`, ou um `Level` ac
 
 Rode o programa e o compilador volta a apontar o `switch` de `apply`, que não trata a nova variante. O caso que falta mostra como chegar ao número:
 
-```c
+```c,grizzly
         case Command.Level(percent): wave.level = percent;
 ```
 
@@ -188,7 +188,7 @@ O `case` confere se o comando é um `Level` e, se for, cria a variável `percent
 
 Resta ler `level 40` do texto. São duas tarefas: separar a primeira palavra do resto, e transformar o resto num número. A primeira é uma função que acha o fim da primeira palavra:
 
-```c
+```c,grizzly
 usize word_end(str text) {
     for (i in 0..text.len()) {
         if (text[i] == ' ') {
@@ -201,7 +201,7 @@ usize word_end(str text) {
 
 A segunda transforma texto em número, e também pode falhar: o texto pode estar vazio, ter letras ou passar de 100. Ela devolve um opcional:
 
-```c
+```c,grizzly
 u8? parse_percent(str text) {
     if (text.len() == 0 || text.len() > 3) {
         return none;
@@ -224,7 +224,7 @@ Cada caractere é um número, como você viu no Capítulo 4, e `ch - '0'` transf
 
 Agora `parse` separa o nome do comando e decide:
 
-```c
+```c,grizzly
 Command? parse(str line) {
     usize end = word_end(line);
     str name = line[0..end];

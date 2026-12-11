@@ -1,0 +1,71 @@
+{
+  "name": "grizzly",
+  "displayName": "Grizzly",
+  "description": "Syntax highlighting for the Grizzly programming language.",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "publisher": "leviguilherme",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LeviGuilherme/grizzly"
+  },
+  "homepage": "https://leviguilherme.github.io/grizzly/",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "grizzly",
+    "grz",
+    "embedded",
+    "systems"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "grizzly",
+        "aliases": [
+          "Grizzly",
+          "grizzly"
+        ],
+        "extensions": [
+          ".grz"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./file-icon.svg",
+          "dark": "./file-icon.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "grizzly",
+        "scopeName": "source.grizzly",
+        "path": "./syntaxes/grizzly.tmLanguage.json"
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "grizzly"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node ../test/run.mjs",
+    "vscode:prepublish": "node -e \"const fs=require('fs');fs.mkdirSync('syntaxes',{recursive:true});fs.copyFileSync('../grizzly.tmLanguage.json','syntaxes/grizzly.tmLanguage.json');fs.copyFileSync('../../LICENSE','LICENSE')\"",
+    "package": "vsce package --out grizzly.vsix"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
+  },
+  "galleryBanner": {
+    "color": "#0D1117",
+    "theme": "dark"
+  }
+}

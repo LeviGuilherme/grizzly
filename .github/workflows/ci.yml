@@ -38,6 +38,35 @@ jobs:
       - name: Book cases are up to date
         run: python docs/tools/extract_cases.py --check
 
+  editors:
+    # The editor grammar against the real TextMate engine, the words the
+    # highlighters know against the language, and the VS Code package.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Highlighters know the words of the language
+        run: python ../../docs/tools/check_highlighting.py
+      - run: npm ci
+      - name: Grammar scopes match the snapshots
+        run: npm test
+      - name: Package the extension
+        run: npx vsce package --out grizzly.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-extension
+          path: editors/vscode/grizzly.vsix
+
   test:
     strategy:
       fail-fast: false

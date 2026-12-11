@@ -46,7 +46,7 @@ Dentro dela, crie um arquivo chamado `hello-world.grz`. Os arquivos de código G
 
 Abra o arquivo no editor e digite o programa:
 
-```c
+```c,grizzly
 import std.io;
 
 void main() {
@@ -118,7 +118,7 @@ Abra o `hello-world.grz` e apague o ponto e vírgula do fim da linha do `io.prin
 
 **Não compila**
 
-```c
+```c,grizzly
 import std.io;
 
 void main() {

@@ -26,7 +26,7 @@ Outras linguagens resolvem isso com um coletor de lixo, um programa auxiliar que
 
 O **dono** de um valor é a variável que o guarda.
 
-```c
+```c,grizzly
 void main() {
     u8[256] buffer = {};
     usize lines = 0;
@@ -45,7 +45,7 @@ O que acontece quando um valor passa de uma variável para outra? Depende do tip
 
 Números, booleanos e os arrays feitos deles são **dados simples**: o valor é só o conjunto dos seus bytes. Atribuir um dado simples faz uma cópia, e as duas variáveis seguem independentes, cada uma dona da sua.
 
-```c
+```c,grizzly
 u8[4] a = { 1, 2, 3, 4 };
 u8[4] b = a;
 b[0] = 9;
@@ -66,7 +66,7 @@ O tipo `fs.File`, da biblioteca padrão, é um arquivo aberto. Veja o que aconte
 
 **Não compila**
 
-```c
+```c,grizzly
 import std.fs;
 
 void finish(fs.File file) {
@@ -118,7 +118,7 @@ Há dois tipos de empréstimo. O primeiro você já usou no Capítulo 5.
 
 ### `ref`: emprestar para alterar
 
-```c
+```c,grizzly
 void tally(ref usize lines, ref usize words, str line) {
 ```
 
@@ -130,7 +130,7 @@ Na chamada, um empréstimo assim é marcado com `&`: `tally(&lines, &words, line
 
 No Capítulo 4 você viu que `const` na frente de uma variável impede que ela mude. Na frente de um `ref`, a palavra faz o mesmo:
 
-```c
+```c,grizzly
 u32 highest(const ref u32[1000] samples) {
 ```
 
@@ -138,7 +138,7 @@ Um parâmetro `const ref` é um empréstimo só de leitura. A função enxerga o
 
 **Não compila**
 
-```c
+```c,grizzly
 void erase(const ref u8[16] text) {
     text[0] = 0;
 }
@@ -175,7 +175,7 @@ A terceira regra do começo do capítulo tem uma condição: vários podem ler a
 
 A função `keep` do Capítulo 5 copiava um texto para um espaço:
 
-```c
+```c,grizzly
 usize keep(ref u8[] space, str word) {
 ```
 
@@ -183,7 +183,7 @@ Tente usá-la para copiar um array para dentro dele mesmo:
 
 **Não compila**
 
-```c
+```c,grizzly
 last_len = keep(&last, last[0..last_len]);
 ```
 
@@ -206,7 +206,7 @@ Você vem usando dois tipos sem uma apresentação formal: `str` e `u8[]`. Os do
 
 Um slice é um pedaço de um array que pertence a outro. Ele não guarda os elementos. Guarda duas informações: onde o pedaço começa e quantos elementos tem.
 
-```c
+```c,grizzly
 u32[5] primes = { 2, 3, 5, 7, 11 };
 const u32[] middle = primes[1..4];
 ```
@@ -215,7 +215,7 @@ O tipo `u32[]`, com colchetes vazios, é um slice de `u32`, e o `const` diz que 
 
 Um slice se usa como um array. Tem `.len()`, e cada elemento é alcançado com colchetes:
 
-```c
+```c,grizzly
 io.println("{}", middle.len());
 io.println("{}", middle[0]);
 ```
@@ -224,7 +224,7 @@ Este trecho escreve 3 e depois 3: o tamanho do slice, e o primeiro elemento dele
 
 Para percorrer os elementos sem lidar com posições, o `for` aceita um slice ou um array no lugar da faixa:
 
-```c
+```c,grizzly
 for (p in primes) {
     io.println("{}", p);
 }
@@ -258,7 +258,7 @@ Até aqui você viu três coisas que dão acesso a um dado sem ser donas dele: u
 
 Veja o que existe na memória depois destas duas linhas:
 
-```c
+```c,grizzly
 u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };
 str word = buffer[4..7];
 ```
@@ -279,7 +279,7 @@ Para isso ele acompanha, para cada referência, de onde ela veio. Esse lugar é 
 
 **Não compila**
 
-```c
+```c,grizzly
 str make_greeting() {
     u8[16] local = {};
     usize n = keep(&local, "Olá");
@@ -299,7 +299,7 @@ A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve n
 
 A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele.
 
-```c
+```c,grizzly
 str make_greeting(ref u8[] space) {
     usize n = keep(&space, "Olá");
     return space[0..n];
@@ -314,7 +314,7 @@ Esta é a regra que barrou o `probe`. Enquanto uma referência de leitura ainda 
 
 O ponto que torna a regra confortável é o "ainda vai ser usada". O bloqueio não dura até o fim do bloco. Ele termina no último uso da referência.
 
-```c
+```c,grizzly
 u8[256] buffer = {};
 str line = io.read_line(&buffer);
 io.println("{}", line.len());
@@ -341,7 +341,7 @@ Cada parte tem nome agora. `last` era uma referência cuja origem era o `buffer`
 
 Quando uma função devolve uma referência, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a referência devolvida tem como origem as referências e os empréstimos que a função recebeu como parâmetros.
 
-```c
+```c,grizzly
 str first_word(str text) {
 ```
 

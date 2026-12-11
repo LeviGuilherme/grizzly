@@ -17,7 +17,7 @@ Olá, mundo!
 
 O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa:
 
-```c
+```c,grizzly
 import std.fs;
 import std.io;
 
@@ -64,7 +64,7 @@ O arquivo tem 31 bytes, e as duas linhas somam 28 letras e espaços. Os outros t
 
 Cada linha da listagem mostra a posição do primeiro byte, até dezesseis bytes em hexadecimal, e os mesmos bytes como letras:
 
-```c
+```c,grizzly
 bool printable(u8 b) {
     return b >= 32 && b < 127;
 }
@@ -106,7 +106,7 @@ A função `printable` decide o que aparece na coluna das letras. Os bytes de 32
 
 Falta cortar cada bloco lido em linhas de dezesseis bytes. Com o que você já sabe, é um laço com duas posições:
 
-```c
+```c,grizzly
         const u8[] data = block[0..n];
         usize start = 0;
         while (start < data.len()) {
@@ -137,7 +137,7 @@ Agora olhe o laço. Das nove linhas, só duas dizem o que o programa quer fazer:
 
 A saída é separar as duas coisas. O trabalho de cortar vai para um tipo que sabe entregar o próximo pedaço:
 
-```c
+```c,grizzly
 struct Chunks : Iterator<const u8[]> {
     const u8[] rest;
     usize size;
@@ -167,7 +167,7 @@ A função `over` não recebe uma `Chunks`, e por isso é chamada no tipo, como 
 
 A primeira linha declara que `Chunks` satisfaz a interface `Iterator<const u8[]>`, que vem com a linguagem. Ela pede um método só, `next`, que devolve um opcional. Um tipo que a satisfaz é um **iterador** de slices de bytes, e pode ser usado num `for`:
 
-```c
+```c,grizzly
         const u8[] data = block[0..n];
         for (row in Chunks.over(data, 16)) {
             print_row(offset, row);
@@ -183,7 +183,7 @@ Os arrays, os slices, as listas e as faixas, que você percorre com `for` desde 
 
 Para terminar, o programa vai dizer quantos bytes do arquivo são texto. É uma contagem com uma condição, e a condição já existe: é a função `printable`. Escreva uma função que conta os bytes aprovados por outra função:
 
-```c
+```c,grizzly
 usize count(const u8[] bytes, bool fn(u8) test) {
     usize total = 0;
     for (b in bytes) {
@@ -199,7 +199,7 @@ O parâmetro `test` tem um tipo novo. `bool fn(u8)` é o tipo de uma função qu
 
 Na chamada, o argumento é o nome de uma função com esse formato, sem parênteses:
 
-```c
+```c,grizzly
         text += count(data, printable);
 ```
 
@@ -209,7 +209,7 @@ A mesma `count` serve para qualquer pergunta que se faça a um byte. Só muda a 
 
 Conte também as quebras de linha. Seria preciso escrever mais uma função com nome, `is_newline`, usada num lugar só. Para esses casos existe a **closure**, uma função sem nome escrita no lugar do argumento:
 
-```c
+```c,grizzly
         lines += count(data, b => b == 10);
 ```
 
@@ -217,11 +217,11 @@ Antes da seta vem o parâmetro, e depois dela, a expressão que dá o resultado.
 
 Uma closure faz uma coisa que uma função comum não faz. Ela enxerga as variáveis do lugar em que foi escrita:
 
-```c
+```c,grizzly
     u8 newline = '\n';
 ```
 
-```c
+```c,grizzly
         lines += count(data, b => b == newline);
 ```
 
@@ -231,7 +231,7 @@ O tipo esperado é conferido, como tudo. Uma closure que devolve outra coisa nã
 
 **Não compila**
 
-```c
+```c,grizzly
         lines += count(data, b => b + 1);
 ```
 
@@ -245,7 +245,7 @@ error[E0205]: `count` expects a `bool fn(u8)` here, and this closure returns a `
 
 ## O programa completo
 
-```c
+```c,grizzly
 import std.fs;
 import std.io;
 
