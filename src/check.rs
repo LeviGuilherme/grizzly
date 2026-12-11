@@ -1756,6 +1756,25 @@ impl Checker<'_> {
 
     /// `{name}` or `{name.field.field}` inside a format (FR-073).
     fn format_path(&mut self, path: &str, span: Span) -> TExpr {
+        let is_path = !path.is_empty()
+            && path.split('.').all(|seg| {
+                seg.chars()
+                    .next()
+                    .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+                    && seg.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            });
+        if !is_path {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0205",
+                    span,
+                    format!("`{{{path}}}` is not a variable or a field"),
+                )
+                .label("only the name of a variable or of a field goes inside the braces")
+                .help(format!("write `{{}}` and pass the value after the format: `io.println(\"{{}}\", {path})`")),
+            );
+            return error_expr(span);
+        }
         let mut segs = path.split('.');
         let first = segs.next().unwrap_or("");
         let mut cur = match self.find_local(first) {
