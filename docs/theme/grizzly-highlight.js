@@ -8,30 +8,49 @@
 (function () {
     "use strict";
 
+    // The word groups follow the editor colors (editors/grizzly.tmLanguage.json):
+    // `control` is pink like control flow, `keyword` blue, `type` blue.
     var KEYWORDS = {
-        keyword: "import as pub const struct enum type interface extend pool fn ref dyn where from unsafe " +
-            "if else while for in by rev break continue return switch case default select try defer " +
+        keyword: "pub const struct enum type interface extend pool fn ref dyn where from unsafe " +
             "some ok err is Self auto",
+        control: "import as if else while for in by rev break continue return switch case default select try defer",
         literal: "true false none",
         type: "void bool i8 i16 i32 i64 u8 u16 u32 u64 usize f32 f64 str",
         built_in: "assert panic wrap sat checked"
     };
 
-    // A name followed by `(` is a function, unless it is a word of the language.
-    var WORDS = [KEYWORDS.keyword, KEYWORDS.literal, KEYWORDS.type, KEYWORDS.built_in].join(" ").split(" ");
-    var FUNCTION = new RegExp("\\b(?!(?:" + WORDS.join("|") + ")\\b)[a-z_][A-Za-z0-9_]*(?=\\s*\\()");
+    // A name that is not a word of the language: a function before `(`,
+    // otherwise a variable.
+    var WORDS = [KEYWORDS.keyword, KEYWORDS.control, KEYWORDS.literal, KEYWORDS.type, KEYWORDS.built_in]
+        .join(" ").split(" ");
+    var NOT_A_WORD = "\\b(?!(?:" + WORDS.join("|") + ")\\b)";
+    var FUNCTION = new RegExp(NOT_A_WORD + "[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()");
+    var TYPE = new RegExp(NOT_A_WORD + "(?:[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*|[A-Z])\\b");
+    var VARIABLE = new RegExp(NOT_A_WORD + "[A-Za-z_][A-Za-z0-9_]*\\b");
 
     function grizzly(hljs) {
-        var ESCAPE = { className: "symbol", begin: /\\[ntr0\\'"]/ };
+        var NAMES = [
+            // A member is never a word of the language: `x.type`, `T.min`.
+            { className: "title", begin: /(?<=\.\s*)[A-Za-z_][A-Za-z0-9_]*(?=\s*\()/, relevance: 0 },
+            { className: "variable", begin: /(?<=\.\s*)[A-Za-z_][A-Za-z0-9_]*/, relevance: 0 },
+            { className: "title", begin: FUNCTION, relevance: 0 },
+            { className: "typename", begin: TYPE, relevance: 0 },
+            { className: "variable", begin: VARIABLE, relevance: 0 }
+        ];
+        var NUMBER = {
+            className: "number",
+            variants: [
+                { begin: /\b0x[0-9A-Fa-f_]+\b/ },
+                { begin: /\b0b[01_]+\b/ },
+                { begin: /\b[0-9][0-9_]*\.[0-9][0-9_]*\b/ },
+                { begin: /\b[0-9][0-9_]*\b/ }
+            ]
+        };
         var INTERPOLATION = {
-            className: "subst",
             begin: /\{(?=[^"{}]*\})/,
             end: /\}/,
             keywords: KEYWORDS,
-            contains: [
-                { className: "symbol", begin: /:[^}"]*(?=\})/ },
-                { className: "number", begin: /\b[0-9][0-9_]*\b/ }
-            ]
+            contains: [{ className: "subst", begin: /:[^}"]*(?=\})/ }, NUMBER].concat(NAMES)
         };
         return {
             name: "Grizzly",
@@ -40,29 +59,23 @@
             contains: [
                 hljs.C_LINE_COMMENT_MODE,
                 hljs.C_BLOCK_COMMENT_MODE,
+                // The module of an import is green, like a namespace.
+                { className: "namespace", begin: /(?<=\bimport\s+)[A-Za-z_][A-Za-z0-9_.]*/ },
                 { className: "meta", begin: /@[a-z_][A-Za-z0-9_]*/ },
                 {
                     className: "string",
                     begin: /"/,
                     end: /"/,
                     illegal: /\n/,
-                    contains: [ESCAPE, { className: "subst", begin: /\{(?::[^}"]*)?\}/ }, INTERPOLATION]
-                },
-                { className: "string", begin: /'(?:\\.|[^'\\])'/ },
-                {
-                    className: "number",
-                    variants: [
-                        { begin: /\b0x[0-9A-Fa-f_]+\b/ },
-                        { begin: /\b0b[01_]+\b/ },
-                        { begin: /\b[0-9][0-9_]*\.[0-9][0-9_]*\b/ },
-                        { begin: /\b[0-9][0-9_]*\b/ }
+                    contains: [
+                        { className: "escape", begin: /\\[ntr0\\'"]/ },
+                        { className: "subst", begin: /\{(?::[^}"]*)?\}/ },
+                        INTERPOLATION
                     ]
                 },
-                // A member is never a keyword: `x.type`, `T.min`.
-                { begin: /\.\s*[A-Za-z_][A-Za-z0-9_]*/, relevance: 0 },
-                { className: "title", begin: FUNCTION },
-                { className: "type", begin: /\b[A-Z][a-z][A-Za-z0-9_]*\b/ }
-            ]
+                { className: "string", begin: /'(?:\\.|[^'\\])'/ },
+                NUMBER
+            ].concat(NAMES)
         };
     }
 
