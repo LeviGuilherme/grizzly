@@ -42,7 +42,7 @@ Para atualizar, rode de novo o comando de instalação: ele troca a versão anti
 
 Aqui está o `hello-world` outra vez:
 
-```c
+```c,grizzly
 import std.io;
 
 void main() {
@@ -137,7 +137,7 @@ Como no `build`, o silêncio quer dizer que está tudo bem. O `check` é bem mai
 
 O `fmt` reescreve o arquivo no estilo padrão da linguagem: recuo, espaços, quebras de linha. Experimente bagunçar o `hello-world.grz`:
 
-```c
+```c,grizzly
 import std.io;
 void main(){
 io.println("Olá, mundo!");}
@@ -167,7 +167,7 @@ Para terminar, três regras sobre os arquivos em que você escreve.
 
 **A ordem.** Dentro do arquivo, as declarações podem vir em qualquer ordem. Uma função pode chamar outra que está escrita mais abaixo:
 
-```c
+```c,grizzly
 import std.io;
 
 void main() {

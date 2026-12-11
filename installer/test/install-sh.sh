@@ -17,12 +17,20 @@ step() { printf '\n== %s\n' "$*"; }
 T_HOME="$(mktemp -d)"
 trap 'rm -rf "${T_HOME:?}"' EXIT
 run() { env HOME="$T_HOME" SHELL=/bin/bash GRIZZLY_DOWNLOAD_URL="$RELEASES" "$@"; }
-WANT="$("$ROOT/target/release/grizzly" --version)"
+# MSYS2, Git Bash and Cygwin install the Windows build.
+EXE=""
+EXT=".tar.gz"
+case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*)
+    EXE=".exe"
+    EXT=".zip"
+    ;;
+esac
+WANT="$("$ROOT/target/release/grizzly$EXE" --version)"
 
 step "install"
 run sh "$INSTALL" --version "$TAG"
-[ -x "$T_HOME/.grizzly/bin/grizzly" ] || fail "grizzly not installed"
-[ -x "$T_HOME/.grizzly/bin/grz" ] || fail "grz not installed"
+[ -x "$T_HOME/.grizzly/bin/grizzly$EXE" ] || fail "grizzly not installed"
+[ -x "$T_HOME/.grizzly/bin/grz$EXE" ] || fail "grz not installed"
 # shellcheck disable=SC2016 # expanded by the new shell
 got="$(env -i HOME="$T_HOME" PATH=/usr/bin:/bin sh -c '. "$HOME/.profile"; grizzly --version')"
 [ "$got" = "$WANT" ] || fail "a new login shell runs '$got', expected '$WANT'"
@@ -50,7 +58,7 @@ grep -q 'export KEEP=1' "$T_HOME/.profile" || fail "uninstall removed a line it 
 step "--no-modify-path and --prefix"
 rm -f "$T_HOME/.profile" "$T_HOME/.bashrc"
 run sh "$INSTALL" --version "$TAG" --no-modify-path --prefix "$T_HOME/opt/grz"
-[ -x "$T_HOME/opt/grz/bin/grizzly" ] || fail "not installed in the prefix"
+[ -x "$T_HOME/opt/grz/bin/grizzly$EXE" ] || fail "not installed in the prefix"
 [ ! -e "$T_HOME/.profile" ] || fail "--no-modify-path wrote .profile"
 run sh "$INSTALL" --uninstall --prefix "$T_HOME/opt/grz"
 [ ! -e "$T_HOME/opt/grz" ] || fail "prefix not removed"
@@ -61,12 +69,12 @@ echo keep >"$T_HOME/shared/other.txt"
 run sh "$INSTALL" --version "$TAG" --no-modify-path --prefix "$T_HOME/shared"
 run sh "$INSTALL" --uninstall --prefix "$T_HOME/shared" 2>/dev/null
 [ -f "$T_HOME/shared/other.txt" ] || fail "uninstall removed a file it did not write"
-[ ! -e "$T_HOME/shared/bin/grizzly" ] || fail "grizzly left behind"
+[ ! -e "$T_HOME/shared/bin/grizzly$EXE" ] || fail "grizzly left behind"
 
 step "altered archive is refused and nothing is installed"
 BAD="$(mktemp -d)"
 cp -R "$RELEASES/$TAG" "$BAD/$TAG"
-archive="$(cd "$BAD/$TAG" && ls grizzly-*.tar.gz)"
+archive="$(cd "$BAD/$TAG" && ls grizzly-*"$EXT")"
 printf 'x' >>"$BAD/$TAG/$archive"
 if env HOME="$T_HOME" GRIZZLY_DOWNLOAD_URL="$BAD" sh "$INSTALL" --version "$TAG" 2>"$BAD/err"; then
     fail "an altered archive was installed"
@@ -83,7 +91,7 @@ rm -rf "${BAD:?}"
 # fake clang in place.
 FAKE="$(mktemp -d)"
 for tool in sh cat grep sed awk tar gzip mktemp cp mv rm chmod mkdir rmdir uname \
-    basename dirname cut tr tail env pwd id touch sha256sum shasum sysctl; do
+    basename dirname cut tr tail env pwd id touch sha256sum shasum sysctl cygpath; do
     # A small script rather than a link, so a tool that is itself a wrapper
     # still sees its own name.
     p="$(command -v "$tool" 2>/dev/null)" || continue
@@ -97,7 +105,13 @@ exec "$@"
 FAKE_SUDO
 # On macOS: softwareupdate lists the command line tools only while Apple's
 # marker file exists, and xcode-select -p says they are not installed yet.
-if [ "$(uname -s)" = Darwin ]; then FAKE_PM=softwareupdate; else FAKE_PM=apt-get; fi
+# On Windows, without pacman, install.sh offers winget. unzip is left out of
+# the PATH, so these runs unpack with Windows' own tar.exe.
+case "$(uname -s)" in
+    Darwin) FAKE_PM=softwareupdate ;;
+    MINGW* | MSYS* | CYGWIN*) FAKE_PM=winget ;;
+    *) FAKE_PM=apt-get ;;
+esac
 cat >"$FAKE/$FAKE_PM" <<FAKE_PM_SCRIPT
 #!/bin/sh
 if [ "\$1" = -l ]; then
@@ -113,12 +127,16 @@ FAKE_PM_SCRIPT
 printf '#!/bin/sh\n[ "$1" = -p ] && exit 2\necho "xcode-select $*" >>"$FAKE_LOG"\n' >"$FAKE/xcode-select"
 chmod +x "$FAKE/sudo" "$FAKE/$FAKE_PM" "$FAKE/xcode-select"
 export FAKE_LOG="$FAKE/calls.log"
-bare() { env -u CC HOME="$T_HOME" PATH="$FAKE" GRIZZLY_DOWNLOAD_URL="$RELEASES" "$@" </dev/null; }
+bare() { env -u CC -u MINGW_PACKAGE_PREFIX HOME="$T_HOME" PATH="$FAKE" GRIZZLY_DOWNLOAD_URL="$RELEASES" "$@" </dev/null; }
 
 step "no C compiler, no terminal: only the command is printed"
 bare sh "$INSTALL" --version "$TAG" --no-modify-path 2>"$FAKE/err" >/dev/null || fail "install failed: $(cat "$FAKE/err")"
 [ ! -e "$FAKE_LOG" ] || fail "something was installed without an answer: $(cat "$FAKE_LOG")"
-if [ "$FAKE_PM" = apt-get ]; then hint="install it with: .*apt-get install -y clang"; else hint="xcode-select --install"; fi
+case "$FAKE_PM" in
+    apt-get) hint="install it with: .*apt-get install -y clang" ;;
+    winget) hint="install it with: winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT" ;;
+    *) hint="xcode-select --install" ;;
+esac
 grep -q "$hint" "$FAKE/err" || fail "the command was not printed: $(cat "$FAKE/err")"
 
 step "--no-c-compiler: not even offered"
@@ -128,11 +146,13 @@ bare sh "$INSTALL" --version "$TAG" --no-modify-path --no-c-compiler 2>/dev/null
 step "--with-c-compiler: the system's Clang is installed"
 bare sh "$INSTALL" --version "$TAG" --no-modify-path --with-c-compiler >"$FAKE/out" 2>&1 ||
     fail "install failed: $(cat "$FAKE/out")"
-if [ "$FAKE_PM" = apt-get ]; then
-    if [ "$(id -u)" = 0 ]; then want="apt-get install -y clang"; else want="sudo apt-get install -y clang"; fi
-else
-    want="softwareupdate -i Command Line Tools for Xcode-99.0 --verbose"
-fi
+case "$FAKE_PM" in
+    apt-get)
+        if [ "$(id -u)" = 0 ]; then want="apt-get install -y clang"; else want="sudo apt-get install -y clang"; fi
+        ;;
+    winget) want="winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT" ;;
+    *) want="softwareupdate -i Command Line Tools for Xcode-99.0 --verbose" ;;
+esac
 grep -qxF "$want" "$FAKE_LOG" || fail "expected '$want', the log has: $(cat "$FAKE_LOG")"
 bare sh "$INSTALL" --uninstall >/dev/null 2>&1
 rm -rf "${FAKE:?}"

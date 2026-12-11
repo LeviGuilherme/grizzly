@@ -20,7 +20,7 @@ O compilador está certo em recusar. O que precisa mudar é a forma de apontar.
 
 A saída que todo programador encontra é guardar a **posição** da outra tarefa na lista, que é só um número:
 
-```c
+```c,grizzly
 import std.io;
 import std.list: List;
 
@@ -91,7 +91,7 @@ Repare que uma `Task` não poderia conter outra `Task`, que conteria outra, sem 
 
 O programa funciona. O defeito aparece quando a lista muda. O resistor já veio soldado na placa, e a tarefa de soldar saiu da lista. Acrescente esta linha antes de `run`:
 
-```c
+```c,grizzly
     _ = tasks.remove(1);
 ```
 
@@ -116,13 +116,13 @@ Uma posição é um número como outro qualquer, e é esse o problema:
 
 Grizzly tem uma construção feita para valores que apontam uns para os outros, o **pool**. Um pool é declarado fora das funções, com um nome, o tipo dos valores e a capacidade:
 
-```c
+```c,grizzly
 pool Tasks : Task[16];
 ```
 
 `Tasks` guarda até 16 tarefas. Ele se parece com uma lista, com três diferenças. Um valor nunca muda de lugar enquanto está no pool. Ao guardar um valor, o pool entrega um **handle**, que é a única forma de chegar a ele. E o tipo do handle pertence ao pool: o de `Tasks` se chama `Tasks.Id`.
 
-```c
+```c,grizzly
     Tasks.Id power = try Tasks.add({ .name = "ligar a fonte" });
 ```
 
@@ -130,7 +130,7 @@ Um `Tasks.Id` não é um número. Não aceita contas, não pode ser inventado, e
 
 Na struct, a lista de dependências passa a guardar handles:
 
-```c
+```c,grizzly
 struct Task {
     str name;
     List<Tasks.Id, 4> needs;
@@ -140,7 +140,7 @@ struct Task {
 
 As funções ficam mais curtas. Como o pool tem nome e existe uma vez só no programa, ele não precisa ser passado de função em função. Onde havia `usize`, entra `Tasks.Id`. Onde o laço percorria as posições, ele percorre `Tasks.ids()`, um iterador com os handles dos valores que estão no pool:
 
-```c
+```c,grizzly
 bool ready(Tasks.Id id) {
     for (need in Tasks[id].needs) {
         if (!Tasks[need].done) {
@@ -178,14 +178,14 @@ void!list.Error link(Tasks.Id task, Tasks.Id need) {
 
 A função `link` registra que uma tarefa depende de outra. Agora há dois tipos de erro em jogo, o do pool cheio e o da lista de dependências cheia, e a `main` junta os dois num enum, como no Capítulo 12:
 
-```c
+```c,grizzly
 enum Error {
     Pool(Tasks.Error cause),
     List(list.Error cause),
 }
 ```
 
-```c
+```c,grizzly
 void!Error main() {
     Tasks.Id power = try Tasks.add({ .name = "ligar a fonte" });
     Tasks.Id solder = try Tasks.add({ .name = "soldar o resistor" });
@@ -209,11 +209,11 @@ O handle pertencer ao pool é o que fecha a primeira porta da lista de problemas
 
 **Não compila**
 
-```c
+```c,grizzly
 pool Later : Task[16];
 ```
 
-```c
+```c,grizzly
     Later[power].done = true;
 ```
 
@@ -231,7 +231,7 @@ Os dois pools guardam o mesmo tipo de valor, e mesmo assim os handles não se mi
 
 Repita a experiência da primeira tentativa. Remova a tarefa de soldar antes de `run`:
 
-```c
+```c,grizzly
     _ = Tasks.remove(solder);
 ```
 
@@ -249,7 +249,7 @@ Um handle guarda, além da casa, o número da ocupação daquela casa. Quando um
 
 Agora que o defeito ficou visível, a decisão é sua. Aqui, uma dependência que foi removida não precisa mais ser esperada. O método `has` diz se um handle ainda vale:
 
-```c
+```c,grizzly
         if (Tasks.has(need) && !Tasks[need].done) {
 ```
 
@@ -265,7 +265,7 @@ guardar as pontas
 
 Handles permitem o que as referências não permitiam: duas tarefas que se apontam. Basta registrar a ligação depois que as duas existem. Diga que ligar a fonte depende de anotar o resultado:
 
-```c
+```c,grizzly
     try link(power, record);
 ```
 
@@ -279,7 +279,7 @@ Desta vez o ciclo existe: ligar espera anotar, que espera medir, que espera liga
 
 ## O programa completo
 
-```c
+```c,grizzly
 import std.io;
 import std.list: List;
 

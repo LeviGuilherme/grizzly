@@ -1,3 +1,5 @@
+<p align="center"><img src="images/grizzly-lockup.svg" alt="Grizzly Programming Language" width="280"></p>
+
 # Introdução
 
 Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas e embarcados que se escreve como C e é verificada como Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados.

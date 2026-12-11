@@ -8,7 +8,7 @@ A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `Lis
 
 Crie a pasta `wire`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles.
 
-```c
+```c,grizzly
 pub enum Error {
     Full,
 }
@@ -47,7 +47,7 @@ Leia o código procurando o que depende de os elementos serem bytes. São só tr
 
 Para dizer isso ao compilador, troque `u8` por um nome que representa "algum tipo", e declare esse nome entre `<` e `>`:
 
-```c
+```c,grizzly
 pub struct Queue<T> : Zero {
     T[8] data;
     usize head;
@@ -59,7 +59,7 @@ pub struct Queue<T> : Zero {
 
 O parâmetro vale para tudo o que está entre as chaves da struct, e isso inclui os métodos. Troque `u8` por `T` neles também:
 
-```c
+```c,grizzly
     pub void!Error push(ref Self queue, T value) {
         if (queue.count == 8) {
             return Error.Full;
@@ -88,7 +88,7 @@ Em `pop` mudou uma palavra. Com bytes, ler uma posição do array era copiar. Um
 
 O número 8 aparece quatro vezes no módulo, e uma fila de leituras pode precisar de 64 lugares. Um parâmetro também pode ser um valor, desde que conhecido na compilação. Ele é declarado com o seu tipo:
 
-```c
+```c,grizzly
 pub struct Queue<T, usize N> : Zero {
     T[N] data;
     usize head;
@@ -100,7 +100,7 @@ pub struct Queue<T, usize N> : Zero {
 
 Troque também o 8 por `N` dentro dos métodos. O módulo fica assim:
 
-```c
+```c,grizzly
 pub struct Queue<T, usize N> : Zero {
     T[N] data;
     usize head;
@@ -133,7 +133,7 @@ Dentro dos métodos, `N` é usado como uma constante. Os parâmetros são escrit
 
 Em `main.grz`:
 
-```c
+```c,grizzly
 import std.io;
 import queue: Queue;
 
@@ -170,7 +170,7 @@ Em `bytes.push(next)` não há nada a dizer sobre tipos. `bytes` é uma `Queue<u
 
 **Não compila**
 
-```c
+```c,grizzly
     bytes.push("texto");
 ```
 
@@ -187,14 +187,14 @@ error[E0205]: `push` expects a `u8` here, and this is a `str`
 
 O mesmo módulo serve para um tipo seu, sem mudar uma linha de `queue.grz`:
 
-```c
+```c,grizzly
 struct Reading {
     u16 sensor;
     i16 value;
 }
 ```
 
-```c
+```c,grizzly
     Queue<Reading, 8> readings = {};
     Reading first = { .sensor = 2, .value = -40 };
     try readings.push(first) else { return; }
@@ -202,7 +202,7 @@ struct Reading {
 
 Acrescente, dentro da struct, um método que diz quantos elementos há, já que o campo `count` é privado:
 
-```c
+```c,grizzly
     pub usize len(const ref Self queue) {
         return queue.count;
     }
@@ -214,7 +214,7 @@ Agora um método que diz se um valor está na fila. Acrescente-o depois de `len`
 
 **Não compila**
 
-```c
+```c,grizzly
     pub bool contains(const ref Self queue, T value) {
         for (i in 0..queue.count) {
             usize at = (queue.head + i) % N;
@@ -239,7 +239,7 @@ O compilador recusou o método antes de alguém chamá-lo. `push` e `pop` só gu
 
 Dentro de um molde, só se pode fazer com um `T` o que a declaração promete. Para comparar, o método precisa exigir essa capacidade, com `where`:
 
-```c
+```c,grizzly
     pub bool contains(const ref Self queue, T value) where T: Eq {
 ```
 
@@ -253,7 +253,7 @@ Essa verificação na definição é uma diferença importante para quem vem dos
 
 O módulo `queue.grz`:
 
-```c
+```c,grizzly
 pub enum Error {
     Full,
 }
@@ -300,7 +300,7 @@ pub struct Queue<T, usize N> : Zero {
 
 E o `main.grz`:
 
-```c
+```c,grizzly
 import std.io;
 import queue: Queue;
 

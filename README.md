@@ -1,8 +1,12 @@
+<p align="center"><img src="docs/brand/grizzly-icon.svg" alt="Grizzly" width="120"></p>
+
 # Grizzly
 
 Grizzly is a systems programming language written like C and checked like Rust, for people who want C's control without its undefined behaviour.
 
 The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
+
+**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)).
 
 ## Features
 
@@ -33,13 +37,15 @@ winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
 
 For scripts: `setup.exe /VERYSILENT /CURRENTUSER`. Uninstall from Settings > Apps > Installed apps.
 
-**Linux and macOS**:
+**Linux, macOS and the Unix shells of Windows**:
 
 ```
 curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
 ```
 
 The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. If you have no C compiler, it asks whether to install Clang (recommended) and does it in the same terminal: Apple's command line tools on macOS, the package manager with `sudo` on Linux. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer the compiler question in advance. Run `sh install.sh --help` for the full list.
+
+The same command works in MSYS2, Git Bash and Cygwin on Windows: it installs the Windows build in `~/.grizzly/bin` and offers Clang through `pacman` in MSYS2 or `winget` in the other shells. The `PATH` change reaches that kind of shell only; for cmd and PowerShell, use the `setup.exe`.
 
 **By hand**: download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`.
 
@@ -86,6 +92,10 @@ grizzly --version
 
 `grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
 
+## Editors
+
+Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS Code, VSCodium and Cursor: install it with `code --install-extension grizzly-<version>.vsix`. The grammar it uses, `editors/grizzly.tmLanguage.json`, also works in Sublime Text and JetBrains IDEs ([editors/README.md](editors/README.md)).
+
 ## Configuration
 
 | Variable | Default | Effect |
@@ -103,6 +113,8 @@ grizzly --version
 ## Documentation
 
 ### The book
+
+Read it online at [leviguilherme.github.io/grizzly](https://leviguilherme.github.io/grizzly/), the book of the latest release (`main`). The book being written (`dev`) is at [leviguilherme.github.io/grizzly/dev](https://leviguilherme.github.io/grizzly/dev/).
 
 The language is described in a book written with [mdBook](https://rust-lang.github.io/mdBook/), in `docs/`. It is written in Portuguese (`docs/src`) and published in Portuguese, English, French and Spanish. The translations are kept in `docs/po`, one catalog per language, and are produced by machine translation.
 

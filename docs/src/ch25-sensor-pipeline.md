@@ -10,7 +10,7 @@ Crie o arquivo `sensor-pipeline.grz` na sua pasta de práticas.
 
 As tarefas são criadas por um **grupo**, do módulo `std.task`:
 
-```c
+```c,grizzly
 import std.io;
 import std.task;
 
@@ -63,7 +63,7 @@ Tente então o programa que dá errado em toda linguagem. Duas tarefas somam mil
 
 **Não compila**
 
-```c
+```c,grizzly
 import std.io;
 import std.task;
 
@@ -108,7 +108,7 @@ Um **canal** é uma fila em que uma tarefa põe valores e outra os retira. Quem 
 
 O sensor desta prática é simulado: as leituras vêm de uma tabela. Cada sensor vai rodar na sua tarefa, e para isso ele é um tipo que declara `task.Job`, com um método `run`:
 
-```c
+```c,grizzly
 import std.io;
 import std.sync: Channel, Sender;
 import std.task;
@@ -138,7 +138,7 @@ struct Sensor : task.Job {
 
 O campo `output` é um `Sender<Reading>`, a ponta de envio de um canal de leituras. A capacidade do canal não faz parte do tipo da ponta, e mudá-la não exige mexer no sensor. `send` põe uma leitura na fila, esperando se ela estiver cheia. Ele devolve `false` quando ninguém mais vai receber, e o sensor para.
 
-```c
+```c,grizzly
 void main() {
     Channel<Reading, 4> readings = {};
     Sensor indoor = { .place = "sala", .samples = INDOOR, .output = readings.sender() };
@@ -170,15 +170,15 @@ Falta explicar por que o `for` termina. Quando `run` retorna, o sensor acaba, e 
 
 Um canal aceita várias pontas de envio. Acrescente um segundo sensor, com outra tabela:
 
-```c
+```c,grizzly
 const i32[4] OUTDOOR = { 9, 8, 35, 8 };
 ```
 
-```c
+```c,grizzly
     Sensor outdoor = { .place = "rua", .samples = OUTDOOR, .output = readings.sender() };
 ```
 
-```c
+```c,grizzly
     workers.start(outdoor);
 ```
 
@@ -202,11 +202,11 @@ Cada leitura atravessa de uma tarefa para a outra pelo canal, e tem um dono só 
 
 Um sensor de verdade não tem uma tabela que acaba. Ele mede para sempre, de tempos em tempos. Dê um período a cada sensor e faça o `run` repetir a tabela:
 
-```c
+```c,grizzly
     time.Duration period;
 ```
 
-```c
+```c,grizzly
     void run(Self sensor) {
         usize i = 0;
         while (!task.stopping()) {
@@ -225,7 +225,7 @@ Um tempo não é um número solto: é um `time.Duration`, criado com `time.ms(20
 
 Com sensores que nunca terminam, o canal nunca se encerra, e o `for` da `main` nunca acabaria. A `main` precisa esperar por duas coisas ao mesmo tempo: a próxima leitura e o fim de um prazo. Quem faz isso é o `select`:
 
-```c
+```c,grizzly
     Receiver<Reading> input = readings.receiver();
     time.Timer limit = time.timer(time.ms(950));
     u32 count = 0;
@@ -305,7 +305,7 @@ O programa roda por pouco menos de um segundo. O sensor da sala mede a cada 200 
 
 ## O programa completo
 
-```c
+```c,grizzly
 import std.io;
 import std.sync: Channel, Receiver, Sender;
 import std.task;

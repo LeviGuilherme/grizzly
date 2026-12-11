@@ -35,7 +35,7 @@ targets = ["host", "esp32s3"]
 
 ## A parte que não depende de nada
 
-```c
+```c,grizzly
 import std.text: Text;
 
 pub void!text.Error describe(ref Text<32> out, u32 seconds) {
@@ -87,7 +87,7 @@ Os testes rodam no computador, em menos de um segundo. O código que eles confer
 
 Uma interface diz o que o programa precisa de um lugar de saída. Ela fica em `output.grz`:
 
-```c
+```c,grizzly
 pub interface Output {
     void line(ref Self out, str text);
 }
@@ -95,7 +95,7 @@ pub interface Output {
 
 No computador, o lugar é a tela. Em `screen.grz`:
 
-```c
+```c,grizzly
 import std.io;
 import output: Output;
 
@@ -108,7 +108,7 @@ pub struct Screen : Zero, Output {
 
 No microcontrolador, é a porta serial. Copie `uart.grz` e `board.grz` do Capítulo 29, e faça a `Uart` declarar a interface, com mais um método:
 
-```c
+```c,grizzly
 pub struct Uart : Output {
     ...
 
@@ -125,7 +125,7 @@ Cada alvo tem o seu módulo. `screen.grz` usa `std.io`, que não existe no micro
 
 O módulo `std.target` descreve o alvo para o qual o programa está sendo compilado, com constantes. A `main` escolhe com um `if` comum:
 
-```c
+```c,grizzly
 import std.hardware;
 import std.target;
 import std.task;
@@ -210,7 +210,7 @@ Tente escrever na tela de dentro de `beat`, que roda nos dois alvos:
 
 **Não compila**
 
-```c
+```c,grizzly
         out.line(line);
         io.println("batida {seconds}");
 ```

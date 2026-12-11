@@ -1,0 +1,214 @@
+//	comment.line.double-slash.grizzly punctuation.definition.comment.grizzly
+A line comment with a "string" inside	comment.line.double-slash.grizzly
+import	keyword.other.grizzly
+std	variable.other.grizzly
+.	punctuation.accessor.grizzly
+io	variable.other.member.grizzly
+;	punctuation.terminator.statement.grizzly
+import	keyword.other.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+drivers/uart.grz	string.quoted.double.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+as	keyword.other.grizzly
+uart	variable.other.grizzly
+:	punctuation.separator.grizzly
+write	variable.other.grizzly
+,	punctuation.separator.grizzly
+flush	variable.other.grizzly
+;	punctuation.terminator.statement.grizzly
+/*	comment.block.grizzly punctuation.definition.comment.grizzly
+A block comment	comment.block.grizzly
+over two lines	comment.block.grizzly
+*/	comment.block.grizzly punctuation.definition.comment.grizzly
+const	storage.modifier.grizzly
+u32	support.type.primitive.grizzly
+LIMIT	variable.other.constant.grizzly
+=	keyword.operator.assignment.grizzly
+40_000	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+const	storage.modifier.grizzly
+u8	support.type.primitive.grizzly
+MASK	variable.other.constant.grizzly
+=	keyword.operator.assignment.grizzly
+0b1010_0101	constant.numeric.binary.grizzly
+;	punctuation.terminator.statement.grizzly
+const	storage.modifier.grizzly
+u16	support.type.primitive.grizzly
+BASE	variable.other.constant.grizzly
+=	keyword.operator.assignment.grizzly
+0x1F_FF	constant.numeric.hex.grizzly
+;	punctuation.terminator.statement.grizzly
+f64	support.type.primitive.grizzly
+ratio	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+1.5	constant.numeric.float.grizzly
+;	punctuation.terminator.statement.grizzly
+void	support.type.primitive.grizzly
+main	entity.name.function.grizzly
+() {	-
+u64	support.type.primitive.grizzly
+n	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+27	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+auto	storage.type.grizzly
+steps	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+0	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+while	keyword.control.grizzly
+(	-
+n	variable.other.grizzly
+!=	keyword.operator.comparison.grizzly
+1	constant.numeric.decimal.grizzly
+) {	-
+if	keyword.control.grizzly
+(	-
+n	variable.other.grizzly
+%	keyword.operator.arithmetic.grizzly
+2	constant.numeric.decimal.grizzly
+==	keyword.operator.comparison.grizzly
+0	constant.numeric.decimal.grizzly
+) {	-
+n	variable.other.grizzly
+/=	keyword.operator.assignment.compound.grizzly
+2	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+}	-
+else	keyword.control.grizzly
+{	-
+n	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+3	constant.numeric.decimal.grizzly
+*	keyword.operator.arithmetic.grizzly
+n	variable.other.grizzly
++	keyword.operator.arithmetic.grizzly
+1	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+}	-
+steps	variable.other.grizzly
++=	keyword.operator.assignment.compound.grizzly
+1	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+}	-
+for	keyword.control.grizzly
+(	-
+i	variable.other.grizzly
+in	keyword.control.grizzly
+rev	keyword.control.grizzly
+0	constant.numeric.decimal.grizzly
+..	keyword.operator.range.grizzly
+10	constant.numeric.decimal.grizzly
+by	keyword.control.grizzly
+2	constant.numeric.decimal.grizzly
+) {	-
+io	variable.other.grizzly
+.	punctuation.accessor.grizzly
+println	entity.name.function.member.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+step	string.quoted.double.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.section.interpolation.begin.grizzly
+i	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.section.interpolation.end.grizzly
+:	string.quoted.double.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.section.interpolation.begin.grizzly
+steps	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.section.interpolation.end.grizzly
+and	string.quoted.double.grizzly
+{}	string.quoted.double.grizzly constant.other.placeholder.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+,	punctuation.separator.grizzly
+n	variable.other.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+io	variable.other.grizzly
+.	punctuation.accessor.grizzly
+println	entity.name.function.member.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.section.interpolation.begin.grizzly
+offset	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.grizzly
+:08x	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly constant.other.format-spec.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.section.interpolation.end.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.section.interpolation.begin.grizzly
+Tasks	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly entity.name.type.grizzly
+[	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly
+id	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.grizzly
+]	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly
+.	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly punctuation.accessor.grizzly
+name	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.member.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.section.interpolation.end.grizzly
+{:x}	string.quoted.double.grizzly constant.other.placeholder.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+,	punctuation.separator.grizzly
+n	variable.other.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+}	-
+u8	support.type.primitive.grizzly
+c	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+'	string.quoted.single.grizzly punctuation.definition.string.begin.grizzly
+\n	string.quoted.single.grizzly constant.character.escape.grizzly
+'	string.quoted.single.grizzly punctuation.definition.string.end.grizzly
+;	punctuation.terminator.statement.grizzly
+u8	support.type.primitive.grizzly
+brace	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+'	string.quoted.single.grizzly punctuation.definition.string.begin.grizzly
+{	string.quoted.single.grizzly
+'	string.quoted.single.grizzly punctuation.definition.string.end.grizzly
+;	punctuation.terminator.statement.grizzly
+str	support.type.primitive.grizzly
+path	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+a // not a comment	string.quoted.double.grizzly
+\t	string.quoted.double.grizzly constant.character.escape.grizzly
+\"	string.quoted.double.grizzly constant.character.escape.grizzly
+quoted	string.quoted.double.grizzly
+\"	string.quoted.double.grizzly constant.character.escape.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+;	punctuation.terminator.statement.grizzly
+bool	support.type.primitive.grizzly
+reverse	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+true	constant.language.grizzly
+;	punctuation.terminator.statement.grizzly
+usize	support.type.primitive.grizzly
+bytes	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+index	variable.other.grizzly
+.	punctuation.accessor.grizzly
+len	entity.name.function.member.grizzly
+()	-
+;	punctuation.terminator.statement.grizzly
+u8	support.type.primitive.grizzly
+low	variable.other.grizzly
+=	keyword.operator.assignment.grizzly
+n	variable.other.grizzly
+.	punctuation.accessor.grizzly
+field	entity.name.function.member.grizzly
+(	-
+0	constant.numeric.decimal.grizzly
+,	punctuation.separator.grizzly
+4	constant.numeric.decimal.grizzly
+)	-
+.	punctuation.accessor.grizzly
+with_bit	entity.name.function.member.grizzly
+(	-
+7	constant.numeric.decimal.grizzly
+,	punctuation.separator.grizzly
+false	constant.language.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+x	variable.other.grizzly
+.	punctuation.accessor.grizzly
+type	variable.other.member.grizzly
+=	keyword.operator.assignment.grizzly
+u8	support.type.primitive.grizzly
+.	punctuation.accessor.grizzly
+max	variable.other.member.grizzly
+;	punctuation.terminator.statement.grizzly
+}	-

@@ -36,7 +36,7 @@ Uma tarefa não precisa ceder a vez para que as outras andem. O escalonador troc
 
 Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas não podem esperar: a que controla um motor importa mais que a que atualiza a tela. `start_at` dá uma prioridade à tarefa, e uma tarefa pronta de prioridade maior sempre passa na frente:
 
-```c
+```c,grizzly
     workers.start_at(task.Priority.High, motor);
     workers.start(display);
 ```
@@ -59,7 +59,7 @@ Um pool conta como uma variável, e a regra vale para ele. O compilador sabe qua
 
 **Não compila**
 
-```c
+```c,grizzly
 pool Timers : Timer[16];
 
 void main() {
@@ -89,7 +89,7 @@ Uma arena também é uma variável, e distribuir memória a altera. Duas tarefas
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u8[1024] space = {};
     mem.Arena arena = mem.arena(&space);
@@ -158,7 +158,7 @@ As tarefas foram desenhadas para programas que esperam por muitas coisas ao mesm
 
 Um servidor que devolve o que recebe cabe em poucas linhas:
 
-```c
+```c,grizzly
 import std.net;
 import std.task;
 
@@ -201,7 +201,7 @@ A `net.Stream` tem `Drop`, e a conexão se fecha quando a tarefa termina, por qu
 
 Muitos serviços respondem aos poucos: a resposta começa a chegar antes de estar pronta, e pode levar minutos. O cliente de `std.http` entrega o corpo do mesmo jeito que uma conexão entrega bytes, em pedaços, com `read`:
 
-```c
+```c,grizzly
 import std.http;
 import std.io;
 import std.time;
@@ -246,7 +246,7 @@ Todo pedido tem limite de tempo. Um cliente sem limite é um programa que um dia
 
 Um programa que coordena outros, como uma ferramenta de compilação, um servidor de integração contínua ou o programa que conduz um agente de IA e roda os comandos que ele pede, precisa iniciar processos, conversar com eles e encerrá-los. Isso é `std.process`:
 
-```c
+```c,grizzly
 import std.io;
 import std.process;
 import std.time;
@@ -294,7 +294,7 @@ A leitura da saída e a espera são funções comuns, que cedem a thread enquant
 
 `process.start_in` parte do contrário. O processo nasce sem nada, e recebe só o que a lista de permissões concede:
 
-```c
+```c,grizzly
 import std.process;
 import std.time;
 
@@ -338,7 +338,7 @@ Como `std.io` e `std.fs`, o módulo só existe em alvos com sistema operacional.
 
 Um programa de computador que conversa com um equipamento, como uma placa ligada por um cabo USB, usa uma porta serial. É o outro lado do driver do Capítulo 29. Isso é `std.serial`:
 
-```c
+```c,grizzly
 import std.io;
 import std.serial;
 import std.time;
@@ -392,7 +392,7 @@ No terceiro caso, o compilador pede o número:
 
 **Não compila**
 
-```c
+```c,grizzly
 void walk(Nodes.Id node) {
     for (child in Nodes[node].children) {
         walk(child);
@@ -443,7 +443,7 @@ Um atômico guarda um número ou um `bool`, e cada operação acontece de uma ve
 
 Cada operação é indivisível. Uma sequência de duas não é:
 
-```c
+```c,grizzly
     total.set(total.get() + 1);
 ```
 
@@ -453,7 +453,7 @@ Esta linha compila, e está errada. Entre o `get` e o `set`, outra tarefa pode t
 
 Uma **trava** protege um valor de qualquer tipo. O valor só é alcançado dentro de `lock`, que recebe uma closure:
 
-```c
+```c,grizzly
 struct Stats {
     u32 count;
     i32 highest;
@@ -483,7 +483,7 @@ O compilador registra quais travas cada função pega, e em que ordem, como faz 
 
 **Não compila**
 
-```c
+```c,grizzly
 Mutex<Account> savings = {};
 Mutex<Account> checking = {};
 
@@ -552,7 +552,7 @@ Numa chamada comum, o compilador sabe qual função vai rodar. Numa closure entr
 
 **Não compila**
 
-```c
+```c,grizzly
 struct Rule {
     str name;
     bool fn(Tasks.Id) test;
@@ -587,7 +587,7 @@ Um servidor que atende mil clientes, ou um equipamento com várias funções ind
 
 Um grupo criado com `task.supervised()` funciona assim:
 
-```c
+```c,grizzly
 void main() {
     Channel<Reading, 4> readings = {};
     task.Group workers = task.supervised();
@@ -658,7 +658,7 @@ O defeito mais difícil é o que depende da ordem em que as tarefas se alternam,
 
 Como o escalonador faz parte da biblioteca, o comando de testes pode controlá-lo:
 
-```c
+```c,grizzly
 @test
 void counts_every_reading() {
     Atomic<u32> total = {};

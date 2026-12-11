@@ -1,6 +1,6 @@
 # Release workflow: builds the compiler for Linux, macOS and Windows and
-# publishes a release for a version tag, with the Windows setup.exe and
-# install.sh (docs/architecture/distribution.md).
+# publishes a release for a version tag, with the Windows setup.exe,
+# install.sh and the VS Code extension (docs/architecture/distribution.md).
 # - vX.Y.Z-rc.N tags, pushed on `dev` for a release candidate, publish a
 #   PRE-RELEASE for the acceptance tests.
 # - vX.Y.Z final tags are created by tag-on-merge.yml when `dev` is merged
@@ -96,8 +96,47 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  vscode-extension:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Version matches the tag
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          BASE="${TAG#v}"
+          BASE="${BASE%%-rc*}"
+          if [ "$VERSION" != "$BASE" ]; then
+            echo "editors/vscode/package.json has $VERSION, the tag is $TAG" >&2
+            exit 1
+          fi
+
+      - run: npm ci
+      - name: Grammar scopes match the snapshots
+        run: npm test
+      - name: Package
+        run: |
+          mkdir -p ../../dist
+          npx vsce package --out "../../dist/grizzly-${TAG}.vsix"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-extension
+          path: dist/*
+
   publish:
-    needs: build
+    needs: [build, vscode-extension]
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag || github.ref_name }}

@@ -26,6 +26,7 @@ flowchart LR
 | [C Runtime](docs/architecture/runtime.md) | The C header embedded in every generated program: traps, checked operations and output. |
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
+| [Editor Support](docs/architecture/editors.md) | The TextMate grammar, the VS Code extension and the book's highlighter that color Grizzly code. |
 | [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations and the grammar check. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -34,6 +35,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0010](docs/adr/0010-install-sh-also-in-the-unix-shells-of-windows.md) | install.sh also in the Unix shells of Windows | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0009](docs/adr/0009-installers-bring-clang-download-on-windows-system-compiler-elsewhere.md) | Installers bring Clang: a pinned download on Windows, the system compiler elsewhere | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0008](docs/adr/0008-setup-exe-on-windows-and-install-sh-on-linux-and-macos.md) | A setup.exe on Windows and install.sh on Linux and macOS | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0007](docs/adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md) | Clang as the reference C compiler, GCC still supported | accepted |  | 2026-12-10 |

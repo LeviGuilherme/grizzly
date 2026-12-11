@@ -6,7 +6,7 @@ No Capítulo 9 você usou três ferramentas novas: o `enum`, para um valor que �
 
 Uma struct junta valores que existem todos ao mesmo tempo. Um `enum` descreve um valor que é exatamente uma entre várias possibilidades.
 
-```c
+```c,grizzly
 enum Mode {
     Off,
     Heat,
@@ -16,7 +16,7 @@ enum Mode {
 
 `Mode` é um tipo, e uma variável desse tipo vale `Mode.Off`, `Mode.Heat` ou `Mode.Cool`. Cada possibilidade se chama **variante**. Como o nome de um tipo, o nome de uma variante começa com maiúscula.
 
-```c
+```c,grizzly
 Mode mode = Mode.Heat;
 if (mode == Mode.Heat) {
     io.println("aquecendo");
@@ -31,7 +31,7 @@ Uma variável de um tipo `enum` precisa de um valor inicial, como todas. As chav
 
 Às vezes a variante corresponde a um número do mundo de fora: o valor de um registrador, um código num protocolo. Nesse caso você declara o tipo do número e o valor de cada variante:
 
-```c
+```c,grizzly
 enum Baud : u32 {
     Slow = 9600,
     Fast = 115200,
@@ -44,7 +44,7 @@ A conversão para o número é explícita e nunca falha: `u32(Baud.Fast)` é 115
 
 Uma variante pode levar dados consigo. Os dados são declarados entre parênteses, com tipo e nome, como os parâmetros de uma função:
 
-```c
+```c,grizzly
 enum Event {
     Tick,
     Key(u8 code),
@@ -54,7 +54,7 @@ enum Event {
 
 Um `Event` é um `Tick`, sem nada dentro, ou um `Key` com um código, ou um `Move` com dois deslocamentos. Um valor se escreve com o nome da variante e os dados entre parênteses:
 
-```c
+```c,grizzly
 Event a = Event.Tick;
 Event b = Event.Key(65);
 Event c = Event.Move(-3, 12);
@@ -70,7 +70,7 @@ Um `enum` é copiado ou movido conforme o que carrega, como uma struct. `Event` 
 
 O `switch` recebe um valor e executa um único caso, o primeiro que corresponde a ele.
 
-```c
+```c,grizzly
 void handle(Event event) {
     switch (event) {
         case Event.Tick: io.println("tique");
@@ -88,7 +88,7 @@ Três regras o separam do `switch` do C:
 
 Quando um caso precisa de mais de um comando, ele usa chaves no lugar dos dois-pontos, como um `if`:
 
-```c
+```c,grizzly
         case Event.Move(dx, dy) {
             x += dx;
             y += dy;
@@ -99,7 +99,7 @@ Quando um caso precisa de mais de um comando, ele usa chaves no lugar dos dois-p
 
 Quando dois valores pedem o mesmo tratamento, eles dividem um `case`, separados por vírgula:
 
-```c
+```c,grizzly
 switch (mode) {
     case Mode.Heat, Mode.Cool: io.println("ligado");
     case Mode.Off: io.println("desligado");
@@ -110,7 +110,7 @@ switch (mode) {
 
 O `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos:
 
-```c
+```c,grizzly
 switch (code) {
     case 200: io.println("ok");
     case 404: io.println("não encontrado");
@@ -124,7 +124,7 @@ Com um `enum`, evite o `default`. Ele cala o compilador: se uma variante nova en
 
 O que vem depois de `case` se chama **padrão**. Um padrão descreve um formato de valor, e pode ser mais exigente do que só o nome da variante. No lugar de um nome de variável, você pode escrever um valor fixo:
 
-```c
+```c,grizzly
 switch (cmd) {
     case Command.Level(0): wave.on = false;
     case Command.Level(percent): wave.level = percent;
@@ -137,7 +137,7 @@ O primeiro caso só corresponde a um `Level` cujo número é zero. O segundo fic
 
 **Não compila**
 
-```c
+```c,grizzly
 void apply(ref Wave wave, Command cmd) {
     switch (cmd) {
         case Command.Level(percent): wave.level = percent;
@@ -159,7 +159,7 @@ error[E0603]: this `case` is never reached
 
 Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já fez com a resposta de uma função:
 
-```c
+```c,grizzly
         case Event.Move(dx, _): io.println("moveu {} na horizontal", dx);
 ```
 
@@ -167,7 +167,7 @@ Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já 
 
 Quando só uma possibilidade interessa, um `switch` inteiro é muito. O operador `is` testa um valor contra um único padrão, e serve em qualquer condição:
 
-```c
+```c,grizzly
 if (event is Event.Key(code)) {
     io.println("tecla {}", code);
 }
@@ -175,7 +175,7 @@ if (event is Event.Key(code)) {
 
 Se o valor corresponde, a condição é verdadeira e as variáveis do padrão passam a existir dentro do bloco. Elas já podem ser usadas no restante da própria condição:
 
-```c
+```c,grizzly
 if (event is Event.Key(code) && code >= '0' && code <= '9') {
     io.println("dígito");
 }
@@ -185,7 +185,7 @@ if (event is Event.Key(code) && code >= '0' && code <= '9') {
 
 Um enum tem métodos como uma struct. Eles vêm dentro das chaves, depois das variantes, e seguem as mesmas regras do Capítulo 8:
 
-```c
+```c,grizzly
 enum Command {
     On,
     Off,
@@ -201,7 +201,7 @@ enum Command {
 }
 ```
 
-```c
+```c,grizzly
 Command cmd = Command.Level(40);
 io.println("{}", cmd.name());
 ```
@@ -214,7 +214,7 @@ Em C, a ausência de um valor é representada por um valor combinado: um ponteir
 
 Em Grizzly, a ausência faz parte do tipo. Para qualquer tipo `T`, o tipo `T?` é um **opcional**: ou contém um valor de `T`, ou é `none`.
 
-```c
+```c,grizzly
 u8? level = none;
 level = 40;
 ```
@@ -223,7 +223,7 @@ Um valor comum é aceito onde se espera um opcional, e é por isso que a segunda
 
 **Não compila**
 
-```c
+```c,grizzly
 void main() {
     u8? level = parse_percent("40");
     u8 half = level / 2;
@@ -247,7 +247,7 @@ Há três formas de sair de um opcional para o valor.
 
 A primeira você usou no Capítulo 9. O padrão `some nome` corresponde a um opcional que tem valor, e entrega o valor na variável:
 
-```c
+```c,grizzly
 if (parse_percent(text) is some percent) {
     wave.level = percent;
 } else {
@@ -257,7 +257,7 @@ if (parse_percent(text) is some percent) {
 
 Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, o método devolve as duas informações de uma vez:
 
-```c
+```c,grizzly
     u8? pop(ref Ring ring) {
         if (ring.count == 0) {
             return none;
@@ -271,7 +271,7 @@ Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltav
 
 E o laço que esvazia a fila fica assim:
 
-```c
+```c,grizzly
 while (ring.pop() is some value) {
     io.println("{}", value);
 }
@@ -281,7 +281,7 @@ while (ring.pop() is some value) {
 
 Muitas vezes existe um valor razoável para usar quando o opcional está vazio. O `else` depois de um opcional fornece esse valor:
 
-```c
+```c,grizzly
 u8 level = parse_percent(text) else 50;
 ```
 
@@ -289,7 +289,7 @@ Se `parse_percent` devolver um número, ele vai para `level`. Se devolver `none`
 
 O `else` também aceita um bloco, para quando não há valor razoável e o certo é desistir. O bloco precisa sair dali: com `return`, `break` ou `continue`.
 
-```c
+```c,grizzly
 while (true) {
     str line = io.ask_str("> ", &buffer);
     Command cmd = parse(line) else {
@@ -306,7 +306,7 @@ Esta forma mantém o caminho principal do programa encostado na margem, com os c
 
 Um opcional também pode ser examinado num `switch`, com os padrões `some nome` e `none`:
 
-```c
+```c,grizzly
 switch (ring.pop()) {
     case some value: io.println("saiu {}", value);
     case none: io.println("fila vazia");
@@ -319,7 +319,7 @@ Para saber apenas se há valor, sem usá-lo, compare com `none`: `if (level == n
 
 Um opcional é um tipo como os outros, e pode ser campo de uma struct, elemento de um array ou dado de uma variante:
 
-```c
+```c,grizzly
 struct Alarm {
     Time at;
     Time? snooze;

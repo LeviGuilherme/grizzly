@@ -58,7 +58,7 @@ A linha funciona, e não dá garantia nenhuma. O compilador aceita qualquer núm
 
 Em Grizzly, um periférico é uma struct comum, cujos campos são registradores. Os tipos vêm do módulo `std.hardware`, da biblioteca padrão. Crie `uart.grz`:
 
-```c
+```c,grizzly
 import std.hardware: ReadReg, Reg;
 
 pub struct Uart {
@@ -75,7 +75,7 @@ Um `Reg<u32>` é um registrador de 32 bits, com dois métodos: `read()` e `write
 
 **Não compila**
 
-```c
+```c,grizzly
 import std.hardware: ReadReg, Reg;
 
 pub struct Uart {
@@ -107,7 +107,7 @@ Quem entrega essa referência é a função `hardware.at`. Tente usá-la em `mai
 
 **Não compila**
 
-```c
+```c,grizzly
 import std.hardware;
 import uart: Uart;
 
@@ -130,7 +130,7 @@ error[E0801]: `hardware.at` is an unsafe function, and this call is not marked
 
 O Capítulo 6 prometeu que toda referência aponta para um valor que existe. `hardware.at` é o lugar em que o compilador não consegue cumprir a promessa sozinho: ele não tem como saber o que há no endereço `0x6000_0000`. Essa informação vem do manual do chip, e só você pode conferi-la. A palavra `unsafe` é a sua assinatura: **eu conferi, e respondo por isso.**
 
-```c
+```c,grizzly
     ref Uart serial = unsafe hardware.at(0x6000_0000);
 ```
 
@@ -148,7 +148,7 @@ A partir desta linha, `serial` é uma referência como qualquer outra, e tudo o 
 
 O driver são métodos da struct, em `uart.grz`, sem nenhum `unsafe`:
 
-```c
+```c,grizzly
 import std.hardware: ReadReg, Reg;
 
 const u32 FIFO_SIZE = 128;
@@ -194,7 +194,7 @@ O laço tem um defeito que fica para depois: se o chip nunca responder, ele gira
 
 Falta uma etapa que todo chip moderno exige. Para economizar energia, um periférico só funciona depois que o seu relógio é ligado, e cada pino serve a várias funções, das quais uma precisa ser escolhida. Um módulo `board.grz` cuida disso, com mais dois periféricos:
 
-```c
+```c,grizzly
 import std.hardware: Reg;
 
 struct System {
@@ -240,7 +240,7 @@ Neste chip, a porta 0 já nasce pronta, porque o programa gravado na fábrica a 
 
 Agora a `main`:
 
-```c
+```c,grizzly
 import std.hardware;
 import board;
 import uart: Uart;
@@ -269,7 +269,7 @@ A `main` termina num laço sem fim. Num microcontrolador não existe para onde v
 
 Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acrescente dois métodos à struct:
 
-```c
+```c,grizzly
     pub void write(ref Self uart, str text) {
         for (byte in text) {
             uart.write_byte(byte);
@@ -290,7 +290,7 @@ Um `str` é uma sequência de bytes, e enviá-lo é enviar um de cada vez. Acres
 
 Com envio e recepção, o programa pode responder ao que você digita:
 
-```c
+```c,grizzly
 import std.hardware;
 import board;
 import uart: Uart;
@@ -325,7 +325,7 @@ O registrador de estado foi declarado como `ReadReg`. Tente escrever nele:
 
 **Não compila**
 
-```c
+```c,grizzly
     pub void clear(ref Self uart) {
         uart.status.write(0);
     }

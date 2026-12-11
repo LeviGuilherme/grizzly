@@ -16,6 +16,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   3. Open a new terminal and run `grizzly --version`.
   4. Write `hello.grz` from the README's Quick Start and run `grizzly run hello.grz`.
 - **Expected**:
+  - `setup.exe` shows the Grizzly icon in Explorer, and the wizard shows the Grizzly logo on the welcome and finish pages and the icon at the top of the other pages.
   - The wizard is in Portuguese, asks for no administrator rights and ends without errors; the finish page says to open a new terminal and does not mention a missing C compiler.
   - `grizzly --version` prints the candidate's version.
   - The program prints `Olá, mundo!`.
@@ -61,6 +62,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   1. In Settings > Apps > Installed apps, uninstall Grizzly.
   2. Open a new terminal and run `grizzly --version`.
 - **Expected**:
+  - Before uninstalling, Installed apps shows Grizzly with its icon.
   - `%LOCALAPPDATA%\Programs\Grizzly` is gone and Grizzly is no longer listed.
   - The terminal does not find `grizzly`; the user's `Path` no longer has the Grizzly folder.
 - **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
@@ -92,6 +94,21 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The installer installs "Command Line Tools for Xcode" in the same terminal, without Apple's window, and then prints the C compiler it found.
   - The program prints `Olá, mundo!`.
 - **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-INST-007: Install in MSYS2 or Git Bash on Windows
+
+- **Covers**: `install.sh` in the Unix shells of Windows (ADR 0010)
+- **Prerequisites**: Windows 10 or 11 x64 with MSYS2 (UCRT64 shell) or Git Bash; the candidate published.
+- **Steps**:
+  1. In the shell, run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`. If it offers to install Clang, answer Enter (yes).
+  2. Open a new window of the same shell, write `hello.grz` from the README's Quick Start and run `grizzly run hello.grz`, then `grz --version`.
+  3. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --uninstall` and open a new window of the shell.
+- **Expected**:
+  - The installer prints `checksum verified`, the installed version, a note that the PATH change reaches this kind of shell only, and the C compiler it found or installed (in MSYS2 through `pacman`, in Git Bash through `winget`).
+  - The program prints `Olá, mundo!`, and `grz --version` prints the candidate's version.
+  - After the uninstall, `~/.grizzly` is gone and the shell does not find `grizzly`.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ## Release archives
@@ -153,4 +170,23 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - The program stops on that line of `hailstone.grz`, and the debugger shows `n` with the value `6`.
 - **Result** (v0.1.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+## Editors
+
+### MT-EDIT-001: Grizzly code is colored in VS Code
+
+- **Covers**: `editors/vscode/`, the release's `grizzly-<tag>.vsix`
+- **Prerequisites**: VS Code 1.80 or later; the candidate's `.vsix` downloaded from its release page; `hailstone.grz` from MT-RUN-001
+- **Steps**:
+  1. Run `code --install-extension grizzly-<tag>.vsix`, or use **Extensions > ... > Install from VSIX**.
+  2. Open `hailstone.grz` with the default dark theme, then with a light theme.
+  3. On a line of code, press `Ctrl+/` (macOS: `Cmd+/`), and press it again.
+  4. Type `io.println("{n}` at the end of the file.
+- **Expected**:
+  - The status bar shows the language Grizzly, the extension list shows the Grizzly icon, and `hailstone.grz` shows it in the explorer and in its tab.
+  - Keywords (`import`, `if`, `while`, `return`), types (`u32`, `void`), numbers, strings, the `{}` in strings and comments have distinct colors in both themes.
+  - `Ctrl+/` adds `// ` at the start of the line and removes it the second time.
+  - The quote and the parenthesis close on their own, and `{n}` inside the string is colored apart from the text.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
