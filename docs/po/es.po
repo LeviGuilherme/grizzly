@@ -18943,8 +18943,8 @@ msgid "O primeiro argumento empresta `last` para escrita. O segundo empresta um 
 msgstr "El primer argumento presta `last` para escribir. El segundo presta un trozo del mismo `last` para leer al mismo tiempo. La función leería los bytes mientras los sobrescribía."
 
 #: src/ch06-dono-unico.md
-msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&last, line)` funcionou com um `u8[32]`: o array virou um slice que cobre todos os seus elementos."
-msgstr "Una función que toma un slice acepta una matriz completa, un fragmento de una matriz u otro slice. Por eso `keep(&last, line)` trabajó con un `u8[32]`: el array pasó a ser un slice que cubre todos sus elementos."
+msgid "Uma função que recebe um slice aceita um array inteiro, um pedaço de array ou outro slice. Foi por isso que `keep(&last, line)` funcionou com um `u8[64]`: o array virou um slice que cobre todos os seus elementos."
+msgstr "Una función que toma un slice acepta una matriz completa, un fragmento de una matriz u otro slice. Por eso `keep(&last, line)` trabajó con un `u8[64]`: el array pasó a ser un slice que cubre todos sus elementos."
 
 #: src/ch06-dono-unico.md
 msgid "Um texto escrito entre aspas no programa, como `\"Olá, mundo!\"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str last = \"\";` no Capítulo 5, antes de `last` passar a apontar para o `buffer`."
