@@ -18,6 +18,7 @@ struct Expect {
     stdin: Vec<String>,
     trap: Option<String>,
     errors: Vec<(String, usize)>,
+    only_on: Option<String>,
 }
 
 fn parse_directives(src: &str) -> Expect {
@@ -33,6 +34,8 @@ fn parse_directives(src: &str) -> Expect {
         let rest = rest.trim();
         if let Some(v) = rest.strip_prefix("expect-exit:") {
             e.exit = v.trim().parse().ok();
+        } else if let Some(v) = rest.strip_prefix("only-on:") {
+            e.only_on = Some(v.trim().to_string());
         } else if let Some(v) = rest.strip_prefix("expect-trap:") {
             e.trap = Some(v.trim().to_string());
         } else if let Some(v) = rest.strip_prefix("expect-error:") {
@@ -114,6 +117,13 @@ fn sanitizers_on() -> bool {
 fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
     let src = std::fs::read_to_string(&case.entry).map_err(|e| e.to_string())?;
     let exp = parse_directives(&src);
+    if exp
+        .only_on
+        .as_deref()
+        .is_some_and(|os| os != std::env::consts::OS)
+    {
+        return Ok(());
+    }
     if case.kind == "fail" {
         return run_fail(bin, case, &exp);
     }
