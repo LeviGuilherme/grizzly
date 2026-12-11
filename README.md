@@ -1,8 +1,12 @@
+<p align="center"><img src="docs/brand/grizzly-icon.svg" alt="Grizzly" width="120"></p>
+
 # Grizzly
 
 Grizzly is a systems programming language written like C and checked like Rust, for people who want C's control without its undefined behaviour.
 
 The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
+
+**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)).
 
 ## Features
 
