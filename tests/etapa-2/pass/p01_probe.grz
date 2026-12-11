@@ -1,0 +1,77 @@
+// expect-exit: 0
+// stdin:
+// read 4
+// write 5 1
+// !
+// 
+// expect-stdout:
+// Digite os comandos. Uma linha vazia termina.
+//   verbo: read
+//   verbo: write
+//   verbo: write
+// 3 linhas, 8 palavras
+import std.io;
+
+usize count_words(str text) {
+    usize words = 0;
+    bool inside = false;
+    for (i in 0..text.len()) {
+        if (text[i] == ' ') {
+            inside = false;
+        } else if (!inside) {
+            inside = true;
+            words += 1;
+        }
+    }
+    return words;
+}
+
+void tally(ref usize lines, ref usize words, str line) {
+    lines += 1;
+    words += count_words(line);
+}
+
+str first_word(str text) {
+    for (i in 0..text.len()) {
+        if (text[i] == ' ') {
+            return text[0..i];
+        }
+    }
+    return text;
+}
+
+usize keep(ref u8[] space, str word) {
+    usize n = word.len();
+    if (n > space.len()) {
+        n = space.len();
+    }
+    for (i in 0..n) {
+        space[i] = word[i];
+    }
+    return n;
+}
+
+void main() {
+    u8[256] buffer = {};
+    u8[64] last = {};
+    usize last_len = 0;
+    usize lines = 0;
+    usize words = 0;
+
+    io.println("Digite os comandos. Uma linha vazia termina.");
+    while (true) {
+        str line = io.read_line(&buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        if (line.len() == 1 && line[0] == '!') {
+            line = last[0..last_len];
+        } else {
+            last_len = keep(&last, line);
+        }
+        tally(&lines, &words, line);
+        io.println("  verbo: {}", first_word(line));
+    }
+
+    io.println("{} linhas, {} palavras", lines, words);
+}

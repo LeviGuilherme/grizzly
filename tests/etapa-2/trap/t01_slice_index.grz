@@ -1,0 +1,11 @@
+// expect-trap: bounds
+import std.io;
+
+usize at(str s, usize i) {
+    return usize(s[i]);
+}
+
+void main() {
+    io.println("{}", at("abc", 1));
+    io.println("{}", at("abc", 3));
+}

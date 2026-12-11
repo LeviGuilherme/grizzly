@@ -1,0 +1,13 @@
+// Extracted from docs/src/ch08-structs.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0208 @ 12
+
+struct Time {
+    u8 hour;
+    u8 minute;
+}
+
+const Time NOON = { .hour = 12 };
+
+void main() {
+    NOON.minute = 30;
+}

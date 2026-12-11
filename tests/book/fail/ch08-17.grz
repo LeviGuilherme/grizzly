@@ -1,0 +1,12 @@
+// Extracted from docs/src/ch08-structs.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0509 @ 11
+
+struct Parser {
+    u8[64] buffer;
+    str current;
+}
+
+void main() {
+    Parser p = {};
+    p.current = p.buffer[0..4];
+}

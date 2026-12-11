@@ -1,0 +1,7 @@
+// expect-error: E0505 @ 4
+
+void zero(str text) {
+    text[0] = 0;
+}
+
+void main() {}

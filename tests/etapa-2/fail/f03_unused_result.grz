@@ -1,0 +1,9 @@
+// expect-error: E0210 @ 8
+
+bool ok() {
+    return true;
+}
+
+void main() {
+    ok();
+}
