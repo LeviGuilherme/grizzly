@@ -18,33 +18,33 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-014: Enums with data and exhaustive switch
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_cases_and_errors
 - **Description**: Enums with data and exhaustive switch.
 
 ### FEAT-015: Optionals and error unions with try
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_cases_and_errors
 - **Description**: Optionals and error unions with try.
 
 ### FEAT-016: defer, checked and panic
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_cases_and_errors
 - **Description**: defer, checked and panic.
 
 ### FEAT-017: Contracts with where and ranged types
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_cases_and_errors
 - **Description**: Contracts with where and ranged types.
 
 ### FEAT-018: @test and grizzly test
