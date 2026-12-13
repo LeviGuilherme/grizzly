@@ -17,7 +17,7 @@ import std.io;
 void main() {
     const u32 LAST = 10;
     for (i in 1..LAST + 1) {
-        io.println("{} takes {} steps", i, count_steps(i));
+        io.println("{i} takes {} steps", count_steps(i));
     }
 }
 

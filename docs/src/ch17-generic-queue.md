@@ -142,12 +142,12 @@ void main() {
     u8 next = 1;
     for (i in 0..6) {
         try bytes.push(next) else {
-            io.println("fila cheia, {} ficou de fora", next);
+            io.println("fila cheia, {next} ficou de fora");
         }
         next += 1;
     }
     while (bytes.pop() is some value) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 }
 ```
@@ -309,12 +309,12 @@ void main() {
     u8 next = 1;
     for (i in 0..6) {
         try bytes.push(next) else {
-            io.println("fila cheia, {} ficou de fora", next);
+            io.println("fila cheia, {next} ficou de fora");
         }
         next += 1;
     }
     while (bytes.pop() is some value) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 
     Queue<Reading, 8> readings = {};

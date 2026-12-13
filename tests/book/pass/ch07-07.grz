@@ -21,7 +21,7 @@ void main() {
     }
 
     while (pop(&ring, &value)) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 }
 

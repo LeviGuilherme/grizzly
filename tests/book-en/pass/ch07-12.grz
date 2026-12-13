@@ -35,7 +35,7 @@ void main() {
         ring.show();
     }
 
-    io.println("{} bytes lost", lost);
+    io.println("{lost} bytes lost");
 }
 
 struct Ring {
@@ -69,6 +69,6 @@ struct Ring {
             usize at = (ring.head + i) % ring.data.len();
             io.print(" {}", ring.data[at]);
         }
-        io.println(" ] {} of {}", ring.count, ring.data.len());
+        io.println(" ] {ring.count} of {}", ring.data.len());
     }
 }

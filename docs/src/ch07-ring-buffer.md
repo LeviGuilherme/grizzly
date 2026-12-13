@@ -35,7 +35,7 @@ import std.io;
 
 void main() {
     Ring ring = {};
-    io.println("{} de {}", ring.count, ring.data.len());
+    io.println("{ring.count} de {}", ring.data.len());
 }
 
 struct Ring {
@@ -66,7 +66,7 @@ void main() {
     push(&ring, 10);
     push(&ring, 20);
 
-    io.println("{} de {}", ring.count, ring.data.len());
+    io.println("{ring.count} de {}", ring.data.len());
 }
 
 struct Ring {
@@ -132,7 +132,7 @@ void main() {
         value += 10;
     }
 
-    io.println("{} de {}", ring.count, ring.data.len());
+    io.println("{ring.count} de {}", ring.data.len());
 }
 ```
 
@@ -173,7 +173,7 @@ void main() {
     }
 
     while (pop(&ring, &value)) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 }
 ```
@@ -234,7 +234,7 @@ O corpo das funções não mudou, só o lugar. Uma função escrita dentro da st
     }
 
     while (ring.pop(&value)) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 ```
 
@@ -253,7 +253,7 @@ Nem todo método precisa mudar a fila. Um método que só mostra o conteúdo a r
             usize at = (ring.head + i) % ring.data.len();
             io.print(" {}", ring.data[at]);
         }
-        io.println(" ] {} de {}", ring.count, ring.data.len());
+        io.println(" ] {ring.count} de {}", ring.data.len());
     }
 ```
 
@@ -283,7 +283,7 @@ void main() {
     ring.show();
 
     for (b in ring.data) {
-        io.print("{} ", b);
+        io.print("{b} ");
     }
     io.println("");
 }
@@ -329,7 +329,7 @@ void main() {
         ring.show();
     }
 
-    io.println("{} bytes perdidos", lost);
+    io.println("{lost} bytes perdidos");
 }
 
 struct Ring {
@@ -363,7 +363,7 @@ struct Ring {
             usize at = (ring.head + i) % ring.data.len();
             io.print(" {}", ring.data[at]);
         }
-        io.println(" ] {} de {}", ring.count, ring.data.len());
+        io.println(" ] {ring.count} de {}", ring.data.len());
     }
 }
 ```

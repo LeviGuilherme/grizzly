@@ -24,7 +24,7 @@ void main() {
         io.println("  verbo: {}", first_word(line));
     }
 
-    io.println("{} linhas, {} palavras", lines, words);
+    io.println("{lines} linhas, {words} palavras");
 }
 
 usize count_words(str text) {

@@ -8,7 +8,7 @@ void main() {
     push(&ring, 10);
     push(&ring, 20);
 
-    io.println("{} de {}", ring.count, ring.data.len());
+    io.println("{ring.count} de {}", ring.data.len());
 }
 
 struct Ring {

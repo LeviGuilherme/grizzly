@@ -54,7 +54,7 @@ A maior parte do C tem uma forma equivalente, e muitas vezes igual.
 | `while`, `if`, `break`, `continue`, `return` | Iguais | As chaves são obrigatórias |
 | `switch` com `break` em cada caso | `switch` sem `break` | Um caso nunca cai no seguinte, e nenhum caso pode faltar |
 | `x = a ? b : c;` | `if` e `else` comuns | Não há forma curta |
-| `printf("%d\n", n)` | `io.println("{}", n)` | O tipo vem do valor, e não do formato |
+| `printf("%d\n", n)` | `io.println("{n}")` | O tipo vem do valor, e não do formato |
 
 ### Organização
 

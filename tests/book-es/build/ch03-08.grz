@@ -14,9 +14,9 @@ void main() {
     while (n != 1) {
         n = next(n);
         steps += 1;
-        io.println("{}", n);
+        io.println("{n}");
     }
-    io.println("Llegó a 1 en {} pasos.", steps);
+    io.println("Llegó a 1 en {steps} pasos.");
 }
 
 // Calcula el siguiente término de la secuencia.

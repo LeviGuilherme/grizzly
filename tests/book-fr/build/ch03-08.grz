@@ -14,9 +14,9 @@ void main() {
     while (n != 1) {
         n = next(n);
         steps += 1;
-        io.println("{}", n);
+        io.println("{n}");
     }
-    io.println("Arrivé à 1 en {} étapes.", steps);
+    io.println("Arrivé à 1 en {steps} étapes.");
 }
 
 // Calcule le terme suivant dans la séquence.

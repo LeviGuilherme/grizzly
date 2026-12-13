@@ -226,7 +226,7 @@ Para percorrer os elementos sem lidar com posições, o `for` aceita um slice ou
 
 ```c,grizzly
 for (p in primes) {
-    io.println("{}", p);
+    io.println("{p}");
 }
 ```
 

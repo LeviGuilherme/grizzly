@@ -7,7 +7,7 @@ import std.io;
 
 void main() {
     Ring ring = {};
-    io.println("{} of {}", ring.count, ring.data.len());
+    io.println("{ring.count} of {}", ring.data.len());
 }
 
 struct Ring {

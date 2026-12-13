@@ -13,7 +13,7 @@ void main() {
         value += 10;
     }
 
-    io.println("{} of {}", ring.count, ring.data.len());
+    io.println("{ring.count} of {}", ring.data.len());
 }
 
 bool push(ref Ring ring, u8 value) {

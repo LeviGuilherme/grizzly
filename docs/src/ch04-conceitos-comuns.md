@@ -89,7 +89,7 @@ void main() {
     u32 n = 6;
     if (n % 2 == 0) {
         u32 half = n / 2;
-        io.println("{}", half);
+        io.println("{half}");
     }
     // Aqui `half` não existe mais, e `n` ainda existe.
 }
@@ -510,7 +510,7 @@ Quando você chama uma função, cada parâmetro recebe uma cópia do valor que 
 void main() {
     u32 x = 10;
     halve(x);
-    io.println("{}", x);
+    io.println("{x}");
 }
 
 void halve(u32 n) {
@@ -622,7 +622,7 @@ O `for` percorre uma faixa de números:
 
 ```c,grizzly
 for (i in 0..5) {
-    io.println("{}", i);
+    io.println("{i}");
 }
 ```
 
@@ -638,11 +638,11 @@ Há mais duas formas. Com `by`, o laço anda em passos maiores que 1. Com `rev`,
 
 ```c,grizzly
 for (i in 0..10 by 3) {
-    io.println("{}", i);
+    io.println("{i}");
 }
 
 for (i in rev 0..4) {
-    io.println("{}", i);
+    io.println("{i}");
 }
 ```
 

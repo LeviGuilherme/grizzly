@@ -317,7 +317,7 @@ struct Guard : Drop {
     str name;
 
     void drop(ref Self guard) {
-        io.println("fim de {}", guard.name);
+        io.println("fim de {guard.name}");
     }
 }
 ```
@@ -390,7 +390,7 @@ struct Transfer : Linear {
     }
 
     void commit(Transfer transfer) {
-        io.println("enviado: {}", transfer.amount);
+        io.println("enviado: {transfer.amount}");
     }
 
     void cancel(Transfer transfer) {

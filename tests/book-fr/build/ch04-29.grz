@@ -6,7 +6,7 @@ import std.io;
 void main() {
     u32 x = 10;
     halve(x);
-    io.println("{}", x);
+    io.println("{x}");
 }
 
 void halve(u32 n) {

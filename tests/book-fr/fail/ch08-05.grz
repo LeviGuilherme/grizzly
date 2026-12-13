@@ -5,7 +5,7 @@ import std.io;
 
 void main() {
     Time lunch = { .hour = 12, .minute = 30 };
-    io.println("{}", lunch.second);
+    io.println("{lunch.second}");
 }
 
 struct Time {

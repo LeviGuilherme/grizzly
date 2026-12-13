@@ -28,8 +28,8 @@ void main() {
 
 void show(str text) {
     switch (parse_number(text)) {
-        case ok value: io.println("{} -> {}", text, value);
-        case err _: io.println("{} -> erro", text);
+        case ok value: io.println("{text} -> {value}");
+        case err _: io.println("{text} -> erro");
     }
 }
 
@@ -186,7 +186,7 @@ void main() {
         }
     }
 
-    io.println("baud={} bits={} echo={}", settings.baud, settings.bits, settings.echo);
+    io.println("baud={settings.baud} bits={settings.bits} echo={settings.echo}");
 }
 
 struct Settings {
@@ -257,14 +257,14 @@ bool!ConfigError parse_switch(str text) {
 }
 
 void report(usize number, ConfigError e) {
-    io.print("linha {}: ", number);
+    io.print("linha {number}: ");
     switch (e) {
         case ConfigError.BadNumber: io.println("número inválido");
         case ConfigError.TooBig: io.println("número grande demais");
         case ConfigError.BadSwitch: io.println("use on ou off");
         case ConfigError.NoEquals: io.println("falta o sinal de igual");
         case ConfigError.UnknownKey: io.println("chave desconhecida");
-        case ConfigError.OutOfRange(low, high): io.println("use um valor de {} a {}", low, high);
+        case ConfigError.OutOfRange(low, high): io.println("use um valor de {low} a {high}");
     }
 }
 ```

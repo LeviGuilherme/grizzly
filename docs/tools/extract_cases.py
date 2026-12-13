@@ -179,7 +179,7 @@ def expected_run(console, code):
     # that no format of the program can write was typed.
     reads_lines = "io.read_line(" in text
     formats = [
-        re.compile("^" + ".*".join(map(re.escape, f.replace("\\n", "").split("{}"))) + "$")
+        re.compile("^" + ".*".join(map(re.escape, re.split(r"\{[^{}]*\}", f.replace("\\n", "")))) + "$")
         for f in re.findall(r'io\.print(?:ln)?\("((?:[^"\\]|\\.)*)"', text)
     ]
     stdin, out, trap = [], "", None

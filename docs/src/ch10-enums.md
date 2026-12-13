@@ -74,8 +74,8 @@ O `switch` recebe um valor e executa um único caso, o primeiro que corresponde 
 void handle(Event event) {
     switch (event) {
         case Event.Tick: io.println("tique");
-        case Event.Key(code): io.println("tecla {}", code);
-        case Event.Move(dx, dy): io.println("moveu {} {}", dx, dy);
+        case Event.Key(code): io.println("tecla {code}");
+        case Event.Move(dx, dy): io.println("moveu {dx} {dy}");
     }
 }
 ```
@@ -114,7 +114,7 @@ O `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os 
 switch (code) {
     case 200: io.println("ok");
     case 404: io.println("não encontrado");
-    default: io.println("código {}", code);
+    default: io.println("código {code}");
 }
 ```
 
@@ -160,7 +160,7 @@ error[E0603]: this `case` is never reached
 Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já fez com a resposta de uma função:
 
 ```c,grizzly
-        case Event.Move(dx, _): io.println("moveu {} na horizontal", dx);
+        case Event.Move(dx, _): io.println("moveu {dx} na horizontal");
 ```
 
 ### `is`: um padrão só
@@ -169,7 +169,7 @@ Quando só uma possibilidade interessa, um `switch` inteiro é muito. O operador
 
 ```c,grizzly
 if (event is Event.Key(code)) {
-    io.println("tecla {}", code);
+    io.println("tecla {code}");
 }
 ```
 
@@ -273,7 +273,7 @@ E o laço que esvazia a fila fica assim:
 
 ```c,grizzly
 while (ring.pop() is some value) {
-    io.println("{}", value);
+    io.println("{value}");
 }
 ```
 
@@ -293,7 +293,7 @@ O `else` também aceita um bloco, para quando não há valor razoável e o certo
 while (true) {
     str line = io.ask_str("> ", &buffer);
     Command cmd = parse(line) else {
-        io.println("não entendi: {}", line);
+        io.println("não entendi: {line}");
         continue;
     }
     wave.apply(cmd);
@@ -308,7 +308,7 @@ Um opcional também pode ser examinado num `switch`, com os padrões `some nome`
 
 ```c,grizzly
 switch (ring.pop()) {
-    case some value: io.println("saiu {}", value);
+    case some value: io.println("saiu {value}");
     case none: io.println("fila vazia");
 }
 ```

@@ -24,7 +24,7 @@ void main() {
         tally(&lines, &words, line);
     }
 
-    io.println("{} lignes, {} mots", lines, words);
+    io.println("{lines} lignes, {words} mots");
 }
 
 void tally(ref usize lines, ref usize words, str line) {

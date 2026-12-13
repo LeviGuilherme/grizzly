@@ -478,12 +478,12 @@ void!Error main(str[] args) {
         }
     }
     if (!answered) {
-        io.println("sem resposta final em {} passos", MAX_STEPS);
+        io.println("sem resposta final em {MAX_STEPS} passos");
     }
 
     try probe.input.write("quit\n");
     process.Exit exit = try probe.wait(time.s(5));
-    io.println("instrumento encerrado com código {}", exit.code);
+    io.println("instrumento encerrado com código {exit.code}");
 }
 
 enum Error {
@@ -659,7 +659,7 @@ void!Error drive<M: Model>(ref M model, ref process.Child probe) {
             io.write(last);
         }
     }
-    io.println("sem resposta final em {} passos", MAX_STEPS);
+    io.println("sem resposta final em {MAX_STEPS} passos");
 }
 ```
 
@@ -690,7 +690,7 @@ void!Error main(str[] args) {
 
     try probe.input.write("quit\n");
     process.Exit exit = try probe.wait(time.s(5));
-    io.println("instrumento encerrado com código {}", exit.code);
+    io.println("instrumento encerrado com código {exit.code}");
 }
 ```
 
@@ -795,10 +795,10 @@ void dump_all(const ref json.Document doc, json.Id files) {
     if (count > 0) {
         for (done in results.receiver()) {
             if (done.ran) {
-                io.println("arquivo {}: código {}", done.index, done.code);
+                io.println("arquivo {done.index}: código {done.code}");
                 io.write(done.output);
             } else {
-                io.println("arquivo {}: não rodou", done.index);
+                io.println("arquivo {done.index}: não rodou");
             }
         }
     }

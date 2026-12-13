@@ -70,7 +70,7 @@ void main() {
     }
 
     for (tool in tools) {
-        io.println("{}: {}", tool.name, tool.calls);
+        io.println("{tool.name}: {tool.calls}");
     }
 }
 
@@ -109,7 +109,7 @@ Em C, o código equivalente escreve o item 33 depois do fim do array, por cima d
 
 ```c,grizzly
         try tools.push(tool) else {
-            io.println("registro cheio, {} ficou de fora", name);
+            io.println("registro cheio, {name} ficou de fora");
             break;
         }
 ```
@@ -138,7 +138,7 @@ Um `Text<16>` é um texto de até 16 bytes, que carrega as próprias letras. Est
 ```c,grizzly
         Entry tool = { .calls = calls };
         try tool.name.set(name) else {
-            io.println("nome longo demais: {}", name);
+            io.println("nome longo demais: {name}");
             continue;
         }
 ```
@@ -200,11 +200,11 @@ void main() {
 
         Entry tool = { .calls = calls };
         try tool.name.set(name) else {
-            io.println("nome longo demais: {}", name);
+            io.println("nome longo demais: {name}");
             continue;
         }
         try tools.push(tool) else {
-            io.println("registro cheio, {} ficou de fora", name);
+            io.println("registro cheio, {name} ficou de fora");
             break;
         }
     }
@@ -229,10 +229,10 @@ usize? find(const Entry[] tools, str name) {
 void report(const Entry[] tools) {
     u32 total = 0;
     for (tool in tools) {
-        io.println("{}: {}", tool.name, tool.calls);
+        io.println("{tool.name}: {tool.calls}");
         total += tool.calls;
     }
-    io.println("{} ferramentas, {} chamadas", tools.len(), total);
+    io.println("{} ferramentas, {total} chamadas", tools.len());
 }
 ```
 

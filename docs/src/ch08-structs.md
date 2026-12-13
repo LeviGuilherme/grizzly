@@ -54,7 +54,7 @@ Um campo é alcançado com um ponto depois do nome da variável, e se comporta c
 ```c,grizzly
 Time lunch = { .hour = 12, .minute = 30 };
 lunch.minute += 15;
-io.println("{}:{}", lunch.hour, lunch.minute);
+io.println("{lunch.hour}:{lunch.minute}");
 ```
 
 Este trecho escreve `12:45`.
@@ -66,16 +66,16 @@ Pedir um campo que não existe é um erro de compilação:
 ```c,grizzly
 void main() {
     Time lunch = { .hour = 12, .minute = 30 };
-    io.println("{}", lunch.second);
+    io.println("{lunch.second}");
 }
 ```
 
 ```console
 error[E0207]: `Time` has no field named `second`
- --> exemplo.grz:3:28
+ --> exemplo.grz:3:24
   |
-3 |     io.println("{}", lunch.second);
-  |                            ^^^^^^ `Time` has the fields `hour` and `minute`
+3 |     io.println("{lunch.second}");
+  |                        ^^^^^^ `Time` has the fields `hour` and `minute`
 ```
 
 Uma struct declarada com `const` não muda, e isso vale para cada campo dela:
@@ -106,7 +106,7 @@ No Capítulo 6 você viu que dados simples são copiados e recursos são movidos
 Time a = { .hour = 9, .minute = 15 };
 Time b = a;
 b.hour = 10;
-io.println("{} {}", a.hour, b.hour);
+io.println("{a.hour} {b.hour}");
 ```
 
 Este trecho escreve `9 10`. As duas variáveis são independentes, cada uma dona do seu horário. O mesmo vale para a `Ring` do Capítulo 7: copiá-la copia o array inteiro que está dentro dela.
@@ -143,7 +143,7 @@ Alarm wake = {
 };
 
 wake.at.minute = 50;
-io.println("{} às {}:{}", wake.label, wake.at.hour, wake.at.minute);
+io.println("{wake.label} às {wake.at.hour}:{wake.at.minute}");
 ```
 
 Este trecho escreve `Acordar às 6:50`.
@@ -156,7 +156,7 @@ alarms[0] = wake;
 
 for (a in alarms) {
     if (a.on) {
-        io.println("{}", a.label);
+        io.println("{a.label}");
     }
 }
 ```
@@ -182,7 +182,7 @@ const Preset[3] PRESETS = {
 
 ```c,grizzly
 for (p in PRESETS) {
-    io.println("{}: {}:{}", p.name, p.at.hour, p.at.minute);
+    io.println("{p.name}: {p.at.hour}:{p.at.minute}");
 }
 ```
 
@@ -199,7 +199,7 @@ void main() {
     u8[32] buffer = {};
     Alarm wake = {};
     wake.label = io.read_line(&buffer);
-    io.println("{}", wake.label);
+    io.println("{wake.label}");
 }
 ```
 
@@ -345,7 +345,7 @@ struct Time {
 void main() {
     Time now = { .hour = 23, .minute = 50 };
     now.advance(25);
-    io.println("{}:{}", now.hour, now.minute);
+    io.println("{now.hour}:{now.minute}");
 }
 ```
 
@@ -396,7 +396,7 @@ struct Time {
     u8 minute;
 
     void show(Time t) {
-        io.println("{}:{}", t.hour, t.minute);
+        io.println("{t.hour}:{t.minute}");
     }
 }
 ```

@@ -23,6 +23,6 @@ void main() {
         } else {
             n = 3 * n + 1;
         }
-        io.println("{}", n);
+        io.println("{n}");
     }
 }

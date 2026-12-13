@@ -7,7 +7,7 @@ void main() {
     u8[32] buffer = {};
     Alarm wake = {};
     wake.label = io.read_line(&buffer);
-    io.println("{}", wake.label);
+    io.println("{wake.label}");
 }
 
 struct Time {

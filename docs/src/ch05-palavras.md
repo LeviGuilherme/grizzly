@@ -142,7 +142,7 @@ void main() {
         tally(&lines, &words, line);
     }
 
-    io.println("{} linhas, {} palavras", lines, words);
+    io.println("{lines} linhas, {words} palavras");
 }
 
 void tally(ref usize lines, ref usize words, str line) {
@@ -226,7 +226,7 @@ void main() {
         io.println("  verbo: {}", first_word(line));
     }
 
-    io.println("{} linhas, {} palavras", lines, words);
+    io.println("{lines} linhas, {words} palavras");
 }
 ```
 
@@ -298,7 +298,7 @@ void main() {
         io.println("  verbo: {}", first_word(line));
     }
 
-    io.println("{} linhas, {} palavras", lines, words);
+    io.println("{lines} linhas, {words} palavras");
 }
 ```
 

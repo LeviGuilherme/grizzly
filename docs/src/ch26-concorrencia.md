@@ -264,7 +264,7 @@ void!process.Error main() {
     }
 
     process.Exit exit = try child.wait(time.s(10));
-    io.println("terminou com código {}", exit.code);
+    io.println("terminou com código {exit.code}");
 }
 ```
 

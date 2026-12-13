@@ -8,7 +8,7 @@ import std.io;
 void main() {
     Time now = { .hour = 23, .minute = 50 };
     now.advance(25);
-    io.println("{}:{}", now.hour, now.minute);
+    io.println("{now.hour}:{now.minute}");
 }
 
 struct Time {

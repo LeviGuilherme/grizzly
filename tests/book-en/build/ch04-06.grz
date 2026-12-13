@@ -7,7 +7,7 @@ void main() {
     u32 n = 6;
     if (n % 2 == 0) {
         u32 half = n / 2;
-        io.println("{}", half);
+        io.println("{half}");
     }
     // Here `half` no longer exists, and `n` still exists.
 }
