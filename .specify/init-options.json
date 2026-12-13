@@ -1,0 +1,7 @@
+{
+  "ai": "agy",
+  "ai_skills": true,
+  "integration": "agy",
+  "script": "py",
+  "speckit_version": "1.4.9"
+}

@@ -1,0 +1,1 @@
+../../../.specify/extensions/git/.specify-dev/agent-commands/agy/speckit-git-remote/SKILL.md
