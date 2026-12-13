@@ -4,10 +4,10 @@ project: grizzly
 title: Cases and errors
 kind: feature
 version: v0.3.0
-status: draft
+status: active
 author: LeviGuilherme
 created_at: '2026-12-13T23:29:15'
-updated_at: '2026-12-13T23:29:15'
+updated_at: '2026-12-13T23:59:06'
 session_id: null
 tags: []
 supersedes: null
@@ -18,66 +18,39 @@ backlog_items:
 - FEAT-015
 - FEAT-016
 - FEAT-017
-milestones: []
+spec_dir: specs/009-cases-and-errors
+milestones:
+- name: Enums and switch
+  done: false
+- name: Optionals
+  done: false
+- name: Error unions
+  done: false
+- name: defer checked and panic
+  done: false
+- name: Contracts and ranged types
+  done: false
+- name: Book editors and docs
+  done: false
 status_log:
 - at: '2026-12-13T23:29:15'
   by: LeviGuilherme
   status: draft
   note: Plan created
+- at: '2026-12-13T23:59:06'
+  by: LeviGuilherme
+  status: active
+  note: Plan updated
 ---
 
 # Cases and errors
 
-Plan for the backlog items below (`dev-cycle-protocol` Phases 1 and 2). Replace every instruction paragraph with the plan.
+## Goal and decisions
 
-## Backlog items
+The language part of stage 3 of the roadmap (`specs/roteiro.md`), release v0.3.0: Chapters 9 to 12 of the book. Enums with data and the exhaustive `switch` (FEAT-014), optionals and error unions with `try` (FEAT-015), `defer`, `checked` and `panic` (FEAT-016), contracts with `where` and ranged types (FEAT-017). The programs `command-parser` and `config-reader` run as the book shows.
 
-### FEAT-014: Enums with data and exhaustive switch
-- **Priority**: medium
-- **Found**: 2026-12-10
-- **Description**: Enums with data and exhaustive switch.
+Decisions of the owner (2026-12-13, spec Clarifications): `std.fs` follows Chapter 12 and returns `T!fs.Error`, with the stage 2 cases that open files changed under ADR-0014; the trap handler (`on_trap`, `std.trap`) waits for stage 8, recorded as a backlog item in v0.8.0. Design decisions with alternatives are in `research.md` (R1 to R16); two new ADRs: ADR-0014 (`std.fs` errors) and ADR-0015 (error union layout, `try` lowered to statements, the error path).
 
-### FEAT-015: Optionals and error unions with try
-- **Priority**: medium
-- **Found**: 2026-12-10
-- **Description**: Optionals and error unions with try.
+## Detail
 
-### FEAT-016: defer, checked and panic
-- **Priority**: medium
-- **Found**: 2026-12-10
-- **Description**: defer, checked and panic.
-
-### FEAT-017: Contracts with where and ranged types
-- **Priority**: medium
-- **Found**: 2026-12-10
-- **Description**: Contracts with where and ranged types.
-
-## 1. Goal and decisions
-
-What changes and why; decisions with alternatives become ADRs (`architecture-docs`).
-
-## 2. Design (`software-design`)
-
-Where each piece lives, interfaces, data flow, error strategy, dependencies, what is deliberately not abstracted.
-
-## 3. Affected surfaces and files
-
-Interfaces in `architecture.surfaces` that change; files and modules.
-
-## 4. Tests (`quality-assurance`)
-
-Automated tests to add, manual tests to add, change or remove, acceptance criteria.
-
-## 5. Documentation (`architecture-docs`, `user-docs`)
-
-Subsystem pages and ADRs, README sections.
-
-## 6. CI, release and observability (`devops-release`)
-
-Workflow changes, version impact, logs, diagnostics and telemetry to add and how they are tested.
-
-## 7. Security, migration and rollback
-
-Secrets, data migrations (backward compatible), how to roll back.
-
-## 8. Execution steps and milestones
+Specification, plan, research, data model, contracts, quickstart and tasks: `specs/009-cases-and-errors/`.

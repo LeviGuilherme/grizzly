@@ -8,6 +8,13 @@
 
 **Input**: The language part of stage 3 of the roadmap (`specs/roteiro.md`), release v0.3.0, with the language defined by the book in `docs/src/`: Chapters 9 to 12 (`ch09-command-parser`, `ch10-enums`, `ch11-config-reader`, `ch12-erros`). Backlog items FEAT-014 (enums with data and exhaustive `switch`), FEAT-015 (optionals and error unions with `try`), FEAT-016 (`defer`, `checked` and `panic`) and FEAT-017 (contracts with `where` and ranged types). The programs `command-parser` and `config-reader` run as the book shows. `@test`, `grizzly test` and `grizzly fmt` are the third plan of the stage, not this one.
 
+## Clarifications
+
+### Session 2026-12-13
+
+- Q: Do the functions of `std.fs` now return `T!fs.Error`, as Chapter 12 shows, or keep trap `io` in this stage? → A: Follow the book: they return `T!fs.Error` now; the stage 2 cases that open files change to handle the error, and an ADR records the change of a rule an earlier release shipped. Planning found that Chapter 6 calls `fs.write` without handling a result, so following the book means `fs.open`, `fs.create` and `fs.read_line` return errors and `fs.write` keeps trap `io` (to be confirmed at plan approval).
+- Q: Does the trap handler `on_trap` with `std.trap` arrive in this stage or in stage 8 with the microcontroller targets? → A: Stage 8; a backlog item for v0.8.0 records it, and its examples in Chapter 12 are not cases here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Model a closed set of cases (Priority: P1)
@@ -146,14 +153,14 @@ A programmer writes a contract with `where` on a function and declares ranged ty
 - **FR-016**: When the current function's error enum has exactly one variant carrying the received error type, `try` MUST wrap the error in it; otherwise the `try` MUST be refused.
 - **FR-017**: `try e else value` and `try e else { ... }` MUST resolve the error in place, with the block rules of FR-012.
 - **FR-018**: `main` MAY return `void!E`; an error that reaches its end MUST be written to standard error as `error: <value>` followed by one `at <file>:<line> in <function>` line per `try` it passed through, and the program MUST exit with code 1.
-- **FR-019**: `std.fs` [NEEDS CLARIFICATION: do `fs.open`, `fs.create`, `fs.write` and `fs.read_line` now return `T!fs.Error`, as Chapter 12 shows, changing the stage 2 cases that call them, or keep trap `io` in this stage?]
+- **FR-019**: `fs.open` and `fs.create` MUST return `fs.File!fs.Error` and `fs.read_line` MUST return `str!fs.Error`, as Chapter 12 shows, instead of trap `io`; `fs.Error` is an enum of the standard library with `NotFound` among its variants; `fs.write` keeps trap `io`, as Chapter 6 calls it without handling a result. The stage 2 cases that call the changed functions MUST change to handle the error, under an ADR that records the change.
 
 **`defer`, `checked` and `panic` (FEAT-016)**
 
 - **FR-020**: `defer <statement>` MUST run the statement at the end of the enclosing block, on every exit (end, `return`, `break`, `continue`, `try`), in reverse order of writing; a trap MUST run none.
 - **FR-021**: `checked(e)` MUST evaluate integer arithmetic in `e` without trap `overflow` and give `T?`, `none` when any operation does not fit.
 - **FR-022**: `panic("text")` MUST stop the program with trap `panic`, writing `trap: panic at <file>:<line>: <text>` and exit code 101; it ends a block for the rules of FR-012 and the "returns on every path" check.
-- **FR-023**: The trap handler [NEEDS CLARIFICATION: does `on_trap` with `std.trap` arrive in this stage, also on the computer, or in stage 8 with the microcontroller targets?]
+- **FR-023**: The trap handler `on_trap` and `std.trap` are NOT part of this stage; they arrive in stage 8 with the microcontroller targets, and the Chapter 12 examples that use them are not extracted as cases until then.
 
 **Contracts and ranged types (FEAT-017)**
 
@@ -192,7 +199,7 @@ A programmer writes a contract with `where` on a function and declares ranged ty
 
 - The language is what the book says (ADR-0004). Where the book is silent, the plan picks the narrowest reading and records it; a gap that changes the language goes to the author before the code.
 - `grizzly check --traps` belongs to stage 8 (FEAT-044), as the roadmap says; Chapter 12's console output for it is not a case here.
-- The error path of FR-018 is always written: the compiler has no optimized build yet (Chapter 32's `--release` arrives later), and the book says only the optimized build writes the first line alone.
+- The error path of FR-018 is written by the development build. If the optimized build (`--release`, backlog IMP-009) arrives in this release, it writes only the first line, as Chapter 12 says; the path costs nothing there.
 - Optionals of optionals and optionals of error unions are refused until the book shows them.
 - `T!E` requires `E` to be an enum, as every example of the book declares one.
 - The improvement IMP-004 (the trap marked as a cold path) and the adjustment ADJ-001 (the cost target in `TECH_SPEC.md`) are in v0.3.0 too, but are delivered on their own, not in this plan.
