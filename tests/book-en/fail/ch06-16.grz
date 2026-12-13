@@ -1,0 +1,11 @@
+// Extracted from the en book, docs/src/ch06-dono-unico.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0501 @ 9
+
+import std.io;
+
+void main() {
+    u8[256] buffer = {};
+    str line = io.read_line(&buffer);
+    buffer[0] = 'x';
+    io.println("{} bytes", line.len());
+}

@@ -1,0 +1,18 @@
+// expect-error: E0504 @ 17
+import std.io;
+
+struct Alarm {
+    str label;
+}
+
+void main() {
+    Alarm a = make_alarm();
+    io.println("{a.label}");
+}
+
+Alarm make_alarm() {
+    u8[32] buffer = {};
+    Alarm wake = {};
+    wake.label = io.read_line(&buffer);
+    return wake;
+}

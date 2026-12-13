@@ -257,6 +257,11 @@ Num molde, o compilador conhece o tipo `T`, e deixa você percorrer os campos de
 ```c,grizzly
 import std.io;
 
+void main() {
+    Reading reading = { .place = "sala", .value = 21, .valid = true };
+    dump(&reading);
+}
+
 struct Reading {
     str place;
     i32 value;
@@ -268,11 +273,6 @@ void dump<T>(const ref T value) {
     for (field in T.fields) {
         io.println("  {field.name} = {}", value.get(field));
     }
-}
-
-void main() {
-    Reading reading = { .place = "sala", .value = 21, .valid = true };
-    dump(&reading);
 }
 ```
 
@@ -307,22 +307,22 @@ Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a
 **Não compila**
 
 ```c,grizzly
-struct Probe {
-    str place;
-    bool fn(u8) test;
-}
-
 void main() {
     Probe probe = { .place = "rua", .test = b => b > 0 };
     dump(&probe);
+}
+
+struct Probe {
+    str place;
+    bool fn(u8) test;
 }
 ```
 
 ```console
 error[E0702]: `dump` cannot be used with `Probe`
- --> exemplo.grz:8:5
+ --> exemplo.grz:3:5
   |
-8 |     dump(&probe);
+3 |     dump(&probe);
   |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`
   note: required by `io.println("  {field.name} = {}", value.get(field))` in `dump`
 ```

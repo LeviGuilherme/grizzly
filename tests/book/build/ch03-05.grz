@@ -13,7 +13,7 @@ void main() {
             n = 3 * n + 1;
         }
         steps += 1;
-        io.println("{}", n);
+        io.println("{n}");
     }
-    io.println("Chegou a 1 em {} passos.", steps);
+    io.println("Chegou a 1 em {steps} passos.");
 }

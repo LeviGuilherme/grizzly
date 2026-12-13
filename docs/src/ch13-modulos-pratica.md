@@ -41,7 +41,7 @@ struct Wave {
 
     void show(Wave wave) {
         if (wave.on) {
-            io.println("ligada em {}%", wave.level);
+            io.println("ligada em {wave.level}%");
         } else {
             io.println("desligada");
         }
@@ -145,7 +145,7 @@ pub struct Wave {
 
     pub void show(Wave wave) {
         if (wave.on) {
-            io.println("ligada em {}%", wave.level);
+            io.println("ligada em {wave.level}%");
         } else {
             io.println("desligada");
         }
@@ -182,7 +182,7 @@ void main() {
         if (command.parse(line) is some cmd) {
             output.apply(cmd);
         } else {
-            io.println("não entendi: {}", line);
+            io.println("não entendi: {line}");
         }
     }
 }

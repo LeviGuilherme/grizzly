@@ -285,20 +285,20 @@ O contrato vale nas duas direções.
 **Não compila**
 
 ```c,grizzly
-u8 double(u8 percent) where percent <= 100 {
-    return percent * 2;
-}
-
 void main() {
     u8 result = double(150);
+}
+
+u8 double(u8 percent) where percent <= 100 {
+    return percent * 2;
 }
 ```
 
 ```console
 error[E0214]: `double` requires `percent <= 100`, and this is 150
- --> exemplo.grz:6:24
+ --> exemplo.grz:2:24
   |
-6 |     u8 result = double(150);
+2 |     u8 result = double(150);
   |                        ^^^ does not meet the contract
   note: the contract is declared at exemplo.grz:1
 ```
@@ -325,18 +325,18 @@ Um `Percent` é um `u8` que só guarda de 0 a 100. A regra é conferida uma vez,
 **Não compila**
 
 ```c,grizzly
-type Percent = u8 in 0..101;
-
 void main() {
     Percent done = 150;
 }
+
+type Percent = u8 in 0..101;
 ```
 
 ```console
 error[E0214]: 150 is outside `Percent`, which holds 0 to 100
- --> exemplo.grz:4:20
+ --> exemplo.grz:2:20
   |
-4 |     Percent done = 150;
+2 |     Percent done = 150;
   |                    ^^^ does not fit
 ```
 

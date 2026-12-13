@@ -3,6 +3,13 @@
 
 import std.io;
 
+void main() {
+    u8[32] buffer = {};
+    Alarm wake = {};
+    wake.label = io.read_line(&buffer);
+    io.println("{wake.label}");
+}
+
 struct Time {
     u8 hour;
     u8 minute;
@@ -12,11 +19,4 @@ struct Alarm {
     Time at;
     bool on;
     str label;
-}
-
-void main() {
-    u8[32] buffer = {};
-    Alarm wake = {};
-    wake.label = io.read_line(&buffer);
-    io.println("{}", wake.label);
 }

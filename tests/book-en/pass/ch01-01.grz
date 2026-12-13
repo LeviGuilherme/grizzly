@@ -1,0 +1,10 @@
+// Extracted from the en book, docs/src/ch01-hello-world.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// Hello, world!
+
+import std.io;
+
+void main() {
+    io.println("Hello, world!");
+}

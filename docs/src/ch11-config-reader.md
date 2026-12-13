@@ -20,8 +20,17 @@ Comece pela função que transforma texto em número. No Capítulo 9 ela devolvi
 ```c,grizzly
 import std.io;
 
-enum ConfigError {
-    BadNumber,
+void main() {
+    show("115200");
+    show("96oo");
+    show("");
+}
+
+void show(str text) {
+    switch (parse_number(text)) {
+        case ok value: io.println("{text} -> {value}");
+        case err _: io.println("{text} -> erro");
+    }
 }
 
 u32!ConfigError parse_number(str text) {
@@ -38,17 +47,8 @@ u32!ConfigError parse_number(str text) {
     return value;
 }
 
-void show(str text) {
-    switch (parse_number(text)) {
-        case ok value: io.println("{} -> {}", text, value);
-        case err _: io.println("{} -> erro", text);
-    }
-}
-
-void main() {
-    show("115200");
-    show("96oo");
-    show("");
+enum ConfigError {
+    BadNumber,
 }
 ```
 
@@ -170,6 +170,50 @@ Faltam a função que lê `on` e `off`, a que explica um erro para a pessoa, e a
 ```c,grizzly
 import std.io;
 
+void main() {
+    Settings settings = { .baud = 9600, .bits = 8 };
+    u8[64] buffer = {};
+    usize number = 0;
+
+    while (true) {
+        str line = io.read_line(&buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        number += 1;
+        if (apply_line(&settings, line) is err e) {
+            report(number, e);
+        }
+    }
+
+    io.println("baud={settings.baud} bits={settings.bits} echo={settings.echo}");
+}
+
+struct Settings {
+    u32 baud;
+    u32 bits;
+    bool echo;
+}
+
+void!ConfigError apply_line(ref Settings settings, str line) {
+    usize at = try find_equals(line);
+    str key = line[0..at];
+    str value = line[at + 1..line.len()];
+
+    switch (key) {
+        case "baud": settings.baud = try parse_number(value);
+        case "echo": settings.echo = try parse_switch(value);
+        case "bits" {
+            u32 bits = try parse_number(value);
+            if (bits < 5 || bits > 8) {
+                return ConfigError.OutOfRange(5, 8);
+            }
+            settings.bits = bits;
+        }
+        default: return ConfigError.UnknownKey;
+    }
+}
+
 enum ConfigError {
     BadNumber,
     TooBig,
@@ -179,10 +223,13 @@ enum ConfigError {
     OutOfRange(u32 low, u32 high),
 }
 
-struct Settings {
-    u32 baud;
-    u32 bits;
-    bool echo;
+usize!ConfigError find_equals(str line) {
+    for (i in 0..line.len()) {
+        if (line[i] == '=') {
+            return i;
+        }
+    }
+    return ConfigError.NoEquals;
 }
 
 u32!ConfigError parse_number(str text) {
@@ -209,63 +256,16 @@ bool!ConfigError parse_switch(str text) {
     }
 }
 
-usize!ConfigError find_equals(str line) {
-    for (i in 0..line.len()) {
-        if (line[i] == '=') {
-            return i;
-        }
-    }
-    return ConfigError.NoEquals;
-}
-
-void!ConfigError apply_line(ref Settings settings, str line) {
-    usize at = try find_equals(line);
-    str key = line[0..at];
-    str value = line[at + 1..line.len()];
-
-    switch (key) {
-        case "baud": settings.baud = try parse_number(value);
-        case "echo": settings.echo = try parse_switch(value);
-        case "bits" {
-            u32 bits = try parse_number(value);
-            if (bits < 5 || bits > 8) {
-                return ConfigError.OutOfRange(5, 8);
-            }
-            settings.bits = bits;
-        }
-        default: return ConfigError.UnknownKey;
-    }
-}
-
 void report(usize number, ConfigError e) {
-    io.print("linha {}: ", number);
+    io.print("linha {number}: ");
     switch (e) {
         case ConfigError.BadNumber: io.println("número inválido");
         case ConfigError.TooBig: io.println("número grande demais");
         case ConfigError.BadSwitch: io.println("use on ou off");
         case ConfigError.NoEquals: io.println("falta o sinal de igual");
         case ConfigError.UnknownKey: io.println("chave desconhecida");
-        case ConfigError.OutOfRange(low, high): io.println("use um valor de {} a {}", low, high);
+        case ConfigError.OutOfRange(low, high): io.println("use um valor de {low} a {high}");
     }
-}
-
-void main() {
-    Settings settings = { .baud = 9600, .bits = 8 };
-    u8[64] buffer = {};
-    usize number = 0;
-
-    while (true) {
-        str line = io.read_line(&buffer);
-        if (line.len() == 0) {
-            break;
-        }
-        number += 1;
-        if (apply_line(&settings, line) is err e) {
-            report(number, e);
-        }
-    }
-
-    io.println("baud={} bits={} echo={}", settings.baud, settings.bits, settings.echo);
 }
 ```
 

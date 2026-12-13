@@ -20,10 +20,13 @@ Comece pela saída e por três comandos. Um `enum` cria um tipo cujos valores s�
 ```c,grizzly
 import std.io;
 
-enum Command {
-    On,
-    Off,
-    Status,
+void main() {
+    Wave wave = { .level = 100 };
+
+    wave.apply(Command.On);
+    wave.apply(Command.Status);
+    wave.apply(Command.Off);
+    wave.apply(Command.Status);
 }
 
 struct Wave {
@@ -32,7 +35,7 @@ struct Wave {
 
     void show(Wave wave) {
         if (wave.on) {
-            io.println("ligada em {}%", wave.level);
+            io.println("ligada em {wave.level}%");
         } else {
             io.println("desligada");
         }
@@ -47,13 +50,10 @@ struct Wave {
     }
 }
 
-void main() {
-    Wave wave = { .level = 100 };
-
-    wave.apply(Command.On);
-    wave.apply(Command.Status);
-    wave.apply(Command.Off);
-    wave.apply(Command.Status);
+enum Command {
+    On,
+    Off,
+    Status,
 }
 ```
 
@@ -135,7 +135,7 @@ void main() {
         if (parse(line) is some cmd) {
             wave.apply(cmd);
         } else {
-            io.println("não entendi: {}", line);
+            io.println("não entendi: {line}");
         }
     }
 }

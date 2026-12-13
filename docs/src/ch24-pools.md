@@ -307,18 +307,18 @@ No Capítulo 6 você viu que todo valor tem um dono, e que o valor acaba quando 
 Um tipo que declara a interface `Drop` tem um método chamado pelo compilador no momento em que um valor seu deixa de existir:
 
 ```c,grizzly
-struct Guard : Drop {
-    str name;
-
-    void drop(ref Self guard) {
-        io.println("fim de {}", guard.name);
-    }
-}
-
 void main() {
     Guard first = { .name = "a" };
     Guard second = { .name = "b" };
     io.println("trabalhando");
+}
+
+struct Guard : Drop {
+    str name;
+
+    void drop(ref Self guard) {
+        io.println("fim de {guard.name}");
+    }
 }
 ```
 
@@ -390,7 +390,7 @@ struct Transfer : Linear {
     }
 
     void commit(Transfer transfer) {
-        io.println("enviado: {}", transfer.amount);
+        io.println("enviado: {transfer.amount}");
     }
 
     void cancel(Transfer transfer) {

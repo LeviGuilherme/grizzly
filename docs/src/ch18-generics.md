@@ -239,7 +239,7 @@ struct Pair<T> : Show if T: Show {
     T second;
 
     void show(const ref Self pair, ref io.Writer out) {
-        out.print("({}, {})", pair.first, pair.second);
+        out.print("({pair.first}, {pair.second})");
     }
 }
 ```
@@ -430,7 +430,7 @@ O resultado é sempre um pedaço de `text`. Só que a assinatura não diz isso, 
 u8[4] marks = { ' ', ',', ';', 0 };
 str word = first_word(line, marks);
 marks[3] = '.';
-io.println("{}", word);
+io.println("{word}");
 ```
 
 ```console

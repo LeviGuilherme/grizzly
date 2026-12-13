@@ -972,6 +972,15 @@ impl Checker<'_> {
                 continue;
             }
             let origin = self.place_name(&l.place);
+            let fname = self.sigs.fns[self.f.id].name.clone();
+            let root_name = root.name.clone();
+            let gone = "the caller would get a reference to memory that no longer exists";
+            // `local`, a variable of `f` ... or `buf.data`, and `buf` is a variable of `f` ...
+            let whose = if origin == root_name {
+                format!("`{origin}`, a variable of `{fname}` that ends when the function returns")
+            } else {
+                format!("`{origin}`, and `{root_name}` is a variable of `{fname}` that ends when the function returns")
+            };
             let d = if e.ty.is_slice() {
                 let label = match place_of(e) {
                     Some(p) => format!("`{}` refers to `{origin}`", self.place_name(&p)),
@@ -981,10 +990,12 @@ impl Checker<'_> {
                     "E0504",
                     e.span,
                     format!(
-                        "the returned reference points to `{origin}`, which ends with the function"
+                        "the returned reference points to {whose}"
                     ),
                 )
                 .label(label)
+                .note(gone)
+                .help("let the caller own the space: take it as a `ref` parameter and return a slice of it")
             } else {
                 let mut part = match place_of(e) {
                     Some(p) => self.place_name(&p),
@@ -1003,10 +1014,12 @@ impl Checker<'_> {
                     "E0504",
                     e.span,
                     format!(
-                        "the returned value holds a reference to `{origin}`, which ends with the function"
+                        "the returned value holds a reference to {whose}"
                     ),
                 )
                 .label(format!("`{part}` refers to `{origin}`"))
+                .note(gone)
+                .help("copy the data into the value, or let the caller own the space and take it as a `ref` parameter")
             };
             self.push(d);
             return;

@@ -54,11 +54,6 @@ Com isso dá para escrever o programa inteiro:
 import std.io;
 import std.list: List;
 
-struct Entry {
-    str name;
-    u32 calls;
-}
-
 void main() {
     List<Entry, 32> tools = {};
     u8[32] buffer = {};
@@ -75,8 +70,13 @@ void main() {
     }
 
     for (tool in tools) {
-        io.println("{}: {}", tool.name, tool.calls);
+        io.println("{tool.name}: {tool.calls}");
     }
+}
+
+struct Entry {
+    str name;
+    u32 calls;
 }
 ```
 
@@ -85,18 +85,18 @@ void main() {
 ```console
 $ grizzly run registry.grz
 error[E0604]: this call can fail with `list.Error`, and the error is not handled
- --> registry.grz:21:9
+ --> registry.grz:16:9
    |
-21 |         tools.push(tool);
+16 |         tools.push(tool);
    |         ^^^^^^^^^^^^^^^^ the error is dropped here
   help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`
 error[E0501]: `buffer` is changed while a reference to it is still in use
- --> registry.grz:14:47
-   |
-14 |         str name = io.ask_str("ferramenta: ", &buffer);
-   |                                               ^^^^^^^ `buffer` is changed here
-  note: `tools` has held a reference to `buffer` since line 21
-  note: `tools` is used again on line 21
+ --> registry.grz:9:47
+  |
+9 |         str name = io.ask_str("ferramenta: ", &buffer);
+  |                                               ^^^^^^^ `buffer` is changed here
+  note: `tools` has held a reference to `buffer` since line 16
+  note: `tools` is used again on line 16
 ```
 
 São dois erros, e os dois apontam defeitos de verdade.
@@ -109,7 +109,7 @@ Em C, o código equivalente escreve o item 33 depois do fim do array, por cima d
 
 ```c,grizzly
         try tools.push(tool) else {
-            io.println("registro cheio, {} ficou de fora", name);
+            io.println("registro cheio, {name} ficou de fora");
             break;
         }
 ```
@@ -138,7 +138,7 @@ Um `Text<16>` é um texto de até 16 bytes, que carrega as próprias letras. Est
 ```c,grizzly
         Entry tool = { .calls = calls };
         try tool.name.set(name) else {
-            io.println("nome longo demais: {}", name);
+            io.println("nome longo demais: {name}");
             continue;
         }
 ```
@@ -182,29 +182,6 @@ import std.io;
 import std.list: List;
 import std.text: Text;
 
-struct Entry {
-    Text<16> name;
-    u32 calls;
-}
-
-usize? find(const Entry[] tools, str name) {
-    for (i in 0..tools.len()) {
-        if (tools[i].name == name) {
-            return i;
-        }
-    }
-    return none;
-}
-
-void report(const Entry[] tools) {
-    u32 total = 0;
-    for (tool in tools) {
-        io.println("{}: {}", tool.name, tool.calls);
-        total += tool.calls;
-    }
-    io.println("{} ferramentas, {} chamadas", tools.len(), total);
-}
-
 void main() {
     List<Entry, 32> tools = {};
     u8[32] buffer = {};
@@ -223,16 +200,39 @@ void main() {
 
         Entry tool = { .calls = calls };
         try tool.name.set(name) else {
-            io.println("nome longo demais: {}", name);
+            io.println("nome longo demais: {name}");
             continue;
         }
         try tools.push(tool) else {
-            io.println("registro cheio, {} ficou de fora", name);
+            io.println("registro cheio, {name} ficou de fora");
             break;
         }
     }
 
     report(tools);
+}
+
+struct Entry {
+    Text<16> name;
+    u32 calls;
+}
+
+usize? find(const Entry[] tools, str name) {
+    for (i in 0..tools.len()) {
+        if (tools[i].name == name) {
+            return i;
+        }
+    }
+    return none;
+}
+
+void report(const Entry[] tools) {
+    u32 total = 0;
+    for (tool in tools) {
+        io.println("{tool.name}: {tool.calls}");
+        total += tool.calls;
+    }
+    io.println("{} ferramentas, {total} chamadas", tools.len());
 }
 ```
 

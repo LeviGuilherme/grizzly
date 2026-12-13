@@ -89,7 +89,7 @@ void main() {
     u32 n = 6;
     if (n % 2 == 0) {
         u32 half = n / 2;
-        io.println("{}", half);
+        io.println("{half}");
     }
     // Aqui `half` não existe mais, e `n` ainda existe.
 }
@@ -507,14 +507,14 @@ Uma função `void` não devolve nada. Ela termina quando chega à última chave
 Quando você chama uma função, cada parâmetro recebe uma cópia do valor que você passou. A função pode mudar o parâmetro à vontade, e nada acontece com a variável original.
 
 ```c,grizzly
-void halve(u32 n) {
-    n = n / 2;
-}
-
 void main() {
     u32 x = 10;
     halve(x);
-    io.println("{}", x);
+    io.println("{x}");
+}
+
+void halve(u32 n) {
+    n = n / 2;
 }
 ```
 
@@ -622,7 +622,7 @@ O `for` percorre uma faixa de números:
 
 ```c,grizzly
 for (i in 0..5) {
-    io.println("{}", i);
+    io.println("{i}");
 }
 ```
 
@@ -638,11 +638,11 @@ Há mais duas formas. Com `by`, o laço anda em passos maiores que 1. Com `rev`,
 
 ```c,grizzly
 for (i in 0..10 by 3) {
-    io.println("{}", i);
+    io.println("{i}");
 }
 
 for (i in rev 0..4) {
-    io.println("{}", i);
+    io.println("{i}");
 }
 ```
 

@@ -13,7 +13,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 
 ## Cases from the book
 
-`tests/book/` is generated from the complete programs of the book's chapters by `python3 docs/tools/extract_cases.py`; do not edit it by hand. The expected output and errors come from the console blocks that follow each program. CI runs the script with `--check` and fails when the folder is out of date with the book.
+`tests/book/` is generated from the complete programs of the book's chapters by `python3 docs/tools/extract_cases.py`; do not edit it by hand. The expected output and errors come from the console blocks that follow each program. CI runs the script with `--check` and fails when the folder is out of date with the book. `tests/book-en/`, `tests/book-fr/` and `tests/book-es/` hold the same programs from the translated books, with their strings and output in that language; `python3 docs/tools/book.py cases` writes them (it needs mdbook and mdbook-i18n-helpers).
 
 ## Directives
 

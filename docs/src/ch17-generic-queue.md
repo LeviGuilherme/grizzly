@@ -142,12 +142,12 @@ void main() {
     u8 next = 1;
     for (i in 0..6) {
         try bytes.push(next) else {
-            io.println("fila cheia, {} ficou de fora", next);
+            io.println("fila cheia, {next} ficou de fora");
         }
         next += 1;
     }
     while (bytes.pop() is some value) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 }
 ```
@@ -304,22 +304,17 @@ E o `main.grz`:
 import std.io;
 import queue: Queue;
 
-struct Reading {
-    u16 sensor;
-    i16 value;
-}
-
 void main() {
     Queue<u8, 4> bytes = {};
     u8 next = 1;
     for (i in 0..6) {
         try bytes.push(next) else {
-            io.println("fila cheia, {} ficou de fora", next);
+            io.println("fila cheia, {next} ficou de fora");
         }
         next += 1;
     }
     while (bytes.pop() is some value) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 
     Queue<Reading, 8> readings = {};
@@ -330,6 +325,11 @@ void main() {
     io.println("{} leitura na fila", readings.len());
     io.println("tem a primeira? {}", readings.contains(first));
     io.println("tem a segunda? {}", readings.contains(second));
+}
+
+struct Reading {
+    u16 sensor;
+    i16 value;
 }
 ```
 

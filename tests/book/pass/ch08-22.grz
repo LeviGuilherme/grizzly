@@ -5,6 +5,12 @@
 
 import std.io;
 
+void main() {
+    Time now = { .hour = 23, .minute = 50 };
+    now.advance(25);
+    io.println("{now.hour}:{now.minute}");
+}
+
 struct Time {
     u8 hour;
     u8 minute;
@@ -25,10 +31,4 @@ struct Time {
         u32 total = (t.minutes() + amount) % (24 * 60);
         t = Time.from_minutes(total);
     }
-}
-
-void main() {
-    Time now = { .hour = 23, .minute = 50 };
-    now.advance(25);
-    io.println("{}:{}", now.hour, now.minute);
 }

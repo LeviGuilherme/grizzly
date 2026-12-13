@@ -54,7 +54,7 @@ Um campo é alcançado com um ponto depois do nome da variável, e se comporta c
 ```c,grizzly
 Time lunch = { .hour = 12, .minute = 30 };
 lunch.minute += 15;
-io.println("{}:{}", lunch.hour, lunch.minute);
+io.println("{lunch.hour}:{lunch.minute}");
 ```
 
 Este trecho escreve `12:45`.
@@ -66,16 +66,16 @@ Pedir um campo que não existe é um erro de compilação:
 ```c,grizzly
 void main() {
     Time lunch = { .hour = 12, .minute = 30 };
-    io.println("{}", lunch.second);
+    io.println("{lunch.second}");
 }
 ```
 
 ```console
 error[E0207]: `Time` has no field named `second`
- --> exemplo.grz:3:28
+ --> exemplo.grz:3:24
   |
-3 |     io.println("{}", lunch.second);
-  |                            ^^^^^^ `Time` has the fields `hour` and `minute`
+3 |     io.println("{lunch.second}");
+  |                        ^^^^^^ `Time` has the fields `hour` and `minute`
 ```
 
 Uma struct declarada com `const` não muda, e isso vale para cada campo dela:
@@ -106,7 +106,7 @@ No Capítulo 6 você viu que dados simples são copiados e recursos são movidos
 Time a = { .hour = 9, .minute = 15 };
 Time b = a;
 b.hour = 10;
-io.println("{} {}", a.hour, b.hour);
+io.println("{a.hour} {b.hour}");
 ```
 
 Este trecho escreve `9 10`. As duas variáveis são independentes, cada uma dona do seu horário. O mesmo vale para a `Ring` do Capítulo 7: copiá-la copia o array inteiro que está dentro dela.
@@ -143,7 +143,7 @@ Alarm wake = {
 };
 
 wake.at.minute = 50;
-io.println("{} às {}:{}", wake.label, wake.at.hour, wake.at.minute);
+io.println("{wake.label} às {wake.at.hour}:{wake.at.minute}");
 ```
 
 Este trecho escreve `Acordar às 6:50`.
@@ -156,7 +156,7 @@ alarms[0] = wake;
 
 for (a in alarms) {
     if (a.on) {
-        io.println("{}", a.label);
+        io.println("{a.label}");
     }
 }
 ```
@@ -182,7 +182,7 @@ const Preset[3] PRESETS = {
 
 ```c,grizzly
 for (p in PRESETS) {
-    io.println("{}: {}:{}", p.name, p.at.hour, p.at.minute);
+    io.println("{p.name}: {p.at.hour}:{p.at.minute}");
 }
 ```
 
@@ -199,7 +199,7 @@ void main() {
     u8[32] buffer = {};
     Alarm wake = {};
     wake.label = io.read_line(&buffer);
-    io.println("{}", wake.label);
+    io.println("{wake.label}");
 }
 ```
 
@@ -217,11 +217,13 @@ Alarm make_alarm() {
 ```
 
 ```console
-error[E0504]: the returned value holds a reference to `buffer`, which ends with the function
+error[E0504]: the returned value holds a reference to `buffer`, a variable of `make_alarm` that ends when the function returns
  --> exemplo.grz:5:12
   |
 5 |     return wake;
   |            ^^^^ `wake.label` refers to `buffer`
+  note: the caller would get a reference to memory that no longer exists
+  help: copy the data into the value, or let the caller own the space and take it as a `ref` parameter
 ```
 
 Você não precisa declarar nada no tipo para que isso funcione. O compilador sabe quais campos são referências e acompanha a origem de cada um. Um texto escrito entre aspas, como o `"Acordar"` que `wake` recebeu antes, existe do começo ao fim do programa e não prende a struct a nada.
@@ -244,22 +246,22 @@ Há uma referência que uma struct não pode guardar: a que aponta para um campo
 **Não compila**
 
 ```c,grizzly
-struct Parser {
-    u8[64] buffer;
-    str current;
-}
-
 void main() {
     Parser p = {};
     p.current = p.buffer[0..4];
+}
+
+struct Parser {
+    u8[64] buffer;
+    str current;
 }
 ```
 
 ```console
 error[E0509]: `p.current` cannot refer to `p.buffer`, a field of the same struct
- --> exemplo.grz:8:17
+ --> exemplo.grz:3:17
   |
-8 |     p.current = p.buffer[0..4];
+3 |     p.current = p.buffer[0..4];
   |                 ^^^^^^^^^^^^^^ a reference into `p` itself
   help: store the position and the length, and take the slice when it is needed
 ```
@@ -299,15 +301,15 @@ Uma função também pode devolver uma struct, como fez `make_time`. O valor é 
 Um campo pode ser emprestado sozinho, sem emprestar a struct inteira. E o compilador acompanha cada campo em separado: emprestar dois campos diferentes para escrita, ao mesmo tempo, é permitido.
 
 ```c,grizzly
+void main() {
+    Time t = { .hour = 7, .minute = 30 };
+    swap(&t.hour, &t.minute);
+}
+
 void swap(ref u8 a, ref u8 b) {
     u8 old = a;
     a = b;
     b = old;
-}
-
-void main() {
-    Time t = { .hour = 7, .minute = 30 };
-    swap(&t.hour, &t.minute);
 }
 ```
 
@@ -345,7 +347,7 @@ struct Time {
 void main() {
     Time now = { .hour = 23, .minute = 50 };
     now.advance(25);
-    io.println("{}:{}", now.hour, now.minute);
+    io.println("{now.hour}:{now.minute}");
 }
 ```
 
@@ -396,7 +398,7 @@ struct Time {
     u8 minute;
 
     void show(Time t) {
-        io.println("{}:{}", t.hour, t.minute);
+        io.println("{t.hour}:{t.minute}");
     }
 }
 ```
@@ -457,21 +459,21 @@ Um nome errado não compila:
 **Não compila**
 
 ```c,grizzly
-void set_alarm(ref Clock clock, u8 hour, u8 minute) {
-    clock.alarm = { .hour = hour, .minute = minute };
-}
-
 void main() {
     Clock clock = {};
     set_alarm(&clock, .hour = 7, .minutes = 30);
+}
+
+void set_alarm(ref Clock clock, u8 hour, u8 minute) {
+    clock.alarm = { .hour = hour, .minute = minute };
 }
 ```
 
 ```console
 error[E0205]: `set_alarm` has no parameter named `minutes`
- --> exemplo.grz:7:34
+ --> exemplo.grz:3:34
   |
-7 |     set_alarm(&clock, .hour = 7, .minutes = 30);
+3 |     set_alarm(&clock, .hour = 7, .minutes = 30);
   |                                  ^^^^^^^^ unknown name
   help: there is a parameter named `minute`
 ```

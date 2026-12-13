@@ -25,7 +25,7 @@ void main() {
     } else {
         n = 3 * n + 1;
     }
-    io.println("{}", n);
+    io.println("{n}");
 }
 ```
 
@@ -43,7 +43,7 @@ Há quatro novidades aqui, e por enquanto basta uma frase para cada:
 - `u8 n = 6;` cria uma **variável** chamada `n`, que guarda um número, e põe nela o valor 6.
 - `n % 2` é o resto da divisão de `n` por 2. Quando o resto é zero, o número é par.
 - `if` e `else` escolhem um de dois caminhos.
-- Em `io.println("{}", n)`, o `{}` marca o lugar onde o valor de `n` é escrito. O nome também pode ir dentro das chaves: `io.println("{n}")` escreve a mesma coisa. Dentro das chaves cabe o nome de uma variável ou de um campo, como `{item.name}`, e o compilador confere que ele existe.
+- Em `io.println("{n}")`, as chaves marcam o lugar onde o valor de `n` é escrito. Dentro das chaves cabe o nome de uma variável ou de um campo, como `{item.name}`, e o compilador confere que ele existe.
 
 ## Repetindo até chegar em 1
 
@@ -60,7 +60,7 @@ void main() {
         } else {
             n = 3 * n + 1;
         }
-        io.println("{}", n);
+        io.println("{n}");
     }
 }
 ```
@@ -96,7 +96,7 @@ void main() {
         } else {
             n = 3 * n + 1;
         }
-        io.println("{}", n);
+        io.println("{n}");
     }
 }
 ```
@@ -150,9 +150,9 @@ void main() {
             n = 3 * n + 1;
         }
         steps += 1;
-        io.println("{}", n);
+        io.println("{n}");
     }
-    io.println("Chegou a 1 em {} passos.", steps);
+    io.println("Chegou a 1 em {steps} passos.");
 }
 ```
 
@@ -220,14 +220,6 @@ A regra da sequência está misturada com o resto do programa. Ela merece uma fu
 ```c,grizzly
 import std.io;
 
-// Calcula o termo seguinte da sequência.
-u32 next(u32 n) {
-    if (n % 2 == 0) {
-        return n / 2;
-    }
-    return 3 * n + 1;
-}
-
 void main() {
     u32 n = io.ask_u32("Digite um número: ");
     if (n == 0) {
@@ -239,9 +231,17 @@ void main() {
     while (n != 1) {
         n = next(n);
         steps += 1;
-        io.println("{}", n);
+        io.println("{n}");
     }
-    io.println("Chegou a 1 em {} passos.", steps);
+    io.println("Chegou a 1 em {steps} passos.");
+}
+
+// Calcula o termo seguinte da sequência.
+u32 next(u32 n) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+    return 3 * n + 1;
 }
 ```
 
@@ -256,6 +256,13 @@ O programa faz o mesmo que antes, mas o laço da `main` ficou mais fácil de ler
 Para fechar, uma variação. Em vez de mostrar a sequência de um número, mostre quantos passos leva cada número de 1 a 10. Guarde o programa anterior e troque a `main` por estas duas funções:
 
 ```c,grizzly
+void main() {
+    const u32 LAST = 10;
+    for (i in 1..LAST + 1) {
+        io.println("{i} leva {} passos", count_steps(i));
+    }
+}
+
 // Conta quantos passos a sequência leva para ir de `start` até 1.
 u32 count_steps(u32 start) {
     u32 n = start;
@@ -265,13 +272,6 @@ u32 count_steps(u32 start) {
         steps += 1;
     }
     return steps;
-}
-
-void main() {
-    const u32 LAST = 10;
-    for (i in 1..LAST + 1) {
-        io.println("{} leva {} passos", i, count_steps(i));
-    }
 }
 ```
 
@@ -290,6 +290,8 @@ $ grizzly run hailstone.grz
 ```
 
 O `for` repete o bloco uma vez para cada número de uma faixa, e `i` é o número da vez. A faixa `1..LAST + 1` começa em 1 e vai até 11, sem incluir o 11. A palavra `const` cria um valor com nome que não muda depois de criado.
+
+O `io.println` desta versão usa a outra forma de marcar um lugar no texto. Entre as chaves só cabe um nome, de variável ou de campo, e `count_steps(i)` é uma chamada. Para valores assim, as chaves ficam vazias e o valor vem depois do texto: cada `{}` recebe o próximo valor da lista, na ordem, como no `printf` do C. As duas formas podem aparecer no mesmo texto, como em `"{i} leva {} passos"`. Este livro segue uma regra simples, e é a que recomendamos: um nome vai dentro das chaves, e uma conta ou uma chamada vai depois do texto.
 
 Mude `LAST` para 30 e procure o 27 na tabela.
 

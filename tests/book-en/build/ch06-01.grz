@@ -1,0 +1,7 @@
+// Extracted from the en book, docs/src/ch06-dono-unico.md. Do not edit: run docs/tools/book.py cases.
+// expect-build
+
+void main() {
+    u8[256] buffer = {};
+    usize lines = 0;
+}

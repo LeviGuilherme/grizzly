@@ -33,15 +33,15 @@ Uma `struct` cria um tipo novo, formado por outros tipos. Cada parte tem um nome
 ```c,grizzly
 import std.io;
 
+void main() {
+    Ring ring = {};
+    io.println("{ring.count} de {}", ring.data.len());
+}
+
 struct Ring {
     u8[8] data;
     usize head;
     usize count;
-}
-
-void main() {
-    Ring ring = {};
-    io.println("{} de {}", ring.count, ring.data.len());
 }
 ```
 
@@ -61,6 +61,14 @@ A função `push` põe um valor no fim da fila. Ela recebe a fila com `ref`, por
 ```c,grizzly
 import std.io;
 
+void main() {
+    Ring ring = {};
+    push(&ring, 10);
+    push(&ring, 20);
+
+    io.println("{ring.count} de {}", ring.data.len());
+}
+
 struct Ring {
     u8[8] data;
     usize head;
@@ -76,14 +84,6 @@ bool push(ref Ring ring, u8 value) {
     ring.count += 1;
     return true;
 }
-
-void main() {
-    Ring ring = {};
-    push(&ring, 10);
-    push(&ring, 20);
-
-    io.println("{} de {}", ring.count, ring.data.len());
-}
 ```
 
 Olhe primeiro para a função. Se a fila está cheia, ela devolve `false` e não faz nada. Senão, calcula a posição livre, guarda o valor e devolve `true`.
@@ -97,17 +97,17 @@ Agora rode o programa:
 ```console
 $ grizzly run ring-buffer.grz
 error[E0210]: the result of `push` is not used
- --> ring-buffer.grz:21:5
-   |
-21 |     push(&ring, 10);
-   |     ^^^^^^^^^^^^^^^ returns a `bool`
+ --> ring-buffer.grz:5:5
+  |
+5 |     push(&ring, 10);
+  |     ^^^^^^^^^^^^^^^ returns a `bool`
   help: write `_ = push(...)` to discard it on purpose
 
 error[E0210]: the result of `push` is not used
- --> ring-buffer.grz:22:5
-   |
-22 |     push(&ring, 20);
-   |     ^^^^^^^^^^^^^^^ returns a `bool`
+ --> ring-buffer.grz:6:5
+  |
+6 |     push(&ring, 20);
+  |     ^^^^^^^^^^^^^^^ returns a `bool`
   help: write `_ = push(...)` to discard it on purpose
 ```
 
@@ -132,7 +132,7 @@ void main() {
         value += 10;
     }
 
-    io.println("{} de {}", ring.count, ring.data.len());
+    io.println("{ring.count} de {}", ring.data.len());
 }
 ```
 
@@ -173,7 +173,7 @@ void main() {
     }
 
     while (pop(&ring, &value)) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 }
 ```
@@ -234,7 +234,7 @@ O corpo das funções não mudou, só o lugar. Uma função escrita dentro da st
     }
 
     while (ring.pop(&value)) {
-        io.println("{}", value);
+        io.println("{value}");
     }
 ```
 
@@ -253,7 +253,7 @@ Nem todo método precisa mudar a fila. Um método que só mostra o conteúdo a r
             usize at = (ring.head + i) % ring.data.len();
             io.print(" {}", ring.data[at]);
         }
-        io.println(" ] {} de {}", ring.count, ring.data.len());
+        io.println(" ] {ring.count} de {}", ring.data.len());
     }
 ```
 
@@ -283,7 +283,7 @@ void main() {
     ring.show();
 
     for (b in ring.data) {
-        io.print("{} ", b);
+        io.print("{b} ");
     }
     io.println("");
 }
@@ -308,6 +308,29 @@ Este é o programa completo:
 
 ```c,grizzly
 import std.io;
+
+void main() {
+    Ring ring = {};
+    u8 byte = 1;
+    u8 taken = 0;
+    u32 lost = 0;
+
+    u32 rounds = io.ask_u32("Quantas rodadas? ");
+    for (round in 0..rounds) {
+        for (i in 0..3) {
+            if (!ring.push(byte)) {
+                lost += 1;
+            }
+            byte = wrap(byte + 1);
+        }
+        for (i in 0..2) {
+            _ = ring.pop(&taken);
+        }
+        ring.show();
+    }
+
+    io.println("{lost} bytes perdidos");
+}
 
 struct Ring {
     u8[8] data;
@@ -340,31 +363,8 @@ struct Ring {
             usize at = (ring.head + i) % ring.data.len();
             io.print(" {}", ring.data[at]);
         }
-        io.println(" ] {} de {}", ring.count, ring.data.len());
+        io.println(" ] {ring.count} de {}", ring.data.len());
     }
-}
-
-void main() {
-    Ring ring = {};
-    u8 byte = 1;
-    u8 taken = 0;
-    u32 lost = 0;
-
-    u32 rounds = io.ask_u32("Quantas rodadas? ");
-    for (round in 0..rounds) {
-        for (i in 0..3) {
-            if (!ring.push(byte)) {
-                lost += 1;
-            }
-            byte = wrap(byte + 1);
-        }
-        for (i in 0..2) {
-            _ = ring.pop(&taken);
-        }
-        ring.show();
-    }
-
-    io.println("{} bytes perdidos", lost);
 }
 ```
 

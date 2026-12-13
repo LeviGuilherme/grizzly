@@ -314,31 +314,6 @@ import std.time;
 const i32[4] INDOOR = { 21, 22, 22, 23 };
 const i32[4] OUTDOOR = { 9, 8, 35, 8 };
 
-struct Reading {
-    str place;
-    i32 value;
-}
-
-struct Sensor : task.Job {
-    str place;
-    const i32[] samples;
-    time.Duration period;
-    Sender<Reading> output;
-
-    void run(Self sensor) {
-        usize i = 0;
-        while (!task.stopping()) {
-            i32 value = sensor.samples[i % sensor.samples.len()];
-            Reading reading = { .place = sensor.place, .value = value };
-            if (!sensor.output.send(reading)) {
-                return;
-            }
-            i += 1;
-            task.sleep(sensor.period);
-        }
-    }
-}
-
 void main() {
     Channel<Reading, 4> readings = {};
     Sensor indoor = {
@@ -378,6 +353,31 @@ void main() {
     workers.join();
 
     io.println("{count} leituras, {high} acima de 30");
+}
+
+struct Reading {
+    str place;
+    i32 value;
+}
+
+struct Sensor : task.Job {
+    str place;
+    const i32[] samples;
+    time.Duration period;
+    Sender<Reading> output;
+
+    void run(Self sensor) {
+        usize i = 0;
+        while (!task.stopping()) {
+            i32 value = sensor.samples[i % sensor.samples.len()];
+            Reading reading = { .place = sensor.place, .value = value };
+            if (!sensor.output.send(reading)) {
+                return;
+            }
+            i += 1;
+            task.sleep(sensor.period);
+        }
+    }
 }
 ```
 

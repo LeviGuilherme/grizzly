@@ -1,0 +1,20 @@
+// expect-error: E0504 @ 19
+import std.io;
+
+void main() {
+    str g = make_greeting();
+    io.println("{g}");
+}
+
+usize keep(ref u8[] dest, str text) {
+    for (i in 0..text.len()) {
+        dest[i] = text[i];
+    }
+    return text.len();
+}
+
+str make_greeting() {
+    u8[16] local = {};
+    usize n = keep(&local, "Olá");
+    return local[0..n];
+}
