@@ -2,13 +2,13 @@
 
 ## R1. How to compare a Grizzly program with C fairly
 
-- **Decision**: compile the C that `grizzly emit-c` writes and the hand-written C with the same command, `clang -std=c11 -O2`, on the same machine; check that both print the same output for the same input; then run each at least 30 times, alternating, and report the median, the spread (interquartile range) and the ratio Grizzly / C. Program size is the `.text` section of the executable, read with `size`.
+- **Decision**: build the Grizzly program with `grizzly build` and `GRIZZLY_CFLAGS=-O2` (which replaces the driver's `-O0`) and the hand-written C with `clang -std=c11 -g -O2`, on the same machine; also compile the generated C with the trap function marked `noreturn` and `cold`, to see how much of the cost is the C compiler not knowing that a trap ends the program; check that both print the same output for the same input; then run each at least 30 times, alternating, and report the median, the spread (interquartile range) and the ratio Grizzly / C. Program size is the `.text` section of the executable, read with `size`.
 - **Rationale**: `grizzly build` compiles with `-O0` so the debugger can step through the source (`src/driver.rs`); timing that would measure the missing optimizer, not the checks. Alternating runs spreads machine noise evenly over both versions.
 - **Alternatives considered**: timing `grizzly build` output (measures `-O0`, rejected); a statistics harness such as hyperfine (a new tool for one study, rejected; the script does the same with the standard library).
 
 ## R2. Which programs and loops
 
-- **Decision**: `hailstone` (stage 1), `probe` and `ring-buffer` (stage 2), from the acceptance suite and the book's extracted cases, given enough input to run for at least 100 ms; plus two loops written for this study: a sum over an array indexed by the loop variable (the compiler can prove it in range) and a sum indexed through a value read at run time (it cannot).
+- **Decision**: `hailstone` (stage 1), `probe` and `ring-buffer` (stage 2), keeping the book's functions with their printing moved out of the loop (otherwise the run measures the terminal), given enough input to run for at least 100 ms; plus two loops written for this study: a sum over an array indexed by the loop variable (the compiler can prove it in range) and a sum indexed through a value read at run time (it cannot).
 - **Rationale**: the roadmap asks for "programs of stages 1 and 2"; the two loops isolate what range-based elimination removes and what a remaining check costs.
 - **Alternatives considered**: synthetic benchmarks only (do not answer the roadmap's question, rejected).
 

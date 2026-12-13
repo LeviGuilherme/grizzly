@@ -6,7 +6,7 @@
 
 ## Summary
 
-A throwaway prototype, kept in `prototype/risk/` and outside the compiler, answers the four questions of the roadmap's risk prototype and delivers a short report (`specs/008-risk-prototype/report.md`) with a verdict per question. The cost of the checks is measured on Linux by compiling the C that `grizzly emit-c` writes and a hand-written C version of the same program with the same Clang flags, timing both and counting the checks left in the generated C. The pool inference and the stack analysis are one small whole-program analyzer in Rust, run on hand-written descriptions of programs (functions, calls, pool changes, frame sizes), because pools, `fn` values, interfaces and tasks do not exist in the compiler yet. The size on the Arduino Uno is read from AVR GCC builds of a blink and a serial echo, in plain C and in the C the compiler would emit with the small-target choices of Chapter 30.
+A throwaway prototype, kept in `prototype/risk/` and outside the compiler, answers the four questions of the roadmap's risk prototype and delivers a short report (`specs/008-risk-prototype/report.md`) with a verdict per question. The cost of the checks is measured on Linux by building each program with `grizzly build` and `GRIZZLY_CFLAGS=-O2` and a hand-written C version with the same Clang flags, timing both and counting the checks left in the generated C. The pool inference and the stack analysis are one small whole-program analyzer in Rust, run on hand-written descriptions of programs (functions, calls, pool changes, frame sizes), because pools, `fn` values, interfaces and tasks do not exist in the compiler yet. The size on the Arduino Uno is read from AVR GCC builds of a blink and a serial echo, in plain C and in the C the compiler would emit with the small-target choices of Chapter 30.
 
 ## Technical Context
 
@@ -70,9 +70,8 @@ specs/008-risk-prototype/
 prototype/risk/
 ├── README.md            # what this is, that it is throwaway, how to run it
 ├── cost/
-│   ├── programs/        # the Grizzly programs measured (copied from the suite and the book)
+│   ├── programs/        # the Grizzly programs measured (the book's functions, printing out of the loop)
 │   ├── c/               # their hand-written C versions and the two check-stress loops
-│   ├── inputs/          # standard input for probe and ring-buffer
 │   └── measure.py       # emit-c, compile both with the same flags, check outputs, time, count checks
 ├── analyzer/            # Rust package: pool inference and stack analysis
 │   ├── Cargo.toml       # [workspace] empty, no dependencies

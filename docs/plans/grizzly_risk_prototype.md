@@ -4,10 +4,10 @@ project: grizzly
 title: Risk prototype
 kind: feature
 version: v0.3.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-13T22:18:05'
-updated_at: '2026-12-13T22:28:10'
+updated_at: '2026-12-13T22:41:16'
 session_id: null
 tags: []
 supersedes: null
@@ -18,15 +18,25 @@ backlog_items:
 spec_dir: specs/008-risk-prototype
 milestones:
 - name: Cost of the checks
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 - name: Pool inference
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 - name: Stack analysis
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 - name: Arduino Uno size
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 - name: Report
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-13T22:18:05'
   by: LeviGuilherme
@@ -40,6 +50,25 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-13; implementation started.
+- at: '2026-12-13T22:41:14'
+  by: LeviGuilherme
+  note: Milestone 'Cost of the checks' completed
+- at: '2026-12-13T22:41:14'
+  by: LeviGuilherme
+  note: Milestone 'Pool inference' completed
+- at: '2026-12-13T22:41:15'
+  by: LeviGuilherme
+  note: Milestone 'Stack analysis' completed
+- at: '2026-12-13T22:41:15'
+  by: LeviGuilherme
+  note: Milestone 'Arduino Uno size' completed
+- at: '2026-12-13T22:41:16'
+  by: LeviGuilherme
+  note: Milestone 'Report' completed
+- at: '2026-12-13T22:41:16'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Risk prototype
