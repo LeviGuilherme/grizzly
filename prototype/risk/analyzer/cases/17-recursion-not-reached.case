@@ -1,0 +1,8 @@
+# Recursion elsewhere in the program does not block a task that never reaches it.
+fn main frame 16
+fn leaf frame 16
+fn rec frame 16
+call main leaf
+call rec rec
+task t main
+expect stack t 32

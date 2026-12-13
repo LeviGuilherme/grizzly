@@ -1,0 +1,17 @@
+# A call through an interface method (dyn, Chapter 18) reaches every
+# implementation in the program.
+pool Shapes
+pool Cache
+iface Shape.area
+fn total frame 32
+fn circle_area frame 16
+fn polygon_area frame 64 changes Cache
+fn add_shape frame 16 changes Shapes
+call total via Shape.area
+impl Shape.area circle_area
+impl Shape.area polygon_area
+task t total
+expect pools total Cache
+expect pools circle_area -
+expect pools add_shape Shapes
+expect stack t 96

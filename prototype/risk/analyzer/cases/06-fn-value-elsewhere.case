@@ -1,0 +1,18 @@
+# The value is taken in one module and called in another: the whole program is
+# known, so the call still resolves.
+pool Queue
+fntype Visitor
+fn net_main frame 16
+fn net_register frame 16
+fn io_on_byte frame 16 changes Queue
+fn core_run frame 16
+fn core_each frame 32
+call net_main net_register
+call net_main core_run
+call core_run core_each
+call core_each via Visitor
+value Visitor io_on_byte
+task t net_main
+expect pools core_run Queue
+expect pools net_register -
+expect stack t 80

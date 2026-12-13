@@ -1,0 +1,14 @@
+# One candidate of the fn value calls back into the caller: recursion through
+# an indirect call, found only because the whole program is known.
+fntype Visitor
+fn main frame 16
+fn walk frame 32
+fn print_node frame 16
+fn visit_children frame 24
+call main walk
+call walk via Visitor
+call visit_children walk
+value Visitor print_node
+value Visitor visit_children
+task t main
+expect stack t cannot recursion

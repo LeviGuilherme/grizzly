@@ -1,0 +1,14 @@
+# Mutual recursion: the cycle changes the union of its members' pools, and a
+# task that reaches it has no calculated stack (Chapter 26: grows or E0512).
+pool Tree
+fn main frame 32
+fn walk frame 48
+fn visit frame 24 changes Tree
+call main walk
+call walk visit
+call visit walk
+task worker main
+expect pools walk Tree
+expect pools visit Tree
+expect pools main Tree
+expect stack worker cannot recursion

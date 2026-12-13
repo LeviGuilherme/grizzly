@@ -1,0 +1,10 @@
+# Two callers share a callee: both see its pool, neither sees the other's.
+pool Tasks
+pool Log
+fn a frame 16 changes Log
+fn b frame 16
+fn shared frame 16 changes Tasks
+call a shared
+call b shared
+expect pools a Tasks Log
+expect pools b Tasks

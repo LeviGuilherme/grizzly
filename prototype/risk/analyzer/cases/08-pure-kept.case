@@ -1,0 +1,12 @@
+# @pure on a fn type (Chapter 26): every function stored there keeps the
+# promise, so nothing is reported.
+pool Items
+fntype Less pure
+fn sort frame 64 changes Items
+fn by_size frame 16
+fn by_name frame 24
+call sort via Less
+value Less by_size
+value Less by_name
+expect pools sort Items
+expect pools by_size -

@@ -1,0 +1,17 @@
+# Direct calls between functions that add to and remove from module pools
+# (Chapter 24): each function changes what it reaches.
+pool Nodes
+pool Edges
+fn main frame 64
+fn build frame 48
+fn add_node frame 32 changes Nodes
+fn link frame 32 changes Edges
+fn count frame 16
+call main build
+call main count
+call build add_node
+call build link
+expect pools main Nodes Edges
+expect pools build Nodes Edges
+expect pools add_node Nodes
+expect pools count -
