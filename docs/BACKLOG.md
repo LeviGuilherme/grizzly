@@ -11,9 +11,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-013: Risk prototype
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_risk_prototype
 - **Description**: Throwaway prototype after stage 2 answering four questions: cost of always-on checks, inference of the pools each function changes, size on the Arduino Uno, closing the stack analysis. Delivers a short report.
 
 ### FEAT-014: Enums with data and exhaustive switch
