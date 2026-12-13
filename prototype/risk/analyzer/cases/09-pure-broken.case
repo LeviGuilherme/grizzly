@@ -1,0 +1,13 @@
+# A function stored in a pure fn type changes a pool through a callee: the
+# promise is broken and the analysis finds it.
+pool Items
+pool Log
+fntype Less pure
+fn sort frame 64 changes Items
+fn by_size frame 16
+fn note frame 16 changes Log
+call sort via Less
+call by_size note
+value Less by_size
+expect pools by_size Log
+expect broken-pure by_size

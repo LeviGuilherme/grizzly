@@ -1,0 +1,11 @@
+# A diamond: the shared callee counts once on each path.
+fn main frame 8
+fn left frame 100
+fn right frame 10
+fn bottom frame 50
+call main left
+call main right
+call left bottom
+call right bottom
+task t main
+expect stack t 158

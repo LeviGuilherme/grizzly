@@ -1,0 +1,9 @@
+# An interface method with no implementation in the program: the call can
+# never run, so it adds nothing.
+pool A
+iface Codec.decode
+fn main frame 16 changes A
+call main via Codec.decode
+task t main
+expect stack t 16
+expect pools main A

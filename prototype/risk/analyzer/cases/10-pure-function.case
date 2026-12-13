@@ -1,0 +1,7 @@
+# A function marked pure itself, which calls something that changes a pool.
+pool Cache
+fn lookup frame 16 pure
+fn fill frame 16 changes Cache
+call lookup fill
+expect broken-pure lookup
+expect pools lookup Cache

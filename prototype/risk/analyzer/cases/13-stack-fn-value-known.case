@@ -1,0 +1,13 @@
+# A call through an fn value whose candidates are all known: the stack is the
+# deepest of them.
+fntype Step
+fn main frame 16
+fn run frame 32
+fn small_step frame 16
+fn big_step frame 400
+call main run
+call run via Step
+value Step small_step
+value Step big_step
+task t main
+expect stack t 448

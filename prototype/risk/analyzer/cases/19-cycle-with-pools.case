@@ -1,0 +1,16 @@
+# A large cycle: every member changes the union of the cycle's pools.
+pool P1
+pool P2
+pool P3
+fn a frame 8 changes P1
+fn b frame 8 changes P2
+fn c frame 8 changes P3
+fn d frame 8
+fn outside frame 8
+call a b
+call b c
+call c d
+call d a
+call outside a
+expect pools d P1 P2 P3
+expect pools outside P1 P2 P3

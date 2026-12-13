@@ -1,0 +1,12 @@
+# A tree of calls: the stack is the deepest path of frames.
+fn main frame 64
+fn parse frame 128
+fn token frame 32
+fn number frame 48
+fn report frame 256
+call main parse
+call main report
+call parse token
+call token number
+task t main
+expect stack t 320
