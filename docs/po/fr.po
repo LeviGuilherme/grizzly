@@ -2593,10 +2593,6 @@ msgid "O Capítulo 8 volta a cada um desses pontos com calma: as formas de criar
 msgstr "Le chapitre 8 revient sereinement sur chacun de ces points : comment créer une struct, que se passe-t-il lorsqu'elle est copiée, les structs dans les structs, et comment organiser les méthodes d'un type."
 
 #: src/ch06-dono-unico.md
-msgid "A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve nela, emprestada, e não muda isso. Quando `make_greeting` chega ao `return`, ela devolve uma janela para `local`, e logo em seguida termina. Com isso `local` deixa de existir, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo."
-msgstr "La variable `local` appartient à `make_greeting`. L'appel à `keep` ne fait qu'y écrire, l'emprunter, et ne le modifie pas. Lorsque `make_greeting` atteint `return`, il renvoie une fenêtre à `local`, puis se termine. Avec cela `local` elle cesse d'exister, et celui qui recevrait la fenêtre regarderait un lieu qui n'appartient plus à personne. En C, ce code compile et renvoie un pointeur vers garbage."
-
-#: src/ch06-dono-unico.md
 msgid "Veja o que existe na memória depois destas duas linhas:"
 msgstr "Voyez ce qu'il y a en mémoire après ces deux lignes :"
 
@@ -20459,3 +20455,7 @@ msgstr "\"fichier {done.index} : n'a pas tourné\""
 #: src/ap-f-vindo-do-c.md
 msgid "`io.println(\"{n}\")`"
 msgstr "`io.println(\"{n}\")`"
+
+#: src/ch06-dono-unico.md
+msgid "O problema não está na chamada a `keep`. Ela só escreve em `local`, emprestada, e depois dela `local` continua existindo, com as letras dentro. O problema está no `return`. A variável `local` é de `make_greeting`, e o espaço dela é liberado quando a função termina. O `return local[0..n]` não devolve as letras: devolve uma janela, que diz onde começar e quantos bytes olhar. Quem chamasse a função receberia uma janela para um espaço que já não existe. Em C esse código compila e devolve um ponteiro para lixo. Em Grizzly vale a regra do título: uma referência não vive mais que a origem."
+msgstr "Le problème n'est pas l'appel à `keep`. Il ne fait qu'écrire dans `local`, empruntée, et après lui `local` existe toujours, avec les lettres dedans. Le problème est le `return`. La variable `local` appartient à `make_greeting`, et son espace est libéré quand la fonction se termine. `return local[0..n]` ne renvoie pas les lettres : il renvoie une fenêtre, qui dit où commencer et combien d'octets regarder. Celui qui appellerait la fonction recevrait une fenêtre sur un espace qui n'existe plus. En C, ce code compile et renvoie un pointeur vers des déchets. En Grizzly, la règle du titre s'applique : une référence ne vit pas plus longtemps que son origine."

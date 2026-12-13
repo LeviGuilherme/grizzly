@@ -217,11 +217,13 @@ Alarm make_alarm() {
 ```
 
 ```console
-error[E0504]: the returned value holds a reference to `buffer`, which ends with the function
+error[E0504]: the returned value holds a reference to `buffer`, a variable of `make_alarm` that ends when the function returns
  --> exemplo.grz:5:12
   |
 5 |     return wake;
   |            ^^^^ `wake.label` refers to `buffer`
+  note: the caller would get a reference to memory that no longer exists
+  help: copy the data into the value, or let the caller own the space and take it as a `ref` parameter
 ```
 
 Você não precisa declarar nada no tipo para que isso funcione. O compilador sabe quais campos são referências e acompanha a origem de cada um. Um texto escrito entre aspas, como o `"Acordar"` que `wake` recebeu antes, existe do começo ao fim do programa e não prende a struct a nada.

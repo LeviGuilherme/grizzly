@@ -288,14 +288,16 @@ str make_greeting() {
 ```
 
 ```console
-error[E0504]: the returned reference points to `local`, which ends with the function
+error[E0504]: the returned reference points to `local`, a variable of `make_greeting` that ends when the function returns
  --> exemplo.grz:4:12
   |
 4 |     return local[0..n];
   |            ^^^^^^^^^^^ a slice of `local`
+  note: the caller would get a reference to memory that no longer exists
+  help: let the caller own the space: take it as a `ref` parameter and return a slice of it
 ```
 
-A variável `local` pertence a `make_greeting`. A chamada a `keep` só escreve nela, emprestada, e não muda isso. Quando `make_greeting` chega ao `return`, ela devolve uma janela para `local`, e logo em seguida termina. Com isso `local` deixa de existir, e quem recebesse a janela olharia para um lugar que já não é de ninguém. Em C esse código compila e devolve um ponteiro para lixo.
+O problema não está na chamada a `keep`. Ela só escreve em `local`, emprestada, e depois dela `local` continua existindo, com as letras dentro. O problema está no `return`. A variável `local` é de `make_greeting`, e o espaço dela é liberado quando a função termina. O `return local[0..n]` não devolve as letras: devolve uma janela, que diz onde começar e quantos bytes olhar. Quem chamasse a função receberia uma janela para um espaço que já não existe. Em C esse código compila e devolve um ponteiro para lixo. Em Grizzly vale a regra do título: uma referência não vive mais que a origem.
 
 A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele.
 
