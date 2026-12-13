@@ -229,3 +229,21 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The quote and the parenthesis close on their own, and `{n}` inside the string is colored apart from the text.
 - **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+
+## Repository
+
+### MT-GOV-001: dev and main accept changes only through an approved pull request
+
+- **Covers**: `.github/rulesets/`, `.github/CODEOWNERS`, the `Contribution` workflow
+- **Prerequisites**: Both rulesets imported in the repository settings (CONTRIBUTING.md, "For maintainers"); a clone with write access
+- **Steps**:
+  1. On a branch made from `dev`, commit a change to `README.md` and run `git push origin HEAD:dev`.
+  2. Run `git push --force origin HEAD~1:dev`.
+  3. Open a pull request into `dev` without the `Path:` line, then add `Path: short` and a backlog id to its description.
+  4. With CI green, look at the merge box of the pull request from an account that is not a code owner, then as the owner.
+- **Expected**:
+  - Steps 1 and 2 are refused by GitHub with a message about the repository rules.
+  - In step 3 the `conformance` check fails with the missing path, then passes after the edit.
+  - In step 4 the merge is blocked until a code owner approves; the owner can merge only through the pull request.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:

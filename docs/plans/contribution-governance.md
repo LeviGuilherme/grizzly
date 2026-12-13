@@ -4,10 +4,10 @@ project: grizzly
 title: Contribution governance
 kind: feature
 version: null
-status: active
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-13T22:01:39'
-updated_at: '2026-12-13T22:01:55'
+updated_at: '2026-12-13T22:07:04'
 session_id: null
 tags: []
 supersedes: null
@@ -18,13 +18,21 @@ backlog_items:
 spec_dir: specs/007-contribution-governance
 milestones:
 - name: Protection
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 - name: Conformance check
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 - name: Architecture
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 - name: Documentation
-  done: false
+  done: true
+  done_at: '2026-12-13'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-13T22:01:39'
   by: LeviGuilherme
@@ -38,6 +46,22 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-13T22:07:03'
+  by: LeviGuilherme
+  note: Milestone 'Protection' completed
+- at: '2026-12-13T22:07:03'
+  by: LeviGuilherme
+  note: Milestone 'Conformance check' completed
+- at: '2026-12-13T22:07:03'
+  by: LeviGuilherme
+  note: Milestone 'Architecture' completed
+- at: '2026-12-13T22:07:04'
+  by: LeviGuilherme
+  note: Milestone 'Documentation' completed
+- at: '2026-12-13T22:07:04'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Contribution governance

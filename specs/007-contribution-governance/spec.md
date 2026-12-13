@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: The owner wants contributions that never reach `dev` or `main` without the owner's approval (or a review team's, later), an audit before anything is included, protection against force pushes on `dev` and `main`, and every contribution made with the Dev Cycle Protocol and Spec Kit, so the documentation stays uniform and the architecture of the project (ADR 0001) is preserved.
 

@@ -40,6 +40,8 @@ flowchart LR
 | `emit` | Phase 4: one C file per module and the internal header |
 | `rt/grz_rt.h` | The [C runtime](runtime.md), embedded in the binary |
 
+A module uses only modules of its own phase or of an earlier one (`span`, `diag` and `types` are the foundation every phase may use, and `driver` uses them all). `tests/architecture.rs` holds this phase table and fails on a module that breaks it or has no phase; a new module gets its phase there, with an ADR or an update of this page ([ADR-0013](../adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md)).
+
 ## Behavior
 
 - Commands: `build`, `run`, `emit-c`, `check`. Exit code 0 on success, 1 on a compile error.
@@ -66,3 +68,4 @@ flowchart LR
 - [ADR-0009](../adr/0009-installers-bring-clang-download-on-windows-system-compiler-elsewhere.md): the installers bring Clang; the driver looks in the installed toolchain.
 - [ADR-0005](../adr/0005-linux-macos-and-windows-from-the-first-release.md): Linux, macOS and Windows.
 - [ADR-0011](../adr/0011-ownership-and-references-checked-over-the-typed-tree.md): ownership and references checked by a phase over the typed tree.
+- [ADR-0013](../adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md): the phase order is checked by a test, and contributions go through reviewed pull requests.
