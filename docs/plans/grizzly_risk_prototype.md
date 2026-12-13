@@ -4,10 +4,10 @@ project: grizzly
 title: Risk prototype
 kind: feature
 version: v0.3.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-13T22:18:05'
-updated_at: '2026-12-13T22:26:06'
+updated_at: '2026-12-13T22:28:10'
 session_id: null
 tags: []
 supersedes: null
@@ -36,6 +36,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-13T22:28:10'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-13; implementation started.
 ---
 
 # Risk prototype
