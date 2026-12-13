@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-004: Acceptance suite cases of the book's translations overwrite each other's executables
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-13, v0.2.0, risk prototype run
-- **Plan**: -
-- **Description**: tests/suite.rs names each built executable by the case's file stem and flag set only, so book/pass/ch01-01.grz and its translations in book-en, book-es and book-fr build to the same path when workers run them at once: a run can read another language's output or fail with 'Text file busy'. Seen locally on a 4-processor machine with the sanitizers on; CI has passed so far. Fix: include the case's folder in the executable's name.
-
 ## Features
 
 ### FEAT-014: Enums with data and exhaustive switch
@@ -671,3 +664,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_risk_prototype
 - **Closed**: 2026-12-13, plan grizzly_risk_prototype
 - **Description**: Throwaway prototype after stage 2 answering four questions: cost of always-on checks, inference of the pools each function changes, size on the Arduino Uno, closing the stack analysis. Delivers a short report.
+
+### BUG-004: Acceptance suite cases of the book's translations overwrite each other's executables
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-13, v0.2.0, risk prototype run
+- **Plan**: -
+- **Closed**: 2026-12-13, PR #45
+- **Description**: tests/suite.rs names each built executable by the case's file stem and flag set only, so book/pass/ch01-01.grz and its translations in book-en, book-es and book-fr build to the same path when workers run them at once: a run can read another language's output or fail with 'Text file busy'. Seen locally on a 4-processor machine with the sanitizers on; CI has passed so far. Fix: include the case's folder in the executable's name.
