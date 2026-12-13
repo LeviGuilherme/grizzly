@@ -1,0 +1,34 @@
+name: Contribution
+
+# Checks that a pull request brings the documentation its path of the
+# Dev Cycle Protocol requires (ADR 0013). It reads only the description and
+# the changed files, with a read-only token, so it is safe for forks.
+
+on:
+  pull_request:
+    branches: [dev, main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contribution-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests of the check
+        run: python -m unittest docs/tools/test_check_contribution.py
+      - name: Conformance of the pull request
+        run: python docs/tools/check_contribution.py --event "$GITHUB_EVENT_PATH"

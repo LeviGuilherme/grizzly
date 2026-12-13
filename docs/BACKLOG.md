@@ -591,3 +591,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-11, manual run v0.1.0-rc.5
 - **Description**: In the MSYS2 UCRT64 shell, install.sh found no C compiler and only printed a generic hint: it read the package prefix from MINGW_PACKAGE_PREFIX, which is not exported to the piped sh, and winget is not on MSYS2's PATH. Found by the owner in the v0.1.0-rc.3 manual run (MT-INST-007).
+
+### IMP-003: Contribution governance
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-13
+- **Plan**: contribution-governance
+- **Closed**: 2026-12-13, plan contribution-governance
+- **Description**: Protected dev and main, owner review, conformance check for the protocol's documentation and the pipeline architecture

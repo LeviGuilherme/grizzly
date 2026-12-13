@@ -1,0 +1,69 @@
+{
+  "name": "Reviewed pull requests - main and dev",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": [
+        "refs/heads/main",
+        "refs/heads/dev"
+      ],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [
+    {
+      "actor_id": 5,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "pull_request"
+    }
+  ],
+  "rules": [
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": true,
+        "require_last_push_approval": true,
+        "required_review_thread_resolution": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [
+          {
+            "context": "lint",
+            "integration_id": 15368
+          },
+          {
+            "context": "editors",
+            "integration_id": 15368
+          },
+          {
+            "context": "test (ubuntu-latest, clang)",
+            "integration_id": 15368
+          },
+          {
+            "context": "test (ubuntu-latest, gcc)",
+            "integration_id": 15368
+          },
+          {
+            "context": "test (macos-latest, clang)",
+            "integration_id": 15368
+          },
+          {
+            "context": "test (windows-latest, clang)",
+            "integration_id": 15368
+          },
+          {
+            "context": "conformance",
+            "integration_id": 15368
+          }
+        ]
+      }
+    }
+  ]
+}
