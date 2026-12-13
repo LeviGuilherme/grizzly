@@ -116,7 +116,37 @@ fn sanitizers_on() -> bool {
     !cfg!(windows) && std::env::var_os("GRIZZLY_SKIP_SANITIZERS").is_none()
 }
 
-fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
+/// The name of the executable a case builds to, without the flag-set label.
+/// Cases run at the same time share one scratch folder, so the name comes from
+/// the case's whole path under `tests/`: `book/pass/ch01-01.grz` and
+/// `book-en/pass/ch01-01.grz` must not build to the same file (BUG-004).
+fn executable_stem(case: &Case, root: &Path) -> String {
+    let rel = case.path.strip_prefix(root).unwrap_or(&case.path);
+    rel.with_extension("")
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect::<Vec<_>>()
+        .join("_")
+}
+
+/// Every case must build to its own executable; two that share a name would
+/// overwrite each other when they run at the same time.
+fn check_executable_names(cases: &[Case], root: &Path) -> Result<(), String> {
+    let mut seen: std::collections::HashMap<String, &Path> = std::collections::HashMap::new();
+    for case in cases {
+        let stem = executable_stem(case, root);
+        if let Some(other) = seen.insert(stem.clone(), &case.path) {
+            return Err(format!(
+                "`{}` and `{}` build to the same executable `{stem}`",
+                other.display(),
+                case.path.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), String> {
     let src = std::fs::read_to_string(&case.entry).map_err(|e| e.to_string())?;
     let exp = parse_directives(&src);
     if exp
@@ -139,7 +169,7 @@ fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
     for (label, flags) in flag_sets {
         let exe = scratch.join(format!(
             "{}-{label}{}",
-            case.path.file_stem().unwrap().to_string_lossy(),
+            executable_stem(case, root),
             std::env::consts::EXE_SUFFIX
         ));
         let out = Command::new(bin)
@@ -275,6 +305,10 @@ fn main() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut cases = Vec::new();
     collect(&root, &mut cases);
+    if let Err(why) = check_executable_names(&cases, &root) {
+        eprintln!("suite: {why}");
+        std::process::exit(1);
+    }
     if let Some(f) = &filter {
         cases.retain(|c| c.path.to_string_lossy().contains(f.as_str()));
     }
@@ -294,7 +328,7 @@ fn main() {
                 };
                 let Some(case) = cases.get(i) else { break };
                 let rel = case.path.strip_prefix(&root).unwrap_or(&case.path);
-                match run_case(&bin, case, &scratch) {
+                match run_case(&bin, case, &root, &scratch) {
                     Ok(()) => println!("ok    {}", rel.display()),
                     Err(e) => {
                         println!("FAIL  {}", rel.display());
