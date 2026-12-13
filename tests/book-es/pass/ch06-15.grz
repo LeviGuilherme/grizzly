@@ -1,0 +1,15 @@
+// Extracted from the es book, docs/src/ch06-dono-unico.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// stdin:
+// ola
+// expect-stdout:
+// 3 bytes
+
+import std.io;
+
+void main() {
+    u8[256] buffer = {};
+    str line = io.read_line(&buffer);
+    io.println("{} bytes", line.len());
+    buffer[0] = 'x';
+}

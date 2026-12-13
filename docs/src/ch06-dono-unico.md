@@ -316,16 +316,52 @@ Esta é a regra que barrou o `probe`. Enquanto uma referência de leitura ainda 
 
 O ponto que torna a regra confortável é o "ainda vai ser usada". O bloqueio não dura até o fim do bloco. Ele termina no último uso da referência.
 
+Para ver isso acontecer, crie um arquivo `exemplo.grz`, separado do `probe`:
+
 ```c,grizzly
-u8[256] buffer = {};
-str line = io.read_line(&buffer);
-io.println("{}", line.len());
-buffer[0] = 'x';
+import std.io;
+
+void main() {
+    u8[256] buffer = {};
+    str line = io.read_line(&buffer);
+    io.println("{} bytes", line.len());
+    buffer[0] = 'x';
+}
 ```
 
-Este trecho compila. A referência `line` é usada pela última vez na terceira linha, e na quarta o `buffer` já está livre para ser alterado. Troque a ordem das duas últimas linhas e ele deixa de compilar, porque `line` seria usada depois da mudança.
+```console
+$ grizzly run exemplo.grz
+ola
+3 bytes
+```
 
-Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:
+O programa compila. A referência `line` é usada pela última vez no `println`, e na linha seguinte o `buffer` já está livre para ser alterado. Agora troque a ordem das duas últimas linhas da `main`, para que `line` seja usada depois da mudança:
+
+**Não compila**
+
+```c,grizzly
+import std.io;
+
+void main() {
+    u8[256] buffer = {};
+    str line = io.read_line(&buffer);
+    buffer[0] = 'x';
+    io.println("{} bytes", line.len());
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+error[E0501]: `buffer` is changed while a reference to it is still in use
+ --> exemplo.grz:6:5
+  |
+6 |     buffer[0] = 'x';
+  |     ^^^^^^^^^ `buffer` is changed here
+  note: `line` has been a reference to `buffer` since line 5
+  note: `line` is used again on line 7
+```
+
+É o mesmo erro que barrou o `probe` no Capítulo 5. Volte àquela mensagem e leia de novo, agora sabendo o nome de cada parte:
 
 ```console
 error[E0501]: `buffer` is changed while a reference to it is still in use

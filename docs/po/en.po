@@ -2257,10 +2257,6 @@ msgid "'x'"
 msgstr "'x'"
 
 #: src/ch06-dono-unico.md
-msgid "Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:"
-msgstr "Now go back to the error in Chapter 5 and read the message again:"
-
-#: src/ch06-dono-unico.md
 msgid "O que você ganhou"
 msgstr "What did you gain"
 
@@ -2659,10 +2655,6 @@ msgstr "While a reference is in use, the origin does not change from the outside
 #: src/ch06-dono-unico.md
 msgid "O ponto que torna a regra confortável é o \"ainda vai ser usada\". O bloqueio não dura até o fim do bloco. Ele termina no último uso da referência."
 msgstr "The point that makes the rule comfortable is \"it will still be used\". The block does not last until the end of the block. It ends at the last use of the reference."
-
-#: src/ch06-dono-unico.md
-msgid "Este trecho compila. A referência `line` é usada pela última vez na terceira linha, e na quarta o `buffer` já está livre para ser alterado. Troque a ordem das duas últimas linhas e ele deixa de compilar, porque `line` seria usada depois da mudança."
-msgstr "This snippet compiles. The reference `line` is used for the last time in the third line, and in the fourth the `buffer` is already free to be changed. Change the order of the last two lines and it stops compiling, because `line` would be used after the change."
 
 #: src/ch06-dono-unico.md
 msgid "De onde vem a referência que uma função devolve"
@@ -20459,3 +20451,19 @@ msgstr "`io.println(\"{n}\")`"
 #: src/ch06-dono-unico.md
 msgid "O problema não está na chamada a `keep`. Ela só escreve em `local`, emprestada, e depois dela `local` continua existindo, com as letras dentro. O problema está no `return`. A variável `local` é de `make_greeting`, e o espaço dela é liberado quando a função termina. O `return local[0..n]` não devolve as letras: devolve uma janela, que diz onde começar e quantos bytes olhar. Quem chamasse a função receberia uma janela para um espaço que já não existe. Em C esse código compila e devolve um ponteiro para lixo. Em Grizzly vale a regra do título: uma referência não vive mais que a origem."
 msgstr "The problem is not the call to `keep`. It only writes into `local`, borrowed, and after it `local` still exists, with the letters inside. The problem is the `return`. The variable `local` belongs to `make_greeting`, and its space is freed when the function ends. `return local[0..n]` does not return the letters: it returns a window, which says where to start and how many bytes to look at. Whoever called the function would get a window onto a space that no longer exists. In C this code compiles and returns a pointer to garbage. In Grizzly the rule in the title holds: a reference does not outlive its origin."
+
+#: src/ch06-dono-unico.md
+msgid "Para ver isso acontecer, crie um arquivo `exemplo.grz`, separado do `probe`:"
+msgstr "To see this happen, create a file `exemplo.grz`, separate from `probe`:"
+
+#: src/ch06-dono-unico.md
+msgid "\"{} bytes\""
+msgstr "\"{} bytes\""
+
+#: src/ch06-dono-unico.md
+msgid "O programa compila. A referência `line` é usada pela última vez no `println`, e na linha seguinte o `buffer` já está livre para ser alterado. Agora troque a ordem das duas últimas linhas da `main`, para que `line` seja usada depois da mudança:"
+msgstr "The program compiles. The reference `line` is used for the last time in the `println`, and on the next line `buffer` is already free to be changed. Now swap the last two lines of `main`, so that `line` is used after the change:"
+
+#: src/ch06-dono-unico.md
+msgid "É o mesmo erro que barrou o `probe` no Capítulo 5. Volte àquela mensagem e leia de novo, agora sabendo o nome de cada parte:"
+msgstr "It is the same error that stopped `probe` in Chapter 5. Go back to that message and read it again, now that you know the name of each part:"
