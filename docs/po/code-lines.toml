@@ -1,0 +1,28 @@
+# Lines of the book's code blocks that are replaced, whole, in each language.
+# For examples whose data is Portuguese text outside of a string, such as the
+# letters of an array or the labels of a diagram. Each key is the line exactly
+# as it is in docs/src, and the value is the line in that language.
+
+[en]
+"{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Pins 4 and 6 are connected by a wire.\"}"
+"modelo: Os pinos 4 e 6 estão ligados por um fio." = "model: Pins 4 and 6 are connected by a wire."
+"description = \"Uma fila de capacidade fixa, sem alocador\"" = "description = \"A fixed-capacity queue, with no allocator\""
+"u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };" = "u8[8] buffer = { 'h', 'e', 'y', ' ', 'y', 'o', 'u', 0 };"
+"buffer   (dono)         [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]" = "buffer   (owner)        [ h ][ e ][ y ][   ][ y ][ o ][ u ][ 0 ]"
+"word     (referência)   começa aqui ----------+    tamanho: 3" = "word     (reference)    starts here ----------+    length: 3"
+
+[fr]
+"{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Les broches 4 et 6 sont reliées par un fil.\"}"
+"modelo: Os pinos 4 e 6 estão ligados por um fio." = "modèle : Les broches 4 et 6 sont reliées par un fil."
+"description = \"Uma fila de capacidade fixa, sem alocador\"" = "description = \"Une file de capacité fixe, sans allocateur\""
+"u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };" = "u8[8] buffer = { 'b', 'o', 'n', ' ', 'v', 'i', 'n', 0 };"
+"buffer   (dono)         [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]" = "buffer   (propriétaire) [ b ][ o ][ n ][   ][ v ][ i ][ n ][ 0 ]"
+"word     (referência)   começa aqui ----------+    tamanho: 3" = "word     (référence)    commence ici ---------+    taille : 3"
+
+[es]
+"{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Los pines 4 y 6 están conectados por un cable.\"}"
+"modelo: Os pinos 4 e 6 estão ligados por um fio." = "modelo: Los pines 4 y 6 están conectados por un cable."
+"description = \"Uma fila de capacidade fixa, sem alocador\"" = "description = \"Una cola de capacidad fija, sin asignador\""
+"u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };" = "u8[8] buffer = { 'u', 'n', 'a', ' ', 'l', 'u', 'z', 0 };"
+"buffer   (dono)         [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]" = "buffer   (dueño)        [ u ][ n ][ a ][   ][ l ][ u ][ z ][ 0 ]"
+"word     (referência)   começa aqui ----------+    tamanho: 3" = "word     (referencia)   empieza aquí ---------+    tamaño: 3"

@@ -422,7 +422,7 @@ msgstr "Abra el archivo en el editor y escriba el programa:"
 
 #: src/ch01-hello-world.md src/ch02-primeiros-passos.md
 msgid "\"Olá, mundo!\""
-msgstr "\"Olá, mundo!\""
+msgstr "\"¡Hola, mundo!\""
 
 #: src/ch01-hello-world.md
 msgid "Digite exatamente como está, com as chaves, os parênteses e os pontos e vírgulas. Depois salve o arquivo."
@@ -510,7 +510,7 @@ msgstr "La primera línea te dice cuál es el problema: falta un punto y coma."
 
 #: src/ch01-hello-world.md
 msgid "A segunda diz onde: no arquivo `hello-world.grz`, linha 4, coluna 30."
-msgstr "El segundo dice dónde: en el archivo `hello-world.grz`, línea 4, columna 30."
+msgstr "El segundo dice dónde: en el archivo `hello-world.grz`, línea 4, columna 32."
 
 #: src/ch01-hello-world.md
 msgid "As últimas mostram a sua linha e apontam, com `^`, o lugar exato."
@@ -1014,7 +1014,7 @@ msgstr "Ciento once líneas son demasiadas para contarlas con el dedo. Haz que e
 
 #: src/ch03-hailstone.md
 msgid "\"Chegou a 1 em {} passos.\""
-msgstr "\"Chegou a 1 em {} passos.\""
+msgstr "\"Llegó a 1 en {} pasos.\""
 
 #: src/ch03-hailstone.md
 msgid "A instrução `steps += 1;` soma 1 ao que já estava em `steps`. A última linha da saída passa a ser:"
@@ -1030,7 +1030,7 @@ msgstr "Cambiar de programa con cada nuevo número es agotador. Pregunte a quien
 
 #: src/ch03-hailstone.md
 msgid "\"Digite um número: \""
-msgstr "\"Digite um número: \""
+msgstr "\"Escribe un número: \""
 
 #: src/ch03-hailstone.md
 msgid "A função `io.ask_u32` escreve a pergunta, espera a pessoa digitar e devolve o número digitado. Se a pessoa digitar algo que não é um número, ela pergunta de novo."
@@ -1050,7 +1050,7 @@ msgstr "Observe que esta vez el compilador no se quejó y no hubo trap. El progr
 
 #: src/ch03-hailstone.md
 msgid "\"O zero não vale: a sequência nunca sairia dele.\""
-msgstr "\"O zero não vale: a sequência nunca sairia dele.\""
+msgstr "\"El cero no vale: la secuencia nunca saldría de él.\""
 
 #: src/ch03-hailstone.md
 msgid "O `==` compara dois valores, e o `return` encerra a função ali mesmo. Como a função é a `main`, o programa termina."
@@ -1094,7 +1094,7 @@ msgstr "// Cuenta cuántos pasos toma la secuencia para pasar de `start` a 1.\n"
 
 #: src/ch03-hailstone.md
 msgid "\"{} leva {} passos\""
-msgstr "\"{} leva {} passos\""
+msgstr "\"{} tarda {} pasos\""
 
 #: src/ch03-hailstone.md
 msgid "O `for` repete o bloco uma vez para cada número de uma faixa, e `i` é o número da vez. A faixa `1..LAST + 1` começa em 1 e vai até 11, sem incluir o 11. A palavra `const` cria um valor com nome que não muda depois de criado."
@@ -1402,7 +1402,7 @@ msgstr "Si sólo se conoce la posición cuando se ejecuta el programa, la confer
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"Posição: \""
-msgstr "\"Posição: \""
+msgstr "\"Posición: \""
 
 #: src/ch04-conceitos-comuns.md
 msgid "Em C, as duas versões leriam um pedaço de memória que não pertence ao array, e o programa seguiria com um valor qualquer. Esse é o defeito por trás de boa parte das falhas de segurança já registradas. Em Grizzly ele não existe: ou o programa não compila, ou para com um trap."
@@ -1534,7 +1534,7 @@ msgstr "`=` tiene un valor. `==` compara dos valores. En C, intercambiar uno por
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"um\""
-msgstr "\"um\""
+msgstr "\"uno\""
 
 #: src/ch04-conceitos-comuns.md
 msgid "Pelo mesmo motivo, não se escreve `a = b = 0;`. São duas instruções: `a = 0; b = 0;`."
@@ -1646,7 +1646,7 @@ msgstr "`if`"
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"zero\""
-msgstr "\"zero\""
+msgstr "\"cero\""
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"par\""
@@ -1654,7 +1654,7 @@ msgstr "\"par\""
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"ímpar\""
-msgstr "\"ímpar\""
+msgstr "\"impar\""
 
 #: src/ch04-conceitos-comuns.md
 msgid "As condições são testadas em ordem, e só o primeiro bloco cuja condição é verdadeira é executado. O `else` final, que é opcional, cobre o que sobrou."
@@ -1670,7 +1670,7 @@ msgstr "La primera: la condición debe ser un `bool`. Un número no sirve como c
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"não é zero\""
-msgstr "\"não é zero\""
+msgstr "\"no es cero\""
 
 #: src/ch04-conceitos-comuns.md
 msgid "Escreva o que você quer dizer: `if (n != 0)`."
@@ -1694,11 +1694,11 @@ msgstr "Dentro de un bucle, `break` sale de él inmediatamente y `continue` salt
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"Número (0 para sair): \""
-msgstr "\"Número (0 para sair): \""
+msgstr "\"Número (0 para salir): \""
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"{} passos\""
-msgstr "\"{} passos\""
+msgstr "\"{} pasos\""
 
 #: src/ch04-conceitos-comuns.md
 msgid "`for`"
@@ -1818,7 +1818,7 @@ msgstr "El texto se diferencia de un número en un aspecto importante. Un númer
 
 #: src/ch05-palavras.md src/ch16-colecoes.md
 msgid "\"{} palavras\""
-msgstr "\"{} palavras\""
+msgstr "\"{} palabras\""
 
 #: src/ch05-palavras.md
 msgid "A função percorre o texto byte a byte. A variável `inside` lembra se o programa está no meio de uma palavra, e cada vez que ele sai de um espaço e entra numa palavra, soma um."
@@ -1846,7 +1846,7 @@ msgstr "¿Y qué es `line`? No es una copia de lo que se mecanografió. Es una v
 
 #: src/ch05-palavras.md
 msgid "\"{} linhas, {} palavras\""
-msgstr "\"{} linhas, {} palavras\""
+msgstr "\"{} líneas, {} palabras\""
 
 #: src/ch05-palavras.md
 msgid "No Capítulo 4 você viu que uma função recebe cópias, e que mudar um parâmetro não muda a variável de quem chamou. A função `tally` faz justamente o que parecia impossível: ela altera `lines` e `words`, que pertencem à `main`."
@@ -2082,15 +2082,15 @@ msgstr "El tipo `fs.File`, de la biblioteca estándar, es un archivo abierto. Mi
 
 #: src/ch06-dono-unico.md
 msgid "\"fim\\n\""
-msgstr "\"fim\\n\""
+msgstr "\"fin\\n\""
 
 #: src/ch06-dono-unico.md
 msgid "\"início\\n\""
-msgstr "\"início\\n\""
+msgstr "\"inicio\\n\""
 
 #: src/ch06-dono-unico.md
 msgid "\"depois\\n\""
-msgstr "\"depois\\n\""
+msgstr "\"después\\n\""
 
 #: src/ch06-dono-unico.md
 msgid "Acompanhe o arquivo:"
@@ -2262,7 +2262,7 @@ msgstr "Un slice de Grizzly lleva consigo el tamaño. No hay forma de separar lo
 
 #: src/ch06-dono-unico.md
 msgid "\"Olá\""
-msgstr "\"Olá\""
+msgstr "\"Hola\""
 
 #: src/ch06-dono-unico.md
 msgid "A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele."
@@ -2590,7 +2590,7 @@ msgstr "Este es el programa completo:"
 
 #: src/ch07-ring-buffer.md
 msgid "\"Quantas rodadas? \""
-msgstr "\"Quantas rodadas? \""
+msgstr "\"¿Cuántas rondas? \""
 
 #: src/ch07-ring-buffer.md
 msgid "O programa soube disso porque olhou a resposta de `push`. Na chamada de `pop` a resposta foi dispensada de propósito, com `_ =`, porque a fila nunca está vazia naquele ponto."
@@ -2818,7 +2818,7 @@ msgstr "Se pueden comparar dos estructuras del mismo tipo con `==` y `!=`. Son i
 
 #: src/ch08-structs.md
 msgid "\"mesmo horário\""
-msgstr "\"mesmo horário\""
+msgstr "\"misma hora\""
 
 #: src/ch08-structs.md
 msgid "Structs dentro de structs"
@@ -2834,11 +2834,11 @@ msgstr "Los valores se escriben uno dentro de otro, y los puntos se encadenan pa
 
 #: src/ch08-structs.md
 msgid "\"Acordar\""
-msgstr "\"Acordar\""
+msgstr "\"Despertar\""
 
 #: src/ch08-structs.md
 msgid "\"{} às {}:{}\""
-msgstr "\"{} às {}:{}\""
+msgstr "\"{} a las {}:{}\""
 
 #: src/ch08-structs.md
 msgid "Este trecho escreve `Acordar às 6:50`."
@@ -3042,11 +3042,11 @@ msgstr "Una lista cerrada de comandos."
 
 #: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"ligada em {}%\""
-msgstr "\"ligada em {}%\""
+msgstr "\"encendida al {}%\""
 
 #: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"desligada\""
-msgstr "\"desligada\""
+msgstr "\"apagada\""
 
 #: src/ch09-command-parser.md
 msgid "Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Command.Status`, e nada além disso. Cada um desses valores se chama **variante**."
@@ -3098,7 +3098,7 @@ msgstr "\"> \""
 
 #: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md
 msgid "\"não entendi: {}\""
-msgstr "\"não entendi: {}\""
+msgstr "\"no entendí: {}\""
 
 #: src/ch09-command-parser.md
 msgid "A linha `if (parse(line) is some cmd)` faz duas coisas. Ela pergunta se `parse` devolveu um comando. Se devolveu, cria a variável `cmd` com esse comando, que existe só dentro do bloco do `if`. No bloco do `else` não há `cmd`, porque não há comando."
@@ -3198,7 +3198,7 @@ msgstr "`Mode` es un tipo, y una variable de este tipo vale `Mode.Off`, `Mode.He
 
 #: src/ch10-enums.md
 msgid "\"aquecendo\""
-msgstr "\"aquecendo\""
+msgstr "\"calentando\""
 
 #: src/ch10-enums.md
 msgid "Um `enum` não é um número. Você não pode somar duas variantes nem guardar um 7 numa variável do tipo `Mode`, e isso é o que garante que um `Mode` é sempre um dos três valores da lista. Em C, um `enum` é um inteiro com apelidos, e nada impede que ele carregue um valor que não está na lista."
@@ -3250,7 +3250,7 @@ msgstr "`switch`"
 
 #: src/ch10-enums.md
 msgid "\"tique\""
-msgstr "\"tique\""
+msgstr "\"tic\""
 
 #: src/ch10-enums.md
 msgid "\"tecla {}\""
@@ -3258,7 +3258,7 @@ msgstr "\"tecla {}\""
 
 #: src/ch10-enums.md
 msgid "\"moveu {} {}\""
-msgstr "\"moveu {} {}\""
+msgstr "\"movió {} {}\""
 
 #: src/ch10-enums.md
 msgid "Três regras o separam do `switch` do C:"
@@ -3278,11 +3278,11 @@ msgstr "Cuando dos valores solicitan el mismo tratamiento, se dividen por un `ca
 
 #: src/ch10-enums.md
 msgid "\"ligado\""
-msgstr "\"ligado\""
+msgstr "\"encendido\""
 
 #: src/ch10-enums.md
 msgid "\"desligado\""
-msgstr "\"desligado\""
+msgstr "\"apagado\""
 
 #: src/ch10-enums.md src/ch26-concorrencia.md
 msgid "`default`"
@@ -3294,7 +3294,7 @@ msgstr "\"ok\""
 
 #: src/ch10-enums.md
 msgid "\"não encontrado\""
-msgstr "\"não encontrado\""
+msgstr "\"no encontrado\""
 
 #: src/ch10-enums.md
 msgid "\"código {}\""
@@ -3322,7 +3322,7 @@ msgstr "Cuando un dato no es interesante, un `_` en lugar del nombre lo ignora, 
 
 #: src/ch10-enums.md
 msgid "\"moveu {} na horizontal\""
-msgstr "\"moveu {} na horizontal\""
+msgstr "\"movió {} en horizontal\""
 
 #: src/ch10-enums.md
 msgid "`is`: um padrão só"
@@ -3378,7 +3378,7 @@ msgstr "Usaste el primero en el Capítulo 9. El patrón `some nome` corresponde 
 
 #: src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch27-counter-server.md
 msgid "\"número inválido\""
-msgstr "\"número inválido\""
+msgstr "\"número no válido\""
 
 #: src/ch10-enums.md
 msgid "E o laço que esvazia a fila fica assim:"
@@ -3410,11 +3410,11 @@ msgstr "Un opcional también se puede examinar en un `switch`, con los patrones 
 
 #: src/ch10-enums.md
 msgid "\"saiu {}\""
-msgstr "\"saiu {}\""
+msgstr "\"salió {}\""
 
 #: src/ch10-enums.md
 msgid "\"fila vazia\""
-msgstr "\"fila vazia\""
+msgstr "\"cola vacía\""
 
 #: src/ch10-enums.md
 msgid "Para saber apenas se há valor, sem usá-lo, compare com `none`: `if (level == none)`."
@@ -3610,7 +3610,7 @@ msgstr "\"{} -> {}\""
 
 #: src/ch11-config-reader.md
 msgid "\"{} -> erro\""
-msgstr "\"{} -> erro\""
+msgstr "\"{} -> error\""
 
 #: src/ch11-config-reader.md src/ch12-erros.md src/ch16-colecoes.md src/ch20-testes.md
 msgid "\"115200\""
@@ -3718,27 +3718,27 @@ msgstr "Falta la función que lee `on` y `off`, la que explica un error a la per
 
 #: src/ch11-config-reader.md
 msgid "\"linha {}: \""
-msgstr "\"linha {}: \""
+msgstr "\"línea {}: \""
 
 #: src/ch11-config-reader.md
 msgid "\"número grande demais\""
-msgstr "\"número grande demais\""
+msgstr "\"número demasiado grande\""
 
 #: src/ch11-config-reader.md
 msgid "\"use on ou off\""
-msgstr "\"use on ou off\""
+msgstr "\"usa on u off\""
 
 #: src/ch11-config-reader.md
 msgid "\"falta o sinal de igual\""
-msgstr "\"falta o sinal de igual\""
+msgstr "\"falta el signo igual\""
 
 #: src/ch11-config-reader.md
 msgid "\"chave desconhecida\""
-msgstr "\"chave desconhecida\""
+msgstr "\"clave desconocida\""
 
 #: src/ch11-config-reader.md
 msgid "\"use um valor de {} a {}\""
-msgstr "\"use um valor de {} a {}\""
+msgstr "\"usa un valor de {} a {}\""
 
 #: src/ch11-config-reader.md
 msgid "\"baud={} bits={} echo={}\""
@@ -4054,7 +4054,7 @@ msgstr "\"9600\""
 
 #: src/ch12-erros.md
 msgid "\"velocidade inválida\""
-msgstr "\"velocidade inválida\""
+msgstr "\"velocidad no válida\""
 
 #: src/ch12-erros.md
 msgid "`is` e `switch`: examinar"
@@ -4066,7 +4066,7 @@ msgstr "Cuando el error en sí es de interés, los patrones `ok` y `err` dan acc
 
 #: src/ch12-erros.md
 msgid "\"grande demais\""
-msgstr "\"grande demais\""
+msgstr "\"demasiado grande\""
 
 #: src/ch12-erros.md
 msgid "O segundo exemplo mostra que um padrão pode ir fundo: `err ConfigError.TooBig` só corresponde a esse erro específico."
@@ -4624,7 +4624,7 @@ msgstr "A partir de ahí, los módulos de la dependencia se importan por nombre,
 
 #: src/ch14-modulos.md
 msgid "\"atenção\""
-msgstr "\"atenção\""
+msgstr "\"atención\""
 
 #: src/ch14-modulos.md
 msgid "De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes é a mesma que existe entre módulos."
@@ -4864,7 +4864,7 @@ msgstr "Un `Text<16>` es un texto de hasta 16 bytes, que lleva las propias letra
 
 #: src/ch15-registry.md
 msgid "\"nome longo demais: {}\""
-msgstr "\"nome longo demais: {}\""
+msgstr "\"nombre demasiado largo: {}\""
 
 #: src/ch15-registry.md
 msgid "`set` copia as letras de `name` para dentro do item. A partir daí o item não depende mais do `buffer`, que pode ser reescrito à vontade. Se o texto não cabe nos 16 bytes, `set` devolve um erro, e aqui o programa avisa e pede o próximo item."
@@ -5172,7 +5172,7 @@ msgstr "Un `Text<N>` es un texto de hasta `N` bytes, que lleva las letras mismas
 
 #: src/ch16-colecoes.md
 msgid "\"caixa\""
-msgstr "\"caixa\""
+msgstr "\"caja\""
 
 #: src/ch16-colecoes.md
 msgid "Um literal pode dar o valor inicial. O compilador conhece o tamanho dos dois lados, e um literal que não cabe é um erro de compilação:"
@@ -5180,7 +5180,7 @@ msgstr "Un literal puede dar el valor inicial. El compilador conoce el tamaño d
 
 #: src/ch16-colecoes.md
 msgid "\"embalagem\""
-msgstr "\"embalagem\""
+msgstr "\"envoltorio\""
 
 #: src/ch16-colecoes.md
 msgid "`t.set(s)`"
@@ -5472,7 +5472,7 @@ msgstr "Un uso muy común de la arena es trabajar en rondas: para cada línea le
 
 #: src/ch16-colecoes.md
 msgid "\"linha longa demais\""
-msgstr "\"linha longa demais\""
+msgstr "\"línea demasiado larga\""
 
 #: src/ch16-colecoes.md
 msgid "A cada volta a arena é reiniciada, e o programa pode rodar para sempre com os mesmos 4096 bytes. O que impede o uso de `words` depois do `reset`?"
@@ -5680,7 +5680,7 @@ msgstr "En `main.grz`:"
 
 #: src/ch17-generic-queue.md
 msgid "\"fila cheia, {} ficou de fora\""
-msgstr "\"fila cheia, {} ficou de fora\""
+msgstr "\"cola llena, {} quedó fuera\""
 
 #: src/ch17-generic-queue.md
 msgid "Duas coisas merecem atenção."
@@ -5720,15 +5720,15 @@ msgstr "Y el `main.grz`:"
 
 #: src/ch17-generic-queue.md
 msgid "\"{} leitura na fila\""
-msgstr "\"{} leitura na fila\""
+msgstr "\"{} lectura en la cola\""
 
 #: src/ch17-generic-queue.md
 msgid "\"tem a primeira? {}\""
-msgstr "\"tem a primeira? {}\""
+msgstr "\"¿tiene la primera? {}\""
 
 #: src/ch17-generic-queue.md
 msgid "\"tem a segunda? {}\""
-msgstr "\"tem a segunda? {}\""
+msgstr "\"¿tiene la segunda? {}\""
 
 #: src/ch17-generic-queue.md
 msgid "Quanto isso custa"
@@ -6212,7 +6212,7 @@ msgstr "La segunda es que la declaración se verifica en el propio tipo. Si falt
 
 #: src/ch18-generics.md
 msgid "\"pressão\""
-msgstr "\"pressão\""
+msgstr "\"presión\""
 
 #: src/ch18-generics.md
 msgid "Um tipo pode declarar várias interfaces, separadas por vírgula: `struct Thermometer : Sensor, Show`."
@@ -6584,7 +6584,7 @@ msgstr "`assert(condição)` indica que la condición es verdadera. El mensaje d
 
 #: src/ch20-testes.md
 msgid "\"total de {} itens: {}\""
-msgstr "\"total de {} itens: {}\""
+msgstr "\"total de {} elementos: {}\""
 
 #: src/ch20-testes.md
 msgid "`assert` não é exclusivo dos testes. Numa função comum, ele é um `panic` com a condição no lugar da mensagem, e serve para registrar o que a função supõe ser verdade."
@@ -7294,15 +7294,15 @@ msgstr "Una matriz de estructuras declaradas con `const`, fuera de las funciones
 
 #: src/ch08-structs.md
 msgid "\"cedo\""
-msgstr "\"cedo\""
+msgstr "\"temprano\""
 
 #: src/ch08-structs.md
 msgid "\"almoço\""
-msgstr "\"almoço\""
+msgstr "\"almuerzo\""
 
 #: src/ch08-structs.md
 msgid "\"noite\""
-msgstr "\"noite\""
+msgstr "\"noche\""
 
 #: src/ch08-structs.md
 msgid "\"{}: {}:{}\""
@@ -7478,7 +7478,7 @@ msgstr "El programa recibe el nombre del archivo en la línea de comando. Para e
 
 #: src/ch21-hex-dump.md
 msgid "\"uso: hex-dump <arquivo>\""
-msgstr "\"uso: hex-dump <arquivo>\""
+msgstr "\"uso: hex-dump <archivo>\""
 
 #: src/ch21-hex-dump.md
 msgid "\"{offset} bytes\""
@@ -7666,7 +7666,7 @@ msgstr "El tipo esperado está marcado, como todo. Un closure que devuelve algo 
 
 #: src/ch21-hex-dump.md
 msgid "\"{offset} bytes, {text} de texto, {lines} quebras de linha\""
-msgstr "\"{offset} bytes, {text} de texto, {lines} quebras de linha\""
+msgstr "\"{offset} bytes, {text} de texto, {lines} saltos de línea\""
 
 #: src/ch21-hex-dump.md
 msgid "Rode o programa sobre o próprio `hex-dump.grz`, e sobre uma imagem ou um executável."
@@ -8206,7 +8206,7 @@ msgstr "La solución que encuentra todo programador es guardar la **posición** 
 
 #: src/ch23-task-graph.md
 msgid "\"{left} tarefas presas num ciclo\""
-msgstr "\"{left} tarefas presas num ciclo\""
+msgstr "\"{left} tareas atrapadas en un ciclo\""
 
 #: src/ch23-task-graph.md
 msgid "Cada tarefa tem uma lista com as posições das tarefas de que depende. `ready` diz se todas as dependências de uma tarefa já foram feitas. `next_ready` procura a primeira tarefa pendente que está pronta. `run` repete a busca, mostra a tarefa e a marca como feita, até não achar mais nenhuma. Se sobrarem tarefas, é porque uma espera pela outra em círculo."
@@ -8598,7 +8598,7 @@ msgstr "Hay una restricción en la otra dirección. Un pool vive todo el program
 
 #: src/ch24-pools.md
 msgid "\"tarefa: \""
-msgstr "\"tarefa: \""
+msgstr "\"tarea: \""
 
 #: src/ch24-pools.md
 msgid "Um `str` que vem de um texto escrito no programa pode ser guardado, porque esse texto existe do começo ao fim. Era o caso dos nomes das tarefas do Capítulo 23."
@@ -8714,7 +8714,7 @@ msgstr "Un tipo que declara la interfaz `Drop` tiene un método llamado por el c
 
 #: src/ch24-pools.md
 msgid "\"fim de {}\""
-msgstr "\"fim de {}\""
+msgstr "\"fin de {}\""
 
 #: src/ch24-pools.md
 msgid "\"a\""
@@ -8726,7 +8726,7 @@ msgstr "\"b\""
 
 #: src/ch24-pools.md
 msgid "\"trabalhando\""
-msgstr "\"trabalhando\""
+msgstr "\"trabajando\""
 
 #: src/ch24-pools.md
 msgid "Ninguém chamou `drop`. O compilador pôs as chamadas no fim da `main`, na ordem inversa das declarações, como faz com o `defer`. É assim que `fs.File` fecha o arquivo, e é por isso que você nunca escreveu um `close`."
@@ -8926,11 +8926,11 @@ msgstr "Crea el archivo `sensor-pipeline.grz` en tu carpeta de prácticas."
 
 #: src/ch25-sensor-pipeline.md
 msgid "\"da main\""
-msgstr "\"da main\""
+msgstr "\"desde main\""
 
 #: src/ch25-sensor-pipeline.md
 msgid "\"fim\""
-msgstr "\"fim\""
+msgstr "\"fin\""
 
 #: src/ch25-sensor-pipeline.md
 msgid "O `join` não pode ser esquecido"
@@ -8966,11 +8966,11 @@ msgstr "Otro sensor"
 
 #: src/ch25-sensor-pipeline.md src/ch32-compilacao.md
 msgid "\"rua\""
-msgstr "\"rua\""
+msgstr "\"calle\""
 
 #: src/ch25-sensor-pipeline.md
 msgid "\"{count} leituras, {high} acima de 30\""
-msgstr "\"{count} leituras, {high} acima de 30\""
+msgstr "\"{count} lecturas, {high} por encima de 30\""
 
 #: src/ch25-sensor-pipeline.md
 msgid "Tente usar `indoor.place` na `main` depois de `workers.start(indoor)`. Que erro aparece? É um que você conhece do Capítulo 6."
@@ -8990,7 +8990,7 @@ msgstr "Las tareas son creadas por un **grupo**, desde el módulo `std.task`:"
 
 #: src/ch25-sensor-pipeline.md
 msgid "\"da tarefa\""
-msgstr "\"da tarefa\""
+msgstr "\"desde la tarea\""
 
 #: src/ch25-sensor-pipeline.md
 msgid "`task.group()` cria um grupo vazio. `spawn` recebe uma closure e a põe para rodar numa tarefa nova, sem esperar que ela termine. A `main` segue em frente, e as duas passam a rodar ao mesmo tempo. `join` espera todas as tarefas do grupo terminarem."
@@ -9966,11 +9966,11 @@ msgstr "Observe lo que este módulo no tiene: no `Mutex`, no `Atomic`, ni menci�
 
 #: src/ch27-counter-server.md
 msgid "\"comando desconhecido\""
-msgstr "\"comando desconhecido\""
+msgstr "\"comando desconocido\""
 
 #: src/ch27-counter-server.md
 msgid "\"nome ausente ou longo demais\""
-msgstr "\"nome ausente ou longo demais\""
+msgstr "\"nombre ausente o demasiado largo\""
 
 #: src/ch27-counter-server.md
 msgid "\"{value}\""
@@ -9978,15 +9978,15 @@ msgstr "\"{value}\""
 
 #: src/ch27-counter-server.md
 msgid "\"não existe\""
-msgstr "\"não existe\""
+msgstr "\"no existe\""
 
 #: src/ch27-counter-server.md
 msgid "\"sem espaço para mais nomes\""
-msgstr "\"sem espaço para mais nomes\""
+msgstr "\"no hay espacio para más nombres\""
 
 #: src/ch27-counter-server.md
 msgid "\"o número não cabe\""
-msgstr "\"o número não cabe\""
+msgstr "\"el número no cabe\""
 
 #: src/ch27-counter-server.md
 msgid "\"uptime\""
@@ -9994,7 +9994,7 @@ msgstr "\"uptime\""
 
 #: src/ch27-counter-server.md
 msgid "\"até logo\""
-msgstr "\"até logo\""
+msgstr "\"hasta luego\""
 
 #: src/ch27-counter-server.md
 msgid "O leitor trata os erros de digitação ali mesmo, com um `switch` sobre o resultado de `parse`, e só comandos válidos entram no canal. `quit` encerra o leitor sem enviar nada."
@@ -10706,7 +10706,7 @@ msgstr "Con enviar y recibir, el programa puede responder a lo que escribes:"
 
 #: src/ch29-uart-driver.md
 msgid "\"Grizzly pronto\\n\""
-msgstr "\"Grizzly pronto\\n\""
+msgstr "\"Grizzly listo\\n\""
 
 #: src/ch29-uart-driver.md
 msgid "O laço pergunta sem parar se chegou algo. Funciona, e tem dois problemas: o processador nunca descansa, e um byte que chegue enquanto o programa está ocupado com outra coisa pode se perder. A solução são as interrupções, em que o chip avisa o programa, e elas estão no Capítulo 30."
@@ -11442,7 +11442,7 @@ msgstr "Un grupo creado con `task.supervised()` funciona así:"
 
 #: src/ch26-concorrencia.md
 msgid "\"o sensor falhou: {info.kind}, reiniciando\""
-msgstr "\"o sensor falhou: {info.kind}, reiniciando\""
+msgstr "\"el sensor falló: {info.kind}, reiniciando\""
 
 #: src/ch26-concorrencia.md
 msgid "Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. Tudo o que era dela é encerrado como se ela tivesse retornado: os `drop` rodam, as pontas de canal se fecham. `workers.failed()` entrega as informações do trap, as mesmas que o tratador do Capítulo 12 recebe, e o programa decide. Aqui ele cria um sensor novo."
@@ -11702,19 +11702,19 @@ msgstr "La parte que no depende de nada."
 
 #: src/ch31-heartbeat.md
 msgid "\"ligado há {rest} s\""
-msgstr "\"ligado há {rest} s\""
+msgstr "\"encendido hace {rest} s\""
 
 #: src/ch31-heartbeat.md
 msgid "\"ligado há {minutes} min {rest} s\""
-msgstr "\"ligado há {minutes} min {rest} s\""
+msgstr "\"encendido hace {minutes} min {rest} s\""
 
 #: src/ch31-heartbeat.md
 msgid "\"ligado há 59 s\""
-msgstr "\"ligado há 59 s\""
+msgstr "\"encendido hace 59 s\""
 
 #: src/ch31-heartbeat.md
 msgid "\"ligado há 2 min 5 s\""
-msgstr "\"ligado há 2 min 5 s\""
+msgstr "\"encendido hace 2 min 5 s\""
 
 #: src/ch31-heartbeat.md
 msgid "O módulo recebe um número e monta um texto. Não sabe onde o texto vai parar, e por isso serve a qualquer alvo e é testado sem preparação nenhuma. O terceiro teste confere o pior caso: com o maior número de segundos possível, a linha ainda cabe em 32 bytes."
@@ -11802,7 +11802,7 @@ msgstr "Intente escribir en la pantalla dentro de `beat`, que se ejecuta en ambo
 
 #: src/ch31-heartbeat.md
 msgid "\"batida {seconds}\""
-msgstr "\"batida {seconds}\""
+msgstr "\"latido {seconds}\""
 
 #: src/ch31-heartbeat.md
 msgid "O programa para o computador está certo. O do chip não, e a mensagem diz para qual alvo o erro vale. Importar `std.io` não é o problema: um `import` cujos usos ficaram todos de fora é descartado junto. O problema é usar o módulo em código que aquele alvo mantém."
@@ -12070,7 +12070,7 @@ msgstr "El código se ejecuta en `grizzly test`"
 
 #: src/ch32-compilacao.md
 msgid "\"fila: {} de {}\""
-msgstr "\"fila: {} de {}\""
+msgstr "\"cola: {} de {}\""
 
 #: src/ch32-compilacao.md
 msgid "Uma coisa nenhum modo faz: desligar conferências. Overflow, posições de array, handles e as demais são conferidos em todos os modos. Um programa de Grizzly não tem uma versão rápida e insegura para entregar e uma lenta e segura para testar. O que você testou é o que você entrega."
@@ -18312,7 +18312,7 @@ msgstr "\"tool\""
 
 #: src/ch24-pools.md
 msgid "\"ferramenta: {name}\""
-msgstr "\"ferramenta: {name}\""
+msgstr "\"herramienta: {name}\""
 
 #: src/ch24-pools.md
 msgid "\"args\""
@@ -18496,7 +18496,7 @@ msgstr "\"--short\""
 
 #: src/ch26-concorrencia.md
 msgid "\"terminou com código {}\""
-msgstr "\"terminou com código {}\""
+msgstr "\"terminó con código {}\""
 
 #: src/ch26-concorrencia.md
 msgid "`process.start(args)`"
@@ -18816,11 +18816,11 @@ msgstr "Ahora el comando viene de quien usa el programa. Cambie el `main`:"
 
 #: src/ch05-palavras.md
 msgid "\"Digite um comando:\""
-msgstr "\"Digite um comando:\""
+msgstr "\"Escribe un comando:\""
 
 #: src/ch05-palavras.md
 msgid "\"Digite um comando: \""
-msgstr "\"Digite um comando: \""
+msgstr "\"Escribe un comando: \""
 
 #: src/ch05-palavras.md
 msgid "Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lugar de `io.println`. Neste capítulo vamos ficar com `io.read_line`, porque o programa vai ler muitos comandos seguidos, e repetir a pergunta a cada um só atrapalharia."
@@ -18836,7 +18836,7 @@ msgstr "Un instrumento recibe un comando tras otro. Haz que el programa lea hast
 
 #: src/ch05-palavras.md
 msgid "\"Digite os comandos. Uma linha vazia termina.\""
-msgstr "\"Digite os comandos. Uma linha vazia termina.\""
+msgstr "\"Escribe los comandos. Una línea vacía termina.\""
 
 #: src/ch05-palavras.md
 msgid "O verbo"
@@ -19256,11 +19256,11 @@ msgstr "En el interior, un `List<Entry, 32>` es una matriz de 32 elementos y un 
 
 #: src/ch15-registry.md
 msgid "\"ferramenta: \""
-msgstr "\"ferramenta: \""
+msgstr "\"herramienta: \""
 
 #: src/ch15-registry.md
 msgid "\"chamadas: \""
-msgstr "\"chamadas: \""
+msgstr "\"llamadas: \""
 
 #: src/ch15-registry.md
 msgid ""
@@ -19304,7 +19304,7 @@ msgstr "En C, el código equivalente escribe el elemento 33 después del final d
 
 #: src/ch15-registry.md
 msgid "\"registro cheio, {} ficou de fora\""
-msgstr "\"registro cheio, {} ficou de fora\""
+msgstr "\"registro lleno, {} quedó fuera\""
 
 #: src/ch15-registry.md
 msgid "`name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Entry` da linha 20 guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado."
@@ -19324,7 +19324,7 @@ msgstr "La función devuelve la posición del elemento, o `none`. Tenga en cuent
 
 #: src/ch15-registry.md
 msgid "\"{} ferramentas, {} chamadas\""
-msgstr "\"{} ferramentas, {} chamadas\""
+msgstr "\"{} herramientas, {} llamadas\""
 
 #: src/ch15-registry.md
 msgid "Faça o teste do começo do capítulo. Depois troque a capacidade da lista para 4 e registre cinco ferramentas:"
@@ -19456,23 +19456,23 @@ msgstr "Una prueba de banco toma esta forma. Antes de medir un voltaje es necesa
 
 #: src/ch23-task-graph.md
 msgid "\"ligar a fonte\""
-msgstr "\"ligar a fonte\""
+msgstr "\"encender la fuente\""
 
 #: src/ch23-task-graph.md
 msgid "\"soldar o resistor\""
-msgstr "\"soldar o resistor\""
+msgstr "\"soldar la resistencia\""
 
 #: src/ch23-task-graph.md
 msgid "\"medir a tensão\""
-msgstr "\"medir a tensão\""
+msgstr "\"medir la tensión\""
 
 #: src/ch23-task-graph.md
 msgid "\"anotar o resultado\""
-msgstr "\"anotar o resultado\""
+msgstr "\"anotar el resultado\""
 
 #: src/ch23-task-graph.md
 msgid "\"guardar as pontas\""
-msgstr "\"guardar as pontas\""
+msgstr "\"guardar las puntas\""
 
 #: src/ch23-task-graph.md
 msgid "O programa funciona. O defeito aparece quando a lista muda. O resistor já veio soldado na placa, e a tarefa de soldar saiu da lista. Acrescente esta linha antes de `run`:"
@@ -19756,11 +19756,11 @@ msgstr "\"> {command}\""
 
 #: src/ch27-counter-server.md
 msgid "\"comando recusado\""
-msgstr "\"comando recusado\""
+msgstr "\"comando rechazado\""
 
 #: src/ch27-counter-server.md
 msgid "\"sem resposta final em {} passos\""
-msgstr "\"sem resposta final em {} passos\""
+msgstr "\"sin respuesta final en {} pasos\""
 
 #: src/ch27-counter-server.md
 msgid "\"quit\\n\""
@@ -19768,7 +19768,7 @@ msgstr "\"quit\\n\""
 
 #: src/ch27-counter-server.md
 msgid "\"instrumento encerrado com código {}\""
-msgstr "\"instrumento encerrado com código {}\""
+msgstr "\"instrumento detenido con código {}\""
 
 #: src/ch27-counter-server.md
 msgid "Compile o instrumento e rode o condutor, que recebe o caminho do executável e o arquivo de respostas:"
@@ -19860,7 +19860,7 @@ msgstr "El bucle sale de `main` y va a una función genérica, que sirve a cualq
 
 #: src/ch27-counter-server.md
 msgid "\"comando recusado\\n\""
-msgstr "\"comando recusado\\n\""
+msgstr "\"comando rechazado\\n\""
 
 #: src/ch27-counter-server.md
 msgid "Uma recusa agora também é um resultado. O modelo recebe `comando recusado` como recebe um `ok`, e pode corrigir o pedido no passo seguinte."
@@ -19938,11 +19938,11 @@ msgstr "\"hex-dump\""
 
 #: src/ch27-counter-server.md
 msgid "\"arquivo {}: código {}\""
-msgstr "\"arquivo {}: código {}\""
+msgstr "\"archivo {}: código {}\""
 
 #: src/ch27-counter-server.md
 msgid "\"arquivo {}: não rodou\""
-msgstr "\"arquivo {}: não rodou\""
+msgstr "\"archivo {}: no se ejecutó\""
 
 #: src/ch27-counter-server.md
 msgid "Em `drive`, o pedido novo entra ao lado dos outros dois:"
@@ -20330,7 +20330,7 @@ msgstr "Ponga las tres piezas a trabajar juntas: el instrumento en el tablero, e
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"Nível: \""
-msgstr "\"Nível: \""
+msgstr "\"Nivel: \""
 
 #: src/ch04-conceitos-comuns.md
 msgid "// a pessoa digita 250\n"

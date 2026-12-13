@@ -1,0 +1,17 @@
+// Extracted from the en book, docs/src/ch07-ring-buffer.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// 0 of 8
+
+import std.io;
+
+struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
+}
+
+void main() {
+    Ring ring = {};
+    io.println("{} of {}", ring.count, ring.data.len());
+}

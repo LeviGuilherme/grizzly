@@ -82,7 +82,9 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
     stage_dirs.sort();
     for stage in stage_dirs {
         let name = stage.file_name().unwrap().to_string_lossy().to_string();
-        if !(name.starts_with("etapa-") || name == "book") || !stage.is_dir() {
+        if !(name.starts_with("etapa-") || name == "book" || name.starts_with("book-"))
+            || !stage.is_dir()
+        {
             continue;
         }
         for kind in ["pass", "trap", "fail", "build"] {

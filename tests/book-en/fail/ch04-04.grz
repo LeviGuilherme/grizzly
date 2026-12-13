@@ -1,0 +1,7 @@
+// Extracted from the en book, docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0208 @ 6
+
+void main() {
+    const u32 LAST = 10;
+    LAST = 20;
+}

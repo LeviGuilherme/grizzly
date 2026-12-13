@@ -1,6 +1,7 @@
 """Turns the examples of the book into acceptance cases.
 
 Usage: python docs/tools/extract_cases.py [--check] [-v]
+       python docs/tools/extract_cases.py --lang <xx> --src <dir> [--check]
 
 Reads the chapters of the current stage and writes one case per complete
 program into tests/book/, in the format of tests/README.md:
@@ -16,6 +17,11 @@ Pieces of programs (no `main`) and blocks marked "Comportamento indesejado"
 are skipped and listed with -v. With --check nothing is written: the command
 fails when tests/book/ is not what the book says, so CI catches a book change
 that was not extracted.
+
+With --lang, the chapters come from --src, the book of that language as
+mdbook writes it (docs/tools/book.py cases does this), and the cases go to
+tests/book-<xx>/: the translated programs must print what the translated book
+shows.
 """
 import pathlib
 import re
@@ -37,7 +43,20 @@ CHAPTERS = [
     "ch08-structs",
 ]
 
-MARKS = {"**Não compila**": "fail", "**Gera trap**": "trap", "**Comportamento indesejado**": "skip"}
+MARKS = {"Não compila": "fail", "Gera trap": "trap", "Comportamento indesejado": "skip"}
+SOURCE_NAME = "docs/src"
+
+
+def use_language(lang, src):
+    """Read the book of another language: its chapters and its marks."""
+    global BOOK, OUT, MARKS, SOURCE_NAME
+    po = (ROOT / "docs" / "po" / f"{lang}.po").read_text(encoding="utf-8")
+    marks = {}
+    for mark, kind in MARKS.items():
+        m = re.search(r'^msgid "' + re.escape(f"**{mark}**") + r'"\nmsgstr "(.*)"$', po, re.M)
+        marks[m.group(1).strip("*") if m else mark] = kind
+    BOOK, OUT, MARKS = pathlib.Path(src), ROOT / "tests" / f"book-{lang}", marks
+    SOURCE_NAME = f"the {lang} book, docs/src"
 # Grizzly blocks are fenced as `c,grizzly`: the translation tools extract
 # their comments and strings as C, and the book colors them as Grizzly.
 GRIZZLY = "c,grizzly"
@@ -63,7 +82,7 @@ def fenced_blocks(text):
             body.append(lines[i])
             i += 1
         i += 1
-        yield lang, body, MARKS.get(last_text)
+        yield lang, body, MARKS.get(last_text.strip("*"))
         last_text = ""
 
 
@@ -209,7 +228,8 @@ def error_line(program, book_line, source):
 
 
 def render(source, kind, body, stdin=(), stdout=None, trap=None, error=None):
-    head = [f"// Extracted from docs/src/{source}. Do not edit: run docs/tools/extract_cases.py."]
+    tool = "docs/tools/book.py cases" if SOURCE_NAME != "docs/src" else "docs/tools/extract_cases.py"
+    head = [f"// Extracted from {SOURCE_NAME}/{source}. Do not edit: run {tool}."]
     if kind == "build":
         head.append("// expect-build")
     if kind == "pass":
@@ -282,6 +302,8 @@ def extract():
 
 
 def main():
+    if "--lang" in sys.argv:
+        use_language(sys.argv[sys.argv.index("--lang") + 1], sys.argv[sys.argv.index("--src") + 1])
     check = "--check" in sys.argv
     verbose = "-v" in sys.argv
     cases, skipped = extract()
@@ -290,11 +312,11 @@ def main():
     changed = sorted(k for k, v in cases.items() if k not in existing or existing[k].read_text(encoding="utf-8") != v)
     if check:
         if stale or changed:
-            print("tests/book/ is out of date; run python docs/tools/extract_cases.py")
+            print(f"{OUT.relative_to(ROOT).as_posix()}/ is out of date; run python docs/tools/extract_cases.py")
             for k in stale + changed:
                 print("  " + k)
             return 1
-        print(f"tests/book/ is up to date: {len(cases)} cases")
+        print(f"{OUT.relative_to(ROOT).as_posix()}/ is up to date: {len(cases)} cases")
         return 0
     for k in stale:
         existing[k].unlink()
@@ -302,7 +324,7 @@ def main():
         path = OUT / k
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(cases[k], encoding="utf-8", newline="\n")
-    print(f"{len(cases)} cases in tests/book/ ({len(changed)} written, {len(stale)} removed), {len(skipped)} pieces skipped")
+    print(f"{len(cases)} cases in {OUT.relative_to(ROOT).as_posix()}/ ({len(changed)} written, {len(stale)} removed), {len(skipped)} pieces skipped")
     if verbose:
         for s in skipped:
             print("  skipped: " + s)
