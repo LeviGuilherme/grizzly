@@ -4,10 +4,10 @@ project: grizzly
 title: Risk prototype
 kind: feature
 version: v0.3.0
-status: draft
+status: active
 author: LeviGuilherme
 created_at: '2026-12-13T22:18:05'
-updated_at: '2026-12-13T22:18:05'
+updated_at: '2026-12-13T22:26:06'
 session_id: null
 tags: []
 supersedes: null
@@ -15,51 +15,37 @@ superseded_by: null
 parent_plan_id: null
 backlog_items:
 - FEAT-013
-milestones: []
+spec_dir: specs/008-risk-prototype
+milestones:
+- name: Cost of the checks
+  done: false
+- name: Pool inference
+  done: false
+- name: Stack analysis
+  done: false
+- name: Arduino Uno size
+  done: false
+- name: Report
+  done: false
 status_log:
 - at: '2026-12-13T22:18:05'
   by: LeviGuilherme
   status: draft
   note: Plan created
+- at: '2026-12-13T22:26:06'
+  by: LeviGuilherme
+  status: active
+  note: Plan updated
 ---
 
 # Risk prototype
 
-Plan for the backlog items below (`dev-cycle-protocol` Phases 1 and 2). Replace every instruction paragraph with the plan.
+## Goal and decisions
 
-## Backlog items
+The risk prototype of the roadmap (`specs/roteiro.md`), FEAT-013, release v0.3.0: a throwaway study, run right after stage 2, that answers four questions before the stages that depend on them: the cost of the always-on checks, whether the pools each function changes can be inferred, whether a program fits the Arduino Uno, and whether the stack analysis closes. It delivers `specs/008-risk-prototype/report.md` with a verdict per question and the proposed changes.
 
-### FEAT-013: Risk prototype
-- **Priority**: high
-- **Found**: 2026-12-10
-- **Description**: Throwaway prototype after stage 2 answering four questions: cost of always-on checks, inference of the pools each function changes, size on the Arduino Uno, closing the stack analysis. Delivers a short report.
+Decisions of the owner (2026-12-13, spec Clarifications): the prototype's code is committed in `prototype/risk/`, outside the compiler, and removed by a later pull request after the author decides; the Arduino Uno is measured by building and reading sizes, without a board; each approved change becomes a backlog item in the release of the stage it affects; the cost is measured on Linux only, as a Grizzly to C ratio. No ADR: nothing in the system changes, and the decisions on method are in `research.md`.
 
-## 1. Goal and decisions
+## Detail
 
-What changes and why; decisions with alternatives become ADRs (`architecture-docs`).
-
-## 2. Design (`software-design`)
-
-Where each piece lives, interfaces, data flow, error strategy, dependencies, what is deliberately not abstracted.
-
-## 3. Affected surfaces and files
-
-Interfaces in `architecture.surfaces` that change; files and modules.
-
-## 4. Tests (`quality-assurance`)
-
-Automated tests to add, manual tests to add, change or remove, acceptance criteria.
-
-## 5. Documentation (`architecture-docs`, `user-docs`)
-
-Subsystem pages and ADRs, README sections.
-
-## 6. CI, release and observability (`devops-release`)
-
-Workflow changes, version impact, logs, diagnostics and telemetry to add and how they are tested.
-
-## 7. Security, migration and rollback
-
-Secrets, data migrations (backward compatible), how to roll back.
-
-## 8. Execution steps and milestones
+Specification, plan, research, contracts and tasks: `specs/008-risk-prototype/`.

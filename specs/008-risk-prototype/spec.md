@@ -15,6 +15,7 @@
 - Q: Is the prototype's code committed to the repository with the report, so the measurements can be reproduced, or does only the report reach `dev`? → A: The code is committed in `prototype/risk/`, outside the compiler crate, together with the report; it is removed in a later pull request once the author has decided the proposed changes.
 - Q: For the Arduino Uno, is building and reading the sizes enough, or must the programs also run on a real board? → A: Building with AVR GCC and reading program and working memory against the chip's limits is enough; no board is needed.
 - Q: Where are the changes to the book that the author approves carried out? → A: Each approved change becomes a backlog item in the release of the stage it affects; this plan delivers only the report.
+- Q: On which systems is the cost of the checks measured? → A: On Linux only, on the machine where the prototype runs, reported as the Grizzly to C ratio with the measured noise.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -109,7 +110,7 @@ The author reads one short report with the four answers, each with its evidence 
 ### Functional Requirements
 
 - **FR-001**: The prototype MUST answer the four questions of the roadmap: the cost of the always-on checks, the inference of the pools each function changes, the size of a program on the Arduino Uno, and whether the stack analysis closes.
-- **FR-002**: The cost measurement MUST compare each program of stages 1 and 2 that runs as the book shows (`hailstone`, `probe`, `ring-buffer`) with a hand-written C version doing the same work, in run time and program size, with the same C compiler and flags for both.
+- **FR-002**: The cost measurement MUST run on Linux, on one machine, and MUST compare each program of stages 1 and 2 that runs as the book shows (`hailstone`, `probe`, `ring-buffer`) with a hand-written C version doing the same work, in run time and program size, with the same C compiler and flags for both.
 - **FR-003**: The cost measurement MUST count the checks left in the generated C and the checks removed by the range-based elimination, for at least one loop the compiler can prove in range and one it cannot.
 - **FR-004**: The pool analysis MUST give, for every function of each test case, the set of pools it changes, with no annotation written in the case, and MUST cover direct calls, calls through `fn` values and calls through interface methods.
 - **FR-005**: The pool and stack analyses MUST each be checked against cases whose answer is written by hand, and the report MUST list every case where they give no answer or a different one.
@@ -137,13 +138,13 @@ The author reads one short report with the four answers, each with its evidence 
 - **SC-001**: All four questions have a verdict backed by numbers or by cases, and none is left open.
 - **SC-002**: Every number in the report can be reproduced by following the report, and a second run on the same machine stays within the noise the report states.
 - **SC-003**: The pool and stack analyses give the hand-written answer in every case they claim to answer, and every case they cannot answer is listed with its reason.
-- **SC-004**: The report proposes a numeric target for the cost of the checks, which the technical specification can record.
+- **SC-004**: The report proposes a numeric target for the cost of the checks, expressed as a Grizzly to C ratio on the same machine, which the technical specification can record.
 - **SC-005**: The compiler, the runtime, the book and the acceptance suite are unchanged by this feature, and the full test suite still passes.
 - **SC-006**: The author can decide every proposed change from the report alone, without asking for more measurements.
 
 ## Assumptions
 
-- The cost is measured with the compiler of v0.2.0 on the host systems, with Clang as the reference C compiler, the same optimization level for both versions, and the C compiler's default optimization of the `grizzly` driver.
+- The cost is measured with the compiler of v0.2.0 on Linux, with Clang as the reference C compiler. Both versions are compiled by the same C compiler with the same optimized flags: the Grizzly version from the C the compiler writes (`grizzly emit-c`), because `grizzly build` compiles without optimization so the debugger can step through the source.
 - The hand-written C versions are written for this prototype, in the plainest idiomatic C, with no checks.
 - The analyses do not parse Grizzly source: pools, `fn` values, interfaces and tasks do not exist in the compiler before stages 4 to 7, so each case is a small description of functions, calls, pool changes and frame sizes, written by hand.
 - The "form the Grizzly compiler would emit" for the Arduino Uno is C written by hand following today's C emission and runtime, adapted to the small-target choices of Chapter 30; no target support is added to the compiler.
