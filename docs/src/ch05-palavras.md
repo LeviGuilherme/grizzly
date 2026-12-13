@@ -16,6 +16,8 @@ Texto é diferente de um número em um ponto importante. Um número cabe numa va
 
 Crie o arquivo `probe.grz` na sua pasta de práticas.
 
+Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O `probe` cresce aos poucos: no Capítulo 13 ele vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo.
+
 ## Contando as palavras de um comando
 
 Comece com um comando fixo:

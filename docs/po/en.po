@@ -20359,3 +20359,7 @@ msgstr "The field `len` alone is allowed: the `len()` of arrays and slices is a 
 #: src/ch08-structs.md
 msgid "Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Dentro de uma struct, um campo e um método não têm o mesmo nome. Uma função solta é chamada pelo nome."
 msgstr "Each struct has its methods, and two types can have methods with the same name. Within a struct, a field and a method do not have the same name. A free function is called by name."
+
+#: src/ch05-palavras.md
+msgid "Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O `probe` cresce aos poucos: no Capítulo 13 ele vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo."
+msgstr "For now, each piece is a single file, run with `grizzly run` as in the previous chapters, and there is no project to create. The `probe` grows little by little: in Chapter 13 it becomes a folder with several files, and in Chapter 14 you meet packages and the `grizzly new` command, which creates a complete project."

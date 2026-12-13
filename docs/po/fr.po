@@ -20359,3 +20359,7 @@ msgstr "Le champ `len` seul est autorisé : le `len()` des tableaux et des slice
 #: src/ch08-structs.md
 msgid "Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Dentro de uma struct, um campo e um método não têm o mesmo nome. Uma função solta é chamada pelo nome."
 msgstr "Chaque structure a ses méthodes et deux types peuvent avoir des méthodes portant le même nom. Au sein d’une structure, un champ et une méthode n’ont pas le même nom. Une fonction libre est appelée par son nom."
+
+#: src/ch05-palavras.md
+msgid "Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O `probe` cresce aos poucos: no Capítulo 13 ele vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo."
+msgstr "Pour l'instant, chaque pièce est un seul fichier, exécuté avec `grizzly run` comme dans les chapitres précédents, et il n'y a pas de projet à créer. Le `probe` grandit peu à peu : au chapitre 13, il devient un dossier de plusieurs fichiers, et au chapitre 14 vous découvrez les paquets et la commande `grizzly new`, qui crée un projet complet."
