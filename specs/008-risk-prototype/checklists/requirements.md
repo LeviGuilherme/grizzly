@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,4 +32,4 @@
 ## Notes
 
 - The user of this feature is the language's author; the C compiler, Clang and the Arduino Uno are named because they are the subject of the measurements, not a choice of implementation.
-- Three clarifications are open (FR-007, FR-011, User Story 5); they are asked to the owner before `/speckit-clarify`.
+- The three clarifications (FR-007, FR-011, User Story 5) were answered by the owner on 2026-12-13.

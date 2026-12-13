@@ -8,6 +8,14 @@
 
 **Input**: The risk prototype of the implementation roadmap (`specs/roteiro.md`, "The risk prototype"), backlog item FEAT-013, release v0.3.0. Right after stage 2, a short, throwaway prototype answers four questions about promises of the book that only the finished compiler can prove, so that a blocker is found now and not in stage 6, 7 or 8. It delivers a short report with the four answers and the changes to the book they call for, decided by the author.
 
+## Clarifications
+
+### Session 2026-12-13
+
+- Q: Is the prototype's code committed to the repository with the report, so the measurements can be reproduced, or does only the report reach `dev`? → A: The code is committed in `prototype/risk/`, outside the compiler crate, together with the report; it is removed in a later pull request once the author has decided the proposed changes.
+- Q: For the Arduino Uno, is building and reading the sizes enough, or must the programs also run on a real board? → A: Building with AVR GCC and reading program and working memory against the chip's limits is enough; no board is needed.
+- Q: Where are the changes to the book that the author approves carried out? → A: Each approved change becomes a backlog item in the release of the stage it affects; this plan delivers only the report.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user of this feature is the author of the language, who decides whether the book keeps, softens or drops four promises before the stages that depend on them are planned.
@@ -86,7 +94,7 @@ The author reads one short report with the four answers, each with its evidence 
 **Acceptance Scenarios**:
 
 1. **Given** the four measurements, **When** the report is written, **Then** each question has a verdict, the evidence behind it and how to reproduce it.
-2. **Given** a verdict that calls for a change, **When** the author decides, **Then** the decision is recorded [NEEDS CLARIFICATION: where the author's decisions on the proposed changes are carried out: in this plan, or as new backlog items for the stages they touch?].
+2. **Given** a verdict that calls for a change, **When** the author decides, **Then** each approved change becomes a backlog item in the release of the stage it affects, and this plan changes nothing else.
 
 ### Edge Cases
 
@@ -106,11 +114,12 @@ The author reads one short report with the four answers, each with its evidence 
 - **FR-004**: The pool analysis MUST give, for every function of each test case, the set of pools it changes, with no annotation written in the case, and MUST cover direct calls, calls through `fn` values and calls through interface methods.
 - **FR-005**: The pool and stack analyses MUST each be checked against cases whose answer is written by hand, and the report MUST list every case where they give no answer or a different one.
 - **FR-006**: The stack analysis MUST give the largest stack of a task without recursion and indirect calls, and MUST name the reason it cannot when there is recursion or an indirect call it cannot resolve.
-- **FR-007**: The size measurement MUST build a blinking LED and a serial echo for the Arduino Uno, in C and in the form the Grizzly compiler would emit, and report program and working memory of each against the chip's limits [NEEDS CLARIFICATION: is building and reading the sizes enough, or must the programs also run on a real board?].
+- **FR-007**: The size measurement MUST build a blinking LED and a serial echo for the Arduino Uno, in C and in the form the Grizzly compiler would emit, and report program and working memory of each against the chip's limits. Building and reading the sizes is enough; the programs are not run on a board.
 - **FR-008**: The report MUST state, for each measurement, the machine, the operating system, the C compiler and its version and flags, and the commit of the Grizzly compiler used, so it can be reproduced.
 - **FR-009**: The report MUST end each question with a verdict (holds, holds with a change, does not hold) and, for the last two, the change it proposes to the book, the technical specification or the roadmap.
 - **FR-010**: The prototype MUST NOT change the compiler, the runtime, the book or the acceptance suite; it adds no rule to the language and no dependency to the compiler crate.
-- **FR-011**: The prototype's code MUST be kept apart from the compiler [NEEDS CLARIFICATION: is the prototype's code committed to the repository with the report, so the measurements can be reproduced, or does only the report reach `dev`?].
+- **FR-011**: The prototype's code MUST be kept apart from the compiler, in `prototype/risk/`, outside the compiler crate and its build and tests, and committed with the report so every measurement can be reproduced. A later pull request removes it once the author has decided the proposed changes.
+- **FR-013**: Each proposed change the author approves MUST become a backlog item assigned to the release of the stage it affects; this feature does not carry it out.
 - **FR-012**: The report MUST be written in English, like every repository file, and MUST be short: one page per question at most.
 
 ### Key Entities
