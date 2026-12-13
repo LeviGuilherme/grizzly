@@ -340,6 +340,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
 
+### FEAT-059: Second code generation paths: LLVM IR text and a native development backend
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: Idea kept for later; the author decided to stay on C compiled by Clang. Two paths to evaluate if C starts to limit what the compiler can express: emitting LLVM IR as text, which Clang accepts, keeps its optimizer and needs no dependency (aliasing, proven ranges and debug information in Grizzly terms); and a native backend of the compiler for development builds only (compile speed, no C compiler to install, the debugger of FEAT-058), with the self-hosted compiler (EPIC-010). A native backend is not a way to faster programs: it would not match the C compiler's optimizer. The C output stays in every case, for GCC, the microcontrollers and import c.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
