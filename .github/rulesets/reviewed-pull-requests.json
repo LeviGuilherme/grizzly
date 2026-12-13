@@ -1,5 +1,5 @@
 {
-  "name": "Protect main and dev: reviewed pull requests",
+  "name": "Reviewed pull requests - main and dev",
   "target": "branch",
   "enforcement": "active",
   "conditions": {
