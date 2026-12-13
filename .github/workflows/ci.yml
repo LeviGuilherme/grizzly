@@ -55,6 +55,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: The extension has the version of the compiler
+        # The release refuses a tag whose version differs from the extension's,
+        # so a version bump that misses this file fails here, before the tag.
+        run: |
+          CRATE=$(sed -n 's/^version = "\(.*\)"/\1/p' ../../Cargo.toml | head -1)
+          EXT=$(node -p "require('./package.json').version")
+          LOCK=$(node -p "require('./package-lock.json').version")
+          if [ "$EXT" != "$CRATE" ] || [ "$LOCK" != "$CRATE" ]; then
+            echo "editors/vscode has $EXT (lock $LOCK), Cargo.toml has $CRATE" >&2
+            exit 1
+          fi
       - name: Highlighters know the words of the language
         run: python ../../docs/tools/check_highlighting.py
       - run: npm ci

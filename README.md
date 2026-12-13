@@ -13,13 +13,17 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Fixed-width integers (`i8` to `i64`, `u8` to `u64`, `usize`), `f32`, `f64` and `bool`, with no implicit narrowing.
 - Overflow, division by zero, out-of-range indexes and conversions stop the program with a trap; `wrap(...)` and `sat(...)` choose wrapping or saturating arithmetic where it is wanted.
 - Bits read and changed by name, with checked positions: `x.bit(3)`, `x.with_bit(3, true)`, `x.field(4, 3)`, `x.with_field(4, 3, 5)`.
-- Functions, `if`, `while`, `for` over ranges, arrays and structs.
+- Functions, `if`, `while`, `for` over ranges and over the elements of arrays, arrays and structs.
+- Slices and text (`u8[]`, `str`, `a[i..j]`), with checked positions; checks proven unnecessary are left out.
+- `ref` and `const ref` parameters, marked with `&` at the call when the function changes the argument.
+- Single ownership checked at compile time: a reference never outlives its origin, its origin does not change while it is in use, and a resource such as an open file is moved, never copied, and closed exactly once.
+- Methods, functions called on the type, `Self`, named arguments (`set_alarm(&clock, .hour = 7, .minute = 30)`), results that must be used or discarded with `_ =`, struct equality and constant tables.
 - Modules, one per file, with `pub` for what other modules may use.
-- `std.io` for output (`io.println("{x}")`) and for reading numbers (`io.ask_u32("...")`).
+- `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 4. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 8. See `docs/ROADMAP.md`.
 
 ## Requirements
 

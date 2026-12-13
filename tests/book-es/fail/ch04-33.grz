@@ -1,0 +1,11 @@
+// Extracted from the es book, docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0204 @ 8
+
+import std.io;
+
+void main() {
+    u32 n = 3;
+    if (n) {
+        io.println("no es cero");
+    }
+}

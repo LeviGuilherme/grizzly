@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 4f4256d8c5208e1d735855e6397010b02cdf660c723e0758d3107e109a8d8e11
-content-sha256: fbb899a02edf5975f49054302792df5ecbc5800afbb13c23e55c9aa27d5d8422
+sources-sha256: b64e36c44f5574d8adae1fad51b5b86d44b9493805c04de20530c7c440c2c0f6
+content-sha256: b4eee8af0d59927c1ebeca2dc291283a34f7e1ca30ae0721d71355c6c58c38f7
 -->
 # grizzly Constitution
 
@@ -169,6 +169,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0007: Clang as the reference C compiler, GCC still supported (`docs/adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md`)
 - ADR-0008: A setup.exe on Windows and install.sh on Linux and macOS (`docs/adr/0008-setup-exe-on-windows-and-install-sh-on-linux-and-macos.md`)
 - ADR-0009: Installers bring Clang: a pinned download on Windows, the system compiler elsewhere (`docs/adr/0009-installers-bring-clang-download-on-windows-system-compiler-elsewhere.md`)
+- ADR-0010: install.sh also in the Unix shells of Windows (`docs/adr/0010-install-sh-also-in-the-unix-shells-of-windows.md`)
 
 ## Governance
 
@@ -176,4 +177,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.3.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-11

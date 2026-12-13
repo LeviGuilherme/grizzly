@@ -1,0 +1,6 @@
+// expect-trap: io
+import std.fs;
+
+void main() {
+    fs.File f = fs.open("no-such-file.txt");
+}

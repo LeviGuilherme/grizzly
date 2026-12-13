@@ -24,28 +24,25 @@ A saída que todo programador encontra é guardar a **posição** da outra taref
 import std.io;
 import std.list: List;
 
+void!list.Error main() {
+    List<Task, 16> tasks = {};
+    try tasks.push({ .name = "ligar a fonte" });
+    try tasks.push({ .name = "soldar o resistor" });
+    try tasks.push({ .name = "medir a tensão" });
+    try tasks.push({ .name = "anotar o resultado" });
+    try tasks.push({ .name = "guardar as pontas" });
+
+    try tasks[2].needs.push(0);
+    try tasks[2].needs.push(1);
+    try tasks[3].needs.push(2);
+
+    run(&tasks);
+}
+
 struct Task {
     str name;
     List<usize, 4> needs;
     bool done;
-}
-
-bool ready(const Task[] tasks, usize i) {
-    for (need in tasks[i].needs) {
-        if (!tasks[need].done) {
-            return false;
-        }
-    }
-    return true;
-}
-
-usize? next_ready(const Task[] tasks) {
-    for (i in 0..tasks.len()) {
-        if (!tasks[i].done && ready(tasks, i)) {
-            return i;
-        }
-    }
-    return none;
 }
 
 void run(ref List<Task, 16> tasks) {
@@ -60,19 +57,22 @@ void run(ref List<Task, 16> tasks) {
     }
 }
 
-void!list.Error main() {
-    List<Task, 16> tasks = {};
-    try tasks.push({ .name = "ligar a fonte" });
-    try tasks.push({ .name = "soldar o resistor" });
-    try tasks.push({ .name = "medir a tensão" });
-    try tasks.push({ .name = "anotar o resultado" });
-    try tasks.push({ .name = "guardar as pontas" });
+usize? next_ready(const Task[] tasks) {
+    for (i in 0..tasks.len()) {
+        if (!tasks[i].done && ready(tasks, i)) {
+            return i;
+        }
+    }
+    return none;
+}
 
-    try tasks[2].needs.push(0);
-    try tasks[2].needs.push(1);
-    try tasks[3].needs.push(2);
-
-    run(&tasks);
+bool ready(const Task[] tasks, usize i) {
+    for (need in tasks[i].needs) {
+        if (!tasks[need].done) {
+            return false;
+        }
+    }
+    return true;
 }
 ```
 

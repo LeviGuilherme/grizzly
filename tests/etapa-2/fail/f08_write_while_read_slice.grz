@@ -1,0 +1,9 @@
+// expect-error: E0501 @ 7
+import std.io;
+
+void main() {
+    u32[4] a = { 1, 2, 3, 4 };
+    const u32[] view = a[0..2];
+    a[0] = 9;
+    io.println("{}", view[0]);
+}

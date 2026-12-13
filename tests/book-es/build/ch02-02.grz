@@ -1,0 +1,6 @@
+// Extracted from the es book, docs/src/ch02-primeiros-passos.md. Do not edit: run docs/tools/book.py cases.
+// expect-build
+
+import std.io;
+void main(){
+io.println("¡Hola, mundo!");}

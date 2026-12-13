@@ -1,0 +1,12 @@
+// expect-error: E0208 @ 11
+
+struct Time {
+    u8 hour;
+    void advance(ref Time t) { t.hour += 1; }
+}
+
+const Time NOON = { .hour = 12 };
+
+void main() {
+    NOON.advance();
+}

@@ -54,7 +54,7 @@ A maior parte do C tem uma forma equivalente, e muitas vezes igual.
 | `while`, `if`, `break`, `continue`, `return` | Iguais | As chaves são obrigatórias |
 | `switch` com `break` em cada caso | `switch` sem `break` | Um caso nunca cai no seguinte, e nenhum caso pode faltar |
 | `x = a ? b : c;` | `if` e `else` comuns | Não há forma curta |
-| `printf("%d\n", n)` | `io.println("{}", n)` | O tipo vem do valor, e não do formato |
+| `printf("%d\n", n)` | `io.println("{n}")` | O tipo vem do valor, e não do formato |
 
 ### Organização
 
@@ -62,6 +62,7 @@ A maior parte do C tem uma forma equivalente, e muitas vezes igual.
 | --- | --- | --- |
 | Um `.h` e um `.c` | Um arquivo `.grz` | Não há cabeçalhos nem declarações repetidas |
 | `#include "x.h"` | `import x;` | Os nomes são usados como `x.nome` |
+| Funções declaradas antes de usar, com `main` no fim | `main` logo depois dos `import` e das constantes | A ordem é livre, e a convenção é ler do geral para o detalhe. Capítulo 2 |
 | `static`, numa função ou variável global | Nada | Tudo é privado do arquivo, a não ser o que leva `pub` |
 | Uma função declarada no cabeçalho | `pub` | |
 | Makefile ou CMake | `grizzly.toml` | |

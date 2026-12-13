@@ -1,0 +1,11 @@
+// expect-error: E0101 @ 10
+
+struct Ring {
+    usize count;
+    void clear(ref Ring r) { r.count = 0; }
+}
+
+void main() {
+    Ring r = {};
+    clear(&r);
+}

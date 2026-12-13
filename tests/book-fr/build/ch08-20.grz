@@ -1,0 +1,18 @@
+// Extracted from the fr book, docs/src/ch08-structs.md. Do not edit: run docs/tools/book.py cases.
+// expect-build
+
+void main() {
+    Time t = { .hour = 7, .minute = 30 };
+    swap(&t.hour, &t.minute);
+}
+
+void swap(ref u8 a, ref u8 b) {
+    u8 old = a;
+    a = b;
+    b = old;
+}
+
+struct Time {
+    u8 hour;
+    u8 minute;
+}

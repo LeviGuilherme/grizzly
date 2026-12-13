@@ -1,6 +1,7 @@
 """Turns the examples of the book into acceptance cases.
 
 Usage: python docs/tools/extract_cases.py [--check] [-v]
+       python docs/tools/extract_cases.py --lang <xx> --src <dir> [--check]
 
 Reads the chapters of the current stage and writes one case per complete
 program into tests/book/, in the format of tests/README.md:
@@ -16,6 +17,11 @@ Pieces of programs (no `main`) and blocks marked "Comportamento indesejado"
 are skipped and listed with -v. With --check nothing is written: the command
 fails when tests/book/ is not what the book says, so CI catches a book change
 that was not extracted.
+
+With --lang, the chapters come from --src, the book of that language as
+mdbook writes it (docs/tools/book.py cases does this), and the cases go to
+tests/book-<xx>/: the translated programs must print what the translated book
+shows.
 """
 import pathlib
 import re
@@ -26,9 +32,31 @@ BOOK = ROOT / "docs" / "src"
 OUT = ROOT / "tests" / "book"
 
 # The chapters each stage of specs/roteiro.md covers.
-CHAPTERS = ["ch01-hello-world", "ch02-primeiros-passos", "ch03-hailstone", "ch04-conceitos-comuns"]
+CHAPTERS = [
+    "ch01-hello-world",
+    "ch02-primeiros-passos",
+    "ch03-hailstone",
+    "ch04-conceitos-comuns",
+    "ch05-palavras",
+    "ch06-dono-unico",
+    "ch07-ring-buffer",
+    "ch08-structs",
+]
 
-MARKS = {"**Não compila**": "fail", "**Gera trap**": "trap", "**Comportamento indesejado**": "skip"}
+MARKS = {"Não compila": "fail", "Gera trap": "trap", "Comportamento indesejado": "skip"}
+SOURCE_NAME = "docs/src"
+
+
+def use_language(lang, src):
+    """Read the book of another language: its chapters and its marks."""
+    global BOOK, OUT, MARKS, SOURCE_NAME
+    po = (ROOT / "docs" / "po" / f"{lang}.po").read_text(encoding="utf-8")
+    marks = {}
+    for mark, kind in MARKS.items():
+        m = re.search(r'^msgid "' + re.escape(f"**{mark}**") + r'"\nmsgstr "(.*)"$', po, re.M)
+        marks[m.group(1).strip("*") if m else mark] = kind
+    BOOK, OUT, MARKS = pathlib.Path(src), ROOT / "tests" / f"book-{lang}", marks
+    SOURCE_NAME = f"the {lang} book, docs/src"
 # Grizzly blocks are fenced as `c,grizzly`: the translation tools extract
 # their comments and strings as C, and the book colors them as Grizzly.
 GRIZZLY = "c,grizzly"
@@ -54,7 +82,7 @@ def fenced_blocks(text):
             body.append(lines[i])
             i += 1
         i += 1
-        yield lang, body, MARKS.get(last_text)
+        yield lang, body, MARKS.get(last_text.strip("*"))
         last_text = ""
 
 
@@ -62,32 +90,98 @@ BUILTIN_CALLS = {"if", "while", "for", "return", "wrap", "sat", "i8", "i16", "i3
                  "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main"}
 
 
-def as_program(body):
+def top_level(body):
+    """The structs and functions a block defines at the top level: name ->
+    lines of the whole definition."""
+    found = {}
+    i = 0
+    while i < len(body):
+        line = body[i]
+        m = re.match(r"^struct (\w+)\s*\{", line) or re.match(r"^\w[\w.\[\]]*\s+(\w+)\(.*\{\s*$", line)
+        if not m:
+            i += 1
+            continue
+        depth, j = 0, i
+        while j < len(body):
+            depth += body[j].count("{") - body[j].count("}")
+            j += 1
+            if depth <= 0:
+                break
+        found[m.group(1)] = body[i:j]
+        i = j
+    return found
+
+
+def missing(code):
+    """The functions a piece of code calls and the types it names that it
+    does not define."""
+    code = re.sub(r'"(?:[^"\\]|\\.)*"' + r"|'(?:[^'\\]|\\.)*'|//[^\n]*", '""', code)
+    defined = set(re.findall(r"^\w[\w.\[\]]*\s+(\w+)\(", code, re.M))
+    defined |= set(re.findall(r"^struct (\w+)", code, re.M))
+    defined |= set(re.findall(r"^    \w[\w.\[\]]*\s+(\w+)\(", code, re.M))
+    called = set(re.findall(r"(?<![\w.])(\w+)\(", code)) - BUILTIN_CALLS
+    methods = set(re.findall(r"(?<=[\w\])]\.)(\w+)\(", code)) - BUILTIN_METHODS
+    called |= methods - set(re.findall(r"^(?:import|const) .*?\b(\w+)\b", code, re.M))
+    types = set(re.findall(r"(?<![\w.])([A-Z][a-z]\w*)\b", code)) - {"Self"}
+    return (called | types) - defined
+
+
+# Functions of the standard library and of the types every program has,
+# called with a dot.
+BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "with_bit", "field",
+                   "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create"} | {
+    f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
+
+
+def as_program(body, earlier=None):
     """The block as a complete program, or None for a piece of one.
 
     Concept chapters leave out `import std.io;`; it is added when the block
-    is otherwise complete. A block that calls a function it does not define
-    continues an earlier program and is a piece.
+    is otherwise complete. A block that calls a function or names a type it
+    does not define continues an earlier program: the latest definitions
+    from the earlier blocks of the chapter (`earlier`) are added after it,
+    and without them it is a piece.
     """
     code = "\n".join(body)
     if any(mark in code for mark in C_MARKS):
         return None
     if re.search(r"^void main\(\)", code, re.M) is None:
         return None
-    defined = set(re.findall(r"^\w[\w.\[\]]*\s+(\w+)\(", code, re.M))
-    called = set(re.findall(r"(?<![\w.])(\w+)\(", code))
-    if called - defined - BUILTIN_CALLS:
-        return None
-    if "io." in code and "import std.io;" not in code:
-        return ["import std.io;", ""] + body
-    return body
+    added = []
+    need = missing(code)
+    while need:
+        name = min(need)  # a fixed order, so the cases do not change between runs
+        if not earlier or name not in earlier:
+            return None
+        added = earlier[name] + [""] + added
+        need = missing("\n".join(added + body))
+    head = []
+    if "io." in "\n".join(added + body) and "import std.io;" not in code:
+        head = ["import std.io;", ""]
+    if not added and not head:
+        return body
+    rest = [line for line in body if line.strip() != "import std.io;"] if head else body
+    lead = 0
+    while lead < len(rest) and not rest[lead].strip():
+        lead += 1
+    # The earlier definitions go after the block, as the book orders a file:
+    # `main` first, then what it uses.
+    return head + rest[lead:] + ([""] + added[:-1] if added else [])
 
 
 def expected_run(console, code):
     """The standard input and output a `$ grizzly run` transcript shows."""
     if not console or not console[0].startswith("$ grizzly run"):
         return None
-    prompts = re.findall(r'io\.ask_\w+\("((?:[^"\\]|\\.)*)"\)', "\n".join(code))
+    text = "\n".join(code)
+    prompts = re.findall(r'io\.ask_\w+\("((?:[^"\\]|\\.)*)"', text)
+    # A program that reads whole lines echoes them in the transcript: a line
+    # that no format of the program can write was typed.
+    reads_lines = "io.read_line(" in text
+    formats = [
+        re.compile("^" + ".*".join(map(re.escape, re.split(r"\{[^{}]*\}", f.replace("\\n", "")))) + "$")
+        for f in re.findall(r'io\.print(?:ln)?\("((?:[^"\\]|\\.)*)"', text)
+    ]
     stdin, out, trap = [], "", None
     for line in console[1:]:
         if line.startswith("$ "):
@@ -101,12 +195,17 @@ def expected_run(console, code):
             stdin.append(line[len(prompt):])
             out += prompt
             continue
+        if reads_lines and not any(f.match(line) for f in formats):
+            stdin.append(line)
+            continue
         out += line + "\n"
     return stdin, out, trap
 
 
 def expected_error(console):
-    code = line = None
+    """The first error a transcript shows: its code, its line, and the text
+    of that line."""
+    code = line = source = None
     for text in console:
         m = re.match(r"^error\[(E\d{4})\]", text)
         if m and code is None:
@@ -114,11 +213,25 @@ def expected_error(console):
         m = re.match(r"^\s*--> [^:]+:(\d+):\d+", text)
         if m and line is None:
             line = int(m.group(1))
-    return (code, line) if code and line else None
+        m = re.match(r"^\s*(\d+) \| (.*)$", text)
+        if m and source is None and line is not None and int(m.group(1)) == line:
+            source = m.group(2)
+    return (code, line, source) if code and line else None
+
+
+def error_line(program, book_line, source):
+    """The line of the program where the error is: the line with the text
+    the transcript shows, nearest the line the book gives."""
+    if source is not None:
+        found = [i + 1 for i, l in enumerate(program) if l.rstrip() == source.rstrip()]
+        if found:
+            return min(found, key=lambda n: abs(n - book_line))
+    return book_line
 
 
 def render(source, kind, body, stdin=(), stdout=None, trap=None, error=None):
-    head = [f"// Extracted from docs/src/{source}. Do not edit: run docs/tools/extract_cases.py."]
+    tool = "docs/tools/book.py cases" if SOURCE_NAME != "docs/src" else "docs/tools/extract_cases.py"
+    head = [f"// Extracted from {SOURCE_NAME}/{source}. Do not edit: run {tool}."]
     if kind == "build":
         head.append("// expect-build")
     if kind == "pass":
@@ -146,6 +259,7 @@ def extract():
     for chapter in CHAPTERS:
         text = (BOOK / f"{chapter}.md").read_text(encoding="utf-8")
         blocks = list(fenced_blocks(text))
+        earlier = {}
         n = 0
         for i, (lang, body, marker) in enumerate(blocks):
             if lang not in (GRIZZLY, "c"):
@@ -153,11 +267,14 @@ def extract():
             # C blocks still count, so the case names stay stable.
             n += 1
             where = f"{chapter}.md, block {n}"
-            program = as_program(body) if lang == GRIZZLY else None
+            program = as_program(body, earlier) if lang == GRIZZLY else None
+            if lang == GRIZZLY and marker is None:
+                earlier.update(top_level(body))
             if program is None or marker == "skip":
                 skipped.append(where)
                 continue
-            offset = len(program) - len(body)
+            first = next((l for l in body if l.strip() and l.strip() != "import std.io;"), None)
+            offset = program.index(first) - body.index(first) if first in program else 0
             body = program
             console = None
             if i + 1 < len(blocks) and blocks[i + 1][0] == "console":
@@ -169,7 +286,8 @@ def extract():
                 if not error:
                     skipped.append(where + " (no error shown)")
                     continue
-                error = (error[0], error[1] + offset)
+                line = error_line(body, error[1] + offset, error[2])
+                error = (error[0], line)
                 cases[f"fail/{name}"] = render(f"{chapter}.md", "fail", body, error=error)
                 continue
             run = expected_run(console, body)
@@ -187,6 +305,8 @@ def extract():
 
 
 def main():
+    if "--lang" in sys.argv:
+        use_language(sys.argv[sys.argv.index("--lang") + 1], sys.argv[sys.argv.index("--src") + 1])
     check = "--check" in sys.argv
     verbose = "-v" in sys.argv
     cases, skipped = extract()
@@ -195,11 +315,11 @@ def main():
     changed = sorted(k for k, v in cases.items() if k not in existing or existing[k].read_text(encoding="utf-8") != v)
     if check:
         if stale or changed:
-            print("tests/book/ is out of date; run python docs/tools/extract_cases.py")
+            print(f"{OUT.relative_to(ROOT).as_posix()}/ is out of date; run python docs/tools/extract_cases.py")
             for k in stale + changed:
                 print("  " + k)
             return 1
-        print(f"tests/book/ is up to date: {len(cases)} cases")
+        print(f"{OUT.relative_to(ROOT).as_posix()}/ is up to date: {len(cases)} cases")
         return 0
     for k in stale:
         existing[k].unlink()
@@ -207,7 +327,7 @@ def main():
         path = OUT / k
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(cases[k], encoding="utf-8", newline="\n")
-    print(f"{len(cases)} cases in tests/book/ ({len(changed)} written, {len(stale)} removed), {len(skipped)} pieces skipped")
+    print(f"{len(cases)} cases in {OUT.relative_to(ROOT).as_posix()}/ ({len(changed)} written, {len(stale)} removed), {len(skipped)} pieces skipped")
     if verbose:
         for s in skipped:
             print("  skipped: " + s)

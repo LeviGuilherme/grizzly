@@ -1,0 +1,6 @@
+// expect-error: E0401 @ 5
+
+void main() {
+    u32[5] primes = { 2, 3, 5, 7, 11 };
+    const u32[] s = primes[3..9];
+}

@@ -1,0 +1,7 @@
+// expect-error: E0205 @ 6
+
+void set(u8 hour, u8 minute) {}
+
+void main() {
+    set(.hour = 7, .minutes = 30);
+}

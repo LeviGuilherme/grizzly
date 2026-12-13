@@ -252,28 +252,25 @@ import uart: Uart;
 
 const u8[4] FREE = { 4, 5, 6, 7 };
 
-bool starts(const u8[] line, str word) {
-    if (line.len() < word.len()) {
-        return false;
-    }
-    for (i in 0..word.len()) {
-        if (line[i] != word[i]) {
-            return false;
-        }
-    }
-    return true;
-}
+void main() {
+    board.init();
+    ref Uart serial = unsafe hardware.at(board.UART0);
+    serial.init(board.CLOCK_HZ, 115_200);
+    ref Gpio pins = unsafe hardware.at(board.GPIO);
 
-u8? free_pin(const u8[] text) {
-    if (text.len() != 1) {
-        return none;
-    }
-    for (pin in FREE) {
-        if (text[0] == '0' + pin) {
-            return pin;
+    u8[32] line = {};
+    usize used = 0;
+    while (true) {
+        if (serial.read_byte() is some byte) {
+            if (byte == '\n') {
+                answer(&serial, &pins, line[0..used]);
+                used = 0;
+            } else if (used < line.len()) {
+                line[used] = byte;
+                used += 1;
+            }
         }
     }
-    return none;
 }
 
 void answer(ref Uart serial, ref Gpio pins, const u8[] line) {
@@ -299,25 +296,28 @@ void answer(ref Uart serial, ref Gpio pins, const u8[] line) {
     serial.write("?\n");
 }
 
-void main() {
-    board.init();
-    ref Uart serial = unsafe hardware.at(board.UART0);
-    serial.init(board.CLOCK_HZ, 115_200);
-    ref Gpio pins = unsafe hardware.at(board.GPIO);
-
-    u8[32] line = {};
-    usize used = 0;
-    while (true) {
-        if (serial.read_byte() is some byte) {
-            if (byte == '\n') {
-                answer(&serial, &pins, line[0..used]);
-                used = 0;
-            } else if (used < line.len()) {
-                line[used] = byte;
-                used += 1;
-            }
+bool starts(const u8[] line, str word) {
+    if (line.len() < word.len()) {
+        return false;
+    }
+    for (i in 0..word.len()) {
+        if (line[i] != word[i]) {
+            return false;
         }
     }
+    return true;
+}
+
+u8? free_pin(const u8[] text) {
+    if (text.len() != 1) {
+        return none;
+    }
+    for (pin in FREE) {
+        if (text[0] == '0' + pin) {
+            return pin;
+        }
+    }
+    return none;
 }
 ```
 

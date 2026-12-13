@@ -50,7 +50,7 @@ Um teste passa quando chega ao fim. Ele falha de três maneiras:
 `assert(condição)` afirma que a condição é verdadeira. A mensagem de falha traz o texto da condição, e isso costuma bastar. Quando não basta, acrescente um texto, com a mesma forma de `io.println`:
 
 ```c,grizzly
-assert(total == expected, "total de {} itens: {}", items.len(), total);
+assert(total == expected, "total de {} itens: {total}", items.len());
 ```
 
 ```console
@@ -188,7 +188,7 @@ void parses_valid_numbers() {
     };
 
     for (c in cases) {
-        assert(parse_number(c.input) is ok value && value == c.expected, "entrada: {}", c.input);
+        assert(parse_number(c.input) is ok value && value == c.expected, "entrada: {c.input}");
     }
 }
 ```

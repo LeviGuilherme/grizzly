@@ -249,61 +249,6 @@ error[E0205]: `count` expects a `bool fn(u8)` here, and this closure returns a `
 import std.fs;
 import std.io;
 
-struct Chunks : Iterator<const u8[]> {
-    const u8[] rest;
-    usize size;
-
-    Chunks over(const u8[] bytes, usize size) {
-        return { .rest = bytes, .size = size };
-    }
-
-    const u8[]? next(ref Self it) {
-        if (it.rest.len() == 0) {
-            return none;
-        }
-        usize n = it.size;
-        if (n > it.rest.len()) {
-            n = it.rest.len();
-        }
-        const u8[] row = it.rest[0..n];
-        it.rest = it.rest[n..it.rest.len()];
-        return row;
-    }
-}
-
-bool printable(u8 b) {
-    return b >= 32 && b < 127;
-}
-
-usize count(const u8[] bytes, bool fn(u8) test) {
-    usize total = 0;
-    for (b in bytes) {
-        if (test(b)) {
-            total += 1;
-        }
-    }
-    return total;
-}
-
-void print_row(usize offset, const u8[] row) {
-    io.print("{offset:08x} ");
-    for (b in row) {
-        io.print(" {b:02x}");
-    }
-    for (i in row.len()..16) {
-        io.print("   ");
-    }
-    io.print("  |");
-    for (b in row) {
-        if (printable(b)) {
-            io.print("{b:c}");
-        } else {
-            io.print(".");
-        }
-    }
-    io.println("|");
-}
-
 void!fs.Error main(str[] args) {
     if (args.len() != 1) {
         io.println("uso: hex-dump <arquivo>");
@@ -331,6 +276,61 @@ void!fs.Error main(str[] args) {
     }
 
     io.println("{offset} bytes, {text} de texto, {lines} quebras de linha");
+}
+
+struct Chunks : Iterator<const u8[]> {
+    const u8[] rest;
+    usize size;
+
+    Chunks over(const u8[] bytes, usize size) {
+        return { .rest = bytes, .size = size };
+    }
+
+    const u8[]? next(ref Self it) {
+        if (it.rest.len() == 0) {
+            return none;
+        }
+        usize n = it.size;
+        if (n > it.rest.len()) {
+            n = it.rest.len();
+        }
+        const u8[] row = it.rest[0..n];
+        it.rest = it.rest[n..it.rest.len()];
+        return row;
+    }
+}
+
+void print_row(usize offset, const u8[] row) {
+    io.print("{offset:08x} ");
+    for (b in row) {
+        io.print(" {b:02x}");
+    }
+    for (i in row.len()..16) {
+        io.print("   ");
+    }
+    io.print("  |");
+    for (b in row) {
+        if (printable(b)) {
+            io.print("{b:c}");
+        } else {
+            io.print(".");
+        }
+    }
+    io.println("|");
+}
+
+bool printable(u8 b) {
+    return b >= 32 && b < 127;
+}
+
+usize count(const u8[] bytes, bool fn(u8) test) {
+    usize total = 0;
+    for (b in bytes) {
+        if (test(b)) {
+            total += 1;
+        }
+    }
+    return total;
 }
 ```
 

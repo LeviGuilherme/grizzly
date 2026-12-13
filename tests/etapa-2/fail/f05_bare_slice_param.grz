@@ -1,0 +1,5 @@
+// expect-error: E0201 @ 3
+
+void f(u8[] data) {}
+
+void main() {}

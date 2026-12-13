@@ -1,0 +1,7 @@
+// expect-error: E0205 @ 6
+import std.io;
+
+void main() {
+    u32[5] primes = { 2, 3, 5, 7, 11 };
+    io.println("{primes.len()}");
+}

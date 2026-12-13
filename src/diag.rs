@@ -55,7 +55,7 @@ impl Diagnostic {
         };
         let mut out = format!("error[{}]: {}\n", self.code, self.message);
         out += &format!(
-            "{pad}--> {}:{line}:{col}\n",
+            " --> {}:{line}:{col}\n",
             sources.file(self.span.file).display
         );
         out += &format!("{pad} |\n");
@@ -73,10 +73,10 @@ impl Diagnostic {
         out += &marks;
         out += "\n";
         for n in &self.notes {
-            out += &format!("{pad} = note: {n}\n");
+            out += &format!("  note: {n}\n");
         }
         for h in &self.helps {
-            out += &format!("{pad} = help: {h}\n");
+            out += &format!("  help: {h}\n");
         }
         out
     }
@@ -115,5 +115,33 @@ impl Diags {
             out += "\n";
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::span::{SourceMap, Span};
+
+    /// The layout of a message is the one the book prints (Chapter 6).
+    #[test]
+    fn renders_as_the_book_shows() {
+        let mut sources = SourceMap::default();
+        let text = format!("{}    fs.write(&log, \"depois\\n\");\n", "\n".repeat(9));
+        let file = sources.add("exemplo.grz".to_string(), text);
+        let lo = 9 + 14;
+        let d = Diagnostic::new(
+            "E0503",
+            Span::new(file, lo, lo + 3),
+            "`log` was moved and can no longer be used",
+        )
+        .label("used here, after the move")
+        .note("`log` was moved into `finish` on line 9");
+        assert_eq!(
+            d.render(&sources),
+            "error[E0503]: `log` was moved and can no longer be used\n \
+             --> exemplo.grz:10:15\n   |\n10 |     fs.write(&log, \"depois\\n\");\n   \
+             |               ^^^ used here, after the move\n  note: `log` was moved into `finish` on line 9\n"
+        );
     }
 }

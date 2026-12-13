@@ -1,0 +1,7 @@
+// expect-trap: bounds
+
+void main() {
+    u8[4] a = {};
+    usize n = 5;
+    str s = a[1..n];
+}

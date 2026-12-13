@@ -1,0 +1,12 @@
+// expect-error: E0207 @ 11
+import std.io;
+
+struct Time {
+    u8 hour;
+    u8 minute;
+}
+
+void main() {
+    Time lunch = { .hour = 12, .minute = 30 };
+    io.println("{lunch.hour}:{lunch.second}");
+}

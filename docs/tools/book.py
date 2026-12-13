@@ -11,6 +11,9 @@ Commands:
                                         translate what is missing
     python docs/tools/book.py build     build every language into docs/site/
     python docs/tools/book.py all       sync, then build
+    python docs/tools/book.py cases     write the book's programs of every
+                                        language into tests/book-<lang>/
+                                        (--check: only check they are current)
 
 Requirements: mdbook, mdbook-i18n-helpers and the packages in requirements.txt.
 """
@@ -34,11 +37,15 @@ from pathlib import Path
 
 import polib
 
+import code_i18n
+
 DOCS = Path(__file__).resolve().parent.parent
 PO_DIR = DOCS / "po"
 # Not docs/book: that is where `mdbook serve` writes, and it empties the folder.
 OUT_DIR = DOCS / "site"
 GLOSSARY = PO_DIR / "glossary.txt"
+# Published file name of each page, per language.
+PAGES = DOCS / "pages.toml"
 FIXES = PO_DIR / "fixes.toml"
 
 SOURCE = "pt"
@@ -119,7 +126,7 @@ HTML_TAG = re.compile(r"<[^>]+>")
 # Messages taken from code samples: a comment or a string literal.
 CODE_COMMENT = re.compile(r"^(?P<mark>(?://+|/\*+|#)\s*)(?P<text>.*?)(?P<end>\s*)$", re.DOTALL)
 CODE_FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
-STRING_LITERAL = re.compile(r'^\s*"[^"]*"\s*$')
+STRING_LITERAL = re.compile(r'^\s*"(?:[^"\\]|\\.)*"\s*$')
 
 
 def load_glossary() -> re.Pattern[str] | None:
@@ -202,10 +209,37 @@ def translate_prose(text: str, target: str, glossary: re.Pattern[str] | None) ->
     return None
 
 
+def translate_string(text: str, target: str, glossary: re.Pattern[str] | None) -> str | None:
+    """A string of a program: its words are translated, its values (`{x}`) and
+    escapes (`\\n`) and the spaces at its ends stay where they are."""
+    content = code_i18n.literal_content(text)
+    if content is None or not code_i18n.has_words(content) or content in code_i18n.load_keep():
+        return text
+    lead = content[: len(content) - len(content.lstrip())]
+    tail = content[len(content.rstrip()) :]
+    kept: list[str] = []
+
+    def keep(match: re.Match[str]) -> str:
+        kept.append(match.group(0))
+        return f"[[{len(kept) - 1}]]"
+
+    protected = re.sub(r"\{[^{}]*\}|\\.", keep, content.strip())
+    if glossary is not None:
+        protected = glossary.sub(keep, protected)
+    for _ in range(2):
+        restored = restore(translate_text(protected, target), kept)
+        if restored is None or '"' in restored:
+            continue
+        translated = lead + restored.strip() + tail
+        if code_i18n.same_holes(content, translated):
+            return text.replace(f'"{content}"', f'"{translated}"', 1)
+    return None
+
+
 def translate_message(text: str, target: str, glossary: re.Pattern[str] | None) -> str | None:
     """Translate one catalog message. Returns None when the result is unusable."""
     if STRING_LITERAL.match(text):
-        return text  # string literals taken from code samples stay as written
+        return translate_string(text, target, glossary)
     if CODE_FENCE.match(text):
         return text  # whole code blocks (terminal sessions) stay as written
     comment = CODE_COMMENT.match(text)
@@ -220,14 +254,14 @@ def translate_message(text: str, target: str, glossary: re.Pattern[str] | None) 
 # --------------------------------------------------------------------------
 
 
-def run_mdbook(args: list[str], env: dict[str, str]) -> None:
+def run_mdbook(args: list[str], env: dict[str, str], cwd: Path = DOCS) -> None:
     for tool in ("mdbook", "mdbook-gettext", "mdbook-xgettext"):
         if shutil.which(tool) is None:
             sys.exit(
                 f"error: {tool} was not found in PATH; "
                 "install it with: cargo install mdbook mdbook-i18n-helpers"
             )
-    subprocess.run(["mdbook", *args], cwd=DOCS, env={**os.environ, **env}, check=True)
+    subprocess.run(["mdbook", *args], cwd=cwd, env={**os.environ, **env}, check=True)
 
 
 def extract() -> polib.POFile:
@@ -276,6 +310,30 @@ def pending(catalog: polib.POFile) -> list[polib.POEntry]:
     return [e for e in catalog if not e.obsolete and (not e.msgstr or e.fuzzy)]
 
 
+CHAR_LITERAL = re.compile(r"'(?:\\.|[^'\\])'")
+
+
+def prepare_strings(catalog: polib.POFile) -> None:
+    """Strings of programs: the ones kept as written get their source text, and
+    the ones that should be translated but are not (or lost a value) are
+    marked as pending."""
+    keep = code_i18n.load_keep()
+    for entry in catalog:
+        # A character of a program, such as 'o' or '\n', is never translated.
+        if CHAR_LITERAL.fullmatch(entry.msgid):
+            entry.msgstr = entry.msgid
+            continue
+        content = code_i18n.literal_content(entry.msgid)
+        if content is None:
+            continue
+        if not code_i18n.has_words(content) or content in keep:
+            entry.msgstr = entry.msgid
+            continue
+        translated = code_i18n.literal_content(entry.msgstr) if entry.msgstr else None
+        if translated is None or not code_i18n.same_holes(content, translated):
+            entry.msgstr = ""
+
+
 def sync(check: bool, translate: bool) -> int:
     template = extract()
     glossary = load_glossary()
@@ -285,6 +343,7 @@ def sync(check: bool, translate: bool) -> int:
         catalog = load_catalog(lang)
         fixes = load_fixes(lang)
         merge(catalog, template)
+        prepare_strings(catalog)
         todo = pending(catalog)
         if check:
             print(f"{lang}: {len(todo)} of {len(catalog)} messages need translation")
@@ -351,19 +410,134 @@ REDIRECT = """<!DOCTYPE html>
 """
 
 
+REDIRECT_PAGE = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Grizzly</title>
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{target}">
+<script>location.replace("{target}" + location.search + location.hash);</script>
+</head>
+<body>
+<p><a href="{target}">{target}</a></p>
+</body>
+</html>
+"""
+
+
+def page_names() -> dict[str, dict[str, str]]:
+    """Language -> source page name -> published page name.
+
+    A page without a name for a language takes its English name; a page
+    without an English name keeps the source name.
+    """
+    table = tomllib.loads(PAGES.read_text(encoding="utf-8")) if PAGES.exists() else {}
+    sources = sorted(
+        page.stem for page in (DOCS / "src").glob("*.md") if page.name != "SUMMARY.md"
+    )
+    for unknown in sorted(set(table) - set(sources)):
+        print(f"warning: {PAGES.name} names [{unknown}], which is not a page in src/")
+    names: dict[str, dict[str, str]] = {}
+    for lang in LANGUAGES:
+        names[lang] = {}
+        for source in sources:
+            entry = table.get(source, {})
+            name = entry.get(lang) or entry.get(FALLBACK) or source
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+                sys.exit(f"error: {PAGES.name}: [{source}] {lang} = {name!r} is not a plain file name")
+            if lang not in entry:
+                print(f"warning: {PAGES.name} has no {lang} name for [{source}]; using {name}")
+            names[lang][source] = name
+        published = list(names[lang].values())
+        if len(set(published)) != len(published) or "index" in published or "print" in published:
+            sys.exit(f"error: {PAGES.name}: two pages share a {lang} name")
+    return names
+
+
+def rename_pages(
+    site: Path, names: dict[str, str], every: dict[str, dict[str, str]]
+) -> None:
+    """Give the pages of one language their published names.
+
+    Renames each page, fixes every link to it (pages, sidebar, search index)
+    and leaves at the source name a page that redirects to the new one. The
+    language selector gets the names of every language.
+    """
+    moves = {source: name for source, name in names.items() if source != name}
+    if moves:
+        link = re.compile(
+            r"(?<![\w.-])(" + "|".join(map(re.escape, moves)) + r")\.html(?=[#\"'?\\)\s]|$)"
+        )
+        for path in site.iterdir():
+            if path.suffix not in (".html", ".js") or not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8")
+            fixed = link.sub(lambda m: moves[m.group(1)] + ".html", text)
+            if fixed != text:
+                path.write_text(fixed, encoding="utf-8")
+        for source, name in moves.items():
+            (site / f"{source}.html").replace(site / f"{name}.html")
+            (site / f"{source}.html").write_text(
+                REDIRECT_PAGE.format(target=f"{name}.html"), encoding="utf-8"
+            )
+    for selector in (site / "theme").glob("lang-*.js"):
+        text = selector.read_text(encoding="utf-8")
+        selector.write_text(
+            text.replace("var PAGES = {};", "var PAGES = " + json.dumps(every) + ";"),
+            encoding="utf-8",
+        )
+
+
+def book_sources(lang: str, into: Path) -> Path:
+    """A copy of docs/ whose program output is in `lang` (code_i18n.py).
+
+    The prose and the strings inside programs are translated by mdbook-gettext
+    from the catalog; the copy only changes the output blocks, which the
+    catalog does not hold. The source language is built from docs/ itself.
+    """
+    if lang == SOURCE:
+        return DOCS
+    copy = into / lang
+    shutil.copytree(
+        DOCS, copy, ignore=shutil.ignore_patterns("site", "book", "__pycache__", "tools")
+    )
+    catalog = polib.pofile(str(copy / "po" / f"{lang}.po"), wrapwidth=0)
+    strings = code_i18n.literal_map(catalog)
+    lines = code_i18n.load_lines(lang)
+    # Strings quoted in the prose, like `"Olá, mundo!"`, follow the programs.
+    for entry in catalog:
+        if entry.msgstr and code_i18n.literal_content(entry.msgid) is None:
+            entry.msgstr = code_i18n.rewrite_inline(entry.msgstr, strings)
+    catalog.save()
+    for page in (copy / "src").glob("*.md"):
+        text = page.read_text(encoding="utf-8")
+        page.write_text(code_i18n.rewrite_markdown(text, strings, lines), encoding="utf-8")
+    return copy
+
+
+def build_one(lang: str, dest: Path, root: Path, output: str | None = None) -> None:
+    meta = LANGUAGES[lang]
+    env = {
+        "MDBOOK_BOOK__LANGUAGE": meta["code"],
+        "MDBOOK_BOOK__TITLE": meta["title"],
+        "MDBOOK_BOOK__DESCRIPTION": meta["description"],
+    }
+    if output is not None:
+        env["MDBOOK_OUTPUT"] = output
+    run_mdbook(["build", "-d", str(dest)], env, cwd=root)
+
+
 def build() -> int:
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
-    for lang, meta in LANGUAGES.items():
-        print(f"building {lang}")
-        run_mdbook(
-            ["build", "-d", str(OUT_DIR / lang)],
-            {
-                "MDBOOK_BOOK__LANGUAGE": meta["code"],
-                "MDBOOK_BOOK__TITLE": meta["title"],
-                "MDBOOK_BOOK__DESCRIPTION": meta["description"],
-            },
-        )
+    with tempfile.TemporaryDirectory() as tmp:
+        for lang in LANGUAGES:
+            print(f"building {lang}")
+            build_one(lang, OUT_DIR / lang, book_sources(lang, Path(tmp)))
+    names = page_names()
+    for lang in LANGUAGES:
+        rename_pages(OUT_DIR / lang, names[lang], names)
     links = " · ".join(
         f'<a href="{lang}/index.html">{meta["title"]}</a>' for lang, meta in LANGUAGES.items()
     )
@@ -374,6 +548,25 @@ def build() -> int:
     (OUT_DIR / ".nojekyll").write_text("", encoding="utf-8")
     print(f"book written to {OUT_DIR}")
     return 0
+
+
+def cases(check: bool) -> int:
+    """The book's programs in every language, as acceptance cases.
+
+    Builds each translated book as Markdown and runs extract_cases.py on it,
+    so tests/book-<lang>/ holds the translated programs with the output the
+    translated book shows. The suite runs them like tests/book/.
+    """
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for lang in TARGETS:
+            root = book_sources(lang, Path(tmp))
+            markdown = Path(tmp) / f"markdown-{lang}"
+            build_one(lang, markdown, root, output='{"markdown": {}}')
+            command = [sys.executable, str(Path(__file__).with_name("extract_cases.py"))]
+            command += ["--lang", lang, "--src", str(markdown)] + (["--check"] if check else [])
+            failed |= subprocess.run(command, check=False).returncode
+    return 1 if failed else 0
 
 
 def main() -> int:
@@ -387,6 +580,10 @@ def main() -> int:
         "--no-translate", action="store_true", help="update the catalogs without translating"
     )
     commands.add_parser("build", help="build every language")
+    cases_parser = commands.add_parser(
+        "cases", help="write the book's programs of every language into tests/book-<lang>/"
+    )
+    cases_parser.add_argument("--check", action="store_true", help="only check; change nothing")
     commands.add_parser("all", help="sync, then build")
     args = parser.parse_args()
 
@@ -394,6 +591,8 @@ def main() -> int:
         return sync(args.check, not args.no_translate)
     if args.command == "build":
         return build()
+    if args.command == "cases":
+        return cases(args.check)
     return sync(False, True) or build()
 
 

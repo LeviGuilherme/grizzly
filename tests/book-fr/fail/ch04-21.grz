@@ -1,0 +1,7 @@
+// Extracted from the fr book, docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0202 @ 6
+
+void main() {
+    u32 wide = 300;
+    u8 small = wide;
+}

@@ -1,0 +1,13 @@
+// expect-error: E0102 @ 7
+struct Parser {
+    u8[64] buffer;
+    usize start;
+    usize len;
+
+    usize len(const ref Parser p) {
+        return p.len - p.start;
+    }
+}
+
+void main() {
+}

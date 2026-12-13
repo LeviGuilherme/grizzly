@@ -16,12 +16,19 @@ Texto é diferente de um número em um ponto importante. Um número cabe numa va
 
 Crie o arquivo `probe.grz` na sua pasta de práticas.
 
+Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O `probe` cresce aos poucos: no Capítulo 13 ele vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo.
+
 ## Contando as palavras de um comando
 
 Comece com um comando fixo:
 
 ```c,grizzly
 import std.io;
+
+void main() {
+    str text = "write 5 1";
+    io.println("{} palavras", count_words(text));
+}
 
 usize count_words(str text) {
     usize words = 0;
@@ -35,11 +42,6 @@ usize count_words(str text) {
         }
     }
     return words;
-}
-
-void main() {
-    str text = "write 5 1";
-    io.println("{} palavras", count_words(text));
 }
 ```
 
@@ -126,11 +128,6 @@ Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lug
 Um instrumento recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:
 
 ```c,grizzly
-void tally(ref usize lines, ref usize words, str line) {
-    lines += 1;
-    words += count_words(line);
-}
-
 void main() {
     u8[256] buffer = {};
     usize lines = 0;
@@ -145,7 +142,12 @@ void main() {
         tally(&lines, &words, line);
     }
 
-    io.println("{} linhas, {} palavras", lines, words);
+    io.println("{lines} linhas, {words} palavras");
+}
+
+void tally(ref usize lines, ref usize words, str line) {
+    lines += 1;
+    words += count_words(line);
 }
 ```
 
@@ -224,7 +226,7 @@ void main() {
         io.println("  verbo: {}", first_word(line));
     }
 
-    io.println("{} linhas, {} palavras", lines, words);
+    io.println("{lines} linhas, {words} palavras");
 }
 ```
 
@@ -296,7 +298,7 @@ void main() {
         io.println("  verbo: {}", first_word(line));
     }
 
-    io.println("{} linhas, {} palavras", lines, words);
+    io.println("{lines} linhas, {words} palavras");
 }
 ```
 

@@ -6,7 +6,7 @@ use std::process::Command;
 use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
-use crate::{check, modules, sigs};
+use crate::{borrow, bounds, check, modules, sigs};
 
 const USAGE: &str = "\
 usage: grizzly <command> <file.grz | folder> [-o <output>]
@@ -137,14 +137,20 @@ fn compile(entry: &Path, sources: &mut SourceMap, check_only: bool) -> Result<Ve
     let mut diags = Diags::default();
     let program = modules::load(entry, sources, &mut diags).map_err(Failure::Io)?;
     let table = sigs::collect(&program, &mut diags);
-    let (fns, body_diags) = check::check_program(&table, &program);
+    let (mut fns, body_diags) = check::check_program(&table, &program);
     diags.extend(body_diags);
     if !diags.is_empty() {
         return Err(Failure::Diagnostics(diags));
     }
+    // The rules of ownership and references, on bodies whose types are right.
+    let rules = borrow::check_program(&table, &fns, sources);
+    if !rules.is_empty() {
+        return Err(Failure::Diagnostics(rules));
+    }
     if check_only {
         return Ok(Vec::new());
     }
+    bounds::prove(&mut fns);
     Ok(emit::emit_program(&table, &fns, sources))
 }
 

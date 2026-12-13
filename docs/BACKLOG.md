@@ -8,46 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-008: Slices and str
-- **Priority**: high
-- **Epic**: EPIC-002
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Slices and str.
-
-### FEAT-009: References ref and const ref with the two rules
-- **Priority**: high
-- **Epic**: EPIC-002
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: References ref and const ref with the two rules.
-
-### FEAT-010: Single owner and move
-- **Priority**: high
-- **Epic**: EPIC-002
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Single owner and move.
-
-### FEAT-011: Methods and named arguments
-- **Priority**: high
-- **Epic**: EPIC-002
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Methods and named arguments.
-
-### FEAT-012: rotl and rotr
-- **Priority**: high
-- **Epic**: EPIC-002
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: rotl and rotr.
-
 ### FEAT-013: Risk prototype
 - **Priority**: high
 - **Epic**: EPIC-002
@@ -463,6 +423,51 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: Rewrite the compiler in Grizzly after stage 9, as a stress test of pools and collections.
 
 ## Closed
+
+### FEAT-008: Slices and str
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_references_and_single_owner
+- **Closed**: 2026-12-13, plan grizzly_references_and_single_owner, accepted with v0.2.0-rc.3
+- **Description**: Slices and str.
+
+### FEAT-009: References ref and const ref with the two rules
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_references_and_single_owner
+- **Closed**: 2026-12-13, plan grizzly_references_and_single_owner, accepted with v0.2.0-rc.3
+- **Description**: References ref and const ref with the two rules.
+
+### FEAT-010: Single owner and move
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_references_and_single_owner
+- **Closed**: 2026-12-13, plan grizzly_references_and_single_owner, accepted with v0.2.0-rc.3
+- **Description**: Single owner and move.
+
+### FEAT-011: Methods and named arguments
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_references_and_single_owner
+- **Closed**: 2026-12-13, plan grizzly_references_and_single_owner, accepted with v0.2.0-rc.3
+- **Description**: Methods and named arguments.
+
+### FEAT-012: rotl and rotr
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_references_and_single_owner
+- **Closed**: 2026-12-13, plan grizzly_references_and_single_owner, accepted with v0.2.0-rc.3
+- **Description**: rotl and rotr.
 
 ### FEAT-001: Compile and run a program
 - **Priority**: high

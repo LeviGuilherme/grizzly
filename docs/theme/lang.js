@@ -1,5 +1,6 @@
 // Seletor de idioma na barra do livro. Cada idioma é publicado numa pasta
-// própria (pt/, en/, fr/, es/); trocar de idioma abre a mesma página na outra pasta.
+// própria (pt/, en/, fr/, es/), com os nomes de arquivo do idioma; trocar de
+// idioma abre a mesma página na outra pasta, com o nome que ela tem lá.
 (function () {
     "use strict";
 
@@ -9,6 +10,22 @@
         { code: "fr", name: "Français" },
         { code: "es", name: "Español" }
     ];
+
+    // Idioma -> página do fonte -> nome publicado. Preenchido por
+    // docs/tools/book.py ao construir o livro (docs/pages.toml).
+    var PAGES = {};
+
+    // Nome da mesma página no idioma `to`; sem tabela, o nome não muda.
+    function pageIn(file, from, to) {
+        var name = file.replace(/\.html$/, "");
+        var names = PAGES[from] || {};
+        for (var source in names) {
+            if (names[source] === name && PAGES[to] && PAGES[to][source]) {
+                return PAGES[to][source] + ".html";
+            }
+        }
+        return file;
+    }
 
     function codes() {
         return LANGUAGES.map(function (language) { return language.code; });
@@ -46,6 +63,8 @@
             try { localStorage.setItem("grizzly-lang", select.value); } catch (e) { /* sem armazenamento */ }
             var target = parts.slice();
             target[index] = select.value;
+            var last = target.length - 1;
+            target[last] = pageIn(target[last], parts[index], select.value);
             // A âncora não é mantida: os títulos mudam de um idioma para outro.
             window.location.href = target.join("/") + window.location.search;
         });

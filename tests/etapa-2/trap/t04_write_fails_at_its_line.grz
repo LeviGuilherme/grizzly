@@ -1,0 +1,8 @@
+// only-on: linux
+// expect-trap: io
+import std.fs;
+
+void main() {
+    fs.File f = fs.create("/dev/full");
+    fs.write(&f, "nothing fits\n");
+}

@@ -5,19 +5,20 @@ The releases of the product in delivery order, from the MVP onwards. Each releas
 Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress, released), an optional `Target`, `Released` (the date, once released), `Goal` and `Items` (backlog ids separated by commas, `-` when empty). Edit this file with `plan-memory/roadmap.py` or by hand, and check it with `roadmap.py validate`.
 
 ## v0.1.0: Core
-- **Status**: planned
+- **Status**: released
+- **Released**: 2026-12-11
 - **Goal**: Write, compile and run single- and multi-module programs with primitive types, structs and arrays; hello-world and hailstone run as the book shows, on Linux, macOS and Windows.
 - **Items**: FEAT-001, FEAT-002, FEAT-003, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-050, FEAT-051, FEAT-055, FEAT-056, BUG-002, BUG-003
 
 ## v0.2.0: References and single owner
-- **Status**: planned
-- **Goal**: Work with slices, text and references under single ownership; probe and ring-buffer run; the risk prototype reports its four answers.
-- **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012, FEAT-013, FEAT-054, FEAT-058
+- **Status**: in_progress
+- **Goal**: Work with slices, text and references under single ownership; probe and ring-buffer run.
+- **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012
 
 ## v0.3.0: Cases and errors
 - **Status**: planned
-- **Goal**: Model cases and errors and test code in Grizzly; command-parser and config-reader run.
-- **Items**: FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019
+- **Goal**: Model cases and errors and test code in Grizzly; command-parser and config-reader run; the risk prototype reports its four answers.
+- **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019
 
 ## v0.4.0: Generics and collections
 - **Status**: planned
@@ -27,7 +28,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.5.0: Packages and tools
 - **Status**: planned
 - **Goal**: Build packages with dependencies and use the language server, doc, fix and fuzzing.
-- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057
+- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058
 
 ## v0.6.0: Closures and pools
 - **Status**: planned
@@ -42,7 +43,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.8.0: Hardware and C
 - **Status**: planned
 - **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
-- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054
 
 ## v0.9.0: Library and publishing
 - **Status**: planned

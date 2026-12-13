@@ -125,7 +125,7 @@ error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8
 | --- | --- | --- |
 | `t.set(s)` | Troca o conteúdo por `s` | `void!text.Error` |
 | `t.append(s)` | Acrescenta `s` no fim | `void!text.Error` |
-| `t.format("{}-{}", a, b)` | Troca o conteúdo por um texto montado, como em `io.println` | `void!text.Error` |
+| `t.format("{a}-{b}")` | Troca o conteúdo por um texto montado, como em `io.println` | `void!text.Error` |
 | `t.clear()` | Esvazia | |
 | `t.len()` | Quantos bytes há | `usize` |
 | `t.cap()` | Quantos cabem | `usize` |
@@ -202,14 +202,14 @@ void main() {
     try limits.put("write", 250) else { return; }
 
     if (limits.get("write") is some calls) {
-        io.println("write: {}", calls);
+        io.println("write: {calls}");
     }
 
     u32 left = limits.get("measure") else 0;
-    io.println("measure: {}", left);
+    io.println("measure: {left}");
 
     for (entry in limits) {
-        io.println("{}: {}", entry.key, entry.value);
+        io.println("{entry.key}: {entry.value}");
     }
 }
 ```

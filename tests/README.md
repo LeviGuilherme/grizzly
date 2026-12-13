@@ -13,7 +13,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 
 ## Cases from the book
 
-`tests/book/` is generated from the complete programs of the book's chapters by `python3 docs/tools/extract_cases.py`; do not edit it by hand. The expected output and errors come from the console blocks that follow each program. CI runs the script with `--check` and fails when the folder is out of date with the book.
+`tests/book/` is generated from the complete programs of the book's chapters by `python3 docs/tools/extract_cases.py`; do not edit it by hand. The expected output and errors come from the console blocks that follow each program. CI runs the script with `--check` and fails when the folder is out of date with the book. `tests/book-en/`, `tests/book-fr/` and `tests/book-es/` hold the same programs from the translated books, with their strings and output in that language; `python3 docs/tools/book.py cases` writes them (it needs mdbook and mdbook-i18n-helpers).
 
 ## Directives
 
@@ -23,6 +23,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | `// expect-stdout:` | The following `// text` lines are the expected standard output, one per line. The block ends at the first blank line or line that is not a comment |
 | `// stdin:` | The following `// text` lines are written to standard input, one per line |
 | `// expect-trap: kind` | Exit code 101 and standard error contains `trap: kind` |
+| `// only-on: os` | The case runs only on that system (`linux`, `macos`, `windows`), for behavior that needs something of that system, such as `/dev/full` |
 | `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |
 
 In a `fail/` case, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called.

@@ -1,0 +1,14 @@
+// Extracted from the es book, docs/src/ch08-structs.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0207 @ 8
+
+import std.io;
+
+void main() {
+    Time lunch = { .hour = 12, .minute = 30 };
+    io.println("{lunch.second}");
+}
+
+struct Time {
+    u8 hour;
+    u8 minute;
+}
