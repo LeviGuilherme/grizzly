@@ -6,15 +6,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-## Features
+### BUG-004: Acceptance suite cases of the book's translations overwrite each other's executables
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-13, v0.2.0, risk prototype run
+- **Plan**: -
+- **Description**: tests/suite.rs names each built executable by the case's file stem and flag set only, so book/pass/ch01-01.grz and its translations in book-en, book-es and book-fr build to the same path when workers run them at once: a run can read another language's output or fail with 'Text file busy'. Seen locally on a 4-processor machine with the sanitizers on; CI has passed so far. Fix: include the case's folder in the executable's name.
 
-### FEAT-013: Risk prototype
-- **Priority**: high
-- **Epic**: EPIC-002
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_risk_prototype
-- **Description**: Throwaway prototype after stage 2 answering four questions: cost of always-on checks, inference of the pools each function changes, size on the Arduino Uno, closing the stack analysis. Delivers a short report.
+## Features
 
 ### FEAT-014: Enums with data and exhaustive switch
 - **Priority**: medium
@@ -599,3 +598,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: contribution-governance
 - **Closed**: 2026-12-13, plan contribution-governance
 - **Description**: Protected dev and main, owner review, conformance check for the protocol's documentation and the pipeline architecture
+
+### FEAT-013: Risk prototype
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_risk_prototype
+- **Closed**: 2026-12-13, plan grizzly_risk_prototype
+- **Description**: Throwaway prototype after stage 2 answering four questions: cost of always-on checks, inference of the pools each function changes, size on the Arduino Uno, closing the stack analysis. Delivers a short report.
