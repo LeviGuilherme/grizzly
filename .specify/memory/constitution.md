@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: b64e36c44f5574d8adae1fad51b5b86d44b9493805c04de20530c7c440c2c0f6
-content-sha256: b4eee8af0d59927c1ebeca2dc291283a34f7e1ca30ae0721d71355c6c58c38f7
+sources-sha256: 9b7d6b7cc4c8fbe40892ada5c287bbe65b36cc7987ea26ab79242fa95b4170df
+content-sha256: 5ac35e6414ece07c1ba2d21c67c2d1692936b93440251847998a0af879a9d05f
 -->
 # grizzly Constitution
 
@@ -170,6 +170,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0008: A setup.exe on Windows and install.sh on Linux and macOS (`docs/adr/0008-setup-exe-on-windows-and-install-sh-on-linux-and-macos.md`)
 - ADR-0009: Installers bring Clang: a pinned download on Windows, the system compiler elsewhere (`docs/adr/0009-installers-bring-clang-download-on-windows-system-compiler-elsewhere.md`)
 - ADR-0010: install.sh also in the Unix shells of Windows (`docs/adr/0010-install-sh-also-in-the-unix-shells-of-windows.md`)
+- ADR-0011: Ownership and references checked over the typed tree (`docs/adr/0011-ownership-and-references-checked-over-the-typed-tree.md`)
+- ADR-0012: The array length is part of the type, written before the name (`docs/adr/0012-the-array-length-is-part-of-the-type-written-before-the-name.md`)
 
 ## Governance
 
@@ -177,4 +179,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-11
+**Version**: 1.4.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-13
