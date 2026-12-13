@@ -4,10 +4,10 @@ project: grizzly
 title: References and single owner
 kind: feature
 version: v0.2.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-11T02:22:51'
-updated_at: '2026-12-11T02:29:44'
+updated_at: '2026-12-13T20:35:00'
 session_id: null
 tags: []
 supersedes: null
@@ -22,19 +22,19 @@ backlog_items:
 spec_dir: specs/006-references-single-owner
 milestones:
 - name: Slices and str
-  done: false
+  done: true
 - name: ref and const ref
-  done: false
+  done: true
 - name: The two rules of references
-  done: false
+  done: true
 - name: Single owner
-  done: false
+  done: true
 - name: Structs and methods
-  done: false
+  done: true
 - name: Bounds and rotations
-  done: false
+  done: true
 - name: Book and docs
-  done: false
+  done: true
 status_log:
 - at: '2026-12-11T02:22:51'
   by: LeviGuilherme
