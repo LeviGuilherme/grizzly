@@ -358,6 +358,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
+### IMP-003: Contribution governance
+- **Priority**: high
+- **Status**: planned
+- **Found**: 2026-12-13
+- **Plan**: contribution-governance
+- **Description**: Protected dev and main, owner review, conformance check for the protocol's documentation and the pipeline architecture
+
 ## Adjustments
 
 ## Epics
