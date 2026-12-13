@@ -108,18 +108,18 @@ The four questions of the roadmap's risk prototype (`specs/roteiro.md`), answere
 
 ## Proposed changes for the author
 
-Each approved change becomes a backlog item in the release named; none is made by this plan.
+Each approved change becomes a backlog item in the release named; none is made by this plan. The author approved all eight on 2026-12-13.
 
-| # | Change | Where | Release |
-| --- | --- | --- | --- |
-| 1 | `grz_trap` marked `noreturn` and `cold` | Runtime (`src/rt/grz_rt.h`) | v0.3.0 |
-| 2 | Ratio target for the cost of checks | `TECH_SPEC.md`, Performance | v0.3.0 |
-| 3 | Range elimination through `% len` and an earlier comparison | Compiler, `bounds` | v0.4.0 |
-| 4 | Indirect calls count every candidate's pools; `@pure` narrows | Book, Chapter 24 | v0.6.0 |
-| 5 | Module interfaces carry pool sets and stored `fn` types | Stage 5, FEAT-030 | v0.5.0 |
-| 6 | Index checks in the target's `usize`; Uno size acceptance | Stage 8, FEAT-040 | v0.8.0 |
-| 7 | Indirect calls, recursion through them, and C callbacks in the stack rule | Book, Chapter 26 | v0.7.0 |
-| 8 | Frame sizes from `-fstack-usage` | Stage 7, FEAT-038 | v0.7.0 |
+| # | Change | Where | Release | Decision |
+| --- | --- | --- | --- | --- |
+| 1 | `grz_trap` marked `noreturn` and `cold` | Runtime (`src/rt/grz_rt.h`) | v0.3.0 | Approved: IMP-004 |
+| 2 | Ratio target for the cost of checks | `TECH_SPEC.md`, Performance | v0.3.0 | Approved: ADJ-001 |
+| 3 | Range elimination through `% len` and an earlier comparison | Compiler, `bounds` | v0.4.0 | Approved: IMP-005 |
+| 4 | Indirect calls count every candidate's pools; `@pure` narrows | Book, Chapter 24 | v0.6.0 | Approved: ADJ-002 |
+| 5 | Module interfaces carry pool sets and stored `fn` types | Stage 5, FEAT-030 | v0.5.0 | Approved: IMP-006 |
+| 6 | Index checks in the target's `usize`; Uno size acceptance | Stage 8, FEAT-040 | v0.8.0 | Approved: IMP-008 |
+| 7 | Indirect calls, recursion through them, and C callbacks in the stack rule | Book, Chapter 26 | v0.7.0 | Approved: ADJ-003 |
+| 8 | Frame sizes from `-fstack-usage` | Stage 7, FEAT-038 | v0.7.0 | Approved: IMP-007 |
 
 ## How to reproduce
 

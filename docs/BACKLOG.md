@@ -357,7 +357,71 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
+### IMP-004: Mark the runtime's trap as noreturn and cold
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 1: declare grz_trap noreturn and cold, so the C compiler keeps the trap path out of hot loops; the prototype measured ring-buffer falling from 2.42 to 1.05 times the time of C.
+
+### IMP-005: Range elimination through % len and an earlier comparison
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 3: an index e % a.len() is in range, and so is an index just compared against the length; the bounds checks of ring-buffer remain today.
+
+### IMP-006: Module interfaces carry pool sets and stored fn types
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes and the fn types the module stores values into; a change to either recompiles its dependents (with FEAT-030).
+
+### IMP-007: Frame sizes from the C compiler's -fstack-usage report
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 8: the stack analysis (FEAT-038) reads frame sizes from -fstack-usage, which Clang and AVR GCC both produce, so it runs after C compilation.
+
+### IMP-008: Index checks in the target's usize and the Uno size acceptance
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
+
 ## Adjustments
+
+### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
+
+### ADJ-002: Chapter 24: indirect calls count every candidate's pools
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 4: a call through a fn value or an interface method counts the pools of every function the program stores there, and @pure on the type is the way to say none.
+
+### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 7: a call through a fn value or an interface counts the deepest function the program stores there; recursion through such a call is recursion; a fn type that receives functions from C makes the stack incalculable unless its size is declared.
 
 ## Epics
 
