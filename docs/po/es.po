@@ -110,7 +110,7 @@ msgstr "\"on\""
 
 #: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/ch30-baixo-nivel.md src/ch33-biblioteca.md
 msgid "'\\n'"
-msgstr "'\\norte'"
+msgstr "'\\n'"
 
 #: src/ch28-desenho.md
 msgid "Decisão"
@@ -2254,7 +2254,7 @@ msgstr "El resultado es el mismo que en el Capítulo 5: quien necesite los datos
 
 #: src/ch06-dono-unico.md
 msgid "'x'"
-msgstr "'incógnita'"
+msgstr "'x'"
 
 #: src/ch06-dono-unico.md
 msgid "Volte agora ao erro do Capítulo 5 e leia a mensagem de novo:"
@@ -2606,11 +2606,11 @@ msgstr "'b'"
 
 #: src/ch06-dono-unico.md
 msgid "'o'"
-msgstr "'el'"
+msgstr "'o'"
 
 #: src/ch06-dono-unico.md
 msgid "'m'"
-msgstr "'metro'"
+msgstr "'m'"
 
 #: src/ch06-dono-unico.md
 msgid "'d'"
@@ -2622,7 +2622,7 @@ msgstr "'i'"
 
 #: src/ch06-dono-unico.md
 msgid "'a'"
-msgstr "'el'"
+msgstr "'a'"
 
 #: src/ch06-dono-unico.md
 msgid "Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador."
@@ -10516,7 +10516,7 @@ msgstr "En C, la forma habitual es transformar el número en un puntero:"
 
 #: src/ch29-uart-driver.md
 msgid "'A'"
-msgstr "'EL'"
+msgstr "'A'"
 
 #: src/ch29-uart-driver.md
 msgid "A linha funciona, e não dá garantia nenhuma. O compilador aceita qualquer número ali. Um dígito trocado escreve em outro periférico, ou num pedaço da memória do programa, e nada avisa."

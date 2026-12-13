@@ -310,12 +310,19 @@ def pending(catalog: polib.POFile) -> list[polib.POEntry]:
     return [e for e in catalog if not e.obsolete and (not e.msgstr or e.fuzzy)]
 
 
+CHAR_LITERAL = re.compile(r"'(?:\\.|[^'\\])'")
+
+
 def prepare_strings(catalog: polib.POFile) -> None:
     """Strings of programs: the ones kept as written get their source text, and
     the ones that should be translated but are not (or lost a value) are
     marked as pending."""
     keep = code_i18n.load_keep()
     for entry in catalog:
+        # A character of a program, such as 'o' or '\n', is never translated.
+        if CHAR_LITERAL.fullmatch(entry.msgid):
+            entry.msgstr = entry.msgid
+            continue
         content = code_i18n.literal_content(entry.msgid)
         if content is None:
             continue

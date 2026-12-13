@@ -2606,11 +2606,11 @@ msgstr "'b'"
 
 #: src/ch06-dono-unico.md
 msgid "'o'"
-msgstr "'le'"
+msgstr "'o'"
 
 #: src/ch06-dono-unico.md
 msgid "'m'"
-msgstr "'je'"
+msgstr "'m'"
 
 #: src/ch06-dono-unico.md
 msgid "'d'"
@@ -2618,11 +2618,11 @@ msgstr "'d'"
 
 #: src/ch06-dono-unico.md
 msgid "'i'"
-msgstr "'je'"
+msgstr "'i'"
 
 #: src/ch06-dono-unico.md
 msgid "'a'"
-msgstr "'le'"
+msgstr "'a'"
 
 #: src/ch06-dono-unico.md
 msgid "Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador."
@@ -2642,7 +2642,7 @@ msgstr "C'est la même idée que d'autres langages l'appellent par ce nom : le `
 
 #: src/ch06-dono-unico.md
 msgid "As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma referência a uma função nunca copia os dados. Depois de `str other = word;` existem duas referências para as mesmas três letras."
-msgstr "Les lettres n'existent qu'une seule fois, dans un délai de `buffer`. La variable `word` n'a que deux informations, par où commencer et combien d'octets consulter, et c'est pourquoi elle est bon marché : créer, copier ou passer une référence à une fonction ne copie jamais les données. Après `str other = word;`, il y a deux références aux trois mêmes lettres."
+msgstr "Les lettres n'existent qu'une seule fois, dans `buffer`. La variable `word` n'a que deux informations, par où commencer et combien d'octets consulter, et c'est pourquoi elle est bon marché : créer, copier ou passer une référence à une fonction ne copie jamais les données. Après `str other = word;`, il y a deux références aux trois mêmes lettres."
 
 #: src/ch06-dono-unico.md
 msgid "Para isso ele acompanha, para cada referência, de onde ela veio. Esse lugar é a **origem** da referência: a origem de `word` é `buffer`. E ele garante duas coisas."
@@ -10516,7 +10516,7 @@ msgstr "En C, la manière habituelle est de transformer le nombre en pointeur :"
 
 #: src/ch29-uart-driver.md
 msgid "'A'"
-msgstr "'LE'"
+msgstr "'A'"
 
 #: src/ch29-uart-driver.md
 msgid "A linha funciona, e não dá garantia nenhuma. O compilador aceita qualquer número ali. Um dígito trocado escreve em outro periférico, ou num pedaço da memória do programa, e nada avisa."

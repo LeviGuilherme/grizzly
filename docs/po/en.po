@@ -2606,7 +2606,7 @@ msgstr "'b'"
 
 #: src/ch06-dono-unico.md
 msgid "'o'"
-msgstr "'the'"
+msgstr "'o'"
 
 #: src/ch06-dono-unico.md
 msgid "'m'"
@@ -2622,7 +2622,7 @@ msgstr "'i'"
 
 #: src/ch06-dono-unico.md
 msgid "'a'"
-msgstr "'the'"
+msgstr "'a'"
 
 #: src/ch06-dono-unico.md
 msgid "Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador."
@@ -10516,7 +10516,7 @@ msgstr "In C, the usual way is to transform the number into a pointer:"
 
 #: src/ch29-uart-driver.md
 msgid "'A'"
-msgstr "'THE'"
+msgstr "'A'"
 
 #: src/ch29-uart-driver.md
 msgid "A linha funciona, e não dá garantia nenhuma. O compilador aceita qualquer número ali. Um dígito trocado escreve em outro periférico, ou num pedaço da memória do programa, e nada avisa."
