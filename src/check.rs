@@ -1418,14 +1418,8 @@ impl Checker<'_> {
         };
         let info = &self.sigs.structs[sid.0];
         let Some(idx) = info.fields.iter().position(|f| f.name == field) else {
-            self.diags.push(
-                Diagnostic::new(
-                    "E0207",
-                    fspan,
-                    format!("struct `{}` has no field `{field}`", info.name),
-                )
-                .label("unknown field"),
-            );
+            let d = info.no_field(field, fspan);
+            self.diags.push(d);
             return error_expr(span);
         };
         let f = &info.fields[idx];
@@ -2562,7 +2556,15 @@ impl Checker<'_> {
                         None => bad = true,
                     }
                 } else {
-                    let v = self.format_path(inside.trim(), fspan);
+                    // The literal holds no escapes when its length matches, and then a
+                    // position in the text is a position in the source.
+                    let hole = if (fspan.hi - fspan.lo) as usize == fmt.len() + 2 {
+                        let lo = fspan.lo as usize + 1 + i;
+                        Span::new(fspan.file, lo, lo + close + 1)
+                    } else {
+                        fspan
+                    };
+                    let v = self.format_path(&inside, hole, fspan);
                     parts.push(FmtPart::Value(v));
                 }
                 i += close + 1;
@@ -2605,8 +2607,21 @@ impl Checker<'_> {
         texpr(TExprKind::Print { newline, parts }, Ty::Void, span)
     }
 
-    /// `{name}` or `{name.field.field}` inside a format (FR-073).
-    fn format_path(&mut self, path: &str, span: Span) -> TExpr {
+    /// `{name}` or `{name.field.field}` inside a format (FR-073). `hole` covers the
+    /// braces when the position is known, and is the whole format otherwise.
+    fn format_path(&mut self, inside: &str, hole: Span, fspan: Span) -> TExpr {
+        let path = inside.trim();
+        let exact = hole != fspan;
+        let lead = inside.len() - inside.trim_start().len();
+        // The span of the text from `from` to `to` inside the path.
+        let at = |from: usize, to: usize| {
+            if exact {
+                let lo = hole.lo as usize + 1 + lead;
+                Span::new(hole.file, lo + from, lo + to)
+            } else {
+                hole
+            }
+        };
         let is_path = !path.is_empty()
             && path.split('.').all(|seg| {
                 seg.chars()
@@ -2618,60 +2633,62 @@ impl Checker<'_> {
             self.diags.push(
                 Diagnostic::new(
                     "E0205",
-                    span,
+                    hole,
                     format!("`{{{path}}}` is not a variable or a field"),
                 )
                 .label("only the name of a variable or of a field goes inside the braces")
-                .help(format!("write `{{}}` and pass the value after the format: `io.println(\"{{}}\", {path})`")),
+                .help(format!(
+                    "write `{{}}` and pass the value after the format: `io.println(\"{{}}\", {path})`"
+                )),
             );
-            return error_expr(span);
+            return error_expr(hole);
         }
         let mut segs = path.split('.');
         let first = segs.next().unwrap_or("");
+        let mut end = first.len();
         let mut cur = match self.find_local(first) {
-            Some(id) => texpr(TExprKind::Local(id), self.locals[id].ty.clone(), span),
+            Some(id) => texpr(TExprKind::Local(id), self.locals[id].ty.clone(), at(0, end)),
             None => match self.sigs.lookup(self.module, first) {
-                Some(ItemRef::Const(c)) => self.const_value(c, span),
+                Some(ItemRef::Const(c)) => self.const_value(c, at(0, end)),
                 _ => {
                     self.diags.push(
                         Diagnostic::new(
                             "E0101",
-                            span,
+                            at(0, end),
                             format!("cannot find `{first}` in this scope"),
                         )
-                        .label(format!("`{{{path}}}` names a variable that does not exist")),
+                        .label("no variable or constant has this name"),
                     );
-                    return error_expr(span);
+                    return error_expr(hole);
                 }
             },
         };
         for seg in segs {
+            let sspan = at(end + 1, end + 1 + seg.len());
+            end += 1 + seg.len();
             let Ty::Struct(sid) = cur.ty.clone() else {
                 self.diags.error(
                     "E0207",
-                    span,
+                    sspan,
                     format!("`{}` has no field `{seg}`", self.tyname(&cur.ty)),
                 );
-                return error_expr(span);
+                return error_expr(hole);
             };
             let info = &self.sigs.structs[sid.0];
             let Some(idx) = info.fields.iter().position(|f| f.name == seg) else {
-                self.diags.error(
-                    "E0207",
-                    span,
-                    format!("struct `{}` has no field `{seg}`", info.name),
-                );
-                return error_expr(span);
+                let d = info.no_field(seg, sspan);
+                self.diags.push(d);
+                return error_expr(hole);
             };
             if info.module != self.module && !info.fields[idx].is_pub {
                 self.diags.error(
                     "E0303",
-                    span,
+                    sspan,
                     format!("field `{seg}` of `{}` is private", info.name),
                 );
             }
             let ty = info.fields[idx].ty.clone();
-            cur = texpr(TExprKind::Field(Box::new(cur), idx), ty, span);
+            cur = texpr(TExprKind::Field(Box::new(cur), idx), ty, at(0, end));
         }
         cur
     }
@@ -2714,11 +2731,8 @@ impl Checker<'_> {
                         }
                         InitItem::Named(name, nspan, e) => {
                             let Some(idx) = info.fields.iter().position(|f| f.name == *name) else {
-                                self.diags.error(
-                                    "E0207",
-                                    *nspan,
-                                    format!("struct `{}` has no field `{name}`", info.name),
-                                );
+                                let d = info.no_field(name, *nspan);
+                                self.diags.push(d);
                                 self.expr(e, None);
                                 continue;
                             };

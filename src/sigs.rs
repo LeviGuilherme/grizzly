@@ -30,6 +30,33 @@ pub struct StructInfo {
     pub fns: HashMap<String, usize>,
 }
 
+impl StructInfo {
+    /// E0207 for a field that the struct does not have, naming the ones it has.
+    pub fn no_field(&self, field: &str, span: Span) -> Diagnostic {
+        let names: Vec<String> = self
+            .fields
+            .iter()
+            .map(|f| format!("`{}`", f.name))
+            .collect();
+        let label = match names.len() {
+            0 => format!("`{}` has no fields", self.name),
+            1 => format!("`{}` has the field {}", self.name, names[0]),
+            n => format!(
+                "`{}` has the fields {} and {}",
+                self.name,
+                names[..n - 1].join(", "),
+                names[n - 1]
+            ),
+        };
+        Diagnostic::new(
+            "E0207",
+            span,
+            format!("`{}` has no field named `{field}`", self.name),
+        )
+        .label(label)
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ParamInfo {
     pub name: String,
@@ -923,12 +950,8 @@ impl ConstEval<'_, '_> {
                     };
                     let info = &sigs.structs[sid.0];
                     let Some(idx) = info.fields.iter().position(|f| f.name == *name) else {
-                        let sname = info.name.clone();
-                        self.diags.error(
-                            "E0207",
-                            *nspan,
-                            format!("struct `{sname}` has no field `{name}`"),
-                        );
+                        let d = info.no_field(name, *nspan);
+                        self.diags.push(d);
                         ok = false;
                         continue;
                     };
