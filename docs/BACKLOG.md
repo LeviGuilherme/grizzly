@@ -333,6 +333,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
 
+### FEAT-059: Second code generation paths: LLVM IR text and a native development backend
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: Idea kept for later; the author decided to stay on C compiled by Clang. Two paths to evaluate if C starts to limit what the compiler can express: emitting LLVM IR as text, which Clang accepts, keeps its optimizer and needs no dependency (aliasing, proven ranges and debug information in Grizzly terms); and a native backend of the compiler for development builds only (compile speed, no C compiler to install, the debugger of FEAT-058), with the self-hosted compiler (EPIC-010). A native backend is not a way to faster programs: it would not match the C compiler's optimizer. The C output stays in every case, for GCC, the microcontrollers and import c.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -389,6 +396,55 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
+
+### IMP-009: grizzly build --release: optimized C with every check kept
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: The book (Chapter 34) defines --release, but grizzly build always compiles the C at -O0 and the only way to optimize is GRIZZLY_CFLAGS. Measured on v0.2.0 against the same program in C at -O2: hailstone 10.8 times, ring-buffer 34.4 times, probe 2.8 times at -O0; 1.94, 2.44 and 1.50 at -O2. The release build turns optimization on and keeps every check; the development build stays at -O0 for the debugger. Decided with the owner: a release never removes a check, only the ones the compiler proves impossible.
+
+### IMP-010: Release builds emit a single C unit with internal functions
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: Each module becomes its own .c file, so the C compiler does not inline across modules: moving hailstone's next to another file took the run from 1.50 to 2.21 times the time of C (1.57 with -flto). The release build emits one C unit with every function internal, so the C compiler can inline and drop what is unused; the development build keeps one .c per module. Owner's idea to evaluate if the single unit compiles too slowly on large programs: compile the units in parallel and link afterwards, which needs link-time optimization to keep the inlining across them.
+
+### IMP-011: io.read_line without a lock per byte
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: The runtime's line reading calls getc, which locks the input for every byte, and flushes the output on every line. With getc_unlocked alone the probe of Chapter 5 went from 1.43 to 0.81 times the time of the C version with fgets. Lock the input once per line and read the bytes without a lock inside it, or read blocks into a buffer of the runtime, which also covers Windows, where the function has another name. It must stay correct when tasks arrive (stage 7).
+
+### IMP-012: Deferred traps: checks that do not branch in hot loops
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: A trap ends the program, so a check does not have to branch where it fails: the failure can be kept in a flag and tested before the next observable effect (output, a visible write, the end of the loop). Done by hand on hailstone, the overflow check on 3 * n + 1 went from 1.45 to 1.19 times the time of C with the same guarantee. Needs a rule in the book for what counts as an observable effect and for which line the trap names.
+
+### IMP-013: Overflow checks removed by range proof
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
+
+### IMP-014: Pass what the compiler proved to the C compiler
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
+
+### IMP-015: Continuous performance suite against C, Rust and Go
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
 
 ## Adjustments
 
