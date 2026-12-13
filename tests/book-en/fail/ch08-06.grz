@@ -1,13 +1,13 @@
 // Extracted from the en book, docs/src/ch08-structs.md. Do not edit: run docs/tools/book.py cases.
-// expect-error: E0208 @ 12
-
-struct Time {
-    u8 hour;
-    u8 minute;
-}
+// expect-error: E0208 @ 7
 
 const Time NOON = { .hour = 12 };
 
 void main() {
     NOON.minute = 30;
+}
+
+struct Time {
+    u8 hour;
+    u8 minute;
 }

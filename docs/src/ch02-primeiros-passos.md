@@ -179,7 +179,16 @@ void greet() {
 }
 ```
 
-Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo.
+Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas.
+
+A liberdade vem com uma convenção, que todos os programas deste livro seguem: o arquivo se lê de cima para baixo, do geral para o detalhe.
+
+1. Os `import`.
+2. As constantes que configuram o programa, como um tamanho máximo.
+3. A `main`.
+4. O resto, na ordem em que aparece pela primeira vez: as funções que a `main` chama, as que essas funções chamam, e os tipos com os seus métodos.
+
+Quem abre o arquivo lê primeiro o que o programa faz, e só desce aos detalhes se precisar, como numa notícia de jornal. Num módulo sem `main`, como os que você vai escrever a partir do Capítulo 13, vale a mesma ideia: primeiro o que outros módulos usam, depois os detalhes internos. O `grizzly fmt` cuida dos espaços, mas não muda a ordem das declarações: ela é parte do que você escreve.
 
 ## Resumo
 

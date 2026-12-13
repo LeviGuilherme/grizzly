@@ -14,11 +14,11 @@
 
 import std.io;
 
-u32 next(u32 n) {
-    if (n % 2 == 0) {
-        return n / 2;
+void main() {
+    const u32 LAST = 10;
+    for (i in 1..LAST + 1) {
+        io.println("{} tarda {} pasos", i, count_steps(i));
     }
-    return 3 * n + 1;
 }
 
 // Cuenta cuántos pasos toma la secuencia para pasar de `start` a 1.
@@ -32,9 +32,9 @@ u32 count_steps(u32 start) {
     return steps;
 }
 
-void main() {
-    const u32 LAST = 10;
-    for (i in 1..LAST + 1) {
-        io.println("{} tarda {} pasos", i, count_steps(i));
+u32 next(u32 n) {
+    if (n % 2 == 0) {
+        return n / 2;
     }
+    return 3 * n + 1;
 }

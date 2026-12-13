@@ -137,17 +137,6 @@ import screen: Screen;
 import uart: Uart;
 import uptime;
 
-void beat<O: Output>(ref O out, u32 count) {
-    Text<32> line = {};
-    for (seconds in 0..count) {
-        try uptime.describe(&line, seconds) else {
-            _ = line.set("?");
-        }
-        out.line(line);
-        task.sleep(time.s(1));
-    }
-}
-
 void main() {
     if (target.os == target.Os.None) {
         board.init();
@@ -159,6 +148,17 @@ void main() {
     } else {
         Screen screen = {};
         beat(&screen, 5);
+    }
+}
+
+void beat<O: Output>(ref O out, u32 count) {
+    Text<32> line = {};
+    for (seconds in 0..count) {
+        try uptime.describe(&line, seconds) else {
+            _ = line.set("?");
+        }
+        out.line(line);
+        task.sleep(time.s(1));
     }
 }
 ```

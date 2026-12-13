@@ -162,6 +162,17 @@ Um servidor que devolve o que recebe cabe em poucas linhas:
 import std.net;
 import std.task;
 
+void!net.Error main() {
+    net.Listener listener = try net.listen("0.0.0.0:7000");
+    task.Group workers = task.group();
+    while (listener.accept() is ok stream) {
+        Echo job = { .stream = stream };
+        workers.start(job);
+    }
+    workers.stop();
+    workers.join();
+}
+
 struct Echo : task.Job {
     net.Stream stream;
 
@@ -177,17 +188,6 @@ struct Echo : task.Job {
             _ = job.stream.write(data);
         }
     }
-}
-
-void!net.Error main() {
-    net.Listener listener = try net.listen("0.0.0.0:7000");
-    task.Group workers = task.group();
-    while (listener.accept() is ok stream) {
-        Echo job = { .stream = stream };
-        workers.start(job);
-    }
-    workers.stop();
-    workers.join();
 }
 ```
 
@@ -393,24 +393,24 @@ No terceiro caso, o compilador pede o número:
 **Não compila**
 
 ```c,grizzly
-void walk(Nodes.Id node) {
-    for (child in Nodes[node].children) {
-        walk(child);
-    }
-}
-
 void main() {
     task.Group workers = task.group_in(arena);
     workers.spawn(() => walk(root));
     workers.join();
 }
+
+void walk(Nodes.Id node) {
+    for (child in Nodes[node].children) {
+        walk(child);
+    }
+}
 ```
 
 ```console
 error[E0512]: the stack this task needs cannot be calculated, and this target has no way to grow it
- --> exemplo.grz:9:13
+ --> exemplo.grz:3:13
   |
-9 |     workers.spawn(() => walk(root));
+3 |     workers.spawn(() => walk(root));
   |             ^^^^^ `walk` calls itself
   help: give the size, as in `workers.spawn_sized(4096, () => walk(root))`
 ```

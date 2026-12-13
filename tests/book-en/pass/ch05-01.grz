@@ -5,6 +5,11 @@
 
 import std.io;
 
+void main() {
+    str text = "write 5 1";
+    io.println("{} words", count_words(text));
+}
+
 usize count_words(str text) {
     usize words = 0;
     bool inside = false;
@@ -17,9 +22,4 @@ usize count_words(str text) {
         }
     }
     return words;
-}
-
-void main() {
-    str text = "write 5 1";
-    io.println("{} words", count_words(text));
 }

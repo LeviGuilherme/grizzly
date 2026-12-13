@@ -181,13 +181,13 @@ Uma lista entre colchetes, antes dos parâmetros, diz o que a closure **copia** 
 ```c,grizzly
 import std.closure: Closure;
 
-Closure<u32 fn(u32), 4> adder(u32 n) {
-    return [n] x => x + n;
-}
-
 void main() {
     Closure<u32 fn(u32), 4> add5 = adder(5);
     io.println("{}", add5(10));
+}
+
+Closure<u32 fn(u32), 4> adder(u32 n) {
+    return [n] x => x + n;
 }
 ```
 

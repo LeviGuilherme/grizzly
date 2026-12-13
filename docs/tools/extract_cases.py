@@ -139,7 +139,7 @@ def as_program(body, earlier=None):
     Concept chapters leave out `import std.io;`; it is added when the block
     is otherwise complete. A block that calls a function or names a type it
     does not define continues an earlier program: the latest definitions
-    from the earlier blocks of the chapter (`earlier`) are added before it,
+    from the earlier blocks of the chapter (`earlier`) are added after it,
     and without them it is a piece.
     """
     code = "\n".join(body)
@@ -164,7 +164,9 @@ def as_program(body, earlier=None):
     lead = 0
     while lead < len(rest) and not rest[lead].strip():
         lead += 1
-    return head + added + rest[lead:] if added else head + rest
+    # The earlier definitions go after the block, as the book orders a file:
+    # `main` first, then what it uses.
+    return head + rest[lead:] + ([""] + added[:-1] if added else [])
 
 
 def expected_run(console, code):
@@ -271,7 +273,8 @@ def extract():
             if program is None or marker == "skip":
                 skipped.append(where)
                 continue
-            offset = len(program) - len(body)
+            first = next((l for l in body if l.strip() and l.strip() != "import std.io;"), None)
+            offset = program.index(first) - body.index(first) if first in program else 0
             body = program
             console = None
             if i + 1 < len(blocks) and blocks[i + 1][0] == "console":

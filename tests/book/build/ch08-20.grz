@@ -1,9 +1,9 @@
 // Extracted from docs/src/ch08-structs.md. Do not edit: run docs/tools/extract_cases.py.
 // expect-build
 
-struct Time {
-    u8 hour;
-    u8 minute;
+void main() {
+    Time t = { .hour = 7, .minute = 30 };
+    swap(&t.hour, &t.minute);
 }
 
 void swap(ref u8 a, ref u8 b) {
@@ -12,7 +12,7 @@ void swap(ref u8 a, ref u8 b) {
     b = old;
 }
 
-void main() {
-    Time t = { .hour = 7, .minute = 30 };
-    swap(&t.hour, &t.minute);
+struct Time {
+    u8 hour;
+    u8 minute;
 }

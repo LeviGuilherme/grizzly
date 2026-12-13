@@ -3,14 +3,6 @@
 
 import std.io;
 
-// Calcula o termo seguinte da sequência.
-u32 next(u32 n) {
-    if (n % 2 == 0) {
-        return n / 2;
-    }
-    return 3 * n + 1;
-}
-
 void main() {
     u32 n = io.ask_u32("Digite um número: ");
     if (n == 0) {
@@ -25,4 +17,12 @@ void main() {
         io.println("{}", n);
     }
     io.println("Chegou a 1 em {} passos.", steps);
+}
+
+// Calcula o termo seguinte da sequência.
+u32 next(u32 n) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+    return 3 * n + 1;
 }

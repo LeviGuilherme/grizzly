@@ -220,14 +220,6 @@ A regra da sequência está misturada com o resto do programa. Ela merece uma fu
 ```c,grizzly
 import std.io;
 
-// Calcula o termo seguinte da sequência.
-u32 next(u32 n) {
-    if (n % 2 == 0) {
-        return n / 2;
-    }
-    return 3 * n + 1;
-}
-
 void main() {
     u32 n = io.ask_u32("Digite um número: ");
     if (n == 0) {
@@ -243,6 +235,14 @@ void main() {
     }
     io.println("Chegou a 1 em {} passos.", steps);
 }
+
+// Calcula o termo seguinte da sequência.
+u32 next(u32 n) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+    return 3 * n + 1;
+}
 ```
 
 A função `next` recebe um número e devolve o seguinte. Compare a primeira linha dela com a da `main`: no lugar de `void` está `u32`, que é o tipo do valor devolvido, e entre os parênteses está `u32 n`, o valor que ela recebe. O `return` agora leva um valor junto.
@@ -256,6 +256,13 @@ O programa faz o mesmo que antes, mas o laço da `main` ficou mais fácil de ler
 Para fechar, uma variação. Em vez de mostrar a sequência de um número, mostre quantos passos leva cada número de 1 a 10. Guarde o programa anterior e troque a `main` por estas duas funções:
 
 ```c,grizzly
+void main() {
+    const u32 LAST = 10;
+    for (i in 1..LAST + 1) {
+        io.println("{} leva {} passos", i, count_steps(i));
+    }
+}
+
 // Conta quantos passos a sequência leva para ir de `start` até 1.
 u32 count_steps(u32 start) {
     u32 n = start;
@@ -265,13 +272,6 @@ u32 count_steps(u32 start) {
         steps += 1;
     }
     return steps;
-}
-
-void main() {
-    const u32 LAST = 10;
-    for (i in 1..LAST + 1) {
-        io.println("{} leva {} passos", i, count_steps(i));
-    }
 }
 ```
 

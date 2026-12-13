@@ -5,13 +5,13 @@
 
 import std.io;
 
+void main() {
+    Ring ring = {};
+    io.println("{} de {}", ring.count, ring.data.len());
+}
+
 struct Ring {
     u8[8] data;
     usize head;
     usize count;
-}
-
-void main() {
-    Ring ring = {};
-    io.println("{} de {}", ring.count, ring.data.len());
 }

@@ -244,22 +244,22 @@ Há uma referência que uma struct não pode guardar: a que aponta para um campo
 **Não compila**
 
 ```c,grizzly
-struct Parser {
-    u8[64] buffer;
-    str current;
-}
-
 void main() {
     Parser p = {};
     p.current = p.buffer[0..4];
+}
+
+struct Parser {
+    u8[64] buffer;
+    str current;
 }
 ```
 
 ```console
 error[E0509]: `p.current` cannot refer to `p.buffer`, a field of the same struct
- --> exemplo.grz:8:17
+ --> exemplo.grz:3:17
   |
-8 |     p.current = p.buffer[0..4];
+3 |     p.current = p.buffer[0..4];
   |                 ^^^^^^^^^^^^^^ a reference into `p` itself
   help: store the position and the length, and take the slice when it is needed
 ```
@@ -299,15 +299,15 @@ Uma função também pode devolver uma struct, como fez `make_time`. O valor é 
 Um campo pode ser emprestado sozinho, sem emprestar a struct inteira. E o compilador acompanha cada campo em separado: emprestar dois campos diferentes para escrita, ao mesmo tempo, é permitido.
 
 ```c,grizzly
+void main() {
+    Time t = { .hour = 7, .minute = 30 };
+    swap(&t.hour, &t.minute);
+}
+
 void swap(ref u8 a, ref u8 b) {
     u8 old = a;
     a = b;
     b = old;
-}
-
-void main() {
-    Time t = { .hour = 7, .minute = 30 };
-    swap(&t.hour, &t.minute);
 }
 ```
 
@@ -457,21 +457,21 @@ Um nome errado não compila:
 **Não compila**
 
 ```c,grizzly
-void set_alarm(ref Clock clock, u8 hour, u8 minute) {
-    clock.alarm = { .hour = hour, .minute = minute };
-}
-
 void main() {
     Clock clock = {};
     set_alarm(&clock, .hour = 7, .minutes = 30);
+}
+
+void set_alarm(ref Clock clock, u8 hour, u8 minute) {
+    clock.alarm = { .hour = hour, .minute = minute };
 }
 ```
 
 ```console
 error[E0205]: `set_alarm` has no parameter named `minutes`
- --> exemplo.grz:7:34
+ --> exemplo.grz:3:34
   |
-7 |     set_alarm(&clock, .hour = 7, .minutes = 30);
+3 |     set_alarm(&clock, .hour = 7, .minutes = 30);
   |                                  ^^^^^^^^ unknown name
   help: there is a parameter named `minute`
 ```

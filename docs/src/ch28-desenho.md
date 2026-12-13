@@ -68,8 +68,9 @@ Dois números com significados diferentes podem ser trocados por engano, e o com
 **Não compila**
 
 ```c,grizzly
-struct Millis {
-    u32 value;
+void main() {
+    Seconds pause = { .value = 2 };
+    wait(pause);
 }
 
 struct Seconds {
@@ -79,18 +80,17 @@ struct Seconds {
 void wait(Millis time) {
 }
 
-void main() {
-    Seconds pause = { .value = 2 };
-    wait(pause);
+struct Millis {
+    u32 value;
 }
 ```
 
 ```console
 error[E0205]: `wait` expects a `Millis`, and this is a `Seconds`
- --> exemplo.grz:14:10
-   |
-14 |     wait(pause);
-   |          ^^^^^ a `Seconds`
+ --> exemplo.grz:3:10
+  |
+3 |     wait(pause);
+  |          ^^^^^ a `Seconds`
 ```
 
 `Millis` e `Seconds` custam o mesmo que um `u32` no programa pronto, e uma espera mil vezes mais curta que a pretendida deixou de ser possível. O handle de um pool é o mesmo princípio aplicado pela linguagem: um `Tasks.Id` não é um número qualquer.

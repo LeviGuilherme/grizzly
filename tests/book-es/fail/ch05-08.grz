@@ -1,7 +1,31 @@
 // Extracted from the es book, docs/src/ch05-palavras.md. Do not edit: run docs/tools/book.py cases.
-// expect-error: E0501 @ 42
+// expect-error: E0501 @ 14
 
 import std.io;
+
+void main() {
+    u8[256] buffer = {};
+    usize lines = 0;
+    usize words = 0;
+    str last = "";
+
+    io.println("Escribe los comandos. Una línea vacía termina.");
+    while (true) {
+        str line = io.read_line(&buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        if (line.len() == 1 && line[0] == '!') {
+            line = last;
+        } else {
+            last = line;
+        }
+        tally(&lines, &words, line);
+        io.println("  verbo: {}", first_word(line));
+    }
+
+    io.println("{} líneas, {} palabras", lines, words);
+}
 
 usize count_words(str text) {
     usize words = 0;
@@ -29,28 +53,4 @@ str first_word(str text) {
         }
     }
     return text;
-}
-
-void main() {
-    u8[256] buffer = {};
-    usize lines = 0;
-    usize words = 0;
-    str last = "";
-
-    io.println("Escribe los comandos. Una línea vacía termina.");
-    while (true) {
-        str line = io.read_line(&buffer);
-        if (line.len() == 0) {
-            break;
-        }
-        if (line.len() == 1 && line[0] == '!') {
-            line = last;
-        } else {
-            last = line;
-        }
-        tally(&lines, &words, line);
-        io.println("  verbo: {}", first_word(line));
-    }
-
-    io.println("{} líneas, {} palabras", lines, words);
 }

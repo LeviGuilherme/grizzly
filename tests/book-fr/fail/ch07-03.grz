@@ -1,7 +1,15 @@
 // Extracted from the fr book, docs/src/ch07-ring-buffer.md. Do not edit: run docs/tools/book.py cases.
-// expect-error: E0210 @ 24
+// expect-error: E0210 @ 8
 
 import std.io;
+
+void main() {
+    Ring ring = {};
+    push(&ring, 10);
+    push(&ring, 20);
+
+    io.println("{} sur {}", ring.count, ring.data.len());
+}
 
 struct Ring {
     u8[8] data;
@@ -17,12 +25,4 @@ bool push(ref Ring ring, u8 value) {
     ring.data[tail] = value;
     ring.count += 1;
     return true;
-}
-
-void main() {
-    Ring ring = {};
-    push(&ring, 10);
-    push(&ring, 20);
-
-    io.println("{} sur {}", ring.count, ring.data.len());
 }

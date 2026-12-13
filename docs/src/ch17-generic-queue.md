@@ -304,11 +304,6 @@ E o `main.grz`:
 import std.io;
 import queue: Queue;
 
-struct Reading {
-    u16 sensor;
-    i16 value;
-}
-
 void main() {
     Queue<u8, 4> bytes = {};
     u8 next = 1;
@@ -330,6 +325,11 @@ void main() {
     io.println("{} leitura na fila", readings.len());
     io.println("tem a primeira? {}", readings.contains(first));
     io.println("tem a segunda? {}", readings.contains(second));
+}
+
+struct Reading {
+    u16 sensor;
+    i16 value;
 }
 ```
 

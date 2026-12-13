@@ -14,6 +14,31 @@
 
 import std.io;
 
+void main() {
+    u8[256] buffer = {};
+    u8[64] last = {};
+    usize last_len = 0;
+    usize lines = 0;
+    usize words = 0;
+
+    io.println("Entrez les commandes. Une ligne vide termine.");
+    while (true) {
+        str line = io.read_line(&buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        if (line.len() == 1 && line[0] == '!') {
+            line = last[0..last_len];
+        } else {
+            last_len = keep(&last, line);
+        }
+        tally(&lines, &words, line);
+        io.println("  verbe : {}", first_word(line));
+    }
+
+    io.println("{} lignes, {} mots", lines, words);
+}
+
 usize count_words(str text) {
     usize words = 0;
     bool inside = false;
@@ -51,29 +76,4 @@ str first_word(str text) {
         }
     }
     return text;
-}
-
-void main() {
-    u8[256] buffer = {};
-    u8[64] last = {};
-    usize last_len = 0;
-    usize lines = 0;
-    usize words = 0;
-
-    io.println("Entrez les commandes. Une ligne vide termine.");
-    while (true) {
-        str line = io.read_line(&buffer);
-        if (line.len() == 0) {
-            break;
-        }
-        if (line.len() == 1 && line[0] == '!') {
-            line = last[0..last_len];
-        } else {
-            last_len = keep(&last, line);
-        }
-        tally(&lines, &words, line);
-        io.println("  verbe : {}", first_word(line));
-    }
-
-    io.println("{} lignes, {} mots", lines, words);
 }

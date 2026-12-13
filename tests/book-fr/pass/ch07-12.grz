@@ -15,6 +15,29 @@
 
 import std.io;
 
+void main() {
+    Ring ring = {};
+    u8 byte = 1;
+    u8 taken = 0;
+    u32 lost = 0;
+
+    u32 rounds = io.ask_u32("Combien de tours ? ");
+    for (round in 0..rounds) {
+        for (i in 0..3) {
+            if (!ring.push(byte)) {
+                lost += 1;
+            }
+            byte = wrap(byte + 1);
+        }
+        for (i in 0..2) {
+            _ = ring.pop(&taken);
+        }
+        ring.show();
+    }
+
+    io.println("{} octets perdus", lost);
+}
+
 struct Ring {
     u8[8] data;
     usize head;
@@ -48,27 +71,4 @@ struct Ring {
         }
         io.println(" ] {} sur {}", ring.count, ring.data.len());
     }
-}
-
-void main() {
-    Ring ring = {};
-    u8 byte = 1;
-    u8 taken = 0;
-    u32 lost = 0;
-
-    u32 rounds = io.ask_u32("Combien de tours ? ");
-    for (round in 0..rounds) {
-        for (i in 0..3) {
-            if (!ring.push(byte)) {
-                lost += 1;
-            }
-            byte = wrap(byte + 1);
-        }
-        for (i in 0..2) {
-            _ = ring.pop(&taken);
-        }
-        ring.show();
-    }
-
-    io.println("{} octets perdus", lost);
 }

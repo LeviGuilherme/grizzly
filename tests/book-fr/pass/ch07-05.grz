@@ -5,6 +5,17 @@
 
 import std.io;
 
+void main() {
+    Ring ring = {};
+
+    u8 value = 10;
+    while (push(&ring, value)) {
+        value += 10;
+    }
+
+    io.println("{} sur {}", ring.count, ring.data.len());
+}
+
 bool push(ref Ring ring, u8 value) {
     if (ring.count == ring.data.len()) {
         return false;
@@ -19,15 +30,4 @@ struct Ring {
     u8[8] data;
     usize head;
     usize count;
-}
-
-void main() {
-    Ring ring = {};
-
-    u8 value = 10;
-    while (push(&ring, value)) {
-        value += 10;
-    }
-
-    io.println("{} sur {}", ring.count, ring.data.len());
 }

@@ -159,24 +159,24 @@ Um campo de bits tem a faixa da sua largura, como os tipos com faixa do Capítul
 **Não compila**
 
 ```c,grizzly
+void main() {
+    Mode mode = { .speed = 9 };
+}
+
 @as(u8)
 struct Mode {
     @bits(0, 3) u8 speed;
     @bits(3, 2) u8 parity;
 }
-
-void main() {
-    Mode mode = { .speed = 9 };
-}
 ```
 
 ```console
 error[E0214]: 9 is outside `speed`, which holds 0 to 7
- --> exemplo.grz:8:28
+ --> exemplo.grz:2:28
   |
-8 |     Mode mode = { .speed = 9 };
+2 |     Mode mode = { .speed = 9 };
   |                            ^ does not fit in 3 bits
-  note: `speed` is declared with `@bits(0, 3)`, on line 3
+  note: `speed` is declared with `@bits(0, 3)`, on line 7
 ```
 
 | Operação | O que acontece |

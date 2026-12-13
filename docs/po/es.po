@@ -860,10 +860,6 @@ msgstr "**El módulo.** Cada archivo es un módulo y el nombre del módulo es el
 msgid "**A ordem.** Dentro do arquivo, as declarações podem vir em qualquer ordem. Uma função pode chamar outra que está escrita mais abaixo:"
 msgstr "**El orden.** Dentro del archivo, las declaraciones pueden venir en cualquier orden. Una función puede llamar a otra que se escribe a continuación:"
 
-#: src/ch02-primeiros-passos.md
-msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas. Você organiza o arquivo na ordem que facilita a leitura, normalmente com `main` no começo."
-msgstr "Cualquiera que venga de C esperaría un error aquí, porque `greet` se usa antes de ser declarado. En Grizzly el compilador lee el archivo completo antes de verificar cualquier función y, por lo tanto, no hay prototipos ni declaraciones tempranas. El archivo se organiza en un orden que facilite su lectura, normalmente con `main` al principio."
-
 #: src/ch02-primeiros-passos.md src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch08-structs.md src/ch10-enums.md src/ch12-erros.md src/ch14-modulos.md src/ch16-colecoes.md src/ch18-generics.md src/ch20-testes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md src/ch32-compilacao.md src/ch34-comando.md
 msgid "Resumo"
 msgstr "Resumen"
@@ -16546,26 +16542,6 @@ msgstr "`filter(test)`"
 msgid "`build.test`"
 msgstr "`build.test`"
 
-#: src/ch32-compilacao.md
-msgid ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:8:5\n"
-"  |\n"
-"8 |     dump(&probe);\n"
-"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-msgstr ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:8:5\n"
-"  |\n"
-"8 |     dump(&probe);\n"
-"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-
 #: src/ch34-comando.md
 msgid "Roda as funções `@bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles."
 msgstr "Ejecuta las funciones `@bench` del paquete, compiladas como en `--release`. Un texto después del paquete elige las medidas cuyo nombre lo contiene. `--save` almacena los resultados en `build/` y las ejecuciones posteriores muestran la diferencia para ellos."
@@ -19263,42 +19239,6 @@ msgid "\"chamadas: \""
 msgstr "\"llamadas: \""
 
 #: src/ch15-registry.md
-msgid ""
-"```console\n"
-"$ grizzly run registry.grz\n"
-"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
-" --> registry.grz:21:9\n"
-"   |\n"
-"21 |         tools.push(tool);\n"
-"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
-"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
-"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
-" --> registry.grz:14:47\n"
-"   |\n"
-"14 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
-"   |                                               ^^^^^^^ `buffer` is changed here\n"
-"  note: `tools` has held a reference to `buffer` since line 21\n"
-"  note: `tools` is used again on line 21\n"
-"```"
-msgstr ""
-"```console\n"
-"$ grizzly run registry.grz\n"
-"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
-" --> registry.grz:21:9\n"
-"   |\n"
-"21 |         tools.push(tool);\n"
-"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
-"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
-"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
-" --> registry.grz:14:47\n"
-"   |\n"
-"14 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
-"   |                                               ^^^^^^^ `buffer` is changed here\n"
-"  note: `tools` has held a reference to `buffer` since line 21\n"
-"  note: `tools` is used again on line 21\n"
-"```"
-
-#: src/ch15-registry.md
 msgid "Em C, o código equivalente escreve o item 33 depois do fim do array, por cima do que estiver ali. É o defeito mais explorado da história da linguagem. Aqui, a posição fora do limite não existe, e esquecer do caso em que a lista está cheia não compila. Para o `registry`, a melhor saída é avisar e parar de ler:"
 msgstr "En C, el código equivalente escribe el elemento 33 después del final de la matriz, encima de lo que esté allí. Es el defecto más explotado en la historia del lenguaje. Aquí, la posición fuera de límites no existe y olvidarse del caso en el que la lista está llena no se compila. Para `registry`, la mejor solución es advertir y dejar de leer:"
 
@@ -20363,3 +20303,99 @@ msgstr "Cada estructura tiene sus métodos y dos tipos pueden tener métodos con
 #: src/ch05-palavras.md
 msgid "Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O `probe` cresce aos poucos: no Capítulo 13 ele vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo."
 msgstr "Por ahora, cada pieza es un único archivo, que se ejecuta con `grizzly run` como en los capítulos anteriores, y no hay ningún proyecto que crear. El `probe` crece poco a poco: en el Capítulo 13 se convierte en una carpeta con varios archivos, y en el Capítulo 14 conoces los paquetes y el comando `grizzly new`, que crea un proyecto completo."
+
+#: src/ch02-primeiros-passos.md
+msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas."
+msgstr "Quien viene de C esperaría un error aquí, porque `greet` se usa antes de declararse. En Grizzly el compilador lee el archivo entero antes de verificar cualquier función, y por eso no existen prototipos ni declaraciones anticipadas."
+
+#: src/ch02-primeiros-passos.md
+msgid "A liberdade vem com uma convenção, que todos os programas deste livro seguem: o arquivo se lê de cima para baixo, do geral para o detalhe."
+msgstr "La libertad viene con una convención, que siguen todos los programas de este libro: el archivo se lee de arriba abajo, de lo general al detalle."
+
+#: src/ch02-primeiros-passos.md
+msgid "Os `import`."
+msgstr "Los `import`."
+
+#: src/ch02-primeiros-passos.md
+msgid "As constantes que configuram o programa, como um tamanho máximo."
+msgstr "Las constantes que configuran el programa, como un tamaño máximo."
+
+#: src/ch02-primeiros-passos.md
+msgid "A `main`."
+msgstr "La `main`."
+
+#: src/ch02-primeiros-passos.md
+msgid "O resto, na ordem em que aparece pela primeira vez: as funções que a `main` chama, as que essas funções chamam, e os tipos com os seus métodos."
+msgstr "El resto, en el orden en que aparece por primera vez: las funciones que llama `main`, las que llaman esas funciones, y los tipos con sus métodos."
+
+#: src/ch02-primeiros-passos.md
+msgid "Quem abre o arquivo lê primeiro o que o programa faz, e só desce aos detalhes se precisar, como numa notícia de jornal. Num módulo sem `main`, como os que você vai escrever a partir do Capítulo 13, vale a mesma ideia: primeiro o que outros módulos usam, depois os detalhes internos. O `grizzly fmt` cuida dos espaços, mas não muda a ordem das declarações: ela é parte do que você escreve."
+msgstr "Quien abre el archivo lee primero lo que hace el programa, y solo baja a los detalles si lo necesita, como en una noticia de periódico. En un módulo sin `main`, como los que escribirás a partir del Capítulo 13, vale la misma idea: primero lo que usan otros módulos, después los detalles internos. `grizzly fmt` se ocupa de los espacios, pero no cambia el orden de las declaraciones: el orden es parte de lo que escribes."
+
+#: src/ch15-registry.md
+msgid ""
+"```console\n"
+"$ grizzly run registry.grz\n"
+"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
+" --> registry.grz:16:9\n"
+"   |\n"
+"16 |         tools.push(tool);\n"
+"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> registry.grz:9:47\n"
+"  |\n"
+"9 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
+"  |                                               ^^^^^^^ `buffer` is changed here\n"
+"  note: `tools` has held a reference to `buffer` since line 16\n"
+"  note: `tools` is used again on line 16\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run registry.grz\n"
+"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
+" --> registry.grz:16:9\n"
+"   |\n"
+"16 |         tools.push(tool);\n"
+"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> registry.grz:9:47\n"
+"  |\n"
+"9 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
+"  |                                               ^^^^^^^ `buffer` is changed here\n"
+"  note: `tools` has held a reference to `buffer` since line 16\n"
+"  note: `tools` is used again on line 16\n"
+"```"
+
+#: src/ch32-compilacao.md
+msgid ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:3:5\n"
+"  |\n"
+"3 |     dump(&probe);\n"
+"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:3:5\n"
+"  |\n"
+"3 |     dump(&probe);\n"
+"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
+"```"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Funções declaradas antes de usar, com `main` no fim"
+msgstr "Funciones declaradas antes de usarse, con `main` al final"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`main` logo depois dos `import` e das constantes"
+msgstr "`main` justo después de los `import` y las constantes"
+
+#: src/ap-f-vindo-do-c.md
+msgid "A ordem é livre, e a convenção é ler do geral para o detalhe. Capítulo 2"
+msgstr "El orden es libre, y la convención es leer de lo general al detalle. Capítulo 2"

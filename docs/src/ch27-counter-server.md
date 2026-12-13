@@ -298,6 +298,34 @@ import std.time;
 import command: Command;
 import store: Reply, Store;
 
+void main() {
+    Channel<Command, 8> commands = {};
+    Reader reader = { .output = commands.sender() };
+    Store store = {};
+    Text<16> uptime = "uptime";
+
+    task.Group workers = task.group();
+    workers.start(reader);
+
+    Receiver<Command> input = commands.receiver();
+    time.Ticker second = time.ticker(time.s(1));
+    while (true) {
+        select {
+            case input.receive() is some cmd {
+                show(store.apply(cmd));
+            } else {
+                break;
+            }
+            case second.tick() {
+                _ = store.apply(Command.Add(uptime, 1));
+            }
+        }
+    }
+    workers.stop();
+    workers.join();
+    io.println("até logo");
+}
+
 struct Reader : task.Job {
     Sender<Command> output;
 
@@ -330,34 +358,6 @@ void show(Reply reply) {
         case Reply.Full: io.println("sem espaço para mais nomes");
         case Reply.Overflow: io.println("o número não cabe");
     }
-}
-
-void main() {
-    Channel<Command, 8> commands = {};
-    Reader reader = { .output = commands.sender() };
-    Store store = {};
-    Text<16> uptime = "uptime";
-
-    task.Group workers = task.group();
-    workers.start(reader);
-
-    Receiver<Command> input = commands.receiver();
-    time.Ticker second = time.ticker(time.s(1));
-    while (true) {
-        select {
-            case input.receive() is some cmd {
-                show(store.apply(cmd));
-            } else {
-                break;
-            }
-            case second.tick() {
-                _ = store.apply(Command.Add(uptime, 1));
-            }
-        }
-    }
-    workers.stop();
-    workers.join();
-    io.println("até logo");
 }
 ```
 
@@ -446,50 +446,6 @@ import std.time;
 
 const u32 MAX_STEPS = 8;
 
-enum Error {
-    Usage,
-    File(fs.Error cause),
-    Json(json.Error cause),
-    Process(process.Error cause),
-}
-
-bool allowed(str command) {
-    str verb = command;
-    for (i in 0..command.len()) {
-        if (command[i] == '\n') {
-            return false;
-        }
-        if (command[i] == ' ' && verb.len() == command.len()) {
-            verb = command[0..i];
-        }
-    }
-    return verb == "get" || verb == "set" || verb == "add" || verb == "del";
-}
-
-str? field(const ref json.Document doc, str key) {
-    json.Id id = doc.get(doc.root(), key) else {
-        return none;
-    }
-    return doc.text(id);
-}
-
-void!Error relay(ref process.Child probe, str command) {
-    try probe.input.write(command);
-    try probe.input.write("\n");
-
-    u8[256] buffer = {};
-    while (true) {
-        const u8[] part = try probe.output.read(&buffer);
-        if (part.len() == 0) {
-            return;
-        }
-        io.write(part);
-        if (part[part.len() - 1] == '\n') {
-            return;
-        }
-    }
-}
-
 void!Error main(str[] args) {
     if (args.len() != 2) {
         return Error.Usage;
@@ -528,6 +484,50 @@ void!Error main(str[] args) {
     try probe.input.write("quit\n");
     process.Exit exit = try probe.wait(time.s(5));
     io.println("instrumento encerrado com código {}", exit.code);
+}
+
+enum Error {
+    Usage,
+    File(fs.Error cause),
+    Json(json.Error cause),
+    Process(process.Error cause),
+}
+
+str? field(const ref json.Document doc, str key) {
+    json.Id id = doc.get(doc.root(), key) else {
+        return none;
+    }
+    return doc.text(id);
+}
+
+bool allowed(str command) {
+    str verb = command;
+    for (i in 0..command.len()) {
+        if (command[i] == '\n') {
+            return false;
+        }
+        if (command[i] == ' ' && verb.len() == command.len()) {
+            verb = command[0..i];
+        }
+    }
+    return verb == "get" || verb == "set" || verb == "add" || verb == "del";
+}
+
+void!Error relay(ref process.Child probe, str command) {
+    try probe.input.write(command);
+    try probe.input.write("\n");
+
+    u8[256] buffer = {};
+    while (true) {
+        const u8[] part = try probe.output.read(&buffer);
+        if (part.len() == 0) {
+            return;
+        }
+        io.write(part);
+        if (part[part.len() - 1] == '\n') {
+            return;
+        }
+    }
 }
 ```
 

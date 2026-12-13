@@ -8,6 +8,14 @@
 
 import std.io;
 
+void main() {
+    u8[256] buffer = {};
+
+    io.println("Digite um comando:");
+    str line = io.read_line(&buffer);
+    io.println("{} palavras", count_words(line));
+}
+
 usize count_words(str text) {
     usize words = 0;
     bool inside = false;
@@ -20,12 +28,4 @@ usize count_words(str text) {
         }
     }
     return words;
-}
-
-void main() {
-    u8[256] buffer = {};
-
-    io.println("Digite um comando:");
-    str line = io.read_line(&buffer);
-    io.println("{} palavras", count_words(line));
 }
