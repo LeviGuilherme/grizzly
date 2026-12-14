@@ -432,13 +432,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
 
-### IMP-015: Continuous performance suite against C, Rust and Go
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
-- **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
-
 ## Adjustments
 
 ### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
@@ -729,3 +722,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, PR #47
 - **Description**: The book (Chapter 34) defines --release, but grizzly build always compiles the C at -O0 and the only way to optimize is GRIZZLY_CFLAGS. Measured on v0.2.0 against the same program in C at -O2: hailstone 10.8 times, ring-buffer 34.4 times, probe 2.8 times at -O0; 1.94, 2.44 and 1.50 at -O2. The release build turns optimization on and keeps every check; the development build stays at -O0 for the debugger. Decided with the owner: a release never removes a check, only the ones the compiler proves impossible.
+
+### IMP-015: Continuous performance suite against C, Rust and Go
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_performance_suite
+- **Closed**: 2026-12-14, plan grizzly_performance_suite
+- **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.

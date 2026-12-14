@@ -27,6 +27,7 @@ Map:
 | `docs/brand/` | The icon and logos |
 | `docs/archive/` | The first design notes, kept as history; the book replaces them |
 | `specs/` | Spec Kit specifications, one folder per feature |
+| `bench/` | The performance suite: the same programs in Grizzly, C, Rust and Go and the runner that times them (`bench/README.md`) |
 | `prototype/risk/` | The throwaway risk prototype of `specs/008-risk-prototype/`, outside the compiler; removed after the author decides on its report |
 | `editors/` | The TextMate grammar and the VS Code extension |
 | `installer/`, `install.sh` | The Windows `setup.exe` and the installer for Linux, macOS and the Unix shells of Windows, with their tests |

@@ -135,6 +135,14 @@ jobs:
           name: vscode-extension
           path: dist/*
 
+  bench:
+    # The numbers of the release (bench/README.md); nothing waits for them.
+    uses: ./.github/workflows/bench.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+
   publish:
     needs: [build, vscode-extension]
     runs-on: ubuntu-latest
