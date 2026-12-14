@@ -397,13 +397,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
 
-### IMP-009: grizzly build --release: optimized C with every check kept
-- **Priority**: high
-- **Status**: open
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
-- **Description**: The book (Chapter 34) defines --release, but grizzly build always compiles the C at -O0 and the only way to optimize is GRIZZLY_CFLAGS. Measured on v0.2.0 against the same program in C at -O2: hailstone 10.8 times, ring-buffer 34.4 times, probe 2.8 times at -O0; 1.94, 2.44 and 1.50 at -O2. The release build turns optimization on and keeps every check; the development build stays at -O0 for the debugger. Decided with the owner: a release never removes a check, only the ones the compiler proves impossible.
-
 ### IMP-010: Release builds emit a single C unit with internal functions
 - **Priority**: high
 - **Status**: open
@@ -728,3 +721,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-13, PR #45
 - **Description**: tests/suite.rs names each built executable by the case's file stem and flag set only, so book/pass/ch01-01.grz and its translations in book-en, book-es and book-fr build to the same path when workers run them at once: a run can read another language's output or fail with 'Text file busy'. Seen locally on a 4-processor machine with the sanitizers on; CI has passed so far. Fix: include the case's folder in the executable's name.
+
+### IMP-009: grizzly build --release: optimized C with every check kept
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #47
+- **Description**: The book (Chapter 34) defines --release, but grizzly build always compiles the C at -O0 and the only way to optimize is GRIZZLY_CFLAGS. Measured on v0.2.0 against the same program in C at -O2: hailstone 10.8 times, ring-buffer 34.4 times, probe 2.8 times at -O0; 1.94, 2.44 and 1.50 at -O2. The release build turns optimization on and keeps every check; the development build stays at -O0 for the debugger. Decided with the owner: a release never removes a check, only the ones the compiler proves impossible.

@@ -9,13 +9,16 @@ use crate::span::SourceMap;
 use crate::{borrow, bounds, check, modules, sigs};
 
 const USAGE: &str = "\
-usage: grizzly <command> <file.grz | folder> [-o <output>]
+usage: grizzly <command> <file.grz | folder> [-o <output>] [--release]
 
 commands:
   build    compile the program into an executable next to the input
   run      compile and run the program
   check    check the program without generating C
   emit-c   write the generated C to standard output
+
+--release compiles the C with optimization; every check stays on. Without it,
+the C is not optimized, so a debugger stops on every Grizzly line.
 
 The C compiler is the one in the CC environment variable, otherwise the Clang
 installed with Grizzly, otherwise the first of clang, cc and gcc found on the
@@ -27,6 +30,7 @@ pub fn run(args: &[String]) -> i32 {
     let mut command = None;
     let mut input = None;
     let mut output = None;
+    let mut release = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -34,6 +38,7 @@ pub fn run(args: &[String]) -> i32 {
                 Some(o) => output = Some(PathBuf::from(o)),
                 None => return usage_error("`-o` needs a path"),
             },
+            "--release" => release = true,
             "-h" | "--help" | "help" => {
                 print!("{USAGE}");
                 return 0;
@@ -91,7 +96,7 @@ pub fn run(args: &[String]) -> i32 {
         }
         "build" => {
             let out = output.unwrap_or_else(|| default_output(&input));
-            match build(&files, &out) {
+            match build(&files, &out, release) {
                 Ok(()) => 0,
                 Err(msg) => {
                     eprintln!("error: {msg}");
@@ -102,7 +107,7 @@ pub fn run(args: &[String]) -> i32 {
         _ => {
             let dir = scratch_dir();
             let exe = dir.join(format!("program{}", std::env::consts::EXE_SUFFIX));
-            let code = match build(&files, &exe) {
+            let code = match build(&files, &exe, release) {
                 Ok(()) => match Command::new(&exe).status() {
                     Ok(status) => status.code().unwrap_or(101),
                     Err(e) => {
@@ -233,7 +238,7 @@ fn find_c_compiler(
     None
 }
 
-fn build(files: &[CFile], out: &Path) -> Result<(), String> {
+fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
     let cc = c_compiler()?;
     let dir = scratch_dir();
     let mut sources = Vec::new();
@@ -246,9 +251,15 @@ fn build(files: &[CFile], out: &Path) -> Result<(), String> {
     }
     let mut cmd = Command::new(&cc[0]);
     cmd.args(&cc[1..]);
-    // No optimization: at -O1 and -Og the C compiler inlines small functions
-    // and a breakpoint on their lines lands in the caller (SC-004).
-    cmd.args(["-std=c11", "-g", "-O0"]);
+    if release {
+        // Optimized; the checks are in the C, so every one of them stays.
+        cmd.args(["-std=c11", "-O2"]);
+    } else {
+        // No optimization: at -O1 and -Og the C compiler inlines small
+        // functions and a breakpoint on their lines lands in the caller
+        // (SC-004).
+        cmd.args(["-std=c11", "-g", "-O0"]);
+    }
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
         cmd.args(extra.split_whitespace());
     }
