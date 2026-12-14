@@ -1,6 +1,6 @@
 # Research: Cases and errors
 
-Decisions for `plan.md`. Each one says what was chosen, why, and what else was considered. Where the book is silent, the narrowest reading is taken; the items marked **Book gap** are confirmed by the author at plan approval.
+Decisions for `plan.md`. Each one says what was chosen, why, and what else was considered. Where the book is silent, the narrowest reading is taken; the items marked **Book gap** were confirmed by the author at plan approval (2026-12-13).
 
 ## R1. Types
 

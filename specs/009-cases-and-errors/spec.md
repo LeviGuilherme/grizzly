@@ -12,7 +12,7 @@
 
 ### Session 2026-12-13
 
-- Q: Do the functions of `std.fs` now return `T!fs.Error`, as Chapter 12 shows, or keep trap `io` in this stage? → A: Follow the book: they return `T!fs.Error` now; the stage 2 cases that open files change to handle the error, and an ADR records the change of a rule an earlier release shipped. Planning found that Chapter 6 calls `fs.write` without handling a result, so following the book means `fs.open`, `fs.create` and `fs.read_line` return errors and `fs.write` keeps trap `io` (to be confirmed at plan approval).
+- Q: Do the functions of `std.fs` now return `T!fs.Error`, as Chapter 12 shows, or keep trap `io` in this stage? → A: Follow the book: they return `T!fs.Error` now; the stage 2 cases that open files change to handle the error, and an ADR records the change of a rule an earlier release shipped. Planning found that Chapter 6 calls `fs.write` without handling a result, so following the book means `fs.open`, `fs.create` and `fs.read_line` return errors and `fs.write` keeps trap `io` (confirmed at plan approval).
 - Q: Does the trap handler `on_trap` with `std.trap` arrive in this stage or in stage 8 with the microcontroller targets? → A: Stage 8; a backlog item for v0.8.0 records it, and its examples in Chapter 12 are not cases here.
 
 ## User Scenarios & Testing *(mandatory)*

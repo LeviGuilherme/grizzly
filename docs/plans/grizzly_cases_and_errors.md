@@ -4,10 +4,10 @@ project: grizzly
 title: Cases and errors
 kind: feature
 version: v0.3.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-13T23:29:15'
-updated_at: '2026-12-13T23:59:06'
+updated_at: '2026-12-14T00:03:19'
 session_id: null
 tags: []
 supersedes: null
@@ -41,6 +41,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-14T00:03:19'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-13, with the three readings of the book in research.md (fs.write keeps trap io, fs.Error variants, contracts checked at the call site); implementation started.
 ---
 
 # Cases and errors
