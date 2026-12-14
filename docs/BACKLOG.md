@@ -396,13 +396,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Each module becomes its own .c file, so the C compiler does not inline across modules: moving hailstone's next to another file took the run from 1.50 to 2.21 times the time of C (1.57 with -flto). The release build emits one C unit with every function internal, so the C compiler can inline and drop what is unused; the development build keeps one .c per module. Owner's idea to evaluate if the single unit compiles too slowly on large programs: compile the units in parallel and link afterwards, which needs link-time optimization to keep the inlining across them.
 
-### IMP-011: io.read_line without a lock per byte
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
-- **Description**: The runtime's line reading calls getc, which locks the input for every byte, and flushes the output on every line. With getc_unlocked alone the probe of Chapter 5 went from 1.43 to 0.81 times the time of the C version with fgets. Lock the input once per line and read the bytes without a lock inside it, or read blocks into a buffer of the runtime, which also covers Windows, where the function has another name. It must stay correct when tasks arrive (stage 7).
-
 ### IMP-012: Deferred traps: checks that do not branch in hot loops
 - **Priority**: medium
 - **Status**: open
@@ -730,6 +723,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, PR #49
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 1: declare grz_trap noreturn and cold, so the C compiler keeps the trap path out of hot loops; the prototype measured ring-buffer falling from 2.42 to 1.05 times the time of C.
+
+### IMP-011: io.read_line without a lock per byte
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #50
+- **Description**: The runtime's line reading calls getc, which locks the input for every byte, and flushes the output on every line. With getc_unlocked alone the probe of Chapter 5 went from 1.43 to 0.81 times the time of the C version with fgets. Lock the input once per line and read the bytes without a lock inside it, or read blocks into a buffer of the runtime, which also covers Windows, where the function has another name. It must stay correct when tasks arrive (stage 7).
 
 ### IMP-015: Continuous performance suite against C, Rust and Go
 - **Priority**: medium

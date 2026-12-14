@@ -48,7 +48,7 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile>
             if let Some(main) = sigs.main_fn {
                 let _ = write!(
                     text,
-                    "\nint main(void) {{\n    {}();\n    return 0;\n}}\n",
+                    "\nbool grz_out_pending = false;\n\nint main(void) {{\n    {}();\n    return 0;\n}}\n",
                     sigs.fns[main].c_name
                 );
             }
