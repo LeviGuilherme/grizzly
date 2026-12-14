@@ -417,13 +417,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
 
-### IMP-017: Standard input with a 64 KiB buffer
-- **Priority**: high
-- **Status**: open
-- **Found**: 2026-12-14, IMP-016 study
-- **Plan**: -
-- **Description**: The C library reads standard input in 4 KiB blocks: probe makes 12,941 read calls where Go makes 398. With setvbuf(stdin, ..., _IOFBF, 65536) before main, probe went from 0.75 to 0.51 of the time of C, ahead of Rust and Go. A read from a terminal or a pipe returns what is there, so interactive programs do not wait. Found by the study of IMP-016 (bench/results/v0.3.0-study.md).
-
 ### IMP-018: A multi-module program and a print-heavy program in the performance suite
 - **Priority**: medium
 - **Status**: open
@@ -762,3 +755,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, bench/results/v0.3.0-study.md
 - **Description**: After IMP-004, IMP-010 and IMP-011: compare the machine code Rust, Go, C and Grizzly produce for each program of bench/programs, list every difference that makes Grizzly slower (buffering, inlining, aliasing, check placement, formatting, start-up), and turn each one worth doing into a backlog item with the gain the suite measures. Asked by the owner: bring the best of each language to Grizzly.
+
+### IMP-017: Standard input with a 64 KiB buffer
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-14, IMP-016 study
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #53
+- **Description**: The C library reads standard input in 4 KiB blocks: probe makes 12,941 read calls where Go makes 398. With setvbuf(stdin, ..., _IOFBF, 65536) before main, probe went from 0.75 to 0.51 of the time of C, ahead of Rust and Go. A read from a terminal or a pipe returns what is there, so interactive programs do not wait. Found by the study of IMP-016 (bench/results/v0.3.0-study.md).
