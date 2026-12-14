@@ -22,38 +22,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-014: Enums with data and exhaustive switch
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_cases_and_errors
-- **Description**: Enums with data and exhaustive switch.
-
-### FEAT-015: Optionals and error unions with try
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_cases_and_errors
-- **Description**: Optionals and error unions with try.
-
-### FEAT-016: defer, checked and panic
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_cases_and_errors
-- **Description**: defer, checked and panic.
-
-### FEAT-017: Contracts with where and ranged types
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_cases_and_errors
-- **Description**: Contracts with where and ranged types.
-
 ### FEAT-018: @test and grizzly test
 - **Priority**: medium
 - **Epic**: EPIC-003
@@ -512,6 +480,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The Linux build of the compiler and the bundled Clang assume glibc, so distributions with musl, such as Alpine (common in containers), are not covered. Adds a musl target: a statically linked compiler, a toolchain that builds against musl (install.sh offering musl-dev through apk), and CI running the suite in an Alpine container.
 
+### FEAT-081: Contracts that call functions run at compile time
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, FEAT-017 review
+- **Plan**: -
+- **Description**: A contract may use functions that can run at compile time (Chapter 12). None exist before Chapter 32, so a call inside a contract is E0201 today; allow those functions when they arrive.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -639,6 +614,27 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: After ADJ-005 the only supported C compiler is the Clang of Grizzly's installation, and CC reaches any other without support. When there is real demand (a Linux distribution that packages Grizzly and refuses bundled compilers, or a chip that only has a vendor GCC), GCC comes back as a second supported compiler: its run of the suite in CI, the performance suite measured with it, and its own forms where Clang's lose (the choice without a jump of ADR-0020 made hailstone slower with GCC 13, 1.22 to 1.32 times C). Weighed at each stage's evaluation (IMP-025).
 
+### IMP-027: Conversion into a type with a range inside checked
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, FEAT-017 review
+- **Plan**: -
+- **Description**: Inside checked(...), Name(x) for a type with a range still traps convert outside the range instead of giving none like the other conversions written there.
+
+### IMP-028: auto and compound assignment with types with a range
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, FEAT-017 review
+- **Plan**: -
+- **Description**: auto x = percent; gives the base type and loses the range, and += and the other compound assignments are refused on a type with a range (E0201). Decide with the book whether auto keeps the type and whether x += n means x = Name(x + n).
+
+### IMP-029: Range conversion through a module name
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, FEAT-017 review
+- **Plan**: -
+- **Description**: module.Percent(x) and module.Percent.sat(x) are not accepted yet; a public type with a range from another module can be named as a type but converted to only inside its own module.
+
 ## Adjustments
 
 ### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
@@ -672,6 +668,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
 - **Description**: The Rust compiler is frozen as the oracle of the translation release and removed in the next one; from then on a build from source starts from the published bootstrap C, and ADR-0002's rule ends. specs/performance-path.md, stage 11; ADR-0019.
+
+### ADJ-006: Appendix C misses four codes the compiler uses
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, v0.3.0 Appendix C check
+- **Plan**: -
+- **Description**: E0001 (invalid character or literal), E0003 (a body without braces), E0101 (a name that is not declared) and E0201 (mismatched types) are reported since stage 1 but are not listed in Appendix C of the book.
 
 ## Epics
 
@@ -1034,3 +1037,39 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_bundled_clang
 - **Closed**: 2026-12-14, plan grizzly_bundled_clang
 - **Description**: Grizzly always calls the Clang of its own installation, at a version pinned per release, so performance, warnings and traps are the same on every machine. A new ADR amends ADR-0003 (Clang the reference, GCC supported) and the technical specification. install.sh brings Clang to Linux and macOS as setup.exe already does on Windows, trimmed to what the compiler needs: clang, lld, the headers and the sanitizer libraries. The driver no longer falls back to cc or gcc; a build of Grizzly from source (contributors, CI) looks for clang on the PATH only. CI drops the GCC run; the choice without a jump of ADR-0020 loses its __clang__ test. The pinned Clang is updated at every release and measured with the performance suite. The ADR keeps a documented way to point to another Clang, for Linux distributions that refuse bundled compilers, without building it now. Precedent: Zig and Rust bring their own LLVM.
+
+### FEAT-014: Enums with data and exhaustive switch
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_cases_and_errors
+- **Closed**: 2026-12-14, plan grizzly_cases_and_errors
+- **Description**: Enums with data and exhaustive switch.
+
+### FEAT-015: Optionals and error unions with try
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_cases_and_errors
+- **Closed**: 2026-12-14, plan grizzly_cases_and_errors
+- **Description**: Optionals and error unions with try.
+
+### FEAT-016: defer, checked and panic
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_cases_and_errors
+- **Closed**: 2026-12-14, plan grizzly_cases_and_errors
+- **Description**: defer, checked and panic.
+
+### FEAT-017: Contracts with where and ranged types
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_cases_and_errors
+- **Closed**: 2026-12-14, plan grizzly_cases_and_errors
+- **Description**: Contracts with where and ranged types.

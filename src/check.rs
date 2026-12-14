@@ -4166,7 +4166,7 @@ impl<'a> Checker<'a> {
                 let info = &self.sigs.ranges[r.0];
                 self.diags.push(
                     Diagnostic::new(
-                        "E0214",
+                        "E0212",
                         span,
                         format!(
                             "`{}` has no zero value: `{}` holds {} to {}",
@@ -4253,7 +4253,7 @@ impl<'a> Checker<'a> {
                         let range = &self.sigs.ranges[r.0];
                         self.diags.push(
                             Diagnostic::new(
-                                "E0214",
+                                "E0212",
                                 span,
                                 format!(
                                     "field `{}` needs a value: `{}` has no zero, it holds {} to {}",

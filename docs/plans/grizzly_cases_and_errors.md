@@ -4,10 +4,10 @@ project: grizzly
 title: Cases and errors
 kind: feature
 version: v0.3.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-13T23:29:15'
-updated_at: '2026-12-14T22:15:18'
+updated_at: '2026-12-14T22:34:35'
 session_id: null
 tags: []
 supersedes: null
@@ -41,7 +41,9 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: Book editors and docs
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-13T23:29:15'
   by: LeviGuilherme
@@ -70,6 +72,13 @@ status_log:
 - at: '2026-12-14T22:15:18'
   by: LeviGuilherme
   note: 'Milestone ''Contracts and ranged types'' completed: where contracts checked at compile time when the arguments are known (E0214) and at the call site otherwise (trap contract); type ... in lo..hi with Name(x), Name.sat(x) and the zero rule; bounds intervals remove the checks of percent * 2 and table[slot]; etapa-3 p13-p15, f25-f31, t05-t06; Chapter 12 complete in tests/book*'
+- at: '2026-12-14T22:34:35'
+  by: LeviGuilherme
+  note: 'Milestone ''Book editors and docs'' completed: Stage-3 sample in the editor snapshots, README features up to Chapter 12, lexer and parser unit tests for the new forms, MT-RUN-006 and MT-RUN-007, Appendix C checked (E0212 for {} of a range without zero, by the owner''s choice; ADJ-006 for four older codes it misses), review findings FEAT-081 and IMP-027 to IMP-029'
+- at: '2026-12-14T22:34:35'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Cases and errors

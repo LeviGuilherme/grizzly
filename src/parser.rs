@@ -1416,4 +1416,27 @@ mod tests {
             ["E0002", "E0004"]
         );
     }
+
+    #[test]
+    fn types_with_a_range_and_contracts() {
+        assert!(errors("type Percent = u8 in 0..101;").is_empty());
+        assert!(errors("pub type Offset = i8 in -10..11;").is_empty());
+        assert!(errors("u8 f(u8 a, u8 b) where a <= b, b < 100 { return a; }").is_empty());
+        assert_eq!(errors("type Percent = u8 0..101;").first(), Some(&"E0002"));
+        assert_eq!(
+            errors("u8 f(u8 a) where { return a; }").first(),
+            Some(&"E0002")
+        );
+    }
+
+    #[test]
+    fn optionals_error_unions_and_switch() {
+        assert!(errors("u8? f(str s) { return none; }").is_empty());
+        assert!(errors("u8!Error f() { u8 v = try g(); return v; }").is_empty());
+        assert!(
+            errors("void f(Command c) { switch (c) { case Command.On: g(); default { } } }")
+                .is_empty()
+        );
+        assert!(errors("void f() { defer g(); }").is_empty());
+    }
 }

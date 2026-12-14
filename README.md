@@ -18,12 +18,16 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `ref` and `const ref` parameters, marked with `&` at the call when the function changes the argument.
 - Single ownership checked at compile time: a reference never outlives its origin, its origin does not change while it is in use, and a resource such as an open file is moved, never copied, and closed exactly once.
 - Methods, functions called on the type, `Self`, named arguments (`set_alarm(&clock, .hour = 7, .minute = 30)`), results that must be used or discarded with `_ =`, struct equality and constant tables.
+- Enums with data and an exhaustive `switch` with patterns; `is` to test a value against a pattern.
+- Optionals (`T?`, `none`, `is some`, `else`) instead of null, and errors as values (`T!E`, `try`, `try ... else`), with the path of an error that reaches `main`.
+- `defer` for cleanup at every exit of a block, `checked(...)` for arithmetic that gives `none` instead of trapping, and `panic`.
+- Contracts (`u8 double(u8 percent) where percent <= 100`), checked at compile time when the arguments are known and at the call otherwise, and types with a range (`type Percent = u8 in 0..101;`); both remove the checks they make unnecessary.
 - Modules, one per file, with `pub` for what other modules may use.
-- `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files.
+- `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files, where opening and reading give errors as values.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 8. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 12. See `docs/ROADMAP.md`.
 
 ## Requirements
 

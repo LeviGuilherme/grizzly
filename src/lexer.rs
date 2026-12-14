@@ -440,6 +440,31 @@ mod tests {
     }
 
     #[test]
+    fn the_words_of_stage_three_are_keywords() {
+        let (t, e) = toks("enum switch case default is none try defer type where");
+        assert_eq!(e, 0);
+        assert_eq!(
+            t,
+            vec![
+                Tok::Enum,
+                Tok::Switch,
+                Tok::Case,
+                Tok::Default,
+                Tok::Is,
+                Tok::None,
+                Tok::Try,
+                Tok::Defer,
+                Tok::Type,
+                Tok::Where,
+                Tok::Eof
+            ]
+        );
+        // `some`, `ok` and `err` are names outside a pattern.
+        let (t, _) = toks("some ok err");
+        assert!(t[..3].iter().all(|t| matches!(t, Tok::Ident(_))));
+    }
+
+    #[test]
     fn a_range_is_not_a_float() {
         let (t, _) = toks("0..10 0.75");
         assert_eq!(

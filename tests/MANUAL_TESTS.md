@@ -216,6 +216,32 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
 
+### MT-RUN-006: The command-parser of Chapter 9 answers as the book shows
+
+- **Covers**: enums with data, `switch` with patterns, optionals (Chapters 9 and 10)
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001)
+- **Steps**:
+  1. Write `command-parser.grz` with the last program of Chapter 9 (section "Um comando com um número dentro") and run `grizzly run command-parser.grz`.
+  2. Type `on`, `level 40`, `status`, `level 400`, `level`, `level alto`, one per line, and end the input (Ctrl+D; on Windows Ctrl+Z and Enter).
+- **Expected**:
+  - `status` prints `ligada em 40%`, and each of the last three lines prints `não entendi:` followed by the line, as the book shows.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-RUN-007: The config-reader of Chapter 11 reports each bad line and keeps the settings
+
+- **Covers**: error unions, `try`, `is err`, `switch` over an error enum (Chapters 11 and 12)
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001)
+- **Steps**:
+  1. Write `config-reader.grz` with the program of the section "O programa completo" of Chapter 11 and run `grizzly run config-reader.grz`.
+  2. Type the six lines the book shows (`baud=115200` to `bits`), then end the input.
+  3. Change one call of `parse_number` so its result is used without `try`, and run it again.
+- **Expected**:
+  - Step 2 prints the four `linha N:` messages of the book and ends with `baud=115200 bits=8 echo=true`.
+  - Step 3 is refused with the error the section "E se eu esquecer o `try`?" shows, and no C compiler message.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
 ## Debugging
 
 ### MT-DBG-001: Stop on a Grizzly line in the debugger of your system
