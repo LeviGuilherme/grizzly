@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T06:03:36'
-updated_at: '2026-12-14T06:19:51'
+updated_at: '2026-12-14T06:37:15'
 session_id: null
 tags: []
 supersedes: null
@@ -22,7 +22,9 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: Installers
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Driver CI and docs
   done: false
 status_log:
@@ -37,6 +39,9 @@ status_log:
 - at: '2026-12-14T06:19:51'
   by: LeviGuilherme
   note: 'Milestone ''Toolchain archives'' completed: Linux archive 101 MB, macOS 65 MB; suite passes with the Linux toolchain'
+- at: '2026-12-14T06:37:15'
+  by: LeviGuilherme
+  note: 'Milestone ''Installers'' completed: install.sh installs the release''s Clang; setup.exe always installs LLVM-MinGW; installer workflow tests the real toolchain'
 ---
 
 # Implementation Plan: Clang from Grizzly's own installation
