@@ -441,6 +441,10 @@ c_compiler_ready() {
         x86_64-windows) find_c_compiler ;;
         aarch64-macos) xcode-select -p >/dev/null 2>&1 ;;
         *)
+            [ -x "$PREFIX/toolchain/bin/clang" ] || {
+                find_c_compiler
+                return
+            }
             printf '#include <stdio.h>\nint main(void) { return 0; }\n' >"$TMP/check.c"
             "$PREFIX/toolchain/bin/clang" "$TMP/check.c" -o "$TMP/check" >/dev/null 2>&1
             ;;
@@ -554,7 +558,11 @@ if [ "$TARGET" != x86_64-windows ]; then
     tc_archive="$(awk -v t="$TARGET" '{ f = $2; sub(/^\*/, "", f) }
         index(f, "grizzly-toolchain-") == 1 && substr(f, length(f) - length(t) - 7) == "-" t ".tar.xz" { print f; exit }' \
         "$TMP/SHA256SUMS")"
-    [ -n "$tc_archive" ] || die "release $VERSION has no Clang for $TARGET in SHA256SUMS"
+fi
+# Releases before v0.3.0 carry no Clang: they use the system's compiler.
+if [ "$TARGET" != x86_64-windows ] && [ -z "$tc_archive" ]; then
+    warn "release $VERSION brings no Clang of its own; it uses the system's C compiler"
+elif [ "$TARGET" != x86_64-windows ]; then
     tc_name="${tc_archive%.tar.xz}"
     tc_version="${tc_name#grizzly-toolchain-}"
     tc_version="${tc_version%-"$TARGET"}"

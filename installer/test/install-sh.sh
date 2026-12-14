@@ -64,6 +64,17 @@ if [ -n "$TC" ]; then
     [ -f "$TC/kept" ] || fail "the toolchain was replaced"
     rm -rf "${SAME:?}"
 
+    step "a release without a toolchain still installs"
+    OLD="$(mktemp -d)"
+    cp -R "$RELEASES/$TAG" "$OLD/$TAG"
+    rm -f "$OLD/$TAG"/grizzly-toolchain-*
+    grep -v grizzly-toolchain- "$RELEASES/$TAG/SHA256SUMS" >"$OLD/$TAG/SHA256SUMS"
+    env HOME="$T_HOME/old" GRIZZLY_DOWNLOAD_URL="$OLD" sh "$INSTALL" --version "$TAG" --no-modify-path --no-c-compiler 2>"$OLD/err" >/dev/null ||
+        fail "a release without a toolchain was refused: $(cat "$OLD/err")"
+    grep -q 'brings no Clang of its own' "$OLD/err" || fail "no warning: $(cat "$OLD/err")"
+    [ ! -e "$T_HOME/old/.grizzly/toolchain" ] || fail "a toolchain appeared"
+    rm -rf "${OLD:?}" "${T_HOME:?}/old"
+
     step "a new toolchain replaces the old one"
     echo 0.0.0 >"$TC/.grizzly-toolchain"
     run sh "$INSTALL" --version "$TAG" >/dev/null
