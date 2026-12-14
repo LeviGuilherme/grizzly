@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: c223be41f2311bfed7babd3e77ad046cf3d31c708ce64db01564a4566a97ef13
-content-sha256: 939cb62f105b3e10192fb6a6739328b516b57f086793ee5446759f1eb0b6fdca
+sources-sha256: 6001c45c7a5eac51d87ce94bb3acbb1cea8973e86d4ef4ddb64673079138550a
+content-sha256: 09576cba3c213331f0d23aeadb96a46d6e27a623079321008d00db59ccc3f511
 -->
 # grizzly Constitution
 
@@ -190,6 +190,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0018: Two code generation paths: C stays and LLVM IR as text is added (`docs/adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md`)
 - ADR-0019: Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly (`docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md`)
 - ADR-0020: A pure checked choice is emitted without a jump for Clang (`docs/adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md`)
+- ADR-0021: The Clang of the installation is the only supported C compiler (`docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md`)
 
 ## Governance
 
@@ -197,4 +198,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.9.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14
+**Version**: 1.10.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14

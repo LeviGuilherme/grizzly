@@ -28,12 +28,12 @@ The language is being built stage by stage, following the book; today the compil
 ## Requirements
 
 - Linux (x86_64), macOS (Apple silicon) or Windows (x64).
-- A C compiler: Clang, the reference, or GCC. On Windows, Clang from LLVM (with the Visual Studio Build Tools), LLVM-MinGW or MinGW-w64 GCC, on the `PATH`.
+- Nothing else to build programs: the installers bring Grizzly's own Clang, the only supported C compiler. On Linux it needs the C library's development files (`libc6-dev` or `glibc-devel`) and on macOS Apple's command line tools; the installer offers both.
 - [Rust](https://rustup.rs), only to build the compiler from source.
 
 ## Installation
 
-**Windows**: download `grizzly-<version>-x86_64-windows-setup.exe` from the [releases page](https://github.com/LeviGuilherme/grizzly/releases/latest) and run it. It installs for your user without administrator rights (or for every user, if you choose), and adds Grizzly to the `PATH`. If you have no C compiler, it also downloads Clang (LLVM-MinGW, 182 MB), checks it and installs it with Grizzly, which uses it automatically; check "Also add Clang to the PATH" to call `clang` yourself. The installer is not signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. If you unchecked it, or the download failed, the last page offers a checked box to download and install Clang before closing; you can also install a compiler yourself, for example:
+**Windows**: download `grizzly-<version>-x86_64-windows-setup.exe` from the [releases page](https://github.com/LeviGuilherme/grizzly/releases/latest) and run it. It installs for your user without administrator rights (or for every user, if you choose), and adds Grizzly to the `PATH`. It also downloads Grizzly's Clang (LLVM-MinGW, 182 MB), checks it and installs it with Grizzly, which uses it automatically; check "Also add Clang to the PATH" to call `clang` yourself. The installer is not signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. If you unchecked it, or the download failed, the last page offers a checked box to download and install Clang before closing; you can also install the same Clang yourself:
 
 ```
 winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
@@ -47,13 +47,13 @@ For scripts: `setup.exe /VERYSILENT /CURRENTUSER`. Uninstall from Settings > App
 curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
 ```
 
-The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. If you have no C compiler, it asks whether to install Clang (recommended) and does it in the same terminal: Apple's command line tools on macOS, the package manager with `sudo` on Linux. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer the compiler question in advance. Run `sh install.sh --help` for the full list.
+The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin`, Grizzly's Clang in `~/.grizzly/toolchain` (about 100 MB on Linux, 65 MB on macOS), and adds `~/.grizzly/bin` to the `PATH` in your shell profile. If the system lacks what that Clang needs, it asks whether to install it and does it in the same terminal: the C library's development files with the package manager and `sudo` on Linux, Apple's command line tools on macOS. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer that question in advance. Run `sh install.sh --help` for the full list.
 
 The same command works in MSYS2, Git Bash and Cygwin on Windows: it installs the Windows build in `~/.grizzly/bin` and offers Clang through `pacman` in MSYS2 or `winget` in the other shells. The `PATH` change reaches that kind of shell only; for cmd and PowerShell, use the `setup.exe`.
 
 **By hand**: download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`.
 
-**From source**, on any system with Rust and a C compiler, in a clone of this repository:
+**From source**, on any system with Rust and Clang, in a clone of this repository (a Grizzly built this way uses `clang` from the `PATH`):
 
 ```
 cargo install --path .
@@ -106,12 +106,12 @@ Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `CC` | the first of `clang`, `cc`, `gcc` on the `PATH` | The C compiler to call |
+| `CC` | Grizzly's Clang (`~/.grizzly/toolchain`), else `clang` on the `PATH` | Another C compiler to call, without support; Grizzly warns when it is set |
 | `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` (or `-std=c11 -O2` with `--release`) |
 
 ## Troubleshooting
 
-- **`no C compiler found`**: install Clang or GCC, or set `CC` to the compiler's path.
+- **`no C compiler found`**: install Grizzly with `install.sh` or the `setup.exe`, which bring its Clang; `grizzly --version` shows the C compiler it uses.
 - **`grizzly` is not found after installing**: open a new terminal, so it reads the new `PATH`. On Linux and macOS you can also run `. ~/.grizzly/env` in the current one.
 - **`install.sh` says there is no build for your system**: build from source with `cargo install --path .`.
 - **`the C compiler failed; this is a defect of the Grizzly compiler`**: the program is valid Grizzly and the generated C should always compile. Please open an issue with the program.

@@ -9,7 +9,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 ### MT-INST-001: Install on Windows with the wizard and run a program
 
 - **Covers**: `installer/windows/grizzly.iss`, the release's `setup.exe`
-- **Prerequisites**: Windows 10 or 11 x64 with Portuguese as the display language; GCC or Clang on the `PATH`; the candidate's `grizzly-<tag>-x86_64-windows-setup.exe` downloaded from its release page.
+- **Prerequisites**: Windows 10 or 11 x64 with Portuguese as the display language and internet access, with or without another C compiler on the `PATH`; the candidate's `grizzly-<tag>-x86_64-windows-setup.exe` downloaded from its release page.
 - **Steps**:
   1. Run the `setup.exe`. If SmartScreen appears, choose **Mais informações**, then **Executar assim mesmo**.
   2. Choose to install only for you, accept the license, keep the folder and keep "Adicionar o Grizzly ao PATH" checked; finish.
@@ -18,8 +18,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - `setup.exe` shows the Grizzly icon in Explorer, and the wizard shows the Grizzly logo on the welcome and finish pages and the icon at the top of the other pages.
   - The license page shows the license as formatted text, with bold headings and no Markdown marks such as `#`.
-  - The wizard is in Portuguese, asks for no administrator rights and ends without errors; the finish page says to open a new terminal and does not mention a missing C compiler.
-  - `grizzly --version` prints the candidate's version.
+  - The wizard is in Portuguese, asks for no administrator rights, has "Compilador C Clang" checked on the tasks page even when the machine has another compiler, shows the download progress and ends without errors; the finish page says to open a new terminal and does not mention a missing C compiler.
+  - `grizzly --version` prints the candidate's version and, on a second line, `C compiler:` with `Programs\Grizzly\toolchain\bin\clang.exe` and a Clang version.
   - The program prints `Olá, mundo!`.
   - Grizzly appears in Settings > Apps > Installed apps with the candidate's version.
 - **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
@@ -75,10 +75,11 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Prerequisites**: a Mac with Apple silicon and the Xcode command line tools; the candidate published.
 - **Steps**:
   1. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`.
-  2. Open a new terminal and run `grizzly run hello.grz` with the README's Quick Start program.
+  2. Open a new terminal, run `grizzly --version`, then `grizzly run hello.grz` with the README's Quick Start program.
 - **Expected**:
-  - The installer prints `checksum verified`, the installed version and the C compiler it found.
-  - The program prints `Olá, mundo!`; macOS shows no warning about the program's origin.
+  - The installer prints `checksum verified`, `installed Clang <version> in` the `.grizzly/toolchain` folder, and the installed version.
+  - `grizzly --version` prints, on its second line, `C compiler:` with `.grizzly/toolchain/bin/clang` and `clang version` followed by the version the installer named.
+  - The program prints `Olá, mundo!`; macOS shows no warning about the program's origin, neither for the program nor for Clang.
 - **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
 
@@ -89,13 +90,30 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Prerequisites**: a Mac with Apple silicon without the command line tools (`xcode-select -p` fails), an administrator account, internet access; the candidate published.
 - **Steps**:
   1. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`.
-  2. Answer Enter (yes) to "Install the Clang C compiler now (recommended)?" and type your password for `sudo`.
+  2. Answer Enter (yes) to "Install Apple's command line tools now (recommended)?" and type your password for `sudo`.
   3. Open a new terminal and run `grizzly run hello.grz`.
 - **Expected**:
-  - The installer installs "Command Line Tools for Xcode" in the same terminal, without Apple's window, and then prints the C compiler it found.
+  - The installer installs Grizzly's Clang and then "Command Line Tools for Xcode" in the same terminal, without Apple's window.
   - The program prints `Olá, mundo!`.
 - **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+
+### MT-INST-008: Install on a Linux without the C library's development files
+
+- **Covers**: `install.sh` installing the release's Clang on Linux and offering the C library's development files (ADR-0021)
+- **Prerequisites**: a fresh Ubuntu or Debian x86_64 (a virtual machine, or `docker run -it ubuntu`) with neither GCC nor `libc6-dev` (`ls /usr/include/stdio.h` fails), `curl` and `xz-utils`, a user with `sudo` or root, internet access; the candidate published.
+- **Steps**:
+  1. Run `curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/download/<tag>/install.sh | sh -s -- --version <tag>`.
+  2. Answer Enter (yes) to "Install the C library's development files now (recommended)?" and type your password for `sudo` if asked.
+  3. Open a new terminal, run `grizzly --version`, then `grizzly run hello.grz` with the README's Quick Start program.
+  4. Run `CC=clang-none grizzly run hello.grz`.
+- **Expected**:
+  - The installer prints `installed Clang <version> in` the `.grizzly/toolchain` folder, then runs `apt-get install -y libc6-dev`.
+  - `grizzly --version` prints, on its second line, `.grizzly/toolchain/bin/clang` and `clang version` followed by the version the installer named.
+  - The program prints `Olá, mundo!`, with no GCC on the machine.
+  - With `CC` set, Grizzly prints `warning: CC is set; only the C compiler of the installation is supported` and then fails to run `clang-none`.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-INST-007: Install in MSYS2 or Git Bash on Windows
 
@@ -117,7 +135,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 ### MT-REL-001: Unpack a release archive and run the compiler on your system
 
 - **Covers**: `.github/workflows/release.yml`, the published archives
-- **Prerequisites**: a computer with Linux, macOS (Apple silicon) or Windows, and Clang or GCC on the `PATH` (on Windows, Clang from LLVM with the Visual Studio Build Tools, or MinGW-w64 GCC)
+- **Prerequisites**: a computer with Linux, macOS (Apple silicon) or Windows
 - **Steps**:
   1. Open the release page of the version under test and download the archive for your system (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`) and `SHA256SUMS`.
   2. Check the archive: `sha256sum -c SHA256SUMS --ignore-missing` (macOS: `shasum -a 256 -c SHA256SUMS --ignore-missing`; Windows PowerShell: compare `Get-FileHash <archive>` with the line in `SHA256SUMS`).
@@ -125,7 +143,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - The checksum matches.
   - The folder holds `grizzly`, `grz`, `README.md`, `LICENSE`, `LICENSE-RUNTIME` and `NOTICE`.
-  - Both commands print `grizzly` followed by the version under test, without the `-rc` suffix.
+  - Both commands print `grizzly` followed by the version under test, without the `-rc` suffix, on their first line.
+  - The release page also lists `grizzly-toolchain-<llvm version>-x86_64-linux.tar.xz` and `grizzly-toolchain-<llvm version>-aarch64-macos.tar.xz`, each with its line in `SHA256SUMS`.
 - **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
 
