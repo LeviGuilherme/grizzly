@@ -7,15 +7,15 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 ## Phase 1: Setup
 
 - [x] T001 `tests/etapa-3/{pass,trap,fail}/` folders and the suite's discovery of them in `tests/suite.rs`
-- [ ] T002 [P] `docs/tools/extract_cases.py`: `CHAPTERS` gains `ch09` to `ch12`, with the `on_trap` and `grizzly check --traps` examples of Chapter 12 marked as not extracted until stage 8 (FR-023); regenerate `tests/book*/` and see the new cases fail
+- [x] T002 [P] `docs/tools/extract_cases.py`: `CHAPTERS` gains `ch09` to `ch12`, with the `on_trap` and `grizzly check --traps` examples of Chapter 12 marked as not extracted until stage 8 (FR-023); regenerate `tests/book*/` and see the new cases fail
 - [x] T003 [P] Backlog item for the trap handler (`on_trap`, `std.trap`) in `v0.8.0` with `plan-memory backlog add` and `roadmap assign` (FR-023)
 
 ## Phase 2: Foundational
 
-- [ ] T004 `src/lexer.rs`: the keywords of Appendix E that this stage uses (`enum`, `type`, `switch`, `case`, `default`, `is`, `some`, `none`, `ok`, `err`, `try`, `defer`, `where`) and `?` and `!` after a type; unit tests
-- [ ] T005 `src/ast.rs`, `src/parser.rs`: `enum_decl`, ranged `type` declarations, `T?` and `T!E` types, `switch_stmt`, `pattern`, `is`, the statement forms of `else`, `try` as a prefix, `defer`, `where`; parser unit tests; `python3 docs/tools/check_grammar.py` still passes
-- [ ] T006 `src/types.rs`: `Ty::Enum`, `Ty::Opt`, `Ty::Res`, `Ty::Ranged`, widening of `T` to `T?` and of a ranged type to its base, copy, move and resource rules (R1, R2, R5)
-- [ ] T007 `src/sigs.rs`: `EnumInfo`, `VariantInfo`, `RangedInfo`, contracts on `FnInfo`, enum methods and `Type.from`, refused type shapes (R1, R2, data-model)
+- [x] T004 `src/lexer.rs`: the keywords of Appendix E that this stage uses (`enum`, `type`, `switch`, `case`, `default`, `is`, `some`, `none`, `ok`, `err`, `try`, `defer`, `where`) and `?` and `!` after a type; unit tests
+- [x] T005 `src/ast.rs`, `src/parser.rs`: `enum_decl`, ranged `type` declarations, `T?` and `T!E` types, `switch_stmt`, `pattern`, `is`, the statement forms of `else`, `try` as a prefix, `defer`, `where`; parser unit tests; `python3 docs/tools/check_grammar.py` still passes
+- [x] T006 `src/types.rs`: `Ty::Enum`, `Ty::Opt`, `Ty::Res`, `Ty::Ranged`, widening of `T` to `T?` and of a ranged type to its base, copy, move and resource rules (R1, R2, R5)
+- [x] T007 `src/sigs.rs`: `EnumInfo`, `VariantInfo`, `RangedInfo`, contracts on `FnInfo`, enum methods and `Type.from`, refused type shapes (R1, R2, data-model)
 - [x] T008 `src/lower.rs` skeleton (typed tree in, typed tree out, identity for now) and the driver running it after `bounds` (plan, Compiler phases) (not needed: ADR-0016 emits `try` and `else` with the emitter's temporaries)
 
 ## Phase 3: Model a closed set of cases (US1, P1, M1, FEAT-014)
@@ -32,7 +32,7 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 - [x] T015 [P] [US2] `tests/etapa-3/` cases: `T?` returns, `is some`, `while (x is some v)`, `else` value and block, `switch` on `some`/`none`, `{}` is `none`, `== none`, `str?`; `fail/` for `E0602`, an `else` block that reaches its end, `T??`
 - [x] T016 [US2] `src/check.rs`: optionals, `E0602`, the `else` statement forms with the divergence check (R5, R6)
 - [x] T017 [US2] `src/lower.rs`: `else` to a temporary and an `if`; `src/emit.rs`: optional layouts, null `str?` (R5, FR-013) (not needed: ADR-0016 emits `try` and `else` with the emitter's temporaries)
-- [ ] T018 [US2] Chapter 10 passes in `tests/book*/`
+- [x] T018 [US2] Chapter 10 passes in `tests/book*/`
 
 ## Phase 5: Return errors and pass them on (US3, P1, M3, FEAT-015)
 
@@ -61,10 +61,10 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 
 ## Phase 8: Polish
 
-- [ ] T035 [P] `editors/`: the new keywords in the TextMate grammar; `python3 docs/tools/check_highlighting.py` and the VS Code extension tests pass
-- [ ] T036 [P] `docs/architecture/compiler.md`, `runtime.md`, `acceptance.md` edited in place; ADR-0016; README features list
-- [ ] T037 Book translations: `python3 docs/tools/book.py cases` writes `tests/book-en/`, `book-fr/`, `book-es/` for Chapters 9 to 12, all passing (FR-029)
-- [ ] T038 Check that Appendix C and Appendix E list what the stage adds (FR-032), then run `quickstart.md`; the protocol's documentation, README, design and manual test checkers; `extract_cases.py --check`
+- [x] T035 [P] `editors/`: the new keywords in the TextMate grammar; `python3 docs/tools/check_highlighting.py` and the VS Code extension tests pass
+- [x] T036 [P] `docs/architecture/compiler.md`, `runtime.md`, `acceptance.md` edited in place; ADR-0016; README features list
+- [x] T037 Book translations: `python3 docs/tools/book.py cases` writes `tests/book-en/`, `book-fr/`, `book-es/` for Chapters 9 to 12, all passing (FR-029)
+- [x] T038 Check that Appendix C and Appendix E list what the stage adds (FR-032), then run `quickstart.md`; the protocol's documentation, README, design and manual test checkers; `extract_cases.py --check`
 
 ## Dependencies
 
