@@ -53,7 +53,7 @@ status_log:
 
 The language part of stage 3 of the roadmap (`specs/roteiro.md`), release v0.3.0: Chapters 9 to 12 of the book. Enums with data and the exhaustive `switch` (FEAT-014), optionals and error unions with `try` (FEAT-015), `defer`, `checked` and `panic` (FEAT-016), contracts with `where` and ranged types (FEAT-017). The programs `command-parser` and `config-reader` run as the book shows.
 
-Decisions of the owner (2026-12-13, spec Clarifications): `std.fs` follows Chapter 12 and returns `T!fs.Error`, with the stage 2 cases that open files changed under ADR-0014; the trap handler (`on_trap`, `std.trap`) waits for stage 8, recorded as a backlog item in v0.8.0. Design decisions with alternatives are in `research.md` (R1 to R16); two new ADRs: ADR-0014 (`std.fs` errors) and ADR-0015 (error union layout, `try` lowered to statements, the error path).
+Decisions of the owner (2026-12-13, spec Clarifications): `std.fs` follows Chapter 12 and returns `T!fs.Error`, with the stage 2 cases that open files changed under ADR-0015; the trap handler (`on_trap`, `std.trap`) waits for stage 8, recorded as a backlog item in v0.8.0. Design decisions with alternatives are in `research.md` (R1 to R16); two new ADRs: ADR-0015 (`std.fs` errors) and ADR-0016 (error union layout, `try` lowered to statements, the error path).
 
 ## Detail
 

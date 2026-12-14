@@ -114,7 +114,7 @@ Decisions for `plan.md`. Each one says what was chosen, why, and what else was c
 
 ## R16. `std.fs` and `fs.Error` — Book gap
 
-**Decision**: `fs.open` and `fs.create` return `fs.File!fs.Error`, `fs.read_line` returns `str!fs.Error`, as Chapter 12 shows (`try fs.open(path).read_line(&buffer)`, "há duas chamadas que podem falhar"). `fs.write` keeps trap `io`, because Chapter 6 calls it without handling a result and that example must keep failing only with `E0503`. `fs.Error` is `enum Error { NotFound, Denied, Other }`: the book names only `NotFound`; `Denied` and `Other` are the narrowest set that covers what the C library reports when opening a file. ADR-0014 records the change from trap `io` on open.
+**Decision**: `fs.open` and `fs.create` return `fs.File!fs.Error`, `fs.read_line` returns `str!fs.Error`, as Chapter 12 shows (`try fs.open(path).read_line(&buffer)`, "há duas chamadas que podem falhar"). `fs.write` keeps trap `io`, because Chapter 6 calls it without handling a result and that example must keep failing only with `E0503`. `fs.Error` is `enum Error { NotFound, Denied, Other }`: the book names only `NotFound`; `Denied` and `Other` are the narrowest set that covers what the C library reports when opening a file. ADR-0015 records the change from trap `io` on open.
 
 **Alternatives**: `fs.write` returning `void!fs.Error` too (Chapter 6 would need to change, and the owner's answer said to follow the book); keeping trap `io` everywhere until a later stage (the owner chose to follow the book now).
 

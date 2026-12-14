@@ -41,7 +41,7 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 - [ ] T021 [US3] `src/lower.rs`: `try` to temporaries and early returns, left to right; unit tests (R7)
 - [ ] T022 [US3] `src/rt/grz_rt.h` and `src/emit.rs`: error union layout, the error path ring under `GRZ_ERROR_PATH`, the C `main` for `void!E main` (R10, contracts/diagnostics.md)
 - [ ] T023 [US3] `std.fs` errors: `fs.Error`, `fs.open`, `fs.create`, `fs.read_line` returning errors in `src/sigs.rs`, `src/emit.rs` and `src/rt/grz_rt.h`; `fs.write` unchanged (R16)
-- [ ] T024 [US3] ADR-0014 in `docs/adr/`; change `tests/etapa-2/pass/p03_files_close_once.grz` and `tests/etapa-2/trap/t03_open_missing_file.grz` to handle the error, as the ADR says; regenerate the constitution with the protocol's generator
+- [ ] T024 [US3] ADR-0015 in `docs/adr/`; change `tests/etapa-2/pass/p03_files_close_once.grz` and `tests/etapa-2/trap/t03_open_missing_file.grz` to handle the error, as the ADR says; regenerate the constitution with the protocol's generator
 - [ ] T025 [US3] Every version of the `config-reader` of Chapter 11 passes in `tests/book*/` (SC-001)
 
 ## Phase 6: Clean up, catch overflow, stop on a defect (US4, P2, M4, FEAT-016)
@@ -62,7 +62,7 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 ## Phase 8: Polish
 
 - [ ] T035 [P] `editors/`: the new keywords in the TextMate grammar; `python3 docs/tools/check_highlighting.py` and the VS Code extension tests pass
-- [ ] T036 [P] `docs/architecture/compiler.md`, `runtime.md`, `acceptance.md` edited in place; ADR-0015; README features list
+- [ ] T036 [P] `docs/architecture/compiler.md`, `runtime.md`, `acceptance.md` edited in place; ADR-0016; README features list
 - [ ] T037 Book translations: `python3 docs/tools/book.py cases` writes `tests/book-en/`, `book-fr/`, `book-es/` for Chapters 9 to 12, all passing (FR-029)
 - [ ] T038 Check that Appendix C and Appendix E list what the stage adds (FR-032), then run `quickstart.md`; the protocol's documentation, README, design and manual test checkers; `extract_cases.py --check`
 

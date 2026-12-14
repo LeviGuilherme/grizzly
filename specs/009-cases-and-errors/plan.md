@@ -27,7 +27,7 @@ The language part of stage 3 (release v0.3.0), Chapters 9 to 12 of the book. The
 | III. Architecture Style: pipeline | One phase added (`lower`, typed tree in, typed tree out) between `bounds` and `emit`; the driver runs it in order |
 | IV. Development Cycle | `tests/etapa-3/` and the book cases come before each piece; gaps in the book are recorded in `research.md` and confirmed at plan approval |
 | Product requirements (TECH_SPEC) | Located traps (new kinds `panic` and `contract`), diagnostics in the book's format, generated C with no hidden fields beyond the tag, CI on the three platforms |
-| Architecture decisions | Follows ADR-0001 to ADR-0013; adds ADR-0014 and ADR-0015 (below) |
+| Architecture decisions | Follows ADR-0001 to ADR-0014; adds ADR-0015 and ADR-0016 (below) |
 
 Re-checked after the design: no violation.
 
@@ -68,7 +68,7 @@ src/
 ├── driver.rs       # runs `lower`; nothing else changes
 └── rt/grz_rt.h     # grz_panic, trap kinds panic and contract, checked arithmetic without trap, the error path, fs errors
 tests/
-├── etapa-2/        # the cases that open files change to handle the error (ADR-0014)
+├── etapa-2/        # the cases that open files change to handle the error (ADR-0015)
 ├── etapa-3/{pass,trap,fail}/
 └── book*/          # regenerated with Chapters 9 to 12
 docs/tools/extract_cases.py   # CHAPTERS gains ch09 to ch12
@@ -98,7 +98,7 @@ The decisions and their alternatives are in `research.md` (R1 to R16). In short:
 - **Error path** (R10): each `try` that passes an error on records its place in a fixed ring in the runtime; `main` writes it; the optimized build, if IMP-009 arrives in this release, compiles the calls away.
 - **`defer`, `checked`, `panic`** (R11 to R13).
 - **Contracts and ranges** (R14, R15): contracts checked at compile time when the arguments are known, otherwise at the call site (so the trap names the line of the call); intervals feed `bounds`.
-- **`std.fs`** (R16, ADR-0014): `fs.open`, `fs.create` and `fs.read_line` return errors; `fs.write` keeps trap `io` because Chapter 6 calls it without handling a result.
+- **`std.fs`** (R16, ADR-0015): `fs.open`, `fs.create` and `fs.read_line` return errors; `fs.write` keeps trap `io` because Chapter 6 calls it without handling a result.
 
 ## Contracts
 
@@ -121,7 +121,7 @@ FEAT-014, FEAT-015, FEAT-016 and FEAT-017, in release `v0.3.0` (Cases and errors
 ### Tests (quality-assurance)
 
 - `tests/etapa-3/`: a `pass/` and a `fail/` (or `trap/`) case for each rule of FR-001 to FR-028, including the edge cases of the spec (nested patterns, `try` over a chain, enums that hold an `fs.File`, `defer` in a loop, `return` value computed before the `defer` runs, `checked` without arithmetic, a ranged type without zero).
-- `tests/etapa-2/`: `p03_files_close_once` and `t03_open_missing_file` change to handle the error of `fs.open` and `fs.create`, under ADR-0014; `t03` becomes a case that checks `fs.Error.NotFound` and exit code 1 from a `main` that returns it. No other stage 2 case changes.
+- `tests/etapa-2/`: `p03_files_close_once` and `t03_open_missing_file` change to handle the error of `fs.open` and `fs.create`, under ADR-0015; `t03` becomes a case that checks `fs.Error.NotFound` and exit code 1 from a `main` that returns it. No other stage 2 case changes.
 - `tests/book*/`: Chapters 9 to 12 extracted, in the four languages; `command-parser` and `config-reader` with `// stdin:` input. The Chapter 12 examples of `on_trap` and `grizzly check --traps` are marked as not extracted until stage 8.
 - Unit tests in `patterns.rs` (missing variant, nested `ok`/`err`, integers and text needing `default`, unreachable case), `lower.rs` (order of `defer` and drops at each exit, `try` in the middle of an expression keeps left-to-right evaluation) and `bounds.rs` (intervals from contracts and ranges, near misses).
 - Manual suite: no new test; MT-EDIT-001 and the debugger test still apply, and the debugger test keeps passing with the new C.
@@ -130,8 +130,8 @@ FEAT-014, FEAT-015, FEAT-016 and FEAT-017, in release `v0.3.0` (Cases and errors
 ### Documentation (architecture-docs, user-docs)
 
 - Edit in place `docs/architecture/compiler.md` (the `patterns` and `lower` modules, the new types, ranges in `bounds`), `runtime.md` (traps `panic` and `contract`, checked arithmetic without trap, the error path, `fs.Error`) and `acceptance.md` (stage 3 and the extracted chapters).
-- ADR-0014: "`std.fs` reports failures as `fs.Error` values, as the book shows", which changes the rule stage 2 shipped (trap `io` on open), with the alternative of keeping the trap until a later stage.
-- ADR-0015: "Error unions are a tag and a union, `try` is lowered to statements, and the error path is a fixed ring in the runtime", with the alternatives of R7 and R10.
+- ADR-0015: "`std.fs` reports failures as `fs.Error` values, as the book shows", which changes the rule stage 2 shipped (trap `io` on open), with the alternative of keeping the trap until a later stage.
+- ADR-0016: "Error unions are a tag and a union, `try` is lowered to statements, and the error path is a fixed ring in the runtime", with the alternatives of R7 and R10.
 - Appendix C and Appendix E of the book list what the stage adds only if the book is missing something; any difference with the book goes to the author first.
 - README: the features list says what stage 3 adds.
 
@@ -141,13 +141,13 @@ No workflow change: the suite already runs on the three platforms with the sanit
 
 ### Security, migration and rollback
 
-No secrets, no stored data, no network. Migration: a stage 2 program that calls `fs.open`, `fs.create` or `fs.read_line` must now handle the error (`try` in a function that returns one, `is err`, or `try ... else`); ADR-0014 and the release notes say so. Every other stage 1 and 2 program keeps compiling. Rollback is reverting the merge on `dev`.
+No secrets, no stored data, no network. Migration: a stage 2 program that calls `fs.open`, `fs.create` or `fs.read_line` must now handle the error (`try` in a function that returns one, `is err`, or `try ... else`); ADR-0015 and the release notes say so. Every other stage 1 and 2 program keeps compiling. Rollback is reverting the merge on `dev`.
 
 ## Execution steps and milestones
 
 1. **M1 Enums and `switch`** (FEAT-014): enum declarations, representations and `from`, payloads, methods, `switch` on enums, integers and text, patterns, `is`, `patterns.rs` with `E0601` and `E0603`; `command-parser` of Chapter 9.
 2. **M2 Optionals** (FEAT-015): `T?`, `none`, `is some`, `else`, `switch` on `some`/`none`, `E0602`, `str?` as a null pointer; Chapter 10 complete.
-3. **M3 Error unions** (FEAT-015): `T!E`, `try`, `try ... else`, wrap, `is err`, `switch` on `ok`/`err`, `E0604`, `E0605`, `main` returning an error with the error path, `lower.rs`; `std.fs` errors with ADR-0014 and the stage 2 cases; `config-reader` of Chapter 11.
+3. **M3 Error unions** (FEAT-015): `T!E`, `try`, `try ... else`, wrap, `is err`, `switch` on `ok`/`err`, `E0604`, `E0605`, `main` returning an error with the error path, `lower.rs`; `std.fs` errors with ADR-0015 and the stage 2 cases; `config-reader` of Chapter 11.
 4. **M4 `defer`, `checked` and `panic`** (FEAT-016): Chapter 12 up to "Erros que chegam à `main`".
 5. **M5 Contracts and ranged types** (FEAT-017): `where`, `E0214`, trap `contract`, `type X = T in a..b`, `X(x)`, `X.sat(x)`, intervals in `bounds`; Chapter 12 complete.
-6. **M6 Book, editors and docs**: extractor for Chapters 9 to 12 in four languages, grammar and highlighting checks, architecture pages, ADR-0014, ADR-0015, README, the backlog item for the trap handler.
+6. **M6 Book, editors and docs**: extractor for Chapters 9 to 12 in four languages, grammar and highlighting checks, architecture pages, ADR-0015, ADR-0016, README, the backlog item for the trap handler.
