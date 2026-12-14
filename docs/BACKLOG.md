@@ -611,6 +611,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The report of the complete language: every program of the suite against C, Rust and Go, and whether the step of v1.0.0 (every program at most 1.25 times C, geometric mean at most 1.10) was reached. ADR-0017.
 
+### IMP-025: A complete evaluation of the language at the end of every stage
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-14, 2026-12-14, owner's request after the milestone 4 benchmark
+- **Plan**: -
+- **Description**: At the end of every roadmap stage, a report compares Grizzly with C, Rust, C++ and Go, in this order of priority, on: (1) speed, the performance suite as today; (2) memory and size: peak memory, binary size and start-up time; (3) safety: a fixed set of programs with classic defects (overflow, index out of range, use after free, null, uninitialized value, later data races), each marked caught at compile time, caught at run time at the right line, or silent; (4) the cost of the checks: how many the compiler proved and removed (grizzly check --traps) and what the rest cost; (5) compile time, full and incremental; (6) predictability: worst-case latency, no collector pauses; (7) diagnostics: the right line and every error in one run; (8) code size: lines for the same program in each language. Go is the reference for concurrency and servers (IMP-022, IMP-023) and secondary elsewhere. A measure joins only when the stage has what it needs. The report ends with proposals against each weak point, each written as a backlog item (the weakness, the measure that showed it, the likely cause, the proposed change), filtered by the language's philosophy: a weakness that comes from a deliberate choice, such as keeping checks in the optimized build, becomes a proposal to prove more and check less, never to drop the check. Extends IMP-015 and IMP-020.
+
 ## Adjustments
 
 ### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
