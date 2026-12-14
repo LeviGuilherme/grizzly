@@ -22,6 +22,7 @@ Teams cope today by writing C with sanitizers, static analyzers and coding stand
 - The memory and concurrency guarantees of Rust, proved at compile time, without lifetime annotations: a single owner, references with two rules, and pools with handles.
 - Tasks and channels as the natural way to split work, as in Go, and one command for everything (`build`, `run`, `test`, `fmt`, `emit-c`).
 - Checks that are never turned off: a runtime check exists only where the proof is impossible, it stops the program with a located trap, and it can always be seen and avoided.
+- The speed of C and Rust with the checks on, and tasks that handle work as well as Go's: a goal reached in measured steps ([ADR-0017](../adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md)), by proving checks away and telling the optimizer what the compiler proved, never by turning a check off.
 - Gradual adoption: a Grizzly module calls and is called by existing C code, with no cost at run time.
 
 ## Business Model
@@ -34,6 +35,7 @@ Open source with no revenue for now. The compiler is licensed under FSL-1.1-ALv2
 - The acceptance suite of each stage passes, also with the C compiler's memory error detectors on.
 - The C emitted compiles without warnings under `-Wall -Wextra`, and no undefined behaviour is reachable from a program that compiles.
 - The cost of the always-on checks, measured on the programs of stages 1 and 2 against the same code in C, stays within the target the risk prototype sets.
+- The performance suite reaches each step of ADR-0017 at its release: at v1.0.0 every program in at most 1.25 times the time of the same program in C; after the LLVM IR path every program in at most 1.03 times, with a geometric mean of at most 1.00, against C and against Rust; after the task runtime work, at least Go's throughput and at most its 99th percentile of latency and its memory per idle task.
 - A blink program and a serial echo for the Arduino Uno fit the chip, with a size close to the same program in C.
 
 ## Scope
@@ -50,14 +52,26 @@ The complete language and toolchain described by the book *The Grizzly Language*
 8. **Hardware and C**: ESP32-S3 and Arduino Uno targets, `unsafe`, `std.hardware`, `import c`, `@export`, compile-time functions, type reflection.
 9. **Library and publishing**: `grizzly publish`, benchmarks, `std.net`, `std.tls`, `std.http`, `std.process`, `std.serial`, `std.crypto`, `std.json`.
 
-Around the language: the book in four languages, a self-hosted compiler rewritten in Grizzly after stage 9, and the three-piece system the book builds (the `probe` bench instrument, the `wire` protocol and the `ranger` conductor).
+v1.0.0 is the complete language: the nine stages, built by the compiler written in Rust, on the C output.
+
+After v1.0.0, the performance path of `specs/performance-path.md`, five stages that change nothing in the language ([ADR-0019](../adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md)):
+
+10. **The compiler in Grizzly**: a faithful translation, proven by emitting the same C as the Rust compiler and by building itself to a fixed point.
+11. **Intermediate representation**: between the typed tree and emission, with every check written out.
+12. **Range analysis**: checks proven impossible are removed; the ones left are listed with the reason.
+13. **LLVM IR path**: a second output, as text, compiled by a pinned Clang, carrying what the compiler proved ([ADR-0018](../adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md)).
+14. **Task runtime performance**: the scheduler measured against Go and brought to its level.
+
+Around the language: the book in four languages and the three-piece system the book builds (the `probe` bench instrument, the `wire` protocol and the `ranger` conductor).
 
 ## Non-Goals
 
 - No garbage collector and no mandatory runtime; the heap is optional and every allocator is passed explicitly.
 - No macros.
 - No lifetime annotations; what pools and single ownership cannot express is left to Rust or to `unsafe`.
-- No native code generator: the compiler emits C11 and relies on an existing C compiler.
+- No native code generator and no optimizer of its own: the compiler emits C11, and after stage 13 also LLVM IR as text, and relies on an existing C compiler. LLVM is never linked into the compiler.
+- No output in another safe language: the compiler does not emit Rust.
+- No functions of a special kind for waiting, and no tasks compiled as state machines: a task is any function with its own stack (Chapter 26).
 - Not aimed at operating system kernels, allocators or chips without a complete C11 compiler.
 - No way to turn the always-on checks off in a section of code.
 
@@ -68,7 +82,9 @@ Around the language: the book in four languages, a self-hosted compiler rewritte
 - **Programs fit small chips.** Checked by the prototype on the Arduino Uno before stage 8.
 - **Stack analysis closes** with recursion and indirect calls. Checked by the prototype before stage 7.
 - **The book and the compiler stay in step.** The book's code blocks are extracted as acceptance cases and checked against the grammar in CI, so a difference shows up the same day.
-- **A single maintainer.** The scope is large; the stages keep each release usable on its own.
+- **The performance goal is reachable.** Equal to C and Rust depends on proving checks away; a check on data the program reads cannot be proven, and where it dominates a loop the goal may be missed there. Equal to Go depends on a scheduler that Go has tuned for years. Each step is measured, and a missed step is reported with its reason and decided by the owner.
+- **The translation to Grizzly is faithful.** Proven by identical output and a fixed point; if the language is hard to use for a program of that size, the book changes first.
+- **A single maintainer.** The scope is large; the stages keep each release usable on its own, and v1.0.0 does not wait for the performance path.
 
 ## Open Questions
 

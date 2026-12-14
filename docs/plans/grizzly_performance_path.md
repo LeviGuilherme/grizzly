@@ -6,7 +6,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T02:42:49'
-updated_at: '2026-12-14T03:17:28'
+updated_at: '2026-12-14T03:18:54'
 session_id: null
 tags: []
 supersedes: null
@@ -17,7 +17,9 @@ backlog_items:
 - EPIC-010
 milestones:
 - name: Decisions
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Product baseline
   done: false
 - name: Sequence
@@ -39,6 +41,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-13; v1.0.0 is the end of stage 9.
+- at: '2026-12-14T03:18:54'
+  by: LeviGuilherme
+  note: Milestone 'Decisions' completed
 ---
 
 # Performance path
