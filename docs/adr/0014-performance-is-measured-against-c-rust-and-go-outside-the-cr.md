@@ -8,7 +8,7 @@ subsystems: [benchmarks, repository]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [17]
 ---
 
 # ADR-0014: Performance is measured against C, Rust and Go outside the crate and never gates a pull request

@@ -8,7 +8,7 @@ subsystems: [compiler]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [19]
 ---
 
 # ADR-0002: Compiler written in Rust with no dependencies

@@ -340,19 +340,156 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
 
-### FEAT-059: Second code generation paths: LLVM IR text and a native development backend
-- **Priority**: low
-- **Status**: open
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
-- **Description**: Idea kept for later; the author decided to stay on C compiled by Clang. Two paths to evaluate if C starts to limit what the compiler can express: emitting LLVM IR as text, which Clang accepts, keeps its optimizer and needs no dependency (aliasing, proven ranges and debug information in Grizzly terms); and a native backend of the compiler for development builds only (compile speed, no C compiler to install, the debugger of FEAT-058), with the self-hosted compiler (EPIC-010). A native backend is not a way to faster programs: it would not match the C compiler's optimizer. The C output stays in every case, for GCC, the microcontrollers and import c.
-
 ### FEAT-060: Trap handler: on_trap and std.trap
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
 - **Plan**: -
 - **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on
+
+### FEAT-061: Compiler modules translated to Grizzly in phase order
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Every module of the compiler and of its tools written in Grizzly, in the order of the phase table (span, diag, types; lexer, ast, parser, modules; sigs; check, tast, patterns, borrow, bounds; emit; driver), changing nothing. No language change eases the translation without going through the book first. specs/performance-path.md, stage 10; ADR-0019.
+
+### FEAT-062: Equivalence harness between the two compilers
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: For every case of the acceptance suites of stages 1 to 9, the compiler written in Grizzly and the Rust compiler emit the same C, byte for byte, and the same diagnostics (code, file, line, column and text); the harness runs both and names the first difference. specs/performance-path.md, stage 10; ADR-0019.
+
+### FEAT-063: Fixed point and the published bootstrap C
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The compiler built by itself builds itself again to identical C (three generations compared). Each release publishes the compiler's generated C as a single unit; a build from source compiles it, rebuilds the source with the result and checks the fixed point, in CI on Linux, macOS and Windows. specs/performance-path.md, stage 10; ADR-0019.
+
+### FEAT-064: Acceptance suite runner and unit tests in grizzly test
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The suite runner, the architecture test and the unit tests move from cargo to grizzly test, with the sanitizer runs kept. Compile time and peak memory against the Rust compiler are measured on the compiler's own source, which joins the performance suite. specs/performance-path.md, stage 10; ADR-0019.
+
+### FEAT-065: Intermediate representation with a text form and a verifier
+- **Priority**: medium
+- **Epic**: EPIC-011
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Types on every value, every check as an instruction with its source position, moves and clean-ups written out, the trap as an exit that never returns, ownership facts on each reference; a stable text form (grizzly emit-ir) and a verifier run in every test build. Its shape (structured control flow is the starting point) is a decision record of the stage. specs/performance-path.md, stage 11.
+
+### FEAT-066: Lowering from the typed tree to the representation
+- **Priority**: medium
+- **Epic**: EPIC-011
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Built one function at a time after the ownership check, which stays on the typed tree (ADR-0011); the left-to-right evaluation order and the clean-up points are kept. specs/performance-path.md, stage 11.
+
+### FEAT-067: C emission from the representation
+- **Priority**: medium
+- **Epic**: EPIC-011
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The C emitter reads the representation and no longer the typed tree; the emission profile, readable names, #line and the debugger behaviour are kept; every suite passes with unchanged outputs and traps and no program of the performance suite is slower. specs/performance-path.md, stage 11.
+
+### FEAT-068: Ranges and relations per function with signature summaries
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: For each value, its range and what it is known to be smaller than, through branches, counted loops, % len, earlier comparisons, ranged types and where contracts, with a summary per function from the signature table so the analysis stays local to a function (ADR-0001). specs/performance-path.md, stage 12.
+
+### FEAT-069: Removal and moving of proven checks
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Index, overflow, division, conversion and shift checks proven impossible are removed; a check that cannot be removed is moved out of the loop or into a flag tested before the next visible effect (the rule of IMP-012). The report counts the checks left in every program of the performance suite, before and after. specs/performance-path.md, stage 12.
+
+### FEAT-070: Verification build and differential fuzzer for removed checks
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: A build that keeps every removed check as a trap of its own kind and runs all suites, where one that fires is a compiler defect; and a fuzzer that compares programs built with and without removal: same output, same trap, same line. specs/performance-path.md, stage 12.
+
+### FEAT-071: check --traps says why each check stays
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: grizzly check --traps (FEAT-044) lists each check left and the reason the proof failed, so a check can always be seen and avoided. specs/performance-path.md, stage 12.
+
+### FEAT-072: LLVM IR text emitter and the driver option that chooses the path
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: A second emitter writes LLVM IR as text from the representation, one module for the whole program in release builds; Clang compiles it with the runtime, the same C header, optimized together with the program. The option's name and the default path are decided by the owner with the performance table. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-073: What the compiler proved, told to the optimizer
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: No aliasing on references and owned values, never-null and the valid size behind a reference, read-only and pure functions, proven ranges, arithmetic proven not to overflow, LLVM's overflow operations for the checks that stay, the trap as cold and never returning, no unwinding. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-074: Debug information in Grizzly terms on the LLVM path
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Types, variables and lines as written in the source, for gdb and lldb; completes on this path what FEAT-058 asks. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-075: The pinned Clang downloaded by the three installers
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: One version of Clang, named in the compiler, downloaded with a SHA-256 check on Linux, macOS and Windows into the Grizzly installation; with another Clang the driver uses the C path and says so. Amends ADR-0009 when built; on macOS Apple's command line tools are still needed. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-076: The two paths give the same results
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Every acceptance suite runs on the C path and on the LLVM path with the same outputs and traps, with the sanitizers and the debugger test; a differential fuzzer compares the two; the performance table has a row per path. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-077: Scheduler and channel costs at Go's level
+- **Priority**: medium
+- **Epic**: EPIC-014
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The cost of starting and joining a task, of a channel exchange (the value handed straight to a waiting task), of stealing work and of a time slice, measured on the suite's task programs against Go and tuned until the throughput is at least Go's. specs/performance-path.md, stage 14; ADR-0017.
+
+### FEAT-078: Network waiting and memory per idle task at Go's level
+- **Priority**: medium
+- **Epic**: EPIC-014
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Waking tasks from the network with many events per system call, and the memory of an idle task from the stack the compiler computes, until the 99th percentile of latency and the memory per idle task are at most Go's; Chapter 26's comparison changes only with these numbers. specs/performance-path.md, stage 14; ADR-0017.
 
 ## Improvements
 
@@ -431,6 +568,49 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: No program of bench/programs has two modules, so IMP-010 (single C unit) is not measured: hailstone with next in its own module took 0.263 s with one C file per module and 0.212 s with the single unit. Every program prints only at the end, so number formatting (printf in Grizzly, own code in Rust and Go) is not measured either. Found by the study of IMP-016.
 
+### IMP-019: Evaluate a build guided by a profile of a real run
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Measure what profile-guided optimization gives on the performance suite through the LLVM path before promising it as one command. specs/performance-path.md, stage 13.
+
+### IMP-020: A performance note in every stage's specification
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: For each new feature of a stage: the C it becomes, its cost against hand-written C and the checks it adds, measured before its chapter closes. specs/performance-path.md, A2.
+
+### IMP-021: Translation readiness of the Rust compiler
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The Rust compiler keeps to constructs with a direct Grizzly equivalent (structs, enums with data, Vec, HashMap and String used as List, Map and Text, explicit errors; no trait objects where an enum does, no lifetimes in data structures, no macros of its own), checked in each stage's review. specs/performance-path.md, A5; ADR-0019.
+
+### IMP-022: Task programs against Go in the performance suite
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017.
+
+### IMP-023: A network server under load, with latency and memory in the runner
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: A network program measured under load against Go, and the runner reports requests per second, latency percentiles and peak memory. specs/performance-path.md, A1; ADR-0017.
+
+### IMP-024: The v1.0.0 performance report with the first step of the goal
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The report of the complete language: every program of the suite against C, Rust and Go, and whether the step of v1.0.0 (every program at most 1.25 times C, geometric mean at most 1.10) was reached. ADR-0017.
+
 ## Adjustments
 
 ### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
@@ -456,6 +636,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 7: a call through a fn value or an interface counts the deepest function the program stores there; recursion through such a call is recursion; a fn type that receives functions from C makes the stack incalculable unless its size is declared.
+
+### ADJ-004: Remove the Rust compiler after the translation release
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The Rust compiler is frozen as the oracle of the translation release and removed in the next one; from then on a build from source starts from the published bootstrap C, and ADR-0002's rule ends. specs/performance-path.md, stage 11; ADR-0019.
 
 ## Epics
 
@@ -513,11 +701,35 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10
 - **Description**: Chapters 33 and 34. The published wire, a network server, ranger driving counter-server, the board demonstration.
 
-### EPIC-010: Self-hosted compiler
+### EPIC-011: Stage 11: Intermediate representation
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Description**: A representation between the typed tree and emission, with every check written out as an instruction; the C emitter reads it. specs/performance-path.md, stage 11; ADR-0019.
+
+### EPIC-012: Stage 12: Range analysis
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Description**: Ranges and relations of every value over the intermediate representation; checks proven impossible are removed and the ones left are listed with the reason. specs/performance-path.md, stage 12; ADR-0017.
+
+### EPIC-013: Stage 13: LLVM IR path
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Description**: A second output, LLVM IR as text, compiled by a pinned Clang and carrying what the compiler proved; the C output stays. specs/performance-path.md, stage 13; ADR-0018.
+
+### EPIC-014: Stage 14: Task runtime performance
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Description**: The scheduler of stage 7 measured against Go and brought to its throughput, latency and memory per task. specs/performance-path.md, stage 14; ADR-0017.
+
+### EPIC-010: Stage 10: The compiler in Grizzly
 - **Priority**: low
 - **Status**: open
 - **Found**: 2026-12-10
-- **Description**: Rewrite the compiler in Grizzly after stage 9, as a stress test of pools and collections.
+- **Description**: After v1.0.0 the compiler is translated faithfully to Grizzly, as a stress test of pools and collections: the same C and diagnostics as the Rust compiler for every case, and a fixed point building itself. specs/performance-path.md, stage 10; ADR-0019.
 
 ## Closed
 
@@ -770,3 +982,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, PR #53
 - **Description**: The C library reads standard input in 4 KiB blocks: probe makes 12,941 read calls where Go makes 398. With setvbuf(stdin, ..., _IOFBF, 65536) before main, probe went from 0.75 to 0.51 of the time of C, ahead of Rust and Go. A read from a terminal or a pipe returns what is there, so interactive programs do not wait. Found by the study of IMP-016 (bench/results/v0.3.0-study.md).
+
+### FEAT-059: Second code generation paths: LLVM IR text and a native development backend
+- **Priority**: low
+- **Status**: superseded
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Closed**: 2026-12-14, superseded by FEAT-072, FEAT-073, FEAT-074, FEAT-075
+- **Description**: Idea kept for later; the author decided to stay on C compiled by Clang. Two paths to evaluate if C starts to limit what the compiler can express: emitting LLVM IR as text, which Clang accepts, keeps its optimizer and needs no dependency (aliasing, proven ranges and debug information in Grizzly terms); and a native backend of the compiler for development builds only (compile speed, no C compiler to install, the debugger of FEAT-058), with the self-hosted compiler (EPIC-010). A native backend is not a way to faster programs: it would not match the C compiler's optimizer. The C output stays in every case, for GCC, the microcontrollers and import c.
