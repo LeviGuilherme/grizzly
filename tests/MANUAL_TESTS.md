@@ -230,6 +230,22 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
 
+## Performance
+
+### MT-PERF-001: Measure a release candidate against C, Rust and Go
+
+- **Covers**: `bench/`, `grizzly build --release`
+- **Prerequisites**: Linux with Clang, `rustc` and Go installed; a clone at the candidate's tag, built with `cargo build --release`; no other heavy work running on the machine
+- **Steps**:
+  1. Run `python3 bench/run.py --compare bench/results/<previous release>.json`.
+  2. Run it a second time.
+- **Expected**:
+  - Every program prints a row for `c`, `grizzly`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
+  - The two runs give Grizzly to C ratios within 5% of each other.
+  - No `grizzly` row is marked `slower`, or each one marked is explained in the release notes.
+- **Result** (pending): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**: Timing cannot be checked reliably on shared CI runners (ADR-0014), so the release candidate is measured by hand.
+
 ## Repository
 
 ### MT-GOV-001: dev and main accept changes only through an approved pull request

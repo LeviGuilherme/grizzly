@@ -410,13 +410,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
 
-### IMP-015: Continuous performance suite against C, Rust and Go
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
-- **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
-
 ### IMP-016: Study what Rust, Go and C do better in the performance suite's programs
 - **Priority**: high
 - **Status**: open
@@ -739,3 +732,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, PR #51
 - **Description**: Each module becomes its own .c file, so the C compiler does not inline across modules: moving hailstone's next to another file took the run from 1.50 to 2.21 times the time of C (1.57 with -flto). The release build emits one C unit with every function internal, so the C compiler can inline and drop what is unused; the development build keeps one .c per module. Owner's idea to evaluate if the single unit compiles too slowly on large programs: compile the units in parallel and link afterwards, which needs link-time optimization to keep the inlining across them.
+
+### IMP-015: Continuous performance suite against C, Rust and Go
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_performance_suite
+- **Closed**: 2026-12-14, plan grizzly_performance_suite
+- **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
