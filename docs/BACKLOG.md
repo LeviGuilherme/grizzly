@@ -11,7 +11,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-014: Enums with data and exhaustive switch
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_cases_and_errors
 - **Description**: Enums with data and exhaustive switch.
@@ -19,7 +19,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-015: Optionals and error unions with try
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_cases_and_errors
 - **Description**: Optionals and error unions with try.
@@ -27,7 +27,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-016: defer, checked and panic
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_cases_and_errors
 - **Description**: defer, checked and panic.
@@ -35,7 +35,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-017: Contracts with where and ranged types
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_cases_and_errors
 - **Description**: Contracts with where and ranged types.
