@@ -498,6 +498,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Waking tasks from the network with many events per system call, and the memory of an idle task from the stack the compiler computes, until the 99th percentile of latency and the memory per idle task are at most Go's; Chapter 26's comparison changes only with these numbers. specs/performance-path.md, stage 14; ADR-0017.
 
+### FEAT-079: Grizzly for Linux on ARM (aarch64-linux)
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, owner's request during ADJ-005
+- **Plan**: -
+- **Description**: Releases build the compiler for x86_64-linux, aarch64-macos and x86_64-windows only, so Linux on ARM (Raspberry Pi, ARM servers such as Graviton, ARM laptops) has no build and no bundled Clang. Adds the aarch64-linux target: the compiler built for it, its trimmed toolchain archive from LLVM's Linux ARM64 release, install.sh detecting it, and CI running the suite on an ARM runner.
+
+### FEAT-080: Grizzly on musl Linux distributions (Alpine)
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, owner's request during ADJ-005
+- **Plan**: -
+- **Description**: The Linux build of the compiler and the bundled Clang assume glibc, so distributions with musl, such as Alpine (common in containers), are not covered. Adds a musl target: a statically linked compiler, a toolchain that builds against musl (install.sh offering musl-dev through apk), and CI running the suite in an Alpine container.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe

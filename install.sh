@@ -7,12 +7,16 @@
 #
 # Downloads the release archive for this system, checks it against the
 # release's SHA256SUMS, installs grizzly and grz in ~/.grizzly/bin and puts
-# that folder on the PATH. When there is no C compiler, it offers to install
-# the system's Clang, asking first. Run with --help for the options.
+# that folder on the PATH. On Linux and macOS it also installs the release's
+# Clang in ~/.grizzly/toolchain, the C compiler Grizzly uses, and offers what
+# that Clang needs from the system, asking first: the C library's development
+# files on Linux, Apple's command line tools on macOS. Run with --help for the
+# options.
 #
 # In a Unix shell on Windows it installs the Windows build the same way, and
-# the PATH change reaches that shell only: for cmd and PowerShell, use the
-# graphical installer (grizzly-<tag>-x86_64-windows-setup.exe).
+# the PATH change reaches that shell only; Clang comes from the graphical
+# installer (grizzly-<tag>-x86_64-windows-setup.exe), from pacman in MSYS2 or
+# from winget.
 
 set -eu
 
@@ -37,11 +41,12 @@ Options:
   --prefix <dir>      Install folder (default: ~/.grizzly)
   --no-modify-path    Do not change shell profiles; print the line to add
   --uninstall         Remove Grizzly and the PATH lines this installer added
-  --with-c-compiler   When there is no C compiler, install the system's Clang
-                      without asking (xcode-select on macOS, the package
-                      manager with sudo on Linux, pacman in MSYS2, winget in
-                      the other Windows shells)
-  --no-c-compiler     Never offer to install a C compiler; only warn
+  --with-c-compiler   Install what the C compiler needs without asking: the C
+                      library's development files on Linux (the package
+                      manager, with sudo), Apple's command line tools on
+                      macOS, Clang in the Windows shells (pacman in MSYS2,
+                      winget in the others)
+  --no-c-compiler     Never offer to install those; only warn
   -h, --help          Show this help
 
 Environment:
@@ -198,11 +203,25 @@ remove_from_path() {
 # Only the files this installer writes are removed, never the whole folder,
 # so a --prefix that holds other things is safe.
 INSTALLED_FILES="bin/grizzly bin/grz bin/grizzly.exe bin/grz.exe env env.fish README.md LICENSE LICENSE-RUNTIME NOTICE .grizzly-install"
+# The Clang this installer unpacks; removed whole only when it carries the
+# installer's marker.
+TOOLCHAIN_MARK=.grizzly-toolchain
+
+# remove_toolchain <folder>
+remove_toolchain() {
+    if [ -f "$1/$TOOLCHAIN_MARK" ]; then
+        rm -rf "${1:?}"
+    elif [ -e "$1" ]; then
+        warn "$1 was not written by this installer; it was left in place"
+    fi
+}
 
 if [ "$UNINSTALL" = 1 ]; then
     [ -e "$PREFIX/bin/grizzly" ] || [ -e "$PREFIX/.grizzly-install" ] ||
         die "Grizzly is not installed in $PREFIX"
     remove_from_path
+    remove_toolchain "$PREFIX/toolchain"
+    remove_toolchain "$PREFIX/toolchain.new"
     for f in $INSTALLED_FILES; do
         rm -f "${PREFIX:?}/${f:?}"
     done
@@ -309,8 +328,8 @@ is_real_compiler() {
     esac
 }
 
-# The driver's order (ADR 0007): CC, then clang, cc and gcc on the PATH.
-# Returns 1 when none is found.
+# In the Windows shells, where this installer brings no Clang: CC, then clang,
+# cc and gcc on the PATH. Returns 1 when none is found.
 find_c_compiler() {
     if [ -n "${CC:-}" ]; then
         # CC may carry flags; the program is its first word.
@@ -330,9 +349,10 @@ find_c_compiler() {
     return 1
 }
 
-# Sets COMPILER_CMD to the command that installs the system's Clang, with sudo
-# when not running as root, or leaves it empty when there is none. On macOS it
-# names what install_macos_tools runs.
+# Sets COMPILER_CMD to the command that installs what the C compiler needs,
+# with sudo when not running as root, or leaves it empty when there is none:
+# Clang in the Windows shells, the C library's development files on Linux. On
+# macOS it names what install_macos_tools runs.
 compiler_command() {
     COMPILER_CMD=""
     sudo_cmd=""
@@ -362,13 +382,13 @@ compiler_command() {
     elif [ "$TARGET" = aarch64-macos ]; then
         COMPILER_CMD="${sudo_cmd}softwareupdate -i \"Command Line Tools for Xcode\""
     elif command -v apt-get >/dev/null 2>&1; then
-        COMPILER_CMD="${sudo_cmd}apt-get install -y clang"
+        COMPILER_CMD="${sudo_cmd}apt-get install -y libc6-dev"
     elif command -v dnf >/dev/null 2>&1; then
-        COMPILER_CMD="${sudo_cmd}dnf install -y clang"
+        COMPILER_CMD="${sudo_cmd}dnf install -y glibc-devel"
     elif command -v pacman >/dev/null 2>&1; then
-        COMPILER_CMD="${sudo_cmd}pacman -S --noconfirm clang"
+        COMPILER_CMD="${sudo_cmd}pacman -S --needed --noconfirm glibc"
     elif command -v zypper >/dev/null 2>&1; then
-        COMPILER_CMD="${sudo_cmd}zypper install -y clang"
+        COMPILER_CMD="${sudo_cmd}zypper install -y glibc-devel"
     fi
 }
 
@@ -412,25 +432,49 @@ install_macos_tools() {
     return "$status"
 }
 
+# Whether the C compiler has what it needs to build a program: in the Windows
+# shells, a C compiler at all; on Linux, the C library's development files,
+# tried by building a small program with the installed Clang; on macOS,
+# Apple's command line tools, which hold the C library and the SDK.
+c_compiler_ready() {
+    case "$TARGET" in
+        x86_64-windows) find_c_compiler ;;
+        aarch64-macos) xcode-select -p >/dev/null 2>&1 ;;
+        *)
+            printf '#include <stdio.h>\nint main(void) { return 0; }\n' >"$TMP/check.c"
+            "$PREFIX/toolchain/bin/clang" "$TMP/check.c" -o "$TMP/check" >/dev/null 2>&1
+            ;;
+    esac
+}
+
 check_c_compiler() {
-    find_c_compiler && return 0
-    warn "no C compiler found. Grizzly translates programs to C and needs Clang (the reference) or GCC to build them."
+    c_compiler_ready && return 0
+    case "$TARGET" in
+        x86_64-windows) warn "no C compiler found. Grizzly translates programs to C and needs Clang to build them." ;;
+        aarch64-macos) warn "Apple's command line tools are not installed. Grizzly's Clang needs the C library and the SDK they hold." ;;
+        *) warn "the C library's development files are not installed. Grizzly's Clang needs them to build programs." ;;
+    esac
     compiler_command
     if [ -z "$COMPILER_CMD" ]; then
         if [ "$TARGET" = x86_64-windows ]; then
             warn "  install Clang with: winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT"
             warn "  (in MSYS2: pacman -S mingw-w64-ucrt-x86_64-clang), then open a new terminal"
         else
-            warn "  install Clang or GCC with your system's package manager"
+            warn "  install them with your system's package manager (the glibc development package)"
         fi
         return 0
     fi
+    case "$TARGET" in
+        x86_64-windows) what="the Clang C compiler" ;;
+        aarch64-macos) what="Apple's command line tools" ;;
+        *) what="the C library's development files" ;;
+    esac
     case "$C_COMPILER" in
         no) install_it=0 ;;
         yes) install_it=1 ;;
         *)
             install_it=0
-            if ask_yes "Install the Clang C compiler now (recommended)? It runs: $COMPILER_CMD"; then install_it=1; fi
+            if ask_yes "Install $what now (recommended)? It runs: $COMPILER_CMD"; then install_it=1; fi
             ;;
     esac
     if [ "$install_it" = 0 ]; then
@@ -444,21 +488,22 @@ check_c_compiler() {
     if [ "$TARGET" = aarch64-macos ]; then
         if ! install_macos_tools; then
             warn "the command line tools were not installed; run: xcode-select --install"
-            return 0
         fi
-    else
-        say "running: $COMPILER_CMD"
-        # COMPILER_CMD is one of the fixed commands above; it is split on spaces.
-        # shellcheck disable=SC2086
-        if ! $COMPILER_CMD; then
-            warn "the C compiler was not installed; run it yourself: $COMPILER_CMD"
-            return 0
-        fi
+        return 0
     fi
-    if find_c_compiler; then
+    say "running: $COMPILER_CMD"
+    # COMPILER_CMD is one of the fixed commands above; it is split on spaces.
+    # shellcheck disable=SC2086
+    if ! $COMPILER_CMD; then
+        warn "it was not installed; run it yourself: $COMPILER_CMD"
+        return 0
+    fi
+    if c_compiler_ready; then
         :
-    else
+    elif [ "$TARGET" = x86_64-windows ]; then
         warn "the command finished, but no C compiler is on the PATH yet; open a new terminal"
+    else
+        warn "the command finished, but Clang still cannot build a program; see: $PREFIX/toolchain/bin/clang --version"
     fi
 }
 
@@ -501,6 +546,41 @@ actual="$(sha256_of "$TMP/$ARCHIVE")"
     die "$ARCHIVE does not match SHA256SUMS (expected $expected, got $actual); nothing was installed"
 say "checksum verified"
 
+# The release's Clang, named in SHA256SUMS as
+# grizzly-toolchain-<llvm version>-<target>.tar.xz. Downloaded and checked
+# before anything is installed; the same version is not downloaded again.
+NEW_TOOLCHAIN=""
+if [ "$TARGET" != x86_64-windows ]; then
+    tc_archive="$(awk -v t="$TARGET" '{ f = $2; sub(/^\*/, "", f) }
+        index(f, "grizzly-toolchain-") == 1 && substr(f, length(f) - length(t) - 7) == "-" t ".tar.xz" { print f; exit }' \
+        "$TMP/SHA256SUMS")"
+    [ -n "$tc_archive" ] || die "release $VERSION has no Clang for $TARGET in SHA256SUMS"
+    tc_name="${tc_archive%.tar.xz}"
+    tc_version="${tc_name#grizzly-toolchain-}"
+    tc_version="${tc_version%-"$TARGET"}"
+    tc_current="$(cat "$PREFIX/toolchain/$TOOLCHAIN_MARK" 2>/dev/null || true)"
+    if [ "$tc_current" = "$tc_version" ]; then
+        say "Clang $tc_version is already installed"
+    else
+        if [ "$TARGET" = x86_64-linux ] && ! command -v xz >/dev/null 2>&1; then
+            die "xz is needed to unpack Clang; install it (the xz-utils or xz package) and run this again"
+        fi
+        say "downloading Clang $tc_version for $TARGET"
+        fetch "$BASE/$VERSION/$tc_archive" "$TMP/$tc_archive" ||
+            die "could not download $tc_archive from $BASE/$VERSION"
+        expected="$(awk -v f="$tc_archive" '$2 == f || $2 == "*" f { print $1; exit }' "$TMP/SHA256SUMS")"
+        actual="$(sha256_of "$TMP/$tc_archive")"
+        [ "$actual" = "$expected" ] ||
+            die "$tc_archive does not match SHA256SUMS (expected $expected, got $actual); nothing was installed"
+        mkdir "$TMP/toolchain"
+        tar -xJf "$TMP/$tc_archive" -C "$TMP/toolchain" || die "could not unpack $tc_archive"
+        NEW_TOOLCHAIN="$TMP/toolchain/$tc_name"
+        [ -f "$NEW_TOOLCHAIN/$TOOLCHAIN_MARK" ] || die "$tc_archive is not a Grizzly toolchain"
+        "$NEW_TOOLCHAIN/bin/clang" --version >/dev/null 2>&1 ||
+            die "the Clang of release $VERSION does not run on this system; nothing was installed"
+    fi
+fi
+
 unpack_zip() {
     if command -v unzip >/dev/null 2>&1; then
         unzip -q -o "$1" -d "$2"
@@ -537,6 +617,23 @@ for f in README.md LICENSE LICENSE-RUNTIME NOTICE; do
     if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "$PREFIX/$f"; fi
 done
 printf '%s\n' "$VERSION" >"$PREFIX/.grizzly-install"
+
+# The new Clang goes next to the old one, is checked there, and only then
+# takes its place, so a failure leaves the old one working.
+if [ -n "$NEW_TOOLCHAIN" ]; then
+    if [ -e "$PREFIX/toolchain" ] && [ ! -f "$PREFIX/toolchain/$TOOLCHAIN_MARK" ]; then
+        die "$PREFIX/toolchain was not written by this installer; move it away and run this again"
+    fi
+    remove_toolchain "$PREFIX/toolchain.new"
+    mv "$NEW_TOOLCHAIN" "$PREFIX/toolchain.new" || die "could not write $PREFIX/toolchain.new"
+    if ! "$PREFIX/toolchain.new/bin/clang" --version >/dev/null 2>&1; then
+        remove_toolchain "$PREFIX/toolchain.new"
+        die "the new Clang does not run from $PREFIX; the old one was kept"
+    fi
+    remove_toolchain "$PREFIX/toolchain"
+    mv "$PREFIX/toolchain.new" "$PREFIX/toolchain"
+    say "installed Clang $tc_version in $PREFIX/toolchain"
+fi
 
 installed="$("$PREFIX/bin/grizzly$EXE" --version)"
 say "installed $installed in $PREFIX/bin"

@@ -1,8 +1,13 @@
 #!/bin/sh
 # Packages the binaries in target/release as a local release, the way
 # .github/workflows/release.yml does, for the installer tests.
-#   installer/test/package.sh <tag> <target> <release folder>
+#   installer/test/package.sh <tag> <target> <release folder> [<toolchain archive>]
 # Writes <release folder>/<tag>/<archive> and <release folder>/<tag>/SHA256SUMS.
+# On Linux and macOS it adds a toolchain archive: the one given, such as
+# grizzly-toolchain-23.1.5-x86_64-linux.tar.xz from installer/toolchain/trim.sh,
+# or else a stand-in named grizzly-toolchain-0.0.1-<target>.tar.xz whose clang
+# answers --version and builds nothing. The stand-in's builds fail while
+# FAKE_LIBC names a file that does not exist, for the C library tests.
 set -eu
 TAG="$1"
 TARGET="$2"
@@ -21,6 +26,22 @@ if [ -n "$EXE" ]; then
 else
     tar -C "$STAGE" -czf "$OUT_ABS/$NAME.tar.gz" "$NAME"
 fi
+case "$TARGET" in
+    *windows) ;;
+    *)
+        if [ $# -ge 4 ]; then
+            cp "$4" "$OUT_ABS/"
+        else
+            tc="grizzly-toolchain-0.0.1-$TARGET"
+            mkdir -p "$STAGE/$tc/bin"
+            # shellcheck disable=SC2016 # expanded when the stand-in runs
+            printf '#!/bin/sh\nif [ "$1" = --version ]; then echo "clang version 0.0.1"; exit 0; fi\n[ -z "${FAKE_LIBC:-}" ] || [ -e "$FAKE_LIBC" ]\n' >"$STAGE/$tc/bin/clang"
+            chmod 755 "$STAGE/$tc/bin/clang"
+            echo 0.0.1 >"$STAGE/$tc/.grizzly-toolchain"
+            tar -C "$STAGE" -cf - "$tc" | xz >"$OUT_ABS/$tc.tar.xz"
+        fi
+        ;;
+esac
 rm -rf "${STAGE:?}"
 if command -v sha256sum >/dev/null 2>&1; then
     (cd "$OUT_ABS" && sha256sum grizzly-* >SHA256SUMS)

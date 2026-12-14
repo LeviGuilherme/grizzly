@@ -12,6 +12,7 @@ lib/clang/<major>/lib/*/libclang_rt.builtins*
 lib/clang/<major>/lib/*/libclang_rt.asan*
 lib/clang/<major>/lib/*/libclang_rt.lsan*
 lib/clang/<major>/lib/*/libclang_rt.ubsan_standalone*
+lib/*-linux-gnu/libunwind.a
 lib/clang/<major>/lib/darwin/libclang_rt.osx.a
 lib/clang/<major>/lib/darwin/libclang_rt.asan_osx_dynamic.dylib
 lib/clang/<major>/lib/darwin/libclang_rt.ubsan_osx_dynamic.dylib

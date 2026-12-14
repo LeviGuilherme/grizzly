@@ -31,9 +31,11 @@ test -x "$work/$name/bin/clang" || { echo "trim.sh: no bin/clang in $archive" >&
 cp "$licence" "$work/$name/LICENSE.TXT"
 case $target in
     *-linux)
-        # Clang reads clang.cfg next to itself: link with the bundled lld, so
-        # the system needs no linker of its own.
-        echo "-fuse-ld=lld" > "$work/$name/bin/clang.cfg"
+        # Clang reads clang.cfg next to itself: link with the bundled lld,
+        # compiler-rt and libunwind, so the system needs no linker and no
+        # GCC of its own, only the C library's development files.
+        printf '%s\n' -fuse-ld=lld --rtlib=compiler-rt --unwindlib=libunwind \
+            > "$work/$name/bin/clang.cfg"
         ;;
 esac
 printf '%s\n' "$version" > "$work/$name/.grizzly-toolchain"
