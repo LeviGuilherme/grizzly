@@ -6,7 +6,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T02:42:49'
-updated_at: '2026-12-14T03:18:54'
+updated_at: '2026-12-14T03:20:50'
 session_id: null
 tags: []
 supersedes: null
@@ -21,11 +21,17 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: Product baseline
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Sequence
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Roadmap and backlog
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Checks and pull request
   done: false
 status_log:
@@ -44,6 +50,15 @@ status_log:
 - at: '2026-12-14T03:18:54'
   by: LeviGuilherme
   note: Milestone 'Decisions' completed
+- at: '2026-12-14T03:20:49'
+  by: LeviGuilherme
+  note: Milestone 'Product baseline' completed
+- at: '2026-12-14T03:20:50'
+  by: LeviGuilherme
+  note: Milestone 'Sequence' completed
+- at: '2026-12-14T03:20:50'
+  by: LeviGuilherme
+  note: Milestone 'Roadmap and backlog' completed
 ---
 
 # Performance path
