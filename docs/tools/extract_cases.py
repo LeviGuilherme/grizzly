@@ -31,7 +31,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 BOOK = ROOT / "docs" / "src"
 OUT = ROOT / "tests" / "book"
 
-# The chapters each stage of specs/roteiro.md covers.
+# The chapters each stage of specs/roteiro.md covers. Chapters 9 to 12 join
+# as the compiler learns them (specs/009-cases-and-errors).
 CHAPTERS = [
     "ch01-hello-world",
     "ch02-primeiros-passos",
@@ -41,6 +42,8 @@ CHAPTERS = [
     "ch06-dono-unico",
     "ch07-ring-buffer",
     "ch08-structs",
+    "ch09-command-parser",
+    "ch10-enums",
 ]
 
 MARKS = {"Não compila": "fail", "Gera trap": "trap", "Comportamento indesejado": "skip"}
@@ -86,7 +89,7 @@ def fenced_blocks(text):
         last_text = ""
 
 
-BUILTIN_CALLS = {"if", "while", "for", "return", "wrap", "sat", "i8", "i16", "i32", "i64",
+BUILTIN_CALLS = {"if", "while", "for", "return", "wrap", "sat", "switch", "checked", "panic", "i8", "i16", "i32", "i64",
                  "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main"}
 
 
@@ -97,7 +100,13 @@ def top_level(body):
     i = 0
     while i < len(body):
         line = body[i]
-        m = re.match(r"^struct (\w+)\s*\{", line) or re.match(r"^\w[\w.\[\]]*\s+(\w+)\(.*\{\s*$", line)
+        m = (re.match(r"^(?:struct|enum) (\w+)[^{]*\{", line)
+             or re.match(r"^[\w!?][\w.!?\[\]]*\s+(\w+)\(.*\{\s*$", line))
+        t = re.match(r"^type (\w+) = .*;\s*$", line)
+        if t:
+            found[t.group(1)] = [line]
+            i += 1
+            continue
         if not m:
             i += 1
             continue
@@ -112,13 +121,38 @@ def top_level(body):
     return found
 
 
+def add_cases(earlier, body):
+    """A block of `case` lines only adds cases to an earlier `switch` over the
+    same enum: they go after that switch's last case. Returns whether the
+    block was such a piece."""
+    lines = [l for l in body if l.strip()]
+    if not lines or not all(re.match(r"^\s+case ", l) for l in lines):
+        return False
+    m = re.match(r"^\s+case (\w+)\.", lines[0])
+    if not m:
+        return False
+    for name, definition in earlier.items():
+        last = max((i for i, l in enumerate(definition)
+                    if re.match(r"^\s+case " + m.group(1) + r"\.", l)), default=None)
+        if last is not None:
+            want = len(definition[last]) - len(definition[last].lstrip())
+            have = min(len(l) - len(l.lstrip()) for l in lines)
+            moved = [(" " * (want - have) + l if want > have else l[have - want:]) if l.strip() else l
+                     for l in body]
+            earlier[name] = definition[:last + 1] + moved + definition[last + 1:]
+            return True
+    return False
+
+
 def missing(code):
     """The functions a piece of code calls and the types it names that it
     does not define."""
     code = re.sub(r'"(?:[^"\\]|\\.)*"' + r"|'(?:[^'\\]|\\.)*'|//[^\n]*", '""', code)
-    defined = set(re.findall(r"^\w[\w.\[\]]*\s+(\w+)\(", code, re.M))
-    defined |= set(re.findall(r"^struct (\w+)", code, re.M))
-    defined |= set(re.findall(r"^    \w[\w.\[\]]*\s+(\w+)\(", code, re.M))
+    defined = set(re.findall(r"^\w[\w.!?\[\]]*\s+(\w+)\(", code, re.M))
+    defined |= set(re.findall(r"^(?:struct|enum|type) (\w+)", code, re.M))
+    defined |= set(re.findall(r"^    \w[\w.!?\[\]]*\s+(\w+)\(", code, re.M))
+    for body in re.findall(r"^enum \w+[^{]*\{(.*?)^\}", code, re.M | re.S):
+        defined |= set(re.findall(r"^    ([A-Z]\w*)\s*[(,=\n]", body + "\n", re.M))
     called = set(re.findall(r"(?<![\w.])(\w+)\(", code)) - BUILTIN_CALLS
     methods = set(re.findall(r"(?<=[\w\])]\.)(\w+)\(", code)) - BUILTIN_METHODS
     called |= methods - set(re.findall(r"^(?:import|const) .*?\b(\w+)\b", code, re.M))
@@ -129,7 +163,7 @@ def missing(code):
 # Functions of the standard library and of the types every program has,
 # called with a dot.
 BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "with_bit", "field",
-                   "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create"} | {
+                   "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
 
 
@@ -145,7 +179,7 @@ def as_program(body, earlier=None):
     code = "\n".join(body)
     if any(mark in code for mark in C_MARKS):
         return None
-    if re.search(r"^void main\(\)", code, re.M) is None:
+    if re.search(r"^void(?:!\w+(?:\.\w+)?)? main\(\)", code, re.M) is None:
         return None
     added = []
     need = missing(code)
@@ -269,7 +303,18 @@ def extract():
             where = f"{chapter}.md, block {n}"
             program = as_program(body, earlier) if lang == GRIZZLY else None
             if lang == GRIZZLY and marker is None:
-                earlier.update(top_level(body))
+                if add_cases(earlier, body):
+                    skipped.append(where + " (cases added to the earlier switch)")
+                    continue
+                pieces = top_level(body)
+                replaces = bool(pieces) and all(name in earlier for name in pieces)
+                earlier.update(pieces)
+                # A piece that rewrites part of the program of a practice
+                # chapter and is followed by a transcript: the program as it
+                # is now.
+                shows = i + 1 < len(blocks) and blocks[i + 1][0] == "console"
+                if program is None and shows and replaces and "main" in earlier and "main" not in pieces:
+                    program = as_program(earlier["main"] + [""] + body, earlier)
             if program is None or marker == "skip":
                 skipped.append(where)
                 continue

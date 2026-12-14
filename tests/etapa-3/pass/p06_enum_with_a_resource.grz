@@ -1,0 +1,41 @@
+// expect-exit: 0
+// expect-stdout:
+// [primeira]
+// [segunda]
+import std.io;
+import std.fs;
+
+enum Sink {
+    Nowhere,
+    File(fs.File file),
+}
+
+void write(Sink sink, str text) {
+    switch (sink) {
+        case Sink.File(file): fs.write(&file, text);
+        case Sink.Nowhere {
+        }
+    }
+}
+
+Sink pick(Sink a, Sink b) {
+    if (a is Sink.Nowhere) {
+        return b;
+    }
+    return a;
+}
+
+void main() {
+    Sink s = Sink.File(fs.create("target/grz_etapa3_sink.txt"));
+    Sink t = pick(Sink.Nowhere, s);
+    write(t, "primeira\n");
+    Sink u = Sink.File(fs.create("target/grz_etapa3_sink2.txt"));
+    write(u, "segunda\n");
+    Sink v = Sink.Nowhere;
+    write(v, "nada\n");
+    fs.File g = fs.open("target/grz_etapa3_sink.txt");
+    u8[64] buf = {};
+    io.println("[{}]", fs.read_line(&g, &buf));
+    fs.File h = fs.open("target/grz_etapa3_sink2.txt");
+    io.println("[{}]", fs.read_line(&h, &buf));
+}

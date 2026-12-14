@@ -1,0 +1,16 @@
+// expect-error: E0201 @ 12
+import std.io;
+
+u8? parse(str text) {
+    if (text.len() == 0) {
+        return none;
+    }
+    return 1;
+}
+
+void main() {
+    u8 level = parse("") else {
+        io.println("vazio");
+    }
+    io.println("{level}");
+}

@@ -10,7 +10,7 @@ Translates Grizzly source into C11 in four phases and calls the C compiler.
 
 ## Responsibilities
 
-Reads Grizzly source, reports every error with code, file, line and column, and emits C11 that compiles without warnings and has no reachable undefined behaviour. It does not optimise machine code: that is the C compiler's job. Stage 1 (`specs/001-nucleo`) built it; stage 2 (`specs/006-references-single-owner`) added slices, references, moves, methods and `std.fs`.
+Reads Grizzly source, reports every error with code, file, line and column, and emits C11 that compiles without warnings and has no reachable undefined behaviour. It does not optimise machine code: that is the C compiler's job. Stage 1 (`specs/001-nucleo`) built it; stage 2 (`specs/006-references-single-owner`) added slices, references, moves, methods and `std.fs`; stage 3 (`specs/009-cases-and-errors`) adds enums, `switch` with patterns and optionals.
 
 ## Structure
 
@@ -35,6 +35,7 @@ flowchart LR
 | `modules` | Finds and loads imported modules |
 | `types`, `sigs` | Phase 2: types as small values and the immutable signature table, with the constant evaluator |
 | `check`, `tast` | Phase 3: names and types per function, to a typed tree |
+| `patterns` | Phase 3: whether a `switch` handles every value (`E0601`) and whether a `case` can be reached (`E0603`), by the usefulness algorithm over the typed patterns; the missing value is written as the book writes it (`Command.Level(_)`, `none`) |
 | `borrow` | Phase 3, second part: single ownership and the rules of references over the typed tree (`E0501`, `E0503`, `E0504`, `E0509`), [ADR-0011](../adr/0011-ownership-and-references-checked-over-the-typed-tree.md) |
 | `bounds` | Marks the positions proven in range, whose check is not emitted (FR-052 of `specs/006-references-single-owner`) |
 | `emit` | Phase 4: one C file per module and the internal header |
@@ -51,6 +52,7 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - Every function starts with the `#line` of its signature, and the `#line` in force is repeated before every C line, so the debugger and the traps always point to the Grizzly line.
 - Operands and arguments are evaluated from left to right: every subexpression that has a side effect or can trap goes to its own temporary variable, in order.
 - A `ref` parameter is a `T *restrict` in C and a `const ref` a `const T *`; a slice is a struct with a pointer and a length; a method is a C function named with the module prefix, the type and the method (`clock_Time_advance`). A module constant that is a struct, an array or a `str` is a `const` object in read-only memory.
+- An enum without data is its tag, an integer of the representation it declares or the smallest one that holds its variants; an enum with data is a struct with the tag and a union of one struct per variant, and is compared and cleaned up by functions generated for it. An optional `T?` is a struct with a `some` flag and the value, except `str?` and the other slices, where a null pointer is `none`. A `switch` whose cases are variants becomes a C `switch` on the tag; any other becomes a chain of `if`, whose last branch has no condition because the `switch` handles every value.
 - A resource (`fs.File`, or a struct or array holding one) is cleaned up at the end of every block of its owner and before `return`, `break` and `continue`; moving it out leaves zeros, which cleaning up ignores.
 - Grizzly names keep their name in C; a name that clashes with C (a keyword, a macro of the included headers, `_` at the start) is renamed as `specs/001-nucleo/spec.md` D34 says.
 

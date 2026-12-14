@@ -1,0 +1,21 @@
+// expect-error: E0601 @ 12
+import std.io;
+
+enum Command {
+    On,
+    Off,
+    Toggle,
+    Status,
+}
+
+void apply(Command cmd) {
+    switch (cmd) {
+        case Command.On: io.println("on");
+        case Command.Off: io.println("off");
+        case Command.Status: io.println("status");
+    }
+}
+
+void main() {
+    apply(Command.On);
+}

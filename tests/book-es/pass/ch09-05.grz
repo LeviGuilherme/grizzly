@@ -1,0 +1,74 @@
+// Extracted from the es book, docs/src/ch09-command-parser.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// stdin:
+// status
+// on
+// status
+// ligar
+// toggle
+// status
+// 
+// expect-stdout:
+// > apagada
+// > > encendida al 100%
+// > no entendí: ligar
+// > > apagada
+// >
+
+import std.io;
+
+void main() {
+    Wave wave = { .level = 100 };
+    u8[64] buffer = {};
+
+    while (true) {
+        str line = io.ask_str("> ", &buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        if (parse(line) is some cmd) {
+            wave.apply(cmd);
+        } else {
+            io.println("no entendí: {line}");
+        }
+    }
+}
+
+Command? parse(str line) {
+    switch (line) {
+        case "on": return Command.On;
+        case "off": return Command.Off;
+        case "toggle": return Command.Toggle;
+        case "status": return Command.Status;
+        default: return none;
+    }
+}
+
+enum Command {
+    On,
+    Off,
+    Toggle,
+    Status,
+}
+
+struct Wave {
+    bool on;
+    u8 level;
+
+    void show(Wave wave) {
+        if (wave.on) {
+            io.println("encendida al {wave.level}%");
+        } else {
+            io.println("apagada");
+        }
+    }
+
+    void apply(ref Wave wave, Command cmd) {
+        switch (cmd) {
+            case Command.On: wave.on = true;
+            case Command.Off: wave.on = false;
+            case Command.Status: wave.show();
+            case Command.Toggle: wave.on = !wave.on;
+        }
+    }
+}

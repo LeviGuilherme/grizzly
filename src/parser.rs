@@ -101,6 +101,14 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Return => "return",
         Tok::True => "true",
         Tok::False => "false",
+        Tok::Enum => "enum",
+        Tok::Switch => "switch",
+        Tok::Case => "case",
+        Tok::Default => "default",
+        Tok::Is => "is",
+        Tok::None => "none",
+        Tok::Question => "?",
+        Tok::Colon => ":",
         Tok::LParen => "(",
         Tok::RParen => ")",
         Tok::LBrace => "{",
@@ -344,6 +352,7 @@ impl Parser<'_> {
                     fns,
                 }))
             }
+            Tok::Enum => self.enum_decl(is_pub),
             Tok::Const => {
                 self.bump();
                 let ty = self.type_expr()?;
@@ -364,8 +373,77 @@ impl Parser<'_> {
                 let (name, name_span) = self.ident("a function name")?;
                 Ok(Item::Fn(self.fn_rest(is_pub, ret, name, name_span)?))
             }
-            _ => Err(self.syntax_error("a function, `struct`, `const` or `import`")),
+            _ => Err(self.syntax_error("a function, `struct`, `enum`, `const` or `import`")),
         }
+    }
+
+    /// `enum Name : repr { variants, functions }`, after `pub`.
+    fn enum_decl(&mut self, is_pub: bool) -> PResult<Item> {
+        self.bump();
+        let (name, name_span) = self.ident("an enum name")?;
+        let repr = if self.eat(&Tok::Colon) {
+            Some(self.type_expr()?)
+        } else {
+            None
+        };
+        self.expect(Tok::LBrace)?;
+        let mut variants = Vec::new();
+        let mut fns = Vec::new();
+        // The variants come first: a name followed by `(`, `=`, `,` or `}`.
+        while matches!(self.peek(), Tok::Ident(_))
+            && matches!(
+                self.peek_at(1),
+                Tok::LParen | Tok::Eq | Tok::Comma | Tok::RBrace
+            )
+        {
+            let (vname, span) = self.ident("a variant name")?;
+            let mut fields = Vec::new();
+            if self.eat(&Tok::LParen) {
+                loop {
+                    let ty = self.type_expr()?;
+                    let (fname, fspan) = self.ident("the name of the data")?;
+                    fields.push(FieldDecl {
+                        is_pub: true,
+                        ty,
+                        name: fname,
+                        span: fspan,
+                    });
+                    if !self.eat(&Tok::Comma) {
+                        break;
+                    }
+                }
+                self.expect(Tok::RParen)?;
+            }
+            let value = if self.eat(&Tok::Eq) {
+                Some(self.expr()?)
+            } else {
+                None
+            };
+            variants.push(VariantDecl {
+                name: vname,
+                span,
+                fields,
+                value,
+            });
+            if !self.eat(&Tok::Comma) {
+                break;
+            }
+        }
+        while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+            let fpub = self.eat(&Tok::Pub);
+            let ty = self.type_expr()?;
+            let (fname, span) = self.ident("a function name")?;
+            fns.push(self.fn_rest(fpub, ty, fname, span)?);
+        }
+        self.expect(Tok::RBrace)?;
+        Ok(Item::Enum(EnumDecl {
+            is_pub,
+            name,
+            name_span,
+            repr,
+            variants,
+            fns,
+        }))
     }
 
     /// The parameters and body of a function, after its name.
@@ -444,7 +522,16 @@ impl Parser<'_> {
                 }
             }
         };
-        while self.peek() == &Tok::LBracket {
+        while matches!(self.peek(), Tok::LBracket | Tok::Question) {
+            if self.peek() == &Tok::Question {
+                let end = self.bump().span;
+                let span = ty.span.to(end);
+                ty = TypeExpr {
+                    kind: TypeKind::Opt(Box::new(ty)),
+                    span,
+                };
+                continue;
+            }
             self.bump();
             if self.peek() == &Tok::RBracket {
                 let end = self.bump().span;
@@ -491,6 +578,8 @@ impl Parser<'_> {
                 i += 3;
             } else if self.peek_at(i) == &Tok::LBracket && self.peek_at(i + 1) == &Tok::RBracket {
                 i += 2;
+            } else if self.peek_at(i) == &Tok::Question {
+                i += 1;
             } else {
                 break;
             }
@@ -612,6 +701,7 @@ impl Parser<'_> {
                     body,
                 })
             }
+            Tok::Switch => self.switch_stmt(),
             Tok::Break => {
                 self.bump();
                 self.expect(Tok::Semi)?;
@@ -644,11 +734,12 @@ impl Parser<'_> {
                 if let Some(op) = assign_op(self.peek()) {
                     self.bump();
                     let value = self.expr()?;
-                    let end = self.expect(Tok::Semi)?;
+                    let (els, end) = self.or_else()?;
                     return Ok(Stmt::Assign {
                         target,
                         op,
                         value,
+                        els,
                         span: start.to(end),
                     });
                 }
@@ -718,14 +809,169 @@ impl Parser<'_> {
         } else {
             None
         };
-        let end = self.expect(Tok::Semi)?;
+        let (els, end) = if init.is_some() {
+            self.or_else()?
+        } else {
+            (None, self.expect(Tok::Semi)?)
+        };
         Ok(Stmt::Let {
             ty,
             is_const,
             name,
             name_span,
             init,
+            els,
             span: start.to(end),
+        })
+    }
+
+    /// The end of a declaration or assignment: `;`, `else value;` or
+    /// `else { ... }`. Returns the span of its last token.
+    fn or_else(&mut self) -> PResult<(Option<OrElse>, Span)> {
+        if !self.eat(&Tok::Else) {
+            return Ok((None, self.expect(Tok::Semi)?));
+        }
+        if self.peek() == &Tok::LBrace {
+            let b = self.block();
+            let end = b.span;
+            return Ok((Some(OrElse::Block(b)), end));
+        }
+        let v = self.expr()?;
+        let end = self.expect(Tok::Semi)?;
+        Ok((Some(OrElse::Value(v)), end))
+    }
+
+    /// `switch (e) { case p, q: stmt  case r { ... }  default: stmt }`.
+    fn switch_stmt(&mut self) -> PResult<Stmt> {
+        let start = self.bump().span;
+        self.expect(Tok::LParen)?;
+        let scrutinee = self.expr()?;
+        self.expect(Tok::RParen)?;
+        self.expect(Tok::LBrace)?;
+        let mut cases = Vec::new();
+        while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+            let cstart = self.span();
+            let mut patterns = Vec::new();
+            if self.eat(&Tok::Default) {
+            } else if self.eat(&Tok::Case) {
+                loop {
+                    patterns.push(self.pattern()?);
+                    if !self.eat(&Tok::Comma) {
+                        break;
+                    }
+                }
+            } else {
+                return Err(self.syntax_error("`case`, `default` or `}`"));
+            }
+            let body = if self.eat(&Tok::Colon) {
+                let s = self.stmt()?;
+                let span = cstart.to(self.prev_span());
+                Block {
+                    stmts: vec![s],
+                    span,
+                }
+            } else if self.peek() == &Tok::LBrace {
+                self.block()
+            } else {
+                return Err(self.syntax_error("`:` or `{`"));
+            };
+            let span = cstart.to(self.prev_span());
+            cases.push(Case {
+                patterns,
+                body,
+                span,
+            });
+        }
+        let end = self.expect(Tok::RBrace)?;
+        Ok(Stmt::Switch {
+            scrutinee,
+            cases,
+            span: start.to(end),
+        })
+    }
+
+    /// A pattern (Appendix E): `_`, a name, a number, a character, a text,
+    /// `Type.Variant(p, ...)`, `some p` or `none`.
+    fn pattern(&mut self) -> PResult<Pattern> {
+        let start = self.span();
+        let kind = match self.peek().clone() {
+            Tok::None => {
+                self.bump();
+                PatKind::None
+            }
+            Tok::Int(v) => {
+                self.bump();
+                PatKind::Int(v as i128)
+            }
+            Tok::Minus => {
+                self.bump();
+                let Tok::Int(v) = self.peek().clone() else {
+                    return Err(self.syntax_error("a number"));
+                };
+                self.bump();
+                PatKind::Int(-(v as i128))
+            }
+            Tok::Char(c) => {
+                self.bump();
+                PatKind::Int(c as i128)
+            }
+            Tok::Str(s) => {
+                self.bump();
+                PatKind::Str(s)
+            }
+            Tok::Ident(n) if n == "_" => {
+                self.bump();
+                PatKind::Wild
+            }
+            Tok::Ident(n) if n == "some" => {
+                self.bump();
+                let inner = if matches!(
+                    self.peek(),
+                    Tok::Ident(_)
+                        | Tok::Int(_)
+                        | Tok::Char(_)
+                        | Tok::Str(_)
+                        | Tok::Minus
+                        | Tok::None
+                ) {
+                    Some(Box::new(self.pattern()?))
+                } else {
+                    None
+                };
+                PatKind::Some(inner)
+            }
+            Tok::Ident(_) => {
+                let mut path = vec![self.ident("a name")?.0];
+                while self.peek() == &Tok::Dot {
+                    self.bump();
+                    path.push(self.ident("a variant name")?.0);
+                }
+                let args = if self.eat(&Tok::LParen) {
+                    let mut list = Vec::new();
+                    if self.peek() != &Tok::RParen {
+                        loop {
+                            list.push(self.pattern()?);
+                            if !self.eat(&Tok::Comma) {
+                                break;
+                            }
+                        }
+                    }
+                    self.expect(Tok::RParen)?;
+                    Some(list)
+                } else {
+                    None
+                };
+                if path.len() == 1 && args.is_none() {
+                    PatKind::Bind(path.pop().unwrap_or_default())
+                } else {
+                    PatKind::Variant(path, args)
+                }
+            }
+            _ => return Err(self.syntax_error("a pattern")),
+        };
+        Ok(Pattern {
+            kind,
+            span: start.to(self.prev_span()),
         })
     }
 
@@ -762,7 +1008,21 @@ impl Parser<'_> {
 
     fn binary(&mut self, min_prec: u8) -> PResult<Expr> {
         let mut lhs = self.unary()?;
-        while let Some((op, prec)) = binop_of(self.peek()) {
+        loop {
+            if self.peek() == &Tok::Is && min_prec <= 3 {
+                self.bump();
+                let pat = self.pattern()?;
+                let span = lhs.span.to(pat.span);
+                lhs = Expr {
+                    kind: ExprKind::Is(Box::new(lhs), Box::new(pat)),
+                    span,
+                    paren: false,
+                };
+                continue;
+            }
+            let Some((op, prec)) = binop_of(self.peek()) else {
+                break;
+            };
             if prec < min_prec {
                 break;
             }
@@ -956,6 +1216,10 @@ impl Parser<'_> {
             Tok::False => {
                 self.bump();
                 ExprKind::Bool(false)
+            }
+            Tok::None => {
+                self.bump();
+                ExprKind::None
             }
             Tok::Ident(name) => {
                 self.bump();

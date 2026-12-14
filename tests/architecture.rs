@@ -10,7 +10,7 @@ const PHASES: &[(&str, &[&str])] = &[
     ("foundation", &["span", "diag", "types"]),
     ("reading", &["lexer", "parser", "ast", "modules"]),
     ("signatures", &["sigs"]),
-    ("bodies", &["tast", "check", "borrow", "bounds"]),
+    ("bodies", &["tast", "check", "patterns", "borrow", "bounds"]),
     ("emission", &["emit"]),
     ("driver", &["driver", "lib", "main", "bin/grz"]),
 ];

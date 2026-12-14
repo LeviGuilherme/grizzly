@@ -1,0 +1,70 @@
+---
+plan_id: grizzly_cases_and_errors
+project: grizzly
+title: Cases and errors
+kind: feature
+version: v0.3.0
+status: in_progress
+author: LeviGuilherme
+created_at: '2026-12-13T23:29:15'
+updated_at: '2026-12-14T01:19:54'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- FEAT-014
+- FEAT-015
+- FEAT-016
+- FEAT-017
+spec_dir: specs/009-cases-and-errors
+milestones:
+- name: Enums and switch
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
+- name: Optionals
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
+- name: Error unions
+  done: false
+- name: defer checked and panic
+  done: false
+- name: Contracts and ranged types
+  done: false
+- name: Book editors and docs
+  done: false
+status_log:
+- at: '2026-12-13T23:29:15'
+  by: LeviGuilherme
+  status: draft
+  note: Plan created
+- at: '2026-12-13T23:59:06'
+  by: LeviGuilherme
+  status: active
+  note: Plan updated
+- at: '2026-12-14T00:03:19'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-13, with the three readings of the book in research.md (fs.write keeps trap io, fs.Error variants, contracts checked at the call site); implementation started.
+- at: '2026-12-14T01:19:54'
+  by: LeviGuilherme
+  note: 'Milestone ''Enums and switch'' completed: Enums, switch with patterns, is; E0601 and E0603'
+- at: '2026-12-14T01:19:54'
+  by: LeviGuilherme
+  note: 'Milestone ''Optionals'' completed: T?, none, is some, else value and block, E0602; else emitted directly, lower.rs comes with error unions'
+---
+
+# Cases and errors
+
+## Goal and decisions
+
+The language part of stage 3 of the roadmap (`specs/roteiro.md`), release v0.3.0: Chapters 9 to 12 of the book. Enums with data and the exhaustive `switch` (FEAT-014), optionals and error unions with `try` (FEAT-015), `defer`, `checked` and `panic` (FEAT-016), contracts with `where` and ranged types (FEAT-017). The programs `command-parser` and `config-reader` run as the book shows.
+
+Decisions of the owner (2026-12-13, spec Clarifications): `std.fs` follows Chapter 12 and returns `T!fs.Error`, with the stage 2 cases that open files changed under ADR-0015; the trap handler (`on_trap`, `std.trap`) waits for stage 8, recorded as a backlog item in v0.8.0. Design decisions with alternatives are in `research.md` (R1 to R16); two new ADRs: ADR-0015 (`std.fs` errors) and ADR-0016 (error union layout, `try` lowered to statements, the error path).
+
+## Detail
+
+Specification, plan, research, data model, contracts, quickstart and tasks: `specs/009-cases-and-errors/`.

@@ -1,0 +1,13 @@
+// expect-error: E0601 @ 5
+import std.io;
+
+void status(u16 code) {
+    switch (code) {
+        case 200: io.println("ok");
+        case 404: io.println("não encontrado");
+    }
+}
+
+void main() {
+    status(200);
+}

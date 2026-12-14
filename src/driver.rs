@@ -142,7 +142,7 @@ fn compile(entry: &Path, sources: &mut SourceMap, check_only: bool) -> Result<Ve
     let mut diags = Diags::default();
     let program = modules::load(entry, sources, &mut diags).map_err(Failure::Io)?;
     let table = sigs::collect(&program, &mut diags);
-    let (mut fns, body_diags) = check::check_program(&table, &program);
+    let (mut fns, body_diags) = check::check_program(&table, &program, sources);
     diags.extend(body_diags);
     if !diags.is_empty() {
         return Err(Failure::Diagnostics(diags));

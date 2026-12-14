@@ -3,16 +3,19 @@
 
 use std::collections::HashMap;
 
-use crate::ast::{self, ArithMode, BinOp, Expr, ExprKind, InitItem, ParamMode, Stmt, UnOp};
+use crate::ast::{
+    self, ArithMode, BinOp, Expr, ExprKind, InitItem, OrElse, ParamMode, PatKind, Pattern, Stmt,
+    UnOp,
+};
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
 use crate::sigs::{ConstVal, ItemRef, ParamInfo, Sigs};
-use crate::span::Span;
+use crate::span::{SourceMap, Span};
 use crate::tast::*;
-use crate::types::{FloatTy, IntTy, StructId, Ty};
+use crate::types::{EnumId, FloatTy, IntTy, StructId, Ty};
 
 /// Checks every function of the program. Each body is checked independently.
-pub fn check_program(sigs: &Sigs, prog: &Program) -> (Vec<TFn>, Diags) {
+pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<TFn>, Diags) {
     let mut fns = Vec::new();
     let mut diags = Diags::default();
     for (mi, m) in prog.modules.iter().enumerate() {
@@ -25,22 +28,29 @@ pub fn check_program(sigs: &Sigs, prog: &Program) -> (Vec<TFn>, Diags) {
                     if sigs.fns[id].span != f.name_span {
                         continue;
                     }
-                    let (tfn, d) = check_fn(sigs, mi, id, f);
+                    let (tfn, d) = check_fn(sigs, sources, mi, id, f);
                     fns.push(tfn);
                     diags.extend(d);
                 }
-                ast::Item::Struct(sd) => {
-                    let Some(ItemRef::Struct(sid)) = sigs.lookup(mi, &sd.name) else {
-                        continue;
+                ast::Item::Struct(_) | ast::Item::Enum(_) => {
+                    let (name, decl_fns) = match item {
+                        ast::Item::Struct(sd) => (&sd.name, &sd.fns),
+                        ast::Item::Enum(ed) => (&ed.name, &ed.fns),
+                        _ => continue,
                     };
-                    for f in &sd.fns {
-                        let Some(&id) = sigs.structs[sid.0].fns.get(&f.name) else {
+                    let table = match sigs.lookup(mi, name) {
+                        Some(ItemRef::Struct(sid)) => &sigs.structs[sid.0].fns,
+                        Some(ItemRef::Enum(eid)) => &sigs.enums[eid.0].fns,
+                        _ => continue,
+                    };
+                    for f in decl_fns {
+                        let Some(&id) = table.get(&f.name) else {
                             continue;
                         };
                         if sigs.fns[id].span != f.name_span {
                             continue;
                         }
-                        let (tfn, d) = check_fn(sigs, mi, id, f);
+                        let (tfn, d) = check_fn(sigs, sources, mi, id, f);
                         fns.push(tfn);
                         diags.extend(d);
                     }
@@ -88,12 +98,20 @@ pub fn c_ident(name: &str) -> String {
     }
 }
 
-fn check_fn(sigs: &Sigs, module: usize, id: usize, f: &ast::FnDecl) -> (TFn, Diags) {
+fn check_fn(
+    sigs: &Sigs,
+    sources: &SourceMap,
+    module: usize,
+    id: usize,
+    f: &ast::FnDecl,
+) -> (TFn, Diags) {
     let info = &sigs.fns[id];
     let mut c = Checker {
         sigs,
+        sources,
         module,
-        owner: info.owner,
+        owner: info.owner.clone(),
+        allow_bind: false,
         ret: info.ret.clone(),
         locals: Vec::new(),
         scopes: vec![Vec::new()],
@@ -142,6 +160,20 @@ fn returns(stmts: &[TStmt]) -> bool {
         TStmt::Block(b, _) => returns(b),
         TStmt::If(_, t, e, _) => returns(t) && returns(e),
         TStmt::While(cond, body, _) => matches!(cond.kind, TExprKind::Bool(true)) && !breaks(body),
+        TStmt::Switch { cases, .. } => cases.iter().all(|c| returns(&c.body)),
+        _ => false,
+    })
+}
+
+/// Whether a list of statements always leaves the place it is in: with
+/// `return`, or with `break` or `continue` of an enclosing loop (FR-012).
+fn leaves(stmts: &[TStmt]) -> bool {
+    stmts.iter().any(|s| match s {
+        TStmt::Return(..) | TStmt::Break(_) | TStmt::Continue(_) => true,
+        TStmt::Block(b, _) => leaves(b),
+        TStmt::If(_, t, e, _) => leaves(t) && leaves(e),
+        TStmt::While(cond, body, _) => matches!(cond.kind, TExprKind::Bool(true)) && !breaks(body),
+        TStmt::Switch { cases, .. } => cases.iter().all(|c| leaves(&c.body)),
         _ => false,
     })
 }
@@ -151,6 +183,7 @@ fn breaks(stmts: &[TStmt]) -> bool {
         TStmt::Break(_) => true,
         TStmt::Block(b, _) => breaks(b),
         TStmt::If(_, t, e, _) => breaks(t) || breaks(e),
+        TStmt::Switch { cases, .. } => cases.iter().any(|c| breaks(&c.body)),
         _ => false,
     })
 }
@@ -175,9 +208,14 @@ fn flexible(e: &Expr) -> bool {
 
 struct Checker<'a> {
     sigs: &'a Sigs,
+    /// For the lines that notes name.
+    sources: &'a SourceMap,
     module: usize,
-    /// The struct the function is declared in, which `Self` names.
-    owner: Option<StructId>,
+    /// The struct or enum the function is declared in, which `Self` names.
+    owner: Option<Ty>,
+    /// Whether a pattern checked now may declare names: only in the
+    /// condition of `if` and `while`, joined with `&&` (Chapter 10).
+    allow_bind: bool,
     ret: Ty,
     locals: Vec<Local>,
     scopes: Vec<Vec<(String, LocalId)>>,
@@ -269,8 +307,12 @@ impl Checker<'_> {
         self.block(b, true)
     }
 
+    /// The condition of `if` or `while`. Its patterns may declare names,
+    /// which the caller has opened a scope for.
     fn cond(&mut self, e: &Expr) -> TExpr {
+        self.allow_bind = true;
         let t = self.expr(e, Some(&Ty::Bool));
+        self.allow_bind = false;
         if t.ty != Ty::Bool && !t.ty.is_error() {
             self.diags.push(
                 Diagnostic::new(
@@ -292,13 +334,14 @@ impl Checker<'_> {
                 name,
                 name_span,
                 init,
+                els,
                 span,
             } => {
                 let declared = ty.as_ref().map(|t| {
                     let r = crate::sigs::resolve_type(
                         self.sigs,
                         self.module,
-                        self.owner,
+                        self.owner.as_ref(),
                         t,
                         false,
                         &mut self.diags,
@@ -326,13 +369,17 @@ impl Checker<'_> {
                     self.declare_checked(name, *name_span, t, !*is_const);
                     return None;
                 };
-                let value = match &declared {
-                    Some(t) => {
+                let value = match (&declared, els) {
+                    (_, Some(els)) => {
+                        let v = self.or_else(init, els, declared.as_ref());
+                        self.consume(v)
+                    }
+                    (Some(t), None) => {
                         let v = self.expr(init, Some(t));
                         let v = self.coerce(v, t, init.span);
                         self.consume(v)
                     }
-                    None => {
+                    (None, None) => {
                         let v = self.expr(init, None);
                         if v.ty == Ty::Void {
                             self.diags.error(
@@ -352,11 +399,25 @@ impl Checker<'_> {
                 target,
                 op,
                 value,
+                els,
                 span,
             } => {
                 let place = self.place(target);
                 let ty = place.ty.clone();
                 let v = match op {
+                    None if els.is_some() => {
+                        let els = els.as_ref().expect("checked above");
+                        let v = self.or_else(value, els, Some(&ty));
+                        self.consume(v)
+                    }
+                    Some(_) if els.is_some() => {
+                        self.diags.error(
+                            "E0201",
+                            value.span,
+                            "`else` goes after `=`, not after a compound assignment",
+                        );
+                        self.expr(value, None)
+                    }
                     None => {
                         let v = self.expr(value, Some(&ty));
                         let v = self.coerce(v, &ty, value.span);
@@ -434,8 +495,10 @@ impl Checker<'_> {
                 els,
                 span,
             } => {
+                self.scopes.push(Vec::new());
                 let c = self.cond(cond);
                 let t = self.scoped_block(then);
+                self.scopes.pop();
                 let e = match els {
                     None => Vec::new(),
                     Some(s) => match s.as_ref() {
@@ -446,12 +509,19 @@ impl Checker<'_> {
                 TStmt::If(c, t, e, *span)
             }
             Stmt::While { cond, body, span } => {
+                self.scopes.push(Vec::new());
                 let c = self.cond(cond);
                 self.loops += 1;
                 let b = self.scoped_block(body);
                 self.loops -= 1;
+                self.scopes.pop();
                 TStmt::While(c, b, *span)
             }
+            Stmt::Switch {
+                scrutinee,
+                cases,
+                span,
+            } => self.switch(scrutinee, cases, *span),
             Stmt::For {
                 var,
                 var_span,
@@ -563,6 +633,358 @@ impl Checker<'_> {
                 TStmt::Block(body, b.span)
             }
         })
+    }
+
+    /// Whether `{}` can write a value of the type: numbers, `bool`, text,
+    /// and enums whose data is all of these.
+    fn printable(&self, ty: &Ty) -> bool {
+        match ty {
+            Ty::Int(_) | Ty::Float(_) | Ty::Bool => true,
+            Ty::Slice(..) => *ty == Ty::str(),
+            Ty::Enum(e) => self.sigs.enums[e.0]
+                .variants
+                .iter()
+                .all(|v| v.fields.iter().all(|f| self.printable(&f.ty))),
+            _ => false,
+        }
+    }
+
+    /// `value else fallback` and `value else { ... }`, where `value` is an
+    /// optional (FR-012). `want` is the type declared for the result.
+    fn or_else(&mut self, value: &Expr, els: &OrElse, want: Option<&Ty>) -> TExpr {
+        let hint = want.map(|t| Ty::Opt(Box::new(t.clone())));
+        let v = self.expr(value, hint.as_ref());
+        if v.ty.is_error() {
+            if let OrElse::Block(b) = els {
+                self.scoped_block(b);
+            }
+            return error_expr(value.span);
+        }
+        let Ty::Opt(inner) = v.ty.clone() else {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    value.span,
+                    format!("a `{}` is never missing", self.tyname(&v.ty)),
+                )
+                .label("`else` follows an optional")
+                .help("remove the `else`"),
+            );
+            if let OrElse::Block(b) = els {
+                self.scoped_block(b);
+            }
+            return error_expr(value.span);
+        };
+        let ty = want.cloned().unwrap_or_else(|| (*inner).clone());
+        let span = value.span;
+        if *inner != ty {
+            // The value inside must widen to the declared type.
+            let probe = texpr(TExprKind::Error, (*inner).clone(), span);
+            if self.coerce(probe, &ty, span).ty.is_error() {
+                return error_expr(span);
+            }
+        }
+        let opt = v;
+        match els {
+            OrElse::Value(fallback) => {
+                let f = self.expr(fallback, Some(&ty));
+                let f = self.coerce(f, &ty, fallback.span);
+                texpr(TExprKind::OrElse(Box::new(opt), Box::new(f)), ty, span)
+            }
+            OrElse::Block(b) => {
+                let body = self.scoped_block(b);
+                if !leaves(&body) {
+                    self.diags.push(
+                        Diagnostic::new("E0201", b.span, "this `else` block reaches its end")
+                            .label("it must leave with `return`, `break` or `continue`")
+                            .help("or give a value instead: `else value;`"),
+                    );
+                }
+                texpr(TExprKind::OrElseBlock(Box::new(opt), body), ty, span)
+            }
+        }
+    }
+
+    /// `x is pattern`. `allow` says whether the pattern may declare names.
+    fn is_expr(&mut self, x: &Expr, p: &Pattern, allow: bool, span: Span) -> TExpr {
+        let v = self.expr(x, None);
+        let before = self.locals.len();
+        let pat = self.pattern(p, &v.ty);
+        if self.locals.len() > before && !allow {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    p.span,
+                    "the names of this pattern would have no value here",
+                )
+                .label("a pattern with names")
+                .help("use `is` with names in the condition of `if` or `while`, joined only with `&&`"),
+            );
+        }
+        let mut b = Vec::new();
+        pat.binds(&mut b);
+        for id in b {
+            if self.sigs.is_resource(&self.locals[id].ty) {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0503",
+                        p.span,
+                        "`is` cannot take a resource out of a value",
+                    )
+                    .help("use a `switch`, whose case keeps the resource"),
+                );
+            }
+        }
+        if v.ty.is_error() {
+            return error_expr(span);
+        }
+        texpr(TExprKind::Is(Box::new(v), pat), Ty::Bool, span)
+    }
+
+    /// Checks a pattern against the type of the value it matches, and
+    /// declares its names in the current scope.
+    fn pattern(&mut self, p: &Pattern, ty: &Ty) -> TPat {
+        if ty.is_error() {
+            return TPat::Wild;
+        }
+        match &p.kind {
+            PatKind::Wild => TPat::Wild,
+            PatKind::Bind(name) => {
+                let id = self.declare_checked(name, p.span, ty.clone(), true);
+                TPat::Bind(id)
+            }
+            PatKind::Int(v) => match ty {
+                Ty::Int(it) => {
+                    if !it.fits(*v) {
+                        self.out_of_range(*v, *it, p.span);
+                    }
+                    TPat::Int(*v)
+                }
+                _ => self.wrong_pattern(p, ty, "a number"),
+            },
+            PatKind::Str(bytes) => {
+                if *ty == Ty::str() {
+                    TPat::Str(bytes.clone())
+                } else {
+                    self.wrong_pattern(p, ty, "a text")
+                }
+            }
+            PatKind::None => match ty {
+                Ty::Opt(_) => TPat::None,
+                _ => self.wrong_pattern(p, ty, "`none`"),
+            },
+            PatKind::Some(inner) => match ty {
+                Ty::Opt(t) => {
+                    let sub = match inner {
+                        Some(q) => self.pattern(q, t),
+                        None => TPat::Wild,
+                    };
+                    TPat::Some(Box::new(sub))
+                }
+                _ => self.wrong_pattern(p, ty, "`some`"),
+            },
+            PatKind::Variant(path, args) => {
+                let Ty::Enum(e) = ty else {
+                    return self.wrong_pattern(p, ty, "a variant");
+                };
+                let e = *e;
+                let info = self.sigs.enums[e.0].clone();
+                let (type_path, vname) = path.split_at(path.len() - 1);
+                let names_enum = match type_path {
+                    [t] => t == &info.name || (t == "Self" && self.owner == Some(Ty::Enum(e))),
+                    [m, t] => {
+                        t == &info.name
+                            && matches!(
+                                self.sigs.modules[self.module].imports.get(m),
+                                Some(Target::Module(mi)) if *mi == info.module
+                            )
+                    }
+                    _ => false,
+                };
+                if !names_enum {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0201",
+                            p.span,
+                            format!("this pattern is not a `{}`", info.name),
+                        )
+                        .label(format!("the value is a `{}`", info.name))
+                        .help(format!("write `{}.{}`", info.name, vname[0])),
+                    );
+                    return TPat::Wild;
+                }
+                let Some(i) = self.variant_of(e, &vname[0], p.span) else {
+                    return TPat::Wild;
+                };
+                let fields = &info.variants[i].fields;
+                let subs = match args {
+                    None => vec![TPat::Wild; fields.len()],
+                    Some(list) => {
+                        if list.len() != fields.len() {
+                            self.diags.error(
+                                "E0205",
+                                p.span,
+                                format!(
+                                    "`{}.{}` carries {} value{}, but the pattern has {}",
+                                    info.name,
+                                    vname[0],
+                                    fields.len(),
+                                    if fields.len() == 1 { "" } else { "s" },
+                                    list.len()
+                                ),
+                            );
+                            return TPat::Wild;
+                        }
+                        list.iter()
+                            .zip(fields)
+                            .map(|(q, f)| self.pattern(q, &f.ty))
+                            .collect()
+                    }
+                };
+                TPat::Variant(e, i, subs)
+            }
+        }
+    }
+
+    fn wrong_pattern(&mut self, p: &Pattern, ty: &Ty, what: &str) -> TPat {
+        self.diags.push(
+            Diagnostic::new(
+                "E0201",
+                p.span,
+                format!("{what} cannot match a `{}`", self.tyname(ty)),
+            )
+            .label("this pattern"),
+        );
+        TPat::Wild
+    }
+
+    /// `switch` (FR-006 to FR-008): checks every case, then which cases are
+    /// never reached (`E0603`) and which value no case handles (`E0601`).
+    fn switch(&mut self, scrutinee: &Expr, cases: &[ast::Case], span: Span) -> TStmt {
+        let v = self.expr(scrutinee, None);
+        let ty = v.ty.clone();
+        let mut out: Vec<TCase> = Vec::new();
+        let mut moved = false;
+        for c in cases {
+            self.scopes.push(Vec::new());
+            let before = self.locals.len();
+            let pats: Vec<TPat> = if c.patterns.is_empty() {
+                vec![TPat::Wild]
+            } else {
+                c.patterns.iter().map(|p| self.pattern(p, &ty)).collect()
+            };
+            if c.patterns.len() > 1 && self.locals.len() > before {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        c.span,
+                        "a `case` with several patterns cannot declare names",
+                    )
+                    .help("give each pattern with names its own `case`"),
+                );
+            }
+            let mut b = Vec::new();
+            for p in &pats {
+                p.binds(&mut b);
+            }
+            if b.iter()
+                .any(|id| self.sigs.is_resource(&self.locals[*id].ty))
+            {
+                moved = true;
+            }
+            let body = self.block(&c.body, false);
+            self.scopes.pop();
+            out.push(TCase {
+                pats,
+                body,
+                span: c.span,
+            });
+        }
+        let v = if moved {
+            match &v.kind {
+                TExprKind::Local(_) => self.consume(v),
+                _ if Self::is_place(&v) => self.consume(v),
+                _ => v,
+            }
+        } else {
+            v
+        };
+        if !ty.is_error() {
+            let rows: Vec<(&TPat, usize)> = out
+                .iter()
+                .enumerate()
+                .flat_map(|(i, c)| c.pats.iter().map(move |p| (p, i)))
+                .collect();
+            let pats: Vec<&TPat> = rows.iter().map(|(p, _)| *p).collect();
+            let report = crate::patterns::check(self.sigs, &ty, &pats);
+            let mut reported = Vec::new();
+            for r in report.unreachable {
+                let case = rows[r].1;
+                if reported.contains(&case) {
+                    continue;
+                }
+                reported.push(case);
+                let cspan = out[case].span;
+                let what = if cases[case].patterns.is_empty() {
+                    "this `default` is never reached"
+                } else {
+                    "this `case` is never reached"
+                };
+                let p = rows[r].0;
+                let by = rows[..r]
+                    .iter()
+                    .find(|(q, _)| crate::patterns::covers(self.sigs, &ty, q, p));
+                let note = match by {
+                    Some((q, k)) => {
+                        let line = self.sources.line_col(out[*k].span.file, out[*k].span.lo).0;
+                        let every = match q {
+                            TPat::Variant(e, i, _) => {
+                                let info = &self.sigs.enums[e.0];
+                                format!("every `{}.{}`", info.name, info.variants[*i].name)
+                            }
+                            TPat::Some(_) => "every `some`".into(),
+                            TPat::None => "`none`".into(),
+                            TPat::Wild | TPat::Bind(_) => "every value".into(),
+                            _ => "this value".into(),
+                        };
+                        format!("the `case` on line {line} already handles {every}")
+                    }
+                    None => "the cases above already handle every value it matches".into(),
+                };
+                self.diags.push(
+                    Diagnostic::new("E0603", cspan, what)
+                        .label("never reached")
+                        .note(note),
+                );
+            }
+            if let Some(missing) = report.missing {
+                let head = Span::new(span.file, span.lo as usize, span.lo as usize + 6);
+                let d = if missing == "_" {
+                    Diagnostic::new(
+                        "E0601",
+                        head,
+                        format!("this `switch` does not handle every `{}`", self.tyname(&ty)),
+                    )
+                    .label("some values have no `case`")
+                    .help("add a `default:`")
+                } else {
+                    Diagnostic::new(
+                        "E0601",
+                        head,
+                        format!("this `switch` does not handle `{missing}`"),
+                    )
+                    .label(format!("`{missing}` has no `case`"))
+                    .help(format!("add `case {missing}:`, or a `default:`"))
+                };
+                self.diags.push(d);
+            }
+        }
+        TStmt::Switch {
+            scrutinee: v,
+            cases: out,
+            moved,
+            span,
+        }
     }
 
     /// `place op= value`, with the same rules as `place op value`.
@@ -819,6 +1241,22 @@ impl Checker<'_> {
         if e.ty == *target || e.ty.is_error() || target.is_error() {
             return e;
         }
+        // A value where an optional is expected: it has a value (FR-011).
+        if let Ty::Opt(inner) = target {
+            if !matches!(e.ty, Ty::Opt(_)) {
+                let v = self.coerce(e, inner, span);
+                if v.ty.is_error() {
+                    return v;
+                }
+                return texpr(TExprKind::WrapSome(Box::new(v)), target.clone(), span);
+            }
+        }
+        if let Ty::Opt(_) = &e.ty {
+            if !matches!(target, Ty::Opt(_)) {
+                self.maybe_none(&e);
+                return error_expr(span);
+            }
+        }
         match (&e.ty, target) {
             // A slice that changes its elements is also one that reads them.
             (Ty::Slice(a, true), Ty::Slice(b, false)) if a == b => {
@@ -901,6 +1339,12 @@ impl Checker<'_> {
 
     /// The common type of two operands (FR-023, FR-026).
     fn unify(&mut self, a: TExpr, b: TExpr, span: Span) -> (TExpr, TExpr) {
+        for x in [&a, &b] {
+            if matches!(x.ty, Ty::Opt(_)) {
+                self.maybe_none(x);
+                return (error_expr(a.span), error_expr(b.span));
+            }
+        }
         if a.ty == b.ty || a.ty.is_error() || b.ty.is_error() {
             return (a, b);
         }
@@ -1030,8 +1474,46 @@ impl Checker<'_> {
     }
 
     fn expr(&mut self, e: &Expr, expected: Option<&Ty>) -> TExpr {
+        // Only the operands of `&&` keep the right to declare names.
+        let allow = std::mem::replace(&mut self.allow_bind, false);
+        let t = match &e.kind {
+            ExprKind::Binary(BinOp::And, ..) => {
+                self.allow_bind = allow;
+                let t = self.expr_kind(e, expected);
+                self.allow_bind = false;
+                t
+            }
+            ExprKind::Is(x, p) => self.is_expr(x, p, allow, e.span),
+            _ => self.expr_kind(e, expected),
+        };
+        self.allow_bind = allow;
+        t
+    }
+
+    fn expr_kind(&mut self, e: &Expr, expected: Option<&Ty>) -> TExpr {
+        // A value where an optional is expected is checked as its inside,
+        // and `coerce` gives it the optional's type.
+        let expected = match (expected, &e.kind) {
+            (Some(Ty::Opt(_)), ExprKind::None) => expected,
+            (Some(Ty::Opt(_)), ExprKind::InitList(items)) if items.is_empty() => expected,
+            (Some(Ty::Opt(t)), _) => Some(&**t),
+            _ => expected,
+        };
         match &e.kind {
             ExprKind::Error => error_expr(e.span),
+            ExprKind::Is(x, p) => self.is_expr(x, p, false, e.span),
+            ExprKind::None => match expected {
+                Some(t @ Ty::Opt(_)) => texpr(TExprKind::NoneValue, t.clone(), e.span),
+                Some(Ty::Error) => error_expr(e.span),
+                _ => {
+                    self.diags.push(
+                        Diagnostic::new("E0201", e.span, "`none` needs an optional type here")
+                            .label("the type of this `none` is not known")
+                            .help("`none` goes where a `T?` is expected"),
+                    );
+                    error_expr(e.span)
+                }
+            },
             ExprKind::Int(v) => self.int_literal(*v as i128, expected, e.span),
             ExprKind::Char(c) => {
                 let mut t = texpr(TExprKind::Int(*c as i128), Ty::Int(IntTy::U8), e.span);
@@ -1152,6 +1634,10 @@ impl Checker<'_> {
         if t.ty.is_error() {
             return t;
         }
+        if matches!(t.ty, Ty::Opt(_)) {
+            self.maybe_none(&t);
+            return error_expr(span);
+        }
         let mode = self.mode;
         let ok = match op {
             UnOp::Neg => t.ty.is_numeric(),
@@ -1270,10 +1756,50 @@ impl Checker<'_> {
             t.cval = cval;
             return t;
         }
+        if matches!(op, BinOp::Eq | BinOp::Ne) {
+            // `x == none` and `x != none` (FR-011).
+            let other = match (&l.kind, &r.kind) {
+                (_, ExprKind::None) => Some(l),
+                (ExprKind::None, _) => Some(r),
+                _ => None,
+            };
+            if let Some(x) = other {
+                let t = self.expr(x, None);
+                if t.ty.is_error() {
+                    return error_expr(span);
+                }
+                if !matches!(t.ty, Ty::Opt(_)) {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0201",
+                            op_span,
+                            format!("a `{}` is never `none`", self.tyname(&t.ty)),
+                        )
+                        .label("only an optional can be `none`"),
+                    );
+                    return error_expr(span);
+                }
+                let is = texpr(TExprKind::Is(Box::new(t), TPat::None), Ty::Bool, span);
+                if op == BinOp::Eq {
+                    return is;
+                }
+                return texpr(
+                    TExprKind::Unary(UnOp::Not, Box::new(is), mode),
+                    Ty::Bool,
+                    span,
+                );
+            }
+        }
         let hint = if op.is_comparison() { None } else { expected };
         let (a, b) = self.pair(l, r, hint);
         if a.ty.is_error() || b.ty.is_error() {
             return error_expr(span);
+        }
+        for x in [&a, &b] {
+            if matches!(x.ty, Ty::Opt(_)) {
+                self.maybe_none(x);
+                return error_expr(span);
+            }
         }
         let ty = a.ty.clone();
         let ok = if op.is_comparison() {
@@ -1281,7 +1807,7 @@ impl Checker<'_> {
                 BinOp::Eq | BinOp::Ne => {
                     ty.is_numeric()
                         || ty == Ty::Bool
-                        || (matches!(ty, Ty::Struct(_)) && self.comparable(&ty))
+                        || (matches!(ty, Ty::Struct(_) | Ty::Enum(_)) && self.comparable(&ty))
                 }
                 _ => ty.is_numeric(),
             }
@@ -1350,7 +1876,209 @@ impl Checker<'_> {
             .map(|t| (n.clone(), *t))
     }
 
+    /// The enum a type name before a dot names: `Command`, `Self` inside an
+    /// enum, or `module.Command`.
+    fn enum_path(&mut self, base: &Expr) -> Option<EnumId> {
+        match &base.kind {
+            ExprKind::Name(n) if self.find_local(n).is_none() => {
+                match self.sigs.lookup(self.module, n) {
+                    Some(ItemRef::Enum(e)) => Some(e),
+                    None if n == "Self" => match self.owner {
+                        Some(Ty::Enum(e)) => Some(e),
+                        _ => None,
+                    },
+                    _ => None,
+                }
+            }
+            ExprKind::Field(m, name, _) => {
+                let (alias, target) = self.module_alias(m)?;
+                let Target::Module(mi) = target else {
+                    return None;
+                };
+                match self.sigs.lookup(mi, name) {
+                    Some(ItemRef::Enum(e)) => {
+                        if !self.sigs.enums[e.0].is_pub {
+                            self.private(name, &alias, base.span);
+                        }
+                        Some(e)
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
+    /// The variant `name` of an enum, or `E0101` naming the ones it has.
+    fn variant_of(&mut self, e: EnumId, name: &str, span: Span) -> Option<usize> {
+        let info = &self.sigs.enums[e.0];
+        if let Some(i) = info.variant(name) {
+            return Some(i);
+        }
+        let names: Vec<&str> = info.variants.iter().map(|v| v.name.as_str()).collect();
+        let mut d = Diagnostic::new(
+            "E0101",
+            span,
+            format!("`{}` has no variant `{name}`", info.name),
+        )
+        .label("not a variant of the enum");
+        if let Some(c) = closest(name, names.iter().copied()) {
+            d = d.help(format!("did you mean `{}.{c}`?", info.name));
+        }
+        self.diags.push(d);
+        None
+    }
+
+    /// `Type.Variant` for a variant without data.
+    fn enum_value(&mut self, e: EnumId, name: &str, nspan: Span, span: Span) -> TExpr {
+        let Some(i) = self.variant_of(e, name, nspan) else {
+            return error_expr(span);
+        };
+        let info = &self.sigs.enums[e.0];
+        if !info.variants[i].fields.is_empty() {
+            let n = info.variants[i].fields.len();
+            self.diags.push(
+                Diagnostic::new(
+                    "E0205",
+                    span,
+                    format!("`{}.{name}` carries data", info.name),
+                )
+                .label(format!(
+                    "give its {n} value{} in parentheses",
+                    if n == 1 { "" } else { "s" }
+                )),
+            );
+            return error_expr(span);
+        }
+        texpr(TExprKind::EnumValue(e, i, Vec::new()), Ty::Enum(e), span)
+    }
+
+    /// `Type.name(...)` on an enum: a variant with data, `from`, or a
+    /// function declared in the enum.
+    fn enum_call(
+        &mut self,
+        e: EnumId,
+        name: &str,
+        nspan: Span,
+        args: &[Expr],
+        span: Span,
+    ) -> TExpr {
+        let info = self.sigs.enums[e.0].clone();
+        if let Some(i) = info.variant(name) {
+            let fields = &info.variants[i].fields;
+            if fields.is_empty() {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0205",
+                        span,
+                        format!("`{}.{name}` carries no data", info.name),
+                    )
+                    .help(format!("write `{}.{name}` without parentheses", info.name)),
+                );
+                self.args_only(args);
+                return error_expr(span);
+            }
+            if args.len() != fields.len() {
+                self.diags.error(
+                    "E0205",
+                    span,
+                    format!(
+                        "`{}.{name}` carries {} value{}, but {} {} given",
+                        info.name,
+                        fields.len(),
+                        if fields.len() == 1 { "" } else { "s" },
+                        args.len(),
+                        if args.len() == 1 { "was" } else { "were" }
+                    ),
+                );
+                self.args_only(args);
+                return error_expr(span);
+            }
+            let mut vals = Vec::new();
+            for (f, a) in fields.iter().zip(args) {
+                let v = self.expr(a, Some(&f.ty));
+                let v = self.coerce(v, &f.ty, a.span);
+                vals.push(self.consume(v));
+            }
+            return texpr(TExprKind::EnumValue(e, i, vals), Ty::Enum(e), span);
+        }
+        if name == "from" && !info.fns.contains_key("from") {
+            let Some(repr) = info.repr else {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0101",
+                        nspan,
+                        format!("`{}` has no numbers to convert from", info.name),
+                    )
+                    .help(format!("declare the type, as in `enum {} : u8`", info.name)),
+                );
+                self.args_only(args);
+                return error_expr(span);
+            };
+            if args.len() != 1 {
+                self.diags
+                    .error("E0205", span, "`from` takes exactly one value");
+                self.args_only(args);
+                return error_expr(span);
+            }
+            let t = Ty::Int(repr);
+            let v = self.expr(&args[0], Some(&t));
+            let v = self.coerce(v, &t, args[0].span);
+            return texpr(
+                TExprKind::EnumFrom(e, Box::new(v)),
+                Ty::Opt(Box::new(Ty::Enum(e))),
+                span,
+            );
+        }
+        if !info.fns.contains_key(name) {
+            let ok = self.variant_of(e, name, nspan);
+            debug_assert!(ok.is_none());
+            self.args_only(args);
+            return error_expr(span);
+        }
+        self.type_call(&Ty::Enum(e), name, nspan, args, span)
+    }
+
+    /// `E0602`: an optional used as if it held a value.
+    fn maybe_none(&mut self, t: &TExpr) {
+        let what = match &t.kind {
+            TExprKind::Local(_) | TExprKind::Field(..) | TExprKind::Global(_) => self.root_path(t),
+            _ => "this value".into(),
+        };
+        self.diags.push(
+            Diagnostic::new(
+                "E0602",
+                t.span,
+                format!("{what} is a `{}` and may be `none`", self.tyname(&t.ty)),
+            )
+            .label("may be `none`")
+            .help("check it with `is some`, or give it a default with `else`"),
+        );
+    }
+
+    /// The name of a place as written: `` `level` `` or `` `alarm.snooze` ``.
+    fn root_path(&self, t: &TExpr) -> String {
+        fn path(c: &Checker, t: &TExpr) -> Option<String> {
+            match &t.kind {
+                TExprKind::Local(id) => Some(c.locals[*id].name.clone()),
+                TExprKind::Global(g) => Some(c.sigs.consts[*g].name.clone()),
+                TExprKind::Field(b, i) => {
+                    let base = path(c, b)?;
+                    let Ty::Struct(s) = &b.ty else {
+                        return None;
+                    };
+                    Some(format!("{base}.{}", c.sigs.structs[s.0].fields[*i].name))
+                }
+                _ => None,
+            }
+        }
+        path(self, t).map_or_else(|| "this value".into(), |p| format!("`{p}`"))
+    }
+
     fn field(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
+        if let Some(e) = self.enum_path(base) {
+            return self.enum_value(e, field, fspan, span);
+        }
         // `T.min` and `T.max`.
         if let ExprKind::Name(n) = &base.kind {
             if self.find_local(n).is_none() {
@@ -1408,6 +2136,10 @@ impl Checker<'_> {
         if b.ty.is_error() {
             return error_expr(span);
         }
+        if matches!(b.ty, Ty::Opt(_)) {
+            self.maybe_none(&b);
+            return error_expr(span);
+        }
         let Ty::Struct(sid) = b.ty else {
             self.diags.error(
                 "E0207",
@@ -1461,6 +2193,10 @@ impl Checker<'_> {
                 .fields
                 .iter()
                 .all(|f| self.comparable(&f.ty)),
+            Ty::Enum(e) => self.sigs.enums[e.0]
+                .variants
+                .iter()
+                .all(|v| v.fields.iter().all(|f| self.comparable(&f.ty))),
             _ => false,
         }
     }
@@ -1474,6 +2210,10 @@ impl Checker<'_> {
         let (elem, len) = match b.ty.clone() {
             Ty::Array(elem, n) => (*elem, Some(n)),
             Ty::Slice(elem, _) => (*elem, None),
+            Ty::Opt(_) => {
+                self.maybe_none(&b);
+                return error_expr(span);
+            }
             other => {
                 self.diags.error(
                     "E0201",
@@ -1663,13 +2403,18 @@ impl Checker<'_> {
                             };
                             return self.convert(kind, it, args, span);
                         }
-                        let sid = match self.sigs.lookup(self.module, b) {
-                            Some(ItemRef::Struct(s)) => Some(s),
-                            None if b == "Self" => self.owner,
+                        let owner = match self.sigs.lookup(self.module, b) {
+                            Some(ItemRef::Struct(s)) => Some(Ty::Struct(s)),
+                            Some(ItemRef::Enum(e)) => Some(Ty::Enum(e)),
+                            None if b == "Self" => self.owner.clone(),
                             _ => None,
                         };
-                        if let Some(sid) = sid {
-                            return self.type_call(sid, method, *mspan, args, span);
+                        match owner {
+                            Some(Ty::Enum(e)) => {
+                                return self.enum_call(e, method, *mspan, args, span);
+                            }
+                            Some(t) => return self.type_call(&t, method, *mspan, args, span),
+                            None => {}
                         }
                     }
                 }
@@ -1737,8 +2482,13 @@ impl Checker<'_> {
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
                 }
-                if let Ty::Struct(sid) = b.ty {
-                    return self.method_call(sid, b, method, *mspan, args, span);
+                if matches!(b.ty, Ty::Struct(_) | Ty::Enum(_)) {
+                    return self.method_call(b, method, *mspan, args, span);
+                }
+                if matches!(b.ty, Ty::Opt(_)) {
+                    self.maybe_none(&b);
+                    self.args_only(args);
+                    return error_expr(span);
                 }
                 if !b.ty.is_error() {
                     self.diags.error(
@@ -1775,22 +2525,22 @@ impl Checker<'_> {
     /// struct first (FR-031).
     fn type_call(
         &mut self,
-        sid: StructId,
+        owner: &Ty,
         name: &str,
         nspan: Span,
         args: &[Expr],
         span: Span,
     ) -> TExpr {
-        let info = &self.sigs.structs[sid.0];
-        let sname = info.name.clone();
-        let Some(&f) = info.fns.get(name) else {
+        let sname = self.tyname(owner);
+        let module = self.sigs.module_of(owner).unwrap_or(self.module);
+        let Some(&f) = self.sigs.fns_of(owner).and_then(|t| t.get(name)) else {
             self.diags.push(
                 Diagnostic::new(
                     "E0101",
                     nspan,
                     format!("`{sname}` has no function `{name}`"),
                 )
-                .label("not declared in the struct"),
+                .label("not declared in the type"),
             );
             self.args_only(args);
             return error_expr(span);
@@ -1807,7 +2557,7 @@ impl Checker<'_> {
             self.args_only(args);
             return error_expr(span);
         }
-        if info.module != self.module && !self.sigs.fns[f].is_pub {
+        if module != self.module && !self.sigs.fns[f].is_pub {
             self.private(name, &sname, span);
         }
         self.call_fn(f, None, args, span)
@@ -1817,17 +2567,20 @@ impl Checker<'_> {
     /// is the first argument, and the dot supplies its `&`.
     fn method_call(
         &mut self,
-        sid: StructId,
         recv: TExpr,
         name: &str,
         nspan: Span,
         args: &[Expr],
         span: Span,
     ) -> TExpr {
-        let info = &self.sigs.structs[sid.0];
-        let sname = info.name.clone();
-        let Some(&f) = info.fns.get(name) else {
-            let field = info.fields.iter().any(|x| x.name == name);
+        let owner = recv.ty.clone();
+        let sname = self.tyname(&owner);
+        let module = self.sigs.module_of(&owner).unwrap_or(self.module);
+        let Some(&f) = self.sigs.fns_of(&owner).and_then(|t| t.get(name)) else {
+            let field = match &owner {
+                Ty::Struct(s) => self.sigs.structs[s.0].fields.iter().any(|x| x.name == name),
+                _ => false,
+            };
             let mut d =
                 Diagnostic::new("E0207", nspan, format!("`{sname}` has no method `{name}`"))
                     .label("unknown method");
@@ -1850,7 +2603,7 @@ impl Checker<'_> {
             self.args_only(args);
             return error_expr(span);
         }
-        if info.module != self.module && !self.sigs.fns[f].is_pub {
+        if module != self.module && !self.sigs.fns[f].is_pub {
             self.private(name, &sname, span);
         }
         self.call_fn(f, Some(recv), args, span)
@@ -2337,6 +3090,40 @@ impl Checker<'_> {
         if a.ty.is_error() {
             return error_expr(span);
         }
+        // The number of an enum with a representation (FR-002).
+        let a = match &a.ty {
+            Ty::Enum(e) => match self.sigs.enums[e.0].repr {
+                Some(repr) => {
+                    let cval = match &a.kind {
+                        TExprKind::EnumValue(e, i, _) => {
+                            Some(self.sigs.enums[e.0].variants[*i].value)
+                        }
+                        _ => None,
+                    };
+                    let mut n = texpr(TExprKind::EnumNumber(Box::new(a)), Ty::Int(repr), span);
+                    n.cval = cval;
+                    if kind == ConvKind::Checked && repr.widens_to(to) {
+                        return self.coerce(n, &Ty::Int(to), span);
+                    }
+                    n
+                }
+                None => {
+                    let name = self.tyname(&a.ty);
+                    self.diags.push(
+                        Diagnostic::new("E0201", args[0].span, format!("`{name}` is not a number"))
+                            .help(format!(
+                                "declare its type and values, as in `enum {name} : u8`"
+                            )),
+                    );
+                    return error_expr(span);
+                }
+            },
+            _ => a,
+        };
+        if matches!(a.ty, Ty::Opt(_)) {
+            self.maybe_none(&a);
+            return error_expr(span);
+        }
         if !a.ty.is_numeric() {
             self.diags.error(
                 "E0201",
@@ -2594,7 +3381,15 @@ impl Checker<'_> {
         }
         for p in &parts {
             if let FmtPart::Value(v) = p {
-                if !(v.ty.is_numeric() || v.ty == Ty::Bool || v.ty == Ty::str() || v.ty.is_error())
+                if matches!(v.ty, Ty::Opt(_)) {
+                    self.maybe_none(v);
+                    continue;
+                }
+                if !(v.ty.is_numeric()
+                    || v.ty == Ty::Bool
+                    || v.ty == Ty::str()
+                    || (matches!(v.ty, Ty::Enum(_)) && self.printable(&v.ty))
+                    || v.ty.is_error())
                 {
                     self.diags.error(
                         "E0201",
@@ -2703,9 +3498,13 @@ impl Checker<'_> {
         };
         if items.is_empty() {
             return match target {
-                Ty::Struct(_) | Ty::Array(..) | Ty::Int(_) | Ty::Float(_) | Ty::Bool => {
-                    texpr(TExprKind::Zero, target, span)
-                }
+                Ty::Struct(_)
+                | Ty::Array(..)
+                | Ty::Int(_)
+                | Ty::Float(_)
+                | Ty::Bool
+                | Ty::Enum(_)
+                | Ty::Opt(_) => texpr(TExprKind::Zero, target, span),
                 _ => error_expr(span),
             };
         }

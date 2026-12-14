@@ -18,7 +18,31 @@ pub struct Import {
 pub enum Item {
     Fn(FnDecl),
     Struct(StructDecl),
+    Enum(EnumDecl),
     Const(ConstDecl),
+}
+
+/// `enum Name : repr { variants, functions }` (Chapter 10).
+#[derive(Debug, Clone)]
+pub struct EnumDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    /// The integer type after `:`, when the numbers matter.
+    pub repr: Option<TypeExpr>,
+    pub variants: Vec<VariantDecl>,
+    /// The functions written inside the enum, after the variants.
+    pub fns: Vec<FnDecl>,
+}
+
+#[derive(Debug, Clone)]
+pub struct VariantDecl {
+    pub name: String,
+    pub span: Span,
+    /// The data the variant carries, as `(type name, ...)`.
+    pub fields: Vec<FieldDecl>,
+    /// `= value`, for an enum with a representation.
+    pub value: Option<Expr>,
 }
 
 #[derive(Debug, Clone)]
@@ -87,6 +111,8 @@ pub enum TypeKind {
     Array(Box<TypeExpr>, u64),
     /// `T[]`: a slice.
     Slice(Box<TypeExpr>),
+    /// `T?`: a `T` or `none`.
+    Opt(Box<TypeExpr>),
 }
 
 #[derive(Debug, Clone)]
@@ -110,12 +136,15 @@ pub enum Stmt {
         name: String,
         name_span: Span,
         init: Option<Expr>,
+        /// `else`, after a value that is an optional.
+        els: Option<OrElse>,
         span: Span,
     },
     Assign {
         target: Expr,
         op: Option<BinOp>,
         value: Expr,
+        els: Option<OrElse>,
         span: Span,
     },
     Expr(Expr),
@@ -154,6 +183,53 @@ pub enum Stmt {
     Continue(Span),
     Return(Option<Expr>, Span),
     Block(Block),
+    /// `switch (e) { case ...: ... default: ... }`.
+    Switch {
+        scrutinee: Expr,
+        cases: Vec<Case>,
+        span: Span,
+    },
+}
+
+/// What `else` gives when the value before it is missing (Chapter 10).
+#[derive(Debug, Clone)]
+pub enum OrElse {
+    /// `else value`.
+    Value(Expr),
+    /// `else { ... }`, which must leave with `return`, `break` or `continue`.
+    Block(Block),
+}
+
+/// One `case` of a `switch`, or its `default` (no patterns).
+#[derive(Debug, Clone)]
+pub struct Case {
+    pub patterns: Vec<Pattern>,
+    pub body: Block,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub struct Pattern {
+    pub kind: PatKind,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub enum PatKind {
+    /// `_`: any value.
+    Wild,
+    /// A name: any value, kept in a new variable.
+    Bind(String),
+    /// A fixed integer or character.
+    Int(i128),
+    /// A fixed text.
+    Str(Vec<u8>),
+    /// `Type.Variant`, with the patterns of its data when written.
+    Variant(Vec<String>, Option<Vec<Pattern>>),
+    /// `some p` (`some` alone matches any value).
+    Some(Option<Box<Pattern>>),
+    /// `none`.
+    None,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -277,6 +353,10 @@ pub enum ExprKind {
     Slice(Box<Expr>, Box<Expr>, Box<Expr>),
     /// `.name = e`, an argument given by name.
     NamedArg(String, Span, Box<Expr>),
+    /// `e is pattern`.
+    Is(Box<Expr>, Box<Pattern>),
+    /// `none`, the empty optional.
+    None,
     /// Stands in for an expression that failed to parse.
     Error,
 }

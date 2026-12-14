@@ -11,6 +11,7 @@ pub mod emit;
 pub mod lexer;
 pub mod modules;
 pub mod parser;
+pub mod patterns;
 pub mod sigs;
 pub mod span;
 pub mod tast;

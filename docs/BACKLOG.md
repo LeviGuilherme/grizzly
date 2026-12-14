@@ -18,33 +18,33 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-014: Enums with data and exhaustive switch
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_cases_and_errors
 - **Description**: Enums with data and exhaustive switch.
 
 ### FEAT-015: Optionals and error unions with try
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_cases_and_errors
 - **Description**: Optionals and error unions with try.
 
 ### FEAT-016: defer, checked and panic
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_cases_and_errors
 - **Description**: defer, checked and panic.
 
 ### FEAT-017: Contracts with where and ranged types
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_cases_and_errors
 - **Description**: Contracts with where and ranged types.
 
 ### FEAT-018: @test and grizzly test
@@ -346,6 +346,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-13, performance analysis against C, Rust and Go
 - **Plan**: -
 - **Description**: Idea kept for later; the author decided to stay on C compiled by Clang. Two paths to evaluate if C starts to limit what the compiler can express: emitting LLVM IR as text, which Clang accepts, keeps its optimizer and needs no dependency (aliasing, proven ranges and debug information in Grizzly terms); and a native backend of the compiler for development builds only (compile speed, no C compiler to install, the debugger of FEAT-058), with the self-hosted compiler (EPIC-010). A native backend is not a way to faster programs: it would not match the C compiler's optimizer. The C output stays in every case, for GCC, the microcontrollers and import c.
+
+### FEAT-060: Trap handler: on_trap and std.trap
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
+- **Plan**: -
+- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on
 
 ## Improvements
 

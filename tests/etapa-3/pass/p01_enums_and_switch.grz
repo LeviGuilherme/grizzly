@@ -1,0 +1,68 @@
+// expect-exit: 0
+// expect-stdout:
+// desligado
+// ligado
+// ligado
+// aquecendo
+// Mode.Cool
+// on off
+// primeiro é Off: true
+import std.io;
+
+enum Mode {
+    Off,
+    Heat,
+    Cool,
+
+    bool active(Mode mode) {
+        switch (mode) {
+            case Mode.Heat, Mode.Cool: return true;
+            case Mode.Off: return false;
+        }
+    }
+
+    Mode next(Mode mode) {
+        switch (mode) {
+            case Self.Off: return Self.Heat;
+            case Self.Heat {
+                Mode m = Mode.Cool;
+                return m;
+            }
+            case Self.Cool: return Self.Off;
+        }
+    }
+
+    str word(bool on) {
+        if (on) {
+            return "on";
+        }
+        return "off";
+    }
+}
+
+struct Panel {
+    Mode mode;
+    u8 count;
+}
+
+void show(Mode mode) {
+    switch (mode) {
+        case Mode.Heat, Mode.Cool: io.println("ligado");
+        case Mode.Off: io.println("desligado");
+    }
+}
+
+void main() {
+    Mode mode = {};
+    show(mode);
+    mode = mode.next();
+    show(mode);
+    show(Mode.Cool);
+    if (mode == Mode.Heat) {
+        io.println("aquecendo");
+    }
+    io.println("{}", mode.next());
+    io.println("{} {}", Mode.word(Mode.Cool.active()), Mode.word(Mode.Off.active()));
+    Panel p = {};
+    io.println("primeiro é Off: {}", p.mode == Mode.Off && p.mode != Mode.Heat);
+}
