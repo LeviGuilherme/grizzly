@@ -94,6 +94,8 @@ grizzly --version
 | `grizzly check <input>` | Checks the program without generating C |
 | `grizzly emit-c <input>` | Writes the generated C to standard output |
 
+`--release` makes `build` and `run` compile the C with optimization (`-O2`); every check stays on. Without it the C is not optimized (`-g -O0`), so a debugger stops on every Grizzly line.
+
 `grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
 
 ## Editors
@@ -105,7 +107,7 @@ Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS
 | Variable | Default | Effect |
 | --- | --- | --- |
 | `CC` | the first of `clang`, `cc`, `gcc` on the `PATH` | The C compiler to call |
-| `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` |
+| `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` (or `-std=c11 -O2` with `--release`) |
 
 ## Troubleshooting
 
@@ -154,6 +156,7 @@ Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 | `cargo test --test suite -- <filter>` | Only the suite cases whose path contains the filter |
 | `python3 docs/tools/extract_cases.py` | Regenerates `tests/book/` from the book's programs |
 | `cargo fmt --all --check` and `cargo clippy --all-targets -- -D warnings` | Format and lint, as CI runs them |
+| `python3 bench/run.py` | Times the performance suite against C, Rust and Go ([bench/README.md](bench/README.md)) |
 
 ## License
 

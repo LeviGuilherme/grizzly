@@ -48,7 +48,7 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile>
             if let Some(main) = sigs.main_fn {
                 let _ = write!(
                     text,
-                    "\nint main(void) {{\n    {}();\n    return 0;\n}}\n",
+                    "\nbool grz_out_pending = false;\n\nint main(void) {{\n    grz_start();\n    {}();\n    return 0;\n}}\n",
                     sigs.fns[main].c_name
                 );
             }
@@ -451,7 +451,7 @@ fn prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    format!("{} {}({params})", c_type(sigs, &f.ret), f.c_name)
+    format!("GRZ_FN {} {}({params})", c_type(sigs, &f.ret), f.c_name)
 }
 
 /// A C text literal and its length in bytes.
@@ -552,7 +552,7 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
             .join(", ")
     };
     format!(
-        "{head}\n{} {}({params}) {{\n{}}}\n",
+        "{head}\nGRZ_FN {} {}({params}) {{\n{}}}\n",
         c_type(sigs, &info.ret),
         info.c_name,
         e.out

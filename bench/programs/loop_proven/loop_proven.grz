@@ -1,0 +1,18 @@
+// Check-stress loop: every index comes from the loop over the array itself,
+// so the compiler can prove it in range and remove the bounds check.
+import std.io;
+
+void main() {
+    u32 rounds = io.ask_u32("");
+    u32[1024] values = {};
+    for (i in 0..values.len()) {
+        values[i] = wrap(u32.wrap(i) * 2654435761);
+    }
+    u64 sum = 0;
+    for (round in 0..rounds) {
+        for (i in 0..values.len()) {
+            sum = wrap(sum + values[i]);
+        }
+    }
+    io.println("{}", sum);
+}

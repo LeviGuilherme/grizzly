@@ -37,6 +37,10 @@ jobs:
           python-version: "3.12"
       - name: Book cases are up to date
         run: python docs/tools/extract_cases.py --check
+      - name: Performance suite builds and its outputs agree
+        run: |
+          python -m unittest bench/test_run.py
+          CC=clang python bench/run.py --quick
 
   editors:
     # The editor grammar against the real TextMate engine, the words the

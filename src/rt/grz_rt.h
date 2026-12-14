@@ -15,6 +15,25 @@
 #pragma GCC system_header
 #endif
 
+/* POSIX's unlocked stdio (`getc_unlocked`), which strict C11 hides. This
+ * header comes first in every generated file, before any system header. */
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
+/* The linkage of the program's own functions. The development build compiles
+ * one C file per module, so they are external. The release build compiles a
+ * single unit that includes every module (GRZ_SINGLE_UNIT), so they are
+ * internal: the C compiler can inline across modules and drop what is never
+ * called (IMP-010). */
+#if defined(GRZ_SINGLE_UNIT) && (defined(__GNUC__) || defined(__clang__))
+#define GRZ_FN static __attribute__((unused))
+#elif defined(GRZ_SINGLE_UNIT)
+#define GRZ_FN static
+#else
+#define GRZ_FN
+#endif
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -22,7 +41,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void grz_trap(const char *kind, const char *file, int line) {
+/* A trap ends the program: `noreturn` lets the C compiler drop everything
+ * after it, and `cold` keeps its call out of the hot path, so a check costs a
+ * compare and a branch that is not taken (IMP-004). */
+#if defined(__GNUC__) || defined(__clang__)
+#define GRZ_COLD __attribute__((cold, noinline))
+#else
+#define GRZ_COLD
+#endif
+
+static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int line) {
     fflush(stdout);
     fprintf(stderr, "trap: %s at %s:%d\n", kind, file, line);
     fflush(stderr);
@@ -231,32 +259,82 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
     if (lo > hi || hi > n) grz_trap("bounds", f, l);
 }
 
-/* Output used by `std.io`. */
-static inline void grz_print_s(int64_t v) { printf("%lld", (long long)v); }
-static inline void grz_print_u(uint64_t v) { printf("%llu", (unsigned long long)v); }
-static inline void grz_print_bool(bool v) { fputs(v ? "true" : "false", stdout); }
-static inline void grz_print_f(double v) { printf("%g", v); }
-static inline void grz_print_text(const char *s, size_t n) { fwrite(s, 1, n, stdout); }
-static inline void grz_print_nl(void) { putchar('\n'); }
+/* Output used by `std.io`. Standard output keeps the C library's buffer;
+ * `grz_out_pending` says something was written since the last flush, so
+ * reading a line flushes only when there is a question or an answer to show
+ * first (IMP-011). It is defined once, next to the C `main`. */
+extern bool grz_out_pending;
+static inline void grz_print_s(int64_t v) {
+    grz_out_pending = true;
+    printf("%lld", (long long)v);
+}
+static inline void grz_print_u(uint64_t v) {
+    grz_out_pending = true;
+    printf("%llu", (unsigned long long)v);
+}
+static inline void grz_print_bool(bool v) {
+    grz_out_pending = true;
+    fputs(v ? "true" : "false", stdout);
+}
+static inline void grz_print_f(double v) {
+    grz_out_pending = true;
+    printf("%g", v);
+}
+static inline void grz_print_text(const char *s, size_t n) {
+    grz_out_pending = true;
+    fwrite(s, 1, n, stdout);
+}
+static inline void grz_print_nl(void) {
+    grz_out_pending = true;
+    putchar('\n');
+}
 static inline void grz_print_str(grz_sl_u8 s) {
+    grz_out_pending = true;
     if (s.len > 0) fwrite(s.ptr, 1, s.len, stdout);
+}
+/* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
+ * of the C library's few KiB, so a program that reads a lot makes few read
+ * calls; a read from a terminal or a pipe still returns what is there, so an
+ * interactive program does not wait for the buffer to fill (IMP-017). */
+static void grz_start(void) {
+    static char in[1 << 16];
+    setvbuf(stdin, in, _IOFBF, sizeof in);
+}
+static inline void grz_flush_pending(void) {
+    if (grz_out_pending) {
+        fflush(stdout);
+        grz_out_pending = false;
+    }
 }
 
 /* One line of `in` into `buf`, without the line break. A line longer than the
  * buffer is cut to its size; the rest of the line is skipped. At the end of
  * the input the line is empty. */
+/* The stream is locked once per line, and its bytes are read without a lock
+ * each, as fgets does inside the C library (IMP-011). Windows keeps getc. */
+#if defined(_WIN32)
+#define GRZ_LOCK(in) ((void)0)
+#define GRZ_UNLOCK(in) ((void)0)
+#define GRZ_GETC(in) getc(in)
+#else
+#define GRZ_LOCK(in) flockfile(in)
+#define GRZ_UNLOCK(in) funlockfile(in)
+#define GRZ_GETC(in) getc_unlocked(in)
+#endif
 static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf) {
     size_t n = 0;
     int c;
-    while ((c = getc(in)) != EOF && c != '\n') {
+    GRZ_LOCK(in);
+    while ((c = GRZ_GETC(in)) != EOF && c != '\n') {
         if (n < buf.len) buf.ptr[n++] = (uint8_t)c;
     }
+    GRZ_UNLOCK(in);
     if (n > 0 && buf.ptr[n - 1] == '\r') n--;
     grz_sl_u8 r = {buf.ptr, n};
     return r;
 }
 static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
-    fflush(stdout);
+    grz_flush_pending();
     return grz_read_line_from(stdin, buf);
 }
 static grz_sl_u8 grz_ask_str(grz_sl_u8 q, grz_sl_u8 buf) {
@@ -337,7 +415,7 @@ static inline int64_t grz_ask_s(const char *q, size_t qn, int64_t min, int64_t m
     char buf[128];
     for (;;) {
         grz_print_text(q, qn);
-        fflush(stdout);
+        grz_flush_pending();
         if (!grz_read_line(buf, sizeof buf)) grz_trap("input", f, l);
         int neg;
         uint64_t mag;
@@ -356,7 +434,7 @@ static inline uint64_t grz_ask_u(const char *q, size_t qn, uint64_t max, const c
     char buf[128];
     for (;;) {
         grz_print_text(q, qn);
-        fflush(stdout);
+        grz_flush_pending();
         if (!grz_read_line(buf, sizeof buf)) grz_trap("input", f, l);
         int neg;
         uint64_t v;

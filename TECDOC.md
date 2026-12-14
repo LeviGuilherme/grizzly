@@ -27,6 +27,7 @@ flowchart LR
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
 | [Editor Support](docs/architecture/editors.md) | The TextMate grammar, the VS Code extension and the book's highlighter that color Grizzly code. |
+| [Performance Suite](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, Rust and Go, and the runner that builds, checks and times them. |
 | [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations and the grammar check. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -35,6 +36,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0014](docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md) | Performance is measured against C, Rust and Go outside the crate and never gates a pull request | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0013](docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md) | Contributions go through reviewed pull requests and the Dev Cycle Protocol | accepted |  | 2026-12-13 |
 | [ADR-0012](docs/adr/0012-the-array-length-is-part-of-the-type-written-before-the-name.md) | The array length is part of the type, written before the name | accepted | v0.2.0 | 2026-12-11 |
 | [ADR-0011](docs/adr/0011-ownership-and-references-checked-over-the-typed-tree.md) | Ownership and references checked over the typed tree | accepted | v0.2.0 | 2026-12-11 |
