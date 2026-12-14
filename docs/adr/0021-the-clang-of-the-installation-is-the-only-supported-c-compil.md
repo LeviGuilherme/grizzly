@@ -7,7 +7,7 @@ version: v0.3.0
 subsystems: [compiler, distribution, acceptance]
 supersedes: []
 superseded_by: []
-amends: [3, 7, 9]
+amends: [3, 7, 9, 20]
 amended_by: []
 ---
 
@@ -28,7 +28,9 @@ The only supported C compiler is the Clang installed with Grizzly, one pinned LL
 - The driver uses `CC` when it is set, with the warning `warning: CC is set; only the C compiler of the installation is supported`; otherwise `<install>/toolchain/bin/clang`; otherwise `clang` on the `PATH`, for a Grizzly built from source. It no longer looks for `cc` or `gcc`. On macOS the installed Clang gets Apple's SDK from `xcrun --show-sdk-path`. `grizzly --version` names the C compiler on a second line.
 - CI runs the suite with Clang only; the installer workflow installs the real toolchain on Linux and macOS, builds and runs a program with it, runs the suite with it on Linux, and installs on a Debian with neither GCC nor the C library's development files.
 
-This amends ADR-0003 (the compiler is no longer "an existing" one), ADR-0007 (GCC is no longer supported; `CC` still reaches it, and vendor compilers for chips, without support) and ADR-0009 (the installers bring Clang on every system, not only on Windows).
+Measured with the performance suite against the runner's Clang 18, the pinned Clang 23 made hailstone 1.23 times C instead of 1.04: it turned the test of the choice of [ADR-0020](0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md), `c ? (flags of one side) : (flags of the other)`, into a longer sequence inside the loop. The choice now tests every flag first, in one `if (__builtin_expect(<every flag>, 0))`, and inside it which side was taken, then the flags of that side in order: the trap is the same, and hailstone runs at 1.0 times C with both versions.
+
+This amends ADR-0003 (the compiler is no longer "an existing" one), ADR-0007 (GCC is no longer supported; `CC` still reaches it, and vendor compilers for chips, without support), ADR-0009 (the installers bring Clang on every system, not only on Windows) and ADR-0020 (the order of the tests of a choice).
 
 ## Alternatives Considered
 

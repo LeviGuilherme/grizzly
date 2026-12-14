@@ -20,9 +20,10 @@ commands:
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
 
-The C compiler is the one in the CC environment variable, otherwise the Clang
-installed with Grizzly, otherwise the first of clang, cc and gcc found on the
-PATH. GRIZZLY_CFLAGS adds flags to it.
+The C compiler is the Clang installed with Grizzly, the only one supported;
+CC names another, with a warning, and a Grizzly built from source uses clang
+from the PATH. --version shows which one is used. GRIZZLY_CFLAGS adds flags
+to it.
 ";
 
 /// Runs one command and returns the process exit code.
@@ -493,6 +494,21 @@ mod tests {
         assert!(c.contains("grz_fmulk_u64(n, ((uint64_t)3), &"));
         assert!(c.contains("return grz_t"));
         assert!(c.contains(" ? "));
+    }
+
+    #[test]
+    fn a_choice_tests_its_flags_before_the_side_taken() {
+        let c = emitted(
+            "order",
+            "u64 next(u64 n) {\n    if (n % 2 == 0) {\n        return n / 2;\n    }\n    return 3 * n + 1;\n}\n\nvoid main() {\n    u64 x = next(7);\n    x = x;\n}\n",
+        );
+        // Every flag in the unlikely test, then the side: Clang 23 makes a
+        // test of the side first slower (ADR-0021).
+        let flags = c
+            .find("if (__builtin_expect(grz_f")
+            .expect("the flags are tested first");
+        let side = c[flags..].find("if (!grz_t").expect("then the side taken");
+        assert!(c[flags..flags + side].contains(" | "));
     }
 
     #[test]

@@ -1339,11 +1339,11 @@ impl FnEmitter<'_> {
             }
         };
         if !fa.is_empty() || !fb.is_empty() {
-            self.line(&format!(
-                "if (__builtin_expect({cv} ? ({}) : ({}), 0)) {{",
-                any(&fa),
-                any(&fb)
-            ));
+            // The flags of both sides first, in one test that is almost
+            // never true, and only then which side was taken: Clang 23 turns
+            // a test of the side first into a longer sequence in the loop.
+            let all: Vec<(String, String)> = fa.iter().chain(fb.iter()).cloned().collect();
+            self.line(&format!("if (__builtin_expect({}, 0)) {{", any(&all)));
             self.indent += 1;
             let trap = |e: &mut Self, flags: &[(String, String)]| {
                 for (flag, loc) in flags {
@@ -1351,8 +1351,20 @@ impl FnEmitter<'_> {
                 }
             };
             match (fa.is_empty(), fb.is_empty()) {
-                (false, true) => trap(self, &fa),
-                (true, false) => trap(self, &fb),
+                (false, true) => {
+                    self.line(&format!("if ({cv}) {{"));
+                    self.indent += 1;
+                    trap(self, &fa);
+                    self.indent -= 1;
+                    self.line("}");
+                }
+                (true, false) => {
+                    self.line(&format!("if (!{cv}) {{"));
+                    self.indent += 1;
+                    trap(self, &fb);
+                    self.indent -= 1;
+                    self.line("}");
+                }
                 _ => {
                     self.line(&format!("if ({cv}) {{"));
                     self.indent += 1;

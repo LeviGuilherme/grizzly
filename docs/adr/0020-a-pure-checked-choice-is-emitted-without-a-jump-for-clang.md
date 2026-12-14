@@ -8,7 +8,7 @@ subsystems: [compiler, runtime]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [21]
 ---
 
 # ADR-0020: A pure checked choice is emitted without a jump for Clang
