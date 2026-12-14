@@ -998,6 +998,34 @@ impl Parser<'_> {
                     PatKind::Err(inner)
                 }
             }
+            // `ok` and `err` alone would bind the whole error union, and the
+            // test would always be true (BUG-006): they need a pattern.
+            Tok::Ident(n) if n == "ok" || n == "err" => {
+                self.bump();
+                let found = describe(self.peek());
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0002",
+                        self.span(),
+                        format!("expected a pattern after `{n}`, found {found}"),
+                    )
+                    .label("expected a pattern")
+                    .help(format!(
+                        "write `{n} _` to only test it, or `{n} {}` to name the value",
+                        if n == "ok" { "value" } else { "e" }
+                    )),
+                );
+                // Read as `ok _` or `err _`, so nothing else is reported.
+                let wild = Box::new(Pattern {
+                    kind: PatKind::Wild,
+                    span: self.prev_span(),
+                });
+                if n == "ok" {
+                    PatKind::Ok(wild)
+                } else {
+                    PatKind::Err(wild)
+                }
+            }
             Tok::Ident(n) if n == "some" => {
                 self.bump();
                 let inner = if matches!(
@@ -1438,5 +1466,16 @@ mod tests {
                 .is_empty()
         );
         assert!(errors("void f() { defer g(); }").is_empty());
+    }
+
+    #[test]
+    fn ok_and_err_need_a_pattern() {
+        assert_eq!(errors("void f() { if (g() is err) { } }"), ["E0002"]);
+        assert_eq!(
+            errors("void f() { switch (g()) { case ok: h(); case err _: h(); } }"),
+            ["E0002"]
+        );
+        assert!(errors("void f() { if (g() is err _) { } }").is_empty());
+        assert!(errors("void f() { if (g() is ok value) { } }").is_empty());
     }
 }
