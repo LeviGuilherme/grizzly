@@ -3,10 +3,10 @@ plan_id: grizzly_performance_path
 project: grizzly
 title: Performance path
 version: v0.3.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-14T02:42:49'
-updated_at: '2026-12-14T03:20:50'
+updated_at: '2026-12-14T03:25:00'
 session_id: null
 tags: []
 supersedes: null
@@ -33,7 +33,9 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: Checks and pull request
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-14T02:42:49'
   by: LeviGuilherme
@@ -59,6 +61,13 @@ status_log:
 - at: '2026-12-14T03:20:50'
   by: LeviGuilherme
   note: Milestone 'Roadmap and backlog' completed
+- at: '2026-12-14T03:25:00'
+  by: LeviGuilherme
+  note: Milestone 'Checks and pull request' completed
+- at: '2026-12-14T03:25:00'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Performance path
