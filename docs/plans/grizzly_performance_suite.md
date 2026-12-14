@@ -4,10 +4,10 @@ project: grizzly
 title: Performance suite
 kind: feature
 version: v0.3.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-14T00:06:40'
-updated_at: '2026-12-14T00:09:23'
+updated_at: '2026-12-14T00:20:58'
 session_id: null
 tags: []
 supersedes: null
@@ -18,11 +18,17 @@ backlog_items:
 spec_dir: specs/010-performance-suite
 milestones:
 - name: Programs
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Runner
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: CI docs and baseline
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-14T00:06:40'
   by: LeviGuilherme
@@ -36,6 +42,19 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-13; implementation started.
+- at: '2026-12-14T00:20:57'
+  by: LeviGuilherme
+  note: Milestone 'Programs' completed
+- at: '2026-12-14T00:20:57'
+  by: LeviGuilherme
+  note: Milestone 'Runner' completed
+- at: '2026-12-14T00:20:58'
+  by: LeviGuilherme
+  note: Milestone 'CI docs and baseline' completed
+- at: '2026-12-14T00:20:58'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Performance suite
