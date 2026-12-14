@@ -1,0 +1,9 @@
+// expect-error: E0201 @ 7
+u8? parse(str text) {
+    return none;
+}
+
+void main() {
+    bool got = parse("1") is some value;
+    _ = got;
+}

@@ -44,7 +44,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.8.0: Hardware and C
 - **Status**: planned
 - **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
-- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060
 
 ## v0.9.0: Library and publishing
 - **Status**: planned

@@ -237,7 +237,10 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             let mut want = lines.join("\n");
             want.push('\n');
             let got = stdout.replace("\r\n", "\n");
-            if got != want {
+            // A program that ends at a prompt leaves it without a newline,
+            // and the book shows that last line as the prompt and the empty
+            // answer: spaces and newlines at the very end do not count.
+            if got.trim_end() != want.trim_end() {
                 return Err(format!(
                     "[{label}] standard output differs\n--- expected\n{want}--- got\n{got}"
                 ));

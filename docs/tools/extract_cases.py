@@ -42,6 +42,8 @@ CHAPTERS = [
     "ch06-dono-unico",
     "ch07-ring-buffer",
     "ch08-structs",
+    "ch09-command-parser",
+    "ch10-enums",
 ]
 
 MARKS = {"Não compila": "fail", "Gera trap": "trap", "Comportamento indesejado": "skip"}
@@ -304,7 +306,15 @@ def extract():
                 if add_cases(earlier, body):
                     skipped.append(where + " (cases added to the earlier switch)")
                     continue
-                earlier.update(top_level(body))
+                pieces = top_level(body)
+                replaces = bool(pieces) and all(name in earlier for name in pieces)
+                earlier.update(pieces)
+                # A piece that rewrites part of the program of a practice
+                # chapter and is followed by a transcript: the program as it
+                # is now.
+                shows = i + 1 < len(blocks) and blocks[i + 1][0] == "console"
+                if program is None and shows and replaces and "main" in earlier and "main" not in pieces:
+                    program = as_program(earlier["main"] + [""] + body, earlier)
             if program is None or marker == "skip":
                 skipped.append(where)
                 continue

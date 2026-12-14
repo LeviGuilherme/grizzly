@@ -6,9 +6,9 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 
 ## Phase 1: Setup
 
-- [ ] T001 `tests/etapa-3/{pass,trap,fail}/` folders and the suite's discovery of them in `tests/suite.rs`
+- [x] T001 `tests/etapa-3/{pass,trap,fail}/` folders and the suite's discovery of them in `tests/suite.rs`
 - [ ] T002 [P] `docs/tools/extract_cases.py`: `CHAPTERS` gains `ch09` to `ch12`, with the `on_trap` and `grizzly check --traps` examples of Chapter 12 marked as not extracted until stage 8 (FR-023); regenerate `tests/book*/` and see the new cases fail
-- [ ] T003 [P] Backlog item for the trap handler (`on_trap`, `std.trap`) in `v0.8.0` with `plan-memory backlog add` and `roadmap assign` (FR-023)
+- [x] T003 [P] Backlog item for the trap handler (`on_trap`, `std.trap`) in `v0.8.0` with `plan-memory backlog add` and `roadmap assign` (FR-023)
 
 ## Phase 2: Foundational
 
@@ -20,17 +20,17 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 
 ## Phase 3: Model a closed set of cases (US1, P1, M1, FEAT-014)
 
-- [ ] T009 [P] [US1] `tests/etapa-3/` cases: enums with and without data, representation and `from`, enum methods, `switch` on enums, integers and text, several patterns per `case`, `_`, `is` with bindings after `&&`; `fail/` for `E0601`, `E0603`, arithmetic on an enum, a binding under `||`
-- [ ] T010 [US1] `src/patterns.rs`: usefulness algorithm, witnesses printed as the book writes them, unit tests (R3)
-- [ ] T011 [US1] `src/check.rs`: enum values, payload constructors, `switch` with patterns and bindings, `is` and the scope of its bindings, `E0601` and `E0603` through `patterns` (R3, R4)
-- [ ] T012 [US1] `src/borrow.rs`: enums that hold resources move and drop once; a pattern that binds a resource moves it (FR-004)
-- [ ] T013 [US1] `src/emit.rs`: enum layouts, `switch` on tag, integers and text, `is`, enum formatting for `{}` (contracts/c-and-runtime.md)
-- [ ] T014 [US1] Every version of the `command-parser` of Chapter 9 passes in `tests/book*/` (SC-001)
+- [x] T009 [P] [US1] `tests/etapa-3/` cases: enums with and without data, representation and `from`, enum methods, `switch` on enums, integers and text, several patterns per `case`, `_`, `is` with bindings after `&&`; `fail/` for `E0601`, `E0603`, arithmetic on an enum, a binding under `||`
+- [x] T010 [US1] `src/patterns.rs`: usefulness algorithm, witnesses printed as the book writes them, unit tests (R3)
+- [x] T011 [US1] `src/check.rs`: enum values, payload constructors, `switch` with patterns and bindings, `is` and the scope of its bindings, `E0601` and `E0603` through `patterns` (R3, R4)
+- [x] T012 [US1] `src/borrow.rs`: enums that hold resources move and drop once; a pattern that binds a resource moves it (FR-004)
+- [x] T013 [US1] `src/emit.rs`: enum layouts, `switch` on tag, integers and text, `is`, enum formatting for `{}` (contracts/c-and-runtime.md)
+- [x] T014 [US1] Every version of the `command-parser` of Chapter 9 passes in `tests/book*/` (SC-001)
 
 ## Phase 4: Say that a value may be missing (US2, P1, M2, FEAT-015)
 
-- [ ] T015 [P] [US2] `tests/etapa-3/` cases: `T?` returns, `is some`, `while (x is some v)`, `else` value and block, `switch` on `some`/`none`, `{}` is `none`, `== none`, `str?`; `fail/` for `E0602`, an `else` block that reaches its end, `T??`
-- [ ] T016 [US2] `src/check.rs`: optionals, `E0602`, the `else` statement forms with the divergence check (R5, R6)
+- [x] T015 [P] [US2] `tests/etapa-3/` cases: `T?` returns, `is some`, `while (x is some v)`, `else` value and block, `switch` on `some`/`none`, `{}` is `none`, `== none`, `str?`; `fail/` for `E0602`, an `else` block that reaches its end, `T??`
+- [x] T016 [US2] `src/check.rs`: optionals, `E0602`, the `else` statement forms with the divergence check (R5, R6)
 - [ ] T017 [US2] `src/lower.rs`: `else` to a temporary and an `if`; `src/emit.rs`: optional layouts, null `str?` (R5, FR-013)
 - [ ] T018 [US2] Chapter 10 passes in `tests/book*/`
 

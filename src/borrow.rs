@@ -97,6 +97,9 @@ enum Step<'a> {
     Bind(LocalId, &'a TExpr, Span),
     /// The loop variable of a numeric `for`.
     Define(LocalId),
+    /// The names of the patterns of a `case` take parts of the value of the
+    /// `switch`.
+    Match(Vec<LocalId>, &'a TExpr, Span),
 }
 
 struct Graph<'a> {
@@ -123,9 +126,28 @@ impl<'a> Graph<'a> {
 
     fn stmt(&mut self, s: &'a TStmt, cont: usize) -> usize {
         match s {
-            TStmt::Let(id, e, sp) => self.add(Step::Let(*id, e, *sp), vec![cont]),
+            TStmt::Let(id, e, sp) => {
+                let step = self.add(Step::Let(*id, e, *sp), vec![cont]);
+                self.or_else_block(e, step)
+            }
             TStmt::Assign(p, op, v, sp) => {
-                self.add(Step::Assign(p, op.is_some(), v, *sp), vec![cont])
+                let step = self.add(Step::Assign(p, op.is_some(), v, *sp), vec![cont]);
+                self.or_else_block(v, step)
+            }
+            TStmt::Switch {
+                scrutinee,
+                cases,
+                span,
+                ..
+            } => {
+                let mut heads = Vec::new();
+                for c in cases {
+                    let be = self.list(&c.body, cont);
+                    let mut b = Vec::new();
+                    c.pats.iter().for_each(|p| p.binds(&mut b));
+                    heads.push(self.add(Step::Match(b, scrutinee, *span), vec![be]));
+                }
+                self.add(Step::Eval(vec![scrutinee]), heads)
             }
             TStmt::Expr(e, _) | TStmt::Discard(e, _) => self.add(Step::Eval(vec![e]), vec![cont]),
             TStmt::Return(e, _) => {
@@ -183,6 +205,16 @@ impl<'a> Graph<'a> {
             TStmt::Block(b, _) => self.list(b, cont),
         }
     }
+
+    /// A value given with `else { ... }`: the block may run before the
+    /// step that stores the value, and leaves from there.
+    fn or_else_block(&mut self, e: &'a TExpr, step: usize) -> usize {
+        let TExprKind::OrElseBlock(_, body) = &e.kind else {
+            return step;
+        };
+        let be = self.list(body, step);
+        self.add(Step::Nop, vec![step, be])
+    }
 }
 
 /// The variables an expression reads, with where.
@@ -218,6 +250,16 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
             reads(b, out);
         }
         TExprKind::InitStruct(_, f) => f.iter().for_each(|(_, x)| reads(x, out)),
+        TExprKind::EnumValue(_, _, a) => a.iter().for_each(|x| reads(x, out)),
+        TExprKind::EnumNumber(b)
+        | TExprKind::EnumFrom(_, b)
+        | TExprKind::WrapSome(b)
+        | TExprKind::Is(b, _)
+        | TExprKind::OrElseBlock(b, _) => reads(b, out),
+        TExprKind::OrElse(a, b) => {
+            reads(a, out);
+            reads(b, out);
+        }
         TExprKind::Print { parts, .. } => {
             for p in parts {
                 if let FmtPart::Value(v) = p {
@@ -262,7 +304,7 @@ fn uses_defs(s: &Step) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
             Some(*id)
         }
         Step::Define(id) => Some(*id),
-        Step::Nop | Step::Entry => None,
+        Step::Match(..) | Step::Nop | Step::Entry => None,
     };
     (u, def)
 }
@@ -520,6 +562,16 @@ impl Checker<'_> {
             }
             Step::Define(id) => {
                 st.loans.remove(id);
+            }
+            Step::Match(ids, scrutinee, sp) => {
+                let held = match place_of(scrutinee) {
+                    Some(p) => self.held_at(&st, &p),
+                    None => Held::new(),
+                };
+                for id in ids {
+                    let h = held.iter().map(|(_, l)| (Vec::new(), l.clone())).collect();
+                    self.store(&mut st, *id, Vec::new(), h, *sp, true);
+                }
             }
         }
         st
@@ -805,6 +857,35 @@ impl Checker<'_> {
                     if let FmtPart::Value(v) = p {
                         self.eval(v, st, None);
                     }
+                }
+                Held::new()
+            }
+            TExprKind::EnumValue(_, _, args) => {
+                let mut out = Held::new();
+                for v in args {
+                    for (_, l) in self.eval(v, st, Some("into an enum")) {
+                        out.insert((Vec::new(), l));
+                    }
+                }
+                out
+            }
+            TExprKind::EnumNumber(b) | TExprKind::EnumFrom(_, b) => {
+                self.eval(b, st, None);
+                Held::new()
+            }
+            TExprKind::WrapSome(b) | TExprKind::OrElseBlock(b, _) => self.eval(b, st, moved),
+            TExprKind::OrElse(a, b) => {
+                let mut h = self.eval(a, st, moved);
+                h.extend(self.eval(b, st, moved));
+                h
+            }
+            TExprKind::Is(x, pat) => {
+                let held = self.eval(x, st, None);
+                let mut ids = Vec::new();
+                pat.binds(&mut ids);
+                for id in ids {
+                    let h = held.iter().map(|(_, l)| (Vec::new(), l.clone())).collect();
+                    self.store(st, id, Vec::new(), h, e.span, true);
                 }
                 Held::new()
             }

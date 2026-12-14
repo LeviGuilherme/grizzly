@@ -1,0 +1,11 @@
+// expect-error: E0201 @ 10
+enum Mode {
+    Off,
+    Heat,
+}
+
+void main() {
+    Mode a = Mode.Off;
+    Mode b = Mode.Heat;
+    _ = a + b;
+}

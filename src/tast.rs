@@ -3,7 +3,7 @@
 
 use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::span::Span;
-use crate::types::{IntTy, StructId, Ty};
+use crate::types::{EnumId, IntTy, StructId, Ty};
 
 pub type LocalId = usize;
 
@@ -104,7 +104,56 @@ pub enum TExprKind {
     /// `x.bit(p)`, `x.with_bit(p, b)`, `x.field(s, w)`, `x.with_field(s, w, v)`:
     /// the receiver, then the arguments in the order written.
     BitMethod(BitOp, Box<TExpr>, Vec<TExpr>),
+    /// `Type.Variant` or `Type.Variant(data, ...)`.
+    EnumValue(EnumId, usize, Vec<TExpr>),
+    /// The number of an enum with a representation: `u32(Baud.Fast)`.
+    EnumNumber(Box<TExpr>),
+    /// `Type.from(n)`: the variant whose number is `n`, or `none`.
+    EnumFrom(EnumId, Box<TExpr>),
+    /// `none`, of the optional type of the expression.
+    NoneValue,
+    /// A `T` where a `T?` is expected.
+    WrapSome(Box<TExpr>),
+    /// `e is pattern`.
+    Is(Box<TExpr>, TPat),
+    /// `opt else value`.
+    OrElse(Box<TExpr>, Box<TExpr>),
+    /// `opt else { ... }`: the block leaves when `opt` is `none`.
+    OrElseBlock(Box<TExpr>, Vec<TStmt>),
     Error,
+}
+
+/// A pattern, with its names already declared as variables (Chapter 10).
+#[derive(Debug, Clone, PartialEq)]
+pub enum TPat {
+    Wild,
+    Bind(LocalId),
+    Int(i128),
+    Str(Vec<u8>),
+    /// A variant of an enum and the patterns of its data, one per field.
+    Variant(EnumId, usize, Vec<TPat>),
+    Some(Box<TPat>),
+    None,
+}
+
+impl TPat {
+    /// The variables the pattern declares.
+    pub fn binds(&self, out: &mut Vec<LocalId>) {
+        match self {
+            TPat::Bind(id) => out.push(*id),
+            TPat::Variant(_, _, ps) => ps.iter().for_each(|p| p.binds(out)),
+            TPat::Some(p) => p.binds(out),
+            _ => {}
+        }
+    }
+}
+
+/// One `case` of a typed `switch`: its patterns (`default` is `_`) and body.
+#[derive(Debug, Clone)]
+pub struct TCase {
+    pub pats: Vec<TPat>,
+    pub body: Vec<TStmt>,
+    pub span: Span,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -209,6 +258,14 @@ pub enum TStmt {
     Continue(Span),
     Return(Option<TExpr>, Span),
     Block(Vec<TStmt>, Span),
+    /// `switch`: the first case whose pattern matches runs. `moved` when the
+    /// value is moved into the `switch`, because a case keeps a resource.
+    Switch {
+        scrutinee: TExpr,
+        cases: Vec<TCase>,
+        moved: bool,
+        span: Span,
+    },
 }
 
 #[derive(Debug, Clone)]

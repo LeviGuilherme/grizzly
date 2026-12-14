@@ -1,0 +1,8 @@
+// expect-error: E0201 @ 2
+u8?? deep() {
+    return none;
+}
+
+void main() {
+    _ = deep();
+}

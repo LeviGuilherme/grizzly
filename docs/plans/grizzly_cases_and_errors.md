@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-13T23:29:15'
-updated_at: '2026-12-14T00:03:19'
+updated_at: '2026-12-14T01:19:54'
 session_id: null
 tags: []
 supersedes: null
@@ -21,9 +21,13 @@ backlog_items:
 spec_dir: specs/009-cases-and-errors
 milestones:
 - name: Enums and switch
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Optionals
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Error unions
   done: false
 - name: defer checked and panic
@@ -45,6 +49,12 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-13, with the three readings of the book in research.md (fs.write keeps trap io, fs.Error variants, contracts checked at the call site); implementation started.
+- at: '2026-12-14T01:19:54'
+  by: LeviGuilherme
+  note: 'Milestone ''Enums and switch'' completed: Enums, switch with patterns, is; E0601 and E0603'
+- at: '2026-12-14T01:19:54'
+  by: LeviGuilherme
+  note: 'Milestone ''Optionals'' completed: T?, none, is some, else value and block, E0602; else emitted directly, lower.rs comes with error unions'
 ---
 
 # Cases and errors

@@ -1,0 +1,50 @@
+// expect-exit: 0
+// expect-stdout:
+// ok
+// não encontrado
+// código 500
+// vogal
+// outra
+// liga
+// desconhecido: ligar
+// negativo
+import std.io;
+
+void status(u16 code) {
+    switch (code) {
+        case 200: io.println("ok");
+        case 404: io.println("não encontrado");
+        default: io.println("código {code}");
+    }
+}
+
+void letter(u8 ch) {
+    switch (ch) {
+        case 'a', 'e', 'i', 'o', 'u': io.println("vogal");
+        default: io.println("outra");
+    }
+}
+
+void command(str word) {
+    switch (word) {
+        case "on" {
+            io.println("liga");
+        }
+        case other: io.println("desconhecido: {other}");
+    }
+}
+
+void main() {
+    status(200);
+    status(404);
+    status(500);
+    letter('e');
+    letter('x');
+    command("on");
+    command("ligar");
+    i32 n = -5;
+    switch (n) {
+        case -5: io.println("negativo");
+        case _: io.println("outro");
+    }
+}
