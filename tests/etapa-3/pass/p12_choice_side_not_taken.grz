@@ -1,0 +1,54 @@
+// expect-stdout:
+// 3500000000000000000
+// -5
+// 9
+// true
+import std.io;
+
+// The side that is not taken would overflow, and nothing traps.
+u64 next(u64 n) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+    return 3 * n + 1;
+}
+
+i8 clamp_step(i8 v, bool down) {
+    if (down) {
+        return v - 10;
+    } else {
+        return v;
+    }
+}
+
+u32 pick(bool first, u32 a, u32 b) {
+    u32 r = 0;
+    if (first) {
+        r = a;
+    } else {
+        r = b * 3;
+    }
+    return r;
+}
+
+bool flip(bool b, u8 n) {
+    bool r = false;
+    if (n > 3) {
+        r = !b;
+    } else {
+        r = b;
+    }
+    return r;
+}
+
+void main() {
+    u64 big = 7000000000000000000;
+    u64 half = next(big);
+    io.println("{half}");
+    i8 low = clamp_step(5, true);
+    io.println("{low}");
+    u32 nine = pick(false, 4000000000, 3);
+    io.println("{nine}");
+    bool f = flip(false, 9);
+    io.println("{f}");
+}

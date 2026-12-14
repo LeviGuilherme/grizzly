@@ -374,4 +374,59 @@ mod tests {
         let found = find_c_compiler(None, Some(&grizzly()), &path(), &files(vec![]));
         assert_eq!(found, None);
     }
+
+    /// The C of a program written to a temporary file.
+    fn emitted(name: &str, src: &str) -> String {
+        let dir = std::env::temp_dir().join(format!("grizzly-emit-{name}"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let entry = dir.join("main.grz");
+        std::fs::write(&entry, src).unwrap();
+        let mut sources = super::SourceMap::default();
+        let Ok(files) = super::compile(&entry, &mut sources, false) else {
+            panic!("the program does not compile");
+        };
+        files.into_iter().map(|f| f.text).collect()
+    }
+
+    const CHOICE: &str = "#if defined(__clang__) && defined(__OPTIMIZE__)";
+
+    #[test]
+    fn a_pure_choice_has_no_jump() {
+        let c = emitted(
+            "choice",
+            "u64 next(u64 n) {\n    if (n % 2 == 0) {\n        return n / 2;\n    }\n    return 3 * n + 1;\n}\n\nvoid main() {\n    u64 x = next(7);\n    x = x;\n}\n",
+        );
+        assert!(c.contains(CHOICE));
+        assert!(c.contains("grz_fmulk_u64(n, ((uint64_t)3), &"));
+        assert!(c.contains("return grz_t"));
+        assert!(c.contains(" ? "));
+    }
+
+    #[test]
+    fn an_assignment_choice_has_no_jump() {
+        let c = emitted(
+            "assign",
+            "i32 pick(bool up, i32 a) {\n    i32 r = 0;\n    if (up) {\n        r = a + 1;\n    } else {\n        r = a;\n    }\n    return r;\n}\n\nvoid main() {\n    i32 x = pick(true, 2);\n    x = x;\n}\n",
+        );
+        assert!(c.contains(CHOICE));
+        assert!(c.contains("grz_faddk_i32(a, ((int32_t)1), &"));
+    }
+
+    #[test]
+    fn a_side_with_a_call_keeps_its_jump() {
+        let c = emitted(
+            "call",
+            "u64 twice(u64 n) {\n    return n * 2;\n}\n\nu64 next(u64 n) {\n    if (n % 2 == 0) {\n        return twice(n);\n    }\n    return n + 1;\n}\n\nvoid main() {\n    u64 x = next(7);\n    x = x;\n}\n",
+        );
+        assert!(!c.contains(CHOICE));
+    }
+
+    #[test]
+    fn a_division_by_a_variable_keeps_its_jump() {
+        let c = emitted(
+            "div",
+            "u64 f(u64 n, u64 d) {\n    if (n > 10) {\n        return n / d;\n    }\n    return n;\n}\n\nvoid main() {\n    u64 x = f(7, 2);\n    x = x;\n}\n",
+        );
+        assert!(!c.contains(CHOICE));
+    }
 }

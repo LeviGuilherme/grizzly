@@ -119,6 +119,44 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
         return (T)(U)((uint64_t)(U)a * (uint64_t)(U)b);                                \
     }                                                                                  \
     static inline T grz_wneg_##N(T a) { return (T)(U)((U)0 - (U)a); }                  \
+    /* A choice without a jump: each operation sets its own flag. The `k`              \
+       forms take a constant second operand and compare with the limit,                \
+       so the C compiler can use the plain instruction. */                             \
+    static inline T grz_fadd_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        *o = __builtin_add_overflow(a, b, &r);                                         \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_fsub_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        *o = __builtin_sub_overflow(a, b, &r);                                         \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_fmul_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        *o = __builtin_mul_overflow(a, b, &r);                                         \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_fneg_##N(T a, bool *o) {                                       \
+        T r;                                                                           \
+        *o = __builtin_sub_overflow((T)0, a, &r);                                      \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_faddk_##N(T a, T k, bool *o) {                                 \
+        *o = k >= (T)0 ? a > (T)((MAX) - k) : a < (T)((MIN) - k);                      \
+        return (T)(U)((U)a + (U)k);                                                    \
+    }                                                                                  \
+    static inline T grz_fsubk_##N(T a, T k, bool *o) {                                 \
+        *o = k >= (T)0 ? a < (T)((MIN) + k) : a > (T)((MAX) + k);                      \
+        return (T)(U)((U)a - (U)k);                                                    \
+    }                                                                                  \
+    static inline T grz_fmulk_##N(T a, T k, bool *o) {                                 \
+        if (k > (T)0) {                                                                \
+            *o = a > (T)((MAX) / k) || a < (T)((MIN) / k);                             \
+            return (T)(U)((uint64_t)(U)a * (uint64_t)(U)k);                            \
+        }                                                                              \
+        return grz_fmul_##N(a, k, o);                                                  \
+    }                                                                                  \
     static inline T grz_sadd_##N(T a, T b) {                                           \
         T r;                                                                           \
         if (!__builtin_add_overflow(a, b, &r)) return r;                               \

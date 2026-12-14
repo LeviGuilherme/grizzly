@@ -35,7 +35,7 @@ What the study found, and what answers it:
 
 | Finding | Where | Answer |
 | --- | --- | --- |
-| A check that stays in a tight loop keeps a branch the processor cannot predict | hailstone | IMP-012 (the failure kept in a flag and tested before the next visible effect), then the range analysis of stage 12 |
+| A check that stays in a tight loop keeps a branch the processor cannot predict | hailstone | IMP-012 (the choice computed without a jump, with the checks of the side taken tested where the sides meet), then the range analysis of stage 12 |
 | Checks that an earlier comparison already makes impossible are still emitted | ring_buffer | IMP-005 and IMP-013, then stage 12 |
 | The C compiler does not know what the compiler proved | everywhere | IMP-014 on the C path, then the LLVM IR path of stage 13 |
 | Nothing yet measures several modules, heavy printing, collections, tasks or the network | the suite | The suite grows with each stage (A1) |
@@ -110,7 +110,7 @@ v1.0.0 follows v0.9.0: the complete language of the book, built by the Rust comp
 ## Stage 12. Range analysis over the representation (v1.3.0)
 
 - **What comes in.** For each value, the range it can have and what it is known to be smaller than (an index below a length), through branches, loops with a counted variable, `% len`, earlier comparisons, ranged types and `where` contracts (stage 3, which give ranges at function boundaries for free), and a summary per function taken from the signature table, so the analysis stays local to a function (ADR-0001).
-- **What it removes.** Every check proven impossible: index, overflow, division, conversion and shift. What it cannot remove it tries to move: out of the loop when the loop's bounds decide it, or into a flag tested before the next visible effect (the rule of IMP-012, already in the book by then).
+- **What it removes.** Every check proven impossible: index, overflow, division, conversion and shift. What it cannot remove it tries to move: out of the loop when the loop's bounds decide it.
 - **What stays visible.** `grizzly check --traps` (FEAT-044) lists each check left and why the proof failed, so the promise "can always be seen and avoided" grows with the analysis.
 - **How soundness is kept.** A removed check is a claim. A verification build keeps every removed check as a trap of a kind of its own and runs all suites: one that fires is a compiler defect. A differential fuzzer compares programs built with and without removal: same output, same trap, same line.
 - **How it is proven.** The report counts the checks left in each program of the suite, before and after, and the step of the goal for stage 12.

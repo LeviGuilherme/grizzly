@@ -1063,6 +1063,7 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         scopes: vec![(false, Vec::new())],
         tries: Vec::new(),
         report: Vec::new(),
+        spec: None,
     };
     for (&p, info) in f.params.iter().zip(&info.params) {
         let l = &f.locals[p];
@@ -1072,9 +1073,7 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
             e.scopes[0].1.push(Exit::Drop(name, l.ty.clone()));
         }
     }
-    for s in &f.body {
-        e.stmt(s);
-    }
+    e.stmts(&f.body);
     e.drop_scope(0);
     // A `void!E` function that reaches its end succeeded.
     if let Ty::Res(ok, _) = &info.ret {
@@ -1131,6 +1130,68 @@ struct FnEmitter<'a> {
     tries: Vec<Option<String>>,
     /// The overflow flags of the `checked(...)` open, innermost last.
     report: Vec<String>,
+    /// While a side of a choice without a jump is written: the flag of each
+    /// checked operation and the place it traps at, in evaluation order.
+    spec: Option<Vec<(String, String)>>,
+}
+
+/// Where a choice without a jump puts its value.
+enum ChoiceTo<'t> {
+    Assign(&'t TExpr),
+    Return,
+}
+
+/// An `if` whose two sides only compute a value (specs/011-branchless-checks).
+struct Choice<'t> {
+    cond: &'t TExpr,
+    then: &'t TExpr,
+    els: &'t TExpr,
+    to: ChoiceTo<'t>,
+    /// The statements it replaces: the `if`, and the `return` after it.
+    stmts: usize,
+    span: Span,
+}
+
+/// Whether an expression has no effect and cannot trap except by overflow,
+/// so it may be computed on the side that is not taken (FR-002).
+fn pure(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Int(_) | TExprKind::Bool(_) | TExprKind::Local(_) => {
+            matches!(e.ty, Ty::Int(_) | Ty::Bool)
+        }
+        TExprKind::Widen(x) => pure(x),
+        TExprKind::Unary(_, x, _) => pure(x),
+        TExprKind::Binary(op, a, b, _) => {
+            let operands = pure(a) && pure(b);
+            match op {
+                BinOp::Div | BinOp::Rem => {
+                    // Only by a constant that can neither be zero nor
+                    // overflow a signed division.
+                    operands && matches!(b.kind, TExprKind::Int(k) if k != 0 && k != -1)
+                }
+                BinOp::Shl | BinOp::Shr => {
+                    let width = a.ty.as_int().map_or(0, |t| i128::from(t.bits()));
+                    operands && matches!(b.kind, TExprKind::Int(k) if (0..width).contains(&k))
+                }
+                _ => operands,
+            }
+        }
+        _ => false,
+    }
+}
+
+/// The single value a side gives: `x = v;` to `target`, or `return v;`.
+fn side_value<'t>(side: &'t [TStmt], target: Option<&TExpr>) -> Option<&'t TExpr> {
+    match side {
+        [TStmt::Assign(place, None, v, _)] => match (target, &place.kind) {
+            (Some(t), TExprKind::Local(id)) if matches!(t.kind, TExprKind::Local(o) if o == *id) => {
+                Some(v)
+            }
+            _ => None,
+        },
+        [TStmt::Return(Some(v), _)] if target.is_none() => Some(v),
+        _ => None,
+    }
 }
 
 impl FnEmitter<'_> {
@@ -1186,9 +1247,143 @@ impl FnEmitter<'_> {
     }
 
     fn stmts(&mut self, list: &[TStmt]) {
-        for s in list {
+        let mut i = 0;
+        while i < list.len() {
+            if let Some(c) = self.choice(&list[i], list.get(i + 1)) {
+                self.emit_choice(&c, &list[i..i + c.stmts]);
+                i += c.stmts;
+            } else {
+                self.stmt(&list[i]);
+                i += 1;
+            }
+        }
+    }
+
+    /// An `if` that can be written as a choice without a jump: two sides
+    /// that each assign the same local, or each return, a pure value of an
+    /// integer or `bool` type (R1).
+    fn choice<'t>(&self, s: &'t TStmt, next: Option<&'t TStmt>) -> Option<Choice<'t>> {
+        let TStmt::If(cond, then, els, span) = s else {
+            return None;
+        };
+        if !pure(cond) || !self.tries.is_empty() || !self.report.is_empty() {
+            return None;
+        }
+        let (then_v, els_v, to, stmts) = match then.as_slice() {
+            [TStmt::Assign(place, None, _, _)] => {
+                if !matches!(place.kind, TExprKind::Local(_)) {
+                    return None;
+                }
+                (
+                    side_value(then, Some(place))?,
+                    side_value(els, Some(place))?,
+                    ChoiceTo::Assign(place),
+                    1,
+                )
+            }
+            [TStmt::Return(Some(_), _)] => {
+                // Nothing may need cleaning up on the way out.
+                if self.scopes.iter().any(|(_, exits)| !exits.is_empty()) {
+                    return None;
+                }
+                let a = side_value(then, None)?;
+                if els.is_empty() {
+                    match next {
+                        Some(TStmt::Return(Some(b), _)) => (a, b, ChoiceTo::Return, 2),
+                        _ => return None,
+                    }
+                } else {
+                    (a, side_value(els, None)?, ChoiceTo::Return, 1)
+                }
+            }
+            _ => return None,
+        };
+        let simple = |e: &TExpr| matches!(e.ty, Ty::Int(_) | Ty::Bool) && pure(e);
+        if !simple(then_v) || !simple(els_v) {
+            return None;
+        }
+        Some(Choice {
+            cond,
+            then: then_v,
+            els: els_v,
+            to,
+            stmts,
+            span: *span,
+        })
+    }
+
+    /// Writes a choice twice: without a jump for Clang when optimizing, and
+    /// as the plain `if` otherwise (R2, R4). The flags of the side taken are
+    /// tested before the value is used, and the first set one traps at the
+    /// line of its operation (FR-003).
+    fn emit_choice(&mut self, c: &Choice, original: &[TStmt]) {
+        self.directive(c.span);
+        self.line("#if defined(__clang__) && defined(__OPTIMIZE__)");
+        self.line("{");
+        self.indent += 1;
+        let cv = self.expr(c.cond);
+        let cv = self.temp(&Ty::Bool, &cv);
+        self.spec = Some(Vec::new());
+        let a = self.expr(c.then);
+        let fa = self.spec.replace(Vec::new()).unwrap_or_default();
+        let b = self.expr(c.els);
+        let fb = self.spec.take().unwrap_or_default();
+        let any = |f: &[(String, String)]| {
+            if f.is_empty() {
+                "0".to_string()
+            } else {
+                f.iter()
+                    .map(|(n, _)| n.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" | ")
+            }
+        };
+        if !fa.is_empty() || !fb.is_empty() {
+            self.line(&format!(
+                "if (__builtin_expect({cv} ? ({}) : ({}), 0)) {{",
+                any(&fa),
+                any(&fb)
+            ));
+            self.indent += 1;
+            let trap = |e: &mut Self, flags: &[(String, String)]| {
+                for (flag, loc) in flags {
+                    e.line(&format!("if ({flag}) grz_trap(\"overflow\", {loc});"));
+                }
+            };
+            match (fa.is_empty(), fb.is_empty()) {
+                (false, true) => trap(self, &fa),
+                (true, false) => trap(self, &fb),
+                _ => {
+                    self.line(&format!("if ({cv}) {{"));
+                    self.indent += 1;
+                    trap(self, &fa);
+                    self.indent -= 1;
+                    self.line("} else {");
+                    self.indent += 1;
+                    trap(self, &fb);
+                    self.indent -= 1;
+                    self.line("}");
+                }
+            }
+            self.indent -= 1;
+            self.line("}");
+        }
+        let value = format!("{cv} ? {a} : {b}");
+        match c.to {
+            ChoiceTo::Assign(place) => {
+                let p = self.place(place);
+                self.line(&format!("{p} = {value};"));
+            }
+            ChoiceTo::Return => self.line(&format!("return {value};")),
+        }
+        self.indent -= 1;
+        self.line("}");
+        self.line("#else");
+        for s in original {
             self.stmt(s);
         }
+        self.directive(c.span);
+        self.line("#endif");
     }
 
     /// The statements of a block, with the cleanup of its resources at the
@@ -1688,6 +1883,10 @@ impl FnEmitter<'_> {
                 let v = self.expr(x);
                 let r = match (op, &x.ty) {
                     (UnOp::Neg, Ty::Int(it)) => match mode {
+                        ArithMode::Checked if self.spec.is_some() => {
+                            let flag = self.spec_flag(e.span);
+                            format!("grz_fneg_{}({v}, &{flag})", it.name())
+                        }
                         ArithMode::Checked => {
                             format!("grz_neg_{}({v}, {})", it.name(), self.loc(e.span))
                         }
@@ -2365,8 +2564,40 @@ impl FnEmitter<'_> {
             };
             return self.temp(&Ty::Bool, &r);
         }
+        if let (Some(_), ArithMode::Checked, Ty::Int(it), BinOp::Add | BinOp::Sub | BinOp::Mul) =
+            (&self.spec, mode, &e.ty, op)
+        {
+            let base = match op {
+                BinOp::Add => "add",
+                BinOp::Sub => "sub",
+                _ => "mul",
+            };
+            let n = it.name();
+            let flag = self.spec_flag(e.span);
+            // A constant goes second, so the limit is a constant too (R3).
+            let r = if matches!(b.kind, TExprKind::Int(_)) {
+                format!("grz_f{base}k_{n}({av}, {bv}, &{flag})")
+            } else if matches!(a.kind, TExprKind::Int(_)) && op != BinOp::Sub {
+                format!("grz_f{base}k_{n}({bv}, {av}, &{flag})")
+            } else {
+                format!("grz_f{base}_{n}({av}, {bv}, &{flag})")
+            };
+            return self.temp(&e.ty, &r);
+        }
         let r = self.arith(op, mode, &a.ty, &av, &b.ty, &bv, e.span);
         self.temp(&e.ty, &r)
+    }
+
+    /// A new flag for a checked operation of a choice's side, declared
+    /// where it is used.
+    fn spec_flag(&mut self, span: Span) -> String {
+        let flag = self.fresh("f");
+        self.line(&format!("bool {flag} = false;"));
+        let loc = self.loc(span);
+        if let Some(list) = self.spec.as_mut() {
+            list.push((flag.clone(), loc));
+        }
+        flag
     }
 
     /// The C expression of an arithmetic or bitwise operation.
