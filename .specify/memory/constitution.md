@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 608ffaf2385aca6851556c783594de8e5eea69e872474d30e7ff8d3e91b13788
-content-sha256: 63e8e3551c84d64d3b62ad1ee4ef3aa7e86268f6a2882eee275c16abd666b0a5
+sources-sha256: 8b879f1547302ccd2fa0a6c11e7b67c95520a9f2cfd6f401461f50dd190a2653
+content-sha256: e9cd639c6665b9e97a8cfc286061874f83be90a1e7d2e5c73ecd368463da1476
 -->
 # grizzly Constitution
 
@@ -134,6 +134,16 @@ If you cannot point to the problem in the left column, do not use the pattern. N
 
 - Stage 1 has no compile-speed target. From stage 5, `grizzly build` on an unchanged project must not recompile modules whose public interface did not change.
 - The cost of the always-on checks against the same program in C is measured by the risk prototype after stage 2; its target is set by that report.
+- The goal is the speed of the same program in C and in Rust, and tasks that handle work as well as Go's, measured by the performance suite ([ADR-0014](../adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md)) and reached in the steps of [ADR-0017](../adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md). A program is equal to C when the ratio of the medians is at most 1.03; the suite is equal when the geometric mean of the ratios is at most 1.00.
+
+  | Release | Every program against C | Geometric mean | Tasks against Go |
+  | --- | --- | --- | --- |
+  | v1.0.0 (stage 9) | at most 1.25 | at most 1.10 | measured |
+  | Stage 12, range analysis | at most 1.10 | at most 1.03 | measured |
+  | Stage 13, LLVM IR path | at most 1.03 | at most 1.00 | measured |
+  | Stage 14, task runtime | at most 1.03 | at most 1.00 | at least Go's throughput; at most its 99th percentile and memory per idle task |
+
+- A step gates its release, never a pull request. No check is turned off to reach a step; a step that is missed is reported with its reason and decided by the owner.
 - No garbage collector and no mandatory runtime: a program uses the heap only through an allocator it passes explicitly.
 
 #### Security and Privacy
@@ -176,6 +186,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0014: Performance is measured against C, Rust and Go outside the crate and never gates a pull request (`docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md`)
 - ADR-0015: Opening and reading a file return an fs.Error, writing still traps (`docs/adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md`)
 - ADR-0016: An error union is a C struct with a flag and a union, and its path is kept only in the development build (`docs/adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md`)
+- ADR-0017: Performance equal to C and Rust and tasks equal to Go are product goals (`docs/adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md`)
+- ADR-0018: Two code generation paths: C stays and LLVM IR as text is added (`docs/adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md`)
+- ADR-0019: Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly (`docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md`)
 
 ## Governance
 
@@ -183,4 +196,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.7.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14
+**Version**: 1.8.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14
