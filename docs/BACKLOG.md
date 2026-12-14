@@ -673,13 +673,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The Rust compiler is frozen as the oracle of the translation release and removed in the next one; from then on a build from source starts from the published bootstrap C, and ADR-0002's rule ends. specs/performance-path.md, stage 11; ADR-0019.
 
-### ADJ-005: Clang from Grizzly's own installation is the only C compiler
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-14, 2026-12-14, owner's decision during IMP-012
-- **Plan**: grizzly_bundled_clang
-- **Description**: Grizzly always calls the Clang of its own installation, at a version pinned per release, so performance, warnings and traps are the same on every machine. A new ADR amends ADR-0003 (Clang the reference, GCC supported) and the technical specification. install.sh brings Clang to Linux and macOS as setup.exe already does on Windows, trimmed to what the compiler needs: clang, lld, the headers and the sanitizer libraries. The driver no longer falls back to cc or gcc; a build of Grizzly from source (contributors, CI) looks for clang on the PATH only. CI drops the GCC run; the choice without a jump of ADR-0020 loses its __clang__ test. The pinned Clang is updated at every release and measured with the performance suite. The ADR keeps a documented way to point to another Clang, for Linux distributions that refuse bundled compilers, without building it now. Precedent: Zig and Rust bring their own LLVM.
-
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -1033,3 +1026,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_branchless_checks
 - **Closed**: 2026-12-14, plan grizzly_branchless_checks
 - **Description**: A short if/else whose two sides only compute a value is emitted, in the release build with Clang, as a choice without a jump: both sides are computed, the overflow checks of the side taken are tested once where the sides meet, and the trap names the line of the operation that failed. Checked + and * with a constant become a comparison with the limit. Measured by hand on hailstone: 1.53 to 1.05 times the time of C. First proposed as keeping a failed check in a flag until the next visible effect; measured, that alone was slower (the C compiler turns the flag back into a jump), so the owner redirected it on 2026-12-14 and the book does not change. specs/011-branchless-checks.
+
+### ADJ-005: Clang from Grizzly's own installation is the only C compiler
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-14, 2026-12-14, owner's decision during IMP-012
+- **Plan**: grizzly_bundled_clang
+- **Closed**: 2026-12-14, plan grizzly_bundled_clang
+- **Description**: Grizzly always calls the Clang of its own installation, at a version pinned per release, so performance, warnings and traps are the same on every machine. A new ADR amends ADR-0003 (Clang the reference, GCC supported) and the technical specification. install.sh brings Clang to Linux and macOS as setup.exe already does on Windows, trimmed to what the compiler needs: clang, lld, the headers and the sanitizer libraries. The driver no longer falls back to cc or gcc; a build of Grizzly from source (contributors, CI) looks for clang on the PATH only. CI drops the GCC run; the choice without a jump of ADR-0020 loses its __clang__ test. The pinned Clang is updated at every release and measured with the performance suite. The ADR keeps a documented way to point to another Clang, for Linux distributions that refuse bundled compilers, without building it now. Precedent: Zig and Rust bring their own LLVM.

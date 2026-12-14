@@ -25,7 +25,7 @@
 - [x] T011 [P] ADR-0021; regenerate the constitution with the protocol's generator (FR-009)
 - [x] T012 [P] `TECH_SPEC.md`, `compiler.md`, `distribution.md`, README, the book's installation section and its translations (FR-009)
 - [x] T013 [P] `tests/MANUAL_TESTS.md`: the install on a Mac and on a Linux without development files, with the protocol's manual test tool
-- [ ] T014 The performance suite with the toolchain against the runner's Clang (SC-004); the protocol's documentation, README and constitution checkers
+- [x] T014 The performance suite with the toolchain against the runner's Clang (SC-004); the protocol's documentation, README and constitution checkers
 
 ## Dependencies
 

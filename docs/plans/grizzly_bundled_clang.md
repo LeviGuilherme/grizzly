@@ -4,10 +4,10 @@ project: grizzly
 title: Clang from Grizzly's own installation
 kind: feature
 version: v0.3.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-14T06:03:36'
-updated_at: '2026-12-14T06:37:15'
+updated_at: '2026-12-14T06:57:23'
 session_id: null
 tags: []
 supersedes: null
@@ -26,7 +26,9 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: Driver CI and docs
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-14T06:03:36'
   by: LeviGuilherme
@@ -42,6 +44,13 @@ status_log:
 - at: '2026-12-14T06:37:15'
   by: LeviGuilherme
   note: 'Milestone ''Installers'' completed: install.sh installs the release''s Clang; setup.exe always installs LLVM-MinGW; installer workflow tests the real toolchain'
+- at: '2026-12-14T06:57:23'
+  by: LeviGuilherme
+  note: 'Milestone ''Driver CI and docs'' completed: driver, CI, ADR-0021, docs; bench with Clang 23: hailstone 1.00, no row slower than with Clang 18 beyond noise'
+- at: '2026-12-14T06:57:23'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Implementation Plan: Clang from Grizzly's own installation
