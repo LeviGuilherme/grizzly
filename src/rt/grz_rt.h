@@ -22,7 +22,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void grz_trap(const char *kind, const char *file, int line) {
+/* A trap ends the program: `noreturn` lets the C compiler drop everything
+ * after it, and `cold` keeps its call out of the hot path, so a check costs a
+ * compare and a branch that is not taken (IMP-004). */
+#if defined(__GNUC__) || defined(__clang__)
+#define GRZ_COLD __attribute__((cold, noinline))
+#else
+#define GRZ_COLD
+#endif
+
+static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int line) {
     fflush(stdout);
     fprintf(stderr, "trap: %s at %s:%d\n", kind, file, line);
     fflush(stderr);

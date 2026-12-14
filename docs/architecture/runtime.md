@@ -14,7 +14,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 
 ## Structure
 
-- `grz_trap(kind, file, line)`: writes `trap: <kind> at file:line` to standard error and exits with code 101.
+- `grz_trap(kind, file, line)`: writes `trap: <kind> at file:line` to standard error and exits with code 101. It is declared `_Noreturn` and, with Clang and GCC, `cold` and `noinline`, so the C compiler keeps the trap path out of hot loops and a check costs a compare and a branch that is not taken.
 - `static inline` functions for checked index, division, conversion and shift.
 - Addition, subtraction, multiplication and negation in three variants per integer type: checked (trap `overflow`), `wrap` and `sat`.
 - Bits by name: `bit`, `with_bit`, `field` and `with_field` per integer type, done with masks in the unsigned type; a position out of the type is trap `bounds`, and a `with_field` value that does not fit the field is trap `convert`.
