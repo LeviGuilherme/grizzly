@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-13T23:29:15'
-updated_at: '2026-12-14T02:05:16'
+updated_at: '2026-12-14T05:12:28'
 session_id: null
 tags: []
 supersedes: null
@@ -33,7 +33,9 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: defer checked and panic
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Contracts and ranged types
   done: false
 - name: Book editors and docs
@@ -60,6 +62,9 @@ status_log:
 - at: '2026-12-14T02:05:16'
   by: LeviGuilherme
   note: 'Milestone ''Error unions'' completed: T!E, try, try else, ok and err patterns, the wrap into a carrying variant, the error path, fs.Error (ADR-0015, ADR-0016); checked comes along for the config-reader'
+- at: '2026-12-14T05:12:28'
+  by: LeviGuilherme
+  note: 'Milestone ''defer checked and panic'' completed: defer interleaved with cleanups at every exit, panic and grz_panic, conversions inside checked; etapa-3 p09-p11, t01-t02, f20-f24; Chapter 12 cases up to Contratos'
 ---
 
 # Cases and errors

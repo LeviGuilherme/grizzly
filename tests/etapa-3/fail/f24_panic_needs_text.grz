@@ -1,0 +1,4 @@
+// expect-error: E0201 @ 3
+void main() {
+    panic(3);
+}

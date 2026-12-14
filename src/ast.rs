@@ -184,6 +184,8 @@ pub enum Stmt {
     Break(Span),
     Continue(Span),
     Return(Option<Expr>, Span),
+    /// `defer stmt`: runs when the enclosing block ends, by any way out.
+    Defer(Box<Stmt>, Span),
     Block(Block),
     /// `switch (e) { case ...: ... default: ... }`.
     Switch {

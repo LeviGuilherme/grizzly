@@ -1,0 +1,57 @@
+// expect-stdout:
+// 200 doubled does not fit in u8
+// 100 doubled is 200
+// 300 does not fit in u8
+// 42 fits in u8
+// -1 has no u32
+// plain value: 5
+// limit: 115200
+import std.io;
+
+u8? double_small(u8 n) {
+    return checked(u8(u32(n) * 2));
+}
+
+u8? narrow(u32 n) {
+    return checked(u8(n));
+}
+
+u32? unsigned(i32 v) {
+    return checked(u32(v));
+}
+
+enum LimitError {
+    NotANumber,
+}
+
+u32!LimitError parse_limit(bool bad) {
+    if (bad) {
+        return LimitError.NotANumber;
+    }
+    return 115200;
+}
+
+void main() {
+    if (double_small(200) is some d) {
+        io.println("unexpected {d}");
+    } else {
+        io.println("200 doubled does not fit in u8");
+    }
+    u8 d = double_small(100) else 0;
+    io.println("100 doubled is {d}");
+    if (narrow(300) == none) {
+        io.println("300 does not fit in u8");
+    }
+    u8 n = narrow(42) else 0;
+    io.println("{n} fits in u8");
+    if (unsigned(-1) == none) {
+        io.println("-1 has no u32");
+    }
+    u32 x = 5;
+    u32 plain = checked(x) else 0;
+    io.println("plain value: {plain}");
+    u32 limit = try parse_limit(false) else {
+        panic("the built-in limit is not a number");
+    }
+    io.println("limit: {limit}");
+}

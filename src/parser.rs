@@ -107,6 +107,7 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Default => "default",
         Tok::Is => "is",
         Tok::Try => "try",
+        Tok::Defer => "defer",
         Tok::None => "none",
         Tok::Question => "?",
         Tok::Colon => ":",
@@ -727,6 +728,11 @@ impl Parser<'_> {
                 self.bump();
                 self.expect(Tok::Semi)?;
                 Ok(Stmt::Continue(start))
+            }
+            Tok::Defer => {
+                self.bump();
+                let s = self.stmt()?;
+                Ok(Stmt::Defer(Box::new(s), start))
             }
             Tok::Return => {
                 self.bump();

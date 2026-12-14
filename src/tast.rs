@@ -30,6 +30,8 @@ pub enum ConvKind {
     Wrap,
     /// `T.sat(e)`: stop at the type's limit.
     Sat,
+    /// `T(e)` inside `checked(...)`: `none` when the value does not fit.
+    Report,
 }
 
 #[derive(Debug, Clone)]
@@ -140,6 +142,8 @@ pub enum TExprKind {
     TryElseBlock(Box<TExpr>, Vec<TStmt>),
     /// `checked(e)`: `none` when an operation in `e` overflows.
     Checked(Box<TExpr>),
+    /// `panic(text)`: trap `panic` with the program's own message.
+    Panic(Box<TExpr>),
     Error,
 }
 
@@ -280,6 +284,9 @@ pub enum TStmt {
     Break(Span),
     Continue(Span),
     Return(Option<TExpr>, Span),
+    /// `defer stmt`: registered in the enclosing block, run at each of its
+    /// ways out, the last registered first (research.md R11).
+    Defer(Box<TStmt>, Span),
     Block(Vec<TStmt>, Span),
     /// `switch`: the first case whose pattern matches runs. `moved` when the
     /// value is moved into the `switch`, because a case keeps a resource.

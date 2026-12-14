@@ -286,6 +286,16 @@ typedef struct grz_sl_u8 {
     size_t len;
 } grz_sl_u8;
 
+/* `panic(text)`: trap `panic`, with the program's own message (Chapter 12). */
+static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
+    fflush(stdout);
+    fprintf(stderr, "trap: panic at %s:%d: ", file, line);
+    if (text.len > 0) fwrite(text.ptr, 1, text.len, stderr);
+    fputc('\n', stderr);
+    fflush(stderr);
+    exit(101);
+}
+
 /* A range `lo..hi` of something with `n` elements (trap `bounds`). */
 static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const char *f, int l) {
     if (lo > hi || hi > n) grz_trap("bounds", f, l);

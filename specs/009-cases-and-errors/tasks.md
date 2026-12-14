@@ -46,10 +46,10 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 
 ## Phase 6: Clean up, catch overflow, stop on a defect (US4, P2, M4, FEAT-016)
 
-- [ ] T026 [P] [US4] `tests/etapa-3/` cases: `defer` order, `defer` with `return`, `break`, `continue` and `try`, `defer` in a loop, a returned value computed before the `defer`, no `defer` on a trap, `checked` giving `none` and a value, `checked` without arithmetic, `panic` output and exit code, `try ... else { panic(...) }`
-- [ ] T027 [US4] `src/check.rs` and `src/lower.rs`: `defer` interleaved with drops at every exit (R11); unit tests for the order
-- [ ] T028 [US4] `checked` with the non-trapping runtime functions in `src/rt/grz_rt.h` (R12); `panic` and `grz_panic`, `panic` as a way out (R13)
-- [ ] T029 [US4] Chapter 12 up to "Erros que chegam à `main`" passes in `tests/book*/`
+- [x] T026 [P] [US4] `tests/etapa-3/` cases: `defer` order, `defer` with `return`, `break`, `continue` and `try`, `defer` in a loop, a returned value computed before the `defer`, no `defer` on a trap, `checked` giving `none` and a value, `checked` without arithmetic, `panic` output and exit code, `try ... else { panic(...) }`
+- [x] T027 [US4] `src/check.rs` and `src/lower.rs`: `defer` interleaved with drops at every exit (R11); unit tests for the order (in `src/emit.rs`, with no `lower.rs`: ADR-0016; the order is checked by `tests/etapa-3/pass/p09_defer.grz`)
+- [x] T028 [US4] `checked` with the non-trapping runtime functions in `src/rt/grz_rt.h` (R12); `panic` and `grz_panic`, `panic` as a way out (R13)
+- [x] T029 [US4] Chapter 12 up to "Erros que chegam à `main`" passes in `tests/book*/` (the extractor stops Chapter 12 before "Contratos" until T031)
 
 ## Phase 7: Contracts and ranged types (US5, P2, M5, FEAT-017)
 

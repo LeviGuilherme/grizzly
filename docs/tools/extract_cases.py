@@ -45,7 +45,28 @@ CHAPTERS = [
     "ch09-command-parser",
     "ch10-enums",
     "ch11-config-reader",
+    "ch12-erros",
 ]
+
+# A chapter the compiler knows only in part: its cases stop before the
+# `## ` section with this number (counted from 1), so they stay the same in
+# every language. Chapter 12 waits for contracts and ranged types.
+UNTIL_SECTION = {"ch12-erros": 7}
+
+
+def known_part(chapter, text):
+    """The part of a chapter's text the compiler already knows."""
+    stop = UNTIL_SECTION.get(chapter)
+    if stop is None:
+        return text
+    lines = text.split("\n")
+    seen = 0
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            seen += 1
+            if seen == stop:
+                return "\n".join(lines[:i]) + "\n"
+    return text
 
 MARKS = {"Não compila": "fail", "Gera trap": "trap", "Comportamento indesejado": "skip"}
 SOURCE_NAME = "docs/src"
@@ -313,6 +334,7 @@ def extract():
     cases, skipped = {}, []
     for chapter in CHAPTERS:
         text = (BOOK / f"{chapter}.md").read_text(encoding="utf-8")
+        text = known_part(chapter, text)
         blocks = list(fenced_blocks(text))
         earlier = {}
         last_program = None
