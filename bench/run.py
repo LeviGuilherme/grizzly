@@ -1,15 +1,22 @@
-"""The performance suite: each program of bench/programs in Grizzly, C, Rust
-and Go, built and timed the same way.
+"""The performance suite: each program of bench/programs in Grizzly, C, C++,
+Rust and Go, built and timed the same way.
 
     python3 bench/run.py [--runs N] [--quick] [--only NAME] [--grizzly PATH]
                          [--compare FILE] [--save VERSION]
 
 Every version of a program is built once (Grizzly with `grizzly build
---release`, C with `-std=c11 -O2`, Rust with `-C opt-level=3` with and without
-overflow checks, Go with `go build`), its output is checked against the C
+--release`, C with `-std=c11 -O2`, C++ with `-std=c++20 -O2`, Rust with `-C
+opt-level=3` with and without overflow checks, Go with `go build`), its output
+is checked against the C
 version's, and then the versions run alternately, so noise on the machine falls
 on all of them alike. The table shows the median, the interquartile range and
 the ratio of each version to C. A language that is not installed is left out.
+
+A program is `<name>.<ext>` in its folder, one per language. A program made of
+several files has more of them beside it: every `.c` file of the folder is
+built into the C version, every `.cpp` file into the C++ one, every `.go` file
+into the Go one; Rust finds its modules from `<name>.rs`; Grizzly builds the
+folder from `main.grz` when there is one.
 
 `--quick` builds and checks the outputs with a small input and times nothing.
 `--save VERSION` writes bench/results/VERSION.md and .json. `--compare FILE`
@@ -41,13 +48,14 @@ PROGRAMS = HERE / "programs"
 RESULTS = HERE / "results"
 SLOWER_BY = 0.05  # a ratio that grows by more than this, and more than the noise, is marked
 SHORT_RUN = 0.1  # seconds; a median below this is too short to measure well
+MEANT_SHORT = {"startup"}  # programs that measure the start of a process, short on purpose
 
 
 @dataclass
 class Version:
     """One way of building a program."""
 
-    lang: str  # the row's name: grizzly, c, rust, rust-checked, go
+    lang: str  # the row's name: grizzly, c, cpp, rust, rust-checked, go
     source: str  # file extension of the source
     exe: Path | None = None
     times: list[float] = field(default_factory=list)
@@ -86,6 +94,9 @@ def find_tools(grizzly: str | None) -> dict[str, list[str]]:
     cc = os.environ.get("CC", "clang")
     if shutil.which(cc):
         tools["cc"] = [cc]
+    cxx = os.environ.get("CXX") or next((c for c in ("clang++", "g++") if shutil.which(c)), None)
+    if cxx and shutil.which(cxx):
+        tools["cxx"] = [cxx]
     if grizzly:
         tools["grizzly"] = [grizzly]
     else:
@@ -102,6 +113,8 @@ def find_tools(grizzly: str | None) -> dict[str, list[str]]:
 
 def versions_for(tools: dict[str, list[str]]) -> list[Version]:
     found = [Version("c", "c"), Version("grizzly", "grz")]
+    if "cxx" in tools:
+        found.append(Version("cpp", "cpp"))
     if "rustc" in tools:
         found += [Version("rust", "rs"), Version("rust-checked", "rs")]
     if "go" in tools:
@@ -109,23 +122,38 @@ def versions_for(tools: dict[str, list[str]]) -> list[Version]:
     return found
 
 
+def sources(program: Path, version: Version) -> list[Path]:
+    """What is handed to the compiler: the program's file, then the other files
+    of its language in the folder, for C, C++ and Go; the folder itself for a
+    Grizzly program with a `main.grz`."""
+    main = program / f"{program.name}.{version.source}"
+    if version.source == "grz":
+        return [program] if (program / "main.grz").exists() else [main]
+    if version.source in ("c", "cpp", "go"):
+        rest = sorted(p for p in program.glob(f"*.{version.source}") if p != main)
+        return [main] + rest
+    return [main]
+
+
 def build(program: Path, version: Version, tools: dict[str, list[str]], out: Path) -> None:
-    src = program / f"{program.name}.{version.source}"
+    srcs = [str(p) for p in sources(program, version)]
     exe = out / f"{program.name}-{version.lang}{'.exe' if os.name == 'nt' else ''}"
     env = dict(os.environ)
     if version.lang == "grizzly":
         env["CC"] = tools["cc"][0]
-        cmd = tools["grizzly"] + ["build", "--release", str(src), "-o", str(exe)]
+        cmd = tools["grizzly"] + ["build", "--release", *srcs, "-o", str(exe)]
     elif version.lang == "c":
-        cmd = tools["cc"] + ["-std=c11", "-O2", str(src), "-o", str(exe)]
+        cmd = tools["cc"] + ["-std=c11", "-O2", *srcs, "-o", str(exe)]
+    elif version.lang == "cpp":
+        cmd = tools["cxx"] + ["-std=c++20", "-O2", *srcs, "-o", str(exe)]
     elif version.lang.startswith("rust"):
         checks = "on" if version.lang == "rust-checked" else "off"
         cmd = tools["rustc"] + ["-C", "opt-level=3", "-C", f"overflow-checks={checks}",
-                                "--edition", "2021", str(src), "-o", str(exe)]
+                                "--edition", "2021", *srcs, "-o", str(exe)]
     else:
         env.setdefault("GOCACHE", str(out / "gocache"))
         env["GO111MODULE"] = "off"
-        cmd = tools["go"] + ["build", "-o", str(exe), str(src)]
+        cmd = tools["go"] + ["build", "-o", str(exe), *srcs]
     result = subprocess.run(cmd, capture_output=True, text=True, env=env)
     if result.returncode != 0:
         raise RuntimeError(f"{program.name} ({version.lang}) did not build:\n{result.stdout}{result.stderr}")
@@ -167,6 +195,11 @@ def measure(program: Path, versions: list[Version], runs: int, quick: bool) -> N
             v.times.append(run_once(v.exe, stdin)[0])
 
 
+def seconds(x: float) -> str:
+    """Three decimals, or four for a time under a hundredth of a second."""
+    return f"{x:.3f}" if x >= 0.01 or x == 0 else f"{x:.4f}"
+
+
 def table(results: list[dict], compare: dict | None) -> str:
     old = {p["name"]: {r["lang"]: r for r in p["rows"]} for p in (compare or {}).get("programs", [])}
     head = "| Program | Version | Median (s) | IQR (s) | / C |"
@@ -175,7 +208,8 @@ def table(results: list[dict], compare: dict | None) -> str:
     lines = [head, "|" + " --- |" * (head.count("|") - 1)]
     for p in results:
         for r in p["rows"]:
-            row = f"| {p['name']} | {r['lang']} | {r['median_s']:.3f} | {r['iqr_s']:.3f} | {r['ratio_c']:.2f} |"
+            row = (f"| {p['name']} | {r['lang']} | {seconds(r['median_s'])} | {seconds(r['iqr_s'])} "
+                   f"| {r['ratio_c']:.2f} |")
             if compare:
                 was = old.get(p["name"], {}).get(r["lang"])
                 c_now = next(x for x in p["rows"] if x["lang"] == "c")
@@ -206,7 +240,7 @@ def main(argv: list[str]) -> int:
     if "cc" not in tools:
         print("error: no C compiler (set CC or install clang)", file=sys.stderr)
         return 1
-    left_out = [name for name in ("rustc", "go") if name not in tools]
+    left_out = [{"cxx": "clang++ or g++"}.get(n, n) for n in ("cxx", "rustc", "go") if n not in tools]
     if left_out:
         print(f"left out, not installed: {', '.join(left_out)}")
     compare = None
@@ -236,7 +270,7 @@ def main(argv: list[str]) -> int:
             rows = []
             for v in versions:
                 med, iqr = median_iqr(v.times)
-                if med < SHORT_RUN:
+                if med < SHORT_RUN and program.name not in MEANT_SHORT:
                     print(f"warning: {program.name} ({v.lang}) runs for {med * 1000:.0f} ms, too short to measure well")
                 rows.append({"lang": v.lang, "median_s": med, "iqr_s": iqr,
                              "ratio_c": med / c_median if c_median else 0.0})
@@ -251,6 +285,7 @@ def main(argv: list[str]) -> int:
         "os": platform.platform(),
         "tools": {
             "cc": tool_version(tools["cc"] + ["--version"]),
+            "cxx": tool_version(tools["cxx"] + ["--version"]) if "cxx" in tools else None,
             "grizzly": tool_version(tools["grizzly"] + ["--version"]),
             "rustc": tool_version(["rustc", "--version"]) if "rustc" in tools else None,
             "go": tool_version(["go", "version"]) if "go" in tools else None,

@@ -4,10 +4,10 @@ project: grizzly
 title: Stage evaluation
 kind: feature
 version: v0.3.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T23:40:11'
-updated_at: '2026-12-14T23:40:13'
+updated_at: '2026-12-14T23:59:27'
 session_id: null
 tags: []
 supersedes: null
@@ -20,7 +20,9 @@ backlog_items:
 spec_dir: specs/013-stage-evaluation
 milestones:
 - name: Five languages and two more programs
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: More than time
   done: false
 - name: Safety and diagnostics
@@ -36,6 +38,13 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-14T23:55:16'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-14; implementation started.
+- at: '2026-12-14T23:59:27'
+  by: LeviGuilherme
+  note: 'Milestone ''Five languages and two more programs'' completed: C++ versions of the five programs; modules, print_heavy and startup in five languages; run.py builds C++ and programs of several files.'
 ---
 
 # Stage evaluation

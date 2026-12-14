@@ -6,16 +6,16 @@ Nothing under `src/` changes. `cargo test`, `cargo fmt --all --check` and `cargo
 
 ## Phase 1: Setup
 
-- [ ] T001 `bench/README.md`: the five languages, the safety set and the evaluation, in outline (filled in by T020)
-- [ ] T002 `ci.yml` lint job: run every `bench/test_*.py`
+- [x] T001 `bench/README.md`: the five languages, the safety set and the evaluation, in outline (filled in by T020)
+- [x] T002 `ci.yml` lint job: run every `bench/test_*.py`
 
 ## Phase 2: Five languages, two more programs (M1, US1, P1)
 
-- [ ] T003 [P] [US1] `<name>.cpp` for hailstone, probe, ring_buffer, loop_proven and loop_runtime, same algorithm and widths as the C version (FR-001, R1)
-- [ ] T004 [P] [US1] `bench/programs/modules/` in the five languages, the step function in a second module or file (FR-002, R2)
-- [ ] T005 [P] [US1] `bench/programs/print_heavy/` in the five languages (FR-002, R2)
-- [ ] T006 [P] [US1] `bench/programs/startup/` in the five languages (FR-004, R4)
-- [ ] T007 [US1] `bench/run.py`: the `cpp` row (`clang++`, else `g++`), programs made of several files, the compiler named in the report; unit tests (R1)
+- [x] T003 [P] [US1] `<name>.cpp` for hailstone, probe, ring_buffer, loop_proven and loop_runtime, same algorithm and widths as the C version (FR-001, R1)
+- [x] T004 [P] [US1] `bench/programs/modules/` in the five languages, the step function in a second module or file (FR-002, R2)
+- [x] T005 [P] [US1] `bench/programs/print_heavy/` in the five languages (FR-002, R2)
+- [x] T006 [P] [US1] `bench/programs/startup/` in the five languages (FR-004, R4)
+- [x] T007 [US1] `bench/run.py`: the `cpp` row (`clang++`, else `g++`), programs made of several files, the compiler named in the report; unit tests (R1)
 
 ## Phase 3: More than time (M2, US1, P1)
 
