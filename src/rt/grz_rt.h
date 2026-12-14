@@ -21,6 +21,19 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 
+/* The linkage of the program's own functions. The development build compiles
+ * one C file per module, so they are external. The release build compiles a
+ * single unit that includes every module (GRZ_SINGLE_UNIT), so they are
+ * internal: the C compiler can inline across modules and drop what is never
+ * called (IMP-010). */
+#if defined(GRZ_SINGLE_UNIT) && (defined(__GNUC__) || defined(__clang__))
+#define GRZ_FN static __attribute__((unused))
+#elif defined(GRZ_SINGLE_UNIT)
+#define GRZ_FN static
+#else
+#define GRZ_FN
+#endif
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

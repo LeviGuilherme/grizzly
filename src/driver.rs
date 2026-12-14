@@ -249,6 +249,18 @@ fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
             sources.push(p);
         }
     }
+    if release {
+        // One unit that includes every module, with the program's functions
+        // internal, so the C compiler can inline across modules.
+        let mut unit = String::from("#define GRZ_SINGLE_UNIT 1\n");
+        for p in &sources {
+            let name = p.file_name().unwrap_or_default().to_string_lossy();
+            unit += &format!("#include \"{name}\"\n");
+        }
+        let p = dir.join("grz_unit.c");
+        std::fs::write(&p, unit).map_err(|e| format!("cannot write `{}`: {e}", p.display()))?;
+        sources = vec![p];
+    }
     let mut cmd = Command::new(&cc[0]);
     cmd.args(&cc[1..]);
     if release {
