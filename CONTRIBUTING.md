@@ -93,7 +93,7 @@ The protection of `dev` and `main` lives in two rulesets versioned in `.github/r
 | File | What it does |
 | --- | --- |
 | `history.json` | Refuses force pushes and deletions of `dev` and `main`, for everyone |
-| `reviewed-pull-requests.json` | Changes only through a pull request with one code owner approval, dismissed by a new push, the last push approved by someone else, conversations resolved, and the checks `lint`, `editors`, the four `test` jobs and `conformance` green. Repository admins may bypass it only inside a pull request, because GitHub does not count an author's own approval |
+| `reviewed-pull-requests.json` | Changes only through a pull request with one code owner approval, dismissed by a new push, the last push approved by someone else, conversations resolved, and the checks `lint`, `editors`, the three `test` jobs and `conformance` green. Repository admins may bypass it only inside a pull request, because GitHub does not count an author's own approval |
 
 To apply or update them: **Settings > Rules > Rulesets**, then **New ruleset > Import a ruleset** with each file (delete the old ruleset of the same name first, or edit it to match). Check with `gh api repos/LeviGuilherme/grizzly/rules/branches/dev`, which lists `non_fast_forward`, `deletion`, `pull_request` and `required_status_checks`, and with MT-GOV-001 in `tests/MANUAL_TESTS.md`.
 

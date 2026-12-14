@@ -36,6 +36,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0021](docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md) | The Clang of the installation is the only supported C compiler | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0020](docs/adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md) | A pure checked choice is emitted without a jump for Clang | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0019](docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md) | Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0018](docs/adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md) | Two code generation paths: C stays and LLVM IR as text is added | accepted | v0.3.0 | 2026-12-14 |

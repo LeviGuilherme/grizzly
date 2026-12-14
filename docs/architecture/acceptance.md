@@ -24,7 +24,7 @@ The cases each stage of the roadmap must meet: programs that compile and run, pr
 
 ## Behavior
 
-The runner (`tests/suite.rs`) runs every case with `cargo test`, in parallel, once with `-Wall -Wextra -Werror` and once with `-fsanitize=address,undefined` on Linux and macOS. `fail/` cases run with a C compiler that does not exist, which proves the C compiler is never called. CI (`.github/workflows/ci.yml`) runs it with Clang on Linux, macOS and Windows and with GCC on Linux, and checks that `tests/book/` matches the book.
+The runner (`tests/suite.rs`) runs every case with `cargo test`, in parallel, once with `-Wall -Wextra -Werror` and once with `-fsanitize=address,undefined` on Linux and macOS. `fail/` cases run with a C compiler that does not exist, which proves the C compiler is never called. CI (`.github/workflows/ci.yml`) runs it with Clang on Linux, macOS and Windows, and checks that `tests/book/` matches the book; the installer workflow runs it with the Clang of the installation on Linux and with the pinned LLVM-MinGW on Windows.
 
 ## Interfaces
 
@@ -33,4 +33,5 @@ Runs the [compiler](compiler.md) binary and the executables it produces. Its cas
 ## Decisions
 
 - [ADR-0004](../adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md): the book defines the language and is the acceptance test.
-- [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): the suite runs with Clang on every system and with GCC on Linux.
+- [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): the suite runs with Clang on every system.
+- [ADR-0021](../adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md): the Clang of the installation is the only supported C compiler; the GCC run is gone.

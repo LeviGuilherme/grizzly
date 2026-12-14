@@ -47,10 +47,6 @@
             "integration_id": 15368
           },
           {
-            "context": "test (ubuntu-latest, gcc)",
-            "integration_id": 15368
-          },
-          {
             "context": "test (macos-latest, clang)",
             "integration_id": 15368
           },

@@ -573,10 +573,6 @@ msgid "A instalação"
 msgstr "The installation"
 
 #: src/ch02-primeiros-passos.md
-msgid "O comando de instalação do Capítulo 1 baixa um script e o executa. O script faz três coisas:"
-msgstr "The Chapter 1 installation command downloads a script and runs it. The script does three things:"
-
-#: src/ch02-primeiros-passos.md
 msgid "Cria a pasta `.grizzly` dentro da sua pasta de usuário."
 msgstr "Creates the `.grizzly` folder inside your user folder."
 
@@ -14817,16 +14813,8 @@ msgid "Uma mistura de operadores que pede parênteses"
 msgstr "A mixture of operators that calls for parentheses"
 
 #: src/ch02-primeiros-passos.md
-msgid "Você viu no Capítulo 1 que o seu programa é traduzido para C, e que é um compilador C que gera o executável. Esse compilador C vem junto com o Grizzly. Não há mais nada para instalar, em nenhum sistema."
-msgstr "You saw in Chapter 1 that your program is translated into C, and that it is a C compiler that generates the executable. This C compiler comes bundled with Grizzly. There is nothing else to install, on any system."
-
-#: src/ch02-primeiros-passos.md
 msgid "É também o que permite compilar para outros alvos. O mesmo comando que gera um programa para o seu computador gera um para outro sistema ou para um microcontrolador, como você verá no Capítulo 31."
 msgstr "It's also what allows you to compile for other targets. The same command that generates a program for your computer generates one for another system or for a microcontroller, as you will see in Chapter 31."
-
-#: src/ch02-primeiros-passos.md
-msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`."
-msgstr "If you need to use another C compiler, put its name in the `CC` environment variable."
 
 #: src/ch02-primeiros-passos.md
 msgid "o que a instalação colocou no computador, e por que Grizzly traz um compilador C;"
@@ -20467,3 +20455,23 @@ msgstr "The program compiles. The reference `line` is used for the last time in 
 #: src/ch06-dono-unico.md
 msgid "É o mesmo erro que barrou o `probe` no Capítulo 5. Volte àquela mensagem e leia de novo, agora sabendo o nome de cada parte:"
 msgstr "It is the same error that stopped `probe` in Chapter 5. Go back to that message and read it again, now that you know the name of each part:"
+
+#: src/ch02-primeiros-passos.md
+msgid "O comando de instalação do Capítulo 1 baixa um script e o executa. O script faz quatro coisas:"
+msgstr "The Chapter 1 installation command downloads a script and runs it. The script does four things:"
+
+#: src/ch02-primeiros-passos.md
+msgid "Coloca em `.grizzly/toolchain` o compilador C do Grizzly, que a próxima seção explica."
+msgstr "Puts Grizzly's C compiler in `.grizzly/toolchain`, explained in the next section."
+
+#: src/ch02-primeiros-passos.md
+msgid "Você viu no Capítulo 1 que o seu programa é traduzido para C, e que é um compilador C que gera o executável. Esse compilador C é o Clang, e ele vem junto com o Grizzly, na mesma versão em todos os sistemas. É o único que o Grizzly suporta, e o comando `grizzly --version` mostra, na segunda linha, qual compilador C ele está usando."
+msgstr "You saw in Chapter 1 that your program is translated into C, and that it is a C compiler that generates the executable. This C compiler is Clang, and it comes with Grizzly, in the same version on all systems. It is the only one that Grizzly supports, and the command `grizzly --version` shows, on the second line, which C compiler it is using."
+
+#: src/ch02-primeiros-passos.md
+msgid "O Clang usa algumas peças do próprio sistema. No Linux, são os arquivos de desenvolvimento da biblioteca C. No macOS, são as ferramentas de linha de comando da Apple. Se faltar alguma delas, o script de instalação pergunta se pode instalá-la. No Windows, o instalador traz tudo."
+msgstr "Clang relies on a few parts of the system itself. On Linux, they are the C library's development files. On macOS, they are Apple's command line tools. If one of them is missing, the installation script asks whether it may install it. On Windows, the installer brings everything."
+
+#: src/ch02-primeiros-passos.md
+msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado."
+msgstr "If you need to use another C compiler, put its name in the `CC` environment variable. Grizzly will use it, but warns that it is not supported."

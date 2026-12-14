@@ -97,15 +97,16 @@ english.NoCCompilerBox=Grizzly needs a C compiler to build programs, and none wa
 brazilianportuguese.NoCCompilerBox=O Grizzly precisa de um compilador C para gerar os programas, e nenhum foi encontrado. Deixe a caixa abaixo marcada e clique em Concluir para baixar e instalar o Clang (182 MB). Ou instale um compilador você mesmo pelo terminal:%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
 english.NewTerminal=Open a new terminal and run: grizzly --version
 brazilianportuguese.NewTerminal=Abra um novo terminal e rode: grizzly --version
-english.NoCCompiler=Grizzly needs a C compiler (Clang, the reference, or GCC) to build programs, and none was found on the PATH. Install one in a terminal, for example:%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%nor%n%n    winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT%n%nthen open a new terminal.
-brazilianportuguese.NoCCompiler=O Grizzly precisa de um compilador C (Clang, o de referência, ou GCC) para gerar os programas, e nenhum foi encontrado no PATH. Instale um pelo terminal, por exemplo:%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%nou%n%n    winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT%n%ne depois abra um novo terminal.
+english.NoCCompiler=Grizzly needs its Clang C compiler to build programs, and it is not installed. Run this installer again with the Clang task checked, or install the same Clang in a terminal:%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%nthen open a new terminal.
+brazilianportuguese.NoCCompiler=O Grizzly precisa do seu compilador C Clang para gerar os programas, e ele não está instalado. Rode este instalador de novo com a tarefa do Clang marcada, ou instale o mesmo Clang pelo terminal:%n%n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT%n%ne depois abra um novo terminal.
 
 [Tasks]
 Name: "addtopath"; Description: "{cm:AddToPath}"
-; Checked only when no C compiler is found: on the tasks page in the wizard,
-; and by ClangWanted in silent mode (see [Code]).
+; Always checked: the Clang installed with Grizzly is the C compiler it
+; supports (ADR 0021), whatever other compilers the machine has. Unchecking it
+; is for machines that install the same LLVM-MinGW some other way.
 ; checkablealone: the box can be checked on its own, without its subtask.
-Name: "clang"; Description: "{cm:ClangTask}"; Flags: unchecked checkablealone
+Name: "clang"; Description: "{cm:ClangTask}"; Flags: checkablealone
 Name: "clang\path"; Description: "{cm:ClangPathTask}"; Flags: unchecked dontinheritcheck
 
 [Files]
@@ -132,7 +133,6 @@ var
   ClangDownloaded: Boolean;
   ClangError: String;
   ClangInstalled: Boolean;
-  TasksPageSeen: Boolean;
   ClangFinishBox: TNewCheckBox;
 
 { The Path being changed: the user's for a per-user install, the system's for all users. }
@@ -230,8 +230,9 @@ begin
   end;
 end;
 
-{ The driver's order (ADR 0007, ADR 0009): CC, the toolchain installed with
-  Grizzly, then clang, cc and gcc on the PATH. }
+{ Whether some C compiler is reachable at all, for the finish page: CC, then
+  clang, cc and gcc on the PATH. Only the toolchain installed with Grizzly is
+  supported (ADR 0021). }
 function HasCCompilerOnPath: Boolean;
 var
   Dirs: String;
@@ -266,11 +267,11 @@ begin
 end;
 
 { The Clang task: what the person chose in the wizard or with /TASKS or
-  /MERGETASKS; in silent mode without them, whether no C compiler was found. }
+  /MERGETASKS; in silent mode without them, always. }
 function ClangWanted: Boolean;
 begin
   if WizardSilent and not TasksGivenOnCommandLine then
-    Result := not HasCCompilerOnPath
+    Result := True
   else
     Result := WizardIsTaskSelected('clang');
 end;
@@ -441,13 +442,6 @@ procedure CurPageChanged(CurPageID: Integer);
 var
   Text: String;
 begin
-  { The first time the tasks page shows, check Clang when there is no compiler. }
-  if (CurPageID = wpSelectTasks) and not TasksPageSeen then
-  begin
-    TasksPageSeen := True;
-    if not TasksGivenOnCommandLine and not HasCCompilerOnPath then
-      WizardSelectTasks('clang');
-  end;
   if CurPageID = wpFinished then
   begin
     Text := WizardForm.FinishedLabel.Caption + #13#10#13#10 + CustomMessage('NewTerminal');
