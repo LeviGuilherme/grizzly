@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-005: The install.sh test on Windows calls the local server before it listens
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-14, CI of the performance suite pull request
+- **Plan**: -
+- **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
+
 ## Features
 
 ### FEAT-014: Enums with data and exhaustive switch
@@ -410,12 +417,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
 
-### IMP-016: Study what Rust, Go and C do better in the performance suite's programs
+### IMP-017: Standard input with a 64 KiB buffer
 - **Priority**: high
 - **Status**: open
-- **Found**: 2026-12-14, performance suite baseline v0.3.0-base
+- **Found**: 2026-12-14, IMP-016 study
 - **Plan**: -
-- **Description**: After IMP-004, IMP-010 and IMP-011: compare the machine code Rust, Go, C and Grizzly produce for each program of bench/programs, list every difference that makes Grizzly slower (buffering, inlining, aliasing, check placement, formatting, start-up), and turn each one worth doing into a backlog item with the gain the suite measures. Asked by the owner: bring the best of each language to Grizzly.
+- **Description**: The C library reads standard input in 4 KiB blocks: probe makes 12,941 read calls where Go makes 398. With setvbuf(stdin, ..., _IOFBF, 65536) before main, probe went from 0.75 to 0.51 of the time of C, ahead of Rust and Go. A read from a terminal or a pipe returns what is there, so interactive programs do not wait. Found by the study of IMP-016 (bench/results/v0.3.0-study.md).
+
+### IMP-018: A multi-module program and a print-heavy program in the performance suite
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, IMP-016 study
+- **Plan**: -
+- **Description**: No program of bench/programs has two modules, so IMP-010 (single C unit) is not measured: hailstone with next in its own module took 0.263 s with one C file per module and 0.212 s with the single unit. Every program prints only at the end, so number formatting (printf in Grizzly, own code in Rust and Go) is not measured either. Found by the study of IMP-016.
 
 ## Adjustments
 
@@ -740,3 +754,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_performance_suite
 - **Closed**: 2026-12-14, plan grizzly_performance_suite
 - **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
+
+### IMP-016: Study what Rust, Go and C do better in the performance suite's programs
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-14, performance suite baseline v0.3.0-base
+- **Plan**: -
+- **Closed**: 2026-12-14, bench/results/v0.3.0-study.md
+- **Description**: After IMP-004, IMP-010 and IMP-011: compare the machine code Rust, Go, C and Grizzly produce for each program of bench/programs, list every difference that makes Grizzly slower (buffering, inlining, aliasing, check placement, formatting, start-up), and turn each one worth doing into a backlog item with the gain the suite measures. Asked by the owner: bring the best of each language to Grizzly.
