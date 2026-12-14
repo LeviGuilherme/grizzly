@@ -6,7 +6,7 @@ version: v0.3.0
 status: draft
 author: LeviGuilherme
 created_at: '2026-12-14T02:42:49'
-updated_at: '2026-12-14T02:42:49'
+updated_at: '2026-12-14T03:14:13'
 session_id: null
 tags: []
 supersedes: null
@@ -31,6 +31,10 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan created
+- at: '2026-12-14T03:14:13'
+  by: LeviGuilherme
+  status: draft
+  note: Plan updated
 ---
 
 # Performance path
@@ -68,10 +72,10 @@ Each becomes a decision record (ADR-0017 to ADR-0019; the numbers follow ADR-001
 | When | Every program against C | Geometric mean against C | Tasks against Go |
 | --- | --- | --- | --- |
 | Today's floor (ADJ-001, from the risk prototype) | at most 1.5; 1.05 for a loop with proven indexes | - | - |
-| End of stage 9 (C backend, proofs of IMP-005, 012, 013, 014) | at most 1.25 | at most 1.10 | measured, no target |
-| After the range analysis over the IR (stage 12) | at most 1.10 | at most 1.03 | measured, no target |
-| After the LLVM IR backend (stage 13) | at most 1.03 | at most 1.00 | measured, no target |
-| After the task runtime work (stage 14), before v1.0.0 | at most 1.03 | at most 1.00 | at least Go's throughput, at most Go's 99th percentile and memory per idle task |
+| v1.0.0: end of stage 9 (C backend, proofs of IMP-005, 012, 013, 014) | at most 1.25 | at most 1.10 | measured, no target |
+| After the range analysis over the IR (stage 12, v1.3.0) | at most 1.10 | at most 1.03 | measured, no target |
+| After the LLVM IR backend (stage 13, v1.4.0) | at most 1.03 | at most 1.00 | measured, no target |
+| After the task runtime work (stage 14, v1.5.0) | at most 1.03 | at most 1.00 | at least Go's throughput, at most Go's 99th percentile and memory per idle task |
 
 - No check is ever turned off to reach a number (VISION, Non-Goals). A check that depends on data the program reads cannot be proven away; where such a check dominates a loop the step may not be reached, the report says so with the reason, and the owner decides.
 - The timing still never gates a pull request (ADR-0014). The steps gate a release: a release that misses its step ships only with the owner's decision recorded in its report.
@@ -93,14 +97,21 @@ Each becomes a decision record (ADR-0017 to ADR-0019; the numbers follow ADR-001
 - The Rust compiler is frozen as the oracle of the translation release and removed in the next one. From then on a build from source starts from the compiler's own generated C, published with each release, so it needs only a C compiler.
 - Alternatives: build the IR and the LLVM path in Rust first (written twice, or a much larger translation); translate and redesign together (no equivalence proof); keep the Rust compiler for ever (two compilers to maintain).
 
-### Open points, with a recommendation
+### Points decided by the owner on 2026-12-13
 
-| # | Point | Recommendation |
+| # | Point | Decision |
 | --- | --- | --- |
-| Q1 | Do stages 10 to 14 come before v1.0.0? | Yes: v0.10.0 to v0.14.0, then v1.0.0. The performance goal is part of what version 1 promises. VISION's "all nine by v1.0.0" stays true. |
-| Q2 | The steps of the table in D1 | As written; each is revised by the owner when its report arrives. |
-| Q3 | Where the detailed sequence lives | A new `specs/performance-path.md`, next to `specs/roteiro.md`, which gets the short table of stages 10 to 14 and a link. |
-| Q4 | The Rust compiler after the translation | Frozen for one release as the oracle, then removed. |
+| Q1 | When v1.0.0 comes | v1.0.0 is the complete language: the nine stages, on the Rust compiler and the C path, with the first step of D1 measured. Stages 10 to 14 are v1.1.0 to v1.5.0. |
+| Q2 | Emitting Rust instead of C | Refused. Rust's speed comes from LLVM, which the C path and the LLVM IR path already reach; generated Rust would have to satisfy its borrow checker or fall back to raw pointers, which lose the aliasing facts; it compiles more slowly, and it gives up GCC, certified C compilers, small microcontrollers and direct `import c`. Recorded as an alternative in ADR-0018. |
+| Q3 | Compiling tasks as state machines (code written as tasks, compiled as asynchronous code) | Dropped, not kept as an item: it would delay the language, and the stack computed by the compiler already gives the exact memory per task. Recorded as an alternative in the stage 7 scheduler decision when it is written, and in ADR-0017. |
+
+### Points proposed here, approved with the plan
+
+| # | Point | Proposal |
+| --- | --- | --- |
+| Q4 | The steps of the table in D1 | As written; each is revised by the owner when its report arrives. |
+| Q5 | Where the detailed sequence lives | A new `specs/performance-path.md`, next to `specs/roteiro.md`, which gets the short table of stages 10 to 14 and a link. |
+| Q6 | The Rust compiler after the translation | Frozen for one release as the oracle, then removed. |
 
 ## 2. Design: the sequence in detail
 
@@ -115,7 +126,7 @@ This is the content of `specs/performance-path.md`.
 - **A5. Translation readiness.** The Rust compiler keeps to constructs with a direct Grizzly equivalent: structs, enums with data, `Vec`, `HashMap` and `String` used as `List`, `Map` and `Text`, plain functions and methods, explicit errors; no trait objects where an enum does, no lifetimes in data structures, no macros of its own. `tests/architecture.rs` keeps the phase table, which becomes the module order of the translation. Each stage's review checks this.
 - **A6. A report per release** in `bench/results/`, as today, now with the step of D1 that applies and whether it was reached.
 
-### Stage 10. The compiler in Grizzly (v0.10.0)
+### Stage 10. The compiler in Grizzly (v1.1.0)
 
 - **What comes in.** Every module of the compiler written in Grizzly, in phase order: `span`, `diag`, `types`; `lexer`, `ast`, `parser`, `modules`; `sigs`; `check`, `tast`, `patterns`, `borrow`, `bounds`; `emit`; `driver`. The runtime stays the C header. The tools around it (`fmt`, `test`, `doc`, `lsp`, `fix`) are translated in the same way.
 - **How it is proven.**
@@ -128,7 +139,7 @@ This is the content of `specs/performance-path.md`.
 - **Rule.** No language change is made to ease the translation without going through the book first (ADR-0004). What the translation finds hard is the stress test EPIC-010 asks for, and is reported.
 - **Done when**: the three proofs hold, the release is built by the Grizzly-written compiler, and the Rust compiler is frozen.
 
-### Stage 11. The intermediate representation (v0.11.0)
+### Stage 11. The intermediate representation (v1.2.0)
 
 - **What comes in.** A representation between the typed tree and emission, one function at a time, built after the ownership check (which stays on the typed tree, ADR-0011).
 - **What it must have.** Types on every value; every check as an instruction of its own (`bounds`, `overflow`, `div`, `convert`, `shift`) with its source position, so an analysis can remove it; moves and clean-ups written out; the trap as an exit that never returns; what ownership proves attached to each reference (no aliasing, read-only, never null); a source position on every instruction; a text form with a stable print (`grizzly emit-ir`) and a verifier that runs in every test build.
@@ -137,7 +148,7 @@ This is the content of `specs/performance-path.md`.
 - **How it is proven.** Every suite passes; the outputs and traps (kind, file and line) of every program are unchanged; the emitted C still compiles with `-Wall -Wextra -Werror` and the sanitizers; no row of the performance table is slower; the debugger test passes. Compile time is measured.
 - **Rust compiler removed** in this release (D3).
 
-### Stage 12. Range analysis over the representation (v0.12.0)
+### Stage 12. Range analysis over the representation (v1.3.0)
 
 - **What comes in.** For each value, the range it can have and what it is known to be smaller than (an index below a length), through branches, loops with a counted variable, `% len`, earlier comparisons, ranged types and `where` contracts (stage 3, which give ranges at function boundaries for free), and a summary per function taken from the signature table, so the analysis stays local to a function (ADR-0001).
 - **What it removes.** Every check proven impossible: index, overflow, division, conversion and shift. What it cannot remove it tries to move: out of the loop when the loop's bounds decide it, or into a flag tested before the next visible effect (the rule of IMP-012, already in the book by then).
@@ -145,7 +156,7 @@ This is the content of `specs/performance-path.md`.
 - **How soundness is kept.** A removed check is a claim. A verification build keeps every removed check as a trap of a kind of its own and runs all suites: one that fires is a compiler defect. A differential fuzzer compares programs built with and without removal: same output, same trap, same line.
 - **How it is proven.** The report counts the checks left in each program of the suite, before and after, and the step of D1 for stage 12.
 
-### Stage 13. The LLVM IR path (v0.13.0)
+### Stage 13. The LLVM IR path (v1.4.0)
 
 - **What comes in.** A second emitter that writes LLVM IR as text from the representation, one module for the whole program in release builds, and the driver's option to choose the path. Clang compiles it with the runtime, which stays the same C header, compiled by the same Clang and optimized together with the program so its functions are inlined.
 - **What it tells the optimizer.** No aliasing on references and owned values; never-null and the valid size of what a reference points to; read-only and pure functions (`@pure`, stage 6); the proven range of a value; arithmetic proven not to overflow marked as such, which is what lets loops be vectorized; the overflow operations of LLVM for the checks that stay; the trap as cold and never returning; no unwinding anywhere.
@@ -155,16 +166,16 @@ This is the content of `specs/performance-path.md`.
 - **Which path is the default** is decided by the owner with that table: the recommendation is the LLVM path for release builds on the host systems once no program is slower than on the C path, and C for development builds, GCC, the microcontrollers and whenever the pinned Clang is absent.
 - **After it.** A build guided by a profile of a real run, as one command, is evaluated with numbers before it is promised.
 
-### Stage 14. Task runtime performance (v0.14.0)
+### Stage 14. Task runtime performance (v1.5.0)
 
 - **What comes in.** Work on the scheduler of stage 7, guided by the task programs of the suite against Go: the cost of starting and joining a task, of a channel exchange (handing the value straight to a waiting task), of waking a task from the network (asking the system for many events at once), of stealing work; the memory of an idle task, where the stack computed by the compiler is the advantage over a stack that grows; time slices that do not slow tight loops.
 - **What Grizzly has in its favour.** No collector, so no pauses; no check at function entry for stack growth where the stack is computed; data races refused at compile time.
 - **What it has against it.** Go's scheduler has years of tuning (the book says so in Chapter 26). The goal is reached by measuring, not by design alone.
 - **How it is proven.** The last row of D1: throughput at least Go's, 99th percentile and memory per idle task at most Go's, on the suite's task and network programs. Chapter 26's comparison table is revised only with these numbers.
 
-### After stage 14
+### Where v1.0.0 stands
 
-v1.0.0, with the goal's last step measured and reported.
+v1.0.0 follows v0.9.0: the complete language of the book, built by the Rust compiler on the C path, with the first step of D1 measured and reported. Stages 10 to 14 are the releases after it, and none of them changes the language.
 
 ## 3. Affected surfaces and files
 
@@ -174,22 +185,22 @@ No command, file format or generated output changes. Files:
 | --- | --- |
 | `docs/adr/0017-…`, `0018-…`, `0019-…` | New: D1, D2, D3 |
 | `docs/adr/0002`, `0003`, `0007`, `0014` | `amended_by` only |
-| `docs/product/VISION.md` | Value proposition (the performance goal), success metrics (the steps of D1), scope (stages 10 to 14 after the nine), the non-goal about the code generator reworded for the two paths, risks (the goal may not be reached where checks depend on input; Go's maturity) |
+| `docs/product/VISION.md` | Value proposition (the performance goal), success metrics (the steps of D1), scope (v1.0.0 is the nine stages; stages 10 to 14 follow it), the non-goal about the code generator reworded for the two paths, risks (the goal may not be reached where checks depend on input; Go's maturity) |
 | `docs/product/TECH_SPEC.md` | Performance (the goal and its steps, next to ADJ-001's floor), Platforms and Stack (the second path and the pinned Clang, as planned), the rewrite in Grizzly with its proof |
 | `specs/performance-path.md` | New: section 2 of this plan, in full |
 | `specs/roteiro.md` | "After stage 9" becomes the table of stages 10 to 14, with a link |
-| `docs/ROADMAP.md` | Releases v0.10.0 to v0.14.0 |
+| `docs/ROADMAP.md` | Releases v1.0.0 (the complete language) and v1.1.0 to v1.5.0 |
 | `docs/BACKLOG.md` | Items and epics below; FEAT-059 superseded |
 | `.specify/memory/constitution.md` | Generated again |
 | `AGENTS.md` | The map gains `specs/performance-path.md` |
 
 Backlog, through the protocol's tools:
 
-- **EPIC-010 Self-hosted compiler** (v0.10.0), detailed into: the translation module by module; the equivalence harness; the fixed point and the published bootstrap C; the suite runner in `grizzly test`; the removal of the Rust compiler (v0.11.0).
-- **New epic, Intermediate representation** (v0.11.0): the representation, its text form and verifier; lowering from the typed tree; C emission from it.
-- **New epic, Range analysis** (v0.12.0): ranges and relations per function with signature summaries; removal and moving of checks; the verification build and the differential fuzzer; the reasons in `check --traps`.
-- **New epic, LLVM IR path** (v0.13.0): the emitter; the facts passed to the optimizer; debug information in Grizzly terms (takes FEAT-058); the pinned Clang in the three installers; the equivalence of the two paths; the profile-guided build as an evaluation.
-- **New epic, Task runtime performance** (v0.14.0): scheduler, channels, network waiting, memory per task.
+- **EPIC-010 Self-hosted compiler** (v1.1.0), detailed into: the translation module by module; the equivalence harness; the fixed point and the published bootstrap C; the suite runner in `grizzly test`; the removal of the Rust compiler (v1.2.0).
+- **New epic, Intermediate representation** (v1.2.0): the representation, its text form and verifier; lowering from the typed tree; C emission from it.
+- **New epic, Range analysis** (v1.3.0): ranges and relations per function with signature summaries; removal and moving of checks; the verification build and the differential fuzzer; the reasons in `check --traps`.
+- **New epic, LLVM IR path** (v1.4.0): the emitter; the facts passed to the optimizer; debug information in Grizzly terms (takes FEAT-058); the pinned Clang in the three installers; the equivalence of the two paths; the profile-guided build as an evaluation.
+- **New epic, Task runtime performance** (v1.5.0): scheduler, channels, network waiting, memory per task.
 - **Improvements in the Rust stages**: a performance note in every stage's specification (from v0.4.0); the translation readiness rule (from v0.4.0); the task programs against Go (v0.7.0); the network program under load and the runner's latency and memory measures (v0.9.0).
 - **FEAT-059** closed as superseded by the LLVM IR path epic; its native backend half is dropped, with the reason of D2.
 
