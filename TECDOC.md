@@ -36,6 +36,9 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0019](docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md) | Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0018](docs/adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md) | Two code generation paths: C stays and LLVM IR as text is added | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0017](docs/adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md) | Performance equal to C and Rust and tasks equal to Go are product goals | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0014](docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md) | Performance is measured against C, Rust and Go outside the crate and never gates a pull request | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0013](docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md) | Contributions go through reviewed pull requests and the Dev Cycle Protocol | accepted |  | 2026-12-13 |
 | [ADR-0012](docs/adr/0012-the-array-length-is-part-of-the-type-written-before-the-name.md) | The array length is part of the type, written before the name | accepted | v0.2.0 | 2026-12-11 |

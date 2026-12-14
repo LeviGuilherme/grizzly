@@ -3,10 +3,10 @@ plan_id: grizzly_performance_path
 project: grizzly
 title: Performance path
 version: v0.3.0
-status: draft
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T02:42:49'
-updated_at: '2026-12-14T03:14:13'
+updated_at: '2026-12-14T03:17:28'
 session_id: null
 tags: []
 supersedes: null
@@ -35,6 +35,10 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan updated
+- at: '2026-12-14T03:17:28'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-13; v1.0.0 is the end of stage 9.
 ---
 
 # Performance path
