@@ -292,6 +292,14 @@ static inline void grz_print_str(grz_sl_u8 s) {
     grz_out_pending = true;
     if (s.len > 0) fwrite(s.ptr, 1, s.len, stdout);
 }
+/* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
+ * of the C library's few KiB, so a program that reads a lot makes few read
+ * calls; a read from a terminal or a pipe still returns what is there, so an
+ * interactive program does not wait for the buffer to fill (IMP-017). */
+static void grz_start(void) {
+    static char in[1 << 16];
+    setvbuf(stdin, in, _IOFBF, sizeof in);
+}
 static inline void grz_flush_pending(void) {
     if (grz_out_pending) {
         fflush(stdout);
