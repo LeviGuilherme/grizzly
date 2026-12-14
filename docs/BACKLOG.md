@@ -13,6 +13,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
 
+### BUG-006: A bare `ok` or `err` after `is` binds the whole value and is always true
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-14, v0.3.0 milestone 4 review
+- **Plan**: -
+- **Description**: `if (load() is err)` and `x is ok` parse `ok` and `err` as a name that receives the whole error union, so the condition is always true and the program silently takes the wrong branch. The book always writes a pattern after them (`is err e`, `is ok code`, `is err Error.Full`). A bare `ok` or `err` against a `T!E` should be a compile error that shows `is err _` or `is err e`; the same holds for a `case ok:` or `case err:` in a `switch`. Comes with fail cases in tests/etapa-3.
+
 ## Features
 
 ### FEAT-014: Enums with data and exhaustive switch
