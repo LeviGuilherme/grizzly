@@ -21,11 +21,11 @@ Nothing under `src/` changes. `cargo test`, `cargo fmt --all --check` and `cargo
 - [ ] T007 [US1] Output check by hash before any timing; exit 1 naming the program and versions that differ (FR-004)
 - [ ] T008 [US1] Alternating runs, median, interquartile range, ratios to C, Rust and Go, the warning under 100 ms; `--quick`, `--only`, `--runs`, `--grizzly` (R3)
 - [ ] T009 [US2] `--save` (Markdown and JSON with machine and tool versions) and `--compare` with the regression rule of R4 (FR-006)
-- [ ] T010 [P] [US2] `bench/test_run.py`: unit tests for median, interquartile range, the regression rule, refusing a comparison across C compilers, reading a report
+- [ ] T010 [P] [US2] `bench/test_run.py`: unit tests for median, interquartile range, the regression rule and the comparison table
 
 ## Phase 4: CI, docs and the baseline (M3, US3, P2)
 
-- [ ] T011 [US3] `.github/workflows/bench.yml` (manual and `workflow_call`, read-only permissions, actions pinned by commit, report as artifact) and a `bench` job in `release.yml` that no publishing job needs (FR-007, R5, R6)
+- [ ] T011 [US3] `.github/workflows/bench.yml` (manual and `workflow_call`, read-only permissions, actions pinned as in the other workflows, report as artifact) and a `bench` job in `release.yml` that no publishing job needs (FR-007, R5, R6)
 - [ ] T012 [US3] `ci.yml`: the lint job runs `python3 bench/run.py --quick` and `python3 -m unittest bench/test_run.py`
 - [ ] T013 [P] ADR-0014 in `docs/adr/`; regenerate the constitution with the protocol's generator
 - [ ] T014 [P] `docs/architecture/benchmarks.md`; README development section; `.agents/memory/workflow.md` line on milestone pull requests (FR-009)

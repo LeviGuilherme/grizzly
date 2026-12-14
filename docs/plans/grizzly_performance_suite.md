@@ -4,10 +4,10 @@ project: grizzly
 title: Performance suite
 kind: feature
 version: v0.3.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T00:06:40'
-updated_at: '2026-12-14T00:08:04'
+updated_at: '2026-12-14T00:09:23'
 session_id: null
 tags: []
 supersedes: null
@@ -32,6 +32,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-14T00:09:23'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-13; implementation started.
 ---
 
 # Performance suite

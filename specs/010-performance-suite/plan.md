@@ -75,7 +75,7 @@ bench/
 
 **R5. Where it runs.** Locally before every milestone pull request of a stage, compared with a run on `dev` (or with the latest saved report). In CI, `bench.yml` runs on `workflow_dispatch` and is called by `release.yml` as a separate job that the publishing jobs do not need, uploading the report as an artifact; it is never a required check. The lint job runs `bench/run.py --quick` (build and output check only, no timing) so the suite does not rot. *Alternatives*: timing every pull request in CI (the runners' noise is larger than the regressions to catch).
 
-**R6. Rust and Go in CI.** The Ubuntu runner has `rustc`; Go comes from `actions/setup-go` pinned by commit, as the other workflows pin their actions. Locally, a missing language is left out with a message (FR-005).
+**R6. Rust and Go in CI.** The Ubuntu runner has `rustc`; Go comes from `actions/setup-go`, pinned by major version as the other workflows pin their actions. Locally, a missing language is left out with a message (FR-005).
 
 ## Contracts
 

@@ -154,6 +154,7 @@ Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 | `cargo test --test suite -- <filter>` | Only the suite cases whose path contains the filter |
 | `python3 docs/tools/extract_cases.py` | Regenerates `tests/book/` from the book's programs |
 | `cargo fmt --all --check` and `cargo clippy --all-targets -- -D warnings` | Format and lint, as CI runs them |
+| `python3 bench/run.py` | Times the performance suite against C, Rust and Go ([bench/README.md](bench/README.md)) |
 
 ## License
 
