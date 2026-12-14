@@ -79,6 +79,8 @@ foreach ($f in 'bin\grizzly.exe', 'bin\grz.exe', 'LICENSE', 'NOTICE', 'README.md
 }
 if ((Get-EntryCount 'User' $Bin) -ne 1) { Fail "the user Path does not hold $Bin once" }
 if ((Get-EntryCount 'Machine' $Bin) -ne 0) { Fail 'a per-user install changed the system Path' }
+# The runner has its own compilers, and Clang is installed all the same.
+if (-not (Test-Path (Join-Path $App 'toolchain\bin\clang.exe'))) { Fail 'Clang was not installed on a machine with another C compiler' }
 Test-NewTerminal 'grizzly'
 Test-NewTerminal 'grz'
 $entry = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
@@ -95,10 +97,11 @@ if ((Get-EntryCount 'User' $Bin) -ne 0) { Fail "the user Path still holds $Bin" 
 if (Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId") { Fail 'Installed apps still lists Grizzly' }
 if (Test-Path (Join-Path $App 'grizzly.ico')) { Fail 'the uninstaller left grizzly.ico behind' }
 
-Step 'install without the PATH task'
-Invoke-Setup @('/CURRENTUSER', '/MERGETASKS=!addtopath') 'user-nopath.log'
+Step 'install without the PATH and Clang tasks'
+Invoke-Setup @('/CURRENTUSER', '/MERGETASKS=!addtopath,!clang') 'user-nopath.log'
 if (-not (Test-Path (Join-Path $Bin 'grizzly.exe'))) { Fail 'not installed' }
 if ((Get-EntryCount 'User' $Bin) -ne 0) { Fail '/MERGETASKS=!addtopath still changed the Path' }
+if (Test-Path (Join-Path $App 'toolchain')) { Fail '/MERGETASKS=!clang still installed Clang' }
 Invoke-Uninstall $App
 
 # ------------------------------------------------------- the Clang download

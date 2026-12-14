@@ -14,8 +14,8 @@
 - [x] T003 [P] [US1] `installer/test/install-sh.sh`: the toolchain cases first (install, bad SHA-256 leaves the old one, same version downloads nothing, uninstall) (FR-002)
 - [x] T004 [US1] `install.sh`: download, verify, unpack, check and replace the toolchain; the marker; uninstall (R4, FR-002)
 - [x] T005 [US2] `install.sh`: the C library's development files on Linux, offered through the package manager; the macOS check kept (R4, FR-003)
-- [ ] T006 [P] [US1] `installer/windows/grizzly.iss`: the Clang task always runs (FR-004); its test in `installer/test/setup-exe.ps1`
-- [ ] T007 [US1] `installer.yml`: fresh installs on Linux and macOS that build and run `hello.grz` with the toolchain; the suite with the installed toolchain on Linux (R6, SC-001, SC-003)
+- [x] T006 [P] [US1] `installer/windows/grizzly.iss`: the Clang task always runs (FR-004); its test in `installer/test/setup-exe.ps1`
+- [x] T007 [US1] `installer.yml`: fresh installs on Linux and macOS that build and run `hello.grz` with the toolchain; the suite with the installed toolchain on Linux (R6, SC-001, SC-003)
 
 ## Phase 3: Driver, CI and docs (M3, US1 and US3)
 

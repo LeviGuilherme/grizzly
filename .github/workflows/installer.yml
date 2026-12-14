@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: shellcheck install.sh installer/test/*.sh
+        run: shellcheck install.sh installer/test/*.sh installer/toolchain/*.sh
 
   install-sh:
     name: install.sh (${{ matrix.target }})
@@ -82,6 +82,81 @@ jobs:
           grizzly --version
           printf 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}\n' > "$TEMP_DIR/hello.grz"
           test "$(grizzly run "$TEMP_DIR/hello.grz" | tr -d '\r')" = ok
+
+  toolchain:
+    # The trimmed Clang the release publishes (specs/012-bundled-clang).
+    name: Toolchain (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64-linux, aarch64-macos]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, verify and trim LLVM
+        run: installer/toolchain/build.sh ${{ matrix.target }} dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolchain-${{ matrix.target }}
+          path: dist/*
+          retention-days: 3
+
+  install-toolchain:
+    # A fresh install with the real toolchain: Grizzly builds and runs a
+    # program with it and names it in --version (SC-001); on Linux the
+    # acceptance suite passes with it (SC-003), and a machine with neither GCC
+    # nor the C library's development files gets them from the installer.
+    name: install.sh with the toolchain (${{ matrix.target }})
+    needs: toolchain
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux
+          - os: macos-latest
+            target: aarch64-macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: cargo build --release --locked
+      - uses: actions/download-artifact@v4
+        with:
+          name: toolchain-${{ matrix.target }}
+          path: toolchain-dist
+      - name: Package a local release with the toolchain
+        run: |
+          TAG="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          installer/test/package.sh "$TAG" ${{ matrix.target }} "$RUNNER_TEMP/releases" toolchain-dist/*.tar.xz
+      - name: Install, build and run a program
+        run: |
+          export HOME="$RUNNER_TEMP/home" GRIZZLY_DOWNLOAD_URL="$RUNNER_TEMP/releases"
+          mkdir -p "$HOME"
+          sh install.sh --version "$TAG" --no-modify-path
+          . "$HOME/.grizzly/env"
+          grizzly --version
+          grizzly --version | grep -F "$HOME/.grizzly/toolchain/bin/clang"
+          printf 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}\n' > "$RUNNER_TEMP/hello.grz"
+          test "$(grizzly run "$RUNNER_TEMP/hello.grz")" = ok
+          echo "TOOLCHAIN_BIN=$HOME/.grizzly/toolchain/bin" >> "$GITHUB_ENV"
+      - name: Acceptance suite with the installed toolchain
+        if: matrix.target == 'x86_64-linux'
+        run: PATH="$TOOLCHAIN_BIN:$PATH" cargo test --test suite
+      - name: A Linux without GCC and without the C library's development files
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          cp install.sh "$RUNNER_TEMP/releases/"
+          docker run --rm -v "$RUNNER_TEMP:/w" -e TAG="$TAG" debian:stable-slim sh -euc '
+            apt-get update -qq && apt-get install -y -qq xz-utils > /dev/null
+            ! command -v gcc
+            ! test -e /usr/include/stdio.h
+            GRIZZLY_DOWNLOAD_URL=/w/releases sh /w/releases/install.sh --version "$TAG" --no-modify-path --with-c-compiler
+            test -e /usr/include/stdio.h
+            /root/.grizzly/bin/grizzly run /w/hello.grz | grep -qx ok
+            echo "built and ran hello.grz with only the bundled Clang"'
 
   setup-exe:
     name: setup.exe (x86_64-windows)
