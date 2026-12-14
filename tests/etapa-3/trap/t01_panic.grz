@@ -1,0 +1,23 @@
+// expect-exit: 101
+// expect-stdout:
+// 7
+// expect-stderr:
+// trap: panic at t01_panic.grz:12: digit_value: not a digit
+import std.io;
+
+u8 digit_value(u8 ch) {
+    if (ch < '0' || ch > '9') {
+        defer io.println("never printed");
+        if (ch != 0) {
+            panic("digit_value: not a digit");
+        }
+    }
+    return ch - '0';
+}
+
+void main() {
+    u8 seven = digit_value('7');
+    io.println("{seven}");
+    u8 bad = digit_value('x');
+    io.println("{bad}");
+}

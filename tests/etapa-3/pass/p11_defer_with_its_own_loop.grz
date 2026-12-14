@@ -1,0 +1,21 @@
+// expect-stdout:
+// 0 1 2
+import std.io;
+
+void main() {
+    {
+        defer {
+            for (i in 0..3) {
+                if (i == 3) {
+                    break;
+                }
+                io.print("{i}");
+                if (i < 2) {
+                    io.print(" ");
+                    continue;
+                }
+                io.println("");
+            }
+        }
+    }
+}

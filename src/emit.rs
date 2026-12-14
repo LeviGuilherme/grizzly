@@ -911,6 +911,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             | TExprKind::Try(b)
             | TExprKind::Unwrap(b, _)
             | TExprKind::Checked(b)
+            | TExprKind::Panic(b)
             | TExprKind::Is(b, _) => expr(b, out),
             TExprKind::TryElse(a, b) => {
                 expr(a, out);
@@ -1068,7 +1069,7 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         let name = l.c_name.clone();
         e.line(&format!("(void){name};"));
         if !l.by_ref && info.mode == ParamMode::Value && sigs.is_resource(&l.ty) {
-            e.scopes[0].1.push((name, l.ty.clone()));
+            e.scopes[0].1.push(Exit::Drop(name, l.ty.clone()));
         }
     }
     for s in &f.body {
@@ -1100,6 +1101,14 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
     )
 }
 
+/// What runs when a block is left: a resource cleaned up, or a statement
+/// registered with `defer`.
+#[derive(Clone)]
+enum Exit {
+    Drop(String, Ty),
+    Defer(Box<TStmt>),
+}
+
 struct FnEmitter<'a> {
     sigs: &'a Sigs,
     f: &'a TFn,
@@ -1115,7 +1124,7 @@ struct FnEmitter<'a> {
     fresh_at: bool,
     /// The C blocks open, innermost last: whether the block is the body of
     /// a loop, and the resources declared in it, cleaned up when it ends.
-    scopes: Vec<(bool, Vec<(String, Ty)>)>,
+    scopes: Vec<(bool, Vec<Exit>)>,
     /// The `try` expressions open, innermost last: `None` when an error
     /// returns from the function, otherwise the flag of the `else` that
     /// handles it (the error leaves the `do { } while (0)` around it).
@@ -1202,9 +1211,22 @@ impl FnEmitter<'_> {
     /// that was moved out is zero, and cleaning it up does nothing.
     fn drop_scope(&mut self, i: usize) {
         let list = self.scopes[i].1.clone();
-        for (name, ty) in list.iter().rev() {
-            let t = c_type(self.sigs, ty);
-            self.line(&format!("grz_drop_{t}(&{name});"));
+        for exit in list.iter().rev() {
+            match exit {
+                Exit::Drop(name, ty) => {
+                    let t = c_type(self.sigs, ty);
+                    self.line(&format!("grz_drop_{t}(&{name});"));
+                }
+                Exit::Defer(stmt) => {
+                    let at = self.at.clone();
+                    self.stmt(stmt);
+                    // Back to the line of the way out being taken.
+                    self.out += &at;
+                    self.out.push('\n');
+                    self.at = at;
+                    self.fresh_at = true;
+                }
+            }
         }
     }
 
@@ -1239,7 +1261,9 @@ impl FnEmitter<'_> {
                 self.line(&format!("(void){};", l.c_name));
                 if self.sigs.is_resource(&l.ty) {
                     let last = self.scopes.len() - 1;
-                    self.scopes[last].1.push((l.c_name.clone(), l.ty.clone()));
+                    self.scopes[last]
+                        .1
+                        .push(Exit::Drop(l.c_name.clone(), l.ty.clone()));
                 }
             }
             TStmt::Assign(place, op, value, span) => {
@@ -1419,6 +1443,10 @@ impl FnEmitter<'_> {
                         self.line(&format!("return {r};"));
                     }
                 }
+            }
+            TStmt::Defer(inner, _) => {
+                let last = self.scopes.len() - 1;
+                self.scopes[last].1.push(Exit::Defer(inner.clone()));
             }
             TStmt::Block(b, _) => {
                 self.line("{");
@@ -2004,6 +2032,11 @@ impl FnEmitter<'_> {
                     &format!("({flag} ? grz_zero_{t}() : (({t}){{ .some = true, .value = {v} }}))"),
                 )
             }
+            TExprKind::Panic(text) => {
+                let v = self.expr(text);
+                self.line(&format!("grz_panic({v}, {});", self.loc(e.span)));
+                String::new()
+            }
             TExprKind::Error => "0".into(),
         }
     }
@@ -2126,7 +2159,7 @@ impl FnEmitter<'_> {
         self.scopes.push((false, Vec::new()));
         if owned {
             let last = self.scopes.len() - 1;
-            self.scopes[last].1.push((s.clone(), ty.clone()));
+            self.scopes[last].1.push(Exit::Drop(s.clone(), ty.clone()));
         }
         let simple = match &ty {
             Ty::Enum(_) => {
@@ -2238,7 +2271,9 @@ impl FnEmitter<'_> {
                     self.line(&format!("memset(&{from}, 0, sizeof {from});"));
                 }
                 let last = self.scopes.len() - 1;
-                self.scopes[last].1.push((l.c_name.clone(), l.ty.clone()));
+                self.scopes[last]
+                    .1
+                    .push(Exit::Drop(l.c_name.clone(), l.ty.clone()));
             }
         }
         self.stmts(&c.body);
@@ -2275,6 +2310,10 @@ impl FnEmitter<'_> {
                     }
                     ConvKind::Wrap => format!("grz_wfrom_{src}_{n}(({cast}){v})"),
                     ConvKind::Sat => format!("grz_sfrom_{src}_{n}(({cast}){v})"),
+                    ConvKind::Report => {
+                        let flag = self.report.last().cloned().unwrap_or_default();
+                        format!("grz_ofrom_{src}_{n}(({cast}){v}, &{flag})")
+                    }
                 }
             }
             _ => v,

@@ -15,7 +15,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 ## Structure
 
 - `grz_trap(kind, file, line)`: writes `trap: <kind> at file:line` to standard error and exits with code 101. It is declared `_Noreturn` and, with Clang and GCC, `cold` and `noinline`, so the C compiler keeps the trap path out of hot loops and a check costs a compare and a branch that is not taken.
-- `static inline` functions for checked index, division, conversion and shift.
+- `static inline` functions for checked index, division, conversion and shift, and for conversions inside `checked(...)`, which set a flag instead of trapping.
 - Addition, subtraction, multiplication and negation in four variants per integer type: checked (trap `overflow`), `wrap`, `sat`, and the variant of `checked(...)`, which sets a flag on overflow so that the expression gives `none`.
 - Bits by name: `bit`, `with_bit`, `field` and `with_field` per integer type, done with masks in the unsigned type; a position out of the type is trap `bounds`, and a `with_field` value that does not fit the field is trap `convert`.
 - Output functions used by `std.io`: integers in decimal, `bool`, floating point and text.
@@ -28,7 +28,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 
 ## Behavior
 
-Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1) and `io` (stage 2, now only for `fs.write`). The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
+Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1), `io` (stage 2, now only for `fs.write`) and `panic` (stage 3, `grz_panic`, which writes `trap: panic at <file>:<line>: <text>`). The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
 
 ## Interfaces
 

@@ -118,6 +118,13 @@ impl<'a> Graph<'a> {
 
     fn list(&mut self, stmts: &'a [TStmt], cont: usize) -> usize {
         let mut cur = cont;
+        // The deferred statements run when the block ends, the first one
+        // registered last.
+        for s in stmts {
+            if let TStmt::Defer(inner, _) = s {
+                cur = self.stmt(inner, cur);
+            }
+        }
         for s in stmts.iter().rev() {
             cur = self.stmt(s, cur);
         }
@@ -203,6 +210,8 @@ impl<'a> Graph<'a> {
                 self.add(Step::Eval(vec![iter]), vec![head])
             }
             TStmt::Block(b, _) => self.list(b, cont),
+            // Placed at the end of its block by `list`.
+            TStmt::Defer(..) => cont,
         }
     }
 
@@ -259,6 +268,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         | TExprKind::Try(b)
         | TExprKind::Unwrap(b, _)
         | TExprKind::Checked(b)
+        | TExprKind::Panic(b)
         | TExprKind::TryElseBlock(b, _)
         | TExprKind::Is(b, _)
         | TExprKind::OrElseBlock(b, _) => reads(b, out),
@@ -885,6 +895,7 @@ impl Checker<'_> {
             | TExprKind::Try(b)
             | TExprKind::Unwrap(b, _)
             | TExprKind::Checked(b)
+            | TExprKind::Panic(b)
             | TExprKind::TryElseBlock(b, _)
             | TExprKind::OrElseBlock(b, _) => self.eval(b, st, moved),
             TExprKind::OrElse(a, b) | TExprKind::TryElse(a, b) => {

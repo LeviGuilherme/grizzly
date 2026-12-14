@@ -1,0 +1,80 @@
+// expect-stdout:
+// first ok: 7
+// second, registered last, runs first
+// busy cleared
+// busy=false count=1
+// second, registered last, runs first
+// busy cleared
+// busy=false count=1
+// returned 1, count now 100
+// body 0
+// end of iteration 0
+// end of iteration 1
+// body 2
+// end of iteration 2
+// cleanup before break
+// inner block done
+// outer block done
+import std.io;
+
+enum WaveError {
+    Busy,
+}
+
+struct Wave {
+    bool busy;
+    u32 count;
+}
+
+u32!WaveError next(bool fail) {
+    if (fail) {
+        return WaveError.Busy;
+    }
+    return 7;
+}
+
+void!WaveError update(ref Wave wave, bool fail) {
+    wave.busy = true;
+    defer io.println("busy cleared");
+    defer wave.busy = false;
+    defer io.println("second, registered last, runs first");
+    u32 n = try next(fail);
+    if (wave.count == 0) {
+        io.println("first ok: {n}");
+    }
+    wave.count += 1;
+}
+
+u32 value_before_defer(ref Wave wave) {
+    defer wave.count = 100;
+    return wave.count;
+}
+
+void main() {
+    Wave wave = { .busy = false, .count = 0 };
+    _ = update(&wave, false);
+    io.println("busy={wave.busy} count={wave.count}");
+    if (update(&wave, true) is ok _) {
+        io.println("unexpected");
+    }
+    io.println("busy={wave.busy} count={wave.count}");
+    u32 r = value_before_defer(&wave);
+    io.println("returned {r}, count now {wave.count}");
+    for (i in 0..3) {
+        defer io.println("end of iteration {i}");
+        if (i == 1) {
+            continue;
+        }
+        io.println("body {i}");
+    }
+    while (true) {
+        defer io.println("cleanup before break");
+        break;
+    }
+    {
+        defer io.println("outer block done");
+        {
+            defer io.println("inner block done");
+        }
+    }
+}

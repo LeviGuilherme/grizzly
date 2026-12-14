@@ -1,0 +1,15 @@
+// expect-trap: overflow
+// expect-stdout:
+// before
+import std.io;
+
+u8 grow(u8 n) {
+    defer io.println("never printed");
+    return n + 200;
+}
+
+void main() {
+    io.println("before");
+    u8 grown = grow(100);
+    io.println("{grown}");
+}

@@ -1,0 +1,8 @@
+// expect-error: E0201 @ 5
+void main() {
+    for (i in 0..2) {
+        defer if (i == 1) {
+            return;
+        }
+    }
+}

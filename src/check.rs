@@ -118,6 +118,7 @@ fn check_fn(
         loops: 0,
         mode: ArithMode::Checked,
         try_ctx: None,
+        defer_at: None,
         fn_id: id,
         diags: Diags::default(),
         c_names: HashMap::new(),
@@ -156,6 +157,7 @@ fn check_fn(
     )
 }
 
+/// The way out a statement written in a `defer` would take, if any.
 fn builtin_name(b: Builtin) -> &'static str {
     match b {
         Builtin::ReadLine => "io.read_line",
@@ -171,6 +173,7 @@ fn builtin_name(b: Builtin) -> &'static str {
 fn returns(stmts: &[TStmt]) -> bool {
     stmts.iter().any(|s| match s {
         TStmt::Return(..) => true,
+        TStmt::Expr(e, _) => matches!(e.kind, TExprKind::Panic(_)),
         TStmt::Block(b, _) => returns(b),
         TStmt::If(_, t, e, _) => returns(t) && returns(e),
         TStmt::While(cond, body, _) => matches!(cond.kind, TExprKind::Bool(true)) && !breaks(body),
@@ -184,6 +187,7 @@ fn returns(stmts: &[TStmt]) -> bool {
 fn leaves(stmts: &[TStmt]) -> bool {
     stmts.iter().any(|s| match s {
         TStmt::Return(..) | TStmt::Break(_) | TStmt::Continue(_) => true,
+        TStmt::Expr(e, _) => matches!(e.kind, TExprKind::Panic(_)),
         TStmt::Block(b, _) => leaves(b),
         TStmt::If(_, t, e, _) => leaves(t) && leaves(e),
         TStmt::While(cond, body, _) => matches!(cond.kind, TExprKind::Bool(true)) && !breaks(body),
@@ -239,6 +243,8 @@ struct Checker<'a> {
     try_ctx: Option<TryCtx>,
     /// The function being checked.
     fn_id: usize,
+    /// Inside the statement of a `defer`: the loop depth where it began.
+    defer_at: Option<u32>,
     diags: Diags,
     c_names: HashMap<String, usize>,
 }
@@ -619,7 +625,14 @@ impl Checker<'_> {
                 }
             }
             Stmt::Break(sp) | Stmt::Continue(sp) => {
-                if self.loops == 0 {
+                if self.defer_at == Some(self.loops) {
+                    let what = if matches!(s, Stmt::Break(_)) {
+                        "break"
+                    } else {
+                        "continue"
+                    };
+                    self.defer_leaves(what, *sp);
+                } else if self.loops == 0 {
                     self.diags
                         .error("E0002", *sp, "`break` and `continue` only go inside a loop");
                 }
@@ -630,6 +643,9 @@ impl Checker<'_> {
                 }
             }
             Stmt::Return(value, sp) => {
+                if self.defer_at.is_some() {
+                    self.defer_leaves("return", *sp);
+                }
                 let ret = self.ret.clone();
                 match value {
                     None if matches!(&ret, Ty::Res(t, _) if **t == Ty::Void) => {
@@ -665,7 +681,32 @@ impl Checker<'_> {
                 let body = self.scoped_block(b);
                 TStmt::Block(body, b.span)
             }
+            Stmt::Defer(inner, sp) => {
+                if matches!(**inner, Stmt::Let { .. } | Stmt::Defer(..)) {
+                    self.diags.error(
+                        "E0201",
+                        *sp,
+                        "a `defer` runs a statement that does something, not a declaration",
+                    );
+                }
+                let saved = self.defer_at.replace(self.loops);
+                let t = self.stmt(inner);
+                self.defer_at = saved;
+                TStmt::Defer(Box::new(t?), *sp)
+            }
         })
+    }
+
+    /// A `defer` whose statement would leave the block it runs in.
+    fn defer_leaves(&mut self, what: &str, span: Span) {
+        self.diags.push(
+            Diagnostic::new(
+                "E0201",
+                span,
+                format!("a `defer` cannot leave with `{what}`"),
+            )
+            .label("it runs while the block is already leaving"),
+        );
     }
 
     /// Whether `{}` can write a value of the type: numbers, `bool`, text,
@@ -732,7 +773,7 @@ impl Checker<'_> {
                 if !leaves(&body) {
                     self.diags.push(
                         Diagnostic::new("E0201", b.span, "this `else` block reaches its end")
-                            .label("it must leave with `return`, `break` or `continue`")
+                            .label("it must leave with `return`, `break`, `continue` or `panic`")
                             .help("or give a value instead: `else value;`"),
                     );
                 }
@@ -786,7 +827,7 @@ impl Checker<'_> {
                 if !leaves(&body) {
                     self.diags.push(
                         Diagnostic::new("E0201", b.span, "this `else` block reaches its end")
-                            .label("it must leave with `return`, `break` or `continue`")
+                            .label("it must leave with `return`, `break`, `continue` or `panic`")
                             .help("or give a value instead: `else value;`"),
                     );
                 }
@@ -878,6 +919,23 @@ impl Checker<'_> {
             }
         }
         texpr(TExprKind::Unwrap(Box::new(t), wrap), *ok, span)
+    }
+
+    /// `panic(text)`: a trap for a defect only the program recognizes
+    /// (Chapter 12).
+    fn panic(&mut self, args: &[Expr], span: Span) -> TExpr {
+        if args.len() != 1 {
+            self.diags
+                .error("E0205", span, "`panic` takes one text, the message");
+            self.args_only(args);
+            return error_expr(span);
+        }
+        let t = self.expr(&args[0], Some(&Ty::str()));
+        let t = self.coerce(t, &Ty::str(), args[0].span);
+        if t.ty.is_error() {
+            return error_expr(span);
+        }
+        texpr(TExprKind::Panic(Box::new(t)), Ty::Void, span)
     }
 
     /// `x is pattern`. `allow` says whether the pattern may declare names.
@@ -1764,6 +1822,9 @@ impl Checker<'_> {
             }
             ExprKind::Name(n) => self.name(n, e.span),
             ExprKind::Try(inner) => {
+                if self.defer_at.is_some() {
+                    self.defer_leaves("try", e.span);
+                }
                 let t = self.try_operand(inner, e.span, true, expected);
                 if t.ty.is_error() {
                     return t;
@@ -2618,6 +2679,7 @@ impl Checker<'_> {
                 }
                 match self.sigs.lookup(self.module, n) {
                     Some(ItemRef::Fn(f)) => self.call_fn(f, None, args, span),
+                    None if n == "panic" => self.panic(args, span),
                     Some(_) => {
                         self.diags
                             .error("E0201", callee.span, format!("`{n}` is not a function"));
@@ -3401,11 +3463,21 @@ impl Checker<'_> {
             );
             return error_expr(span);
         }
-        let cval = a.cval.map(|v| match kind {
-            ConvKind::Wrap => wrap_value(v, to),
-            ConvKind::Sat => v.clamp(to.min(), to.max()),
-            ConvKind::Checked => v,
-        });
+        // Inside `checked(...)`, a conversion that does not fit gives `none`.
+        let kind = if kind == ConvKind::Checked
+            && self.mode == ArithMode::Report
+            && matches!(a.ty, Ty::Int(_))
+        {
+            ConvKind::Report
+        } else {
+            kind
+        };
+        let cval = match kind {
+            ConvKind::Wrap => a.cval.map(|v| wrap_value(v, to)),
+            ConvKind::Sat => a.cval.map(|v| v.clamp(to.min(), to.max())),
+            ConvKind::Checked => a.cval,
+            ConvKind::Report => a.cval.filter(|v| to.fits(*v)),
+        };
         if kind == ConvKind::Checked {
             if let Some(v) = cval {
                 if !to.fits(v) {
