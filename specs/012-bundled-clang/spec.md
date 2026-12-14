@@ -68,10 +68,10 @@ A person whose chip only has a vendor GCC, or a Linux distribution that refuses 
 
 ### Functional Requirements
 
-- **FR-001**: Every release MUST publish, next to each compiler archive, a toolchain archive per target (`x86_64-linux`, `aarch64-linux`, `aarch64-macos`, `x86_64-windows`) with its SHA-256 in `SHA256SUMS`, built from one pinned LLVM version and trimmed to what building a program needs: `clang`, `lld`, Clang's own headers and the runtime libraries (sanitizers included where LLVM ships them).
+- **FR-001**: Every release MUST publish, next to each compiler archive, a toolchain archive for each non-Windows target of the compiler archives (today `x86_64-linux` and `aarch64-macos`) with its SHA-256 in `SHA256SUMS`, built from one pinned LLVM version and trimmed to what building a program needs: `clang`, `lld`, Clang's own headers and the runtime libraries (sanitizers included where LLVM ships them).
 - **FR-002**: `install.sh` MUST install the toolchain of its target into `<prefix>/toolchain`, verified by SHA-256, replacing the old one only after the new one works (`clang --version`), and skip the download when the marker file already names the pinned version.
 - **FR-003**: `install.sh` MUST check the system parts the toolchain needs (Linux: the C library's development files; macOS: the command line tools) and offer to install them, with `--with-c-compiler` and `--no-c-compiler` keeping their meaning for these parts.
-- **FR-004**: `setup.exe` MUST always install the pinned LLVM-MinGW, with the same LLVM version as the other targets.
+- **FR-004**: `setup.exe` MUST always install the pinned LLVM-MinGW, with the same LLVM major version as the other targets.
 - **FR-005**: The driver MUST use `CC` when it is set, with one warning line that it is not supported; otherwise `<install>/toolchain/bin/clang`; otherwise, for a Grizzly built from source, `clang` from the `PATH`. It MUST NOT fall back to `cc` or `gcc`.
 - **FR-006**: On macOS the driver MUST pass Apple's SDK to the toolchain's Clang (`-isysroot` from `xcrun --show-sdk-path`).
 - **FR-007**: `grizzly --version` MUST name the C compiler it will use and its version.
@@ -94,6 +94,6 @@ A person whose chip only has a vendor GCC, or a Linux distribution that refuses 
 ## Assumptions
 
 - The owner chose on 2026-12-14 to keep `CC` as an unsupported way to any other C compiler.
-- The pinned LLVM version is the one of the LLVM-MinGW release the Windows installer pins today, so the four targets share it; it is updated at every release and measured with the performance suite.
+- The pinned LLVM is the latest release of the major version of the LLVM-MinGW the Windows installer pins today (LLVM 23) that publishes both Linux and macOS archives (23.1.5), so every target shares the major version; it is updated at every release and measured with the performance suite.
 - Bringing a C library of its own (as Zig does) is out of scope; the system's C library stays a requirement on Linux, and Apple's SDK on macOS.
-- `x86_64-macos` is built only if LLVM still publishes it for the pinned version.
+- A target joins when the release workflow builds a compiler archive for it (`aarch64-linux` is not one today).

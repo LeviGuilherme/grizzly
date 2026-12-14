@@ -6,8 +6,8 @@
 
 ## Phase 1: Toolchain archives (M1, US1, P1)
 
-- [ ] T001 [US1] `installer/toolchain/`: the trimming script and the list of files kept (R2), run on the pinned LLVM for `x86_64-linux` locally; measure the archive size (SC-002)
-- [ ] T002 [US1] `release.yml`: download the pinned LLVM archives by SHA-256, trim them per target, add the archives to `SHA256SUMS` and the release (R1, R3, FR-001)
+- [x] T001 [US1] `installer/toolchain/`: the trimming script and the list of files kept (R2), run on the pinned LLVM for `x86_64-linux` locally; measure the archive size (SC-002)
+- [x] T002 [US1] `release.yml`: download the pinned LLVM archives by SHA-256, trim them per target, add the archives to `SHA256SUMS` and the release (R1, R3, FR-001)
 
 ## Phase 2: Installers (M2, US1 and US2, P1)
 

@@ -96,6 +96,56 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  toolchain:
+    # The Clang of the installation (specs/012-bundled-clang): the pinned LLVM
+    # release of installer/toolchain/llvm.env, trimmed per target.
+    name: Toolchain (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - target: x86_64-linux
+            llvm: Linux-X64
+            sha: LLVM_SHA256_X86_64_LINUX
+          - target: aarch64-macos
+            llvm: macOS-ARM64
+            sha: LLVM_SHA256_AARCH64_MACOS
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          sparse-checkout: installer/toolchain
+
+      - name: Download and verify LLVM
+        run: |
+          set -a; . installer/toolchain/llvm.env; set +a
+          V="$LLVM_VERSION"
+          BASE="https://github.com/llvm/llvm-project/releases/download/llvmorg-$V"
+          curl -fsSL --retry 3 -o llvm.tar.xz "$BASE/LLVM-$V-${{ matrix.llvm }}.tar.xz"
+          curl -fsSL --retry 3 -o LICENSE.TXT "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-$V/llvm/LICENSE.TXT"
+          echo "${!SHA_NAME}  llvm.tar.xz" | sha256sum -c -
+          echo "$LLVM_LICENSE_SHA256  LICENSE.TXT" | sha256sum -c -
+          echo "LLVM_VERSION=$V" >> "$GITHUB_ENV"
+        env:
+          SHA_NAME: ${{ matrix.sha }}
+        shell: bash
+
+      - name: Trim
+        run: installer/toolchain/trim.sh llvm.tar.xz "$LLVM_VERSION" ${{ matrix.target }} LICENSE.TXT dist
+
+      - name: The Linux toolchain runs
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          mkdir check
+          tar -xJf dist/*.tar.xz -C check
+          check/*/bin/clang --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolchain-${{ matrix.target }}
+          path: dist/*
+
   vscode-extension:
     name: VS Code extension
     runs-on: ubuntu-latest
@@ -144,7 +194,7 @@ jobs:
       ref: ${{ inputs.tag || github.ref_name }}
 
   publish:
-    needs: [build, vscode-extension]
+    needs: [build, toolchain, vscode-extension]
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag || github.ref_name }}

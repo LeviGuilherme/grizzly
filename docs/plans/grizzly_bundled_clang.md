@@ -4,10 +4,10 @@ project: grizzly
 title: Clang from Grizzly's own installation
 kind: feature
 version: v0.3.0
-status: draft
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T06:03:36'
-updated_at: '2026-12-14T06:03:36'
+updated_at: '2026-12-14T06:05:19'
 session_id: null
 tags: []
 supersedes: null
@@ -28,6 +28,10 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan created
+- at: '2026-12-14T06:05:19'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
 ---
 
 # Implementation Plan: Clang from Grizzly's own installation

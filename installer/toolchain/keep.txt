@@ -1,0 +1,17 @@
+# What the toolchain archive keeps from an LLVM release (specs/012-bundled-clang, R2).
+# One shell glob per line, relative to the release's top folder; <major> is
+# replaced by the LLVM major version. Everything else is dropped.
+bin/clang
+bin/clang-<major>
+bin/lld
+bin/ld.lld
+lib/clang/<major>/include/*
+lib/clang/<major>/lib/*/clang_rt.crtbegin.o
+lib/clang/<major>/lib/*/clang_rt.crtend.o
+lib/clang/<major>/lib/*/libclang_rt.builtins*
+lib/clang/<major>/lib/*/libclang_rt.asan*
+lib/clang/<major>/lib/*/libclang_rt.lsan*
+lib/clang/<major>/lib/*/libclang_rt.ubsan_standalone*
+lib/clang/<major>/lib/darwin/libclang_rt.osx.a
+lib/clang/<major>/lib/darwin/libclang_rt.asan_osx_dynamic.dylib
+lib/clang/<major>/lib/darwin/libclang_rt.ubsan_osx_dynamic.dylib

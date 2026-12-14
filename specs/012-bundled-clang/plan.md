@@ -12,7 +12,7 @@ ADJ-005: every release publishes a trimmed toolchain archive per target, built f
 **Primary Dependencies**: the official LLVM release archives (Linux, macOS) and LLVM-MinGW (Windows), pinned by version and SHA-256 in the release workflow; nothing new in the crate (ADR-0002)
 **Storage**: `<prefix>/toolchain/` with a marker file naming the pinned version
 **Testing**: the installer workflow (fresh installs on Linux, macOS and Windows that build and run a program), unit tests of the driver's compiler search, the acceptance suite
-**Target Platform**: `x86_64-linux`, `aarch64-linux`, `aarch64-macos`, `x86_64-windows` (ADR-0005)
+**Target Platform**: `x86_64-linux`, `aarch64-macos`, `x86_64-windows`, the targets of the compiler archives (ADR-0005)
 **Project Type**: the release workflow, the installers and the driver
 **Performance Goals**: toolchain archives at most 150 MB compressed (SC-002); no slower row in the performance suite (SC-004)
 **Constraints**: the installer changes nothing until every download is verified; the system's C library (Linux) and Apple's SDK (macOS) stay requirements
@@ -45,7 +45,7 @@ specs/012-bundled-clang/
 ### Source Code (repository root)
 
 ```text
-installer/toolchain/     # the script that trims an LLVM release into a toolchain archive, and its file list
+installer/toolchain/     # trim.sh, keep.txt (the files kept) and llvm.env (the pinned LLVM)
 install.sh               # installs the toolchain, checks the system parts
 installer/windows/       # the Clang task always runs
 src/driver.rs            # the compiler search, the macOS SDK, --version
@@ -57,11 +57,11 @@ docs/adr/0021-...md, docs/product/TECH_SPEC.md, docs/architecture/{compiler,dist
 
 ## Design decisions (research)
 
-**R1. One LLVM for all targets.** The LLVM version of the LLVM-MinGW release `setup.exe` pins today. Linux and macOS archives come from the official `llvm/llvm-project` release of the same version, pinned by SHA-256 in the release workflow. *Alternatives*: the distributions' packages (a different version per system, which is the problem being solved); building LLVM ourselves (hours per target in CI).
+**R1. One LLVM for all targets.** LLVM 23.1.5: the major version of the LLVM-MinGW release `setup.exe` pins today (LLVM 23), at the latest release that publishes both the Linux and the macOS archives. The version and the SHA-256 of each archive are in `installer/toolchain/llvm.env`. *Alternatives*: the distributions' packages (a different version per system, which is the problem being solved); building LLVM ourselves (hours per target in CI).
 
-**R2. Trimming.** Keep `bin/clang` (with `clang-<major>` it links to), `bin/ld.lld` and `bin/lld`, `lib/clang/<major>/include` and `lib/clang/<major>/lib` (builtins and sanitizer runtimes), and the licence files; drop the rest (other tools, static LLVM libraries, Python bindings). The list is a file in `installer/toolchain/`, so a version update shows what changed. Measured before the plan's first milestone closes against SC-002. Windows keeps LLVM-MinGW whole, since its C library and headers are part of it.
+**R2. Trimming.** Keep `bin/clang` (with `clang-<major>` it links to), `bin/ld.lld` and `bin/lld`, `lib/clang/<major>/include`, and from `lib/clang/<major>/lib` the start files, the builtins and the address, leak and undefined-behaviour sanitizer runtimes; add LLVM's licence and, on Linux, `bin/clang.cfg` with `-fuse-ld=lld`, so the system needs no linker; drop the rest (other tools, Flang, the other sanitizers, static LLVM libraries). The list is a file in `installer/toolchain/`, so a version update shows what changed. Measured before the plan's first milestone closes against SC-002. Windows keeps LLVM-MinGW whole, since its C library and headers are part of it.
 
-**R3. Publishing.** The release workflow downloads the pinned archives, trims them, packs `grizzly-toolchain-<llvm-version>-<target>.tar.xz` (`.zip` for Windows is not needed: `setup.exe` keeps downloading LLVM-MinGW from its own release, as today), adds them to `SHA256SUMS` and publishes them with the release. A toolchain is rebuilt only when the pinned version changes; otherwise the previous release's archive is copied, so every release has all its files.
+**R3. Publishing.** A `toolchain` job of the release workflow, on Linux, downloads the pinned archives, verifies them, trims them, checks the Linux one runs (`clang --version`), and uploads `grizzly-toolchain-<llvm-version>-<target>.tar.xz` for `x86_64-linux` and `aarch64-macos`; the publish job adds them to `SHA256SUMS` and the release. Windows keeps downloading LLVM-MinGW from its own release, as today. Measured: the `x86_64-linux` archive is 101 MB and the acceptance suite passes with it, the sanitizers included; the `aarch64-macos` archive is 65 MB and keeps the darwin runtime libraries (`libclang_rt.osx.a` and the address, leak and undefined-behaviour sanitizers).
 
 **R4. Installing.** `install.sh` downloads the toolchain archive of its target with the compiler archive, verifies both, unpacks into `<prefix>/toolchain.new`, runs `toolchain.new/bin/clang --version`, and only then replaces `<prefix>/toolchain`. The marker `toolchain/.grizzly-toolchain` holds the version; the same version downloads nothing. Linux: it checks for the C library's development files by compiling `int main(void){return 0;}` with the new Clang, and offers the package (`libc6-dev`, `glibc-devel`, `glibc` on Arch, `glibc-devel` on openSUSE) through the package-manager code that today offers `clang`. macOS: the current command line tools check stays. MSYS2, Git Bash and Cygwin keep installing the Windows zip and point to `setup.exe` or `winget` for the toolchain, as today.
 
