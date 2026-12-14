@@ -4,10 +4,10 @@ project: grizzly
 title: Checked branches without a jump
 kind: feature
 version: v0.3.0
-status: draft
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-14T05:31:50'
-updated_at: '2026-12-14T05:31:50'
+updated_at: '2026-12-14T05:48:08'
 session_id: null
 tags: []
 supersedes: null
@@ -18,12 +18,25 @@ backlog_items:
 spec_dir: specs/011-branchless-checks
 milestones:
 - name: Choice without a jump
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-14T05:31:50'
   by: LeviGuilherme
   status: draft
   note: Plan created
+- at: '2026-12-14T05:33:19'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
+- at: '2026-12-14T05:48:08'
+  by: LeviGuilherme
+  note: 'Milestone ''Choice without a jump'' completed: hailstone 1.53 to 1.04 times C with Clang; no row slower'
+- at: '2026-12-14T05:48:08'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Implementation Plan: Checked branches without a jump
@@ -40,7 +53,7 @@ IMP-012, redirected: in the release build with Clang, a short `if`/`else` whose 
 **Primary Dependencies**: none (ADR-0002)
 **Storage**: none
 **Testing**: the acceptance suite (`cargo test`), new cases in `tests/etapa-3/`, unit tests in `src/emit.rs` for the recognition of a pure choice, and the performance suite
-**Target Platform**: Linux, macOS and Windows (ADR-0005); the choice is emitted under `#if defined(__clang__)`, so every C compiler still builds the program
+**Target Platform**: Linux, macOS and Windows (ADR-0005); the choice is emitted under `#if defined(__clang__) && defined(__OPTIMIZE__)`, so every C compiler still builds the program
 **Project Type**: the compiler crate
 **Performance Goals**: hailstone at most 1.15 times C with Clang; no row slower with Clang or GCC
 **Constraints**: same traps at the same lines; the development build unchanged; no `unsafe`, no dependency
@@ -86,7 +99,7 @@ docs/architecture/compiler.md, runtime.md
 
 **R1. What qualifies.** A statement `if (c) { x = a; } else { x = b; }`, or `if (c) { return a; } return b;` at the end of a function (also with `else`), where `x` is a local of integer or `bool` type, and `c`, `a` and `b` are pure (spec FR-002). Recognized on the typed tree in `emit`, only for `--release`. *Alternatives*: a general if-conversion pass (much larger, and the C compiler already does it when there is no check in the way); deferring the flag past visible effects, the original IMP-012 (measured slower: the C compiler turns the flag back into a jump).
 
-**R2. The emitted C.** Under `#if defined(__clang__)`: each operation of each side is written with `grz_f<op>_<T>(a, b, &flag_k)`, which returns the wrapped result and sets its own flag; then `if (__builtin_expect(c ? (f1 | f2) : f3, 0)) grz_trap_first(...)`, a cold call that receives the flags in order with their lines and traps at the first one set; then `x = c ? va : vb;` or `return c ? va : vb;`. Under `#else`, today's code. The `#line` before the choice is the `if`'s line; the trap gets its line from the flag, so the message is the same as today. *Alternatives*: one flag for the whole side (cannot name the line).
+**R2. The emitted C.** Under `#if defined(__clang__) && defined(__OPTIMIZE__)` (the release build; the development build compiles at `-O0`, so it keeps today's form): each operation of each side is written with `grz_f<op>_<T>(a, b, &flag_k)`, which returns the wrapped result and sets its own flag; then `if (__builtin_expect(c ? (f1 | f2) : f3, 0))` around one `if (f) grz_trap("overflow", <file>, <line>);` per flag of the side taken, in order; then `x = c ? va : vb;` or `return c ? va : vb;`. Under `#else`, today's code. The `#line` before the choice is the `if`'s line; the trap gets its line from the flag, so the message is the same as today. *Alternatives*: one flag for the whole side (cannot name the line).
 
 **R3. Constant limits.** `grz_f<op>_<T>` uses `__builtin_constant_p` on each operand: `x * c` overflows when `x` is outside `[MIN / c, MAX / c]` (with the sign rules for negative `c`), `x + c` when `x > MAX - c` (or `x < MIN - c`), so Clang emits `lea` or `add` and a compare, as in C. Without a constant it uses `__builtin_*_overflow`. Measured: the builtin form on both sides keeps a `mul` with the overflow flag and was slower (2.0 times C); the comparison form is what reaches 1.05.
 
@@ -101,7 +114,7 @@ No interface changes: same commands, same messages, same exit codes. The generat
 ## Validation (quickstart)
 
 1. `python3 bench/run.py --only hailstone` with Clang: Grizzly at most 1.15 times C (SC-001).
-2. `grizzly emit-c --release bench/programs/hailstone/hailstone.grz` shows the choice under `#if defined(__clang__)`.
+2. `grizzly emit-c bench/programs/hailstone/hailstone.grz` shows the choice under `#if defined(__clang__) && defined(__OPTIMIZE__)`.
 3. `cargo test` and `CC=gcc cargo test --test suite` pass unchanged (SC-003).
 4. The full suite compared with `dev`: no slower row (SC-002).
 
@@ -119,8 +132,7 @@ IMP-012, in release `v0.3.0`, redirected as the spec says (its backlog entry is 
 
 - `tests/etapa-3/trap/`: an odd `n` whose `3 * n + 1` overflows traps at that line in the release build too; a choice whose two sides overflow names the first operation of the side taken; signed sides with a negative constant.
 - `tests/etapa-3/pass/`: an even `n` whose other side would overflow does not trap; the assignment form; a side that is a plain variable.
-- A suite case that checks with `emit-c --release` that hailstone's `next` has the choice and that a branch with a call keeps the jump.
-- Unit tests of the recognizer in `src/emit.rs`.
+- Unit tests in `src/driver.rs` that compile small programs and check which ones get the choice.
 - No manual test: nothing a person sees changes.
 - Acceptance criteria: SC-001 to SC-003.
 

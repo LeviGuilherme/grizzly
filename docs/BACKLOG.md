@@ -540,13 +540,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
 
-### IMP-012: Checked branches without a jump
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: grizzly_branchless_checks
-- **Description**: A short if/else whose two sides only compute a value is emitted, in the release build with Clang, as a choice without a jump: both sides are computed, the overflow checks of the side taken are tested once where the sides meet, and the trap names the line of the operation that failed. Checked + and * with a constant become a comparison with the limit. Measured by hand on hailstone: 1.53 to 1.05 times the time of C. First proposed as keeping a failed check in a flag until the next visible effect; measured, that alone was slower (the C compiler turns the flag back into a jump), so the owner redirected it on 2026-12-14 and the book does not change. specs/011-branchless-checks.
-
 ### IMP-013: Overflow checks removed by range proof
 - **Priority**: medium
 - **Status**: open
@@ -997,3 +990,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, superseded by FEAT-072, FEAT-073, FEAT-074, FEAT-075
 - **Description**: Idea kept for later; the author decided to stay on C compiled by Clang. Two paths to evaluate if C starts to limit what the compiler can express: emitting LLVM IR as text, which Clang accepts, keeps its optimizer and needs no dependency (aliasing, proven ranges and debug information in Grizzly terms); and a native backend of the compiler for development builds only (compile speed, no C compiler to install, the debugger of FEAT-058), with the self-hosted compiler (EPIC-010). A native backend is not a way to faster programs: it would not match the C compiler's optimizer. The C output stays in every case, for GCC, the microcontrollers and import c.
+
+### IMP-012: Checked branches without a jump
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_branchless_checks
+- **Closed**: 2026-12-14, plan grizzly_branchless_checks
+- **Description**: A short if/else whose two sides only compute a value is emitted, in the release build with Clang, as a choice without a jump: both sides are computed, the overflow checks of the side taken are tested once where the sides meet, and the trap names the line of the operation that failed. Checked + and * with a constant become a comparison with the limit. Measured by hand on hailstone: 1.53 to 1.05 times the time of C. First proposed as keeping a failed check in a flag until the next visible effect; measured, that alone was slower (the C compiler turns the flag back into a jump), so the owner redirected it on 2026-12-14 and the book does not change. specs/011-branchless-checks.

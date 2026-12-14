@@ -37,7 +37,7 @@ Every program behaves as before: the same output, the same traps at the same lin
 **Acceptance Scenarios**:
 
 1. **Given** a branch that prints, calls a function, writes outside a local variable, indexes, divides by a value that is not a constant other than zero, or shifts by a value that is not a constant, **When** it is compiled, **Then** it keeps the jump it has today.
-2. **Given** the development build, **When** any program is compiled, **Then** its C is the same as today, so the debugger still stops on every line of both sides.
+2. **Given** the development build, **When** any program is compiled, **Then** the C compiler compiles the same code as today (the choice is only taken when the C compiler optimizes), so the debugger still stops on every line of both sides.
 3. **Given** GCC as the C compiler, **When** a release program is built, **Then** it uses today's form, because GCC is slower with the choice (1.22 to 1.32 times C on hailstone).
 
 ### Edge Cases
@@ -57,8 +57,8 @@ Every program behaves as before: the same output, the same traps at the same lin
 - **FR-002**: Pure means made only of locals, parameters, constants, comparisons, logical operators and integer `+`, `-`, `*`, unary `-`, `%` and `/` by a constant other than zero, and shifts by a constant smaller than the width: nothing that calls a function, prints, reads, writes outside a local variable, indexes or can trap in a way other than `overflow`.
 - **FR-003**: The overflow checks of the side that was taken MUST be tested before the value is used, and a failure MUST be the trap `overflow` at the line of the first operation of that side that failed. A check of the side not taken MUST NOT trap.
 - **FR-004**: A checked `+` or `*` with a constant operand MUST be tested as a comparison with the limit, so the C compiler can use the cheap instruction it uses in C.
-- **FR-005**: The choice MUST be written for Clang only (`#if defined(__clang__)` in the generated C), with today's form for every other C compiler.
-- **FR-006**: The development build MUST NOT change.
+- **FR-005**: The choice MUST be written for Clang only and only when it optimizes (`#if defined(__clang__) && defined(__OPTIMIZE__)` in the generated C), with today's form for every other case.
+- **FR-006**: The development build MUST compile the same code as today.
 - **FR-007**: No row of the performance suite may get slower, with Clang or GCC.
 - **FR-008**: The language, the book and the error messages MUST NOT change.
 

@@ -16,7 +16,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 
 - `grz_trap(kind, file, line)`: writes `trap: <kind> at file:line` to standard error and exits with code 101. It is declared `_Noreturn` and, with Clang and GCC, `cold` and `noinline`, so the C compiler keeps the trap path out of hot loops and a check costs a compare and a branch that is not taken.
 - `static inline` functions for checked index, division, conversion and shift, and for conversions inside `checked(...)`, which set a flag instead of trapping.
-- Addition, subtraction, multiplication and negation in four variants per integer type: checked (trap `overflow`), `wrap`, `sat`, and the variant of `checked(...)`, which sets a flag on overflow so that the expression gives `none`.
+- Addition, subtraction, multiplication and negation in five variants per integer type: checked (trap `overflow`), `wrap`, `sat`, and the variant of `checked(...)`, which sets a flag on overflow so that the expression gives `none`. A choice without a jump uses a fifth variant, `grz_f<op>_<T>`, which sets its own flag and returns the wrapped value, with `grz_f<op>k_<T>` comparing with the limit when the second operand is a constant ([ADR-0020](../adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md)).
 - Bits by name: `bit`, `with_bit`, `field` and `with_field` per integer type, done with masks in the unsigned type; a position out of the type is trap `bounds`, and a `with_field` value that does not fit the field is trap `convert`.
 - Output functions used by `std.io`: integers in decimal, `bool`, floating point and text.
 - `io.ask_<T>` support: writes the question, reads a line and asks again until it is a number in range; the end of the input is trap `input`.
@@ -40,3 +40,4 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 - [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): Clang as the reference C compiler; the runtime relies on the builtins GCC and Clang share.
 - [ADR-0015](../adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md): opening and reading a file report an `fs.Error`; writing still traps.
 - [ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md): the error path, kept only in the development build.
+- [ADR-0020](../adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md): the flag-setting operations of a choice without a jump.
