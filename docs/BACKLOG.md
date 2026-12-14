@@ -357,14 +357,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
-### IMP-004: Mark the runtime's trap as noreturn and cold
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 1: declare grz_trap noreturn and cold, so the C compiler keeps the trap path out of hot loops; the prototype measured ring-buffer falling from 2.42 to 1.05 times the time of C.
-
 ### IMP-005: Range elimination through % len and an earlier comparison
 - **Priority**: medium
 - **Epic**: EPIC-004
@@ -736,3 +728,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, PR #47
 - **Description**: The book (Chapter 34) defines --release, but grizzly build always compiles the C at -O0 and the only way to optimize is GRIZZLY_CFLAGS. Measured on v0.2.0 against the same program in C at -O2: hailstone 10.8 times, ring-buffer 34.4 times, probe 2.8 times at -O0; 1.94, 2.44 and 1.50 at -O2. The release build turns optimization on and keeps every check; the development build stays at -O0 for the debugger. Decided with the owner: a release never removes a check, only the ones the compiler proves impossible.
+
+### IMP-004: Mark the runtime's trap as noreturn and cold
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #49
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 1: declare grz_trap noreturn and cold, so the C compiler keeps the trap path out of hot loops; the prototype measured ring-buffer falling from 2.42 to 1.05 times the time of C.
