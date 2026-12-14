@@ -1,0 +1,36 @@
+// expect-stdout:
+// 50
+// 0
+// -10
+// 10
+// 31
+// true
+import std.io;
+
+type Percent = u8 in 0..101;
+type Offset = i8 in -10..11;
+type Day = u8 in 1..32;
+
+const Percent HALF = 50;
+
+Offset offset(i32 v) {
+    return Offset.sat(v);
+}
+
+Day day(u32 v) {
+    return Day(v);
+}
+
+void main() {
+    Percent? maybe = HALF;
+    if (maybe is some p) {
+        io.println("{p}");
+    }
+    Percent low = Percent.sat(-5);
+    io.println("{low}");
+    io.println("{}", offset(-50));
+    io.println("{}", offset(50));
+    io.println("{}", day(31));
+    bool same = HALF == 50;
+    io.println("{same}");
+}

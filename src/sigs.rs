@@ -8,7 +8,7 @@ use crate::ast::{self, ArithMode, BinOp, ExprKind, InitItem, ParamMode, TypeExpr
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
 use crate::span::{FileId, Span};
-use crate::types::{EnumId, IntTy, StructId, Ty};
+use crate::types::{EnumId, IntTy, RangeId, StructId, Ty};
 
 #[derive(Debug, Clone)]
 pub struct FieldInfo {
@@ -103,6 +103,25 @@ impl EnumInfo {
     }
 }
 
+/// `type Name = base in lo..hi;`: the values are `lo` to `max`, both
+/// included.
+#[derive(Debug, Clone)]
+pub struct RangeInfo {
+    pub module: usize,
+    pub name: String,
+    pub is_pub: bool,
+    pub span: Span,
+    pub base: IntTy,
+    pub lo: i128,
+    pub max: i128,
+}
+
+impl RangeInfo {
+    pub fn holds(&self, v: i128) -> bool {
+        v >= self.lo && v <= self.max
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ParamInfo {
     pub name: String,
@@ -136,6 +155,9 @@ pub struct FnInfo {
     pub c_name: String,
     /// The struct or enum the function is declared in.
     pub owner: Option<Ty>,
+    /// The span of each `where` condition, in order; the conditions are
+    /// typed with the body (Chapter 12).
+    pub contract: Vec<Span>,
 }
 
 impl FnInfo {
@@ -178,6 +200,7 @@ pub enum ItemRef {
     Struct(StructId),
     Enum(EnumId),
     Const(usize),
+    Range(RangeId),
 }
 
 pub struct ModSigs {
@@ -222,6 +245,7 @@ pub struct Sigs {
     pub modules: Vec<ModSigs>,
     pub structs: Vec<StructInfo>,
     pub enums: Vec<EnumInfo>,
+    pub ranges: Vec<RangeInfo>,
     pub fns: Vec<FnInfo>,
     pub consts: Vec<ConstInfo>,
     pub entry: usize,
@@ -240,6 +264,7 @@ impl Sigs {
             ItemRef::Struct(s) => self.structs[s.0].is_pub,
             ItemRef::Enum(e) => self.enums[e.0].is_pub,
             ItemRef::Const(c) => self.consts[c].is_pub,
+            ItemRef::Range(r) => self.ranges[r.0].is_pub,
         }
     }
 
@@ -281,6 +306,7 @@ impl Sigs {
             }
             Ty::File => "fs.File".into(),
             Ty::Enum(e) => self.enums[e.0].name.clone(),
+            Ty::Ranged(r) => self.ranges[r.0].name.clone(),
             Ty::Opt(t) => format!("{}?", self.type_name(t)),
             Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),
             Ty::Error => "{error}".into(),
@@ -333,6 +359,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
         modules: Vec::new(),
         structs: Vec::new(),
         enums: vec![fs_error()],
+        ranges: Vec::new(),
         fns: Vec::new(),
         consts: Vec::new(),
         entry: prog.entry,
@@ -348,6 +375,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                 ast::Item::Struct(s) => (&s.name, s.name_span),
                 ast::Item::Enum(e) => (&e.name, e.name_span),
                 ast::Item::Const(c) => (&c.name, c.name_span),
+                ast::Item::Range(r) => (&r.name, r.name_span),
             };
             if items.contains_key(name) {
                 diags.push(
@@ -372,6 +400,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         ret: Ty::Void,
                         c_name,
                         owner: None,
+                        contract: f.contract.iter().map(|c| c.span).collect(),
                     });
                     ItemRef::Fn(sigs.fns.len() - 1)
                 }
@@ -400,6 +429,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                             ret: Ty::Void,
                             c_name: format!("{struct_c}_{}", f.name),
                             owner: Some(Ty::Struct(sid)),
+                            contract: f.contract.iter().map(|c| c.span).collect(),
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -439,6 +469,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                             ret: Ty::Void,
                             c_name: format!("{enum_c}_{}", f.name),
                             owner: Some(Ty::Enum(eid)),
+                            contract: f.contract.iter().map(|c| c.span).collect(),
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -465,6 +496,18 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                     });
                     ItemRef::Const(sigs.consts.len() - 1)
                 }
+                ast::Item::Range(r) => {
+                    sigs.ranges.push(RangeInfo {
+                        module: mi,
+                        name: r.name.clone(),
+                        is_pub: r.is_pub,
+                        span: r.name_span,
+                        base: IntTy::I32,
+                        lo: 0,
+                        max: 0,
+                    });
+                    ItemRef::Range(RangeId(sigs.ranges.len() - 1))
+                }
             };
             items.insert(name.clone(), r);
         }
@@ -475,6 +518,18 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
             items,
             imports: m.imports.iter().map(|(a, t, _)| (a.clone(), *t)).collect(),
         });
+    }
+    // The ranges, which every other type may use.
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for item in &m.ast.items {
+            if let ast::Item::Range(r) = item {
+                if let Some(ItemRef::Range(id)) = sigs.lookup(mi, &r.name) {
+                    if sigs.ranges[id.0].span == r.name_span {
+                        range_bounds(&mut sigs, mi, id, r, diags);
+                    }
+                }
+            }
+        }
     }
     // Then the types of fields, parameters, results and constants.
     for (mi, m) in prog.modules.iter().enumerate() {
@@ -571,6 +626,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         sigs.fns[fid].ret = ret;
                     }
                 }
+                ast::Item::Range(_) => {}
                 ast::Item::Const(c) => {
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {
                         continue;
@@ -1008,6 +1064,7 @@ pub fn resolve_type(
             match sigs.lookup(module, name) {
                 Some(ItemRef::Struct(s)) => Ty::Struct(s),
                 Some(ItemRef::Enum(e)) => Ty::Enum(e),
+                Some(ItemRef::Range(r)) => Ty::Ranged(r),
                 _ => {
                     diags.push(
                         Diagnostic::new("E0103", te.span, format!("unknown type `{name}`"))
@@ -1060,6 +1117,19 @@ pub fn resolve_type(
                     }
                     Ty::Enum(e)
                 }
+                Some(ItemRef::Range(r)) => {
+                    if !sigs.ranges[r.0].is_pub {
+                        diags.push(
+                            Diagnostic::new(
+                                "E0302",
+                                te.span,
+                                format!("type `{name}` is private to module `{m}`"),
+                            )
+                            .help(format!("mark it `pub` in `{m}` to use it here")),
+                        );
+                    }
+                    Ty::Ranged(r)
+                }
                 _ => {
                     diags.push(Diagnostic::new(
                         "E0103",
@@ -1071,6 +1141,67 @@ pub fn resolve_type(
             }
         }
     }
+}
+
+/// The base type and the bounds of `type Name = base in lo..hi;`. The bounds
+/// are integer literals, with `-` for a negative one.
+fn range_bounds(sigs: &mut Sigs, mi: usize, id: RangeId, r: &ast::RangeDecl, diags: &mut Diags) {
+    let base = match resolve_type(sigs, mi, None, &r.base, false, diags) {
+        Ty::Int(i) => i,
+        Ty::Error => return,
+        t => {
+            diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    r.base.span,
+                    format!(
+                        "a range is of an integer type, not `{}`",
+                        sigs.type_name(&t)
+                    ),
+                )
+                .label("not an integer type"),
+            );
+            return;
+        }
+    };
+    fn literal(e: &ast::Expr) -> Option<i128> {
+        match &e.kind {
+            ExprKind::Int(v) => i128::try_from(*v).ok(),
+            ExprKind::Unary(UnOp::Neg, inner) => literal(inner).map(|v| -v),
+            _ => None,
+        }
+    }
+    let (Some(lo), Some(hi)) = (literal(&r.lo), literal(&r.hi)) else {
+        diags.push(
+            Diagnostic::new(
+                "E0201",
+                r.lo.span.to(r.hi.span),
+                "the bounds of a range are integer literals",
+            )
+            .label("not a literal"),
+        );
+        return;
+    };
+    for (v, e) in [(lo, &r.lo), (hi - 1, &r.hi)] {
+        if !base.fits(v) {
+            diags.push(
+                Diagnostic::new("E0214", e.span, format!("{v} is outside `{}`", base.name()))
+                    .label("does not fit the base type"),
+            );
+            return;
+        }
+    }
+    if hi <= lo {
+        diags.push(
+            Diagnostic::new("E0201", r.lo.span.to(r.hi.span), "the range holds no value")
+                .label(format!("`{lo}..{hi}` is empty")),
+        );
+        return;
+    }
+    let info = &mut sigs.ranges[id.0];
+    info.base = base;
+    info.lo = lo;
+    info.max = hi - 1;
 }
 
 /// Computes the value of a module constant. A constant is made only of
@@ -1183,6 +1314,28 @@ impl ConstEval<'_, '_> {
         ty: &Ty,
         mode: ArithMode,
     ) -> Option<ConstVal> {
+        // A type with a range: a value of its base type, inside the range.
+        if let Ty::Ranged(r) = ty {
+            let info = sigs.ranges[r.0].clone();
+            let v = self.eval(sigs, e, &Ty::Int(info.base), mode)?;
+            if let ConstVal::Int(x) = v {
+                if !info.holds(x) {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0214",
+                            e.span,
+                            format!(
+                                "{x} is outside `{}`, which holds {} to {}",
+                                info.name, info.lo, info.max
+                            ),
+                        )
+                        .label("does not fit"),
+                    );
+                    return None;
+                }
+            }
+            return Some(v);
+        }
         match &e.kind {
             ExprKind::Str(b) => match ty {
                 Ty::Slice(t, false) if **t == Ty::Int(IntTy::U8) => Some(ConstVal::Str(b.clone())),

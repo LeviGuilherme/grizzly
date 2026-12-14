@@ -157,7 +157,7 @@ fn compile(entry: &Path, sources: &mut SourceMap, check_only: bool) -> Result<Ve
     if check_only {
         return Ok(Vec::new());
     }
-    bounds::prove(&mut fns);
+    bounds::prove(&table, &mut fns);
     Ok(emit::emit_program(&table, &fns, sources))
 }
 
@@ -537,5 +537,62 @@ mod tests {
             "u64 f(u64 n, u64 d) {\n    if (n > 10) {\n        return n / d;\n    }\n    return n;\n}\n\nvoid main() {\n    u64 x = f(7, 2);\n    x = x;\n}\n",
         );
         assert!(!c.contains(CHOICE));
+    }
+
+    /// The body of the C function `name` in the generated C.
+    fn body<'c>(c: &'c str, name: &str) -> &'c str {
+        let head = c
+            .lines()
+            .find(|l| l.contains(&format!(" {name}(")) && l.ends_with(") {"))
+            .expect("the function is defined");
+        let start = c.find(head).expect("its line");
+        let end = start + c[start..].find("\n}\n").expect("its end");
+        &c[start..end]
+    }
+
+    #[test]
+    fn a_contract_removes_the_overflow_check_it_makes_needless() {
+        let c = emitted(
+            "contract",
+            "u8 double(u8 percent) where percent <= 100 {\n    return percent * 2;\n}\n\nvoid main() {\n    u8 x = double(50);\n    x = x;\n}\n",
+        );
+        let f = body(&c, "main_double");
+        assert!(f.contains("grz_wmul_u8(percent"));
+        assert!(!f.contains("grz_mul_u8"));
+        assert!(c.contains("grz_trap(\"contract\""));
+    }
+
+    #[test]
+    fn a_contract_does_not_cover_a_parameter_that_changes() {
+        let c = emitted(
+            "contract_changed",
+            "u8 double(u8 percent) where percent <= 100 {\n    percent = percent + 100;\n    return percent * 2;\n}\n\nvoid main() {\n    u8 x = double(50);\n    x = x;\n}\n",
+        );
+        let f = body(&c, "main_double");
+        assert!(f.contains("grz_mul_u8(percent"));
+    }
+
+    #[test]
+    fn a_range_removes_the_checks_it_makes_needless() {
+        let c = emitted(
+            "ranged",
+            "type Percent = u8 in 0..101;\ntype Slot = usize in 0..8;\n\nu8 double(Percent percent) {\n    return percent * 2;\n}\n\nu32 read(const ref u32[8] table, Slot slot) {\n    return table[slot];\n}\n\nvoid main() {\n    u32[8] t = {};\n    u32 y = read(t, 3);\n    u8 x = double(50);\n    x = x;\n    y = y;\n}\n",
+        );
+        let d = body(&c, "main_double");
+        assert!(d.contains("grz_wmul_u8("));
+        assert!(!d.contains("grz_mul_u8"));
+        let r = body(&c, "main_read");
+        assert!(!r.contains("grz_index"));
+    }
+
+    #[test]
+    fn a_near_miss_keeps_its_checks() {
+        // 128 * 2 does not fit a `u8`, and 8 is outside an array of 8.
+        let c = emitted(
+            "near_miss",
+            "type Slot = usize in 0..9;\n\nu8 double(u8 percent) where percent <= 128 {\n    return percent * 2;\n}\n\nu32 read(const ref u32[8] table, Slot slot) {\n    return table[slot];\n}\n\nvoid main() {\n    u32[8] t = {};\n    u32 y = read(t, 3);\n    u8 x = double(50);\n    x = x;\n    y = y;\n}\n",
+        );
+        assert!(body(&c, "main_double").contains("grz_mul_u8(percent"));
+        assert!(body(&c, "main_read").contains("grz_index"));
     }
 }

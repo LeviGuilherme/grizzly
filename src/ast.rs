@@ -20,6 +20,19 @@ pub enum Item {
     Struct(StructDecl),
     Enum(EnumDecl),
     Const(ConstDecl),
+    Range(RangeDecl),
+}
+
+/// `type Name = <integer type> in lo..hi;` (Chapter 12): an integer that only
+/// holds `lo` up to, not including, `hi`.
+#[derive(Debug, Clone)]
+pub struct RangeDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    pub base: TypeExpr,
+    pub lo: Expr,
+    pub hi: Expr,
 }
 
 /// `enum Name : repr { variants, functions }` (Chapter 10).
@@ -52,6 +65,9 @@ pub struct FnDecl {
     pub name: String,
     pub name_span: Span,
     pub params: Vec<Param>,
+    /// `where` conditions, joined with `&&` or written apart with `,`
+    /// (Chapter 12).
+    pub contract: Vec<Expr>,
     pub body: Block,
 }
 

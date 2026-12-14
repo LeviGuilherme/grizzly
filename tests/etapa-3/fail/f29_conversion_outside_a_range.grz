@@ -1,0 +1,6 @@
+// expect-error: E0214 @ 3
+void main() {
+    Hour h = Hour(24);
+}
+
+type Hour = u8 in 0..24;

@@ -278,6 +278,7 @@ mod tests {
         };
         Sigs {
             modules: Vec::new(),
+            ranges: Vec::new(),
             structs: Vec::new(),
             enums: vec![EnumInfo {
                 module: 0,

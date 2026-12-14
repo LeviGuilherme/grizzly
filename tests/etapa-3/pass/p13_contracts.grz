@@ -1,0 +1,29 @@
+// expect-stdout:
+// 100
+// 200
+// 30
+// 7
+import std.io;
+
+const u8 LIMIT = 100;
+
+u8 double(u8 percent) where percent <= LIMIT {
+    return percent * 2;
+}
+
+u8 middle(u8 low, u8 high) where low <= high && high <= 200 {
+    return low + (high - low) / 2;
+}
+
+// The argument is known only at run time: the contract is checked at the call.
+u8 twice(u8 value) {
+    return double(value);
+}
+
+void main() {
+    io.println("{}", double(50));
+    io.println("{}", twice(100));
+    io.println("{}", middle(20, 40));
+    u8 low = 5;
+    io.println("{}", middle(low, 9));
+}

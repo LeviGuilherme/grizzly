@@ -1,0 +1,22 @@
+// expect-exit: 101
+// expect-stdout:
+// 30
+// expect-stderr:
+// trap: contract at t05_contract_broken_at_run_time.grz:15
+import std.io;
+
+u8 double(u8 percent) where percent <= 100 {
+    return percent * 2;
+}
+
+u8 twice(u8 value) {
+    io.println("{}", double(value / 10));
+    // The defect is here, at the call: 150 is not a percentage.
+    u8 r = double(value);
+    return r;
+}
+
+void main() {
+    u8 r = twice(150);
+    io.println("{r}");
+}

@@ -108,6 +108,8 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Is => "is",
         Tok::Try => "try",
         Tok::Defer => "defer",
+        Tok::Type => "type",
+        Tok::Where => "where",
         Tok::None => "none",
         Tok::Question => "?",
         Tok::Colon => ":",
@@ -355,6 +357,25 @@ impl Parser<'_> {
                 }))
             }
             Tok::Enum => self.enum_decl(is_pub),
+            Tok::Type => {
+                self.bump();
+                let (name, name_span) = self.ident("a type name")?;
+                self.expect(Tok::Eq)?;
+                let base = self.type_expr()?;
+                self.expect(Tok::In)?;
+                let lo = self.expr()?;
+                self.expect(Tok::DotDot)?;
+                let hi = self.expr()?;
+                self.expect(Tok::Semi)?;
+                Ok(Item::Range(RangeDecl {
+                    is_pub,
+                    name,
+                    name_span,
+                    base,
+                    lo,
+                    hi,
+                }))
+            }
             Tok::Const => {
                 self.bump();
                 let ty = self.type_expr()?;
@@ -375,7 +396,9 @@ impl Parser<'_> {
                 let (name, name_span) = self.ident("a function name")?;
                 Ok(Item::Fn(self.fn_rest(is_pub, ret, name, name_span)?))
             }
-            _ => Err(self.syntax_error("a function, `struct`, `enum`, `const` or `import`")),
+            _ => {
+                Err(self.syntax_error("a function, `struct`, `enum`, `type`, `const` or `import`"))
+            }
         }
     }
 
@@ -467,6 +490,15 @@ impl Parser<'_> {
             }
         }
         self.expect(Tok::RParen)?;
+        let mut contract = Vec::new();
+        if self.eat(&Tok::Where) {
+            loop {
+                contract.push(self.expr()?);
+                if !self.eat(&Tok::Comma) {
+                    break;
+                }
+            }
+        }
         if self.peek() != &Tok::LBrace {
             return Err(self.syntax_error("`{`"));
         }
@@ -477,6 +509,7 @@ impl Parser<'_> {
             name,
             name_span,
             params,
+            contract,
             body,
         })
     }

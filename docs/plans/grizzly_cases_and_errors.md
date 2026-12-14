@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-13T23:29:15'
-updated_at: '2026-12-14T05:12:28'
+updated_at: '2026-12-14T22:15:18'
 session_id: null
 tags: []
 supersedes: null
@@ -37,7 +37,9 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: Contracts and ranged types
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Book editors and docs
   done: false
 status_log:
@@ -65,6 +67,9 @@ status_log:
 - at: '2026-12-14T05:12:28'
   by: LeviGuilherme
   note: 'Milestone ''defer checked and panic'' completed: defer interleaved with cleanups at every exit, panic and grz_panic, conversions inside checked; etapa-3 p09-p11, t01-t02, f20-f24; Chapter 12 cases up to Contratos'
+- at: '2026-12-14T22:15:18'
+  by: LeviGuilherme
+  note: 'Milestone ''Contracts and ranged types'' completed: where contracts checked at compile time when the arguments are known (E0214) and at the call site otherwise (trap contract); type ... in lo..hi with Name(x), Name.sat(x) and the zero rule; bounds intervals remove the checks of percent * 2 and table[slot]; etapa-3 p13-p15, f25-f31, t05-t06; Chapter 12 complete in tests/book*'
 ---
 
 # Cases and errors

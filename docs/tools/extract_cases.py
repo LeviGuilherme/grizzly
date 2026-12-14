@@ -50,8 +50,8 @@ CHAPTERS = [
 
 # A chapter the compiler knows only in part: its cases stop before the
 # `## ` section with this number (counted from 1), so they stay the same in
-# every language. Chapter 12 waits for contracts and ranged types.
-UNTIL_SECTION = {"ch12-erros": 7}
+# every language. Every chapter up to the current stage is known in full.
+UNTIL_SECTION = {}
 
 
 def known_part(chapter, text):

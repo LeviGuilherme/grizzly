@@ -109,6 +109,10 @@ pub enum FloatTy {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct StructId(pub usize);
 
+/// Index of a ranged type in the signature table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct RangeId(pub usize);
+
 /// Index of an enum in the signature table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EnumId(pub usize);
@@ -128,6 +132,9 @@ pub enum Ty {
     File,
     /// An enum (Chapter 10).
     Enum(EnumId),
+    /// `type Name = T in lo..hi;`: an integer of the base type that only
+    /// holds the range (Chapter 12). It widens to its base.
+    Ranged(RangeId),
     /// `T?`: a `T` or `none`.
     Opt(Box<Ty>),
     /// `T!E`: a `T`, or an error `E` (always an enum). `T` is `Void` in
