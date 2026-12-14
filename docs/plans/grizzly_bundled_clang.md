@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T06:03:36'
-updated_at: '2026-12-14T06:05:19'
+updated_at: '2026-12-14T06:19:51'
 session_id: null
 tags: []
 supersedes: null
@@ -18,7 +18,9 @@ backlog_items:
 spec_dir: specs/012-bundled-clang
 milestones:
 - name: Toolchain archives
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: Installers
   done: false
 - name: Driver CI and docs
@@ -32,6 +34,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Plan updated
+- at: '2026-12-14T06:19:51'
+  by: LeviGuilherme
+  note: 'Milestone ''Toolchain archives'' completed: Linux archive 101 MB, macOS 65 MB; suite passes with the Linux toolchain'
 ---
 
 # Implementation Plan: Clang from Grizzly's own installation
