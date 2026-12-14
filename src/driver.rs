@@ -45,6 +45,7 @@ pub fn run(args: &[String]) -> i32 {
             }
             "-V" | "--version" | "version" => {
                 println!("grizzly {}", env!("CARGO_PKG_VERSION"));
+                println!("{}", c_compiler_line());
                 return 0;
             }
             _ if command.is_none() => command = Some(a.clone()),
@@ -189,57 +190,125 @@ fn scratch_dir() -> PathBuf {
     dir
 }
 
+/// Where the C compiler was found.
+#[derive(Debug, PartialEq)]
+enum Origin {
+    /// `CC`: any C compiler, without support.
+    Cc,
+    /// The Clang installed with Grizzly, the supported one (ADR-0021).
+    Toolchain,
+    /// `clang` on the `PATH`, for a Grizzly built from source.
+    Path,
+}
+
+/// The C compiler, as a command and its origin.
+#[derive(Debug, PartialEq)]
+struct CCompiler {
+    cmd: Vec<String>,
+    origin: Origin,
+}
+
+const NO_C_COMPILER: &str =
+    "no C compiler found: install Grizzly with install.sh or its setup.exe, which bring its Clang";
+
 /// The C compiler: `CC`, otherwise the Clang installed with Grizzly, otherwise
-/// `clang`, `cc` or `gcc` on the `PATH` (Clang is the reference, ADR-0007;
-/// the installed toolchain, ADR-0009).
-fn c_compiler() -> Result<Vec<String>, String> {
+/// `clang` on the `PATH` (ADR-0021).
+fn c_compiler() -> Result<CCompiler, String> {
     let cc = std::env::var("CC").ok();
     let exe = std::env::current_exe().ok();
     let path = std::env::var_os("PATH").unwrap_or_default();
     find_c_compiler(cc.as_deref(), exe.as_deref(), &path, &|p: &Path| {
         p.is_file()
     })
-    .ok_or_else(|| "no C compiler found: install clang or gcc, or set CC".to_string())
+    .ok_or_else(|| NO_C_COMPILER.to_string())
+}
+
+/// The second line of `grizzly --version`: the C compiler's path and the
+/// first line of its own `--version`.
+fn c_compiler_line() -> String {
+    let Ok(cc) = c_compiler() else {
+        return format!("C compiler: none ({NO_C_COMPILER})");
+    };
+    let mut cmd = Command::new(&cc.cmd[0]);
+    cmd.args(&cc.cmd[1..]).arg("--version");
+    let first = cmd
+        .output()
+        .ok()
+        .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
+        .and_then(|s| s.lines().next().map(str::to_string))
+        .unwrap_or_else(|| "does not run".to_string());
+    let from = match cc.origin {
+        Origin::Cc => " (from CC, not supported)",
+        Origin::Toolchain | Origin::Path => "",
+    };
+    format!("C compiler: {}{from}: {first}", cc.cmd.join(" "))
 }
 
 /// The search of [`c_compiler`], with its inputs passed in so it can be tested.
 /// `exe` is the running `grizzly`; the installers put the toolchain in
-/// `<install folder>/toolchain`, next to `<install folder>/bin`.
+/// `<install folder>/toolchain`, next to `<install folder>/bin`. Neither `cc`
+/// nor `gcc` is looked for: only Clang is supported, and `CC` reaches any
+/// other compiler.
 fn find_c_compiler(
     cc: Option<&str>,
     exe: Option<&Path>,
     path: &std::ffi::OsStr,
     is_file: &dyn Fn(&Path) -> bool,
-) -> Option<Vec<String>> {
+) -> Option<CCompiler> {
     if let Some(cc) = cc {
         let parts: Vec<String> = cc.split_whitespace().map(String::from).collect();
         if !parts.is_empty() {
-            return Some(parts);
+            return Some(CCompiler {
+                cmd: parts,
+                origin: Origin::Cc,
+            });
         }
     }
-    let suffix = std::env::consts::EXE_SUFFIX;
+    let clang = format!("clang{}", std::env::consts::EXE_SUFFIX);
     if let Some(install) = exe.and_then(Path::parent).and_then(Path::parent) {
-        let clang = install
-            .join("toolchain")
-            .join("bin")
-            .join(format!("clang{suffix}"));
-        if is_file(&clang) {
-            return Some(vec![clang.to_string_lossy().to_string()]);
+        let bundled = install.join("toolchain").join("bin").join(&clang);
+        if is_file(&bundled) {
+            return Some(CCompiler {
+                cmd: vec![bundled.to_string_lossy().to_string()],
+                origin: Origin::Toolchain,
+            });
         }
     }
-    for name in ["clang", "cc", "gcc"] {
-        for dir in std::env::split_paths(path) {
-            let candidate = dir.join(format!("{name}{suffix}"));
-            if is_file(&candidate) {
-                return Some(vec![candidate.to_string_lossy().to_string()]);
-            }
-        }
+    std::env::split_paths(path)
+        .map(|dir| dir.join(&clang))
+        .find(|candidate| is_file(candidate))
+        .map(|found| CCompiler {
+            cmd: vec![found.to_string_lossy().to_string()],
+            origin: Origin::Path,
+        })
+}
+
+/// The flags the C compiler needs from the system: on macOS, Apple's SDK for
+/// the Clang installed with Grizzly, which, unlike Apple's own, does not look
+/// for it.
+fn system_flags(origin: &Origin) -> Vec<String> {
+    if !cfg!(target_os = "macos") || *origin != Origin::Toolchain {
+        return Vec::new();
     }
-    None
+    if std::env::var_os("SDKROOT").is_some() {
+        return Vec::new();
+    }
+    Command::new("xcrun")
+        .args(["--show-sdk-path"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|sdk| !sdk.is_empty())
+        .map(|sdk| vec!["-isysroot".to_string(), sdk])
+        .unwrap_or_default()
 }
 
 fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
     let cc = c_compiler()?;
+    if cc.origin == Origin::Cc {
+        eprintln!("warning: CC is set; only the C compiler of the installation is supported");
+    }
     let dir = scratch_dir();
     let mut sources = Vec::new();
     for f in files {
@@ -261,8 +330,9 @@ fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
         std::fs::write(&p, unit).map_err(|e| format!("cannot write `{}`: {e}", p.display()))?;
         sources = vec![p];
     }
-    let mut cmd = Command::new(&cc[0]);
-    cmd.args(&cc[1..]);
+    let mut cmd = Command::new(&cc.cmd[0]);
+    cmd.args(&cc.cmd[1..]);
+    cmd.args(system_flags(&cc.origin));
     if release {
         // Optimized; the checks are in the C, so every one of them stays.
         cmd.args(["-std=c11", "-O2"]);
@@ -282,7 +352,8 @@ fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
     cmd.arg("-o").arg(out);
     let result = cmd.output();
     let _ = std::fs::remove_dir_all(&dir);
-    let output = result.map_err(|e| format!("could not run the C compiler `{}`: {e}", cc[0]))?;
+    let output =
+        result.map_err(|e| format!("could not run the C compiler `{}`: {e}", cc.cmd[0]))?;
     if !output.status.success() {
         return Err(format!(
             "the C compiler failed; this is a defect of the Grizzly compiler\n{}{}",
@@ -295,7 +366,7 @@ fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::find_c_compiler;
+    use super::{find_c_compiler, CCompiler, Origin};
     use std::ffi::OsString;
     use std::path::{Path, PathBuf};
 
@@ -328,8 +399,11 @@ mod tests {
         move |p: &Path| existing.iter().any(|e| e == p)
     }
 
-    fn one(p: PathBuf) -> Option<Vec<String>> {
-        Some(vec![p.to_string_lossy().to_string()])
+    fn one(p: PathBuf, origin: Origin) -> Option<CCompiler> {
+        Some(CCompiler {
+            cmd: vec![p.to_string_lossy().to_string()],
+            origin,
+        })
     }
 
     #[test]
@@ -339,14 +413,20 @@ mod tests {
             path_dir().join(format!("clang{EXE}")),
         ]);
         let found = find_c_compiler(Some("gcc -m64"), Some(&grizzly()), &path(), &exists);
-        assert_eq!(found, Some(vec!["gcc".to_string(), "-m64".to_string()]));
+        assert_eq!(
+            found,
+            Some(CCompiler {
+                cmd: vec!["gcc".to_string(), "-m64".to_string()],
+                origin: Origin::Cc,
+            })
+        );
     }
 
     #[test]
     fn empty_cc_is_ignored() {
         let exists = files(vec![toolchain_clang()]);
         let found = find_c_compiler(Some("  "), Some(&grizzly()), &path(), &exists);
-        assert_eq!(found, one(toolchain_clang()));
+        assert_eq!(found, one(toolchain_clang(), Origin::Toolchain));
     }
 
     #[test]
@@ -356,7 +436,7 @@ mod tests {
             path_dir().join(format!("clang{EXE}")),
         ]);
         let found = find_c_compiler(None, Some(&grizzly()), &path(), &exists);
-        assert_eq!(found, one(toolchain_clang()));
+        assert_eq!(found, one(toolchain_clang(), Origin::Toolchain));
     }
 
     #[test]
@@ -366,7 +446,20 @@ mod tests {
             path_dir().join(format!("clang{EXE}")),
         ]);
         let found = find_c_compiler(None, Some(&grizzly()), &path(), &exists);
-        assert_eq!(found, one(path_dir().join(format!("clang{EXE}"))));
+        assert_eq!(
+            found,
+            one(path_dir().join(format!("clang{EXE}")), Origin::Path)
+        );
+    }
+
+    #[test]
+    fn neither_cc_nor_gcc_on_the_path() {
+        let exists = files(vec![
+            path_dir().join(format!("gcc{EXE}")),
+            path_dir().join(format!("cc{EXE}")),
+        ]);
+        let found = find_c_compiler(None, Some(&grizzly()), &path(), &exists);
+        assert_eq!(found, None);
     }
 
     #[test]

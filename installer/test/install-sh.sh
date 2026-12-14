@@ -25,17 +25,17 @@ case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*)
     EXT=".zip"
     ;;
 esac
-WANT="$("$ROOT/target/release/grizzly$EXE" --version)"
+WANT="$("$ROOT/target/release/grizzly$EXE" --version | head -n 1)"
 
 step "install"
 run sh "$INSTALL" --version "$TAG"
 [ -x "$T_HOME/.grizzly/bin/grizzly$EXE" ] || fail "grizzly not installed"
 [ -x "$T_HOME/.grizzly/bin/grz$EXE" ] || fail "grz not installed"
 # shellcheck disable=SC2016 # expanded by the new shell
-got="$(env -i HOME="$T_HOME" PATH=/usr/bin:/bin sh -c '. "$HOME/.profile"; grizzly --version')"
+got="$(env -i HOME="$T_HOME" PATH=/usr/bin:/bin sh -c '. "$HOME/.profile"; grizzly --version | head -n 1')"
 [ "$got" = "$WANT" ] || fail "a new login shell runs '$got', expected '$WANT'"
 # shellcheck disable=SC2016
-got="$(env -i HOME="$T_HOME" PATH=/usr/bin:/bin bash -c '. "$HOME/.bashrc"; grz --version')"
+got="$(env -i HOME="$T_HOME" PATH=/usr/bin:/bin bash -c '. "$HOME/.bashrc"; grz --version | head -n 1')"
 [ "$got" = "$WANT" ] || fail "bash does not find grz"
 
 TC=""
@@ -141,7 +141,7 @@ rm -rf "${BAD:?}"
 # shells there is no C compiler until it puts a fake clang in place.
 FAKE="$(mktemp -d)"
 for tool in sh cat grep sed awk tar gzip mktemp cp mv rm chmod mkdir rmdir uname \
-    basename dirname cut tr tail env pwd id touch sha256sum shasum sysctl cygpath xz; do
+    basename dirname cut tr tail head env pwd id touch sha256sum shasum sysctl cygpath xz; do
     # A small script rather than a link, so a tool that is itself a wrapper
     # still sees its own name.
     p="$(command -v "$tool" 2>/dev/null)" || continue

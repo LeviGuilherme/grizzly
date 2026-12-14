@@ -19,9 +19,9 @@
 
 ## Phase 3: Driver, CI and docs (M3, US1 and US3)
 
-- [ ] T008 [US3] `src/driver.rs`: the unit tests of the new order first, then `find_c_compiler` without `cc` and `gcc`, the warning on `CC` (R5, FR-005)
-- [ ] T009 [US1] `src/driver.rs`: the macOS SDK and the second line of `--version` (FR-006, FR-007)
-- [ ] T010 `ci.yml`: drop the GCC job (FR-008)
+- [x] T008 [US3] `src/driver.rs`: the unit tests of the new order first, then `find_c_compiler` without `cc` and `gcc`, the warning on `CC` (R5, FR-005)
+- [x] T009 [US1] `src/driver.rs`: the macOS SDK and the second line of `--version` (FR-006, FR-007)
+- [x] T010 `ci.yml`: drop the GCC job (FR-008)
 - [ ] T011 [P] ADR-0021; regenerate the constitution with the protocol's generator (FR-009)
 - [ ] T012 [P] `TECH_SPEC.md`, `compiler.md`, `distribution.md`, README, the book's installation section and its translations (FR-009)
 - [ ] T013 [P] `tests/MANUAL_TESTS.md`: the install on a Mac and on a Linux without development files, with the protocol's manual test tool

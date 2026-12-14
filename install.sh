@@ -635,7 +635,7 @@ if [ -n "$NEW_TOOLCHAIN" ]; then
     say "installed Clang $tc_version in $PREFIX/toolchain"
 fi
 
-installed="$("$PREFIX/bin/grizzly$EXE" --version)"
+installed="$("$PREFIX/bin/grizzly$EXE" --version | head -n 1)"
 say "installed $installed in $PREFIX/bin"
 
 if [ "$MODIFY_PATH" = 1 ]; then

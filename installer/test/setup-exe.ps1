@@ -59,7 +59,7 @@ function Test-NewTerminal([string]$Program) {
     $saved = $env:Path
     try {
         $env:Path = ((Get-PathEntries 'Machine') + (Get-PathEntries 'User')) -join ';'
-        $got = & $Program --version
+        $got = @(& $Program --version)[0]
         if ($LASTEXITCODE -ne 0) { Fail "$Program --version exited with $LASTEXITCODE" }
         if ($got -ne "grizzly $Version") { Fail "$Program --version printed '$got', expected 'grizzly $Version'" }
     } finally {

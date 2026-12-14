@@ -6,8 +6,9 @@
 # On Linux and macOS it adds a toolchain archive: the one given, such as
 # grizzly-toolchain-23.1.5-x86_64-linux.tar.xz from installer/toolchain/trim.sh,
 # or else a stand-in named grizzly-toolchain-0.0.1-<target>.tar.xz whose clang
-# answers --version and builds nothing. The stand-in's builds fail while
-# FAKE_LIBC names a file that does not exist, for the C library tests.
+# answers --version and builds with the system's cc. While FAKE_LIBC is set,
+# it builds nothing and succeeds only once that file exists, for the C
+# library tests.
 set -eu
 TAG="$1"
 TARGET="$2"
@@ -35,7 +36,7 @@ case "$TARGET" in
             tc="grizzly-toolchain-0.0.1-$TARGET"
             mkdir -p "$STAGE/$tc/bin"
             # shellcheck disable=SC2016 # expanded when the stand-in runs
-            printf '#!/bin/sh\nif [ "$1" = --version ]; then echo "clang version 0.0.1"; exit 0; fi\n[ -z "${FAKE_LIBC:-}" ] || [ -e "$FAKE_LIBC" ]\n' >"$STAGE/$tc/bin/clang"
+            printf '#!/bin/sh\nif [ "$1" = --version ]; then echo "clang version 0.0.1"; exit 0; fi\nif [ -n "${FAKE_LIBC:-}" ]; then [ -e "$FAKE_LIBC" ]; exit; fi\nexec cc "$@"\n' >"$STAGE/$tc/bin/clang"
             chmod 755 "$STAGE/$tc/bin/clang"
             echo 0.0.1 >"$STAGE/$tc/.grizzly-toolchain"
             tar -C "$STAGE" -cf - "$tc" | xz >"$OUT_ABS/$tc.tar.xz"
