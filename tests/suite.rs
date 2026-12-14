@@ -1,7 +1,8 @@
 //! The acceptance suite runner. Runs every case of `tests/etapa-*` and
 //! `tests/book` as `tests/README.md` describes: once with the C compiler's
-//! warnings as errors and, on Linux and macOS, once more with its memory and
-//! undefined-behaviour detectors on.
+//! warnings as errors, once more as an optimized build (`--release`), also
+//! with warnings as errors, and, on Linux and macOS, once more with its memory
+//! and undefined-behaviour detectors on.
 //!
 //! `cargo test --test suite -- <filter>` runs only the cases whose path
 //! contains the filter. `GRIZZLY_SKIP_SANITIZERS=1` skips the second run.
@@ -159,21 +160,27 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
     if case.kind == "fail" {
         return run_fail(bin, case, &exp);
     }
-    let mut flag_sets = vec![("warnings", "-Wall -Wextra -Werror")];
+    let warnings = "-Wall -Wextra -Werror";
+    let mut flag_sets = vec![("warnings", warnings, false), ("release", warnings, true)];
     if sanitizers_on() {
         flag_sets.push((
             "sanitizers",
             "-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer",
+            false,
         ));
     }
-    for (label, flags) in flag_sets {
+    for (label, flags, release) in flag_sets {
         let exe = scratch.join(format!(
             "{}-{label}{}",
             executable_stem(case, root),
             std::env::consts::EXE_SUFFIX
         ));
-        let out = Command::new(bin)
-            .arg("build")
+        let mut build = Command::new(bin);
+        build.arg("build");
+        if release {
+            build.arg("--release");
+        }
+        let out = build
             .arg(&case.path)
             .arg("-o")
             .arg(&exe)

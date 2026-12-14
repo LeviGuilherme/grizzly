@@ -1,6 +1,6 @@
 # Acceptance suite
 
-The runner is `tests/suite.rs`: `cargo test` runs every case, once with the C compiler's warnings as errors and, on Linux and macOS, once more with `-fsanitize=address,undefined`. `cargo test --test suite -- <filter>` runs only the cases whose path contains the filter, and `GRIZZLY_SKIP_SANITIZERS=1` skips the second run.
+The runner is `tests/suite.rs`: `cargo test` runs every case, once with the C compiler's warnings as errors, once more as an optimized build (`grizzly build --release`, also with warnings as errors) and, on Linux and macOS, once more with `-fsanitize=address,undefined`. `cargo test --test suite -- <filter>` runs only the cases whose path contains the filter, and `GRIZZLY_SKIP_SANITIZERS=1` skips the second run.
 
 Each case is a `.grz` file, or a directory with `main.grz` when the case uses several modules. The directives are comments at the top of the entry file.
 
