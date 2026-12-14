@@ -725,6 +725,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, performance path decision
 - **Description**: The scheduler of stage 7 measured against Go and brought to its throughput, latency and memory per task. specs/performance-path.md, stage 14; ADR-0017.
 
+### EPIC-010: Stage 10: The compiler in Grizzly
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-10
+- **Description**: After v1.0.0 the compiler is translated faithfully to Grizzly, as a stress test of pools and collections: the same C and diagnostics as the Rust compiler for every case, and a fixed point building itself. specs/performance-path.md, stage 10; ADR-0019.
+
 ## Closed
 
 ### FEAT-008: Slices and str
@@ -984,10 +990,3 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, superseded by FEAT-072, FEAT-073, FEAT-074, FEAT-075
 - **Description**: Idea kept for later; the author decided to stay on C compiled by Clang. Two paths to evaluate if C starts to limit what the compiler can express: emitting LLVM IR as text, which Clang accepts, keeps its optimizer and needs no dependency (aliasing, proven ranges and debug information in Grizzly terms); and a native backend of the compiler for development builds only (compile speed, no C compiler to install, the debugger of FEAT-058), with the self-hosted compiler (EPIC-010). A native backend is not a way to faster programs: it would not match the C compiler's optimizer. The C output stays in every case, for GCC, the microcontrollers and import c.
-
-### EPIC-010: Stage 10: The compiler in Grizzly
-- **Priority**: low
-- **Status**: done
-- **Found**: 2026-12-10
-- **Closed**: 2026-12-14, plan grizzly_performance_path
-- **Description**: After v1.0.0 the compiler is translated faithfully to Grizzly, as a stress test of pools and collections: the same C and diagnostics as the Rust compiler for every case, and a fixed point building itself. specs/performance-path.md, stage 10; ADR-0019.

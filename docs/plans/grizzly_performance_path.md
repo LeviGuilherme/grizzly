@@ -14,7 +14,6 @@ superseded_by: null
 parent_plan_id: null
 backlog_items:
 - FEAT-059
-- EPIC-010
 milestones:
 - name: Decisions
   done: true
