@@ -304,4 +304,7 @@ pub struct TFn {
     pub locals: Vec<Local>,
     pub params: Vec<LocalId>,
     pub body: Vec<TStmt>,
+    /// The `where` conditions joined with `&&`, over the parameters
+    /// (Chapter 12).
+    pub contract: Option<TExpr>,
 }

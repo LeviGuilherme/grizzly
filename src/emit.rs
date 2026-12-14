@@ -14,7 +14,7 @@ use crate::check::c_ident;
 use crate::sigs::{ConstVal, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
-use crate::types::{FloatTy, IntTy, Ty};
+use crate::types::{FloatTy, IntTy, RangeId, Ty};
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
 pub const PROGRAM_HEADER: &str = "grz_program.h";
@@ -87,6 +87,10 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile>
         for f in fns.iter().filter(|f| sigs.fns[f.id].module == mi) {
             text.push('\n');
             text += &function(sigs, f, sources);
+            if let Some(c) = &f.contract {
+                text.push('\n');
+                text += &contract_fn(sigs, f, c, sources);
+            }
         }
         files.push(CFile {
             name: format!("{}.c", m.c_prefix),
@@ -131,6 +135,7 @@ fn mangle(sigs: &Sigs, ty: &Ty) -> String {
         Ty::Slice(t, _) => format!("sl_{}", mangle(sigs, t)),
         Ty::File => "file".into(),
         Ty::Enum(e) => sigs.enums[e.0].c_name.clone(),
+        Ty::Ranged(r) => sigs.ranges[r.0].base.name().into(),
         Ty::Opt(t) => format!("opt_{}", mangle(sigs, t)),
         Ty::Res(t, e) => format!("res_{}_{}", mangle(sigs, t), mangle(sigs, e)),
         Ty::Void | Ty::Error => "void".into(),
@@ -147,6 +152,7 @@ pub fn c_type(sigs: &Sigs, ty: &Ty) -> String {
         Ty::Array(..) | Ty::Slice(..) => format!("grz_{}", mangle(sigs, ty)),
         Ty::File => "grz_file".into(),
         Ty::Enum(e) => sigs.enums[e.0].c_name.clone(),
+        Ty::Ranged(r) => int_c(sigs.ranges[r.0].base).into(),
         // `none` of a reference is the null address (FR-013).
         Ty::Opt(t) if t.is_slice() => c_type(sigs, t),
         Ty::Opt(t) => format!("grz_opt_{}", mangle(sigs, t)),
@@ -481,6 +487,9 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
     }
     for f in &sigs.fns {
         let _ = writeln!(out, "{};", prototype(sigs, f));
+        if !f.contract.is_empty() {
+            let _ = writeln!(out, "{};", where_prototype(sigs, f));
+        }
     }
     out += "\n#endif\n";
     out
@@ -987,6 +996,21 @@ fn prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
     format!("GRZ_FN {} {}({params})", c_type(sigs, &f.ret), f.c_name)
 }
 
+/// The C function that tests the contract of `f`: it takes the same
+/// parameters and is called before every call of `f` (Chapter 12).
+fn where_prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
+    let params = if f.params.is_empty() {
+        "void".to_string()
+    } else {
+        f.params
+            .iter()
+            .map(|p| param_c(sigs, p, &c_ident(&p.name)))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    format!("GRZ_FN bool {}_where({params})", f.c_name)
+}
+
 /// A C text literal and its length in bytes.
 fn c_string(bytes: &[u8]) -> String {
     let mut s = String::from("\"");
@@ -1097,6 +1121,49 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         c_type(sigs, &info.ret),
         info.c_name,
         e.out
+    )
+}
+
+fn contract_fn(sigs: &Sigs, f: &TFn, contract: &TExpr, sources: &SourceMap) -> String {
+    let info = &sigs.fns[f.id];
+    let head = format!(
+        "#line {} {}",
+        sources.line_col(contract.span.file, contract.span.lo).0,
+        c_string(sources.file(contract.span.file).display.as_bytes())
+    );
+    let mut e = FnEmitter {
+        sigs,
+        f,
+        sources,
+        out: String::new(),
+        indent: 1,
+        tmp: 0,
+        at: head.clone(),
+        fresh_at: false,
+        scopes: vec![(false, Vec::new())],
+        tries: Vec::new(),
+        report: Vec::new(),
+        spec: None,
+    };
+    for &p in &f.params {
+        let name = f.locals[p].c_name.clone();
+        e.line(&format!("(void){name};"));
+    }
+    let v = e.expr(contract);
+    e.line(&format!("return {v};"));
+    let params = if f.params.is_empty() {
+        "void".to_string()
+    } else {
+        f.params
+            .iter()
+            .zip(&info.params)
+            .map(|(&p, pi)| param_c(sigs, pi, &f.locals[p].c_name))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    format!(
+        "{head}\nGRZ_FN bool {}_where({params}) {{\n{}}}\n",
+        info.c_name, e.out
     )
 }
 
@@ -1748,6 +1815,7 @@ impl FnEmitter<'_> {
     fn lit(&self, ty: &Ty, v: i128) -> String {
         match ty {
             Ty::Int(it) => int_lit(*it, v),
+            Ty::Ranged(r) => int_lit(self.sigs.ranges[r.0].base, v),
             _ => format!("{v}"),
         }
     }
@@ -1755,7 +1823,7 @@ impl FnEmitter<'_> {
     /// Emits the statements an expression needs and returns a C expression
     /// for its value (empty for `void`).
     fn expr(&mut self, e: &TExpr) -> String {
-        if let (Some(v), Ty::Int(_)) = (e.cval, &e.ty) {
+        if let (Some(v), Ty::Int(_) | Ty::Ranged(_)) = (e.cval, &e.ty) {
             return self.lit(&e.ty, v);
         }
         match &e.kind {
@@ -1883,6 +1951,15 @@ impl FnEmitter<'_> {
             }
             TExprKind::Call(f, args) => {
                 let vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                // The contract is tested at the call, where a broken one is
+                // the caller's defect (Chapter 12).
+                if !self.sigs.fns[*f].contract.is_empty() {
+                    let test = format!("{}_where({})", self.sigs.fns[*f].c_name, vals.join(", "));
+                    let loc = self.loc(e.span);
+                    self.line(&format!(
+                        "if (__builtin_expect(!{test}, 0)) grz_trap(\"contract\", {loc});"
+                    ));
+                }
                 let call = format!("{}({})", self.sigs.fns[*f].c_name, vals.join(", "));
                 if e.ty == Ty::Void {
                     self.line(&format!("{call};"));
@@ -2501,6 +2578,9 @@ impl FnEmitter<'_> {
     }
 
     fn convert(&mut self, kind: ConvKind, x: &TExpr, e: &TExpr) -> String {
+        if let Ty::Ranged(r) = e.ty {
+            return self.convert_range(kind, r, x, e);
+        }
         let v = self.expr(x);
         let Ty::Int(to) = e.ty else {
             return format!("(({}){v})", c_type(self.sigs, &e.ty));
@@ -2530,6 +2610,41 @@ impl FnEmitter<'_> {
             _ => v,
         };
         self.temp(&e.ty, &r)
+    }
+
+    /// A value of the base type into a type with a range: trap `convert`
+    /// outside it, or the nearest end with `sat`. The tests a range bound
+    /// at an end of the base type would always pass, so they are left out.
+    fn convert_range(&mut self, kind: ConvKind, r: RangeId, x: &TExpr, e: &TExpr) -> String {
+        let info = &self.sigs.ranges[r.0];
+        let (base, lo, max) = (info.base, info.lo, info.max);
+        let v = self.expr(x);
+        if x.cval.is_some() {
+            return v;
+        }
+        let t = self.temp(&x.ty, &v);
+        let (lo_c, max_c) = (int_lit(base, lo), int_lit(base, max));
+        let below = (lo > base.min()).then(|| format!("{t} < {lo_c}"));
+        let above = (max < base.max()).then(|| format!("{t} > {max_c}"));
+        if kind == ConvKind::Sat {
+            let mut r = t.clone();
+            if let Some(a) = above {
+                r = format!("({a} ? {max_c} : {r})");
+            }
+            if let Some(b) = below {
+                r = format!("({b} ? {lo_c} : {r})");
+            }
+            return self.temp(&e.ty, &r);
+        }
+        let tests: Vec<String> = below.into_iter().chain(above).collect();
+        if !tests.is_empty() {
+            let loc = self.loc(e.span);
+            self.line(&format!(
+                "if (__builtin_expect({}, 0)) grz_trap(\"convert\", {loc});",
+                tests.join(" || ")
+            ));
+        }
+        t
     }
 
     fn binary(&mut self, op: BinOp, mode: ArithMode, a: &TExpr, b: &TExpr, e: &TExpr) -> String {

@@ -1,0 +1,10 @@
+// Extracted from the es book, docs/src/ch12-erros.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0214 @ 5
+
+void main() {
+    u8 result = double(150);
+}
+
+u8 double(u8 percent) where percent <= 100 {
+    return percent * 2;
+}

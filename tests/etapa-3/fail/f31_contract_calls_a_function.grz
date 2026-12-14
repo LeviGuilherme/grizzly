@@ -1,0 +1,12 @@
+// expect-error: E0201 @ 2
+u8 double(u8 percent) where percent <= limit() {
+    return percent * 2;
+}
+
+u8 limit() {
+    return 100;
+}
+
+void main() {
+    u8 r = double(5);
+}

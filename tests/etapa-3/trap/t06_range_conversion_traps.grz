@@ -1,0 +1,17 @@
+// expect-exit: 101
+// expect-stdout:
+// 99
+// expect-stderr:
+// trap: convert at t06_range_conversion_traps.grz:11
+import std.io;
+
+type Percent = u8 in 0..101;
+
+Percent percent(u8 v) {
+    return Percent(v);
+}
+
+void main() {
+    io.println("{}", percent(99));
+    io.println("{}", percent(101));
+}

@@ -1,0 +1,8 @@
+// Extracted from the es book, docs/src/ch12-erros.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0214 @ 5
+
+void main() {
+    Percent done = 150;
+}
+
+type Percent = u8 in 0..101;

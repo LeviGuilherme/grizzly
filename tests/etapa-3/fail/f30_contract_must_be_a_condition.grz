@@ -1,0 +1,8 @@
+// expect-error: E0201 @ 2
+u8 double(u8 percent) where percent + 1 {
+    return percent * 2;
+}
+
+void main() {
+    u8 r = double(5);
+}

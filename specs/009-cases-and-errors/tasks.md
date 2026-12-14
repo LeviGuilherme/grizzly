@@ -53,11 +53,11 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 
 ## Phase 7: Contracts and ranged types (US5, P2, M5, FEAT-017)
 
-- [ ] T030 [P] [US5] `tests/etapa-3/` cases: contracts met and broken at compile time (`E0214` with the note), broken at run time (trap `contract` at the call line), ranged constants, `Name(x)` trap `convert`, `Name.sat(x)`, widening to the base, arithmetic in the base, `{}` of a range without zero; checks on `emit-c` output that `percent * 2` and `table[slot]` have no check (SC-005)
-- [ ] T031 [US5] `src/check.rs`: contracts evaluated when the arguments are known, ranged types and their conversions (R14, R15)
-- [ ] T032 [US5] `src/lower.rs`: contract checks at the call site; `src/rt/grz_rt.h`: trap `contract` (R14)
-- [ ] T033 [US5] `src/bounds.rs`: intervals from contracts and ranged types; overflow and bounds checks removed when proven; unit tests with near misses (R15)
-- [ ] T034 [US5] Chapter 12 complete passes in `tests/book*/`
+- [x] T030 [P] [US5] `tests/etapa-3/` cases: contracts met and broken at compile time (`E0214` with the note), broken at run time (trap `contract` at the call line), ranged constants, `Name(x)` trap `convert`, `Name.sat(x)`, widening to the base, arithmetic in the base, `{}` of a range without zero; checks on `emit-c` output that `percent * 2` and `table[slot]` have no check (SC-005)
+- [x] T031 [US5] `src/check.rs`: contracts evaluated when the arguments are known, ranged types and their conversions (R14, R15)
+- [x] T032 [US5] `src/emit.rs` (there is no `lower` phase): contract checks at the call site; `src/rt/grz_rt.h`: trap `contract` (R14)
+- [x] T033 [US5] `src/bounds.rs`: intervals from contracts and ranged types; overflow and bounds checks removed when proven; unit tests with near misses (R15)
+- [x] T034 [US5] Chapter 12 complete passes in `tests/book*/`
 
 ## Phase 8: Polish
 

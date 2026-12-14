@@ -39,6 +39,8 @@ pub enum Tok {
     None,
     Try,
     Defer,
+    Type,
+    Where,
     // Punctuation.
     LParen,
     RParen,
@@ -121,6 +123,8 @@ fn keyword(s: &str) -> Option<Tok> {
         "none" => Tok::None,
         "try" => Tok::Try,
         "defer" => Tok::Defer,
+        "type" => Tok::Type,
+        "where" => Tok::Where,
         _ => return None,
     })
 }

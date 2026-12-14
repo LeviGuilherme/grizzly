@@ -12,12 +12,11 @@ use crate::modules::{Program, Target};
 use crate::sigs::{ConstVal, ItemRef, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
-use crate::types::{EnumId, FloatTy, IntTy, StructId, Ty};
+use crate::types::{EnumId, FloatTy, IntTy, RangeId, StructId, Ty};
 
 /// Checks every function of the program. Each body is checked independently.
 pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<TFn>, Diags) {
-    let mut fns = Vec::new();
-    let mut diags = Diags::default();
+    let mut decls: Vec<(usize, usize, &ast::FnDecl)> = Vec::new();
     for (mi, m) in prog.modules.iter().enumerate() {
         for item in &m.ast.items {
             match item {
@@ -25,12 +24,9 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
                     let Some(ItemRef::Fn(id)) = sigs.lookup(mi, &f.name) else {
                         continue;
                     };
-                    if sigs.fns[id].span != f.name_span {
-                        continue;
+                    if sigs.fns[id].span == f.name_span {
+                        decls.push((mi, id, f));
                     }
-                    let (tfn, d) = check_fn(sigs, sources, mi, id, f);
-                    fns.push(tfn);
-                    diags.extend(d);
                 }
                 ast::Item::Struct(_) | ast::Item::Enum(_) => {
                     let (name, decl_fns) = match item {
@@ -47,17 +43,81 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
                         let Some(&id) = table.get(&f.name) else {
                             continue;
                         };
-                        if sigs.fns[id].span != f.name_span {
-                            continue;
+                        if sigs.fns[id].span == f.name_span {
+                            decls.push((mi, id, f));
                         }
-                        let (tfn, d) = check_fn(sigs, sources, mi, id, f);
-                        fns.push(tfn);
-                        diags.extend(d);
                     }
                 }
                 _ => {}
             }
         }
+    }
+    // The contracts first: a call is checked against the contract of a
+    // function declared after it.
+    let mut diags = Diags::default();
+    let mut contracts: Vec<Option<TExpr>> = vec![None; sigs.fns.len()];
+    for (mi, id, f) in &decls {
+        if f.contract.is_empty() {
+            continue;
+        }
+        let empty: Vec<Option<TExpr>> = Vec::new();
+        let mut c = Checker::new(sigs, sources, &empty, *mi, *id);
+        c.declare_params();
+        let mut joined: Option<TExpr> = None;
+        for cond in &f.contract {
+            let t = c.expr(cond, Some(&Ty::Bool));
+            if t.ty != Ty::Bool && !t.ty.is_error() {
+                c.diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        cond.span,
+                        format!(
+                            "a contract is a condition, and this is `{}`",
+                            c.tyname(&t.ty)
+                        ),
+                    )
+                    .label("not a `bool`"),
+                );
+                joined = None;
+                break;
+            }
+            if let Some(at) = call_in(&t) {
+                c.diags.push(
+                    Diagnostic::new("E0201", at, "a contract cannot call this function")
+                        .label("called in a contract")
+                        .help("a contract uses the parameters, constants and operators"),
+                );
+                joined = None;
+                break;
+            }
+            joined = Some(match joined {
+                None => t,
+                Some(prev) => {
+                    let span = prev.span.to(t.span);
+                    texpr(
+                        TExprKind::Binary(
+                            BinOp::And,
+                            Box::new(prev),
+                            Box::new(t),
+                            ArithMode::Checked,
+                        ),
+                        Ty::Bool,
+                        span,
+                    )
+                }
+            });
+        }
+        if c.diags.is_empty() {
+            contracts[*id] = joined;
+        }
+        diags.extend(c.diags);
+    }
+    let mut fns = Vec::new();
+    for (mi, id, f) in &decls {
+        let (mut tfn, d) = check_fn(sigs, sources, &contracts, *mi, *id, f);
+        tfn.contract = contracts[*id].clone();
+        fns.push(tfn);
+        diags.extend(d);
     }
     (fns, diags)
 }
@@ -101,36 +161,14 @@ pub fn c_ident(name: &str) -> String {
 fn check_fn(
     sigs: &Sigs,
     sources: &SourceMap,
+    contracts: &[Option<TExpr>],
     module: usize,
     id: usize,
     f: &ast::FnDecl,
 ) -> (TFn, Diags) {
     let info = &sigs.fns[id];
-    let mut c = Checker {
-        sigs,
-        sources,
-        module,
-        owner: info.owner.clone(),
-        allow_bind: false,
-        ret: info.ret.clone(),
-        locals: Vec::new(),
-        scopes: vec![Vec::new()],
-        loops: 0,
-        mode: ArithMode::Checked,
-        try_ctx: None,
-        defer_at: None,
-        fn_id: id,
-        diags: Diags::default(),
-        c_names: HashMap::new(),
-    };
-    let mut params = Vec::new();
-    for p in &info.params {
-        let id = c.declare(&p.name, p.ty.clone(), true, p.span);
-        let l = &mut c.locals[id];
-        l.by_ref = p.by_pointer();
-        l.read_only = p.mode == ParamMode::ConstRef;
-        params.push(id);
-    }
+    let mut c = Checker::new(sigs, sources, contracts, module, id);
+    let params = c.declare_params();
     let body = c.block(&f.body, false);
     let ends_ok = matches!(&info.ret, Ty::Res(t, _) if **t == Ty::Void);
     if info.ret != Ty::Void && !ends_ok && !info.ret.is_error() && !returns(&body) {
@@ -152,6 +190,7 @@ fn check_fn(
             locals: c.locals,
             params,
             body,
+            contract: None,
         },
         c.diags,
     )
@@ -226,6 +265,8 @@ fn flexible(e: &Expr) -> bool {
 
 struct Checker<'a> {
     sigs: &'a Sigs,
+    /// The contract of each function, by its number (Chapter 12).
+    contracts: &'a [Option<TExpr>],
     /// For the lines that notes name.
     sources: &'a SourceMap,
     module: usize,
@@ -274,9 +315,51 @@ fn error_expr(span: Span) -> TExpr {
     texpr(TExprKind::Error, Ty::Error, span)
 }
 
-impl Checker<'_> {
+impl<'a> Checker<'a> {
     fn tyname(&self, t: &Ty) -> String {
         self.sigs.type_name(t)
+    }
+
+    fn new(
+        sigs: &'a Sigs,
+        sources: &'a SourceMap,
+        contracts: &'a [Option<TExpr>],
+        module: usize,
+        id: usize,
+    ) -> Checker<'a> {
+        let info = &sigs.fns[id];
+        Checker {
+            sigs,
+            contracts,
+            sources,
+            module,
+            owner: info.owner.clone(),
+            allow_bind: false,
+            ret: info.ret.clone(),
+            locals: Vec::new(),
+            scopes: vec![Vec::new()],
+            loops: 0,
+            mode: ArithMode::Checked,
+            try_ctx: None,
+            defer_at: None,
+            fn_id: id,
+            diags: Diags::default(),
+            c_names: HashMap::new(),
+        }
+    }
+
+    /// Declares the parameters of the function, in order: their numbers are
+    /// `0..n`.
+    fn declare_params(&mut self) -> Vec<LocalId> {
+        let mut params = Vec::new();
+        for p in &self.sigs.fns[self.fn_id].params {
+            let id = self.declare(&p.name, p.ty.clone(), true, p.span);
+            let l = &mut self.locals[id];
+            l.by_ref = p.by_pointer();
+            l.read_only = p.mode == ParamMode::ConstRef;
+            params.push(id);
+        }
+        params
     }
 
     fn declare(&mut self, name: &str, ty: Ty, mutable: bool, span: Span) -> LocalId {
@@ -1292,7 +1375,7 @@ impl Checker<'_> {
                 }
             }
         }
-        let t = self.expr(e, None);
+        let t = self.expr_raw(e, None);
         if t.ty.is_error() {
             return t;
         }
@@ -1517,6 +1600,66 @@ impl Checker<'_> {
                 return error_expr(span);
             }
         }
+        // A number where a type with a range is expected: only a value known
+        // at compile time, inside the range (Chapter 12).
+        if let Ty::Ranged(r) = target {
+            let info = &self.sigs.ranges[r.0];
+            let e = self.decay(e);
+            if let Ty::Int(from) = e.ty {
+                if let Some(v) = e.cval {
+                    if info.holds(v) {
+                        let mut w = texpr(TExprKind::Widen(Box::new(e)), target.clone(), span);
+                        w.cval = Some(v);
+                        return w;
+                    }
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0214",
+                            span,
+                            format!(
+                                "{v} is outside `{}`, which holds {} to {}",
+                                info.name, info.lo, info.max
+                            ),
+                        )
+                        .label("does not fit"),
+                    );
+                    return error_expr(span);
+                }
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0202",
+                        span,
+                        format!(
+                            "expected `{}`, found `{}`: a value enters a range only by a conversion",
+                            info.name,
+                            from.name()
+                        ),
+                    )
+                    .help(format!(
+                        "convert with `{0}(...)`, which traps outside the range, or with `{0}.sat(...)`",
+                        info.name
+                    )),
+                );
+                return error_expr(span);
+            }
+            if e.ty.is_error() {
+                return e;
+            }
+            self.diags.push(Diagnostic::new(
+                "E0201",
+                span,
+                format!(
+                    "expected `{}`, found `{}`",
+                    self.tyname(target),
+                    self.tyname(&e.ty)
+                ),
+            ));
+            return error_expr(span);
+        }
+        if matches!(e.ty, Ty::Ranged(_)) {
+            let e = self.decay(e);
+            return self.coerce(e, target, span);
+        }
         match (&e.ty, target) {
             // A slice that changes its elements is also one that reads them.
             (Ty::Slice(a, true), Ty::Slice(b, false)) if a == b => {
@@ -1733,7 +1876,47 @@ impl Checker<'_> {
         );
     }
 
+    /// Checks an expression. A value of a type with a range is used as its
+    /// base type, unless that same type is expected (Chapter 12).
     fn expr(&mut self, e: &Expr, expected: Option<&Ty>) -> TExpr {
+        let t = self.expr_raw(e, expected);
+        let keep = match expected {
+            Some(Ty::Opt(t) | Ty::Res(t, _)) => Some(&**t),
+            other => other,
+        };
+        if matches!(t.ty, Ty::Ranged(_)) && keep != Some(&t.ty) {
+            return self.decay(t);
+        }
+        t
+    }
+
+    /// A type with a range that does not hold zero, inside `ty`: a value of
+    /// `ty` cannot be all zeros (Chapter 12).
+    fn zero_less(&self, ty: &Ty) -> Option<RangeId> {
+        match ty {
+            Ty::Ranged(r) => (!self.sigs.ranges[r.0].holds(0)).then_some(*r),
+            Ty::Array(t, n) if *n > 0 => self.zero_less(t),
+            Ty::Struct(s) => self.sigs.structs[s.0]
+                .fields
+                .iter()
+                .find_map(|f| self.zero_less(&f.ty)),
+            _ => None,
+        }
+    }
+
+    /// A value of a type with a range as a value of its base type.
+    fn decay(&self, e: TExpr) -> TExpr {
+        let Ty::Ranged(r) = e.ty else {
+            return e;
+        };
+        let base = self.sigs.ranges[r.0].base;
+        let (span, cval) = (e.span, e.cval);
+        let mut w = texpr(TExprKind::Widen(Box::new(e)), Ty::Int(base), span);
+        w.cval = cval;
+        w
+    }
+
+    fn expr_raw(&mut self, e: &Expr, expected: Option<&Ty>) -> TExpr {
         // Only the operands of `&&` keep the right to declare names.
         let allow = std::mem::replace(&mut self.allow_bind, false);
         let t = match &e.kind {
@@ -1761,6 +1944,16 @@ impl Checker<'_> {
             (Some(Ty::Opt(_)), ExprKind::InitList(items)) if items.is_empty() => expected,
             (Some(Ty::Opt(t)), _) => Some(&**t),
             (Some(Ty::Res(t, _)), _) => Some(&**t),
+            _ => expected,
+        };
+        // A literal where a type with a range is expected is of its base
+        // type; `coerce` checks the range.
+        let ranged_base;
+        let expected = match expected {
+            Some(Ty::Ranged(r)) if !matches!(e.kind, ExprKind::InitList(_)) => {
+                ranged_base = Ty::Int(self.sigs.ranges[r.0].base);
+                Some(&ranged_base)
+            }
             _ => expected,
         };
         match &e.kind {
@@ -2679,6 +2872,7 @@ impl Checker<'_> {
                 }
                 match self.sigs.lookup(self.module, n) {
                     Some(ItemRef::Fn(f)) => self.call_fn(f, None, args, span),
+                    Some(ItemRef::Range(r)) => self.convert_range(ConvKind::Checked, r, args, span),
                     None if n == "panic" => self.panic(args, span),
                     Some(_) => {
                         self.diags
@@ -2725,6 +2919,22 @@ impl Checker<'_> {
                                 }
                             };
                             return self.convert(kind, it, args, span);
+                        }
+                        if let Some(ItemRef::Range(r)) = self.sigs.lookup(self.module, b) {
+                            let kind = match method.as_str() {
+                                "wrap" => ConvKind::Wrap,
+                                "sat" => ConvKind::Sat,
+                                _ => {
+                                    self.diags.error(
+                                        "E0101",
+                                        *mspan,
+                                        format!("`{b}` has no function `{method}`"),
+                                    );
+                                    self.args_only(args);
+                                    return error_expr(span);
+                                }
+                            };
+                            return self.convert_range(kind, r, args, span);
                         }
                         let owner = match self.sigs.lookup(self.module, b) {
                             Some(ItemRef::Struct(s)) => Some(Ty::Struct(s)),
@@ -2949,9 +3159,59 @@ impl Checker<'_> {
         let info = self.sigs.fns[f].clone();
         let ret = info.ret.clone();
         match self.call_args(&info.name, &info.params, recv, args, span) {
-            Some(targs) => texpr(TExprKind::Call(f, targs), ret, span),
+            Some(targs) => {
+                self.contract_known(f, &targs, span);
+                texpr(TExprKind::Call(f, targs), ret, span)
+            }
             None => error_expr(span),
         }
+    }
+
+    /// A call whose arguments are known at compile time and break the
+    /// contract of the function is an error here, not a trap (Chapter 12).
+    fn contract_known(&mut self, f: usize, args: &[TExpr], span: Span) {
+        let Some(c) = self.contracts.get(f).and_then(Option::as_ref) else {
+            return;
+        };
+        let env: Vec<Option<i128>> = args.iter().map(|a| a.cval).collect();
+        if eval_known(c, &env) != Some(0) {
+            return;
+        }
+        let info = &self.sigs.fns[f];
+        let file = self.sources.file(c.span.file);
+        let text = file
+            .text
+            .get(c.span.lo as usize..c.span.hi as usize)
+            .unwrap_or("")
+            .to_string();
+        let line = self.sources.line_col(c.span.file, c.span.lo).0;
+        // The argument the contract is about, when it uses only one.
+        let mut used = Vec::new();
+        locals_in(c, &mut used);
+        used.sort_unstable();
+        used.dedup();
+        let one = match used.as_slice() {
+            [p] => args.get(*p).and_then(|a| a.cval.map(|v| (a.span, v))),
+            _ => None,
+        };
+        let mut d = match one {
+            Some((at, v)) => Diagnostic::new(
+                "E0214",
+                at,
+                format!("`{}` requires `{text}`, and this is {v}", info.name),
+            ),
+            None => Diagnostic::new(
+                "E0214",
+                span,
+                format!("`{}` requires `{text}`, and this call does not", info.name),
+            ),
+        }
+        .label("does not meet the contract");
+        d = d.note(format!(
+            "the contract is declared at {}:{line}",
+            file.display
+        ));
+        self.diags.push(d);
     }
 
     /// Matches the arguments of a call to the parameters: positional ones
@@ -3163,7 +3423,7 @@ impl Checker<'_> {
                     }
                 };
             }
-            let t = self.expr(inner, None);
+            let t = self.expr_raw(inner, None);
             if t.ty.is_error() {
                 return t;
             }
@@ -3213,7 +3473,9 @@ impl Checker<'_> {
             return t;
         }
         if t.ty != p.ty {
-            let ok = matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
+            // A number for a type with a range: `coerce` checks the range.
+            let ok = matches!(p.ty, Ty::Ranged(_))
+                || matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
                 || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, false)) if a == b);
             if !ok {
                 self.diags.push(Diagnostic::new(
@@ -3491,6 +3753,66 @@ impl Checker<'_> {
         t
     }
 
+    /// `Name(x)` and `Name.sat(x)` for a type with a range: the conversion
+    /// to its base type, then the range (Chapter 12).
+    fn convert_range(&mut self, kind: ConvKind, r: RangeId, args: &[Expr], span: Span) -> TExpr {
+        let info = self.sigs.ranges[r.0].clone();
+        if kind == ConvKind::Wrap {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    span,
+                    format!(
+                        "`{}` has a range, and a range does not wrap around",
+                        info.name
+                    ),
+                )
+                .help(format!(
+                    "convert with `{0}(...)` or `{0}.sat(...)`",
+                    info.name
+                )),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        let base = self.convert(kind, info.base, args, span);
+        if base.ty.is_error() {
+            return base;
+        }
+        let kind = if kind == ConvKind::Sat {
+            ConvKind::Sat
+        } else {
+            ConvKind::Checked
+        };
+        let cval = match kind {
+            ConvKind::Sat => base.cval.map(|v| v.clamp(info.lo, info.max)),
+            _ => base.cval,
+        };
+        if let Some(v) = cval {
+            if !info.holds(v) {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0214",
+                        args[0].span,
+                        format!(
+                            "{v} is outside `{}`, which holds {} to {}",
+                            info.name, info.lo, info.max
+                        ),
+                    )
+                    .label("does not fit"),
+                );
+                return error_expr(span);
+            }
+        }
+        let mut t = texpr(
+            TExprKind::Convert(kind, Box::new(base)),
+            Ty::Ranged(r),
+            span,
+        );
+        t.cval = cval;
+        t
+    }
+
     fn convert_float(&mut self, to: Ty, args: &[Expr], span: Span) -> TExpr {
         if args.len() != 1 {
             self.diags
@@ -3714,6 +4036,14 @@ impl Checker<'_> {
             );
             return error_expr(span);
         }
+        // A value of a type with a range is written as its base type.
+        let parts: Vec<FmtPart> = parts
+            .into_iter()
+            .map(|p| match p {
+                FmtPart::Value(v) => FmtPart::Value(self.decay(v)),
+                other => other,
+            })
+            .collect();
         for p in &parts {
             if let FmtPart::Value(v) = p {
                 if matches!(v.ty, Ty::Opt(_) | Ty::Res(..)) {
@@ -3832,10 +4162,33 @@ impl Checker<'_> {
             return error_expr(span);
         };
         if items.is_empty() {
+            if let Some(r) = self.zero_less(&target) {
+                let info = &self.sigs.ranges[r.0];
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0214",
+                        span,
+                        format!(
+                            "`{}` has no zero value: `{}` holds {} to {}",
+                            self.tyname(&target),
+                            info.name,
+                            info.lo,
+                            info.max
+                        ),
+                    )
+                    .label("`{}` would make it zero")
+                    .help("give it a value"),
+                );
+                return error_expr(span);
+            }
             return match target {
+                Ty::Int(_) | Ty::Ranged(_) => {
+                    let mut z = texpr(TExprKind::Zero, target, span);
+                    z.cval = Some(0);
+                    z
+                }
                 Ty::Struct(_)
                 | Ty::Array(..)
-                | Ty::Int(_)
                 | Ty::Float(_)
                 | Ty::Bool
                 | Ty::Enum(_)
@@ -3891,6 +4244,27 @@ impl Checker<'_> {
                         }
                     }
                 }
+                // A field left out is zero, which a range without zero lacks.
+                for (i, f) in info.fields.iter().enumerate() {
+                    if out.iter().any(|(k, _)| *k == i) {
+                        continue;
+                    }
+                    if let Some(r) = self.zero_less(&f.ty) {
+                        let range = &self.sigs.ranges[r.0];
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0214",
+                                span,
+                                format!(
+                                    "field `{}` needs a value: `{}` has no zero, it holds {} to {}",
+                                    f.name, range.name, range.lo, range.max
+                                ),
+                            )
+                            .label(format!("`{}` is left out", f.name)),
+                        );
+                        return error_expr(span);
+                    }
+                }
                 texpr(TExprKind::InitStruct(sid, out), target, span)
             }
             Ty::Array(elem, n) => {
@@ -3931,6 +4305,87 @@ impl Checker<'_> {
                 error_expr(span)
             }
         }
+    }
+}
+
+/// The value of a condition or a number over the arguments of a call that
+/// are known at compile time (`env`, by parameter); `None` when it depends on
+/// something else. `true` is 1.
+fn eval_known(e: &TExpr, env: &[Option<i128>]) -> Option<i128> {
+    if let Some(v) = e.cval {
+        return Some(v);
+    }
+    match &e.kind {
+        TExprKind::Bool(b) => Some(i128::from(*b)),
+        TExprKind::Int(v) => Some(*v),
+        TExprKind::Local(id) => env.get(*id).copied().flatten(),
+        TExprKind::Widen(x) => eval_known(x, env),
+        TExprKind::Unary(UnOp::Not, x, _) => eval_known(x, env).map(|v| i128::from(v == 0)),
+        TExprKind::Unary(UnOp::Neg, x, _) => eval_known(x, env).map(|v| -v),
+        TExprKind::Binary(op @ (BinOp::And | BinOp::Or), a, b, _) => {
+            // One side that decides is enough.
+            let stop = i128::from(*op == BinOp::Or);
+            let (x, y) = (eval_known(a, env), eval_known(b, env));
+            if x == Some(stop) || y == Some(stop) {
+                return Some(stop);
+            }
+            // Both known and neither decides: `true && true`, `false || false`.
+            x?;
+            y?;
+            Some(1 - stop)
+        }
+        TExprKind::Binary(op, a, b, _) => {
+            let (x, y) = (eval_known(a, env)?, eval_known(b, env)?);
+            let v = match op {
+                BinOp::Eq => i128::from(x == y),
+                BinOp::Ne => i128::from(x != y),
+                BinOp::Lt => i128::from(x < y),
+                BinOp::Le => i128::from(x <= y),
+                BinOp::Gt => i128::from(x > y),
+                BinOp::Ge => i128::from(x >= y),
+                BinOp::Add => x.checked_add(y)?,
+                BinOp::Sub => x.checked_sub(y)?,
+                BinOp::Mul => x.checked_mul(y)?,
+                BinOp::Div if y != 0 => x / y,
+                BinOp::Rem if y != 0 => x % y,
+                _ => return None,
+            };
+            // A result that does not fit its type would trap first.
+            match e.ty.as_int() {
+                Some(it) if !it.fits(v) => None,
+                _ => Some(v),
+            }
+        }
+        _ => None,
+    }
+}
+
+/// A call inside a contract. Only functions that can run at compile time
+/// may be called there (Chapter 12), and none can yet (Chapter 32).
+fn call_in(e: &TExpr) -> Option<Span> {
+    match &e.kind {
+        TExprKind::Call(..) | TExprKind::Builtin(..) | TExprKind::Print { .. } => Some(e.span),
+        TExprKind::Widen(x)
+        | TExprKind::Unary(_, x, _)
+        | TExprKind::Convert(_, x)
+        | TExprKind::Field(x, _)
+        | TExprKind::Len(x) => call_in(x),
+        TExprKind::Binary(_, a, b, _) => call_in(a).or_else(|| call_in(b)),
+        TExprKind::Index { base, idx, .. } => call_in(base).or_else(|| call_in(idx)),
+        _ => None,
+    }
+}
+
+/// The parameters a contract reads, in the parts `eval_known` understands.
+fn locals_in(e: &TExpr, out: &mut Vec<LocalId>) {
+    match &e.kind {
+        TExprKind::Local(id) => out.push(*id),
+        TExprKind::Widen(x) | TExprKind::Unary(_, x, _) => locals_in(x, out),
+        TExprKind::Binary(_, a, b, _) => {
+            locals_in(a, out);
+            locals_in(b, out);
+        }
+        _ => {}
     }
 }
 

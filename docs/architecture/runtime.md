@@ -28,7 +28,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 
 ## Behavior
 
-Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1), `io` (stage 2, now only for `fs.write`) and `panic` (stage 3, `grz_panic`, which writes `trap: panic at <file>:<line>: <text>`). The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
+Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1), `io` (stage 2, now only for `fs.write`), `panic` (stage 3, `grz_panic`, which writes `trap: panic at <file>:<line>: <text>`) and `contract` (stage 3, a call that breaks the contract of the function, at the line of the call). A conversion into a type with a range is tested by the generated C, which calls `grz_trap` with `convert`. The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
 
 ## Interfaces
 
