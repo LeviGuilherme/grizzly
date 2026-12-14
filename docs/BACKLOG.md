@@ -417,13 +417,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
 
-### IMP-015: Continuous performance suite against C, Rust and Go
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
-- **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
-
 ### IMP-016: Study what Rust, Go and C do better in the performance suite's programs
 - **Priority**: high
 - **Status**: open
@@ -738,3 +731,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, PR #50
 - **Description**: The runtime's line reading calls getc, which locks the input for every byte, and flushes the output on every line. With getc_unlocked alone the probe of Chapter 5 went from 1.43 to 0.81 times the time of the C version with fgets. Lock the input once per line and read the bytes without a lock inside it, or read blocks into a buffer of the runtime, which also covers Windows, where the function has another name. It must stay correct when tasks arrive (stage 7).
+
+### IMP-015: Continuous performance suite against C, Rust and Go
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_performance_suite
+- **Closed**: 2026-12-14, plan grizzly_performance_suite
+- **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
