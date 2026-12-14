@@ -19,7 +19,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.3.0: Cases and errors
 - **Status**: in_progress
 - **Goal**: Model cases and errors and test code in Grizzly; command-parser and config-reader run; the risk prototype reports its four answers.
-- **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019, BUG-004, IMP-004, ADJ-001, IMP-009, IMP-010, IMP-011, IMP-015
+- **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019, BUG-004, IMP-004, ADJ-001, IMP-009, IMP-010, IMP-011, IMP-015, IMP-016
 
 ## v0.4.0: Generics and collections
 - **Status**: planned

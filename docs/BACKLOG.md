@@ -439,6 +439,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
 
+### IMP-016: Study what Rust, Go and C do better in the performance suite's programs
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-14, performance suite baseline v0.3.0-base
+- **Plan**: -
+- **Description**: After IMP-004, IMP-010 and IMP-011: compare the machine code Rust, Go, C and Grizzly produce for each program of bench/programs, list every difference that makes Grizzly slower (buffering, inlining, aliasing, check placement, formatting, start-up), and turn each one worth doing into a backlog item with the gain the suite measures. Asked by the owner: bring the best of each language to Grizzly.
+
 ## Adjustments
 
 ### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
