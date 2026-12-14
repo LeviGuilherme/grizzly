@@ -417,7 +417,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
-- **Description**: Index, overflow, division, conversion and shift checks proven impossible are removed; a check that cannot be removed is moved out of the loop or into a flag tested before the next visible effect (the rule of IMP-012). The report counts the checks left in every program of the performance suite, before and after. specs/performance-path.md, stage 12.
+- **Description**: Index, overflow, division, conversion and shift checks proven impossible are removed; a check that cannot be removed is moved out of the loop. The report counts the checks left in every program of the performance suite, before and after. specs/performance-path.md, stage 12.
 
 ### FEAT-070: Verification build and differential fuzzer for removed checks
 - **Priority**: medium
@@ -540,12 +540,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
 
-### IMP-012: Deferred traps: checks that do not branch in hot loops
+### IMP-012: Checked branches without a jump
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
-- **Description**: A trap ends the program, so a check does not have to branch where it fails: the failure can be kept in a flag and tested before the next observable effect (output, a visible write, the end of the loop). Done by hand on hailstone, the overflow check on 3 * n + 1 went from 1.45 to 1.19 times the time of C with the same guarantee. Needs a rule in the book for what counts as an observable effect and for which line the trap names.
+- **Plan**: grizzly_branchless_checks
+- **Description**: A short if/else whose two sides only compute a value is emitted, in the release build with Clang, as a choice without a jump: both sides are computed, the overflow checks of the side taken are tested once where the sides meet, and the trap names the line of the operation that failed. Checked + and * with a constant become a comparison with the limit. Measured by hand on hailstone: 1.53 to 1.05 times the time of C. First proposed as keeping a failed check in a flag until the next visible effect; measured, that alone was slower (the C compiler turns the flag back into a jump), so the owner redirected it on 2026-12-14 and the book does not change. specs/011-branchless-checks.
 
 ### IMP-013: Overflow checks removed by range proof
 - **Priority**: medium
