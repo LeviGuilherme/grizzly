@@ -441,9 +441,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-015: Continuous performance suite against C, Rust and Go
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
+- **Plan**: grizzly_performance_suite
 - **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
 
 ## Adjustments
