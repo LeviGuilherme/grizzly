@@ -13,6 +13,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
 
+### BUG-006: A bare `ok` or `err` after `is` binds the whole value and is always true
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-14, v0.3.0 milestone 4 review
+- **Plan**: -
+- **Description**: `if (load() is err)` and `x is ok` parse `ok` and `err` as a name that receives the whole error union, so the condition is always true and the program silently takes the wrong branch. The book always writes a pattern after them (`is err e`, `is ok code`, `is err Error.Full`). A bare `ok` or `err` against a `T!E` should be a compile error that shows `is err _` or `is err e`; the same holds for a `case ok:` or `case err:` in a `switch`. Comes with fail cases in tests/etapa-3.
+
 ## Features
 
 ### FEAT-014: Enums with data and exhaustive switch
@@ -644,6 +651,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
 - **Description**: The Rust compiler is frozen as the oracle of the translation release and removed in the next one; from then on a build from source starts from the published bootstrap C, and ADR-0002's rule ends. specs/performance-path.md, stage 11; ADR-0019.
+
+### ADJ-005: Clang from Grizzly's own installation is the only C compiler
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-14, 2026-12-14, owner's decision during IMP-012
+- **Plan**: -
+- **Description**: Grizzly always calls the Clang of its own installation, at a version pinned per release, so performance, warnings and traps are the same on every machine. A new ADR amends ADR-0003 (Clang the reference, GCC supported) and the technical specification. install.sh brings Clang to Linux and macOS as setup.exe already does on Windows, trimmed to what the compiler needs: clang, lld, the headers and the sanitizer libraries. The driver no longer falls back to cc or gcc; a build of Grizzly from source (contributors, CI) looks for clang on the PATH only. CI drops the GCC run; the choice without a jump of ADR-0020 loses its __clang__ test. The pinned Clang is updated at every release and measured with the performance suite. The ADR keeps a documented way to point to another Clang, for Linux distributions that refuse bundled compilers, without building it now. Precedent: Zig and Rust bring their own LLVM.
 
 ## Epics
 
