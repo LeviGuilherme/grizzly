@@ -130,6 +130,9 @@ pub enum Ty {
     Enum(EnumId),
     /// `T?`: a `T` or `none`.
     Opt(Box<Ty>),
+    /// `T!E`: a `T`, or an error `E` (always an enum). `T` is `Void` in
+    /// `void!E`.
+    Res(Box<Ty>, Box<Ty>),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,

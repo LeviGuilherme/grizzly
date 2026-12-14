@@ -1,0 +1,13 @@
+// expect-error: E0201 @ 7
+enum ConfigError {
+    BadNumber,
+}
+
+u32!ConfigError twice(u32 n) {
+    u32 m = try n * 2;
+    return m;
+}
+
+void main() {
+    _ = twice(2);
+}

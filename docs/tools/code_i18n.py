@@ -173,6 +173,12 @@ class Printed:
         if self.source[-1:].isalpha():
             pattern += r"(?!\w)"
         self.pattern = re.compile(pattern)
+        # At the start of a line, a value that opens the string may be empty:
+        # `{text} -> erro` prints ` -> erro` for an empty text.
+        self.line_pattern = None
+        if pieces[0] == "" and self.holes:
+            first = "(.+)" if len(self.holes) == 1 and pieces[-1] == "" else "(.+?)"
+            self.line_pattern = re.compile(pattern.replace(first, first.replace("+", "*"), 1))
         self.weight = len(HOLE.sub("", self.source))
 
     def usable(self) -> bool:
@@ -185,6 +191,8 @@ class Printed:
 
     def match(self, line: str, position: int) -> tuple[int, str] | None:
         match = self.pattern.match(line, position)
+        if match is None and position == 0 and self.line_pattern is not None:
+            match = self.line_pattern.match(line, position)
         if match is None or match.end() == position:
             return None
         values = list(match.groups())

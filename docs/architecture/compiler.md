@@ -10,7 +10,7 @@ Translates Grizzly source into C11 in four phases and calls the C compiler.
 
 ## Responsibilities
 
-Reads Grizzly source, reports every error with code, file, line and column, and emits C11 that compiles without warnings and has no reachable undefined behaviour. It does not optimise machine code: that is the C compiler's job. Stage 1 (`specs/001-nucleo`) built it; stage 2 (`specs/006-references-single-owner`) added slices, references, moves, methods and `std.fs`; stage 3 (`specs/009-cases-and-errors`) adds enums, `switch` with patterns and optionals.
+Reads Grizzly source, reports every error with code, file, line and column, and emits C11 that compiles without warnings and has no reachable undefined behaviour. It does not optimise machine code: that is the C compiler's job. Stage 1 (`specs/001-nucleo`) built it; stage 2 (`specs/006-references-single-owner`) added slices, references, moves, methods and `std.fs`; stage 3 (`specs/009-cases-and-errors`) adds enums, `switch` with patterns, optionals, error unions with `try` and `checked`.
 
 ## Structure
 
@@ -53,6 +53,7 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - Operands and arguments are evaluated from left to right: every subexpression that has a side effect or can trap goes to its own temporary variable, in order.
 - A `ref` parameter is a `T *restrict` in C and a `const ref` a `const T *`; a slice is a struct with a pointer and a length; a method is a C function named with the module prefix, the type and the method (`clock_Time_advance`). A module constant that is a struct, an array or a `str` is a `const` object in read-only memory.
 - An enum without data is its tag, an integer of the representation it declares or the smallest one that holds its variants; an enum with data is a struct with the tag and a union of one struct per variant, and is compared and cleaned up by functions generated for it. An optional `T?` is a struct with a `some` flag and the value, except `str?` and the other slices, where a null pointer is `none`. A `switch` whose cases are variants becomes a C `switch` on the tag; any other becomes a chain of `if`, whose last branch has no condition because the `switch` handles every value.
+- An error union `T!E` is a struct with an `is_err` flag and a union of the value and the error. A `try` is emitted where the other temporaries are: each error union inside it goes to a temporary followed by an `if` that cleans up the open blocks and returns the error, wrapped in the variant that carries it when the function's error type is another enum; `try ... else` leaves a `do { } while (0)` to its `else` instead ([ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md)). When `main` returns an error, the C `main` writes it and its path to standard error and exits with code 1. The development build is compiled with `-DGRZ_ERROR_PATH`.
 - A resource (`fs.File`, or a struct or array holding one) is cleaned up at the end of every block of its owner and before `return`, `break` and `continue`; moving it out leaves zeros, which cleaning up ignores.
 - Grizzly names keep their name in C; a name that clashes with C (a keyword, a macro of the included headers, `_` at the start) is renamed as `specs/001-nucleo/spec.md` D34 says.
 
@@ -71,3 +72,5 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0005](../adr/0005-linux-macos-and-windows-from-the-first-release.md): Linux, macOS and Windows.
 - [ADR-0011](../adr/0011-ownership-and-references-checked-over-the-typed-tree.md): ownership and references checked by a phase over the typed tree.
 - [ADR-0013](../adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md): the phase order is checked by a test, and contributions go through reviewed pull requests.
+- [ADR-0015](../adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md): opening and reading a file return an `fs.Error`.
+- [ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md): the C layout of an error union, `try` without a lowering phase, and the error path.

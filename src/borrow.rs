@@ -209,7 +209,7 @@ impl<'a> Graph<'a> {
     /// A value given with `else { ... }`: the block may run before the
     /// step that stores the value, and leaves from there.
     fn or_else_block(&mut self, e: &'a TExpr, step: usize) -> usize {
-        let TExprKind::OrElseBlock(_, body) = &e.kind else {
+        let (TExprKind::OrElseBlock(_, body) | TExprKind::TryElseBlock(_, body)) = &e.kind else {
             return step;
         };
         let be = self.list(body, step);
@@ -254,9 +254,15 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         TExprKind::EnumNumber(b)
         | TExprKind::EnumFrom(_, b)
         | TExprKind::WrapSome(b)
+        | TExprKind::WrapOk(b)
+        | TExprKind::WrapErr(b)
+        | TExprKind::Try(b)
+        | TExprKind::Unwrap(b, _)
+        | TExprKind::Checked(b)
+        | TExprKind::TryElseBlock(b, _)
         | TExprKind::Is(b, _)
         | TExprKind::OrElseBlock(b, _) => reads(b, out),
-        TExprKind::OrElse(a, b) => {
+        TExprKind::OrElse(a, b) | TExprKind::TryElse(a, b) => {
             reads(a, out);
             reads(b, out);
         }
@@ -873,8 +879,15 @@ impl Checker<'_> {
                 self.eval(b, st, None);
                 Held::new()
             }
-            TExprKind::WrapSome(b) | TExprKind::OrElseBlock(b, _) => self.eval(b, st, moved),
-            TExprKind::OrElse(a, b) => {
+            TExprKind::WrapSome(b)
+            | TExprKind::WrapOk(b)
+            | TExprKind::WrapErr(b)
+            | TExprKind::Try(b)
+            | TExprKind::Unwrap(b, _)
+            | TExprKind::Checked(b)
+            | TExprKind::TryElseBlock(b, _)
+            | TExprKind::OrElseBlock(b, _) => self.eval(b, st, moved),
+            TExprKind::OrElse(a, b) | TExprKind::TryElse(a, b) => {
                 let mut h = self.eval(a, st, moved);
                 h.extend(self.eval(b, st, moved));
                 h

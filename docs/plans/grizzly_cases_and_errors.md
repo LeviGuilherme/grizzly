@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-13T23:29:15'
-updated_at: '2026-12-14T01:19:54'
+updated_at: '2026-12-14T02:05:16'
 session_id: null
 tags: []
 supersedes: null
@@ -29,7 +29,9 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: Error unions
-  done: false
+  done: true
+  done_at: '2026-12-14'
+  by: LeviGuilherme
 - name: defer checked and panic
   done: false
 - name: Contracts and ranged types
@@ -55,6 +57,9 @@ status_log:
 - at: '2026-12-14T01:19:54'
   by: LeviGuilherme
   note: 'Milestone ''Optionals'' completed: T?, none, is some, else value and block, E0602; else emitted directly, lower.rs comes with error unions'
+- at: '2026-12-14T02:05:16'
+  by: LeviGuilherme
+  note: 'Milestone ''Error unions'' completed: T!E, try, try else, ok and err patterns, the wrap into a carrying variant, the error path, fs.Error (ADR-0015, ADR-0016); checked comes along for the config-reader'
 ---
 
 # Cases and errors

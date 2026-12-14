@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 96811ed47f358b9ea101cac712fecab76b398fabf31d8505f4749fb9f21c25af
-content-sha256: 22691abe38cef1194692d3d0f36e46179f4d2e5df847fbe9164cf6f4025a940e
+sources-sha256: 8b879f1547302ccd2fa0a6c11e7b67c95520a9f2cfd6f401461f50dd190a2653
+content-sha256: e9cd639c6665b9e97a8cfc286061874f83be90a1e7d2e5c73ecd368463da1476
 -->
 # grizzly Constitution
 
@@ -184,6 +184,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0012: The array length is part of the type, written before the name (`docs/adr/0012-the-array-length-is-part-of-the-type-written-before-the-name.md`)
 - ADR-0013: Contributions go through reviewed pull requests and the Dev Cycle Protocol (`docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md`)
 - ADR-0014: Performance is measured against C, Rust and Go outside the crate and never gates a pull request (`docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md`)
+- ADR-0015: Opening and reading a file return an fs.Error, writing still traps (`docs/adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md`)
+- ADR-0016: An error union is a C struct with a flag and a union, and its path is kept only in the development build (`docs/adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md`)
 - ADR-0017: Performance equal to C and Rust and tasks equal to Go are product goals (`docs/adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md`)
 - ADR-0018: Two code generation paths: C stays and LLVM IR as text is added (`docs/adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md`)
 - ADR-0019: Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly (`docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md`)
@@ -194,4 +196,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.7.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14
+**Version**: 1.8.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14

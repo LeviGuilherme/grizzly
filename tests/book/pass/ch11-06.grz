@@ -1,0 +1,116 @@
+// Extracted from docs/src/ch11-config-reader.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// stdin:
+// baud=115200
+// bits=9
+// echo=on
+// velocidade=3
+// baud=96oo
+// bits
+// 
+// expect-stdout:
+// linha 2: use um valor de 5 a 8
+// linha 4: chave desconhecida
+// linha 5: número inválido
+// linha 6: falta o sinal de igual
+// baud=115200 bits=8 echo=true
+
+import std.io;
+
+void main() {
+    Settings settings = { .baud = 9600, .bits = 8 };
+    u8[64] buffer = {};
+    usize number = 0;
+
+    while (true) {
+        str line = io.read_line(&buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        number += 1;
+        if (apply_line(&settings, line) is err e) {
+            report(number, e);
+        }
+    }
+
+    io.println("baud={settings.baud} bits={settings.bits} echo={settings.echo}");
+}
+
+struct Settings {
+    u32 baud;
+    u32 bits;
+    bool echo;
+}
+
+void!ConfigError apply_line(ref Settings settings, str line) {
+    usize at = try find_equals(line);
+    str key = line[0..at];
+    str value = line[at + 1..line.len()];
+
+    switch (key) {
+        case "baud": settings.baud = try parse_number(value);
+        case "echo": settings.echo = try parse_switch(value);
+        case "bits" {
+            u32 bits = try parse_number(value);
+            if (bits < 5 || bits > 8) {
+                return ConfigError.OutOfRange(5, 8);
+            }
+            settings.bits = bits;
+        }
+        default: return ConfigError.UnknownKey;
+    }
+}
+
+enum ConfigError {
+    BadNumber,
+    TooBig,
+    BadSwitch,
+    NoEquals,
+    UnknownKey,
+    OutOfRange(u32 low, u32 high),
+}
+
+usize!ConfigError find_equals(str line) {
+    for (i in 0..line.len()) {
+        if (line[i] == '=') {
+            return i;
+        }
+    }
+    return ConfigError.NoEquals;
+}
+
+u32!ConfigError parse_number(str text) {
+    if (text.len() == 0) {
+        return ConfigError.BadNumber;
+    }
+    u32 value = 0;
+    for (ch in text) {
+        if (ch < '0' || ch > '9') {
+            return ConfigError.BadNumber;
+        }
+        value = checked(value * 10 + (ch - '0')) else {
+            return ConfigError.TooBig;
+        }
+    }
+    return value;
+}
+
+bool!ConfigError parse_switch(str text) {
+    switch (text) {
+        case "on": return true;
+        case "off": return false;
+        default: return ConfigError.BadSwitch;
+    }
+}
+
+void report(usize number, ConfigError e) {
+    io.print("linha {number}: ");
+    switch (e) {
+        case ConfigError.BadNumber: io.println("número inválido");
+        case ConfigError.TooBig: io.println("número grande demais");
+        case ConfigError.BadSwitch: io.println("use on ou off");
+        case ConfigError.NoEquals: io.println("falta o sinal de igual");
+        case ConfigError.UnknownKey: io.println("chave desconhecida");
+        case ConfigError.OutOfRange(low, high): io.println("use um valor de {low} a {high}");
+    }
+}

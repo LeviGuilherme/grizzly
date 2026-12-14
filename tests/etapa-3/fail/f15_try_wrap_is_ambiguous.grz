@@ -1,0 +1,22 @@
+// expect-error: E0605 @ 16
+enum Inner {
+    Bad,
+}
+
+enum Outer {
+    First(Inner cause),
+    Second(Inner cause),
+}
+
+u32!Inner read() {
+    return Inner.Bad;
+}
+
+u32!Outer load() {
+    u32 n = try read();
+    return n;
+}
+
+void main() {
+    _ = load();
+}

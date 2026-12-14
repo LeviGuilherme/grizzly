@@ -37,6 +37,7 @@ pub enum Tok {
     Default,
     Is,
     None,
+    Try,
     // Punctuation.
     LParen,
     RParen,
@@ -117,6 +118,7 @@ fn keyword(s: &str) -> Option<Tok> {
         "default" => Tok::Default,
         "is" => Tok::Is,
         "none" => Tok::None,
+        "try" => Tok::Try,
         _ => return None,
     })
 }

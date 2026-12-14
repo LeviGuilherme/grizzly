@@ -16,7 +16,7 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 - [ ] T005 `src/ast.rs`, `src/parser.rs`: `enum_decl`, ranged `type` declarations, `T?` and `T!E` types, `switch_stmt`, `pattern`, `is`, the statement forms of `else`, `try` as a prefix, `defer`, `where`; parser unit tests; `python3 docs/tools/check_grammar.py` still passes
 - [ ] T006 `src/types.rs`: `Ty::Enum`, `Ty::Opt`, `Ty::Res`, `Ty::Ranged`, widening of `T` to `T?` and of a ranged type to its base, copy, move and resource rules (R1, R2, R5)
 - [ ] T007 `src/sigs.rs`: `EnumInfo`, `VariantInfo`, `RangedInfo`, contracts on `FnInfo`, enum methods and `Type.from`, refused type shapes (R1, R2, data-model)
-- [ ] T008 `src/lower.rs` skeleton (typed tree in, typed tree out, identity for now) and the driver running it after `bounds` (plan, Compiler phases)
+- [x] T008 `src/lower.rs` skeleton (typed tree in, typed tree out, identity for now) and the driver running it after `bounds` (plan, Compiler phases) (not needed: ADR-0016 emits `try` and `else` with the emitter's temporaries)
 
 ## Phase 3: Model a closed set of cases (US1, P1, M1, FEAT-014)
 
@@ -31,18 +31,18 @@ Tests come first in every phase: the cases of `tests/etapa-3/` and the book case
 
 - [x] T015 [P] [US2] `tests/etapa-3/` cases: `T?` returns, `is some`, `while (x is some v)`, `else` value and block, `switch` on `some`/`none`, `{}` is `none`, `== none`, `str?`; `fail/` for `E0602`, an `else` block that reaches its end, `T??`
 - [x] T016 [US2] `src/check.rs`: optionals, `E0602`, the `else` statement forms with the divergence check (R5, R6)
-- [ ] T017 [US2] `src/lower.rs`: `else` to a temporary and an `if`; `src/emit.rs`: optional layouts, null `str?` (R5, FR-013)
+- [x] T017 [US2] `src/lower.rs`: `else` to a temporary and an `if`; `src/emit.rs`: optional layouts, null `str?` (R5, FR-013) (not needed: ADR-0016 emits `try` and `else` with the emitter's temporaries)
 - [ ] T018 [US2] Chapter 10 passes in `tests/book*/`
 
 ## Phase 5: Return errors and pass them on (US3, P1, M3, FEAT-015)
 
-- [ ] T019 [P] [US3] `tests/etapa-3/` cases: `T!E` and `void!E` returns, `try`, `try` over a chain, `try ... else`, the wrap into a carrying variant, `is err`, `switch` on `ok`/`err` with nested patterns, `main` returning an error (exit 1, the error path on standard error); `fail/` for `E0604`, `E0605` (also the ambiguous wrap), `E0210` on an ignored `T!E`, `T!E` with `E` not an enum
-- [ ] T020 [US3] `src/check.rs`: error unions, `try` with unwrapping inside its operand, wrap, `E0604`, `E0605`, `E0210` (R7, R8, R9)
-- [ ] T021 [US3] `src/lower.rs`: `try` to temporaries and early returns, left to right; unit tests (R7)
-- [ ] T022 [US3] `src/rt/grz_rt.h` and `src/emit.rs`: error union layout, the error path ring under `GRZ_ERROR_PATH`, the C `main` for `void!E main` (R10, contracts/diagnostics.md)
-- [ ] T023 [US3] `std.fs` errors: `fs.Error`, `fs.open`, `fs.create`, `fs.read_line` returning errors in `src/sigs.rs`, `src/emit.rs` and `src/rt/grz_rt.h`; `fs.write` unchanged (R16)
-- [ ] T024 [US3] ADR-0015 in `docs/adr/`; change `tests/etapa-2/pass/p03_files_close_once.grz` and `tests/etapa-2/trap/t03_open_missing_file.grz` to handle the error, as the ADR says; regenerate the constitution with the protocol's generator
-- [ ] T025 [US3] Every version of the `config-reader` of Chapter 11 passes in `tests/book*/` (SC-001)
+- [x] T019 [P] [US3] `tests/etapa-3/` cases: `T!E` and `void!E` returns, `try`, `try` over a chain, `try ... else`, the wrap into a carrying variant, `is err`, `switch` on `ok`/`err` with nested patterns, `main` returning an error (exit 1, the error path on standard error); `fail/` for `E0604`, `E0605` (also the ambiguous wrap), `E0210` on an ignored `T!E`, `T!E` with `E` not an enum
+- [x] T020 [US3] `src/check.rs`: error unions, `try` with unwrapping inside its operand, wrap, `E0604`, `E0605`, `E0210` (R7, R8, R9)
+- [x] T021 [US3] `src/lower.rs`: `try` to temporaries and early returns, left to right; unit tests (R7) (not needed: ADR-0016 emits `try` and `else` with the emitter's temporaries)
+- [x] T022 [US3] `src/rt/grz_rt.h` and `src/emit.rs`: error union layout, the error path ring under `GRZ_ERROR_PATH`, the C `main` for `void!E main` (R10, contracts/diagnostics.md)
+- [x] T023 [US3] `std.fs` errors: `fs.Error`, `fs.open`, `fs.create`, `fs.read_line` returning errors in `src/sigs.rs`, `src/emit.rs` and `src/rt/grz_rt.h`; `fs.write` unchanged (R16)
+- [x] T024 [US3] ADR-0015 in `docs/adr/`; change `tests/etapa-2/pass/p03_files_close_once.grz` and `tests/etapa-2/trap/t03_open_missing_file.grz` to handle the error, as the ADR says; regenerate the constitution with the protocol's generator
+- [x] T025 [US3] Every version of the `config-reader` of Chapter 11 passes in `tests/book*/` (SC-001)
 
 ## Phase 6: Clean up, catch overflow, stop on a defect (US4, P2, M4, FEAT-016)
 

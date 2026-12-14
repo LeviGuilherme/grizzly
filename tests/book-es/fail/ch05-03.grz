@@ -1,0 +1,26 @@
+// Extracted from the es book, docs/src/ch05-palavras.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0502 @ 10
+
+import std.io;
+
+void main() {
+    u8[256] buffer = {};
+
+    io.println("Escribe un comando:");
+    str line = io.read_line(buffer);
+    io.println("{} palabras", count_words(line));
+}
+
+usize count_words(str text) {
+    usize words = 0;
+    bool inside = false;
+    for (i in 0..text.len()) {
+        if (text[i] == ' ') {
+            inside = false;
+        } else if (!inside) {
+            inside = true;
+            words += 1;
+        }
+    }
+    return words;
+}

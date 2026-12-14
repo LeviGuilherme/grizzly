@@ -25,17 +25,17 @@ Sink pick(Sink a, Sink b) {
     return a;
 }
 
-void main() {
-    Sink s = Sink.File(fs.create("target/grz_etapa3_sink.txt"));
+void!fs.Error main() {
+    Sink s = Sink.File(try fs.create("target/grz_etapa3_sink.txt"));
     Sink t = pick(Sink.Nowhere, s);
     write(t, "primeira\n");
-    Sink u = Sink.File(fs.create("target/grz_etapa3_sink2.txt"));
+    Sink u = Sink.File(try fs.create("target/grz_etapa3_sink2.txt"));
     write(u, "segunda\n");
     Sink v = Sink.Nowhere;
     write(v, "nada\n");
-    fs.File g = fs.open("target/grz_etapa3_sink.txt");
+    fs.File g = try fs.open("target/grz_etapa3_sink.txt");
     u8[64] buf = {};
-    io.println("[{}]", fs.read_line(&g, &buf));
-    fs.File h = fs.open("target/grz_etapa3_sink2.txt");
-    io.println("[{}]", fs.read_line(&h, &buf));
+    io.println("[{}]", try fs.read_line(&g, &buf));
+    fs.File h = try fs.open("target/grz_etapa3_sink2.txt");
+    io.println("[{}]", try fs.read_line(&h, &buf));
 }

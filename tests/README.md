@@ -22,6 +22,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | `// expect-exit: N` | The process exits with code `N` |
 | `// expect-stdout:` | The following `// text` lines are the expected standard output, one per line. The block ends at the first blank line or line that is not a comment. Spaces and newlines at the very end of the output do not count, so a program that ends at a prompt matches the book's last line |
 | `// stdin:` | The following `// text` lines are written to standard input, one per line |
+| `// expect-stderr:` | The following `// text` lines are the expected standard error, as for `expect-stdout`. A place is written without the folder of the case (`p07.grz:12`). In the release build, which keeps no error path, the lines that start with `  at ` or `  ... ` do not count |
 | `// expect-trap: kind` | Exit code 101 and standard error contains `trap: kind` |
 | `// only-on: os` | The case runs only on that system (`linux`, `macos`, `windows`), for behavior that needs something of that system, such as `/dev/full` |
 | `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |

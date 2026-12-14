@@ -15,6 +15,8 @@ enum Ctor {
     None,
     Int(i128),
     Str(Vec<u8>),
+    Ok,
+    Err,
 }
 
 /// A value that no row handles, built back from the algorithm.
@@ -73,6 +75,8 @@ fn ctor_of(p: &TPat) -> Option<Ctor> {
         TPat::Variant(e, i, _) => Some(Ctor::Variant(*e, *i)),
         TPat::Some(_) => Some(Ctor::Some),
         TPat::None => Some(Ctor::None),
+        TPat::Ok(_) => Some(Ctor::Ok),
+        TPat::Err(_) => Some(Ctor::Err),
     }
 }
 
@@ -86,6 +90,9 @@ fn parts(sigs: &Sigs, c: &Ctor, ty: &Ty) -> Vec<Ty> {
             .collect(),
         (Ctor::Some, Ty::Opt(t)) => vec![(**t).clone()],
         (Ctor::Some, _) => vec![Ty::Error],
+        (Ctor::Ok, Ty::Res(t, _)) => vec![(**t).clone()],
+        (Ctor::Err, Ty::Res(_, e)) => vec![(**e).clone()],
+        (Ctor::Ok | Ctor::Err, _) => vec![Ty::Error],
         _ => Vec::new(),
     }
 }
@@ -99,6 +106,7 @@ fn all_ctors(sigs: &Sigs, ty: &Ty) -> Option<Vec<Ctor>> {
                 .collect(),
         ),
         Ty::Opt(_) => Some(vec![Ctor::Some, Ctor::None]),
+        Ty::Res(..) => Some(vec![Ctor::Ok, Ctor::Err]),
         _ => None,
     }
 }
@@ -115,7 +123,7 @@ fn specialize(row: &[TPat], c: &Ctor, arity: usize) -> Option<Vec<TPat>> {
                 v.resize(arity, TPat::Wild);
                 v
             }
-            TPat::Some(p) => vec![(**p).clone()],
+            TPat::Some(p) | TPat::Ok(p) | TPat::Err(p) => vec![(**p).clone()],
             _ => Vec::new(),
         },
         _ => return None,
@@ -183,6 +191,8 @@ fn q2_with_head(c: &Ctor, wilds_and_tail: &[TPat], sigs: &Sigs, ty: &Ty) -> Vec<
         Ctor::None => TPat::None,
         Ctor::Int(v) => TPat::Int(*v),
         Ctor::Str(s) => TPat::Str(s.clone()),
+        Ctor::Ok => TPat::Ok(Box::new(wilds_and_tail[0].clone())),
+        Ctor::Err => TPat::Err(Box::new(wilds_and_tail[0].clone())),
     };
     let mut out = vec![head];
     out.extend_from_slice(&wilds_and_tail[n..]);
@@ -231,6 +241,11 @@ fn show(sigs: &Sigs, w: &Witness) -> String {
                 parts.first().map_or("_".into(), |p| show(sigs, p))
             ),
             Ctor::None => "none".into(),
+            Ctor::Ok => format!("ok {}", parts.first().map_or("_".into(), |p| show(sigs, p))),
+            Ctor::Err => format!(
+                "err {}",
+                parts.first().map_or("_".into(), |p| show(sigs, p))
+            ),
             Ctor::Int(v) => v.to_string(),
             Ctor::Str(s) => format!("\"{}\"", String::from_utf8_lossy(s)),
         },

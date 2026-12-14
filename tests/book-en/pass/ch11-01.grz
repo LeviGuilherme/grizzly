@@ -1,0 +1,39 @@
+// Extracted from the en book, docs/src/ch11-config-reader.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// 115200 -> 115200
+// 96oo -> error
+//  -> error
+
+import std.io;
+
+void main() {
+    show("115200");
+    show("96oo");
+    show("");
+}
+
+void show(str text) {
+    switch (parse_number(text)) {
+        case ok value: io.println("{text} -> {value}");
+        case err _: io.println("{text} -> error");
+    }
+}
+
+u32!ConfigError parse_number(str text) {
+    if (text.len() == 0) {
+        return ConfigError.BadNumber;
+    }
+    u32 value = 0;
+    for (ch in text) {
+        if (ch < '0' || ch > '9') {
+            return ConfigError.BadNumber;
+        }
+        value = value * 10 + (ch - '0');
+    }
+    return value;
+}
+
+enum ConfigError {
+    BadNumber,
+}

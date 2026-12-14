@@ -46,11 +46,31 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile>
         // in the generated file and not on a line of the Grizzly source.
         if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
+                let info = &sigs.fns[main];
                 let _ = write!(
                     text,
-                    "\nbool grz_out_pending = false;\n\nint main(void) {{\n    grz_start();\n    {}();\n    return 0;\n}}\n",
-                    sigs.fns[main].c_name
+                    "\nbool grz_out_pending = false;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
                 );
+                match &info.ret {
+                    // An error that reaches `main`: written to standard
+                    // error with its path, and exit code 1 (Chapter 12).
+                    Ty::Res(_, err) => {
+                        let _ = write!(
+                            text,
+                            "\nint main(void) {{\n    grz_start();\n    {} r = {}();\n    if (r.is_err) {{\n        fflush(stdout);\n        fputs(\"error: \", stderr);\n        grz_eprint_{}(r.as.err);\n        fputc('\\n', stderr);\n        grz_err_report();\n        fflush(stderr);\n        return 1;\n    }}\n    return 0;\n}}\n",
+                            c_type(sigs, &info.ret),
+                            info.c_name,
+                            c_type(sigs, err)
+                        );
+                    }
+                    _ => {
+                        let _ = write!(
+                            text,
+                            "\nint main(void) {{\n    grz_start();\n    {}();\n    return 0;\n}}\n",
+                            info.c_name
+                        );
+                    }
+                }
             }
         }
         for (c, info) in sigs.consts.iter().enumerate() {
@@ -112,6 +132,7 @@ fn mangle(sigs: &Sigs, ty: &Ty) -> String {
         Ty::File => "file".into(),
         Ty::Enum(e) => sigs.enums[e.0].c_name.clone(),
         Ty::Opt(t) => format!("opt_{}", mangle(sigs, t)),
+        Ty::Res(t, e) => format!("res_{}_{}", mangle(sigs, t), mangle(sigs, e)),
         Ty::Void | Ty::Error => "void".into(),
     }
 }
@@ -129,6 +150,7 @@ pub fn c_type(sigs: &Sigs, ty: &Ty) -> String {
         // `none` of a reference is the null address (FR-013).
         Ty::Opt(t) if t.is_slice() => c_type(sigs, t),
         Ty::Opt(t) => format!("grz_opt_{}", mangle(sigs, t)),
+        Ty::Res(..) => format!("grz_{}", mangle(sigs, ty)),
         Ty::Void | Ty::Error => "void".into(),
     }
 }
@@ -136,7 +158,7 @@ pub fn c_type(sigs: &Sigs, ty: &Ty) -> String {
 /// Types whose zero value comes from a `grz_zero_` function.
 fn is_aggregate(ty: &Ty) -> bool {
     match ty {
-        Ty::Struct(_) | Ty::Array(..) | Ty::Enum(_) => true,
+        Ty::Struct(_) | Ty::Array(..) | Ty::Enum(_) | Ty::Res(..) => true,
         Ty::Opt(t) => !t.is_slice(),
         _ => false,
     }
@@ -257,6 +279,26 @@ fn pat_test(sigs: &Sigs, ty: &Ty, p: &TPat, v: &str) -> String {
             }
         }
         TPat::None => parts.push(opt_test(ty, v, false)),
+        TPat::Ok(inner) => {
+            parts.push(format!("!{v}.is_err"));
+            if let Ty::Res(t, _) = ty {
+                if **t != Ty::Void {
+                    let t = pat_test(sigs, t, inner, &format!("{v}.as.ok"));
+                    if t != "1" {
+                        parts.push(t);
+                    }
+                }
+            }
+        }
+        TPat::Err(inner) => {
+            parts.push(format!("{v}.is_err"));
+            if let Ty::Res(_, e) = ty {
+                let t = pat_test(sigs, e, inner, &format!("{v}.as.err"));
+                if t != "1" {
+                    parts.push(t);
+                }
+            }
+        }
     }
     match parts.len() {
         0 => "1".into(),
@@ -290,6 +332,16 @@ fn pat_binds(sigs: &Sigs, ty: &Ty, p: &TPat, v: &str, out: &mut Vec<(LocalId, St
         TPat::Some(inner) => {
             if let Ty::Opt(t) = ty {
                 pat_binds(sigs, t, inner, &opt_value(ty, v), out);
+            }
+        }
+        TPat::Ok(inner) => {
+            if let Ty::Res(t, _) = ty {
+                pat_binds(sigs, t, inner, &format!("{v}.as.ok"), out);
+            }
+        }
+        TPat::Err(inner) => {
+            if let Ty::Res(_, e) = ty {
+                pat_binds(sigs, e, inner, &format!("{v}.as.err"), out);
             }
         }
         _ => {}
@@ -573,6 +625,44 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                 );
             }
         }
+        Ty::Res(ok, err) => {
+            define(sigs, ok, done, out);
+            define(sigs, err, done, out);
+            if !done.insert(name.clone()) {
+                return;
+            }
+            let e = c_type(sigs, err);
+            let members = if **ok == Ty::Void {
+                format!("{e} err;")
+            } else {
+                format!("{} ok; {e} err;", c_type(sigs, ok))
+            };
+            let _ = writeln!(
+                out,
+                "typedef struct {name} {{ bool is_err; union {{ {members} }} as; }} {name};"
+            );
+            let _ = writeln!(
+                out,
+                "static inline {name} grz_zero_{name}(void) {{ {name} z; memset(&z, 0, sizeof z); return z; }}"
+            );
+            if sigs.is_resource(ty) {
+                let mut parts = Vec::new();
+                if sigs.is_resource(ok) {
+                    parts.push(format!(
+                        "if (!x->is_err) grz_drop_{}(&x->as.ok);",
+                        c_type(sigs, ok)
+                    ));
+                }
+                if sigs.is_resource(err) {
+                    parts.push(format!("if (x->is_err) grz_drop_{e}(&x->as.err);"));
+                }
+                let _ = writeln!(
+                    out,
+                    "static inline void grz_drop_{name}({name} *x) {{ {} }}",
+                    parts.join(" ")
+                );
+            }
+        }
         _ => {}
     }
 }
@@ -678,33 +768,38 @@ fn define_enum(
             "static inline bool grz_eq_{name}({name} a, {name} b) {{ if (a.tag != b.tag) return false; switch (a.tag) {{ {cases}default: break; }} return true; }}"
         );
     }
-    if printable(sigs, &ty) {
+    // `grz_print_` writes to standard output and `grz_eprint_` to
+    // standard error, for an error that reaches `main`.
+    for w in ["print", "eprint"] {
+        if !printable(sigs, &ty) {
+            break;
+        }
         let mut cases = String::new();
         for v in &info.variants {
             let text = format!("{}.{}", info.name, v.name);
             let mut body = format!(
-                "grz_print_text({}, {});",
+                "grz_{w}_text({}, {});",
                 c_string(text.as_bytes()),
                 text.len()
             );
             if !v.fields.is_empty() {
-                body += " grz_print_text(\"(\", 1);";
+                body += &format!(" grz_{w}_text(\"(\", 1);");
                 let vn = variant_c(&v.name);
                 for (k, f) in v.fields.iter().enumerate() {
                     if k > 0 {
-                        body += " grz_print_text(\", \", 2);";
+                        body += &format!(" grz_{w}_text(\", \", 2);");
                     }
                     let place = format!("x.as.{vn}.{}", c_ident(&f.name));
                     body += " ";
-                    body += &print_call(sigs, &f.ty, &place);
+                    body += &print_call_to(sigs, &f.ty, &place, w);
                 }
-                body += " grz_print_text(\")\", 1);";
+                body += &format!(" grz_{w}_text(\")\", 1);");
             }
             cases += &format!("case {}: {body} break; ", lit(v.value));
         }
         let _ = writeln!(
             out,
-            "static inline void grz_print_{name}({name} x) {{ switch ({}) {{ {cases}default: break; }} }}",
+            "static inline void grz_{w}_{name}({name} x) {{ switch ({}) {{ {cases}default: break; }} }}",
             tag_of("x")
         );
     }
@@ -750,13 +845,18 @@ fn printable(sigs: &Sigs, ty: &Ty) -> bool {
 
 /// The C statement that writes a value for `{}`.
 fn print_call(sigs: &Sigs, ty: &Ty, s: &str) -> String {
+    print_call_to(sigs, ty, s, "print")
+}
+
+/// The call that writes a value with the writers `grz_<w>_`.
+fn print_call_to(sigs: &Sigs, ty: &Ty, s: &str, w: &str) -> String {
     match ty {
-        Ty::Int(it) if it.signed() => format!("grz_print_s((int64_t){s});"),
-        Ty::Int(_) => format!("grz_print_u((uint64_t){s});"),
-        Ty::Bool => format!("grz_print_bool({s});"),
-        Ty::Slice(..) => format!("grz_print_str({s});"),
-        Ty::Enum(_) => format!("grz_print_{}({s});", c_type(sigs, ty)),
-        _ => format!("grz_print_f((double){s});"),
+        Ty::Int(it) if it.signed() => format!("grz_{w}_s((int64_t){s});"),
+        Ty::Int(_) => format!("grz_{w}_u((uint64_t){s});"),
+        Ty::Bool => format!("grz_{w}_bool({s});"),
+        Ty::Slice(..) => format!("grz_{w}_str({s});"),
+        Ty::Enum(_) => format!("grz_{w}_{}({s});", c_type(sigs, ty)),
+        _ => format!("grz_{w}_f((double){s});"),
     }
 }
 
@@ -806,7 +906,20 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             TExprKind::EnumNumber(b)
             | TExprKind::EnumFrom(_, b)
             | TExprKind::WrapSome(b)
+            | TExprKind::WrapOk(b)
+            | TExprKind::WrapErr(b)
+            | TExprKind::Try(b)
+            | TExprKind::Unwrap(b, _)
+            | TExprKind::Checked(b)
             | TExprKind::Is(b, _) => expr(b, out),
+            TExprKind::TryElse(a, b) => {
+                expr(a, out);
+                expr(b, out);
+            }
+            TExprKind::TryElseBlock(a, body) => {
+                expr(a, out);
+                collect_types(body, out);
+            }
             TExprKind::OrElse(a, b) => {
                 expr(a, out);
                 expr(b, out);
@@ -947,6 +1060,8 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         at: head.clone(),
         fresh_at: false,
         scopes: vec![(false, Vec::new())],
+        tries: Vec::new(),
+        report: Vec::new(),
     };
     for (&p, info) in f.params.iter().zip(&info.params) {
         let l = &f.locals[p];
@@ -960,6 +1075,13 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         e.stmt(s);
     }
     e.drop_scope(0);
+    // A `void!E` function that reaches its end succeeded.
+    if let Ty::Res(ok, _) = &info.ret {
+        if **ok == Ty::Void && !matches!(f.body.last(), Some(TStmt::Return(..))) {
+            let t = c_type(sigs, &info.ret);
+            e.line(&format!("return grz_zero_{t}();"));
+        }
+    }
     let params = if f.params.is_empty() {
         "void".to_string()
     } else {
@@ -994,6 +1116,12 @@ struct FnEmitter<'a> {
     /// The C blocks open, innermost last: whether the block is the body of
     /// a loop, and the resources declared in it, cleaned up when it ends.
     scopes: Vec<(bool, Vec<(String, Ty)>)>,
+    /// The `try` expressions open, innermost last: `None` when an error
+    /// returns from the function, otherwise the flag of the `else` that
+    /// handles it (the error leaves the `do { } while (0)` around it).
+    tries: Vec<Option<String>>,
+    /// The overflow flags of the `checked(...)` open, innermost last.
+    report: Vec<String>,
 }
 
 impl FnEmitter<'_> {
@@ -1500,14 +1628,20 @@ impl FnEmitter<'_> {
                 let call = match b {
                     Builtin::ReadLine => format!("grz_read_line_sl({})", vals[0]),
                     Builtin::AskStr => format!("grz_ask_str({}, {})", vals[0], vals[1]),
-                    Builtin::FsOpen => format!("grz_fs_open({}, \"rb\", {loc})", vals[0]),
-                    Builtin::FsCreate => format!("grz_fs_open({}, \"wb\", {loc})", vals[0]),
+                    Builtin::FsOpen | Builtin::FsCreate => {
+                        let mode = if *b == Builtin::FsOpen { "rb" } else { "wb" };
+                        return self
+                            .fs_result(&e.ty, &format!("grz_fs_open({}, \"{mode}\"", vals[0]));
+                    }
                     Builtin::FsWrite => {
                         self.line(&format!("grz_fs_write({}, {}, {loc});", vals[0], vals[1]));
                         return String::new();
                     }
                     Builtin::FsReadLine => {
-                        format!("grz_fs_read_line({}, {}, {loc})", vals[0], vals[1])
+                        return self.fs_result(
+                            &e.ty,
+                            &format!("grz_fs_read_line({}, {}", vals[0], vals[1]),
+                        );
                     }
                 };
                 self.temp(&e.ty, &call)
@@ -1531,6 +1665,10 @@ impl FnEmitter<'_> {
                         }
                         ArithMode::Wrap => format!("grz_wneg_{}({v})", it.name()),
                         ArithMode::Sat => format!("grz_sneg_{}({v})", it.name()),
+                        ArithMode::Report => {
+                            let flag = self.report.last().cloned().unwrap_or_default();
+                            format!("grz_oneg_{}({v}, &{flag})", it.name())
+                        }
                     },
                     (UnOp::Neg, _) => format!("(-{v})"),
                     (UnOp::Not, _) => format!("(!{v})"),
@@ -1773,7 +1911,166 @@ impl FnEmitter<'_> {
                 let ty = c_type(self.sigs, &e.ty);
                 format!("(({ty}){})", opt_value(&opt.ty, &t))
             }
+            TExprKind::WrapOk(x) => {
+                let v = self.expr(x);
+                let t = c_type(self.sigs, &e.ty);
+                let r = self.temp(&e.ty, &format!("grz_zero_{t}()"));
+                self.line(&format!("{r}.as.ok = {v};"));
+                r
+            }
+            TExprKind::OkVoid => {
+                let t = c_type(self.sigs, &e.ty);
+                format!("grz_zero_{t}()")
+            }
+            TExprKind::WrapErr(x) => {
+                let v = self.expr(x);
+                let t = c_type(self.sigs, &e.ty);
+                let r = self.temp(&e.ty, &format!("grz_zero_{t}()"));
+                self.line(&format!("{r}.is_err = true;"));
+                self.line(&format!("{r}.as.err = {v};"));
+                let fname = c_string(self.sigs.fns[self.f.id].name.as_bytes());
+                self.line(&format!("GRZ_ERR_BEGIN({}, {fname});", self.loc(e.span)));
+                r
+            }
+            TExprKind::Try(x) => {
+                self.tries.push(None);
+                let v = self.expr(x);
+                self.tries.pop();
+                v
+            }
+            TExprKind::Unwrap(x, wrap) => self.unwrap(x, *wrap, e),
+            TExprKind::TryElse(x, fallback) => {
+                let ty = c_type(self.sigs, &e.ty);
+                let zero = self.zero_value(&e.ty);
+                let r = self.fresh("r");
+                let ok = self.fresh("ok");
+                self.line(&format!("{ty} {r} = {zero};"));
+                self.line(&format!("bool {ok} = false;"));
+                self.line("do {");
+                self.indent += 1;
+                self.tries.push(Some(ok.clone()));
+                let v = self.expr(x);
+                self.tries.pop();
+                if e.ty != Ty::Void {
+                    self.line(&format!("{r} = {v};"));
+                }
+                self.line(&format!("{ok} = true;"));
+                self.indent -= 1;
+                self.line("} while (0);");
+                self.line(&format!("if (!{ok}) {{"));
+                self.indent += 1;
+                let f = self.expr(fallback);
+                if e.ty != Ty::Void {
+                    self.line(&format!("{r} = {f};"));
+                }
+                self.indent -= 1;
+                self.line("}");
+                r
+            }
+            TExprKind::TryElseBlock(x, body) => {
+                let ty = c_type(self.sigs, &e.ty);
+                let zero = self.zero_value(&e.ty);
+                let r = self.fresh("r");
+                let ok = self.fresh("ok");
+                self.line(&format!("{ty} {r} = {zero};"));
+                self.line(&format!("bool {ok} = false;"));
+                self.line("do {");
+                self.indent += 1;
+                self.tries.push(Some(ok.clone()));
+                let v = self.expr(x);
+                self.tries.pop();
+                if e.ty != Ty::Void {
+                    self.line(&format!("{r} = {v};"));
+                }
+                self.line(&format!("{ok} = true;"));
+                self.indent -= 1;
+                self.line("} while (0);");
+                self.line(&format!("if (!{ok}) {{"));
+                self.indent += 1;
+                self.body(body, false);
+                self.indent -= 1;
+                self.line("}");
+                r
+            }
+            TExprKind::Checked(x) => {
+                let flag = self.fresh("of");
+                self.line(&format!("bool {flag} = false;"));
+                self.report.push(flag.clone());
+                let v = self.expr(x);
+                self.report.pop();
+                let t = c_type(self.sigs, &e.ty);
+                self.temp(
+                    &e.ty,
+                    &format!("({flag} ? grz_zero_{t}() : (({t}){{ .some = true, .value = {v} }}))"),
+                )
+            }
             TExprKind::Error => "0".into(),
+        }
+    }
+
+    /// The `T!fs.Error` of a function of `std.fs`, which reports its error as
+    /// a number and writes its value through the last argument. The error
+    /// starts a path with no place of its own: the `try`s add theirs.
+    fn fs_result(&mut self, ty: &Ty, call: &str) -> String {
+        let t = c_type(self.sigs, ty);
+        let r = self.temp(ty, &format!("grz_zero_{t}()"));
+        let code = self.fresh("code");
+        self.line(&format!("int {code} = {call}, &{r}.as.ok);"));
+        self.line(&format!("if ({code} != 0) {{"));
+        self.indent += 1;
+        self.line(&format!("{r}.is_err = true;"));
+        self.line(&format!("{r}.as.err = (grz_fs_Error)({code} - 1);"));
+        self.line("GRZ_ERR_BEGIN(NULL, 0, NULL);");
+        self.indent -= 1;
+        self.line("}");
+        r
+    }
+
+    /// An error union inside a `try`: the value when it succeeded. On an
+    /// error, the `try` either returns it from the function, after the
+    /// cleanup of every open block, or leaves to its `else`.
+    fn unwrap(&mut self, x: &TExpr, wrap: Option<usize>, e: &TExpr) -> String {
+        let v = self.expr(x);
+        let t = self.temp(&x.ty, &v);
+        self.line(&format!("if ({t}.is_err) {{"));
+        self.indent += 1;
+        match self.tries.last().cloned().flatten() {
+            Some(_) => self.line("break;"),
+            None => {
+                let info = &self.sigs.fns[self.f.id];
+                let ret = info.ret.clone();
+                let fname = c_string(info.name.as_bytes());
+                self.line(&format!("GRZ_ERR_STEP({}, {fname});", self.loc(e.span)));
+                let rt = c_type(self.sigs, &ret);
+                let r = self.fresh("r");
+                self.line(&format!("{rt} {r} = grz_zero_{rt}();"));
+                self.line(&format!("{r}.is_err = true;"));
+                match (wrap, &ret) {
+                    (Some(i), Ty::Res(_, err)) => {
+                        let Ty::Enum(eid) = &**err else {
+                            unreachable!("the error of a T!E is an enum")
+                        };
+                        let info = &self.sigs.enums[eid.0];
+                        let var = &info.variants[i];
+                        let tag = int_lit(info.tag_ty(), var.value);
+                        let vn = variant_c(&var.name);
+                        let fname = c_ident(&var.fields[0].name);
+                        self.line(&format!("{r}.as.err.tag = {tag};"));
+                        self.line(&format!("{r}.as.err.as.{vn}.{fname} = {t}.as.err;"));
+                    }
+                    _ => self.line(&format!("{r}.as.err = {t}.as.err;")),
+                }
+                for i in (0..self.scopes.len()).rev() {
+                    self.drop_scope(i);
+                }
+                self.line(&format!("return {r};"));
+            }
+        }
+        self.indent -= 1;
+        self.line("}");
+        match &x.ty {
+            Ty::Res(ok, _) if **ok == Ty::Void => String::new(),
+            _ => format!("{t}.as.ok"),
         }
     }
 
@@ -2061,6 +2358,10 @@ impl FnEmitter<'_> {
                     ArithMode::Checked => format!("grz_{base}_{n}({av}, {bv}, {loc})"),
                     ArithMode::Wrap => format!("grz_w{base}_{n}({av}, {bv})"),
                     ArithMode::Sat => format!("grz_s{base}_{n}({av}, {bv})"),
+                    ArithMode::Report => {
+                        let flag = self.report.last().cloned().unwrap_or_default();
+                        format!("grz_o{base}_{n}({av}, {bv}, &{flag})")
+                    }
                 }
             }
             BinOp::Div => format!("grz_div_{n}({av}, {bv}, {loc})"),

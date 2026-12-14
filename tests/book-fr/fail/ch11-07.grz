@@ -1,0 +1,102 @@
+// Extracted from the fr book, docs/src/ch11-config-reader.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0604 @ 37
+
+import std.io;
+
+void main() {
+    Settings settings = { .baud = 9600, .bits = 8 };
+    u8[64] buffer = {};
+    usize number = 0;
+
+    while (true) {
+        str line = io.read_line(&buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        number += 1;
+        if (apply_line(&settings, line) is err e) {
+            report(number, e);
+        }
+    }
+
+    io.println("baud={settings.baud} bits={settings.bits} echo={settings.echo}");
+}
+
+struct Settings {
+    u32 baud;
+    u32 bits;
+    bool echo;
+}
+
+void!ConfigError apply_line(ref Settings settings, str line) {
+    usize at = try find_equals(line);
+    str key = line[0..at];
+    str value = line[at + 1..line.len()];
+
+    switch (key) {
+        case "baud": settings.baud = parse_number(value);
+        case "echo": settings.echo = try parse_switch(value);
+        case "bits" {
+            u32 bits = try parse_number(value);
+            if (bits < 5 || bits > 8) {
+                return ConfigError.OutOfRange(5, 8);
+            }
+            settings.bits = bits;
+        }
+        default: return ConfigError.UnknownKey;
+    }
+}
+
+enum ConfigError {
+    BadNumber,
+    TooBig,
+    BadSwitch,
+    NoEquals,
+    UnknownKey,
+    OutOfRange(u32 low, u32 high),
+}
+
+usize!ConfigError find_equals(str line) {
+    for (i in 0..line.len()) {
+        if (line[i] == '=') {
+            return i;
+        }
+    }
+    return ConfigError.NoEquals;
+}
+
+u32!ConfigError parse_number(str text) {
+    if (text.len() == 0) {
+        return ConfigError.BadNumber;
+    }
+    u32 value = 0;
+    for (ch in text) {
+        if (ch < '0' || ch > '9') {
+            return ConfigError.BadNumber;
+        }
+        value = checked(value * 10 + (ch - '0')) else {
+            return ConfigError.TooBig;
+        }
+    }
+    return value;
+}
+
+bool!ConfigError parse_switch(str text) {
+    switch (text) {
+        case "on": return true;
+        case "off": return false;
+        default: return ConfigError.BadSwitch;
+    }
+}
+
+void report(usize number, ConfigError e) {
+    io.print("ligne {number} : ");
+    switch (e) {
+        case ConfigError.BadNumber: io.println("nombre invalide");
+        case ConfigError.TooBig: io.println("nombre trop grand");
+        case ConfigError.BadSwitch: io.println("utilisez on ou off");
+        case ConfigError.NoEquals: io.println("il manque le signe égal");
+        case ConfigError.UnknownKey: io.println("clé inconnue");
+        case ConfigError.OutOfRange(low, high): io.println("utilisez une valeur de {low} à {high}");
+    }
+}
