@@ -113,6 +113,8 @@ pub enum TypeKind {
     Slice(Box<TypeExpr>),
     /// `T?`: a `T` or `none`.
     Opt(Box<TypeExpr>),
+    /// `T!E`: a `T`, or an error `E`.
+    Res(Box<TypeExpr>, Box<TypeExpr>),
 }
 
 #[derive(Debug, Clone)]
@@ -230,6 +232,10 @@ pub enum PatKind {
     Some(Option<Box<Pattern>>),
     /// `none`.
     None,
+    /// `ok p`: the value of a `T!E` that succeeded.
+    Ok(Box<Pattern>),
+    /// `err p`: the error of a `T!E`.
+    Err(Box<Pattern>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -321,6 +327,8 @@ pub enum ArithMode {
     Checked,
     Wrap,
     Sat,
+    /// `checked(e)`: an overflow makes the whole expression `none`.
+    Report,
 }
 
 #[derive(Debug, Clone)]
@@ -357,6 +365,8 @@ pub enum ExprKind {
     Is(Box<Expr>, Box<Pattern>),
     /// `none`, the empty optional.
     None,
+    /// `try e`: every error union in `e` is unwrapped, and an error leaves.
+    Try(Box<Expr>),
     /// Stands in for an expression that failed to parse.
     Error,
 }

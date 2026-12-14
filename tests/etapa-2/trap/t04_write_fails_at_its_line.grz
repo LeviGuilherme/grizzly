@@ -3,6 +3,8 @@
 import std.fs;
 
 void main() {
-    fs.File f = fs.create("/dev/full");
+    fs.File f = try fs.create("/dev/full") else {
+        return;
+    }
     fs.write(&f, "nothing fits\n");
 }

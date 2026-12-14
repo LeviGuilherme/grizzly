@@ -106,6 +106,7 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Case => "case",
         Tok::Default => "default",
         Tok::Is => "is",
+        Tok::Try => "try",
         Tok::None => "none",
         Tok::Question => "?",
         Tok::Colon => ":",
@@ -556,6 +557,15 @@ impl Parser<'_> {
                 span,
             };
         }
+        if self.peek() == &Tok::Bang && matches!(self.peek_at(1), Tok::Ident(_)) {
+            self.bump();
+            let err = self.type_expr()?;
+            let span = ty.span.to(err.span);
+            ty = TypeExpr {
+                kind: TypeKind::Res(Box::new(ty), Box::new(err)),
+                span,
+            };
+        }
         Ok(ty)
     }
 
@@ -580,6 +590,12 @@ impl Parser<'_> {
                 i += 2;
             } else if self.peek_at(i) == &Tok::Question {
                 i += 1;
+            } else if self.peek_at(i) == &Tok::Bang && matches!(self.peek_at(i + 1), Tok::Ident(_))
+            {
+                i += 2;
+                if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
+                    i += 2;
+                }
             } else {
                 break;
             }
@@ -923,6 +939,26 @@ impl Parser<'_> {
                 self.bump();
                 PatKind::Wild
             }
+            Tok::Ident(n)
+                if (n == "ok" || n == "err")
+                    && matches!(
+                        self.peek_at(1),
+                        Tok::Ident(_)
+                            | Tok::Int(_)
+                            | Tok::Char(_)
+                            | Tok::Str(_)
+                            | Tok::Minus
+                            | Tok::None
+                    ) =>
+            {
+                self.bump();
+                let inner = Box::new(self.pattern()?);
+                if n == "ok" {
+                    PatKind::Ok(inner)
+                } else {
+                    PatKind::Err(inner)
+                }
+            }
             Tok::Ident(n) if n == "some" => {
                 self.bump();
                 let inner = if matches!(
@@ -1084,6 +1120,16 @@ impl Parser<'_> {
 
     fn unary(&mut self) -> PResult<Expr> {
         let start = self.span();
+        if self.peek() == &Tok::Try {
+            self.bump();
+            let e = self.unary()?;
+            let span = start.to(e.span);
+            return Ok(Expr {
+                kind: ExprKind::Try(Box::new(e)),
+                span,
+                paren: false,
+            });
+        }
         if self.peek() == &Tok::Amp {
             self.bump();
             let e = self.unary()?;
@@ -1223,14 +1269,16 @@ impl Parser<'_> {
             }
             Tok::Ident(name) => {
                 self.bump();
-                if (name == "wrap" || name == "sat") && self.peek() == &Tok::LParen {
+                if (name == "wrap" || name == "sat" || name == "checked")
+                    && self.peek() == &Tok::LParen
+                {
                     self.bump();
                     let inner = self.expr()?;
                     let end = self.expect(Tok::RParen)?;
-                    let mode = if name == "wrap" {
-                        ArithMode::Wrap
-                    } else {
-                        ArithMode::Sat
+                    let mode = match name.as_str() {
+                        "wrap" => ArithMode::Wrap,
+                        "sat" => ArithMode::Sat,
+                        _ => ArithMode::Report,
                     };
                     return Ok(Expr {
                         kind: ExprKind::Mode(mode, Box::new(inner)),

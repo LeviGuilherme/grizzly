@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 432940a71b8e45c52a6a43163ef94cc0afea0cd2767c88a58fbfeb0fa0be0b58
-content-sha256: dca50cb3b70a067d33746c521609239dbd7b6058f5764d85f9e59fe34db71f01
+sources-sha256: 608ffaf2385aca6851556c783594de8e5eea69e872474d30e7ff8d3e91b13788
+content-sha256: 63e8e3551c84d64d3b62ad1ee4ef3aa7e86268f6a2882eee275c16abd666b0a5
 -->
 # grizzly Constitution
 
@@ -174,6 +174,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0012: The array length is part of the type, written before the name (`docs/adr/0012-the-array-length-is-part-of-the-type-written-before-the-name.md`)
 - ADR-0013: Contributions go through reviewed pull requests and the Dev Cycle Protocol (`docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md`)
 - ADR-0014: Performance is measured against C, Rust and Go outside the crate and never gates a pull request (`docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md`)
+- ADR-0015: Opening and reading a file return an fs.Error, writing still traps (`docs/adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md`)
+- ADR-0016: An error union is a C struct with a flag and a union, and its path is kept only in the development build (`docs/adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md`)
 
 ## Governance
 
@@ -181,4 +183,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.6.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14
+**Version**: 1.7.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14

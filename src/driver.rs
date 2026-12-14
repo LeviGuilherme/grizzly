@@ -270,7 +270,9 @@ fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
         // No optimization: at -O1 and -Og the C compiler inlines small
         // functions and a breakpoint on their lines lands in the caller
         // (SC-004).
-        cmd.args(["-std=c11", "-g", "-O0"]);
+        // The development build keeps the path of an error that reaches
+        // `main` (research.md R10).
+        cmd.args(["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH"]);
     }
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
         cmd.args(extra.split_whitespace());

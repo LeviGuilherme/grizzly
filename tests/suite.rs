@@ -16,6 +16,7 @@ use std::sync::Mutex;
 struct Expect {
     exit: Option<i32>,
     stdout: Option<Vec<String>>,
+    stderr: Option<Vec<String>>,
     stdin: Vec<String>,
     trap: Option<String>,
     errors: Vec<(String, usize)>,
@@ -44,7 +45,7 @@ fn parse_directives(src: &str) -> Expect {
             let code = it.next().unwrap_or("").trim().to_string();
             let line: usize = it.next().unwrap_or("0").trim().parse().unwrap_or(0);
             e.errors.push((code, line));
-        } else if rest == "expect-stdout:" || rest == "stdin:" {
+        } else if rest == "expect-stdout:" || rest == "expect-stderr:" || rest == "stdin:" {
             let mut block = Vec::new();
             while let Some(next) = lines.peek() {
                 let t = next.trim_start();
@@ -61,6 +62,8 @@ fn parse_directives(src: &str) -> Expect {
             }
             if rest == "stdin:" {
                 e.stdin = block;
+            } else if rest == "expect-stderr:" {
+                e.stderr = Some(block);
             } else {
                 e.stdout = Some(block);
             }
@@ -243,6 +246,27 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             if got.trim_end() != want.trim_end() {
                 return Err(format!(
                     "[{label}] standard output differs\n--- expected\n{want}--- got\n{got}"
+                ));
+            }
+        }
+        if let Some(lines) = &exp.stderr {
+            // The release build keeps no error path: only its first line.
+            let want: Vec<&str> = lines
+                .iter()
+                .map(String::as_str)
+                .filter(|l| !release || !(l.starts_with("  at ") || l.starts_with("  ... ")))
+                .collect();
+            // Places are written with the path the compiler was given:
+            // the folder of the case does not count.
+            let mut got = stderr.replace("\r\n", "\n");
+            if let Some(dir) = case.path.parent() {
+                let sep = std::path::MAIN_SEPARATOR;
+                got = got.replace(&format!("{}{sep}", dir.display()), "");
+            }
+            if got.trim_end() != want.join("\n").trim_end() {
+                return Err(format!(
+                    "[{label}] standard error differs\n--- expected\n{}\n--- got\n{got}",
+                    want.join("\n")
                 ));
             }
         }

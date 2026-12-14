@@ -1,0 +1,96 @@
+// expect-exit: 0
+// expect-stdout:
+// 12 -> 12
+// x -> erro BadNumber
+// 99999999999 -> erro TooBig
+// 7
+// 24
+// erro: ConfigError.TooBig
+// wrapped: ConfigError.File(fs.Error.NotFound)
+// none
+// 200
+// 3
+// fim
+import std.io;
+import std.fs;
+
+enum ConfigError {
+    BadNumber,
+    TooBig,
+    File(fs.Error cause),
+}
+
+u32!ConfigError parse_number(str text) {
+    if (text.len() == 0) {
+        return ConfigError.BadNumber;
+    }
+    u32 value = 0;
+    for (ch in text) {
+        if (ch < '0' || ch > '9') {
+            return ConfigError.BadNumber;
+        }
+        value = checked(value * 10 + (ch - '0')) else {
+            return ConfigError.TooBig;
+        }
+    }
+    return value;
+}
+
+u32!ConfigError double(u32 n) {
+    if (n > 1000) {
+        return ConfigError.TooBig;
+    }
+    return n * 2;
+}
+
+void show(str text) {
+    switch (parse_number(text)) {
+        case ok value: io.println("{text} -> {value}");
+        case err ConfigError.TooBig: io.println("{text} -> erro TooBig");
+        case err _: io.println("{text} -> erro BadNumber");
+    }
+}
+
+// One `try` for two calls that can fail.
+u32!ConfigError doubled(str text) {
+    u32 n = try double(parse_number(text));
+    return n;
+}
+
+void!ConfigError open(str path) {
+    fs.File f = try fs.open(path);
+    u8[8] buf = {};
+    _ = fs.read_line(&f, &buf);
+}
+
+void main() {
+    show("12");
+    show("x");
+    show("99999999999");
+    u32 a = try parse_number("x") else 7;
+    io.println("{a}");
+    u32 b = try doubled("12") else {
+        return;
+    }
+    io.println("{b}");
+    if (doubled("2000") is err e) {
+        io.println("erro: {e}");
+    }
+    switch (open("target/no-such-dir/x.conf")) {
+        case ok _: io.println("opened");
+        case err e: io.println("wrapped: {e}");
+    }
+    u8 big = 200;
+    u8? sum = checked(big + big);
+    if (sum is some s) {
+        io.println("{s}");
+    } else {
+        io.println("none");
+    }
+    u8 same = checked(big) else 0;
+    io.println("{same}");
+    u8 three = checked(big - 197) else 0;
+    io.println("{three}");
+    _ = parse_number("1");
+    io.println("fim");
+}

@@ -10,23 +10,25 @@ The C header embedded in every generated program: traps, checked operations and 
 
 ## Responsibilities
 
-The C header `grz_rt.h`, embedded in the compiler binary and included by every generated file. It holds every operation that can fail at run time, so the emitter never writes raw C arithmetic, division, shift or conversion. It has no allocator, no threads and no global state; a file is the only resource it holds. It is licensed under MIT-0 because it ends up in every compiled program.
+The C header `grz_rt.h`, embedded in the compiler binary and included by every generated file. It holds every operation that can fail at run time, so the emitter never writes raw C arithmetic, division, shift or conversion. It has no allocator and no threads; its only global state is the output flag and the error path described below, and a file is the only resource it holds. It is licensed under MIT-0 because it ends up in every compiled program.
 
 ## Structure
 
 - `grz_trap(kind, file, line)`: writes `trap: <kind> at file:line` to standard error and exits with code 101. It is declared `_Noreturn` and, with Clang and GCC, `cold` and `noinline`, so the C compiler keeps the trap path out of hot loops and a check costs a compare and a branch that is not taken.
 - `static inline` functions for checked index, division, conversion and shift.
-- Addition, subtraction, multiplication and negation in three variants per integer type: checked (trap `overflow`), `wrap` and `sat`.
+- Addition, subtraction, multiplication and negation in four variants per integer type: checked (trap `overflow`), `wrap`, `sat`, and the variant of `checked(...)`, which sets a flag on overflow so that the expression gives `none`.
 - Bits by name: `bit`, `with_bit`, `field` and `with_field` per integer type, done with masks in the unsigned type; a position out of the type is trap `bounds`, and a `with_field` value that does not fit the field is trap `convert`.
 - Output functions used by `std.io`: integers in decimal, `bool`, floating point and text.
 - `io.ask_<T>` support: writes the question, reads a line and asks again until it is a number in range; the end of the input is trap `input`.
 - Rotations `rotl` and `rotr` per integer type: the count is taken modulo the width and never traps.
 - Slices: `grz_sl_u8`, the C type of `str` (a pointer and a length), and `grz_slice_check`, the range check of `a[i..j]` (trap `bounds`). `io.read_line` and `io.ask_str` read one line into a buffer, cut to its size, and return the slice of it that was filled. A line is read with the stream locked once (`flockfile`) and its bytes taken with `getc_unlocked`; Windows keeps `getc`. Standard output keeps the C library's buffer: the print functions set `grz_out_pending`, defined once next to the C `main`, and reading a line or asking a question flushes standard output only when something was written since the last flush, so a question is always shown before the program waits and a program that only reads pays no flush per line. The C `main` calls `grz_start` first, which gives standard input a 64 KiB buffer, so a program that reads a lot makes few read calls; a read from a terminal or a pipe still returns what is there, so an interactive program never waits for the buffer to fill.
-- `std.fs`: `grz_file` (a `FILE *`), `grz_fs_open` (trap `io` when the file cannot be opened), `grz_fs_write`, `grz_fs_read_line`, and `grz_drop_grz_file`, which closes a file once and does nothing on a file that was moved out (zero). A file opened for writing has no stdio buffer (`setvbuf` with `_IONBF`): each `fs.write` reaches the system at once, so a failure such as a full disk is trap `io` on the line of the write instead of a loss at close, and another handle on the same file sees what was written. Buffered writing, when the book needs it, is an explicit writer with a `flush` that reports its error.
+- `std.fs`: `grz_file` (a `FILE *`), `grz_fs_open` and `grz_fs_read_line`, which report an `fs.Error` as a number (0 for success, then `NotFound`, `Denied` and `Other`) and write their value through a pointer ([ADR-0015](../adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md)), `grz_fs_write` (trap `io`), and `grz_drop_grz_file`, which closes a file once and does nothing on a file that was moved out (zero). A file opened for writing has no stdio buffer (`setvbuf` with `_IONBF`): each `fs.write` reaches the system at once, so a failure such as a full disk is trap `io` on the line of the write instead of a loss at close, and another handle on the same file sees what was written. Buffered writing, when the book needs it, is an explicit writer with a `flush` that reports its error.
+
+- The error path ([ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md)): a ring of the last 32 places (file, line, function) where an error started or a `try` passed it on, defined once next to the C `main` and compiled only when `GRZ_ERROR_PATH` is set, as in the development build. `grz_err_report` writes it under the `error:` line when `main` returns an error, and `grz_eprint_*` write values to standard error.
 
 ## Behavior
 
-Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1) and `io` (stage 2). The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
+Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1) and `io` (stage 2, now only for `fs.write`). The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
 
 ## Interfaces
 
@@ -36,3 +38,5 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 
 - [ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md): emit C11, with all checked operations in the runtime.
 - [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): Clang as the reference C compiler; the runtime relies on the builtins GCC and Clang share.
+- [ADR-0015](../adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md): opening and reading a file report an `fs.Error`; writing still traps.
+- [ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md): the error path, kept only in the development build.

@@ -188,6 +188,36 @@ pub struct ModSigs {
     pub imports: HashMap<String, Target>,
 }
 
+/// `fs.Error`, the errors of `std.fs` (ADR-0015): always the first enum.
+pub const FS_ERROR: EnumId = EnumId(0);
+
+/// The variants of `fs.Error`, in the order of the numbers the runtime
+/// reports (0 is success).
+pub const FS_ERRORS: [&str; 3] = ["NotFound", "Denied", "Other"];
+
+fn fs_error() -> EnumInfo {
+    let span = Span::new(FileId(0), 0, 0);
+    EnumInfo {
+        module: 0,
+        name: "fs.Error".into(),
+        is_pub: true,
+        span,
+        repr: None,
+        variants: FS_ERRORS
+            .iter()
+            .enumerate()
+            .map(|(i, n)| VariantInfo {
+                name: (*n).into(),
+                span,
+                fields: Vec::new(),
+                value: i as i128,
+            })
+            .collect(),
+        c_name: "grz_fs_Error".into(),
+        fns: HashMap::new(),
+    }
+}
+
 pub struct Sigs {
     pub modules: Vec<ModSigs>,
     pub structs: Vec<StructInfo>,
@@ -252,6 +282,7 @@ impl Sigs {
             Ty::File => "fs.File".into(),
             Ty::Enum(e) => self.enums[e.0].name.clone(),
             Ty::Opt(t) => format!("{}?", self.type_name(t)),
+            Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),
             Ty::Error => "{error}".into(),
         }
     }
@@ -271,6 +302,7 @@ impl Sigs {
                 .iter()
                 .any(|v| v.fields.iter().any(|f| self.holds_refs(&f.ty))),
             Ty::Opt(t) => self.holds_refs(t),
+            Ty::Res(t, e) => self.holds_refs(t) || self.holds_refs(e),
             _ => false,
         }
     }
@@ -289,6 +321,7 @@ impl Sigs {
                 .iter()
                 .any(|v| v.fields.iter().any(|f| self.is_resource(&f.ty))),
             Ty::Opt(t) => self.is_resource(t),
+            Ty::Res(t, e) => self.is_resource(t) || self.is_resource(e),
             _ => false,
         }
     }
@@ -299,7 +332,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
     let mut sigs = Sigs {
         modules: Vec::new(),
         structs: Vec::new(),
-        enums: Vec::new(),
+        enums: vec![fs_error()],
         fns: Vec::new(),
         consts: Vec::new(),
         entry: prog.entry,
@@ -575,7 +608,12 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
     match sigs.lookup(prog.entry, "main") {
         Some(ItemRef::Fn(f)) => {
             let info = &sigs.fns[f];
-            if info.ret != Ty::Void || !info.params.is_empty() {
+            let void = match &info.ret {
+                Ty::Void => true,
+                Ty::Res(t, _) => **t == Ty::Void,
+                _ => false,
+            };
+            if !void || !info.params.is_empty() {
                 diags.push(
                     Diagnostic::new("E0205", info.span, "`main` must be `void main()`")
                         .label("no parameters and no value returned"),
@@ -627,6 +665,7 @@ fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
                     .any(|f| contains(sigs, f, target, seen))
             }
             Ty::Array(t, _) | Ty::Opt(t) => contains(sigs, t, target, seen),
+            Ty::Res(t, e) => contains(sigs, t, target, seen) || contains(sigs, e, target, seen),
             _ => false,
         }
     }
@@ -877,6 +916,13 @@ pub fn resolve_type(
         }
         TypeKind::Opt(inner) => {
             let t = resolve_type(sigs, module, self_ty, inner, false, diags);
+            if matches!(t, Ty::Res(..)) {
+                diags.push(
+                    Diagnostic::new("E0201", te.span, "an error union cannot be optional")
+                        .label("handle the error first, then make the value optional"),
+                );
+                return Ty::Error;
+            }
             if matches!(t, Ty::Opt(_)) {
                 diags.push(
                     Diagnostic::new("E0201", te.span, "an optional cannot be optional")
@@ -888,6 +934,39 @@ pub fn resolve_type(
                 return Ty::Error;
             }
             Ty::Opt(Box::new(t))
+        }
+        TypeKind::Res(ok, err) => {
+            let t = resolve_type(sigs, module, self_ty, ok, allow_void, diags);
+            let e = resolve_type(sigs, module, self_ty, err, false, diags);
+            if t.is_error() || e.is_error() {
+                return Ty::Error;
+            }
+            if !matches!(e, Ty::Enum(_)) {
+                diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        err.span,
+                        format!(
+                            "the error of a `T!E` is an enum, not `{}`",
+                            sigs.type_name(&e)
+                        ),
+                    )
+                    .label("not an enum"),
+                );
+                return Ty::Error;
+            }
+            if matches!(t, Ty::Opt(_) | Ty::Res(..)) {
+                diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        te.span,
+                        format!("`{}` cannot be the value of a `T!E`", sigs.type_name(&t)),
+                    )
+                    .label("an optional or an error union inside an error union"),
+                );
+                return Ty::Error;
+            }
+            Ty::Res(Box::new(t), Box::new(e))
         }
         TypeKind::Named(None, name) if name == "Self" => match self_ty {
             Some(s) => s.clone(),
@@ -942,6 +1021,9 @@ pub fn resolve_type(
             let target = sigs.modules[module].imports.get(m).copied();
             if target == Some(Target::StdFs) && name == "File" {
                 return Ty::File;
+            }
+            if target == Some(Target::StdFs) && name == "Error" {
+                return Ty::Enum(FS_ERROR);
             }
             let Some(Target::Module(other)) = target else {
                 diags.push(Diagnostic::new(
@@ -1075,7 +1157,7 @@ impl ConstEval<'_, '_> {
                 Some(ConstVal::Int(w))
             }
             ArithMode::Sat => Some(ConstVal::Int(v.clamp(it.min(), it.max()))),
-            ArithMode::Checked => {
+            ArithMode::Checked | ArithMode::Report => {
                 self.diags.push(
                     Diagnostic::new(
                         "E0214",

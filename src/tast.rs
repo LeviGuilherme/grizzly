@@ -120,6 +120,26 @@ pub enum TExprKind {
     OrElse(Box<TExpr>, Box<TExpr>),
     /// `opt else { ... }`: the block leaves when `opt` is `none`.
     OrElseBlock(Box<TExpr>, Vec<TStmt>),
+    /// A `T` where a `T!E` is expected: it succeeded.
+    WrapOk(Box<TExpr>),
+    /// The success of a `void!E`: `return;` or the end of the function.
+    OkVoid,
+    /// An `E` where a `T!E` is expected: the error starts here, and so does
+    /// its path (research.md R10).
+    WrapErr(Box<TExpr>),
+    /// `try e`: the error unions inside `e` are unwrapped, and the first
+    /// error returns from the function.
+    Try(Box<TExpr>),
+    /// An error union inside a `try`, unwrapped to its value. When the
+    /// `try` passes the error on and the function's error type is another
+    /// enum, the variant that carries the error (Chapter 12).
+    Unwrap(Box<TExpr>, Option<usize>),
+    /// `try e else value`.
+    TryElse(Box<TExpr>, Box<TExpr>),
+    /// `try e else { ... }`: the block leaves when `e` fails.
+    TryElseBlock(Box<TExpr>, Vec<TStmt>),
+    /// `checked(e)`: `none` when an operation in `e` overflows.
+    Checked(Box<TExpr>),
     Error,
 }
 
@@ -134,6 +154,9 @@ pub enum TPat {
     Variant(EnumId, usize, Vec<TPat>),
     Some(Box<TPat>),
     None,
+    /// `ok p` and `err p` of an error union.
+    Ok(Box<TPat>),
+    Err(Box<TPat>),
 }
 
 impl TPat {
@@ -142,7 +165,7 @@ impl TPat {
         match self {
             TPat::Bind(id) => out.push(*id),
             TPat::Variant(_, _, ps) => ps.iter().for_each(|p| p.binds(out)),
-            TPat::Some(p) => p.binds(out),
+            TPat::Some(p) | TPat::Ok(p) | TPat::Err(p) => p.binds(out),
             _ => {}
         }
     }

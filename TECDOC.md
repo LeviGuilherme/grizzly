@@ -36,6 +36,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0016](docs/adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md) | An error union is a C struct with a flag and a union, and its path is kept only in the development build | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0015](docs/adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md) | Opening and reading a file return an fs.Error, writing still traps | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0014](docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md) | Performance is measured against C, Rust and Go outside the crate and never gates a pull request | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0013](docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md) | Contributions go through reviewed pull requests and the Dev Cycle Protocol | accepted |  | 2026-12-13 |
 | [ADR-0012](docs/adr/0012-the-array-length-is-part-of-the-type-written-before-the-name.md) | The array length is part of the type, written before the name | accepted | v0.2.0 | 2026-12-11 |

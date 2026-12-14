@@ -117,6 +117,8 @@ fn check_fn(
         scopes: vec![Vec::new()],
         loops: 0,
         mode: ArithMode::Checked,
+        try_ctx: None,
+        fn_id: id,
         diags: Diags::default(),
         c_names: HashMap::new(),
     };
@@ -129,7 +131,8 @@ fn check_fn(
         params.push(id);
     }
     let body = c.block(&f.body, false);
-    if info.ret != Ty::Void && !info.ret.is_error() && !returns(&body) {
+    let ends_ok = matches!(&info.ret, Ty::Res(t, _) if **t == Ty::Void);
+    if info.ret != Ty::Void && !ends_ok && !info.ret.is_error() && !returns(&body) {
         c.diags.push(
             Diagnostic::new(
                 "E0206",
@@ -151,6 +154,17 @@ fn check_fn(
         },
         c.diags,
     )
+}
+
+fn builtin_name(b: Builtin) -> &'static str {
+    match b {
+        Builtin::ReadLine => "io.read_line",
+        Builtin::AskStr => "io.ask_str",
+        Builtin::FsOpen => "fs.open",
+        Builtin::FsCreate => "fs.create",
+        Builtin::FsWrite => "fs.write",
+        Builtin::FsReadLine => "fs.read_line",
+    }
 }
 
 /// Whether a list of statements returns on every path (FR-037).
@@ -221,8 +235,24 @@ struct Checker<'a> {
     scopes: Vec<Vec<(String, LocalId)>>,
     loops: u32,
     mode: ArithMode,
+    /// The `try` being checked, if any.
+    try_ctx: Option<TryCtx>,
+    /// The function being checked.
+    fn_id: usize,
     diags: Diags,
     c_names: HashMap<String, usize>,
+}
+
+/// What a `try` does with an error, and what it found so far.
+struct TryCtx {
+    /// The error leaves the function; otherwise its `else` handles it.
+    returns: bool,
+    /// The error unions unwrapped so far.
+    count: usize,
+    /// The span of the word `try`.
+    kw: Span,
+    /// Whether `E0605` was already reported for this `try`.
+    reported: bool,
 }
 
 fn texpr(kind: TExprKind, ty: Ty, span: Span) -> TExpr {
@@ -602,6 +632,9 @@ impl Checker<'_> {
             Stmt::Return(value, sp) => {
                 let ret = self.ret.clone();
                 match value {
+                    None if matches!(&ret, Ty::Res(t, _) if **t == Ty::Void) => {
+                        TStmt::Return(Some(texpr(TExprKind::OkVoid, ret.clone(), *sp)), *sp)
+                    }
                     None => {
                         if ret != Ty::Void && !ret.is_error() {
                             self.diags.error(
@@ -652,6 +685,9 @@ impl Checker<'_> {
     /// `value else fallback` and `value else { ... }`, where `value` is an
     /// optional (FR-012). `want` is the type declared for the result.
     fn or_else(&mut self, value: &Expr, els: &OrElse, want: Option<&Ty>) -> TExpr {
+        if let ExprKind::Try(inner) = &value.kind {
+            return self.try_else(inner, value.span, els, want);
+        }
         let hint = want.map(|t| Ty::Opt(Box::new(t.clone())));
         let v = self.expr(value, hint.as_ref());
         if v.ty.is_error() {
@@ -703,6 +739,145 @@ impl Checker<'_> {
                 texpr(TExprKind::OrElseBlock(Box::new(opt), body), ty, span)
             }
         }
+    }
+
+    /// `try e`, `try e else value` and `try e else { ... }`: the error
+    /// unions inside `e` are unwrapped. `returns` when the error leaves the
+    /// function (research.md R7).
+    fn try_operand(&mut self, inner: &Expr, span: Span, returns: bool, want: Option<&Ty>) -> TExpr {
+        let kw = Span::new(span.file, span.lo as usize, span.lo as usize + 3);
+        let saved = self.try_ctx.replace(TryCtx {
+            returns,
+            count: 0,
+            kw,
+            reported: false,
+        });
+        let t = self.expr(inner, want);
+        let ctx = std::mem::replace(&mut self.try_ctx, saved).expect("set above");
+        if ctx.count == 0 && !t.ty.is_error() {
+            self.diags.push(
+                Diagnostic::new("E0201", kw, "nothing in this `try` can fail")
+                    .label(format!("`{}` is not an error union", self.tyname(&t.ty)))
+                    .help("remove the `try`"),
+            );
+            return error_expr(span);
+        }
+        t
+    }
+
+    fn try_else(&mut self, inner: &Expr, span: Span, els: &OrElse, want: Option<&Ty>) -> TExpr {
+        let v = self.try_operand(inner, span, false, want);
+        if v.ty.is_error() {
+            if let OrElse::Block(b) = els {
+                self.scoped_block(b);
+            }
+            return error_expr(span);
+        }
+        let ty = want.cloned().unwrap_or_else(|| v.ty.clone());
+        let v = self.coerce(v, &ty, span);
+        match els {
+            OrElse::Value(fallback) => {
+                let f = self.expr(fallback, Some(&ty));
+                let f = self.coerce(f, &ty, fallback.span);
+                texpr(TExprKind::TryElse(Box::new(v), Box::new(f)), ty, span)
+            }
+            OrElse::Block(b) => {
+                let body = self.scoped_block(b);
+                if !leaves(&body) {
+                    self.diags.push(
+                        Diagnostic::new("E0201", b.span, "this `else` block reaches its end")
+                            .label("it must leave with `return`, `break` or `continue`")
+                            .help("or give a value instead: `else value;`"),
+                    );
+                }
+                texpr(TExprKind::TryElseBlock(Box::new(v), body), ty, span)
+            }
+        }
+    }
+
+    /// An error union met inside a `try`: its value, and its error handled
+    /// as the `try` says.
+    fn unwrap(&mut self, t: TExpr) -> TExpr {
+        let Ty::Res(ok, err) = t.ty.clone() else {
+            return t;
+        };
+        let span = t.span;
+        let ctx = self.try_ctx.as_mut().expect("inside a try");
+        ctx.count += 1;
+        let (returns, kw, reported) = (ctx.returns, ctx.kw, ctx.reported);
+        let mut wrap = None;
+        if returns {
+            let fname = self.sigs.fns[self.fn_id].name.clone();
+            match self.ret.clone() {
+                Ty::Res(_, mine) if mine == err => {}
+                Ty::Res(_, mine) => {
+                    let Ty::Enum(e) = *mine else {
+                        return error_expr(span);
+                    };
+                    let info = &self.sigs.enums[e.0];
+                    let carriers: Vec<usize> = info
+                        .variants
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, v)| v.fields.len() == 1 && v.fields[0].ty == *err)
+                        .map(|(i, _)| i)
+                        .collect();
+                    if carriers.len() == 1 {
+                        wrap = Some(carriers[0]);
+                    } else if !reported {
+                        let names: Vec<String> = carriers
+                            .iter()
+                            .map(|i| format!("`{}.{}`", info.name, info.variants[*i].name))
+                            .collect();
+                        let note = if names.is_empty() {
+                            format!(
+                                "no variant of `{}` carries a `{}`",
+                                info.name,
+                                self.tyname(&err)
+                            )
+                        } else {
+                            format!("more than one variant carries it: {}", names.join(", "))
+                        };
+                        let d = Diagnostic::new(
+                            "E0605",
+                            kw,
+                            format!(
+                                "`try` needs a function that returns `{}`, and `{fname}` returns `{}`",
+                                self.tyname(&err),
+                                self.tyname(&mine)
+                            ),
+                        )
+                        .label(format!("`{fname}` cannot pass this error on as it is"))
+                        .note(note)
+                        .help("give the error type one variant that carries it, or convert it with `try ... else` or `switch`");
+                        self.diags.push(d);
+                        self.try_ctx.as_mut().expect("inside a try").reported = true;
+                    }
+                }
+                other => {
+                    if !reported && !other.is_error() {
+                        let d = Diagnostic::new(
+                            "E0605",
+                            kw,
+                            format!(
+                                "`try` needs a function that returns `{}`, and `{fname}` returns `{}`",
+                                self.tyname(&err),
+                                self.tyname(&other)
+                            ),
+                        )
+                        .label(format!("`{fname}` has nowhere to pass the error"))
+                        .help(format!(
+                            "declare `{}!{} {fname}()`, or handle the error with `try ... else`",
+                            self.tyname(&other),
+                            self.tyname(&err)
+                        ));
+                        self.diags.push(d);
+                        self.try_ctx.as_mut().expect("inside a try").reported = true;
+                    }
+                }
+            }
+        }
+        texpr(TExprKind::Unwrap(Box::new(t), wrap), *ok, span)
     }
 
     /// `x is pattern`. `allow` says whether the pattern may declare names.
@@ -772,6 +947,27 @@ impl Checker<'_> {
             PatKind::None => match ty {
                 Ty::Opt(_) => TPat::None,
                 _ => self.wrong_pattern(p, ty, "`none`"),
+            },
+            PatKind::Ok(inner) => match ty {
+                Ty::Res(t, _) => {
+                    let sub = if **t == Ty::Void {
+                        if !matches!(inner.kind, PatKind::Wild) {
+                            return self.wrong_pattern(inner, t, "a value");
+                        }
+                        TPat::Wild
+                    } else {
+                        self.pattern(inner, t)
+                    };
+                    TPat::Ok(Box::new(sub))
+                }
+                _ => self.wrong_pattern(p, ty, "`ok`"),
+            },
+            PatKind::Err(inner) => match ty {
+                Ty::Res(_, e) => {
+                    let sub = self.pattern(inner, e);
+                    TPat::Err(Box::new(sub))
+                }
+                _ => self.wrong_pattern(p, ty, "`err`"),
             },
             PatKind::Some(inner) => match ty {
                 Ty::Opt(t) => {
@@ -1211,14 +1407,7 @@ impl Checker<'_> {
     fn unused(&mut self, t: &TExpr, span: Span) {
         let name = match &t.kind {
             TExprKind::Call(f, _) => self.sigs.fns[*f].name.clone(),
-            TExprKind::Builtin(b, _) => match b {
-                Builtin::ReadLine => "io.read_line".into(),
-                Builtin::AskStr => "io.ask_str".into(),
-                Builtin::FsOpen => "fs.open".into(),
-                Builtin::FsCreate => "fs.create".into(),
-                Builtin::FsWrite => "fs.write".into(),
-                Builtin::FsReadLine => "fs.read_line".into(),
-            },
+            TExprKind::Builtin(b, _) => builtin_name(*b).into(),
             TExprKind::Ask(it, _) => format!("io.ask_{}", it.name()),
             _ => {
                 self.diags.push(
@@ -1241,6 +1430,19 @@ impl Checker<'_> {
         if e.ty == *target || e.ty.is_error() || target.is_error() {
             return e;
         }
+        // A value or an error where an error union is expected.
+        if let Ty::Res(ok, err) = target {
+            if !matches!(e.ty, Ty::Res(..)) {
+                if e.ty == **err && e.ty != **ok {
+                    return texpr(TExprKind::WrapErr(Box::new(e)), target.clone(), span);
+                }
+                let v = self.coerce(e, ok, span);
+                if v.ty.is_error() {
+                    return v;
+                }
+                return texpr(TExprKind::WrapOk(Box::new(v)), target.clone(), span);
+            }
+        }
         // A value where an optional is expected: it has a value (FR-011).
         if let Ty::Opt(inner) = target {
             if !matches!(e.ty, Ty::Opt(_)) {
@@ -1251,8 +1453,8 @@ impl Checker<'_> {
                 return texpr(TExprKind::WrapSome(Box::new(v)), target.clone(), span);
             }
         }
-        if let Ty::Opt(_) = &e.ty {
-            if !matches!(target, Ty::Opt(_)) {
+        if let Ty::Opt(_) | Ty::Res(..) = &e.ty {
+            if !matches!(target, Ty::Opt(_) | Ty::Res(..)) {
                 self.maybe_none(&e);
                 return error_expr(span);
             }
@@ -1340,7 +1542,7 @@ impl Checker<'_> {
     /// The common type of two operands (FR-023, FR-026).
     fn unify(&mut self, a: TExpr, b: TExpr, span: Span) -> (TExpr, TExpr) {
         for x in [&a, &b] {
-            if matches!(x.ty, Ty::Opt(_)) {
+            if matches!(x.ty, Ty::Opt(_) | Ty::Res(..)) {
                 self.maybe_none(x);
                 return (error_expr(a.span), error_expr(b.span));
             }
@@ -1441,7 +1643,7 @@ impl Checker<'_> {
                     v
                 } else {
                     match self.mode {
-                        ArithMode::Checked => {
+                        ArithMode::Checked | ArithMode::Report => {
                             self.out_of_range(v, it, span);
                             return error_expr(span);
                         }
@@ -1487,6 +1689,9 @@ impl Checker<'_> {
             _ => self.expr_kind(e, expected),
         };
         self.allow_bind = allow;
+        if self.try_ctx.is_some() && matches!(t.ty, Ty::Res(..)) {
+            return self.unwrap(t);
+        }
         t
     }
 
@@ -1497,6 +1702,7 @@ impl Checker<'_> {
             (Some(Ty::Opt(_)), ExprKind::None) => expected,
             (Some(Ty::Opt(_)), ExprKind::InitList(items)) if items.is_empty() => expected,
             (Some(Ty::Opt(t)), _) => Some(&**t),
+            (Some(Ty::Res(t, _)), _) => Some(&**t),
             _ => expected,
         };
         match &e.kind {
@@ -1557,6 +1763,39 @@ impl Checker<'_> {
                 error_expr(e.span)
             }
             ExprKind::Name(n) => self.name(n, e.span),
+            ExprKind::Try(inner) => {
+                let t = self.try_operand(inner, e.span, true, expected);
+                if t.ty.is_error() {
+                    return t;
+                }
+                let ty = t.ty.clone();
+                texpr(TExprKind::Try(Box::new(t)), ty, e.span)
+            }
+            ExprKind::Mode(ArithMode::Report, inner) => {
+                let saved = self.mode;
+                self.mode = ArithMode::Report;
+                let t = self.expr(inner, expected);
+                self.mode = saved;
+                if t.ty.is_error() {
+                    return t;
+                }
+                if !matches!(t.ty, Ty::Int(_)) {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0201",
+                            inner.span,
+                            format!(
+                                "`checked` needs an integer calculation, found `{}`",
+                                self.tyname(&t.ty)
+                            ),
+                        )
+                        .label("not an integer"),
+                    );
+                    return error_expr(e.span);
+                }
+                let ty = Ty::Opt(Box::new(t.ty.clone()));
+                texpr(TExprKind::Checked(Box::new(t)), ty, e.span)
+            }
             ExprKind::Mode(m, inner) => {
                 let saved = self.mode;
                 self.mode = *m;
@@ -1634,7 +1873,7 @@ impl Checker<'_> {
         if t.ty.is_error() {
             return t;
         }
-        if matches!(t.ty, Ty::Opt(_)) {
+        if matches!(t.ty, Ty::Opt(_) | Ty::Res(..)) {
             self.maybe_none(&t);
             return error_expr(span);
         }
@@ -1689,6 +1928,8 @@ impl Checker<'_> {
             }
             ArithMode::Wrap => Some(wrap_value(v, it)),
             ArithMode::Sat => Some(v.clamp(it.min(), it.max())),
+            // Not a constant: computed when the program runs, and `none`.
+            ArithMode::Report => None,
         }
     }
 
@@ -1796,7 +2037,7 @@ impl Checker<'_> {
             return error_expr(span);
         }
         for x in [&a, &b] {
-            if matches!(x.ty, Ty::Opt(_)) {
+            if matches!(x.ty, Ty::Opt(_) | Ty::Res(..)) {
                 self.maybe_none(x);
                 return error_expr(span);
             }
@@ -2041,6 +2282,26 @@ impl Checker<'_> {
 
     /// `E0602`: an optional used as if it held a value.
     fn maybe_none(&mut self, t: &TExpr) {
+        if let Ty::Res(_, err) = &t.ty {
+            let what = match &t.kind {
+                TExprKind::Call(f, _) => format!("`{}`", self.sigs.fns[*f].name),
+                TExprKind::Builtin(b, _) => format!("`{}`", builtin_name(*b)),
+                _ => "this value".into(),
+            };
+            self.diags.push(
+                Diagnostic::new(
+                    "E0604",
+                    t.span,
+                    format!(
+                        "{what} may return a `{}`, and it is not handled here",
+                        self.tyname(err)
+                    ),
+                )
+                .label("the error is dropped here")
+                .help("use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`"),
+            );
+            return;
+        }
         let what = match &t.kind {
             TExprKind::Local(_) | TExprKind::Field(..) | TExprKind::Global(_) => self.root_path(t),
             _ => "this value".into(),
@@ -2136,7 +2397,7 @@ impl Checker<'_> {
         if b.ty.is_error() {
             return error_expr(span);
         }
-        if matches!(b.ty, Ty::Opt(_)) {
+        if matches!(b.ty, Ty::Opt(_) | Ty::Res(..)) {
             self.maybe_none(&b);
             return error_expr(span);
         }
@@ -2210,7 +2471,7 @@ impl Checker<'_> {
         let (elem, len) = match b.ty.clone() {
             Ty::Array(elem, n) => (*elem, Some(n)),
             Ty::Slice(elem, _) => (*elem, None),
-            Ty::Opt(_) => {
+            Ty::Opt(_) | Ty::Res(..) => {
                 self.maybe_none(&b);
                 return error_expr(span);
             }
@@ -2485,7 +2746,7 @@ impl Checker<'_> {
                 if matches!(b.ty, Ty::Struct(_) | Ty::Enum(_)) {
                     return self.method_call(b, method, *mspan, args, span);
                 }
-                if matches!(b.ty, Ty::Opt(_)) {
+                if matches!(b.ty, Ty::Opt(_) | Ty::Res(..)) {
                     self.maybe_none(&b);
                     self.args_only(args);
                     return error_expr(span);
@@ -3120,7 +3381,7 @@ impl Checker<'_> {
             },
             _ => a,
         };
-        if matches!(a.ty, Ty::Opt(_)) {
+        if matches!(a.ty, Ty::Opt(_) | Ty::Res(..)) {
             self.maybe_none(&a);
             return error_expr(span);
         }
@@ -3229,16 +3490,18 @@ impl Checker<'_> {
     /// `fs.open`, `fs.create`, `fs.write` and `fs.read_line` (FR-023).
     fn fs_call(&mut self, name: &str, nspan: Span, args: &[Expr], span: Span) -> TExpr {
         let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), true);
+        // Opening and reading report an `fs.Error` (ADR-0015).
+        let res = |t: Ty| Ty::Res(Box::new(t), Box::new(Ty::Enum(crate::sigs::FS_ERROR)));
         let (b, params, ret) = match name {
             "open" => (
                 Builtin::FsOpen,
                 vec![param("path", Ty::str(), ParamMode::Value)],
-                Ty::File,
+                res(Ty::File),
             ),
             "create" => (
                 Builtin::FsCreate,
                 vec![param("path", Ty::str(), ParamMode::Value)],
-                Ty::File,
+                res(Ty::File),
             ),
             "write" => (
                 Builtin::FsWrite,
@@ -3254,7 +3517,7 @@ impl Checker<'_> {
                     param("file", Ty::File, ParamMode::Ref),
                     param("buffer", u8s(), ParamMode::Ref),
                 ],
-                Ty::str(),
+                res(Ty::str()),
             ),
             _ => {
                 self.diags.error(
@@ -3381,7 +3644,7 @@ impl Checker<'_> {
         }
         for p in &parts {
             if let FmtPart::Value(v) = p {
-                if matches!(v.ty, Ty::Opt(_)) {
+                if matches!(v.ty, Ty::Opt(_) | Ty::Res(..)) {
                     self.maybe_none(v);
                     continue;
                 }

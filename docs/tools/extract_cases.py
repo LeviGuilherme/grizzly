@@ -44,6 +44,7 @@ CHAPTERS = [
     "ch08-structs",
     "ch09-command-parser",
     "ch10-enums",
+    "ch11-config-reader",
 ]
 
 MARKS = {"Não compila": "fail", "Gera trap": "trap", "Comportamento indesejado": "skip"}
@@ -177,7 +178,9 @@ def as_program(body, earlier=None):
     and without them it is a piece.
     """
     code = "\n".join(body)
-    if any(mark in code for mark in C_MARKS):
+    # Marks of C outside the text literals: `"{text} -> {value}"` is Grizzly.
+    bare = re.sub(r'"(?:[^"\\]|\\.)*"', '""', code)
+    if any(mark in bare for mark in C_MARKS):
         return None
     if re.search(r"^void(?:!\w+(?:\.\w+)?)? main\(\)", code, re.M) is None:
         return None
@@ -203,6 +206,19 @@ def as_program(body, earlier=None):
     return head + rest[lead:] + ([""] + added[:-1] if added else [])
 
 
+def replace_line(program, piece):
+    """`program` with its one line that starts like the single line of
+    `piece` (the same text before `=`) replaced by it, or None."""
+    lines = [l for l in piece if l.strip()]
+    if not program or len(lines) != 1 or "=" not in lines[0]:
+        return None
+    head = lines[0].split("=")[0]
+    hits = [k for k, l in enumerate(program) if l.split("=")[0] == head]
+    if len(hits) != 1:
+        return None
+    return program[: hits[0]] + lines + program[hits[0] + 1 :]
+
+
 def expected_run(console, code):
     """The standard input and output a `$ grizzly run` transcript shows."""
     if not console or not console[0].startswith("$ grizzly run"):
@@ -212,9 +228,14 @@ def expected_run(console, code):
     # A program that reads whole lines echoes them in the transcript: a line
     # that no format of the program can write was typed.
     reads_lines = "io.read_line(" in text
-    formats = [
-        re.compile("^" + ".*".join(map(re.escape, re.split(r"\{[^{}]*\}", f.replace("\\n", "")))) + "$")
-        for f in re.findall(r'io\.print(?:ln)?\("((?:[^"\\]|\\.)*)"', text)
+    def pattern(f):
+        return ".*".join(map(re.escape, re.split(r"\{[^{}]*\}", f.replace("\\n", ""))))
+
+    written = re.findall(r'io\.print(?:ln)?\("((?:[^"\\]|\\.)*)"', text)
+    # A line may also be an `io.print` followed by what another call writes.
+    starts = re.findall(r'io\.print\("((?:[^"\\]|\\.)*)"', text)
+    formats = [re.compile("^" + pattern(f) + "$") for f in written] + [
+        re.compile("^" + pattern(a) + pattern(b) + "$") for a in starts for b in written
     ]
     stdin, out, trap = [], "", None
     for line in console[1:]:
@@ -294,6 +315,7 @@ def extract():
         text = (BOOK / f"{chapter}.md").read_text(encoding="utf-8")
         blocks = list(fenced_blocks(text))
         earlier = {}
+        last_program = None
         n = 0
         for i, (lang, body, marker) in enumerate(blocks):
             if lang not in (GRIZZLY, "c"):
@@ -315,11 +337,21 @@ def extract():
                 shows = i + 1 < len(blocks) and blocks[i + 1][0] == "console"
                 if program is None and shows and replaces and "main" in earlier and "main" not in pieces:
                     program = as_program(earlier["main"] + [""] + body, earlier)
+            offset = None
+            if program is None and marker == "fail" and lang == GRIZZLY:
+                # One line of the latest complete program, written another
+                # way: the program with that line changed. The book numbers
+                # the error in the whole program.
+                program = replace_line(last_program, body)
+                offset = 0
             if program is None or marker == "skip":
                 skipped.append(where)
                 continue
+            if marker != "fail":
+                last_program = program
             first = next((l for l in body if l.strip() and l.strip() != "import std.io;"), None)
-            offset = program.index(first) - body.index(first) if first in program else 0
+            if offset is None:
+                offset = program.index(first) - body.index(first) if first in program else 0
             body = program
             console = None
             if i + 1 < len(blocks) and blocks[i + 1][0] == "console":

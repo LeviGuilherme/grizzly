@@ -1,0 +1,16 @@
+// expect-error: E0601 @ 13
+import std.io;
+
+enum ConfigError {
+    BadNumber,
+}
+
+u32!ConfigError parse_number(str text) {
+    return 1;
+}
+
+void main() {
+    switch (parse_number("1")) {
+        case ok n: io.println("{n}");
+    }
+}

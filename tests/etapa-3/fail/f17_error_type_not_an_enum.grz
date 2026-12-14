@@ -1,0 +1,8 @@
+// expect-error: E0201 @ 2
+u32!u8 parse(str text) {
+    return 0;
+}
+
+void main() {
+    _ = parse("1");
+}
