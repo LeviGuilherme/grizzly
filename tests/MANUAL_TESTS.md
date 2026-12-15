@@ -22,8 +22,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - `grizzly --version` prints the candidate's version and, on a second line, `C compiler:` with `Programs\Grizzly\toolchain\bin\clang.exe` and a Clang version.
   - The program prints `Olá, mundo!`.
   - Grizzly appears in Settings > Apps > Installed apps with the candidate's version.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-INST-004: Install on Windows without a C compiler: Clang is downloaded
 
@@ -37,8 +37,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The wizard shows the download progress, and the finish page says the Clang C compiler was installed with Grizzly.
   - The program prints `Olá, mundo!`.
   - `clang` is not found, because the PATH option was not checked.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-INST-005: Install Clang from the finish page
 
@@ -52,8 +52,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The last page says no C compiler was found, shows the checked box and, below the text, the `winget` command as an alternative.
   - After **Concluir**, the installer shows the download progress, unpacks Clang and says it was installed, without opening any other window or terminal.
   - The program prints `Olá, mundo!`.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-INST-002: Uninstall on Windows
 
@@ -66,8 +66,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Before uninstalling, Installed apps shows Grizzly with its icon.
   - `%LOCALAPPDATA%\Programs\Grizzly` is gone and Grizzly is no longer listed.
   - The terminal does not find `grizzly`; the user's `Path` no longer has the Grizzly folder.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-INST-003: Install on macOS with the one-line command
 
@@ -80,8 +80,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The installer prints `checksum verified`, `installed Clang <version> in` the `.grizzly/toolchain` folder, and the installed version.
   - `grizzly --version` prints, on its second line, `C compiler:` with `.grizzly/toolchain/bin/clang` and `clang version` followed by the version the installer named.
   - The program prints `Olá, mundo!`; macOS shows no warning about the program's origin, neither for the program nor for Clang.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 
 ### MT-INST-006: Install on a Mac without the command line tools
@@ -95,8 +95,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - The installer installs Grizzly's Clang and then "Command Line Tools for Xcode" in the same terminal, without Apple's window.
   - The program prints `Olá, mundo!`.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-INST-008: Install on a Linux without the C library's development files
 
@@ -127,8 +127,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The installer prints `checksum verified`, the installed version, a note that the PATH change reaches this kind of shell only, and the C compiler it found or installed (in MSYS2 through `pacman`, in Git Bash through `winget`).
   - The program prints `Olá, mundo!`, and `grz --version` prints the candidate's version.
   - After the uninstall, `~/.grizzly` is gone and the shell does not find `grizzly`.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ## Release archives
 
@@ -145,8 +145,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The folder holds `grizzly`, `grz`, `README.md`, `LICENSE`, `LICENSE-RUNTIME` and `NOTICE`.
   - Both commands print `grizzly` followed by the version under test, without the `-rc` suffix, on their first line.
   - The release page also lists `grizzly-toolchain-<llvm version>-x86_64-linux.tar.xz` and `grizzly-toolchain-<llvm version>-aarch64-macos.tar.xz`, each with its line in `SHA256SUMS`.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ## Compile and run
 
@@ -162,8 +162,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Step 1 prints `Olá, mundo!`, with the accent shown correctly.
   - Step 2 prints the sequence `3 10 5 16 8 4 2 1`, one number per line, then `Chegou a 1 em 8 passos.`
   - Step 3 prints `O zero não vale: a sequência nunca sairia dele.` and ends.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RUN-002: An invalid program shows the error in the book's format, and a trap names the line
 
@@ -175,8 +175,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - Step 1 prints `error[E0002]`, the file, line and column, the source line and a `^` under the end of the statement, and no C compiler message.
   - Step 2 prints `trap: overflow at trap.grz:<line of the sum>`, and the exit code is 101 (`echo $?`, or `$LASTEXITCODE` in PowerShell).
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RUN-003: The command probe of Chapter 5 reads what you type
 
@@ -189,8 +189,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - Step 2 prints `Digite os comandos. Uma linha vazia termina.`, then `  verbo: read`, `  verbo: write` and `  verbo: write` as each line is typed, and finally `3 linhas, 8 palavras`, with the accents shown correctly.
   - Step 3 prints `error[E0501]: `buffer` is changed while a reference to it is still in use` with the two notes the book shows, and no C compiler message.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RUN-004: The ring buffer of Chapter 7 runs as the book shows
 
@@ -202,8 +202,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - Step 1 prints the eight rounds the book shows, from `[ 3 ] 1 de 8` to `[ 17 18 19 20 22 23 ] 6 de 8`, then `2 bytes perdidos`.
   - Step 2 prints two `error[E0210]: the result of `push` is not used`, one for each call, each with the help ``write `_ = push(...)` to discard it on purpose``.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RUN-005: Moving a file is refused as the book shows
 
@@ -213,8 +213,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   1. Write `exemplo.grz` with the program of the section "Copiar e mover" of Chapter 6, the one the book refuses, add `void main() {}` at the end and run `grizzly run exemplo.grz`.
 - **Expected**:
   - It prints `error[E0503]: `log` was moved and can no longer be used`, pointing at line 10 with the label `used here, after the move` and the note `` `log` was moved into `finish` on line 9 ``, and no C compiler message.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RUN-006: The command-parser of Chapter 9 answers as the book shows
 
@@ -225,7 +225,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   2. Type `on`, `level 40`, `status`, `level 400`, `level`, `level alto`, one per line, and end the input (Ctrl+D; on Windows Ctrl+Z and Enter).
 - **Expected**:
   - `status` prints `ligada em 40%`, and each of the last three lines prints `não entendi:` followed by the line, as the book shows.
-- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-RUN-007: The config-reader of Chapter 11 reports each bad line and keeps the settings
@@ -239,7 +239,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - Step 2 prints the four `linha N:` messages of the book and ends with `baud=115200 bits=8 echo=true`.
   - Step 3 is refused with the error the section "E se eu esquecer o `try`?" shows, and no C compiler message.
-- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-RUN-008: Tests of one file run, fail and stay out of the program
@@ -255,7 +255,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Step 2 first prints `running 3 tests`, one line per test with `ok` or `FAILED`, under the failed one `assert failed at stock.grz:<line>: total(xs) == 7` and, indented, `total of 3 items: 6`, then `2 passed, 1 failed`, and exits with 1 (`echo $?`); the filter runs only `stock.too_much`, which passes; `--list` prints the three full names, `stock.` followed by the function's name.
   - Step 3 prints `6`; the tests are not in the executable.
   - Step 4 is refused with `E0217` on the line of `@trap`.
-- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-RUN-009: fmt turns the messy program of Chapter 2 into the book's
@@ -270,7 +270,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Step 1 prints the file's name and exits with 1, and the file is unchanged.
   - Step 2 leaves the file exactly as the program at the start of Chapter 2, and the second check prints nothing and exits with 0.
   - Step 3 prints the error `E0003` of a body without braces and leaves the file as it was, comment included.
-- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ## Debugging
@@ -284,8 +284,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   2. Open the executable in the debugger, set a breakpoint on the line of `return n / 2;` in `hailstone.grz`, run and answer `6`.
 - **Expected**:
   - The program stops on that line of `hailstone.grz`, and the debugger shows `n` with the value `6`.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ## Editors
 
@@ -303,8 +303,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Keywords (`import`, `if`, `while`, `return`), types (`u32`, `void`), numbers, strings, the `{}` in strings and comments have distinct colors in both themes.
   - `Ctrl+/` adds `// ` at the start of the line and removes it the second time.
   - The quote and the parenthesis close on their own, and `{n}` inside the string is colored apart from the text.
-- **Result** (v0.2.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Run on v0.2.0-rc.2; the book problems it found were fixed in rc.3 and checked in the dev book.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ## Performance
 
@@ -319,8 +319,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
   - The two runs give Grizzly to C ratios within 5% of each other.
   - No `grizzly` row is marked `slower`, or each one marked is explained in the release notes.
-- **Result** (pending): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**: Timing cannot be checked reliably on shared CI runners (ADR-0014), so the release candidate is measured by hand.
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-PERF-002: Evaluate a stage
 
@@ -335,8 +335,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
   - The `grizzly` column of the safety table has no `silent`.
   - The second safety run gives the same table as the report.
-- **Result** (pending): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**: The weak points of the report are brought to the owner with a cause and a proposal each (ADR-0022).
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ## Repository
 
@@ -353,5 +353,5 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Steps 1 and 2 are refused by GitHub with a message about the repository rules.
   - In step 3 the `conformance` check fails with the missing path, then passes after the edit.
   - In step 4 the merge is blocked until a code owner approves; the owner can merge only through the pull request.
-- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.3.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
