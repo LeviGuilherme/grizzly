@@ -122,6 +122,10 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
     // The functions of the instances of templates: the body of the template,
     // with its parameters replaced by the arguments of the instance.
     for inst in &sigs.inst_fns {
+        // A method whose `where` the instance does not meet has no body.
+        if sigs.fns[inst.fn_id].unmet.is_some() {
+            continue;
+        }
         let f = match (&prog.modules[inst.module].ast.items[inst.item], inst.method) {
             (ast::Item::Struct(sd), Some(m)) => &sd.fns[m],
             (ast::Item::Fn(f), None) => f,
@@ -2447,6 +2451,9 @@ impl<'a> Checker<'a> {
                 return error_expr(span);
             }
         }
+        if let Some(t) = self.operator_call(op, &a, &b, span, op_span) {
+            return t;
+        }
         let ty = a.ty.clone();
         let ok = if op.is_comparison() {
             match op {
@@ -2851,6 +2858,123 @@ impl<'a> Checker<'a> {
 
     /// Whether `==` applies to values of the type (FR-038): every field
     /// compares, and none is a resource.
+    /// An operator on a `T` of a template, or on a struct that gives the
+    /// operator's interface its own function: a call to that function
+    /// (Chapter 18, research.md R6). `None` for the operators of the language.
+    fn operator_call(
+        &mut self,
+        op: BinOp,
+        a: &TExpr,
+        b: &TExpr,
+        span: Span,
+        op_span: Span,
+    ) -> Option<TExpr> {
+        use crate::ifaces::{core_id, Core};
+        let (core, fname) = match op {
+            BinOp::Eq | BinOp::Ne => (Core::Eq, "eq"),
+            BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => (Core::Ord, "less"),
+            BinOp::Add => (Core::Add, "add"),
+            BinOp::Sub => (Core::Sub, "sub"),
+            BinOp::Mul => (Core::Mul, "mul"),
+            _ => (Core::Linear, ""),
+        };
+        let ty = a.ty.clone();
+        let param = matches!(ty, Ty::Param(..));
+        if param && fname.is_empty() {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0701",
+                    op_span,
+                    format!(
+                        "`{}` is used on a `{}`, and no interface gives it",
+                        op.symbol(),
+                        self.tyname(&ty)
+                    ),
+                )
+                .label(format!(
+                    "`{}` may not have `{}`",
+                    self.tyname(&ty),
+                    op.symbol()
+                )),
+            );
+            return Some(error_expr(span));
+        }
+        if fname.is_empty() {
+            return None;
+        }
+        let iface = core_id(core);
+        if param && !self.sigs.implements(&ty, iface, &self.env) {
+            let (what, verb) = match core {
+                Core::Eq => ("compared", "compared"),
+                Core::Ord => ("ordered", "ordered"),
+                _ => ("combined", "combined"),
+            };
+            let tn = self.tyname(&ty);
+            let iname = self.sigs.ifaces[iface].name.clone();
+            self.diags.push(
+                Diagnostic::new(
+                    "E0701",
+                    op_span,
+                    format!(
+                        "`{}` is used on a `{tn}`, and not every type can be {what}",
+                        op.symbol()
+                    ),
+                )
+                .label(format!("`{tn}` may not have `{}`", op.symbol()))
+                .help(format!(
+                    "add `where {tn}: {iname}` to accept only types that can be {verb}"
+                )),
+            );
+            return Some(error_expr(span));
+        }
+        // A struct that declares the interface gives the operator with its
+        // own function; one that only has it derived keeps the language's.
+        let declared = match &ty {
+            Ty::Struct(s) => {
+                self.sigs.structs[s.0]
+                    .ifaces
+                    .iter()
+                    .any(|d| d.iface == iface)
+                    && self.sigs.implements(&ty, iface, &self.env)
+            }
+            _ => false,
+        };
+        if !param && !declared {
+            return None;
+        }
+        let f = *self.sigs.fns_of(&ty)?.get(fname)?;
+        if !param && self.sigs.fns[f].params.len() != 2 {
+            return None;
+        }
+        let modes: Vec<ParamMode> = self.sigs.fns[f].params.iter().map(|p| p.mode).collect();
+        let ret = self.sigs.fns[f].ret.clone();
+        let (x, y) = match op {
+            BinOp::Gt | BinOp::Le => (b.clone(), a.clone()),
+            _ => (a.clone(), b.clone()),
+        };
+        let arg = |me: &mut Self, v: TExpr, mode: ParamMode| -> TExpr {
+            if mode == ParamMode::Value {
+                me.consume(v)
+            } else {
+                let (vt, vs) = (v.ty.clone(), v.span);
+                texpr(TExprKind::Borrow(Box::new(v)), vt, vs)
+            }
+        };
+        let args = vec![
+            arg(self, x, modes.first().copied().unwrap_or(ParamMode::Value)),
+            arg(self, y, modes.get(1).copied().unwrap_or(ParamMode::Value)),
+        ];
+        let call = texpr(TExprKind::Call(f, args), ret, span);
+        Some(match op {
+            BinOp::Ne | BinOp::Le | BinOp::Ge => texpr(
+                TExprKind::Unary(UnOp::Not, Box::new(call), self.mode),
+                Ty::Bool,
+                span,
+            ),
+            _ => call,
+        })
+    }
+
     fn comparable(&self, ty: &Ty) -> bool {
         match ty {
             Ty::Int(_) | Ty::Float(_) | Ty::Bool => true,
@@ -3198,7 +3322,7 @@ impl<'a> Checker<'a> {
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
                 }
-                if matches!(b.ty, Ty::Struct(_) | Ty::Enum(_)) {
+                if matches!(b.ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..)) {
                     return self.method_call(b, method, *mspan, args, span);
                 }
                 if matches!(b.ty, Ty::Opt(_) | Ty::Res(..)) {
@@ -3350,6 +3474,15 @@ impl<'a> Checker<'a> {
                 let mut scratch = Diags::default();
                 std::mem::swap(&mut scratch, &mut self.diags);
                 let locals = self.locals.len();
+                // `&x` for a `ref` parameter: the type is the one of `x`.
+                let a = match &a.kind {
+                    ExprKind::NamedArg(_, _, v) => v.as_ref(),
+                    _ => a,
+                };
+                let a = match &a.kind {
+                    ExprKind::Borrow(v) => v.as_ref(),
+                    _ => a,
+                };
                 let ta = self.expr(a, None);
                 self.locals.truncate(locals);
                 std::mem::swap(&mut scratch, &mut self.diags);
@@ -3381,6 +3514,37 @@ impl<'a> Checker<'a> {
             return error_expr(span);
         }
         let targs: Vec<GenArg> = found.into_iter().map(Option::unwrap).collect();
+        // Each type must be what its parameter is bound by (E0702), told at
+        // the argument that gave it.
+        for (i, ta) in targs.iter().enumerate() {
+            let GenArg::Ty(ty) = ta else { continue };
+            for &need in &self.sigs.templates[t].params[i].bounds.clone() {
+                if self.sigs.implements(ty, need, &self.env) {
+                    continue;
+                }
+                fn holds(ty: &Ty, t: usize, i: usize) -> bool {
+                    match ty {
+                        Ty::Param(tt, ii) => *tt == t && *ii == i,
+                        Ty::Array(x, _) | Ty::Slice(x, _) | Ty::Opt(x) => holds(x, t, i),
+                        Ty::Res(a, b) => holds(a, t, i) || holds(b, t, i),
+                        _ => false,
+                    }
+                }
+                let at = aparams
+                    .iter()
+                    .position(|p| holds(&p.ty, t, i))
+                    .and_then(|k| args.get(k))
+                    .map_or(nspan, |a| a.span);
+                let (tn, iname) = (self.tyname(ty), self.sigs.ifaces[need].name.clone());
+                self.diags.push(
+                    Diagnostic::new("E0702", at, format!("`{tn}` is not a `{iname}`"))
+                        .label(format!("this is a `{tn}`"))
+                        .note(format!("`{tn}` does not declare `{iname}`")),
+                );
+                self.args_only(args);
+                return error_expr(span);
+            }
+        }
         match self.sigs.instance(t, &targs, span) {
             Some(i) => match self.sigs.instances[i].fid {
                 Some(f) => self.call_fn(f, None, args, span),
@@ -3502,6 +3666,19 @@ impl<'a> Checker<'a> {
                 Ty::Struct(s) => self.sigs.structs[s.0].fields.iter().any(|x| x.name == name),
                 _ => false,
             };
+            if matches!(owner, Ty::Param(..)) {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0701",
+                        nspan,
+                        format!("`{name}` is called on a `{sname}`, and no interface it is bound by has it"),
+                    )
+                    .label(format!("`{sname}` may not have `{name}`"))
+                    .help(format!("bound `{sname}` by an interface that requires `{name}`")),
+                );
+                self.args_only(args);
+                return error_expr(span);
+            }
             let mut d =
                 Diagnostic::new("E0207", nspan, format!("`{sname}` has no method `{name}`"))
                     .label("unknown method");
@@ -3512,6 +3689,35 @@ impl<'a> Checker<'a> {
             self.args_only(args);
             return error_expr(span);
         };
+        if let Some((arg, need)) = self.sigs.fns[f].unmet.clone() {
+            let (an, iname) = (self.tyname(&arg), self.sigs.ifaces[need].name.clone());
+            self.diags.push(
+                Diagnostic::new("E0702", nspan, format!("`{an}` is not a `{iname}`"))
+                    .label(format!("`{name}` exists only where it is a `{iname}`"))
+                    .note(format!(
+                        "`{name}` requires `{iname}`, and `{sname}` holds a `{an}`"
+                    )),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        if let (Ty::Param(t, i), Some(iface)) = (&owner, self.sigs.fns[f].iface) {
+            if !self.sigs.implements(&owner, iface, &self.env) {
+                let (pn, iname) = (self.tyname(&owner), self.sigs.ifaces[iface].name.clone());
+                let _ = (t, i);
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0701",
+                        nspan,
+                        format!("`{name}` is called on a `{pn}`, which is not known to be a `{iname}` here"),
+                    )
+                    .label(format!("`{pn}` may not have `{name}`"))
+                    .help(format!("add `where {pn}: {iname}`")),
+                );
+                self.args_only(args);
+                return error_expr(span);
+            }
+        }
         if !self.sigs.fns[f].is_method() {
             self.diags.push(
                 Diagnostic::new(

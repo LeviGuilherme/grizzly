@@ -466,7 +466,10 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
     }
     // A test that the build left out leaves no trace in the program (FR-004).
     let left_out = |id: usize| {
-        (sigs.fns[id].test.is_some() && !fns.iter().any(|f| f.id == id)) || sigs.abstract_inst(id)
+        (sigs.fns[id].test.is_some() && !fns.iter().any(|f| f.id == id))
+            || sigs.abstract_inst(id)
+            || sigs.fns[id].iface.is_some()
+            || sigs.fns[id].unmet.is_some()
     };
     for (id, f) in sigs.fns.iter().enumerate() {
         if left_out(id) {
