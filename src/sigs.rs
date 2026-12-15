@@ -585,8 +585,15 @@ impl Sigs {
     /// Whether the type is a resource, moved and never copied (Chapter 6).
     pub fn is_resource(&self, ty: &Ty) -> bool {
         match ty {
-            // Inside a template, a `T` may be a resource (Chapter 18).
-            Ty::File | Ty::Param(..) => true,
+            // Inside a template, a `T` may be a resource (Chapter 18),
+            // unless it is bound by `Copy`.
+            Ty::Param(t, i) => !self.templates.get(*t).is_some_and(|tp| {
+                tp.params.get(*i).is_some_and(|p| {
+                    p.bounds
+                        .contains(&crate::ifaces::core_id(crate::ifaces::Core::Copy))
+                })
+            }),
+            Ty::File => true,
             Ty::Array(t, _) => self.is_resource(t),
             Ty::Struct(s) => self.structs[s.0]
                 .fields

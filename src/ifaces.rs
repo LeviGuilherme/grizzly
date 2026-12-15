@@ -226,9 +226,11 @@ impl Sigs {
                 Ty::Float(_) => core == Core::Eq,
                 Ty::Array(t, _) | Ty::Opt(t) => self.implements_in(t, iface, env, depth + 1),
                 Ty::Struct(_) | Ty::Enum(_) => all_fields(self, iface),
-                t => text(t),
+                // `==` on a `str` comes with `Text` (M3); inside a struct,
+                // the derived comparison already compares the bytes.
+                t => text(t) && depth > 0,
             },
-            Core::Ord => matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_)) || text(ty),
+            Core::Ord => matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_)),
             Core::Show => {
                 matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool) || text(ty)
             }

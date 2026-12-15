@@ -230,9 +230,10 @@ impl<'a> Graph<'a> {
 fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
     match &e.kind {
         TExprKind::Local(id) | TExprKind::Move(id) => out.push((*id, e.span)),
-        TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-            a.iter().for_each(|x| reads(x, out))
-        }
+        TExprKind::Call(_, a)
+        | TExprKind::CallSwap(_, a)
+        | TExprKind::Builtin(_, a)
+        | TExprKind::InitArray(a) => a.iter().for_each(|x| reads(x, out)),
         TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
             reads(r, out);
             a.iter().for_each(|x| reads(x, out));
@@ -828,7 +829,7 @@ impl Checker<'_> {
                 all.extend(args.iter().cloned());
                 self.call(&fname, &modes, &all, &ret, st)
             }
-            TExprKind::Call(f, args) => {
+            TExprKind::Call(f, args) | TExprKind::CallSwap(f, args) => {
                 let info = &self.sigs.fns[*f];
                 let fname = info.name.clone();
                 let modes: Vec<ParamMode> = info.params.iter().map(|p| p.mode).collect();

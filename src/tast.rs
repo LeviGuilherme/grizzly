@@ -82,6 +82,9 @@ pub enum TExprKind {
         range: Option<(Box<TExpr>, Box<TExpr>)>,
         mutable: bool,
     },
+    /// A call whose two arguments are evaluated in the order written and
+    /// passed in the other: `a > b` is `less(b, a)` with `a` first.
+    CallSwap(usize, Vec<TExpr>),
     /// `&place`, the argument of a `ref` parameter.
     Borrow(Box<TExpr>),
     /// A place of a type that is an interface, as a `ref dyn` or

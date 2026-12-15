@@ -431,6 +431,20 @@ fn eq_expr(sigs: &Sigs, ty: &Ty, a: &str, b: &str) -> String {
     }
 }
 
+/// The `eq` a struct declares, or an `extend` gives it, for `Eq`.
+fn own_eq(sigs: &Sigs, ty: &Ty) -> Option<usize> {
+    let eq = crate::ifaces::core_id(crate::ifaces::Core::Eq);
+    let declared = match ty {
+        Ty::Struct(s) => sigs.structs[s.0].ifaces.iter().any(|d| d.iface == eq),
+        _ => false,
+    } || sigs.extends.iter().any(|x| x.ty == *ty && x.iface == eq);
+    if !declared {
+        return None;
+    }
+    let f = sigs.method_of(ty, "eq")?;
+    (sigs.fns[f].params.len() == 2 && sigs.fns[f].unmet.is_none()).then_some(f)
+}
+
 /// The C declaration of a parameter.
 fn param_c(sigs: &Sigs, p: &ParamInfo, name: &str) -> String {
     let t = c_type(sigs, &p.ty);
@@ -673,11 +687,17 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                         eq_expr(sigs, &f.ty, &format!("a.{n}"), &format!("b.{n}"))
                     })
                     .collect();
-                let body = if tests.is_empty() {
+                let mut body = if tests.is_empty() {
                     "true".to_string()
                 } else {
                     tests.join(" && ")
                 };
+                // A struct that declares `Eq` compares with its own `eq`,
+                // also as a field of another (Chapter 18).
+                if let Some(f) = own_eq(sigs, ty) {
+                    let _ = writeln!(out, "{};", prototype(sigs, &sigs.fns[f]));
+                    body = format!("{}(&a, &b)", sigs.fns[f].c_name);
+                }
                 let _ = writeln!(
                     out,
                     "static inline bool grz_eq_{name}({name} a, {name} b) {{ (void)a; (void)b; return {body}; }}"
@@ -1061,9 +1081,10 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
     fn expr(e: &TExpr, out: &mut Vec<Ty>) {
         out.push(e.ty.clone());
         match &e.kind {
-            TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-                a.iter().for_each(|x| expr(x, out))
-            }
+            TExprKind::Call(_, a)
+            | TExprKind::CallSwap(_, a)
+            | TExprKind::Builtin(_, a)
+            | TExprKind::InitArray(a) => a.iter().for_each(|x| expr(x, out)),
             TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));
@@ -1755,7 +1776,8 @@ impl FnEmitter<'_> {
             TStmt::Expr(e, span) => {
                 self.directive(*span);
                 let v = self.expr(e);
-                if !v.is_empty() && !matches!(e.kind, TExprKind::Call(..)) {
+                if !v.is_empty() && !matches!(e.kind, TExprKind::Call(..) | TExprKind::CallSwap(..))
+                {
                     self.line(&format!("(void){v};"));
                 }
             }
@@ -2169,6 +2191,12 @@ impl FnEmitter<'_> {
                 };
                 self.temp(&e.ty, &call)
             }
+            TExprKind::CallSwap(f, args) => {
+                let mut vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                vals.reverse();
+                let call = format!("{}({})", self.sigs.fns[*f].c_name, vals.join(", "));
+                self.temp(&e.ty, &call)
+            }
             TExprKind::Call(f, args) => {
                 let vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
                 // The contract is tested at the call, where a broken one is
@@ -2255,14 +2283,17 @@ impl FnEmitter<'_> {
             }
             TExprKind::Print { newline, parts } => {
                 let mut vals = Vec::new();
-                // Values are taken first, in order; a `show` writes at its
-                // place in the text.
+                // Every value is taken first, in order, before anything is
+                // written; a `show` is called on its copy at its place in the
+                // text.
                 for p in parts {
                     if let FmtPart::Value(v) = p {
-                        if v.ty != Ty::Void {
-                            let s = self.expr(v);
-                            vals.push((v.ty.clone(), s));
-                        }
+                        let s = if v.ty == Ty::Void {
+                            self.show_call(v)
+                        } else {
+                            self.expr(v)
+                        };
+                        vals.push((v.ty.clone(), s));
                     }
                 }
                 let mut vals = vals.into_iter();
@@ -2272,11 +2303,12 @@ impl FnEmitter<'_> {
                             let lit = c_string(t);
                             self.line(&format!("grz_print_text({lit}, {});", t.len()));
                         }
-                        FmtPart::Value(v) if v.ty == Ty::Void => {
-                            self.expr(v);
-                        }
                         FmtPart::Value(_) => {
                             let (ty, s) = vals.next().expect("one value per part");
+                            if ty == Ty::Void {
+                                self.line(&format!("{s};"));
+                                continue;
+                            }
                             let call = print_call(self.sigs, &ty, &s);
                             self.line(&call);
                         }
@@ -2605,6 +2637,30 @@ impl FnEmitter<'_> {
     /// The `T!fs.Error` of a function of `std.fs`, which reports its error as
     /// a number and writes its value through the last argument. The error
     /// starts a path with no place of its own: the `try`s add theirs.
+    /// The call of a `show` inside a format, with its value copied now so
+    /// that it is taken in order with the others.
+    fn show_call(&mut self, v: &TExpr) -> String {
+        match &v.kind {
+            TExprKind::Call(f, args) => {
+                let TExprKind::Borrow(value) = &args[0].kind else {
+                    unreachable!("a `show` takes its value by reference")
+                };
+                let s = self.expr(value);
+                let copy = self.temp(&value.ty, &s);
+                let out = self.expr(&args[1]);
+                format!("{}(&{copy}, {out})", self.sigs.fns[*f].c_name)
+            }
+            TExprKind::DynCall(i, k, recv, args) => {
+                let s = self.expr(recv);
+                let r = self.temp(&recv.ty, &s);
+                let out = self.expr(&args[0]);
+                let name = c_ident(&self.sigs.ifaces[*i].fns[*k].name);
+                format!("{r}.vt->{name}({r}.self, {out})")
+            }
+            _ => unreachable!("a value with no type in a format is a `show`"),
+        }
+    }
+
     fn fs_result(&mut self, ty: &Ty, call: &str) -> String {
         let t = c_type(self.sigs, ty);
         let r = self.temp(ty, &format!("grz_zero_{t}()"));

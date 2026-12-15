@@ -2981,10 +2981,10 @@ impl<'a> Checker<'a> {
         }
         let modes: Vec<ParamMode> = self.sigs.fns[f].params.iter().map(|p| p.mode).collect();
         let ret = self.sigs.fns[f].ret.clone();
-        let (x, y) = match op {
-            BinOp::Gt | BinOp::Le => (b.clone(), a.clone()),
-            _ => (a.clone(), b.clone()),
-        };
+        // `a > b` and `a <= b` pass `b` first, but `a` is still evaluated
+        // first (Chapter 4).
+        let swap = matches!(op, BinOp::Gt | BinOp::Le);
+        let (x, y) = (a.clone(), b.clone());
         let arg = |me: &mut Self, v: TExpr, mode: ParamMode| -> TExpr {
             if mode == ParamMode::Value {
                 me.consume(v)
@@ -2993,11 +2993,17 @@ impl<'a> Checker<'a> {
                 texpr(TExprKind::Borrow(Box::new(v)), vt, vs)
             }
         };
-        let args = vec![
-            arg(self, x, modes.first().copied().unwrap_or(ParamMode::Value)),
-            arg(self, y, modes.get(1).copied().unwrap_or(ParamMode::Value)),
-        ];
-        let call = texpr(TExprKind::Call(f, args), ret, span);
+        let (mx, my) = (
+            modes.first().copied().unwrap_or(ParamMode::Value),
+            modes.get(1).copied().unwrap_or(ParamMode::Value),
+        );
+        let (mx, my) = if swap { (my, mx) } else { (mx, my) };
+        let args = vec![arg(self, x, mx), arg(self, y, my)];
+        let call = if swap {
+            texpr(TExprKind::CallSwap(f, args), ret, span)
+        } else {
+            texpr(TExprKind::Call(f, args), ret, span)
+        };
         Some(match op {
             BinOp::Ne | BinOp::Le | BinOp::Ge => texpr(
                 TExprKind::Unary(UnOp::Not, Box::new(call), self.mode),
@@ -4266,6 +4272,18 @@ impl<'a> Checker<'a> {
                 return TExpr { ty: want, ..t };
             }
         }
+        if t.ty == Ty::Dyn(iface, false) && mutable {
+            let iname = self.sigs.ifaces[iface].name.clone();
+            self.diags.push(
+                Diagnostic::new(
+                    "E0505",
+                    span,
+                    format!("this `const ref dyn {iname}` only reads its value, and the call changes it"),
+                )
+                .label("lent for reading only"),
+            );
+            return error_expr(span);
+        }
         if matches!(t.ty, Ty::Dyn(..)) || !self.sigs.implements(&t.ty, iface, &self.env) {
             let (tn, iname) = (self.tyname(&t.ty), self.sigs.ifaces[iface].name.clone());
             self.diags.push(
@@ -5354,6 +5372,7 @@ fn eval_known(e: &TExpr, env: &[Option<i128>]) -> Option<i128> {
 fn call_in(e: &TExpr) -> Option<Span> {
     match &e.kind {
         TExprKind::Call(..)
+        | TExprKind::CallSwap(..)
         | TExprKind::DynCall(..)
         | TExprKind::Builtin(..)
         | TExprKind::Print { .. } => Some(e.span),

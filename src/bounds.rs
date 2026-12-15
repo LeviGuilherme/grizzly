@@ -254,9 +254,10 @@ impl Prover<'_> {
                 self.expr(idx, facts);
                 *proven = self.in_range(base, idx, *len, facts);
             }
-            TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-                a.iter_mut().for_each(|x| self.expr(x, facts))
-            }
+            TExprKind::Call(_, a)
+            | TExprKind::CallSwap(_, a)
+            | TExprKind::Builtin(_, a)
+            | TExprKind::InitArray(a) => a.iter_mut().for_each(|x| self.expr(x, facts)),
             TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
                 self.expr(r, facts);
                 a.iter_mut().for_each(|x| self.expr(x, facts));
@@ -419,9 +420,10 @@ fn assigned(stmts: &[TStmt], out: &mut Vec<LocalId>) {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));
             }
-            TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-                a.iter().for_each(|x| expr(x, out))
-            }
+            TExprKind::Call(_, a)
+            | TExprKind::CallSwap(_, a)
+            | TExprKind::Builtin(_, a)
+            | TExprKind::InitArray(a) => a.iter().for_each(|x| expr(x, out)),
             TExprKind::BitMethod(_, r, a) => {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));
