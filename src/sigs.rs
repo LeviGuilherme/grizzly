@@ -741,6 +741,12 @@ fn test_info(
                 );
             }
             "trap" => {
+                if test.is_some() {
+                    diags.push(
+                        Diagnostic::new("E0217", a.span, "`@trap` goes before `@test`")
+                            .label("move it above `@test`"),
+                    );
+                }
                 match &a.arg {
                     Some((kind, _)) if TRAP_KINDS.contains(&kind.as_str()) => {}
                     Some((kind, span)) => diags.push(

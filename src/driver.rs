@@ -489,7 +489,7 @@ mod tests {
     #[test]
     fn tests_leave_no_trace_in_the_build() {
         let program = "enum Error { Odd }\n\nu32!Error half(u32 x) {\n    if (x % 2 != 0) {\n        return Error.Odd;\n    }\n    return x / 2;\n}\n\nvoid main() {\n    u32 h = try half(8) else 0;\n    h = h;\n}\n";
-        let tests = "\n@test\nvoid half_of_eight() {\n    u32 h = try half(8) else 0;\n    assert(h == 4, \"half of 8 is {h}\");\n}\n\n@test\nvoid!Error half_of_three() {\n    i64[4] seen = {};\n    seen[0] = 1;\n    _ = try half(3);\n}\n\n@test\n@trap(div)\nvoid by_zero() {\n    u32 z = 0;\n    u32 q = 1 / z;\n    q = q;\n}\n";
+        let tests = "\n@test\nvoid half_of_eight() {\n    u32 h = try half(8) else 0;\n    assert(h == 4, \"half of 8 is {h}\");\n}\n\n@test\nvoid!Error half_of_three() {\n    i64[4] seen = {};\n    seen[0] = 1;\n    _ = try half(3);\n}\n\n@trap(div)\n@test\nvoid by_zero() {\n    u32 z = 0;\n    u32 q = 1 / z;\n    q = q;\n}\n";
         let with = emitted("sc003", &format!("{program}{tests}"));
         let without = emitted("sc003", program);
         assert!(with.contains("grzmain") || with.contains("grz_main"));

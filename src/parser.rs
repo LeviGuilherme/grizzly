@@ -1473,7 +1473,7 @@ mod tests {
 
     #[test]
     fn attributes_go_on_a_function() {
-        let src = "@test\n@trap(div)\nvoid t() {}\n@deprecated(\"old\", (1))\nvoid u() {}";
+        let src = "@trap(div)\n@test\nvoid t() {}\n@deprecated(\"old\", (1))\nvoid u() {}";
         let mut d = Diags::default();
         let prog = parse(lex(FileId(0), src, &mut d), &mut d);
         assert!(d.list.is_empty());
@@ -1486,10 +1486,10 @@ mod tests {
             })
             .collect();
         let names: Vec<&str> = fns[0].attrs.iter().map(|a| a.name.as_str()).collect();
-        assert_eq!(names, ["test", "trap"]);
-        assert!(!fns[0].attrs[0].has_args);
+        assert_eq!(names, ["trap", "test"]);
+        assert!(!fns[0].attrs[1].has_args);
         assert_eq!(
-            fns[0].attrs[1].arg.as_ref().map(|a| a.0.as_str()),
+            fns[0].attrs[0].arg.as_ref().map(|a| a.0.as_str()),
             Some("div")
         );
         assert!(fns[1].attrs[0].has_args && fns[1].attrs[0].arg.is_none());
