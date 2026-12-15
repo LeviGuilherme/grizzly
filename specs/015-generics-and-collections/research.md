@@ -132,7 +132,9 @@ Decisions for `plan.md`. Each one says what was chosen, why, and what else was c
 
 ## R18. Sorting
 
-**Decision** (pending the owner's answer to the second clarification): no sorting in this stage; the sentence of Chapter 18 that says a list of `Task` "pode ser ordenada" is changed to say what `Ord` gives today (the operators), and sorting is captured in the backlog.
+**Decision** (owner, 2026-12-15): sorting comes in this stage. Chapter 16's `List` table gains `xs.sort()`, "Ordena pela ordem de `less`", available when `T` is `Ord`, before any code. It is a method with its own `where T: Ord` (R2), written in Grizzly in `std.list` as a heapsort: in place, O(n log n), no memory asked, so it works the same on a fixed list and on a microcontroller. It is not stable, and the chapter says so; a stable sort would need either memory or O(n²) time.
+
+**Alternatives**: a stable merge sort (needs an allocator, which the fixed list does not have); insertion sort (stable, O(n²)); `sort` on slices (more general, but the book teaches methods on the collection; it can follow later).
 
 ## R19. Performance notes (IMP-020)
 

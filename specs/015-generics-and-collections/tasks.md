@@ -40,9 +40,10 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 
 ## Phase 5: Keep a variable number of values with a limit in the type (US3, P1, M3, FEAT-021)
 
-- [ ] T023 [P] [US3] `tests/etapa-4/` cases: `List<T, N>` with every operation of Chapter 16, a list as a slice, `for` over a list, `rev` with `remove`, `Text<N>` with every operation, `Text` as `str`, `==` between `Text` and `str`, `auto` capacities, `Map` with every operation and its order, a list of `fs.File`; `trap/` for an index and a slice past `len` and `remove` of a missing position; `fail/` for `E0211`, `E0216`, `E0604` on `push`, `E0501` for a `push` inside a `for`
+- [ ] T023 [P] [US3] `tests/etapa-4/` cases: `List<T, N>` with every operation of Chapter 16, a list as a slice, `for` over a list, `rev` with `remove`, `sort` of numbers and of a `Task : Ord` (empty, one element, equal elements, already sorted, reversed), `Text<N>` with every operation, `Text` as `str`, `==` between `Text` and `str`, `auto` capacities, `Map` with every operation and its order, a list of `fs.File`; `trap/` for an index and a slice past `len` and `remove` of a missing position; `fail/` for `E0211`, `E0216`, `E0604` on `push`, `E0501` for a `push` inside a `for`, `E0702` for `sort` on a list of a type that is not `Ord`
 - [ ] T024 [US3] `src/modules.rs`: `src/std/` sources embedded with `include_str!`, loaded on import; the attributes of R9 accepted only there (`E0217` elsewhere); two forms per name (R10)
-- [ ] T025 [US3] `src/std/list.grz`, `src/std/text.grz`, `src/std/map.grz`: the forms with a capacity, with `@test` cases run by `grizzly test src/std` (R9, R12)
+- [ ] T024a [US3] The book first: Chapter 16's `List` table gains `xs.sort()` and the sentence that it is not stable, Chapter 18's sentence on sorting points to it; `docs/po/` follows (R18)
+- [ ] T025 [US3] `src/std/list.grz` (with `sort` as a heapsort, R18), `src/std/text.grz`, `src/std/map.grz`: the forms with a capacity, with `@test` cases run by `grizzly test src/std` (R9, R12)
 - [ ] T026 [US3] `src/check.rs`, `src/borrow.rs`, `src/bounds.rs`, `src/emit.rs`: `@sequence` and `@text` (index and slice against `len`, `for`, the conversions, freezing), `auto`, `E0211`, `E0216` (R9, R13)
 - [ ] T027 [US3] The `registry` of Chapter 15 complete, both capacities, and Chapter 16 up to "Alocadores" pass in `tests/book*/`; performance notes for `List`, `Text` and `Map`
 
@@ -69,7 +70,7 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 ## Phase 9: Polish and cross-cutting
 
 - [ ] T039 [P] `bench/programs/`: `registry`, `generic_queue`, `list_ops`, `text_build`, `map_lookup` in Grizzly, C, C++, Rust and Go (FR-036); `performance.md` complete (FR-035)
-- [ ] T040 [P] The book: Appendix C and Chapter 18 with the codes the author agrees to (`E0706`, `E0707`), the sentence on sorting per the owner's answer, Appendix E with the new forms; `docs/po/` updated; `python3 docs/tools/book.py cases`
+- [ ] T040 [P] The book: Appendix C and Chapter 18 with the codes the author agrees to (`E0706`, `E0707`), Appendix E with the new forms; `docs/po/` updated; `python3 docs/tools/book.py cases`
 - [ ] T041 [P] `editors/`: the new keywords; `python3 docs/tools/check_highlighting.py`; the Stage-4 sample in the editor snapshots
 - [ ] T042 [P] `docs/architecture/compiler.md`, `runtime.md`, `acceptance.md`; ADR-0025, ADR-0026, ADR-0027; `architecture-docs build_index` and `check_docs`
 - [ ] T043 [P] README features up to Chapter 18, examples in English; `user-docs check_readme`

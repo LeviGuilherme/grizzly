@@ -98,7 +98,7 @@ The decisions and their alternatives are in `research.md` (R1 to R21). In short:
 - **Templates** (R1 to R4): checked once, instantiated over the typed tree; `T` is the most restricted type; value parameters are constants usable in lengths and proofs; deduction by unification without widening.
 - **Interfaces** (R5 to R8): an implementation table keyed by (type, interface), filled from declarations, `extend`, conditional implementations and derivation; operators on non-primitive types are calls to `eq`, `less`, `add`, `sub`, `mul`; `Show` writes through `io.Writer`; `dyn` is a value pointer and a table.
 - **Library** (R9 to R12): written in Grizzly in `src/std/`, with five attributes accepted only there; two forms per name; collections with an allocator hold a `const ref dyn mem.Allocator`, so Chapter 6 covers them; `Map` keeps insertion order with a hash table of positions.
-- **Smaller rules** (R13 to R18): `auto`, `take`, `: Zero` with `E0304`, `pub ref struct` with `E0507`, `from`, `T.parse`; no sorting in this stage.
+- **Smaller rules** (R13 to R18): `auto`, `take`, `: Zero` with `E0304`, `pub ref struct` with `E0507`, `from`, `T.parse`, and `xs.sort()` for `T: Ord`, in place and not stable.
 - **Process** (R19, R20): a performance note per feature, and the compiler code kept translatable.
 
 ## Contracts
@@ -117,7 +117,7 @@ None: no constitution violation.
 
 ### Backlog items and release
 
-FEAT-020, FEAT-021, FEAT-022 and FEAT-023, with IMP-020 and IMP-021, in release `v0.4.0` (Generics and collections). IMP-005, IMP-013 and IMP-014 (the proofs on the typed tree) are the stage's second plan. Sorting a list (R18), if the owner keeps it out of this stage, becomes a new backlog item.
+FEAT-020, FEAT-021, FEAT-022 and FEAT-023, with IMP-020 and IMP-021, in release `v0.4.0` (Generics and collections). IMP-005, IMP-013 and IMP-014 (the proofs on the typed tree) are the stage's second plan. Sorting a list (R18) is in this plan, as the owner decided; it is added to FEAT-021's description.
 
 ### Tests (quality-assurance)
 
@@ -133,7 +133,7 @@ FEAT-020, FEAT-021, FEAT-022 and FEAT-023, with IMP-020 and IMP-021, in release 
 - ADR-0025: "Templates are checked once at their definition and emitted once per instance", with the alternatives of R1 and R8.
 - ADR-0026: "The standard library is written in Grizzly and embedded in the compiler", with the attributes of R9 and the alternative of built-in types.
 - ADR-0027: "A collection with an allocator is a reference to it", with R11's alternatives.
-- The book: Chapter 18 and Appendix C gain the codes of the **Book gap** items once the author agrees (`E0706`, `E0707`), Chapter 18's sentence on sorting follows the owner's answer, Appendix E lists the new forms; translations in `docs/po/` follow.
+- The book: Chapter 18 and Appendix C gain the codes of the **Book gap** items once the author agrees (`E0706`, `E0707`), Chapter 16's `List` table gains `sort` before the code (R18), Appendix E lists the new forms; translations in `docs/po/` follow.
 - README: the features list says what stage 4 adds; every example in English.
 
 ### CI, release and observability (devops-release)

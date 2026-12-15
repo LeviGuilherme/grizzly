@@ -22,7 +22,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: planned
 - **Found**: 2026-12-10
 - **Plan**: grizzly_generics_and_collections
-- **Description**: List, Text and Map.
+- **Description**: List, Text and Map, with `xs.sort()` for a list whose elements are `Ord` (owner, 2026-12-15).
 
 ### FEAT-022: Arenas and mem.heap
 - **Priority**: medium

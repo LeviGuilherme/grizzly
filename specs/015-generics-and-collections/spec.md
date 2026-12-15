@@ -13,7 +13,7 @@
 ### Session 2026-12-15
 
 - Q: How is the standard library of this stage written? → A: [NEEDS CLARIFICATION: `std.list`, `std.text`, `std.map` and `std.mem` written in Grizzly and embedded in the compiler, as Chapter 17 says `List<T, N>` is declared, with a small set of compiler intrinsics for raw memory and the compiler's knowledge of indexing, `for` and the conversion to a slice (recommended); or built into the compiler as special types emitted directly in C.]
-- Q: Chapter 18 says a list of `Ord` values "can be sorted", and no chapter shows how. → A: [NEEDS CLARIFICATION: no sorting in this stage and the sentence of Chapter 18 adjusted (recommended); or `xs.sort()` for `T: Ord` added to the `List` table of Chapter 16 and implemented here.]
+- Q: Chapter 18 says a list of `Ord` values "can be sorted", and no chapter shows how. → A: Sorting comes in this stage: `xs.sort()` for a `List` whose `T` is `Ord` is added to the `List` table of Chapter 16 first, and implemented here (owner, 2026-12-15).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -77,7 +77,8 @@ A programmer keeps values in a `List<T, N>`, text in a `Text<N>` and pairs in a 
 6. **Given** `for (x in xs)` with `xs.push` inside it, **When** it is compiled, **Then** `E0501` on the `push`; iterating with `rev 0..xs.len()` and `xs.remove(i)` compiles.
 7. **Given** `Text<8> unit = "embalagem";`, **When** it is compiled, **Then** `E0211` on the literal; `Text<auto>` and `List<u32, auto>` take the exact size of their initial value.
 8. **Given** `tool.name == name` between a `Text<16>` and a `str`, **When** it runs, **Then** the bytes are compared, not the addresses; a `Text` is accepted where a `str` is expected.
-9. **Given** the `Map<Text<16>, u32, 32>` example of Chapter 16, **When** it runs, **Then** it prints the book's four lines: `get` gives `V?`, `put` replaces an existing key, and `for` walks the pairs in the order they were stored.
+9. **Given** a `List<Task, 8>` where `Task : Ord`, **When** `tasks.sort()` runs, **Then** the elements are in the order `less` gives, with no memory taken; on a list whose `T` is not `Ord`, `E0702` at the call.
+10. **Given** the `Map<Text<16>, u32, 32>` example of Chapter 16, **When** it runs, **Then** it prints the book's four lines: `get` gives `V?`, `put` replaces an existing key, and `for` walks the pairs in the order they were stored.
 
 ---
 
@@ -183,6 +184,7 @@ A programmer converts text to a number with `T.parse` and `T.parse_base`, and to
 
 - **FR-021**: `std.list`, `std.text` and `std.map` MUST provide `List<T, N>`, `Text<N>` and `Map<K, V, N>`, imported by name (`import std.list: List;`), with the module (`list`) imported with them; each is declared and zeroed like an array and is an ordinary value: returned, copied when its elements are `Copy`, and stored in struct fields.
 - **FR-022**: `List` MUST provide `push`, `pop`, `insert`, `remove`, `clear`, `len`, `cap`, `xs[i]` and `xs[a..b]` with the return types of Chapter 16; indexes MUST be checked against `len()`, not the capacity; `remove` of a position that does not exist MUST be trap `bounds`.
+- **FR-022a**: `xs.sort()` MUST exist on both forms of `List` when `T` is `Ord`, sort the elements in place in the order of `less`, in O(n log n) comparisons, without asking for memory; it is not stable (equal elements may change places), as Chapter 16 will say.
 - **FR-023**: A `List` MUST be accepted where a slice of its element type is expected, and `for (x in xs)` MUST walk its elements; both MUST be references for the rules of Chapter 6, so the list is frozen while they are in use.
 - **FR-024**: `Text<N>` MUST hold up to `N` bytes of valid UTF-8 and provide `set`, `append`, `format`, `clear`, `len` and `cap` as Chapter 16 says; a literal that does not fit MUST be `E0211`; a `Text` MUST be accepted where a `str` is expected; `==` between texts and `str` MUST compare bytes.
 - **FR-025**: `auto` in place of the capacity of a local `Text` or `List` with an initial value MUST give the exact size of that value; `auto` in a struct field or a `pub` item MUST be refused.
