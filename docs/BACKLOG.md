@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-007: An optional used as an index gives E0201 instead of E0602
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-15, v0.3.0-evaluation
-- **Plan**: -
-- **Description**: Found by the safety set of the v0.3.0 evaluation (bench/safety/null): values[at] with at a usize? reports E0201 'an index must be an integer, found usize?'. Chapter 10 says an optional used as its value is E0602. Expected: E0602 at the same place, with the help of Chapter 10.
-
 ## Features
 
 ### FEAT-018: @test and grizzly test
@@ -1114,6 +1107,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-15, plan grizzly_stage_evaluation
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
 
+### BUG-007: An optional used as an index gives E0201 instead of E0602
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Closed**: 2026-12-15, #70
+- **Description**: Found by the safety set of the v0.3.0 evaluation (bench/safety/null): values[at] with at a usize? reports E0201 'an index must be an integer, found usize?'. Chapter 10 says an optional used as its value is E0602. Expected: E0602 at the same place, with the help of Chapter 10.
 ### BUG-005: The install.sh test on Windows calls the local server before it listens
 - **Severity**: low
 - **Status**: done
