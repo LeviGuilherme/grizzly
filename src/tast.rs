@@ -93,6 +93,12 @@ pub enum TExprKind {
     /// returned by a call, whose array and count are both read. The second
     /// place is `SharedAgain` with the same number.
     Shared(u32, Box<TExpr>),
+    /// `u8.parse(s)` and the others: the result of the library's function,
+    /// `u64!ParseError`, `i64!ParseError` or `str!ParseError`, as the type
+    /// named. An integer is narrowed, as it always fits; a float is computed
+    /// from the checked text, and the error (`Range`) is given when it is
+    /// infinite.
+    ParseNum(Box<TExpr>, Option<Box<TExpr>>),
     SharedAgain(u32),
     /// `text.format("...")`: the `Print` written into the text given as
     /// `&text`, or the error (the third) when it does not fit (Chapter 16).

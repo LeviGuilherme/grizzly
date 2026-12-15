@@ -1,0 +1,4 @@
+// expect-error: E0604 @ 3
+void main() {
+    u32 baud = u32.parse("115200");
+}

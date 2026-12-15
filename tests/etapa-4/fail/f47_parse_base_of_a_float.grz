@@ -1,0 +1,4 @@
+// expect-error: E0101 @ 3
+void main() {
+    f64 v = f64.parse_base("1", 2) else 0.0;
+}

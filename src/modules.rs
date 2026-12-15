@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use crate::ast;
 use crate::diag::{Diagnostic, Diags};
-use crate::lexer::lex;
+use crate::lexer::{lex, Tok};
 use crate::parser::parse;
 use crate::span::{FileId, SourceMap, Span};
 
@@ -72,13 +72,29 @@ pub fn load(entry: &Path, sources: &mut SourceMap, diags: &mut Diags) -> Result<
         diags,
         modules: Vec::new(),
         by_key: HashMap::new(),
+        wants_text: false,
     };
     let display = entry.display().to_string();
     let first = loader.add(name.clone(), name, display, text);
     let mut next = 0;
-    while next < loader.modules.len() {
-        loader.resolve_imports(next);
-        next += 1;
+    loop {
+        while next < loader.modules.len() {
+            loader.resolve_imports(next);
+            next += 1;
+        }
+        if !loader.wants_text || loader.by_key.contains_key("std.text") {
+            break;
+        }
+        let (_, text) = STD_MODULES
+            .iter()
+            .find(|(m, _)| *m == "text")
+            .expect("std.text is embedded");
+        loader.add(
+            "std.text".into(),
+            "grz_text".into(),
+            "std/text.grz".into(),
+            text.to_string(),
+        );
     }
     Ok(Program {
         modules: loader.modules,
@@ -92,6 +108,8 @@ struct Loader<'a> {
     diags: &'a mut Diags,
     modules: Vec<LoadedModule>,
     by_key: HashMap<String, usize>,
+    /// Whether a module calls `parse` or `parse_base` on a type.
+    wants_text: bool,
 }
 
 impl Loader<'_> {
@@ -99,6 +117,12 @@ impl Loader<'_> {
         let file = self.sources.add(display, text);
         let src = self.sources.file(file).text.clone();
         let toks = lex(file, &src, self.diags);
+        // `u32.parse(...)` needs `std.text`, imported or not (Chapter 16).
+        self.wants_text |= toks.windows(3).any(|w| {
+            w[0].tok == Tok::Dot
+                && matches!(&w[1].tok, Tok::Ident(n) if n == "parse" || n == "parse_base")
+                && w[2].tok == Tok::LParen
+        });
         let ast = parse(toks, self.diags);
         self.modules.push(LoadedModule {
             key: key.clone(),

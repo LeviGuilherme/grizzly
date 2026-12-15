@@ -36,6 +36,7 @@
 
 #include <stdbool.h>
 #include <errno.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -378,6 +379,41 @@ typedef struct grz_sink {
     bool full;
 } grz_sink_t;
 extern grz_sink_t *grz_sink;
+/* The value of a decimal number that `std.text` has already checked
+ * (Chapter 16): false when it is too large for the type. The text is copied
+ * so that the C library sees it end. */
+static inline bool grz_parse_f64(grz_sl_u8 s, double *out) {
+    char buf[512];
+    char *big = NULL;
+    char *p = buf;
+    if (s.len >= sizeof buf) {
+        big = (char *)malloc(s.len + 1);
+        if (!big) grz_trap("memory", "std/text.grz", 0);
+        p = big;
+    }
+    memcpy(p, s.ptr, s.len);
+    p[s.len] = 0;
+    double v = strtod(p, NULL);
+    free(big);
+    *out = v;
+    return v != HUGE_VAL && v != -HUGE_VAL;
+}
+static inline bool grz_parse_f32(grz_sl_u8 s, float *out) {
+    char buf[512];
+    char *big = NULL;
+    char *p = buf;
+    if (s.len >= sizeof buf) {
+        big = (char *)malloc(s.len + 1);
+        if (!big) grz_trap("memory", "std/text.grz", 0);
+        p = big;
+    }
+    memcpy(p, s.ptr, s.len);
+    p[s.len] = 0;
+    float v = strtof(p, NULL);
+    free(big);
+    *out = v;
+    return v != HUGE_VALF && v != -HUGE_VALF;
+}
 /* The place in the program of the last call into the standard library: a
  * check that fails inside `std.list`, `std.text` or `std.map` reports the
  * line that called it, which is where the defect is (Chapter 16). */

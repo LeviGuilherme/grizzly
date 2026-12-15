@@ -57,3 +57,171 @@ pub struct Text<usize N> : Zero, Show {
         out.print("{s}");
     }
 }
+
+// Text that becomes a number (Chapter 16). `u32.parse(s)` and the others are
+// calls to these functions, which the compiler makes for the type named:
+// the integer functions take the width of the type in bits, and the result
+// is narrowed to the type after the check, where it always fits.
+
+pub enum ParseError {
+    Empty,
+    Invalid,
+    Range,
+}
+
+// The value of the digit `c` in `base`, from 2 to 36; none when it is not one.
+u32? digit(u8 c, u32 base) {
+    u32 d = 99;
+    if (c >= '0' && c <= '9') {
+        d = u32(c - '0');
+    } else if (c >= 'a' && c <= 'z') {
+        d = u32(c - 'a') + 10;
+    } else if (c >= 'A' && c <= 'Z') {
+        d = u32(c - 'A') + 10;
+    }
+    if (d >= base) {
+        return none;
+    }
+    return d;
+}
+
+// The digits of `s` in `base`, at most `max`. Every byte is a digit, or the
+// text is `Invalid`, even when the number is already too large.
+u64!ParseError digits(str s, u32 base, u64 max) {
+    if (base < 2 || base > 36) {
+        panic("parse_base: the base goes from 2 to 36");
+    }
+    if (s.len() == 0) {
+        return ParseError.Empty;
+    }
+    u64 value = 0;
+    bool over = false;
+    for (c in s) {
+        u32 d = digit(c, base) else {
+            return ParseError.Invalid;
+        }
+        if (!over) {
+            u64? next = checked(value * u64(base) + u64(d));
+            if (next is some n) {
+                value = n;
+            } else {
+                over = true;
+            }
+        }
+    }
+    if (over || value > max) {
+        return ParseError.Range;
+    }
+    return value;
+}
+
+pub u64!ParseError parse_unsigned(str s, u32 base, u32 bits) {
+    u64 all = 0xffff_ffff_ffff_ffff;
+    u64 max = all >> (64 - bits);
+    // A negative number is a number, out of the range of the type.
+    if (s.len() > 0 && s[0] == '-') {
+        str rest = s[1..s.len()];
+        if (rest.len() == 0) {
+            return ParseError.Invalid;
+        }
+        u64 size = try digits(rest, base, all);
+        if (size != 0) {
+            return ParseError.Range;
+        }
+        return 0;
+    }
+    return digits(s, base, max);
+}
+
+pub i64!ParseError parse_signed(str s, u32 base, u32 bits) {
+    // The largest value, and the size of the smallest, which is one more.
+    u64 half = 0x7fff_ffff_ffff_ffff;
+    u64 max = half >> (64 - bits);
+    if (s.len() > 0 && s[0] == '-') {
+        str rest = s[1..s.len()];
+        if (rest.len() == 0) {
+            return ParseError.Invalid;
+        }
+        u64 size = try digits(rest, base, max + 1);
+        if (size == max + 1) {
+            return -i64(max) - 1;
+        }
+        return -i64(size);
+    }
+    u64 value = try digits(s, base, max);
+    return i64(value);
+}
+
+// A decimal number with an optional `-`, a fraction and an exponent, and
+// nothing else: no spaces, no `+` before it, no `inf` or `nan`. The text is
+// given back, for the C library to compute its value.
+pub str!ParseError check_float(str s) {
+    if (s.len() == 0) {
+        return ParseError.Empty;
+    }
+    usize at = 0;
+    if (s[0] == '-') {
+        at = 1;
+    }
+    usize whole = count_digits(s, at);
+    at += whole;
+    if (whole == 0) {
+        return ParseError.Invalid;
+    }
+    if (at < s.len() && s[at] == '.') {
+        usize part = count_digits(s, at + 1);
+        if (part == 0) {
+            return ParseError.Invalid;
+        }
+        at += 1 + part;
+    }
+    if (at < s.len() && (s[at] == 'e' || s[at] == 'E')) {
+        at += 1;
+        if (at < s.len() && (s[at] == '+' || s[at] == '-')) {
+            at += 1;
+        }
+        usize power = count_digits(s, at);
+        if (power == 0) {
+            return ParseError.Invalid;
+        }
+        at += power;
+    }
+    if (at != s.len()) {
+        return ParseError.Invalid;
+    }
+    return s;
+}
+
+// How many decimal digits follow position `at`.
+usize count_digits(str s, usize at) {
+    usize n = 0;
+    while (at + n < s.len() && s[at + n] >= '0' && s[at + n] <= '9') {
+        n += 1;
+    }
+    return n;
+}
+
+pub bool!ParseError parse_bool(str s) {
+    if (s.len() == 0) {
+        return ParseError.Empty;
+    }
+    if (same(s, "true")) {
+        return true;
+    }
+    if (same(s, "false")) {
+        return false;
+    }
+    return ParseError.Invalid;
+}
+
+bool same(str a, str b) {
+    if (a.len() != b.len()) {
+        return false;
+    }
+    for (i in 0..a.len()) {
+        if (a[i] != b[i]) {
+            return false;
+        }
+    }
+    return true;
+}
