@@ -1,0 +1,26 @@
+// Extracted from the en book, docs/src/ch17-generic-queue.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// queue full, 5 left out
+// queue full, 6 left out
+// 1
+// 2
+// 3
+// 4
+
+import std.io;
+import queue: Queue;
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("queue full, {next} left out");
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{value}");
+    }
+}
