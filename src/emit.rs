@@ -3002,7 +3002,7 @@ impl FnEmitter<'_> {
         let bv = self.expr(b);
         if op.is_comparison() {
             let r = match &a.ty {
-                Ty::Struct(_) | Ty::Enum(_) => {
+                Ty::Struct(_) | Ty::Enum(_) | Ty::Slice(..) => {
                     let eq = eq_expr(self.sigs, &a.ty, &av, &bv);
                     if op == BinOp::Ne {
                         format!("(!{eq})")

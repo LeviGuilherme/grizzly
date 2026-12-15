@@ -40,6 +40,9 @@ pub struct StructInfo {
     /// field and the count of the elements in use. The struct is indexed,
     /// sliced, walked by `for` and given for a slice as `data[0..count]`.
     pub sequence: Option<(usize, usize)>,
+    /// `@text`, only in the standard library: a sequence of bytes that is
+    /// valid UTF-8, made from a literal and compared with a `str`.
+    pub text: bool,
 }
 
 impl StructInfo {
@@ -378,6 +381,7 @@ fn io_writer() -> StructInfo {
         inst: None,
         ifaces: Vec::new(),
         sequence: None,
+        text: false,
     }
 }
 
@@ -776,6 +780,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         inst: None,
                         ifaces: Vec::new(),
                         sequence: None,
+                        text: false,
                     });
                     ItemRef::Struct(sid)
                 }
@@ -1063,7 +1068,9 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             );
                         }
                     }
-                    sigs.structs[id.0].sequence = struct_attrs(&sigs, mi, s, &fields, diags);
+                    let (seq, text) = struct_attrs(&sigs, mi, s, &fields, diags);
+                    sigs.structs[id.0].sequence = seq;
+                    sigs.structs[id.0].text = text;
                     sigs.structs[id.0].fields = fields;
                     for f in &s.fns {
                         let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
@@ -2982,11 +2989,16 @@ fn struct_attrs(
     sd: &ast::StructDecl,
     fields: &[FieldInfo],
     diags: &mut Diags,
-) -> Option<(usize, usize)> {
+) -> (Option<(usize, usize)>, bool) {
     let mut sequence = None;
+    let mut text = false;
     let std = crate::modules::is_std(&sigs.modules[module].key);
     for a in &sd.attrs {
         let found = |n: &str| fields.iter().position(|f| f.name == n);
+        if a.name == "text" && std && !a.has_args {
+            text = true;
+            continue;
+        }
         let got = match (a.name.as_str(), a.names.as_slice()) {
             ("sequence", [(d, _), (c, _)]) if std => match (found(d), found(c)) {
                 (Some(d), Some(c))
@@ -3011,7 +3023,7 @@ fn struct_attrs(
             ),
         }
     }
-    sequence
+    (sequence, text)
 }
 
 /// The interfaces a struct declares after `:`, with their conditions.
@@ -3164,6 +3176,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 inst: Some(inst),
                 ifaces: decl_ifaces(sigs, tinfo.module, sd, &mut Diags::default()),
                 sequence: None,
+                text: false,
             });
             instance.sid = Some(sid);
         }
@@ -3259,7 +3272,9 @@ fn instance_signature(
                         span: f.span,
                     });
                 }
-                sigs.structs[sid.0].sequence = struct_attrs(sigs, mi, sd, &fields, d);
+                let (seq, text) = struct_attrs(sigs, mi, sd, &fields, d);
+                sigs.structs[sid.0].sequence = seq;
+                sigs.structs[sid.0].text = text;
                 sigs.structs[sid.0].fields = fields;
                 for f in &sd.fns {
                     let Some(&fid) = sigs.structs[sid.0].fns.get(&f.name) else {

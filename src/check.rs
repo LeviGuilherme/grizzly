@@ -1737,6 +1737,9 @@ impl<'a> Checker<'a> {
         if e.ty == *target || e.ty.is_error() || target.is_error() {
             return e;
         }
+        if let Some(t) = self.text_literal(&e, target) {
+            return t;
+        }
         // A value or an error where an error union is expected.
         if let Ty::Res(ok, err) = target {
             if !matches!(e.ty, Ty::Res(..)) {
@@ -1920,6 +1923,10 @@ impl<'a> Checker<'a> {
             }
         }
         if a.ty == b.ty || a.ty.is_error() || b.ty.is_error() {
+            return (a, b);
+        }
+        // A `Text` and a `str`, or two texts: `binary` compares their bytes.
+        if self.textual(&a.ty) && self.textual(&b.ty) {
             return (a, b);
         }
         if let (Ty::Int(x), Ty::Int(y)) = (&a.ty, &b.ty) {
@@ -2506,6 +2513,23 @@ impl<'a> Checker<'a> {
                 self.maybe_none(x);
                 return error_expr(span);
             }
+        }
+        // `text == "caixa"`: a text against a `str` or a text of another
+        // capacity compares the bytes in use (Chapter 16).
+        if matches!(op, BinOp::Eq | BinOp::Ne)
+            && self.textual(&a.ty)
+            && self.textual(&b.ty)
+            && (self.is_text(&a.ty) || self.is_text(&b.ty))
+        {
+            let view = |me: &Self, x: TExpr| {
+                if me.is_text(&x.ty) {
+                    me.seq_view(x, false)
+                } else {
+                    x
+                }
+            };
+            let (a, b) = (view(self, a), view(self, b));
+            return texpr(TExprKind::Binary(op, Box::new(a), Box::new(b), mode), Ty::Bool, span);
         }
         if let Some(t) = self.operator_call(op, &a, &b, span, op_span) {
             return t;
@@ -3160,6 +3184,66 @@ impl<'a> Checker<'a> {
             elem,
             span,
         )
+    }
+
+    /// Whether the type is a struct with `@text`.
+    fn is_text(&self, ty: &Ty) -> bool {
+        matches!(ty, Ty::Struct(s) if self.sigs.structs[s.0].text)
+    }
+
+    /// A text of the library or a `str`.
+    fn textual(&self, ty: &Ty) -> bool {
+        self.is_text(ty) || *ty == Ty::str()
+    }
+
+    /// A text literal where a `Text<N>` is expected: its bytes, and `E0211`
+    /// when they do not fit (Chapter 16).
+    fn text_literal(&mut self, e: &TExpr, target: &Ty) -> Option<TExpr> {
+        let (TExprKind::Str(bytes), Ty::Struct(s)) = (&e.kind, target) else {
+            return None;
+        };
+        let info = &self.sigs.structs[s.0];
+        let (d, c) = info.sequence?;
+        if !info.text {
+            return None;
+        }
+        let Ty::Array(_, n) = info.fields[d].ty else {
+            return None;
+        };
+        if bytes.len() as u64 > n {
+            let tn = self.tyname(target);
+            self.diags.push(
+                Diagnostic::new(
+                    "E0211",
+                    e.span,
+                    format!("the text has {} bytes, and a `{tn}` holds {n}", bytes.len()),
+                )
+                .label(format!("{} bytes", bytes.len()))
+                .help(format!("use a `Text<{}>` or larger", bytes.len())),
+            );
+            return Some(error_expr(e.span));
+        }
+        let u8_ty = Ty::Int(IntTy::U8);
+        let items: Vec<TExpr> = (0..n as usize)
+            .map(|i| {
+                let v = bytes.get(i).copied().unwrap_or(0) as i128;
+                let mut t = texpr(TExprKind::Int(v), u8_ty.clone(), e.span);
+                t.cval = Some(v);
+                t
+            })
+            .collect();
+        let arr = texpr(TExprKind::InitArray(items), info.fields[d].ty.clone(), e.span);
+        let mut count = texpr(
+            TExprKind::Int(bytes.len() as i128),
+            Ty::Int(IntTy::Usize),
+            e.span,
+        );
+        count.cval = Some(bytes.len() as i128);
+        Some(texpr(
+            TExprKind::InitStruct(*s, vec![(d, arr), (c, count)]),
+            target.clone(),
+            e.span,
+        ))
     }
 
     /// The element type of a struct with `@sequence`.
@@ -4377,7 +4461,8 @@ impl<'a> Checker<'a> {
             let ok = matches!(p.ty, Ty::Ranged(_))
                 || matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
                 || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, false)) if a == b)
-                || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, false)) if a == **b);
+                || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, false)) if a == **b)
+                || (matches!(t.kind, TExprKind::Str(_)) && self.is_text(&p.ty));
             if !ok {
                 let mut d = Diagnostic::new(
                     "E0205",
