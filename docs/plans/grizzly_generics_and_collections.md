@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T13:58:12'
-updated_at: '2026-12-15T22:41:07'
+updated_at: '2026-12-15T23:56:46'
 session_id: null
 tags: []
 supersedes: null
@@ -35,7 +35,9 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: Text to number
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: Allocators
   done: false
 - name: Origins of references
@@ -64,6 +66,9 @@ status_log:
 - at: '2026-12-15T22:41:07'
   by: LeviGuilherme
   note: 'Milestone ''Collections with a capacity'' completed: List, Text and Map with a capacity, written in Grizzly, merged into dev'
+- at: '2026-12-15T23:56:46'
+  by: LeviGuilherme
+  note: 'Milestone ''Text to number'' completed: T.parse, T.parse_base and bool.parse, also on types with a range, merged into dev'
 ---
 
 # Generics and collections
