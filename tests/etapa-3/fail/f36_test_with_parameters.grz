@@ -1,0 +1,15 @@
+// expect-error: E0217 @ 8
+import std.io;
+
+u32 twice(u32 x) {
+    return x * 2;
+}
+
+@test
+void twice_doubles(u32 x) {
+    assert(twice(x) == x * 2);
+}
+
+void main() {
+    io.println("{}", twice(2));
+}

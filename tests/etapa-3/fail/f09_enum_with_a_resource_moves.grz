@@ -1,0 +1,18 @@
+// expect-error: E0503 @ 13
+import std.fs;
+
+enum Sink {
+    Nowhere,
+    File(fs.File file),
+}
+
+void keep(Sink sink) {}
+
+void twice(Sink sink) {
+    keep(sink);
+    keep(sink);
+}
+
+void main() {
+    twice(Sink.Nowhere);
+}

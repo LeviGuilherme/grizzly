@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: b64e36c44f5574d8adae1fad51b5b86d44b9493805c04de20530c7c440c2c0f6
-content-sha256: b4eee8af0d59927c1ebeca2dc291283a34f7e1ca30ae0721d71355c6c58c38f7
+sources-sha256: 006cdba228e60e68bdd562fbe8390dfa57d5277050babf4b3a63857816b12b0f
+content-sha256: ab01001321bf3f563ad307014352ec26dc9cad4c153e352f1c4d43d16b284171
 -->
 # grizzly Constitution
 
@@ -133,7 +133,17 @@ If you cannot point to the problem in the left column, do not use the pattern. N
 #### Performance
 
 - Stage 1 has no compile-speed target. From stage 5, `grizzly build` on an unchanged project must not recompile modules whose public interface did not change.
-- The cost of the always-on checks against the same program in C is measured by the risk prototype after stage 2; its target is set by that report.
+- The cost of the checks, set by the risk prototype report (`specs/008-risk-prototype/report.md`): with optimization on, a program of the book runs in at most **1.5** times the time of the same program in C, and a loop whose positions are proven in range in at most **1.05** times (`loop_proven` in `bench/programs`). The evaluation of every stage (`bench/evaluate.py`, [ADR-0022](../adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md)) reads these two numbers from this line and marks each program within or over them.
+- The goal is the speed of the same program in C and in Rust, and tasks that handle work as well as Go's, measured by the performance suite ([ADR-0014](../adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md)) and reached in the steps of [ADR-0017](../adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md). A program is equal to C when the ratio of the medians is at most 1.03; the suite is equal when the geometric mean of the ratios is at most 1.00.
+
+  | Release | Every program against C | Geometric mean | Tasks against Go |
+  | --- | --- | --- | --- |
+  | v1.0.0 (stage 9) | at most 1.25 | at most 1.10 | measured |
+  | Stage 12, range analysis | at most 1.10 | at most 1.03 | measured |
+  | Stage 13, LLVM IR path | at most 1.03 | at most 1.00 | measured |
+  | Stage 14, task runtime | at most 1.03 | at most 1.00 | at least Go's throughput; at most its 99th percentile and memory per idle task |
+
+- A step gates its release, never a pull request. No check is turned off to reach a step; a step that is missed is reported with its reason and decided by the owner.
 - No garbage collector and no mandatory runtime: a program uses the heap only through an allocator it passes explicitly.
 
 #### Security and Privacy
@@ -170,6 +180,20 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0008: A setup.exe on Windows and install.sh on Linux and macOS (`docs/adr/0008-setup-exe-on-windows-and-install-sh-on-linux-and-macos.md`)
 - ADR-0009: Installers bring Clang: a pinned download on Windows, the system compiler elsewhere (`docs/adr/0009-installers-bring-clang-download-on-windows-system-compiler-elsewhere.md`)
 - ADR-0010: install.sh also in the Unix shells of Windows (`docs/adr/0010-install-sh-also-in-the-unix-shells-of-windows.md`)
+- ADR-0011: Ownership and references checked over the typed tree (`docs/adr/0011-ownership-and-references-checked-over-the-typed-tree.md`)
+- ADR-0012: The array length is part of the type, written before the name (`docs/adr/0012-the-array-length-is-part-of-the-type-written-before-the-name.md`)
+- ADR-0013: Contributions go through reviewed pull requests and the Dev Cycle Protocol (`docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md`)
+- ADR-0014: Performance is measured against C, Rust and Go outside the crate and never gates a pull request (`docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md`)
+- ADR-0015: Opening and reading a file return an fs.Error, writing still traps (`docs/adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md`)
+- ADR-0016: An error union is a C struct with a flag and a union, and its path is kept only in the development build (`docs/adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md`)
+- ADR-0017: Performance equal to C and Rust and tasks equal to Go are product goals (`docs/adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md`)
+- ADR-0018: Two code generation paths: C stays and LLVM IR as text is added (`docs/adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md`)
+- ADR-0019: Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly (`docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md`)
+- ADR-0020: A pure checked choice is emitted without a jump for Clang (`docs/adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md`)
+- ADR-0021: The Clang of the installation is the only supported C compiler (`docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md`)
+- ADR-0022: Every stage ends with an evaluation against C, Rust, C++ and Go (`docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md`)
+- ADR-0023: Tests run one per process and fmt keeps the author's lines (`docs/adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md`)
+- ADR-0024: The backing type of an enum follows its name, as in C23 (`docs/adr/0024-the-backing-type-of-an-enum-follows-its-name-as-in-c23.md`)
 
 ## Governance
 
@@ -177,4 +201,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-11
+**Version**: 1.13.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15

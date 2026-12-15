@@ -11,41 +11,72 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Items**: FEAT-001, FEAT-002, FEAT-003, FEAT-004, FEAT-005, FEAT-006, FEAT-007, FEAT-050, FEAT-051, FEAT-055, FEAT-056, BUG-002, BUG-003
 
 ## v0.2.0: References and single owner
-- **Status**: in_progress
+- **Status**: released
+- **Released**: 2026-12-13
 - **Goal**: Work with slices, text and references under single ownership; probe and ring-buffer run.
 - **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012
 
 ## v0.3.0: Cases and errors
-- **Status**: planned
+- **Status**: in_progress
 - **Goal**: Model cases and errors and test code in Grizzly; command-parser and config-reader run; the risk prototype reports its four answers.
-- **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019
+- **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019, BUG-004, IMP-004, ADJ-001, IMP-009, IMP-010, IMP-011, IMP-015, IMP-016, IMP-017, IMP-018, BUG-005, IMP-012, IMP-025, BUG-006, ADJ-005, BUG-007, ADJ-008, ADJ-009, ADJ-010
 
 ## v0.4.0: Generics and collections
 - **Status**: planned
 - **Goal**: Write generic code and use the standard collections with explicit allocators; registry runs.
-- **Items**: FEAT-020, FEAT-021, FEAT-022, FEAT-023
+- **Items**: FEAT-020, FEAT-021, FEAT-022, FEAT-023, IMP-005, IMP-013, IMP-014, IMP-020, IMP-021
 
 ## v0.5.0: Packages and tools
 - **Status**: planned
 - **Goal**: Build packages with dependencies and use the language server, doc, fix and fuzzing.
-- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058
+- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-006
 
 ## v0.6.0: Closures and pools
 - **Status**: planned
 - **Goal**: Use closures, iterators and pools with handles; hex-dump and task-graph run.
-- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034
+- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002
 
 ## v0.7.0: Tasks
 - **Status**: planned
 - **Goal**: Split work into tasks and channels with data races and lock-order errors refused; sensor-pipeline and counter-server run.
-- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039
+- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022
 
 ## v0.8.0: Hardware and C
 - **Status**: planned
 - **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
-- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060
 
 ## v0.9.0: Library and publishing
 - **Status**: planned
 - **Goal**: Publish packages and write network services; ranger drives counter-server and the board demonstration runs.
-- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049
+- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023
+
+## v1.0.0: The complete language
+- **Status**: planned
+- **Goal**: The nine stages of the book accepted together on Linux, macOS and Windows, built by the compiler written in Rust on the C output; the first step of the performance goal is measured and reported.
+- **Items**: IMP-024
+
+## v1.1.0: The compiler in Grizzly
+- **Status**: planned
+- **Goal**: The compiler translated faithfully to Grizzly: the same C and diagnostics as the Rust compiler for every case, a fixed point building itself, and the bootstrap C published.
+- **Items**: FEAT-061, FEAT-062, FEAT-063, FEAT-064
+
+## v1.2.0: Intermediate representation
+- **Status**: planned
+- **Goal**: The C output is emitted from an intermediate representation with every check written out, with unchanged results; the Rust compiler is removed.
+- **Items**: FEAT-065, FEAT-066, FEAT-067, ADJ-004
+
+## v1.3.0: Range analysis
+- **Status**: planned
+- **Goal**: Checks proven impossible are removed and the ones left are listed with the reason; every program at most 1.10 times C.
+- **Items**: FEAT-068, FEAT-069, FEAT-070, FEAT-071
+
+## v1.4.0: LLVM IR path
+- **Status**: planned
+- **Goal**: A second output, LLVM IR as text compiled by a pinned Clang, gives the same results as the C output; every program at most 1.03 times C and Rust.
+- **Items**: FEAT-072, FEAT-073, FEAT-074, FEAT-075, FEAT-076, IMP-019
+
+## v1.5.0: Task runtime performance
+- **Status**: planned
+- **Goal**: Tasks reach Go's throughput, 99th percentile of latency and memory per idle task.
+- **Items**: FEAT-077, FEAT-078

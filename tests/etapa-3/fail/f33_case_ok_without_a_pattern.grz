@@ -1,0 +1,15 @@
+// expect-error: E0002 @ 12
+import std.io;
+
+enum Error { Full }
+
+u8!Error load() {
+    return 3;
+}
+
+void main() {
+    switch (load()) {
+        case ok: io.println("loaded");
+        case err _: io.println("failed");
+    }
+}

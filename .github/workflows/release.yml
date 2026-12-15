@@ -96,6 +96,36 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  toolchain:
+    # The Clang of the installation (specs/012-bundled-clang): the pinned LLVM
+    # release of installer/toolchain/llvm.env, trimmed per target.
+    name: Toolchain (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        target: [x86_64-linux, aarch64-macos]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          sparse-checkout: installer/toolchain
+
+      - name: Download, verify and trim LLVM
+        run: installer/toolchain/build.sh ${{ matrix.target }} dist
+
+      - name: The Linux toolchain runs
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          mkdir check
+          tar -xJf dist/*.tar.xz -C check
+          check/*/bin/clang --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolchain-${{ matrix.target }}
+          path: dist/*
+
   vscode-extension:
     name: VS Code extension
     runs-on: ubuntu-latest
@@ -135,8 +165,16 @@ jobs:
           name: vscode-extension
           path: dist/*
 
+  bench:
+    # The numbers of the release (bench/README.md); nothing waits for them.
+    uses: ./.github/workflows/bench.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+
   publish:
-    needs: [build, vscode-extension]
+    needs: [build, toolchain, vscode-extension]
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag || github.ref_name }}

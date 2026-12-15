@@ -7,21 +7,100 @@
 //! - a position guarded by a condition, as in `if (i < a.len()) { a[i] }`, or
 //!   the variable of `for (i in 0..a.len())`, while neither the position nor
 //!   the slice changes.
+//!
+//! It also uses what Chapter 12 promises: a value of a type with a range is
+//! inside it, and a parameter that is never assigned keeps what the contract
+//! says about it. A position whose values are all inside the array needs no
+//! check, and neither does `+`, `-` or `*` whose result always fits.
 
-use crate::ast::BinOp;
+use crate::ast::{ArithMode, BinOp};
+use crate::sigs::Sigs;
 use crate::tast::*;
 use crate::types::Ty;
 
-pub fn prove(fns: &mut [TFn]) {
+pub fn prove(sigs: &Sigs, fns: &mut [TFn]) {
     for f in fns {
         let unsigned: Vec<bool> = f
             .locals
             .iter()
-            .map(|l| matches!(l.ty, Ty::Int(i) if !i.signed()))
+            .map(|l| match l.ty {
+                Ty::Int(i) => !i.signed(),
+                Ty::Ranged(r) => sigs.ranges[r.0].lo >= 0,
+                _ => false,
+            })
             .collect();
-        let p = Prover { unsigned };
+        let mut known: Vec<Option<(i128, i128)>> = vec![None; f.locals.len()];
+        if let Some(c) = &f.contract {
+            let mut changed = Vec::new();
+            assigned(&f.body, &mut changed);
+            let mut facts = Vec::new();
+            contract_facts(c, &mut facts);
+            for (id, lo, hi) in facts {
+                if !f.params.contains(&id) || changed.contains(&id) {
+                    continue;
+                }
+                let Some(full) = type_range(sigs, &f.locals[id].ty) else {
+                    continue;
+                };
+                let cur = known[id].unwrap_or(full);
+                known[id] = Some((cur.0.max(lo), cur.1.min(hi)));
+            }
+        }
+        let p = Prover {
+            sigs,
+            unsigned,
+            known,
+        };
         p.stmts(&mut f.body, &[]);
     }
+}
+
+/// The smallest and largest value of an integer type, or of a type with a
+/// range.
+fn type_range(sigs: &Sigs, ty: &Ty) -> Option<(i128, i128)> {
+    match ty {
+        Ty::Int(i) => Some((i.min(), i.max())),
+        Ty::Ranged(r) => Some((sigs.ranges[r.0].lo, sigs.ranges[r.0].max)),
+        _ => None,
+    }
+}
+
+/// What a contract says about single parameters: `p <= 100`, `p > 0`,
+/// `0 < p`, joined with `&&`. Each fact is a variable and the values it may
+/// take, both ends included.
+fn contract_facts(c: &TExpr, out: &mut Vec<(LocalId, i128, i128)>) {
+    let TExprKind::Binary(op, a, b, _) = &c.kind else {
+        return;
+    };
+    if *op == BinOp::And {
+        contract_facts(a, out);
+        contract_facts(b, out);
+        return;
+    }
+    let (var, n, op) = match (&strip(a).kind, b.cval, &strip(b).kind, a.cval) {
+        (TExprKind::Local(v), Some(n), _, _) => (*v, n, *op),
+        (_, _, TExprKind::Local(v), Some(n)) => {
+            // `n < p` is `p > n`.
+            let flipped = match op {
+                BinOp::Lt => BinOp::Gt,
+                BinOp::Le => BinOp::Ge,
+                BinOp::Gt => BinOp::Lt,
+                BinOp::Ge => BinOp::Le,
+                other => *other,
+            };
+            (*v, n, flipped)
+        }
+        _ => return,
+    };
+    let (lo, hi) = match op {
+        BinOp::Lt => (i128::MIN, n - 1),
+        BinOp::Le => (i128::MIN, n),
+        BinOp::Gt => (n + 1, i128::MAX),
+        BinOp::Ge => (n, i128::MAX),
+        BinOp::Eq => (n, n),
+        _ => return,
+    };
+    out.push((var, lo, hi));
 }
 
 /// What a guard tells about a variable used as a position.
@@ -41,11 +120,14 @@ impl Fact {
     }
 }
 
-struct Prover {
+struct Prover<'a> {
+    sigs: &'a Sigs,
     unsigned: Vec<bool>,
+    /// The values each parameter may take, from the contract.
+    known: Vec<Option<(i128, i128)>>,
 }
 
-impl Prover {
+impl Prover<'_> {
     fn stmts(&self, list: &mut [TStmt], facts: &[Fact]) {
         for s in list {
             self.stmt(s, facts);
@@ -206,9 +288,86 @@ impl Prover {
             }
             _ => {}
         }
+        // An operation whose result always fits needs no overflow check.
+        if let TExprKind::Binary(BinOp::Add | BinOp::Sub | BinOp::Mul, _, _, ArithMode::Checked) =
+            &e.kind
+        {
+            if self.fits(e) {
+                if let TExprKind::Binary(_, _, _, mode) = &mut e.kind {
+                    *mode = ArithMode::Wrap;
+                }
+            }
+        }
+    }
+
+    /// Whether `+`, `-` or `*` always gives a value of its type.
+    fn fits(&self, e: &TExpr) -> bool {
+        let (TExprKind::Binary(op, a, b, _), Some(it)) = (&e.kind, e.ty.as_int()) else {
+            return false;
+        };
+        let (Some((al, ah)), Some((bl, bh))) = (self.interval(a), self.interval(b)) else {
+            return false;
+        };
+        let ends = match op {
+            BinOp::Add => [al.checked_add(bl), ah.checked_add(bh), None, None],
+            BinOp::Sub => [al.checked_sub(bh), ah.checked_sub(bl), None, None],
+            _ => [
+                al.checked_mul(bl),
+                al.checked_mul(bh),
+                ah.checked_mul(bl),
+                ah.checked_mul(bh),
+            ],
+        };
+        let n = if *op == BinOp::Mul { 4 } else { 2 };
+        ends[..n].iter().all(|v| v.is_some_and(|v| it.fits(v)))
+    }
+
+    /// The values an integer expression may take, both ends included.
+    fn interval(&self, e: &TExpr) -> Option<(i128, i128)> {
+        if let Some(v) = e.cval {
+            return Some((v, v));
+        }
+        let full = type_range(self.sigs, &e.ty)?;
+        if matches!(e.ty, Ty::Ranged(_)) {
+            return Some(full);
+        }
+        let inner = match &e.kind {
+            TExprKind::Widen(x) => self.interval(x),
+            TExprKind::Local(id) => self.known.get(*id).copied().flatten(),
+            // A checked result is in its type, or the program stopped.
+            TExprKind::Binary(op @ (BinOp::Add | BinOp::Sub | BinOp::Mul), a, b, m)
+                if *m != ArithMode::Wrap || self.fits(e) =>
+            {
+                let ((al, ah), (bl, bh)) = (self.interval(a)?, self.interval(b)?);
+                let ends: Vec<i128> = match op {
+                    BinOp::Add => vec![al.saturating_add(bl), ah.saturating_add(bh)],
+                    BinOp::Sub => vec![al.saturating_sub(bh), ah.saturating_sub(bl)],
+                    _ => vec![
+                        al.saturating_mul(bl),
+                        al.saturating_mul(bh),
+                        ah.saturating_mul(bl),
+                        ah.saturating_mul(bh),
+                    ],
+                };
+                let lo = ends.iter().copied().min()?;
+                let hi = ends.iter().copied().max()?;
+                Some((lo, hi))
+            }
+            _ => None,
+        };
+        Some(match inner {
+            Some((lo, hi)) => (lo.max(full.0), hi.min(full.1)),
+            None => full,
+        })
     }
 
     fn in_range(&self, base: &TExpr, idx: &TExpr, len: Option<u64>, facts: &[Fact]) -> bool {
+        // Every value the position may take is inside the array.
+        if let (Some(n), Some((lo, hi))) = (len, self.interval(idx)) {
+            if lo >= 0 && hi < n as i128 {
+                return true;
+            }
+        }
         let idx = strip(idx);
         // `i & (n - 1)` on an array of `n` elements, `n` a power of two.
         if let (Some(n), TExprKind::Binary(BinOp::BitAnd, a, b, _)) = (len, &idx.kind) {

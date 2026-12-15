@@ -1,0 +1,10 @@
+// expect-error: E0201 @ 9
+enum E {
+    Bad,
+}
+
+u32!E parse() { return E.Bad; }
+
+void!E main() {
+    defer _ = try parse();
+}

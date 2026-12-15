@@ -18,7 +18,44 @@ pub struct Import {
 pub enum Item {
     Fn(FnDecl),
     Struct(StructDecl),
+    Enum(EnumDecl),
     Const(ConstDecl),
+    Range(RangeDecl),
+}
+
+/// `type Name = <integer type> in lo..hi;` (Chapter 12): an integer that only
+/// holds `lo` up to, not including, `hi`.
+#[derive(Debug, Clone)]
+pub struct RangeDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    pub base: TypeExpr,
+    pub lo: Expr,
+    pub hi: Expr,
+}
+
+/// `enum Name : repr { variants, functions }` (Chapter 10).
+#[derive(Debug, Clone)]
+pub struct EnumDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    /// The integer type after `:`, when the numbers matter.
+    pub repr: Option<TypeExpr>,
+    pub variants: Vec<VariantDecl>,
+    /// The functions written inside the enum, after the variants.
+    pub fns: Vec<FnDecl>,
+}
+
+#[derive(Debug, Clone)]
+pub struct VariantDecl {
+    pub name: String,
+    pub span: Span,
+    /// The data the variant carries, as `(type name, ...)`.
+    pub fields: Vec<FieldDecl>,
+    /// `= value`, for an enum with a representation.
+    pub value: Option<Expr>,
 }
 
 #[derive(Debug, Clone)]
@@ -28,7 +65,23 @@ pub struct FnDecl {
     pub name: String,
     pub name_span: Span,
     pub params: Vec<Param>,
+    /// `where` conditions, joined with `&&` or written apart with `,`
+    /// (Chapter 12).
+    pub contract: Vec<Expr>,
     pub body: Block,
+    /// The attributes written before the function, as `@test` (Appendix D).
+    pub attrs: Vec<Attr>,
+}
+
+/// An attribute, `@name` or `@name(arguments)`, on the lines before an item.
+#[derive(Debug, Clone)]
+pub struct Attr {
+    pub name: String,
+    /// The argument when it is one name, as `bounds` in `@trap(bounds)`.
+    pub arg: Option<(String, Span)>,
+    /// Whether it was written with parentheses at all.
+    pub has_args: bool,
+    pub span: Span,
 }
 
 #[derive(Debug, Clone)]
@@ -87,6 +140,10 @@ pub enum TypeKind {
     Array(Box<TypeExpr>, u64),
     /// `T[]`: a slice.
     Slice(Box<TypeExpr>),
+    /// `T?`: a `T` or `none`.
+    Opt(Box<TypeExpr>),
+    /// `T!E`: a `T`, or an error `E`.
+    Res(Box<TypeExpr>, Box<TypeExpr>),
 }
 
 #[derive(Debug, Clone)]
@@ -110,12 +167,15 @@ pub enum Stmt {
         name: String,
         name_span: Span,
         init: Option<Expr>,
+        /// `else`, after a value that is an optional.
+        els: Option<OrElse>,
         span: Span,
     },
     Assign {
         target: Expr,
         op: Option<BinOp>,
         value: Expr,
+        els: Option<OrElse>,
         span: Span,
     },
     Expr(Expr),
@@ -153,7 +213,60 @@ pub enum Stmt {
     Break(Span),
     Continue(Span),
     Return(Option<Expr>, Span),
+    /// `defer stmt`: runs when the enclosing block ends, by any way out.
+    Defer(Box<Stmt>, Span),
     Block(Block),
+    /// `switch (e) { case ...: ... default: ... }`.
+    Switch {
+        scrutinee: Expr,
+        cases: Vec<Case>,
+        span: Span,
+    },
+}
+
+/// What `else` gives when the value before it is missing (Chapter 10).
+#[derive(Debug, Clone)]
+pub enum OrElse {
+    /// `else value`.
+    Value(Expr),
+    /// `else { ... }`, which must leave with `return`, `break` or `continue`.
+    Block(Block),
+}
+
+/// One `case` of a `switch`, or its `default` (no patterns).
+#[derive(Debug, Clone)]
+pub struct Case {
+    pub patterns: Vec<Pattern>,
+    pub body: Block,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub struct Pattern {
+    pub kind: PatKind,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub enum PatKind {
+    /// `_`: any value.
+    Wild,
+    /// A name: any value, kept in a new variable.
+    Bind(String),
+    /// A fixed integer or character.
+    Int(i128),
+    /// A fixed text.
+    Str(Vec<u8>),
+    /// `Type.Variant`, with the patterns of its data when written.
+    Variant(Vec<String>, Option<Vec<Pattern>>),
+    /// `some p` (`some` alone matches any value).
+    Some(Option<Box<Pattern>>),
+    /// `none`.
+    None,
+    /// `ok p`: the value of a `T!E` that succeeded.
+    Ok(Box<Pattern>),
+    /// `err p`: the error of a `T!E`.
+    Err(Box<Pattern>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -245,6 +358,8 @@ pub enum ArithMode {
     Checked,
     Wrap,
     Sat,
+    /// `checked(e)`: an overflow makes the whole expression `none`.
+    Report,
 }
 
 #[derive(Debug, Clone)]
@@ -277,6 +392,12 @@ pub enum ExprKind {
     Slice(Box<Expr>, Box<Expr>, Box<Expr>),
     /// `.name = e`, an argument given by name.
     NamedArg(String, Span, Box<Expr>),
+    /// `e is pattern`.
+    Is(Box<Expr>, Box<Pattern>),
+    /// `none`, the empty optional.
+    None,
+    /// `try e`: every error union in `e` is unwrapped, and an error leaves.
+    Try(Box<Expr>),
     /// Stands in for an expression that failed to parse.
     Error,
 }

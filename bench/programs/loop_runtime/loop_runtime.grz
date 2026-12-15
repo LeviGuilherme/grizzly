@@ -1,0 +1,20 @@
+// Check-stress loop: every index is read from another array at run time, so
+// the compiler cannot prove it in range and each access keeps its check.
+import std.io;
+
+void main() {
+    u32 rounds = io.ask_u32("");
+    u32[1024] values = {};
+    usize[1024] order = {};
+    for (i in 0..values.len()) {
+        values[i] = wrap(u32.wrap(i) * 2654435761);
+        order[i] = (i * 389) % values.len();
+    }
+    u64 sum = 0;
+    for (round in 0..rounds) {
+        for (i in 0..order.len()) {
+            sum = wrap(sum + values[order[i]]);
+        }
+    }
+    io.println("{}", sum);
+}

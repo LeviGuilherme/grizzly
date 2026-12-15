@@ -5,8 +5,8 @@ Grizzly is a compiled language and its toolchain: a command-line compiler (`griz
 ## Platforms and Stack
 
 - **Compiler host**: Linux, macOS and Windows from `v0.1.0` ([ADR-0005](../adr/0005-linux-macos-and-windows-from-the-first-release.md)).
-- **Compiler language**: stable Rust, 2021 edition, a single crate, no `unsafe`, no third-party dependencies, hand-written lexer and parser ([ADR-0002](../adr/0002-compiler-written-in-rust-with-no-dependencies.md)). Rewritten in Grizzly after stage 9.
-- **Output**: C11, compiled by the C compiler named in `CC`, otherwise `clang`, `cc` or `gcc` from the `PATH` ([ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md)). Clang is the reference compiler and GCC stays supported ([ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md)).
+- **Compiler language**: stable Rust, 2021 edition, a single crate, no `unsafe`, no third-party dependencies, hand-written lexer and parser ([ADR-0002](../adr/0002-compiler-written-in-rust-with-no-dependencies.md)). After v1.0.0 it is translated faithfully to Grizzly and the Rust compiler is removed one release later ([ADR-0019](../adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md)); from then on the compiler is built from its own generated C.
+- **Output**: C11 ([ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md)), compiled by the Clang installed with Grizzly, one pinned LLVM version on every system and the only supported C compiler ([ADR-0021](../adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md), amending [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md)). `CC` reaches any other compiler without support; a Grizzly built from source uses `clang` from the `PATH`. The C output stays for good. From stage 13 a second output, LLVM IR as text, is compiled by one pinned version of Clang that the installers download into the Grizzly installation; it is not built yet ([ADR-0018](../adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md)).
 - **Program targets**: the host systems from stage 1; ESP32-S3 and Arduino Uno from stage 8.
 - **The book**: mdBook with `mdbook-i18n-helpers`, Python tools for translation and the grammar check (Lark).
 
@@ -27,7 +27,17 @@ Four phases: reading (lexer and parser, one file at a time), signatures (the onl
 ### Performance
 
 - Stage 1 has no compile-speed target. From stage 5, `grizzly build` on an unchanged project must not recompile modules whose public interface did not change.
-- The cost of the always-on checks against the same program in C is measured by the risk prototype after stage 2; its target is set by that report.
+- The cost of the checks, set by the risk prototype report (`specs/008-risk-prototype/report.md`): with optimization on, a program of the book runs in at most **1.5** times the time of the same program in C, and a loop whose positions are proven in range in at most **1.05** times (`loop_proven` in `bench/programs`). The evaluation of every stage (`bench/evaluate.py`, [ADR-0022](../adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md)) reads these two numbers from this line and marks each program within or over them.
+- The goal is the speed of the same program in C and in Rust, and tasks that handle work as well as Go's, measured by the performance suite ([ADR-0014](../adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md)) and reached in the steps of [ADR-0017](../adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md). A program is equal to C when the ratio of the medians is at most 1.03; the suite is equal when the geometric mean of the ratios is at most 1.00.
+
+  | Release | Every program against C | Geometric mean | Tasks against Go |
+  | --- | --- | --- | --- |
+  | v1.0.0 (stage 9) | at most 1.25 | at most 1.10 | measured |
+  | Stage 12, range analysis | at most 1.10 | at most 1.03 | measured |
+  | Stage 13, LLVM IR path | at most 1.03 | at most 1.00 | measured |
+  | Stage 14, task runtime | at most 1.03 | at most 1.00 | at least Go's throughput; at most its 99th percentile and memory per idle task |
+
+- A step gates its release, never a pull request. No check is turned off to reach a step; a step that is missed is reported with its reason and decided by the owner.
 - No garbage collector and no mandatory runtime: a program uses the heap only through an allocator it passes explicitly.
 
 ### Security and Privacy

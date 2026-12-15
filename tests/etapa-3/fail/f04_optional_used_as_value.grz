@@ -1,0 +1,13 @@
+// expect-error: E0602 @ 11
+u8? parse_percent(str text) {
+    if (text.len() == 0) {
+        return none;
+    }
+    return 40;
+}
+
+void main() {
+    u8? level = parse_percent("40");
+    u8 half = level / 2;
+    _ = half;
+}

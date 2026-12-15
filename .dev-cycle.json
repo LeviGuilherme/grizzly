@@ -15,6 +15,7 @@
   "speckit": {
     "enabled": true,
     "version": "v1.4.9",
+    "integration": "agy",
     "script": "py",
     "branch_prefix": "feat"
   },

@@ -1,0 +1,28 @@
+// expect-exit: 101
+// expect-trap: assert
+// expect-stdout:
+// 6
+// expect-stderr:
+// assert failed at t07_assert_false.grz:19: total == expected
+//   the total of 3 items is 6
+import std.io;
+
+u32 sum(const u32[] items) {
+    u32 s = 0;
+    for (x in items) {
+        s += x;
+    }
+    return s;
+}
+
+void check(u32 total, u32 expected, usize count) {
+    assert(total == expected, "the total of {count} items is {total}");
+}
+
+void main() {
+    u32[3] items = { 1, 2, 3 };
+    u32 total = sum(items);
+    io.println("{total}");
+    check(total, 7, items.len());
+    io.println("never printed");
+}

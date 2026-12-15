@@ -1,0 +1,12 @@
+// expect-error: E0210 @ 11
+enum ConfigError {
+    UnknownKey,
+}
+
+void!ConfigError apply_line(str line) {
+    return ConfigError.UnknownKey;
+}
+
+void main() {
+    apply_line("velocidade=3");
+}

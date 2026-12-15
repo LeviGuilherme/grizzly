@@ -1,0 +1,10 @@
+// expect-error: E0212 @ 9
+type Day = u8 in 1..32;
+
+struct Date {
+    Day day;
+}
+
+void main() {
+    Date d = {};
+}

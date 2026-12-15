@@ -18,22 +18,28 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `ref` and `const ref` parameters, marked with `&` at the call when the function changes the argument.
 - Single ownership checked at compile time: a reference never outlives its origin, its origin does not change while it is in use, and a resource such as an open file is moved, never copied, and closed exactly once.
 - Methods, functions called on the type, `Self`, named arguments (`set_alarm(&clock, .hour = 7, .minute = 30)`), results that must be used or discarded with `_ =`, struct equality and constant tables.
+- Enums with data and an exhaustive `switch` with patterns; `is` to test a value against a pattern.
+- Optionals (`T?`, `none`, `is some`, `else`) instead of null, and errors as values (`T!E`, `try`, `try ... else`), with the path of an error that reaches `main`.
+- `defer` for cleanup at every exit of a block, `checked(...)` for arithmetic that gives `none` instead of trapping, and `panic`.
+- Contracts (`u8 double(u8 percent) where percent <= 100`), checked at compile time when the arguments are known and at the call otherwise, and types with a range (`type Percent = u8 in 0..101;`); both remove the checks they make unnecessary.
 - Modules, one per file, with `pub` for what other modules may use.
-- `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files.
+- `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files, where opening and reading give errors as values.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them.
+- Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable.
+- `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 8. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 12, the tests of Chapter 20 that a single program can use, and `grizzly fmt`. See `docs/ROADMAP.md`.
 
 ## Requirements
 
 - Linux (x86_64), macOS (Apple silicon) or Windows (x64).
-- A C compiler: Clang, the reference, or GCC. On Windows, Clang from LLVM (with the Visual Studio Build Tools), LLVM-MinGW or MinGW-w64 GCC, on the `PATH`.
+- Nothing else to build programs: the installers bring Grizzly's own Clang, the only supported C compiler. On Linux it needs the C library's development files (`libc6-dev` or `glibc-devel`) and on macOS Apple's command line tools; the installer offers both.
 - [Rust](https://rustup.rs), only to build the compiler from source.
 
 ## Installation
 
-**Windows**: download `grizzly-<version>-x86_64-windows-setup.exe` from the [releases page](https://github.com/LeviGuilherme/grizzly/releases/latest) and run it. It installs for your user without administrator rights (or for every user, if you choose), and adds Grizzly to the `PATH`. If you have no C compiler, it also downloads Clang (LLVM-MinGW, 182 MB), checks it and installs it with Grizzly, which uses it automatically; check "Also add Clang to the PATH" to call `clang` yourself. The installer is not signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. If you unchecked it, or the download failed, the last page offers a checked box to download and install Clang before closing; you can also install a compiler yourself, for example:
+**Windows**: download `grizzly-<version>-x86_64-windows-setup.exe` from the [releases page](https://github.com/LeviGuilherme/grizzly/releases/latest) and run it. It installs for your user without administrator rights (or for every user, if you choose), and adds Grizzly to the `PATH`. It also downloads Grizzly's Clang (LLVM-MinGW, 182 MB), checks it and installs it with Grizzly, which uses it automatically; check "Also add Clang to the PATH" to call `clang` yourself. The installer is not signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. If you unchecked it, or the download failed, the last page offers a checked box to download and install Clang before closing; you can also install the same Clang yourself:
 
 ```
 winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT
@@ -47,13 +53,13 @@ For scripts: `setup.exe /VERYSILENT /CURRENTUSER`. Uninstall from Settings > App
 curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
 ```
 
-The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin` and adds that folder to the `PATH` in your shell profile. If you have no C compiler, it asks whether to install Clang (recommended) and does it in the same terminal: Apple's command line tools on macOS, the package manager with `sudo` on Linux. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer the compiler question in advance. Run `sh install.sh --help` for the full list.
+The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin`, Grizzly's Clang in `~/.grizzly/toolchain` (about 100 MB on Linux, 65 MB on macOS), and adds `~/.grizzly/bin` to the `PATH` in your shell profile. If the system lacks what that Clang needs, it asks whether to install it and does it in the same terminal: the C library's development files with the package manager and `sudo` on Linux, Apple's command line tools on macOS. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer that question in advance. Run `sh install.sh --help` for the full list.
 
 The same command works in MSYS2, Git Bash and Cygwin on Windows: it installs the Windows build in `~/.grizzly/bin` and offers Clang through `pacman` in MSYS2 or `winget` in the other shells. The `PATH` change reaches that kind of shell only; for cmd and PowerShell, use the `setup.exe`.
 
 **By hand**: download the archive for your system from the [releases page](https://github.com/LeviGuilherme/grizzly/releases) (`x86_64-linux`, `aarch64-macos` or `x86_64-windows`), check it against `SHA256SUMS`, unpack it and put `grizzly` and `grz` on the `PATH`.
 
-**From source**, on any system with Rust and a C compiler, in a clone of this repository:
+**From source**, on any system with Rust and Clang, in a clone of this repository (a Grizzly built this way uses `clang` from the `PATH`):
 
 ```
 cargo install --path .
@@ -73,7 +79,7 @@ grizzly --version
    import std.io;
 
    void main() {
-       io.println("Olá, mundo!");
+       io.println("Hello, world!");
    }
    ```
 
@@ -93,8 +99,12 @@ grizzly --version
 | `grizzly run <input>` | Compiles and runs, without leaving the executable behind |
 | `grizzly check <input>` | Checks the program without generating C |
 | `grizzly emit-c <input>` | Writes the generated C to standard output |
+| `grizzly test <input> [text]` | Runs the `@test` functions whose full name (`module.name`) contains the text, or all of them; `--list` shows the names without running them |
+| `grizzly fmt <files or folders> [--check]` | Rewrites every `.grz` file in the one style; `--check` changes nothing and exits with 1 when a file is out of style |
 
-`grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
+`--release` makes `build`, `run` and `test` compile the C with optimization (`-O2`); every check stays on. Without it the C is not optimized (`-g -O0`), so a debugger stops on every Grizzly line.
+
+`grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error, a failed test or, with `fmt --check`, a file out of style. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
 
 ## Editors
 
@@ -104,12 +114,12 @@ Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `CC` | the first of `clang`, `cc`, `gcc` on the `PATH` | The C compiler to call |
-| `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` |
+| `CC` | Grizzly's Clang (`~/.grizzly/toolchain`), else `clang` on the `PATH` | Another C compiler to call, without support; Grizzly warns when it is set |
+| `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` (or `-std=c11 -O2` with `--release`) |
 
 ## Troubleshooting
 
-- **`no C compiler found`**: install Clang or GCC, or set `CC` to the compiler's path.
+- **`no C compiler found`**: install Grizzly with `install.sh` or the `setup.exe`, which bring its Clang; `grizzly --version` shows the C compiler it uses.
 - **`grizzly` is not found after installing**: open a new terminal, so it reads the new `PATH`. On Linux and macOS you can also run `. ~/.grizzly/env` in the current one.
 - **`install.sh` says there is no build for your system**: build from source with `cargo install --path .`.
 - **`the C compiler failed; this is a defect of the Grizzly compiler`**: the program is valid Grizzly and the generated C should always compile. Please open an issue with the program.
@@ -154,6 +164,7 @@ Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 | `cargo test --test suite -- <filter>` | Only the suite cases whose path contains the filter |
 | `python3 docs/tools/extract_cases.py` | Regenerates `tests/book/` from the book's programs |
 | `cargo fmt --all --check` and `cargo clippy --all-targets -- -D warnings` | Format and lint, as CI runs them |
+| `python3 bench/run.py` | Times the performance suite against C, Rust and Go ([bench/README.md](bench/README.md)) |
 
 ## License
 

@@ -8,62 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-013: Risk prototype
-- **Priority**: high
-- **Epic**: EPIC-002
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Throwaway prototype after stage 2 answering four questions: cost of always-on checks, inference of the pools each function changes, size on the Arduino Uno, closing the stack analysis. Delivers a short report.
-
-### FEAT-014: Enums with data and exhaustive switch
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Enums with data and exhaustive switch.
-
-### FEAT-015: Optionals and error unions with try
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Optionals and error unions with try.
-
-### FEAT-016: defer, checked and panic
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: defer, checked and panic.
-
-### FEAT-017: Contracts with where and ranged types
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Contracts with where and ranged types.
-
-### FEAT-018: @test and grizzly test
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: @test and grizzly test.
-
-### FEAT-019: grizzly fmt
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: grizzly fmt.
-
 ### FEAT-020: Generics and interfaces with extend, dyn and from
 - **Priority**: medium
 - **Epic**: EPIC-004
@@ -341,6 +285,178 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
 
+### FEAT-060: Trap handler: on_trap and std.trap
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
+- **Plan**: -
+- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on
+
+### FEAT-061: Compiler modules translated to Grizzly in phase order
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Every module of the compiler and of its tools written in Grizzly, in the order of the phase table (span, diag, types; lexer, ast, parser, modules; sigs; check, tast, patterns, borrow, bounds; emit; driver), changing nothing. No language change eases the translation without going through the book first. specs/performance-path.md, stage 10; ADR-0019.
+
+### FEAT-062: Equivalence harness between the two compilers
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: For every case of the acceptance suites of stages 1 to 9, the compiler written in Grizzly and the Rust compiler emit the same C, byte for byte, and the same diagnostics (code, file, line, column and text); the harness runs both and names the first difference. specs/performance-path.md, stage 10; ADR-0019.
+
+### FEAT-063: Fixed point and the published bootstrap C
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The compiler built by itself builds itself again to identical C (three generations compared). Each release publishes the compiler's generated C as a single unit; a build from source compiles it, rebuilds the source with the result and checks the fixed point, in CI on Linux, macOS and Windows. specs/performance-path.md, stage 10; ADR-0019.
+
+### FEAT-064: Acceptance suite runner and unit tests in grizzly test
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The suite runner, the architecture test and the unit tests move from cargo to grizzly test, with the sanitizer runs kept. Compile time and peak memory against the Rust compiler are measured on the compiler's own source, which joins the performance suite. specs/performance-path.md, stage 10; ADR-0019.
+
+### FEAT-065: Intermediate representation with a text form and a verifier
+- **Priority**: medium
+- **Epic**: EPIC-011
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Types on every value, every check as an instruction with its source position, moves and clean-ups written out, the trap as an exit that never returns, ownership facts on each reference; a stable text form (grizzly emit-ir) and a verifier run in every test build. Its shape (structured control flow is the starting point) is a decision record of the stage. specs/performance-path.md, stage 11.
+
+### FEAT-066: Lowering from the typed tree to the representation
+- **Priority**: medium
+- **Epic**: EPIC-011
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Built one function at a time after the ownership check, which stays on the typed tree (ADR-0011); the left-to-right evaluation order and the clean-up points are kept. specs/performance-path.md, stage 11.
+
+### FEAT-067: C emission from the representation
+- **Priority**: medium
+- **Epic**: EPIC-011
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The C emitter reads the representation and no longer the typed tree; the emission profile, readable names, #line and the debugger behaviour are kept; every suite passes with unchanged outputs and traps and no program of the performance suite is slower. specs/performance-path.md, stage 11.
+
+### FEAT-068: Ranges and relations per function with signature summaries
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: For each value, its range and what it is known to be smaller than, through branches, counted loops, % len, earlier comparisons, ranged types and where contracts, with a summary per function from the signature table so the analysis stays local to a function (ADR-0001). specs/performance-path.md, stage 12.
+
+### FEAT-069: Removal and moving of proven checks
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Index, overflow, division, conversion and shift checks proven impossible are removed; a check that cannot be removed is moved out of the loop. The report counts the checks left in every program of the performance suite, before and after. specs/performance-path.md, stage 12.
+
+### FEAT-070: Verification build and differential fuzzer for removed checks
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: A build that keeps every removed check as a trap of its own kind and runs all suites, where one that fires is a compiler defect; and a fuzzer that compares programs built with and without removal: same output, same trap, same line. specs/performance-path.md, stage 12.
+
+### FEAT-071: check --traps says why each check stays
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: grizzly check --traps (FEAT-044) lists each check left and the reason the proof failed, so a check can always be seen and avoided. specs/performance-path.md, stage 12.
+
+### FEAT-072: LLVM IR text emitter and the driver option that chooses the path
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: A second emitter writes LLVM IR as text from the representation, one module for the whole program in release builds; Clang compiles it with the runtime, the same C header, optimized together with the program. The option's name and the default path are decided by the owner with the performance table. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-073: What the compiler proved, told to the optimizer
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: No aliasing on references and owned values, never-null and the valid size behind a reference, read-only and pure functions, proven ranges, arithmetic proven not to overflow, LLVM's overflow operations for the checks that stay, the trap as cold and never returning, no unwinding. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-074: Debug information in Grizzly terms on the LLVM path
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Types, variables and lines as written in the source, for gdb and lldb; completes on this path what FEAT-058 asks. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-075: The pinned Clang downloaded by the three installers
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: One version of Clang, named in the compiler, downloaded with a SHA-256 check on Linux, macOS and Windows into the Grizzly installation; with another Clang the driver uses the C path and says so. Amends ADR-0009 when built; on macOS Apple's command line tools are still needed. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-076: The two paths give the same results
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Every acceptance suite runs on the C path and on the LLVM path with the same outputs and traps, with the sanitizers and the debugger test; a differential fuzzer compares the two; the performance table has a row per path. specs/performance-path.md, stage 13; ADR-0018.
+
+### FEAT-077: Scheduler and channel costs at Go's level
+- **Priority**: medium
+- **Epic**: EPIC-014
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The cost of starting and joining a task, of a channel exchange (the value handed straight to a waiting task), of stealing work and of a time slice, measured on the suite's task programs against Go and tuned until the throughput is at least Go's. specs/performance-path.md, stage 14; ADR-0017.
+
+### FEAT-078: Network waiting and memory per idle task at Go's level
+- **Priority**: medium
+- **Epic**: EPIC-014
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Waking tasks from the network with many events per system call, and the memory of an idle task from the stack the compiler computes, until the 99th percentile of latency and the memory per idle task are at most Go's; Chapter 26's comparison changes only with these numbers. specs/performance-path.md, stage 14; ADR-0017.
+
+### FEAT-079: Grizzly for Linux on ARM (aarch64-linux)
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, owner's request during ADJ-005
+- **Plan**: -
+- **Description**: Releases build the compiler for x86_64-linux, aarch64-macos and x86_64-windows only, so Linux on ARM (Raspberry Pi, ARM servers such as Graviton, ARM laptops) has no build and no bundled Clang. Adds the aarch64-linux target: the compiler built for it, its trimmed toolchain archive from LLVM's Linux ARM64 release, install.sh detecting it, and CI running the suite on an ARM runner.
+
+### FEAT-080: Grizzly on musl Linux distributions (Alpine)
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, owner's request during ADJ-005
+- **Plan**: -
+- **Description**: The Linux build of the compiler and the bundled Clang assume glibc, so distributions with musl, such as Alpine (common in containers), are not covered. Adds a musl target: a statically linked compiler, a toolchain that builds against musl (install.sh offering musl-dev through apk), and CI running the suite in an Alpine container.
+
+### FEAT-081: Contracts that call functions run at compile time
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, FEAT-017 review
+- **Plan**: -
+- **Description**: A contract may use functions that can run at compile time (Chapter 12). None exist before Chapter 32, so a call inside a contract is E0201 today; allow those functions when they arrive.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -358,7 +474,190 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
+### IMP-005: Range elimination through % len and an earlier comparison
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 3: an index e % a.len() is in range, and so is an index just compared against the length; the bounds checks of ring-buffer remain today.
+
+### IMP-006: Module interfaces carry pool sets and stored fn types
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes and the fn types the module stores values into; a change to either recompiles its dependents (with FEAT-030).
+
+### IMP-007: Frame sizes from the C compiler's -fstack-usage report
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 8: the stack analysis (FEAT-038) reads frame sizes from -fstack-usage, which Clang and AVR GCC both produce, so it runs after C compilation.
+
+### IMP-008: Index checks in the target's usize and the Uno size acceptance
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
+
+### IMP-013: Overflow checks removed by range proof
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
+
+### IMP-014: Pass what the compiler proved to the C compiler
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
+
+### IMP-019: Evaluate a build guided by a profile of a real run
+- **Priority**: medium
+- **Epic**: EPIC-013
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Measure what profile-guided optimization gives on the performance suite through the LLVM path before promising it as one command. specs/performance-path.md, stage 13.
+
+### IMP-020: A performance note in every stage's specification
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: For each new feature of a stage: the C it becomes, its cost against hand-written C and the checks it adds, measured before its chapter closes. specs/performance-path.md, A2.
+
+### IMP-021: Translation readiness of the Rust compiler
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The Rust compiler keeps to constructs with a direct Grizzly equivalent (structs, enums with data, Vec, HashMap and String used as List, Map and Text, explicit errors; no trait objects where an enum does, no lifetimes in data structures, no macros of its own), checked in each stage's review. specs/performance-path.md, A5; ADR-0019.
+
+### IMP-022: Task programs against Go in the performance suite
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017.
+
+### IMP-023: A network server under load, with latency and memory in the runner
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: A network program measured under load against Go, and the runner reports requests per second, latency percentiles and peak memory. specs/performance-path.md, A1; ADR-0017.
+
+### IMP-024: The v1.0.0 performance report with the first step of the goal
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The report of the complete language: every program of the suite against C, Rust and Go, and whether the step of v1.0.0 (every program at most 1.25 times C, geometric mean at most 1.10) was reached. ADR-0017.
+
+### IMP-026: GCC as a second supported C compiler, for Linux distributions
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, 2026-12-14, owner's idea during ADJ-005
+- **Plan**: -
+- **Description**: After ADJ-005 the only supported C compiler is the Clang of Grizzly's installation, and CC reaches any other without support. When there is real demand (a Linux distribution that packages Grizzly and refuses bundled compilers, or a chip that only has a vendor GCC), GCC comes back as a second supported compiler: its run of the suite in CI, the performance suite measured with it, and its own forms where Clang's lose (the choice without a jump of ADR-0020 made hailstone slower with GCC 13, 1.22 to 1.32 times C). Weighed at each stage's evaluation (IMP-025).
+
+### IMP-027: Conversion into a type with a range inside checked
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, FEAT-017 review
+- **Plan**: -
+- **Description**: Inside checked(...), Name(x) for a type with a range still traps convert outside the range instead of giving none like the other conversions written there.
+
+### IMP-028: auto and compound assignment with types with a range
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, FEAT-017 review
+- **Plan**: -
+- **Description**: auto x = percent; gives the base type and loses the range, and += and the other compound assignments are refused on a type with a range (E0201). Decide with the book whether auto keeps the type and whether x += n means x = Name(x + n).
+
+### IMP-029: Range conversion through a module name
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, FEAT-017 review
+- **Plan**: -
+- **Description**: module.Percent(x) and module.Percent.sat(x) are not accepted yet; a public type with a range from another module can be named as a type but converted to only inside its own module.
+
+### IMP-030: Emit only the part of the runtime a program uses
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (build time): a Grizzly build takes 0.07 s against 0.04 s for the same program in C. The Grizzly front end takes about 2 ms; the rest is Clang compiling the roughly 600 lines of grz_rt.h embedded in every program. Proposal: emit only the runtime functions the program calls, or ship the runtime precompiled with the installation.
+
+### IMP-031: Find why the modules program is slower than hailstone
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (time): bench/programs/modules runs at 1.07 to 1.09 times C, while hailstone, the same code in one file, runs at 0.99. The generated C is the same except for the order of the functions; the cause is not confirmed. Proposal: measure with the step emitted before its caller, and fix the emission order if that is the cause.
+
+### IMP-032: Format integers in the runtime, straight into the output buffer
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (time): print_heavy takes 0.224 s in Grizzly, 0.215 s in C and 0.183 s in Rust. Grizzly formats numbers with printf, as C does; Rust has its own formatting. Proposal: the runtime writes integer digits straight into its output buffer, without printf.
+
+### IMP-033: Split text into words in the standard library
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book.
+
+### IMP-034: grizzly fmt breaks long lines
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Plan**: -
+- **Description**: grizzly fmt keeps the author's line breaks in stage 3 (owner's decision, plan grizzly_tests_and_fmt). Later it can break a line longer than a fixed width at the places the book's style breaks them (arguments, initializers, conditions).
+
 ## Adjustments
+
+### ADJ-002: Chapter 24: indirect calls count every candidate's pools
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 4: a call through a fn value or an interface method counts the pools of every function the program stores there, and @pure on the type is the way to say none.
+
+### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 7: a call through a fn value or an interface counts the deepest function the program stores there; recursion through such a call is recursion; a fn type that receives functions from C makes the stack incalculable unless its size is declared.
+
+### ADJ-004: Remove the Rust compiler after the translation release
+- **Priority**: medium
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: -
+- **Description**: The Rust compiler is frozen as the oracle of the translation release and removed in the next one; from then on a build from source starts from the published bootstrap C, and ADR-0002's rule ends. specs/performance-path.md, stage 11; ADR-0019.
+
+### ADJ-006: Appendix C misses four codes the compiler uses
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-14, v0.3.0 Appendix C check
+- **Plan**: -
+- **Description**: E0001 (invalid character or literal), E0003 (a body without braces), E0101 (a name that is not declared) and E0201 (mismatched types) are reported since stage 1 but are not listed in Appendix C of the book.
 
 ## Epics
 
@@ -416,11 +715,35 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10
 - **Description**: Chapters 33 and 34. The published wire, a network server, ranger driving counter-server, the board demonstration.
 
-### EPIC-010: Self-hosted compiler
+### EPIC-011: Stage 11: Intermediate representation
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Description**: A representation between the typed tree and emission, with every check written out as an instruction; the C emitter reads it. specs/performance-path.md, stage 11; ADR-0019.
+
+### EPIC-012: Stage 12: Range analysis
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Description**: Ranges and relations of every value over the intermediate representation; checks proven impossible are removed and the ones left are listed with the reason. specs/performance-path.md, stage 12; ADR-0017.
+
+### EPIC-013: Stage 13: LLVM IR path
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Description**: A second output, LLVM IR as text, compiled by a pinned Clang and carrying what the compiler proved; the C output stays. specs/performance-path.md, stage 13; ADR-0018.
+
+### EPIC-014: Stage 14: Task runtime performance
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-14, performance path decision
+- **Description**: The scheduler of stage 7 measured against Go and brought to its throughput, latency and memory per task. specs/performance-path.md, stage 14; ADR-0017.
+
+### EPIC-010: Stage 10: The compiler in Grizzly
 - **Priority**: low
 - **Status**: open
 - **Found**: 2026-12-10
-- **Description**: Rewrite the compiler in Grizzly after stage 9, as a stress test of pools and collections.
+- **Description**: After v1.0.0 the compiler is translated faithfully to Grizzly, as a stress test of pools and collections: the same C and diagnostics as the Rust compiler for every case, and a fixed point building itself. specs/performance-path.md, stage 10; ADR-0019.
 
 ## Closed
 
@@ -591,3 +914,244 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-11, manual run v0.1.0-rc.5
 - **Description**: In the MSYS2 UCRT64 shell, install.sh found no C compiler and only printed a generic hint: it read the package prefix from MINGW_PACKAGE_PREFIX, which is not exported to the piped sh, and winget is not on MSYS2's PATH. Found by the owner in the v0.1.0-rc.3 manual run (MT-INST-007).
+
+### IMP-003: Contribution governance
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-13
+- **Plan**: contribution-governance
+- **Closed**: 2026-12-13, plan contribution-governance
+- **Description**: Protected dev and main, owner review, conformance check for the protocol's documentation and the pipeline architecture
+
+### FEAT-013: Risk prototype
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_risk_prototype
+- **Closed**: 2026-12-13, plan grizzly_risk_prototype
+- **Description**: Throwaway prototype after stage 2 answering four questions: cost of always-on checks, inference of the pools each function changes, size on the Arduino Uno, closing the stack analysis. Delivers a short report.
+
+### BUG-004: Acceptance suite cases of the book's translations overwrite each other's executables
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-13, v0.2.0, risk prototype run
+- **Plan**: -
+- **Closed**: 2026-12-13, PR #45
+- **Description**: tests/suite.rs names each built executable by the case's file stem and flag set only, so book/pass/ch01-01.grz and its translations in book-en, book-es and book-fr build to the same path when workers run them at once: a run can read another language's output or fail with 'Text file busy'. Seen locally on a 4-processor machine with the sanitizers on; CI has passed so far. Fix: include the case's folder in the executable's name.
+
+### IMP-009: grizzly build --release: optimized C with every check kept
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #47
+- **Description**: The book (Chapter 34) defines --release, but grizzly build always compiles the C at -O0 and the only way to optimize is GRIZZLY_CFLAGS. Measured on v0.2.0 against the same program in C at -O2: hailstone 10.8 times, ring-buffer 34.4 times, probe 2.8 times at -O0; 1.94, 2.44 and 1.50 at -O2. The release build turns optimization on and keeps every check; the development build stays at -O0 for the debugger. Decided with the owner: a release never removes a check, only the ones the compiler proves impossible.
+
+### IMP-004: Mark the runtime's trap as noreturn and cold
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #49
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 1: declare grz_trap noreturn and cold, so the C compiler keeps the trap path out of hot loops; the prototype measured ring-buffer falling from 2.42 to 1.05 times the time of C.
+
+### IMP-011: io.read_line without a lock per byte
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #50
+- **Description**: The runtime's line reading calls getc, which locks the input for every byte, and flushes the output on every line. With getc_unlocked alone the probe of Chapter 5 went from 1.43 to 0.81 times the time of the C version with fgets. Lock the input once per line and read the bytes without a lock inside it, or read blocks into a buffer of the runtime, which also covers Windows, where the function has another name. It must stay correct when tasks arrive (stage 7).
+
+### IMP-010: Release builds emit a single C unit with internal functions
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #51
+- **Description**: Each module becomes its own .c file, so the C compiler does not inline across modules: moving hailstone's next to another file took the run from 1.50 to 2.21 times the time of C (1.57 with -flto). The release build emits one C unit with every function internal, so the C compiler can inline and drop what is unused; the development build keeps one .c per module. Owner's idea to evaluate if the single unit compiles too slowly on large programs: compile the units in parallel and link afterwards, which needs link-time optimization to keep the inlining across them.
+
+### IMP-015: Continuous performance suite against C, Rust and Go
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_performance_suite
+- **Closed**: 2026-12-14, plan grizzly_performance_suite
+- **Description**: A set of programs written in Grizzly, C, Rust and Go, built and timed the same way on every release, so each version has its numbers and no regression passes. Starts from the programs and the method of the risk prototype (prototype/risk/cost), with Rust measured with and without overflow checks. Collections and allocators, generics, closures and tasks join as they arrive.
+
+### IMP-016: Study what Rust, Go and C do better in the performance suite's programs
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-14, performance suite baseline v0.3.0-base
+- **Plan**: -
+- **Closed**: 2026-12-14, bench/results/v0.3.0-study.md
+- **Description**: After IMP-004, IMP-010 and IMP-011: compare the machine code Rust, Go, C and Grizzly produce for each program of bench/programs, list every difference that makes Grizzly slower (buffering, inlining, aliasing, check placement, formatting, start-up), and turn each one worth doing into a backlog item with the gain the suite measures. Asked by the owner: bring the best of each language to Grizzly.
+
+### IMP-017: Standard input with a 64 KiB buffer
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-14, IMP-016 study
+- **Plan**: -
+- **Closed**: 2026-12-14, PR #53
+- **Description**: The C library reads standard input in 4 KiB blocks: probe makes 12,941 read calls where Go makes 398. With setvbuf(stdin, ..., _IOFBF, 65536) before main, probe went from 0.75 to 0.51 of the time of C, ahead of Rust and Go. A read from a terminal or a pipe returns what is there, so interactive programs do not wait. Found by the study of IMP-016 (bench/results/v0.3.0-study.md).
+
+### FEAT-059: Second code generation paths: LLVM IR text and a native development backend
+- **Priority**: low
+- **Status**: superseded
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: -
+- **Closed**: 2026-12-14, superseded by FEAT-072, FEAT-073, FEAT-074, FEAT-075
+- **Description**: Idea kept for later; the author decided to stay on C compiled by Clang. Two paths to evaluate if C starts to limit what the compiler can express: emitting LLVM IR as text, which Clang accepts, keeps its optimizer and needs no dependency (aliasing, proven ranges and debug information in Grizzly terms); and a native backend of the compiler for development builds only (compile speed, no C compiler to install, the debugger of FEAT-058), with the self-hosted compiler (EPIC-010). A native backend is not a way to faster programs: it would not match the C compiler's optimizer. The C output stays in every case, for GCC, the microcontrollers and import c.
+
+### IMP-012: Checked branches without a jump
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_branchless_checks
+- **Closed**: 2026-12-14, plan grizzly_branchless_checks
+- **Description**: A short if/else whose two sides only compute a value is emitted, in the release build with Clang, as a choice without a jump: both sides are computed, the overflow checks of the side taken are tested once where the sides meet, and the trap names the line of the operation that failed. Checked + and * with a constant become a comparison with the limit. Measured by hand on hailstone: 1.53 to 1.05 times the time of C. First proposed as keeping a failed check in a flag until the next visible effect; measured, that alone was slower (the C compiler turns the flag back into a jump), so the owner redirected it on 2026-12-14 and the book does not change. specs/011-branchless-checks.
+
+### ADJ-005: Clang from Grizzly's own installation is the only C compiler
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-14, 2026-12-14, owner's decision during IMP-012
+- **Plan**: grizzly_bundled_clang
+- **Closed**: 2026-12-14, plan grizzly_bundled_clang
+- **Description**: Grizzly always calls the Clang of its own installation, at a version pinned per release, so performance, warnings and traps are the same on every machine. A new ADR amends ADR-0003 (Clang the reference, GCC supported) and the technical specification. install.sh brings Clang to Linux and macOS as setup.exe already does on Windows, trimmed to what the compiler needs: clang, lld, the headers and the sanitizer libraries. The driver no longer falls back to cc or gcc; a build of Grizzly from source (contributors, CI) looks for clang on the PATH only. CI drops the GCC run; the choice without a jump of ADR-0020 loses its __clang__ test. The pinned Clang is updated at every release and measured with the performance suite. The ADR keeps a documented way to point to another Clang, for Linux distributions that refuse bundled compilers, without building it now. Precedent: Zig and Rust bring their own LLVM.
+
+### FEAT-014: Enums with data and exhaustive switch
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_cases_and_errors
+- **Closed**: 2026-12-14, plan grizzly_cases_and_errors
+- **Description**: Enums with data and exhaustive switch.
+
+### FEAT-015: Optionals and error unions with try
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_cases_and_errors
+- **Closed**: 2026-12-14, plan grizzly_cases_and_errors
+- **Description**: Optionals and error unions with try.
+
+### FEAT-016: defer, checked and panic
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_cases_and_errors
+- **Closed**: 2026-12-14, plan grizzly_cases_and_errors
+- **Description**: defer, checked and panic.
+
+### FEAT-017: Contracts with where and ranged types
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_cases_and_errors
+- **Closed**: 2026-12-14, plan grizzly_cases_and_errors
+- **Description**: Contracts with where and ranged types.
+
+### BUG-006: A bare `ok` or `err` after `is` binds the whole value and is always true
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-14, v0.3.0 milestone 4 review
+- **Plan**: -
+- **Closed**: 2026-12-14, #65
+- **Description**: `if (load() is err)` and `x is ok` parse `ok` and `err` as a name that receives the whole error union, so the condition is always true and the program silently takes the wrong branch. The book always writes a pattern after them (`is err e`, `is ok code`, `is err Error.Full`). A bare `ok` or `err` against a `T!E` should be a compile error that shows `is err _` or `is err e`; the same holds for a `case ok:` or `case err:` in a `switch`. Comes with fail cases in tests/etapa-3.
+
+### ADJ-007: The README's Quick Start example prints Portuguese
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-15, owner's review of the README
+- **Plan**: -
+- **Closed**: 2026-12-15, #66
+- **Description**: The hello.grz of the README's Quick Start printed "Olá, mundo!"; every example in the README is in English, as every file outside the book's source.
+
+### IMP-025: A complete evaluation of the language at the end of every stage
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-14, 2026-12-14, owner's request after the milestone 4 benchmark
+- **Plan**: grizzly_stage_evaluation
+- **Closed**: 2026-12-15, plan grizzly_stage_evaluation
+- **Description**: At the end of every roadmap stage, a report compares Grizzly with C, Rust, C++ and Go, in this order of priority, on: (1) speed, the performance suite as today; (2) memory and size: peak memory, binary size and start-up time; (3) safety: a fixed set of programs with classic defects (overflow, index out of range, use after free, null, uninitialized value, later data races), each marked caught at compile time, caught at run time at the right line, or silent; (4) the cost of the checks: how many the compiler proved and removed (grizzly check --traps) and what the rest cost; (5) compile time, full and incremental; (6) predictability: worst-case latency, no collector pauses; (7) diagnostics: the right line and every error in one run; (8) code size: lines for the same program in each language. Go is the reference for concurrency and servers (IMP-022, IMP-023) and secondary elsewhere. A measure joins only when the stage has what it needs. The report ends with proposals against each weak point, each written as a backlog item (the weakness, the measure that showed it, the likely cause, the proposed change), filtered by the language's philosophy: a weakness that comes from a deliberate choice, such as keeping checks in the optimized build, becomes a proposal to prove more and check less, never to drop the check. Extends IMP-015 and IMP-020.
+
+### IMP-018: A multi-module program and a print-heavy program in the performance suite
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, IMP-016 study
+- **Plan**: grizzly_stage_evaluation
+- **Closed**: 2026-12-15, plan grizzly_stage_evaluation
+- **Description**: No program of bench/programs has two modules, so IMP-010 (single C unit) is not measured: hailstone with next in its own module took 0.263 s with one C file per module and 0.212 s with the single unit. Every program prints only at the end, so number formatting (printf in Grizzly, own code in Rust and Go) is not measured either. Found by the study of IMP-016.
+
+### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_stage_evaluation
+- **Closed**: 2026-12-15, plan grizzly_stage_evaluation
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
+
+### FEAT-018: @test and grizzly test
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tests_and_fmt
+- **Closed**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Description**: @test and grizzly test.
+
+### FEAT-019: grizzly fmt
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tests_and_fmt
+- **Closed**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Description**: grizzly fmt.
+
+### BUG-007: An optional used as an index gives E0201 instead of E0602
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Closed**: 2026-12-15, #70
+- **Description**: Found by the safety set of the v0.3.0 evaluation (bench/safety/null): values[at] with at a usize? reports E0201 'an index must be an integer, found usize?'. Chapter 10 says an optional used as its value is E0602. Expected: E0602 at the same place, with the help of Chapter 10.
+
+### BUG-005: The install.sh test on Windows calls the local server before it listens
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-14, CI of the performance suite pull request
+- **Plan**: -
+- **Closed**: 2026-12-15, #69
+- **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
+
+### ADJ-008: Remove the risk prototype after the author's decisions
+- **Priority**: low
+- **Status**: done
+- **Found**: 2026-12-15, specs/008-risk-prototype
+- **Plan**: -
+- **Closed**: 2026-12-15, #72
+- **Description**: specs/008-risk-prototype FR-011: prototype/risk/ is removed by a later pull request once the author has decided the proposed changes, which are backlog items now. Its measured results move next to the report; the code stays in the history.
+
+### ADJ-009: Prepare the v0.3.0 release candidate
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-15, stage 3 close
+- **Plan**: -
+- **Closed**: 2026-12-15, #74
+- **Description**: After the last milestone and the stage evaluation of stage 3: version 0.3.0 in every version file and the manual test run v0.3.0-rc.1, before the candidate tag.
+
+### ADJ-010: Record why an enum's backing type follows its name
+- **Priority**: low
+- **Status**: done
+- **Found**: 2026-12-15, v0.3.0-rc.1
+- **Plan**: -
+- **Closed**: 2026-12-15, #75
+- **Description**: Write ADR-0024 with the reasons for enum Name : type (C23, C++, C#, Swift; keyword then name for every declaration); the book, grammar and compiler already use it.

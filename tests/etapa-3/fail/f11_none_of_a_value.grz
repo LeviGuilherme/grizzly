@@ -1,0 +1,7 @@
+// expect-error: E0201 @ 4
+void main() {
+    u8 level = 4;
+    if (level == none) {
+        return;
+    }
+}

@@ -1,0 +1,23 @@
+// test-args: wrap
+// expect-exit: 0
+// expect-stdout:
+// running 2 tests
+//   main.wraps_twice ... ok
+//   ring.wraps_at_the_end ... ok
+// 2 passed, 0 failed
+import ring;
+import std.io;
+
+@test
+void counts_up() {
+    assert(ring.next(0, 4) == 1);
+}
+
+@test
+void wraps_twice() {
+    assert(ring.next(ring.next(2, 4), 4) == 0);
+}
+
+void main() {
+    io.println("{}", ring.next(3, 4));
+}

@@ -1,0 +1,153 @@
+//	comment.line.double-slash.grizzly punctuation.definition.comment.grizzly
+Stage 3: enums, switch, optionals, error unions, defer and contracts.	comment.line.double-slash.grizzly
+enum	storage.type.grizzly
+Error	entity.name.type.grizzly
+:	punctuation.separator.grizzly
+u8	storage.type.built-in.primitive.grizzly
+{	-
+NotFound	entity.name.type.grizzly
+=	keyword.operator.assignment.grizzly
+1	constant.numeric.decimal.grizzly
+,	punctuation.separator.grizzly
+Denied	entity.name.type.grizzly
+,	punctuation.separator.grizzly
+}	-
+type	storage.type.grizzly
+Percent	entity.name.type.grizzly
+=	keyword.operator.assignment.grizzly
+u8	storage.type.built-in.primitive.grizzly
+in	keyword.control.grizzly
+0	constant.numeric.decimal.grizzly
+..	keyword.operator.range.grizzly
+101	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+u8	storage.type.built-in.primitive.grizzly
+double	entity.name.function.grizzly
+(	-
+u8	storage.type.built-in.primitive.grizzly
+percent	variable.other.readwrite.grizzly
+)	-
+where	keyword.other.grizzly
+percent	variable.other.readwrite.grizzly
+<=	keyword.operator.comparison.grizzly
+100	constant.numeric.decimal.grizzly
+{	-
+return	keyword.control.grizzly
+percent	variable.other.readwrite.grizzly
+*	keyword.operator.arithmetic.grizzly
+2	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+}	-
+u8	storage.type.built-in.primitive.grizzly
+!	keyword.operator.logical.grizzly
+Error	entity.name.type.grizzly
+read	entity.name.function.grizzly
+(	-
+str	storage.type.built-in.primitive.grizzly
+path	variable.other.readwrite.grizzly
+) {	-
+defer	keyword.control.grizzly
+io	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+println	entity.name.function.member.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+done	string.quoted.double.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+u8	storage.type.built-in.primitive.grizzly
+v	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+try	keyword.control.grizzly
+open	entity.name.function.grizzly
+(	-
+path	variable.other.readwrite.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+return	keyword.control.grizzly
+v	variable.other.readwrite.grizzly
+;	punctuation.terminator.statement.grizzly
+}	-
+void	storage.type.built-in.primitive.grizzly
+main	entity.name.function.grizzly
+() {	-
+u8	storage.type.built-in.primitive.grizzly
+?	keyword.operator.optional.grizzly
+level	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+none	constant.language.grizzly
+;	punctuation.terminator.statement.grizzly
+if	keyword.control.grizzly
+(	-
+level	variable.other.readwrite.grizzly
+is	keyword.operator.word.grizzly
+some	keyword.other.constructor.grizzly
+l	variable.other.readwrite.grizzly
+) {	-
+io	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+println	entity.name.function.member.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.begin.grizzly
+l	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.readwrite.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.end.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+}	-
+switch	keyword.control.grizzly
+(	-
+read	entity.name.function.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+x	string.quoted.double.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+)) {	-
+case	keyword.control.grizzly
+ok	keyword.other.constructor.grizzly
+(	-
+v	variable.other.readwrite.grizzly
+)	-
+:	punctuation.separator.grizzly
+io	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+println	entity.name.function.member.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.begin.grizzly
+v	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.readwrite.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.end.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+case	keyword.control.grizzly
+err	keyword.other.constructor.grizzly
+(	-
+Error	entity.name.type.grizzly
+.	punctuation.separator.dot-access.grizzly
+NotFound	variable.other.enummember.grizzly
+)	-
+:	punctuation.separator.grizzly
+panic	support.function.builtin.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+missing	string.quoted.double.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+default	keyword.control.grizzly
+{ }	-
+}	-
+Percent	entity.name.type.grizzly
+p	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+Percent	entity.name.type.grizzly
+.	punctuation.separator.dot-access.grizzly
+sat	entity.name.function.member.grizzly
+(	-
+150	constant.numeric.decimal.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+}	-

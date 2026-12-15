@@ -1,0 +1,13 @@
+// expect-error: E0604 @ 12
+enum ConfigError {
+    BadNumber,
+}
+
+u32!ConfigError parse_number(str text) {
+    return ConfigError.BadNumber;
+}
+
+void main() {
+    u32 baud = 9600;
+    baud = parse_number("96oo");
+}

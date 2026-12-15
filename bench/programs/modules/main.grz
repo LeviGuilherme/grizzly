@@ -1,0 +1,17 @@
+// hailstone.grz with its step function in a second module, collatz.grz:
+// measures what a program made of several modules costs.
+import std.io;
+import collatz;
+
+void main() {
+    u32 limit = io.ask_u32("");
+    u64 total = 0;
+    for (start in 1..limit) {
+        u64 n = start;
+        while (n != 1) {
+            n = collatz.next(n);
+            total += 1;
+        }
+    }
+    io.println("{}", total);
+}

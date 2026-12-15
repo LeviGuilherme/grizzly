@@ -1,0 +1,43 @@
+// Extracted from the fr book, docs/src/ch09-command-parser.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// allumée à 100 %
+// éteinte
+
+import std.io;
+
+void main() {
+    Wave wave = { .level = 100 };
+
+    wave.apply(Command.On);
+    wave.apply(Command.Status);
+    wave.apply(Command.Off);
+    wave.apply(Command.Status);
+}
+
+struct Wave {
+    bool on;
+    u8 level;
+
+    void show(Wave wave) {
+        if (wave.on) {
+            io.println("allumée à {wave.level} %");
+        } else {
+            io.println("éteinte");
+        }
+    }
+
+    void apply(ref Wave wave, Command cmd) {
+        switch (cmd) {
+            case Command.On: wave.on = true;
+            case Command.Off: wave.on = false;
+            case Command.Status: wave.show();
+        }
+    }
+}
+
+enum Command {
+    On,
+    Off,
+    Status,
+}

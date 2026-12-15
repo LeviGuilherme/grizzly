@@ -1,0 +1,17 @@
+// expect-error: E0602 @ 16
+usize? find(u32[4] values, u32 target) {
+    for (i in 0..values.len()) {
+        if (values[i] == target) {
+            return i;
+        }
+    }
+    return none;
+}
+
+void main() {
+    u32[4] values = { 10, 20, 30, 40 };
+    usize? at = find(values, 30);
+    u32 sum = 0;
+    sum += 1;
+    sum += values[at];
+}

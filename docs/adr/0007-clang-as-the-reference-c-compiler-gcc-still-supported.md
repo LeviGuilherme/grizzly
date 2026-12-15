@@ -8,7 +8,7 @@ subsystems: [compiler, runtime, acceptance]
 supersedes: []
 superseded_by: []
 amends: [3]
-amended_by: []
+amended_by: [18, 21]
 ---
 
 # ADR-0007: Clang as the reference C compiler, GCC still supported

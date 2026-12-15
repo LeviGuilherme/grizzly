@@ -42,3 +42,4 @@ Read by people learning the language. Its code blocks feed the [acceptance suite
 ## Decisions
 
 - [ADR-0004](../adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md): the book defines the language and is the acceptance test.
+- [ADR-0024](../adr/0024-the-backing-type-of-an-enum-follows-its-name-as-in-c23.md): the backing type of an enum follows its name, as in C23.

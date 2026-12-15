@@ -1,0 +1,7 @@
+// expect-error: E0202 @ 4
+void main() {
+    u8 raw = 50;
+    Percent done = raw;
+}
+
+type Percent = u8 in 0..101;

@@ -6,11 +6,12 @@ Ao final ficaram quatro perguntas. Vamos a elas, e a algumas outras.
 
 ## A instalação
 
-O comando de instalação do Capítulo 1 baixa um script e o executa. O script faz três coisas:
+O comando de instalação do Capítulo 1 baixa um script e o executa. O script faz quatro coisas:
 
 1. Cria a pasta `.grizzly` dentro da sua pasta de usuário.
 2. Coloca nela, em `.grizzly/bin`, o programa `grizzly`, que é o compilador e todas as ferramentas num só comando.
-3. Acrescenta `.grizzly/bin` ao `PATH`, que é a lista de pastas onde o terminal procura os comandos.
+3. Coloca em `.grizzly/toolchain` o compilador C do Grizzly, que a próxima seção explica.
+4. Acrescenta `.grizzly/bin` ao `PATH`, que é a lista de pastas onde o terminal procura os comandos.
 
 O `PATH` novo só vale para os terminais abertos depois da instalação. Um terminal que já estava aberto continua com o antigo e precisa ser fechado e aberto de novo.
 
@@ -18,11 +19,13 @@ Junto com `grizzly` é instalado o comando `grz`. Os dois são o mesmo programa,
 
 ### O compilador C
 
-Você viu no Capítulo 1 que o seu programa é traduzido para C, e que é um compilador C que gera o executável. Esse compilador C vem junto com o Grizzly. Não há mais nada para instalar, em nenhum sistema.
+Você viu no Capítulo 1 que o seu programa é traduzido para C, e que é um compilador C que gera o executável. Esse compilador C é o Clang, e ele vem junto com o Grizzly, na mesma versão em todos os sistemas. É o único que o Grizzly suporta, e o comando `grizzly --version` mostra, na segunda linha, qual compilador C ele está usando.
+
+O Clang usa algumas peças do próprio sistema. No Linux, são os arquivos de desenvolvimento da biblioteca C. No macOS, são as ferramentas de linha de comando da Apple. Se faltar alguma delas, o script de instalação pergunta se pode instalá-la. No Windows, o instalador traz tudo.
 
 É também o que permite compilar para outros alvos. O mesmo comando que gera um programa para o seu computador gera um para outro sistema ou para um microcontrolador, como você verá no Capítulo 31.
 
-Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`.
+Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado.
 
 ### Quando algo dá errado
 

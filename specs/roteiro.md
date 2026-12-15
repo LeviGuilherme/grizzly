@@ -61,10 +61,23 @@ The prototype does not become part of the compiler. What it delivers is a short 
 
 ## After stage 9
 
-The compiler is written first in Rust. After stage 9 it is rewritten in Grizzly, as a stress test of the language: a large program, with trees, tables and many modules, that shows whether pools and collections deliver what they promise.
+v1.0.0 follows stage 9: the complete language, built by the compiler written in Rust, on the C output.
+
+Then come five stages that change nothing in the language. They translate the compiler to Grizzly and bring programs to the speed of C and Rust, and tasks to the level of Go. The compiler is rewritten in Grizzly as a stress test of the language: a large program, with trees, tables and many modules, that shows whether pools and collections deliver what they promise.
+
+| Stage | Release | What comes in | Done when |
+| --- | --- | --- | --- |
+| 10. The compiler in Grizzly | v1.1.0 | Every module of the compiler translated faithfully | It emits the same C and diagnostics as the Rust compiler for every case, and builds itself to a fixed point |
+| 11. Intermediate representation | v1.2.0 | A representation between the typed tree and emission, with every check written out; the Rust compiler is removed | Every suite passes with unchanged outputs and traps, and no program is slower |
+| 12. Range analysis | v1.3.0 | Checks proven impossible are removed, and the ones left are listed with the reason | The verification build finds no wrong removal, and the step of the goal is measured |
+| 13. LLVM IR path | v1.4.0 | A second output, LLVM IR as text, compiled by a pinned Clang | Every suite passes on both paths with the same outputs and traps |
+| 14. Task runtime performance | v1.5.0 | The scheduler of stage 7 measured against Go and tuned | The task programs reach Go's throughput, latency and memory |
+
+The detail of each stage, the goal with its measured steps, and what stages 3 to 9 do on the way are in [performance-path.md](performance-path.md).
 
 ## Where everything is
 
 - Stage 1 is detailed in `specs/001-nucleo/`, with the acceptance suite in `tests/etapa-1/`.
 - The following stages get their own folder in `specs/` when their turn comes.
+- The stages after the ninth are detailed in `specs/performance-path.md`.
 - The earlier roadmap, written before the book, is in `docs/archive/roteiro.md`.

@@ -1,0 +1,30 @@
+// Stage 3: enums, switch, optionals, error unions, defer and contracts.
+enum Error : u8 {
+    NotFound = 1,
+    Denied,
+}
+
+type Percent = u8 in 0..101;
+
+u8 double(u8 percent) where percent <= 100 {
+    return percent * 2;
+}
+
+u8!Error read(str path) {
+    defer io.println("done");
+    u8 v = try open(path);
+    return v;
+}
+
+void main() {
+    u8? level = none;
+    if (level is some l) {
+        io.println("{l}");
+    }
+    switch (read("x")) {
+        case ok(v): io.println("{v}");
+        case err(Error.NotFound): panic("missing");
+        default { }
+    }
+    Percent p = Percent.sat(150);
+}

@@ -1,0 +1,13 @@
+// Extracted from docs/src/ch12-erros.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0605 @ 5
+
+void main() {
+    u32 baud = try parse_number("9600");
+}
+
+enum ConfigError {
+    BadNumber,
+    TooBig,
+}
+
+u32!ConfigError parse_number(str text) {

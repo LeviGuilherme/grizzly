@@ -1,0 +1,11 @@
+// A byte that counts past 255: the count read is 300.
+import std.io;
+
+void main() {
+    u32 n = io.ask_u32("");
+    u8 count = 0;
+    for (i in 0..n) {
+        count += 1; // defect
+    }
+    io.println("{count}");
+}

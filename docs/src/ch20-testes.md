@@ -37,6 +37,8 @@ void starts_empty() {
 }
 ```
 
+Um teste não recebe parâmetros, a não ser o slice de bytes dos testes de entradas desconhecidas, que você vai ver adiante, e devolve `void` ou `void!E`. Ele não é chamado pelo programa: quem o chama é o comando `grizzly test`. Um atributo fora do lugar, como `@test` num teste com outros parâmetros ou que devolve um valor, é o erro `E0217`.
+
 Um teste passa quando chega ao fim. Ele falha de três maneiras:
 
 | Falha | Mensagem |
@@ -93,7 +95,7 @@ void rejects_a_bad_position() {
 }
 ```
 
-Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo.
+Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo. O tipo é um dos traps do Apêndice C, e `@trap` só vale antes de `@test`.
 
 ## Onde ficam os testes
 

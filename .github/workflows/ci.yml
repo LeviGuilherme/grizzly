@@ -37,6 +37,10 @@ jobs:
           python-version: "3.12"
       - name: Book cases are up to date
         run: python docs/tools/extract_cases.py --check
+      - name: Performance suite and evaluation build, outputs agree, safety set classified
+        run: |
+          python -m unittest discover -s bench -p 'test_*.py'
+          CC=clang python bench/evaluate.py --quick
 
   editors:
     # The editor grammar against the real TextMate engine, the words the
@@ -79,28 +83,21 @@ jobs:
           path: editors/vscode/grizzly.vsix
 
   test:
+    # The name keeps the compiler, which the branch rules require by name.
+    name: test (${{ matrix.os }}, clang)
     strategy:
       fail-fast: false
       matrix:
-        # Clang is the reference compiler on every system; GCC stays
-        # supported and is tested on Linux (ADR-0007).
-        include:
-          - os: ubuntu-latest
-            cc: clang
-          - os: ubuntu-latest
-            cc: gcc
-          - os: macos-latest
-            cc: clang
-          - os: windows-latest
-            cc: clang
+        # Clang is the only supported C compiler (ADR-0021). A Grizzly built
+        # from source finds the runner's clang on the PATH; the Clang of the
+        # installation is tested by the installer workflow.
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      CC: ${{ matrix.cc }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: C compiler
-        run: ${{ matrix.cc }} --version
+        run: clang --version
       - name: Debugger (Linux)
         if: runner.os == 'Linux'
         run: command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)

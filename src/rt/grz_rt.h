@@ -15,14 +15,43 @@
 #pragma GCC system_header
 #endif
 
+/* POSIX's unlocked stdio (`getc_unlocked`), which strict C11 hides. This
+ * header comes first in every generated file, before any system header. */
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
+/* The linkage of the program's own functions. The development build compiles
+ * one C file per module, so they are external. The release build compiles a
+ * single unit that includes every module (GRZ_SINGLE_UNIT), so they are
+ * internal: the C compiler can inline across modules and drop what is never
+ * called (IMP-010). */
+#if defined(GRZ_SINGLE_UNIT) && (defined(__GNUC__) || defined(__clang__))
+#define GRZ_FN static __attribute__((unused))
+#elif defined(GRZ_SINGLE_UNIT)
+#define GRZ_FN static
+#else
+#define GRZ_FN
+#endif
+
 #include <stdbool.h>
+#include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static void grz_trap(const char *kind, const char *file, int line) {
+/* A trap ends the program: `noreturn` lets the C compiler drop everything
+ * after it, and `cold` keeps its call out of the hot path, so a check costs a
+ * compare and a branch that is not taken (IMP-004). */
+#if defined(__GNUC__) || defined(__clang__)
+#define GRZ_COLD __attribute__((cold, noinline))
+#else
+#define GRZ_COLD
+#endif
+
+static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int line) {
     fflush(stdout);
     fprintf(stderr, "trap: %s at %s:%d\n", kind, file, line);
     fflush(stderr);
@@ -53,12 +82,81 @@ static void grz_trap(const char *kind, const char *file, int line) {
         if (__builtin_sub_overflow((T)0, a, &r)) grz_trap("overflow", f, l);           \
         return r;                                                                      \
     }                                                                                  \
+    /* `checked(...)`: an overflow sets *o and gives the wrapped value. */            \
+    static inline T grz_oadd_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        if (__builtin_add_overflow(a, b, &r)) *o = true;                               \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_osub_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        if (__builtin_sub_overflow(a, b, &r)) *o = true;                               \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_omul_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        if (__builtin_mul_overflow(a, b, &r)) *o = true;                               \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_oneg_##N(T a, bool *o) {                                       \
+        T r;                                                                           \
+        if (__builtin_sub_overflow((T)0, a, &r)) *o = true;                            \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_ofrom_s_##N(int64_t v, bool *o) {                              \
+        if (SIGNED ? (v < (int64_t)(MIN) || v > (int64_t)(MAX))                        \
+                   : (v < 0 || (uint64_t)v > (uint64_t)(MAX)))                         \
+            *o = true;                                                                 \
+        return (T)(U)(uint64_t)v;                                                      \
+    }                                                                                  \
+    static inline T grz_ofrom_u_##N(uint64_t v, bool *o) {                             \
+        if (v > (uint64_t)(MAX)) *o = true;                                            \
+        return (T)(U)v;                                                                \
+    }                                                                                  \
     static inline T grz_wadd_##N(T a, T b) { return (T)(U)((U)a + (U)b); }             \
     static inline T grz_wsub_##N(T a, T b) { return (T)(U)((U)a - (U)b); }             \
     static inline T grz_wmul_##N(T a, T b) {                                           \
         return (T)(U)((uint64_t)(U)a * (uint64_t)(U)b);                                \
     }                                                                                  \
     static inline T grz_wneg_##N(T a) { return (T)(U)((U)0 - (U)a); }                  \
+    /* A choice without a jump: each operation sets its own flag. The `k`              \
+       forms take a constant second operand and compare with the limit,                \
+       so the C compiler can use the plain instruction. */                             \
+    static inline T grz_fadd_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        *o = __builtin_add_overflow(a, b, &r);                                         \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_fsub_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        *o = __builtin_sub_overflow(a, b, &r);                                         \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_fmul_##N(T a, T b, bool *o) {                                  \
+        T r;                                                                           \
+        *o = __builtin_mul_overflow(a, b, &r);                                         \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_fneg_##N(T a, bool *o) {                                       \
+        T r;                                                                           \
+        *o = __builtin_sub_overflow((T)0, a, &r);                                      \
+        return r;                                                                      \
+    }                                                                                  \
+    static inline T grz_faddk_##N(T a, T k, bool *o) {                                 \
+        *o = k >= (T)0 ? a > (T)((MAX) - k) : a < (T)((MIN) - k);                      \
+        return (T)(U)((U)a + (U)k);                                                    \
+    }                                                                                  \
+    static inline T grz_fsubk_##N(T a, T k, bool *o) {                                 \
+        *o = k >= (T)0 ? a < (T)((MIN) + k) : a > (T)((MAX) + k);                      \
+        return (T)(U)((U)a - (U)k);                                                    \
+    }                                                                                  \
+    static inline T grz_fmulk_##N(T a, T k, bool *o) {                                 \
+        if (k > (T)0) {                                                                \
+            *o = a > (T)((MAX) / k) || a < (T)((MIN) / k);                             \
+            return (T)(U)((uint64_t)(U)a * (uint64_t)(U)k);                            \
+        }                                                                              \
+        return grz_fmul_##N(a, k, o);                                                  \
+    }                                                                                  \
     static inline T grz_sadd_##N(T a, T b) {                                           \
         T r;                                                                           \
         if (!__builtin_add_overflow(a, b, &r)) return r;                               \
@@ -226,37 +324,158 @@ typedef struct grz_sl_u8 {
     size_t len;
 } grz_sl_u8;
 
+/* `panic(text)`: trap `panic`, with the program's own message (Chapter 12). */
+static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
+    fflush(stdout);
+    fprintf(stderr, "trap: panic at %s:%d: ", file, line);
+    if (text.len > 0) fwrite(text.ptr, 1, text.len, stderr);
+    fputc('\n', stderr);
+    fflush(stderr);
+    exit(101);
+}
+
+/* A false `assert`: the condition as written, then the program's message,
+ * if any, on the next line, and the same exit as every trap. */
+static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
+    fflush(stdout);
+    fprintf(stderr, "assert failed at %s:%d: %s\n", file, line, cond);
+}
+static _Noreturn GRZ_COLD void grz_assert_end(void) {
+    fflush(stderr);
+    exit(101);
+}
+
 /* A range `lo..hi` of something with `n` elements (trap `bounds`). */
 static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const char *f, int l) {
     if (lo > hi || hi > n) grz_trap("bounds", f, l);
 }
 
-/* Output used by `std.io`. */
-static inline void grz_print_s(int64_t v) { printf("%lld", (long long)v); }
-static inline void grz_print_u(uint64_t v) { printf("%llu", (unsigned long long)v); }
-static inline void grz_print_bool(bool v) { fputs(v ? "true" : "false", stdout); }
-static inline void grz_print_f(double v) { printf("%g", v); }
-static inline void grz_print_text(const char *s, size_t n) { fwrite(s, 1, n, stdout); }
-static inline void grz_print_nl(void) { putchar('\n'); }
+/* Output used by `std.io`. Standard output keeps the C library's buffer;
+ * `grz_out_pending` says something was written since the last flush, so
+ * reading a line flushes only when there is a question or an answer to show
+ * first (IMP-011). It is defined once, next to the C `main`. */
+extern bool grz_out_pending;
+static inline void grz_print_s(int64_t v) {
+    grz_out_pending = true;
+    printf("%lld", (long long)v);
+}
+static inline void grz_print_u(uint64_t v) {
+    grz_out_pending = true;
+    printf("%llu", (unsigned long long)v);
+}
+static inline void grz_print_bool(bool v) {
+    grz_out_pending = true;
+    fputs(v ? "true" : "false", stdout);
+}
+static inline void grz_print_f(double v) {
+    grz_out_pending = true;
+    printf("%g", v);
+}
+static inline void grz_print_text(const char *s, size_t n) {
+    grz_out_pending = true;
+    fwrite(s, 1, n, stdout);
+}
+static inline void grz_print_nl(void) {
+    grz_out_pending = true;
+    putchar('\n');
+}
 static inline void grz_print_str(grz_sl_u8 s) {
+    grz_out_pending = true;
     if (s.len > 0) fwrite(s.ptr, 1, s.len, stdout);
+}
+/* The same writers for standard error, used when `main` returns an error. */
+static inline void grz_eprint_s(int64_t v) { fprintf(stderr, "%lld", (long long)v); }
+static inline void grz_eprint_u(uint64_t v) { fprintf(stderr, "%llu", (unsigned long long)v); }
+static inline void grz_eprint_bool(bool v) { fputs(v ? "true" : "false", stderr); }
+static inline void grz_eprint_f(double v) { fprintf(stderr, "%g", v); }
+static inline void grz_eprint_text(const char *s, size_t n) { fwrite(s, 1, n, stderr); }
+static inline void grz_eprint_str(grz_sl_u8 s) {
+    if (s.len > 0) fwrite(s.ptr, 1, s.len, stderr);
+}
+
+/* The path of an error (research.md R10): the place where it was created,
+ * then every `try` that passed it on, in a fixed ring of the last 32 places.
+ * Kept only when GRZ_ERROR_PATH is set, which the development build does;
+ * the ring is defined once, next to the C `main`. */
+#ifdef GRZ_ERROR_PATH
+typedef struct grz_err_place {
+    const char *file;
+    int line;
+    const char *fn;
+} grz_err_place;
+#define GRZ_ERR_RING 32
+extern grz_err_place grz_err_ring[GRZ_ERR_RING];
+extern unsigned grz_err_count;
+static inline void grz_err_step(const char *file, int line, const char *fn) {
+    grz_err_place p = {file, line, fn};
+    grz_err_ring[grz_err_count % GRZ_ERR_RING] = p;
+    grz_err_count++;
+}
+static inline void grz_err_begin(const char *file, int line, const char *fn) {
+    grz_err_count = 0;
+    if (file) grz_err_step(file, line, fn);
+}
+static inline void grz_err_report(void) {
+    unsigned first = 0;
+    if (grz_err_count > GRZ_ERR_RING) {
+        first = grz_err_count - GRZ_ERR_RING;
+        fprintf(stderr, "  ... %u more\n", first);
+    }
+    for (unsigned i = first; i < grz_err_count; i++) {
+        grz_err_place p = grz_err_ring[i % GRZ_ERR_RING];
+        fprintf(stderr, "  at %s:%d in %s\n", p.file, p.line, p.fn);
+    }
+}
+#define GRZ_ERR_BEGIN(file, line, fn) grz_err_begin(file, line, fn)
+#define GRZ_ERR_STEP(file, line, fn) grz_err_step(file, line, fn)
+#else
+#define GRZ_ERR_BEGIN(file, line, fn) ((void)0)
+#define GRZ_ERR_STEP(file, line, fn) ((void)0)
+static inline void grz_err_report(void) {}
+#endif
+/* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
+ * of the C library's few KiB, so a program that reads a lot makes few read
+ * calls; a read from a terminal or a pipe still returns what is there, so an
+ * interactive program does not wait for the buffer to fill (IMP-017). */
+static void grz_start(void) {
+    static char in[1 << 16];
+    setvbuf(stdin, in, _IOFBF, sizeof in);
+}
+static inline void grz_flush_pending(void) {
+    if (grz_out_pending) {
+        fflush(stdout);
+        grz_out_pending = false;
+    }
 }
 
 /* One line of `in` into `buf`, without the line break. A line longer than the
  * buffer is cut to its size; the rest of the line is skipped. At the end of
  * the input the line is empty. */
+/* The stream is locked once per line, and its bytes are read without a lock
+ * each, as fgets does inside the C library (IMP-011). Windows keeps getc. */
+#if defined(_WIN32)
+#define GRZ_LOCK(in) ((void)0)
+#define GRZ_UNLOCK(in) ((void)0)
+#define GRZ_GETC(in) getc(in)
+#else
+#define GRZ_LOCK(in) flockfile(in)
+#define GRZ_UNLOCK(in) funlockfile(in)
+#define GRZ_GETC(in) getc_unlocked(in)
+#endif
 static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf) {
     size_t n = 0;
     int c;
-    while ((c = getc(in)) != EOF && c != '\n') {
+    GRZ_LOCK(in);
+    while ((c = GRZ_GETC(in)) != EOF && c != '\n') {
         if (n < buf.len) buf.ptr[n++] = (uint8_t)c;
     }
+    GRZ_UNLOCK(in);
     if (n > 0 && buf.ptr[n - 1] == '\r') n--;
     grz_sl_u8 r = {buf.ptr, n};
     return r;
 }
 static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
-    fflush(stdout);
+    grz_flush_pending();
     return grz_read_line_from(stdin, buf);
 }
 static grz_sl_u8 grz_ask_str(grz_sl_u8 q, grz_sl_u8 buf) {
@@ -264,32 +483,47 @@ static grz_sl_u8 grz_ask_str(grz_sl_u8 q, grz_sl_u8 buf) {
     return grz_read_line_sl(buf);
 }
 
-/* `std.fs`: an open file, closed by the end of its owner. A file that cannot
- * be opened, read or written is trap `io`. */
+/* `std.fs`: an open file, closed by the end of its owner. Opening and
+ * reading report an `fs.Error` (ADR-0015) as a number: 0 is success, then
+ * 1 NotFound, 2 Denied and 3 Other, in the order of the enum. A file that
+ * cannot be written is trap `io`. */
 typedef struct grz_file {
     FILE *f;
 } grz_file;
-static grz_file grz_fs_open(grz_sl_u8 path, const char *mode, const char *f, int l) {
+static int grz_fs_code(int e) {
+    if (e == ENOENT || e == ENOTDIR) return 1;
+    if (e == EACCES || e == EPERM || e == EROFS) return 2;
+    return 3;
+}
+static int grz_fs_open(grz_sl_u8 path, const char *mode, grz_file *out) {
     char name[4096];
-    if (path.len >= sizeof name) grz_trap("io", f, l);
+    out->f = NULL;
+    if (path.len >= sizeof name) return 3;
     if (path.len > 0) memcpy(name, path.ptr, path.len);
     name[path.len] = '\0';
-    grz_file r;
-    r.f = fopen(name, mode);
-    if (!r.f) grz_trap("io", f, l);
+    errno = 0;
+    out->f = fopen(name, mode);
+    if (!out->f) return grz_fs_code(errno);
     /* A file written by the program has no buffer of its own: every
      * `fs.write` reaches the system at once, so a failure is reported at
      * the line that wrote, and closing the file has nothing left to lose. */
-    if (mode[0] != 'r' && setvbuf(r.f, NULL, _IONBF, 0) != 0) grz_trap("io", f, l);
-    return r;
+    if (mode[0] != 'r' && setvbuf(out->f, NULL, _IONBF, 0) != 0) {
+        fclose(out->f);
+        out->f = NULL;
+        return 3;
+    }
+    return 0;
 }
 static void grz_fs_write(grz_file *file, grz_sl_u8 s, const char *f, int l) {
     if (!file->f) grz_trap("io", f, l);
     if (s.len > 0 && fwrite(s.ptr, 1, s.len, file->f) != s.len) grz_trap("io", f, l);
 }
-static grz_sl_u8 grz_fs_read_line(grz_file *file, grz_sl_u8 buf, const char *f, int l) {
-    if (!file->f) grz_trap("io", f, l);
-    return grz_read_line_from(file->f, buf);
+static int grz_fs_read_line(grz_file *file, grz_sl_u8 buf, grz_sl_u8 *out) {
+    out->ptr = buf.ptr;
+    out->len = 0;
+    if (!file->f) return 3;
+    *out = grz_read_line_from(file->f, buf);
+    return ferror(file->f) ? 3 : 0;
 }
 static inline void grz_drop_grz_file(grz_file *file) {
     if (file->f) {
@@ -337,7 +571,7 @@ static inline int64_t grz_ask_s(const char *q, size_t qn, int64_t min, int64_t m
     char buf[128];
     for (;;) {
         grz_print_text(q, qn);
-        fflush(stdout);
+        grz_flush_pending();
         if (!grz_read_line(buf, sizeof buf)) grz_trap("input", f, l);
         int neg;
         uint64_t mag;
@@ -356,7 +590,7 @@ static inline uint64_t grz_ask_u(const char *q, size_t qn, uint64_t max, const c
     char buf[128];
     for (;;) {
         grz_print_text(q, qn);
-        fflush(stdout);
+        grz_flush_pending();
         if (!grz_read_line(buf, sizeof buf)) grz_trap("input", f, l);
         int neg;
         uint64_t v;

@@ -27,6 +27,7 @@ flowchart LR
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
 | [Editor Support](docs/architecture/editors.md) | The TextMate grammar, the VS Code extension and the book's highlighter that color Grizzly code. |
+| [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust and Go, the safety set, and the runners that build, check, time and classify them. |
 | [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations and the grammar check. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -35,6 +36,20 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0024](docs/adr/0024-the-backing-type-of-an-enum-follows-its-name-as-in-c23.md) | The backing type of an enum follows its name, as in C23 | accepted | v0.3.0 | 2026-12-15 |
+| [ADR-0023](docs/adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md) | Tests run one per process and fmt keeps the author's lines | accepted | v0.3.0 | 2026-12-15 |
+| [ADR-0022](docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md) | Every stage ends with an evaluation against C, Rust, C++ and Go | accepted | v0.3.0 | 2026-12-15 |
+| [ADR-0021](docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md) | The Clang of the installation is the only supported C compiler | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0020](docs/adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md) | A pure checked choice is emitted without a jump for Clang | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0019](docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md) | Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0018](docs/adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md) | Two code generation paths: C stays and LLVM IR as text is added | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0017](docs/adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md) | Performance equal to C and Rust and tasks equal to Go are product goals | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0016](docs/adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md) | An error union is a C struct with a flag and a union, and its path is kept only in the development build | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0015](docs/adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md) | Opening and reading a file return an fs.Error, writing still traps | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0014](docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md) | Performance is measured against C, Rust and Go outside the crate and never gates a pull request | accepted | v0.3.0 | 2026-12-14 |
+| [ADR-0013](docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md) | Contributions go through reviewed pull requests and the Dev Cycle Protocol | accepted |  | 2026-12-13 |
+| [ADR-0012](docs/adr/0012-the-array-length-is-part-of-the-type-written-before-the-name.md) | The array length is part of the type, written before the name | accepted | v0.2.0 | 2026-12-11 |
+| [ADR-0011](docs/adr/0011-ownership-and-references-checked-over-the-typed-tree.md) | Ownership and references checked over the typed tree | accepted | v0.2.0 | 2026-12-11 |
 | [ADR-0010](docs/adr/0010-install-sh-also-in-the-unix-shells-of-windows.md) | install.sh also in the Unix shells of Windows | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0009](docs/adr/0009-installers-bring-clang-download-on-windows-system-compiler-elsewhere.md) | Installers bring Clang: a pinned download on Windows, the system compiler elsewhere | accepted | v0.1.0 | 2026-12-10 |
 | [ADR-0008](docs/adr/0008-setup-exe-on-windows-and-install-sh-on-linux-and-macos.md) | A setup.exe on Windows and install.sh on Linux and macOS | accepted | v0.1.0 | 2026-12-10 |

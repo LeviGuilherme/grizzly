@@ -1,0 +1,10 @@
+// expect-exit: 1
+// expect-stderr:
+// error: fs.Error.NotFound
+//   at p05_open_missing_file.grz:9 in main
+import std.fs;
+
+void!fs.Error main() {
+    // Stage 2 trapped here; an fs.Error reaches main since ADR-0015.
+    fs.File f = try fs.open("no-such-file.txt");
+}

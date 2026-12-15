@@ -1,0 +1,33 @@
+// expect-exit: 1
+// expect-stdout:
+// antes
+// expect-stderr:
+// error: ConfigError.OutOfRange(5, 8)
+//   at p08_error_reaches_main.grz:18 in check_bits
+//   at p08_error_reaches_main.grz:24 in load
+//   at p08_error_reaches_main.grz:31 in main
+import std.io;
+
+enum ConfigError {
+    BadNumber,
+    OutOfRange(u32 low, u32 high),
+}
+
+void!ConfigError check_bits(u32 bits) {
+    if (bits < 5 || bits > 8) {
+        return ConfigError.OutOfRange(5, 8);
+    }
+}
+
+u32!ConfigError load(u32 bits) {
+    try check_bits(8);
+    try check_bits(bits);
+    return bits;
+}
+
+void!ConfigError main() {
+    u32 ok = try load(8);
+    io.println("antes");
+    u32 bits = try load(ok + 1);
+    io.println("depois {bits}");
+}

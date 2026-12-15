@@ -1,0 +1,501 @@
+"""The performance suite: each program of bench/programs in Grizzly, C, C++,
+Rust and Go, built and timed the same way.
+
+    python3 bench/run.py [--runs N] [--quick] [--only NAME] [--grizzly PATH]
+                         [--compare FILE] [--save VERSION]
+
+Every version of a program is built once (Grizzly with `grizzly build
+--release`, C with `-std=c11 -O2`, C++ with `-std=c++20 -O2`, Rust with `-C
+opt-level=3` with and without overflow checks, Go with `go build`), its output
+is checked against the C
+version's, and then the versions run alternately, so noise on the machine falls
+on all of them alike. The table shows the median, the interquartile range and
+the ratio of each version to C. A language that is not installed is left out.
+
+A program is `<name>.<ext>` in its folder, one per language. A program made of
+several files has more of them beside it: every `.c` file of the folder is
+built into the C version, every `.cpp` file into the C++ one, every `.go` file
+into the Go one; Rust finds its modules from `<name>.rs`; Grizzly builds the
+folder from `main.grz` when there is one.
+
+Besides time, each version reports its peak resident memory (the median over
+its runs, left out on Windows), the size of its executable as built, the median
+time of three builds from a clean folder, the spread of its run times (the
+slowest run over the median) and the lines of its source, blank lines and lines
+that are only a comment left out.
+
+`--quick` builds once and checks the outputs with a small input and times
+nothing.
+`--save VERSION` writes bench/results/VERSION.md and .json. `--compare FILE`
+reads a saved .json and marks the programs whose Grizzly to C ratio got worse
+by more than the larger of 5% and the measured spread. Regressions never
+change the exit code: 0 on success, 1 when a build fails or outputs differ,
+2 on bad arguments.
+"""
+from __future__ import annotations
+
+import argparse
+import atexit
+import datetime
+import hashlib
+import json
+import os
+import platform
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+PROGRAMS = HERE / "programs"
+RESULTS = HERE / "results"
+SLOWER_BY = 0.05  # a ratio that grows by more than this, and more than the noise, is marked
+SHORT_RUN = 0.1  # seconds; a median below this is too short to measure well
+MEANT_SHORT = {"startup"}  # programs that measure the start of a process, short on purpose
+
+
+@dataclass
+class Version:
+    """One way of building a program."""
+
+    lang: str  # the row's name: grizzly, c, cpp, rust, rust-checked, go
+    source: str  # file extension of the source
+    exe: Path | None = None
+    times: list[float] = field(default_factory=list)
+    peaks_kb: list[int] = field(default_factory=list)
+    builds: list[float] = field(default_factory=list)
+
+
+def median_iqr(times: list[float]) -> tuple[float, float]:
+    """The median and the interquartile range of the run times."""
+    if len(times) < 2:
+        return (times[0] if times else 0.0), 0.0
+    q = statistics.quantiles(times, n=4, method="inclusive")
+    return statistics.median(times), q[2] - q[0]
+
+
+def regressed(old_ratio: float, old_iqr: float, old_median: float,
+              new_ratio: float, new_iqr: float, new_median: float) -> bool:
+    """Whether a Grizzly to C ratio got worse beyond the noise: by more than
+    5%, and by more than the spread of both runs relative to their medians."""
+    if old_ratio <= 0:
+        return False
+    growth = new_ratio / old_ratio - 1
+    noise = (old_iqr / old_median if old_median else 0) + (new_iqr / new_median if new_median else 0)
+    return growth > max(SLOWER_BY, noise)
+
+
+def tool_version(cmd: list[str]) -> str | None:
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return (out.stdout or out.stderr).strip().splitlines()[0]
+
+
+def find_tools(grizzly: str | None) -> dict[str, list[str]]:
+    """The command of each tool that is installed."""
+    tools: dict[str, list[str]] = {}
+    cc = os.environ.get("CC", "clang")
+    if shutil.which(cc):
+        tools["cc"] = [cc]
+    cxx = os.environ.get("CXX") or next((c for c in ("clang++", "g++") if shutil.which(c)), None)
+    if cxx and shutil.which(cxx):
+        tools["cxx"] = [cxx]
+    if grizzly:
+        tools["grizzly"] = [grizzly]
+    else:
+        built = ROOT / "target" / "release" / ("grizzly" + (".exe" if os.name == "nt" else ""))
+        if not built.exists():
+            subprocess.run(["cargo", "build", "--release", "--quiet"], cwd=ROOT, check=True)
+        tools["grizzly"] = [str(built)]
+    if shutil.which("rustc"):
+        tools["rustc"] = ["rustc"]
+    if shutil.which("go"):
+        tools["go"] = ["go"]
+    return tools
+
+
+def versions_for(tools: dict[str, list[str]]) -> list[Version]:
+    found = [Version("c", "c"), Version("grizzly", "grz")]
+    if "cxx" in tools:
+        found.append(Version("cpp", "cpp"))
+    if "rustc" in tools:
+        found += [Version("rust", "rs"), Version("rust-checked", "rs")]
+    if "go" in tools:
+        found.append(Version("go", "go"))
+    return found
+
+
+def sources(program: Path, version: Version) -> list[Path]:
+    """What is handed to the compiler: the program's file, then the other files
+    of its language in the folder, for C, C++ and Go; the folder itself for a
+    Grizzly program with a `main.grz`."""
+    main = program / f"{program.name}.{version.source}"
+    if version.source == "grz":
+        return [program] if (program / "main.grz").exists() else [main]
+    if version.source in ("c", "cpp", "go"):
+        rest = sorted(p for p in program.glob(f"*.{version.source}") if p != main)
+        return [main] + rest
+    return [main]
+
+
+CODE_EXTRA = {"c": ("h",), "cpp": ("hpp", "h")}
+
+
+def code_files(program: Path, version: Version) -> list[Path]:
+    """The files whose lines are counted: what the compiler is handed, the
+    headers of C and C++, the other modules of Rust and Grizzly."""
+    if version.source in ("rs", "grz"):
+        return sorted(program.glob(f"*.{version.source}"))
+    files = sources(program, version)
+    for ext in CODE_EXTRA.get(version.source, ()):
+        files += sorted(program.glob(f"*.{ext}"))
+    return files
+
+
+def code_lines(text: str) -> int:
+    """Lines that hold code: not blank and not only a comment. Comments are
+    `//` to the end of the line and `/* */`, as in Grizzly, C, C++, Rust and Go;
+    a comment marker inside a string between double quotes is not one."""
+    count = 0
+    in_block = False
+    for line in text.splitlines():
+        code = False
+        i = 0
+        in_string = False
+        while i < len(line):
+            two = line[i:i + 2]
+            if in_block:
+                if two == "*/":
+                    in_block = False
+                    i += 2
+                    continue
+                i += 1
+                continue
+            ch = line[i]
+            if in_string:
+                code = True
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == '"':
+                    in_string = False
+                i += 1
+                continue
+            if two == "//":
+                break
+            if two == "/*":
+                in_block = True
+                i += 2
+                continue
+            if ch == '"':
+                in_string = True
+            if not ch.isspace():
+                code = True
+            i += 1
+        count += code
+    return count
+
+
+class BuildError(RuntimeError):
+    """A build that failed, with what the compiler printed."""
+
+    def __init__(self, message: str, output: str):
+        super().__init__(message)
+        self.output = output
+
+
+def build(program: Path, version: Version, tools: dict[str, list[str]], out: Path) -> None:
+    srcs = [str(p) for p in sources(program, version)]
+    exe = out / f"{program.name}-{version.lang}{'.exe' if os.name == 'nt' else ''}"
+    env = dict(os.environ)
+    if version.lang == "grizzly":
+        env["CC"] = tools["cc"][0]
+        cmd = tools["grizzly"] + ["build", "--release", *srcs, "-o", str(exe)]
+    elif version.lang == "c":
+        cmd = tools["cc"] + ["-std=c11", "-O2", *srcs, "-o", str(exe)]
+    elif version.lang == "cpp":
+        cmd = tools["cxx"] + ["-std=c++20", "-O2", *srcs, "-o", str(exe)]
+    elif version.lang.startswith("rust"):
+        checks = "on" if version.lang == "rust-checked" else "off"
+        cmd = tools["rustc"] + ["-C", "opt-level=3", "-C", f"overflow-checks={checks}",
+                                "--edition", "2021", *srcs, "-o", str(exe)]
+    else:
+        env["GOCACHE"] = str(out / "gocache")  # a clean cache: the build time of a first build
+        env["GO111MODULE"] = "off"
+        cmd = tools["go"] + ["build", "-o", str(exe), *srcs]
+    start = time.perf_counter()
+    result = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    elapsed = time.perf_counter() - start
+    if result.returncode != 0:
+        output = result.stdout + result.stderr
+        raise BuildError(f"{program.name} ({version.lang}) did not build:\n{output}", output)
+    version.exe = exe
+    version.builds.append(elapsed)
+
+
+BUILDS = 3  # clean builds timed per version
+
+
+def build_all(program: Path, versions: list[Version], tools: dict[str, list[str]], out: Path,
+              builds: int) -> None:
+    """Every version built `builds` times, each time in a new folder, so no
+    build reuses another's files (Go's cache included)."""
+    for i in range(builds):
+        for v in versions:
+            folder = out / f"{program.name}-{v.lang}-{i}"
+            folder.mkdir()
+            build(program, v, tools, folder)
+
+
+def make_input(program: Path, quick: bool) -> bytes:
+    """The program's standard input; the quick mode shrinks every number in it
+    and keeps the first lines only."""
+    text = subprocess.run([sys.executable, str(program / "input.py")], capture_output=True,
+                          check=True).stdout
+    if not quick:
+        return text
+    lines = text.split(b"\n")
+    if len(lines) <= 2 and lines[0].strip().isdigit():
+        return str(min(int(lines[0]), 1000)).encode() + b"\n"
+    return b"\n".join(lines[:1000]) + b"\n\n"
+
+
+@dataclass
+class Run:
+    """One run of a program."""
+
+    code: int  # the exit code; minus the signal's number when a signal ended it
+    stdout: bytes
+    stderr: bytes
+    elapsed: float
+    peak_kb: int | None  # None on Windows
+    timed_out: bool = False
+
+
+_launcher: list[Path] = []  # bench/measure.c, built once per process
+
+
+def launcher(cc: list[str]) -> Path | None:
+    """bench/measure.c built with the C compiler, on Linux and macOS."""
+    if os.name == "nt":
+        return None
+    if not _launcher:
+        folder = Path(tempfile.mkdtemp(prefix="grizzly-bench-"))
+        atexit.register(shutil.rmtree, folder, True)
+        exe = folder / "measure"
+        subprocess.run(cc + ["-std=c11", "-O2", str(HERE / "measure.c"), "-o", str(exe)], check=True)
+        _launcher.append(exe)
+    return _launcher[0]
+
+
+def execute(cmd: list[str], stdin: bytes, timeout: float | None = None, cc: list[str] | None = None,
+            cwd: Path | None = None) -> Run:
+    """Runs a command with its input from and its outputs to files. On Linux
+    and macOS it runs under bench/measure.c, which times it and reports its
+    peak memory; on Windows Python times it and there is no peak."""
+    measure_exe = launcher(cc or [os.environ.get("CC", "clang")])
+    with tempfile.TemporaryDirectory() as tmp, open(Path(tmp) / "in", "w+b") as fin, \
+            open(Path(tmp) / "out", "w+b") as fout, open(Path(tmp) / "err", "w+b") as ferr:
+        fin.write(stdin)
+        fin.seek(0)
+        if measure_exe is not None:
+            report = Path(tmp) / "report"
+            seconds_limit = str(max(1, round(timeout))) if timeout else "0"
+            subprocess.run([str(measure_exe), str(report), seconds_limit, *cmd],
+                           stdin=fin, stdout=fout, stderr=ferr, check=True, cwd=cwd)
+            code, ns, peak, timed_out = report.read_text(encoding="ascii").split()
+            fout.seek(0)
+            ferr.seek(0)
+            return Run(int(code), fout.read(), ferr.read(), int(ns) / 1e9, int(peak), timed_out == "1")
+        start = time.perf_counter()
+        timed_out = False
+        try:
+            code = subprocess.run(cmd, stdin=fin, stdout=fout, stderr=ferr, timeout=timeout, cwd=cwd).returncode
+        except subprocess.TimeoutExpired:
+            code, timed_out = -9, True
+        elapsed = time.perf_counter() - start
+        fout.seek(0)
+        ferr.seek(0)
+        return Run(code, fout.read(), ferr.read(), elapsed, None, timed_out)
+
+
+def run_once(exe: Path, stdin: bytes) -> Run:
+    run = execute([str(exe)], stdin)
+    if run.code != 0:
+        raise RuntimeError(f"{exe.name} exited with {run.code}:\n{run.stderr.decode(errors='replace')}")
+    return run
+
+
+def measure(program: Path, versions: list[Version], runs: int, quick: bool) -> None:
+    stdin = make_input(program, quick)
+    outputs = {v.lang: hashlib.sha256(run_once(v.exe, stdin).stdout).hexdigest() for v in versions}
+    differ = [lang for lang, h in outputs.items() if h != outputs["c"]]
+    if differ:
+        raise RuntimeError(f"{program.name}: the output of {', '.join(differ)} differs from C's")
+    if quick:
+        return
+    for _ in range(runs):
+        for v in versions:
+            run = run_once(v.exe, stdin)
+            v.times.append(run.elapsed)
+            if run.peak_kb is not None:
+                v.peaks_kb.append(run.peak_kb)
+
+
+def seconds(x: float) -> str:
+    """Three decimals, or four for a time under a hundredth of a second."""
+    return f"{x:.3f}" if x >= 0.01 or x == 0 else f"{x:.4f}"
+
+
+def row_for(program: Path, v: Version, c_median: float) -> dict:
+    """The measures of one version, as kept in the JSON report."""
+    med, iqr = median_iqr(v.times)
+    return {
+        "lang": v.lang,
+        "median_s": med,
+        "iqr_s": iqr,
+        "ratio_c": med / c_median if c_median else 0.0,
+        "spread": max(v.times) / med if med else 0.0,
+        "peak_kb": statistics.median(v.peaks_kb) if v.peaks_kb else None,
+        "size_bytes": v.exe.stat().st_size if v.exe else None,
+        "build_s": statistics.median(v.builds) if v.builds else None,
+        "lines": sum(code_lines(f.read_text(encoding="utf-8")) for f in code_files(program, v)),
+    }
+
+
+def suite(tools: dict[str, list[str]], programs: list[Path], runs: int, quick: bool) -> list[dict]:
+    """Builds, checks and times every program; raises RuntimeError when a build
+    fails or the outputs differ."""
+    launcher(tools["cc"])
+    results = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for program in programs:
+            versions = versions_for(tools)
+            build_all(program, versions, tools, Path(tmp), 1 if quick else BUILDS)
+            measure(program, versions, runs, quick)
+            if quick:
+                print(f"ok    {program.name}: {len(versions)} versions agree")
+                continue
+            c_median = median_iqr(next(v for v in versions if v.lang == "c").times)[0]
+            rows = []
+            for v in versions:
+                row = row_for(program, v, c_median)
+                if row["median_s"] < SHORT_RUN and program.name not in MEANT_SHORT:
+                    print(f"warning: {program.name} ({v.lang}) runs for {row['median_s'] * 1000:.0f} ms, "
+                          "too short to measure well")
+                rows.append(row)
+            results.append({"name": program.name, "rows": rows})
+    return results
+
+
+def tools_report(tools: dict[str, list[str]]) -> dict[str, str | None]:
+    return {
+        "cc": tool_version(tools["cc"] + ["--version"]),
+        "cxx": tool_version(tools["cxx"] + ["--version"]) if "cxx" in tools else None,
+        "grizzly": tool_version(tools["grizzly"] + ["--version"]),
+        "rustc": tool_version(["rustc", "--version"]) if "rustc" in tools else None,
+        "go": tool_version(["go", "version"]) if "go" in tools else None,
+    }
+
+
+def kb(x: float | None) -> str:
+    return "-" if x is None else f"{x:.0f}"
+
+
+def table(results: list[dict], compare: dict | None) -> str:
+    old = {p["name"]: {r["lang"]: r for r in p["rows"]} for p in (compare or {}).get("programs", [])}
+    head = ("| Program | Version | Median (s) | IQR (s) | / C | Spread | Peak (KB) | Size (KB) "
+            "| Build (s) | Lines |")
+    if compare:
+        head += " / C before | |"
+    lines = [head, "|" + " --- |" * (head.count("|") - 1)]
+    for p in results:
+        for r in p["rows"]:
+            size = r.get("size_bytes")
+            build_s = r.get("build_s")
+            row = (f"| {p['name']} | {r['lang']} | {seconds(r['median_s'])} | {seconds(r['iqr_s'])} "
+                   f"| {r['ratio_c']:.2f} | {r.get('spread', 0):.2f} | {kb(r.get('peak_kb'))} "
+                   f"| {kb(size / 1024 if size is not None else None)} "
+                   f"| {'-' if build_s is None else f'{build_s:.2f}'} | {r.get('lines', '-')} |")
+            if compare:
+                was = old.get(p["name"], {}).get(r["lang"])
+                c_now = next(x for x in p["rows"] if x["lang"] == "c")
+                c_was = old.get(p["name"], {}).get("c")
+                mark = ""
+                if was and c_was and r["lang"] == "grizzly" and regressed(
+                        was["ratio_c"], was["iqr_s"] + c_was["iqr_s"], was["median_s"],
+                        r["ratio_c"], r["iqr_s"] + c_now["iqr_s"], r["median_s"]):
+                    mark = "slower"
+                row += f" {was['ratio_c']:.2f} | {mark} |" if was else " - | |"
+            lines.append(row)
+    return "\n".join(lines)
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--runs", type=int, default=30)
+    ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--only")
+    ap.add_argument("--grizzly")
+    ap.add_argument("--compare")
+    ap.add_argument("--save")
+    args = ap.parse_args(argv)
+    if args.runs < 1:
+        ap.error("--runs must be at least 1")
+
+    tools = find_tools(args.grizzly)
+    if "cc" not in tools:
+        print("error: no C compiler (set CC or install clang)", file=sys.stderr)
+        return 1
+    left_out = [{"cxx": "clang++ or g++"}.get(n, n) for n in ("cxx", "rustc", "go") if n not in tools]
+    if left_out:
+        print(f"left out, not installed: {', '.join(left_out)}")
+    compare = None
+    if args.compare:
+        compare = json.loads(Path(args.compare).read_text(encoding="utf-8"))
+        cc_now = tool_version(tools["cc"] + ["--version"])
+        if compare.get("tools", {}).get("cc") != cc_now:
+            print(f"error: {args.compare} was measured with another C compiler", file=sys.stderr)
+            return 1
+
+    programs = sorted(p for p in PROGRAMS.iterdir() if p.is_dir() and (not args.only or args.only in p.name))
+    try:
+        results = suite(tools, programs, args.runs, args.quick)
+    except RuntimeError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if args.quick:
+        return 0
+
+    report = {
+        "version": args.save or "unsaved",
+        "date": datetime.date.today().isoformat(),
+        "machine": f"{platform.machine()}, {platform.processor() or 'unknown processor'}",
+        "os": platform.platform(),
+        "tools": tools_report(tools),
+        "runs": args.runs,
+        "programs": results,
+    }
+    text = table(results, compare)
+    print(text)
+    if args.save:
+        RESULTS.mkdir(exist_ok=True)
+        (RESULTS / f"{args.save}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        tools_text = "\n".join(f"- {k}: {v}" for k, v in report["tools"].items() if v)
+        md = (f"# Performance: {args.save}\n\nMeasured on {report['date']}, {args.runs} runs per version, "
+              f"by `python3 bench/run.py`.\n\n- Machine: {report['machine']}\n- System: {report['os']}\n"
+              f"{tools_text}\n\n{text}\n")
+        (RESULTS / f"{args.save}.md").write_text(md, encoding="utf-8")
+        print(f"saved bench/results/{args.save}.md and .json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

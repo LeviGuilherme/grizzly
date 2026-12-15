@@ -8,7 +8,7 @@ use crate::ast::{self, ArithMode, BinOp, ExprKind, InitItem, ParamMode, TypeExpr
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
 use crate::span::{FileId, Span};
-use crate::types::{IntTy, StructId, Ty};
+use crate::types::{EnumId, IntTy, RangeId, StructId, Ty};
 
 #[derive(Debug, Clone)]
 pub struct FieldInfo {
@@ -58,6 +58,71 @@ impl StructInfo {
 }
 
 #[derive(Debug, Clone)]
+pub struct VariantInfo {
+    pub name: String,
+    pub span: Span,
+    /// The data the variant carries.
+    pub fields: Vec<FieldInfo>,
+    /// The number the variant stands for: the declared value, or its
+    /// position after the previous one.
+    pub value: i128,
+}
+
+#[derive(Debug, Clone)]
+pub struct EnumInfo {
+    pub module: usize,
+    pub name: String,
+    pub is_pub: bool,
+    pub span: Span,
+    /// The integer type after `:`, when the numbers matter.
+    pub repr: Option<IntTy>,
+    pub variants: Vec<VariantInfo>,
+    pub c_name: String,
+    /// The functions declared inside the enum, by name.
+    pub fns: HashMap<String, usize>,
+}
+
+impl EnumInfo {
+    /// Whether some variant carries data: the C value is then a tag and a
+    /// union, not a plain number.
+    pub fn has_data(&self) -> bool {
+        self.variants.iter().any(|v| !v.fields.is_empty())
+    }
+
+    /// The integer type of the number that says which variant a value is.
+    pub fn tag_ty(&self) -> IntTy {
+        match self.repr {
+            Some(t) => t,
+            None if self.variants.len() <= 256 => IntTy::U8,
+            None => IntTy::U16,
+        }
+    }
+
+    pub fn variant(&self, name: &str) -> Option<usize> {
+        self.variants.iter().position(|v| v.name == name)
+    }
+}
+
+/// `type Name = base in lo..hi;`: the values are `lo` to `max`, both
+/// included.
+#[derive(Debug, Clone)]
+pub struct RangeInfo {
+    pub module: usize,
+    pub name: String,
+    pub is_pub: bool,
+    pub span: Span,
+    pub base: IntTy,
+    pub lo: i128,
+    pub max: i128,
+}
+
+impl RangeInfo {
+    pub fn holds(&self, v: i128) -> bool {
+        v >= self.lo && v <= self.max
+    }
+}
+
+#[derive(Debug, Clone)]
 pub struct ParamInfo {
     pub name: String,
     pub ty: Ty,
@@ -88,15 +153,31 @@ pub struct FnInfo {
     pub params: Vec<ParamInfo>,
     pub ret: Ty,
     pub c_name: String,
-    /// The struct the function is declared in.
-    pub owner: Option<StructId>,
+    /// The struct or enum the function is declared in.
+    pub owner: Option<Ty>,
+    /// The span of each `where` condition, in order; the conditions are
+    /// typed with the body (Chapter 12).
+    pub contract: Vec<Span>,
+    /// Set for a `@test` function (Chapter 20).
+    pub test: Option<TestInfo>,
 }
 
+/// A `@test` function: the trap it expects, from `@trap(kind)`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TestInfo {
+    pub trap: Option<String>,
+}
+
+/// The traps a test of this stage can expect with `@trap` (Appendix C).
+pub const TRAP_KINDS: [&str; 7] = [
+    "overflow", "bounds", "convert", "div", "shift", "contract", "panic",
+];
+
 impl FnInfo {
-    /// A function of a struct whose first parameter is the struct: it is
-    /// called with a dot on a value (Chapter 8).
+    /// A function of a struct or enum whose first parameter is that type:
+    /// it is called with a dot on a value (Chapters 8 and 10).
     pub fn is_method(&self) -> bool {
-        matches!((self.owner, self.params.first()), (Some(s), Some(p)) if p.ty == Ty::Struct(s))
+        matches!((&self.owner, self.params.first()), (Some(t), Some(p)) if p.ty == *t)
     }
 }
 
@@ -130,7 +211,9 @@ pub struct ConstInfo {
 pub enum ItemRef {
     Fn(usize),
     Struct(StructId),
+    Enum(EnumId),
     Const(usize),
+    Range(RangeId),
 }
 
 pub struct ModSigs {
@@ -141,9 +224,41 @@ pub struct ModSigs {
     pub imports: HashMap<String, Target>,
 }
 
+/// `fs.Error`, the errors of `std.fs` (ADR-0015): always the first enum.
+pub const FS_ERROR: EnumId = EnumId(0);
+
+/// The variants of `fs.Error`, in the order of the numbers the runtime
+/// reports (0 is success).
+pub const FS_ERRORS: [&str; 3] = ["NotFound", "Denied", "Other"];
+
+fn fs_error() -> EnumInfo {
+    let span = Span::new(FileId(0), 0, 0);
+    EnumInfo {
+        module: 0,
+        name: "fs.Error".into(),
+        is_pub: true,
+        span,
+        repr: None,
+        variants: FS_ERRORS
+            .iter()
+            .enumerate()
+            .map(|(i, n)| VariantInfo {
+                name: (*n).into(),
+                span,
+                fields: Vec::new(),
+                value: i as i128,
+            })
+            .collect(),
+        c_name: "grz_fs_Error".into(),
+        fns: HashMap::new(),
+    }
+}
+
 pub struct Sigs {
     pub modules: Vec<ModSigs>,
     pub structs: Vec<StructInfo>,
+    pub enums: Vec<EnumInfo>,
+    pub ranges: Vec<RangeInfo>,
     pub fns: Vec<FnInfo>,
     pub consts: Vec<ConstInfo>,
     pub entry: usize,
@@ -160,7 +275,27 @@ impl Sigs {
         match item {
             ItemRef::Fn(f) => self.fns[f].is_pub,
             ItemRef::Struct(s) => self.structs[s.0].is_pub,
+            ItemRef::Enum(e) => self.enums[e.0].is_pub,
             ItemRef::Const(c) => self.consts[c].is_pub,
+            ItemRef::Range(r) => self.ranges[r.0].is_pub,
+        }
+    }
+
+    /// The functions declared inside a struct or an enum.
+    pub fn fns_of(&self, ty: &Ty) -> Option<&HashMap<String, usize>> {
+        match ty {
+            Ty::Struct(s) => Some(&self.structs[s.0].fns),
+            Ty::Enum(e) => Some(&self.enums[e.0].fns),
+            _ => None,
+        }
+    }
+
+    /// The module that declares a struct or an enum.
+    pub fn module_of(&self, ty: &Ty) -> Option<usize> {
+        match ty {
+            Ty::Struct(s) => Some(self.structs[s.0].module),
+            Ty::Enum(e) => Some(self.enums[e.0].module),
+            _ => None,
         }
     }
 
@@ -183,6 +318,10 @@ impl Sigs {
                 }
             }
             Ty::File => "fs.File".into(),
+            Ty::Enum(e) => self.enums[e.0].name.clone(),
+            Ty::Ranged(r) => self.ranges[r.0].name.clone(),
+            Ty::Opt(t) => format!("{}?", self.type_name(t)),
+            Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),
             Ty::Error => "{error}".into(),
         }
     }
@@ -197,6 +336,12 @@ impl Sigs {
                 .fields
                 .iter()
                 .any(|f| self.holds_refs(&f.ty)),
+            Ty::Enum(e) => self.enums[e.0]
+                .variants
+                .iter()
+                .any(|v| v.fields.iter().any(|f| self.holds_refs(&f.ty))),
+            Ty::Opt(t) => self.holds_refs(t),
+            Ty::Res(t, e) => self.holds_refs(t) || self.holds_refs(e),
             _ => false,
         }
     }
@@ -210,16 +355,38 @@ impl Sigs {
                 .fields
                 .iter()
                 .any(|f| self.is_resource(&f.ty)),
+            Ty::Enum(e) => self.enums[e.0]
+                .variants
+                .iter()
+                .any(|v| v.fields.iter().any(|f| self.is_resource(&f.ty))),
+            Ty::Opt(t) => self.is_resource(t),
+            Ty::Res(t, e) => self.is_resource(t) || self.is_resource(e),
             _ => false,
         }
     }
 }
 
+impl Sigs {
+    /// The tests of the program, in the order they are written, each with its
+    /// full name: the module's, a dot and the function's (Chapter 20).
+    pub fn tests(&self) -> Vec<(usize, String)> {
+        self.fns
+            .iter()
+            .enumerate()
+            .filter(|(_, f)| f.test.is_some())
+            .map(|(id, f)| (id, format!("{}.{}", self.modules[f.module].key, f.name)))
+            .collect()
+    }
+}
+
 /// Builds the signature table of a loaded program.
-pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
+/// `for_tests` builds the program of `grizzly test`, which needs no `main`.
+pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
     let mut sigs = Sigs {
         modules: Vec::new(),
         structs: Vec::new(),
+        enums: vec![fs_error()],
+        ranges: Vec::new(),
         fns: Vec::new(),
         consts: Vec::new(),
         entry: prog.entry,
@@ -233,7 +400,9 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
             let (name, span) = match item {
                 ast::Item::Fn(f) => (&f.name, f.name_span),
                 ast::Item::Struct(s) => (&s.name, s.name_span),
+                ast::Item::Enum(e) => (&e.name, e.name_span),
                 ast::Item::Const(c) => (&c.name, c.name_span),
+                ast::Item::Range(r) => (&r.name, r.name_span),
             };
             if items.contains_key(name) {
                 diags.push(
@@ -258,6 +427,8 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         ret: Ty::Void,
                         c_name,
                         owner: None,
+                        contract: f.contract.iter().map(|c| c.span).collect(),
+                        test: None,
                     });
                     ItemRef::Fn(sigs.fns.len() - 1)
                 }
@@ -285,7 +456,9 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                             params: Vec::new(),
                             ret: Ty::Void,
                             c_name: format!("{struct_c}_{}", f.name),
-                            owner: Some(sid),
+                            owner: Some(Ty::Struct(sid)),
+                            contract: f.contract.iter().map(|c| c.span).collect(),
+                            test: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -300,6 +473,48 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                     });
                     ItemRef::Struct(sid)
                 }
+                ast::Item::Enum(e) => {
+                    let eid = EnumId(sigs.enums.len());
+                    let enum_c = format!("{}_{}", m.c_prefix, e.name);
+                    let mut fns = HashMap::new();
+                    for f in &e.fns {
+                        if fns.contains_key(&f.name) {
+                            diags.push(
+                                Diagnostic::new(
+                                    "E0102",
+                                    f.name_span,
+                                    format!("`{}` is declared twice in `{}`", f.name, e.name),
+                                )
+                                .label("a second function with this name in the enum"),
+                            );
+                            continue;
+                        }
+                        sigs.fns.push(FnInfo {
+                            module: mi,
+                            name: f.name.clone(),
+                            is_pub: f.is_pub,
+                            span: f.name_span,
+                            params: Vec::new(),
+                            ret: Ty::Void,
+                            c_name: format!("{enum_c}_{}", f.name),
+                            owner: Some(Ty::Enum(eid)),
+                            contract: f.contract.iter().map(|c| c.span).collect(),
+                            test: None,
+                        });
+                        fns.insert(f.name.clone(), sigs.fns.len() - 1);
+                    }
+                    sigs.enums.push(EnumInfo {
+                        module: mi,
+                        name: e.name.clone(),
+                        is_pub: e.is_pub,
+                        span: e.name_span,
+                        repr: None,
+                        variants: Vec::new(),
+                        c_name: enum_c,
+                        fns,
+                    });
+                    ItemRef::Enum(eid)
+                }
                 ast::Item::Const(c) => {
                     sigs.consts.push(ConstInfo {
                         module: mi,
@@ -311,6 +526,18 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                     });
                     ItemRef::Const(sigs.consts.len() - 1)
                 }
+                ast::Item::Range(r) => {
+                    sigs.ranges.push(RangeInfo {
+                        module: mi,
+                        name: r.name.clone(),
+                        is_pub: r.is_pub,
+                        span: r.name_span,
+                        base: IntTy::I32,
+                        lo: 0,
+                        max: 0,
+                    });
+                    ItemRef::Range(RangeId(sigs.ranges.len() - 1))
+                }
             };
             items.insert(name.clone(), r);
         }
@@ -321,6 +548,18 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
             items,
             imports: m.imports.iter().map(|(a, t, _)| (a.clone(), *t)).collect(),
         });
+    }
+    // The ranges, which every other type may use.
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for item in &m.ast.items {
+            if let ast::Item::Range(r) = item {
+                if let Some(ItemRef::Range(id)) = sigs.lookup(mi, &r.name) {
+                    if sigs.ranges[id.0].span == r.name_span {
+                        range_bounds(&mut sigs, mi, id, r, diags);
+                    }
+                }
+            }
+        }
     }
     // Then the types of fields, parameters, results and constants.
     for (mi, m) in prog.modules.iter().enumerate() {
@@ -334,6 +573,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         continue;
                     }
                     let (params, ret) = fn_signature(&sigs, mi, None, f, diags);
+                    sigs.fns[id].test = test_info(f, &params, &ret, diags);
                     sigs.fns[id].params = params;
                     sigs.fns[id].ret = ret;
                 }
@@ -345,8 +585,9 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         continue;
                     }
                     let mut fields: Vec<FieldInfo> = Vec::new();
+                    let owner = Ty::Struct(id);
                     for f in &s.fields {
-                        let ty = resolve_type(&sigs, mi, Some(id), &f.ty, false, diags);
+                        let ty = resolve_type(&sigs, mi, Some(&owner), &f.ty, false, diags);
                         if fields.iter().any(|x| x.name == f.name) {
                             diags.error(
                                 "E0102",
@@ -390,11 +631,33 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         if sigs.fns[fid].span != f.name_span {
                             continue;
                         }
-                        let (params, ret) = fn_signature(&sigs, mi, Some(id), f, diags);
+                        let (params, ret) = fn_signature(&sigs, mi, Some(&owner), f, diags);
                         sigs.fns[fid].params = params;
                         sigs.fns[fid].ret = ret;
                     }
                 }
+                ast::Item::Enum(e) => {
+                    let Some(ItemRef::Enum(id)) = sigs.lookup(mi, &e.name) else {
+                        continue;
+                    };
+                    if sigs.enums[id.0].span != e.name_span {
+                        continue;
+                    }
+                    enum_variants(&mut sigs, mi, id, e, diags);
+                    let owner = Ty::Enum(id);
+                    for f in &e.fns {
+                        let Some(&fid) = sigs.enums[id.0].fns.get(&f.name) else {
+                            continue;
+                        };
+                        if sigs.fns[fid].span != f.name_span {
+                            continue;
+                        }
+                        let (params, ret) = fn_signature(&sigs, mi, Some(&owner), f, diags);
+                        sigs.fns[fid].params = params;
+                        sigs.fns[fid].ret = ret;
+                    }
+                }
+                ast::Item::Range(_) => {}
                 ast::Item::Const(c) => {
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {
                         continue;
@@ -432,7 +695,12 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
     match sigs.lookup(prog.entry, "main") {
         Some(ItemRef::Fn(f)) => {
             let info = &sigs.fns[f];
-            if info.ret != Ty::Void || !info.params.is_empty() {
+            let void = match &info.ret {
+                Ty::Void => true,
+                Ty::Res(t, _) => **t == Ty::Void,
+                _ => false,
+            };
+            if !void || !info.params.is_empty() {
                 diags.push(
                     Diagnostic::new("E0205", info.span, "`main` must be `void main()`")
                         .label("no parameters and no value returned"),
@@ -440,6 +708,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
             }
             sigs.main_fn = Some(f);
         }
+        _ if for_tests => {}
         _ => {
             let file = prog.modules[prog.entry].file;
             diags.push(Diagnostic::new(
@@ -452,40 +721,313 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
     sigs
 }
 
-/// A struct cannot contain itself by value.
+/// The attributes of a function (Chapter 20, Appendix D): `@test`, with no
+/// parameters and `void` or `void!E`, and `@trap(kind)` with it. Every other
+/// attribute, and every misuse, is E0217.
+fn test_info(
+    f: &ast::FnDecl,
+    params: &[ParamInfo],
+    ret: &Ty,
+    diags: &mut Diags,
+) -> Option<TestInfo> {
+    let mut test = None;
+    let mut trap: Option<&ast::Attr> = None;
+    for a in &f.attrs {
+        match a.name.as_str() {
+            "test" if a.has_args => {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, "`@test` takes no arguments")
+                        .label("write `@test` alone"),
+                );
+            }
+            "test" if test.is_some() => {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, "`@test` is written twice")
+                        .label("a second `@test`"),
+                );
+            }
+            "test" => test = Some(a),
+            "trap" if trap.is_some() => {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, "`@trap` is written twice")
+                        .label("a second `@trap`"),
+                );
+            }
+            "trap" => {
+                if test.is_some() {
+                    diags.push(
+                        Diagnostic::new("E0217", a.span, "`@trap` goes before `@test`")
+                            .label("move it above `@test`"),
+                    );
+                }
+                match &a.arg {
+                    Some((kind, _)) if TRAP_KINDS.contains(&kind.as_str()) => {}
+                    Some((kind, span)) => diags.push(
+                        Diagnostic::new(
+                            "E0217",
+                            *span,
+                            format!("`{kind}` is not a trap a test can expect"),
+                        )
+                        .label("not a trap of this stage")
+                        .help(format!(
+                            "one of {}",
+                            TRAP_KINDS.map(|k| format!("`{k}`")).join(", ")
+                        )),
+                    ),
+                    None => diags.push(
+                        Diagnostic::new(
+                            "E0217",
+                            a.span,
+                            "`@trap` needs the kind of trap, as in `@trap(bounds)`",
+                        )
+                        .label("which trap the test expects"),
+                    ),
+                }
+                trap = Some(a);
+            }
+            "at" | "packed" | "align" | "as" | "bits" | "export" | "pure" | "deprecated"
+            | "bench" => {
+                diags.push(
+                    Diagnostic::new(
+                        "E0217",
+                        a.span,
+                        format!("`@{}` is not available yet", a.name),
+                    )
+                    .label("this stage accepts only `@test` and `@trap`"),
+                );
+            }
+            other => {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, format!("`@{other}` is not an attribute"))
+                        .label("unknown attribute")
+                        .help("the attributes are listed in Appendix D"),
+                );
+            }
+        }
+    }
+    let Some(t) = test else {
+        if let Some(a) = trap {
+            diags.push(
+                Diagnostic::new("E0217", a.span, "`@trap` is only allowed on a test")
+                    .label("add `@test` to make this function a test"),
+            );
+        }
+        return None;
+    };
+    let void = match ret {
+        Ty::Void => true,
+        Ty::Res(v, _) => **v == Ty::Void,
+        _ => false,
+    };
+    if f.name == "main" {
+        diags.push(
+            Diagnostic::new("E0217", t.span, "`main` cannot be a test")
+                .label("the program starts at `main`; give the test another name"),
+        );
+        return None;
+    }
+    if !params.is_empty() || !void {
+        diags.push(
+            Diagnostic::new("E0217", t.span, format!("`{}` cannot be a test", f.name))
+                .label("a test takes no parameters and returns `void` or `void!E`"),
+        );
+        return None;
+    }
+    Some(TestInfo {
+        trap: trap.and_then(|a| a.arg.as_ref()).map(|(k, _)| k.clone()),
+    })
+}
+
+/// A struct or an enum cannot contain itself by value.
 fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
-    fn contains(sigs: &Sigs, ty: &Ty, target: StructId, seen: &mut Vec<StructId>) -> bool {
+    fn fields_of(sigs: &Sigs, ty: &Ty) -> Vec<Ty> {
         match ty {
-            Ty::Struct(s) => {
-                if *s == target {
+            Ty::Struct(s) => sigs.structs[s.0]
+                .fields
+                .iter()
+                .map(|f| f.ty.clone())
+                .collect(),
+            Ty::Enum(e) => sigs.enums[e.0]
+                .variants
+                .iter()
+                .flat_map(|v| v.fields.iter().map(|f| f.ty.clone()))
+                .collect(),
+            _ => Vec::new(),
+        }
+    }
+    fn contains(sigs: &Sigs, ty: &Ty, target: &Ty, seen: &mut Vec<Ty>) -> bool {
+        match ty {
+            Ty::Struct(_) | Ty::Enum(_) => {
+                if ty == target {
                     return true;
                 }
-                if seen.contains(s) {
+                if seen.contains(ty) {
                     return false;
                 }
-                seen.push(*s);
-                sigs.structs[s.0]
-                    .fields
+                seen.push(ty.clone());
+                fields_of(sigs, ty)
                     .iter()
-                    .any(|f| contains(sigs, &f.ty, target, seen))
+                    .any(|f| contains(sigs, f, target, seen))
             }
-            Ty::Array(t, _) => contains(sigs, t, target, seen),
+            Ty::Array(t, _) | Ty::Opt(t) => contains(sigs, t, target, seen),
+            Ty::Res(t, e) => contains(sigs, t, target, seen) || contains(sigs, e, target, seen),
             _ => false,
         }
     }
-    for (i, s) in sigs.structs.iter().enumerate() {
-        let id = StructId(i);
-        if s.fields
+    let all = (0..sigs.structs.len())
+        .map(|i| {
+            (
+                Ty::Struct(StructId(i)),
+                "struct",
+                &sigs.structs[i].name,
+                sigs.structs[i].span,
+            )
+        })
+        .chain((0..sigs.enums.len()).map(|i| {
+            (
+                Ty::Enum(EnumId(i)),
+                "enum",
+                &sigs.enums[i].name,
+                sigs.enums[i].span,
+            )
+        }));
+    for (ty, what, name, span) in all {
+        if fields_of(sigs, &ty)
             .iter()
-            .any(|f| contains(sigs, &f.ty, id, &mut Vec::new()))
+            .any(|f| contains(sigs, f, &ty, &mut Vec::new()))
         {
             diags.error(
                 "E0201",
-                s.span,
-                format!("struct `{}` contains itself, so it has no size", s.name),
+                span,
+                format!("{what} `{name}` contains itself, so it has no size"),
             );
         }
     }
+}
+
+/// The variants of an enum: their data, and the numbers of an enum with a
+/// representation (Chapter 10).
+fn enum_variants(sigs: &mut Sigs, module: usize, id: EnumId, e: &ast::EnumDecl, diags: &mut Diags) {
+    let owner = Ty::Enum(id);
+    let repr =
+        e.repr.as_ref().and_then(
+            |r| match resolve_type(sigs, module, None, r, false, diags) {
+                Ty::Int(it) => Some(it),
+                Ty::Error => None,
+                other => {
+                    diags.error(
+                        "E0201",
+                        r.span,
+                        format!(
+                            "the numbers of an enum are integers, found `{}`",
+                            sigs.type_name(&other)
+                        ),
+                    );
+                    None
+                }
+            },
+        );
+    let mut variants: Vec<VariantInfo> = Vec::new();
+    let mut next: i128 = 0;
+    for v in &e.variants {
+        if variants.iter().any(|x| x.name == v.name) {
+            diags.error(
+                "E0102",
+                v.span,
+                format!("variant `{}` is declared twice", v.name),
+            );
+        }
+        let mut fields: Vec<FieldInfo> = Vec::new();
+        for f in &v.fields {
+            let ty = resolve_type(sigs, module, Some(&owner), &f.ty, false, diags);
+            if fields.iter().any(|x| x.name == f.name) {
+                diags.error(
+                    "E0102",
+                    f.span,
+                    format!("`{}` is declared twice in `{}`", f.name, v.name),
+                );
+            }
+            fields.push(FieldInfo {
+                name: f.name.clone(),
+                ty,
+                is_pub: true,
+                span: f.span,
+            });
+        }
+        let mut value = next;
+        if let Some(x) = &v.value {
+            match (repr, &x.kind) {
+                (None, _) => {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0201",
+                            x.span,
+                            "only an enum with a number type has values",
+                        )
+                        .help(format!("declare the type, as in `enum {} : u32`", e.name)),
+                    );
+                }
+                (Some(_), _) if !v.fields.is_empty() => {
+                    diags.error("E0201", x.span, "a variant with data has no value");
+                }
+                (Some(_), ExprKind::Int(n)) => value = *n as i128,
+                (Some(_), ExprKind::Unary(UnOp::Neg, inner))
+                    if matches!(inner.kind, ExprKind::Int(_)) =>
+                {
+                    if let ExprKind::Int(n) = inner.kind {
+                        value = -(n as i128);
+                    }
+                }
+                (Some(_), _) => {
+                    diags.error("E0201", x.span, "the value of a variant is a number");
+                }
+            }
+        }
+        let tag = repr.unwrap_or(IntTy::U16);
+        if !tag.fits(value) {
+            let at = v.value.as_ref().map_or(v.span, |x| x.span);
+            diags.push(
+                Diagnostic::new(
+                    "E0214",
+                    at,
+                    format!("the value {value} does not fit in `{}`", tag.name()),
+                )
+                .label(format!(
+                    "`{}` holds {} to {}",
+                    tag.name(),
+                    tag.min(),
+                    tag.max()
+                )),
+            );
+        } else if repr.is_some() {
+            if let Some(other) = variants.iter().find(|x| x.value == value) {
+                diags.error(
+                    "E0102",
+                    v.value.as_ref().map_or(v.span, |x| x.span),
+                    format!(
+                        "`{}` and `{}` have the same value, {value}",
+                        other.name, v.name
+                    ),
+                );
+            }
+        }
+        next = value + 1;
+        variants.push(VariantInfo {
+            name: v.name.clone(),
+            span: v.span,
+            fields,
+            value,
+        });
+    }
+    if variants.is_empty() {
+        diags.error(
+            "E0201",
+            e.name_span,
+            format!("enum `{}` has no variants", e.name),
+        );
+    }
+    sigs.enums[id.0].repr = repr;
+    sigs.enums[id.0].variants = variants;
 }
 
 /// The parameters and result of a function. `owner` is the struct the
@@ -493,7 +1035,7 @@ fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
 fn fn_signature(
     sigs: &Sigs,
     module: usize,
-    owner: Option<StructId>,
+    owner: Option<&Ty>,
     f: &ast::FnDecl,
     diags: &mut Diags,
 ) -> (Vec<ParamInfo>, Ty) {
@@ -564,7 +1106,7 @@ fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, Pa
 pub fn resolve_type(
     sigs: &Sigs,
     module: usize,
-    self_ty: Option<StructId>,
+    self_ty: Option<&Ty>,
     te: &TypeExpr,
     allow_void: bool,
     diags: &mut Diags,
@@ -577,12 +1119,70 @@ pub fn resolve_type(
             }
             Ty::Slice(Box::new(t), true)
         }
+        TypeKind::Opt(inner) => {
+            let t = resolve_type(sigs, module, self_ty, inner, false, diags);
+            if matches!(t, Ty::Res(..)) {
+                diags.push(
+                    Diagnostic::new("E0201", te.span, "an error union cannot be optional")
+                        .label("handle the error first, then make the value optional"),
+                );
+                return Ty::Error;
+            }
+            if matches!(t, Ty::Opt(_)) {
+                diags.push(
+                    Diagnostic::new("E0201", te.span, "an optional cannot be optional")
+                        .label(format!("`{}?` is already optional", sigs.type_name(&t))),
+                );
+                return Ty::Error;
+            }
+            if t.is_error() {
+                return Ty::Error;
+            }
+            Ty::Opt(Box::new(t))
+        }
+        TypeKind::Res(ok, err) => {
+            let t = resolve_type(sigs, module, self_ty, ok, allow_void, diags);
+            let e = resolve_type(sigs, module, self_ty, err, false, diags);
+            if t.is_error() || e.is_error() {
+                return Ty::Error;
+            }
+            if !matches!(e, Ty::Enum(_)) {
+                diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        err.span,
+                        format!(
+                            "the error of a `T!E` is an enum, not `{}`",
+                            sigs.type_name(&e)
+                        ),
+                    )
+                    .label("not an enum"),
+                );
+                return Ty::Error;
+            }
+            if matches!(t, Ty::Opt(_) | Ty::Res(..)) {
+                diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        te.span,
+                        format!("`{}` cannot be the value of a `T!E`", sigs.type_name(&t)),
+                    )
+                    .label("an optional or an error union inside an error union"),
+                );
+                return Ty::Error;
+            }
+            Ty::Res(Box::new(t), Box::new(e))
+        }
         TypeKind::Named(None, name) if name == "Self" => match self_ty {
-            Some(s) => Ty::Struct(s),
+            Some(s) => s.clone(),
             None => {
                 diags.push(
-                    Diagnostic::new("E0103", te.span, "`Self` is only used inside a struct")
-                        .label("not inside a struct"),
+                    Diagnostic::new(
+                        "E0103",
+                        te.span,
+                        "`Self` is only used inside a struct or an enum",
+                    )
+                    .label("not inside a struct or an enum"),
                 );
                 Ty::Error
             }
@@ -612,6 +1212,8 @@ pub fn resolve_type(
             }
             match sigs.lookup(module, name) {
                 Some(ItemRef::Struct(s)) => Ty::Struct(s),
+                Some(ItemRef::Enum(e)) => Ty::Enum(e),
+                Some(ItemRef::Range(r)) => Ty::Ranged(r),
                 _ => {
                     diags.push(
                         Diagnostic::new("E0103", te.span, format!("unknown type `{name}`"))
@@ -625,6 +1227,9 @@ pub fn resolve_type(
             let target = sigs.modules[module].imports.get(m).copied();
             if target == Some(Target::StdFs) && name == "File" {
                 return Ty::File;
+            }
+            if target == Some(Target::StdFs) && name == "Error" {
+                return Ty::Enum(FS_ERROR);
             }
             let Some(Target::Module(other)) = target else {
                 diags.push(Diagnostic::new(
@@ -648,6 +1253,32 @@ pub fn resolve_type(
                     }
                     Ty::Struct(s)
                 }
+                Some(ItemRef::Enum(e)) => {
+                    if !sigs.enums[e.0].is_pub {
+                        diags.push(
+                            Diagnostic::new(
+                                "E0302",
+                                te.span,
+                                format!("enum `{name}` is private to module `{m}`"),
+                            )
+                            .help(format!("mark it `pub` in `{m}` to use it here")),
+                        );
+                    }
+                    Ty::Enum(e)
+                }
+                Some(ItemRef::Range(r)) => {
+                    if !sigs.ranges[r.0].is_pub {
+                        diags.push(
+                            Diagnostic::new(
+                                "E0302",
+                                te.span,
+                                format!("type `{name}` is private to module `{m}`"),
+                            )
+                            .help(format!("mark it `pub` in `{m}` to use it here")),
+                        );
+                    }
+                    Ty::Ranged(r)
+                }
                 _ => {
                     diags.push(Diagnostic::new(
                         "E0103",
@@ -659,6 +1290,67 @@ pub fn resolve_type(
             }
         }
     }
+}
+
+/// The base type and the bounds of `type Name = base in lo..hi;`. The bounds
+/// are integer literals, with `-` for a negative one.
+fn range_bounds(sigs: &mut Sigs, mi: usize, id: RangeId, r: &ast::RangeDecl, diags: &mut Diags) {
+    let base = match resolve_type(sigs, mi, None, &r.base, false, diags) {
+        Ty::Int(i) => i,
+        Ty::Error => return,
+        t => {
+            diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    r.base.span,
+                    format!(
+                        "a range is of an integer type, not `{}`",
+                        sigs.type_name(&t)
+                    ),
+                )
+                .label("not an integer type"),
+            );
+            return;
+        }
+    };
+    fn literal(e: &ast::Expr) -> Option<i128> {
+        match &e.kind {
+            ExprKind::Int(v) => i128::try_from(*v).ok(),
+            ExprKind::Unary(UnOp::Neg, inner) => literal(inner).map(|v| -v),
+            _ => None,
+        }
+    }
+    let (Some(lo), Some(hi)) = (literal(&r.lo), literal(&r.hi)) else {
+        diags.push(
+            Diagnostic::new(
+                "E0201",
+                r.lo.span.to(r.hi.span),
+                "the bounds of a range are integer literals",
+            )
+            .label("not a literal"),
+        );
+        return;
+    };
+    for (v, e) in [(lo, &r.lo), (hi - 1, &r.hi)] {
+        if !base.fits(v) {
+            diags.push(
+                Diagnostic::new("E0214", e.span, format!("{v} is outside `{}`", base.name()))
+                    .label("does not fit the base type"),
+            );
+            return;
+        }
+    }
+    if hi <= lo {
+        diags.push(
+            Diagnostic::new("E0201", r.lo.span.to(r.hi.span), "the range holds no value")
+                .label(format!("`{lo}..{hi}` is empty")),
+        );
+        return;
+    }
+    let info = &mut sigs.ranges[id.0];
+    info.base = base;
+    info.lo = lo;
+    info.max = hi - 1;
 }
 
 /// Computes the value of a module constant. A constant is made only of
@@ -745,7 +1437,7 @@ impl ConstEval<'_, '_> {
                 Some(ConstVal::Int(w))
             }
             ArithMode::Sat => Some(ConstVal::Int(v.clamp(it.min(), it.max()))),
-            ArithMode::Checked => {
+            ArithMode::Checked | ArithMode::Report => {
                 self.diags.push(
                     Diagnostic::new(
                         "E0214",
@@ -771,6 +1463,28 @@ impl ConstEval<'_, '_> {
         ty: &Ty,
         mode: ArithMode,
     ) -> Option<ConstVal> {
+        // A type with a range: a value of its base type, inside the range.
+        if let Ty::Ranged(r) = ty {
+            let info = sigs.ranges[r.0].clone();
+            let v = self.eval(sigs, e, &Ty::Int(info.base), mode)?;
+            if let ConstVal::Int(x) = v {
+                if !info.holds(x) {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0214",
+                            e.span,
+                            format!(
+                                "{x} is outside `{}`, which holds {} to {}",
+                                info.name, info.lo, info.max
+                            ),
+                        )
+                        .label("does not fit"),
+                    );
+                    return None;
+                }
+            }
+            return Some(v);
+        }
         match &e.kind {
             ExprKind::Str(b) => match ty {
                 Ty::Slice(t, false) if **t == Ty::Int(IntTy::U8) => Some(ConstVal::Str(b.clone())),

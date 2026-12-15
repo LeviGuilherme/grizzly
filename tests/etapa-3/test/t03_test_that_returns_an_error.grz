@@ -1,0 +1,29 @@
+// expect-exit: 1
+// expect-stdout:
+// running 2 tests
+//   t03_test_that_returns_an_error.parses_a_digit ... ok
+//   t03_test_that_returns_an_error.parses_a_letter ... FAILED
+//     returned Error.NotADigit
+//       at t03_test_that_returns_an_error.grz:15 in digit
+//       at t03_test_that_returns_an_error.grz:27 in parses_a_letter
+// 1 passed, 1 failed
+
+enum Error { NotADigit }
+
+u8!Error digit(u8 ch) {
+    if (ch < '0' || ch > '9') {
+        return Error.NotADigit;
+    }
+    return ch - '0';
+}
+
+@test
+void!Error parses_a_digit() {
+    assert(try digit('7') == 7);
+}
+
+@test
+void!Error parses_a_letter() {
+    u8 d = try digit('x');
+    assert(d == 0);
+}

@@ -109,6 +109,14 @@ pub enum FloatTy {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct StructId(pub usize);
 
+/// Index of a ranged type in the signature table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct RangeId(pub usize);
+
+/// Index of an enum in the signature table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EnumId(pub usize);
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Ty {
     Int(IntTy),
@@ -122,6 +130,16 @@ pub enum Ty {
     Slice(Box<Ty>, bool),
     /// `fs.File`, an open file: the first resource of the language.
     File,
+    /// An enum (Chapter 10).
+    Enum(EnumId),
+    /// `type Name = T in lo..hi;`: an integer of the base type that only
+    /// holds the range (Chapter 12). It widens to its base.
+    Ranged(RangeId),
+    /// `T?`: a `T` or `none`.
+    Opt(Box<Ty>),
+    /// `T!E`: a `T`, or an error `E` (always an enum). `T` is `Void` in
+    /// `void!E`.
+    Res(Box<Ty>, Box<Ty>),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,

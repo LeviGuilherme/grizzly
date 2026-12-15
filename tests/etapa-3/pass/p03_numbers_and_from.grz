@@ -1,0 +1,43 @@
+// expect-exit: 0
+// expect-stdout:
+// 115200
+// 9600
+// lento
+// não é um baud
+// 9600
+// 3
+import std.io;
+
+enum Baud : u32 {
+    Slow = 9600,
+    Fast = 115200,
+}
+
+enum Level : u8 {
+    Low = 1,
+    Mid,
+    High,
+}
+
+struct Port {
+    Baud baud;
+    Level level;
+}
+
+void main() {
+    io.println("{}", u32(Baud.Fast));
+    u64 wide = u64(Baud.Slow);
+    io.println("{wide}");
+    if (Baud.from(9600) is some b) {
+        switch (b) {
+            case Baud.Slow: io.println("lento");
+            case Baud.Fast: io.println("rápido");
+        }
+    }
+    if (Baud.from(1200) == none) {
+        io.println("não é um baud");
+    }
+    Port p = {};
+    io.println("{}", u32(p.baud));
+    io.println("{}", u8(Level.High));
+}

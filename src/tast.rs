@@ -3,7 +3,7 @@
 
 use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::span::Span;
-use crate::types::{IntTy, StructId, Ty};
+use crate::types::{EnumId, IntTy, StructId, Ty};
 
 pub type LocalId = usize;
 
@@ -30,6 +30,8 @@ pub enum ConvKind {
     Wrap,
     /// `T.sat(e)`: stop at the type's limit.
     Sat,
+    /// `T(e)` inside `checked(...)`: `none` when the value does not fit.
+    Report,
 }
 
 #[derive(Debug, Clone)]
@@ -104,7 +106,88 @@ pub enum TExprKind {
     /// `x.bit(p)`, `x.with_bit(p, b)`, `x.field(s, w)`, `x.with_field(s, w, v)`:
     /// the receiver, then the arguments in the order written.
     BitMethod(BitOp, Box<TExpr>, Vec<TExpr>),
+    /// `Type.Variant` or `Type.Variant(data, ...)`.
+    EnumValue(EnumId, usize, Vec<TExpr>),
+    /// The number of an enum with a representation: `u32(Baud.Fast)`.
+    EnumNumber(Box<TExpr>),
+    /// `Type.from(n)`: the variant whose number is `n`, or `none`.
+    EnumFrom(EnumId, Box<TExpr>),
+    /// `none`, of the optional type of the expression.
+    NoneValue,
+    /// A `T` where a `T?` is expected.
+    WrapSome(Box<TExpr>),
+    /// `e is pattern`.
+    Is(Box<TExpr>, TPat),
+    /// `opt else value`.
+    OrElse(Box<TExpr>, Box<TExpr>),
+    /// `opt else { ... }`: the block leaves when `opt` is `none`.
+    OrElseBlock(Box<TExpr>, Vec<TStmt>),
+    /// A `T` where a `T!E` is expected: it succeeded.
+    WrapOk(Box<TExpr>),
+    /// The success of a `void!E`: `return;` or the end of the function.
+    OkVoid,
+    /// An `E` where a `T!E` is expected: the error starts here, and so does
+    /// its path (research.md R10).
+    WrapErr(Box<TExpr>),
+    /// `try e`: the error unions inside `e` are unwrapped, and the first
+    /// error returns from the function.
+    Try(Box<TExpr>),
+    /// An error union inside a `try`, unwrapped to its value. When the
+    /// `try` passes the error on and the function's error type is another
+    /// enum, the variant that carries the error (Chapter 12).
+    Unwrap(Box<TExpr>, Option<usize>),
+    /// `try e else value`.
+    TryElse(Box<TExpr>, Box<TExpr>),
+    /// `try e else { ... }`: the block leaves when `e` fails.
+    TryElseBlock(Box<TExpr>, Vec<TStmt>),
+    /// `checked(e)`: `none` when an operation in `e` overflows.
+    Checked(Box<TExpr>),
+    /// `panic(text)`: trap `panic` with the program's own message.
+    Panic(Box<TExpr>),
+    /// `assert(cond, format, values...)`: the condition, its text as written
+    /// and the parts of the message, empty when there is none.
+    Assert {
+        cond: Box<TExpr>,
+        text: Vec<u8>,
+        msg: Vec<FmtPart>,
+    },
     Error,
+}
+
+/// A pattern, with its names already declared as variables (Chapter 10).
+#[derive(Debug, Clone, PartialEq)]
+pub enum TPat {
+    Wild,
+    Bind(LocalId),
+    Int(i128),
+    Str(Vec<u8>),
+    /// A variant of an enum and the patterns of its data, one per field.
+    Variant(EnumId, usize, Vec<TPat>),
+    Some(Box<TPat>),
+    None,
+    /// `ok p` and `err p` of an error union.
+    Ok(Box<TPat>),
+    Err(Box<TPat>),
+}
+
+impl TPat {
+    /// The variables the pattern declares.
+    pub fn binds(&self, out: &mut Vec<LocalId>) {
+        match self {
+            TPat::Bind(id) => out.push(*id),
+            TPat::Variant(_, _, ps) => ps.iter().for_each(|p| p.binds(out)),
+            TPat::Some(p) | TPat::Ok(p) | TPat::Err(p) => p.binds(out),
+            _ => {}
+        }
+    }
+}
+
+/// One `case` of a typed `switch`: its patterns (`default` is `_`) and body.
+#[derive(Debug, Clone)]
+pub struct TCase {
+    pub pats: Vec<TPat>,
+    pub body: Vec<TStmt>,
+    pub span: Span,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -208,7 +291,18 @@ pub enum TStmt {
     Break(Span),
     Continue(Span),
     Return(Option<TExpr>, Span),
+    /// `defer stmt`: registered in the enclosing block, run at each of its
+    /// ways out, the last registered first (research.md R11).
+    Defer(Box<TStmt>, Span),
     Block(Vec<TStmt>, Span),
+    /// `switch`: the first case whose pattern matches runs. `moved` when the
+    /// value is moved into the `switch`, because a case keeps a resource.
+    Switch {
+        scrutinee: TExpr,
+        cases: Vec<TCase>,
+        moved: bool,
+        span: Span,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -217,4 +311,7 @@ pub struct TFn {
     pub locals: Vec<Local>,
     pub params: Vec<LocalId>,
     pub body: Vec<TStmt>,
+    /// The `where` conditions joined with `&&`, over the parameters
+    /// (Chapter 12).
+    pub contract: Option<TExpr>,
 }

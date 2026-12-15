@@ -14,16 +14,16 @@ void report(fs.File log) {
     finish(log);
 }
 
-void main() {
-    fs.File f = fs.create("target/grz_etapa2_fs.txt");
+void!fs.Error main() {
+    fs.File f = try fs.create("target/grz_etapa2_fs.txt");
     report(f);
-    fs.File g = fs.open("target/grz_etapa2_fs.txt");
+    fs.File g = try fs.open("target/grz_etapa2_fs.txt");
     u8[64] buf = {};
-    str a = fs.read_line(&g, &buf);
+    str a = try fs.read_line(&g, &buf);
     io.println("[{}]", a);
-    str b = fs.read_line(&g, &buf);
+    str b = try fs.read_line(&g, &buf);
     io.println("[{}]", b);
-    fs.File h = fs.create("target/grz_etapa2_fs.txt");
-    h = fs.create("target/grz_etapa2_fs.txt");
+    fs.File h = try fs.create("target/grz_etapa2_fs.txt");
+    h = try fs.create("target/grz_etapa2_fs.txt");
     _ = fs.read_line(&g, &buf);
 }

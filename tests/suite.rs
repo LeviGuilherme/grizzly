@@ -1,7 +1,8 @@
 //! The acceptance suite runner. Runs every case of `tests/etapa-*` and
 //! `tests/book` as `tests/README.md` describes: once with the C compiler's
-//! warnings as errors and, on Linux and macOS, once more with its memory and
-//! undefined-behaviour detectors on.
+//! warnings as errors, once more as an optimized build (`--release`), also
+//! with warnings as errors, and, on Linux and macOS, once more with its memory
+//! and undefined-behaviour detectors on. A `test/` case runs `grizzly test`.
 //!
 //! `cargo test --test suite -- <filter>` runs only the cases whose path
 //! contains the filter. `GRIZZLY_SKIP_SANITIZERS=1` skips the second run.
@@ -15,10 +16,12 @@ use std::sync::Mutex;
 struct Expect {
     exit: Option<i32>,
     stdout: Option<Vec<String>>,
+    stderr: Option<Vec<String>>,
     stdin: Vec<String>,
     trap: Option<String>,
     errors: Vec<(String, usize)>,
     only_on: Option<String>,
+    args: Vec<String>,
 }
 
 fn parse_directives(src: &str) -> Expect {
@@ -34,6 +37,8 @@ fn parse_directives(src: &str) -> Expect {
         let rest = rest.trim();
         if let Some(v) = rest.strip_prefix("expect-exit:") {
             e.exit = v.trim().parse().ok();
+        } else if let Some(v) = rest.strip_prefix("test-args:") {
+            e.args = v.split_whitespace().map(String::from).collect();
         } else if let Some(v) = rest.strip_prefix("only-on:") {
             e.only_on = Some(v.trim().to_string());
         } else if let Some(v) = rest.strip_prefix("expect-trap:") {
@@ -43,7 +48,7 @@ fn parse_directives(src: &str) -> Expect {
             let code = it.next().unwrap_or("").trim().to_string();
             let line: usize = it.next().unwrap_or("0").trim().parse().unwrap_or(0);
             e.errors.push((code, line));
-        } else if rest == "expect-stdout:" || rest == "stdin:" {
+        } else if rest == "expect-stdout:" || rest == "expect-stderr:" || rest == "stdin:" {
             let mut block = Vec::new();
             while let Some(next) = lines.peek() {
                 let t = next.trim_start();
@@ -60,6 +65,8 @@ fn parse_directives(src: &str) -> Expect {
             }
             if rest == "stdin:" {
                 e.stdin = block;
+            } else if rest == "expect-stderr:" {
+                e.stderr = Some(block);
             } else {
                 e.stdout = Some(block);
             }
@@ -87,7 +94,7 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
         {
             continue;
         }
-        for kind in ["pass", "trap", "fail", "build"] {
+        for kind in ["pass", "trap", "fail", "build", "test"] {
             let Ok(entries) = std::fs::read_dir(stage.join(kind)) else {
                 continue;
             };
@@ -116,7 +123,37 @@ fn sanitizers_on() -> bool {
     !cfg!(windows) && std::env::var_os("GRIZZLY_SKIP_SANITIZERS").is_none()
 }
 
-fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
+/// The name of the executable a case builds to, without the flag-set label.
+/// Cases run at the same time share one scratch folder, so the name comes from
+/// the case's whole path under `tests/`: `book/pass/ch01-01.grz` and
+/// `book-en/pass/ch01-01.grz` must not build to the same file (BUG-004).
+fn executable_stem(case: &Case, root: &Path) -> String {
+    let rel = case.path.strip_prefix(root).unwrap_or(&case.path);
+    rel.with_extension("")
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect::<Vec<_>>()
+        .join("_")
+}
+
+/// Every case must build to its own executable; two that share a name would
+/// overwrite each other when they run at the same time.
+fn check_executable_names(cases: &[Case], root: &Path) -> Result<(), String> {
+    let mut seen: std::collections::HashMap<String, &Path> = std::collections::HashMap::new();
+    for case in cases {
+        let stem = executable_stem(case, root);
+        if let Some(other) = seen.insert(stem.clone(), &case.path) {
+            return Err(format!(
+                "`{}` and `{}` build to the same executable `{stem}`",
+                other.display(),
+                case.path.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), String> {
     let src = std::fs::read_to_string(&case.entry).map_err(|e| e.to_string())?;
     let exp = parse_directives(&src);
     if exp
@@ -129,21 +166,30 @@ fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
     if case.kind == "fail" {
         return run_fail(bin, case, &exp);
     }
-    let mut flag_sets = vec![("warnings", "-Wall -Wextra -Werror")];
+    if case.kind == "test" {
+        return run_test(bin, case, &exp);
+    }
+    let warnings = "-Wall -Wextra -Werror";
+    let mut flag_sets = vec![("warnings", warnings, false), ("release", warnings, true)];
     if sanitizers_on() {
         flag_sets.push((
             "sanitizers",
             "-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer",
+            false,
         ));
     }
-    for (label, flags) in flag_sets {
+    for (label, flags, release) in flag_sets {
         let exe = scratch.join(format!(
             "{}-{label}{}",
-            case.path.file_stem().unwrap().to_string_lossy(),
+            executable_stem(case, root),
             std::env::consts::EXE_SUFFIX
         ));
-        let out = Command::new(bin)
-            .arg("build")
+        let mut build = Command::new(bin);
+        build.arg("build");
+        if release {
+            build.arg("--release");
+        }
+        let out = build
             .arg(&case.path)
             .arg("-o")
             .arg(&exe)
@@ -184,7 +230,13 @@ fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
         }
         if case.kind == "trap" {
             let kind = exp.trap.clone().unwrap_or_default();
-            if code != 101 || !stderr.contains(&format!("trap: {kind}")) {
+            // A false `assert` stops like a trap, with its own first words.
+            let said = if kind == "assert" {
+                "assert failed at ".to_string()
+            } else {
+                format!("trap: {kind}")
+            };
+            if code != 101 || !stderr.contains(&said) {
                 return Err(format!(
                     "[{label}] expected trap `{kind}` (exit 101), got exit {code}\nstderr: {stderr}"
                 ));
@@ -200,13 +252,89 @@ fn run_case(bin: &Path, case: &Case, scratch: &Path) -> Result<(), String> {
             let mut want = lines.join("\n");
             want.push('\n');
             let got = stdout.replace("\r\n", "\n");
-            if got != want {
+            // A program that ends at a prompt leaves it without a newline,
+            // and the book shows that last line as the prompt and the empty
+            // answer: spaces and newlines at the very end do not count.
+            if got.trim_end() != want.trim_end() {
                 return Err(format!(
                     "[{label}] standard output differs\n--- expected\n{want}--- got\n{got}"
                 ));
             }
         }
+        if let Some(lines) = &exp.stderr {
+            // The release build keeps no error path: only its first line.
+            let want: Vec<&str> = lines
+                .iter()
+                .map(String::as_str)
+                .filter(|l| !release || !(l.starts_with("  at ") || l.starts_with("  ... ")))
+                .collect();
+            // Places are written with the path the compiler was given:
+            // the folder of the case does not count.
+            let mut got = stderr.replace("\r\n", "\n");
+            if let Some(dir) = case.path.parent() {
+                let sep = std::path::MAIN_SEPARATOR;
+                got = got.replace(&format!("{}{sep}", dir.display()), "");
+            }
+            if got.trim_end() != want.join("\n").trim_end() {
+                return Err(format!(
+                    "[{label}] standard error differs\n--- expected\n{}\n--- got\n{got}",
+                    want.join("\n")
+                ));
+            }
+        }
         let _ = std::fs::remove_file(&exe);
+    }
+    Ok(())
+}
+
+/// A `test/` case: `grizzly test` on it, in the development build and with
+/// `--release`, its own output checked like a program's. A text after
+/// `// test-args:` is passed to the command, as a filter or `--list`.
+fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+    for release in [false, true] {
+        let label = if release { "release" } else { "development" };
+        let mut cmd = Command::new(bin);
+        cmd.arg("test").arg(&case.path).args(&exp.args);
+        if release {
+            cmd.arg("--release");
+        }
+        let out = cmd
+            .env("GRIZZLY_CFLAGS", "-Wall -Wextra -Werror")
+            .output()
+            .map_err(|e| e.to_string())?;
+        let code = out.status.code().unwrap_or(-1);
+        let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+        if let Some(want) = exp.exit {
+            if code != want {
+                return Err(format!(
+                    "[{label}] expected exit {want}, got {code}\nstderr: {stderr}"
+                ));
+            }
+        }
+        if let Some(lines) = &exp.stdout {
+            // The release build keeps no error path.
+            let want: Vec<&str> = lines
+                .iter()
+                .map(String::as_str)
+                .filter(|l| {
+                    let t = l.trim_start();
+                    !release
+                        || t.len() == l.len()
+                        || !(t.starts_with("at ") || t.starts_with("... "))
+                })
+                .collect();
+            let mut got = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
+            if let Some(dir) = case.path.parent() {
+                let sep = std::path::MAIN_SEPARATOR;
+                got = got.replace(&format!("{}{sep}", dir.display()), "");
+            }
+            if got.trim_end() != want.join("\n").trim_end() {
+                return Err(format!(
+                    "[{label}] standard output differs\n--- expected\n{}\n--- got\n{got}",
+                    want.join("\n")
+                ));
+            }
+        }
     }
     Ok(())
 }
@@ -275,6 +403,10 @@ fn main() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut cases = Vec::new();
     collect(&root, &mut cases);
+    if let Err(why) = check_executable_names(&cases, &root) {
+        eprintln!("suite: {why}");
+        std::process::exit(1);
+    }
     if let Some(f) = &filter {
         cases.retain(|c| c.path.to_string_lossy().contains(f.as_str()));
     }
@@ -294,7 +426,7 @@ fn main() {
                 };
                 let Some(case) = cases.get(i) else { break };
                 let rel = case.path.strip_prefix(&root).unwrap_or(&case.path);
-                match run_case(&bin, case, &scratch) {
+                match run_case(&bin, case, &root, &scratch) {
                     Ok(()) => println!("ok    {}", rel.display()),
                     Err(e) => {
                         println!("FAIL  {}", rel.display());

@@ -1,0 +1,4 @@
+// expect-error: E0201 @ 3
+void main() {
+    defer u32 x = 1;
+}

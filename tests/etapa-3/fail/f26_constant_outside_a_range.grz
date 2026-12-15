@@ -1,0 +1,6 @@
+// expect-error: E0214 @ 3
+void main() {
+    Percent done = 150;
+}
+
+type Percent = u8 in 0..101;

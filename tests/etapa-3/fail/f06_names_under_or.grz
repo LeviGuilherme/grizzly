@@ -1,0 +1,17 @@
+// expect-error: E0201 @ 10
+import std.io;
+
+enum Event {
+    Tick,
+    Key(u8 code),
+}
+
+void handle(Event event) {
+    if (event is Event.Tick || event is Event.Key(code)) {
+        io.println("evento");
+    }
+}
+
+void main() {
+    handle(Event.Tick);
+}

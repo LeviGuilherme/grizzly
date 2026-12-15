@@ -1,0 +1,16 @@
+// expect-error: E0217 @ 8
+import std.io;
+
+u32 div(u32 a, u32 b) {
+    return a / b;
+}
+
+@trap(zero)
+@test
+void div_by_zero_traps() {
+    io.println("{}", div(1, 0));
+}
+
+void main() {
+    io.println("{}", div(4, 2));
+}

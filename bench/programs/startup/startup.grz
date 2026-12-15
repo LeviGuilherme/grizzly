@@ -1,0 +1,3 @@
+// Does nothing: the cost of starting a program and its smallest memory.
+void main() {
+}

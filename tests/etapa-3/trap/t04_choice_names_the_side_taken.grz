@@ -1,0 +1,29 @@
+// expect-exit: 101
+// expect-stdout:
+// 41
+// -2000000100
+// expect-stderr:
+// trap: overflow at t04_choice_names_the_side_taken.grz:16
+import std.io;
+
+// Both sides can overflow; only the side taken is checked, and the trap
+// names the first of its operations that failed.
+i32 step(bool up, i32 a) {
+    i32 r = 0;
+    if (up) {
+        r = a * 2 + 1;
+    } else {
+        r = -a - 100;
+    }
+    return r;
+}
+
+void main() {
+    i32 x = step(true, 20);
+    io.println("{x}");
+    i32 y = step(false, 2000000000);
+    io.println("{y}");
+    i32 lowest = -2147483647 - 1;
+    i32 z = step(false, lowest);
+    io.println("{z}");
+}

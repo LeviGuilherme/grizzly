@@ -1,0 +1,139 @@
+// expect-exit: 0
+// expect-stdout:
+// 40
+// inválido
+// 50
+// saiu 1
+// saiu 2
+// fila vazia
+// 2 3
+// sem soneca
+// soneca às 7
+// texto: oi
+// sem texto
+// pulou
+// achou 30
+import std.io;
+
+u8? parse_percent(str text) {
+    if (text.len() == 0 || text.len() > 3) {
+        return none;
+    }
+    u32 value = 0;
+    for (ch in text) {
+        if (ch < '0' || ch > '9') {
+            return none;
+        }
+        value = value * 10 + (ch - '0');
+    }
+    if (value > 100) {
+        return none;
+    }
+    return u8(value);
+}
+
+struct Ring {
+    u8[4] data;
+    usize head;
+    usize count;
+
+    void push(ref Ring ring, u8 value) {
+        ring.data[(ring.head + ring.count) % ring.data.len()] = value;
+        ring.count += 1;
+    }
+
+    u8? pop(ref Ring ring) {
+        if (ring.count == 0) {
+            return none;
+        }
+        u8 value = ring.data[ring.head];
+        ring.head = (ring.head + 1) % ring.data.len();
+        ring.count -= 1;
+        return value;
+    }
+}
+
+struct Alarm {
+    u8 at;
+    u8? snooze;
+}
+
+str? word(bool given) {
+    if (given) {
+        return "oi";
+    }
+    return none;
+}
+
+u32 find(u32[4] values, u32 limit) {
+    for (v in values) {
+        u32 big = check_big(v, limit) else {
+            continue;
+        }
+        return big;
+    }
+    return 0;
+}
+
+u32? check_big(u32 v, u32 limit) {
+    if (v > limit) {
+        return v;
+    }
+    return none;
+}
+
+void main() {
+    if (parse_percent("40") is some percent) {
+        io.println("{percent}");
+    }
+    if (parse_percent("4x") is some percent) {
+        io.println("{percent}");
+    } else {
+        io.println("inválido");
+    }
+    u8 level = parse_percent("") else 50;
+    io.println("{level}");
+    Ring ring = {};
+    ring.push(1);
+    ring.push(2);
+    while (ring.pop() is some value) {
+        io.println("saiu {value}");
+    }
+    switch (ring.pop()) {
+        case some value: io.println("saiu {value}");
+        case none: io.println("fila vazia");
+    }
+    u8? a = none;
+    a = 2;
+    u16 wide = a else 0;
+    u16? b = 3;
+    if (a != none && b is some x) {
+        io.println("{wide} {x}");
+    }
+    Alarm alarm = {};
+    if (alarm.snooze == none) {
+        io.println("sem soneca");
+    }
+    alarm.snooze = 7;
+    if (alarm.snooze is some s) {
+        io.println("soneca às {s}");
+    }
+    str? t = word(true);
+    if (t is some text) {
+        io.println("texto: {text}");
+    }
+    if (word(false) == none) {
+        io.println("sem texto");
+    }
+    for (i in 0..3) {
+        u8 got = parse_percent("x") else {
+            if (i == 2) {
+                io.println("pulou");
+            }
+            continue;
+        }
+        io.println("nunca {got}");
+    }
+    u32[4] values = { 10, 20, 30, 40 };
+    io.println("achou {}", find(values, 25));
+}

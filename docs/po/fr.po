@@ -573,10 +573,6 @@ msgid "A instalação"
 msgstr "L'installation"
 
 #: src/ch02-primeiros-passos.md
-msgid "O comando de instalação do Capítulo 1 baixa um script e o executa. O script faz três coisas:"
-msgstr "La commande d'installation du chapitre 1 télécharge un script et l'exécute. Le script fait trois choses :"
-
-#: src/ch02-primeiros-passos.md
 msgid "Cria a pasta `.grizzly` dentro da sua pasta de usuário."
 msgstr "Crée le dossier `.grizzly` dans votre dossier utilisateur."
 
@@ -6489,10 +6485,6 @@ msgstr "Lorsque l'erreur fait l'objet du test, elle est vérifiée par rapport �
 #: src/ch20-testes.md
 msgid "Testes que esperam um trap"
 msgstr "Tests qui attendent un trap"
-
-#: src/ch20-testes.md
-msgid "Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo."
-msgstr "Ce test réussit s'il s'arrête avec un trap `bounds`, et échoue s'il atteint la fin ou s'arrête pour une autre raison."
 
 #: src/ch20-testes.md
 msgid "Onde ficam os testes"
@@ -13504,7 +13496,7 @@ msgstr "18"
 msgid "24"
 msgstr "24"
 
-#: src/ch34-comando.md src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-c-erros.md src/ap-d-atributos.md
 msgid "20"
 msgstr "20"
 
@@ -14817,16 +14809,8 @@ msgid "Uma mistura de operadores que pede parênteses"
 msgstr "Un mélange d'opérateurs qui appelle des parenthèses"
 
 #: src/ch02-primeiros-passos.md
-msgid "Você viu no Capítulo 1 que o seu programa é traduzido para C, e que é um compilador C que gera o executável. Esse compilador C vem junto com o Grizzly. Não há mais nada para instalar, em nenhum sistema."
-msgstr "Vous avez vu au chapitre 1 que votre programme est traduit en C, et que c'est un compilateur C qui génère l'exécutable. Ce compilateur C est fourni avec Grizzly. Il n'y a rien d'autre à installer, sur n'importe quel système."
-
-#: src/ch02-primeiros-passos.md
 msgid "É também o que permite compilar para outros alvos. O mesmo comando que gera um programa para o seu computador gera um para outro sistema ou para um microcontrolador, como você verá no Capítulo 31."
 msgstr "C'est aussi ce qui permet de compiler pour d'autres cibles. La même commande qui génère un programme pour votre ordinateur en génère un pour un autre système ou pour un microcontrôleur, comme vous le verrez au chapitre 31."
-
-#: src/ch02-primeiros-passos.md
-msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`."
-msgstr "Si vous devez utiliser un autre compilateur C, mettez son nom dans la variable d'environnement `CC`."
 
 #: src/ch02-primeiros-passos.md
 msgid "o que a instalação colocou no computador, e por que Grizzly traz um compilador C;"
@@ -20467,3 +20451,39 @@ msgstr "Le programme compile. La référence `line` est utilisée pour la derni�
 #: src/ch06-dono-unico.md
 msgid "É o mesmo erro que barrou o `probe` no Capítulo 5. Volte àquela mensagem e leia de novo, agora sabendo o nome de cada parte:"
 msgstr "C'est la même erreur qui a bloqué `probe` au chapitre 5. Revenez à ce message et relisez-le, maintenant que vous connaissez le nom de chaque partie :"
+
+#: src/ch02-primeiros-passos.md
+msgid "O comando de instalação do Capítulo 1 baixa um script e o executa. O script faz quatro coisas:"
+msgstr "La commande d'installation du chapitre 1 télécharge un script et l'exécute. Le script fait quatre choses :"
+
+#: src/ch02-primeiros-passos.md
+msgid "Coloca em `.grizzly/toolchain` o compilador C do Grizzly, que a próxima seção explica."
+msgstr "Place le compilateur C de Grizzly dans `.grizzly/toolchain`, ce que la section suivante explique."
+
+#: src/ch02-primeiros-passos.md
+msgid "Você viu no Capítulo 1 que o seu programa é traduzido para C, e que é um compilador C que gera o executável. Esse compilador C é o Clang, e ele vem junto com o Grizzly, na mesma versão em todos os sistemas. É o único que o Grizzly suporta, e o comando `grizzly --version` mostra, na segunda linha, qual compilador C ele está usando."
+msgstr "Vous avez vu au chapitre 1 que votre programme est traduit en C, et que c'est un compilateur C qui génère l'exécutable. Ce compilateur C s'appelle Clang, et il est livré avec Grizzly, dans la même version sur tous les systèmes. C'est le seul pris en charge par Grizzly, et la commande `grizzly --version` indique, sur la deuxième ligne, quel compilateur C il utilise."
+
+#: src/ch02-primeiros-passos.md
+msgid "O Clang usa algumas peças do próprio sistema. No Linux, são os arquivos de desenvolvimento da biblioteca C. No macOS, são as ferramentas de linha de comando da Apple. Se faltar alguma delas, o script de instalação pergunta se pode instalá-la. No Windows, o instalador traz tudo."
+msgstr "Clang utilise certaines parties du système lui-même. Sous Linux, ce sont les fichiers de développement de la bibliothèque C. Sur macOS, il s'agit des outils de ligne de commande d'Apple. Si l'un d'entre eux manque, le script d'installation demande s'il peut être installé. Sous Windows, l'installateur apporte tout."
+
+#: src/ch02-primeiros-passos.md
+msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado."
+msgstr "Si vous devez utiliser un autre compilateur C, mettez son nom dans la variable d'environnement `CC`. Grizzly l'utilisera, mais prévient qu'il n'est pas pris en charge."
+
+#: src/ch20-testes.md
+msgid "Um teste não recebe parâmetros, a não ser o slice de bytes dos testes de entradas desconhecidas, que você vai ver adiante, e devolve `void` ou `void!E`. Ele não é chamado pelo programa: quem o chama é o comando `grizzly test`. Um atributo fora do lugar, como `@test` num teste com outros parâmetros ou que devolve um valor, é o erro `E0217`."
+msgstr "Un test ne reçoit aucun paramètre, autre que les slice octets des tests d'entrée inconnus, que vous verrez plus tard, et renvoie `void` ou `void!E`. Il n'est pas appelé par le programme : la commande `grizzly test` l'appelle. Un attribut déplacé, tel que `@test` dans un test avec d'autres paramètres ou qui renvoie une valeur, est l'erreur `E0217`."
+
+#: src/ch20-testes.md
+msgid "Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo. O tipo é um dos traps do Apêndice C, e `@trap` só vale antes de `@test`."
+msgstr "Ce test réussit s'il s'arrête avec un trap `bounds`, et échoue s'il atteint la fin ou s'arrête pour une autre raison. Le type est l'un des pièges de l'annexe C, et `@trap` n'est valide qu'avant `@test`."
+
+#: src/ap-c-erros.md
+msgid "`E0217`"
+msgstr "`E0217`"
+
+#: src/ap-c-erros.md
+msgid "Um atributo fora do lugar, ou um teste com parâmetros ou resultado que um teste não tem"
+msgstr "Un attribut déplacé, ou un test avec des paramètres ou un résultat qu'un test n'a pas"

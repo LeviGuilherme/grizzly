@@ -3,8 +3,8 @@ import std.fs;
 
 void take(fs.File f) {}
 
-void main() {
-    fs.File f = fs.create("x.txt");
+void!fs.Error main() {
+    fs.File f = try fs.create("x.txt");
     for (i in 0..2) {
         take(f);
     }

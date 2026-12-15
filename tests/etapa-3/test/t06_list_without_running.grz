@@ -1,0 +1,15 @@
+// test-args: --list
+// expect-exit: 0
+// expect-stdout:
+// t06_list_without_running.passes
+// t06_list_without_running.would_fail
+
+@test
+void passes() {
+    assert(1 + 1 == 2);
+}
+
+@test
+void would_fail() {
+    assert(1 + 1 == 3);
+}

@@ -1,0 +1,7 @@
+// A division by a divisor that is zero at run time: the divisor read is 0.
+import std.io;
+
+void main() {
+    u32 parts = io.ask_u32("");
+    io.println("{}", 100 / parts); // defect
+}

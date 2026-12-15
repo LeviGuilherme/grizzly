@@ -1,0 +1,64 @@
+// expect-exit: 0
+// expect-stdout:
+// tique
+// tecla 65
+// moveu 3 na horizontal
+// parado
+// dígito 7
+// Event.Move(-3, 12)
+// Event.Key(55)
+// soma 9
+// iguais: true false
+import std.io;
+
+enum Event {
+    Tick,
+    Key(u8 code),
+    Move(i16 dx, i16 dy),
+}
+
+enum Shape {
+    Dot,
+    Pair(Event first, Event second),
+}
+
+void handle(Event event) {
+    switch (event) {
+        case Event.Tick: io.println("tique");
+        case Event.Key(code): io.println("tecla {code}");
+        case Event.Move(0, 0): io.println("parado");
+        case Event.Move(dx, _): io.println("moveu {dx} na horizontal");
+    }
+}
+
+i32 total(Shape s) {
+    switch (s) {
+        case Shape.Pair(Event.Key(a), Event.Key(b)): return i32(a) + i32(b) - 100;
+        case Shape.Pair(_, Event.Move(dx, dy)) {
+            i32 sum = i32(dx) + i32(dy);
+            return sum;
+        }
+        default: return 0;
+    }
+}
+
+void main() {
+    Event a = Event.Tick;
+    Event b = Event.Key(65);
+    Event c = Event.Move(3, -1);
+    handle(a);
+    handle(b);
+    handle(c);
+    handle(Event.Move(0, 0));
+    Event d = Event.Key('7');
+    if (d is Event.Key(code) && code >= '0' && code <= '9') {
+        io.println("dígito {}", code - '0');
+    }
+    if (c is Event.Key(code)) {
+        io.println("nunca {code}");
+    }
+    io.println("{}", Event.Move(-3, 12));
+    io.println("{}", d);
+    io.println("soma {}", total(Shape.Pair(Event.Tick, Event.Move(4, 5))));
+    io.println("iguais: {} {}", b == Event.Key(65), b == Event.Key(66));
+}

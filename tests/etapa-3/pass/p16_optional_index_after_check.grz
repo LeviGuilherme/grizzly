@@ -1,0 +1,29 @@
+// expect-exit: 0
+// expect-stdout:
+// 30
+// absent
+import std.io;
+
+usize? find(u32[4] values, u32 target) {
+    for (i in 0..values.len()) {
+        if (values[i] == target) {
+            return i;
+        }
+    }
+    return none;
+}
+
+void show(u32[4] values, u32 target) {
+    usize? at = find(values, target);
+    if (at is some i) {
+        io.println("{}", values[i]);
+    } else {
+        io.println("absent");
+    }
+}
+
+void main() {
+    u32[4] values = { 10, 20, 30, 40 };
+    show(values, 30);
+    show(values, 7);
+}

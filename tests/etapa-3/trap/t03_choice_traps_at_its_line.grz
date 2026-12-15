@@ -1,0 +1,23 @@
+// expect-exit: 101
+// expect-stdout:
+// 22
+// expect-stderr:
+// trap: overflow at t03_choice_traps_at_its_line.grz:14
+import std.io;
+
+// In the release build this `if` is a choice without a jump: both sides are
+// computed, and the overflow of the odd side traps at its own line.
+u64 next(u64 n) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+    return 3 * n + 1;
+}
+
+void main() {
+    u64 small = next(7);
+    io.println("{small}");
+    u64 big = 7000000000000000001;
+    u64 bad = next(big);
+    io.println("{bad}");
+}

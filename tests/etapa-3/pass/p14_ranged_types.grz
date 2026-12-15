@@ -1,0 +1,52 @@
+// expect-stdout:
+// 50
+// 51
+// 200
+// 0
+// 23
+// 40
+// 3
+// 50
+import std.io;
+
+type Percent = u8 in 0..101;
+type Hour = u8 in 0..24;
+type Slot = usize in 0..8;
+type Offset = i8 in -10..11;
+
+struct Progress {
+    Percent done;
+    Hour started;
+}
+
+u8 double(Percent percent) {
+    return percent * 2;
+}
+
+u32 read(const ref u32[8] table, Slot slot) {
+    return table[slot];
+}
+
+Percent half(Percent p) {
+    return Percent(p / 2);
+}
+
+void main() {
+    Percent done = 50;
+    io.println("{done}");
+    u8 next = done + 1;
+    io.println("{next}");
+    u32 wide = done;
+    io.println("{}", double(Percent.sat(wide * 3)));
+    Progress p = {};
+    io.println("{p.done}");
+    p.started = Hour.sat(99);
+    io.println("{p.started}");
+    u32[8] table = { 10, 20, 30, 40, 50, 60, 70, 80 };
+    Slot s = 3;
+    io.println("{}", read(table, s));
+    Offset o = -3;
+    i32 back = o;
+    io.println("{}", -back);
+    io.println("{}", half(Percent(next + 49)));
+}
