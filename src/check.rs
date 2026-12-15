@@ -2781,6 +2781,10 @@ impl<'a> Checker<'a> {
                 return error_expr(span);
             }
         };
+        if matches!(&i.ty, Ty::Opt(inner) if matches!(**inner, Ty::Int(_))) {
+            self.maybe_none(&i);
+            return error_expr(span);
+        }
         if !matches!(i.ty, Ty::Int(_)) {
             self.diags.error(
                 "E0201",
