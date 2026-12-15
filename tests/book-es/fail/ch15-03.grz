@@ -1,0 +1,30 @@
+// Extracted from the es book, docs/src/ch15-registry.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0501 @ 12
+
+import std.io;
+import std.list: List;
+
+void main() {
+    List<Entry, 32> tools = {};
+    u8[32] buffer = {};
+
+    while (true) {
+        str name = io.ask_str("herramienta: ", &buffer);
+        if (name.len() == 0) {
+            break;
+        }
+        u32 calls = io.ask_u32("llamadas: ");
+
+        Entry tool = { .name = name, .calls = calls };
+        tools.push(tool);
+    }
+
+    for (tool in tools) {
+        io.println("{tool.name}: {tool.calls}");
+    }
+}
+
+struct Entry {
+    str name;
+    u32 calls;
+}

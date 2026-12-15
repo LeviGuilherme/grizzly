@@ -1,0 +1,24 @@
+// Extracted from the fr book, docs/src/ch16-colecoes.md. Do not edit: run docs/tools/book.py cases.
+// expect-build
+
+import std.io;
+import std.map: Map;
+import std.text: Text;
+
+void main() {
+    Map<Text<16>, u32, 32> limits = {};
+
+    try limits.put("read", 100) else { return; }
+    try limits.put("write", 250) else { return; }
+
+    if (limits.get("write") is some calls) {
+        io.println("write: {calls}");
+    }
+
+    u32 left = limits.get("measure") else 0;
+    io.println("measure: {left}");
+
+    for (entry in limits) {
+        io.println("{entry.key}: {entry.value}");
+    }
+}

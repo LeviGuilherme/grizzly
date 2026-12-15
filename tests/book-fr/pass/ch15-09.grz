@@ -1,0 +1,77 @@
+// Extracted from the fr book, docs/src/ch15-registry.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// stdin:
+// read
+// 100
+// write
+// 250
+// measure
+// 30
+// count
+// 12
+// pulse
+// 500
+// expect-stdout:
+// outil : appels : outil : appels : outil : appels : outil : appels : outil : appels : registre plein, pulse laissé de côté
+// read: 100
+// write: 250
+// measure: 30
+// count: 12
+// 4 outils, 392 appels
+
+import std.io;
+import std.list: List;
+import std.text: Text;
+
+void main() {
+    List<Entry, 4> tools = {};
+    u8[32] buffer = {};
+
+    while (true) {
+        str name = io.ask_str("outil : ", &buffer);
+        if (name.len() == 0) {
+            break;
+        }
+        u32 calls = io.ask_u32("appels : ");
+
+        if (find(tools, name) is some i) {
+            tools[i].calls += calls;
+            continue;
+        }
+
+        Entry tool = { .calls = calls };
+        try tool.name.set(name) else {
+            io.println("nom trop long : {name}");
+            continue;
+        }
+        try tools.push(tool) else {
+            io.println("registre plein, {name} laissé de côté");
+            break;
+        }
+    }
+
+    report(tools);
+}
+
+struct Entry {
+    Text<16> name;
+    u32 calls;
+}
+
+usize? find(const Entry[] tools, str name) {
+    for (i in 0..tools.len()) {
+        if (tools[i].name == name) {
+            return i;
+        }
+    }
+    return none;
+}
+
+void report(const Entry[] tools) {
+    u32 total = 0;
+    for (tool in tools) {
+        io.println("{tool.name}: {tool.calls}");
+        total += tool.calls;
+    }
+    io.println("{} outils, {total} appels", tools.len());
+}
