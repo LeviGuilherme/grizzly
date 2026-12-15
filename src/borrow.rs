@@ -1085,7 +1085,11 @@ impl Checker<'_> {
                     }
                 }
             }
-            given.push(if self.holds_refs(&a.ty) { held.clone() } else { Held::new() });
+            given.push(if self.holds_refs(&a.ty) {
+                held.clone()
+            } else {
+                Held::new()
+            });
             if self.holds_refs(&a.ty) || matches!(a.kind, TExprKind::Borrow(_)) {
                 result.extend(held);
             }

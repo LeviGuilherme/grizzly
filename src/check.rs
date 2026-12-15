@@ -5688,11 +5688,7 @@ impl<'a> Checker<'a> {
         while (out.len() as u64) < n {
             out.push(texpr(TExprKind::Zero, (*elem).clone(), span));
         }
-        let data = texpr(
-            TExprKind::InitArray(out),
-            Ty::Array(elem.clone(), n),
-            span,
-        );
+        let data = texpr(TExprKind::InitArray(out), Ty::Array(elem.clone(), n), span);
         let mut count = texpr(TExprKind::Int(given as i128), count_ty, span);
         count.cval = Some(given as i128);
         texpr(

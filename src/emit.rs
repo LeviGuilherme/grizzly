@@ -1602,9 +1602,7 @@ impl FnEmitter<'_> {
     fn site(&mut self, callee: usize, span: Span) {
         if self.in_std(callee) && !self.in_std(self.f.id) {
             let (file, line) = (self.file_lit(span), self.line_no(span));
-            self.line(&format!(
-                "grz_site.file = {file}; grz_site.line = {line};"
-            ));
+            self.line(&format!("grz_site.file = {file}; grz_site.line = {line};"));
         }
     }
 
@@ -2252,18 +2250,13 @@ impl FnEmitter<'_> {
                 let Ty::Array(_, n) = info.fields[d].ty else {
                     unreachable!("the bytes of a text are an array")
                 };
-                let (dn, cn) = (
-                    self.field_name(&place.ty, d),
-                    self.field_name(&place.ty, c),
-                );
+                let (dn, cn) = (self.field_name(&place.ty, d), self.field_name(&place.ty, c));
                 let p = self.lvalue(place);
                 let buf = self.fresh("grz_fb");
                 let sink = self.fresh("grz_fs");
                 let prev = self.fresh("grz_fp");
                 self.line(&format!("uint8_t {buf}[{}];", n.max(1)));
-                self.line(&format!(
-                    "grz_sink_t {sink} = {{ {buf}, {n}, 0, false }};"
-                ));
+                self.line(&format!("grz_sink_t {sink} = {{ {buf}, {n}, 0, false }};"));
                 self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
                 self.line(&format!("grz_sink = &{sink};"));
                 self.expr(print);
@@ -2276,9 +2269,7 @@ impl FnEmitter<'_> {
                 self.indent -= 1;
                 self.line("} else {");
                 self.indent += 1;
-                self.line(&format!(
-                    "memset({p}.{dn}.data, 0, sizeof {p}.{dn}.data);"
-                ));
+                self.line(&format!("memset({p}.{dn}.data, 0, sizeof {p}.{dn}.data);"));
                 self.line(&format!(
                     "if ({sink}.len > 0) memcpy({p}.{dn}.data, {buf}, {sink}.len);"
                 ));

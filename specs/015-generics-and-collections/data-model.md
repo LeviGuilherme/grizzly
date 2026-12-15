@@ -42,8 +42,8 @@ A type is a reference for the rules of Chapter 6 when it is a slice, a `ref` fie
 
 | Field | Type |
 | --- | --- |
-| `data` | `T[N]` |
-| `len` | `usize` |
+| `data` | `T[N]`; the positions from `count` on are always zero |
+| `count` | `usize` |
 
 ### `List<T>` (`pub ref struct`, fields private)
 
@@ -57,11 +57,11 @@ A type is a reference for the rules of Chapter 6 when it is a slice, a `ref` fie
 
 | Field | Type |
 | --- | --- |
-| `entries` | `Entry<K, V>[N]`, in the order stored |
-| `live` | `bool[N]` |
-| `used` | `usize`, entries written, removed ones included |
-| `len` | `usize` |
-| `slots` | `u32[S]`, `S` the power of two at or above `2N`; `0` empty, `1` removed, `i + 2` entry `i` |
+| `entries` | `Entry<K, V>[N]`, in the order stored; the positions from `count` on are zero |
+| `count` | `usize` |
+| `slots` | `u32[2N]`; `0` empty, `i + 1` entry `i`, found by linear probing from `hash(key) % 2N` |
+
+`remove` moves the later entries down one place, keeping their order, and builds the slots again: no tombstones, so a lookup never walks past removed keys, at the price of a `remove` that costs `O(N)`.
 
 ### `mem.Arena`
 

@@ -105,6 +105,8 @@ The instances are found in rounds, in the driver. Each round builds the signatur
 
 **Decision**: `Map<K, V, N>` keeps the pairs in an array of `N` entries in the order they were stored, and a table of `2N` slots (rounded up to a power of two) of entry positions, with linear probing over `hash`. `remove` marks the entry and leaves a tombstone in the table; `put` compacts the entries when it needs the space, keeping their order. A key type must implement `Eq` and `Hash`. Hashing for integers, `bool`, `str`, `Text` and derived structs is FNV-1a over the bytes of the value (fields one by one, never padding).
 
+**Changed in M3**: the table has exactly `2N` slots, and `remove` moves the later entries down and builds the table again instead of leaving a tombstone. The order of the `for` is the same, a lookup never walks past removed keys, and the library needs neither a compaction step in `put` nor a flag per entry; `remove` costs `O(N)`, which a map of fixed capacity bounds. The form with an allocator (M5) may return to tombstones if growing makes the rebuild matter.
+
 **Rationale**: lookup without walking the pairs, `for` in insertion order (Chapter 16), no hidden memory.
 
 **Alternatives**: an ordered tree (needs `Ord` on the key, which the book does not ask); a hash with random order (the book promises the same order on every run).
