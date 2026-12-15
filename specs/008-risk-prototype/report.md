@@ -1,6 +1,6 @@
 # Risk prototype: report
 
-The four questions of the roadmap's risk prototype (`specs/roteiro.md`), answered after stage 2 with the compiler of v0.2.0. The code that produced every number is in `prototype/risk/`; the environment is in `prototype/risk/results/environment.md`; how to reproduce is in `quickstart.md`.
+The four questions of the roadmap's risk prototype (`specs/roteiro.md`), answered after stage 2 with the compiler of v0.2.0. The code that produced every number was in `prototype/risk/`, removed once the author decided the changes; it stays in the history, last at commit d25e158. The measured results and the environment are in `results/` next to this report; how to reproduce is in `quickstart.md`.
 
 | Question | Verdict | Proposed change, in one line |
 | --- | --- | --- |
@@ -123,4 +123,4 @@ Each approved change becomes a backlog item in the release named; none is made b
 
 ## How to reproduce
 
-`specs/008-risk-prototype/quickstart.md`. Measured on dev at commit 4b444a1 (v0.2.0), on the machine in `prototype/risk/results/environment.md`.
+`specs/008-risk-prototype/quickstart.md`. Measured on dev at commit 4b444a1 (v0.2.0), on the machine in `results/environment.md`.
