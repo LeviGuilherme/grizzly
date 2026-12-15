@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,4 +32,4 @@
 ## Notes
 
 - The users of this product are programmers and the requirements are the language the book defines, so the specification names the language's constructs; it names no part of the compiler.
-- Two clarifications are open: how the standard library of the stage is written, and whether lists can be sorted in this stage.
+- Both clarifications were answered by the owner on 2026-12-15: the library in Grizzly, and sorting in this stage.

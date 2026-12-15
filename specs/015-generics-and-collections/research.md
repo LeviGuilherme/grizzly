@@ -68,7 +68,7 @@ Decisions for `plan.md`. Each one says what was chosen, why, and what else was c
 
 ## R9. The standard library is written in Grizzly
 
-**Decision** (pending the owner's answer to the first clarification): `std.list`, `std.text`, `std.map` and `std.mem` are `.grz` files in `src/std/`, embedded in the compiler with `include_str!` and loaded by `modules` when imported, like a module of the program. `List<T, N>` is the generic struct the book describes (`T[N] data; usize len;`). The compiler adds only what the language cannot say yet, behind attributes accepted in `src/std/` alone (`E0217` elsewhere):
+**Decision** (owner, 2026-12-15): `std.list`, `std.text`, `std.map` and `std.mem` are `.grz` files in `src/std/`, embedded in the compiler with `include_str!` and loaded by `modules` when imported, like a module of the program. `List<T, N>` is the generic struct the book describes (`T[N] data; usize len;`). The compiler adds only what the language cannot say yet, behind attributes accepted in `src/std/` alone (`E0217` elsewhere):
 
 - `@sequence(data, len)` on a struct: indexing `xs[i]` and `xs[a..b]` checked against `len`, `for (x in xs)`, and the conversion to `const T[]` and `T[]` over `data[0..len]`, all as references to the collection (Chapter 6);
 - `@text` on `Text<N>` and `Text`: the conversion to `str` and `==` with a `str`, `E0211` on a literal that does not fit, `format` through `io.Writer`;

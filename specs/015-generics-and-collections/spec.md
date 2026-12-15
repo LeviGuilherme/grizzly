@@ -12,7 +12,7 @@
 
 ### Session 2026-12-15
 
-- Q: How is the standard library of this stage written? → A: [NEEDS CLARIFICATION: `std.list`, `std.text`, `std.map` and `std.mem` written in Grizzly and embedded in the compiler, as Chapter 17 says `List<T, N>` is declared, with a small set of compiler intrinsics for raw memory and the compiler's knowledge of indexing, `for` and the conversion to a slice (recommended); or built into the compiler as special types emitted directly in C.]
+- Q: How is the standard library of this stage written? → A: `std.list`, `std.text`, `std.map` and `std.mem` are written in Grizzly and embedded in the compiler, as Chapter 17 says `List<T, N>` is declared, with a small set of attributes accepted only in the library for what the language cannot say yet (owner, 2026-12-15).
 - Q: Chapter 18 says a list of `Ord` values "can be sorted", and no chapter shows how. → A: Sorting comes in this stage: `xs.sort()` for a `List` whose `T` is `Ord` is added to the `List` table of Chapter 16 first, and implemented here (owner, 2026-12-15).
 
 ## User Scenarios & Testing *(mandatory)*
