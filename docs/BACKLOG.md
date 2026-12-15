@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-005: The install.sh test on Windows calls the local server before it listens
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-14, CI of the performance suite pull request
-- **Plan**: -
-- **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
-
 ## Features
 
 ### FEAT-018: @test and grizzly test
@@ -1121,3 +1114,10 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-15, #70
 - **Description**: Found by the safety set of the v0.3.0 evaluation (bench/safety/null): values[at] with at a usize? reports E0201 'an index must be an integer, found usize?'. Chapter 10 says an optional used as its value is E0602. Expected: E0602 at the same place, with the help of Chapter 10.
+### BUG-005: The install.sh test on Windows calls the local server before it listens
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-14, CI of the performance suite pull request
+- **Plan**: -
+- **Closed**: 2026-12-15, #69
+- **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
