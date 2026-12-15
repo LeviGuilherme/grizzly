@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T00:47:30'
-updated_at: '2026-12-15T00:50:17'
+updated_at: '2026-12-15T00:57:08'
 session_id: null
 tags: []
 supersedes: null
@@ -19,7 +19,9 @@ backlog_items:
 spec_dir: specs/014-tests-and-fmt
 milestones:
 - name: The book with attributes and assert
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: grizzly test
   done: false
 - name: grizzly fmt
@@ -39,6 +41,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-15; implementation started.
+- at: '2026-12-15T00:57:08'
+  by: LeviGuilherme
+  note: 'Milestone ''The book with attributes and assert'' completed: Attributes, E0217, assert in every function, tests left out of build; suite 331 cases'
 ---
 
 # Tests and fmt
