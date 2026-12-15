@@ -86,3 +86,4 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md): the C layout of an error union, `try` without a lowering phase, and the error path.
 - [ADR-0020](../adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md): a pure checked choice is emitted without a jump for Clang.
 - [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md): tests run one per process, and `fmt` keeps the author's lines.
+- [ADR-0024](../adr/0024-the-backing-type-of-an-enum-follows-its-name-as-in-c23.md): the backing type of an enum follows its name, as in C23.

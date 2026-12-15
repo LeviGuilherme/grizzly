@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 1a2375500a412fbf272cb729ab5307c4355ca67804451a8080f6a1e9a9498e5f
-content-sha256: db45dabc356151ab3dc763361c8afa315295f827d781b38af25784ffa9c5d375
+sources-sha256: 006cdba228e60e68bdd562fbe8390dfa57d5277050babf4b3a63857816b12b0f
+content-sha256: ab01001321bf3f563ad307014352ec26dc9cad4c153e352f1c4d43d16b284171
 -->
 # grizzly Constitution
 
@@ -193,6 +193,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0021: The Clang of the installation is the only supported C compiler (`docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md`)
 - ADR-0022: Every stage ends with an evaluation against C, Rust, C++ and Go (`docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md`)
 - ADR-0023: Tests run one per process and fmt keeps the author's lines (`docs/adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md`)
+- ADR-0024: The backing type of an enum follows its name, as in C23 (`docs/adr/0024-the-backing-type-of-an-enum-follows-its-name-as-in-c23.md`)
 
 ## Governance
 
@@ -200,4 +201,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.12.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
+**Version**: 1.13.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
