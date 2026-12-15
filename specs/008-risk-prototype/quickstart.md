@@ -1,5 +1,7 @@
 # Quickstart: reproduce the risk prototype
 
+The prototype's code was removed from the repository once the author decided the changes. To reproduce, check out commit d25e158 (`git checkout d25e158`), where `prototype/risk/` is still present; the results it wrote are kept in `results/` next to the report.
+
 Prerequisites: Linux, Rust stable, Python 3.12, Clang 18; for the size measurement `sudo apt-get install gcc-avr avr-libc binutils-avr`.
 
 1. Build the compiler at the measured commit: `cargo build --release`.

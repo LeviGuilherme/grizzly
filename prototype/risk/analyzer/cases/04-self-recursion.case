@@ -1,8 +1,0 @@
-# A function that calls itself.
-fn main frame 16
-fn fact frame 32
-call main fact
-call fact fact
-task t main
-expect stack t cannot recursion
-expect pools fact -

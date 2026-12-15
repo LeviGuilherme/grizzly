@@ -1131,3 +1131,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-15, #69
 - **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
+
+### ADJ-008: Remove the risk prototype after the author's decisions
+- **Priority**: low
+- **Status**: done
+- **Found**: 2026-12-15, specs/008-risk-prototype
+- **Plan**: -
+- **Closed**: 2026-12-15, #72
+- **Description**: specs/008-risk-prototype FR-011: prototype/risk/ is removed by a later pull request once the author has decided the proposed changes, which are backlog items now. Its measured results move next to the report; the code stays in the history.
