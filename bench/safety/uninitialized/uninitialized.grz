@@ -1,0 +1,13 @@
+// A total read before it is written: it is set only for a number above 10,
+// and the number read is 5. The declaration is marked too, because a language
+// may refuse a variable without a value where it is declared.
+import std.io;
+
+void main() {
+    u32 n = io.ask_u32("");
+    u32 total; // defect
+    if (n > 10) {
+        total = n;
+    }
+    io.println("{total}"); // defect
+}

@@ -1,0 +1,11 @@
+// A file written after it is closed: `close` takes it, so it is gone.
+import std.fs;
+
+void close(fs.File file) {}
+
+void!fs.Error main() {
+    fs.File log = try fs.create("safety.txt");
+    fs.write(&log, "before\n");
+    close(log);
+    fs.write(&log, "after\n"); // defect
+}

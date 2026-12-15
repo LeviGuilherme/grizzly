@@ -1,0 +1,8 @@
+// A number stored in a byte: the number read is 300.
+import std.io;
+
+void main() {
+    u32 n = io.ask_u32("");
+    u8 low = n; // defect
+    io.println("{low}");
+}

@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T23:40:11'
-updated_at: '2026-12-15T00:04:10'
+updated_at: '2026-12-15T00:08:00'
 session_id: null
 tags: []
 supersedes: null
@@ -28,7 +28,9 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: Safety and diagnostics
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: The report and the v0.3.0 evaluation
   done: false
 status_log:
@@ -50,6 +52,9 @@ status_log:
 - at: '2026-12-15T00:04:10'
   by: LeviGuilherme
   note: 'Milestone ''More than time'' completed: Peak memory through bench/measure.c, size, build time of three clean builds, spread and lines of code in every row.'
+- at: '2026-12-15T00:08:00'
+  by: LeviGuilherme
+  note: 'Milestone ''Safety and diagnostics'' completed: Seven defect programs and many_errors in five languages; bench/safety.py classifies each version.'
 ---
 
 # Stage evaluation

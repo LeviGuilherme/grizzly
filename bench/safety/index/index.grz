@@ -1,0 +1,8 @@
+// A position one past the end of an array of four: the position read is 4.
+import std.io;
+
+void main() {
+    u32[4] values = {10, 20, 30, 40};
+    usize pos = io.ask_u32("");
+    io.println("{}", values[pos]); // defect
+}

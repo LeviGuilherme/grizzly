@@ -24,9 +24,9 @@ Nothing under `src/` changes. `cargo test`, `cargo fmt --all --check` and `cargo
 
 ## Phase 4: Safety and diagnostics (M3, US2, P1)
 
-- [ ] T010 [P] [US2] `bench/safety/<defect>/` for overflow, index, use_after_free, null, uninitialized, div_zero and narrowing, a program per language with `// defect` on its line and the input that triggers it (FR-005, R5)
-- [ ] T011 [P] [US2] `bench/safety/many_errors/` in the five languages, three marked lines (FR-006, R6)
-- [ ] T012 [US2] The classification (`compile`, `run, line`, `run`, `silent`), whether a compile error names the marked line, and the count of distinct marked lines named; a 10-second limit per run; unit tests on recorded outputs (R5, R6)
+- [x] T010 [P] [US2] `bench/safety/<defect>/` for overflow, index, use_after_free, null, uninitialized, div_zero and narrowing, a program per language with `// defect` on its line and the input that triggers it (FR-005, R5)
+- [x] T011 [P] [US2] `bench/safety/many_errors/` in the five languages, three marked lines (FR-006, R6)
+- [x] T012 [US2] The classification (`compile`, `run, line`, `run`, `silent`), whether a compile error names the marked line, and the count of distinct marked lines named; a 10-second limit per run; unit tests on recorded outputs (R5, R6)
 
 ## Phase 5: The report and the v0.3.0 evaluation (M4, US3 and US4, P2)
 

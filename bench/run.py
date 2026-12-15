@@ -203,6 +203,14 @@ def code_lines(text: str) -> int:
     return count
 
 
+class BuildError(RuntimeError):
+    """A build that failed, with what the compiler printed."""
+
+    def __init__(self, message: str, output: str):
+        super().__init__(message)
+        self.output = output
+
+
 def build(program: Path, version: Version, tools: dict[str, list[str]], out: Path) -> None:
     srcs = [str(p) for p in sources(program, version)]
     exe = out / f"{program.name}-{version.lang}{'.exe' if os.name == 'nt' else ''}"
@@ -226,7 +234,8 @@ def build(program: Path, version: Version, tools: dict[str, list[str]], out: Pat
     result = subprocess.run(cmd, capture_output=True, text=True, env=env)
     elapsed = time.perf_counter() - start
     if result.returncode != 0:
-        raise RuntimeError(f"{program.name} ({version.lang}) did not build:\n{result.stdout}{result.stderr}")
+        output = result.stdout + result.stderr
+        raise BuildError(f"{program.name} ({version.lang}) did not build:\n{output}", output)
     version.exe = exe
     version.builds.append(elapsed)
 
@@ -286,7 +295,8 @@ def launcher(cc: list[str]) -> Path | None:
     return _launcher[0]
 
 
-def execute(cmd: list[str], stdin: bytes, timeout: float | None = None, cc: list[str] | None = None) -> Run:
+def execute(cmd: list[str], stdin: bytes, timeout: float | None = None, cc: list[str] | None = None,
+            cwd: Path | None = None) -> Run:
     """Runs a command with its input from and its outputs to files. On Linux
     and macOS it runs under bench/measure.c, which times it and reports its
     peak memory; on Windows Python times it and there is no peak."""
@@ -299,7 +309,7 @@ def execute(cmd: list[str], stdin: bytes, timeout: float | None = None, cc: list
             report = Path(tmp) / "report"
             seconds_limit = str(max(1, round(timeout))) if timeout else "0"
             subprocess.run([str(measure_exe), str(report), seconds_limit, *cmd],
-                           stdin=fin, stdout=fout, stderr=ferr, check=True)
+                           stdin=fin, stdout=fout, stderr=ferr, check=True, cwd=cwd)
             code, ns, peak, timed_out = report.read_text(encoding="ascii").split()
             fout.seek(0)
             ferr.seek(0)
@@ -307,7 +317,7 @@ def execute(cmd: list[str], stdin: bytes, timeout: float | None = None, cc: list
         start = time.perf_counter()
         timed_out = False
         try:
-            code = subprocess.run(cmd, stdin=fin, stdout=fout, stderr=ferr, timeout=timeout).returncode
+            code = subprocess.run(cmd, stdin=fin, stdout=fout, stderr=ferr, timeout=timeout, cwd=cwd).returncode
         except subprocess.TimeoutExpired:
             code, timed_out = -9, True
         elapsed = time.perf_counter() - start

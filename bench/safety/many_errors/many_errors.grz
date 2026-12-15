@@ -1,0 +1,20 @@
+// Three mistakes a compiler can see, in three functions: how many of them it
+// names in one run.
+import std.io;
+
+u32 parse() {
+    u32 n = "ten"; // defect
+    return n;
+}
+
+u32 scale(u32 n) {
+    return n * factor; // defect
+}
+
+u32 half(u32 n) {
+    return; // defect
+}
+
+void main() {
+    io.println("{}", half(scale(parse())));
+}
