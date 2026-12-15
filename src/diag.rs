@@ -100,11 +100,10 @@ impl Diags {
     /// The list without a second report of the same code at the same place,
     /// as when a template and one of its instances find the same error.
     pub fn dedup(self) -> Diags {
-        let mut seen: Vec<(&'static str, Span)> = Vec::new();
+        let mut seen: std::collections::HashSet<(&'static str, Span)> = Default::default();
         let mut list = Vec::new();
         for d in self.list {
-            if !seen.contains(&(d.code, d.span)) {
-                seen.push((d.code, d.span));
+            if seen.insert((d.code, d.span)) {
                 list.push(d);
             }
         }

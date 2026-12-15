@@ -1,0 +1,6 @@
+// expect-error: E0101 @ 3
+
+import shapes: Circle;
+
+void main() {
+}

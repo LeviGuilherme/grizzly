@@ -761,21 +761,24 @@ impl Parser<'_> {
         }
         i += 1;
         let mut depth = 1;
+        let mut parens = 0;
         loop {
             match self.peek_at(i) {
-                Tok::Lt => depth += 1,
-                Tok::Gt => {
+                Tok::Lt if parens == 0 => depth += 1,
+                Tok::Gt if parens == 0 => {
                     depth -= 1;
                     if depth == 0 {
                         return Some(i + 1);
                     }
                 }
-                Tok::Shr => {
+                Tok::Shr if parens == 0 => {
                     if depth <= 2 {
                         return if depth == 2 { Some(i + 1) } else { None };
                     }
                     depth -= 2;
                 }
+                // What `generic_args` accepts: types, and values such as
+                // `-1`, `(N + 1)` or `true`.
                 Tok::Ident(_)
                 | Tok::Int(_)
                 | Tok::Comma
@@ -786,7 +789,18 @@ impl Parser<'_> {
                 | Tok::Bang
                 | Tok::Auto
                 | Tok::Const
-                | Tok::Ref => {}
+                | Tok::Ref
+                | Tok::True
+                | Tok::False
+                | Tok::Minus => {}
+                Tok::LParen => parens += 1,
+                Tok::RParen => {
+                    if parens == 0 {
+                        return None;
+                    }
+                    parens -= 1;
+                }
+                Tok::Plus | Tok::Star | Tok::Slash | Tok::Percent if parens > 0 => {}
                 _ => return None,
             }
             i += 1;

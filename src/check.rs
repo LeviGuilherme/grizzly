@@ -137,7 +137,15 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             &inst.env,
         );
         fns.push(tfn);
-        diags.extend(d);
+        // An error only a concrete instance shows names the instance; one
+        // the template shows too is reported once, without the note.
+        let shown = sigs.fns[inst.fn_id].inst.map(|i| sigs.instance_name(i));
+        for mut e in d.list {
+            if let (false, Some(name)) = (inst.is_abstract, &shown) {
+                e = e.note(format!("in the instance `{name}`"));
+            }
+            diags.push(e);
+        }
     }
     (fns, diags)
 }
@@ -3021,7 +3029,8 @@ impl<'a> Checker<'a> {
                     callee.span,
                     "only a generic function takes arguments before its call",
                 )
-                .label("not a generic function"),
+                .label("not a generic function")
+                .help("if `<` and `>` compare values here, write the comparison in parentheses: `(a < b)`"),
             );
             self.args_only(args);
             return error_expr(span);
@@ -3169,6 +3178,11 @@ impl<'a> Checker<'a> {
                             .error("E0205", span, "`len()` takes no arguments");
                     }
                     return match b.ty {
+                        // A length that is a value parameter of the template
+                        // being checked on its own is not a constant there.
+                        Ty::Array(_, n) if crate::types::is_unknown_len(n) => {
+                            texpr(TExprKind::Len(Box::new(b)), Ty::Int(IntTy::Usize), span)
+                        }
                         Ty::Array(_, n) => {
                             let mut t =
                                 texpr(TExprKind::Int(n as i128), Ty::Int(IntTy::Usize), span);
@@ -3545,6 +3559,37 @@ impl<'a> Checker<'a> {
                 texpr(TExprKind::Call(f, targs), ret, span)
             }
             None => error_expr(span),
+        }
+    }
+
+    /// The struct whose zero `{}` would create here, outside its module,
+    /// although it has private fields and does not declare `Zero`: the type
+    /// itself, or one it holds (Chapter 14). A struct that declares `Zero`
+    /// answers for everything it holds.
+    fn zero_private(&self, ty: &Ty) -> Option<StructId> {
+        self.zero_private_in(ty, 0)
+    }
+
+    fn zero_private_in(&self, ty: &Ty, depth: usize) -> Option<StructId> {
+        // A struct that holds itself is refused on its own (E0201).
+        if depth > 64 {
+            return None;
+        }
+        match ty {
+            Ty::Array(t, _) => self.zero_private_in(t, depth + 1),
+            Ty::Struct(sid) => {
+                let info = &self.sigs.structs[sid.0];
+                if info.zero {
+                    return None;
+                }
+                if info.module != self.module && info.fields.iter().any(|f| !f.is_pub) {
+                    return Some(*sid);
+                }
+                info.fields
+                    .iter()
+                    .find_map(|f| self.zero_private_in(&f.ty, depth + 1))
+            }
+            _ => None,
         }
     }
 
@@ -4622,25 +4667,28 @@ impl<'a> Checker<'a> {
                 );
                 return error_expr(span);
             }
-            if let Ty::Struct(sid) = &target {
+            if let Some(sid) = self.zero_private(&target) {
                 let info = &self.sigs.structs[sid.0];
-                if info.module != self.module && !info.zero && info.fields.iter().any(|f| !f.is_pub)
-                {
-                    let module = self.sigs.modules[info.module].key.clone();
-                    self.diags.push(
-                        Diagnostic::new(
-                            "E0304",
-                            span,
-                            format!(
-                                "`{}` has private fields and does not declare `Zero`",
-                                info.name
-                            ),
-                        )
-                        .label(format!("only the module `{module}` can create this value"))
-                        .help("use a function of the type"),
-                    );
-                    return error_expr(span);
+                let module = self.sigs.modules[info.module].key.clone();
+                let mut d = Diagnostic::new(
+                    "E0304",
+                    span,
+                    format!(
+                        "`{}` has private fields and does not declare `Zero`",
+                        info.name
+                    ),
+                )
+                .label(format!("only the module `{module}` can create this value"))
+                .help("use a function of the type");
+                if !matches!(&target, Ty::Struct(t) if *t == sid) {
+                    d = d.note(format!(
+                        "`{}` holds a `{}`",
+                        self.tyname(&target),
+                        info.name
+                    ));
                 }
+                self.diags.push(d);
+                return error_expr(span);
             }
             return match target {
                 Ty::Int(_) | Ty::Ranged(_) => {
@@ -4710,6 +4758,27 @@ impl<'a> Checker<'a> {
                 for (i, f) in info.fields.iter().enumerate() {
                     if out.iter().any(|(k, _)| *k == i) {
                         continue;
+                    }
+                    if let Some(p) = self.zero_private(&f.ty) {
+                        let private = &self.sigs.structs[p.0];
+                        let module = self.sigs.modules[private.module].key.clone();
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0304",
+                                span,
+                                format!(
+                                    "`{}` has private fields and does not declare `Zero`",
+                                    private.name
+                                ),
+                            )
+                            .label(format!("only the module `{module}` can create this value"))
+                            .note(format!(
+                                "the field `{}` is left out, so it would be zero",
+                                f.name
+                            ))
+                            .help(format!("give `.{}` a value", f.name)),
+                        );
+                        return error_expr(span);
                     }
                     if let Some(r) = self.zero_less(&f.ty) {
                         let range = &self.sigs.ranges[r.0];

@@ -8,7 +8,7 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 | --- | --- | --- | --- |
 | `E0701` | An operation on a `T` that its bounds do not allow | The operator or call, in the template | Ch. 17 |
 | `E0702` | A type that does not satisfy a bound, or a method absent from an instance | The argument or the call | Ch. 18 |
-| `E0703` | Arguments that break a `where` over value parameters, or a length that does not fit | The type or the call | Ch. 18 |
+| `E0703` | Arguments that break a `where` over value parameters, or a length that does not fit | The type or the call; a length that only an instance shows is reported at the length, with a note naming the instance | Ch. 18 |
 | `E0704` | A declared interface whose functions are missing or differ | The interface in the declaration | Ch. 18 |
 | `E0705` | Two interfaces of one type requiring the same function name | The second interface | Ch. 18 |
 | `E0706` | `extend` outside the module of the interface or of the type | The `extend` | Book gap (R5) |
@@ -21,6 +21,10 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 | `E0508` | A reference stored in a parameter without `from(dest: origin)` | The stored value | Ch. 18 |
 
 ## Notes on existing codes
+
+- An error that only a concrete instance shows is reported in the template's file with `note: in the instance `S<4>``.
+- A call written `f<...>(...)` on a function that is not generic is `E0201`, with a help for a comparison read as template arguments (`f(a < b, c > (d))` needs `(a < b)`).
+- `import m: A, B;` with a name the module does not have is `E0101`, and with a name that is not `pub`, `E0302`.
 
 - `E0205` on an argument of a method of an instance adds `note: `T` is `u8` because `bytes` is a `Queue<u8, 4>``.
 - `E0501` adds `note: `tools` has held a reference to `buffer` since line N` when the reference reached the holder through a store (`push`, `from(dest: origin)`), and `note: the `for` on line N uses `xs` until line M` for a frozen collection.

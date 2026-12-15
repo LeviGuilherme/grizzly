@@ -415,8 +415,19 @@ impl Sigs {
         None
     }
 
-    /// Whether the function is of a concrete instance: checked without
-    /// reporting, because its template was already checked on its own.
+    /// The instance as the book writes it: `Queue<u8, 4>`.
+    pub fn instance_name(&self, i: usize) -> String {
+        let inst = &self.instances[i];
+        format!(
+            "{}<{}>",
+            self.templates[inst.template].name,
+            args_text(self, &inst.args)
+        )
+    }
+
+    /// Whether the function is of a concrete instance: its errors are those
+    /// its template does not show on its own, and `borrow` does not run on
+    /// it, because its template was checked on its own.
     pub fn concrete_inst(&self, f: usize) -> bool {
         self.fns[f]
             .inst
@@ -458,8 +469,15 @@ impl Sigs {
             Ty::Bool => "bool".into(),
             Ty::Void => "void".into(),
             Ty::Struct(s) => self.structs[s.0].name.clone(),
-            Ty::Array(t, n) if *n == crate::types::UNKNOWN_LEN => {
-                format!("{}[N]", self.type_name(t))
+            Ty::Array(t, n) if crate::types::is_unknown_len(*n) => {
+                match crate::types::param_of_len(*n) {
+                    Some((tp, i)) => format!(
+                        "{}[{}]",
+                        self.type_name(t),
+                        self.templates[tp].params[i].name
+                    ),
+                    None => format!("{}[...]", self.type_name(t)),
+                }
             }
             Ty::Array(t, n) => format!("{}[{n}]", self.type_name(t)),
             Ty::Param(t, i) => self.templates[*t].params[*i].name.clone(),
@@ -762,6 +780,38 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 .flat_map(|(imp, other)| imp.names.iter().map(move |(n, _)| (n.clone(), other)))
                 .collect(),
         });
+    }
+    // The names imported one by one exist and are public.
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for imp in &m.ast.imports {
+            for (n, span) in &imp.names {
+                let Some(&other) = sigs.modules[mi].named.get(n) else {
+                    continue;
+                };
+                match sigs.modules[other].items.get(n).copied() {
+                    None => diags.push(
+                        Diagnostic::new(
+                            "E0101",
+                            *span,
+                            format!("the module `{}` has no `{n}`", sigs.modules[other].key),
+                        )
+                        .label("not found"),
+                    ),
+                    Some(item) if !sigs.item_is_pub(item) => diags.push(
+                        Diagnostic::new(
+                            "E0302",
+                            *span,
+                            format!(
+                                "`{n}` is private to the module `{}`",
+                                sigs.modules[other].key
+                            ),
+                        )
+                        .label("not `pub`"),
+                    ),
+                    Some(_) => {}
+                }
+            }
+        }
     }
     // The ranges, which every other type may use.
     for (mi, m) in prog.modules.iter().enumerate() {
@@ -1593,7 +1643,17 @@ pub fn resolve_type(
                         );
                         return Ty::Error;
                     }
-                    Some(None) => crate::types::UNKNOWN_LEN,
+                    // `T[N]` is told apart from `T[M]`; any other unknown
+                    // length waits for the instances.
+                    Some(None) => match (&e.kind, env.template) {
+                        (ExprKind::Name(n), Some(tp)) => {
+                            match env.names.iter().position(|x| x == n) {
+                                Some(i) => crate::types::param_len(tp, i),
+                                None => crate::types::UNKNOWN_LEN,
+                            }
+                        }
+                        _ => crate::types::UNKNOWN_LEN,
+                    },
                     None => return Ty::Error,
                 },
             };
@@ -2135,7 +2195,7 @@ impl ConstEval<'_, '_> {
 fn depends(sigs: &Sigs, ty: &Ty) -> bool {
     match ty {
         Ty::Param(..) => true,
-        Ty::Array(t, n) => *n == crate::types::UNKNOWN_LEN || depends(sigs, t),
+        Ty::Array(t, n) => crate::types::is_unknown_len(*n) || depends(sigs, t),
         Ty::Slice(t, _) | Ty::Opt(t) => depends(sigs, t),
         Ty::Res(a, b) => depends(sigs, a) || depends(sigs, b),
         Ty::Struct(s) => sigs.structs[s.0]
@@ -2160,6 +2220,25 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
     } else {
         format!("{}_{}", tinfo.c_base, mangle_args(sigs, &args))
     };
+    // A name the program already uses, as a struct `Pair_u8_u8` next to
+    // `Pair<u8, u8>`, gets the number of the instance until it is free.
+    let taken = |name: &str| {
+        let method = |f: &FnInfo| {
+            f.c_name.len() > name.len()
+                && f.c_name.starts_with(name)
+                && f.c_name.as_bytes()[name.len()] == b'_'
+        };
+        sigs.structs.iter().any(|x| x.c_name == name)
+            || sigs.enums.iter().any(|x| x.c_name == name)
+            || sigs
+                .fns
+                .iter()
+                .any(|f| f.c_name == name || (f.inst.is_none() && method(f)))
+    };
+    let mut c_name = c_name;
+    while taken(&c_name) {
+        c_name = format!("{c_name}_{inst}");
+    }
     let mut instance = Instance {
         template: t,
         args: args.clone(),
@@ -2271,10 +2350,32 @@ fn instance_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
         } else {
             &mut scratch
         };
+        instance_signature(sigs, prog, &inst, &tinfo, &env, d);
+        if !inst.is_abstract {
+            // What only a concrete instance shows, as a length that does
+            // not fit, names the instance.
+            let name = sigs.instance_name(i);
+            for e in scratch.list {
+                diags.push(e.note(format!("in the instance `{name}`")));
+            }
+        }
+    }
+}
+
+fn instance_signature(
+    sigs: &mut Sigs,
+    prog: &Program,
+    inst: &Instance,
+    tinfo: &TemplateInfo,
+    env: &Env,
+    d: &mut Diags,
+) {
+    {
         let mi = tinfo.module;
+        let env = env.clone();
         match &prog.modules[mi].ast.items[tinfo.item] {
             ast::Item::Struct(sd) => {
-                let Some(sid) = inst.sid else { continue };
+                let Some(sid) = inst.sid else { return };
                 let owner = Ty::Struct(sid);
                 let mut fields: Vec<FieldInfo> = Vec::new();
                 for f in &sd.fields {
@@ -2307,7 +2408,7 @@ fn instance_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                 }
             }
             ast::Item::Fn(f) => {
-                let Some(fid) = inst.fid else { continue };
+                let Some(fid) = inst.fid else { return };
                 let (params, ret) = fn_signature(sigs, mi, None, &env, f, d);
                 sigs.fns[fid].params = params;
                 sigs.fns[fid].ret = ret;

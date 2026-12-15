@@ -1,0 +1,13 @@
+// expect-error: E0201 @ 8
+
+struct Two<usize N, usize M> {
+    u8[N] a;
+    u8[M] b;
+
+    void copy(ref Self t) {
+        t.a = t.b;
+    }
+}
+
+void main() {
+}
