@@ -22,22 +22,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-018: @test and grizzly test
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_tests_and_fmt
-- **Description**: @test and grizzly test.
-
-### FEAT-019: grizzly fmt
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_tests_and_fmt
-- **Description**: grizzly fmt.
-
 ### FEAT-020: Generics and interfaces with extend, dyn and from
 - **Priority**: medium
 - **Epic**: EPIC-004
@@ -1127,3 +1111,21 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_stage_evaluation
 - **Closed**: 2026-12-15, plan grizzly_stage_evaluation
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
+
+### FEAT-018: @test and grizzly test
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tests_and_fmt
+- **Closed**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Description**: @test and grizzly test.
+
+### FEAT-019: grizzly fmt
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tests_and_fmt
+- **Closed**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Description**: grizzly fmt.

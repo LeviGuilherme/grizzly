@@ -4,10 +4,10 @@ project: grizzly
 title: Tests and fmt
 kind: feature
 version: v0.3.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-15T00:47:30'
-updated_at: '2026-12-15T01:06:38'
+updated_at: '2026-12-15T01:08:32'
 session_id: null
 tags: []
 supersedes: null
@@ -31,7 +31,9 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: Docs and editors and manual tests
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-15T00:47:30'
   by: LeviGuilherme
@@ -54,6 +56,13 @@ status_log:
 - at: '2026-12-15T01:06:38'
   by: LeviGuilherme
   note: 'Milestone ''grizzly fmt'' completed: Comment-keeping lexer mode, src/fmt.rs with unit cases per rule and idempotence, grizzly fmt [--check], corpus test over tests and the book in four languages'
+- at: '2026-12-15T01:08:32'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and editors and manual tests'' completed: ADR-0023, compiler, runtime and acceptance pages, README, editor sample, MT-RUN-008 and MT-RUN-009; every protocol checker passes'
+- at: '2026-12-15T01:08:32'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Tests and fmt
