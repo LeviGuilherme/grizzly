@@ -77,7 +77,7 @@ grizzly --version
    import std.io;
 
    void main() {
-       io.println("Olá, mundo!");
+       io.println("Hello, world!");
    }
    ```
 
