@@ -283,6 +283,14 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
                 }
             }
         }
+        TExprKind::Assert { cond, msg, .. } => {
+            reads(cond, out);
+            for p in msg {
+                if let FmtPart::Value(v) = p {
+                    reads(v, out);
+                }
+            }
+        }
         _ => {}
     }
 }
@@ -870,6 +878,15 @@ impl Checker<'_> {
             }
             TExprKind::Print { parts, .. } => {
                 for p in parts {
+                    if let FmtPart::Value(v) = p {
+                        self.eval(v, st, None);
+                    }
+                }
+                Held::new()
+            }
+            TExprKind::Assert { cond, msg, .. } => {
+                self.eval(cond, st, None);
+                for p in msg {
                     if let FmtPart::Value(v) = p {
                         self.eval(v, st, None);
                     }

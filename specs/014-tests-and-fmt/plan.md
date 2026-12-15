@@ -49,7 +49,7 @@ docs/src/ch20-testes.md, ap-c-erros.md      # E0217 and the rules of the attribu
 src/lexer.rs        # `@`, `assert` stays a name; a mode that keeps comments
 src/ast.rs, parser.rs  # attributes on functions
 src/check.rs        # E0217, `assert`, test discovery, no `main` needed for tests
-src/emit.rs, rt/grz_rt.h  # `assert` and the test entry point; `grz_assert_fail`
+src/emit.rs, rt/grz_rt.h  # `assert` and the test entry point; `grz_assert_begin`, `grz_assert_end`
 src/driver.rs       # `test` and `fmt` commands, the runner
 src/fmt.rs          # the formatter (new)
 tests/suite.rs      # the `test/` folder kind; fmt over the corpus
@@ -67,7 +67,7 @@ editors/            # `@test`, `@trap` and `assert` in the grammar
 
 **R4. Leaving tests out.** The checker marks `@test` functions; emission skips them for `build`, `run` and `emit-c`, and functions reachable only from tests stay `static` and unused, which the C compiler drops (`GRZ_FN` is `static`). SC-003 compares the `--release` executables.
 
-**R5. `assert`.** A builtin, like `panic`: `assert(cond)` or `assert(cond, format, args...)` with the format of `io.println`. It emits `if (!cond) grz_assert_fail("<cond as written>", file, line)` plus the formatted message, in `grz_rt.h`; exit 101 like every trap, with `assert failed at` so the runner and a reader tell it from `panic`. The condition text is taken from the source between the parentheses.
+**R5. `assert`.** A builtin, like `panic`: `assert(cond)` or `assert(cond, format, args...)` with the format of `io.println`. It emits `if (!cond) { grz_assert_begin("<cond as written>", file, line); <the message on standard error, indented>; grz_assert_end(); }`, in `grz_rt.h`, so the message's values are computed only when the condition is false; names that the condition's patterns declare are seen only inside the condition; exit 101 like every trap, with `assert failed at` so the runner and a reader tell it from `panic`. The condition text is taken from the source between the parentheses.
 
 **R6. Attributes.** `@` becomes a token; an attribute is `@name` or `@name(args)` on the lines before a function. Accepted: `@test` (no parameters, returns `void` or `void!E`) and `@trap(kind)` (with `@test`, kind among those of FR-005). Everything else, and every misuse, is E0217 at the attribute, whose message names the rule. Attributes on structs and fields wait for their chapters.
 
@@ -81,7 +81,7 @@ editors/            # `@test`, `@trap` and `assert` in the grammar
 
 - **Command**: `grizzly test <file | folder> [filter] [--list] [--release]`; exit 0 all passed or none, 1 a failure or a compile error, 2 bad arguments.
 - **Command**: `grizzly fmt <file | folder> [--check]`; exit 0 done or all in style, 1 a file out of style (with `--check`) or refused, 2 bad arguments.
-- **Runtime**: `grz_assert_fail(cond, file, line)`, exit 101.
+- **Runtime**: `grz_assert_begin(cond, file, line)` and `grz_assert_end()`, exit 101.
 - **Diagnostic**: `E0217` "an attribute where it does not apply", with a message per case.
 
 ## Validation (quickstart)

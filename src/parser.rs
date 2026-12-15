@@ -112,6 +112,7 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Where => "where",
         Tok::None => "none",
         Tok::Question => "?",
+        Tok::At => "@",
         Tok::Colon => ":",
         Tok::LParen => "(",
         Tok::RParen => ")",
@@ -323,7 +324,20 @@ impl Parser<'_> {
     }
 
     fn item(&mut self) -> PResult<Item> {
+        let attrs = self.attrs()?;
         let is_pub = self.eat(&Tok::Pub);
+        if !attrs.is_empty() && !matches!(self.peek(), Tok::Void | Tok::Ident(_)) {
+            for a in &attrs {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0217",
+                        a.span,
+                        format!("`@{}` is not allowed here", a.name),
+                    )
+                    .label("only a function takes attributes in this stage"),
+                );
+            }
+        }
         match self.peek() {
             Tok::Struct => {
                 self.bump();
@@ -394,7 +408,9 @@ impl Parser<'_> {
             Tok::Void | Tok::Ident(_) => {
                 let ret = self.type_expr()?;
                 let (name, name_span) = self.ident("a function name")?;
-                Ok(Item::Fn(self.fn_rest(is_pub, ret, name, name_span)?))
+                let mut f = self.fn_rest(is_pub, ret, name, name_span)?;
+                f.attrs = attrs;
+                Ok(Item::Fn(f))
             }
             _ => {
                 Err(self.syntax_error("a function, `struct`, `enum`, `type`, `const` or `import`"))
@@ -511,7 +527,50 @@ impl Parser<'_> {
             params,
             contract,
             body,
+            attrs: Vec::new(),
         })
+    }
+
+    /// The attributes before an item: `@name` or `@name(arguments)`. The
+    /// arguments are kept when they are one name; others are skipped to the
+    /// closing parenthesis and judged by the checker.
+    fn attrs(&mut self) -> PResult<Vec<Attr>> {
+        let mut attrs = Vec::new();
+        while self.peek() == &Tok::At {
+            let start = self.bump().span;
+            let (name, name_span) = self.ident("an attribute name")?;
+            let mut end = name_span;
+            let mut arg = None;
+            let mut has_args = false;
+            if self.eat(&Tok::LParen) {
+                has_args = true;
+                let first = self.pos;
+                let mut depth = 1;
+                while depth > 0 && self.peek() != &Tok::Eof {
+                    match self.peek() {
+                        Tok::LParen => depth += 1,
+                        Tok::RParen => depth -= 1,
+                        _ => {}
+                    }
+                    end = self.bump().span;
+                }
+                if depth > 0 {
+                    return Err(self.syntax_error("`)`"));
+                }
+                if self.pos == first + 2 {
+                    if let Tok::Ident(n) = &self.toks[first].tok {
+                        arg = Some((n.clone(), self.toks[first].span));
+                    }
+                }
+            }
+            attrs.push(Attr {
+                name,
+                arg,
+                has_args,
+                span: start.to(end),
+            });
+        }
+        Ok(attrs)
     }
 
     /// `T x`, `ref T x`, `const ref T x` or `const T[] x`.
@@ -1410,6 +1469,36 @@ mod tests {
         let toks = lex(FileId(0), src, &mut d);
         parse(toks, &mut d);
         d.list.iter().map(|x| x.code).collect()
+    }
+
+    #[test]
+    fn attributes_go_on_a_function() {
+        let src = "@test\n@trap(div)\nvoid t() {}\n@deprecated(\"old\", (1))\nvoid u() {}";
+        let mut d = Diags::default();
+        let prog = parse(lex(FileId(0), src, &mut d), &mut d);
+        assert!(d.list.is_empty());
+        let fns: Vec<&FnDecl> = prog
+            .items
+            .iter()
+            .filter_map(|i| match i {
+                Item::Fn(f) => Some(f),
+                _ => None,
+            })
+            .collect();
+        let names: Vec<&str> = fns[0].attrs.iter().map(|a| a.name.as_str()).collect();
+        assert_eq!(names, ["test", "trap"]);
+        assert!(!fns[0].attrs[0].has_args);
+        assert_eq!(
+            fns[0].attrs[1].arg.as_ref().map(|a| a.0.as_str()),
+            Some("div")
+        );
+        assert!(fns[1].attrs[0].has_args && fns[1].attrs[0].arg.is_none());
+    }
+
+    #[test]
+    fn an_attribute_on_anything_else_is_e0217() {
+        assert_eq!(errors("@test\nstruct S { u32 n; }"), ["E0217"]);
+        assert_eq!(errors("@trap(div"), ["E0002"]);
     }
 
     #[test]

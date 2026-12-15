@@ -1,0 +1,11 @@
+// expect-error: E0217 @ 4
+import std.io;
+
+@test
+struct Counter {
+    u32 n;
+}
+
+void main() {
+    io.println("never built");
+}

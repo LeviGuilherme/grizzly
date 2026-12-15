@@ -1021,6 +1021,49 @@ impl<'a> Checker<'a> {
         texpr(TExprKind::Panic(Box::new(t)), Ty::Void, span)
     }
 
+    /// `assert(cond)` or `assert(cond, format, values...)`: a `panic` with the
+    /// condition as written in place of the message (Chapter 20). Names that
+    /// the condition's patterns declare are seen only inside the condition.
+    fn assert(&mut self, args: &[Expr], span: Span) -> TExpr {
+        let Some(first) = args.first() else {
+            self.diags.error(
+                "E0205",
+                span,
+                "`assert` takes a condition, then an optional format and its values",
+            );
+            return error_expr(span);
+        };
+        self.scopes.push(Vec::new());
+        let cond = self.cond(first);
+        self.scopes.pop();
+        let msg = if args.len() > 1 {
+            let m = self.print(true, &args[1..], span);
+            match m.kind {
+                TExprKind::Print { parts, .. } => Some(parts),
+                _ => None,
+            }
+        } else {
+            Some(Vec::new())
+        };
+        let (Some(msg), false) = (msg, cond.ty.is_error()) else {
+            return error_expr(span);
+        };
+        let file = self.sources.file(first.span.file);
+        let text = file.text[first.span.lo as usize..first.span.hi as usize]
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        texpr(
+            TExprKind::Assert {
+                cond: Box::new(cond),
+                text: text.into_bytes(),
+                msg,
+            },
+            Ty::Void,
+            span,
+        )
+    }
+
     /// `x is pattern`. `allow` says whether the pattern may declare names.
     fn is_expr(&mut self, x: &Expr, p: &Pattern, allow: bool, span: Span) -> TExpr {
         let v = self.expr(x, None);
@@ -2874,6 +2917,7 @@ impl<'a> Checker<'a> {
                     Some(ItemRef::Fn(f)) => self.call_fn(f, None, args, span),
                     Some(ItemRef::Range(r)) => self.convert_range(ConvKind::Checked, r, args, span),
                     None if n == "panic" => self.panic(args, span),
+                    None if n == "assert" => self.assert(args, span),
                     Some(_) => {
                         self.diags
                             .error("E0201", callee.span, format!("`{n}` is not a function"));

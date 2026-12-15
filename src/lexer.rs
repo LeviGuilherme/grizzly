@@ -63,6 +63,7 @@ pub enum Tok {
     Tilde,
     Bang,
     Question,
+    At,
     Colon,
     Shl,
     Shr,
@@ -261,6 +262,7 @@ pub fn lex(file: FileId, src: &str, diags: &mut Diags) -> Vec<Token> {
                     b'~' => (Tok::Tilde, 1),
                     b'!' => (Tok::Bang, 1),
                     b'?' => (Tok::Question, 1),
+                    b'@' => (Tok::At, 1),
                     b':' => (Tok::Colon, 1),
                     b'=' => (Tok::Eq, 1),
                     b'<' => (Tok::Lt, 1),
@@ -424,6 +426,25 @@ mod tests {
     }
 
     #[test]
+    fn at_starts_an_attribute() {
+        let (t, e) = toks("@test @trap(div)");
+        assert_eq!(e, 0);
+        assert_eq!(
+            t,
+            vec![
+                Tok::At,
+                Tok::Ident("test".into()),
+                Tok::At,
+                Tok::Ident("trap".into()),
+                Tok::LParen,
+                Tok::Ident("div".into()),
+                Tok::RParen,
+                Tok::Eof
+            ]
+        );
+    }
+
+    #[test]
     fn integers_in_three_bases_with_separators() {
         let (t, e) = toks("42 0xFF 0b1010 4_000_000_000");
         assert_eq!(e, 0);
@@ -508,7 +529,7 @@ mod tests {
 
     #[test]
     fn invalid_characters_and_literals_are_e0001() {
-        let (_, e) = toks("a @ 0x 'ab'");
+        let (_, e) = toks("a $ 0x 'ab'");
         assert_eq!(e, 3);
     }
 }

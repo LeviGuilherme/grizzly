@@ -1,0 +1,43 @@
+// expect-exit: 0
+// expect-stdout:
+// 4
+import std.io;
+
+enum Error { Odd }
+
+u32 twice(u32 x) {
+    return x * 2;
+}
+
+u32!Error half(u32 x) {
+    if (x % 2 != 0) {
+        return Error.Odd;
+    }
+    return x / 2;
+}
+
+@test
+void twice_doubles() {
+    assert(twice(2) == 4);
+}
+
+@test
+void half_of_an_even() {
+    u32 h = try half(8) else 0;
+    assert(h == 4, "half of 8 is {h}");
+}
+
+@test
+void!Error half_of_an_odd_fails() {
+    _ = try half(3);
+}
+
+@test
+@trap(overflow)
+void twice_overflows() {
+    io.println("{}", twice(4_000_000_000));
+}
+
+void main() {
+    io.println("{}", twice(2));
+}

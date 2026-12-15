@@ -6,16 +6,16 @@
 
 ## Phase 1: The book (M1)
 
-- [ ] T001 [US1] Appendix C: `E0217`, an attribute where it does not apply; Chapter 20: the rules of `@test` and `@trap` (where they go, what a test may take and return, the kinds of `@trap`) and that `assert` outside a test stops like `panic` (FR-009)
-- [ ] T002 [US1] Regenerate the book cases; the translations' `.po` files synced with the protocol's book tool
+- [x] T001 [US1] Appendix C: `E0217`, an attribute where it does not apply; Chapter 20: the rules of `@test` and `@trap` (where they go, what a test may take and return, the kinds of `@trap`) and that `assert` outside a test stops like `panic` (FR-009)
+- [x] T002 [US1] Regenerate the book cases; the translations' `.po` files synced with the protocol's book tool
 
 ## Phase 2: Attributes and `assert` (M1, US1, P1)
 
-- [ ] T003 [US1] Lexer: the `@` token; unit test
-- [ ] T004 [US1] Parser and AST: attributes before a function; unit test (R6)
-- [ ] T005 [US1] Checker: `@test` and `@trap` rules, E0217 for every other attribute and misuse; `fail/` cases f35 to f39 (R6)
-- [ ] T006 [US1] `assert(cond)` and `assert(cond, format, args...)` in the checker, the emitter and `grz_rt.h` (`grz_assert_fail`); `pass/` p17 (a true assert), `trap/` t07 (a false one) (R5)
-- [ ] T007 [US2] `build`, `run` and `emit-c` leave tests out; driver test that the `--release` executable is the same with and without tests (R4, SC-003)
+- [x] T003 [US1] Lexer: the `@` token; unit test
+- [x] T004 [US1] Parser and AST: attributes before a function; unit test (R6)
+- [x] T005 [US1] Checker: `@test` and `@trap` rules, E0217 for every other attribute and misuse; `fail/` cases f35 to f39 (R6)
+- [x] T006 [US1] `assert(cond)` and `assert(cond, format, args...)` in the checker, the emitter and `grz_rt.h` (`grz_assert_begin` and `grz_assert_end`); `pass/` p17 (a true assert), `trap/` t07 (a false one) (R5)
+- [x] T007 [US2] `build`, `run` and `emit-c` leave tests out; driver test that the emitted C, and so the `--release` executable, is the same with and without tests (R4, SC-003)
 
 ## Phase 3: `grizzly test` (M2, US1 and US2, P1)
 

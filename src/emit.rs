@@ -452,7 +452,12 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
         }
         types.push(Ty::Enum(crate::types::EnumId(i)));
     }
-    for f in &sigs.fns {
+    // A test that the build left out leaves no trace in the program (FR-004).
+    let left_out = |id: usize| sigs.fns[id].test.is_some() && !fns.iter().any(|f| f.id == id);
+    for (id, f) in sigs.fns.iter().enumerate() {
+        if left_out(id) {
+            continue;
+        }
         types.push(f.ret.clone());
         types.extend(f.params.iter().map(|p| p.ty.clone()));
     }
@@ -485,7 +490,10 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
             );
         }
     }
-    for f in &sigs.fns {
+    for (id, f) in sigs.fns.iter().enumerate() {
+        if left_out(id) {
+            continue;
+        }
         let _ = writeln!(out, "{};", prototype(sigs, f));
         if !f.contract.is_empty() {
             let _ = writeln!(out, "{};", where_prototype(sigs, f));
@@ -906,6 +914,14 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             TExprKind::InitStruct(_, f) => f.iter().for_each(|(_, x)| expr(x, out)),
             TExprKind::Print { parts, .. } => {
                 for p in parts {
+                    if let FmtPart::Value(v) = p {
+                        expr(v, out);
+                    }
+                }
+            }
+            TExprKind::Assert { cond, msg, .. } => {
+                expr(cond, out);
+                for p in msg {
                     if let FmtPart::Value(v) = p {
                         expr(v, out);
                     }
@@ -2323,6 +2339,40 @@ impl FnEmitter<'_> {
             TExprKind::Panic(text) => {
                 let v = self.expr(text);
                 self.line(&format!("grz_panic({v}, {});", self.loc(e.span)));
+                String::new()
+            }
+            TExprKind::Assert { cond, text, msg } => {
+                // A block of its own, for the names of the condition's patterns.
+                self.line("{");
+                self.indent += 1;
+                self.declare_binds(cond);
+                let c = self.expr(cond);
+                self.line(&format!("if (!({c})) {{"));
+                self.indent += 1;
+                let lit = c_string(text);
+                self.line(&format!("grz_assert_begin({lit}, {});", self.loc(e.span)));
+                if !msg.is_empty() {
+                    self.line("grz_eprint_text(\"  \", 2);");
+                    for p in msg {
+                        match p {
+                            FmtPart::Text(t) => {
+                                let lit = c_string(t);
+                                self.line(&format!("grz_eprint_text({lit}, {});", t.len()));
+                            }
+                            FmtPart::Value(v) => {
+                                let s = self.expr(v);
+                                let call = print_call_to(self.sigs, &v.ty, &s, "eprint");
+                                self.line(&call);
+                            }
+                        }
+                    }
+                    self.line("fputc('\\n', stderr);");
+                }
+                self.line("grz_assert_end();");
+                self.indent -= 1;
+                self.line("}");
+                self.indent -= 1;
+                self.line("}");
                 String::new()
             }
             TExprKind::Error => "0".into(),

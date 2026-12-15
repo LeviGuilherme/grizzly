@@ -143,7 +143,7 @@ enum Failure {
 fn compile(entry: &Path, sources: &mut SourceMap, check_only: bool) -> Result<Vec<CFile>, Failure> {
     let mut diags = Diags::default();
     let program = modules::load(entry, sources, &mut diags).map_err(Failure::Io)?;
-    let table = sigs::collect(&program, &mut diags);
+    let table = sigs::collect(&program, &mut diags, false);
     let (mut fns, body_diags) = check::check_program(&table, &program, sources);
     diags.extend(body_diags);
     if !diags.is_empty() {
@@ -157,6 +157,8 @@ fn compile(entry: &Path, sources: &mut SourceMap, check_only: bool) -> Result<Ve
     if check_only {
         return Ok(Vec::new());
     }
+    // The tests are checked with the program, but a build leaves them out.
+    fns.retain(|f| table.fns[f.id].test.is_none());
     bounds::prove(&table, &mut fns);
     Ok(emit::emit_program(&table, &fns, sources))
 }
@@ -480,6 +482,18 @@ mod tests {
             panic!("the program does not compile");
         };
         files.into_iter().map(|f| f.text).collect()
+    }
+
+    /// A build leaves the tests out: the C, and so the executable, is the
+    /// same with and without them (SC-003).
+    #[test]
+    fn tests_leave_no_trace_in_the_build() {
+        let program = "enum Error { Odd }\n\nu32!Error half(u32 x) {\n    if (x % 2 != 0) {\n        return Error.Odd;\n    }\n    return x / 2;\n}\n\nvoid main() {\n    u32 h = try half(8) else 0;\n    h = h;\n}\n";
+        let tests = "\n@test\nvoid half_of_eight() {\n    u32 h = try half(8) else 0;\n    assert(h == 4, \"half of 8 is {h}\");\n}\n\n@test\nvoid!Error half_of_three() {\n    i64[4] seen = {};\n    seen[0] = 1;\n    _ = try half(3);\n}\n\n@test\n@trap(div)\nvoid by_zero() {\n    u32 z = 0;\n    u32 q = 1 / z;\n    q = q;\n}\n";
+        let with = emitted("sc003", &format!("{program}{tests}"));
+        let without = emitted("sc003", program);
+        assert!(with.contains("grzmain") || with.contains("grz_main"));
+        assert_eq!(with, without);
     }
 
     const CHOICE: &str = "#if defined(__clang__) && defined(__OPTIMIZE__)";

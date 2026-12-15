@@ -144,6 +144,13 @@ pub enum TExprKind {
     Checked(Box<TExpr>),
     /// `panic(text)`: trap `panic` with the program's own message.
     Panic(Box<TExpr>),
+    /// `assert(cond, format, values...)`: the condition, its text as written
+    /// and the parts of the message, empty when there is none.
+    Assert {
+        cond: Box<TExpr>,
+        text: Vec<u8>,
+        msg: Vec<FmtPart>,
+    },
     Error,
 }
 

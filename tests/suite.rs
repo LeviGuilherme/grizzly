@@ -224,7 +224,13 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
         }
         if case.kind == "trap" {
             let kind = exp.trap.clone().unwrap_or_default();
-            if code != 101 || !stderr.contains(&format!("trap: {kind}")) {
+            // A false `assert` stops like a trap, with its own first words.
+            let said = if kind == "assert" {
+                "assert failed at ".to_string()
+            } else {
+                format!("trap: {kind}")
+            };
+            if code != 101 || !stderr.contains(&said) {
                 return Err(format!(
                     "[{label}] expected trap `{kind}` (exit 101), got exit {code}\nstderr: {stderr}"
                 ));
