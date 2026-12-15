@@ -118,6 +118,9 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Try => "try",
         Tok::Defer => "defer",
         Tok::Type => "type",
+        Tok::Interface => "interface",
+        Tok::Extend => "extend",
+        Tok::Dyn => "dyn",
         Tok::Where => "where",
         Tok::None => "none",
         Tok::Question => "?",
@@ -371,36 +374,11 @@ impl Parser<'_> {
                 } else {
                     Vec::new()
                 };
-                let mut ifaces = Vec::new();
-                if self.eat(&Tok::Colon) {
-                    loop {
-                        let (first, sp) = self.ident("an interface name")?;
-                        let (module, name, span) = if self.eat(&Tok::Dot) {
-                            let (second, sp2) = self.ident("an interface name")?;
-                            (Some(first), second, sp.to(sp2))
-                        } else {
-                            (None, first, sp)
-                        };
-                        let mut cond = Vec::new();
-                        if self.eat(&Tok::If) {
-                            loop {
-                                cond.push(self.bound()?);
-                                if !self.eat(&Tok::Comma) || self.peek() == &Tok::LBrace {
-                                    break;
-                                }
-                            }
-                        }
-                        ifaces.push(IfaceDecl {
-                            module,
-                            name,
-                            span,
-                            cond,
-                        });
-                        if !self.eat(&Tok::Comma) {
-                            break;
-                        }
-                    }
-                }
+                let ifaces = if self.eat(&Tok::Colon) {
+                    self.iface_decls()?
+                } else {
+                    Vec::new()
+                };
                 let (conds, bounds) = self.where_clause()?;
                 self.expect(Tok::LBrace)?;
                 let mut fields = Vec::new();
@@ -436,6 +414,56 @@ impl Parser<'_> {
                 }))
             }
             Tok::Enum => self.enum_decl(is_pub),
+            Tok::Interface => {
+                self.bump();
+                let (name, name_span) = self.ident("an interface name")?;
+                self.expect(Tok::LBrace)?;
+                let mut fns = Vec::new();
+                let mut required = Vec::new();
+                while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+                    let ret = self.type_expr()?;
+                    let (fname, span) = self.ident("a function name")?;
+                    let (f, has_body) = self.fn_rest_or_decl(false, ret, fname, span, true)?;
+                    fns.push(f);
+                    required.push(!has_body);
+                }
+                self.expect(Tok::RBrace)?;
+                Ok(Item::Interface(InterfaceDecl {
+                    is_pub,
+                    name,
+                    name_span,
+                    fns,
+                    required,
+                }))
+            }
+            Tok::Extend => {
+                let start = self.bump().span;
+                let ty = self.type_expr()?;
+                self.expect(Tok::Colon)?;
+                let mut ifaces = self.iface_decls()?;
+                if ifaces.len() != 1 {
+                    let sp = ifaces[1].span;
+                    self.diags
+                        .error("E0002", sp, "`extend` gives one interface at a time");
+                    return Err(Bail);
+                }
+                let iface = ifaces.remove(0);
+                self.expect(Tok::LBrace)?;
+                let mut fns = Vec::new();
+                while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+                    let fpub = self.eat(&Tok::Pub);
+                    let ret = self.type_expr()?;
+                    let (fname, span) = self.ident("a function name")?;
+                    fns.push(self.fn_rest(fpub, ret, fname, span)?);
+                }
+                let end = self.expect(Tok::RBrace)?;
+                Ok(Item::Extend(ExtendDecl {
+                    ty,
+                    iface,
+                    fns,
+                    span: start.to(end),
+                }))
+            }
             Tok::Type => {
                 self.bump();
                 let (name, name_span) = self.ident("a type name")?;
@@ -553,6 +581,39 @@ impl Parser<'_> {
     }
 
     /// The parameters and body of a function, after its name.
+    /// `I1, I2 if T: I`: the interfaces after `:` in a struct or an `extend`.
+    fn iface_decls(&mut self) -> PResult<Vec<IfaceDecl>> {
+        let mut ifaces = Vec::new();
+        loop {
+            let (first, sp) = self.ident("an interface name")?;
+            let (module, name, span) = if self.eat(&Tok::Dot) {
+                let (second, sp2) = self.ident("an interface name")?;
+                (Some(first), second, sp.to(sp2))
+            } else {
+                (None, first, sp)
+            };
+            let mut cond = Vec::new();
+            if self.eat(&Tok::If) {
+                loop {
+                    cond.push(self.bound()?);
+                    if !self.eat(&Tok::Comma) || self.peek() == &Tok::LBrace {
+                        break;
+                    }
+                }
+            }
+            ifaces.push(IfaceDecl {
+                module,
+                name,
+                span,
+                cond,
+            });
+            if !self.eat(&Tok::Comma) {
+                break;
+            }
+        }
+        Ok(ifaces)
+    }
+
     fn fn_rest(
         &mut self,
         is_pub: bool,
@@ -560,6 +621,20 @@ impl Parser<'_> {
         name: String,
         name_span: Span,
     ) -> PResult<FnDecl> {
+        Ok(self.fn_rest_or_decl(is_pub, ret, name, name_span, false)?.0)
+    }
+
+    /// The rest of a function after its name; in an interface, `;` in place
+    /// of the body declares a function every type needs. Returns whether it
+    /// has a body.
+    fn fn_rest_or_decl(
+        &mut self,
+        is_pub: bool,
+        ret: TypeExpr,
+        name: String,
+        name_span: Span,
+        decl_only: bool,
+    ) -> PResult<(FnDecl, bool)> {
         let generics = if self.peek() == &Tok::Lt {
             self.generic_params()?
         } else {
@@ -577,22 +652,44 @@ impl Parser<'_> {
         }
         self.expect(Tok::RParen)?;
         let (contract, bounds) = self.where_clause()?;
+        if decl_only && self.peek() == &Tok::Semi {
+            let end = self.bump().span;
+            let f = FnDecl {
+                is_pub,
+                ret,
+                name,
+                name_span,
+                generics,
+                bounds,
+                params,
+                contract,
+                body: Block {
+                    stmts: Vec::new(),
+                    span: end,
+                },
+                attrs: Vec::new(),
+            };
+            return Ok((f, false));
+        }
         if self.peek() != &Tok::LBrace {
             return Err(self.syntax_error("`{`"));
         }
         let body = self.block();
-        Ok(FnDecl {
-            is_pub,
-            ret,
-            name,
-            name_span,
-            generics,
-            bounds,
-            params,
-            contract,
-            body,
-            attrs: Vec::new(),
-        })
+        Ok((
+            FnDecl {
+                is_pub,
+                ret,
+                name,
+                name_span,
+                generics,
+                bounds,
+                params,
+                contract,
+                body,
+                attrs: Vec::new(),
+            },
+            true,
+        ))
     }
 
     /// `<T, usize N, S: Sensor>`: the parameters of a template.
@@ -875,6 +972,18 @@ impl Parser<'_> {
             TypeExpr {
                 kind: TypeKind::Void,
                 span: start,
+            }
+        } else if self.eat(&Tok::Dyn) {
+            let (first, sp) = self.ident("an interface name")?;
+            let (module, name, end) = if self.eat(&Tok::Dot) {
+                let (second, sp2) = self.ident("an interface name")?;
+                (Some(first), second, sp2)
+            } else {
+                (None, first, sp)
+            };
+            TypeExpr {
+                kind: TypeKind::Dyn(module, name),
+                span: start.to(end),
             }
         } else {
             let (first, sp) = self.ident("a type")?;

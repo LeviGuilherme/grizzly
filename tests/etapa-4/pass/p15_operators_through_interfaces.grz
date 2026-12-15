@@ -1,0 +1,60 @@
+// expect-stdout:
+// true
+// false
+// true
+// true
+// false
+// true
+// 9
+
+import std.io;
+
+struct Task : Ord {
+    u32 wake_at;
+    u8 priority;
+
+    bool less(const ref Self a, const ref Self b) {
+        return a.wake_at < b.wake_at;
+    }
+}
+
+struct Point {
+    i32 x;
+    i32 y;
+}
+
+struct Money : Add {
+    i64 cents;
+
+    Self add(Self a, Self b) {
+        return { .cents = a.cents + b.cents };
+    }
+}
+
+bool same<T>(T a, T b) where T: Eq {
+    return a == b;
+}
+
+bool before<T: Ord>(const ref T a, const ref T b) {
+    return a < b;
+}
+
+T total<T: Add>(T a, T b) {
+    return a + b;
+}
+
+void main() {
+    Task first = { .wake_at = 5, .priority = 1 };
+    Task second = { .wake_at = 9, .priority = 2 };
+    io.println("{}", first < second);
+    io.println("{}", first >= second);
+    io.println("{}", before(first, second));
+    // `Eq` is derived from the fields.
+    Point p = { .x = 1, .y = 2 };
+    Point q = { .x = 1, .y = 2 };
+    io.println("{}", same(p, q));
+    io.println("{}", same(3, 4));
+    io.println("{}", before(1, 2));
+    Money m = total({ .cents = 4 }, { .cents = 5 });
+    io.println("{}", m.cents);
+}

@@ -1,0 +1,11 @@
+// expect-stdout:
+// 3
+
+import std.io;
+import sensor;
+import clock;
+
+void main() {
+    clock.Tick t = { .count = 3 };
+    io.println("{}", sensor.sample(&t));
+}

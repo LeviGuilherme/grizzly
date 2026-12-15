@@ -1,0 +1,12 @@
+// expect-error: E0103 @ 8
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+void log(dyn Sensor sensor) {
+}
+
+void main() {
+}

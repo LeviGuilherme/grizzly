@@ -1,0 +1,13 @@
+// expect-error: E0502 @ 9
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+void label(const ref dyn Sensor sensor) {
+    i32 v = sensor.read();
+}
+
+void main() {
+}

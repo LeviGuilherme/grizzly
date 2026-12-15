@@ -144,6 +144,7 @@ fn mangle(sigs: &Sigs, ty: &Ty) -> String {
         Ty::Ranged(r) => sigs.ranges[r.0].base.name().into(),
         Ty::Opt(t) => format!("opt_{}", mangle(sigs, t)),
         Ty::Res(t, e) => format!("res_{}_{}", mangle(sigs, t), mangle(sigs, e)),
+        Ty::Dyn(i, _) => format!("dyn_{}", sigs.iface_c(*i)),
         Ty::Void | Ty::Error | Ty::Param(..) => "void".into(),
     }
 }
@@ -162,7 +163,7 @@ pub fn c_type(sigs: &Sigs, ty: &Ty) -> String {
         // `none` of a reference is the null address (FR-013).
         Ty::Opt(t) if t.is_slice() => c_type(sigs, t),
         Ty::Opt(t) => format!("grz_opt_{}", mangle(sigs, t)),
-        Ty::Res(..) => format!("grz_{}", mangle(sigs, ty)),
+        Ty::Res(..) | Ty::Dyn(..) => format!("grz_{}", mangle(sigs, ty)),
         Ty::Void | Ty::Error | Ty::Param(..) => "void".into(),
     }
 }
@@ -430,6 +431,20 @@ fn eq_expr(sigs: &Sigs, ty: &Ty, a: &str, b: &str) -> String {
     }
 }
 
+/// The `eq` a struct declares, or an `extend` gives it, for `Eq`.
+fn own_eq(sigs: &Sigs, ty: &Ty) -> Option<usize> {
+    let eq = crate::ifaces::core_id(crate::ifaces::Core::Eq);
+    let declared = match ty {
+        Ty::Struct(s) => sigs.structs[s.0].ifaces.iter().any(|d| d.iface == eq),
+        _ => false,
+    } || sigs.extends.iter().any(|x| x.ty == *ty && x.iface == eq);
+    if !declared {
+        return None;
+    }
+    let f = sigs.method_of(ty, "eq")?;
+    (sigs.fns[f].params.len() == 2 && sigs.fns[f].unmet.is_none()).then_some(f)
+}
+
 /// The C declaration of a parameter.
 fn param_c(sigs: &Sigs, p: &ParamInfo, name: &str) -> String {
     let t = c_type(sigs, &p.ty);
@@ -440,6 +455,95 @@ fn param_c(sigs: &Sigs, p: &ParamInfo, name: &str) -> String {
         ParamMode::Ref => format!("{t} *restrict {name}"),
         _ => format!("const {t} *{name}"),
     }
+}
+
+/// The parameters of a function of an interface as reached through a table:
+/// the value as `void *`, then the others as written.
+fn thunk_params(sigs: &Sigs, g: &crate::ifaces::IfaceFn) -> String {
+    let first = if g.params[0].mode == ParamMode::Ref {
+        "void *self"
+    } else {
+        "const void *self"
+    };
+    let mut ps = vec![first.to_string()];
+    ps.extend(
+        g.params[1..]
+            .iter()
+            .map(|p| param_c(sigs, p, &c_ident(&p.name))),
+    );
+    ps.join(", ")
+}
+
+/// The table of the functions of interface `i` for type `ty`.
+fn vtable_name(sigs: &Sigs, ty: &Ty, i: usize) -> String {
+    format!("grz_vt_{}__{}", sigs.iface_c(i), mangle(sigs, ty))
+}
+
+/// One table per (type, interface) a program turns into a `dyn`, each entry
+/// a small function that gives the value its own type back.
+fn vtables(sigs: &Sigs, fns: &[TFn]) -> String {
+    let mut seen: Vec<(Ty, usize)> = Vec::new();
+    for f in fns {
+        for u in &f.dyn_uses {
+            if !seen.contains(u) {
+                seen.push(u.clone());
+            }
+        }
+    }
+    let mut out = String::new();
+    for (ty, i) in &seen {
+        let ct = c_type(sigs, ty);
+        let table = vtable_name(sigs, ty, *i);
+        let mut entries = Vec::new();
+        for g in &sigs.ifaces[*i].fns {
+            let thunk = format!(
+                "grz_th_{}__{}_{}",
+                sigs.iface_c(*i),
+                mangle(sigs, ty),
+                g.name
+            );
+            let konst = if g.params[0].mode == ParamMode::Ref {
+                ""
+            } else {
+                "const "
+            };
+            let me = format!("(({konst}{ct} *)self)");
+            let rest: Vec<String> = g.params[1..].iter().map(|p| c_ident(&p.name)).collect();
+            let body = match sigs.method_of(ty, &g.name) {
+                Some(m) => {
+                    let mine = &sigs.fns[m].params[0];
+                    let mut args = vec![if mine.by_pointer() {
+                        me
+                    } else {
+                        format!("(*{me})")
+                    }];
+                    args.extend(rest);
+                    let call = format!("{}({})", sigs.fns[m].c_name, args.join(", "));
+                    if g.ret == Ty::Void {
+                        format!("{call};")
+                    } else {
+                        format!("return {call};")
+                    }
+                }
+                // `Show` on a value the language writes by itself.
+                None => format!("(void)out; {}", print_call(sigs, ty, &format!("(*{me})"))),
+            };
+            let _ = writeln!(
+                out,
+                "static inline {} {thunk}({}) {{ {body} }}",
+                c_type(sigs, &g.ret),
+                thunk_params(sigs, g)
+            );
+            entries.push(thunk);
+        }
+        let _ = writeln!(
+            out,
+            "static const struct grz_vt_{} {table} = {{ {} }};",
+            sigs.iface_c(*i),
+            entries.join(", ")
+        );
+    }
+    out
 }
 
 /// The internal header: every struct and array type in dependency order, a
@@ -466,7 +570,10 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
     }
     // A test that the build left out leaves no trace in the program (FR-004).
     let left_out = |id: usize| {
-        (sigs.fns[id].test.is_some() && !fns.iter().any(|f| f.id == id)) || sigs.abstract_inst(id)
+        (sigs.fns[id].test.is_some() && !fns.iter().any(|f| f.id == id))
+            || sigs.abstract_inst(id)
+            || sigs.fns[id].iface.is_some()
+            || sigs.fns[id].unmet.is_some()
     };
     for (id, f) in sigs.fns.iter().enumerate() {
         if left_out(id) {
@@ -513,6 +620,7 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
             let _ = writeln!(out, "{};", where_prototype(sigs, f));
         }
     }
+    out += &vtables(sigs, fns);
     out += "\n#endif\n";
     out
 }
@@ -520,6 +628,36 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
 fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
     let name = c_type(sigs, ty);
     match ty {
+        // The table of an interface's functions, and the reference that
+        // carries one: `{ self, vt }` (Chapter 18).
+        Ty::Dyn(i, _) => {
+            if !done.insert(name.clone()) {
+                return;
+            }
+            let f = &sigs.ifaces[*i];
+            for g in &f.fns {
+                define(sigs, &g.ret, done, out);
+                for p in &g.params[1..] {
+                    define(sigs, &p.ty, done, out);
+                }
+            }
+            let vt = format!("grz_vt_{}", sigs.iface_c(*i));
+            let _ = writeln!(out, "struct {vt} {{");
+            for g in &f.fns {
+                let _ = writeln!(
+                    out,
+                    "    {} (*{})({});",
+                    c_type(sigs, &g.ret),
+                    c_ident(&g.name),
+                    thunk_params(sigs, g)
+                );
+            }
+            let _ = writeln!(out, "}};");
+            let _ = writeln!(
+                out,
+                "typedef struct {name} {{ void *self; const struct {vt} *vt; }} {name};"
+            );
+        }
         Ty::Struct(s) => {
             if !done.insert(name.clone()) {
                 return;
@@ -549,11 +687,17 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                         eq_expr(sigs, &f.ty, &format!("a.{n}"), &format!("b.{n}"))
                     })
                     .collect();
-                let body = if tests.is_empty() {
+                let mut body = if tests.is_empty() {
                     "true".to_string()
                 } else {
                     tests.join(" && ")
                 };
+                // A struct that declares `Eq` compares with its own `eq`,
+                // also as a field of another (Chapter 18).
+                if let Some(f) = own_eq(sigs, ty) {
+                    let _ = writeln!(out, "{};", prototype(sigs, &sigs.fns[f]));
+                    body = format!("{}(&a, &b)", sigs.fns[f].c_name);
+                }
                 let _ = writeln!(
                     out,
                     "static inline bool grz_eq_{name}({name} a, {name} b) {{ (void)a; (void)b; return {body}; }}"
@@ -937,16 +1081,18 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
     fn expr(e: &TExpr, out: &mut Vec<Ty>) {
         out.push(e.ty.clone());
         match &e.kind {
-            TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-                a.iter().for_each(|x| expr(x, out))
-            }
-            TExprKind::BitMethod(_, r, a) => {
+            TExprKind::Call(_, a)
+            | TExprKind::CallSwap(_, a)
+            | TExprKind::Builtin(_, a)
+            | TExprKind::InitArray(a) => a.iter().for_each(|x| expr(x, out)),
+            TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));
             }
             TExprKind::Field(b, _)
             | TExprKind::Len(b)
             | TExprKind::Borrow(b)
+            | TExprKind::ToDyn(b)
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
             | TExprKind::Convert(_, b) => expr(b, out),
@@ -1630,7 +1776,8 @@ impl FnEmitter<'_> {
             TStmt::Expr(e, span) => {
                 self.directive(*span);
                 let v = self.expr(e);
-                if !v.is_empty() && !matches!(e.kind, TExprKind::Call(..)) {
+                if !v.is_empty() && !matches!(e.kind, TExprKind::Call(..) | TExprKind::CallSwap(..))
+                {
                     self.line(&format!("(void){v};"));
                 }
             }
@@ -1989,6 +2136,31 @@ impl FnEmitter<'_> {
                 let b = self.lvalue(p);
                 format!("(&{b})")
             }
+            TExprKind::ToDyn(p) => {
+                let Ty::Dyn(i, _) = e.ty else {
+                    unreachable!("a `dyn` conversion has a `dyn` type")
+                };
+                let b = self.lvalue(p);
+                format!(
+                    "(({}){{ (void *)&{b}, &{} }})",
+                    c_type(self.sigs, &e.ty),
+                    vtable_name(self.sigs, &p.ty, i)
+                )
+            }
+            TExprKind::DynCall(i, k, recv, args) => {
+                let v = self.expr(recv);
+                let r = self.temp(&recv.ty, &v);
+                let mut vals = vec![format!("{r}.self")];
+                vals.extend(args.iter().map(|a| self.expr(a)));
+                let name = c_ident(&self.sigs.ifaces[*i].fns[*k].name);
+                let call = format!("{r}.vt->{name}({})", vals.join(", "));
+                if e.ty == Ty::Void {
+                    self.line(&format!("{call};"));
+                    String::new()
+                } else {
+                    self.temp(&e.ty, &call)
+                }
+            }
             TExprKind::Move(id) => {
                 let l = self.local(*id).clone();
                 let t = self.temp(&l.ty, &l.c_name);
@@ -2017,6 +2189,12 @@ impl FnEmitter<'_> {
                         );
                     }
                 };
+                self.temp(&e.ty, &call)
+            }
+            TExprKind::CallSwap(f, args) => {
+                let mut vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                vals.reverse();
+                let call = format!("{}({})", self.sigs.fns[*f].c_name, vals.join(", "));
                 self.temp(&e.ty, &call)
             }
             TExprKind::Call(f, args) => {
@@ -2105,9 +2283,16 @@ impl FnEmitter<'_> {
             }
             TExprKind::Print { newline, parts } => {
                 let mut vals = Vec::new();
+                // Every value is taken first, in order, before anything is
+                // written; a `show` is called on its copy at its place in the
+                // text.
                 for p in parts {
                     if let FmtPart::Value(v) = p {
-                        let s = self.expr(v);
+                        let s = if v.ty == Ty::Void {
+                            self.show_call(v)
+                        } else {
+                            self.expr(v)
+                        };
                         vals.push((v.ty.clone(), s));
                     }
                 }
@@ -2120,6 +2305,10 @@ impl FnEmitter<'_> {
                         }
                         FmtPart::Value(_) => {
                             let (ty, s) = vals.next().expect("one value per part");
+                            if ty == Ty::Void {
+                                self.line(&format!("{s};"));
+                                continue;
+                            }
                             let call = print_call(self.sigs, &ty, &s);
                             self.line(&call);
                         }
@@ -2448,6 +2637,30 @@ impl FnEmitter<'_> {
     /// The `T!fs.Error` of a function of `std.fs`, which reports its error as
     /// a number and writes its value through the last argument. The error
     /// starts a path with no place of its own: the `try`s add theirs.
+    /// The call of a `show` inside a format, with its value copied now so
+    /// that it is taken in order with the others.
+    fn show_call(&mut self, v: &TExpr) -> String {
+        match &v.kind {
+            TExprKind::Call(f, args) => {
+                let TExprKind::Borrow(value) = &args[0].kind else {
+                    unreachable!("a `show` takes its value by reference")
+                };
+                let s = self.expr(value);
+                let copy = self.temp(&value.ty, &s);
+                let out = self.expr(&args[1]);
+                format!("{}(&{copy}, {out})", self.sigs.fns[*f].c_name)
+            }
+            TExprKind::DynCall(i, k, recv, args) => {
+                let s = self.expr(recv);
+                let r = self.temp(&recv.ty, &s);
+                let out = self.expr(&args[0]);
+                let name = c_ident(&self.sigs.ifaces[*i].fns[*k].name);
+                format!("{r}.vt->{name}({r}.self, {out})")
+            }
+            _ => unreachable!("a value with no type in a format is a `show`"),
+        }
+    }
+
     fn fs_result(&mut self, ty: &Ty, call: &str) -> String {
         let t = c_type(self.sigs, ty);
         let r = self.temp(ty, &format!("grz_zero_{t}()"));

@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T13:58:12'
-updated_at: '2026-12-15T14:06:17'
+updated_at: '2026-12-15T16:00:18'
 session_id: null
 tags: []
 supersedes: null
@@ -23,7 +23,9 @@ backlog_items:
 spec_dir: specs/015-generics-and-collections
 milestones:
 - name: Templates
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: Interfaces and dyn
   done: false
 - name: Collections with a capacity
@@ -49,6 +51,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-15, with the standard library written in Grizzly, sorting in this stage, and the new codes E0706 and E0707; implementation started.
+- at: '2026-12-15T16:00:18'
+  by: LeviGuilherme
+  note: 'Milestone ''Templates'' completed: Merged into dev'
 ---
 
 # Generics and collections

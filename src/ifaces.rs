@@ -1,0 +1,263 @@
+//! Interfaces (Chapter 18): what the library declares, what a type declares
+//! it is, and the question every phase asks, "is this type an `I`?". Part of
+//! the signature phase: it reads the tables of `sigs` and changes nothing.
+
+use crate::ast::ParamMode;
+use crate::sigs::{Env, GenArg, ParamInfo, Sigs};
+use crate::span::Span;
+use crate::types::{IntTy, Ty};
+
+/// The template number that stands for `Self` in the signatures of an
+/// interface: `Ty::Param(SELF_T, interface)`.
+pub const SELF_T: usize = usize::MAX;
+
+/// The interfaces that come with the language, visible everywhere without an
+/// import (research.md R6). Their numbers are their places in `Sigs::ifaces`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Core {
+    Eq,
+    Ord,
+    Hash,
+    Show,
+    Add,
+    Sub,
+    Mul,
+    Copy,
+    Zero,
+    Linear,
+}
+
+pub const CORE: [(Core, &str); 10] = [
+    (Core::Eq, "Eq"),
+    (Core::Ord, "Ord"),
+    (Core::Hash, "Hash"),
+    (Core::Show, "Show"),
+    (Core::Add, "Add"),
+    (Core::Sub, "Sub"),
+    (Core::Mul, "Mul"),
+    (Core::Copy, "Copy"),
+    (Core::Zero, "Zero"),
+    (Core::Linear, "Linear"),
+];
+
+/// The number of a library interface in `Sigs::ifaces`.
+pub fn core_id(c: Core) -> usize {
+    CORE.iter().position(|(k, _)| *k == c).unwrap_or(0)
+}
+
+#[derive(Debug, Clone)]
+pub struct IfaceInfo {
+    /// `None` for a library interface.
+    pub module: Option<usize>,
+    pub name: String,
+    pub is_pub: bool,
+    pub span: Span,
+    pub core: Option<Core>,
+    /// The functions a type needs, with `Self` as `Ty::Param(SELF_T, id)`.
+    pub fns: Vec<IfaceFn>,
+}
+
+#[derive(Debug, Clone)]
+pub struct IfaceFn {
+    pub name: String,
+    pub params: Vec<ParamInfo>,
+    pub ret: Ty,
+}
+
+/// An interface a struct declares after `:`, with the condition of
+/// `Pair<T> : Show if T: Show` as (parameter, interface) pairs.
+#[derive(Debug, Clone)]
+pub struct DeclIface {
+    pub iface: usize,
+    pub span: Span,
+    pub cond: Vec<(usize, usize)>,
+}
+
+/// `extend Type : Interface { ... }`: an interface given to a type that
+/// already exists (Chapter 18).
+#[derive(Debug, Clone)]
+pub struct ExtendInfo {
+    pub module: usize,
+    /// The position of the `extend` among the module's items.
+    pub item: usize,
+    pub ty: Ty,
+    pub iface: usize,
+    pub span: Span,
+    /// Its functions, by name.
+    pub fns: std::collections::HashMap<String, usize>,
+}
+
+/// The library interfaces, with the functions of Chapter 18's table.
+pub fn core_ifaces() -> Vec<IfaceInfo> {
+    CORE.iter()
+        .enumerate()
+        .map(|(id, (c, name))| {
+            let me = Ty::Param(SELF_T, id);
+            let p = |name: &str, mode: ParamMode| ParamInfo {
+                name: name.into(),
+                ty: me.clone(),
+                mode,
+                span: Span::default(),
+            };
+            let two = |f: &str, mode: ParamMode, ret: Ty| IfaceFn {
+                name: f.into(),
+                params: vec![p("a", mode), p("b", mode)],
+                ret,
+            };
+            let fns = match c {
+                Core::Eq => vec![two("eq", ParamMode::ConstRef, Ty::Bool)],
+                Core::Ord => vec![two("less", ParamMode::ConstRef, Ty::Bool)],
+                Core::Hash => vec![IfaceFn {
+                    name: "hash".into(),
+                    params: vec![p("value", ParamMode::ConstRef)],
+                    ret: Ty::Int(IntTy::U64),
+                }],
+                Core::Add => vec![two("add", ParamMode::Value, me.clone())],
+                Core::Sub => vec![two("sub", ParamMode::Value, me.clone())],
+                Core::Mul => vec![two("mul", ParamMode::Value, me.clone())],
+                Core::Show => vec![IfaceFn {
+                    name: "show".into(),
+                    params: vec![
+                        p("value", ParamMode::ConstRef),
+                        ParamInfo {
+                            name: "out".into(),
+                            ty: Ty::Struct(crate::sigs::WRITER),
+                            mode: ParamMode::Ref,
+                            span: Span::default(),
+                        },
+                    ],
+                    ret: Ty::Void,
+                }],
+                Core::Copy | Core::Zero | Core::Linear => Vec::new(),
+            };
+            IfaceInfo {
+                module: None,
+                name: (*name).into(),
+                is_pub: true,
+                span: Span::default(),
+                core: Some(*c),
+                fns,
+            }
+        })
+        .collect()
+}
+
+/// `ty` with `Self` of interface `iface` replaced by `with`.
+pub fn subst_self(ty: &Ty, iface: usize, with: &Ty) -> Ty {
+    match ty {
+        Ty::Param(SELF_T, i) if *i == iface => with.clone(),
+        Ty::Array(t, n) => Ty::Array(Box::new(subst_self(t, iface, with)), *n),
+        Ty::Slice(t, m) => Ty::Slice(Box::new(subst_self(t, iface, with)), *m),
+        Ty::Opt(t) => Ty::Opt(Box::new(subst_self(t, iface, with))),
+        Ty::Res(a, b) => Ty::Res(
+            Box::new(subst_self(a, iface, with)),
+            Box::new(subst_self(b, iface, with)),
+        ),
+        other => other.clone(),
+    }
+}
+
+impl Sigs {
+    /// Whether `ty` is an `iface`. `env` gives the interfaces of the
+    /// parameters of the template being checked; the parameters of another
+    /// template have the ones their declaration gives.
+    pub fn implements(&self, ty: &Ty, iface: usize, env: &Env) -> bool {
+        self.implements_in(ty, iface, env, 0)
+    }
+
+    fn implements_in(&self, ty: &Ty, iface: usize, env: &Env, depth: usize) -> bool {
+        if depth > 64 {
+            return false;
+        }
+        if ty.is_error() {
+            return true;
+        }
+        if let Ty::Param(t, i) = ty {
+            if *t == SELF_T {
+                return *i == iface;
+            }
+            let bounds = if env.template == Some(*t) {
+                env.bounds.get(*i)
+            } else {
+                self.templates[*t].params.get(*i).map(|p| &p.bounds)
+            };
+            return bounds.is_some_and(|b| b.contains(&iface));
+        }
+        // Given by an `extend`.
+        if self.extends.iter().any(|x| x.iface == iface && x.ty == *ty) {
+            return true;
+        }
+        // Declared on the struct, with its condition met.
+        if let Ty::Struct(s) = ty {
+            let info = &self.structs[s.0];
+            for d in info.ifaces.iter().filter(|d| d.iface == iface) {
+                let args = info.inst.map(|k| &self.instances[k].args);
+                let met = d
+                    .cond
+                    .iter()
+                    .all(|(p, need)| match args.and_then(|a| a.get(*p)) {
+                        Some(GenArg::Ty(arg)) => self.implements_in(arg, *need, env, depth + 1),
+                        _ => true,
+                    });
+                if met {
+                    return true;
+                }
+            }
+        }
+        let Some(core) = self.ifaces[iface].core else {
+            return false;
+        };
+        let all_fields = |me: &Sigs, c: usize| match ty {
+            Ty::Struct(s) => me.structs[s.0]
+                .fields
+                .iter()
+                .all(|f| me.implements_in(&f.ty, c, env, depth + 1)),
+            Ty::Enum(e) => me.enums[e.0].variants.iter().all(|v| {
+                v.fields
+                    .iter()
+                    .all(|f| me.implements_in(&f.ty, c, env, depth + 1))
+            }),
+            _ => false,
+        };
+        let text = |t: &Ty| matches!(t, Ty::Slice(e, false) if **e == Ty::Int(IntTy::U8));
+        match core {
+            Core::Eq | Core::Hash => match ty {
+                Ty::Int(_) | Ty::Ranged(_) | Ty::Bool => true,
+                Ty::Float(_) => core == Core::Eq,
+                Ty::Array(t, _) | Ty::Opt(t) => self.implements_in(t, iface, env, depth + 1),
+                Ty::Struct(_) | Ty::Enum(_) => all_fields(self, iface),
+                // `==` on a `str` comes with `Text` (M3); inside a struct,
+                // the derived comparison already compares the bytes.
+                t => text(t) && depth > 0,
+            },
+            Core::Ord => matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_)),
+            Core::Show => {
+                matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool) || text(ty)
+            }
+            Core::Add | Core::Sub | Core::Mul => matches!(ty, Ty::Int(_) | Ty::Float(_)),
+            Core::Copy => !self.is_resource(ty),
+            Core::Zero => match ty {
+                Ty::Struct(s) => {
+                    let info = &self.structs[s.0];
+                    info.zero || info.fields.iter().all(|f| f.is_pub)
+                }
+                Ty::Ranged(r) => self.ranges[r.0].holds(0),
+                Ty::File => false,
+                _ => true,
+            },
+            Core::Linear => false,
+        }
+    }
+
+    /// A function called on a value of `ty` with a dot: its own, or one an
+    /// `extend` gives it.
+    pub fn method_of(&self, ty: &Ty, name: &str) -> Option<usize> {
+        if let Some(f) = self.fns_of(ty).and_then(|t| t.get(name)) {
+            return Some(*f);
+        }
+        self.extends
+            .iter()
+            .filter(|x| x.ty == *ty)
+            .find_map(|x| x.fns.get(name).copied())
+    }
+}

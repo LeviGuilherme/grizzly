@@ -230,16 +230,18 @@ impl<'a> Graph<'a> {
 fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
     match &e.kind {
         TExprKind::Local(id) | TExprKind::Move(id) => out.push((*id, e.span)),
-        TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-            a.iter().for_each(|x| reads(x, out))
-        }
-        TExprKind::BitMethod(_, r, a) => {
+        TExprKind::Call(_, a)
+        | TExprKind::CallSwap(_, a)
+        | TExprKind::Builtin(_, a)
+        | TExprKind::InitArray(a) => a.iter().for_each(|x| reads(x, out)),
+        TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
             reads(r, out);
             a.iter().for_each(|x| reads(x, out));
         }
         TExprKind::Field(b, _)
         | TExprKind::Len(b)
         | TExprKind::Borrow(b)
+        | TExprKind::ToDyn(b)
         | TExprKind::Unary(_, b, _)
         | TExprKind::Widen(b)
         | TExprKind::Convert(_, b) => reads(b, out),
@@ -812,12 +814,22 @@ impl Checker<'_> {
                     }
                 }
             }
-            TExprKind::Borrow(inner) => {
+            TExprKind::Borrow(inner) | TExprKind::ToDyn(inner) => {
                 // A `const ref` argument outside a call's own check.
                 self.eval(inner, st, None);
                 Held::new()
             }
-            TExprKind::Call(f, args) => {
+            TExprKind::DynCall(i, k, recv, args) => {
+                let f = &self.sigs.ifaces[*i].fns[*k];
+                let fname = f.name.clone();
+                let mut modes = vec![ParamMode::Value];
+                modes.extend(f.params[1..].iter().map(|p| p.mode));
+                let ret = f.ret.clone();
+                let mut all = vec![(**recv).clone()];
+                all.extend(args.iter().cloned());
+                self.call(&fname, &modes, &all, &ret, st)
+            }
+            TExprKind::Call(f, args) | TExprKind::CallSwap(f, args) => {
                 let info = &self.sigs.fns[*f];
                 let fname = info.name.clone();
                 let modes: Vec<ParamMode> = info.params.iter().map(|p| p.mode).collect();
@@ -963,7 +975,7 @@ impl Checker<'_> {
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
             let into = format!("into `{fname}`");
             let held = match (&a.kind, mode) {
-                (TExprKind::Borrow(inner), _) => {
+                (TExprKind::Borrow(inner) | TExprKind::ToDyn(inner), _) => {
                     let write = mode == ParamMode::Ref;
                     match place_of(inner) {
                         Some(p) => {

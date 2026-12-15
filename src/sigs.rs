@@ -34,6 +34,8 @@ pub struct StructInfo {
     pub is_ref: bool,
     /// The instance of a template this struct is, as `Queue<u8, 4>`.
     pub inst: Option<usize>,
+    /// The interfaces it declares after `:` (Chapter 18).
+    pub ifaces: Vec<crate::ifaces::DeclIface>,
 }
 
 impl StructInfo {
@@ -146,7 +148,7 @@ impl ParamInfo {
     /// Whether the parameter is a C pointer to the caller's value. A slice is
     /// already a reference and is passed as it is.
     pub fn by_pointer(&self) -> bool {
-        self.mode != ParamMode::Value && !self.ty.is_slice()
+        self.mode != ParamMode::Value && !self.ty.is_slice() && !matches!(self.ty, Ty::Dyn(..))
     }
 }
 
@@ -168,6 +170,12 @@ pub struct FnInfo {
     pub test: Option<TestInfo>,
     /// The instance of a template the function belongs to.
     pub inst: Option<usize>,
+    /// A function of interface `iface` on a parameter of a template, as
+    /// `read` on `S` in `log<S: Sensor>`: it has no body and is never emitted.
+    pub iface: Option<usize>,
+    /// A method whose `where T: I` its instance does not meet: the argument
+    /// and the interface. Calling it is `E0702` (Chapter 17).
+    pub unmet: Option<(Ty, usize)>,
 }
 
 /// A `@test` function: the trap it expects, from `@trap(kind)`.
@@ -224,6 +232,8 @@ pub enum ItemRef {
     Range(RangeId),
     /// A generic struct or function (Chapter 17).
     Template(usize),
+    /// An interface (Chapter 18).
+    Iface(usize),
 }
 
 /// An argument of a template: a type, or a value (`None` while the template
@@ -241,6 +251,8 @@ pub struct TParam {
     pub span: Span,
     /// The type of a value parameter, as `usize` in `usize N`.
     pub val_ty: Option<Ty>,
+    /// The interfaces it must be, from `T: I` and `where T: I`.
+    pub bounds: Vec<usize>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -264,6 +276,9 @@ pub struct TemplateInfo {
     pub conds: Vec<ast::Expr>,
     /// The prefix of the C names of its instances.
     pub c_base: String,
+    /// For each function of a struct template, the `where T: I` of the
+    /// function alone, as (parameter, interface) (Chapter 17).
+    pub method_bounds: Vec<Vec<(usize, usize)>>,
 }
 
 /// The names a template's body sees for its parameters, and their arguments.
@@ -274,6 +289,9 @@ pub struct Env {
     pub args: Vec<GenArg>,
     /// The type of each value parameter.
     pub val_tys: Vec<Option<Ty>>,
+    /// The interfaces each parameter is known to be in this body: the
+    /// template's, and the `where` of the method.
+    pub bounds: Vec<Vec<usize>>,
 }
 
 impl Env {
@@ -333,6 +351,31 @@ pub struct ModSigs {
 /// `fs.Error`, the errors of `std.fs` (ADR-0015): always the first enum.
 pub const FS_ERROR: EnumId = EnumId(0);
 
+/// `io.Writer` (Chapter 18): where a `show` writes. In this stage every
+/// writer is the standard output.
+pub const WRITER: StructId = StructId(0);
+
+fn io_writer() -> StructInfo {
+    StructInfo {
+        module: 0,
+        name: "io.Writer".into(),
+        is_pub: true,
+        span: Span::new(FileId(0), 0, 0),
+        fields: vec![FieldInfo {
+            name: "grz_to".into(),
+            ty: Ty::Int(IntTy::U8),
+            is_pub: false,
+            span: Span::new(FileId(0), 0, 0),
+        }],
+        c_name: "grz_io_Writer".into(),
+        fns: HashMap::new(),
+        zero: true,
+        is_ref: false,
+        inst: None,
+        ifaces: Vec::new(),
+    }
+}
+
 /// The variants of `fs.Error`, in the order of the numbers the runtime
 /// reports (0 is success).
 pub const FS_ERRORS: [&str; 3] = ["NotFound", "Denied", "Other"];
@@ -363,6 +406,12 @@ fn fs_error() -> EnumInfo {
 pub type InstKey = (usize, Vec<GenArg>);
 
 pub struct Sigs {
+    /// The library interfaces first, in the order of `ifaces::CORE`.
+    pub ifaces: Vec<crate::ifaces::IfaceInfo>,
+    /// For a parameter of a template, the functions of the interfaces it is
+    /// bound by: (template, parameter) -> name -> function.
+    pub param_fns: HashMap<(usize, usize), HashMap<String, usize>>,
+    pub extends: Vec<crate::ifaces::ExtendInfo>,
     pub templates: Vec<TemplateInfo>,
     pub instances: Vec<Instance>,
     pub inst_index: HashMap<InstKey, usize>,
@@ -398,6 +447,7 @@ impl Sigs {
             ItemRef::Const(c) => self.consts[c].is_pub,
             ItemRef::Range(r) => self.ranges[r.0].is_pub,
             ItemRef::Template(t) => self.templates[t].is_pub,
+            ItemRef::Iface(i) => self.ifaces[i].is_pub,
         }
     }
 
@@ -448,7 +498,18 @@ impl Sigs {
         match ty {
             Ty::Struct(s) => Some(&self.structs[s.0].fns),
             Ty::Enum(e) => Some(&self.enums[e.0].fns),
+            Ty::Param(t, i) => self.param_fns.get(&(*t, *i)),
             _ => None,
+        }
+    }
+
+    /// The name of an interface in C: `Show`, or `sensor_Sensor` for one a
+    /// module declares.
+    pub fn iface_c(&self, i: usize) -> String {
+        let f = &self.ifaces[i];
+        match f.module {
+            Some(m) => format!("{}_{}", self.modules[m].c_prefix, f.name),
+            None => f.name.clone(),
         }
     }
 
@@ -495,6 +556,8 @@ impl Sigs {
             Ty::Ranged(r) => self.ranges[r.0].name.clone(),
             Ty::Opt(t) => format!("{}?", self.type_name(t)),
             Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),
+            Ty::Dyn(i, true) => format!("dyn {}", self.ifaces[*i].name),
+            Ty::Dyn(i, false) => format!("const dyn {}", self.ifaces[*i].name),
             Ty::Error => "{error}".into(),
         }
     }
@@ -503,7 +566,7 @@ impl Sigs {
     /// array with one inside (Chapter 8).
     pub fn holds_refs(&self, ty: &Ty) -> bool {
         match ty {
-            Ty::Slice(..) => true,
+            Ty::Slice(..) | Ty::Dyn(..) => true,
             Ty::Array(t, _) => self.holds_refs(t),
             Ty::Struct(s) => self.structs[s.0]
                 .fields
@@ -522,8 +585,15 @@ impl Sigs {
     /// Whether the type is a resource, moved and never copied (Chapter 6).
     pub fn is_resource(&self, ty: &Ty) -> bool {
         match ty {
-            // Inside a template, a `T` may be a resource (Chapter 18).
-            Ty::File | Ty::Param(..) => true,
+            // Inside a template, a `T` may be a resource (Chapter 18),
+            // unless it is bound by `Copy`.
+            Ty::Param(t, i) => !self.templates.get(*t).is_some_and(|tp| {
+                tp.params.get(*i).is_some_and(|p| {
+                    p.bounds
+                        .contains(&crate::ifaces::core_id(crate::ifaces::Core::Copy))
+                })
+            }),
+            Ty::File => true,
             Ty::Array(t, _) => self.is_resource(t),
             Ty::Struct(s) => self.structs[s.0]
                 .fields
@@ -557,13 +627,16 @@ impl Sigs {
 /// `for_tests` builds the program of `grizzly test`, which needs no `main`.
 pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: bool) -> Sigs {
     let mut sigs = Sigs {
+        ifaces: crate::ifaces::core_ifaces(),
+        param_fns: HashMap::new(),
+        extends: Vec::new(),
         templates: Vec::new(),
         instances: Vec::new(),
         inst_index: HashMap::new(),
         inst_fns: Vec::new(),
         requests: std::cell::RefCell::new(Vec::new()),
         modules: Vec::new(),
-        structs: Vec::new(),
+        structs: vec![io_writer()],
         enums: vec![fs_error()],
         ranges: Vec::new(),
         fns: Vec::new(),
@@ -582,6 +655,8 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 ast::Item::Enum(e) => (&e.name, e.name_span),
                 ast::Item::Const(c) => (&c.name, c.name_span),
                 ast::Item::Range(r) => (&r.name, r.name_span),
+                ast::Item::Interface(i) => (&i.name, i.name_span),
+                ast::Item::Extend(_) => continue,
             };
             if items.contains_key(name) {
                 diags.push(
@@ -609,6 +684,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             name: p.name.clone(),
                             span: p.span,
                             val_ty: None,
+                            bounds: Vec::new(),
                         })
                         .collect(),
                     conds: if kind == TemplKind::Struct {
@@ -616,6 +692,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     } else {
                         Vec::new()
                     },
+                    method_bounds: Vec::new(),
                     c_base: format!("{}_{}", m.c_prefix, name),
                 });
                 items.insert(name.clone(), ItemRef::Template(sigs.templates.len() - 1));
@@ -640,6 +717,8 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         contract: f.contract.iter().map(|c| c.span).collect(),
                         test: None,
                         inst: None,
+                        iface: None,
+                        unmet: None,
                     });
                     ItemRef::Fn(sigs.fns.len() - 1)
                 }
@@ -671,6 +750,8 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
                             inst: None,
+                            iface: None,
+                            unmet: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -688,6 +769,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             .any(|i| i.module.is_none() && i.name == "Zero"),
                         is_ref: s.is_ref,
                         inst: None,
+                        ifaces: Vec::new(),
                     });
                     ItemRef::Struct(sid)
                 }
@@ -719,6 +801,8 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
                             inst: None,
+                            iface: None,
+                            unmet: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -734,6 +818,18 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     });
                     ItemRef::Enum(eid)
                 }
+                ast::Item::Interface(i) => {
+                    sigs.ifaces.push(crate::ifaces::IfaceInfo {
+                        module: Some(mi),
+                        name: i.name.clone(),
+                        is_pub: i.is_pub,
+                        span: i.name_span,
+                        core: None,
+                        fns: Vec::new(),
+                    });
+                    ItemRef::Iface(sigs.ifaces.len() - 1)
+                }
+                ast::Item::Extend(_) => continue,
                 ast::Item::Const(c) => {
                     sigs.consts.push(ConstInfo {
                         module: mi,
@@ -847,6 +943,27 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     );
                 }
                 sigs.templates[t].params[pi].val_ty = Some(ty);
+            }
+        }
+    }
+    // The interfaces: the functions each requires, the bounds of the
+    // parameters of templates, and what every struct declares.
+    iface_signatures(&mut sigs, prog, diags);
+    template_bounds(&mut sigs, prog, diags);
+    collect_extends(&mut sigs, prog, diags);
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for item in &m.ast.items {
+            let ast::Item::Struct(sd) = item else {
+                continue;
+            };
+            if !sd.generics.is_empty() {
+                continue;
+            }
+            let Some(ItemRef::Struct(id)) = sigs.lookup(mi, &sd.name) else {
+                continue;
+            };
+            if sigs.structs[id.0].span == sd.name_span {
+                sigs.structs[id.0].ifaces = decl_ifaces(&sigs, mi, sd, diags);
             }
         }
     }
@@ -976,7 +1093,8 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         sigs.fns[fid].ret = ret;
                     }
                 }
-                ast::Item::Range(_) => {}
+                ast::Item::Range(_) | ast::Item::Interface(_) | ast::Item::Extend(_) => {}
+
                 ast::Item::Const(c) => {
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {
                         continue;
@@ -991,6 +1109,26 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         }
     }
     instance_signatures(&mut sigs, prog, diags);
+    for k in 0..sigs.extends.len() {
+        let x = sigs.extends[k].clone();
+        let ast::Item::Extend(decl) = &prog.modules[x.module].ast.items[x.item] else {
+            continue;
+        };
+        for f in &decl.fns {
+            let Some(&fid) = x.fns.get(&f.name) else {
+                continue;
+            };
+            if sigs.fns[fid].span != f.name_span {
+                continue;
+            }
+            let (params, ret) =
+                fn_signature(&sigs, x.module, Some(&x.ty), &Env::default(), f, diags);
+            sigs.fns[fid].params = params;
+            sigs.fns[fid].ret = ret;
+        }
+    }
+    check_decl_ifaces(&sigs, diags);
+    check_extends(&sigs, diags);
     check_recursive_structs(&sigs, diags);
     check_ref_structs(&sigs, prog, diags);
     // Constant values, in an order that follows their dependencies.
@@ -1161,6 +1299,187 @@ fn test_info(
 }
 
 /// A struct or an enum cannot contain itself by value.
+/// E0704 and E0705: a struct has every function the interfaces it declares
+/// require, with their signatures, and no two of them require the same name
+/// (Chapter 18). A template is checked through its abstract instance.
+fn check_decl_ifaces(sigs: &Sigs, diags: &mut Diags) {
+    use crate::ifaces::{subst_self, Core};
+    for (si, info) in sigs.structs.iter().enumerate() {
+        if info.inst.is_some_and(|i| !sigs.instances[i].is_abstract) {
+            continue;
+        }
+        let me = Ty::Struct(StructId(si));
+        let env = info
+            .inst
+            .map(|i| {
+                let t = sigs.instances[i].template;
+                template_env(&sigs.templates[t], t, &sigs.instances[i].args)
+            })
+            .unwrap_or_default();
+        for (k, d) in info.ifaces.iter().enumerate() {
+            let iface = &sigs.ifaces[d.iface];
+            // `Eq` and `Hash` are derived from the fields when the struct
+            // writes no function for them.
+            let derived = matches!(iface.core, Some(Core::Eq | Core::Hash))
+                && iface.fns.iter().all(|f| !info.fns.contains_key(&f.name));
+            for (j, other) in info.ifaces.iter().enumerate().take(k) {
+                let _ = j;
+                let shared = sigs.ifaces[other.iface]
+                    .fns
+                    .iter()
+                    .find(|f| iface.fns.iter().any(|g| g.name == f.name));
+                if let Some(f) = shared {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0705",
+                            d.span,
+                            format!(
+                                "`{}` and `{}` both require a function named `{}`",
+                                sigs.ifaces[other.iface].name, iface.name, f.name
+                            ),
+                        )
+                        .label(format!("the second interface with `{}`", f.name))
+                        .help(format!(
+                            "declare one of them on a struct that holds a `{}`",
+                            info.name
+                        )),
+                    );
+                }
+            }
+            if derived {
+                if !sigs.implements(&me, d.iface, &env) {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0704",
+                            d.span,
+                            format!(
+                                "`{}` declares `{}`, and not all its fields are",
+                                info.name, iface.name
+                            ),
+                        )
+                        .label(format!("a field is not `{}`", iface.name)),
+                    );
+                }
+                continue;
+            }
+            for req in &iface.fns {
+                let shown = |sigs: &Sigs| {
+                    let ps: Vec<String> = req
+                        .params
+                        .iter()
+                        .map(|p| {
+                            let t = match &p.ty {
+                                Ty::Param(crate::ifaces::SELF_T, _) => "Self".to_string(),
+                                t => sigs.type_name(t),
+                            };
+                            match p.mode {
+                                ParamMode::Ref => format!("ref {t}"),
+                                ParamMode::ConstRef => format!("const ref {t}"),
+                                ParamMode::Value => t,
+                            }
+                        })
+                        .collect();
+                    format!("{}({})", req.name, ps.join(", "))
+                };
+                let Some(&f) = info.fns.get(&req.name) else {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0704",
+                            d.span,
+                            format!(
+                                "`{}` declares `{}`, and `{}` is missing from the struct",
+                                info.name,
+                                iface.name,
+                                shown(sigs)
+                            ),
+                        )
+                        .label(format!("`{}` requires `{}`", iface.name, req.name)),
+                    );
+                    continue;
+                };
+                let have = &sigs.fns[f];
+                let same =
+                    have.params.len() == req.params.len()
+                        && have.params.iter().zip(&req.params).all(|(h, r)| {
+                            h.mode == r.mode && h.ty == subst_self(&r.ty, d.iface, &me)
+                        })
+                        && have.ret == subst_self(&req.ret, d.iface, &me);
+                if !same {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0704",
+                            d.span,
+                            format!(
+                                "`{}` declares `{}`, and its `{}` is not `{}`",
+                                info.name,
+                                iface.name,
+                                req.name,
+                                shown(sigs)
+                            ),
+                        )
+                        .label(format!("`{}` requires another `{}`", iface.name, req.name)),
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// E0704 for an `extend`: every function the interface requires, with its
+/// signature.
+fn check_extends(sigs: &Sigs, diags: &mut Diags) {
+    use crate::ifaces::subst_self;
+    for x in &sigs.extends {
+        let iface = &sigs.ifaces[x.iface];
+        let tn = sigs.type_name(&x.ty);
+        for req in &iface.fns {
+            let Some(&f) = x.fns.get(&req.name) else {
+                diags.push(
+                    Diagnostic::new(
+                        "E0704",
+                        x.span,
+                        format!("`extend {tn} : {}` is missing `{}`", iface.name, req.name),
+                    )
+                    .label(format!("`{}` requires `{}`", iface.name, req.name)),
+                );
+                continue;
+            };
+            let have = &sigs.fns[f];
+            let same =
+                have.params.len() == req.params.len()
+                    && have.params.iter().zip(&req.params).all(|(h, r)| {
+                        h.mode == r.mode && h.ty == subst_self(&r.ty, x.iface, &x.ty)
+                    })
+                    && have.ret == subst_self(&req.ret, x.iface, &x.ty);
+            if !same {
+                diags.push(
+                    Diagnostic::new(
+                        "E0704",
+                        have.span,
+                        format!(
+                            "`{}` is not the `{}` that `{}` requires",
+                            req.name, req.name, iface.name
+                        ),
+                    )
+                    .label("a different signature"),
+                );
+            }
+        }
+        for (name, &f) in &x.fns {
+            if !iface.fns.iter().any(|r| r.name == *name) {
+                diags.push(
+                    Diagnostic::new(
+                        "E0704",
+                        sigs.fns[f].span,
+                        format!("`{}` does not require `{name}`", iface.name),
+                    )
+                    .label("only the functions of the interface go in an `extend`"),
+                );
+            }
+        }
+    }
+}
+
 /// E0507: a `pub struct` that holds references is declared `pub ref struct`
 /// (Chapter 14). A template is checked once, through its abstract instance.
 fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
@@ -1447,7 +1766,10 @@ fn fn_signature(
     let ret = resolve_type(sigs, module, owner, env, &f.ret, true, diags);
     let mut params: Vec<ParamInfo> = Vec::new();
     for p in &f.params {
-        let ty = resolve_type(sigs, module, owner, env, &p.ty, false, diags);
+        let ty = match &p.ty.kind {
+            TypeKind::Dyn(m, n) => resolve_dyn(sigs, module, m.as_deref(), n, p.ty.span, diags),
+            _ => resolve_type(sigs, module, owner, env, &p.ty, false, diags),
+        };
         if params.iter().any(|x| x.name == p.name) {
             diags.error(
                 "E0102",
@@ -1469,6 +1791,28 @@ fn fn_signature(
 /// The type and mode of a parameter. A slice parameter says whether the
 /// function only reads it (`const T[]`, or `str`) or changes it (`ref T[]`).
 fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, ParamMode) {
+    if let Ty::Dyn(i, _) = ty {
+        return match p.mode {
+            ParamMode::Ref => (Ty::Dyn(i, true), ParamMode::Ref),
+            ParamMode::ConstRef => (Ty::Dyn(i, false), ParamMode::Value),
+            ParamMode::Value => {
+                let n = &sigs.ifaces[i].name;
+                diags.push(
+                    Diagnostic::new(
+                        "E0103",
+                        p.ty.span,
+                        format!("a `dyn {n}` is only reached through a reference"),
+                    )
+                    .label("write `ref` or `const ref` before `dyn`")
+                    .help(format!(
+                        "`ref dyn {n} {0}` can change the value; `const ref dyn {n} {0}` only reads it",
+                        p.name
+                    )),
+                );
+                (Ty::Error, ParamMode::Value)
+            }
+        };
+    }
     let Ty::Slice(elem, mutable) = ty else {
         return (ty, p.mode);
     };
@@ -1543,6 +1887,18 @@ pub fn resolve_type(
             diags.push(
                 Diagnostic::new("E0103", te.span, "a value where a type is expected")
                     .label("not a type"),
+            );
+            Ty::Error
+        }
+        TypeKind::Dyn(_, n) => {
+            diags.push(
+                Diagnostic::new(
+                    "E0103",
+                    te.span,
+                    format!("`dyn {n}` is a type only for a parameter"),
+                )
+                .label("not a type here")
+                .help(format!("take it as `ref dyn {n}` or `const ref dyn {n}`")),
             );
             Ty::Error
         }
@@ -1690,6 +2046,9 @@ pub fn resolve_type(
             }
             if target == Some(Target::StdFs) && name == "Error" {
                 return Ty::Enum(FS_ERROR);
+            }
+            if target == Some(Target::StdIo) && name == "Writer" {
+                return Ty::Struct(WRITER);
             }
             let Some(Target::Module(other)) = target else {
                 diags.push(Diagnostic::new(
@@ -2205,15 +2564,454 @@ fn depends(sigs: &Sigs, ty: &Ty) -> bool {
     }
 }
 
+/// The names, arguments and bounds a body of template `t` sees.
+pub fn template_env(tinfo: &TemplateInfo, t: usize, args: &[GenArg]) -> Env {
+    Env {
+        template: Some(t),
+        names: tinfo.params.iter().map(|p| p.name.clone()).collect(),
+        args: args.to_vec(),
+        val_tys: tinfo.params.iter().map(|p| p.val_ty.clone()).collect(),
+        bounds: tinfo.params.iter().map(|p| p.bounds.clone()).collect(),
+    }
+}
+
+/// The interface a name in module `module` stands for: one of the module,
+/// one imported (`mem.Allocator`), or one of the library.
+/// `dyn I` for a parameter. The interface must have functions, each taking
+/// `Self` first and by reference and nowhere else: a table holds one function
+/// per name, and a call through it knows only one value of the type.
+fn resolve_dyn(
+    sigs: &Sigs,
+    module: usize,
+    alias: Option<&str>,
+    name: &str,
+    span: Span,
+    diags: &mut Diags,
+) -> Ty {
+    let full = match alias {
+        Some(m) => format!("{m}.{name}"),
+        None => name.to_string(),
+    };
+    let Some(i) = resolve_iface(sigs, module, &full, span, diags) else {
+        return Ty::Error;
+    };
+    let is_self = |t: &Ty| matches!(t, Ty::Param(crate::ifaces::SELF_T, _));
+    let fns = &sigs.ifaces[i].fns;
+    let bad = fns.iter().find(|f| {
+        let first_ok = f
+            .params
+            .first()
+            .is_some_and(|p| is_self(&p.ty) && p.mode != ParamMode::Value);
+        !first_ok || f.params[1..].iter().any(|p| mentions_self(&p.ty)) || mentions_self(&f.ret)
+    });
+    if fns.is_empty() || bad.is_some() {
+        let why = match bad {
+            Some(f) => format!("`{}` does not take one `Self` first, by reference", f.name),
+            None => format!("`{name}` has no functions to put in a table"),
+        };
+        diags.push(
+            Diagnostic::new("E0103", span, format!("`dyn {name}` is not a type"))
+                .label(why)
+                .help(format!(
+                    "take a `T` bound by `{name}` instead: `<T: {name}>`"
+                )),
+        );
+        return Ty::Error;
+    }
+    Ty::Dyn(i, true)
+}
+
+/// Whether `Self` of an interface appears in the type.
+fn mentions_self(ty: &Ty) -> bool {
+    match ty {
+        Ty::Param(t, _) => *t == crate::ifaces::SELF_T,
+        Ty::Array(t, _) | Ty::Slice(t, _) | Ty::Opt(t) => mentions_self(t),
+        Ty::Res(t, e) => mentions_self(t) || mentions_self(e),
+        _ => false,
+    }
+}
+
+pub fn resolve_iface(
+    sigs: &Sigs,
+    module: usize,
+    name: &str,
+    span: Span,
+    diags: &mut Diags,
+) -> Option<usize> {
+    let found = match name.split_once('.') {
+        Some((alias, n)) => match sigs.modules[module].imports.get(alias) {
+            Some(Target::Module(other)) => match sigs.modules[*other].items.get(n) {
+                Some(ItemRef::Iface(i)) => {
+                    if !sigs.ifaces[*i].is_pub {
+                        diags.error(
+                            "E0302",
+                            span,
+                            format!("interface `{n}` is private to its module"),
+                        );
+                    }
+                    Some(*i)
+                }
+                _ => None,
+            },
+            _ => None,
+        },
+        None => match sigs.lookup(module, name) {
+            Some(ItemRef::Iface(i)) => Some(i),
+            Some(_) => {
+                diags.error("E0103", span, format!("`{name}` is not an interface"));
+                return None;
+            }
+            None => crate::ifaces::CORE.iter().position(|(_, n)| *n == name),
+        },
+    };
+    if found.is_none() {
+        diags.push(
+            Diagnostic::new("E0103", span, format!("unknown interface `{name}`"))
+                .label("not an interface of this module or of the library"),
+        );
+    }
+    found
+}
+
+/// The functions each interface of the program requires, with `Self`.
+fn iface_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for item in &m.ast.items {
+            let ast::Item::Interface(decl) = item else {
+                continue;
+            };
+            let Some(ItemRef::Iface(id)) = sigs.lookup(mi, &decl.name) else {
+                continue;
+            };
+            if sigs.ifaces[id].span != decl.name_span {
+                continue;
+            }
+            let me = Ty::Param(crate::ifaces::SELF_T, id);
+            let mut fns: Vec<crate::ifaces::IfaceFn> = Vec::new();
+            for (f, required) in decl.fns.iter().zip(&decl.required) {
+                if !required {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0217",
+                            f.name_span,
+                            "a function with a body in an interface is not in this stage",
+                        )
+                        .label("only the functions a type needs, ended with `;`"),
+                    );
+                    continue;
+                }
+                if fns.iter().any(|x| x.name == f.name) {
+                    diags.error(
+                        "E0102",
+                        f.name_span,
+                        format!("`{}` is declared twice in `{}`", f.name, decl.name),
+                    );
+                    continue;
+                }
+                let (params, ret) = fn_signature(sigs, mi, Some(&me), &Env::default(), f, diags);
+                fns.push(crate::ifaces::IfaceFn {
+                    name: f.name.clone(),
+                    params,
+                    ret,
+                });
+            }
+            sigs.ifaces[id].fns = fns;
+        }
+    }
+}
+
+/// The interfaces each parameter of a template is bound by, from `T: I` in
+/// the list and `where T: I` on the template; the `where` of each function
+/// of a struct template; and, for every bound, the functions of the
+/// interface on the parameter, which the template's body calls.
+fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
+    for t in 0..sigs.templates.len() {
+        let (mi, ii) = (sigs.templates[t].module, sigs.templates[t].item);
+        let (generics, wheres, methods): (&[ast::GenericParam], &[ast::Bound], Vec<&[ast::Bound]>) =
+            match &prog.modules[mi].ast.items[ii] {
+                ast::Item::Fn(f) => (&f.generics, &f.bounds, Vec::new()),
+                ast::Item::Struct(sd) => (
+                    &sd.generics,
+                    &sd.bounds,
+                    sd.fns.iter().map(|f| f.bounds.as_slice()).collect(),
+                ),
+                _ => continue,
+            };
+        let param_of = |name: &str| generics.iter().position(|g| g.name == name);
+        let mut all: Vec<(usize, usize)> = Vec::new();
+        for (pi, g) in generics.iter().enumerate() {
+            for (n, sp) in &g.bounds {
+                if let Some(i) = resolve_iface(sigs, mi, n, *sp, diags) {
+                    all.push((pi, i));
+                }
+            }
+        }
+        let bound = |b: &ast::Bound, diags: &mut Diags| -> Vec<(usize, usize)> {
+            let Some(p) = param_of(&b.param) else {
+                diags.push(
+                    Diagnostic::new(
+                        "E0101",
+                        b.span,
+                        format!("`{}` is not a parameter here", b.param),
+                    )
+                    .label("not a type parameter of this template"),
+                );
+                return Vec::new();
+            };
+            b.ifaces
+                .iter()
+                .filter_map(|(n, sp)| resolve_iface(sigs, mi, n, *sp, diags))
+                .map(|i| (p, i))
+                .collect()
+        };
+        for b in wheres {
+            let got = bound(b, diags);
+            all.extend(got);
+        }
+        let mut per_method = Vec::new();
+        for m in &methods {
+            let mut mine = Vec::new();
+            for b in m.iter() {
+                mine.extend(bound(b, diags));
+            }
+            per_method.push(mine);
+        }
+        // `struct Pair<T> : Show if T: Show`: the functions the interface
+        // requires exist only where the condition holds.
+        if let ast::Item::Struct(sd) = &prog.modules[mi].ast.items[ii] {
+            for d in sd.ifaces.iter().filter(|d| !d.cond.is_empty()) {
+                let name = match &d.module {
+                    Some(m) => format!("{m}.{}", d.name),
+                    None => d.name.clone(),
+                };
+                let Some(iface) = resolve_iface(sigs, mi, &name, d.span, &mut Diags::default())
+                else {
+                    continue;
+                };
+                let mut cond = Vec::new();
+                for b in &d.cond {
+                    if let Some(p) = param_of(&b.param) {
+                        for (n, sp) in &b.ifaces {
+                            if let Some(i) = resolve_iface(sigs, mi, n, *sp, &mut Diags::default())
+                            {
+                                cond.push((p, i));
+                            }
+                        }
+                    }
+                }
+                for (fi, f) in sd.fns.iter().enumerate() {
+                    if sigs.ifaces[iface].fns.iter().any(|x| x.name == f.name) {
+                        per_method[fi].extend(cond.iter().copied());
+                    }
+                }
+            }
+        }
+        for &(p, i) in &all {
+            if !sigs.templates[t].params[p].bounds.contains(&i) {
+                sigs.templates[t].params[p].bounds.push(i);
+            }
+        }
+        // The functions of every interface a parameter may be bound by in
+        // some body of the template.
+        let mut every = all.clone();
+        every.extend(per_method.iter().flatten().copied());
+        sigs.templates[t].method_bounds = per_method;
+        for (p, i) in every {
+            let key = (t, p);
+            for k in 0..sigs.ifaces[i].fns.len() {
+                let f = sigs.ifaces[i].fns[k].clone();
+                if sigs
+                    .param_fns
+                    .get(&key)
+                    .is_some_and(|m| m.contains_key(&f.name))
+                {
+                    continue;
+                }
+                let me = Ty::Param(t, p);
+                sigs.fns.push(FnInfo {
+                    module: mi,
+                    name: f.name.clone(),
+                    is_pub: true,
+                    span: sigs.templates[t].params[p].span,
+                    params: f
+                        .params
+                        .iter()
+                        .map(|x| ParamInfo {
+                            ty: crate::ifaces::subst_self(&x.ty, i, &me),
+                            ..x.clone()
+                        })
+                        .collect(),
+                    ret: crate::ifaces::subst_self(&f.ret, i, &me),
+                    c_name: String::new(),
+                    owner: Some(me),
+                    contract: Vec::new(),
+                    test: None,
+                    inst: None,
+                    iface: Some(i),
+                    unmet: None,
+                });
+                let fid = sigs.fns.len() - 1;
+                sigs.param_fns
+                    .entry(key)
+                    .or_default()
+                    .insert(f.name.clone(), fid);
+            }
+        }
+    }
+}
+
+/// The `extend` declarations: in the module of the interface or of the type
+/// (E0706), once per type and interface, with a function for each of theirs.
+fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for (ii, item) in m.ast.items.iter().enumerate() {
+            let ast::Item::Extend(decl) = item else {
+                continue;
+            };
+            let ty = resolve_type(sigs, mi, None, &Env::default(), &decl.ty, false, diags);
+            let name = match &decl.iface.module {
+                Some(md) => format!("{md}.{}", decl.iface.name),
+                None => decl.iface.name.clone(),
+            };
+            let Some(iface) = resolve_iface(sigs, mi, &name, decl.iface.span, diags) else {
+                continue;
+            };
+            if ty.is_error() {
+                continue;
+            }
+            let own_iface = sigs.ifaces[iface].module == Some(mi);
+            let own_type = sigs.module_of(&ty) == Some(mi);
+            if !own_iface && !own_type {
+                diags.push(
+                    Diagnostic::new(
+                        "E0706",
+                        decl.span,
+                        format!(
+                            "`extend {} : {}` is outside the module of `{}` and of `{}`",
+                            sigs.type_name(&ty),
+                            sigs.ifaces[iface].name,
+                            sigs.type_name(&ty),
+                            sigs.ifaces[iface].name
+                        ),
+                    )
+                    .label("a third module cannot give a type an interface")
+                    .help("write it next to the interface or next to the type"),
+                );
+                continue;
+            }
+            let twice = sigs.extends.iter().any(|x| x.ty == ty && x.iface == iface)
+                || matches!(&ty, Ty::Struct(s) if sigs.structs[s.0].ifaces.iter().any(|d| d.iface == iface));
+            if twice {
+                diags.push(
+                    Diagnostic::new(
+                        "E0102",
+                        decl.iface.span,
+                        format!(
+                            "`{}` is already a `{}`",
+                            sigs.type_name(&ty),
+                            sigs.ifaces[iface].name
+                        ),
+                    )
+                    .label("a second implementation")
+                    .help("a type is an interface in one way only (Chapter 18)"),
+                );
+                continue;
+            }
+            let base: String = sigs
+                .type_name(&ty)
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+                .collect();
+            let mut fns = HashMap::new();
+            for f in &decl.fns {
+                if fns.contains_key(&f.name) {
+                    diags.error(
+                        "E0102",
+                        f.name_span,
+                        format!("`{}` is declared twice here", f.name),
+                    );
+                    continue;
+                }
+                sigs.fns.push(FnInfo {
+                    module: mi,
+                    name: f.name.clone(),
+                    is_pub: true,
+                    span: f.name_span,
+                    params: Vec::new(),
+                    ret: Ty::Void,
+                    c_name: format!(
+                        "{}_x{}_{base}_{}_{}",
+                        m.c_prefix,
+                        sigs.extends.len(),
+                        sigs.ifaces[iface].name,
+                        f.name
+                    ),
+                    owner: Some(ty.clone()),
+                    contract: f.contract.iter().map(|c| c.span).collect(),
+                    test: None,
+                    inst: None,
+                    iface: None,
+                    unmet: None,
+                });
+                fns.insert(f.name.clone(), sigs.fns.len() - 1);
+            }
+            sigs.extends.push(crate::ifaces::ExtendInfo {
+                module: mi,
+                item: ii,
+                ty,
+                iface,
+                span: decl.iface.span,
+                fns,
+            });
+        }
+    }
+}
+
+/// The interfaces a struct declares after `:`, with their conditions.
+fn decl_ifaces(
+    sigs: &Sigs,
+    module: usize,
+    sd: &ast::StructDecl,
+    diags: &mut Diags,
+) -> Vec<crate::ifaces::DeclIface> {
+    let mut out = Vec::new();
+    for d in &sd.ifaces {
+        let name = match &d.module {
+            Some(m) => format!("{m}.{}", d.name),
+            None => d.name.clone(),
+        };
+        let Some(iface) = resolve_iface(sigs, module, &name, d.span, diags) else {
+            continue;
+        };
+        let mut cond = Vec::new();
+        for b in &d.cond {
+            let Some(p) = sd.generics.iter().position(|g| g.name == b.param) else {
+                diags.error(
+                    "E0101",
+                    b.span,
+                    format!("`{}` is not a parameter of `{}`", b.param, sd.name),
+                );
+                continue;
+            };
+            for (n, sp) in &b.ifaces {
+                if let Some(i) = resolve_iface(sigs, module, n, *sp, diags) {
+                    cond.push((p, i));
+                }
+            }
+        }
+        out.push(crate::ifaces::DeclIface {
+            iface,
+            span: d.span,
+            cond,
+        });
+    }
+    out
+}
+
 fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, is_abstract: bool) {
     let tinfo = sigs.templates[t].clone();
     let inst = sigs.instances.len();
-    let env = Env {
-        template: Some(t),
-        names: tinfo.params.iter().map(|p| p.name.clone()).collect(),
-        args: args.clone(),
-        val_tys: tinfo.params.iter().map(|p| p.val_ty.clone()).collect(),
-    };
+    let env = template_env(&tinfo, t, &args);
     let shown = format!("{}<{}>", tinfo.name, args_text(sigs, &args));
     let c_name = if is_abstract {
         format!("{}_T", tinfo.c_base)
@@ -2258,6 +3056,25 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 if fns.contains_key(&f.name) {
                     continue;
                 }
+                // The `where T: I` of the method: known in its body, and
+                // met or not by the arguments of a concrete instance.
+                let mut fenv = env.clone();
+                let mut unmet = None;
+                for &(p, need) in tinfo
+                    .method_bounds
+                    .get(fi)
+                    .map(Vec::as_slice)
+                    .unwrap_or(&[])
+                {
+                    if let Some(b) = fenv.bounds.get_mut(p) {
+                        b.push(need);
+                    }
+                    if let Some(GenArg::Ty(a)) = args.get(p) {
+                        if unmet.is_none() && !sigs.implements(a, need, &Env::default()) {
+                            unmet = Some((a.clone(), need));
+                        }
+                    }
+                }
                 sigs.fns.push(FnInfo {
                     module: tinfo.module,
                     name: f.name.clone(),
@@ -2270,6 +3087,8 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                     contract: f.contract.iter().map(|c| c.span).collect(),
                     test: None,
                     inst: Some(inst),
+                    iface: None,
+                    unmet,
                 });
                 let fid = sigs.fns.len() - 1;
                 fns.insert(f.name.clone(), fid);
@@ -2278,7 +3097,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                     module: tinfo.module,
                     item: tinfo.item,
                     method: Some(fi),
-                    env: env.clone(),
+                    env: fenv,
                     is_abstract,
                 });
             }
@@ -2296,6 +3115,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                     .any(|i| i.module.is_none() && i.name == "Zero"),
                 is_ref: sd.is_ref,
                 inst: Some(inst),
+                ifaces: decl_ifaces(sigs, tinfo.module, sd, &mut Diags::default()),
             });
             instance.sid = Some(sid);
         }
@@ -2312,6 +3132,8 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 contract: f.contract.iter().map(|c| c.span).collect(),
                 test: None,
                 inst: Some(inst),
+                iface: None,
+                unmet: None,
             });
             let fid = sigs.fns.len() - 1;
             sigs.inst_fns.push(InstFn {
@@ -2336,12 +3158,7 @@ fn instance_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
     for i in 0..sigs.instances.len() {
         let inst = sigs.instances[i].clone();
         let tinfo = sigs.templates[inst.template].clone();
-        let env = Env {
-            template: Some(inst.template),
-            names: tinfo.params.iter().map(|p| p.name.clone()).collect(),
-            args: inst.args.clone(),
-            val_tys: tinfo.params.iter().map(|p| p.val_ty.clone()).collect(),
-        };
+        let env = template_env(&tinfo, inst.template, &inst.args);
         // Only the instance that checks the template on its own reports the
         // errors of its declarations; the others would repeat them.
         let mut scratch = Diags::default();
@@ -2448,6 +3265,7 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
             Ty::Opt(t) => format!("O{}", ty(sigs, t)),
             Ty::Res(t, e) => format!("R{}E{}", ty(sigs, t), ty(sigs, e)),
             Ty::Param(_, i) => format!("P{i}"),
+            Ty::Dyn(i, m) => format!("D{}{}", if *m { "m" } else { "" }, sigs.iface_c(*i)),
             Ty::Error => "err".into(),
         }
     }
@@ -2684,6 +3502,25 @@ fn resolve_generic(
     if !conds_hold(sigs, t, &out, te.span, diags) {
         return Ty::Error;
     }
+    // Each type must be what its parameter is bound by (E0702).
+    for (i, a) in out.iter().enumerate() {
+        let GenArg::Ty(ty) = a else { continue };
+        for &need in &sigs.templates[t].params[i].bounds {
+            if !sigs.implements(ty, need, env) {
+                let at = args.get(i).map_or(te.span, |x| x.span);
+                let (tn, iname) = (sigs.type_name(ty), sigs.ifaces[need].name.clone());
+                diags.push(
+                    Diagnostic::new("E0702", at, format!("`{tn}` is not a `{iname}`"))
+                        .label(format!("this is a `{tn}`"))
+                        .note(format!(
+                            "`{}` requires `{iname}`",
+                            sigs.templates[t].params[i].name
+                        )),
+                );
+                return Ty::Error;
+            }
+        }
+    }
     match sigs.instance(t, &out, te.span) {
         Some(i) => match sigs.instances[i].sid {
             Some(sid) => Ty::Struct(sid),
@@ -2697,12 +3534,7 @@ fn resolve_generic(
 /// condition that does not hold is E0703 at the use.
 pub fn conds_hold(sigs: &Sigs, t: usize, args: &[GenArg], at: Span, diags: &mut Diags) -> bool {
     let tinfo = &sigs.templates[t];
-    let env = Env {
-        template: Some(t),
-        names: tinfo.params.iter().map(|p| p.name.clone()).collect(),
-        args: args.to_vec(),
-        val_tys: tinfo.params.iter().map(|p| p.val_ty.clone()).collect(),
-    };
+    let env = template_env(tinfo, t, args);
     for c in &tinfo.conds {
         let mut scratch = Diags::default();
         if let Some(Some(0)) = value_arg(sigs, tinfo.module, &env, c, &mut scratch) {

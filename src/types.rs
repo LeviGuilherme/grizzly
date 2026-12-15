@@ -176,6 +176,10 @@ pub enum Ty {
     /// A type parameter of a template, while the template is checked on its
     /// own (Chapter 17): the template and the position of the parameter.
     Param(usize, usize),
+    /// `ref dyn I` (`true`: the value can be changed) or `const ref dyn I`:
+    /// a reference to a value of any type that is an `I`, with the table of
+    /// its functions (Chapter 18). Like a slice, it is a reference itself.
+    Dyn(usize, bool),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,

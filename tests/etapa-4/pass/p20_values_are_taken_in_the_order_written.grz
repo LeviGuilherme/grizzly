@@ -1,0 +1,65 @@
+// expect-stdout:
+// mk3
+// mk4
+// false
+// mk5
+// mk6
+// true
+// MK
+// LOUD
+// c <4> 5
+// <1> 2
+
+import std.io;
+
+struct Task : Ord {
+    u32 w;
+
+    bool less(const ref Self a, const ref Self b) {
+        return a.w < b.w;
+    }
+}
+
+struct Point : Show {
+    i32 x;
+
+    void show(const ref Self p, ref io.Writer out) {
+        out.print("<{p.x}>");
+    }
+}
+
+struct Counter : Show {
+    i32 n;
+
+    i32 read(ref Self c) {
+        c.n = c.n + 1;
+        return c.n;
+    }
+
+    void show(const ref Self c, ref io.Writer out) {
+        out.print("<{c.n}>");
+    }
+}
+
+Task mk(u32 v) {
+    io.println("mk{v}");
+    return { .w = v };
+}
+
+Point point(i32 x) {
+    io.println("MK");
+    return { .x = x };
+}
+
+i32 loud(i32 x) {
+    io.println("LOUD");
+    return x;
+}
+
+void main() {
+    io.println("{}", mk(3) > mk(4));
+    io.println("{}", mk(5) <= mk(6));
+    io.println("c {} {}", point(4), loud(5));
+    Counter c = { .n = 1 };
+    io.println("{} {}", c, c.read());
+}

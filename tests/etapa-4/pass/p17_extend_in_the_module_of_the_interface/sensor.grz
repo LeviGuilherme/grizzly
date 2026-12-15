@@ -1,0 +1,15 @@
+import clock;
+
+pub interface Sensor {
+    i32 read(ref Self sensor);
+}
+
+extend clock.Tick : Sensor {
+    i32 read(ref Self t) {
+        return i32(t.count);
+    }
+}
+
+pub i32 sample<S: Sensor>(ref S s) {
+    return s.read();
+}

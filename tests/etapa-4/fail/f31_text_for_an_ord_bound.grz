@@ -1,0 +1,9 @@
+// expect-error: E0702 @ 8
+
+bool before<T: Ord>(T a, T b) {
+    return a < b;
+}
+
+void main() {
+    bool x = before("b", "a");
+}

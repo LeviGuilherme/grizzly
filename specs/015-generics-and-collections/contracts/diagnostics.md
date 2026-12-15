@@ -25,6 +25,9 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 - An error that only a concrete instance shows is reported in the template's file with `note: in the instance `S<4>``.
 - A call written `f<...>(...)` on a function that is not generic is `E0201`, with a help for a comparison read as template arguments (`f(a < b, c > (d))` needs `(a < b)`).
 - `import m: A, B;` with a name the module does not have is `E0101`, and with a name that is not `pub`, `E0302`.
+- A second implementation of one interface for one type (two `extend`, or an `extend` of an interface the struct declares) is `E0102`, at the second.
+- `dyn I` outside a parameter, `dyn I` without `ref` or `const ref`, and `dyn` of an interface that cannot have a table (no functions, or `Self` anywhere but first and by reference, as in `Eq`, `Ord` and `Add`) are `E0103`, at the type.
+- A value given for a `dyn I` whose type is not an `I` is `E0702`, at the argument, as for a bound; a call of a `ref Self` function through a `const ref dyn I` is `E0502`.
 
 - `E0205` on an argument of a method of an instance adds `note: `T` is `u8` because `bytes` is a `Queue<u8, 4>``.
 - `E0501` adds `note: `tools` has held a reference to `buffer` since line N` when the reference reached the holder through a store (`push`, `from(dest: origin)`), and `note: the `for` on line N uses `xs` until line M` for a frozen collection.

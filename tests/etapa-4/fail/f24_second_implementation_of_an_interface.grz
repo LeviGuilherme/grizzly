@@ -1,0 +1,20 @@
+// expect-error: E0102 @ 13
+
+struct Task {
+    u32 at;
+}
+
+extend Task : Ord {
+    bool less(const ref Self a, const ref Self b) {
+        return a.at < b.at;
+    }
+}
+
+extend Task : Ord {
+    bool less(const ref Self a, const ref Self b) {
+        return a.at > b.at;
+    }
+}
+
+void main() {
+}

@@ -47,12 +47,15 @@ CHAPTERS = [
     "ch11-config-reader",
     "ch12-erros",
     "ch17-generic-queue",
+    "ch18-generics",
 ]
 
 # A chapter the compiler knows only in part: its cases stop before the
-# `## ` section with this number (counted from 1), so they stay the same in
-# every language. Every chapter up to the current stage is known in full.
-UNTIL_SECTION = {"ch17-generic-queue": 6}
+# `## ` section with this number (counted from 1), or before the `### `
+# section with this position among them (counted from 1), so they stay the
+# same in every language. Every chapter up to the current stage is known in
+# full.
+UNTIL_SECTION = {"ch18-generics": ("### ", 14)}
 
 
 def known_part(chapter, text):
@@ -60,10 +63,11 @@ def known_part(chapter, text):
     stop = UNTIL_SECTION.get(chapter)
     if stop is None:
         return text
+    mark, stop = stop if isinstance(stop, tuple) else ("## ", stop)
     lines = text.split("\n")
     seen = 0
     for i, line in enumerate(lines):
-        if line.startswith("## "):
+        if line.startswith(mark):
             seen += 1
             if seen == stop:
                 return "\n".join(lines[:i]) + "\n"
@@ -114,7 +118,7 @@ def fenced_blocks(text):
 
 BUILTIN_CALLS = {"if", "while", "for", "return", "wrap", "sat", "switch", "checked", "panic", "i8", "i16", "i32", "i64",
                  "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main", "take"}
-BUILTIN_TYPES = {"Self", "Zero"}
+BUILTIN_TYPES = {"Self", "Zero", "Eq", "Ord", "Hash", "Show", "Add", "Sub", "Mul", "Copy", "Linear"}
 
 
 def top_level(body):

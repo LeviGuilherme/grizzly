@@ -1,0 +1,9 @@
+// expect-error: E0503 @ 5
+
+T keep<T>(T a) {
+    T b = a;
+    return a;
+}
+
+void main() {
+}

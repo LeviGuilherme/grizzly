@@ -24,6 +24,31 @@ pub enum Item {
     Enum(EnumDecl),
     Const(ConstDecl),
     Range(RangeDecl),
+    Interface(InterfaceDecl),
+    Extend(ExtendDecl),
+}
+
+/// `interface Name { functions }` (Chapter 18): the functions a type needs,
+/// with `Self` for the type. A function with a body is given to every type.
+#[derive(Debug, Clone)]
+pub struct InterfaceDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    pub fns: Vec<FnDecl>,
+    /// For each function: written without a body, so every type needs it.
+    pub required: Vec<bool>,
+}
+
+/// `extend Type : Interface { functions }` (Chapter 18): an interface given
+/// to a type that already exists, in the module of the type or of the
+/// interface.
+#[derive(Debug, Clone)]
+pub struct ExtendDecl {
+    pub ty: TypeExpr,
+    pub iface: IfaceDecl,
+    pub fns: Vec<FnDecl>,
+    pub span: Span,
 }
 
 /// `type Name = <integer type> in lo..hi;` (Chapter 12): an integer that only
@@ -195,6 +220,9 @@ pub enum TypeKind {
     Opt(Box<TypeExpr>),
     /// `T!E`: a `T`, or an error `E`.
     Res(Box<TypeExpr>, Box<TypeExpr>),
+    /// `dyn Sensor`: a value of any type that is a `Sensor`, behind a
+    /// reference (Chapter 18).
+    Dyn(Option<String>, String),
 }
 
 /// The length of an array type: a number, or a constant expression over the

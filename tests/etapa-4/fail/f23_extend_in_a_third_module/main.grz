@@ -1,0 +1,13 @@
+// expect-error: E0706 @ 6
+
+import sensor;
+import clock;
+
+extend clock.Tick : sensor.Sensor {
+    i32 read(ref Self t) {
+        return 1;
+    }
+}
+
+void main() {
+}

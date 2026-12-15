@@ -254,16 +254,18 @@ impl Prover<'_> {
                 self.expr(idx, facts);
                 *proven = self.in_range(base, idx, *len, facts);
             }
-            TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-                a.iter_mut().for_each(|x| self.expr(x, facts))
-            }
-            TExprKind::BitMethod(_, r, a) => {
+            TExprKind::Call(_, a)
+            | TExprKind::CallSwap(_, a)
+            | TExprKind::Builtin(_, a)
+            | TExprKind::InitArray(a) => a.iter_mut().for_each(|x| self.expr(x, facts)),
+            TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
                 self.expr(r, facts);
                 a.iter_mut().for_each(|x| self.expr(x, facts));
             }
             TExprKind::Field(b, _)
             | TExprKind::Len(b)
             | TExprKind::Borrow(b)
+            | TExprKind::ToDyn(b)
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
             | TExprKind::Convert(_, b) => self.expr(b, facts),
@@ -408,15 +410,20 @@ fn strip(e: &TExpr) -> &TExpr {
 fn assigned(stmts: &[TStmt], out: &mut Vec<LocalId>) {
     fn expr(e: &TExpr, out: &mut Vec<LocalId>) {
         match &e.kind {
-            TExprKind::Borrow(b) => {
+            TExprKind::Borrow(b) | TExprKind::ToDyn(b) => {
                 if let TExprKind::Local(id) = b.kind {
                     out.push(id);
                 }
                 expr(b, out);
             }
-            TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-                a.iter().for_each(|x| expr(x, out))
+            TExprKind::DynCall(_, _, r, a) => {
+                expr(r, out);
+                a.iter().for_each(|x| expr(x, out));
             }
+            TExprKind::Call(_, a)
+            | TExprKind::CallSwap(_, a)
+            | TExprKind::Builtin(_, a)
+            | TExprKind::InitArray(a) => a.iter().for_each(|x| expr(x, out)),
             TExprKind::BitMethod(_, r, a) => {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));

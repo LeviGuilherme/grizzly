@@ -82,8 +82,17 @@ pub enum TExprKind {
         range: Option<(Box<TExpr>, Box<TExpr>)>,
         mutable: bool,
     },
+    /// A call whose two arguments are evaluated in the order written and
+    /// passed in the other: `a > b` is `less(b, a)` with `a` first.
+    CallSwap(usize, Vec<TExpr>),
     /// `&place`, the argument of a `ref` parameter.
     Borrow(Box<TExpr>),
+    /// A place of a type that is an interface, as a `ref dyn` or
+    /// `const ref dyn` of it: the value's address and the table of its type.
+    ToDyn(Box<TExpr>),
+    /// `value.name(args)` on a `dyn I`: the function at position `k` of the
+    /// interface, called through the table.
+    DynCall(usize, usize, Box<TExpr>, Vec<TExpr>),
     /// A read of a resource that moves it out of a variable: the variable is
     /// no longer cleaned up at the end of its scope.
     Move(LocalId),
@@ -320,4 +329,7 @@ pub struct TFn {
     /// The `where` conditions joined with `&&`, over the parameters
     /// (Chapter 12).
     pub contract: Option<TExpr>,
+    /// The types this function turns into a `dyn` of an interface: each
+    /// pair has a table of functions in the program.
+    pub dyn_uses: Vec<(Ty, usize)>,
 }
