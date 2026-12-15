@@ -8,7 +8,7 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 
 - [x] T001 `tests/etapa-4/{pass,trap,fail}/` folders and the suite's discovery of them in `tests/suite.rs`
 - [ ] T002 [P] `docs/tools/extract_cases.py`: `CHAPTERS` gains `ch15` to `ch18`, the `wire` queue as a folder case; regenerate `tests/book*/` and see the new cases fail (M1: folder cases and Chapter 17 up to its sixth section; the other chapters join with their milestones)
-- [ ] T003 [P] `tests/architecture.rs`: the phase of `ifaces` (signatures); instances need no module of their own (R1)
+- [x] T003 [P] `tests/architecture.rs`: the phase of `ifaces` (signatures); instances need no module of their own (R1)
 
 ## Phase 2: Foundational
 
@@ -30,13 +30,13 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 
 ## Phase 4: Say what a template needs, and give it to a type (US2, P1, M2, FEAT-020)
 
-- [ ] T016 [P] [US2] `tests/etapa-4/` cases: interfaces with `Self`, declarations on structs, several interfaces, `extend` on `u32`, `Pair<T> : Show if T: Show`, bounds with `+`, `Task : Ord` with all four comparisons, derived `Eq`, `Hash`, `Copy`, `dyn` with two types and a list of `ref dyn`; `fail/` for `E0701`, `E0702`, `E0704`, `E0705`, `E0706`, a second implementation, `extend` in a third module
-- [ ] T017 [US2] `src/ifaces.rs`: the implementation table, derivation, conditional implementations, lookup; unit tests (R5, R6)
-- [ ] T018 [US2] `src/modules.rs`: the built-in `core` module with the library interfaces (R6)
-- [ ] T019 [US2] `src/check.rs`: bounds, interface calls on `T`, operators as calls, `E0701`, `E0702`; `Show` in `{}` and `io.Writer` (R6, R7)
-- [ ] T020 [US2] `src/check.rs`, `src/emit.rs`: `dyn` conversion, calls through tables, one table per (type, interface) (R8)
-- [ ] T021 [US2] `src/rt/grz_rt.h`: `grz_writer` for standard output, standard error and a text buffer
-- [ ] T022 [US2] Chapter 17 complete and Chapter 18 up to "Um alocador qualquer" pass in `tests/book*/`; performance notes for interfaces and `dyn`
+- [x] T016 [P] [US2] `tests/etapa-4/` cases: interfaces with `Self`, declarations on structs, several interfaces, `extend` on `u32`, `Pair<T> : Show if T: Show`, bounds with `+`, `Task : Ord` with all four comparisons, derived `Eq`, `Hash`, `Copy`, `dyn` with two types and a list of `ref dyn`; `fail/` for `E0701`, `E0702`, `E0704`, `E0705`, `E0706`, a second implementation, `extend` in a third module (M2: all but the list of `ref dyn` and a map keyed by a derived `Hash`, which need M3's collections)
+- [x] T017 [US2] `src/ifaces.rs`: the implementation table, derivation, conditional implementations, lookup; unit tests (R5, R6)
+- [x] T018 [US2] The library interfaces (R6): built into `src/ifaces.rs` and found by name after the module's own, so no `core` module is needed
+- [x] T019 [US2] `src/check.rs`: bounds, interface calls on `T`, operators as calls, `E0701`, `E0702`; `Show` in `{}` and `io.Writer` (R6, R7)
+- [x] T020 [US2] `src/check.rs`, `src/emit.rs`: `dyn` conversion, calls through tables, one table per (type, interface) (R8)
+- [ ] T021 [US2] `src/rt/grz_rt.h`: `grz_writer` for standard output, standard error and a text buffer (M2: `io.Writer` writes to standard output; standard error and a `Text` come with `Text` in M3)
+- [x] T022 [US2] Chapter 17 complete and Chapter 18 up to "Um alocador qualquer" pass in `tests/book*/`; performance notes for interfaces and `dyn`
 
 ## Phase 5: Keep a variable number of values with a limit in the type (US3, P1, M3, FEAT-021)
 
