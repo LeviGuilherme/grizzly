@@ -37,6 +37,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0214` | Um valor que não cumpre um contrato ou uma faixa | 12 |
 | `E0215` | Uma closure que carrega mais do que o seu `Closure<F, N>` guarda | 22 |
 | `E0216` | `auto` no lugar de um tamanho, num item público ou num campo | 22 |
+| `E0217` | Um atributo fora do lugar, ou um teste com parâmetros ou resultado que um teste não tem | 20 |
 
 ### E03: módulos e visibilidade
 
