@@ -854,6 +854,7 @@ impl Checker<'_> {
                     Builtin::FsCreate => ("create", vec![ParamMode::Value]),
                     Builtin::FsWrite => ("write", vec![ParamMode::Ref, ParamMode::Value]),
                     Builtin::FsReadLine => ("read_line", vec![ParamMode::Ref, ParamMode::Ref]),
+                    Builtin::Hash => ("hash", vec![ParamMode::Value]),
                 };
                 let ret = e.ty.clone();
                 self.call(name, &modes, args, &ret, st)

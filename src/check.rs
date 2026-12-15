@@ -246,6 +246,7 @@ fn check_fn(
             body,
             contract: None,
             dyn_uses: c.dyn_uses,
+            hashed: c.hashed,
         },
         c.diags,
     )
@@ -260,6 +261,7 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::FsCreate => "fs.create",
         Builtin::FsWrite => "fs.write",
         Builtin::FsReadLine => "fs.read_line",
+        Builtin::Hash => "hash",
     }
 }
 
@@ -321,6 +323,8 @@ fn flexible(e: &Expr) -> bool {
 struct Checker<'a> {
     /// The (type, interface) pairs turned into a `dyn`, for their tables.
     dyn_uses: Vec<(Ty, usize)>,
+    /// The types whose language-given `hash` is called.
+    hashed: Vec<Ty>,
     sigs: &'a Sigs,
     /// The contract of each function, by its number (Chapter 12).
     contracts: &'a [Option<TExpr>],
@@ -396,6 +400,7 @@ impl<'a> Checker<'a> {
         let info = &sigs.fns[id];
         Checker {
             dyn_uses: Vec::new(),
+            hashed: Vec::new(),
             sigs,
             contracts,
             sources,
@@ -652,7 +657,7 @@ impl<'a> Checker<'a> {
                 // variable holds until the loop ends, so the list is frozen
                 // for the whole loop (Chapter 16).
                 let mut hidden = None;
-                let it = if self.seq_elem(&it.ty).is_some() {
+                let it = if self.walk_elem(&it.ty).is_some() {
                     let view = self.seq_view(it, false);
                     self.scopes.push(Vec::new());
                     let id = self.declare("#for", view.ty.clone(), false, *span);
@@ -2529,7 +2534,11 @@ impl<'a> Checker<'a> {
                 }
             };
             let (a, b) = (view(self, a), view(self, b));
-            return texpr(TExprKind::Binary(op, Box::new(a), Box::new(b), mode), Ty::Bool, span);
+            return texpr(
+                TExprKind::Binary(op, Box::new(a), Box::new(b), mode),
+                Ty::Bool,
+                span,
+            );
         }
         if let Some(t) = self.operator_call(op, &a, &b, span, op_span) {
             return t;
@@ -3186,6 +3195,28 @@ impl<'a> Checker<'a> {
         )
     }
 
+    /// `value.hash()` where the language gives the `Hash` of the type, with
+    /// no `hash` function of its own (Chapter 18).
+    fn builtin_hash(&mut self, v: &TExpr, name: &str, args: &[Expr], span: Span) -> Option<TExpr> {
+        use crate::ifaces::{core_id, Core};
+        if name != "hash"
+            || !args.is_empty()
+            || matches!(v.ty, Ty::Param(..) | Ty::Error)
+            || self.sigs.method_of(&v.ty, "hash").is_some()
+            || !self.sigs.implements(&v.ty, core_id(Core::Hash), &self.env)
+        {
+            return None;
+        }
+        if !self.hashed.contains(&v.ty) {
+            self.hashed.push(v.ty.clone());
+        }
+        Some(texpr(
+            TExprKind::Builtin(Builtin::Hash, vec![v.clone()]),
+            Ty::Int(IntTy::U64),
+            span,
+        ))
+    }
+
     /// Whether the type is a struct with `@text`.
     fn is_text(&self, ty: &Ty) -> bool {
         matches!(ty, Ty::Struct(s) if self.sigs.structs[s.0].text)
@@ -3232,7 +3263,11 @@ impl<'a> Checker<'a> {
                 t
             })
             .collect();
-        let arr = texpr(TExprKind::InitArray(items), info.fields[d].ty.clone(), e.span);
+        let arr = texpr(
+            TExprKind::InitArray(items),
+            info.fields[d].ty.clone(),
+            e.span,
+        );
         let mut count = texpr(
             TExprKind::Int(bytes.len() as i128),
             Ty::Int(IntTy::Usize),
@@ -3248,6 +3283,15 @@ impl<'a> Checker<'a> {
 
     /// The element type of a struct with `@sequence`.
     fn seq_elem(&self, ty: &Ty) -> Option<Ty> {
+        let Ty::Struct(s) = ty else { return None };
+        if self.sigs.structs[s.0].walk_only {
+            return None;
+        }
+        self.walk_elem(ty)
+    }
+
+    /// The element type of a struct with `@sequence` or `@walk`.
+    fn walk_elem(&self, ty: &Ty) -> Option<Ty> {
         let Ty::Struct(s) = ty else { return None };
         let info = &self.sigs.structs[s.0];
         let (d, _) = info.sequence?;
@@ -3279,7 +3323,7 @@ impl<'a> Checker<'a> {
 
     /// The elements in use of a sequence, as a slice: `data[0..count]`.
     fn seq_view(&self, b: TExpr, mutable: bool) -> TExpr {
-        let elem = self.seq_elem(&b.ty).expect("a sequence");
+        let elem = self.walk_elem(&b.ty).expect("a sequence");
         let span = b.span;
         let (data, count) = self.seq_parts(&b);
         let mut zero = texpr(TExprKind::Int(0), Ty::Int(IntTy::Usize), span);
@@ -3588,6 +3632,9 @@ impl<'a> Checker<'a> {
                     && !matches!(b.ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..))
                 {
                     return self.method_call(b, method, *mspan, args, span);
+                }
+                if let Some(h) = self.builtin_hash(&b, method, args, span) {
+                    return h;
                 }
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
@@ -3942,6 +3989,9 @@ impl<'a> Checker<'a> {
         let sname = self.tyname(&owner);
         let module = self.sigs.module_of(&owner).unwrap_or(self.module);
         let Some(f) = self.sigs.method_of(&owner, name) else {
+            if let Some(h) = self.builtin_hash(&recv, name, args, span) {
+                return h;
+            }
             let field = match &owner {
                 Ty::Struct(s) => self.sigs.structs[s.0].fields.iter().any(|x| x.name == name),
                 _ => false,

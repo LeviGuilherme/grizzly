@@ -34,6 +34,7 @@
 #define GRZ_FN
 #endif
 
+
 #include <stdbool.h>
 #include <errno.h>
 #include <stddef.h>
@@ -41,6 +42,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* FNV-1a, the hash of `Hash` (Chapter 18): over the bytes of a value, and
+   over the hashes of the parts of a struct, one after another. */
+#define GRZ_FNV0 UINT64_C(14695981039346656037)
+static inline uint64_t grz_fnv(uint64_t h, const void *p, size_t n) {
+    const unsigned char *b = (const unsigned char *)p;
+    for (size_t i = 0; i < n; i++) {
+        h ^= b[i];
+        h *= UINT64_C(1099511628211);
+    }
+    return h;
+}
+static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) { return grz_fnv(h, &x, sizeof x); }
 
 /* A trap ends the program: `noreturn` lets the C compiler drop everything
  * after it, and `cold` keeps its call out of the hot path, so a check costs a

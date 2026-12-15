@@ -1,0 +1,90 @@
+// std.map: values found by a key, with the capacity in the type (Chapter 16).
+//
+// The pairs are kept in an array in the order they were stored, and a table
+// of `2N` slots finds them by the hash of the key, with linear probing: slot
+// 0 is empty, and slot `i + 1` is the pair at position `i`. `remove` keeps the
+// order of the others and builds the table again.
+
+pub enum Error {
+    Full,
+}
+
+pub struct Entry<K, V> {
+    pub K key;
+    pub V value;
+}
+
+@walk(entries, count)
+pub struct Map<K, V, usize N> : Zero where N > 0, K: Eq + Hash {
+    Entry<K, V>[N] entries;
+    usize count;
+    u32[N * 2] slots;
+
+    // The slot of `key`, or the empty slot where it would go.
+    usize slot(const ref Self map, const ref K key) {
+        usize at = usize(key.hash() % u64(N * 2));
+        while (true) {
+            u32 s = map.slots[at];
+            if (s == 0) {
+                return at;
+            }
+            if (map.entries[usize(s) - 1].key == key) {
+                return at;
+            }
+            at = (at + 1) % (N * 2);
+        }
+    }
+
+    pub void!Error put(ref Self map, K key, V value) {
+        usize at = map.slot(key);
+        u32 s = map.slots[at];
+        if (s != 0) {
+            map.entries[usize(s) - 1].value = value;
+            return;
+        }
+        if (map.count == N) {
+            return Error.Full;
+        }
+        map.entries[map.count] = { .key = key, .value = value };
+        map.count += 1;
+        map.slots[at] = u32(map.count);
+    }
+
+    pub V? get(const ref Self map, const ref K key) where V: Copy {
+        u32 s = map.slots[map.slot(key)];
+        if (s == 0) {
+            return none;
+        }
+        return map.entries[usize(s) - 1].value;
+    }
+
+    pub bool has(const ref Self map, const ref K key) {
+        return map.slots[map.slot(key)] != 0;
+    }
+
+    pub V? remove(ref Self map, const ref K key) {
+        u32 s = map.slots[map.slot(key)];
+        if (s == 0) {
+            return none;
+        }
+        usize i = usize(s) - 1;
+        _ = take(map.entries[i].key);
+        V value = take(map.entries[i].value);
+        for (j in i + 1..map.count) {
+            map.entries[j - 1] = take(map.entries[j]);
+        }
+        map.count -= 1;
+        for (j in 0..N * 2) {
+            map.slots[j] = 0;
+        }
+        for (j in 0..map.count) {
+            usize at = map.slot(map.entries[j].key);
+            map.slots[at] = u32(j + 1);
+        }
+        return value;
+    }
+
+    pub usize len(const ref Self map) {
+        return map.count;
+    }
+}

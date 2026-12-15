@@ -457,6 +457,82 @@ fn param_c(sigs: &Sigs, p: &ParamInfo, name: &str) -> String {
     }
 }
 
+/// The hash of the value `v` of type `ty`, as a C expression (FNV-1a).
+fn hash_expr(sigs: &Sigs, ty: &Ty, v: &str) -> String {
+    if let Some(f) = sigs.method_of(ty, "hash") {
+        let ct = c_type(sigs, ty);
+        return format!("{}(&(({ct}[1]){{{v}}})[0])", sigs.fns[f].c_name);
+    }
+    match ty {
+        Ty::Slice(..) => format!("grz_fnv(GRZ_FNV0, {v}.ptr, {v}.len)"),
+        Ty::Struct(_) | Ty::Array(..) | Ty::Opt(_) => {
+            format!("grz_hash_{}({v})", c_type(sigs, ty))
+        }
+        Ty::Enum(e) if sigs.enums[e.0].has_data() => format!("grz_hash_{}({v})", c_type(sigs, ty)),
+        _ => {
+            let ct = c_type(sigs, ty);
+            format!("grz_fnv(GRZ_FNV0, &(({ct}[1]){{{v}}})[0], sizeof({ct}))")
+        }
+    }
+}
+
+/// The hash functions of the structs, arrays and optionals whose `hash`
+/// the program asks, each after those of its parts.
+fn hash_fns(sigs: &Sigs, fns: &[TFn]) -> String {
+    fn one(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
+        if sigs.method_of(ty, "hash").is_some() {
+            return;
+        }
+        let name = c_type(sigs, ty);
+        let parts: Vec<(Ty, String)> = match ty {
+            Ty::Struct(s) => sigs.structs[s.0]
+                .fields
+                .iter()
+                .map(|f| (f.ty.clone(), format!("v.{}", c_ident(&f.name))))
+                .collect(),
+            Ty::Array(t, _) => vec![((**t).clone(), String::new())],
+            Ty::Opt(t) => vec![((**t).clone(), String::new())],
+            _ => return,
+        };
+        if !done.insert(name.clone()) {
+            return;
+        }
+        for (t, _) in &parts {
+            one(sigs, t, done, out);
+        }
+        let body = match ty {
+            Ty::Struct(_) => parts
+                .iter()
+                .map(|(t, v)| format!("h = grz_hash_mix(h, {});", hash_expr(sigs, t, v)))
+                .collect::<Vec<_>>()
+                .join(" "),
+            Ty::Array(t, n) => format!(
+                "for (size_t i = 0; i < {n}; i++) h = grz_hash_mix(h, {});",
+                hash_expr(sigs, t, "v.data[i]")
+            ),
+            Ty::Opt(t) => format!(
+                "h = grz_hash_mix(h, {}); if ({}) h = grz_hash_mix(h, {});",
+                opt_test(ty, "v", true),
+                opt_test(ty, "v", true),
+                hash_expr(sigs, t, &opt_value(ty, "v"))
+            ),
+            _ => String::new(),
+        };
+        let _ = writeln!(
+            out,
+            "static inline uint64_t grz_hash_{name}({name} v) {{ uint64_t h = GRZ_FNV0; (void)v; {body} return h; }}"
+        );
+    }
+    let mut done = HashSet::new();
+    let mut out = String::new();
+    for f in fns {
+        for t in &f.hashed {
+            one(sigs, t, &mut done, &mut out);
+        }
+    }
+    out
+}
+
 /// The parameters of a function of an interface as reached through a table:
 /// the value as `void *`, then the others as written.
 fn thunk_params(sigs: &Sigs, g: &crate::ifaces::IfaceFn) -> String {
@@ -620,6 +696,7 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
             let _ = writeln!(out, "{};", where_prototype(sigs, f));
         }
     }
+    out += &hash_fns(sigs, fns);
     out += &vtables(sigs, fns);
     out += "\n#endif\n";
     out
@@ -2187,6 +2264,7 @@ impl FnEmitter<'_> {
                         self.line(&format!("grz_fs_write({}, {}, {loc});", vals[0], vals[1]));
                         return String::new();
                     }
+                    Builtin::Hash => hash_expr(self.sigs, &args[0].ty, &vals[0]),
                     Builtin::FsReadLine => {
                         return self.fs_result(
                             &e.ty,

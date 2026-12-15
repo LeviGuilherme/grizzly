@@ -223,6 +223,9 @@ pub enum Builtin {
     FsWrite,
     /// `fs.read_line(ref fs.File file, ref u8[] buffer)`.
     FsReadLine,
+    /// `value.hash()` of a type whose `Hash` the language gives: a number,
+    /// `bool`, a simple enum, or a struct or array of such (Chapter 18).
+    Hash,
 }
 
 /// The bit methods every integer type has (Chapter 4).
@@ -336,4 +339,6 @@ pub struct TFn {
     /// The types this function turns into a `dyn` of an interface: each
     /// pair has a table of functions in the program.
     pub dyn_uses: Vec<(Ty, usize)>,
+    /// The types whose `hash` the language gives that this function asks.
+    pub hashed: Vec<Ty>,
 }

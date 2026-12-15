@@ -40,6 +40,7 @@ pub struct Program {
 pub const STD_MODULES: &[(&str, &str)] = &[
     ("list", include_str!("std/list.grz")),
     ("text", include_str!("std/text.grz")),
+    ("map", include_str!("std/map.grz")),
 ];
 
 /// Whether a module key names a module of the standard library.
