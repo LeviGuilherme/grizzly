@@ -669,6 +669,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: E0001 (invalid character or literal), E0003 (a body without braces), E0101 (a name that is not declared) and E0201 (mismatched types) are reported since stage 1 but are not listed in Appendix C of the book.
 
+### ADJ-007: The README's Quick Start example prints Portuguese
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-15, owner's review of the README
+- **Plan**: -
+- **Description**: The hello.grz of the README's Quick Start printed "Olá, mundo!"; every example in the README is in English, as every file outside the book's source.
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core
