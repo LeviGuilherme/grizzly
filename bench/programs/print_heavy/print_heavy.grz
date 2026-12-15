@@ -1,0 +1,23 @@
+// Hailstone with a line of output per start: `n steps` for every start from 1
+// to the number read. Measures formatting numbers and buffered output.
+import std.io;
+
+u64 next(u64 n) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+    return 3 * n + 1;
+}
+
+void main() {
+    u32 limit = io.ask_u32("");
+    for (start in 1..limit) {
+        u64 n = start;
+        u32 steps = 0;
+        while (n != 1) {
+            n = next(n);
+            steps += 1;
+        }
+        io.println("{start} {steps}");
+    }
+}

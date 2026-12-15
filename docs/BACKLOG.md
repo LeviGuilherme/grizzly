@@ -13,6 +13,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
 
+### BUG-007: An optional used as an index gives E0201 instead of E0602
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Found by the safety set of the v0.3.0 evaluation (bench/safety/null): values[at] with at a usize? reports E0201 'an index must be an integer, found usize?'. Chapter 10 says an optional used as its value is E0602. Expected: E0602 at the same place, with the help of Chapter 10.
+
 ## Features
 
 ### FEAT-018: @test and grizzly test
@@ -545,9 +552,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-018: A multi-module program and a print-heavy program in the performance suite
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-14, IMP-016 study
-- **Plan**: -
+- **Plan**: grizzly_stage_evaluation
 - **Description**: No program of bench/programs has two modules, so IMP-010 (single C unit) is not measured: hailstone with next in its own module took 0.263 s with one C file per module and 0.212 s with the single unit. Every program prints only at the end, so number formatting (printf in Grizzly, own code in Rust and Go) is not measured either. Found by the study of IMP-016.
 
 ### IMP-019: Evaluate a build guided by a profile of a real run
@@ -595,9 +602,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-025: A complete evaluation of the language at the end of every stage
 - **Priority**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-14, 2026-12-14, owner's request after the milestone 4 benchmark
-- **Plan**: -
+- **Plan**: grizzly_stage_evaluation
 - **Description**: At the end of every roadmap stage, a report compares Grizzly with C, Rust, C++ and Go, in this order of priority, on: (1) speed, the performance suite as today; (2) memory and size: peak memory, binary size and start-up time; (3) safety: a fixed set of programs with classic defects (overflow, index out of range, use after free, null, uninitialized value, later data races), each marked caught at compile time, caught at run time at the right line, or silent; (4) the cost of the checks: how many the compiler proved and removed (grizzly check --traps) and what the rest cost; (5) compile time, full and incremental; (6) predictability: worst-case latency, no collector pauses; (7) diagnostics: the right line and every error in one run; (8) code size: lines for the same program in each language. Go is the reference for concurrency and servers (IMP-022, IMP-023) and secondary elsewhere. A measure joins only when the stage has what it needs. The report ends with proposals against each weak point, each written as a backlog item (the weakness, the measure that showed it, the likely cause, the proposed change), filtered by the language's philosophy: a weakness that comes from a deliberate choice, such as keeping checks in the optimized build, becomes a proposal to prove more and check less, never to drop the check. Extends IMP-015 and IMP-020.
 
 ### IMP-026: GCC as a second supported C compiler, for Linux distributions
@@ -628,14 +635,42 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: module.Percent(x) and module.Percent.sat(x) are not accepted yet; a public type with a range from another module can be named as a type but converted to only inside its own module.
 
+### IMP-030: Emit only the part of the runtime a program uses
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (build time): a Grizzly build takes 0.07 s against 0.04 s for the same program in C. The Grizzly front end takes about 2 ms; the rest is Clang compiling the roughly 600 lines of grz_rt.h embedded in every program. Proposal: emit only the runtime functions the program calls, or ship the runtime precompiled with the installation.
+
+### IMP-031: Find why the modules program is slower than hailstone
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (time): bench/programs/modules runs at 1.07 to 1.09 times C, while hailstone, the same code in one file, runs at 0.99. The generated C is the same except for the order of the functions; the cause is not confirmed. Proposal: measure with the step emitted before its caller, and fix the emission order if that is the cause.
+
+### IMP-032: Format integers in the runtime, straight into the output buffer
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (time): print_heavy takes 0.224 s in Grizzly, 0.215 s in C and 0.183 s in Rust. Grizzly formats numbers with printf, as C does; Rust has its own formatting. Proposal: the runtime writes integer digits straight into its output buffer, without printf.
+
+### IMP-033: Split text into words in the standard library
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book.
+
 ## Adjustments
 
 ### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
+- **Plan**: grizzly_stage_evaluation
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
 
 ### ADJ-002: Chapter 24: indirect calls count every candidate's pools

@@ -1,10 +1,10 @@
 # Performance suite
 
-The same programs written in Grizzly, C, Rust and Go, built and timed the same way, so every milestone and every release of Grizzly has its numbers. How it works: [docs/architecture/benchmarks.md](../docs/architecture/benchmarks.md); why: [ADR-0014](../docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md).
+The same programs written in Grizzly, C, C++, Rust and Go, built and timed the same way, so every milestone and every release of Grizzly has its numbers. How it works: [docs/architecture/benchmarks.md](../docs/architecture/benchmarks.md); why: [ADR-0014](../docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md).
 
 ## Running
 
-Needs Python 3.12 and Clang; Rust (`rustc`) and Go are measured when installed.
+Needs Python 3.12 and Clang; C++ (`$CXX`, else `clang++`, else `g++`), Rust (`rustc`) and Go are measured when installed.
 
 ```
 python3 bench/run.py                         # build, check outputs, time 30 runs each
@@ -16,13 +16,45 @@ python3 bench/run.py --save v0.3.0
 
 `--grizzly PATH` measures another build of the compiler; by default `target/release/grizzly` is used, and built when missing.
 
+Each row reports the median time and its interquartile range, the ratio to C, the spread (the slowest run over the median), the peak resident memory, the size of the executable as built, the median of three builds from a clean folder and the lines of code (not blank and not only a comment). On Linux and macOS every run goes through `measure.c`, a small launcher built with `$CC` that times the program and reads its peak memory; Windows has no peak column.
+
 | Row | Built with |
 | --- | --- |
 | `c` | `$CC -std=c11 -O2`, the reference of every ratio |
 | `grizzly` | `grizzly build --release` (every check on), with the same `$CC` |
+| `cpp` | `$CXX -std=c++20 -O2` (`clang++`, else `g++`) |
 | `rust` | `rustc -C opt-level=3 -C overflow-checks=off`, Rust's default release mode |
 | `rust-checked` | the same with `overflow-checks=on`, the closest to Grizzly's guarantees |
 | `go` | `go build` |
+
+## The programs
+
+| Program | Measures |
+| --- | --- |
+| `hailstone` | integer arithmetic and its overflow checks |
+| `loop_proven` | a loop whose positions the compiler proves, so its checks go away |
+| `loop_runtime` | the same loop with positions known only at run time |
+| `probe` | reading lines from a large input and counting their words |
+| `ring_buffer` | a fixed-size buffer of bytes with wrapping positions |
+| `modules` | hailstone with its step in a second module or file: what a program of several files costs |
+| `print_heavy` | hailstone printing a line per start: formatting numbers and buffered output |
+| `startup` | nothing: the cost of starting a process in each language, short on purpose |
+
+## The evaluation of a stage
+
+At the end of every stage, before its release candidate, the evaluation runs on Linux ([ADR-0022](../docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md)):
+
+```
+python3 bench/evaluate.py --save v0.3.0      # writes bench/results/v0.3.0-evaluation.md and .json
+python3 bench/evaluate.py --quick            # builds, checks outputs and classifies the safety set
+python3 bench/safety.py                      # the safety table alone
+```
+
+It runs this suite, then the safety set: `safety/<defect>/` holds a program per language with one classic defect (overflow, index, use_after_free, null, uninitialized, div_zero, narrowing), each line of the defect marked `// defect`, built with the language's release settings and run with a limit of 10 seconds. Each version is `compile` (`compile, other line` when the first line the compiler names is not marked), `run, line` (stopped at run time, naming a marked line), `run` (stopped without naming it) or `silent`. `safety/many_errors/` holds three mistakes a compiler can see, and the report counts how many marked lines each compiler names in one build. The evaluation also counts the checks left in the C that Grizzly generates, per kind, and compares each program's ratio to C with the target of `docs/product/TECH_SPEC.md`.
+
+The report ends with weak points, found by a fixed rule: Grizzly worse than C, or than the best of the other languages, by more than 5% and the noise; a defect Grizzly does not stop at compile time or at its line; a mistake it does not name; a program over its target. The session that runs it writes a cause and a proposal for each, and the owner decides which become backlog items. A weakness that comes from a deliberate choice is answered by proving more and checking less, never by dropping a check.
+
+To add a defect, make a folder in `safety/` with `<name>.grz`, `<name>.c`, `<name>.cpp`, `<name>.rs`, `<name>.go` and `input.py`. Write each the way an ordinary programmer of the language would, read the value that triggers the defect from standard input unless the defect is in the program's shape, and mark every line that holds it.
 
 ## Before a milestone's pull request
 
@@ -30,4 +62,4 @@ Run the suite on `dev` and on the branch, on the same machine, and put the branc
 
 ## Adding a program
 
-Make a folder in `programs/` named after the program, with `<name>.grz`, `<name>.c`, `<name>.rs`, `<name>.go` and `input.py`, which prints the input every version reads on standard input. Write each version the way an ordinary programmer of that language would, with the same algorithm and integer widths, and the same output. Each version should run for at least 100 ms. Add a program only when the compiler supports everything it uses.
+Make a folder in `programs/` named after the program, with `<name>.grz`, `<name>.c`, `<name>.cpp`, `<name>.rs`, `<name>.go` and `input.py`, which prints the input every version reads on standard input. A program made of several files keeps them in the same folder: every `.c`, `.cpp` and `.go` file there is built into its language's version, Rust finds its modules from `<name>.rs`, and a Grizzly program with a `main.grz` is built as a folder (see `programs/modules/`). Write each version the way an ordinary programmer of that language would, with the same algorithm and integer widths, and the same output. Each version should run for at least 100 ms. Add a program only when the compiler supports everything it uses.

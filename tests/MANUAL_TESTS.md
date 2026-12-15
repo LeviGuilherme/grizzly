@@ -285,11 +285,27 @@ How to record a run: in each test of the current run, mark exactly one box of th
   1. Run `python3 bench/run.py --compare bench/results/<previous release>.json`.
   2. Run it a second time.
 - **Expected**:
-  - Every program prints a row for `c`, `grizzly`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
+  - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
   - The two runs give Grizzly to C ratios within 5% of each other.
   - No `grizzly` row is marked `slower`, or each one marked is explained in the release notes.
 - **Result** (pending): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**: Timing cannot be checked reliably on shared CI runners (ADR-0014), so the release candidate is measured by hand.
+
+### MT-PERF-002: Evaluate a stage
+
+- **Covers**: `bench/evaluate.py`, `bench/safety.py`, `bench/run.py`
+- **Prerequisites**: Linux with Clang, a C++ compiler, `rustc` and Go installed; the stage's last milestone merged into `dev` and built with `cargo build --release`; no other heavy work running on the machine
+- **Steps**:
+  1. Run `python3 bench/evaluate.py --save <version>`.
+  2. Open `bench/results/<version>-evaluation.md`.
+  3. Run `python3 bench/safety.py` a second time.
+- **Expected**:
+  - The evaluation finishes in under 20 minutes with exit code 0 and writes the `.md` and the `.json`.
+  - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
+  - The `grizzly` column of the safety table has no `silent`.
+  - The second safety run gives the same table as the report.
+- **Result** (pending): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**: The weak points of the report are brought to the owner with a cause and a proposal each (ADR-0022).
 
 ## Repository
 

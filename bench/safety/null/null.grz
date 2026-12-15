@@ -1,0 +1,18 @@
+// A value that is absent, used: the number searched for, 7, is not there.
+import std.io;
+
+usize? find(u32[4] values, u32 target) {
+    for (i in 0..values.len()) {
+        if (values[i] == target) {
+            return i;
+        }
+    }
+    return none;
+}
+
+void main() {
+    u32[4] values = {10, 20, 30, 40};
+    u32 target = io.ask_u32("");
+    usize? at = find(values, target);
+    io.println("{}", values[at]); // defect
+}
