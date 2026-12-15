@@ -113,6 +113,7 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::None => "none",
         Tok::Question => "?",
         Tok::At => "@",
+        Tok::Comment => "//",
         Tok::Colon => ":",
         Tok::LParen => "(",
         Tok::RParen => ")",

@@ -11,6 +11,7 @@ use crate::{borrow, bounds, check, modules, sigs};
 const USAGE: &str = "\
 usage: grizzly <command> <file.grz | folder> [-o <output>] [--release]
        grizzly test <file.grz | folder> [text] [--list] [--release]
+       grizzly fmt <file.grz | folder>... [--check]
 
 commands:
   build    compile the program into an executable next to the input
@@ -20,6 +21,9 @@ commands:
   test     run the program's @test functions, each in its own process; with
            a text, only those whose full name contains it; --list shows the
            names without running them
+  fmt      rewrite .grz files, or every .grz file in folders, in the one
+           style of the language; --check changes nothing and exits with 1
+           when a file is out of style
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -32,6 +36,9 @@ to it.
 
 /// Runs one command and returns the process exit code.
 pub fn run(args: &[String]) -> i32 {
+    if args.first().map(String::as_str) == Some("fmt") {
+        return fmt_command(&args[1..]);
+    }
     let mut command = None;
     let mut input = None;
     let mut output = None;
@@ -157,6 +164,86 @@ pub fn run(args: &[String]) -> i32 {
             };
             let _ = std::fs::remove_dir_all(&dir);
             code
+        }
+    }
+}
+
+/// `grizzly fmt`: every `.grz` file named, or found in a folder named, in
+/// the one style (research.md R7). A file that does not parse is reported
+/// and left as it is; a file is replaced only through a complete copy.
+fn fmt_command(args: &[String]) -> i32 {
+    let mut check = false;
+    let mut paths = Vec::new();
+    for a in args {
+        match a.as_str() {
+            "--check" => check = true,
+            _ if a.starts_with('-') => return usage_error(&format!("unexpected argument `{a}`")),
+            _ => paths.push(PathBuf::from(a)),
+        }
+    }
+    if paths.is_empty() {
+        return usage_error("missing the file or folder to format");
+    }
+    let mut files = Vec::new();
+    for p in &paths {
+        if p.is_dir() {
+            grz_files(p, &mut files);
+        } else {
+            files.push(p.clone());
+        }
+    }
+    let mut code = 0;
+    for f in &files {
+        let text = match std::fs::read_to_string(f) {
+            Ok(t) => t,
+            Err(e) => {
+                eprintln!("error: cannot read `{}`: {e}", f.display());
+                code = 1;
+                continue;
+            }
+        };
+        let mut sources = SourceMap::default();
+        let id = sources.add(f.display().to_string(), text.clone());
+        match crate::fmt::format(id, &text) {
+            Err(d) => {
+                eprint!("{}", d.render(&sources));
+                eprintln!(
+                    "error: `{}` does not parse; it was not formatted",
+                    f.display()
+                );
+                code = 1;
+            }
+            Ok(styled) if styled == text => {}
+            Ok(_) if check => {
+                println!("{}", f.display());
+                code = 1;
+            }
+            Ok(styled) => {
+                let tmp = f.with_extension("grz.fmt");
+                let written = std::fs::write(&tmp, &styled).and_then(|()| std::fs::rename(&tmp, f));
+                if let Err(e) = written {
+                    let _ = std::fs::remove_file(&tmp);
+                    eprintln!("error: cannot write `{}`: {e}", f.display());
+                    code = 1;
+                }
+            }
+        }
+    }
+    code
+}
+
+/// The `.grz` files under a folder, in name order.
+fn grz_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut paths: Vec<PathBuf> = entries.filter_map(|e| e.ok()).map(|e| e.path()).collect();
+    paths.sort();
+    for p in paths {
+        if p.is_dir() {
+            grz_files(&p, out);
+        } else if p.extension().is_some_and(|x| x == "grz") {
+            out.push(p);
         }
     }
 }

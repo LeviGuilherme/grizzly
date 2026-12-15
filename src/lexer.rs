@@ -86,6 +86,9 @@ pub enum Tok {
     CaretEq,
     ShlEq,
     ShrEq,
+    /// A comment, `//` to the end of the line or `/* ... */`; only
+    /// [`lex_with_comments`] returns them, for `grizzly fmt`.
+    Comment,
     Eof,
 }
 
@@ -133,6 +136,16 @@ fn keyword(s: &str) -> Option<Tok> {
 /// Splits a file into tokens. Invalid characters and literals become `E0001`
 /// and are skipped, so the parser still sees the rest of the file.
 pub fn lex(file: FileId, src: &str, diags: &mut Diags) -> Vec<Token> {
+    lex_mode(file, src, diags, false)
+}
+
+/// [`lex`], with every comment kept as a [`Tok::Comment`] whose span is its
+/// text (research.md R7).
+pub fn lex_with_comments(file: FileId, src: &str, diags: &mut Diags) -> Vec<Token> {
+    lex_mode(file, src, diags, true)
+}
+
+fn lex_mode(file: FileId, src: &str, diags: &mut Diags, comments: bool) -> Vec<Token> {
     let b = src.as_bytes();
     let mut i = 0;
     let mut out = Vec::new();
@@ -143,8 +156,15 @@ pub fn lex(file: FileId, src: &str, diags: &mut Diags) -> Vec<Token> {
             continue;
         }
         if c == b'/' && b.get(i + 1) == Some(&b'/') {
+            let start = i;
             while i < b.len() && b[i] != b'\n' {
                 i += 1;
+            }
+            if comments {
+                out.push(Token {
+                    tok: Tok::Comment,
+                    span: Span::new(file, start, i),
+                });
             }
             continue;
         }
@@ -166,6 +186,12 @@ pub fn lex(file: FileId, src: &str, diags: &mut Diags) -> Vec<Token> {
                     break;
                 }
                 i += 1;
+            }
+            if comments {
+                out.push(Token {
+                    tok: Tok::Comment,
+                    span: Span::new(file, start, i),
+                });
             }
             continue;
         }
@@ -423,6 +449,21 @@ mod tests {
         let mut d = Diags::default();
         let t = lex(FileId(0), src, &mut d);
         (t.into_iter().map(|t| t.tok).collect(), d.list.len())
+    }
+
+    #[test]
+    fn comments_are_kept_on_request() {
+        let src = "a // one\n/* two */ b";
+        let mut d = Diags::default();
+        assert_eq!(lex(FileId(0), src, &mut d).len(), 3);
+        let t = lex_with_comments(FileId(0), src, &mut d);
+        let kept: Vec<&str> = t
+            .iter()
+            .filter(|t| t.tok == Tok::Comment)
+            .map(|t| &src[t.span.lo as usize..t.span.hi as usize])
+            .collect();
+        assert_eq!(kept, ["// one", "/* two */"]);
+        assert!(d.list.is_empty());
     }
 
     #[test]

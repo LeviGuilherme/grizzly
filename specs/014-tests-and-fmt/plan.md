@@ -73,7 +73,7 @@ editors/            # `@test`, `@trap` and `assert` in the grammar
 
 **R7. `fmt` from tokens.** The lexer gets a mode that returns comments as tokens with their line. The formatter walks the tokens with a nesting stack: braces that open a block indent by four spaces and put their contents on new lines; braces of an initializer stay inline unless the author broke the line; spaces follow fixed rules per pair of tokens (binary operators, commas, keywords before parentheses, none inside parentheses and brackets); a newline in the source between two tokens is kept, two or more become one blank line; trailing spaces go. A file that does not lex and parse is refused. *Alternatives*: printing the syntax tree (loses comments and the author's breaks, and needs every construct printable); a width-based printer (the owner chose to keep line breaks in this stage).
 
-**R8. The style is the book's.** The rules are tuned until `fmt` changes nothing in any `.grz` of `tests/` (the `fail/` cases that parse included) and any program extracted from the book; `cargo test` runs it over the corpus, so a later case out of style fails at once, and CI runs `grizzly fmt --check tests`.
+**R8. The style is the book's.** The rules are tuned until `fmt` changes nothing in any `.grz` of `tests/` (the `fail/` cases that parse included) and any program extracted from the book; `cargo test` runs it over the corpus (`tests/fmt_corpus.rs`), in CI too, so a later case out of style fails at once; the corpus test skips the `fail/` cases that do not parse, which `grizzly fmt --check` would report as errors.
 
 **R9. The suite's `test/` folder.** A case in `tests/etapa-3/test/` is run with `grizzly test`, with the same directives (`expect-exit`, `expect-stdout`), so the runner's output is held to its form.
 
@@ -87,7 +87,7 @@ editors/            # `@test`, `@trap` and `assert` in the grammar
 ## Validation (quickstart)
 
 1. `grizzly test tests/etapa-3/test/t01_*.grz` prints its result lines and the summary, exit as expected.
-2. `grizzly fmt --check tests` exits 0; the Chapter 2 example is formatted as the book shows.
+2. The corpus test passes: every `.grz` of `tests/` that parses is in style; the Chapter 2 example is formatted as the book shows.
 3. `cargo test` passes, with the formatter over the corpus and the new suite folder.
 
 ## Complexity Tracking
@@ -114,7 +114,7 @@ FEAT-018 and FEAT-019, release `v0.3.0`, the last features of stage 3, after the
 
 ### CI, release and observability (devops-release)
 
-CI's lint job runs `grizzly fmt --check tests`. No new workflow. Part of `0.3.0`.
+CI runs the corpus test with the rest of `cargo test`. No new workflow. Part of `0.3.0`.
 
 ### Security, migration and rollback
 

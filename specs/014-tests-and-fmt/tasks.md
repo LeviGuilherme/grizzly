@@ -27,11 +27,11 @@
 
 ## Phase 4: `grizzly fmt` (M3, US3, P1)
 
-- [ ] T013 [US3] Lexer mode that keeps comments as tokens; unit test
-- [ ] T014 [US3] `src/fmt.rs`: the rules of R7, unit cases per rule and idempotence
-- [ ] T015 [US3] `grizzly fmt <file | folder> [--check]`: refuses what does not parse, writes through a temporary file
-- [ ] T016 [US3] The corpus test: every `.grz` of `tests/` that parses and every program of `tests/book*/` unchanged by `fmt`; the Chapter 2 example (R8, SC-002)
-- [ ] T017 [US3] CI lint job: `grizzly fmt --check tests`
+- [x] T013 [US3] Lexer mode that keeps comments as tokens; unit test
+- [x] T014 [US3] `src/fmt.rs`: the rules of R7, unit cases per rule and idempotence
+- [x] T015 [US3] `grizzly fmt <file | folder> [--check]`: refuses what does not parse, writes through a temporary file
+- [x] T016 [US3] The corpus test: every `.grz` of `tests/` that parses and every program of `tests/book*/` unchanged by `fmt`; the Chapter 2 example (R8, SC-002)
+- [x] T017 [US3] CI: the corpus test of T016 runs in every `cargo test` of CI; a `grizzly fmt --check tests` step would stop at the `fail/` cases that do not parse, which `fmt` refuses by design
 
 ## Phase 5: Docs, editors and manual tests (M4)
 
