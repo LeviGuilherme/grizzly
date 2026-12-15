@@ -8,22 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-018: @test and grizzly test
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: @test and grizzly test.
-
-### FEAT-019: grizzly fmt
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: grizzly fmt.
-
 ### FEAT-020: Generics and interfaces with extend, dyn and from
 - **Priority**: medium
 - **Epic**: EPIC-004
@@ -635,6 +619,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book.
 
+### IMP-034: grizzly fmt breaks long lines
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Plan**: -
+- **Description**: grizzly fmt keeps the author's line breaks in stage 3 (owner's decision, plan grizzly_tests_and_fmt). Later it can break a line longer than a fixed width at the places the book's style breaks them (arguments, initializers, conditions).
+
 ## Adjustments
 
 ### ADJ-002: Chapter 24: indirect calls count every candidate's pools
@@ -1107,6 +1098,24 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-15, plan grizzly_stage_evaluation
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
 
+### FEAT-018: @test and grizzly test
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tests_and_fmt
+- **Closed**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Description**: @test and grizzly test.
+
+### FEAT-019: grizzly fmt
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tests_and_fmt
+- **Closed**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Description**: grizzly fmt.
+
 ### BUG-007: An optional used as an index gives E0201 instead of E0602
 - **Severity**: low
 - **Status**: done
@@ -1114,6 +1123,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-15, #70
 - **Description**: Found by the safety set of the v0.3.0 evaluation (bench/safety/null): values[at] with at a usize? reports E0201 'an index must be an integer, found usize?'. Chapter 10 says an optional used as its value is E0602. Expected: E0602 at the same place, with the help of Chapter 10.
+
 ### BUG-005: The install.sh test on Windows calls the local server before it listens
 - **Severity**: low
 - **Status**: done

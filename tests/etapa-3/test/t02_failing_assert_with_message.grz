@@ -1,0 +1,30 @@
+// expect-exit: 1
+// expect-stdout:
+// running 2 tests
+//   t02_failing_assert_with_message.discount_of_ten ... ok
+//   t02_failing_assert_with_message.discount_of_twenty ... FAILED
+//     assert failed at t02_failing_assert_with_message.grz:26: price == 80
+//       price after 20% is 90
+// 1 passed, 1 failed
+
+// The defect: no discount goes above 10%.
+u32 discounted(u32 price, u32 percent) {
+    if (percent > 10) {
+        percent = 10;
+    }
+    return price - price * percent / 100;
+}
+
+@test
+void discount_of_ten() {
+    assert(discounted(100, 10) == 90);
+}
+
+@test
+void discount_of_twenty() {
+    u32 price = discounted(100, 20);
+    assert(price == 80, "price after 20% is {price}");
+}
+
+void main() {
+}

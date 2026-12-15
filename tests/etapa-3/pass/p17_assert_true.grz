@@ -1,0 +1,31 @@
+// expect-exit: 0
+// expect-stdout:
+// 6
+// 3
+import std.io;
+
+u32 total(const u32[] items) {
+    u32 sum = 0;
+    for (x in items) {
+        sum += x;
+    }
+    assert(sum >= items.len());
+    return sum;
+}
+
+u32? first(const u32[] items) {
+    if (items.len() == 0) {
+        return none;
+    }
+    return items[0];
+}
+
+void main() {
+    u32[3] items = { 1, 2, 3 };
+    u32 t = total(items);
+    assert(t == 6, "the total of {} items is {t}", items.len());
+    assert(first(items) is some f && f == 1);
+    assert(first(items) is some f && f < 2, "first is not below 2");
+    io.println("{t}");
+    io.println("{}", items.len());
+}

@@ -25,7 +25,9 @@ pub struct CFile {
     pub text: String,
 }
 
-pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile> {
+/// `tests` makes the program of `grizzly test`: its entry point runs the test
+/// named by its argument, or lists them with `--grz-list`, instead of `main`.
+pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap, tests: bool) -> Vec<CFile> {
     let mut files = vec![CFile {
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
@@ -44,13 +46,17 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile>
         let _ = writeln!(text, "#include \"{PROGRAM_HEADER}\"");
         // The C entry point comes before any `#line`, so a debugger shows it
         // in the generated file and not on a line of the Grizzly source.
-        if mi == sigs.entry {
+        if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
+            let _ = write!(
+                text,
+                "\nbool grz_out_pending = false;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
+            );
+        }
+        if mi == sigs.entry && tests {
+            text += &test_main(sigs);
+        } else if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
                 let info = &sigs.fns[main];
-                let _ = write!(
-                    text,
-                    "\nbool grz_out_pending = false;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
-                );
                 match &info.ret {
                     // An error that reaches `main`: written to standard
                     // error with its path, and exit code 1 (Chapter 12).
@@ -452,7 +458,12 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
         }
         types.push(Ty::Enum(crate::types::EnumId(i)));
     }
-    for f in &sigs.fns {
+    // A test that the build left out leaves no trace in the program (FR-004).
+    let left_out = |id: usize| sigs.fns[id].test.is_some() && !fns.iter().any(|f| f.id == id);
+    for (id, f) in sigs.fns.iter().enumerate() {
+        if left_out(id) {
+            continue;
+        }
         types.push(f.ret.clone());
         types.extend(f.params.iter().map(|p| p.ty.clone()));
     }
@@ -485,7 +496,10 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
             );
         }
     }
-    for f in &sigs.fns {
+    for (id, f) in sigs.fns.iter().enumerate() {
+        if left_out(id) {
+            continue;
+        }
         let _ = writeln!(out, "{};", prototype(sigs, f));
         if !f.contract.is_empty() {
             let _ = writeln!(out, "{};", where_prototype(sigs, f));
@@ -869,6 +883,46 @@ fn print_call_to(sigs: &Sigs, ty: &Ty, s: &str, w: &str) -> String {
     }
 }
 
+/// The entry point of the test program (research.md R1): `--grz-list` writes
+/// the full name of every test, one per line, and a full name runs that test.
+/// A `void!E` test that fails writes `returned` and the error, and exits with
+/// 1; a trap or a false `assert` exits with 101 on its own.
+fn test_main(sigs: &Sigs) -> String {
+    let tests = sigs.tests();
+    let mut out = String::from(
+        "\nint main(int argc, char **argv) {\n    grz_start();\n    if (argc != 2) {\n        fputs(\"usage: <program> --grz-list | <test>\\n\", stderr);\n        return 2;\n    }\n    if (strcmp(argv[1], \"--grz-list\") == 0) {\n",
+    );
+    for (_, name) in &tests {
+        let _ = writeln!(out, "        puts({});", c_string(name.as_bytes()));
+    }
+    out += "        return 0;\n    }\n";
+    for (id, name) in &tests {
+        let info = &sigs.fns[*id];
+        let _ = writeln!(
+            out,
+            "    if (strcmp(argv[1], {}) == 0) {{",
+            c_string(name.as_bytes())
+        );
+        match &info.ret {
+            Ty::Res(_, err) => {
+                let _ = write!(
+                    out,
+                    "        {} r = {}();\n        if (r.is_err) {{\n            fflush(stdout);\n            fputs(\"returned \", stderr);\n            grz_eprint_{}(r.as.err);\n            fputc('\\n', stderr);\n            grz_err_report();\n            fflush(stderr);\n            return 1;\n        }}\n",
+                    c_type(sigs, &info.ret),
+                    info.c_name,
+                    c_type(sigs, err)
+                );
+            }
+            _ => {
+                let _ = writeln!(out, "        {}();", info.c_name);
+            }
+        }
+        out += "        return 0;\n    }\n";
+    }
+    out += "    fprintf(stderr, \"no test named `%s`\\n\", argv[1]);\n    return 2;\n}\n";
+    out
+}
+
 /// The types that appear only inside expressions, such as the slices that
 /// `a[i..j]` makes.
 fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
@@ -906,6 +960,14 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             TExprKind::InitStruct(_, f) => f.iter().for_each(|(_, x)| expr(x, out)),
             TExprKind::Print { parts, .. } => {
                 for p in parts {
+                    if let FmtPart::Value(v) = p {
+                        expr(v, out);
+                    }
+                }
+            }
+            TExprKind::Assert { cond, msg, .. } => {
+                expr(cond, out);
+                for p in msg {
                     if let FmtPart::Value(v) = p {
                         expr(v, out);
                     }
@@ -2323,6 +2385,40 @@ impl FnEmitter<'_> {
             TExprKind::Panic(text) => {
                 let v = self.expr(text);
                 self.line(&format!("grz_panic({v}, {});", self.loc(e.span)));
+                String::new()
+            }
+            TExprKind::Assert { cond, text, msg } => {
+                // A block of its own, for the names of the condition's patterns.
+                self.line("{");
+                self.indent += 1;
+                self.declare_binds(cond);
+                let c = self.expr(cond);
+                self.line(&format!("if (!({c})) {{"));
+                self.indent += 1;
+                let lit = c_string(text);
+                self.line(&format!("grz_assert_begin({lit}, {});", self.loc(e.span)));
+                if !msg.is_empty() {
+                    self.line("grz_eprint_text(\"  \", 2);");
+                    for p in msg {
+                        match p {
+                            FmtPart::Text(t) => {
+                                let lit = c_string(t);
+                                self.line(&format!("grz_eprint_text({lit}, {});", t.len()));
+                            }
+                            FmtPart::Value(v) => {
+                                let s = self.expr(v);
+                                let call = print_call_to(self.sigs, &v.ty, &s, "eprint");
+                                self.line(&call);
+                            }
+                        }
+                    }
+                    self.line("fputc('\\n', stderr);");
+                }
+                self.line("grz_assert_end();");
+                self.indent -= 1;
+                self.line("}");
+                self.indent -= 1;
+                self.line("}");
                 String::new()
             }
             TExprKind::Error => "0".into(),

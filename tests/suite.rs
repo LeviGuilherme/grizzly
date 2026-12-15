@@ -2,7 +2,7 @@
 //! `tests/book` as `tests/README.md` describes: once with the C compiler's
 //! warnings as errors, once more as an optimized build (`--release`), also
 //! with warnings as errors, and, on Linux and macOS, once more with its memory
-//! and undefined-behaviour detectors on.
+//! and undefined-behaviour detectors on. A `test/` case runs `grizzly test`.
 //!
 //! `cargo test --test suite -- <filter>` runs only the cases whose path
 //! contains the filter. `GRIZZLY_SKIP_SANITIZERS=1` skips the second run.
@@ -21,6 +21,7 @@ struct Expect {
     trap: Option<String>,
     errors: Vec<(String, usize)>,
     only_on: Option<String>,
+    args: Vec<String>,
 }
 
 fn parse_directives(src: &str) -> Expect {
@@ -36,6 +37,8 @@ fn parse_directives(src: &str) -> Expect {
         let rest = rest.trim();
         if let Some(v) = rest.strip_prefix("expect-exit:") {
             e.exit = v.trim().parse().ok();
+        } else if let Some(v) = rest.strip_prefix("test-args:") {
+            e.args = v.split_whitespace().map(String::from).collect();
         } else if let Some(v) = rest.strip_prefix("only-on:") {
             e.only_on = Some(v.trim().to_string());
         } else if let Some(v) = rest.strip_prefix("expect-trap:") {
@@ -91,7 +94,7 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
         {
             continue;
         }
-        for kind in ["pass", "trap", "fail", "build"] {
+        for kind in ["pass", "trap", "fail", "build", "test"] {
             let Ok(entries) = std::fs::read_dir(stage.join(kind)) else {
                 continue;
             };
@@ -163,6 +166,9 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
     if case.kind == "fail" {
         return run_fail(bin, case, &exp);
     }
+    if case.kind == "test" {
+        return run_test(bin, case, &exp);
+    }
     let warnings = "-Wall -Wextra -Werror";
     let mut flag_sets = vec![("warnings", warnings, false), ("release", warnings, true)];
     if sanitizers_on() {
@@ -224,7 +230,13 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
         }
         if case.kind == "trap" {
             let kind = exp.trap.clone().unwrap_or_default();
-            if code != 101 || !stderr.contains(&format!("trap: {kind}")) {
+            // A false `assert` stops like a trap, with its own first words.
+            let said = if kind == "assert" {
+                "assert failed at ".to_string()
+            } else {
+                format!("trap: {kind}")
+            };
+            if code != 101 || !stderr.contains(&said) {
                 return Err(format!(
                     "[{label}] expected trap `{kind}` (exit 101), got exit {code}\nstderr: {stderr}"
                 ));
@@ -271,6 +283,58 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             }
         }
         let _ = std::fs::remove_file(&exe);
+    }
+    Ok(())
+}
+
+/// A `test/` case: `grizzly test` on it, in the development build and with
+/// `--release`, its own output checked like a program's. A text after
+/// `// test-args:` is passed to the command, as a filter or `--list`.
+fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+    for release in [false, true] {
+        let label = if release { "release" } else { "development" };
+        let mut cmd = Command::new(bin);
+        cmd.arg("test").arg(&case.path).args(&exp.args);
+        if release {
+            cmd.arg("--release");
+        }
+        let out = cmd
+            .env("GRIZZLY_CFLAGS", "-Wall -Wextra -Werror")
+            .output()
+            .map_err(|e| e.to_string())?;
+        let code = out.status.code().unwrap_or(-1);
+        let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+        if let Some(want) = exp.exit {
+            if code != want {
+                return Err(format!(
+                    "[{label}] expected exit {want}, got {code}\nstderr: {stderr}"
+                ));
+            }
+        }
+        if let Some(lines) = &exp.stdout {
+            // The release build keeps no error path.
+            let want: Vec<&str> = lines
+                .iter()
+                .map(String::as_str)
+                .filter(|l| {
+                    let t = l.trim_start();
+                    !release
+                        || t.len() == l.len()
+                        || !(t.starts_with("at ") || t.starts_with("... "))
+                })
+                .collect();
+            let mut got = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
+            if let Some(dir) = case.path.parent() {
+                let sep = std::path::MAIN_SEPARATOR;
+                got = got.replace(&format!("{}{sep}", dir.display()), "");
+            }
+            if got.trim_end() != want.join("\n").trim_end() {
+                return Err(format!(
+                    "[{label}] standard output differs\n--- expected\n{}\n--- got\n{got}",
+                    want.join("\n")
+                ));
+            }
+        }
     }
     Ok(())
 }

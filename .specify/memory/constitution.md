@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 817af48a6adf66e24f5a96809d3b21f0cd78465b58e9f99a8f062be01be86098
-content-sha256: 3c07547c0c53e04405a8daffe8121501c64f3f378a76145d29620a590b12cab4
+sources-sha256: 1a2375500a412fbf272cb729ab5307c4355ca67804451a8080f6a1e9a9498e5f
+content-sha256: db45dabc356151ab3dc763361c8afa315295f827d781b38af25784ffa9c5d375
 -->
 # grizzly Constitution
 
@@ -192,6 +192,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0020: A pure checked choice is emitted without a jump for Clang (`docs/adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md`)
 - ADR-0021: The Clang of the installation is the only supported C compiler (`docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md`)
 - ADR-0022: Every stage ends with an evaluation against C, Rust, C++ and Go (`docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md`)
+- ADR-0023: Tests run one per process and fmt keeps the author's lines (`docs/adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md`)
 
 ## Governance
 
@@ -199,4 +200,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.11.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
+**Version**: 1.12.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15

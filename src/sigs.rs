@@ -158,7 +158,20 @@ pub struct FnInfo {
     /// The span of each `where` condition, in order; the conditions are
     /// typed with the body (Chapter 12).
     pub contract: Vec<Span>,
+    /// Set for a `@test` function (Chapter 20).
+    pub test: Option<TestInfo>,
 }
+
+/// A `@test` function: the trap it expects, from `@trap(kind)`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TestInfo {
+    pub trap: Option<String>,
+}
+
+/// The traps a test of this stage can expect with `@trap` (Appendix C).
+pub const TRAP_KINDS: [&str; 7] = [
+    "overflow", "bounds", "convert", "div", "shift", "contract", "panic",
+];
 
 impl FnInfo {
     /// A function of a struct or enum whose first parameter is that type:
@@ -353,8 +366,22 @@ impl Sigs {
     }
 }
 
+impl Sigs {
+    /// The tests of the program, in the order they are written, each with its
+    /// full name: the module's, a dot and the function's (Chapter 20).
+    pub fn tests(&self) -> Vec<(usize, String)> {
+        self.fns
+            .iter()
+            .enumerate()
+            .filter(|(_, f)| f.test.is_some())
+            .map(|(id, f)| (id, format!("{}.{}", self.modules[f.module].key, f.name)))
+            .collect()
+    }
+}
+
 /// Builds the signature table of a loaded program.
-pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
+/// `for_tests` builds the program of `grizzly test`, which needs no `main`.
+pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
     let mut sigs = Sigs {
         modules: Vec::new(),
         structs: Vec::new(),
@@ -401,6 +428,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         c_name,
                         owner: None,
                         contract: f.contract.iter().map(|c| c.span).collect(),
+                        test: None,
                     });
                     ItemRef::Fn(sigs.fns.len() - 1)
                 }
@@ -430,6 +458,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                             c_name: format!("{struct_c}_{}", f.name),
                             owner: Some(Ty::Struct(sid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
+                            test: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -470,6 +499,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                             c_name: format!("{enum_c}_{}", f.name),
                             owner: Some(Ty::Enum(eid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
+                            test: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -543,6 +573,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
                         continue;
                     }
                     let (params, ret) = fn_signature(&sigs, mi, None, f, diags);
+                    sigs.fns[id].test = test_info(f, &params, &ret, diags);
                     sigs.fns[id].params = params;
                     sigs.fns[id].ret = ret;
                 }
@@ -677,6 +708,7 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
             }
             sigs.main_fn = Some(f);
         }
+        _ if for_tests => {}
         _ => {
             let file = prog.modules[prog.entry].file;
             diags.push(Diagnostic::new(
@@ -687,6 +719,123 @@ pub fn collect(prog: &Program, diags: &mut Diags) -> Sigs {
         }
     }
     sigs
+}
+
+/// The attributes of a function (Chapter 20, Appendix D): `@test`, with no
+/// parameters and `void` or `void!E`, and `@trap(kind)` with it. Every other
+/// attribute, and every misuse, is E0217.
+fn test_info(
+    f: &ast::FnDecl,
+    params: &[ParamInfo],
+    ret: &Ty,
+    diags: &mut Diags,
+) -> Option<TestInfo> {
+    let mut test = None;
+    let mut trap: Option<&ast::Attr> = None;
+    for a in &f.attrs {
+        match a.name.as_str() {
+            "test" if a.has_args => {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, "`@test` takes no arguments")
+                        .label("write `@test` alone"),
+                );
+            }
+            "test" if test.is_some() => {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, "`@test` is written twice")
+                        .label("a second `@test`"),
+                );
+            }
+            "test" => test = Some(a),
+            "trap" if trap.is_some() => {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, "`@trap` is written twice")
+                        .label("a second `@trap`"),
+                );
+            }
+            "trap" => {
+                if test.is_some() {
+                    diags.push(
+                        Diagnostic::new("E0217", a.span, "`@trap` goes before `@test`")
+                            .label("move it above `@test`"),
+                    );
+                }
+                match &a.arg {
+                    Some((kind, _)) if TRAP_KINDS.contains(&kind.as_str()) => {}
+                    Some((kind, span)) => diags.push(
+                        Diagnostic::new(
+                            "E0217",
+                            *span,
+                            format!("`{kind}` is not a trap a test can expect"),
+                        )
+                        .label("not a trap of this stage")
+                        .help(format!(
+                            "one of {}",
+                            TRAP_KINDS.map(|k| format!("`{k}`")).join(", ")
+                        )),
+                    ),
+                    None => diags.push(
+                        Diagnostic::new(
+                            "E0217",
+                            a.span,
+                            "`@trap` needs the kind of trap, as in `@trap(bounds)`",
+                        )
+                        .label("which trap the test expects"),
+                    ),
+                }
+                trap = Some(a);
+            }
+            "at" | "packed" | "align" | "as" | "bits" | "export" | "pure" | "deprecated"
+            | "bench" => {
+                diags.push(
+                    Diagnostic::new(
+                        "E0217",
+                        a.span,
+                        format!("`@{}` is not available yet", a.name),
+                    )
+                    .label("this stage accepts only `@test` and `@trap`"),
+                );
+            }
+            other => {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, format!("`@{other}` is not an attribute"))
+                        .label("unknown attribute")
+                        .help("the attributes are listed in Appendix D"),
+                );
+            }
+        }
+    }
+    let Some(t) = test else {
+        if let Some(a) = trap {
+            diags.push(
+                Diagnostic::new("E0217", a.span, "`@trap` is only allowed on a test")
+                    .label("add `@test` to make this function a test"),
+            );
+        }
+        return None;
+    };
+    let void = match ret {
+        Ty::Void => true,
+        Ty::Res(v, _) => **v == Ty::Void,
+        _ => false,
+    };
+    if f.name == "main" {
+        diags.push(
+            Diagnostic::new("E0217", t.span, "`main` cannot be a test")
+                .label("the program starts at `main`; give the test another name"),
+        );
+        return None;
+    }
+    if !params.is_empty() || !void {
+        diags.push(
+            Diagnostic::new("E0217", t.span, format!("`{}` cannot be a test", f.name))
+                .label("a test takes no parameters and returns `void` or `void!E`"),
+        );
+        return None;
+    }
+    Some(TestInfo {
+        trap: trap.and_then(|a| a.arg.as_ref()).map(|(k, _)| k.clone()),
+    })
 }
 
 /// A struct or an enum cannot contain itself by value.

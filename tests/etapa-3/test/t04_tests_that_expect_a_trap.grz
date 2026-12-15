@@ -1,0 +1,43 @@
+// expect-exit: 1
+// expect-stdout:
+// running 4 tests
+//   t04_tests_that_expect_a_trap.out_of_bounds ... ok
+//   t04_tests_that_expect_a_trap.overflows ... ok
+//   t04_tests_that_expect_a_trap.ends_without_a_trap ... FAILED
+//     expected a `div` trap; the test ended
+//   t04_tests_that_expect_a_trap.traps_another_way ... FAILED
+//     trap: overflow at t04_tests_that_expect_a_trap.grz:17
+// 2 passed, 2 failed
+
+u8 at(const u8[] xs, usize i) {
+    return xs[i];
+}
+
+u8 inc(u8 x) {
+    return x + 1;
+}
+
+@trap(bounds)
+@test
+void out_of_bounds() {
+    u8[2] xs = { 1, 2 };
+    _ = at(xs, 2);
+}
+
+@trap(overflow)
+@test
+void overflows() {
+    _ = inc(255);
+}
+
+@trap(div)
+@test
+void ends_without_a_trap() {
+    _ = inc(1);
+}
+
+@trap(div)
+@test
+void traps_another_way() {
+    _ = inc(255);
+}

@@ -6487,10 +6487,6 @@ msgid "Testes que esperam um trap"
 msgstr "Tests that expect a trap"
 
 #: src/ch20-testes.md
-msgid "Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo."
-msgstr "This test passes if it stops with a trap `bounds`, and fails if it reaches the end or stops for another reason."
-
-#: src/ch20-testes.md
 msgid "Onde ficam os testes"
 msgstr "Where are the tests"
 
@@ -13500,7 +13496,7 @@ msgstr "18"
 msgid "24"
 msgstr "24"
 
-#: src/ch34-comando.md src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-c-erros.md src/ap-d-atributos.md
 msgid "20"
 msgstr "20"
 
@@ -20475,3 +20471,19 @@ msgstr "Clang relies on a few parts of the system itself. On Linux, they are the
 #: src/ch02-primeiros-passos.md
 msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado."
 msgstr "If you need to use another C compiler, put its name in the `CC` environment variable. Grizzly will use it, but warns that it is not supported."
+
+#: src/ch20-testes.md
+msgid "Um teste não recebe parâmetros, a não ser o slice de bytes dos testes de entradas desconhecidas, que você vai ver adiante, e devolve `void` ou `void!E`. Ele não é chamado pelo programa: quem o chama é o comando `grizzly test`. Um atributo fora do lugar, como `@test` num teste com outros parâmetros ou que devolve um valor, é o erro `E0217`."
+msgstr "A test takes no parameters, except the byte slice of the tests of unexpected inputs, which you will see later, and returns `void` or `void!E`. The program never calls it: the `grizzly test` command does. An attribute out of place, such as `@test` on a test with other parameters or one that returns a value, is error `E0217`."
+
+#: src/ch20-testes.md
+msgid "Este teste passa se parar com um trap `bounds`, e falha se chegar ao fim ou parar por outro motivo. O tipo é um dos traps do Apêndice C, e `@trap` só vale antes de `@test`."
+msgstr "This test passes if it stops with a `bounds` trap, and fails if it reaches its end or stops for another reason. The kind is one of the traps of Appendix C, and `@trap` is only allowed before `@test`."
+
+#: src/ap-c-erros.md
+msgid "`E0217`"
+msgstr "`E0217`"
+
+#: src/ap-c-erros.md
+msgid "Um atributo fora do lugar, ou um teste com parâmetros ou resultado que um teste não tem"
+msgstr "An attribute out of place, or a test with parameters or a result a test cannot have"

@@ -23,7 +23,7 @@ void show(u32[4] values, u32 target) {
 }
 
 void main() {
-    u32[4] values = {10, 20, 30, 40};
+    u32[4] values = { 10, 20, 30, 40 };
     show(values, 30);
     show(values, 7);
 }

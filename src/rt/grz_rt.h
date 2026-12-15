@@ -334,6 +334,17 @@ static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int l
     exit(101);
 }
 
+/* A false `assert`: the condition as written, then the program's message,
+ * if any, on the next line, and the same exit as every trap. */
+static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
+    fflush(stdout);
+    fprintf(stderr, "assert failed at %s:%d: %s\n", file, line, cond);
+}
+static _Noreturn GRZ_COLD void grz_assert_end(void) {
+    fflush(stderr);
+    exit(101);
+}
+
 /* A range `lo..hi` of something with `n` elements (trap `bounds`). */
 static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const char *f, int l) {
     if (lo > hi || hi > n) grz_trap("bounds", f, l);

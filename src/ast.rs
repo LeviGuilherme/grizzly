@@ -69,6 +69,19 @@ pub struct FnDecl {
     /// (Chapter 12).
     pub contract: Vec<Expr>,
     pub body: Block,
+    /// The attributes written before the function, as `@test` (Appendix D).
+    pub attrs: Vec<Attr>,
+}
+
+/// An attribute, `@name` or `@name(arguments)`, on the lines before an item.
+#[derive(Debug, Clone)]
+pub struct Attr {
+    pub name: String,
+    /// The argument when it is one name, as `bounds` in `@trap(bounds)`.
+    pub arg: Option<(String, Span)>,
+    /// Whether it was written with parentheses at all.
+    pub has_args: bool,
+    pub span: Span,
 }
 
 #[derive(Debug, Clone)]
