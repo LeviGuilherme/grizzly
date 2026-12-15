@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-14T23:40:11'
-updated_at: '2026-12-14T23:59:27'
+updated_at: '2026-12-15T00:04:10'
 session_id: null
 tags: []
 supersedes: null
@@ -24,7 +24,9 @@ milestones:
   done_at: '2026-12-14'
   by: LeviGuilherme
 - name: More than time
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: Safety and diagnostics
   done: false
 - name: The report and the v0.3.0 evaluation
@@ -45,6 +47,9 @@ status_log:
 - at: '2026-12-14T23:59:27'
   by: LeviGuilherme
   note: 'Milestone ''Five languages and two more programs'' completed: C++ versions of the five programs; modules, print_heavy and startup in five languages; run.py builds C++ and programs of several files.'
+- at: '2026-12-15T00:04:10'
+  by: LeviGuilherme
+  note: 'Milestone ''More than time'' completed: Peak memory through bench/measure.c, size, build time of three clean builds, spread and lines of code in every row.'
 ---
 
 # Stage evaluation

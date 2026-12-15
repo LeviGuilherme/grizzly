@@ -19,8 +19,8 @@ Nothing under `src/` changes. `cargo test`, `cargo fmt --all --check` and `cargo
 
 ## Phase 3: More than time (M2, US1, P1)
 
-- [ ] T008 [US1] `bench/run.py`: each run reaped with `os.wait4`, peak memory normalized to kilobytes, left out on Windows; executable size; build time as the median of three clean builds; spread as slowest over median; all in the JSON and the table (FR-003, FR-009, R3)
-- [ ] T009 [P] [US1] Line counter for the five languages, with unit tests (FR-008, R8)
+- [x] T008 [US1] `bench/run.py`: each run reaped with `os.wait4`, peak memory normalized to kilobytes, left out on Windows; executable size; build time as the median of three clean builds; spread as slowest over median; all in the JSON and the table (FR-003, FR-009, R3)
+- [x] T009 [P] [US1] Line counter for the five languages, with unit tests (FR-008, R8)
 
 ## Phase 4: Safety and diagnostics (M3, US2, P1)
 

@@ -1,4 +1,6 @@
 """Unit tests of the runner's pure parts: python3 -m unittest bench/test_run.py"""
+import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -48,36 +50,38 @@ class Table(unittest.TestCase):
         self.assertNotIn("slower", text)
 
 
+def folder(test, *names):
+    """A program folder `prog` with empty files, removed after the test."""
+    tmp = tempfile.TemporaryDirectory()
+    test.addCleanup(tmp.cleanup)
+    program = Path(tmp.name) / "prog"
+    program.mkdir()
+    for name in names:
+        (program / name).write_text("", encoding="utf-8")
+    return program
+
+
 class Sources(unittest.TestCase):
     """The files handed to each compiler, for a program of one file and one of several."""
 
-    def folder(self, *names):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        program = Path(tmp.name) / "prog"
-        program.mkdir()
-        for name in names:
-            (program / name).write_text("", encoding="utf-8")
-        return program
-
     def test_one_file_per_language(self):
-        program = self.folder("prog.grz", "prog.c", "prog.cpp", "prog.rs", "prog.go")
+        program = folder(self, "prog.grz", "prog.c", "prog.cpp", "prog.rs", "prog.go")
         for ext in ("grz", "c", "cpp", "rs", "go"):
             self.assertEqual(run.sources(program, run.Version(ext, ext)), [program / f"prog.{ext}"])
 
     def test_several_files_come_after_the_program(self):
-        program = self.folder("prog.c", "a.c", "step.h", "prog.cpp", "step.cpp", "prog.go", "step.go")
+        program = folder(self, "prog.c", "a.c", "step.h", "prog.cpp", "step.cpp", "prog.go", "step.go")
         self.assertEqual(run.sources(program, run.Version("c", "c")), [program / "prog.c", program / "a.c"])
         self.assertEqual(run.sources(program, run.Version("cpp", "cpp")),
                          [program / "prog.cpp", program / "step.cpp"])
         self.assertEqual(run.sources(program, run.Version("go", "go")), [program / "prog.go", program / "step.go"])
 
     def test_rust_finds_its_own_modules(self):
-        program = self.folder("prog.rs", "step.rs")
+        program = folder(self, "prog.rs", "step.rs")
         self.assertEqual(run.sources(program, run.Version("rust", "rs")), [program / "prog.rs"])
 
     def test_a_grizzly_folder_is_built_from_main(self):
-        program = self.folder("main.grz", "step.grz")
+        program = folder(self, "main.grz", "step.grz")
         self.assertEqual(run.sources(program, run.Version("grizzly", "grz")), [program])
 
 
@@ -94,6 +98,48 @@ class Seconds(unittest.TestCase):
         self.assertEqual(run.seconds(0.2351), "0.235")
         self.assertEqual(run.seconds(0.00123), "0.0012")
         self.assertEqual(run.seconds(0.0), "0.000")
+
+
+class Lines(unittest.TestCase):
+    def test_blank_lines_and_comments_do_not_count(self):
+        text = "// a comment\n\nint x; // after code\n/* a block\n   over lines */\nint y;\n"
+        self.assertEqual(run.code_lines(text), 2)
+
+    def test_code_around_a_block_comment_counts(self):
+        self.assertEqual(run.code_lines("/* a */ int x;\nint y; /* b\n*/ int z;\n"), 3)
+
+    def test_a_marker_inside_a_string_is_code(self):
+        self.assertEqual(run.code_lines('io.println("// not a comment");\n"a \\" /* b";\n'), 2)
+
+    def test_headers_and_modules_are_counted(self):
+        program = folder(self, "prog.c", "step.c", "step.h", "prog.rs", "step.rs", "main.grz", "step.grz")
+        self.assertEqual(run.code_files(program, run.Version("c", "c")),
+                         [program / "prog.c", program / "step.c", program / "step.h"])
+        self.assertEqual(run.code_files(program, run.Version("rust", "rs")), [program / "prog.rs", program / "step.rs"])
+        self.assertEqual(run.code_files(program, run.Version("grizzly", "grz")),
+                         [program / "main.grz", program / "step.grz"])
+
+
+CC = os.environ.get("CC", "clang")
+
+
+@unittest.skipUnless(os.name != "nt" and shutil.which(CC) and shutil.which("sh"), "needs a C compiler and sh")
+class Execute(unittest.TestCase):
+    """bench/measure.c: the exit, the outputs, the peak memory and the time limit."""
+
+    def test_exit_outputs_and_peak(self):
+        r = run.execute(["sh", "-c", "cat; echo err >&2; exit 3"], b"in\n", cc=[CC])
+        self.assertEqual((r.code, r.stdout, r.stderr, r.timed_out), (3, b"in\n", b"err\n", False))
+        self.assertGreater(r.peak_kb, 0)
+        self.assertLess(r.peak_kb, 15000)  # the shell's own, not the Python interpreter's
+
+    def test_a_signal_is_a_negative_code(self):
+        self.assertEqual(run.execute(["sh", "-c", "kill -9 $$"], b"", cc=[CC]).code, -9)
+
+    def test_the_time_limit_kills(self):
+        r = run.execute(["sleep", "5"], b"", timeout=1, cc=[CC])
+        self.assertTrue(r.timed_out)
+        self.assertLess(r.elapsed, 4)
 
 
 if __name__ == "__main__":

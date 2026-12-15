@@ -16,6 +16,8 @@ python3 bench/run.py --save v0.3.0
 
 `--grizzly PATH` measures another build of the compiler; by default `target/release/grizzly` is used, and built when missing.
 
+Each row reports the median time and its interquartile range, the ratio to C, the spread (the slowest run over the median), the peak resident memory, the size of the executable as built, the median of three builds from a clean folder and the lines of code (not blank and not only a comment). On Linux and macOS every run goes through `measure.c`, a small launcher built with `$CC` that times the program and reads its peak memory; Windows has no peak column.
+
 | Row | Built with |
 | --- | --- |
 | `c` | `$CC -std=c11 -O2`, the reference of every ratio |
