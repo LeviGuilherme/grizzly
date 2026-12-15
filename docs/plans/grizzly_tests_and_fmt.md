@@ -4,10 +4,10 @@ project: grizzly
 title: Tests and fmt
 kind: feature
 version: v0.3.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T00:47:30'
-updated_at: '2026-12-15T00:47:35'
+updated_at: '2026-12-15T00:50:17'
 session_id: null
 tags: []
 supersedes: null
@@ -35,6 +35,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-15T00:50:17'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-15; implementation started.
 ---
 
 # Tests and fmt

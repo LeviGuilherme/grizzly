@@ -25,7 +25,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-018: @test and grizzly test
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_tests_and_fmt
 - **Description**: @test and grizzly test.
@@ -33,7 +33,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-019: grizzly fmt
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_tests_and_fmt
 - **Description**: grizzly fmt.
