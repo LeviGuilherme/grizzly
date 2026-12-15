@@ -274,6 +274,8 @@ impl Prover<'_> {
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
             | TExprKind::Shared(_, b)
+            | TExprKind::ParseNum(b, _)
+            | TExprKind::ParseRange(_, b, _)
             | TExprKind::Convert(_, b) => self.expr(b, facts),
             TExprKind::SliceOf { base, range, .. } => {
                 self.expr(base, facts);
@@ -444,6 +446,8 @@ fn assigned(stmts: &[TStmt], out: &mut Vec<LocalId>) {
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
             | TExprKind::Shared(_, b)
+            | TExprKind::ParseNum(b, _)
+            | TExprKind::ParseRange(_, b, _)
             | TExprKind::Convert(_, b) => expr(b, out),
             TExprKind::Index { base, idx, .. } => {
                 expr(base, out);

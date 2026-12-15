@@ -24,7 +24,7 @@
 | Function | Role |
 | --- | --- |
 | `grz_sys_alloc(size, align)`, `grz_sys_grow`, `grz_sys_free` | `mem.heap`, over `malloc`, `realloc` and `free`; `NULL` on failure, never a trap |
-| `grz_parse_f64(ptr, len, *out)` | `strtod` on text already checked by `std.text`; reports an infinite result |
+| `grz_parse_f64(text, *out)`, `grz_parse_f32` | `strtod` and `strtof` on text already checked by `std.text`, copied on the stack and ended with a zero, or, past 780 bytes, written as `0.<digits>e<exponent>` with at most 780 significant digits and a six-digit exponent; false for an infinite result. Nothing is allocated |
 | `grz_sink_t`, `grz_sink`, `grz_out` | Where the printing functions write: standard output, or the buffer of a `Text` while its `format` runs; a buffer that would overflow is marked `full` |
 | `grz_site_t`, `grz_site` | The file and line of the last call from the program into the library; a check that fails inside `std.list`, `std.text` or `std.map` reports it |
 | `grz_fnv`, `grz_hash_mix` | FNV-1a over bytes, and the combination of the hashes of the fields |

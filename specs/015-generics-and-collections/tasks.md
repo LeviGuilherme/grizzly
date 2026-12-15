@@ -49,9 +49,9 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 
 ## Phase 6: Turn text into a number (US6, P2, M4, FEAT-023)
 
-- [ ] T028 [P] [US6] `tests/etapa-4/` cases: `parse` for every integer type at its limits, `parse_base` from 2 to 36, `f64.parse` and `f32.parse`, `bool.parse`, each `ParseError` variant with the inputs of the spec
-- [ ] T029 [US6] `src/std/text.grz`: integer parsing with `checked`, the float grammar check, `ParseError`; `src/rt/grz_rt.h`: `grz_parse_f64`; `src/check.rs`: `T.parse` reached through the type name with no import (R17)
-- [ ] T030 [US6] Performance note for `parse`
+- [x] T028 [P] [US6] `tests/etapa-4/` cases: `parse` for every integer type at its limits, `parse_base` from 2 to 36, `f64.parse` and `f32.parse`, `bool.parse`, each `ParseError` variant with the inputs of the spec
+- [x] T029 [US6] `src/std/text.grz`: integer parsing with `checked`, the float grammar check, `ParseError`; `src/rt/grz_rt.h`: `grz_parse_f64`; `src/check.rs`: `T.parse` reached through the type name with no import (R17) (M4: `std/text.grz` checks the float grammar and gives the text back; `src/modules.rs` loads `std.text` when a module calls `parse` or `parse_base`; naming `text.ParseError` needs the import, as `map.Error` does)
+- [x] T030 [US6] Performance note for `parse`
 
 ## Phase 7: Take memory from an allocator (US4, P2, M5, FEAT-022)
 

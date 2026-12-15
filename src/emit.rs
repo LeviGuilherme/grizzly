@@ -1215,6 +1215,8 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
             | TExprKind::Shared(_, b)
+            | TExprKind::ParseNum(b, _)
+            | TExprKind::ParseRange(_, b, _)
             | TExprKind::Convert(_, b) => expr(b, out),
             TExprKind::Index { base, idx, .. } => {
                 expr(base, out);
@@ -2333,6 +2335,63 @@ impl FnEmitter<'_> {
                 t
             }
             TExprKind::SharedAgain(n) => self.shared[n].clone(),
+            TExprKind::ParseRange(rid, inner, range) => {
+                let v = self.expr(inner);
+                let v = self.temp(&inner.ty, &v);
+                let ct = c_type(self.sigs, &e.ty);
+                let r = self.temp(&e.ty, &format!("grz_zero_{ct}()"));
+                let info = &self.sigs.ranges[rid.0];
+                let base = info.base;
+                let (lo, hi) = (int_lit(base, info.lo), int_lit(base, info.max));
+                let okc = int_c(base);
+                self.line(&format!(
+                    "if ({v}.is_err) {{ {r}.is_err = true; {r}.as.err = {v}.as.err; }}"
+                ));
+                self.line(&format!(
+                    "else if ({v}.as.ok >= {lo} && {v}.as.ok <= {hi}) {{ {r}.as.ok = ({okc}){v}.as.ok; }}"
+                ));
+                self.line("else {");
+                self.indent += 1;
+                let rv = self.expr(range);
+                self.line(&format!("{r}.is_err = true; {r}.as.err = {rv};"));
+                self.indent -= 1;
+                self.line("}");
+                r
+            }
+            TExprKind::ParseNum(inner, range) => {
+                let v = self.expr(inner);
+                let v = self.temp(&inner.ty, &v);
+                let ct = c_type(self.sigs, &e.ty);
+                let r = self.temp(&e.ty, &format!("grz_zero_{ct}()"));
+                let Ty::Res(ok, _) = &e.ty else {
+                    unreachable!("a parse gives an error union")
+                };
+                let okc = c_type(self.sigs, ok);
+                self.line(&format!(
+                    "if ({v}.is_err) {{ {r}.is_err = true; {r}.as.err = {v}.as.err; }}"
+                ));
+                match range {
+                    None => self.line(&format!("else {{ {r}.as.ok = ({okc}){v}.as.ok; }}")),
+                    Some(range) => {
+                        self.line("else {");
+                        self.indent += 1;
+                        let f = if **ok == Ty::Float(FloatTy::F32) {
+                            "f32"
+                        } else {
+                            "f64"
+                        };
+                        self.line(&format!("if (!grz_parse_{f}({v}.as.ok, &{r}.as.ok)) {{"));
+                        self.indent += 1;
+                        let rv = self.expr(range);
+                        self.line(&format!("{r}.is_err = true; {r}.as.err = {rv};"));
+                        self.indent -= 1;
+                        self.line("}");
+                        self.indent -= 1;
+                        self.line("}");
+                    }
+                }
+                r
+            }
             TExprKind::Within(i, count, inclusive) => {
                 let c = self.expr(count);
                 let n = if *inclusive { format!("({c} + 1)") } else { c };

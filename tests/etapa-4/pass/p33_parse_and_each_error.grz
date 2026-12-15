@@ -1,0 +1,44 @@
+// expect-stdout:
+// 115200: 115200
+// empty: Empty
+// 12abc: Invalid
+// abc: Invalid
+// space 12: Invalid
+// +12: Invalid
+// 12 space: Invalid
+// -1: Range
+// -0: 0
+// -: Invalid
+// 4294967296: Range
+// 99999999999999999999999: Range
+// 999999999999999999999x: Invalid
+
+import std.io;
+import std.text;
+
+void show(str what, u32!text.ParseError r) {
+    switch (r) {
+        case ok v: io.println("{what}: {v}");
+        case err e: switch (e) {
+            case text.ParseError.Empty: io.println("{what}: Empty");
+            case text.ParseError.Invalid: io.println("{what}: Invalid");
+            case text.ParseError.Range: io.println("{what}: Range");
+        }
+    }
+}
+
+void main() {
+    show("115200", u32.parse("115200"));
+    show("empty", u32.parse(""));
+    show("12abc", u32.parse("12abc"));
+    show("abc", u32.parse("abc"));
+    show("space 12", u32.parse(" 12"));
+    show("+12", u32.parse("+12"));
+    show("12 space", u32.parse("12 "));
+    show("-1", u32.parse("-1"));
+    show("-0", u32.parse("-0"));
+    show("-", u32.parse("-"));
+    show("4294967296", u32.parse("4294967296"));
+    show("99999999999999999999999", u32.parse("99999999999999999999999"));
+    show("999999999999999999999x", u32.parse("999999999999999999999x"));
+}

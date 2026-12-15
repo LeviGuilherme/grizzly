@@ -1,0 +1,15 @@
+// expect-stdout:
+// 42
+// out of range
+
+import std.io;
+import units: Percent;
+
+void main() {
+    if (Percent.parse("42") is ok p) {
+        io.println("{p}");
+    }
+    if (Percent.parse("142") is err _) {
+        io.println("out of range");
+    }
+}

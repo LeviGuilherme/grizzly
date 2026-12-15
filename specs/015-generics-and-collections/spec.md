@@ -148,6 +148,8 @@ A programmer converts text to a number with `T.parse` and `T.parse_base`, and to
 - `Text` content is always valid UTF-8: `set` and `append` take a `str`, which already is; `format` writes only valid UTF-8.
 - `Map.put` on a key that exists keeps its place in the order of the `for`; `remove` and a later `put` of the same key puts it at the end.
 - `f64.parse` of `"1e400"`: `ParseError.Range`; of `"nan"` and `"inf"`: `ParseError.Invalid` (only decimal numbers are accepted).
+- `f64.parse` of `"1e-400"`: the nearest value, `0` (only an infinite result is `Range`, R17); a text of any length is read without memory beyond the stack.
+- `u32.parse("-0")`: `0`, and `u32.parse("-1")`: `Range` (a negative number is a number, out of the range of the type).
 - `mem.heap` when the system has no memory left: `mem.Error`, never a trap.
 
 ## Requirements *(mandatory)*
@@ -201,7 +203,7 @@ A programmer converts text to a number with `T.parse` and `T.parse_base`, and to
 
 **Text to number (FEAT-023)**
 
-- **FR-033**: Every integer and float type MUST provide `T.parse(text)`, every integer type `T.parse_base(text, base)` with a base from 2 to 36, and `bool` `bool.parse(text)`, all returning `T!text.ParseError` with the variants `Empty`, `Invalid` and `Range`.
+- **FR-033**: Every integer and float type, and every integer type with a range (Chapter 12), MUST provide `T.parse(text)`, every integer type and type with a range `T.parse_base(text, base)` with a base from 2 to 36 (a value outside the range is `Range`), and `bool` `bool.parse(text)`, all returning `T!text.ParseError` with the variants `Empty`, `Invalid` and `Range`.
 - **FR-034**: The conversion MUST refuse spaces at either end, a `+` sign, a sign on an unsigned type, and any text after the number, as `Invalid`; a number that does not fit MUST be `Range`.
 
 **Performance (IMP-020) and translation readiness (IMP-021)**

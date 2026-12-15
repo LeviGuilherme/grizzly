@@ -3606,6 +3606,23 @@ impl<'a> Checker<'a> {
             ExprKind::Field(base, method, mspan) => {
                 if let ExprKind::Name(b) = &base.kind {
                     if self.find_local(b).is_none() {
+                        // `u32.parse(text)`, `f64.parse(text)`, `bool.parse(text)`.
+                        if let Some(t) = Ty::from_primitive(b) {
+                            if matches!(t, Ty::Int(_) | Ty::Float(_) | Ty::Bool) {
+                                if let Some(p) = self.parse_call(&t, method, *mspan, args, span) {
+                                    return p;
+                                }
+                            }
+                            if !matches!(t, Ty::Int(_)) {
+                                self.diags.error(
+                                    "E0101",
+                                    *mspan,
+                                    format!("`{b}` has no function `{method}`"),
+                                );
+                                self.args_only(args);
+                                return error_expr(span);
+                            }
+                        }
                         if let Some(Ty::Int(it)) = Ty::from_primitive(b) {
                             let kind = match method.as_str() {
                                 "wrap" => ConvKind::Wrap,
@@ -3622,6 +3639,11 @@ impl<'a> Checker<'a> {
                             return self.convert(kind, it, args, span);
                         }
                         if let Some(ItemRef::Range(r)) = self.sigs.lookup(self.module, b) {
+                            if let Some(p) =
+                                self.parse_call(&Ty::Ranged(r), method, *mspan, args, span)
+                            {
+                                return p;
+                            }
                             let kind = match method.as_str() {
                                 "wrap" => ConvKind::Wrap,
                                 "sat" => ConvKind::Sat,
@@ -4034,6 +4056,13 @@ impl<'a> Checker<'a> {
         args: &[Expr],
         span: Span,
     ) -> TExpr {
+        if matches!(name, "parse" | "parse_base")
+            && matches!(owner, Ty::Int(_) | Ty::Float(_) | Ty::Bool)
+        {
+            if let Some(t) = self.parse_call(owner, name, nspan, args, span) {
+                return t;
+            }
+        }
         let sname = self.tyname(owner);
         let module = self.sigs.module_of(owner).unwrap_or(self.module);
         let Some(&f) = self.sigs.fns_of(owner).and_then(|t| t.get(name)) else {
@@ -4064,6 +4093,106 @@ impl<'a> Checker<'a> {
             self.private(name, &sname, span);
         }
         self.call_fn(f, None, args, span)
+    }
+
+    /// `T.parse(text)`, `T.parse_base(text, base)` and `bool.parse(text)`
+    /// (Chapter 16): calls of the functions of `std.text`, which the loader
+    /// brings in for them. `None` for a name the type does not have.
+    fn parse_call(
+        &mut self,
+        owner: &Ty,
+        name: &str,
+        nspan: Span,
+        args: &[Expr],
+        span: Span,
+    ) -> Option<TExpr> {
+        let base = name == "parse_base";
+        if !matches!(name, "parse" | "parse_base")
+            || base && !matches!(owner, Ty::Int(_) | Ty::Ranged(_))
+        {
+            return None;
+        }
+        // A type with a range parses its base type, then checks the range.
+        let (num, range) = match owner {
+            Ty::Ranged(r) => (Ty::Int(self.sigs.ranges[r.0].base), Some(*r)),
+            other => (other.clone(), None),
+        };
+        let owner = &num;
+        let m = self.sigs.modules.iter().position(|m| m.key == "std.text")?;
+        let want = if base { 2 } else { 1 };
+        if args.len() != want {
+            self.diags.error(
+                "E0205",
+                span,
+                format!(
+                    "`{}.{name}` takes {want} value{}, but {} {} given",
+                    self.tyname(owner),
+                    if want == 1 { "" } else { "s" },
+                    args.len(),
+                    if args.len() == 1 { "was" } else { "were" }
+                ),
+            );
+            self.args_only(args);
+            return Some(error_expr(span));
+        }
+        let lit = |v: u128| Expr {
+            kind: ExprKind::Int(v),
+            span: nspan,
+            paren: false,
+        };
+        let (fname, call_args) = match owner {
+            Ty::Int(it) => {
+                let b = if base { args[1].clone() } else { lit(10) };
+                let f = if it.signed() {
+                    "parse_signed"
+                } else {
+                    "parse_unsigned"
+                };
+                (f, vec![args[0].clone(), b, lit(u128::from(it.bits()))])
+            }
+            Ty::Float(_) => ("check_float", vec![args[0].clone()]),
+            _ => ("parse_bool", vec![args[0].clone()]),
+        };
+        let Some(ItemRef::Fn(f)) = self.sigs.lookup(m, fname) else {
+            return None;
+        };
+        let call = self.call_fn(f, None, &call_args, span);
+        let Ty::Res(_, err) = call.ty.clone() else {
+            return Some(call);
+        };
+        if let Some(r) = range {
+            let Ty::Enum(e) = *err.clone() else {
+                return Some(error_expr(span));
+            };
+            let v = self.sigs.enums[e.0].variant("Range")?;
+            let out = texpr(TExprKind::EnumValue(e, v, Vec::new()), Ty::Enum(e), span);
+            return Some(texpr(
+                TExprKind::ParseRange(r, Box::new(call), Box::new(out)),
+                Ty::Res(Box::new(Ty::Ranged(r)), err),
+                span,
+            ));
+        }
+        let ty = Ty::Res(Box::new(owner.clone()), err.clone());
+        Some(match owner {
+            Ty::Int(IntTy::U64 | IntTy::I64) | Ty::Bool => call,
+            Ty::Int(_) => texpr(TExprKind::ParseNum(Box::new(call), None), ty, span),
+            _ => {
+                let Ty::Enum(e) = *err else {
+                    return Some(error_expr(span));
+                };
+                let range = self.sigs.enums[e.0].variant("Range")?;
+                let r = texpr(
+                    TExprKind::EnumValue(e, range, Vec::new()),
+                    Ty::Enum(e),
+                    span,
+                );
+                texpr(
+                    TExprKind::ParseNum(Box::new(call), Some(Box::new(r))),
+                    ty,
+                    span,
+                )
+            }
+        })
     }
 
     /// `value.name(...)`: a method of the value's struct (FR-030). The value
@@ -5876,6 +6005,8 @@ fn call_in(e: &TExpr) -> Option<Span> {
         | TExprKind::Convert(_, x)
         | TExprKind::Field(x, _)
         | TExprKind::Shared(_, x)
+        | TExprKind::ParseNum(x, _)
+        | TExprKind::ParseRange(_, x, _)
         | TExprKind::Len(x) => call_in(x),
         TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
             call_in(a).or_else(|| call_in(b))

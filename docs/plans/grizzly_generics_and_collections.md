@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T13:58:12'
-updated_at: '2026-12-15T18:35:16'
+updated_at: '2026-12-15T22:41:07'
 session_id: null
 tags: []
 supersedes: null
@@ -31,7 +31,9 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: Collections with a capacity
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: Text to number
   done: false
 - name: Allocators
@@ -59,6 +61,9 @@ status_log:
 - at: '2026-12-15T18:35:16'
   by: LeviGuilherme
   note: 'Milestone ''Interfaces and dyn'' completed: Merged into dev'
+- at: '2026-12-15T22:41:07'
+  by: LeviGuilherme
+  note: 'Milestone ''Collections with a capacity'' completed: List, Text and Map with a capacity, written in Grizzly, merged into dev'
 ---
 
 # Generics and collections

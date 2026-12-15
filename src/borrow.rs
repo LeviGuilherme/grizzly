@@ -250,6 +250,8 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         | TExprKind::Unary(_, b, _)
         | TExprKind::Widen(b)
         | TExprKind::Shared(_, b)
+        | TExprKind::ParseNum(b, _)
+        | TExprKind::ParseRange(_, b, _)
         | TExprKind::Convert(_, b) => reads(b, out),
         TExprKind::Index { base, idx, .. } => {
             reads(base, out);
@@ -903,6 +905,10 @@ impl Checker<'_> {
                 Held::new()
             }
             TExprKind::Shared(_, b) => self.eval(b, st, None),
+            TExprKind::ParseNum(b, _) | TExprKind::ParseRange(_, b, _) => {
+                self.eval(b, st, None);
+                Held::new()
+            }
             TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 self.eval(a, st, None);
                 self.eval(b, st, None);
