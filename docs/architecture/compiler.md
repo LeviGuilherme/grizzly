@@ -31,7 +31,8 @@ flowchart LR
 | --- | --- |
 | `driver` | Command line, runs the phases in order, finds and calls the C compiler |
 | `span`, `diag` | Source positions and diagnostics |
-| `lexer`, `parser`, `ast` | Phase 1: text to untyped tree, one file at a time |
+| `lexer`, `parser`, `ast` | Phase 1: text to untyped tree, one file at a time; the lexer keeps comments on request, for `fmt` |
+| `fmt` | `grizzly fmt`: prints a file that parses in the one style, from its tokens and comments, [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md) |
 | `modules` | Finds and loads imported modules |
 | `types`, `sigs` | Phase 2: types as small values and the immutable signature table, with the constant evaluator |
 | `check`, `tast` | Phase 3: names and types per function, to a typed tree |
@@ -45,7 +46,10 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 
 ## Behavior
 
-- Commands: `build`, `run`, `emit-c`, `check`. Exit code 0 on success, 1 on a compile error.
+- Commands: `build`, `run`, `emit-c`, `check`, `test` and `fmt`. Exit code 0 on success, 1 on a compile error, a failed test or a file out of style under `fmt --check`.
+- Attributes are read before a function; `sigs` accepts `@test` and `@trap(kind)` (above `@test`) on a function with no parameters that returns `void` or `void!E`, and gives `E0217` to every other attribute and misuse. The tests are checked with the program; `build`, `run` and `emit-c` leave them out of the C, so the executable is the same with and without them. `grizzly test` needs no `main`: it emits a C `main` that runs the test named by its argument (a `void!E` test that fails writes `returned` and the error, and exits with 1) or lists the full names (`module.name`) with `--grz-list`, builds it with the sanitizers on Linux and macOS, and runs each selected test in its own process, as many at a time as the machine has threads; the results are written in the order the tests are written ([ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md)).
+- `assert(cond, format, values...)` is emitted as an `if` on the condition, inside a block of its own for the names its patterns declare; the message is computed and written to standard error only when the condition is false.
+- `grizzly fmt` decides the spaces between tokens, the indentation, the place of braces and one statement per line, keeps comments as written and the author's line breaks (blank lines folded to one), keeps a body or a value written on one line on one line, and refuses a file that does not parse. `tests/fmt_corpus.rs` holds every `.grz` of the suite and of the book in its four languages to the style.
 - Errors do not stop a phase: the parser recovers at the next `;` or `}`, and checking marks a failed expression with an error type, so independent errors are reported in one run.
 - Emission only reads the typed tree; no type decision happens there.
 - The C compiler is the Clang installed with Grizzly (`<folder of grizzly>/../toolchain/bin/clang`, put there by the installers), the only one supported ([ADR-0021](../adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md)); `CC` comes before it and reaches any other compiler without support, with a warning, and `clang` on the `PATH` comes after it, for a Grizzly built from source. Neither `cc` nor `gcc` is looked for. On macOS the installed Clang gets Apple's SDK with `-isysroot` from `xcrun --show-sdk-path`, unless `SDKROOT` is set. `grizzly --version` names the C compiler and its version on a second line. It is called with `-std=c11 -g -O0`, so a debugger stops on every Grizzly line, or with `-std=c11 -O2` for `--release`, which keeps every check because the checks are in the generated C. The development build compiles one C file per module; the release build compiles a single unit, `grz_unit.c`, that defines `GRZ_SINGLE_UNIT` and includes every module, so the program's functions (marked `GRZ_FN`) become internal and the C compiler can inline across modules and drop what is never called; `GRIZZLY_CFLAGS` adds flags at the end. A failure of the C compiler is reported as a defect of the Grizzly compiler.
@@ -81,3 +85,4 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0015](../adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md): opening and reading a file return an `fs.Error`.
 - [ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md): the C layout of an error union, `try` without a lowering phase, and the error path.
 - [ADR-0020](../adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md): a pure checked choice is emitted without a jump for Clang.
+- [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md): tests run one per process, and `fmt` keeps the author's lines.

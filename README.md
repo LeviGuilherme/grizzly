@@ -26,8 +26,10 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files, where opening and reading give errors as values.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them.
+- Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable.
+- `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 12. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 12, the tests of Chapter 20 that a single program can use, and `grizzly fmt`. See `docs/ROADMAP.md`.
 
 ## Requirements
 
@@ -97,10 +99,12 @@ grizzly --version
 | `grizzly run <input>` | Compiles and runs, without leaving the executable behind |
 | `grizzly check <input>` | Checks the program without generating C |
 | `grizzly emit-c <input>` | Writes the generated C to standard output |
+| `grizzly test <input> [text]` | Runs the `@test` functions whose full name (`module.name`) contains the text, or all of them; `--list` shows the names without running them |
+| `grizzly fmt <files or folders> [--check]` | Rewrites every `.grz` file in the one style; `--check` changes nothing and exits with 1 when a file is out of style |
 
-`--release` makes `build` and `run` compile the C with optimization (`-O2`); every check stays on. Without it the C is not optimized (`-g -O0`), so a debugger stops on every Grizzly line.
+`--release` makes `build`, `run` and `test` compile the C with optimization (`-O2`); every check stays on. Without it the C is not optimized (`-g -O0`), so a debugger stops on every Grizzly line.
 
-`grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
+`grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error, a failed test or, with `fmt --check`, a file out of style. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
 
 ## Editors
 

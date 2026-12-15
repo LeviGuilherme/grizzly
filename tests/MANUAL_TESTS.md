@@ -242,6 +242,37 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
+### MT-RUN-008: Tests of one file run, fail and stay out of the program
+
+- **Covers**: `@test`, `@trap`, `assert`, `grizzly test`, `grizzly build` without the tests (Chapter 20)
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001)
+- **Steps**:
+  1. Write `stock.grz` with a function `u32 total(const u32[] xs)` that adds the elements, a `main` that prints `total` of `{ 1, 2, 3 }`, and three tests: `assert(total(xs) == 6)` for `{ 1, 2, 3 }`; `assert(total(xs) == 7, "total of {} items: {}", xs.len(), total(xs))` for the same array; and, above `@test`, `@trap(overflow)` on a test named `too_much` that adds `{ 4_000_000_000, 4_000_000_000 }`.
+  2. Run `grizzly test stock.grz`, then `grizzly test stock.grz much`, then `grizzly test stock.grz --list`.
+  3. Run `grizzly build stock.grz` and the executable it leaves.
+  4. Move `@trap(overflow)` below `@test` and run `grizzly test stock.grz` again.
+- **Expected**:
+  - Step 2 first prints `running 3 tests`, one line per test with `ok` or `FAILED`, under the failed one `assert failed at stock.grz:<line>: total(xs) == 7` and, indented, `total of 3 items: 6`, then `2 passed, 1 failed`, and exits with 1 (`echo $?`); the filter runs only `stock.too_much`, which passes; `--list` prints the three full names, `stock.` followed by the function's name.
+  - Step 3 prints `6`; the tests are not in the executable.
+  - Step 4 is refused with `E0217` on the line of `@trap`.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-RUN-009: fmt turns the messy program of Chapter 2 into the book's
+
+- **Covers**: `grizzly fmt`, `--check` (Chapters 2 and 34)
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001)
+- **Steps**:
+  1. Write `hello-world.grz` with the messy program of the section "`grizzly fmt`" of Chapter 2 and run `grizzly fmt --check hello-world.grz`.
+  2. Run `grizzly fmt hello-world.grz`, open the file, then run `grizzly fmt --check hello-world.grz` again.
+  3. Add a comment at the end of the `io.println` line and a line `if (true) return;` inside `main`, and run `grizzly fmt hello-world.grz`.
+- **Expected**:
+  - Step 1 prints the file's name and exits with 1, and the file is unchanged.
+  - Step 2 leaves the file exactly as the program at the start of Chapter 2, and the second check prints nothing and exits with 0.
+  - Step 3 prints the error `E0003` of a body without braces and leaves the file as it was, comment included.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
 ## Debugging
 
 ### MT-DBG-001: Stop on a Grizzly line in the debugger of your system

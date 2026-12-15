@@ -47,8 +47,8 @@ u16? average(const u16[] samples) from (samples) {
     return none;
 }
 
-@test
 @trap(bounds)
+@test
 void reads_past_the_end() {
     assert(checked(a + b) == none);
     ref dyn Sensor s = ref sensor;

@@ -35,11 +35,11 @@
 
 ## Phase 5: Docs, editors and manual tests (M4)
 
-- [ ] T018 [P] ADR-0023; `docs/architecture/compiler.md` and `runtime.md`; regenerate the constitution with the protocol's generator
-- [ ] T019 [P] README: the commands and features; `--help` text of the driver
-- [ ] T020 [P] Editors: `@test`, `@trap` and `assert` in the TextMate grammar, the highlighting check and the editor snapshot
-- [ ] T021 [P] `tests/MANUAL_TESTS.md`: MT-RUN for `grizzly test` and `grizzly fmt`, with the protocol's manual test tool
-- [ ] T022 The protocol's documentation, README, manual test, backlog and roadmap checkers
+- [x] T018 [P] ADR-0023; `docs/architecture/compiler.md` and `runtime.md`; regenerate the constitution with the protocol's generator
+- [x] T019 [P] README: the commands and features; `--help` text of the driver
+- [x] T020 [P] Editors: `@test`, `@trap` and `assert` in the TextMate grammar, the highlighting check and the editor snapshot
+- [x] T021 [P] `tests/MANUAL_TESTS.md`: MT-RUN for `grizzly test` and `grizzly fmt`, with the protocol's manual test tool
+- [x] T022 The protocol's documentation, README, manual test, backlog and roadmap checkers
 
 ## Dependencies
 

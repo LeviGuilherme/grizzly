@@ -251,12 +251,12 @@ none	constant.language.grizzly
 ;	punctuation.terminator.statement.grizzly
 }	-
 @	meta.attribute.grizzly punctuation.definition.attribute.grizzly
-test	meta.attribute.grizzly entity.name.type.attribute.grizzly
-@	meta.attribute.grizzly punctuation.definition.attribute.grizzly
 trap	meta.attribute.grizzly entity.name.type.attribute.grizzly
 (	-
 bounds	variable.other.readwrite.grizzly
 )	-
+@	meta.attribute.grizzly punctuation.definition.attribute.grizzly
+test	meta.attribute.grizzly entity.name.type.attribute.grizzly
 void	storage.type.built-in.primitive.grizzly
 reads_past_the_end	entity.name.function.grizzly
 () {	-
