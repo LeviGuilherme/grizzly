@@ -35,6 +35,7 @@ flowchart LR
 | `fmt` | `grizzly fmt`: prints a file that parses in the one style, from its tokens and comments, [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md) |
 | `modules` | Finds and loads imported modules |
 | `types`, `sigs` | Phase 2: types as small values and the immutable signature table, with the constant evaluator |
+| `ifaces` | Phase 2: the interfaces of the library (`Eq`, `Ord`, `Hash`, `Show`, `Add`, `Sub`, `Mul`, `Copy`, `Zero`, `Linear`) and whether a type meets an interface: declared on its struct with its condition, given by an `extend`, derived from its fields, or a bound of a template parameter (Chapter 18) |
 | `check`, `tast` | Phase 3: names and types per function, to a typed tree |
 | `patterns` | Phase 3: whether a `switch` handles every value (`E0601`) and whether a `case` can be reached (`E0603`), by the usefulness algorithm over the typed patterns; the missing value is written as the book writes it (`Command.Level(_)`, `none`) |
 | `borrow` | Phase 3, second part: single ownership and the rules of references over the typed tree (`E0501`, `E0503`, `E0504`, `E0509`), [ADR-0011](../adr/0011-ownership-and-references-checked-over-the-typed-tree.md) |
