@@ -4,10 +4,10 @@ project: grizzly
 title: Stage evaluation
 kind: feature
 version: v0.3.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-14T23:40:11'
-updated_at: '2026-12-15T00:08:00'
+updated_at: '2026-12-15T00:39:18'
 session_id: null
 tags: []
 supersedes: null
@@ -55,6 +55,10 @@ status_log:
 - at: '2026-12-15T00:08:00'
   by: LeviGuilherme
   note: 'Milestone ''Safety and diagnostics'' completed: Seven defect programs and many_errors in five languages; bench/safety.py classifies each version.'
+- at: '2026-12-15T00:39:18'
+  by: LeviGuilherme
+  status: completed
+  note: Merged; first evaluation saved for v0.3.0.
 ---
 
 # Stage evaluation
