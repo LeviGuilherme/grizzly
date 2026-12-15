@@ -25,17 +25,17 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-018: @test and grizzly test
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_tests_and_fmt
 - **Description**: @test and grizzly test.
 
 ### FEAT-019: grizzly fmt
 - **Priority**: medium
 - **Epic**: EPIC-003
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_tests_and_fmt
 - **Description**: grizzly fmt.
 
 ### FEAT-020: Generics and interfaces with extend, dyn and from
@@ -662,6 +662,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-15, v0.3.0-evaluation
 - **Plan**: -
 - **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book.
+
+### IMP-034: grizzly fmt breaks long lines
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, plan grizzly_tests_and_fmt
+- **Plan**: -
+- **Description**: grizzly fmt keeps the author's line breaks in stage 3 (owner's decision, plan grizzly_tests_and_fmt). Later it can break a line longer than a fixed width at the places the book's style breaks them (arguments, initializers, conditions).
 
 ## Adjustments
 
