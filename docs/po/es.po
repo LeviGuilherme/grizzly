@@ -4711,10 +4711,6 @@ msgid "O nome precisa de um lugar"
 msgstr "El nombre necesita un lugar"
 
 #: src/ch15-registry.md
-msgid "O segundo erro é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5."
-msgstr "El segundo error es más sutil y es el mismo que el compilador bloqueó en el Capítulo 5."
-
-#: src/ch15-registry.md
 msgid "Somar o que já existe"
 msgstr "Añadir a lo que ya existe"
 
@@ -4737,10 +4733,6 @@ msgstr "Desplácese por los valores disponibles"
 #: src/ch15-registry.md
 msgid "A lista pode encher"
 msgstr "La lista puede llenar"
-
-#: src/ch15-registry.md
-msgid "O primeiro erro é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`."
-msgstr "El primer error es del Capítulo 11. La lista tiene 32 lugares y alguien debe decidir lo que sucede con el elemento número 33. Por lo tanto `push` devuelve un `void!list.Error`."
 
 #: src/ch15-registry.md
 msgid "A lista encheu, e nada de ruim aconteceu. O programa avisou, parou de ler e mostrou o que já tinha. Os quatro itens guardados continuam íntegros."
@@ -7025,10 +7017,6 @@ msgstr "Un tipo satisface una interfaz cuando la declara, después del nombre, y
 #: src/ch18-generics.md
 msgid "A declaração e os métodos ficam no mesmo lugar. Quem lê a struct vê o que ela promete ser e, logo abaixo dos campos, como cumpre a promessa."
 msgstr "La declaración y los métodos están en el mismo lugar. Quien lee la estructura ve lo que promete ser y, justo debajo de los campos, cómo cumple la promesa."
-
-#: src/ch18-generics.md
-msgid "Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`."
-msgstr "Ahora `first < second` compila para dos tareas y se puede ordenar una lista de tareas. No existe una sintaxis especial para definir un operador: `a < b` es una llamada a `a.less(b)`."
 
 #: src/ch18-generics.md
 msgid "Funções para todos os tipos de uma interface"
@@ -20122,42 +20110,6 @@ msgstr "El resto, en el orden en que aparece por primera vez: las funciones que 
 msgid "Quem abre o arquivo lê primeiro o que o programa faz, e só desce aos detalhes se precisar, como numa notícia de jornal. Num módulo sem `main`, como os que você vai escrever a partir do Capítulo 13, vale a mesma ideia: primeiro o que outros módulos usam, depois os detalhes internos. O `grizzly fmt` cuida dos espaços, mas não muda a ordem das declarações: ela é parte do que você escreve."
 msgstr "Quien abre el archivo lee primero lo que hace el programa, y solo baja a los detalles si lo necesita, como en una noticia de periódico. En un módulo sin `main`, como los que escribirás a partir del Capítulo 13, vale la misma idea: primero lo que usan otros módulos, después los detalles internos. `grizzly fmt` se ocupa de los espacios, pero no cambia el orden de las declaraciones: el orden es parte de lo que escribes."
 
-#: src/ch15-registry.md
-msgid ""
-"```console\n"
-"$ grizzly run registry.grz\n"
-"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
-" --> registry.grz:16:9\n"
-"   |\n"
-"16 |         tools.push(tool);\n"
-"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
-"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
-"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
-" --> registry.grz:9:47\n"
-"  |\n"
-"9 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
-"  |                                               ^^^^^^^ `buffer` is changed here\n"
-"  note: `tools` has held a reference to `buffer` since line 16\n"
-"  note: `tools` is used again on line 16\n"
-"```"
-msgstr ""
-"```console\n"
-"$ grizzly run registry.grz\n"
-"error[E0604]: this call can fail with `list.Error`, and the error is not handled\n"
-" --> registry.grz:16:9\n"
-"   |\n"
-"16 |         tools.push(tool);\n"
-"   |         ^^^^^^^^^^^^^^^^ the error is dropped here\n"
-"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
-"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
-" --> registry.grz:9:47\n"
-"  |\n"
-"9 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
-"  |                                               ^^^^^^^ `buffer` is changed here\n"
-"  note: `tools` has held a reference to `buffer` since line 16\n"
-"  note: `tools` is used again on line 16\n"
-"```"
-
 #: src/ch32-compilacao.md
 msgid ""
 "```console\n"
@@ -20487,3 +20439,65 @@ msgstr "`E0217`"
 #: src/ap-c-erros.md
 msgid "Um atributo fora do lugar, ou um teste com parâmetros ou resultado que um teste não tem"
 msgstr "Un atributo fuera de lugar, o una prueba con parámetros o resultado que una prueba no tiene"
+
+#: src/ch15-registry.md
+msgid ""
+"```console\n"
+"$ grizzly run registry.grz\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> registry.grz:9:47\n"
+"  |\n"
+"9 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
+"  |                                               ^^^^^^^ `buffer` is changed here\n"
+"  note: `tools` has been a reference to `buffer` since line 16\n"
+"  note: `tools` is used again on line 16\n"
+"\n"
+"error[E0210]: the result of `push` is not used\n"
+" --> registry.grz:16:9\n"
+"   |\n"
+"16 |         tools.push(tool);\n"
+"   |         ^^^^^^^^^^^^^^^^ returns a `void!list.Error`\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run registry.grz\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> registry.grz:9:47\n"
+"  |\n"
+"9 |         str name = io.ask_str(\"ferramenta: \", &buffer);\n"
+"  |                                               ^^^^^^^ `buffer` is changed here\n"
+"  note: `tools` has been a reference to `buffer` since line 16\n"
+"  note: `tools` is used again on line 16\n"
+"\n"
+"error[E0210]: the result of `push` is not used\n"
+" --> registry.grz:16:9\n"
+"   |\n"
+"16 |         tools.push(tool);\n"
+"   |         ^^^^^^^^^^^^^^^^ returns a `void!list.Error`\n"
+"  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`\n"
+"```"
+
+#: src/ch15-registry.md
+msgid "O erro da linha 16 é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`."
+msgstr "El error en la línea 16 es el del Capítulo 11. La lista tiene 32 lugares y alguien debe decidir lo que sucede con el elemento número 33. Por lo tanto `push` devuelve un `void!list.Error`."
+
+#: src/ch15-registry.md
+msgid "O erro da linha 9 é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5."
+msgstr "El error en la línea 9 es más sutil y es el mismo que el compilador bloqueó en el Capítulo 5."
+
+#: src/ch16-colecoes.md
+msgid "`xs.sort()`"
+msgstr "`xs.sort()`"
+
+#: src/ch16-colecoes.md
+msgid "Põe os elementos em ordem crescente"
+msgstr "Pon los elementos en orden ascendente."
+
+#: src/ch16-colecoes.md
+msgid "`sort` existe nas listas cujo tipo de elemento pode ser ordenado: números e tipos com a interface `Ord`, que o Capítulo 18 apresenta. Ela não usa memória além da própria lista e leva um tempo proporcional a `n log n` em qualquer entrada. Em troca, não é estável: dois elementos que nenhum é menor que o outro podem trocar de lugar entre si."
+msgstr "`sort` existe en listas cuyo tipo de elemento se puede ordenar: números y tipos con la interfaz `Ord`, que presenta el Capítulo 18. No utiliza más memoria que la lista misma y toma un tiempo proporcional a `n log n` en cualquier entrada determinada. Por otra parte, no es estable: dos elementos que no son ni más pequeños que el otro pueden intercambiarse lugares entre sí."
+
+#: src/ch18-generics.md
+msgid "Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada com `sort`, do Capítulo 16. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`."
+msgstr "Ahora `first < second` compila para dos tareas y se puede ordenar una lista de tareas con `sort` del Capítulo 16. No existe una sintaxis especial para definir un operador: `a < b` es una llamada a `a.less(b)`."
