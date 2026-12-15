@@ -236,8 +236,14 @@ impl<'a> Printer<'a> {
                     out.push(' ');
                 }
             }
-            // A comment is the author's text, kept to the last space.
-            out.push_str(self.text(i));
+            // A comment is the author's text, kept to the last space; only
+            // the line ending is the file's.
+            let text = self.text(i);
+            if *self.tok(i) == Tok::Comment {
+                out.push_str(&text.trim_end_matches('\r').replace("\r\n", "\n"));
+            } else {
+                out.push_str(text);
+            }
             match self.tok(i) {
                 Tok::LBrace | Tok::LParen | Tok::LBracket => stack.push(i),
                 Tok::RBrace | Tok::RParen | Tok::RBracket
@@ -249,6 +255,10 @@ impl<'a> Printer<'a> {
             }
         }
         out.push('\n');
+        // A file written with CRLF, as Git checks it out on Windows, keeps it.
+        if self.src.contains("\r\n") {
+            out = out.replace('\n', "\r\n");
+        }
         out
     }
 
@@ -446,6 +456,16 @@ mod tests {
         assert_eq!(
             fmt("@trap ( div ) @test void t(){\nswitch(c){\ncase Cmd.On:f();\ncase - 1 : g();\n}\n}\nenum Baud:u32 { Slow = 9600 }\n"),
             "@trap(div)\n@test\nvoid t() {\n    switch (c) {\n        case Cmd.On: f();\n        case -1: g();\n    }\n}\n\nenum Baud : u32 { Slow = 9600 }\n"
+        );
+    }
+
+    #[test]
+    fn a_file_with_crlf_keeps_it() {
+        let src = "import std.io; // top\r\n\r\nvoid main() {\r\n    io.println(\"x\");\r\n}\r\n";
+        assert_eq!(fmt(src), src);
+        assert_eq!(
+            fmt("void main(){\r\nf();}\r\n"),
+            "void main() {\r\n    f();\r\n}\r\n"
         );
     }
 
