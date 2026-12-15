@@ -89,6 +89,9 @@ pub enum TExprKind {
     /// position of a list against its count (`true`: may equal it, for the
     /// end of a range). Traps `bounds` otherwise.
     Within(Box<TExpr>, Box<TExpr>, bool),
+    /// `text.format("...")`: the `Print` written into the text given as
+    /// `&text`, or the error (the third) when it does not fit (Chapter 16).
+    FormatInto(Box<TExpr>, Box<TExpr>, Box<TExpr>),
     /// `&place`, the argument of a `ref` parameter.
     Borrow(Box<TExpr>),
     /// A place of a type that is an interface, as a `ref dyn` or

@@ -531,7 +531,8 @@ impl<'a> Checker<'a> {
                 els,
                 span,
             } => {
-                let declared = ty.as_ref().map(|t| {
+                let counted = ty.as_ref().map(|t| auto_counted(t, init.as_ref()));
+                let declared = counted.as_ref().map(|t| {
                     let r = crate::sigs::resolve_type(
                         self.sigs,
                         self.module,
@@ -3217,6 +3218,46 @@ impl<'a> Checker<'a> {
         ))
     }
 
+    /// `text.format("...")`: writes the format into the text, or gives
+    /// `Error.Full` and leaves the text as it was.
+    fn format_into(&mut self, recv: TExpr, args: &[Expr], span: Span) -> TExpr {
+        let Ty::Struct(s) = recv.ty else {
+            unreachable!("a text is a struct")
+        };
+        let module = self.sigs.structs[s.0].module;
+        let Some(ItemRef::Enum(err)) = self.sigs.lookup(module, "Error") else {
+            unreachable!("std.text declares `Error`")
+        };
+        if !Self::is_place(&recv) {
+            self.diags.error(
+                "E0201",
+                recv.span,
+                "`format` writes into a variable, or a field or element of one",
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        if !self.writable(&recv, false) {
+            self.args_only(args);
+            return error_expr(span);
+        }
+        let print = self.print(false, args, span);
+        if print.ty.is_error() {
+            return print;
+        }
+        let ety = Ty::Enum(err);
+        let full = texpr(TExprKind::EnumValue(err, 0, Vec::new()), ety.clone(), span);
+        let res = Ty::Res(Box::new(Ty::Void), Box::new(ety));
+        let fail = texpr(TExprKind::WrapErr(Box::new(full)), res.clone(), span);
+        let (rt, rs) = (recv.ty.clone(), recv.span);
+        let target = texpr(TExprKind::Borrow(Box::new(recv)), rt, rs);
+        texpr(
+            TExprKind::FormatInto(Box::new(target), Box::new(print), Box::new(fail)),
+            res,
+            span,
+        )
+    }
+
     /// Whether the type is a struct with `@text`.
     fn is_text(&self, ty: &Ty) -> bool {
         matches!(ty, Ty::Struct(s) if self.sigs.structs[s.0].text)
@@ -3985,6 +4026,9 @@ impl<'a> Checker<'a> {
         }
         if let Ty::Dyn(..) = owner {
             return self.dyn_call(recv, name, nspan, args, span);
+        }
+        if name == "format" && self.is_text(&owner) {
+            return self.format_into(recv, args, span);
         }
         let sname = self.tyname(&owner);
         let module = self.sigs.module_of(&owner).unwrap_or(self.module);
@@ -5461,6 +5505,11 @@ impl<'a> Checker<'a> {
         match target.clone() {
             Ty::Struct(sid) => {
                 let info = self.sigs.structs[sid.0].clone();
+                if let (Some((d, c)), false) = (info.sequence, info.text) {
+                    if items.iter().all(|i| matches!(i, InitItem::Positional(_))) {
+                        return self.sequence_literal(sid, d, c, items, target, span);
+                    }
+                }
                 let mut out: Vec<(usize, TExpr)> = Vec::new();
                 for it in items {
                     match it {
@@ -5591,6 +5640,98 @@ impl<'a> Checker<'a> {
             }
         }
     }
+
+    /// `{ a, b, c }` for a sequence such as `List<T, N>`: the elements go
+    /// in order, the rest of the storage is zero and the count is how many
+    /// were given.
+    fn sequence_literal(
+        &mut self,
+        sid: StructId,
+        d: usize,
+        c: usize,
+        items: &[InitItem],
+        target: Ty,
+        span: Span,
+    ) -> TExpr {
+        let info = &self.sigs.structs[sid.0];
+        let Ty::Array(elem, n) = info.fields[d].ty.clone() else {
+            return error_expr(span);
+        };
+        let count_ty = info.fields[c].ty.clone();
+        let name = self.tyname(&target);
+        if items.len() as u64 > n {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    span,
+                    format!("{} elements, and a `{name}` holds {n}", items.len()),
+                )
+                .label("too many elements for the capacity"),
+            );
+            return error_expr(span);
+        }
+        let mut out = Vec::new();
+        for it in items {
+            if let InitItem::Positional(e) = it {
+                let v = self.expr(e, Some(&elem));
+                let v = self.coerce(v, &elem, e.span);
+                out.push(self.consume(v));
+            }
+        }
+        let given = out.len();
+        while (out.len() as u64) < n {
+            out.push(texpr(TExprKind::Zero, (*elem).clone(), span));
+        }
+        let data = texpr(
+            TExprKind::InitArray(out),
+            Ty::Array(elem.clone(), n),
+            span,
+        );
+        let mut count = texpr(TExprKind::Int(given as i128), count_ty, span);
+        count.cval = Some(given as i128);
+        texpr(
+            TExprKind::InitStruct(sid, vec![(d, data), (c, count)]),
+            target,
+            span,
+        )
+    }
+}
+
+/// `Text<auto> t = "abc";` and `List<u32, auto> xs = { 1, 2 };`: the type
+/// with `auto` replaced by the size of the initial value, a byte string's
+/// length or the number of elements of `{ ... }`. Anything else is left as
+/// written, and resolving it refuses the `auto` with `E0216`.
+fn auto_counted(t: &crate::ast::TypeExpr, init: Option<&Expr>) -> crate::ast::TypeExpr {
+    use crate::ast::{TypeExpr, TypeKind};
+    let TypeKind::Generic(m, name, args) = &t.kind else {
+        return t.clone();
+    };
+    let size = match init.map(|e| &e.kind) {
+        Some(ExprKind::Str(b)) => Some(b.len()),
+        Some(ExprKind::InitList(items)) => Some(items.len()),
+        _ => None,
+    };
+    let Some(size) = size else {
+        return t.clone();
+    };
+    let args = args
+        .iter()
+        .map(|a| match &a.kind {
+            TypeKind::Named(None, n) if n == "auto" => TypeExpr {
+                kind: TypeKind::Value(Box::new(Expr {
+                    kind: ExprKind::Int(size as u128),
+                    span: a.span,
+                    paren: false,
+                })),
+                span: a.span,
+            },
+            _ => a.clone(),
+        })
+        .collect();
+    TypeExpr {
+        kind: TypeKind::Generic(m.clone(), name.clone(), args),
+        span: t.span,
+    }
 }
 
 /// The value of a condition or a number over the arguments of a call that
@@ -5650,6 +5791,7 @@ fn eval_known(e: &TExpr, env: &[Option<i128>]) -> Option<i128> {
 fn call_in(e: &TExpr) -> Option<Span> {
     match &e.kind {
         TExprKind::Call(..)
+        | TExprKind::FormatInto(..)
         | TExprKind::CallSwap(..)
         | TExprKind::DynCall(..)
         | TExprKind::Builtin(..)

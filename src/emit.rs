@@ -49,7 +49,7 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap, tests: bool) 
         if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
             let _ = write!(
                 text,
-                "\nbool grz_out_pending = false;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
+                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
             );
         }
         if mi == sigs.entry && tests {
@@ -1166,6 +1166,11 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));
             }
+            TExprKind::FormatInto(t, p, f) => {
+                expr(t, out);
+                expr(p, out);
+                expr(f, out);
+            }
             TExprKind::Field(b, _)
             | TExprKind::Len(b)
             | TExprKind::Borrow(b)
@@ -2212,6 +2217,53 @@ impl FnEmitter<'_> {
             TExprKind::Borrow(p) => {
                 let b = self.lvalue(p);
                 format!("(&{b})")
+            }
+            TExprKind::FormatInto(target, print, fail) => {
+                let TExprKind::Borrow(place) = &target.kind else {
+                    unreachable!("`format` writes into a place")
+                };
+                let Ty::Struct(s) = place.ty else {
+                    unreachable!("a text is a struct")
+                };
+                let info = &self.sigs.structs[s.0];
+                let (d, c) = info.sequence.expect("a text is a sequence");
+                let Ty::Array(_, n) = info.fields[d].ty else {
+                    unreachable!("the bytes of a text are an array")
+                };
+                let (dn, cn) = (
+                    self.field_name(&place.ty, d),
+                    self.field_name(&place.ty, c),
+                );
+                let p = self.lvalue(place);
+                let buf = self.fresh("grz_fb");
+                let sink = self.fresh("grz_fs");
+                let prev = self.fresh("grz_fp");
+                self.line(&format!("uint8_t {buf}[{}];", n.max(1)));
+                self.line(&format!(
+                    "grz_sink_t {sink} = {{ {buf}, {n}, 0, false }};"
+                ));
+                self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
+                self.line(&format!("grz_sink = &{sink};"));
+                self.expr(print);
+                self.line(&format!("grz_sink = {prev};"));
+                let r = self.temp(&e.ty, &format!("grz_zero_{}()", c_type(self.sigs, &e.ty)));
+                self.line(&format!("if ({sink}.full) {{"));
+                self.indent += 1;
+                let f = self.expr(fail);
+                self.line(&format!("{r} = {f};"));
+                self.indent -= 1;
+                self.line("} else {");
+                self.indent += 1;
+                self.line(&format!(
+                    "memset({p}.{dn}.data, 0, sizeof {p}.{dn}.data);"
+                ));
+                self.line(&format!(
+                    "if ({sink}.len > 0) memcpy({p}.{dn}.data, {buf}, {sink}.len);"
+                ));
+                self.line(&format!("{p}.{cn} = {sink}.len;"));
+                self.indent -= 1;
+                self.line("}");
+                r
             }
             TExprKind::Within(i, count, inclusive) => {
                 let c = self.expr(count);

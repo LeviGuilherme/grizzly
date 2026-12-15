@@ -3523,6 +3523,18 @@ fn resolve_generic(
             Some(vt) => {
                 let v = match &a.kind {
                     TypeKind::Value(e) => value_arg(sigs, module, env, e, diags),
+                    TypeKind::Named(None, n) if n == "auto" => {
+                        diags.push(
+                            Diagnostic::new(
+                                "E0216",
+                                a.span,
+                                format!("`auto` in place of `{}` here", p.name),
+                            )
+                            .label("only a local variable with its initial value counts it")
+                            .help("write the number"),
+                        );
+                        None
+                    }
                     TypeKind::Named(None, n) => value_arg(
                         sigs,
                         module,

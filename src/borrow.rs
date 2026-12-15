@@ -238,6 +238,11 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
             reads(r, out);
             a.iter().for_each(|x| reads(x, out));
         }
+        TExprKind::FormatInto(t, p, f) => {
+            reads(t, out);
+            reads(p, out);
+            reads(f, out);
+        }
         TExprKind::Field(b, _)
         | TExprKind::Len(b)
         | TExprKind::Borrow(b)
@@ -828,6 +833,12 @@ impl Checker<'_> {
                 // A `const ref` argument outside a call's own check.
                 self.eval(inner, st, None);
                 Held::new()
+            }
+            TExprKind::FormatInto(target, print, fail) => {
+                self.eval(print, st, None);
+                self.eval(fail, st, None);
+                let target = vec![(**target).clone()];
+                self.call("format", &[ParamMode::Ref], &target, &Ty::Void, st)
             }
             TExprKind::DynCall(i, k, recv, args) => {
                 let f = &self.sigs.ifaces[*i].fns[*k];

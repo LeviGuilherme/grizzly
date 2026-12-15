@@ -262,6 +262,11 @@ impl Prover<'_> {
                 self.expr(r, facts);
                 a.iter_mut().for_each(|x| self.expr(x, facts));
             }
+            TExprKind::FormatInto(t, p, f) => {
+                self.expr(t, facts);
+                self.expr(p, facts);
+                self.expr(f, facts);
+            }
             TExprKind::Field(b, _)
             | TExprKind::Len(b)
             | TExprKind::Borrow(b)
@@ -419,6 +424,11 @@ fn assigned(stmts: &[TStmt], out: &mut Vec<LocalId>) {
             TExprKind::DynCall(_, _, r, a) => {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));
+            }
+            TExprKind::FormatInto(t, p, f) => {
+                expr(t, out);
+                expr(p, out);
+                expr(f, out);
             }
             TExprKind::Call(_, a)
             | TExprKind::CallSwap(_, a)
