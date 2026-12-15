@@ -7,7 +7,7 @@ version: v0.3.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T00:47:30'
-updated_at: '2026-12-15T00:57:08'
+updated_at: '2026-12-15T01:01:09'
 session_id: null
 tags: []
 supersedes: null
@@ -23,7 +23,9 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: grizzly test
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: grizzly fmt
   done: false
 - name: Docs and editors and manual tests
@@ -44,6 +46,9 @@ status_log:
 - at: '2026-12-15T00:57:08'
   by: LeviGuilherme
   note: 'Milestone ''The book with attributes and assert'' completed: Attributes, E0217, assert in every function, tests left out of build; suite 331 cases'
+- at: '2026-12-15T01:01:09'
+  by: LeviGuilherme
+  note: 'Milestone ''grizzly test'' completed: Test entry point, runner with filter, --list and --release, sanitizers, suite test/ folder with six cases; suite 338 cases'
 ---
 
 # Tests and fmt
