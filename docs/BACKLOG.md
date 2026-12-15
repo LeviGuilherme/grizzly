@@ -669,13 +669,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: E0001 (invalid character or literal), E0003 (a body without braces), E0101 (a name that is not declared) and E0201 (mismatched types) are reported since stage 1 but are not listed in Appendix C of the book.
 
-### ADJ-007: The README's Quick Start example prints Portuguese
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-15, owner's review of the README
-- **Plan**: -
-- **Description**: The hello.grz of the README's Quick Start printed "Olá, mundo!"; every example in the README is in English, as every file outside the book's source.
-
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -1081,3 +1074,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-14, #65
 - **Description**: `if (load() is err)` and `x is ok` parse `ok` and `err` as a name that receives the whole error union, so the condition is always true and the program silently takes the wrong branch. The book always writes a pattern after them (`is err e`, `is ok code`, `is err Error.Full`). A bare `ok` or `err` against a `T!E` should be a compile error that shows `is err _` or `is err e`; the same holds for a `case ok:` or `case err:` in a `switch`. Comes with fail cases in tests/etapa-3.
+
+### ADJ-007: The README's Quick Start example prints Portuguese
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-15, owner's review of the README
+- **Plan**: -
+- **Closed**: 2026-12-15, #66
+- **Description**: The hello.grz of the README's Quick Start printed "Olá, mundo!"; every example in the README is in English, as every file outside the book's source.
