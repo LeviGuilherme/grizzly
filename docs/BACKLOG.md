@@ -550,13 +550,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
 
-### IMP-018: A multi-module program and a print-heavy program in the performance suite
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-14, IMP-016 study
-- **Plan**: grizzly_stage_evaluation
-- **Description**: No program of bench/programs has two modules, so IMP-010 (single C unit) is not measured: hailstone with next in its own module took 0.263 s with one C file per module and 0.212 s with the single unit. Every program prints only at the end, so number formatting (printf in Grizzly, own code in Rust and Go) is not measured either. Found by the study of IMP-016.
-
 ### IMP-019: Evaluate a build guided by a profile of a real run
 - **Priority**: medium
 - **Epic**: EPIC-013
@@ -599,13 +592,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
 - **Description**: The report of the complete language: every program of the suite against C, Rust and Go, and whether the step of v1.0.0 (every program at most 1.25 times C, geometric mean at most 1.10) was reached. ADR-0017.
-
-### IMP-025: A complete evaluation of the language at the end of every stage
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-14, 2026-12-14, owner's request after the milestone 4 benchmark
-- **Plan**: grizzly_stage_evaluation
-- **Description**: At the end of every roadmap stage, a report compares Grizzly with C, Rust, C++ and Go, in this order of priority, on: (1) speed, the performance suite as today; (2) memory and size: peak memory, binary size and start-up time; (3) safety: a fixed set of programs with classic defects (overflow, index out of range, use after free, null, uninitialized value, later data races), each marked caught at compile time, caught at run time at the right line, or silent; (4) the cost of the checks: how many the compiler proved and removed (grizzly check --traps) and what the rest cost; (5) compile time, full and incremental; (6) predictability: worst-case latency, no collector pauses; (7) diagnostics: the right line and every error in one run; (8) code size: lines for the same program in each language. Go is the reference for concurrency and servers (IMP-022, IMP-023) and secondary elsewhere. A measure joins only when the stage has what it needs. The report ends with proposals against each weak point, each written as a backlog item (the weakness, the measure that showed it, the likely cause, the proposed change), filtered by the language's philosophy: a weakness that comes from a deliberate choice, such as keeping checks in the optimized build, becomes a proposal to prove more and check less, never to drop the check. Extends IMP-015 and IMP-020.
 
 ### IMP-026: GCC as a second supported C compiler, for Linux distributions
 - **Priority**: low
@@ -671,14 +657,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: grizzly fmt keeps the author's line breaks in stage 3 (owner's decision, plan grizzly_tests_and_fmt). Later it can break a line longer than a fixed width at the places the book's style breaks them (arguments, initializers, conditions).
 
 ## Adjustments
-
-### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
-- **Priority**: medium
-- **Epic**: EPIC-003
-- **Status**: in_progress
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: grizzly_stage_evaluation
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
 
 ### ADJ-002: Chapter 24: indirect calls count every candidate's pools
 - **Priority**: medium
@@ -1124,3 +1102,28 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-15, #66
 - **Description**: The hello.grz of the README's Quick Start printed "Olá, mundo!"; every example in the README is in English, as every file outside the book's source.
+
+### IMP-025: A complete evaluation of the language at the end of every stage
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-14, 2026-12-14, owner's request after the milestone 4 benchmark
+- **Plan**: grizzly_stage_evaluation
+- **Closed**: 2026-12-15, plan grizzly_stage_evaluation
+- **Description**: At the end of every roadmap stage, a report compares Grizzly with C, Rust, C++ and Go, in this order of priority, on: (1) speed, the performance suite as today; (2) memory and size: peak memory, binary size and start-up time; (3) safety: a fixed set of programs with classic defects (overflow, index out of range, use after free, null, uninitialized value, later data races), each marked caught at compile time, caught at run time at the right line, or silent; (4) the cost of the checks: how many the compiler proved and removed (grizzly check --traps) and what the rest cost; (5) compile time, full and incremental; (6) predictability: worst-case latency, no collector pauses; (7) diagnostics: the right line and every error in one run; (8) code size: lines for the same program in each language. Go is the reference for concurrency and servers (IMP-022, IMP-023) and secondary elsewhere. A measure joins only when the stage has what it needs. The report ends with proposals against each weak point, each written as a backlog item (the weakness, the measure that showed it, the likely cause, the proposed change), filtered by the language's philosophy: a weakness that comes from a deliberate choice, such as keeping checks in the optimized build, becomes a proposal to prove more and check less, never to drop the check. Extends IMP-015 and IMP-020.
+
+### IMP-018: A multi-module program and a print-heavy program in the performance suite
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, IMP-016 study
+- **Plan**: grizzly_stage_evaluation
+- **Closed**: 2026-12-15, plan grizzly_stage_evaluation
+- **Description**: No program of bench/programs has two modules, so IMP-010 (single C unit) is not measured: hailstone with next in its own module took 0.263 s with one C file per module and 0.212 s with the single unit. Every program prints only at the end, so number formatting (printf in Grizzly, own code in Rust and Go) is not measured either. Found by the study of IMP-016.
+
+### ADJ-001: Record the cost target of the checks in TECH_SPEC.md
+- **Priority**: medium
+- **Epic**: EPIC-003
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_stage_evaluation
+- **Closed**: 2026-12-15, plan grizzly_stage_evaluation
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
