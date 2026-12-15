@@ -310,7 +310,7 @@ struct Task : Ord {
 }
 ```
 
-Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`.
+Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada com `sort`, do Capítulo 16. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`.
 
 ### Funções para todos os tipos de uma interface
 
