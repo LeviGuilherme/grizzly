@@ -36,6 +36,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0024](docs/adr/0024-the-backing-type-of-an-enum-follows-its-name-as-in-c23.md) | The backing type of an enum follows its name, as in C23 | accepted | v0.3.0 | 2026-12-15 |
 | [ADR-0023](docs/adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md) | Tests run one per process and fmt keeps the author's lines | accepted | v0.3.0 | 2026-12-15 |
 | [ADR-0022](docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md) | Every stage ends with an evaluation against C, Rust, C++ and Go | accepted | v0.3.0 | 2026-12-15 |
 | [ADR-0021](docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md) | The Clang of the installation is the only supported C compiler | accepted | v0.3.0 | 2026-12-14 |

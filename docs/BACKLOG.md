@@ -659,6 +659,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: E0001 (invalid character or literal), E0003 (a body without braces), E0101 (a name that is not declared) and E0201 (mismatched types) are reported since stage 1 but are not listed in Appendix C of the book.
 
+### ADJ-010: Record why an enum's backing type follows its name
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-rc.1
+- **Plan**: -
+- **Description**: Write ADR-0024 with the reasons for enum Name : type (C23, C++, C#, Swift; keyword then name for every declaration); the book, grammar and compiler already use it.
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core
