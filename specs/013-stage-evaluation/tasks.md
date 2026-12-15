@@ -38,7 +38,7 @@ Nothing under `src/` changes. `cargo test`, `cargo fmt --all --check` and `cargo
 - [x] T018 [P] Section 2 of `AGENTS.md`: the evaluation before each release candidate (FR-011, R10)
 - [x] T019 [P] `tests/MANUAL_TESTS.md`: MT-PERF-002 "Evaluate a stage", with the protocol's manual test tool
 - [x] T020 [P] `docs/architecture/benchmarks.md` and `bench/README.md` edited in place
-- [ ] T021 Run `evaluate.py --save v0.3.0` on the machine of record; check SC-001 to SC-003; write the cause and proposal of each weak point and bring them to the owner; the accepted ones become backlog items (SC-004)
+- [x] T021 Run `evaluate.py --save v0.3.0` on the machine of record; check SC-001 to SC-003; write the cause and proposal of each weak point and bring them to the owner; the accepted ones become backlog items (SC-004)
 - [x] T022 The protocol's documentation, README, manual test, backlog and roadmap checkers
 
 ## Dependencies

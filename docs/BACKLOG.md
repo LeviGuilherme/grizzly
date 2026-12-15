@@ -13,6 +13,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
 
+### BUG-007: An optional used as an index gives E0201 instead of E0602
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Found by the safety set of the v0.3.0 evaluation (bench/safety/null): values[at] with at a usize? reports E0201 'an index must be an integer, found usize?'. Chapter 10 says an optional used as its value is E0602. Expected: E0602 at the same place, with the help of Chapter 10.
+
 ## Features
 
 ### FEAT-018: @test and grizzly test
@@ -627,6 +634,34 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, FEAT-017 review
 - **Plan**: -
 - **Description**: module.Percent(x) and module.Percent.sat(x) are not accepted yet; a public type with a range from another module can be named as a type but converted to only inside its own module.
+
+### IMP-030: Emit only the part of the runtime a program uses
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (build time): a Grizzly build takes 0.07 s against 0.04 s for the same program in C. The Grizzly front end takes about 2 ms; the rest is Clang compiling the roughly 600 lines of grz_rt.h embedded in every program. Proposal: emit only the runtime functions the program calls, or ship the runtime precompiled with the installation.
+
+### IMP-031: Find why the modules program is slower than hailstone
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (time): bench/programs/modules runs at 1.07 to 1.09 times C, while hailstone, the same code in one file, runs at 0.99. The generated C is the same except for the order of the functions; the cause is not confirmed. Proposal: measure with the step emitted before its caller, and fix the emission order if that is the cause.
+
+### IMP-032: Format integers in the runtime, straight into the output buffer
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (time): print_heavy takes 0.224 s in Grizzly, 0.215 s in C and 0.183 s in Rust. Grizzly formats numbers with printf, as C does; Rust has its own formatting. Proposal: the runtime writes integer digits straight into its output buffer, without printf.
+
+### IMP-033: Split text into words in the standard library
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book.
 
 ## Adjustments
 
