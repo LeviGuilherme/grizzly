@@ -1,0 +1,14 @@
+// expect-stdout:
+// porta=80
+
+import std.io;
+
+pub ref struct Entry {
+    pub str key;
+    pub str value;
+}
+
+void main() {
+    Entry e = { .key = "porta", .value = "80" };
+    io.println("{e.key}={e.value}");
+}

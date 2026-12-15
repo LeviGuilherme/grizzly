@@ -1,0 +1,12 @@
+// expect-stdout:
+// 2
+
+import std.io;
+import ring: Ring;
+
+void main() {
+    Ring r = {};
+    r.add();
+    r.add();
+    io.println("{}", r.len());
+}

@@ -1,0 +1,7 @@
+// expect-error: E0304 @ 6
+
+import parser: Parser;
+
+void main() {
+    Parser p = {};
+}

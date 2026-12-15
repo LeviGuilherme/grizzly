@@ -1,0 +1,15 @@
+// expect-error: E0707 @ 9
+
+struct Node<T> {
+    T item;
+}
+
+void grow<T>(T value) {
+    Node<T> n = { .item = value };
+    grow(n);
+}
+
+void main() {
+    u8 one = 1;
+    grow(one);
+}

@@ -1,0 +1,26 @@
+// expect-stdout:
+// fim
+
+import std.io;
+import std.fs;
+
+struct Box<T> {
+    T item;
+
+    T open(Self b) {
+        return take(b.item);
+    }
+}
+
+T keep<T>(T x) {
+    return x;
+}
+
+void!fs.Error main() {
+    fs.File f = try fs.create("target/grz_etapa4_box.txt");
+    Box<fs.File> b = { .item = f };
+    fs.File g = keep(b.open());
+    fs.write(&g, "ok\n");
+    Box<fs.File> c = { .item = try fs.create("target/grz_etapa4_box2.txt") };
+    io.println("fim");
+}

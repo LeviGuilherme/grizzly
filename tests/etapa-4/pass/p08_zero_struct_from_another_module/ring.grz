@@ -1,0 +1,11 @@
+pub struct Ring : Zero {
+    u32 count;
+
+    pub void add(ref Self ring) {
+        ring.count += 1;
+    }
+
+    pub u32 len(const ref Self ring) {
+        return ring.count;
+    }
+}

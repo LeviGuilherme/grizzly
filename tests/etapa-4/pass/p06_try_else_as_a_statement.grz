@@ -1,0 +1,25 @@
+// expect-stdout:
+// cheio
+// ok
+
+import std.io;
+
+enum Error {
+    Full,
+}
+
+void!Error put(u32 n) {
+    if (n > 3) {
+        return Error.Full;
+    }
+}
+
+void main() {
+    try put(5) else {
+        io.println("cheio");
+    }
+    try put(1) else {
+        io.println("nunca");
+    }
+    io.println("ok");
+}

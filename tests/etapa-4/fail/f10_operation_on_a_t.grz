@@ -1,0 +1,8 @@
+// expect-error: E0201 @ 4
+
+bool same<T>(T a, T b) {
+    return a == b;
+}
+
+void main() {
+}

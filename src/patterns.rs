@@ -277,6 +277,11 @@ mod tests {
             value: 0,
         };
         Sigs {
+            templates: Vec::new(),
+            instances: Vec::new(),
+            inst_index: HashMap::new(),
+            inst_fns: Vec::new(),
+            requests: Default::default(),
             modules: Vec::new(),
             ranges: Vec::new(),
             structs: Vec::new(),

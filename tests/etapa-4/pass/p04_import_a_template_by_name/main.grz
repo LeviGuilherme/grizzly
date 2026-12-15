@@ -1,0 +1,35 @@
+// expect-stdout:
+// fila cheia, 5 ficou de fora
+// fila cheia, 6 ficou de fora
+// 1
+// 2
+// 3
+// 4
+// 1 leitura na fila
+
+import std.io;
+import queue: Queue;
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("fila cheia, {next} ficou de fora");
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{value}");
+    }
+
+    Queue<Reading, 8> readings = {};
+    Reading first = { .sensor = 2, .value = -40 };
+    try readings.push(first) else { return; }
+    io.println("{} leitura na fila", readings.len());
+}
+
+struct Reading {
+    u16 sensor;
+    i16 value;
+}

@@ -117,6 +117,10 @@ pub struct RangeId(pub usize);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EnumId(pub usize);
 
+/// The length of an array whose length is a value parameter of a template
+/// being checked on its own: not known until the template is used.
+pub const UNKNOWN_LEN: u64 = u64::MAX;
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Ty {
     Int(IntTy),
@@ -140,6 +144,9 @@ pub enum Ty {
     /// `T!E`: a `T`, or an error `E` (always an enum). `T` is `Void` in
     /// `void!E`.
     Res(Box<Ty>, Box<Ty>),
+    /// A type parameter of a template, while the template is checked on its
+    /// own (Chapter 17): the template and the position of the parameter.
+    Param(usize, usize),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,

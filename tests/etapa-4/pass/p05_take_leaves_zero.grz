@@ -1,0 +1,16 @@
+// expect-stdout:
+// 5 0
+
+import std.io;
+
+struct Slot {
+    u32 value;
+}
+
+void main() {
+    Slot[2] slots = {};
+    slots[1].value = 5;
+    Slot got = take(slots[1]);
+    u32 left = slots[1].value;
+    io.println("{got.value} {left}");
+}

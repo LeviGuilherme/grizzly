@@ -5,21 +5,44 @@
 
 use crate::diag::Diags;
 use crate::lexer::{lex, lex_with_comments, Tok, Token};
-use crate::parser::parse;
-use crate::span::FileId;
+use crate::parser::parse_with_angles;
+use crate::span::{FileId, Span};
 
 /// The text in the one style, or the errors that keep the file from being
 /// read: a file that does not parse is not touched.
 pub fn format(file: FileId, src: &str) -> Result<String, Diags> {
     let mut diags = Diags::default();
     let plain = lex(file, src, &mut diags);
-    parse(plain, &mut diags);
+    let (_, angles) = parse_with_angles(plain, &mut diags);
     if !diags.is_empty() {
         return Err(diags);
     }
     let mut toks = lex_with_comments(file, src, &mut diags);
     toks.retain(|t| t.tok != Tok::Eof);
-    Ok(Printer::new(src, toks).print())
+    // The `>>` that closes two lists of template arguments is two `>`.
+    let mut split = Vec::with_capacity(toks.len());
+    for t in toks {
+        if t.tok == Tok::Shr && angles.contains(&t.span.lo) {
+            let mid = t.span.lo + 1;
+            split.push(Token {
+                tok: Tok::Gt,
+                span: Span { hi: mid, ..t.span },
+            });
+            split.push(Token {
+                tok: Tok::Gt,
+                span: Span { lo: mid, ..t.span },
+            });
+        } else {
+            split.push(t);
+        }
+    }
+    let mut printer = Printer::new(src, split);
+    printer.angle = printer
+        .toks
+        .iter()
+        .map(|t| matches!(t.tok, Tok::Lt | Tok::Gt) && angles.contains(&t.span.lo))
+        .collect();
+    Ok(printer.print())
 }
 
 /// What an opening bracket is.
@@ -41,6 +64,9 @@ struct Printer<'a> {
     /// For each closing bracket, the index of its opening one.
     open: Vec<Option<usize>>,
     kind: Vec<Option<Open>>,
+    /// Whether each token is a `<` or `>` around the parameters or
+    /// arguments of a template, written with no spaces.
+    angle: Vec<bool>,
 }
 
 impl<'a> Printer<'a> {
@@ -68,6 +94,7 @@ impl<'a> Printer<'a> {
             close,
             open,
             kind,
+            angle: vec![false; n],
         };
         let mut kind = vec![None; n];
         for i in 0..n {
@@ -166,7 +193,7 @@ impl<'a> Printer<'a> {
                 matches!(
                     self.tok(j),
                     Tok::Ident(_) | Tok::Void | Tok::RBracket | Tok::Question
-                )
+                ) || self.angle[j]
             })
     }
 
@@ -355,6 +382,9 @@ impl<'a> Printer<'a> {
             (Tok::LParen | Tok::LBracket, _) | (_, Tok::RParen | Tok::RBracket) => return false,
             // `enum Baud : u32`, unlike `case X:`.
             (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Enum => return true,
+            // `struct Ring : Zero`, `struct Queue<T, usize N> : Zero`.
+            (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Struct => return true,
+            (Tok::Gt, Tok::Colon) if self.angle[p] => return true,
             (_, Tok::Comma | Tok::Semi | Tok::Colon | Tok::Question) => return false,
             (Tok::Comma | Tok::Semi | Tok::Colon, _) => return true,
             (Tok::At, _) => return false,
@@ -362,6 +392,13 @@ impl<'a> Printer<'a> {
             (Tok::Dot, _) => return false,
             (_, Tok::Dot) => return false,
             _ => {}
+        }
+        // `Queue<u8, 4>`, `pick<u32>(...)`.
+        if self.angle[i] || (self.angle[p] && *prev == Tok::Lt) {
+            return false;
+        }
+        if self.angle[p] && matches!(t, Tok::LParen | Tok::Bang) {
+            return false;
         }
         if self.is_union(i) || (p > 0 && self.is_union(p)) {
             return false;
@@ -456,6 +493,14 @@ mod tests {
         assert_eq!(
             fmt("@trap ( div ) @test void t(){\nswitch(c){\ncase Cmd.On:f();\ncase - 1 : g();\n}\n}\nenum Baud:u32 { Slow = 9600 }\n"),
             "@trap(div)\n@test\nvoid t() {\n    switch (c) {\n        case Cmd.On: f();\n        case -1: g();\n    }\n}\n\nenum Baud : u32 { Slow = 9600 }\n"
+        );
+    }
+
+    #[test]
+    fn templates_keep_their_angles_tight() {
+        assert_eq!(
+            fmt("pub struct Queue < T , usize N >:Zero where N>0 { T[N] data; }\nvoid f(){ Box < Pair < u8 , u16 >> b = {}; u32 x = pick < u32 > (a < b, c); }\n"),
+            "pub struct Queue<T, usize N> : Zero where N > 0 { T[N] data; }\nvoid f() { Box<Pair<u8, u16>> b = {}; u32 x = pick<u32>(a < b, c); }\n"
         );
     }
 

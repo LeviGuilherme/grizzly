@@ -28,6 +28,12 @@ pub struct StructInfo {
     pub c_name: String,
     /// The functions declared inside the struct, by name.
     pub fns: HashMap<String, usize>,
+    /// Declares `Zero`: other modules may create it with `{}` (Chapter 14).
+    pub zero: bool,
+    /// `pub ref struct` (Chapter 14).
+    pub is_ref: bool,
+    /// The instance of a template this struct is, as `Queue<u8, 4>`.
+    pub inst: Option<usize>,
 }
 
 impl StructInfo {
@@ -160,6 +166,8 @@ pub struct FnInfo {
     pub contract: Vec<Span>,
     /// Set for a `@test` function (Chapter 20).
     pub test: Option<TestInfo>,
+    /// The instance of a template the function belongs to.
+    pub inst: Option<usize>,
 }
 
 /// A `@test` function: the trap it expects, from `@trap(kind)`.
@@ -214,6 +222,101 @@ pub enum ItemRef {
     Enum(EnumId),
     Const(usize),
     Range(RangeId),
+    /// A generic struct or function (Chapter 17).
+    Template(usize),
+}
+
+/// An argument of a template: a type, or a value (`None` while the template
+/// is checked on its own, before any use gives it one).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum GenArg {
+    Ty(Ty),
+    Val(Option<i128>),
+}
+
+/// A parameter of a template.
+#[derive(Debug, Clone)]
+pub struct TParam {
+    pub name: String,
+    pub span: Span,
+    /// The type of a value parameter, as `usize` in `usize N`.
+    pub val_ty: Option<Ty>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TemplKind {
+    Struct,
+    Fn,
+}
+
+/// A generic struct or function: a mould, not a type (Chapter 17).
+#[derive(Debug, Clone)]
+pub struct TemplateInfo {
+    pub module: usize,
+    pub name: String,
+    pub is_pub: bool,
+    pub span: Span,
+    pub kind: TemplKind,
+    /// The position of its declaration among the module's items.
+    pub item: usize,
+    pub params: Vec<TParam>,
+    /// The `where` conditions on values, as `N > 0`.
+    pub conds: Vec<ast::Expr>,
+    /// The prefix of the C names of its instances.
+    pub c_base: String,
+}
+
+/// The names a template's body sees for its parameters, and their arguments.
+#[derive(Debug, Clone, Default)]
+pub struct Env {
+    pub template: Option<usize>,
+    pub names: Vec<String>,
+    pub args: Vec<GenArg>,
+    /// The type of each value parameter.
+    pub val_tys: Vec<Option<Ty>>,
+}
+
+impl Env {
+    pub fn get(&self, name: &str) -> Option<(usize, &GenArg)> {
+        let i = self.names.iter().position(|n| n == name)?;
+        Some((i, &self.args[i]))
+    }
+}
+
+/// A use of a template with its arguments.
+#[derive(Debug, Clone)]
+pub struct Instance {
+    pub template: usize,
+    pub args: Vec<GenArg>,
+    /// The struct it is, for a struct template.
+    pub sid: Option<StructId>,
+    /// The function it is, for a function template.
+    pub fid: Option<usize>,
+    /// The instance that checks the template on its own, with its parameters
+    /// as unknowns: its errors are reported, and it is never emitted.
+    pub is_abstract: bool,
+    /// Its arguments depend on the parameters of another template, as
+    /// `Box<T>` in the body of `open_box<T>`: checked, never emitted.
+    pub dependent: bool,
+}
+
+impl Instance {
+    /// Whether the instance reaches the C program.
+    pub fn emitted(&self) -> bool {
+        !self.is_abstract && !self.dependent
+    }
+}
+
+/// A function of an instance, with the declaration its body comes from.
+#[derive(Debug, Clone)]
+pub struct InstFn {
+    pub fn_id: usize,
+    pub module: usize,
+    pub item: usize,
+    /// The position of the function inside the struct, for a method.
+    pub method: Option<usize>,
+    pub env: Env,
+    pub is_abstract: bool,
 }
 
 pub struct ModSigs {
@@ -222,6 +325,9 @@ pub struct ModSigs {
     pub c_prefix: String,
     pub items: HashMap<String, ItemRef>,
     pub imports: HashMap<String, Target>,
+    /// The items imported by name, as `Queue` in `import queue: Queue;`, and
+    /// the module that declares each (Chapter 13).
+    pub named: HashMap<String, usize>,
 }
 
 /// `fs.Error`, the errors of `std.fs` (ADR-0015): always the first enum.
@@ -254,7 +360,16 @@ fn fs_error() -> EnumInfo {
     }
 }
 
+pub type InstKey = (usize, Vec<GenArg>);
+
 pub struct Sigs {
+    pub templates: Vec<TemplateInfo>,
+    pub instances: Vec<Instance>,
+    pub inst_index: HashMap<InstKey, usize>,
+    pub inst_fns: Vec<InstFn>,
+    /// Uses of templates whose instance does not exist yet, in the order
+    /// they were met (research.md R1).
+    pub requests: std::cell::RefCell<Vec<(InstKey, Span)>>,
     pub modules: Vec<ModSigs>,
     pub structs: Vec<StructInfo>,
     pub enums: Vec<EnumInfo>,
@@ -268,7 +383,11 @@ pub struct Sigs {
 
 impl Sigs {
     pub fn lookup(&self, module: usize, name: &str) -> Option<ItemRef> {
-        self.modules[module].items.get(name).copied()
+        let m = &self.modules[module];
+        m.items.get(name).copied().or_else(|| {
+            let other = *m.named.get(name)?;
+            self.modules.get(other)?.items.get(name).copied()
+        })
     }
 
     pub fn item_is_pub(&self, item: ItemRef) -> bool {
@@ -278,7 +397,39 @@ impl Sigs {
             ItemRef::Enum(e) => self.enums[e.0].is_pub,
             ItemRef::Const(c) => self.consts[c].is_pub,
             ItemRef::Range(r) => self.ranges[r.0].is_pub,
+            ItemRef::Template(t) => self.templates[t].is_pub,
         }
+    }
+
+    /// The struct or function of an instance, if it was made; otherwise the
+    /// use is recorded so that the next round makes it.
+    pub fn instance(&self, template: usize, args: &[GenArg], span: Span) -> Option<usize> {
+        let key = (template, args.to_vec());
+        if let Some(&i) = self.inst_index.get(&key) {
+            return Some(i);
+        }
+        let mut req = self.requests.borrow_mut();
+        if !req.iter().any(|(k, _)| *k == key) {
+            req.push((key, span));
+        }
+        None
+    }
+
+    /// Whether the function is of a concrete instance: checked without
+    /// reporting, because its template was already checked on its own.
+    pub fn concrete_inst(&self, f: usize) -> bool {
+        self.fns[f]
+            .inst
+            .is_some_and(|i| !self.instances[i].is_abstract)
+    }
+
+    /// Whether the function belongs to an instance that is never emitted:
+    /// the one that checks a template on its own, or one that depends on the
+    /// parameters of another template.
+    pub fn abstract_inst(&self, f: usize) -> bool {
+        self.fns[f]
+            .inst
+            .is_some_and(|i| !self.instances[i].emitted())
     }
 
     /// The functions declared inside a struct or an enum.
@@ -307,7 +458,11 @@ impl Sigs {
             Ty::Bool => "bool".into(),
             Ty::Void => "void".into(),
             Ty::Struct(s) => self.structs[s.0].name.clone(),
+            Ty::Array(t, n) if *n == crate::types::UNKNOWN_LEN => {
+                format!("{}[N]", self.type_name(t))
+            }
             Ty::Array(t, n) => format!("{}[{n}]", self.type_name(t)),
+            Ty::Param(t, i) => self.templates[*t].params[*i].name.clone(),
             Ty::Slice(t, mutable) => {
                 if !mutable && **t == Ty::Int(IntTy::U8) {
                     "str".into()
@@ -349,7 +504,8 @@ impl Sigs {
     /// Whether the type is a resource, moved and never copied (Chapter 6).
     pub fn is_resource(&self, ty: &Ty) -> bool {
         match ty {
-            Ty::File => true,
+            // Inside a template, a `T` may be a resource (Chapter 18).
+            Ty::File | Ty::Param(..) => true,
             Ty::Array(t, _) => self.is_resource(t),
             Ty::Struct(s) => self.structs[s.0]
                 .fields
@@ -381,8 +537,13 @@ impl Sigs {
 
 /// Builds the signature table of a loaded program.
 /// `for_tests` builds the program of `grizzly test`, which needs no `main`.
-pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
+pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: bool) -> Sigs {
     let mut sigs = Sigs {
+        templates: Vec::new(),
+        instances: Vec::new(),
+        inst_index: HashMap::new(),
+        inst_fns: Vec::new(),
+        requests: std::cell::RefCell::new(Vec::new()),
         modules: Vec::new(),
         structs: Vec::new(),
         enums: vec![fs_error()],
@@ -396,7 +557,7 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
     // anywhere, in any module.
     for (mi, m) in prog.modules.iter().enumerate() {
         let mut items = HashMap::new();
-        for item in &m.ast.items {
+        for (ii, item) in m.ast.items.iter().enumerate() {
             let (name, span) = match item {
                 ast::Item::Fn(f) => (&f.name, f.name_span),
                 ast::Item::Struct(s) => (&s.name, s.name_span),
@@ -409,6 +570,37 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                     Diagnostic::new("E0102", span, format!("`{name}` is declared twice"))
                         .label("a second declaration of this name"),
                 );
+                continue;
+            }
+            let generics = match item {
+                ast::Item::Fn(f) => Some((&f.generics, TemplKind::Fn, f.is_pub, &f.contract)),
+                ast::Item::Struct(s) => Some((&s.generics, TemplKind::Struct, s.is_pub, &s.conds)),
+                _ => None,
+            };
+            if let Some((g, kind, is_pub, conds)) = generics.filter(|g| !g.0.is_empty()) {
+                sigs.templates.push(TemplateInfo {
+                    module: mi,
+                    name: name.clone(),
+                    is_pub,
+                    span,
+                    kind,
+                    item: ii,
+                    params: g
+                        .iter()
+                        .map(|p| TParam {
+                            name: p.name.clone(),
+                            span: p.span,
+                            val_ty: None,
+                        })
+                        .collect(),
+                    conds: if kind == TemplKind::Struct {
+                        conds.clone()
+                    } else {
+                        Vec::new()
+                    },
+                    c_base: format!("{}_{}", m.c_prefix, name),
+                });
+                items.insert(name.clone(), ItemRef::Template(sigs.templates.len() - 1));
                 continue;
             }
             let r = match item {
@@ -429,6 +621,7 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                         owner: None,
                         contract: f.contract.iter().map(|c| c.span).collect(),
                         test: None,
+                        inst: None,
                     });
                     ItemRef::Fn(sigs.fns.len() - 1)
                 }
@@ -459,6 +652,7 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                             owner: Some(Ty::Struct(sid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
+                            inst: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -470,6 +664,12 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                         fields: Vec::new(),
                         c_name: struct_c,
                         fns,
+                        zero: s
+                            .ifaces
+                            .iter()
+                            .any(|i| i.module.is_none() && i.name == "Zero"),
+                        is_ref: s.is_ref,
+                        inst: None,
                     });
                     ItemRef::Struct(sid)
                 }
@@ -500,6 +700,7 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                             owner: Some(Ty::Enum(eid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
+                            inst: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -547,6 +748,19 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
             c_prefix: m.c_prefix.clone(),
             items,
             imports: m.imports.iter().map(|(a, t, _)| (a.clone(), *t)).collect(),
+            named: m
+                .ast
+                .imports
+                .iter()
+                .filter_map(|imp| {
+                    let alias = imp.path.last()?;
+                    match m.imports.iter().find(|(a, _, _)| a == alias)?.1 {
+                        Target::Module(other) => Some((imp, other)),
+                        _ => None,
+                    }
+                })
+                .flat_map(|(imp, other)| imp.names.iter().map(move |(n, _)| (n.clone(), other)))
+                .collect(),
         });
     }
     // The ranges, which every other type may use.
@@ -561,6 +775,51 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
             }
         }
     }
+    // The types of the value parameters of the templates.
+    for t in 0..sigs.templates.len() {
+        let (mi, ii) = (sigs.templates[t].module, sigs.templates[t].item);
+        let g = match &prog.modules[mi].ast.items[ii] {
+            ast::Item::Fn(f) => &f.generics,
+            ast::Item::Struct(s) => &s.generics,
+            _ => continue,
+        };
+        for (pi, p) in g.iter().enumerate() {
+            if let Some(te) = &p.value_ty {
+                let ty = resolve_type(&sigs, mi, None, &Env::default(), te, false, diags);
+                if !matches!(ty, Ty::Int(_) | Ty::Bool | Ty::Error) {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0201",
+                            te.span,
+                            "a value parameter is an integer or a `bool`",
+                        )
+                        .label(format!("`{}`", sigs.type_name(&ty))),
+                    );
+                }
+                sigs.templates[t].params[pi].val_ty = Some(ty);
+            }
+        }
+    }
+    // The instances: first the one that checks each template on its own,
+    // then every use found by the earlier rounds, in the order they were
+    // found, so that their numbers do not change from one round to the next.
+    for t in 0..sigs.templates.len() {
+        let args = sigs.templates[t]
+            .params
+            .iter()
+            .enumerate()
+            .map(|(i, p)| match p.val_ty {
+                Some(_) => GenArg::Val(None),
+                None => GenArg::Ty(Ty::Param(t, i)),
+            })
+            .collect();
+        make_instance(&mut sigs, prog, t, args, true);
+    }
+    for (t, args) in known {
+        if !sigs.inst_index.contains_key(&(*t, args.clone())) && *t < sigs.templates.len() {
+            make_instance(&mut sigs, prog, *t, args.clone(), false);
+        }
+    }
     // Then the types of fields, parameters, results and constants.
     for (mi, m) in prog.modules.iter().enumerate() {
         for item in &m.ast.items {
@@ -572,7 +831,7 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                     if sigs.fns[id].span != f.name_span {
                         continue;
                     }
-                    let (params, ret) = fn_signature(&sigs, mi, None, f, diags);
+                    let (params, ret) = fn_signature(&sigs, mi, None, &Env::default(), f, diags);
                     sigs.fns[id].test = test_info(f, &params, &ret, diags);
                     sigs.fns[id].params = params;
                     sigs.fns[id].ret = ret;
@@ -587,7 +846,15 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                     let mut fields: Vec<FieldInfo> = Vec::new();
                     let owner = Ty::Struct(id);
                     for f in &s.fields {
-                        let ty = resolve_type(&sigs, mi, Some(&owner), &f.ty, false, diags);
+                        let ty = resolve_type(
+                            &sigs,
+                            mi,
+                            Some(&owner),
+                            &Env::default(),
+                            &f.ty,
+                            false,
+                            diags,
+                        );
                         if fields.iter().any(|x| x.name == f.name) {
                             diags.error(
                                 "E0102",
@@ -631,7 +898,8 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                         if sigs.fns[fid].span != f.name_span {
                             continue;
                         }
-                        let (params, ret) = fn_signature(&sigs, mi, Some(&owner), f, diags);
+                        let (params, ret) =
+                            fn_signature(&sigs, mi, Some(&owner), &Env::default(), f, diags);
                         sigs.fns[fid].params = params;
                         sigs.fns[fid].ret = ret;
                     }
@@ -652,7 +920,8 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                         if sigs.fns[fid].span != f.name_span {
                             continue;
                         }
-                        let (params, ret) = fn_signature(&sigs, mi, Some(&owner), f, diags);
+                        let (params, ret) =
+                            fn_signature(&sigs, mi, Some(&owner), &Env::default(), f, diags);
                         sigs.fns[fid].params = params;
                         sigs.fns[fid].ret = ret;
                     }
@@ -665,12 +934,15 @@ pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {
                     if sigs.consts[id].span != c.name_span {
                         continue;
                     }
-                    sigs.consts[id].ty = resolve_type(&sigs, mi, None, &c.ty, false, diags);
+                    sigs.consts[id].ty =
+                        resolve_type(&sigs, mi, None, &Env::default(), &c.ty, false, diags);
                 }
             }
         }
     }
+    instance_signatures(&mut sigs, prog, diags);
     check_recursive_structs(&sigs, diags);
+    check_ref_structs(&sigs, prog, diags);
     // Constant values, in an order that follows their dependencies.
     let decls: Vec<(usize, &ast::ConstDecl)> = prog
         .modules
@@ -839,6 +1111,81 @@ fn test_info(
 }
 
 /// A struct or an enum cannot contain itself by value.
+/// E0507: a `pub struct` that holds references is declared `pub ref struct`
+/// (Chapter 14). A template is checked once, through its abstract instance.
+fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
+    fn refs(sigs: &Sigs, ty: &Ty, seen: &mut Vec<usize>) -> bool {
+        match ty {
+            Ty::Slice(..) => true,
+            Ty::Array(t, _) | Ty::Opt(t) => refs(sigs, t, seen),
+            Ty::Res(t, e) => refs(sigs, t, seen) || refs(sigs, e, seen),
+            Ty::Struct(s) => {
+                if seen.contains(&s.0) {
+                    return false;
+                }
+                seen.push(s.0);
+                sigs.structs[s.0]
+                    .fields
+                    .iter()
+                    .any(|f| refs(sigs, &f.ty, seen))
+            }
+            Ty::Enum(e) => sigs.enums[e.0]
+                .variants
+                .iter()
+                .any(|v| v.fields.iter().any(|f| refs(sigs, &f.ty, seen))),
+            _ => false,
+        }
+    }
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for item in &m.ast.items {
+            let ast::Item::Struct(sd) = item else {
+                continue;
+            };
+            if !sd.is_pub || sd.is_ref {
+                continue;
+            }
+            let sid = match sigs.lookup(mi, &sd.name) {
+                Some(ItemRef::Struct(sid)) if sigs.structs[sid.0].span == sd.name_span => sid,
+                Some(ItemRef::Template(t)) if sigs.templates[t].span == sd.name_span => {
+                    let Some(sid) = sigs
+                        .instances
+                        .iter()
+                        .find(|i| i.template == t && i.is_abstract)
+                        .and_then(|i| i.sid)
+                    else {
+                        continue;
+                    };
+                    sid
+                }
+                _ => continue,
+            };
+            let info = &sigs.structs[sid.0];
+            let Some(i) = info
+                .fields
+                .iter()
+                .position(|f| refs(sigs, &f.ty, &mut Vec::new()))
+            else {
+                continue;
+            };
+            let Some(field) = sd.fields.get(i) else {
+                continue;
+            };
+            diags.push(
+                Diagnostic::new(
+                    "E0507",
+                    field.ty.span,
+                    "a `pub struct` that holds references must be declared `pub ref struct`",
+                )
+                .label(format!(
+                    "`{}` is a reference",
+                    sigs.type_name(&info.fields[i].ty)
+                ))
+                .help(format!("write `pub ref struct {}`", sd.name)),
+            );
+        }
+    }
+}
+
 fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
     fn fields_of(sigs: &Sigs, ty: &Ty) -> Vec<Ty> {
         match ty {
@@ -909,24 +1256,23 @@ fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
 /// representation (Chapter 10).
 fn enum_variants(sigs: &mut Sigs, module: usize, id: EnumId, e: &ast::EnumDecl, diags: &mut Diags) {
     let owner = Ty::Enum(id);
-    let repr =
-        e.repr.as_ref().and_then(
-            |r| match resolve_type(sigs, module, None, r, false, diags) {
-                Ty::Int(it) => Some(it),
-                Ty::Error => None,
-                other => {
-                    diags.error(
-                        "E0201",
-                        r.span,
-                        format!(
-                            "the numbers of an enum are integers, found `{}`",
-                            sigs.type_name(&other)
-                        ),
-                    );
-                    None
-                }
-            },
-        );
+    let repr = e.repr.as_ref().and_then(|r| {
+        match resolve_type(sigs, module, None, &Env::default(), r, false, diags) {
+            Ty::Int(it) => Some(it),
+            Ty::Error => None,
+            other => {
+                diags.error(
+                    "E0201",
+                    r.span,
+                    format!(
+                        "the numbers of an enum are integers, found `{}`",
+                        sigs.type_name(&other)
+                    ),
+                );
+                None
+            }
+        }
+    });
     let mut variants: Vec<VariantInfo> = Vec::new();
     let mut next: i128 = 0;
     for v in &e.variants {
@@ -939,7 +1285,15 @@ fn enum_variants(sigs: &mut Sigs, module: usize, id: EnumId, e: &ast::EnumDecl, 
         }
         let mut fields: Vec<FieldInfo> = Vec::new();
         for f in &v.fields {
-            let ty = resolve_type(sigs, module, Some(&owner), &f.ty, false, diags);
+            let ty = resolve_type(
+                sigs,
+                module,
+                Some(&owner),
+                &Env::default(),
+                &f.ty,
+                false,
+                diags,
+            );
             if fields.iter().any(|x| x.name == f.name) {
                 diags.error(
                     "E0102",
@@ -1036,13 +1390,14 @@ fn fn_signature(
     sigs: &Sigs,
     module: usize,
     owner: Option<&Ty>,
+    env: &Env,
     f: &ast::FnDecl,
     diags: &mut Diags,
 ) -> (Vec<ParamInfo>, Ty) {
-    let ret = resolve_type(sigs, module, owner, &f.ret, true, diags);
+    let ret = resolve_type(sigs, module, owner, env, &f.ret, true, diags);
     let mut params: Vec<ParamInfo> = Vec::new();
     for p in &f.params {
-        let ty = resolve_type(sigs, module, owner, &p.ty, false, diags);
+        let ty = resolve_type(sigs, module, owner, env, &p.ty, false, diags);
         if params.iter().any(|x| x.name == p.name) {
             diags.error(
                 "E0102",
@@ -1107,20 +1462,49 @@ pub fn resolve_type(
     sigs: &Sigs,
     module: usize,
     self_ty: Option<&Ty>,
+    env: &Env,
     te: &TypeExpr,
     allow_void: bool,
     diags: &mut Diags,
 ) -> Ty {
     match &te.kind {
+        TypeKind::Named(None, name) if env.get(name).is_some() => match env.get(name) {
+            Some((_, GenArg::Ty(t))) => t.clone(),
+            _ => {
+                diags.push(
+                    Diagnostic::new("E0103", te.span, format!("`{name}` is a value, not a type"))
+                        .label("a value parameter"),
+                );
+                Ty::Error
+            }
+        },
+        TypeKind::Generic(m, name, args) => resolve_generic(
+            sigs,
+            module,
+            self_ty,
+            env,
+            te,
+            m.as_deref(),
+            name,
+            args,
+            diags,
+        ),
+        TypeKind::Value(_) => {
+            diags.push(
+                Diagnostic::new("E0103", te.span, "a value where a type is expected")
+                    .label("not a type"),
+            );
+            Ty::Error
+        }
         TypeKind::Slice(inner) => {
-            let t = resolve_type(sigs, module, self_ty, inner, false, diags);
+            let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
             if t.is_error() {
                 return Ty::Error;
             }
             Ty::Slice(Box::new(t), true)
         }
         TypeKind::Opt(inner) => {
-            let t = resolve_type(sigs, module, self_ty, inner, false, diags);
+            let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
             if matches!(t, Ty::Res(..)) {
                 diags.push(
                     Diagnostic::new("E0201", te.span, "an error union cannot be optional")
@@ -1141,8 +1525,8 @@ pub fn resolve_type(
             Ty::Opt(Box::new(t))
         }
         TypeKind::Res(ok, err) => {
-            let t = resolve_type(sigs, module, self_ty, ok, allow_void, diags);
-            let e = resolve_type(sigs, module, self_ty, err, false, diags);
+            let t = resolve_type(sigs, module, self_ty, env, ok, allow_void, diags);
+            let e = resolve_type(sigs, module, self_ty, env, err, false, diags);
             if t.is_error() || e.is_error() {
                 return Ty::Error;
             }
@@ -1195,16 +1579,32 @@ pub fn resolve_type(
                 Ty::Error
             }
         }
-        TypeKind::Array(inner, n) => {
-            let t = resolve_type(sigs, module, self_ty, inner, false, diags);
-            if *n == 0 {
+        TypeKind::Array(inner, len) => {
+            let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
+            let n = match len {
+                ast::ArrayLen::Lit(n) => *n,
+                ast::ArrayLen::Expr(e) => match value_arg(sigs, module, env, e, diags) {
+                    Some(Some(v)) if v >= 0 && v <= u32::MAX as i128 => v as u64,
+                    Some(Some(_)) => {
+                        diags.error(
+                            "E0703",
+                            e.span,
+                            "this length is not a size an array can have",
+                        );
+                        return Ty::Error;
+                    }
+                    Some(None) => crate::types::UNKNOWN_LEN,
+                    None => return Ty::Error,
+                },
+            };
+            if n == 0 {
                 diags.error("E0201", te.span, "an array needs at least one element");
                 return Ty::Error;
             }
             if t.is_error() {
                 return Ty::Error;
             }
-            Ty::Array(Box::new(t), *n)
+            Ty::Array(Box::new(t), n)
         }
         TypeKind::Named(None, name) => {
             if let Some(t) = Ty::from_primitive(name) {
@@ -1295,7 +1695,7 @@ pub fn resolve_type(
 /// The base type and the bounds of `type Name = base in lo..hi;`. The bounds
 /// are integer literals, with `-` for a negative one.
 fn range_bounds(sigs: &mut Sigs, mi: usize, id: RangeId, r: &ast::RangeDecl, diags: &mut Diags) {
-    let base = match resolve_type(sigs, mi, None, &r.base, false, diags) {
+    let base = match resolve_type(sigs, mi, None, &Env::default(), &r.base, false, diags) {
         Ty::Int(i) => i,
         Ty::Error => return,
         t => {
@@ -1724,5 +2124,508 @@ impl ConstEval<'_, '_> {
             format!("expected `{}`, found {found}", sigs.type_name(ty)),
         ));
         None
+    }
+}
+
+/// Makes the instance of a template for its arguments: the struct, or the
+/// function, and the functions of the struct, with their signatures left for
+/// `instance_signatures`.
+/// Whether a type depends on the parameters of a template, as `Box<T>` in
+/// the body of a generic function: its instance is checked but never emitted.
+fn depends(sigs: &Sigs, ty: &Ty) -> bool {
+    match ty {
+        Ty::Param(..) => true,
+        Ty::Array(t, n) => *n == crate::types::UNKNOWN_LEN || depends(sigs, t),
+        Ty::Slice(t, _) | Ty::Opt(t) => depends(sigs, t),
+        Ty::Res(a, b) => depends(sigs, a) || depends(sigs, b),
+        Ty::Struct(s) => sigs.structs[s.0]
+            .inst
+            .is_some_and(|i| sigs.instances[i].is_abstract || sigs.instances[i].dependent),
+        _ => false,
+    }
+}
+
+fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, is_abstract: bool) {
+    let tinfo = sigs.templates[t].clone();
+    let inst = sigs.instances.len();
+    let env = Env {
+        template: Some(t),
+        names: tinfo.params.iter().map(|p| p.name.clone()).collect(),
+        args: args.clone(),
+        val_tys: tinfo.params.iter().map(|p| p.val_ty.clone()).collect(),
+    };
+    let shown = format!("{}<{}>", tinfo.name, args_text(sigs, &args));
+    let c_name = if is_abstract {
+        format!("{}_T", tinfo.c_base)
+    } else {
+        format!("{}_{}", tinfo.c_base, mangle_args(sigs, &args))
+    };
+    let mut instance = Instance {
+        template: t,
+        args: args.clone(),
+        sid: None,
+        fid: None,
+        is_abstract,
+        dependent: args.iter().any(|a| match a {
+            GenArg::Ty(t) => depends(sigs, t),
+            GenArg::Val(v) => v.is_none(),
+        }),
+    };
+    match &prog.modules[tinfo.module].ast.items[tinfo.item] {
+        ast::Item::Struct(sd) => {
+            let sid = StructId(sigs.structs.len());
+            let mut fns = HashMap::new();
+            for (fi, f) in sd.fns.iter().enumerate() {
+                if fns.contains_key(&f.name) {
+                    continue;
+                }
+                sigs.fns.push(FnInfo {
+                    module: tinfo.module,
+                    name: f.name.clone(),
+                    is_pub: f.is_pub,
+                    span: f.name_span,
+                    params: Vec::new(),
+                    ret: Ty::Void,
+                    c_name: format!("{c_name}_{}", f.name),
+                    owner: Some(Ty::Struct(sid)),
+                    contract: f.contract.iter().map(|c| c.span).collect(),
+                    test: None,
+                    inst: Some(inst),
+                });
+                let fid = sigs.fns.len() - 1;
+                fns.insert(f.name.clone(), fid);
+                sigs.inst_fns.push(InstFn {
+                    fn_id: fid,
+                    module: tinfo.module,
+                    item: tinfo.item,
+                    method: Some(fi),
+                    env: env.clone(),
+                    is_abstract,
+                });
+            }
+            sigs.structs.push(StructInfo {
+                module: tinfo.module,
+                name: shown,
+                is_pub: sd.is_pub,
+                span: sd.name_span,
+                fields: Vec::new(),
+                c_name,
+                fns,
+                zero: sd
+                    .ifaces
+                    .iter()
+                    .any(|i| i.module.is_none() && i.name == "Zero"),
+                is_ref: sd.is_ref,
+                inst: Some(inst),
+            });
+            instance.sid = Some(sid);
+        }
+        ast::Item::Fn(f) => {
+            sigs.fns.push(FnInfo {
+                module: tinfo.module,
+                name: f.name.clone(),
+                is_pub: f.is_pub,
+                span: f.name_span,
+                params: Vec::new(),
+                ret: Ty::Void,
+                c_name,
+                owner: None,
+                contract: f.contract.iter().map(|c| c.span).collect(),
+                test: None,
+                inst: Some(inst),
+            });
+            let fid = sigs.fns.len() - 1;
+            sigs.inst_fns.push(InstFn {
+                fn_id: fid,
+                module: tinfo.module,
+                item: tinfo.item,
+                method: None,
+                env,
+                is_abstract,
+            });
+            instance.fid = Some(fid);
+        }
+        _ => return,
+    }
+    sigs.inst_index.insert((t, args), inst);
+    sigs.instances.push(instance);
+}
+
+/// The fields of the struct instances and the signatures of the functions of
+/// every instance, with the template's parameters replaced by its arguments.
+fn instance_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
+    for i in 0..sigs.instances.len() {
+        let inst = sigs.instances[i].clone();
+        let tinfo = sigs.templates[inst.template].clone();
+        let env = Env {
+            template: Some(inst.template),
+            names: tinfo.params.iter().map(|p| p.name.clone()).collect(),
+            args: inst.args.clone(),
+            val_tys: tinfo.params.iter().map(|p| p.val_ty.clone()).collect(),
+        };
+        // Only the instance that checks the template on its own reports the
+        // errors of its declarations; the others would repeat them.
+        let mut scratch = Diags::default();
+        let d: &mut Diags = if inst.is_abstract {
+            diags
+        } else {
+            &mut scratch
+        };
+        let mi = tinfo.module;
+        match &prog.modules[mi].ast.items[tinfo.item] {
+            ast::Item::Struct(sd) => {
+                let Some(sid) = inst.sid else { continue };
+                let owner = Ty::Struct(sid);
+                let mut fields: Vec<FieldInfo> = Vec::new();
+                for f in &sd.fields {
+                    let ty = resolve_type(sigs, mi, Some(&owner), &env, &f.ty, false, d);
+                    if fields.iter().any(|x| x.name == f.name) {
+                        d.error(
+                            "E0102",
+                            f.span,
+                            format!("field `{}` is declared twice", f.name),
+                        );
+                    }
+                    fields.push(FieldInfo {
+                        name: f.name.clone(),
+                        ty,
+                        is_pub: f.is_pub,
+                        span: f.span,
+                    });
+                }
+                sigs.structs[sid.0].fields = fields;
+                for f in &sd.fns {
+                    let Some(&fid) = sigs.structs[sid.0].fns.get(&f.name) else {
+                        continue;
+                    };
+                    if sigs.fns[fid].span != f.name_span {
+                        continue;
+                    }
+                    let (params, ret) = fn_signature(sigs, mi, Some(&owner), &env, f, d);
+                    sigs.fns[fid].params = params;
+                    sigs.fns[fid].ret = ret;
+                }
+            }
+            ast::Item::Fn(f) => {
+                let Some(fid) = inst.fid else { continue };
+                let (params, ret) = fn_signature(sigs, mi, None, &env, f, d);
+                sigs.fns[fid].params = params;
+                sigs.fns[fid].ret = ret;
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The arguments of an instance as the book writes them: `u8, 4`.
+pub fn args_text(sigs: &Sigs, args: &[GenArg]) -> String {
+    args.iter()
+        .map(|a| match a {
+            GenArg::Ty(t) => sigs.type_name(t),
+            GenArg::Val(Some(v)) => v.to_string(),
+            GenArg::Val(None) => "?".into(),
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The arguments of an instance in a C name: `u8_4`.
+fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
+    fn ty(sigs: &Sigs, t: &Ty) -> String {
+        match t {
+            Ty::Int(i) => i.name().into(),
+            Ty::Float(crate::types::FloatTy::F32) => "f32".into(),
+            Ty::Float(crate::types::FloatTy::F64) => "f64".into(),
+            Ty::Bool => "bool".into(),
+            Ty::Void => "void".into(),
+            Ty::Struct(s) => sigs.structs[s.0].c_name.clone(),
+            Ty::Enum(e) => sigs.enums[e.0].c_name.clone(),
+            Ty::Ranged(r) => sigs.ranges[r.0].name.clone(),
+            Ty::File => "File".into(),
+            Ty::Array(t, n) => format!("A{n}{}", ty(sigs, t)),
+            Ty::Slice(t, m) => format!("S{}{}", if *m { "m" } else { "" }, ty(sigs, t)),
+            Ty::Opt(t) => format!("O{}", ty(sigs, t)),
+            Ty::Res(t, e) => format!("R{}E{}", ty(sigs, t), ty(sigs, e)),
+            Ty::Param(_, i) => format!("P{i}"),
+            Ty::Error => "err".into(),
+        }
+    }
+    args.iter()
+        .map(|a| match a {
+            GenArg::Ty(t) => ty(sigs, t),
+            GenArg::Val(Some(v)) if *v < 0 => format!("m{}", -v),
+            GenArg::Val(Some(v)) => v.to_string(),
+            GenArg::Val(None) => "V".into(),
+        })
+        .collect::<Vec<_>>()
+        .join("_")
+}
+
+/// The value of an argument or a length written in a type: `4`, `N`, `N * 2`
+/// or a constant. `Some(None)` when it depends on a value parameter not known
+/// yet; `None` after an error.
+pub fn value_arg(
+    sigs: &Sigs,
+    module: usize,
+    env: &Env,
+    e: &ast::Expr,
+    diags: &mut Diags,
+) -> Option<Option<i128>> {
+    match &e.kind {
+        ExprKind::Int(v) => Some(Some(*v as i128)),
+        ExprKind::Bool(b) => Some(Some(*b as i128)),
+        ExprKind::Name(n) => {
+            if let Some((_, a)) = env.get(n) {
+                return match a {
+                    GenArg::Val(v) => Some(*v),
+                    GenArg::Ty(_) => {
+                        diags.error(
+                            "E0205",
+                            e.span,
+                            format!("`{n}` is a type, and a value is expected here"),
+                        );
+                        None
+                    }
+                };
+            }
+            if let Some(ItemRef::Const(c)) = sigs.lookup(module, n) {
+                return match &sigs.consts[c].value {
+                    ConstVal::Int(v) => Some(Some(*v)),
+                    ConstVal::Bool(b) => Some(Some(*b as i128)),
+                    _ => {
+                        diags.error("E0205", e.span, format!("`{n}` is not a number"));
+                        None
+                    }
+                };
+            }
+            diags.push(
+                Diagnostic::new("E0101", e.span, format!("unknown name `{n}`"))
+                    .label("not a value known at compile time"),
+            );
+            None
+        }
+        ExprKind::Unary(UnOp::Neg, x) => Some(value_arg(sigs, module, env, x, diags)?.map(|v| -v)),
+        ExprKind::Unary(UnOp::Not, x) => {
+            Some(value_arg(sigs, module, env, x, diags)?.map(|v| (v == 0) as i128))
+        }
+        ExprKind::Binary(op, a, b, _) => {
+            let a = value_arg(sigs, module, env, a, diags)?;
+            let b = value_arg(sigs, module, env, b, diags)?;
+            let (Some(a), Some(b)) = (a, b) else {
+                return Some(None);
+            };
+            let v = match op {
+                BinOp::Add => a.checked_add(b),
+                BinOp::Sub => a.checked_sub(b),
+                BinOp::Mul => a.checked_mul(b),
+                BinOp::Div if b != 0 => Some(a / b),
+                BinOp::Rem if b != 0 => Some(a % b),
+                BinOp::Eq => Some((a == b) as i128),
+                BinOp::Ne => Some((a != b) as i128),
+                BinOp::Lt => Some((a < b) as i128),
+                BinOp::Le => Some((a <= b) as i128),
+                BinOp::Gt => Some((a > b) as i128),
+                BinOp::Ge => Some((a >= b) as i128),
+                BinOp::And => Some((a != 0 && b != 0) as i128),
+                BinOp::Or => Some((a != 0 || b != 0) as i128),
+                _ => None,
+            };
+            match v {
+                Some(v) => Some(Some(v)),
+                None => {
+                    diags.error(
+                        "E0703",
+                        e.span,
+                        "this value cannot be computed for these arguments",
+                    );
+                    None
+                }
+            }
+        }
+        _ => {
+            diags.push(
+                Diagnostic::new("E0201", e.span, "this is not a value known at compile time")
+                    .label("a number, a value parameter or a constant"),
+            );
+            None
+        }
+    }
+}
+
+/// `Queue<u8, 4>`: the instance of a template for the arguments written. The
+/// conditions of its `where` are checked here, at the use (E0703).
+#[allow(clippy::too_many_arguments)]
+fn resolve_generic(
+    sigs: &Sigs,
+    module: usize,
+    self_ty: Option<&Ty>,
+    env: &Env,
+    te: &TypeExpr,
+    m: Option<&str>,
+    name: &str,
+    args: &[TypeExpr],
+    diags: &mut Diags,
+) -> Ty {
+    let item = match m {
+        None => sigs.lookup(module, name),
+        Some(m) => match sigs.modules[module].imports.get(m) {
+            Some(Target::Module(other)) => sigs.lookup(*other, name),
+            _ => None,
+        },
+    };
+    let Some(ItemRef::Template(t)) = item else {
+        diags.push(
+            Diagnostic::new("E0103", te.span, format!("unknown template `{name}`"))
+                .label("not a generic struct"),
+        );
+        return Ty::Error;
+    };
+    let tinfo = &sigs.templates[t];
+    if tinfo.kind != TemplKind::Struct {
+        diags.error(
+            "E0103",
+            te.span,
+            format!("`{name}` is a function, not a type"),
+        );
+        return Ty::Error;
+    }
+    if m.is_some() && !tinfo.is_pub {
+        diags.push(
+            Diagnostic::new(
+                "E0302",
+                te.span,
+                format!("struct `{name}` is private to its module"),
+            )
+            .help("mark it `pub` to use it here"),
+        );
+    }
+    if args.len() != tinfo.params.len() {
+        diags.push(
+            Diagnostic::new(
+                "E0205",
+                te.span,
+                format!(
+                    "`{name}` takes {} argument(s), and {} are written",
+                    tinfo.params.len(),
+                    args.len()
+                ),
+            )
+            .label(format!(
+                "`{name}<{}>`",
+                tinfo
+                    .params
+                    .iter()
+                    .map(|p| p.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )),
+        );
+        return Ty::Error;
+    }
+    let mut out = Vec::new();
+    for (p, a) in tinfo.params.iter().zip(args) {
+        match &p.val_ty {
+            Some(vt) => {
+                let v = match &a.kind {
+                    TypeKind::Value(e) => value_arg(sigs, module, env, e, diags),
+                    TypeKind::Named(None, n) => value_arg(
+                        sigs,
+                        module,
+                        env,
+                        &ast::Expr {
+                            kind: ExprKind::Name(n.clone()),
+                            span: a.span,
+                            paren: false,
+                        },
+                        diags,
+                    ),
+                    _ => {
+                        diags.push(
+                            Diagnostic::new(
+                                "E0205",
+                                a.span,
+                                format!("`{}` is a value, and this is a type", p.name),
+                            )
+                            .label("a value is expected here"),
+                        );
+                        None
+                    }
+                };
+                let Some(v) = v else { return Ty::Error };
+                if let (Some(x), Ty::Int(it)) = (v, vt) {
+                    if !it.fits(x) {
+                        diags.error("E0703", a.span, format!("{x} does not fit `{}`", it.name()));
+                        return Ty::Error;
+                    }
+                }
+                out.push(GenArg::Val(v));
+            }
+            None => {
+                if let TypeKind::Value(_) = a.kind {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0205",
+                            a.span,
+                            format!("`{}` is a type, and this is a value", p.name),
+                        )
+                        .label("a type is expected here"),
+                    );
+                    return Ty::Error;
+                }
+                let ty = resolve_type(sigs, module, self_ty, env, a, false, diags);
+                if ty.is_error() {
+                    return Ty::Error;
+                }
+                out.push(GenArg::Ty(ty));
+            }
+        }
+    }
+    if !conds_hold(sigs, t, &out, te.span, diags) {
+        return Ty::Error;
+    }
+    match sigs.instance(t, &out, te.span) {
+        Some(i) => match sigs.instances[i].sid {
+            Some(sid) => Ty::Struct(sid),
+            None => Ty::Error,
+        },
+        None => Ty::Error,
+    }
+}
+
+/// The `where` conditions of a struct template for these arguments. A
+/// condition that does not hold is E0703 at the use.
+pub fn conds_hold(sigs: &Sigs, t: usize, args: &[GenArg], at: Span, diags: &mut Diags) -> bool {
+    let tinfo = &sigs.templates[t];
+    let env = Env {
+        template: Some(t),
+        names: tinfo.params.iter().map(|p| p.name.clone()).collect(),
+        args: args.to_vec(),
+        val_tys: tinfo.params.iter().map(|p| p.val_ty.clone()).collect(),
+    };
+    for c in &tinfo.conds {
+        let mut scratch = Diags::default();
+        if let Some(Some(0)) = value_arg(sigs, tinfo.module, &env, c, &mut scratch) {
+            let shown = format!("{}<{}>", tinfo.name, args_text(sigs, args));
+            let text = c_text(c);
+            diags.push(
+                Diagnostic::new("E0703", at, format!("`{shown}` does not meet `{text}`"))
+                    .label(format!("`{shown}`")),
+            );
+            return false;
+        }
+    }
+    true
+}
+
+/// A condition as it was written, for a message.
+fn c_text(e: &ast::Expr) -> String {
+    match &e.kind {
+        ExprKind::Int(v) => v.to_string(),
+        ExprKind::Bool(b) => b.to_string(),
+        ExprKind::Name(n) => n.clone(),
+        ExprKind::Unary(UnOp::Neg, x) => format!("-{}", c_text(x)),
+        ExprKind::Unary(UnOp::Not, x) => format!("!{}", c_text(x)),
+        ExprKind::Binary(op, a, b, _) => format!("{} {} {}", c_text(a), op.symbol(), c_text(b)),
+        _ => "...".into(),
     }
 }

@@ -1,0 +1,52 @@
+// expect-stdout:
+// fila cheia, 5 ficou de fora
+// fila cheia, 6 ficou de fora
+// 1
+// 2
+// 3
+// 4
+
+import std.io;
+
+enum Error {
+    Full,
+}
+
+struct Queue<T, usize N> {
+    T[N] data;
+    usize head;
+    usize count;
+
+    void!Error push(ref Self queue, T value) {
+        if (queue.count == N) {
+            return Error.Full;
+        }
+        usize tail = (queue.head + queue.count) % N;
+        queue.data[tail] = value;
+        queue.count += 1;
+    }
+
+    T? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        T value = take(queue.data[queue.head]);
+        queue.head = (queue.head + 1) % N;
+        queue.count -= 1;
+        return value;
+    }
+}
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("fila cheia, {next} ficou de fora");
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{value}");
+    }
+}

@@ -8,18 +8,27 @@ use crate::lexer::{Tok, Token};
 use crate::span::Span;
 
 pub fn parse(tokens: Vec<Token>, diags: &mut Diags) -> Module {
+    parse_with_angles(tokens, diags).0
+}
+
+/// The module, and the offsets of the `<` and `>` that enclose the
+/// parameters or arguments of a template, for `grizzly fmt`.
+pub fn parse_with_angles(tokens: Vec<Token>, diags: &mut Diags) -> (Module, Vec<u32>) {
     let mut p = Parser {
         toks: tokens,
         pos: 0,
         diags,
+        angles: Vec::new(),
     };
-    p.module()
+    let m = p.module();
+    (m, p.angles)
 }
 
 struct Parser<'d> {
     toks: Vec<Token>,
     pos: usize,
     diags: &'d mut Diags,
+    angles: Vec<u32>,
 }
 
 /// A syntax error already reported; the caller recovers.
@@ -317,9 +326,19 @@ impl Parser<'_> {
         while self.eat(&Tok::Dot) {
             path.push(self.ident("a module name")?.0);
         }
+        let mut names = Vec::new();
+        if self.eat(&Tok::Colon) {
+            loop {
+                names.push(self.ident("a name to import")?);
+                if !self.eat(&Tok::Comma) {
+                    break;
+                }
+            }
+        }
         let end = self.expect(Tok::Semi)?;
         Ok(Import {
             path,
+            names,
             span: start.to(end),
         })
     }
@@ -327,6 +346,10 @@ impl Parser<'_> {
     fn item(&mut self) -> PResult<Item> {
         let attrs = self.attrs()?;
         let is_pub = self.eat(&Tok::Pub);
+        let is_ref = self.peek() == &Tok::Ref && self.peek_at(1) == &Tok::Struct;
+        if is_ref {
+            self.bump();
+        }
         if !attrs.is_empty() && !matches!(self.peek(), Tok::Void | Tok::Ident(_)) {
             for a in &attrs {
                 self.diags.push(
@@ -343,6 +366,42 @@ impl Parser<'_> {
             Tok::Struct => {
                 self.bump();
                 let (name, name_span) = self.ident("a struct name")?;
+                let generics = if self.peek() == &Tok::Lt {
+                    self.generic_params()?
+                } else {
+                    Vec::new()
+                };
+                let mut ifaces = Vec::new();
+                if self.eat(&Tok::Colon) {
+                    loop {
+                        let (first, sp) = self.ident("an interface name")?;
+                        let (module, name, span) = if self.eat(&Tok::Dot) {
+                            let (second, sp2) = self.ident("an interface name")?;
+                            (Some(first), second, sp.to(sp2))
+                        } else {
+                            (None, first, sp)
+                        };
+                        let mut cond = Vec::new();
+                        if self.eat(&Tok::If) {
+                            loop {
+                                cond.push(self.bound()?);
+                                if !self.eat(&Tok::Comma) || self.peek() == &Tok::LBrace {
+                                    break;
+                                }
+                            }
+                        }
+                        ifaces.push(IfaceDecl {
+                            module,
+                            name,
+                            span,
+                            cond,
+                        });
+                        if !self.eat(&Tok::Comma) {
+                            break;
+                        }
+                    }
+                }
+                let (conds, bounds) = self.where_clause()?;
                 self.expect(Tok::LBrace)?;
                 let mut fields = Vec::new();
                 let mut fns = Vec::new();
@@ -365,8 +424,13 @@ impl Parser<'_> {
                 self.expect(Tok::RBrace)?;
                 Ok(Item::Struct(StructDecl {
                     is_pub,
+                    is_ref,
                     name,
                     name_span,
+                    generics,
+                    ifaces,
+                    conds,
+                    bounds,
                     fields,
                     fns,
                 }))
@@ -496,6 +560,11 @@ impl Parser<'_> {
         name: String,
         name_span: Span,
     ) -> PResult<FnDecl> {
+        let generics = if self.peek() == &Tok::Lt {
+            self.generic_params()?
+        } else {
+            Vec::new()
+        };
         self.expect(Tok::LParen)?;
         let mut params = Vec::new();
         if self.peek() != &Tok::RParen {
@@ -507,15 +576,7 @@ impl Parser<'_> {
             }
         }
         self.expect(Tok::RParen)?;
-        let mut contract = Vec::new();
-        if self.eat(&Tok::Where) {
-            loop {
-                contract.push(self.expr()?);
-                if !self.eat(&Tok::Comma) {
-                    break;
-                }
-            }
-        }
+        let (contract, bounds) = self.where_clause()?;
         if self.peek() != &Tok::LBrace {
             return Err(self.syntax_error("`{`"));
         }
@@ -525,11 +586,211 @@ impl Parser<'_> {
             ret,
             name,
             name_span,
+            generics,
+            bounds,
             params,
             contract,
             body,
             attrs: Vec::new(),
         })
+    }
+
+    /// `<T, usize N, S: Sensor>`: the parameters of a template.
+    fn generic_params(&mut self) -> PResult<Vec<GenericParam>> {
+        let lt = self.expect(Tok::Lt)?;
+        self.angles.push(lt.lo);
+        let mut out = Vec::new();
+        loop {
+            if matches!(self.peek(), Tok::Ident(_)) && matches!(self.peek_at(1), Tok::Ident(_)) {
+                let ty = self.type_expr()?;
+                let (name, span) = self.ident("a parameter name")?;
+                out.push(GenericParam {
+                    name,
+                    span,
+                    value_ty: Some(ty),
+                    bounds: Vec::new(),
+                });
+            } else {
+                let (name, span) = self.ident("a type parameter")?;
+                let mut bounds = Vec::new();
+                if self.eat(&Tok::Colon) {
+                    bounds = self.bound_list()?;
+                }
+                out.push(GenericParam {
+                    name,
+                    span,
+                    value_ty: None,
+                    bounds,
+                });
+            }
+            if !self.eat(&Tok::Comma) {
+                break;
+            }
+        }
+        self.close_angle()?;
+        Ok(out)
+    }
+
+    /// `Eq + Show`, or `mem.Allocator`.
+    fn bound_list(&mut self) -> PResult<Vec<(String, Span)>> {
+        let mut out = Vec::new();
+        loop {
+            let (first, sp) = self.ident("an interface name")?;
+            if self.eat(&Tok::Dot) {
+                let (second, sp2) = self.ident("an interface name")?;
+                out.push((format!("{first}.{second}"), sp.to(sp2)));
+            } else {
+                out.push((first, sp));
+            }
+            if !self.eat(&Tok::Plus) {
+                break;
+            }
+        }
+        Ok(out)
+    }
+
+    /// `T: Eq + Show`.
+    fn bound(&mut self) -> PResult<Bound> {
+        let (param, span) = self.ident("a type parameter")?;
+        self.expect(Tok::Colon)?;
+        let ifaces = self.bound_list()?;
+        Ok(Bound {
+            param,
+            span,
+            ifaces,
+        })
+    }
+
+    /// `where c1, c2`: conditions on values, and `T: I` conditions on types.
+    fn where_clause(&mut self) -> PResult<(Vec<Expr>, Vec<Bound>)> {
+        let mut conds = Vec::new();
+        let mut bounds = Vec::new();
+        if self.eat(&Tok::Where) {
+            loop {
+                if matches!(self.peek(), Tok::Ident(_)) && self.peek_at(1) == &Tok::Colon {
+                    bounds.push(self.bound()?);
+                } else {
+                    conds.push(self.expr()?);
+                }
+                if !self.eat(&Tok::Comma) {
+                    break;
+                }
+            }
+        }
+        Ok((conds, bounds))
+    }
+
+    /// The `>` that closes a list of template parameters or arguments. A `>>`
+    /// closes two lists: the first `>` is taken and the second stays.
+    fn close_angle(&mut self) -> PResult<Span> {
+        let gt = self.split_angle()?;
+        self.angles.push(gt.lo);
+        Ok(gt)
+    }
+
+    fn split_angle(&mut self) -> PResult<Span> {
+        if self.peek() == &Tok::Shr {
+            let t = self.toks[self.pos].clone();
+            let mid = t.span.lo + 1;
+            self.toks[self.pos] = Token {
+                tok: Tok::Gt,
+                span: Span {
+                    file: t.span.file,
+                    lo: mid,
+                    hi: t.span.hi,
+                },
+            };
+            return Ok(Span {
+                file: t.span.file,
+                lo: t.span.lo,
+                hi: mid,
+            });
+        }
+        self.expect(Tok::Gt)
+    }
+
+    /// `<u8, 4>`: the arguments of a template in a type.
+    fn generic_args(&mut self) -> PResult<Vec<TypeExpr>> {
+        let lt = self.expect(Tok::Lt)?;
+        self.angles.push(lt.lo);
+        let mut out = Vec::new();
+        loop {
+            let span = self.span();
+            match self.peek().clone() {
+                Tok::Int(v) => {
+                    self.bump();
+                    out.push(TypeExpr {
+                        kind: TypeKind::Value(Box::new(Expr {
+                            kind: ExprKind::Int(v),
+                            span,
+                            paren: false,
+                        })),
+                        span,
+                    });
+                }
+                Tok::LParen | Tok::Minus | Tok::True | Tok::False => {
+                    let e = self.unary()?;
+                    let span = e.span;
+                    out.push(TypeExpr {
+                        kind: TypeKind::Value(Box::new(e)),
+                        span,
+                    });
+                }
+                Tok::Auto => {
+                    self.bump();
+                    out.push(TypeExpr {
+                        kind: TypeKind::Named(None, "auto".into()),
+                        span,
+                    });
+                }
+                _ => out.push(self.type_expr()?),
+            }
+            if !self.eat(&Tok::Comma) {
+                break;
+            }
+        }
+        self.close_angle()?;
+        Ok(out)
+    }
+
+    /// Whether the tokens from `i` are `<` ... `>` holding only what the
+    /// arguments of a template may hold; returns the position after `>`.
+    fn angle_args_end(&self, mut i: usize) -> Option<usize> {
+        if self.peek_at(i) != &Tok::Lt {
+            return None;
+        }
+        i += 1;
+        let mut depth = 1;
+        loop {
+            match self.peek_at(i) {
+                Tok::Lt => depth += 1,
+                Tok::Gt => {
+                    depth -= 1;
+                    if depth == 0 {
+                        return Some(i + 1);
+                    }
+                }
+                Tok::Shr => {
+                    if depth <= 2 {
+                        return if depth == 2 { Some(i + 1) } else { None };
+                    }
+                    depth -= 2;
+                }
+                Tok::Ident(_)
+                | Tok::Int(_)
+                | Tok::Comma
+                | Tok::Dot
+                | Tok::LBracket
+                | Tok::RBracket
+                | Tok::Question
+                | Tok::Bang
+                | Tok::Auto
+                | Tok::Const
+                | Tok::Ref => {}
+                _ => return None,
+            }
+            i += 1;
+        }
     }
 
     /// The attributes before an item: `@name` or `@name(arguments)`. The
@@ -603,17 +864,24 @@ impl Parser<'_> {
             }
         } else {
             let (first, sp) = self.ident("a type")?;
-            if self.peek() == &Tok::Dot {
+            let (module, name, span) = if self.peek() == &Tok::Dot {
                 self.bump();
                 let (second, sp2) = self.ident("a type name")?;
+                (Some(first), second, sp.to(sp2))
+            } else {
+                (None, first, sp)
+            };
+            if self.peek() == &Tok::Lt {
+                let args = self.generic_args()?;
+                let end = self.prev_span();
                 TypeExpr {
-                    kind: TypeKind::Named(Some(first), second),
-                    span: sp.to(sp2),
+                    kind: TypeKind::Generic(module, name, args),
+                    span: span.to(end),
                 }
             } else {
                 TypeExpr {
-                    kind: TypeKind::Named(None, first),
-                    span: sp,
+                    kind: TypeKind::Named(module, name),
+                    span,
                 }
             }
         };
@@ -637,10 +905,13 @@ impl Parser<'_> {
                 };
                 continue;
             }
-            let n = match self.peek().clone() {
-                Tok::Int(v) => {
+            let n = match (self.peek().clone(), self.peek_at(1)) {
+                (Tok::Int(v), Tok::RBracket) => {
                     self.bump();
-                    v as u64
+                    ArrayLen::Lit(v as u64)
+                }
+                (Tok::Int(_) | Tok::Ident(_) | Tok::LParen, _) => {
+                    ArrayLen::Expr(Box::new(self.expr()?))
                 }
                 _ => return Err(self.syntax_error("the array length")),
             };
@@ -674,9 +945,12 @@ impl Parser<'_> {
         if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
             i += 2;
         }
+        if let Some(end) = self.angle_args_end(i) {
+            i = end;
+        }
         loop {
             if self.peek_at(i) == &Tok::LBracket
-                && matches!(self.peek_at(i + 1), Tok::Int(_))
+                && matches!(self.peek_at(i + 1), Tok::Int(_) | Tok::Ident(_))
                 && self.peek_at(i + 2) == &Tok::RBracket
             {
                 i += 3;
@@ -858,6 +1132,13 @@ impl Parser<'_> {
                         span: start.to(end),
                     });
                 }
+                if self.peek() == &Tok::Else {
+                    if let ExprKind::Try(inner) = target.kind {
+                        let (els, end) = self.or_else()?;
+                        let els = els.expect("`or_else` after `else` gives one");
+                        return Ok(Stmt::TryElse(*inner, els, start.to(end)));
+                    }
+                }
                 self.expect(Tok::Semi)?;
                 Ok(Stmt::Expr(target))
             }
@@ -912,7 +1193,7 @@ impl Parser<'_> {
                 for n in dims {
                     let span = t.span.to(c_end);
                     t = TypeExpr {
-                        kind: TypeKind::Array(Box::new(t), n),
+                        kind: TypeKind::Array(Box::new(t), ArrayLen::Lit(n)),
                         span,
                     };
                 }
@@ -1290,6 +1571,20 @@ impl Parser<'_> {
         let mut e = self.primary()?;
         loop {
             match self.peek() {
+                Tok::Lt
+                    if matches!(e.kind, ExprKind::Name(_) | ExprKind::Field(..))
+                        && self
+                            .angle_args_end(0)
+                            .is_some_and(|end| self.peek_at(end) == &Tok::LParen) =>
+                {
+                    let args = self.generic_args()?;
+                    let span = e.span.to(self.prev_span());
+                    e = Expr {
+                        kind: ExprKind::Generic(Box::new(e), args),
+                        span,
+                        paren: false,
+                    };
+                }
                 Tok::LParen => {
                     self.bump();
                     let mut args = Vec::new();

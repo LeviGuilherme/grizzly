@@ -97,6 +97,20 @@ impl Diags {
         self.push(Diagnostic::new(code, span, message));
     }
 
+    /// The list without a second report of the same code at the same place,
+    /// as when a template and one of its instances find the same error.
+    pub fn dedup(self) -> Diags {
+        let mut seen: Vec<(&'static str, Span)> = Vec::new();
+        let mut list = Vec::new();
+        for d in self.list {
+            if !seen.contains(&(d.code, d.span)) {
+                seen.push((d.code, d.span));
+                list.push(d);
+            }
+        }
+        Diags { list }
+    }
+
     pub fn is_empty(&self) -> bool {
         self.list.is_empty()
     }
