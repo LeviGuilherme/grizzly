@@ -1,0 +1,43 @@
+// Extracted from the es book, docs/src/ch17-generic-queue.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// cola llena, 5 quedó fuera
+// cola llena, 6 quedó fuera
+// 1
+// 2
+// 3
+// 4
+// 1 lectura en la cola
+// ¿tiene la primera? true
+// ¿tiene la segunda? false
+
+import std.io;
+import queue: Queue;
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("cola llena, {next} quedó fuera");
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{value}");
+    }
+
+    Queue<Reading, 8> readings = {};
+    Reading first = { .sensor = 2, .value = -40 };
+    Reading second = { .sensor = 5, .value = 17 };
+    try readings.push(first) else { return; }
+
+    io.println("{} lectura en la cola", readings.len());
+    io.println("¿tiene la primera? {}", readings.contains(first));
+    io.println("¿tiene la segunda? {}", readings.contains(second));
+}
+
+struct Reading {
+    u16 sensor;
+    i16 value;
+}
