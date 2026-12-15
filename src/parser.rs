@@ -1929,7 +1929,10 @@ mod tests {
 
     #[test]
     fn an_attribute_on_anything_else_is_e0217() {
-        assert_eq!(errors("@test\nstruct S { u32 n; }"), ["E0217"]);
+        assert_eq!(errors("@test\nenum E { A }"), ["E0217"]);
+        // A struct's attributes are judged by the checker: the standard
+        // library has `@sequence` (R9 of specs/015-generics-and-collections).
+        assert!(errors("@test\nstruct S { u32 n; }").is_empty());
         assert_eq!(errors("@trap(div"), ["E0002"]);
     }
 
