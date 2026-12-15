@@ -117,6 +117,19 @@ impl<'a> Printer<'a> {
         &self.toks[i].tok
     }
 
+    /// Whether token `p` is in the head of an `extend`, before its `{`.
+    fn in_extend(&self, p: usize) -> bool {
+        let mut k = p;
+        loop {
+            match self.tok(k) {
+                Tok::Extend => return true,
+                Tok::LBrace | Tok::RBrace | Tok::Semi | Tok::Colon => return false,
+                _ if k == 0 => return false,
+                _ => k -= 1,
+            }
+        }
+    }
+
     /// The token before `i` that is not a comment.
     fn before(&self, i: usize) -> Option<usize> {
         (0..i).rev().find(|&j| *self.tok(j) != Tok::Comment)
@@ -385,6 +398,8 @@ impl<'a> Printer<'a> {
             // `struct Ring : Zero`, `struct Queue<T, usize N> : Zero`.
             (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Struct => return true,
             (Tok::Gt, Tok::Colon) if self.angle[p] => return true,
+            // `extend u32 : Sensor`, `extend clock.Tick : Sensor`.
+            (_, Tok::Colon) if self.in_extend(p) => return true,
             (_, Tok::Comma | Tok::Semi | Tok::Colon | Tok::Question) => return false,
             (Tok::Comma | Tok::Semi | Tok::Colon, _) => return true,
             (Tok::At, _) => return false,
@@ -501,6 +516,14 @@ mod tests {
         assert_eq!(
             fmt("pub struct Queue < T , usize N >:Zero where N>0 { T[N] data; }\nvoid f(){ Box < Pair < u8 , u16 >> b = {}; u32 x = pick < u32 > (a < b, c); }\n"),
             "pub struct Queue<T, usize N> : Zero where N > 0 { T[N] data; }\nvoid f() { Box<Pair<u8, u16>> b = {}; u32 x = pick<u32>(a < b, c); }\n"
+        );
+    }
+
+    #[test]
+    fn interfaces_and_extend() {
+        assert_eq!(
+            fmt("struct Pair<T>:Show if T:Show { T a; }\nextend u32:Sensor { }\nextend clock.Tick:Sensor { }\nvoid log(ref dyn Sensor s) { }\n"),
+            "struct Pair<T> : Show if T: Show { T a; }\nextend u32 : Sensor {}\nextend clock.Tick : Sensor {}\nvoid log(ref dyn Sensor s) {}\n"
         );
     }
 
