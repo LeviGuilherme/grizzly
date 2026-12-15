@@ -17,7 +17,8 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012
 
 ## v0.3.0: Cases and errors
-- **Status**: in_progress
+- **Status**: released
+- **Released**: 2026-12-15
 - **Goal**: Model cases and errors and test code in Grizzly; command-parser and config-reader run; the risk prototype reports its four answers.
 - **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019, BUG-004, IMP-004, ADJ-001, IMP-009, IMP-010, IMP-011, IMP-015, IMP-016, IMP-017, IMP-018, BUG-005, IMP-012, IMP-025, BUG-006, ADJ-005, BUG-007, ADJ-008, ADJ-009, ADJ-010
 
