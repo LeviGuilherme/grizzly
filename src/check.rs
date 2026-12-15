@@ -49,11 +49,14 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
                     }
                 }
                 ast::Item::Extend(x) => {
-                    let Some(ext) = sigs.extends.iter().find(|e| e.module == mi && x.span == {
-                        match &m.ast.items[e.item] {
-                            ast::Item::Extend(d) => d.span,
-                            _ => Span::default(),
-                        }
+                    let Some(ext) = sigs.extends.iter().find(|e| {
+                        e.module == mi
+                            && x.span == {
+                                match &m.ast.items[e.item] {
+                                    ast::Item::Extend(d) => d.span,
+                                    _ => Span::default(),
+                                }
+                            }
                     }) else {
                         continue;
                     };
@@ -242,6 +245,7 @@ fn check_fn(
             params,
             body,
             contract: None,
+            dyn_uses: c.dyn_uses,
         },
         c.diags,
     )
@@ -315,6 +319,8 @@ fn flexible(e: &Expr) -> bool {
 }
 
 struct Checker<'a> {
+    /// The (type, interface) pairs turned into a `dyn`, for their tables.
+    dyn_uses: Vec<(Ty, usize)>,
     sigs: &'a Sigs,
     /// The contract of each function, by its number (Chapter 12).
     contracts: &'a [Option<TExpr>],
@@ -389,6 +395,7 @@ impl<'a> Checker<'a> {
     ) -> Checker<'a> {
         let info = &sigs.fns[id];
         Checker {
+            dyn_uses: Vec::new(),
             sigs,
             contracts,
             sources,
@@ -861,6 +868,11 @@ impl<'a> Checker<'a> {
             )
             .label("it runs while the block is already leaving"),
         );
+    }
+
+    /// Whether `{}` writes a value of the type by itself, with no `show`.
+    fn printable_plain(&self, ty: &Ty) -> bool {
+        ty.is_numeric() || *ty == Ty::Bool || *ty == Ty::str() || self.printable(ty)
     }
 
     /// Whether `{}` can write a value of the type: numbers, `bool`, text,
@@ -2955,7 +2967,11 @@ impl<'a> Checker<'a> {
                     && self.sigs.implements(&ty, iface, &self.env)
             }
             _ => false,
-        } || self.sigs.extends.iter().any(|x| x.ty == ty && x.iface == iface);
+        } || self
+            .sigs
+            .extends
+            .iter()
+            .any(|x| x.ty == ty && x.iface == iface);
         if !param && !declared {
             return None;
         }
@@ -3281,6 +3297,14 @@ impl<'a> Checker<'a> {
                                 }
                                 self.call_fn(f, None, args, span)
                             }
+                            Some(ItemRef::Template(t))
+                                if self.sigs.templates[t].kind == crate::sigs::TemplKind::Fn =>
+                            {
+                                if !self.sigs.templates[t].is_pub {
+                                    self.private(method, &alias, span);
+                                }
+                                self.call_generic(t, None, args, *mspan, span)
+                            }
                             _ => {
                                 self.diags.error(
                                     "E0101",
@@ -3336,13 +3360,18 @@ impl<'a> Checker<'a> {
                         _ => error_expr(span),
                     };
                 }
-                if self.sigs.method_of(&b.ty, method).is_some() && !matches!(b.ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..)) {
+                if self.sigs.method_of(&b.ty, method).is_some()
+                    && !matches!(b.ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..))
+                {
                     return self.method_call(b, method, *mspan, args, span);
                 }
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
                 }
-                if matches!(b.ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..)) {
+                if matches!(
+                    b.ty,
+                    Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..) | Ty::Dyn(..)
+                ) {
                     return self.method_call(b, method, *mspan, args, span);
                 }
                 if matches!(b.ty, Ty::Opt(_) | Ty::Res(..)) {
@@ -3679,6 +3708,13 @@ impl<'a> Checker<'a> {
         span: Span,
     ) -> TExpr {
         let owner = recv.ty.clone();
+        // `out.print(...)` inside a `show`: the writer takes a format.
+        if owner == Ty::Struct(crate::sigs::WRITER) && (name == "print" || name == "println") {
+            return self.print(name == "println", args, span);
+        }
+        if let Ty::Dyn(..) = owner {
+            return self.dyn_call(recv, name, nspan, args, span);
+        }
         let sname = self.tyname(&owner);
         let module = self.sigs.module_of(&owner).unwrap_or(self.module);
         let Some(f) = self.sigs.method_of(&owner, name) else {
@@ -4131,6 +4167,10 @@ impl<'a> Checker<'a> {
                     }
                 };
             }
+            if let Ty::Dyn(i, _) = p.ty {
+                let t = self.expr_raw(inner, None);
+                return self.as_dyn(t, i, true, span);
+            }
             let t = self.expr_raw(inner, None);
             if t.ty.is_error() {
                 return t;
@@ -4176,6 +4216,10 @@ impl<'a> Checker<'a> {
             self.expr(inner, None);
             return error_expr(a.span);
         }
+        if let Ty::Dyn(i, false) = p.ty {
+            let t = self.expr_raw(a, None);
+            return self.as_dyn(t, i, false, a.span);
+        }
         let t = self.expr(a, Some(&p.ty));
         if t.ty.is_error() || p.ty.is_error() {
             return t;
@@ -4208,6 +4252,138 @@ impl<'a> Checker<'a> {
             return texpr(TExprKind::Borrow(Box::new(t)), p.ty.clone(), span);
         }
         self.consume(t)
+    }
+
+    /// A value given for a `ref dyn I` (`mutable`) or `const ref dyn I`: a
+    /// `dyn I` already, or a place of a type that is an `I`.
+    fn as_dyn(&mut self, t: TExpr, iface: usize, mutable: bool, span: Span) -> TExpr {
+        let want = Ty::Dyn(iface, mutable);
+        if t.ty.is_error() {
+            return t;
+        }
+        if let Ty::Dyn(j, m) = t.ty {
+            if j == iface && (m || !mutable) {
+                return TExpr { ty: want, ..t };
+            }
+        }
+        if matches!(t.ty, Ty::Dyn(..)) || !self.sigs.implements(&t.ty, iface, &self.env) {
+            let (tn, iname) = (self.tyname(&t.ty), self.sigs.ifaces[iface].name.clone());
+            self.diags.push(
+                Diagnostic::new("E0702", span, format!("`{tn}` is not a `{iname}`"))
+                    .label(format!("this is a `{tn}`"))
+                    .note(format!("`{tn}` does not declare `{iname}`")),
+            );
+            return error_expr(span);
+        }
+        if mutable {
+            if !Self::is_place(&t) {
+                self.diags.error(
+                    "E0201",
+                    t.span,
+                    "`&` lends a variable, or a field or element of one",
+                );
+                return error_expr(span);
+            }
+            if !self.writable(&t, false) {
+                return error_expr(span);
+            }
+        }
+        // Every function of the interface goes in the table: the type's
+        // own, or for `Show` on a value the language writes, the writing.
+        let show = crate::ifaces::core_id(crate::ifaces::Core::Show);
+        let missing = self.sigs.ifaces[iface]
+            .fns
+            .iter()
+            .find(|f| {
+                self.sigs.method_of(&t.ty, &f.name).is_none()
+                    && !(iface == show && self.printable_plain(&t.ty))
+            })
+            .map(|f| f.name.clone());
+        if let Some(fname) = missing {
+            let (tn, iname) = (self.tyname(&t.ty), self.sigs.ifaces[iface].name.clone());
+            self.diags.push(
+                Diagnostic::new("E0702", span, format!("`{tn}` is not a `dyn {iname}`"))
+                    .label(format!("this is a `{tn}`"))
+                    .note(format!(
+                        "`{tn}` has no `{fname}` of its own to put in a table"
+                    )),
+            );
+            return error_expr(span);
+        }
+        if !matches!(t.ty, Ty::Param(..)) && !self.dyn_uses.contains(&(t.ty.clone(), iface)) {
+            self.dyn_uses.push((t.ty.clone(), iface));
+        }
+        texpr(TExprKind::ToDyn(Box::new(t)), want, span)
+    }
+
+    /// `value.name(args)` on a `dyn I`: a call through the table.
+    fn dyn_call(
+        &mut self,
+        recv: TExpr,
+        name: &str,
+        nspan: Span,
+        args: &[Expr],
+        span: Span,
+    ) -> TExpr {
+        let Ty::Dyn(iface, mutable) = recv.ty else {
+            unreachable!("a call through a table has a `dyn` receiver")
+        };
+        let Some(k) = self.sigs.ifaces[iface]
+            .fns
+            .iter()
+            .position(|f| f.name == name)
+        else {
+            let iname = self.sigs.ifaces[iface].name.clone();
+            self.diags.push(
+                Diagnostic::new(
+                    "E0207",
+                    nspan,
+                    format!("`dyn {iname}` has no method `{name}`"),
+                )
+                .label(format!("`{iname}` does not require `{name}`")),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        };
+        let f = self.sigs.ifaces[iface].fns[k].clone();
+        if f.params[0].mode == ParamMode::Ref && !mutable {
+            let iname = self.sigs.ifaces[iface].name.clone();
+            self.diags.push(
+                Diagnostic::new(
+                    "E0502",
+                    nspan,
+                    format!("`{name}` changes the value, and this `const ref dyn {iname}` only reads it"),
+                )
+                .label(format!("`{name}` takes `ref Self`")),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        let rest = &f.params[1..];
+        if args.len() != rest.len() {
+            self.diags.error(
+                "E0205",
+                span,
+                format!(
+                    "`{name}` takes {} argument{}, found {}",
+                    rest.len(),
+                    if rest.len() == 1 { "" } else { "s" },
+                    args.len()
+                ),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        let targs: Vec<TExpr> = rest
+            .iter()
+            .zip(args)
+            .map(|(p, a)| self.argument(name, p, a))
+            .collect();
+        texpr(
+            TExprKind::DynCall(iface, k, Box::new(recv), targs),
+            f.ret.clone(),
+            span,
+        )
     }
 
     /// The text of an argument as written, for the help of `E0502`.
@@ -4756,8 +4932,19 @@ impl<'a> Checker<'a> {
                 other => other,
             })
             .collect();
+        // A value whose type is a `Show` is written by its own `show`.
+        let parts: Vec<FmtPart> = parts
+            .into_iter()
+            .map(|p| match p {
+                FmtPart::Value(v) => FmtPart::Value(self.show_call(v)),
+                other => other,
+            })
+            .collect();
         for p in &parts {
             if let FmtPart::Value(v) = p {
+                if v.ty == Ty::Void {
+                    continue;
+                }
                 if matches!(v.ty, Ty::Opt(_) | Ty::Res(..)) {
                     self.maybe_none(v);
                     continue;
@@ -4777,6 +4964,50 @@ impl<'a> Checker<'a> {
             }
         }
         texpr(TExprKind::Print { newline, parts }, Ty::Void, span)
+    }
+
+    /// A call to `show` for a value of a type that is a `Show` by its own
+    /// declaration, an `extend` or a bound; any other value is kept.
+    fn show_call(&mut self, v: TExpr) -> TExpr {
+        use crate::ifaces::{core_id, Core};
+        let show = core_id(Core::Show);
+        if v.ty == Ty::Dyn(show, false) || v.ty == Ty::Dyn(show, true) {
+            let span = v.span;
+            let writer = Ty::Struct(crate::sigs::WRITER);
+            let out = texpr(TExprKind::Zero, writer.clone(), span);
+            let args = vec![texpr(TExprKind::Borrow(Box::new(out)), writer, span)];
+            return texpr(
+                TExprKind::DynCall(show, 0, Box::new(v), args),
+                Ty::Void,
+                span,
+            );
+        }
+        let own = match &v.ty {
+            Ty::Param(..) => true,
+            Ty::Struct(s) => self.sigs.structs[s.0]
+                .ifaces
+                .iter()
+                .any(|d| d.iface == show),
+            _ => false,
+        } || self
+            .sigs
+            .extends
+            .iter()
+            .any(|x| x.ty == v.ty && x.iface == show);
+        if !own || !self.sigs.implements(&v.ty, show, &self.env) {
+            return v;
+        }
+        let Some(f) = self.sigs.method_of(&v.ty, "show") else {
+            return v;
+        };
+        let span = v.span;
+        let writer = Ty::Struct(crate::sigs::WRITER);
+        let out = texpr(TExprKind::Zero, writer.clone(), span);
+        let args = vec![
+            texpr(TExprKind::Borrow(Box::new(v.clone())), v.ty.clone(), span),
+            texpr(TExprKind::Borrow(Box::new(out)), writer, span),
+        ];
+        texpr(TExprKind::Call(f, args), Ty::Void, span)
     }
 
     /// `{name}` or `{name.field.field}` inside a format (FR-073). `hole` covers the
@@ -5122,7 +5353,10 @@ fn eval_known(e: &TExpr, env: &[Option<i128>]) -> Option<i128> {
 /// may be called there (Chapter 12), and none can yet (Chapter 32).
 fn call_in(e: &TExpr) -> Option<Span> {
     match &e.kind {
-        TExprKind::Call(..) | TExprKind::Builtin(..) | TExprKind::Print { .. } => Some(e.span),
+        TExprKind::Call(..)
+        | TExprKind::DynCall(..)
+        | TExprKind::Builtin(..)
+        | TExprKind::Print { .. } => Some(e.span),
         TExprKind::Widen(x)
         | TExprKind::Unary(_, x, _)
         | TExprKind::Convert(_, x)

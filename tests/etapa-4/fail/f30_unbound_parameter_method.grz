@@ -1,0 +1,8 @@
+// expect-error: E0701 @ 4
+
+void show_twice<T>(const ref T value) {
+    value.show();
+}
+
+void main() {
+}

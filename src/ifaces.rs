@@ -115,7 +115,20 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 Core::Add => vec![two("add", ParamMode::Value, me.clone())],
                 Core::Sub => vec![two("sub", ParamMode::Value, me.clone())],
                 Core::Mul => vec![two("mul", ParamMode::Value, me.clone())],
-                Core::Show | Core::Copy | Core::Zero | Core::Linear => Vec::new(),
+                Core::Show => vec![IfaceFn {
+                    name: "show".into(),
+                    params: vec![
+                        p("value", ParamMode::ConstRef),
+                        ParamInfo {
+                            name: "out".into(),
+                            ty: Ty::Struct(crate::sigs::WRITER),
+                            mode: ParamMode::Ref,
+                            span: Span::default(),
+                        },
+                    ],
+                    ret: Ty::Void,
+                }],
+                Core::Copy | Core::Zero | Core::Linear => Vec::new(),
             };
             IfaceInfo {
                 module: None,

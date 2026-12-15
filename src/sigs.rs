@@ -148,7 +148,7 @@ impl ParamInfo {
     /// Whether the parameter is a C pointer to the caller's value. A slice is
     /// already a reference and is passed as it is.
     pub fn by_pointer(&self) -> bool {
-        self.mode != ParamMode::Value && !self.ty.is_slice()
+        self.mode != ParamMode::Value && !self.ty.is_slice() && !matches!(self.ty, Ty::Dyn(..))
     }
 }
 
@@ -351,6 +351,31 @@ pub struct ModSigs {
 /// `fs.Error`, the errors of `std.fs` (ADR-0015): always the first enum.
 pub const FS_ERROR: EnumId = EnumId(0);
 
+/// `io.Writer` (Chapter 18): where a `show` writes. In this stage every
+/// writer is the standard output.
+pub const WRITER: StructId = StructId(0);
+
+fn io_writer() -> StructInfo {
+    StructInfo {
+        module: 0,
+        name: "io.Writer".into(),
+        is_pub: true,
+        span: Span::new(FileId(0), 0, 0),
+        fields: vec![FieldInfo {
+            name: "grz_to".into(),
+            ty: Ty::Int(IntTy::U8),
+            is_pub: false,
+            span: Span::new(FileId(0), 0, 0),
+        }],
+        c_name: "grz_io_Writer".into(),
+        fns: HashMap::new(),
+        zero: true,
+        is_ref: false,
+        inst: None,
+        ifaces: Vec::new(),
+    }
+}
+
 /// The variants of `fs.Error`, in the order of the numbers the runtime
 /// reports (0 is success).
 pub const FS_ERRORS: [&str; 3] = ["NotFound", "Denied", "Other"];
@@ -478,6 +503,16 @@ impl Sigs {
         }
     }
 
+    /// The name of an interface in C: `Show`, or `sensor_Sensor` for one a
+    /// module declares.
+    pub fn iface_c(&self, i: usize) -> String {
+        let f = &self.ifaces[i];
+        match f.module {
+            Some(m) => format!("{}_{}", self.modules[m].c_prefix, f.name),
+            None => f.name.clone(),
+        }
+    }
+
     /// The module that declares a struct or an enum.
     pub fn module_of(&self, ty: &Ty) -> Option<usize> {
         match ty {
@@ -521,6 +556,8 @@ impl Sigs {
             Ty::Ranged(r) => self.ranges[r.0].name.clone(),
             Ty::Opt(t) => format!("{}?", self.type_name(t)),
             Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),
+            Ty::Dyn(i, true) => format!("dyn {}", self.ifaces[*i].name),
+            Ty::Dyn(i, false) => format!("const dyn {}", self.ifaces[*i].name),
             Ty::Error => "{error}".into(),
         }
     }
@@ -529,7 +566,7 @@ impl Sigs {
     /// array with one inside (Chapter 8).
     pub fn holds_refs(&self, ty: &Ty) -> bool {
         match ty {
-            Ty::Slice(..) => true,
+            Ty::Slice(..) | Ty::Dyn(..) => true,
             Ty::Array(t, _) => self.holds_refs(t),
             Ty::Struct(s) => self.structs[s.0]
                 .fields
@@ -592,7 +629,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         inst_fns: Vec::new(),
         requests: std::cell::RefCell::new(Vec::new()),
         modules: Vec::new(),
-        structs: Vec::new(),
+        structs: vec![io_writer()],
         enums: vec![fs_error()],
         ranges: Vec::new(),
         fns: Vec::new(),
@@ -1071,11 +1108,14 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
             continue;
         };
         for f in &decl.fns {
-            let Some(&fid) = x.fns.get(&f.name) else { continue };
+            let Some(&fid) = x.fns.get(&f.name) else {
+                continue;
+            };
             if sigs.fns[fid].span != f.name_span {
                 continue;
             }
-            let (params, ret) = fn_signature(&sigs, x.module, Some(&x.ty), &Env::default(), f, diags);
+            let (params, ret) =
+                fn_signature(&sigs, x.module, Some(&x.ty), &Env::default(), f, diags);
             sigs.fns[fid].params = params;
             sigs.fns[fid].ret = ret;
         }
@@ -1398,19 +1438,21 @@ fn check_extends(sigs: &Sigs, diags: &mut Diags) {
                 continue;
             };
             let have = &sigs.fns[f];
-            let same = have.params.len() == req.params.len()
-                && have
-                    .params
-                    .iter()
-                    .zip(&req.params)
-                    .all(|(h, r)| h.mode == r.mode && h.ty == subst_self(&r.ty, x.iface, &x.ty))
-                && have.ret == subst_self(&req.ret, x.iface, &x.ty);
+            let same =
+                have.params.len() == req.params.len()
+                    && have.params.iter().zip(&req.params).all(|(h, r)| {
+                        h.mode == r.mode && h.ty == subst_self(&r.ty, x.iface, &x.ty)
+                    })
+                    && have.ret == subst_self(&req.ret, x.iface, &x.ty);
             if !same {
                 diags.push(
                     Diagnostic::new(
                         "E0704",
                         have.span,
-                        format!("`{}` is not the `{}` that `{}` requires", req.name, req.name, iface.name),
+                        format!(
+                            "`{}` is not the `{}` that `{}` requires",
+                            req.name, req.name, iface.name
+                        ),
                     )
                     .label("a different signature"),
                 );
@@ -1717,7 +1759,10 @@ fn fn_signature(
     let ret = resolve_type(sigs, module, owner, env, &f.ret, true, diags);
     let mut params: Vec<ParamInfo> = Vec::new();
     for p in &f.params {
-        let ty = resolve_type(sigs, module, owner, env, &p.ty, false, diags);
+        let ty = match &p.ty.kind {
+            TypeKind::Dyn(m, n) => resolve_dyn(sigs, module, m.as_deref(), n, p.ty.span, diags),
+            _ => resolve_type(sigs, module, owner, env, &p.ty, false, diags),
+        };
         if params.iter().any(|x| x.name == p.name) {
             diags.error(
                 "E0102",
@@ -1739,6 +1784,28 @@ fn fn_signature(
 /// The type and mode of a parameter. A slice parameter says whether the
 /// function only reads it (`const T[]`, or `str`) or changes it (`ref T[]`).
 fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, ParamMode) {
+    if let Ty::Dyn(i, _) = ty {
+        return match p.mode {
+            ParamMode::Ref => (Ty::Dyn(i, true), ParamMode::Ref),
+            ParamMode::ConstRef => (Ty::Dyn(i, false), ParamMode::Value),
+            ParamMode::Value => {
+                let n = &sigs.ifaces[i].name;
+                diags.push(
+                    Diagnostic::new(
+                        "E0103",
+                        p.ty.span,
+                        format!("a `dyn {n}` is only reached through a reference"),
+                    )
+                    .label("write `ref` or `const ref` before `dyn`")
+                    .help(format!(
+                        "`ref dyn {n} {0}` can change the value; `const ref dyn {n} {0}` only reads it",
+                        p.name
+                    )),
+                );
+                (Ty::Error, ParamMode::Value)
+            }
+        };
+    }
     let Ty::Slice(elem, mutable) = ty else {
         return (ty, p.mode);
     };
@@ -1816,14 +1883,15 @@ pub fn resolve_type(
             );
             Ty::Error
         }
-        TypeKind::Dyn(..) => {
+        TypeKind::Dyn(_, n) => {
             diags.push(
                 Diagnostic::new(
-                    "E0217",
+                    "E0103",
                     te.span,
-                    "`dyn` is not in this version of the compiler yet",
+                    format!("`dyn {n}` is a type only for a parameter"),
                 )
-                .label("not yet"),
+                .label("not a type here")
+                .help(format!("take it as `ref dyn {n}` or `const ref dyn {n}`")),
             );
             Ty::Error
         }
@@ -1971,6 +2039,9 @@ pub fn resolve_type(
             }
             if target == Some(Target::StdFs) && name == "Error" {
                 return Ty::Enum(FS_ERROR);
+            }
+            if target == Some(Target::StdIo) && name == "Writer" {
+                return Ty::Struct(WRITER);
             }
             let Some(Target::Module(other)) = target else {
                 diags.push(Diagnostic::new(
@@ -2499,6 +2570,60 @@ pub fn template_env(tinfo: &TemplateInfo, t: usize, args: &[GenArg]) -> Env {
 
 /// The interface a name in module `module` stands for: one of the module,
 /// one imported (`mem.Allocator`), or one of the library.
+/// `dyn I` for a parameter. The interface must have functions, each taking
+/// `Self` first and by reference and nowhere else: a table holds one function
+/// per name, and a call through it knows only one value of the type.
+fn resolve_dyn(
+    sigs: &Sigs,
+    module: usize,
+    alias: Option<&str>,
+    name: &str,
+    span: Span,
+    diags: &mut Diags,
+) -> Ty {
+    let full = match alias {
+        Some(m) => format!("{m}.{name}"),
+        None => name.to_string(),
+    };
+    let Some(i) = resolve_iface(sigs, module, &full, span, diags) else {
+        return Ty::Error;
+    };
+    let is_self = |t: &Ty| matches!(t, Ty::Param(crate::ifaces::SELF_T, _));
+    let fns = &sigs.ifaces[i].fns;
+    let bad = fns.iter().find(|f| {
+        let first_ok = f
+            .params
+            .first()
+            .is_some_and(|p| is_self(&p.ty) && p.mode != ParamMode::Value);
+        !first_ok || f.params[1..].iter().any(|p| mentions_self(&p.ty)) || mentions_self(&f.ret)
+    });
+    if fns.is_empty() || bad.is_some() {
+        let why = match bad {
+            Some(f) => format!("`{}` does not take one `Self` first, by reference", f.name),
+            None => format!("`{name}` has no functions to put in a table"),
+        };
+        diags.push(
+            Diagnostic::new("E0103", span, format!("`dyn {name}` is not a type"))
+                .label(why)
+                .help(format!(
+                    "take a `T` bound by `{name}` instead: `<T: {name}>`"
+                )),
+        );
+        return Ty::Error;
+    }
+    Ty::Dyn(i, true)
+}
+
+/// Whether `Self` of an interface appears in the type.
+fn mentions_self(ty: &Ty) -> bool {
+    match ty {
+        Ty::Param(t, _) => *t == crate::ifaces::SELF_T,
+        Ty::Array(t, _) | Ty::Slice(t, _) | Ty::Opt(t) => mentions_self(t),
+        Ty::Res(t, e) => mentions_self(t) || mentions_self(e),
+        _ => false,
+    }
+}
+
 pub fn resolve_iface(
     sigs: &Sigs,
     module: usize,
@@ -2644,6 +2769,36 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
             }
             per_method.push(mine);
         }
+        // `struct Pair<T> : Show if T: Show`: the functions the interface
+        // requires exist only where the condition holds.
+        if let ast::Item::Struct(sd) = &prog.modules[mi].ast.items[ii] {
+            for d in sd.ifaces.iter().filter(|d| !d.cond.is_empty()) {
+                let name = match &d.module {
+                    Some(m) => format!("{m}.{}", d.name),
+                    None => d.name.clone(),
+                };
+                let Some(iface) = resolve_iface(sigs, mi, &name, d.span, &mut Diags::default())
+                else {
+                    continue;
+                };
+                let mut cond = Vec::new();
+                for b in &d.cond {
+                    if let Some(p) = param_of(&b.param) {
+                        for (n, sp) in &b.ifaces {
+                            if let Some(i) = resolve_iface(sigs, mi, n, *sp, &mut Diags::default())
+                            {
+                                cond.push((p, i));
+                            }
+                        }
+                    }
+                }
+                for (fi, f) in sd.fns.iter().enumerate() {
+                    if sigs.ifaces[iface].fns.iter().any(|x| x.name == f.name) {
+                        per_method[fi].extend(cond.iter().copied());
+                    }
+                }
+            }
+        }
         for &(p, i) in &all {
             if !sigs.templates[t].params[p].bounds.contains(&i) {
                 sigs.templates[t].params[p].bounds.push(i);
@@ -2703,7 +2858,9 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
 fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
     for (mi, m) in prog.modules.iter().enumerate() {
         for (ii, item) in m.ast.items.iter().enumerate() {
-            let ast::Item::Extend(decl) = item else { continue };
+            let ast::Item::Extend(decl) = item else {
+                continue;
+            };
             let ty = resolve_type(sigs, mi, None, &Env::default(), &decl.ty, false, diags);
             let name = match &decl.iface.module {
                 Some(md) => format!("{md}.{}", decl.iface.name),
@@ -2761,7 +2918,11 @@ fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
             let mut fns = HashMap::new();
             for f in &decl.fns {
                 if fns.contains_key(&f.name) {
-                    diags.error("E0102", f.name_span, format!("`{}` is declared twice here", f.name));
+                    diags.error(
+                        "E0102",
+                        f.name_span,
+                        format!("`{}` is declared twice here", f.name),
+                    );
                     continue;
                 }
                 sigs.fns.push(FnInfo {
@@ -3097,6 +3258,7 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
             Ty::Opt(t) => format!("O{}", ty(sigs, t)),
             Ty::Res(t, e) => format!("R{}E{}", ty(sigs, t), ty(sigs, e)),
             Ty::Param(_, i) => format!("P{i}"),
+            Ty::Dyn(i, m) => format!("D{}{}", if *m { "m" } else { "" }, sigs.iface_c(*i)),
             Ty::Error => "err".into(),
         }
     }

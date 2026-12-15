@@ -1,0 +1,15 @@
+// expect-error: E0702 @ 14
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+void log<S: Sensor>(ref S sensor) {
+    i32 v = sensor.read();
+}
+
+void main() {
+    u32 counter = 0;
+    log(&counter);
+}
