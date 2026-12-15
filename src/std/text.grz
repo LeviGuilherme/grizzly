@@ -59,7 +59,8 @@ pub struct Text<usize N> : Zero, Show {
 }
 
 // Text that becomes a number (Chapter 16). `u32.parse(s)` and the others are
-// calls to these functions, which the compiler makes for the type named:
+// calls to these functions, which the compiler makes for the type named; they
+// are private, so a program reaches them only through the type:
 // the integer functions take the width of the type in bits, and the result
 // is narrowed to the type after the check, where it always fits.
 
@@ -88,9 +89,6 @@ u32? digit(u8 c, u32 base) {
 // The digits of `s` in `base`, at most `max`. Every byte is a digit, or the
 // text is `Invalid`, even when the number is already too large.
 u64!ParseError digits(str s, u32 base, u64 max) {
-    if (base < 2 || base > 36) {
-        panic("parse_base: the base goes from 2 to 36");
-    }
     if (s.len() == 0) {
         return ParseError.Empty;
     }
@@ -115,7 +113,8 @@ u64!ParseError digits(str s, u32 base, u64 max) {
     return value;
 }
 
-pub u64!ParseError parse_unsigned(str s, u32 base, u32 bits) {
+u64!ParseError parse_unsigned(str s, u32 base, u32 bits) {
+    check_base(base);
     u64 all = 0xffff_ffff_ffff_ffff;
     u64 max = all >> (64 - bits);
     // A negative number is a number, out of the range of the type.
@@ -133,7 +132,8 @@ pub u64!ParseError parse_unsigned(str s, u32 base, u32 bits) {
     return digits(s, base, max);
 }
 
-pub i64!ParseError parse_signed(str s, u32 base, u32 bits) {
+i64!ParseError parse_signed(str s, u32 base, u32 bits) {
+    check_base(base);
     // The largest value, and the size of the smallest, which is one more.
     u64 half = 0x7fff_ffff_ffff_ffff;
     u64 max = half >> (64 - bits);
@@ -152,10 +152,17 @@ pub i64!ParseError parse_signed(str s, u32 base, u32 bits) {
     return i64(value);
 }
 
+// A base is a defect of the program when it is not one of 2 to 36.
+void check_base(u32 base) {
+    if (base < 2 || base > 36) {
+        panic("parse_base: the base goes from 2 to 36");
+    }
+}
+
 // A decimal number with an optional `-`, a fraction and an exponent, and
 // nothing else: no spaces, no `+` before it, no `inf` or `nan`. The text is
 // given back, for the C library to compute its value.
-pub str!ParseError check_float(str s) {
+str!ParseError check_float(str s) {
     if (s.len() == 0) {
         return ParseError.Empty;
     }
@@ -201,7 +208,7 @@ usize count_digits(str s, usize at) {
     return n;
 }
 
-pub bool!ParseError parse_bool(str s) {
+bool!ParseError parse_bool(str s) {
     if (s.len() == 0) {
         return ParseError.Empty;
     }

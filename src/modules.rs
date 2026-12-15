@@ -118,10 +118,12 @@ impl Loader<'_> {
         let src = self.sources.file(file).text.clone();
         let toks = lex(file, &src, self.diags);
         // `u32.parse(...)` needs `std.text`, imported or not (Chapter 16).
-        self.wants_text |= toks.windows(3).any(|w| {
-            w[0].tok == Tok::Dot
-                && matches!(&w[1].tok, Tok::Ident(n) if n == "parse" || n == "parse_base")
-                && w[2].tok == Tok::LParen
+        self.wants_text |= toks.windows(4).any(|w| {
+            matches!(&w[0].tok, Tok::Ident(t)
+                if matches!(crate::types::Ty::from_primitive(t), Some(ty) if !ty.is_slice()))
+                && w[1].tok == Tok::Dot
+                && matches!(&w[2].tok, Tok::Ident(n) if n == "parse" || n == "parse_base")
+                && w[3].tok == Tok::LParen
         });
         let ast = parse(toks, self.diags);
         self.modules.push(LoadedModule {

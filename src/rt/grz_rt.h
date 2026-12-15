@@ -36,7 +36,6 @@
 
 #include <stdbool.h>
 #include <errno.h>
-#include <math.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -380,39 +379,75 @@ typedef struct grz_sink {
 } grz_sink_t;
 extern grz_sink_t *grz_sink;
 /* The value of a decimal number that `std.text` has already checked
- * (Chapter 16): false when it is too large for the type. The text is copied
- * so that the C library sees it end. */
-static inline bool grz_parse_f64(grz_sl_u8 s, double *out) {
-    char buf[512];
-    char *big = NULL;
-    char *p = buf;
-    if (s.len >= sizeof buf) {
-        big = (char *)malloc(s.len + 1);
-        if (!big) grz_trap("memory", "std/text.grz", 0);
-        p = big;
+ * (Chapter 16), for `strtod` and `strtof`, which need the text to end with a
+ * zero. The text is written again into a buffer on the stack as
+ * it is, or, when it is longer than 780 bytes, as
+ * `-0.<digits>e<exponent>`: leading zeros dropped, at most 780 significant
+ * digits (more than a correctly rounded `double` needs), a `1` in place of
+ * the dropped digits when any is not zero, and an exponent held to six
+ * digits, beyond which every value is zero or infinite. So no text is too
+ * long, and nothing is allocated. */
+#define GRZ_FLOAT_DIGITS 780
+static inline void grz_float_text(grz_sl_u8 s, char *out) {
+    /* A text that fits is copied as it is. */
+    if (s.len < GRZ_FLOAT_DIGITS) {
+        memcpy(out, s.ptr, s.len);
+        out[s.len] = 0;
+        return;
     }
-    memcpy(p, s.ptr, s.len);
-    p[s.len] = 0;
-    double v = strtod(p, NULL);
-    free(big);
+    size_t i = 0, n = 0;
+    char *o = out;
+    if (i < s.len && s.ptr[i] == '-') { *o++ = '-'; i++; }
+    long long point = 0;   /* digits before the point, leading zeros dropped */
+    bool started = false, sticky = false, in_frac = false;
+    char *digits = o + 2;
+    for (; i < s.len; i++) {
+        uint8_t c = s.ptr[i];
+        if (c == '.') { in_frac = true; continue; }
+        if (c < '0' || c > '9') break;
+        if (!started && c == '0') {
+            if (in_frac) point--;
+            continue;
+        }
+        started = true;
+        if (!in_frac) point++;
+        if (n < GRZ_FLOAT_DIGITS) digits[n++] = (char)c;
+        else if (c != '0') sticky = true;
+    }
+    if (sticky) digits[n++] = '1';
+    long long exp = 0;
+    if (i < s.len && (s.ptr[i] == 'e' || s.ptr[i] == 'E')) {
+        i++;
+        bool neg = false;
+        if (i < s.len && (s.ptr[i] == '+' || s.ptr[i] == '-')) { neg = s.ptr[i] == '-'; i++; }
+        for (; i < s.len; i++) {
+            if (exp < 1000000) exp = exp * 10 + (s.ptr[i] - '0');
+        }
+        if (neg) exp = -exp;
+    }
+    if (n == 0) { o[0] = '0'; o[1] = 0; return; }
+    o[0] = '0';
+    o[1] = '.';
+    o = digits + n;
+    long long e = exp + point;
+    if (e > 1000000) e = 1000000;
+    if (e < -1000000) e = -1000000;
+    snprintf(o, 24, "e%lld", e);
+}
+static inline bool grz_parse_f64(grz_sl_u8 s, double *out) {
+    char buf[GRZ_FLOAT_DIGITS + 40];
+    grz_float_text(s, buf);
+    double v = strtod(buf, NULL);
     *out = v;
-    return v != HUGE_VAL && v != -HUGE_VAL;
+    /* False for an infinite result, which is too large for the type. */
+    return (v - v) == (v - v);
 }
 static inline bool grz_parse_f32(grz_sl_u8 s, float *out) {
-    char buf[512];
-    char *big = NULL;
-    char *p = buf;
-    if (s.len >= sizeof buf) {
-        big = (char *)malloc(s.len + 1);
-        if (!big) grz_trap("memory", "std/text.grz", 0);
-        p = big;
-    }
-    memcpy(p, s.ptr, s.len);
-    p[s.len] = 0;
-    float v = strtof(p, NULL);
-    free(big);
+    char buf[GRZ_FLOAT_DIGITS + 40];
+    grz_float_text(s, buf);
+    float v = strtof(buf, NULL);
     *out = v;
-    return v != HUGE_VALF && v != -HUGE_VALF;
+    return (v - v) == (v - v);
 }
 /* The place in the program of the last call into the standard library: a
  * check that fails inside `std.list`, `std.text` or `std.map` reports the

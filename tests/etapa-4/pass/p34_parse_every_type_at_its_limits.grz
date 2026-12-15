@@ -16,6 +16,8 @@
 // true true true
 // true true true
 // true true true
+// true true true
+// -40 255
 // true false
 // true true
 
@@ -40,6 +42,8 @@ void!text.ParseError main() {
     io.println("{} {} {}", f64.parse("1e400") is err _, f64.parse("nan") is err _, f64.parse("inf") is err _);
     io.println("{} {} {}", f64.parse(".5") is err _, f64.parse("5.") is err _, f64.parse("1e") is err _);
     io.println("{} {} {}", f32.parse("1e39") is err _, f64.parse("+1") is err _, f64.parse("") is err _);
+    io.println("{} {} {}", i16.parse("32768") is err _, i32.parse("-2147483649") is err _, u8.parse("-1") is err _);
+    io.println("{} {}", try i16.parse("-40"), try u8.parse_base("ff", 16));
     io.println("{} {}", try bool.parse("true"), try bool.parse("false"));
     io.println("{} {}", bool.parse("True") is err _, bool.parse("") is err _);
 }
