@@ -1,0 +1,43 @@
+// Extracted from the fr book, docs/src/ch17-generic-queue.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// file pleine, 5 laissé de côté
+// file pleine, 6 laissé de côté
+// 1
+// 2
+// 3
+// 4
+// 1 lecture dans la file
+// contient la première ? true
+// contient la deuxième ? false
+
+import std.io;
+import queue: Queue;
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("file pleine, {next} laissé de côté");
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{value}");
+    }
+
+    Queue<Reading, 8> readings = {};
+    Reading first = { .sensor = 2, .value = -40 };
+    Reading second = { .sensor = 5, .value = 17 };
+    try readings.push(first) else { return; }
+
+    io.println("{} lecture dans la file", readings.len());
+    io.println("contient la première ? {}", readings.contains(first));
+    io.println("contient la deuxième ? {}", readings.contains(second));
+}
+
+struct Reading {
+    u16 sensor;
+    i16 value;
+}
