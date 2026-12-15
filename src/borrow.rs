@@ -238,12 +238,18 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
             reads(r, out);
             a.iter().for_each(|x| reads(x, out));
         }
+        TExprKind::FormatInto(t, p, f) => {
+            reads(t, out);
+            reads(p, out);
+            reads(f, out);
+        }
         TExprKind::Field(b, _)
         | TExprKind::Len(b)
         | TExprKind::Borrow(b)
         | TExprKind::ToDyn(b)
         | TExprKind::Unary(_, b, _)
         | TExprKind::Widen(b)
+        | TExprKind::Shared(_, b)
         | TExprKind::Convert(_, b) => reads(b, out),
         TExprKind::Index { base, idx, .. } => {
             reads(base, out);
@@ -256,7 +262,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
                 reads(h, out);
             }
         }
-        TExprKind::Binary(_, a, b, _) => {
+        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
             reads(a, out);
             reads(b, out);
         }
@@ -708,13 +714,23 @@ impl Checker<'_> {
                         format!("`{pn}` is read here"),
                     )
                 };
-                let d = Diagnostic::new("E0501", span, msg)
-                    .label(lab)
-                    .note(format!(
+                let d = Diagnostic::new("E0501", span, msg).label(lab);
+                // The hidden view a `for` over a collection walks.
+                let d = if hn == "#for" {
+                    let whole = self.f.locals[*h].span;
+                    let root = self.name(l.place.root).to_string();
+                    d.note(format!(
+                        "the `for` on line {} uses `{root}` until line {}",
+                        self.line((whole.lo, whole.lo)),
+                        self.line((whole.hi, whole.hi))
+                    ))
+                } else {
+                    d.note(format!(
                         "`{hn}` has been a reference to `{origin}` since line {}",
                         self.line(l.since)
                     ))
-                    .note(format!("`{hn}` is used again on line {}", self.line(at)));
+                    .note(format!("`{hn}` is used again on line {}", self.line(at)))
+                };
                 self.push(d);
                 return;
             }
@@ -819,6 +835,15 @@ impl Checker<'_> {
                 self.eval(inner, st, None);
                 Held::new()
             }
+            TExprKind::FormatInto(target, print, fail) => {
+                // The values are taken first, then the text changes: the
+                // output goes through a buffer of its own, so the text may
+                // appear among its own values (`t.format("{t}!")`).
+                self.eval(print, st, None);
+                self.eval(fail, st, None);
+                let target = vec![(**target).clone()];
+                self.call("format", &[ParamMode::Ref], &target, &Ty::Void, st)
+            }
             TExprKind::DynCall(i, k, recv, args) => {
                 let f = &self.sigs.ifaces[*i].fns[*k];
                 let fname = f.name.clone();
@@ -844,6 +869,7 @@ impl Checker<'_> {
                     Builtin::FsCreate => ("create", vec![ParamMode::Value]),
                     Builtin::FsWrite => ("write", vec![ParamMode::Ref, ParamMode::Value]),
                     Builtin::FsReadLine => ("read_line", vec![ParamMode::Ref, ParamMode::Ref]),
+                    Builtin::Hash => ("hash", vec![ParamMode::Value]),
                 };
                 let ret = e.ty.clone();
                 self.call(name, &modes, args, &ret, st)
@@ -876,7 +902,8 @@ impl Checker<'_> {
                 self.eval(b, st, None);
                 Held::new()
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Shared(_, b) => self.eval(b, st, None),
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 self.eval(a, st, None);
                 self.eval(b, st, None);
                 Held::new()
@@ -971,6 +998,9 @@ impl Checker<'_> {
     ) -> Held {
         let mut accesses: Vec<Access> = Vec::new();
         let mut result = Held::new();
+        // What each argument refers to, and the places lent for writing.
+        let mut given: Vec<Held> = Vec::new();
+        let mut written: Vec<(usize, Place, Span)> = Vec::new();
         for (k, a) in args.iter().enumerate() {
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
             let into = format!("into `{fname}`");
@@ -1045,8 +1075,38 @@ impl Checker<'_> {
                     held
                 }
             };
+            if mode == ParamMode::Ref {
+                if let TExprKind::Borrow(inner) = &a.kind {
+                    if let Some(p) = place_of(inner) {
+                        written.push((k, p, a.span));
+                    }
+                }
+            }
+            given.push(if self.holds_refs(&a.ty) {
+                held.clone()
+            } else {
+                Held::new()
+            });
             if self.holds_refs(&a.ty) || matches!(a.kind, TExprKind::Borrow(_)) {
                 result.extend(held);
+            }
+        }
+        // A place lent for writing whose type can hold references may keep
+        // those of the other arguments, as `list.push(&tools, tool)` keeps
+        // the references of `tool` (Chapter 15).
+        for (k, p, sp) in written {
+            if !self.holds_refs(&self.f.locals[p.root].ty) {
+                continue;
+            }
+            let mut kept = Held::new();
+            for (j, h) in given.iter().enumerate() {
+                if j == k {
+                    continue;
+                }
+                kept.extend(h.iter().map(|(_, l)| (Vec::new(), l.clone())));
+            }
+            if !kept.is_empty() {
+                self.store(st, p.root, Vec::new(), kept, sp, false);
             }
         }
         // Two arguments that lend the same place, one of them for writing.

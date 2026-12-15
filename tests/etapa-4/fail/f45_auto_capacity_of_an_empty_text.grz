@@ -1,0 +1,6 @@
+// expect-error: E0216 @ 5
+import std.text: Text;
+
+void main() {
+    Text<auto> t = "";
+}

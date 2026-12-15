@@ -54,8 +54,11 @@ As posições além de `len` existem na memória, mas não existem para o progra
 | `xs.cap()` | Quantos cabem | `usize` |
 | `xs[i]` | O elemento da posição `i` | `T` |
 | `xs[a..b]` | Um slice de parte da lista | `const T[]` |
+| `xs.sort()` | Põe os elementos em ordem crescente | |
 
 Os tipos de retorno contam o que pode acontecer. `push` pode não ter lugar, e devolve um erro. `pop` pode não ter o que retirar, e devolve um opcional. `remove` de uma posição que não existe é um defeito do programa, e é um trap.
+
+`sort` existe nas listas cujo tipo de elemento pode ser ordenado: números e tipos com a interface `Ord`, que o Capítulo 18 apresenta. Ela não usa memória além da própria lista e leva um tempo proporcional a `n log n` em qualquer entrada. Em troca, não é estável: dois elementos que nenhum é menor que o outro podem trocar de lugar entre si.
 
 Uma lista é aceita onde se espera um slice, como você viu com `find`. É a forma recomendada de escrever funções que só leem: elas servem para arrays, para listas de qualquer capacidade e para as duas formas de lista.
 

@@ -1,0 +1,10 @@
+// expect-error: E0216 @ 5
+import std.text: Text;
+
+struct Tool {
+    Text<auto> name;
+}
+
+void main() {
+    Tool t = {};
+}

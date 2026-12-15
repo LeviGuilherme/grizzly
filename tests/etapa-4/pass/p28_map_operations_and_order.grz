@@ -1,0 +1,51 @@
+// expect-stdout:
+// 3 true false
+// 10 -> 11
+// 40 -> 0
+// removed 3
+// again 0
+// 10: 11
+// 20: 2
+// full at 4
+// true false
+// 3
+
+import std.io;
+import std.map: Map;
+import std.text: Text;
+
+enum Color { Red, Green, Blue, }
+
+void!map.Error main() {
+    Map<u32, u32, 4> m = {};
+    try m.put(30, 3);
+    try m.put(10, 1);
+    try m.put(20, 2);
+    try m.put(10, 11);
+    io.println("{} {} {}", m.len(), m.has(10), m.has(40));
+    if (m.get(10) is some v) {
+        io.println("10 -> {v}");
+    }
+    u32 missing = m.get(40) else 0;
+    io.println("40 -> {missing}");
+    if (m.remove(30) is some v) {
+        io.println("removed {v}");
+    }
+    u32 again = m.remove(30) else 0;
+    io.println("again {again}");
+    for (e in m) {
+        io.println("{e.key}: {e.value}");
+    }
+    try m.put(40, 4);
+    try m.put(50, 5);
+    try m.put(60, 6) else {
+        io.println("full at {}", m.len());
+    }
+    Map<Text<8>, bool, 4> flags = {};
+    try flags.put("on", true);
+    io.println("{} {}", flags.has("on"), flags.has("off"));
+    Map<Color, u8, 3> codes = {};
+    try codes.put(Color.Blue, 3);
+    u8 code = codes.get(Color.Blue) else 0;
+    io.println("{code}");
+}

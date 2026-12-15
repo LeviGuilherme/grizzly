@@ -1,0 +1,6 @@
+// expect-error: E0201 @ 5
+import std.list: List;
+
+void main() {
+    List<u32, 2> xs = { 1, 2, 3 };
+}

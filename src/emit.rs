@@ -5,7 +5,7 @@
 //! stored in its own temporary (so evaluation is left to right), and every
 //! statement carries a `#line` that points to the Grizzly source.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
 use crate::ast::ParamMode;
@@ -49,7 +49,7 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap, tests: bool) 
         if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
             let _ = write!(
                 text,
-                "\nbool grz_out_pending = false;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
+                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
             );
         }
         if mi == sigs.entry && tests {
@@ -457,6 +457,119 @@ fn param_c(sigs: &Sigs, p: &ParamInfo, name: &str) -> String {
     }
 }
 
+/// The hash of the value `v` of type `ty`, as a C expression (FNV-1a).
+fn hash_expr(sigs: &Sigs, ty: &Ty, v: &str) -> String {
+    if let Some(f) = sigs.method_of(ty, "hash") {
+        let ct = c_type(sigs, ty);
+        return format!("{}(&(({ct}[1]){{{v}}})[0])", sigs.fns[f].c_name);
+    }
+    match ty {
+        Ty::Slice(..) => format!("grz_fnv(GRZ_FNV0, {v}.ptr, {v}.len * sizeof *{v}.ptr)"),
+        Ty::Struct(_) | Ty::Array(..) | Ty::Opt(_) => {
+            format!("grz_hash_{}({v})", c_type(sigs, ty))
+        }
+        Ty::Enum(e) if sigs.enums[e.0].has_data() => format!("grz_hash_{}({v})", c_type(sigs, ty)),
+        _ => {
+            let ct = c_type(sigs, ty);
+            format!("grz_fnv(GRZ_FNV0, &(({ct}[1]){{{v}}})[0], sizeof({ct}))")
+        }
+    }
+}
+
+/// The hash functions of the structs, arrays and optionals whose `hash`
+/// the program asks, each after those of its parts.
+fn hash_fns(sigs: &Sigs, fns: &[TFn]) -> String {
+    fn one(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
+        if sigs.method_of(ty, "hash").is_some() {
+            return;
+        }
+        let name = c_type(sigs, ty);
+        let parts: Vec<(Ty, String)> = match ty {
+            Ty::Struct(s) => sigs.structs[s.0]
+                .fields
+                .iter()
+                .map(|f| (f.ty.clone(), format!("v.{}", c_ident(&f.name))))
+                .collect(),
+            Ty::Array(t, _) => vec![((**t).clone(), String::new())],
+            Ty::Opt(t) => vec![((**t).clone(), String::new())],
+            // The tag, then the fields of the variant it names.
+            Ty::Enum(e) if sigs.enums[e.0].has_data() => sigs.enums[e.0]
+                .variants
+                .iter()
+                .flat_map(|v| {
+                    v.fields.iter().map(|f| {
+                        (
+                            f.ty.clone(),
+                            format!("v.as.{}.{}", variant_c(&v.name), c_ident(&f.name)),
+                        )
+                    })
+                })
+                .collect(),
+            _ => return,
+        };
+        if !done.insert(name.clone()) {
+            return;
+        }
+        for (t, _) in &parts {
+            one(sigs, t, done, out);
+        }
+        let body = match ty {
+            Ty::Struct(_) => parts
+                .iter()
+                .map(|(t, v)| format!("h = grz_hash_mix(h, {});", hash_expr(sigs, t, v)))
+                .collect::<Vec<_>>()
+                .join(" "),
+            Ty::Array(t, n) => format!(
+                "for (size_t i = 0; i < {n}; i++) h = grz_hash_mix(h, {});",
+                hash_expr(sigs, t, "v.data[i]")
+            ),
+            Ty::Enum(e) => {
+                let info = &sigs.enums[e.0];
+                let mut cases = String::new();
+                for v in &info.variants {
+                    let body: Vec<String> = v
+                        .fields
+                        .iter()
+                        .map(|f| {
+                            let place = format!("v.as.{}.{}", variant_c(&v.name), c_ident(&f.name));
+                            format!("h = grz_hash_mix(h, {});", hash_expr(sigs, &f.ty, &place))
+                        })
+                        .collect();
+                    if !body.is_empty() {
+                        cases += &format!(
+                            "case {}: {} break; ",
+                            int_lit(info.tag_ty(), v.value),
+                            body.join(" ")
+                        );
+                    }
+                }
+                format!(
+                    "h = grz_hash_mix(h, (uint64_t)v.tag); switch (v.tag) {{ {cases}default: break; }}"
+                )
+            }
+            Ty::Opt(t) => format!(
+                "h = grz_hash_mix(h, {}); if ({}) h = grz_hash_mix(h, {});",
+                opt_test(ty, "v", true),
+                opt_test(ty, "v", true),
+                hash_expr(sigs, t, &opt_value(ty, "v"))
+            ),
+            _ => String::new(),
+        };
+        let _ = writeln!(
+            out,
+            "static inline uint64_t grz_hash_{name}({name} v) {{ uint64_t h = GRZ_FNV0; (void)v; {body} return h; }}"
+        );
+    }
+    let mut done = HashSet::new();
+    let mut out = String::new();
+    for f in fns {
+        for t in &f.hashed {
+            one(sigs, t, &mut done, &mut out);
+        }
+    }
+    out
+}
+
 /// The parameters of a function of an interface as reached through a table:
 /// the value as `void *`, then the others as written.
 fn thunk_params(sigs: &Sigs, g: &crate::ifaces::IfaceFn) -> String {
@@ -620,6 +733,7 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
             let _ = writeln!(out, "{};", where_prototype(sigs, f));
         }
     }
+    out += &hash_fns(sigs, fns);
     out += &vtables(sigs, fns);
     out += "\n#endif\n";
     out
@@ -1089,12 +1203,18 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));
             }
+            TExprKind::FormatInto(t, p, f) => {
+                expr(t, out);
+                expr(p, out);
+                expr(f, out);
+            }
             TExprKind::Field(b, _)
             | TExprKind::Len(b)
             | TExprKind::Borrow(b)
             | TExprKind::ToDyn(b)
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
+            | TExprKind::Shared(_, b)
             | TExprKind::Convert(_, b) => expr(b, out),
             TExprKind::Index { base, idx, .. } => {
                 expr(base, out);
@@ -1107,7 +1227,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
                     expr(h, out);
                 }
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 expr(a, out);
                 expr(b, out);
             }
@@ -1304,6 +1424,8 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         tries: Vec::new(),
         report: Vec::new(),
         spec: None,
+        shared: HashMap::new(),
+        sink_on: None,
     };
     for (&p, info) in f.params.iter().zip(&info.params) {
         let l = &f.locals[p];
@@ -1360,6 +1482,8 @@ fn contract_fn(sigs: &Sigs, f: &TFn, contract: &TExpr, sources: &SourceMap) -> S
         tries: Vec::new(),
         report: Vec::new(),
         spec: None,
+        shared: HashMap::new(),
+        sink_on: None,
     };
     for &p in &f.params {
         let name = f.locals[p].c_name.clone();
@@ -1416,6 +1540,12 @@ struct FnEmitter<'a> {
     /// While a side of a choice without a jump is written: the flag of each
     /// checked operation and the place it traps at, in evaluation order.
     spec: Option<Vec<(String, String)>>,
+    /// The C temporaries of the `Shared` values computed so far.
+    shared: HashMap<u32, String>,
+    /// For `Text.format`: the line that points the output at the text's
+    /// buffer, written once the values of the format are taken, so that what
+    /// computing them prints still reaches standard output.
+    sink_on: Option<String>,
 }
 
 /// Where a choice without a jump puts its value.
@@ -1499,9 +1629,29 @@ impl FnEmitter<'_> {
         self.sources.line_col(span.file, span.lo).0
     }
 
-    /// The location a trap reports.
+    /// The location a trap reports. Inside the standard library it is the
+    /// call from the program that led there.
     fn loc(&self, span: Span) -> String {
+        if self.in_std(self.f.id) {
+            return "grz_site.file, grz_site.line".into();
+        }
         format!("{}, {}", self.file_lit(span), self.line_no(span))
+    }
+
+    /// Whether a function belongs to the standard library written in
+    /// Grizzly.
+    fn in_std(&self, f: usize) -> bool {
+        let m = self.sigs.fns[f].module;
+        crate::modules::is_std(&self.sigs.modules[m].key)
+    }
+
+    /// Before a call from the program into the standard library: the place
+    /// its checks report.
+    fn site(&mut self, callee: usize, span: Span) {
+        if self.in_std(callee) && !self.in_std(self.f.id) {
+            let (file, line) = (self.file_lit(span), self.line_no(span));
+            self.line(&format!("grz_site.file = {file}; grz_site.line = {line};"));
+        }
     }
 
     fn directive(&mut self, span: Span) {
@@ -2136,6 +2286,58 @@ impl FnEmitter<'_> {
                 let b = self.lvalue(p);
                 format!("(&{b})")
             }
+            TExprKind::FormatInto(target, print, fail) => {
+                let TExprKind::Borrow(place) = &target.kind else {
+                    unreachable!("`format` writes into a place")
+                };
+                let Ty::Struct(s) = place.ty else {
+                    unreachable!("a text is a struct")
+                };
+                let info = &self.sigs.structs[s.0];
+                let (d, c) = info.sequence.expect("a text is a sequence");
+                let Ty::Array(_, n) = info.fields[d].ty else {
+                    unreachable!("the bytes of a text are an array")
+                };
+                let (dn, cn) = (self.field_name(&place.ty, d), self.field_name(&place.ty, c));
+                let p = self.lvalue(place);
+                let buf = self.fresh("grz_fb");
+                let sink = self.fresh("grz_fs");
+                let prev = self.fresh("grz_fp");
+                self.line(&format!("uint8_t {buf}[{}];", n.max(1)));
+                self.line(&format!("grz_sink_t {sink} = {{ {buf}, {n}, 0, false }};"));
+                self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
+                self.sink_on = Some(format!("grz_sink = &{sink};"));
+                self.expr(print);
+                self.line(&format!("grz_sink = {prev};"));
+                let r = self.temp(&e.ty, &format!("grz_zero_{}()", c_type(self.sigs, &e.ty)));
+                self.line(&format!("if ({sink}.full) {{"));
+                self.indent += 1;
+                let f = self.expr(fail);
+                self.line(&format!("{r} = {f};"));
+                self.indent -= 1;
+                self.line("} else {");
+                self.indent += 1;
+                self.line(&format!("memset({p}.{dn}.data, 0, sizeof {p}.{dn}.data);"));
+                self.line(&format!(
+                    "if ({sink}.len > 0) memcpy({p}.{dn}.data, {buf}, {sink}.len);"
+                ));
+                self.line(&format!("{p}.{cn} = {sink}.len;"));
+                self.indent -= 1;
+                self.line("}");
+                r
+            }
+            TExprKind::Shared(n, inner) => {
+                let v = self.expr(inner);
+                let t = self.temp(&e.ty, &v);
+                self.shared.insert(*n, t.clone());
+                t
+            }
+            TExprKind::SharedAgain(n) => self.shared[n].clone(),
+            TExprKind::Within(i, count, inclusive) => {
+                let c = self.expr(count);
+                let n = if *inclusive { format!("({c} + 1)") } else { c };
+                self.index(i, &n, false, e.span)
+            }
             TExprKind::ToDyn(p) => {
                 let Ty::Dyn(i, _) = e.ty else {
                     unreachable!("a `dyn` conversion has a `dyn` type")
@@ -2182,6 +2384,7 @@ impl FnEmitter<'_> {
                         self.line(&format!("grz_fs_write({}, {}, {loc});", vals[0], vals[1]));
                         return String::new();
                     }
+                    Builtin::Hash => hash_expr(self.sigs, &args[0].ty, &vals[0]),
                     Builtin::FsReadLine => {
                         return self.fs_result(
                             &e.ty,
@@ -2194,11 +2397,13 @@ impl FnEmitter<'_> {
             TExprKind::CallSwap(f, args) => {
                 let mut vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
                 vals.reverse();
+                self.site(*f, e.span);
                 let call = format!("{}({})", self.sigs.fns[*f].c_name, vals.join(", "));
                 self.temp(&e.ty, &call)
             }
             TExprKind::Call(f, args) => {
                 let vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                self.site(*f, e.span);
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
                 if !self.sigs.fns[*f].contract.is_empty() {
@@ -2295,6 +2500,9 @@ impl FnEmitter<'_> {
                         };
                         vals.push((v.ty.clone(), s));
                     }
+                }
+                if let Some(on) = self.sink_on.take() {
+                    self.line(&on);
                 }
                 let mut vals = vals.into_iter();
                 for p in parts {
@@ -2997,7 +3205,7 @@ impl FnEmitter<'_> {
         let bv = self.expr(b);
         if op.is_comparison() {
             let r = match &a.ty {
-                Ty::Struct(_) | Ty::Enum(_) => {
+                Ty::Struct(_) | Ty::Enum(_) | Ty::Slice(..) => {
                     let eq = eq_expr(self.sigs, &a.ty, &av, &bv);
                     if op == BinOp::Ne {
                         format!("(!{eq})")

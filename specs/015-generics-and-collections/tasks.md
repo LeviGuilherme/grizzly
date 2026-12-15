@@ -35,17 +35,17 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 - [x] T018 [US2] The library interfaces (R6): built into `src/ifaces.rs` and found by name after the module's own, so no `core` module is needed
 - [x] T019 [US2] `src/check.rs`: bounds, interface calls on `T`, operators as calls, `E0701`, `E0702`; `Show` in `{}` and `io.Writer` (R6, R7)
 - [x] T020 [US2] `src/check.rs`, `src/emit.rs`: `dyn` conversion, calls through tables, one table per (type, interface) (R8)
-- [ ] T021 [US2] `src/rt/grz_rt.h`: `grz_writer` for standard output, standard error and a text buffer (M2: `io.Writer` writes to standard output; standard error and a `Text` come with `Text` in M3)
+- [ ] T021 [US2] `src/rt/grz_rt.h`: `grz_writer` for standard output, standard error and a text buffer (M2: `io.Writer` writes to standard output; M3: a `Text` through `grz_sink`, for `format`; standard error waits for a book example that needs it)
 - [x] T022 [US2] Chapter 17 complete and Chapter 18 up to "Um alocador qualquer" pass in `tests/book*/`; performance notes for interfaces and `dyn`
 
 ## Phase 5: Keep a variable number of values with a limit in the type (US3, P1, M3, FEAT-021)
 
-- [ ] T023 [P] [US3] `tests/etapa-4/` cases: `List<T, N>` with every operation of Chapter 16, a list as a slice, `for` over a list, `rev` with `remove`, `sort` of numbers and of a `Task : Ord` (empty, one element, equal elements, already sorted, reversed), `Text<N>` with every operation, `Text` as `str`, `==` between `Text` and `str`, `auto` capacities, `Map` with every operation and its order, a list of `fs.File`; `trap/` for an index and a slice past `len` and `remove` of a missing position; `fail/` for `E0211`, `E0216`, `E0604` on `push`, `E0501` for a `push` inside a `for`, `E0702` for `sort` on a list of a type that is not `Ord`
-- [ ] T024 [US3] `src/modules.rs`: `src/std/` sources embedded with `include_str!`, loaded on import; the attributes of R9 accepted only there (`E0217` elsewhere); two forms per name (R10)
-- [ ] T024a [US3] The book first: Chapter 16's `List` table gains `xs.sort()` and the sentence that it is not stable, Chapter 18's sentence on sorting points to it; `docs/po/` follows (R18)
-- [ ] T025 [US3] `src/std/list.grz` (with `sort` as a heapsort, R18), `src/std/text.grz`, `src/std/map.grz`: the forms with a capacity, with `@test` cases run by `grizzly test src/std` (R9, R12)
-- [ ] T026 [US3] `src/check.rs`, `src/borrow.rs`, `src/bounds.rs`, `src/emit.rs`: `@sequence` and `@text` (index and slice against `len`, `for`, the conversions, freezing), `auto`, `E0211`, `E0216` (R9, R13)
-- [ ] T027 [US3] The `registry` of Chapter 15 complete, both capacities, and Chapter 16 up to "Alocadores" pass in `tests/book*/`; performance notes for `List`, `Text` and `Map`
+- [x] T023 [P] [US3] `tests/etapa-4/` cases: `List<T, N>` with every operation of Chapter 16, a list as a slice, `for` over a list, `rev` with `remove`, `sort` of numbers and of a `Task : Ord` (empty, one element, equal elements, already sorted, reversed), `Text<N>` with every operation, `Text` as `str`, `==` between `Text` and `str`, `auto` capacities, `Map` with every operation and its order, a list of `fs.File`; `trap/` for an index and a slice past `len` and `remove` of a missing position; `fail/` for `E0211`, `E0216`, `E0604` on `push`, `E0501` for a `push` inside a `for`, `E0702` for `sort` on a list of a type that is not `Ord` (M3: the ignored `push` is `E0210`, as Chapter 11 says and `etapa-3` tests, and Chapter 15 now shows it; also `E0702` for a map key that is not `Hash` and `E0201` for a list literal past its capacity)
+- [x] T024 [US3] `src/modules.rs`: `src/std/` sources embedded with `include_str!`, loaded on import; the attributes of R9 accepted only there (`E0217` elsewhere); two forms per name (R10) (M3: the forms with a capacity; the second form of each name comes with the allocators in M5)
+- [x] T024a [US3] The book first: Chapter 16's `List` table gains `xs.sort()` and the sentence that it is not stable, Chapter 18's sentence on sorting points to it; `docs/po/` follows (R18)
+- [x] T025 [US3] `src/std/list.grz` (with `sort` as a heapsort, R18), `src/std/text.grz`, `src/std/map.grz`: the forms with a capacity, with `@test` cases run by `grizzly test src/std` (R9, R12) (M3: the library is tested through `tests/etapa-4/`, every operation and its traps; `grizzly test` takes a program, and the library files are modules of `std` that a program imports)
+- [x] T026 [US3] `src/check.rs`, `src/borrow.rs`, `src/bounds.rs`, `src/emit.rs`: `@sequence` and `@text` (index and slice against `len`, `for`, the conversions, freezing), `auto`, `E0211`, `E0216` (R9, R13)
+- [x] T027 [US3] The `registry` of Chapter 15 complete, both capacities, and Chapter 16 up to "Alocadores" pass in `tests/book*/`; performance notes for `List`, `Text` and `Map`
 
 ## Phase 6: Turn text into a number (US6, P2, M4, FEAT-023)
 

@@ -46,6 +46,8 @@ CHAPTERS = [
     "ch10-enums",
     "ch11-config-reader",
     "ch12-erros",
+    "ch15-registry",
+    "ch16-colecoes",
     "ch17-generic-queue",
     "ch18-generics",
 ]
@@ -55,7 +57,17 @@ CHAPTERS = [
 # section with this position among them (counted from 1), so they stay the
 # same in every language. Every chapter up to the current stage is known in
 # full.
-UNTIL_SECTION = {"ch18-generics": ("### ", 14)}
+UNTIL_SECTION = {
+    "ch15-registry": ("## ", 8),
+    "ch16-colecoes": ("## ", 5),
+    "ch18-generics": ("### ", 14),
+}
+
+
+# A transcript of a program run after the change the text asks for: the
+# change, by chapter and block, so the case runs what the transcript shows.
+# Chapter 15 runs the registry with a capacity of 4.
+CHANGED_FOR_RUN = {("ch15-registry", 9): ("List<Entry, 32>", "List<Entry, 4>")}
 
 
 def known_part(chapter, text):
@@ -180,7 +192,7 @@ def missing(code):
     defined |= set(re.findall(r"^(?:pub (?:ref )?)?(?:struct|enum|type) (\w+)", code, re.M))
     defined |= set(re.findall(r"^    (?:pub )?\w[\w.!?\[\]<>]*\s+(\w+)\(", code, re.M))
     # `import queue: Queue;` names what another file defines.
-    for names in re.findall(r"^import \w+: ([\w, ]+);", code, re.M):
+    for names in re.findall(r"^import [\w.]+: ([\w, ]+);", code, re.M):
         defined |= {n.strip() for n in names.split(",")}
     for body in re.findall(r"^(?:pub )?enum \w+[^{]*\{(.*?)^\}", code, re.M | re.S):
         defined |= set(re.findall(r"^    ([A-Z]\w*)\s*[(,=\n]", body + "\n", re.M))
@@ -194,7 +206,10 @@ def missing(code):
 # Functions of the standard library and of the types every program has,
 # called with a dot.
 BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "with_bit", "field",
-                   "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from"} | {
+                   "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from",
+                   # The collections of Chapter 16.
+                   "push", "pop", "insert", "remove", "clear", "cap", "sort", "set", "append",
+                   "format", "get", "has", "put"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
 
 
@@ -415,6 +430,9 @@ def extract():
             if offset is None:
                 offset = program.index(first) - body.index(first) if first in program else 0
             body = program
+            change = CHANGED_FOR_RUN.get((chapter, n))
+            if change:
+                body = [line.replace(*change) for line in body]
             console = None
             if i + 1 < len(blocks) and blocks[i + 1][0] == "console":
                 console = blocks[i + 1][1]

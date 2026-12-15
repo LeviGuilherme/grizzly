@@ -69,7 +69,7 @@ A programmer keeps values in a `List<T, N>`, text in a `Text<N>` and pairs in a 
 
 **Acceptance Scenarios**:
 
-1. **Given** `tools.push(tool);` with its result ignored, **When** it is compiled, **Then** `E0604` on the call.
+1. **Given** `tools.push(tool);` with its result ignored, **When** it is compiled, **Then** `E0210` on the call, as in Chapter 11, reported with any error of the rules of ownership in the same program.
 2. **Given** an `Entry` with a `str` name taken from `buffer`, pushed into the list inside the loop that rewrites `buffer`, **When** it is compiled, **Then** `E0501` on `&buffer`, with the note that `tools` holds a reference to it.
 3. **Given** a `List<Entry, 4>` and five tools, **When** the program runs, **Then** the fifth push returns `list.Error`, the program prints the book's message and the four kept entries are intact.
 4. **Given** `xs[2]` on a list with two elements and capacity four, **When** it runs, **Then** trap `bounds`.

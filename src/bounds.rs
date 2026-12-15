@@ -262,12 +262,18 @@ impl Prover<'_> {
                 self.expr(r, facts);
                 a.iter_mut().for_each(|x| self.expr(x, facts));
             }
+            TExprKind::FormatInto(t, p, f) => {
+                self.expr(t, facts);
+                self.expr(p, facts);
+                self.expr(f, facts);
+            }
             TExprKind::Field(b, _)
             | TExprKind::Len(b)
             | TExprKind::Borrow(b)
             | TExprKind::ToDyn(b)
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
+            | TExprKind::Shared(_, b)
             | TExprKind::Convert(_, b) => self.expr(b, facts),
             TExprKind::SliceOf { base, range, .. } => {
                 self.expr(base, facts);
@@ -276,7 +282,7 @@ impl Prover<'_> {
                     self.expr(h, facts);
                 }
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 self.expr(a, facts);
                 self.expr(b, facts);
             }
@@ -420,6 +426,11 @@ fn assigned(stmts: &[TStmt], out: &mut Vec<LocalId>) {
                 expr(r, out);
                 a.iter().for_each(|x| expr(x, out));
             }
+            TExprKind::FormatInto(t, p, f) => {
+                expr(t, out);
+                expr(p, out);
+                expr(f, out);
+            }
             TExprKind::Call(_, a)
             | TExprKind::CallSwap(_, a)
             | TExprKind::Builtin(_, a)
@@ -432,6 +443,7 @@ fn assigned(stmts: &[TStmt], out: &mut Vec<LocalId>) {
             | TExprKind::Len(b)
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
+            | TExprKind::Shared(_, b)
             | TExprKind::Convert(_, b) => expr(b, out),
             TExprKind::Index { base, idx, .. } => {
                 expr(base, out);
@@ -444,7 +456,7 @@ fn assigned(stmts: &[TStmt], out: &mut Vec<LocalId>) {
                     expr(h, out);
                 }
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 expr(a, out);
                 expr(b, out);
             }

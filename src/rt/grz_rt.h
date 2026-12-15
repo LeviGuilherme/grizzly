@@ -42,6 +42,19 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* FNV-1a, the hash of `Hash` (Chapter 18): over the bytes of a value, and
+   over the hashes of the parts of a struct, one after another. */
+#define GRZ_FNV0 UINT64_C(14695981039346656037)
+static inline uint64_t grz_fnv(uint64_t h, const void *p, size_t n) {
+    const unsigned char *b = (const unsigned char *)p;
+    for (size_t i = 0; i < n; i++) {
+        h ^= b[i];
+        h *= UINT64_C(1099511628211);
+    }
+    return h;
+}
+static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) { return grz_fnv(h, &x, sizeof x); }
+
 /* A trap ends the program: `noreturn` lets the C compiler drop everything
  * after it, and `cold` keeps its call out of the hot path, so a check costs a
  * compare and a branch that is not taken (IMP-004). */
@@ -355,34 +368,58 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
  * reading a line flushes only when there is a question or an answer to show
  * first (IMP-011). It is defined once, next to the C `main`. */
 extern bool grz_out_pending;
-static inline void grz_print_s(int64_t v) {
+/* Where the writers write: standard output, or the bytes of a `Text` while
+ * its `format` runs (Chapter 16). A text that would overflow is marked
+ * `full` and keeps what it had. */
+typedef struct grz_sink {
+    uint8_t *data;
+    size_t cap;
+    size_t len;
+    bool full;
+} grz_sink_t;
+extern grz_sink_t *grz_sink;
+/* The place in the program of the last call into the standard library: a
+ * check that fails inside `std.list`, `std.text` or `std.map` reports the
+ * line that called it, which is where the defect is (Chapter 16). */
+typedef struct grz_site {
+    const char *file;
+    int line;
+} grz_site_t;
+extern grz_site_t grz_site;
+static inline void grz_out(const void *p, size_t n) {
+    if (grz_sink) {
+        if (n > grz_sink->cap - grz_sink->len) {
+            grz_sink->full = true;
+            return;
+        }
+        if (n > 0) memcpy(grz_sink->data + grz_sink->len, p, n);
+        grz_sink->len += n;
+        return;
+    }
     grz_out_pending = true;
-    printf("%lld", (long long)v);
+    if (n > 0) fwrite(p, 1, n, stdout);
+}
+static inline void grz_print_s(int64_t v) {
+    char b[32];
+    int n = snprintf(b, sizeof b, "%lld", (long long)v);
+    grz_out(b, (size_t)n);
 }
 static inline void grz_print_u(uint64_t v) {
-    grz_out_pending = true;
-    printf("%llu", (unsigned long long)v);
+    char b[32];
+    int n = snprintf(b, sizeof b, "%llu", (unsigned long long)v);
+    grz_out(b, (size_t)n);
 }
 static inline void grz_print_bool(bool v) {
-    grz_out_pending = true;
-    fputs(v ? "true" : "false", stdout);
+    if (v) grz_out("true", 4); else grz_out("false", 5);
 }
 static inline void grz_print_f(double v) {
-    grz_out_pending = true;
-    printf("%g", v);
+    char b[64];
+    int n = snprintf(b, sizeof b, "%g", v);
+    grz_out(b, (size_t)n);
 }
-static inline void grz_print_text(const char *s, size_t n) {
-    grz_out_pending = true;
-    fwrite(s, 1, n, stdout);
-}
-static inline void grz_print_nl(void) {
-    grz_out_pending = true;
-    putchar('\n');
-}
-static inline void grz_print_str(grz_sl_u8 s) {
-    grz_out_pending = true;
-    if (s.len > 0) fwrite(s.ptr, 1, s.len, stdout);
-}
+static inline void grz_print_text(const char *s, size_t n) { grz_out(s, n); }
+static inline void grz_print_nl(void) { grz_out("\n", 1); }
+static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
 /* The same writers for standard error, used when `main` returns an error. */
 static inline void grz_eprint_s(int64_t v) { fprintf(stderr, "%lld", (long long)v); }
 static inline void grz_eprint_u(uint64_t v) { fprintf(stderr, "%llu", (unsigned long long)v); }

@@ -246,6 +246,7 @@ fn check_fn(
             body,
             contract: None,
             dyn_uses: c.dyn_uses,
+            hashed: c.hashed,
         },
         c.diags,
     )
@@ -260,6 +261,7 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::FsCreate => "fs.create",
         Builtin::FsWrite => "fs.write",
         Builtin::FsReadLine => "fs.read_line",
+        Builtin::Hash => "hash",
     }
 }
 
@@ -321,6 +323,10 @@ fn flexible(e: &Expr) -> bool {
 struct Checker<'a> {
     /// The (type, interface) pairs turned into a `dyn`, for their tables.
     dyn_uses: Vec<(Ty, usize)>,
+    /// The types whose language-given `hash` is called.
+    hashed: Vec<Ty>,
+    /// The number of the next `Shared` value.
+    shared: std::cell::Cell<u32>,
     sigs: &'a Sigs,
     /// The contract of each function, by its number (Chapter 12).
     contracts: &'a [Option<TExpr>],
@@ -396,6 +402,8 @@ impl<'a> Checker<'a> {
         let info = &sigs.fns[id];
         Checker {
             dyn_uses: Vec::new(),
+            hashed: Vec::new(),
+            shared: std::cell::Cell::new(0),
             sigs,
             contracts,
             sources,
@@ -526,7 +534,8 @@ impl<'a> Checker<'a> {
                 els,
                 span,
             } => {
-                let declared = ty.as_ref().map(|t| {
+                let counted = ty.as_ref().map(|t| auto_counted(t, init.as_ref()));
+                let declared = counted.as_ref().map(|t| {
                     let r = crate::sigs::resolve_type(
                         self.sigs,
                         self.module,
@@ -648,6 +657,21 @@ impl<'a> Checker<'a> {
                 span,
             } => {
                 let it = self.expr(iter, None);
+                // A `for` over a list walks a view of it that a hidden
+                // variable holds until the loop ends, so the list is frozen
+                // for the whole loop (Chapter 16).
+                let mut hidden = None;
+                let it = if self.walk_elem(&it.ty).is_some() {
+                    let view = self.seq_view(it, false);
+                    self.scopes.push(Vec::new());
+                    let id = self.declare("#for", view.ty.clone(), false, *span);
+                    self.locals[id].c_name = format!("grz_for{id}");
+                    let (ty, vspan) = (view.ty.clone(), view.span);
+                    hidden = Some((id, view));
+                    texpr(TExprKind::Local(id), ty, vspan)
+                } else {
+                    it
+                };
                 let elem = match &it.ty {
                     Ty::Array(t, _) | Ty::Slice(t, _) => (**t).clone(),
                     Ty::Error => Ty::Error,
@@ -679,11 +703,18 @@ impl<'a> Checker<'a> {
                 let b = self.scoped_block(body);
                 self.loops -= 1;
                 self.scopes.pop();
-                TStmt::ForEach {
+                let each = TStmt::ForEach {
                     var: id,
                     iter: it,
                     body: b,
                     span: *span,
+                };
+                match hidden {
+                    Some((h, view)) => {
+                        self.scopes.pop();
+                        TStmt::Block(vec![TStmt::Let(h, view, *span), each], *span)
+                    }
+                    None => each,
                 }
             }
             Stmt::If {
@@ -1576,6 +1607,13 @@ impl<'a> Checker<'a> {
                 false
             }
             TExprKind::Field(b, _) => self.writable_part(b),
+            // `t[i] = ...` on a `Text`.
+            TExprKind::Index { base, idx, .. }
+                if matches!(idx.kind, TExprKind::Within(..))
+                    && matches!(&base.kind, TExprKind::Field(b, _) if !self.text_unchanged(b)) =>
+            {
+                false
+            }
             TExprKind::Index { base, .. } => match &base.ty {
                 Ty::Slice(_, true) => true,
                 Ty::Slice(..) => {
@@ -1703,10 +1741,16 @@ impl<'a> Checker<'a> {
                 return;
             }
         };
+        let help = if matches!(t.ty, Ty::Res(..)) {
+            "use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`"
+                .to_string()
+        } else {
+            format!("write `_ = {name}(...)` to discard it on purpose")
+        };
         self.diags.push(
             Diagnostic::new("E0210", span, format!("the result of `{name}` is not used"))
                 .label(format!("returns a `{}`", self.tyname(&t.ty)))
-                .help(format!("write `_ = {name}(...)` to discard it on purpose")),
+                .help(help),
         );
     }
 
@@ -1714,6 +1758,9 @@ impl<'a> Checker<'a> {
     fn coerce(&mut self, e: TExpr, target: &Ty, span: Span) -> TExpr {
         if e.ty == *target || e.ty.is_error() || target.is_error() {
             return e;
+        }
+        if let Some(t) = self.text_literal(&e, target) {
+            return t;
         }
         // A value or an error where an error union is expected.
         if let Ty::Res(ok, err) = target {
@@ -1804,6 +1851,11 @@ impl<'a> Checker<'a> {
             let e = self.decay(e);
             return self.coerce(e, target, span);
         }
+        if let (Some(a), Ty::Slice(b, false)) = (self.seq_elem(&e.ty), target) {
+            if a == **b {
+                return self.seq_view(e, false);
+            }
+        }
         match (&e.ty, target) {
             // A slice that changes its elements is also one that reads them.
             (Ty::Slice(a, true), Ty::Slice(b, false)) if a == b => {
@@ -1893,6 +1945,10 @@ impl<'a> Checker<'a> {
             }
         }
         if a.ty == b.ty || a.ty.is_error() || b.ty.is_error() {
+            return (a, b);
+        }
+        // A `Text` and a `str`, or two texts: `binary` compares their bytes.
+        if self.textual(&a.ty) && self.textual(&b.ty) {
             return (a, b);
         }
         if let (Ty::Int(x), Ty::Int(y)) = (&a.ty, &b.ty) {
@@ -2480,6 +2536,27 @@ impl<'a> Checker<'a> {
                 return error_expr(span);
             }
         }
+        // `text == "caixa"`: a text against a `str` or a text of another
+        // capacity compares the bytes in use (Chapter 16).
+        if matches!(op, BinOp::Eq | BinOp::Ne)
+            && self.textual(&a.ty)
+            && self.textual(&b.ty)
+            && (self.is_text(&a.ty) || self.is_text(&b.ty))
+        {
+            let view = |me: &Self, x: TExpr| {
+                if me.is_text(&x.ty) {
+                    me.seq_view(x, false)
+                } else {
+                    x
+                }
+            };
+            let (a, b) = (view(self, a), view(self, b));
+            return texpr(
+                TExprKind::Binary(op, Box::new(a), Box::new(b), mode),
+                Ty::Bool,
+                span,
+            );
+        }
         if let Some(t) = self.operator_call(op, &a, &b, span, op_span) {
             return t;
         }
@@ -3036,6 +3113,42 @@ impl<'a> Checker<'a> {
         if b.ty.is_error() || i.ty.is_error() {
             return error_expr(span);
         }
+        // `xs[i]` on a sequence: the element of its array, with `i` checked
+        // against the count instead of the capacity.
+        if let Some(elem) = self.seq_elem(&b.ty) {
+            if !matches!(i.ty, Ty::Int(_)) {
+                self.diags.error(
+                    "E0201",
+                    idx.span,
+                    format!(
+                        "an index must be an integer, found `{}`",
+                        self.tyname(&i.ty)
+                    ),
+                );
+                return error_expr(span);
+            }
+            let (data, count) = self.seq_parts(&b);
+            let len = match data.ty {
+                Ty::Array(_, n) => Some(n),
+                _ => None,
+            };
+            let ispan = i.span;
+            let checked = texpr(
+                TExprKind::Within(Box::new(i), Box::new(count), false),
+                Ty::Int(IntTy::Usize),
+                ispan,
+            );
+            return texpr(
+                TExprKind::Index {
+                    base: Box::new(data),
+                    idx: Box::new(checked),
+                    len,
+                    proven: true,
+                },
+                elem,
+                span,
+            );
+        }
         let (elem, len) = match b.ty.clone() {
             Ty::Array(elem, n) => (*elem, Some(n)),
             Ty::Slice(elem, _) => (*elem, None),
@@ -3099,6 +3212,231 @@ impl<'a> Checker<'a> {
         )
     }
 
+    /// `value.hash()` where the language gives the `Hash` of the type, with
+    /// no `hash` function of its own (Chapter 18).
+    fn builtin_hash(&mut self, v: &TExpr, name: &str, args: &[Expr], span: Span) -> Option<TExpr> {
+        use crate::ifaces::{core_id, Core};
+        if name != "hash"
+            || !args.is_empty()
+            || matches!(v.ty, Ty::Param(..) | Ty::Error)
+            || self.sigs.method_of(&v.ty, "hash").is_some()
+            || !self.sigs.implements(&v.ty, core_id(Core::Hash), &self.env)
+        {
+            return None;
+        }
+        if !self.hashed.contains(&v.ty) {
+            self.hashed.push(v.ty.clone());
+        }
+        Some(texpr(
+            TExprKind::Builtin(Builtin::Hash, vec![v.clone()]),
+            Ty::Int(IntTy::U64),
+            span,
+        ))
+    }
+
+    /// `text.format("...")`: writes the format into the text, or gives
+    /// `Error.Full` and leaves the text as it was.
+    fn format_into(&mut self, recv: TExpr, args: &[Expr], span: Span) -> TExpr {
+        let Ty::Struct(s) = recv.ty else {
+            unreachable!("a text is a struct")
+        };
+        let module = self.sigs.structs[s.0].module;
+        let Some(ItemRef::Enum(err)) = self.sigs.lookup(module, "Error") else {
+            unreachable!("std.text declares `Error`")
+        };
+        if !Self::is_place(&recv) {
+            self.diags.error(
+                "E0201",
+                recv.span,
+                "`format` writes into a variable, or a field or element of one",
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        if !self.writable(&recv, false) {
+            self.args_only(args);
+            return error_expr(span);
+        }
+        let print = self.print(false, args, span);
+        if print.ty.is_error() {
+            return print;
+        }
+        let ety = Ty::Enum(err);
+        let full = texpr(TExprKind::EnumValue(err, 0, Vec::new()), ety.clone(), span);
+        let res = Ty::Res(Box::new(Ty::Void), Box::new(ety));
+        let fail = texpr(TExprKind::WrapErr(Box::new(full)), res.clone(), span);
+        let (rt, rs) = (recv.ty.clone(), recv.span);
+        let target = texpr(TExprKind::Borrow(Box::new(recv)), rt, rs);
+        texpr(
+            TExprKind::FormatInto(Box::new(target), Box::new(print), Box::new(fail)),
+            res,
+            span,
+        )
+    }
+
+    /// Whether the type is a struct with `@text`.
+    /// `E0505` for a `Text` given to be changed byte by byte, outside its
+    /// own module: its bytes are always UTF-8, so only its functions change
+    /// them (Chapter 16). True when `t` is not a text.
+    fn text_unchanged(&mut self, t: &TExpr) -> bool {
+        let Ty::Struct(s) = &t.ty else {
+            return true;
+        };
+        let info = &self.sigs.structs[s.0];
+        if !info.text || info.module == self.module {
+            return true;
+        }
+        self.diags.push(
+            Diagnostic::new(
+                "E0505",
+                t.span,
+                format!(
+                    "the bytes of a `{}` change only through its functions",
+                    self.tyname(&t.ty)
+                ),
+            )
+            .label("a text is always valid UTF-8")
+            .help("use `set`, `append` or `format`"),
+        );
+        false
+    }
+
+    fn is_text(&self, ty: &Ty) -> bool {
+        matches!(ty, Ty::Struct(s) if self.sigs.structs[s.0].text)
+    }
+
+    /// A text of the library or a `str`.
+    fn textual(&self, ty: &Ty) -> bool {
+        self.is_text(ty) || *ty == Ty::str()
+    }
+
+    /// A text literal where a `Text<N>` is expected: its bytes, and `E0211`
+    /// when they do not fit (Chapter 16).
+    fn text_literal(&mut self, e: &TExpr, target: &Ty) -> Option<TExpr> {
+        let (TExprKind::Str(bytes), Ty::Struct(s)) = (&e.kind, target) else {
+            return None;
+        };
+        let info = &self.sigs.structs[s.0];
+        let (d, c) = info.sequence?;
+        if !info.text {
+            return None;
+        }
+        let Ty::Array(_, n) = info.fields[d].ty else {
+            return None;
+        };
+        if bytes.len() as u64 > n {
+            let tn = self.tyname(target);
+            self.diags.push(
+                Diagnostic::new(
+                    "E0211",
+                    e.span,
+                    format!("the text has {} bytes, and a `{tn}` holds {n}", bytes.len()),
+                )
+                .label(format!("{} bytes", bytes.len()))
+                .help(format!("use a `Text<{}>` or larger", bytes.len())),
+            );
+            return Some(error_expr(e.span));
+        }
+        let u8_ty = Ty::Int(IntTy::U8);
+        let items: Vec<TExpr> = (0..n as usize)
+            .map(|i| {
+                let v = bytes.get(i).copied().unwrap_or(0) as i128;
+                let mut t = texpr(TExprKind::Int(v), u8_ty.clone(), e.span);
+                t.cval = Some(v);
+                t
+            })
+            .collect();
+        let arr = texpr(
+            TExprKind::InitArray(items),
+            info.fields[d].ty.clone(),
+            e.span,
+        );
+        let mut count = texpr(
+            TExprKind::Int(bytes.len() as i128),
+            Ty::Int(IntTy::Usize),
+            e.span,
+        );
+        count.cval = Some(bytes.len() as i128);
+        Some(texpr(
+            TExprKind::InitStruct(*s, vec![(d, arr), (c, count)]),
+            target.clone(),
+            e.span,
+        ))
+    }
+
+    /// The element type of a struct with `@sequence`.
+    fn seq_elem(&self, ty: &Ty) -> Option<Ty> {
+        let Ty::Struct(s) = ty else { return None };
+        if self.sigs.structs[s.0].walk_only {
+            return None;
+        }
+        self.walk_elem(ty)
+    }
+
+    /// The element type of a struct with `@sequence` or `@walk`.
+    fn walk_elem(&self, ty: &Ty) -> Option<Ty> {
+        let Ty::Struct(s) = ty else { return None };
+        let info = &self.sigs.structs[s.0];
+        let (d, _) = info.sequence?;
+        match &info.fields[d].ty {
+            Ty::Array(e, _) => Some((**e).clone()),
+            _ => None,
+        }
+    }
+
+    /// The array field of a struct with `@sequence`, and its count.
+    fn seq_parts(&self, b: &TExpr) -> (TExpr, TExpr) {
+        let Ty::Struct(s) = &b.ty else {
+            unreachable!("a sequence is a struct")
+        };
+        let info = &self.sigs.structs[s.0];
+        let (d, c) = info.sequence.expect("a struct with `@sequence`");
+        // A value that is not a place, such as a call, is computed once.
+        let (first, again) = if is_place_expr(b) {
+            (b.clone(), b.clone())
+        } else {
+            let n = self.shared.get();
+            self.shared.set(n + 1);
+            (
+                texpr(
+                    TExprKind::Shared(n, Box::new(b.clone())),
+                    b.ty.clone(),
+                    b.span,
+                ),
+                texpr(TExprKind::SharedAgain(n), b.ty.clone(), b.span),
+            )
+        };
+        let data = texpr(
+            TExprKind::Field(Box::new(first), d),
+            info.fields[d].ty.clone(),
+            b.span,
+        );
+        let count = texpr(
+            TExprKind::Field(Box::new(again), c),
+            Ty::Int(IntTy::Usize),
+            b.span,
+        );
+        (data, count)
+    }
+
+    /// The elements in use of a sequence, as a slice: `data[0..count]`.
+    fn seq_view(&self, b: TExpr, mutable: bool) -> TExpr {
+        let elem = self.walk_elem(&b.ty).expect("a sequence");
+        let span = b.span;
+        let (data, count) = self.seq_parts(&b);
+        let mut zero = texpr(TExprKind::Int(0), Ty::Int(IntTy::Usize), span);
+        zero.cval = Some(0);
+        texpr(
+            TExprKind::SliceOf {
+                base: Box::new(data),
+                range: Some((Box::new(zero), Box::new(count))),
+                mutable,
+            },
+            Ty::Slice(Box::new(elem), mutable),
+            span,
+        )
+    }
+
     /// `base[lo..hi]`, or `&base[lo..hi]` when `mutable`.
     fn slice(&mut self, base: &Expr, lo: &Expr, hi: &Expr, mutable: bool, span: Span) -> TExpr {
         let b = self.expr(base, None);
@@ -3109,6 +3447,28 @@ impl<'a> Checker<'a> {
         let h = self.coerce(h, &usize_ty, hi.span);
         if b.ty.is_error() || l.ty.is_error() || h.ty.is_error() {
             return error_expr(span);
+        }
+        // `xs[a..b]` on a sequence: `b` is checked against the count.
+        if let Some(elem) = self.seq_elem(&b.ty) {
+            if mutable && (!self.text_unchanged(&b) || !self.writable(&b, false)) {
+                return error_expr(span);
+            }
+            let (data, count) = self.seq_parts(&b);
+            let hspan = h.span;
+            let h = texpr(
+                TExprKind::Within(Box::new(h), Box::new(count), true),
+                usize_ty,
+                hspan,
+            );
+            return texpr(
+                TExprKind::SliceOf {
+                    base: Box::new(data),
+                    range: Some((Box::new(l), Box::new(h))),
+                    mutable,
+                },
+                Ty::Slice(Box::new(elem), mutable),
+                span,
+            );
         }
         let (elem, len) = match b.ty.clone() {
             Ty::Array(elem, n) => (*elem, Some(n)),
@@ -3370,6 +3730,9 @@ impl<'a> Checker<'a> {
                     && !matches!(b.ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..))
                 {
                     return self.method_call(b, method, *mspan, args, span);
+                }
+                if let Some(h) = self.builtin_hash(&b, method, args, span) {
+                    return h;
                 }
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
@@ -3721,9 +4084,15 @@ impl<'a> Checker<'a> {
         if let Ty::Dyn(..) = owner {
             return self.dyn_call(recv, name, nspan, args, span);
         }
+        if name == "format" && self.is_text(&owner) {
+            return self.format_into(recv, args, span);
+        }
         let sname = self.tyname(&owner);
         let module = self.sigs.module_of(&owner).unwrap_or(self.module);
         let Some(f) = self.sigs.method_of(&owner, name) else {
+            if let Some(h) = self.builtin_hash(&recv, name, args, span) {
+                return h;
+            }
             let field = match &owner {
                 Ty::Struct(s) => self.sigs.structs[s.0].fields.iter().any(|x| x.name == name),
                 _ => false,
@@ -4143,6 +4512,14 @@ impl<'a> Checker<'a> {
                 if t.ty.is_error() {
                     return t;
                 }
+                if self.seq_elem(&t.ty).as_ref() == Some(&**elem) {
+                    if !self.text_unchanged(&t) || !self.writable(&t, false) {
+                        return error_expr(span);
+                    }
+                    let mut v = self.seq_view(t, true);
+                    v.span = span;
+                    return v;
+                }
                 return match &t.ty {
                     Ty::Array(e, _) if e == elem => {
                         if !self.writable(&t, false) {
@@ -4234,7 +4611,9 @@ impl<'a> Checker<'a> {
             // A number for a type with a range: `coerce` checks the range.
             let ok = matches!(p.ty, Ty::Ranged(_))
                 || matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
-                || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, false)) if a == b);
+                || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, false)) if a == b)
+                || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, false)) if a == **b)
+                || (matches!(t.kind, TExprKind::Str(_)) && self.is_text(&p.ty));
             if !ok {
                 let mut d = Diagnostic::new(
                     "E0205",
@@ -5183,6 +5562,11 @@ impl<'a> Checker<'a> {
         match target.clone() {
             Ty::Struct(sid) => {
                 let info = self.sigs.structs[sid.0].clone();
+                if let (Some((d, c)), false, false) = (info.sequence, info.text, info.walk_only) {
+                    if items.iter().all(|i| matches!(i, InitItem::Positional(_))) {
+                        return self.sequence_literal(sid, d, c, items, target, span);
+                    }
+                }
                 let mut out: Vec<(usize, TExpr)> = Vec::new();
                 for it in items {
                     match it {
@@ -5313,6 +5697,116 @@ impl<'a> Checker<'a> {
             }
         }
     }
+
+    /// `{ a, b, c }` for a sequence such as `List<T, N>`: the elements go
+    /// in order, the rest of the storage is zero and the count is how many
+    /// were given.
+    fn sequence_literal(
+        &mut self,
+        sid: StructId,
+        d: usize,
+        c: usize,
+        items: &[InitItem],
+        target: Ty,
+        span: Span,
+    ) -> TExpr {
+        let info = &self.sigs.structs[sid.0];
+        let Ty::Array(elem, n) = info.fields[d].ty.clone() else {
+            return error_expr(span);
+        };
+        let count_ty = info.fields[c].ty.clone();
+        let name = self.tyname(&target);
+        if items.len() as u64 > n {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    span,
+                    format!("{} elements, and a `{name}` holds {n}", items.len()),
+                )
+                .label("too many elements for the capacity"),
+            );
+            return error_expr(span);
+        }
+        let mut out = Vec::new();
+        for it in items {
+            if let InitItem::Positional(e) = it {
+                let v = self.expr(e, Some(&elem));
+                let v = self.coerce(v, &elem, e.span);
+                out.push(self.consume(v));
+            }
+        }
+        let given = out.len();
+        while (out.len() as u64) < n {
+            out.push(texpr(TExprKind::Zero, (*elem).clone(), span));
+        }
+        let data = texpr(TExprKind::InitArray(out), Ty::Array(elem.clone(), n), span);
+        let mut count = texpr(TExprKind::Int(given as i128), count_ty, span);
+        count.cval = Some(given as i128);
+        texpr(
+            TExprKind::InitStruct(sid, vec![(d, data), (c, count)]),
+            target,
+            span,
+        )
+    }
+}
+
+/// `Text<auto> t = "abc";` and `List<u32, auto> xs = { 1, 2 };`: the type
+/// with `auto` replaced by the size of the initial value, a byte string's
+/// length or the number of elements of `{ ... }`. Anything else is left as
+/// written, and resolving it refuses the `auto` with `E0216`.
+fn auto_counted(t: &crate::ast::TypeExpr, init: Option<&Expr>) -> crate::ast::TypeExpr {
+    use crate::ast::{TypeExpr, TypeKind};
+    let TypeKind::Generic(m, name, args) = &t.kind else {
+        return t.clone();
+    };
+    let size = match init.map(|e| &e.kind) {
+        Some(ExprKind::Str(b)) => Some(b.len()),
+        Some(ExprKind::InitList(items)) => Some(items.len()),
+        _ => None,
+    };
+    // An empty value gives no capacity: the `auto` stays, and is refused.
+    let Some(size) = size.filter(|n| *n > 0) else {
+        return t.clone();
+    };
+    let args = args
+        .iter()
+        .map(|a| match &a.kind {
+            TypeKind::Named(None, n) if n == "auto" => TypeExpr {
+                kind: TypeKind::Value(Box::new(Expr {
+                    kind: ExprKind::Int(size as u128),
+                    span: a.span,
+                    paren: false,
+                })),
+                span: a.span,
+            },
+            _ => a.clone(),
+        })
+        .collect();
+    TypeExpr {
+        kind: TypeKind::Generic(m.clone(), name.clone(), args),
+        span: t.span,
+    }
+}
+
+/// Whether an expression names a place, which reading twice computes nothing.
+fn is_place_expr(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Local(_) | TExprKind::Global(_) => true,
+        TExprKind::Field(b, _) => is_place_expr(b),
+        TExprKind::Index { base, idx, .. } => is_place_expr(base) && pure_index(idx),
+        _ => false,
+    }
+}
+
+/// An index that has no effect when read again.
+fn pure_index(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Local(_) | TExprKind::Int(_) | TExprKind::Global(_) => true,
+        TExprKind::Widen(x) => pure_index(x),
+        TExprKind::Within(i, n, _) => pure_index(i) && is_place_expr(n),
+        TExprKind::Field(..) => is_place_expr(e),
+        _ => false,
+    }
 }
 
 /// The value of a condition or a number over the arguments of a call that
@@ -5372,6 +5866,7 @@ fn eval_known(e: &TExpr, env: &[Option<i128>]) -> Option<i128> {
 fn call_in(e: &TExpr) -> Option<Span> {
     match &e.kind {
         TExprKind::Call(..)
+        | TExprKind::FormatInto(..)
         | TExprKind::CallSwap(..)
         | TExprKind::DynCall(..)
         | TExprKind::Builtin(..)
@@ -5380,8 +5875,11 @@ fn call_in(e: &TExpr) -> Option<Span> {
         | TExprKind::Unary(_, x, _)
         | TExprKind::Convert(_, x)
         | TExprKind::Field(x, _)
+        | TExprKind::Shared(_, x)
         | TExprKind::Len(x) => call_in(x),
-        TExprKind::Binary(_, a, b, _) => call_in(a).or_else(|| call_in(b)),
+        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
+            call_in(a).or_else(|| call_in(b))
+        }
         TExprKind::Index { base, idx, .. } => call_in(base).or_else(|| call_in(idx)),
         _ => None,
     }

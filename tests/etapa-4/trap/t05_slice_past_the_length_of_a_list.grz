@@ -1,0 +1,16 @@
+// expect-trap: bounds
+// expect-stderr:
+// trap: bounds at t05_slice_past_the_length_of_a_list.grz:15
+
+import std.io;
+import std.list: List;
+
+u32 first(const u32[] xs) {
+    return xs[0];
+}
+
+void main() {
+    List<u32, 4> xs = { 1, 2 };
+    usize end = xs.len() + 1;
+    io.println("{}", first(xs[0..end]));
+}

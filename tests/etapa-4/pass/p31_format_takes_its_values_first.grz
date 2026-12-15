@@ -1,0 +1,30 @@
+// expect-stdout:
+// log
+// [v=7]
+// <ab-ab>
+
+import std.io;
+import std.text: Text;
+
+u32 compute() {
+    io.println("log");
+    return 7;
+}
+
+void main() {
+    Text<32> t = {};
+    try t.format("v={}", compute()) else {
+    }
+    io.println("[{t}]");
+    same();
+}
+
+void same() {
+    Text<16> t = "ab";
+    try t.format("{t}-{t}") else {
+    }
+    str s = t;
+    try t.format("<{s}>") else {
+    }
+    io.println("{t}");
+}

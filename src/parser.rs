@@ -353,7 +353,7 @@ impl Parser<'_> {
         if is_ref {
             self.bump();
         }
-        if !attrs.is_empty() && !matches!(self.peek(), Tok::Void | Tok::Ident(_)) {
+        if !attrs.is_empty() && !matches!(self.peek(), Tok::Void | Tok::Ident(_) | Tok::Struct) {
             for a in &attrs {
                 self.diags.push(
                     Diagnostic::new(
@@ -411,6 +411,7 @@ impl Parser<'_> {
                     bounds,
                     fields,
                     fns,
+                    attrs,
                 }))
             }
             Tok::Enum => self.enum_decl(is_pub),
@@ -914,6 +915,7 @@ impl Parser<'_> {
             let (name, name_span) = self.ident("an attribute name")?;
             let mut end = name_span;
             let mut arg = None;
+            let mut names = Vec::new();
             let mut has_args = false;
             if self.eat(&Tok::LParen) {
                 has_args = true;
@@ -935,10 +937,21 @@ impl Parser<'_> {
                         arg = Some((n.clone(), self.toks[first].span));
                     }
                 }
+                for (k, t) in self.toks[first..self.pos - 1].iter().enumerate() {
+                    match (&t.tok, k % 2) {
+                        (Tok::Ident(n), 0) => names.push((n.clone(), t.span)),
+                        (Tok::Comma, 1) => {}
+                        _ => {
+                            names.clear();
+                            break;
+                        }
+                    }
+                }
             }
             attrs.push(Attr {
                 name,
                 arg,
+                names,
                 has_args,
                 span: start.to(end),
             });
@@ -1916,7 +1929,10 @@ mod tests {
 
     #[test]
     fn an_attribute_on_anything_else_is_e0217() {
-        assert_eq!(errors("@test\nstruct S { u32 n; }"), ["E0217"]);
+        assert_eq!(errors("@test\nenum E { A }"), ["E0217"]);
+        // A struct's attributes are judged by the checker: the standard
+        // library has `@sequence` (R9 of specs/015-generics-and-collections).
+        assert!(errors("@test\nstruct S { u32 n; }").is_empty());
         assert_eq!(errors("@trap(div"), ["E0002"]);
     }
 

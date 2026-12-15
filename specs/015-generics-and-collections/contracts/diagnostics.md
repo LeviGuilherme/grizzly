@@ -14,7 +14,7 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 | `E0706` | `extend` outside the module of the interface or of the type | The `extend` | Book gap (R5) |
 | `E0707` | Instantiation deeper than 64 | The use that went past it | Book gap (R21) |
 | `E0211` | A literal larger than the capacity of a `Text` | The literal, with its size | Ch. 16 |
-| `E0216` | `auto` as a capacity in a field or a `pub` item | `auto` | Ch. 16, 22 |
+| `E0216` | `auto` as a capacity anywhere but a local variable with its initial value (a field, a `pub` item, a parameter) | `auto` | Ch. 16, 22 |
 | `E0304` | `{}` of a struct with private fields, outside its module, without `Zero` | `{}` | Ch. 14 |
 | `E0506` | A result that does not come from where `from` says | The returned value | Ch. 18 |
 | `E0507` | A `pub struct` holding references without `ref` | The first field that is a reference | Ch. 14 |
@@ -30,10 +30,12 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 - A value given for a `dyn I` whose type is not an `I` is `E0702`, at the argument, as for a bound; a call of a `ref Self` function through a `const ref dyn I` is `E0502`.
 
 - `E0205` on an argument of a method of an instance adds `note: `T` is `u8` because `bytes` is a `Queue<u8, 4>``.
-- `E0501` adds `note: `tools` has held a reference to `buffer` since line N` when the reference reached the holder through a store (`push`, `from(dest: origin)`), and `note: the `for` on line N uses `xs` until line M` for a frozen collection.
-- `E0604` covers the result of a library method (`tools.push(tool);`).
+- `E0501` adds `note: `tools` has been a reference to `buffer` since line N` when the reference reached the holder through a store (`push`, `from(dest: origin)`), and `note: the `for` on line N uses `xs` until line M` for a frozen collection.
+- A call whose `void!E` result is not used (`tools.push(tool);`) is `E0210`, as in Chapter 11, with the help to use `try`; Chapter 15 shows it. `E0210` leaves the types right, so the rules of ownership still run and their errors come in the same report.
+- A `{ a, b, c }` for a `List` with more elements than its capacity is `E0201`; for a `Map`, whose fields are private, it is `E0002`.
+- Changing the bytes of a `Text` one by one (`t[0] = 255`, `&t` or `&t[a..b]` given as a `u8[]` that changes) is `E0505`: a text is always valid UTF-8, so only its functions change it. `auto` whose initial value is empty is `E0216`.
 - `E0504` covers a collection whose allocator ends with the function.
 
 ## Traps
 
-No new trap kind. `xs[i]` and `xs[a..b]` past `len`, and `remove(i)` of a position that does not exist, are trap `bounds`.
+No new trap kind. `xs[i]` and `xs[a..b]` past `len`, and `remove(i)` of a position that does not exist, are trap `bounds`. A check that fails inside the library names the line of the program that called it, not a line of `std/list.grz`.

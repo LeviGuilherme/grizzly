@@ -36,6 +36,16 @@ pub struct StructInfo {
     pub inst: Option<usize>,
     /// The interfaces it declares after `:` (Chapter 18).
     pub ifaces: Vec<crate::ifaces::DeclIface>,
+    /// `@sequence(data, count)`, only in the standard library: the array
+    /// field and the count of the elements in use. The struct is indexed,
+    /// sliced, walked by `for` and given for a slice as `data[0..count]`.
+    pub sequence: Option<(usize, usize)>,
+    /// `@text`, only in the standard library: a sequence of bytes that is
+    /// valid UTF-8, made from a literal and compared with a `str`.
+    pub text: bool,
+    /// `@walk(data, count)` instead of `@sequence`: only `for` goes through
+    /// the elements, as the pairs of a `Map`.
+    pub walk_only: bool,
 }
 
 impl StructInfo {
@@ -373,6 +383,9 @@ fn io_writer() -> StructInfo {
         is_ref: false,
         inst: None,
         ifaces: Vec::new(),
+        sequence: None,
+        text: false,
+        walk_only: false,
     }
 }
 
@@ -552,7 +565,17 @@ impl Sigs {
                 }
             }
             Ty::File => "fs.File".into(),
-            Ty::Enum(e) => self.enums[e.0].name.clone(),
+            // An enum of the standard library is named with its module, as
+            // the programs write it: `list.Error`.
+            Ty::Enum(e) => {
+                let info = &self.enums[e.0];
+                match self.modules[info.module].key.strip_prefix("std.") {
+                    Some(m) if crate::modules::is_std(&self.modules[info.module].key) => {
+                        format!("{m}.{}", info.name)
+                    }
+                    _ => info.name.clone(),
+                }
+            }
             Ty::Ranged(r) => self.ranges[r.0].name.clone(),
             Ty::Opt(t) => format!("{}?", self.type_name(t)),
             Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),
@@ -770,6 +793,9 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         is_ref: s.is_ref,
                         inst: None,
                         ifaces: Vec::new(),
+                        sequence: None,
+                        text: false,
+                        walk_only: false,
                     });
                     ItemRef::Struct(sid)
                 }
@@ -1057,6 +1083,10 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             );
                         }
                     }
+                    let (seq, text, walk) = struct_attrs(&sigs, mi, s, &fields, diags);
+                    sigs.structs[id.0].sequence = seq;
+                    sigs.structs[id.0].text = text;
+                    sigs.structs[id.0].walk_only = walk;
                     sigs.structs[id.0].fields = fields;
                     for f in &s.fns {
                         let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
@@ -2967,6 +2997,55 @@ fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
     }
 }
 
+/// The attributes of a struct: `@sequence(data, count)` in the standard
+/// library, and `E0217` for any other, or anywhere else.
+fn struct_attrs(
+    sigs: &Sigs,
+    module: usize,
+    sd: &ast::StructDecl,
+    fields: &[FieldInfo],
+    diags: &mut Diags,
+) -> (Option<(usize, usize)>, bool, bool) {
+    let mut sequence = None;
+    let mut text = false;
+    let mut walk = false;
+    let std = crate::modules::is_std(&sigs.modules[module].key);
+    for a in &sd.attrs {
+        let found = |n: &str| fields.iter().position(|f| f.name == n);
+        if a.name == "text" && std && !a.has_args {
+            text = true;
+            continue;
+        }
+        let got = match (a.name.as_str(), a.names.as_slice()) {
+            ("sequence" | "walk", [(d, _), (c, _)]) if std => match (found(d), found(c)) {
+                (Some(d), Some(c))
+                    if matches!(fields[d].ty, Ty::Array(..) | Ty::Error)
+                        && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
+                {
+                    Some((d, c))
+                }
+                _ => None,
+            },
+            _ => None,
+        };
+        match got {
+            Some(s) => {
+                sequence = Some(s);
+                walk = a.name == "walk";
+            }
+            None => diags.push(
+                Diagnostic::new(
+                    "E0217",
+                    a.span,
+                    format!("`@{}` is not allowed here", a.name),
+                )
+                .label("a struct takes no attributes"),
+            ),
+        }
+    }
+    (sequence, text, walk)
+}
+
 /// The interfaces a struct declares after `:`, with their conditions.
 fn decl_ifaces(
     sigs: &Sigs,
@@ -3116,6 +3195,9 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 is_ref: sd.is_ref,
                 inst: Some(inst),
                 ifaces: decl_ifaces(sigs, tinfo.module, sd, &mut Diags::default()),
+                sequence: None,
+                text: false,
+                walk_only: false,
             });
             instance.sid = Some(sid);
         }
@@ -3211,6 +3293,10 @@ fn instance_signature(
                         span: f.span,
                     });
                 }
+                let (seq, text, walk) = struct_attrs(sigs, mi, sd, &fields, d);
+                sigs.structs[sid.0].sequence = seq;
+                sigs.structs[sid.0].text = text;
+                sigs.structs[sid.0].walk_only = walk;
                 sigs.structs[sid.0].fields = fields;
                 for f in &sd.fns {
                     let Some(&fid) = sigs.structs[sid.0].fns.get(&f.name) else {
@@ -3447,6 +3533,18 @@ fn resolve_generic(
             Some(vt) => {
                 let v = match &a.kind {
                     TypeKind::Value(e) => value_arg(sigs, module, env, e, diags),
+                    TypeKind::Named(None, n) if n == "auto" => {
+                        diags.push(
+                            Diagnostic::new(
+                                "E0216",
+                                a.span,
+                                format!("`auto` in place of `{}` here", p.name),
+                            )
+                            .label("only a local variable with its initial value counts it")
+                            .help("write the number"),
+                        );
+                        None
+                    }
                     TypeKind::Named(None, n) => value_arg(
                         sigs,
                         module,

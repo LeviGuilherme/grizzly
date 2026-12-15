@@ -412,7 +412,8 @@ impl<'a> Printer<'a> {
         if self.angle[i] || (self.angle[p] && *prev == Tok::Lt) {
             return false;
         }
-        if self.angle[p] && matches!(t, Tok::LParen | Tok::Bang) {
+        // `pick<u32>(...)`, `Entry<K, V>[N]`, `Box<u8>!E`.
+        if self.angle[p] && matches!(t, Tok::LParen | Tok::LBracket | Tok::Bang) {
             return false;
         }
         if self.is_union(i) || (p > 0 && self.is_union(p)) {
@@ -534,6 +535,14 @@ mod tests {
         assert_eq!(
             fmt("void main(){\r\nf();}\r\n"),
             "void main() {\r\n    f();\r\n}\r\n"
+        );
+    }
+
+    #[test]
+    fn an_array_of_an_instance_keeps_its_brackets_on_the_type() {
+        assert_eq!(
+            fmt("struct S {\n    Entry<K, V> [N] entries;\n}\n"),
+            "struct S {\n    Entry<K, V>[N] entries;\n}\n"
         );
     }
 

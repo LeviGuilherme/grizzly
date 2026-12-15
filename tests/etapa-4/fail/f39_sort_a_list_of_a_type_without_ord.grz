@@ -1,0 +1,11 @@
+// expect-error: E0702 @ 10
+import std.list: List;
+
+struct Point {
+    i32 x;
+}
+
+void main() {
+    List<Point, 4> xs = {};
+    xs.sort();
+}

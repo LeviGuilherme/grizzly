@@ -1,0 +1,59 @@
+// std.text: text that carries its own bytes (Chapter 16).
+//
+// The bytes past `count` are always zero, so the comparison and the hash a
+// text derives from its fields see only its content. The content is always
+// valid UTF-8: it only ever receives whole `str` values.
+
+import std.io;
+
+pub enum Error {
+    Full,
+}
+
+@sequence(bytes, count)
+@text
+pub struct Text<usize N> : Zero, Show {
+    u8[N] bytes;
+    usize count;
+
+    pub void!Error set(ref Self text, str s) {
+        if (s.len() > N) {
+            return Error.Full;
+        }
+        text.clear();
+        for (i in 0..s.len()) {
+            text.bytes[i] = s[i];
+        }
+        text.count = s.len();
+    }
+
+    pub void!Error append(ref Self text, str s) {
+        if (s.len() > N - text.count) {
+            return Error.Full;
+        }
+        for (i in 0..s.len()) {
+            text.bytes[text.count + i] = s[i];
+        }
+        text.count += s.len();
+    }
+
+    pub void clear(ref Self text) {
+        for (i in 0..text.count) {
+            text.bytes[i] = 0;
+        }
+        text.count = 0;
+    }
+
+    pub usize len(const ref Self text) {
+        return text.count;
+    }
+
+    pub usize cap(const ref Self text) {
+        return N;
+    }
+
+    void show(const ref Self text, ref io.Writer out) {
+        str s = text;
+        out.print("{s}");
+    }
+}

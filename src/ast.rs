@@ -111,6 +111,9 @@ pub struct Attr {
     pub name: String,
     /// The argument when it is one name, as `bounds` in `@trap(bounds)`.
     pub arg: Option<(String, Span)>,
+    /// The arguments when they are names separated by commas, as
+    /// `data, count` in `@sequence(data, count)`.
+    pub names: Vec<(String, Span)>,
     /// Whether it was written with parentheses at all.
     pub has_args: bool,
     pub span: Span,
@@ -156,6 +159,9 @@ pub struct StructDecl {
     pub fields: Vec<FieldDecl>,
     /// The functions written inside the struct, after the fields.
     pub fns: Vec<FnDecl>,
+    /// The attributes written before it; only the standard library has
+    /// any (`@sequence`).
+    pub attrs: Vec<Attr>,
 }
 
 /// A parameter of a template: a type, `T`, or a value, `usize N`.

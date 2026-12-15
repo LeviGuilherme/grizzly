@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T13:58:12'
-updated_at: '2026-12-15T16:00:18'
+updated_at: '2026-12-15T18:35:16'
 session_id: null
 tags: []
 supersedes: null
@@ -27,7 +27,9 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: Interfaces and dyn
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: Collections with a capacity
   done: false
 - name: Text to number
@@ -54,6 +56,9 @@ status_log:
 - at: '2026-12-15T16:00:18'
   by: LeviGuilherme
   note: 'Milestone ''Templates'' completed: Merged into dev'
+- at: '2026-12-15T18:35:16'
+  by: LeviGuilherme
+  note: 'Milestone ''Interfaces and dyn'' completed: Merged into dev'
 ---
 
 # Generics and collections

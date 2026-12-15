@@ -1,0 +1,9 @@
+// expect-error: E0216 @ 4
+import std.text: Text;
+
+usize size(Text<auto> t) {
+    return t.len();
+}
+
+void main() {
+}

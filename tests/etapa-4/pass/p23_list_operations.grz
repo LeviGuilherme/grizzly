@@ -1,0 +1,47 @@
+// expect-stdout:
+// 0 4
+// [ 7 9 ] 2
+// [ 5 7 9 11 ] 4
+// full
+// removed 7
+// [ 5 9 11 ] 3
+// 5 11
+// [ 9 11 ] 2
+// popped 11
+// empty 0 0
+
+import std.io;
+import std.list: List;
+
+void show(const u32[] xs) {
+    io.print("[");
+    for (x in xs) {
+        io.print(" {x}");
+    }
+    io.println(" ] {}", xs.len());
+}
+
+void!list.Error main() {
+    List<u32, 4> xs = {};
+    io.println("{} {}", xs.len(), xs.cap());
+    try xs.push(7);
+    try xs.push(9);
+    show(xs);
+    try xs.insert(0, 5);
+    try xs.insert(3, 11);
+    show(xs);
+    try xs.push(13) else {
+        io.println("full");
+    }
+    u32 gone = xs.remove(1);
+    io.println("removed {gone}");
+    show(xs);
+    io.println("{} {}", xs[0], xs[xs.len() - 1]);
+    show(xs[1..3]);
+    if (xs.pop() is some last) {
+        io.println("popped {last}");
+    }
+    xs.clear();
+    u32 nothing = xs.pop() else 0;
+    io.println("empty {} {nothing}", xs.len());
+}

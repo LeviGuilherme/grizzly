@@ -7,9 +7,9 @@ One note per feature of the stage (IMP-020, R19): the C it becomes, its cost aga
 | Templates | M1 | [below](#templates) |
 | Interfaces and operators | M2 | [below](#interfaces-and-operators) |
 | `dyn` | M2 | [below](#dyn) |
-| `List<T, N>` | M3 | pending |
-| `Text<N>` | M3 | pending |
-| `Map<K, V, N>` | M3 | pending |
+| `List<T, N>` | M3 | [below](#listt-n) |
+| `Text<N>` | M3 | [below](#textn) |
+| `Map<K, V, N>` | M3 | [below](#mapk-v-n) |
 | `T.parse` | M4 | pending |
 | Arena and `mem.heap` | M5 | pending |
 | `from` | M6 | pending: compile time only, nothing in the C |
@@ -44,3 +44,32 @@ One note per feature of the stage (IMP-020, R19): the C it becomes, its cost aga
 
 **Checks it adds.** None at run time: the table is chosen at compile time from the type given, so a call through it always finds a function of the right type. At compile time: `E0103` for `dyn` outside a parameter and for an interface that cannot have a table (no functions, or a function that takes `Self` anywhere but first and by reference, as `Eq`, `Ord` and `Add` do); `E0702` for a type that is not the interface; `E0502` for a call of a `ref Self` function through a `const ref dyn`. A `ref dyn` lends its value for writing for the call, under the rules of Chapter 6.
 
+## `List<T, N>`
+
+**The C.** A struct with the array and a count, inside the variable that declares it: no pointer, no allocation. The methods are the C functions of `std/list.grz`, an ordinary template instance (`grz_list_List_u32_1024_push`), which the release build inlines. `push` is a comparison with `N`, a store and an increment. `xs[i]` is two index checks, against `count` and against `N`; a slice of the list, a `for` over it and a list given as a slice are one `grz_slice_check` against `count`, after which the loop runs over a pointer and a length with no check per element. `sort` is a heapsort on the array in place, with no memory beyond the list.
+
+**Against hand-written C.** Measured with clang 18 `-O2` on Linux x86-64, the median of 7 runs: filling a `List<u32, 1024>` with `push` and summing it with `for` 400,000 times takes 0.157 s, against 0.080 s for the same struct and loop in C without checks and 0.144 s for that C with an overflow check on the sum (`__builtin_add_overflow`). The gap to plain C is the overflow check of `total +=`, which stops the C compiler from vectorizing the sum, as it does in every Grizzly loop; the remaining 9% come with the call to `push`: the two stores of the call site and the test of its result. Summing by position instead (`xs[i]` in `0..xs.len()`) adds the two index checks per element: 0.267 s against 0.121 s.
+
+**What it costs.** The whole capacity always, in the variable: a `List<u32, 1024>` is 4 KiB and a `{}` writes zeros over all of it, which the C version written with `= {0}` does too. Code size: one copy of each method per element type and capacity used.
+
+**Checks it adds.** At run time: `push` returning `Error.Full`; the index check against `count` (and against `N`, which `count <= N` makes redundant; proving it is IMP-005, in the second plan of this stage); one slice check per `for` or slice. At compile time: freezing the list while a `for`, a slice or a `str` of it is in use (`E0501`), and `E0702` for `sort` on elements that are not `Ord`.
+
+## `Text<N>`
+
+**The C.** A `List` of bytes with the promise of UTF-8: `struct { struct { uint8_t data[N]; } bytes; size_t count; }`. Converting to `str` is a pointer and a length, with no copy. `==` with a `str` or another `Text` compares lengths and then bytes, as `str` does. A literal given to a `Text` is checked at compile time against `N` (`E0211`) and copied with `memcpy`. `t.format(...)` points the printing functions at a buffer of `N` bytes on the stack (`grz_sink`), runs the same code `io.println` runs, and copies the buffer into the text only when everything fit, so a text that is too small keeps its old content.
+
+**Against hand-written C.** Formatting `"id-{n}-x"` into a `Text<32>` 2,000,000 times takes 0.067 s, against 0.084 s for `snprintf` into a struct of the same shape: the numbers are written by Grizzly's own formatting and not parsed from a format string at run time.
+
+**What it costs.** The whole capacity in the variable, as `List`; `format` needs `N` bytes of stack for its buffer. Printing to standard output goes through `grz_out`, one test of `grz_sink` per piece written; `print_heavy` shows no change against `dev` (0.230 s against 0.229 s).
+
+**Checks it adds.** At run time: `set`, `append` and `format` returning `Error.Full`. At compile time: `E0211` for a literal that does not fit, and `E0216` for `auto` outside a local variable with its value.
+
+## `Map<K, V, N>`
+
+**The C.** The entries in the order stored, their count, and a table of `2N` slots of positions, all inside the struct (`data-model.md`). A lookup hashes the key (FNV-1a over the bytes of each field, one function per key type, emitted in the header), then probes the table linearly; the `for` walks the entries as it walks a list. `remove` moves the later entries down and rebuilds the table, so lookups never meet a removed key.
+
+**Against hand-written C.** 200,000 rounds of 1,000 lookups of `u32` keys in a `Map<u32, u32, 1024>` take 0.451 s, against 0.368 s for the same table written in C with the same hash and probing (ratio 1.23). The difference is the index checks in the probe (`slots[at]` and `entries[s - 1]`), which C does not have; `at < 2N` follows from the `%` and `s - 1 < count` from the invariant of the table, and proving them is IMP-005.
+
+**What it costs.** `N` entries and `2N` slots of 4 bytes in the variable. `remove` costs `O(N)`; `put` and `get` cost one hash and a probe that stays short while the table is at most half full, which `2N` slots guarantee.
+
+**Checks it adds.** At run time: `put` returning `Error.Full`, and the index checks of the probe. At compile time: `E0702` for a key type that is not `Eq` and `Hash` (a `f64`), and the freezing of the map during a `for`.

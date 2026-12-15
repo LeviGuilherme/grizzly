@@ -1,0 +1,10 @@
+// expect-error: E0217 @ 3
+
+@sequence(data, count)
+struct Bag {
+    u32[4] data;
+    usize count;
+}
+
+void main() {
+}

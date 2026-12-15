@@ -1,0 +1,6 @@
+// expect-error: E0702 @ 5
+import std.map: Map;
+
+void main() {
+    Map<f64, u32, 4> m = {};
+}
