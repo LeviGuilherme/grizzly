@@ -9,7 +9,7 @@ usize? find(u32[4] values, u32 target) {
 }
 
 void main() {
-    u32[4] values = {10, 20, 30, 40};
+    u32[4] values = { 10, 20, 30, 40 };
     usize? at = find(values, 30);
     u32 sum = 0;
     sum += 1;
