@@ -36,7 +36,7 @@ Decisions for `plan.md`. Each one says what was chosen, why, and what else was c
 
 ## R5. Interfaces and implementations
 
-**Decision**: `sigs` collects `InterfaceInfo` (required signatures with `Self`, functions with a body) and an implementation table keyed by (type, interface). An implementation comes from `struct Name : I` (its methods), from `extend Type : I { ... }` (accepted only in the module of the interface or of the type, otherwise refused — **Book gap**: the book says a third module "não pode" and Appendix C has no code for it; the plan proposes a new `E0706`, added to Chapter 18 and Appendix C), from `Name<T> : I if T: I` (conditional), or is derived (R6). `E0704` when a required function is missing or its signature differs, at the interface in the declaration; `E0705` when two interfaces of one type require the same name, at the second. A type implements an interface once: a second implementation anywhere is refused.
+**Decision**: `sigs` collects `InterfaceInfo` (required signatures with `Self`, functions with a body) and an implementation table keyed by (type, interface). An implementation comes from `struct Name : I` (its methods), from `extend Type : I { ... }` (accepted only in the module of the interface or of the type, otherwise refused — **Book gap**: the book says a third module "não pode" and Appendix C has no code for it; the owner approved a new `E0706`, added to Chapter 18 and Appendix C), from `Name<T> : I if T: I` (conditional), or is derived (R6). `E0704` when a required function is missing or its signature differs, at the interface in the declaration; `E0705` when two interfaces of one type require the same name, at the second. A type implements an interface once: a second implementation anywhere is refused.
 
 **Rationale**: Chapter 18's two places to declare, so "basta olhar dois arquivos".
 
@@ -146,4 +146,4 @@ Decisions for `plan.md`. Each one says what was chosen, why, and what else was c
 
 ## R21. Limits
 
-**Decision**: instantiation stops at a depth of 64 nested instances, at the use that went past it; a cycle of templates that grows without end is caught by the same limit. **Book gap**: the book has no code for it; the plan proposes a new `E0707` in Appendix C.
+**Decision**: instantiation stops at a depth of 64 nested instances, at the use that went past it; a cycle of templates that grows without end is caught by the same limit. **Book gap**: the book has no code for it; the owner approved a new `E0707` in Appendix C.
