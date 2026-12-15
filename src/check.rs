@@ -1731,10 +1731,16 @@ impl<'a> Checker<'a> {
                 return;
             }
         };
+        let help = if matches!(t.ty, Ty::Res(..)) {
+            "use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`"
+                .to_string()
+        } else {
+            format!("write `_ = {name}(...)` to discard it on purpose")
+        };
         self.diags.push(
             Diagnostic::new("E0210", span, format!("the result of `{name}` is not used"))
                 .label(format!("returns a `{}`", self.tyname(&t.ty)))
-                .help(format!("write `_ = {name}(...)` to discard it on purpose")),
+                .help(help),
         );
     }
 

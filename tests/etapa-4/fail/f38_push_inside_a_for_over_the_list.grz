@@ -1,0 +1,11 @@
+// expect-error: E0501 @ 8
+import std.list: List;
+
+void!list.Error main() {
+    List<u32, 4> xs = { 200 };
+    for (x in xs) {
+        if (x > 100) {
+            try xs.push(x / 2);
+        }
+    }
+}

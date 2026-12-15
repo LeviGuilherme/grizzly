@@ -315,7 +315,10 @@ fn compile(
     let mut all = load_diags;
     all.extend(diags);
     diags = all.dedup();
-    if !diags.is_empty() {
+    // A result nobody uses (`E0210`) leaves the types right, so the rules of
+    // ownership still run and their errors come in the same report
+    // (Chapter 15).
+    if diags.list.iter().any(|d| d.code != "E0210") {
         return Err(Failure::Diagnostics(diags));
     }
     // The rules of ownership and references, on bodies whose types are right.
@@ -329,8 +332,9 @@ fn compile(
     let rules = borrow::check_program(&table, &own, sources);
     // The instance that checks a template on its own is never emitted.
     fns.retain(|f| !table.abstract_inst(f.id));
-    if !rules.is_empty() {
-        return Err(Failure::Diagnostics(rules));
+    if !rules.is_empty() || !diags.is_empty() {
+        diags.extend(rules);
+        return Err(Failure::Diagnostics(diags));
     }
     let tests = table
         .tests()

@@ -49,7 +49,7 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap, tests: bool) 
         if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
             let _ = write!(
                 text,
-                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
+                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
             );
         }
         if mi == sigs.entry && tests {
@@ -1581,9 +1581,31 @@ impl FnEmitter<'_> {
         self.sources.line_col(span.file, span.lo).0
     }
 
-    /// The location a trap reports.
+    /// The location a trap reports. Inside the standard library it is the
+    /// call from the program that led there.
     fn loc(&self, span: Span) -> String {
+        if self.in_std(self.f.id) {
+            return "grz_site.file, grz_site.line".into();
+        }
         format!("{}, {}", self.file_lit(span), self.line_no(span))
+    }
+
+    /// Whether a function belongs to the standard library written in
+    /// Grizzly.
+    fn in_std(&self, f: usize) -> bool {
+        let m = self.sigs.fns[f].module;
+        crate::modules::is_std(&self.sigs.modules[m].key)
+    }
+
+    /// Before a call from the program into the standard library: the place
+    /// its checks report.
+    fn site(&mut self, callee: usize, span: Span) {
+        if self.in_std(callee) && !self.in_std(self.f.id) {
+            let (file, line) = (self.file_lit(span), self.line_no(span));
+            self.line(&format!(
+                "grz_site.file = {file}; grz_site.line = {line};"
+            ));
+        }
     }
 
     fn directive(&mut self, span: Span) {
@@ -2329,11 +2351,13 @@ impl FnEmitter<'_> {
             TExprKind::CallSwap(f, args) => {
                 let mut vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
                 vals.reverse();
+                self.site(*f, e.span);
                 let call = format!("{}({})", self.sigs.fns[*f].c_name, vals.join(", "));
                 self.temp(&e.ty, &call)
             }
             TExprKind::Call(f, args) => {
                 let vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                self.site(*f, e.span);
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
                 if !self.sigs.fns[*f].contract.is_empty() {

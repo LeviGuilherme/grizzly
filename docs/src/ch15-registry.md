@@ -84,26 +84,27 @@ struct Entry {
 
 ```console
 $ grizzly run registry.grz
-error[E0604]: this call can fail with `list.Error`, and the error is not handled
- --> registry.grz:16:9
-   |
-16 |         tools.push(tool);
-   |         ^^^^^^^^^^^^^^^^ the error is dropped here
-  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`
 error[E0501]: `buffer` is changed while a reference to it is still in use
  --> registry.grz:9:47
   |
 9 |         str name = io.ask_str("ferramenta: ", &buffer);
   |                                               ^^^^^^^ `buffer` is changed here
-  note: `tools` has held a reference to `buffer` since line 16
+  note: `tools` has been a reference to `buffer` since line 16
   note: `tools` is used again on line 16
+
+error[E0210]: the result of `push` is not used
+ --> registry.grz:16:9
+   |
+16 |         tools.push(tool);
+   |         ^^^^^^^^^^^^^^^^ returns a `void!list.Error`
+  help: use `try` to pass the error on, or handle it with `try ... else`, `is` or `switch`
 ```
 
 São dois erros, e os dois apontam defeitos de verdade.
 
 ## A lista pode encher
 
-O primeiro erro é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`.
+O erro da linha 16 é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`.
 
 Em C, o código equivalente escreve o item 33 depois do fim do array, por cima do que estiver ali. É o defeito mais explorado da história da linguagem. Aqui, a posição fora do limite não existe, e esquecer do caso em que a lista está cheia não compila. Para o `registry`, a melhor saída é avisar e parar de ler:
 
@@ -116,7 +117,7 @@ Em C, o código equivalente escreve o item 33 depois do fim do array, por cima d
 
 ## O nome precisa de um lugar
 
-O segundo erro é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5.
+O erro da linha 9 é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5.
 
 `name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Entry` da linha 20 guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado.
 

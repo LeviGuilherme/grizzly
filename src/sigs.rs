@@ -565,7 +565,17 @@ impl Sigs {
                 }
             }
             Ty::File => "fs.File".into(),
-            Ty::Enum(e) => self.enums[e.0].name.clone(),
+            // An enum of the standard library is named with its module, as
+            // the programs write it: `list.Error`.
+            Ty::Enum(e) => {
+                let info = &self.enums[e.0];
+                match self.modules[info.module].key.strip_prefix("std.") {
+                    Some(m) if crate::modules::is_std(&self.modules[info.module].key) => {
+                        format!("{m}.{}", info.name)
+                    }
+                    _ => info.name.clone(),
+                }
+            }
             Ty::Ranged(r) => self.ranges[r.0].name.clone(),
             Ty::Opt(t) => format!("{}?", self.type_name(t)),
             Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),

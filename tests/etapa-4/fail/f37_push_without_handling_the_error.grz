@@ -1,0 +1,7 @@
+// expect-error: E0210 @ 6
+import std.list: List;
+
+void main() {
+    List<u32, 4> xs = {};
+    xs.push(7);
+}

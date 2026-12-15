@@ -379,6 +379,14 @@ typedef struct grz_sink {
     bool full;
 } grz_sink_t;
 extern grz_sink_t *grz_sink;
+/* The place in the program of the last call into the standard library: a
+ * check that fails inside `std.list`, `std.text` or `std.map` reports the
+ * line that called it, which is where the defect is (Chapter 16). */
+typedef struct grz_site {
+    const char *file;
+    int line;
+} grz_site_t;
+extern grz_site_t grz_site;
 static inline void grz_out(const void *p, size_t n) {
     if (grz_sink) {
         if (n > grz_sink->cap - grz_sink->len) {

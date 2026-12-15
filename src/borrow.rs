@@ -835,10 +835,18 @@ impl Checker<'_> {
                 Held::new()
             }
             TExprKind::FormatInto(target, print, fail) => {
-                self.eval(print, st, None);
+                // The text and the values written into it are one call, so
+                // the text cannot appear among its own values.
+                let mut args = vec![(**target).clone()];
+                if let TExprKind::Print { parts, .. } = &print.kind {
+                    for p in parts {
+                        if let FmtPart::Value(v) = p {
+                            args.push(v.clone());
+                        }
+                    }
+                }
                 self.eval(fail, st, None);
-                let target = vec![(**target).clone()];
-                self.call("format", &[ParamMode::Ref], &target, &Ty::Void, st)
+                self.call("format", &[ParamMode::Ref], &args, &Ty::Void, st)
             }
             TExprKind::DynCall(i, k, recv, args) => {
                 let f = &self.sigs.ifaces[*i].fns[*k];
@@ -993,6 +1001,9 @@ impl Checker<'_> {
     ) -> Held {
         let mut accesses: Vec<Access> = Vec::new();
         let mut result = Held::new();
+        // What each argument refers to, and the places lent for writing.
+        let mut given: Vec<Held> = Vec::new();
+        let mut written: Vec<(usize, Place, Span)> = Vec::new();
         for (k, a) in args.iter().enumerate() {
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
             let into = format!("into `{fname}`");
@@ -1067,8 +1078,34 @@ impl Checker<'_> {
                     held
                 }
             };
+            if mode == ParamMode::Ref {
+                if let TExprKind::Borrow(inner) = &a.kind {
+                    if let Some(p) = place_of(inner) {
+                        written.push((k, p, a.span));
+                    }
+                }
+            }
+            given.push(if self.holds_refs(&a.ty) { held.clone() } else { Held::new() });
             if self.holds_refs(&a.ty) || matches!(a.kind, TExprKind::Borrow(_)) {
                 result.extend(held);
+            }
+        }
+        // A place lent for writing whose type can hold references may keep
+        // those of the other arguments, as `list.push(&tools, tool)` keeps
+        // the references of `tool` (Chapter 15).
+        for (k, p, sp) in written {
+            if !self.holds_refs(&self.f.locals[p.root].ty) {
+                continue;
+            }
+            let mut kept = Held::new();
+            for (j, h) in given.iter().enumerate() {
+                if j == k {
+                    continue;
+                }
+                kept.extend(h.iter().map(|(_, l)| (Vec::new(), l.clone())));
+            }
+            if !kept.is_empty() {
+                self.store(st, p.root, Vec::new(), kept, sp, false);
             }
         }
         // Two arguments that lend the same place, one of them for writing.
