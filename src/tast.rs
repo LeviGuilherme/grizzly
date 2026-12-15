@@ -99,6 +99,10 @@ pub enum TExprKind {
     /// from the checked text, and the error (`Range`) is given when it is
     /// infinite.
     ParseNum(Box<TExpr>, Option<Box<TExpr>>),
+    /// `Percent.parse(s)`: the `u64!ParseError` or `i64!ParseError` of the
+    /// base type's parse, and the error (`Range`) for a value outside the
+    /// range of the type.
+    ParseRange(crate::types::RangeId, Box<TExpr>, Box<TExpr>),
     SharedAgain(u32),
     /// `text.format("...")`: the `Print` written into the text given as
     /// `&text`, or the error (the third) when it does not fit (Chapter 16).

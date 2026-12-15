@@ -1216,6 +1216,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             | TExprKind::Widen(b)
             | TExprKind::Shared(_, b)
             | TExprKind::ParseNum(b, _)
+            | TExprKind::ParseRange(_, b, _)
             | TExprKind::Convert(_, b) => expr(b, out),
             TExprKind::Index { base, idx, .. } => {
                 expr(base, out);
@@ -2334,6 +2335,29 @@ impl FnEmitter<'_> {
                 t
             }
             TExprKind::SharedAgain(n) => self.shared[n].clone(),
+            TExprKind::ParseRange(rid, inner, range) => {
+                let v = self.expr(inner);
+                let v = self.temp(&inner.ty, &v);
+                let ct = c_type(self.sigs, &e.ty);
+                let r = self.temp(&e.ty, &format!("grz_zero_{ct}()"));
+                let info = &self.sigs.ranges[rid.0];
+                let base = info.base;
+                let (lo, hi) = (int_lit(base, info.lo), int_lit(base, info.max));
+                let okc = int_c(base);
+                self.line(&format!(
+                    "if ({v}.is_err) {{ {r}.is_err = true; {r}.as.err = {v}.as.err; }}"
+                ));
+                self.line(&format!(
+                    "else if ({v}.as.ok >= {lo} && {v}.as.ok <= {hi}) {{ {r}.as.ok = ({okc}){v}.as.ok; }}"
+                ));
+                self.line("else {");
+                self.indent += 1;
+                let rv = self.expr(range);
+                self.line(&format!("{r}.is_err = true; {r}.as.err = {rv};"));
+                self.indent -= 1;
+                self.line("}");
+                r
+            }
             TExprKind::ParseNum(inner, range) => {
                 let v = self.expr(inner);
                 let v = self.temp(&inner.ty, &v);

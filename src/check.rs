@@ -3639,6 +3639,11 @@ impl<'a> Checker<'a> {
                             return self.convert(kind, it, args, span);
                         }
                         if let Some(ItemRef::Range(r)) = self.sigs.lookup(self.module, b) {
+                            if let Some(p) =
+                                self.parse_call(&Ty::Ranged(r), method, *mspan, args, span)
+                            {
+                                return p;
+                            }
                             let kind = match method.as_str() {
                                 "wrap" => ConvKind::Wrap,
                                 "sat" => ConvKind::Sat,
@@ -4102,9 +4107,17 @@ impl<'a> Checker<'a> {
         span: Span,
     ) -> Option<TExpr> {
         let base = name == "parse_base";
-        if base && !matches!(owner, Ty::Int(_)) {
+        if !matches!(name, "parse" | "parse_base")
+            || base && !matches!(owner, Ty::Int(_) | Ty::Ranged(_))
+        {
             return None;
         }
+        // A type with a range parses its base type, then checks the range.
+        let (num, range) = match owner {
+            Ty::Ranged(r) => (Ty::Int(self.sigs.ranges[r.0].base), Some(*r)),
+            other => (other.clone(), None),
+        };
+        let owner = &num;
         let m = self.sigs.modules.iter().position(|m| m.key == "std.text")?;
         let want = if base { 2 } else { 1 };
         if args.len() != want {
@@ -4147,6 +4160,18 @@ impl<'a> Checker<'a> {
         let Ty::Res(_, err) = call.ty.clone() else {
             return Some(call);
         };
+        if let Some(r) = range {
+            let Ty::Enum(e) = *err.clone() else {
+                return Some(error_expr(span));
+            };
+            let v = self.sigs.enums[e.0].variant("Range")?;
+            let out = texpr(TExprKind::EnumValue(e, v, Vec::new()), Ty::Enum(e), span);
+            return Some(texpr(
+                TExprKind::ParseRange(r, Box::new(call), Box::new(out)),
+                Ty::Res(Box::new(Ty::Ranged(r)), err),
+                span,
+            ));
+        }
         let ty = Ty::Res(Box::new(owner.clone()), err.clone());
         Some(match owner {
             Ty::Int(IntTy::U64 | IntTy::I64) | Ty::Bool => call,
@@ -5981,6 +6006,7 @@ fn call_in(e: &TExpr) -> Option<Span> {
         | TExprKind::Field(x, _)
         | TExprKind::Shared(_, x)
         | TExprKind::ParseNum(x, _)
+        | TExprKind::ParseRange(_, x, _)
         | TExprKind::Len(x) => call_in(x),
         TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
             call_in(a).or_else(|| call_in(b))
