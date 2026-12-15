@@ -89,6 +89,11 @@ pub enum TExprKind {
     /// position of a list against its count (`true`: may equal it, for the
     /// end of a range). Traps `bounds` otherwise.
     Within(Box<TExpr>, Box<TExpr>, bool),
+    /// A value used in two places and computed once, at the first: a list
+    /// returned by a call, whose array and count are both read. The second
+    /// place is `SharedAgain` with the same number.
+    Shared(u32, Box<TExpr>),
+    SharedAgain(u32),
     /// `text.format("...")`: the `Print` written into the text given as
     /// `&text`, or the error (the third) when it does not fit (Chapter 16).
     FormatInto(Box<TExpr>, Box<TExpr>, Box<TExpr>),

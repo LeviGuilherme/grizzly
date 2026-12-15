@@ -34,7 +34,6 @@
 #define GRZ_FN
 #endif
 
-
 #include <stdbool.h>
 #include <errno.h>
 #include <stddef.h>

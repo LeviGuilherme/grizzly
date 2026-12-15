@@ -5,7 +5,7 @@
 //! stored in its own temporary (so evaluation is left to right), and every
 //! statement carries a `#line` that points to the Grizzly source.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
 use crate::ast::ParamMode;
@@ -464,7 +464,7 @@ fn hash_expr(sigs: &Sigs, ty: &Ty, v: &str) -> String {
         return format!("{}(&(({ct}[1]){{{v}}})[0])", sigs.fns[f].c_name);
     }
     match ty {
-        Ty::Slice(..) => format!("grz_fnv(GRZ_FNV0, {v}.ptr, {v}.len)"),
+        Ty::Slice(..) => format!("grz_fnv(GRZ_FNV0, {v}.ptr, {v}.len * sizeof *{v}.ptr)"),
         Ty::Struct(_) | Ty::Array(..) | Ty::Opt(_) => {
             format!("grz_hash_{}({v})", c_type(sigs, ty))
         }
@@ -492,6 +492,19 @@ fn hash_fns(sigs: &Sigs, fns: &[TFn]) -> String {
                 .collect(),
             Ty::Array(t, _) => vec![((**t).clone(), String::new())],
             Ty::Opt(t) => vec![((**t).clone(), String::new())],
+            // The tag, then the fields of the variant it names.
+            Ty::Enum(e) if sigs.enums[e.0].has_data() => sigs.enums[e.0]
+                .variants
+                .iter()
+                .flat_map(|v| {
+                    v.fields.iter().map(|f| {
+                        (
+                            f.ty.clone(),
+                            format!("v.as.{}.{}", variant_c(&v.name), c_ident(&f.name)),
+                        )
+                    })
+                })
+                .collect(),
             _ => return,
         };
         if !done.insert(name.clone()) {
@@ -510,6 +523,30 @@ fn hash_fns(sigs: &Sigs, fns: &[TFn]) -> String {
                 "for (size_t i = 0; i < {n}; i++) h = grz_hash_mix(h, {});",
                 hash_expr(sigs, t, "v.data[i]")
             ),
+            Ty::Enum(e) => {
+                let info = &sigs.enums[e.0];
+                let mut cases = String::new();
+                for v in &info.variants {
+                    let body: Vec<String> = v
+                        .fields
+                        .iter()
+                        .map(|f| {
+                            let place = format!("v.as.{}.{}", variant_c(&v.name), c_ident(&f.name));
+                            format!("h = grz_hash_mix(h, {});", hash_expr(sigs, &f.ty, &place))
+                        })
+                        .collect();
+                    if !body.is_empty() {
+                        cases += &format!(
+                            "case {}: {} break; ",
+                            int_lit(info.tag_ty(), v.value),
+                            body.join(" ")
+                        );
+                    }
+                }
+                format!(
+                    "h = grz_hash_mix(h, (uint64_t)v.tag); switch (v.tag) {{ {cases}default: break; }}"
+                )
+            }
             Ty::Opt(t) => format!(
                 "h = grz_hash_mix(h, {}); if ({}) h = grz_hash_mix(h, {});",
                 opt_test(ty, "v", true),
@@ -1177,6 +1214,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             | TExprKind::ToDyn(b)
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
+            | TExprKind::Shared(_, b)
             | TExprKind::Convert(_, b) => expr(b, out),
             TExprKind::Index { base, idx, .. } => {
                 expr(base, out);
@@ -1386,6 +1424,8 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         tries: Vec::new(),
         report: Vec::new(),
         spec: None,
+        shared: HashMap::new(),
+        sink_on: None,
     };
     for (&p, info) in f.params.iter().zip(&info.params) {
         let l = &f.locals[p];
@@ -1442,6 +1482,8 @@ fn contract_fn(sigs: &Sigs, f: &TFn, contract: &TExpr, sources: &SourceMap) -> S
         tries: Vec::new(),
         report: Vec::new(),
         spec: None,
+        shared: HashMap::new(),
+        sink_on: None,
     };
     for &p in &f.params {
         let name = f.locals[p].c_name.clone();
@@ -1498,6 +1540,12 @@ struct FnEmitter<'a> {
     /// While a side of a choice without a jump is written: the flag of each
     /// checked operation and the place it traps at, in evaluation order.
     spec: Option<Vec<(String, String)>>,
+    /// The C temporaries of the `Shared` values computed so far.
+    shared: HashMap<u32, String>,
+    /// For `Text.format`: the line that points the output at the text's
+    /// buffer, written once the values of the format are taken, so that what
+    /// computing them prints still reaches standard output.
+    sink_on: Option<String>,
 }
 
 /// Where a choice without a jump puts its value.
@@ -2258,7 +2306,7 @@ impl FnEmitter<'_> {
                 self.line(&format!("uint8_t {buf}[{}];", n.max(1)));
                 self.line(&format!("grz_sink_t {sink} = {{ {buf}, {n}, 0, false }};"));
                 self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
-                self.line(&format!("grz_sink = &{sink};"));
+                self.sink_on = Some(format!("grz_sink = &{sink};"));
                 self.expr(print);
                 self.line(&format!("grz_sink = {prev};"));
                 let r = self.temp(&e.ty, &format!("grz_zero_{}()", c_type(self.sigs, &e.ty)));
@@ -2278,6 +2326,13 @@ impl FnEmitter<'_> {
                 self.line("}");
                 r
             }
+            TExprKind::Shared(n, inner) => {
+                let v = self.expr(inner);
+                let t = self.temp(&e.ty, &v);
+                self.shared.insert(*n, t.clone());
+                t
+            }
+            TExprKind::SharedAgain(n) => self.shared[n].clone(),
             TExprKind::Within(i, count, inclusive) => {
                 let c = self.expr(count);
                 let n = if *inclusive { format!("({c} + 1)") } else { c };
@@ -2445,6 +2500,9 @@ impl FnEmitter<'_> {
                         };
                         vals.push((v.ty.clone(), s));
                     }
+                }
+                if let Some(on) = self.sink_on.take() {
+                    self.line(&on);
                 }
                 let mut vals = vals.into_iter();
                 for p in parts {

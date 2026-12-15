@@ -1,0 +1,27 @@
+// expect-stdout:
+// true
+// false
+// 3 4 0 true
+
+import std.io;
+import std.map: Map;
+
+enum Shape {
+    Dot,
+    Circle(u32 r),
+    Box(u32 w, u32 h),
+}
+
+void!map.Error main() {
+    Shape s = Shape.Circle(3);
+    io.println("{}", s.hash() == Shape.Circle(3).hash());
+    io.println("{}", s.hash() == Shape.Circle(4).hash());
+    Map<Shape, u32, 4> m = {};
+    try m.put(Shape.Circle(3), 1);
+    try m.put(Shape.Box(1, 2), 2);
+    try m.put(Shape.Dot, 3);
+    try m.put(Shape.Circle(3), 4);
+    u32 c = m.get(Shape.Circle(3)) else 0;
+    u32 b = m.get(Shape.Box(2, 1)) else 0;
+    io.println("{} {c} {b} {}", m.len(), m.has(Shape.Dot));
+}

@@ -325,6 +325,8 @@ struct Checker<'a> {
     dyn_uses: Vec<(Ty, usize)>,
     /// The types whose language-given `hash` is called.
     hashed: Vec<Ty>,
+    /// The number of the next `Shared` value.
+    shared: std::cell::Cell<u32>,
     sigs: &'a Sigs,
     /// The contract of each function, by its number (Chapter 12).
     contracts: &'a [Option<TExpr>],
@@ -401,6 +403,7 @@ impl<'a> Checker<'a> {
         Checker {
             dyn_uses: Vec::new(),
             hashed: Vec::new(),
+            shared: std::cell::Cell::new(0),
             sigs,
             contracts,
             sources,
@@ -1604,6 +1607,13 @@ impl<'a> Checker<'a> {
                 false
             }
             TExprKind::Field(b, _) => self.writable_part(b),
+            // `t[i] = ...` on a `Text`.
+            TExprKind::Index { base, idx, .. }
+                if matches!(idx.kind, TExprKind::Within(..))
+                    && matches!(&base.kind, TExprKind::Field(b, _) if !self.text_unchanged(b)) =>
+            {
+                false
+            }
             TExprKind::Index { base, .. } => match &base.ty {
                 Ty::Slice(_, true) => true,
                 Ty::Slice(..) => {
@@ -3265,6 +3275,32 @@ impl<'a> Checker<'a> {
     }
 
     /// Whether the type is a struct with `@text`.
+    /// `E0505` for a `Text` given to be changed byte by byte, outside its
+    /// own module: its bytes are always UTF-8, so only its functions change
+    /// them (Chapter 16). True when `t` is not a text.
+    fn text_unchanged(&mut self, t: &TExpr) -> bool {
+        let Ty::Struct(s) = &t.ty else {
+            return true;
+        };
+        let info = &self.sigs.structs[s.0];
+        if !info.text || info.module == self.module {
+            return true;
+        }
+        self.diags.push(
+            Diagnostic::new(
+                "E0505",
+                t.span,
+                format!(
+                    "the bytes of a `{}` change only through its functions",
+                    self.tyname(&t.ty)
+                ),
+            )
+            .label("a text is always valid UTF-8")
+            .help("use `set`, `append` or `format`"),
+        );
+        false
+    }
+
     fn is_text(&self, ty: &Ty) -> bool {
         matches!(ty, Ty::Struct(s) if self.sigs.structs[s.0].text)
     }
@@ -3355,13 +3391,28 @@ impl<'a> Checker<'a> {
         };
         let info = &self.sigs.structs[s.0];
         let (d, c) = info.sequence.expect("a struct with `@sequence`");
+        // A value that is not a place, such as a call, is computed once.
+        let (first, again) = if is_place_expr(b) {
+            (b.clone(), b.clone())
+        } else {
+            let n = self.shared.get();
+            self.shared.set(n + 1);
+            (
+                texpr(
+                    TExprKind::Shared(n, Box::new(b.clone())),
+                    b.ty.clone(),
+                    b.span,
+                ),
+                texpr(TExprKind::SharedAgain(n), b.ty.clone(), b.span),
+            )
+        };
         let data = texpr(
-            TExprKind::Field(Box::new(b.clone()), d),
+            TExprKind::Field(Box::new(first), d),
             info.fields[d].ty.clone(),
             b.span,
         );
         let count = texpr(
-            TExprKind::Field(Box::new(b.clone()), c),
+            TExprKind::Field(Box::new(again), c),
             Ty::Int(IntTy::Usize),
             b.span,
         );
@@ -3399,7 +3450,7 @@ impl<'a> Checker<'a> {
         }
         // `xs[a..b]` on a sequence: `b` is checked against the count.
         if let Some(elem) = self.seq_elem(&b.ty) {
-            if mutable && !self.writable(&b, false) {
+            if mutable && (!self.text_unchanged(&b) || !self.writable(&b, false)) {
                 return error_expr(span);
             }
             let (data, count) = self.seq_parts(&b);
@@ -4462,7 +4513,7 @@ impl<'a> Checker<'a> {
                     return t;
                 }
                 if self.seq_elem(&t.ty).as_ref() == Some(&**elem) {
-                    if !self.writable(&t, false) {
+                    if !self.text_unchanged(&t) || !self.writable(&t, false) {
                         return error_expr(span);
                     }
                     let mut v = self.seq_view(t, true);
@@ -5511,7 +5562,7 @@ impl<'a> Checker<'a> {
         match target.clone() {
             Ty::Struct(sid) => {
                 let info = self.sigs.structs[sid.0].clone();
-                if let (Some((d, c)), false) = (info.sequence, info.text) {
+                if let (Some((d, c)), false, false) = (info.sequence, info.text, info.walk_only) {
                     if items.iter().all(|i| matches!(i, InitItem::Positional(_))) {
                         return self.sequence_literal(sid, d, c, items, target, span);
                     }
@@ -5713,7 +5764,8 @@ fn auto_counted(t: &crate::ast::TypeExpr, init: Option<&Expr>) -> crate::ast::Ty
         Some(ExprKind::InitList(items)) => Some(items.len()),
         _ => None,
     };
-    let Some(size) = size else {
+    // An empty value gives no capacity: the `auto` stays, and is refused.
+    let Some(size) = size.filter(|n| *n > 0) else {
         return t.clone();
     };
     let args = args
@@ -5733,6 +5785,27 @@ fn auto_counted(t: &crate::ast::TypeExpr, init: Option<&Expr>) -> crate::ast::Ty
     TypeExpr {
         kind: TypeKind::Generic(m.clone(), name.clone(), args),
         span: t.span,
+    }
+}
+
+/// Whether an expression names a place, which reading twice computes nothing.
+fn is_place_expr(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Local(_) | TExprKind::Global(_) => true,
+        TExprKind::Field(b, _) => is_place_expr(b),
+        TExprKind::Index { base, idx, .. } => is_place_expr(base) && pure_index(idx),
+        _ => false,
+    }
+}
+
+/// An index that has no effect when read again.
+fn pure_index(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Local(_) | TExprKind::Int(_) | TExprKind::Global(_) => true,
+        TExprKind::Widen(x) => pure_index(x),
+        TExprKind::Within(i, n, _) => pure_index(i) && is_place_expr(n),
+        TExprKind::Field(..) => is_place_expr(e),
+        _ => false,
     }
 }
 
@@ -5802,6 +5875,7 @@ fn call_in(e: &TExpr) -> Option<Span> {
         | TExprKind::Unary(_, x, _)
         | TExprKind::Convert(_, x)
         | TExprKind::Field(x, _)
+        | TExprKind::Shared(_, x)
         | TExprKind::Len(x) => call_in(x),
         TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
             call_in(a).or_else(|| call_in(b))

@@ -249,6 +249,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         | TExprKind::ToDyn(b)
         | TExprKind::Unary(_, b, _)
         | TExprKind::Widen(b)
+        | TExprKind::Shared(_, b)
         | TExprKind::Convert(_, b) => reads(b, out),
         TExprKind::Index { base, idx, .. } => {
             reads(base, out);
@@ -835,18 +836,13 @@ impl Checker<'_> {
                 Held::new()
             }
             TExprKind::FormatInto(target, print, fail) => {
-                // The text and the values written into it are one call, so
-                // the text cannot appear among its own values.
-                let mut args = vec![(**target).clone()];
-                if let TExprKind::Print { parts, .. } = &print.kind {
-                    for p in parts {
-                        if let FmtPart::Value(v) = p {
-                            args.push(v.clone());
-                        }
-                    }
-                }
+                // The values are taken first, then the text changes: the
+                // output goes through a buffer of its own, so the text may
+                // appear among its own values (`t.format("{t}!")`).
+                self.eval(print, st, None);
                 self.eval(fail, st, None);
-                self.call("format", &[ParamMode::Ref], &args, &Ty::Void, st)
+                let target = vec![(**target).clone()];
+                self.call("format", &[ParamMode::Ref], &target, &Ty::Void, st)
             }
             TExprKind::DynCall(i, k, recv, args) => {
                 let f = &self.sigs.ifaces[*i].fns[*k];
@@ -906,6 +902,7 @@ impl Checker<'_> {
                 self.eval(b, st, None);
                 Held::new()
             }
+            TExprKind::Shared(_, b) => self.eval(b, st, None),
             TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 self.eval(a, st, None);
                 self.eval(b, st, None);

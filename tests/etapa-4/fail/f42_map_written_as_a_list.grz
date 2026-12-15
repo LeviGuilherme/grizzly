@@ -1,0 +1,6 @@
+// expect-error: E0002 @ 5
+import std.map: Map, Entry;
+
+void main() {
+    Map<u32, u32, 4> m = { { .key = 1, .value = 10 } };
+}
