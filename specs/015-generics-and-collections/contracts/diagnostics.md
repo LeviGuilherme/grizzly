@@ -33,6 +33,7 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 - `E0501` adds `note: `tools` has been a reference to `buffer` since line N` when the reference reached the holder through a store (`push`, `from(dest: origin)`), and `note: the `for` on line N uses `xs` until line M` for a frozen collection.
 - A call whose `void!E` result is not used (`tools.push(tool);`) is `E0210`, as in Chapter 11, with the help to use `try`; Chapter 15 shows it. `E0210` leaves the types right, so the rules of ownership still run and their errors come in the same report.
 - A `{ a, b, c }` for a `List` with more elements than its capacity is `E0201`; for a `Map`, whose fields are private, it is `E0002`.
+- `T.parse` and `T.parse_base` give `T!text.ParseError`: a result used as a number is `E0604`; `parse_base` on a float or on `bool` is `E0101`; a base outside 2 to 36 is a trap `panic` at the call.
 - Changing the bytes of a `Text` one by one (`t[0] = 255`, `&t` or `&t[a..b]` given as a `u8[]` that changes) is `E0505`: a text is always valid UTF-8, so only its functions change it. `auto` whose initial value is empty is `E0216`.
 - `E0504` covers a collection whose allocator ends with the function.
 

@@ -10,7 +10,7 @@ One note per feature of the stage (IMP-020, R19): the C it becomes, its cost aga
 | `List<T, N>` | M3 | [below](#listt-n) |
 | `Text<N>` | M3 | [below](#textn) |
 | `Map<K, V, N>` | M3 | [below](#mapk-v-n) |
-| `T.parse` | M4 | pending |
+| `T.parse` | M4 | [below](#tparse) |
 | Arena and `mem.heap` | M5 | pending |
 | `from` | M6 | pending: compile time only, nothing in the C |
 
@@ -73,3 +73,14 @@ One note per feature of the stage (IMP-020, R19): the C it becomes, its cost aga
 **What it costs.** `N` entries and `2N` slots of 4 bytes in the variable. `remove` costs `O(N)`; `put` and `get` cost one hash and a probe that stays short while the table is at most half full, which `2N` slots guarantee.
 
 **Checks it adds.** At run time: `put` returning `Error.Full`, and the index checks of the probe. At compile time: `E0702` for a key type that is not `Eq` and `Hash` (a `f64`), and the freezing of the map during a `for`.
+
+## `T.parse`
+
+**The C.** `u32.parse(s)` is a call of `parse_unsigned(s, 10, 32)` from `std/text.grz`, an ordinary Grizzly function: one loop over the bytes that turns each into a digit and accumulates with a checked multiply and add, then a comparison with the largest value of the type and a C cast to it, which always fits. A signed type parses its digits as an unsigned magnitude with the limit of the sign. `f64.parse(s)` checks the grammar of a decimal number in Grizzly (`check_float`), then the runtime copies the text into a buffer on the stack, ends it with a zero and calls `strtod` (`strtof` for `f32`), so the value is correctly rounded as the C library rounds it; an infinite result is `Range`. `bool.parse` compares with `true` and `false`.
+
+**Against hand-written C.** Parsing four `u32` texts 5,000,000 times takes 0.283 s, against 0.357 s for the C a careful programmer writes (`strtoull`, then refusing an empty text, a sign, a space, trailing bytes and a value past `UINT32_MAX`): the Grizzly loop knows the base and the length and does not look at the locale. Parsing four `f64` texts 2,000,000 times takes 0.592 s, against 0.491 s for a bare `strtod` that checks only for trailing bytes, which accepts `" 1"`, `"+1"`, `"inf"` and `"0x1p3"`: the 21% are the grammar check and the copy.
+
+**What it costs.** Nothing outside the call; `std.text` is loaded when a program calls `parse` or `parse_base` on a type, even without its `import`. A float text longer than 511 bytes is copied to the heap for the C library, and freed at once.
+
+**Checks it adds.** At run time: `ParseError.Empty`, `Invalid` and `Range` as values, never traps; a base outside 2 to 36 is a trap `panic` at the line of the call. At compile time: `E0604` for a result used as a number without handling the error, and `E0101` for `parse_base` on a float or on `bool`.
+
