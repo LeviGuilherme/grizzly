@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-005: The install.sh test on Windows calls the local server before it listens
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-14, CI of the performance suite pull request
-- **Plan**: -
-- **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
-
 ### BUG-007: An optional used as an index gives E0201 instead of E0602
 - **Severity**: low
 - **Status**: open
@@ -1120,3 +1113,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_stage_evaluation
 - **Closed**: 2026-12-15, plan grizzly_stage_evaluation
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 2: with optimization on, a program of the book runs in at most 1.5 times the time of the same program in C, and a loop whose indexes are proven in range in at most 1.05 times, measured as in the risk prototype.
+
+### BUG-005: The install.sh test on Windows calls the local server before it listens
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-14, CI of the performance suite pull request
+- **Plan**: -
+- **Closed**: 2026-12-15, #69
+- **Description**: The installer workflow starts python -m http.server 8765 in the background and runs curl at once; on a slow Windows runner curl fails with (7) Failed to connect. A re-run passes. Wait until the server answers before calling it.
