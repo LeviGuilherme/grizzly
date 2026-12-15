@@ -1,0 +1,13 @@
+// expect-error: E0205 @ 12
+
+T pick<T>(bool use_first, T a, T b) {
+    if (use_first) {
+        return a;
+    }
+    return b;
+}
+
+void main() {
+    u32 one = 1;
+    u32 x = pick(true, one, "dois");
+}

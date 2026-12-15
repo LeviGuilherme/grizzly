@@ -1,0 +1,7 @@
+import queue: Queue;
+
+pub void fill(ref Queue<u8, 4> q) {
+    for (i in 0..3) {
+        try q.push(7) else { return; }
+    }
+}

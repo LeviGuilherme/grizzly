@@ -11,33 +11,33 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-020: Generics and interfaces with extend, dyn and from
 - **Priority**: medium
 - **Epic**: EPIC-004
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_generics_and_collections
 - **Description**: Generics and interfaces with extend, dyn and from.
 
 ### FEAT-021: List, Text and Map
 - **Priority**: medium
 - **Epic**: EPIC-004
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: List, Text and Map.
+- **Plan**: grizzly_generics_and_collections
+- **Description**: List, Text and Map, with `xs.sort()` for a list whose elements are `Ord` (owner, 2026-12-15).
 
 ### FEAT-022: Arenas and mem.heap
 - **Priority**: medium
 - **Epic**: EPIC-004
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_generics_and_collections
 - **Description**: Arenas and mem.heap.
 
 ### FEAT-023: Text to number conversion
 - **Priority**: medium
 - **Epic**: EPIC-004
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_generics_and_collections
 - **Description**: Text to number conversion.
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
@@ -530,16 +530,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-020: A performance note in every stage's specification
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-14, performance path decision
-- **Plan**: -
+- **Plan**: grizzly_generics_and_collections
 - **Description**: For each new feature of a stage: the C it becomes, its cost against hand-written C and the checks it adds, measured before its chapter closes. specs/performance-path.md, A2.
 
 ### IMP-021: Translation readiness of the Rust compiler
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-14, performance path decision
-- **Plan**: -
+- **Plan**: grizzly_generics_and_collections
 - **Description**: The Rust compiler keeps to constructs with a direct Grizzly equivalent (structs, enums with data, Vec, HashMap and String used as List, Map and Text, explicit errors; no trait objects where an enum does, no lifetimes in data structures, no macros of its own), checked in each stage's review. specs/performance-path.md, A5; ADR-0019.
 
 ### IMP-022: Task programs against Go in the performance suite

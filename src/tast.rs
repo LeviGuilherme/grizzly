@@ -151,6 +151,12 @@ pub enum TExprKind {
         text: Vec<u8>,
         msg: Vec<FmtPart>,
     },
+    /// `take(place)`: the value of the place, which is left with the zero
+    /// value of its type (Chapter 17).
+    Take(Box<TExpr>),
+    /// A value parameter of a template checked on its own: a constant whose
+    /// value is not known yet (never emitted).
+    ValueParam(usize),
     Error,
 }
 

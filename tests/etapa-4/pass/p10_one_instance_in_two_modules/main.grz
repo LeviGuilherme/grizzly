@@ -1,0 +1,20 @@
+// expect-stdout:
+// 3
+
+import std.io;
+import queue: Queue;
+import fill;
+
+struct Unused<T> {
+    T item;
+}
+
+T never<T>(T x) {
+    return x;
+}
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    fill.fill(&bytes);
+    io.println("{}", bytes.len());
+}

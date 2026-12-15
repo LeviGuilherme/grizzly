@@ -1,0 +1,8 @@
+// expect-error: E0205 @ 7
+
+import queue: Queue;
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    bytes.push("texto");
+}

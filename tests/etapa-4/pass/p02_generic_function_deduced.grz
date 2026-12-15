@@ -1,0 +1,22 @@
+// expect-stdout:
+// 10
+// 2
+// b
+
+import std.io;
+
+T pick<T>(bool use_first, T a, T b) {
+    if (use_first) {
+        return a;
+    }
+    return b;
+}
+
+void main() {
+    u32 smaller = pick(true, 10, 20);
+    u64 x = pick<u64>(false, 1, 2);
+    str s = pick(false, "a", "b");
+    io.println("{smaller}");
+    io.println("{x}");
+    io.println("{s}");
+}

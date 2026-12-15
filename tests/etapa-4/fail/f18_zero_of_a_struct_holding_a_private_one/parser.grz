@@ -1,0 +1,7 @@
+pub struct Parser {
+    u32 line;
+
+    pub Parser open() {
+        return { .line = 1 };
+    }
+}

@@ -1,0 +1,10 @@
+// expect-error: E0205 @ 9
+
+T zero_of<T>() {
+    T value = {};
+    return value;
+}
+
+void main() {
+    zero_of();
+}

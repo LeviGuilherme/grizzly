@@ -1,0 +1,9 @@
+// expect-error: E0703 @ 4
+
+struct S<usize N> {
+    u8[N - 5] data;
+}
+
+void main() {
+    S<4> s = {};
+}

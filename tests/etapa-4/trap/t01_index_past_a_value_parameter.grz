@@ -1,0 +1,16 @@
+// expect-trap: bounds
+
+struct Buffer<usize N> {
+    u8[N] data;
+
+    u8 at(const ref Self b, usize i) {
+        return b.data[i];
+    }
+}
+
+void main() {
+    Buffer<4> b = {};
+    usize i = 3;
+    i += 2;
+    u8 x = b.at(i);
+}

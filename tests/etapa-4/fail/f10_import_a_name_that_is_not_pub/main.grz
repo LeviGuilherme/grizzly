@@ -1,0 +1,7 @@
+// expect-error: E0302 @ 3
+
+import shapes: Square, Secret;
+
+void main() {
+    Square s = { .side = 2 };
+}

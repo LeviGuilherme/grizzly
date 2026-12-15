@@ -1,0 +1,9 @@
+// expect-error: E0507 @ 4
+
+pub struct Entry {
+    pub str key;
+    pub str value;
+}
+
+void main() {
+}

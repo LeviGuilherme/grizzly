@@ -1,0 +1,64 @@
+---
+plan_id: grizzly_generics_and_collections
+project: grizzly
+title: Generics and collections
+kind: feature
+version: v0.4.0
+status: in_progress
+author: LeviGuilherme
+created_at: '2026-12-15T13:58:12'
+updated_at: '2026-12-15T14:06:17'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- FEAT-020
+- FEAT-021
+- FEAT-022
+- FEAT-023
+- IMP-020
+- IMP-021
+spec_dir: specs/015-generics-and-collections
+milestones:
+- name: Templates
+  done: false
+- name: Interfaces and dyn
+  done: false
+- name: Collections with a capacity
+  done: false
+- name: Text to number
+  done: false
+- name: Allocators
+  done: false
+- name: Origins of references
+  done: false
+- name: Book editors performance and docs
+  done: false
+status_log:
+- at: '2026-12-15T13:58:12'
+  by: LeviGuilherme
+  status: draft
+  note: Plan created
+- at: '2026-12-15T14:02:40'
+  by: LeviGuilherme
+  status: active
+  note: Plan updated
+- at: '2026-12-15T14:06:17'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-15, with the standard library written in Grizzly, sorting in this stage, and the new codes E0706 and E0707; implementation started.
+---
+
+# Generics and collections
+
+## Goal and decisions
+
+The language part of stage 4 of the roadmap (`specs/roteiro.md`), release v0.4.0: Chapters 15 to 18 of the book. Templates with type and value parameters, interfaces with `extend`, `dyn` and `from` (FEAT-020), `List`, `Text` and `Map` (FEAT-021), arenas and `mem.heap` (FEAT-022), and text to number conversion (FEAT-023), with a performance note for every new feature (IMP-020) and the compiler kept translatable to Grizzly (IMP-021). The programs `registry` and the `wire` queue run as the book shows. The proofs IMP-005, IMP-013 and IMP-014 are the stage's second plan, as the owner decided on 2026-12-15.
+
+Design decisions with alternatives are in `research.md` (R1 to R21); three new ADRs: ADR-0025 (templates checked once and emitted per instance), ADR-0026 (the standard library written in Grizzly and embedded in the compiler) and ADR-0027 (a collection with an allocator is a reference to it). Two rules of Chapter 14 that stage 1 did not build (`E0304`, `E0507`) arrive here.
+
+## Detail
+
+Specification, plan, research, data model, contracts, performance notes, quickstart and tasks: `specs/015-generics-and-collections/`.
