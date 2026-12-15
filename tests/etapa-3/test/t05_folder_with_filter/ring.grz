@@ -1,0 +1,16 @@
+pub u32 next(u32 i, u32 n) {
+    if (i + 1 == n) {
+        return 0;
+    }
+    return i + 1;
+}
+
+@test
+void wraps_at_the_end() {
+    assert(next(3, 4) == 0);
+}
+
+@test
+void stays_inside() {
+    assert(next(1, 4) == 2);
+}

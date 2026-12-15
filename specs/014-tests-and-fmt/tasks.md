@@ -19,11 +19,11 @@
 
 ## Phase 3: `grizzly test` (M2, US1 and US2, P1)
 
-- [ ] T008 [US2] The test entry point: `--grz-list` and running one test by name, `void!E` reported as `returned <Error>` (R1, R2)
-- [ ] T009 [US2] The runner in the driver: filter, `--list`, `--release`, a thread pool, one process per test, outcomes and output (R1, R2, R3)
-- [ ] T010 [US2] Sanitizers on Linux and macOS for the test program (FR-006)
-- [ ] T011 [US2] The suite's `test/` folder kind in `tests/suite.rs` and `tests/README.md`; cases t-01 to t-06: passing tests, a failing assert with its message, `void!E`, `@trap` matched and missed, a folder program with a filter, `--list` (R9)
-- [ ] T012 [US2] `grizzly test` without `main`; `build` and `run` still ask for it
+- [x] T008 [US2] The test entry point: `--grz-list` and running one test by name, `void!E` reported as `returned <Error>` (R1, R2)
+- [x] T009 [US2] The runner in the driver: filter, `--list`, `--release`, a thread pool, one process per test, outcomes and output (R1, R2, R3)
+- [x] T010 [US2] Sanitizers on Linux and macOS for the test program (FR-006)
+- [x] T011 [US2] The suite's `test/` folder kind in `tests/suite.rs` and `tests/README.md`; cases t-01 to t-06: passing tests, a failing assert with its message, `void!E`, `@trap` matched and missed, a folder program with a filter, `--list` (R9)
+- [x] T012 [US2] `grizzly test` without `main`; `build` and `run` still ask for it
 
 ## Phase 4: `grizzly fmt` (M3, US3, P1)
 

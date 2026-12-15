@@ -366,6 +366,19 @@ impl Sigs {
     }
 }
 
+impl Sigs {
+    /// The tests of the program, in the order they are written, each with its
+    /// full name: the module's, a dot and the function's (Chapter 20).
+    pub fn tests(&self) -> Vec<(usize, String)> {
+        self.fns
+            .iter()
+            .enumerate()
+            .filter(|(_, f)| f.test.is_some())
+            .map(|(id, f)| (id, format!("{}.{}", self.modules[f.module].key, f.name)))
+            .collect()
+    }
+}
+
 /// Builds the signature table of a loaded program.
 /// `for_tests` builds the program of `grizzly test`, which needs no `main`.
 pub fn collect(prog: &Program, diags: &mut Diags, for_tests: bool) -> Sigs {

@@ -10,6 +10,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 - `trap/`: the program compiles and ends with a run-time trap.
 - `fail/`: the compiler refuses the program with the given error.
 - `build/`: the program only has to compile (with warnings as errors and the sanitizers); it is not run. Used for book programs that wait for input or never end.
+- `test/`: `grizzly test` runs the program's tests, once in the development build and once with `--release`, with warnings as errors; the runner turns the sanitizers on by itself on Linux and macOS. Checks the exit code and the runner's standard output, where the folder of the case does not count and, in the release build, the lines of an error path do not either.
 
 ## Cases from the book
 
@@ -24,6 +25,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | `// stdin:` | The following `// text` lines are written to standard input, one per line |
 | `// expect-stderr:` | The following `// text` lines are the expected standard error, as for `expect-stdout`. A place is written without the folder of the case (`p07.grz:12`). In the release build, which keeps no error path, the lines that start with `  at ` or `  ... ` do not count |
 | `// expect-trap: kind` | Exit code 101 and standard error contains `trap: kind`; `assert` stands for a false `assert`, whose standard error starts with `assert failed at` |
+| `// test-args: ...` | In a `test/` case, the arguments after the file: a filter, `--list` |
 | `// only-on: os` | The case runs only on that system (`linux`, `macos`, `windows`), for behavior that needs something of that system, such as `/dev/full` |
 | `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |
 

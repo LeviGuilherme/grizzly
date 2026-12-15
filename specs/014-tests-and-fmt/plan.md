@@ -63,7 +63,7 @@ editors/            # `@test`, `@trap` and `assert` in the grammar
 
 **R2. Outcome of a run.** Exit 0: passed. Exit 101 with `trap: <kind> at` on standard error: a trap, which passes only when `@trap(<kind>)` names it. Exit 101 with `assert failed at`: a failed assert. Exit 1 with `returned <Error>` from the entry point: a `void!E` test that returned an error. Anything else (a sanitizer's exit, a signal): failed, with its standard error shown. A test with `@trap` that ends normally fails with "expected a `<kind>` trap".
 
-**R3. Output.** One line per test in name order, `test <module>.<name> ... ok` or `FAILED`; then each failure's standard error, indented; then `<n> passed, <m> failed`. `--list` prints the names. Exit 0 or 1. This follows the book's examples in Chapters 19 and 20.
+**R3. Output.** As the book shows it in Chapter 19: `running <n> tests`; then one line per test, in the order the tests are written (modules in the order they are loaded), `  <module>.<name> ... ok` or `FAILED`, with a failed test's standard error under it, indented; then `<n> passed, <m> failed`. The lines are written when every test has ended, so the order does not depend on which ended first. `--list` prints the full names and runs nothing. Exit 0 or 1.
 
 **R4. Leaving tests out.** The checker marks `@test` functions; emission skips them for `build`, `run` and `emit-c`, and functions reachable only from tests stay `static` and unused, which the C compiler drops (`GRZ_FN` is `static`). SC-003 compares the `--release` executables.
 

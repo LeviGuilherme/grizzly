@@ -1,0 +1,38 @@
+// expect-exit: 0
+// expect-stdout:
+// running 3 tests
+//   t01_passing_tests.adds_two_numbers ... ok
+//   t01_passing_tests.keeps_the_sign ... ok
+//   t01_passing_tests.sums_a_slice ... ok
+// 3 passed, 0 failed
+
+// A file of functions and their tests, with no `main`.
+
+i32 add(i32 a, i32 b) {
+    return a + b;
+}
+
+i32 sum(const i32[] xs) {
+    i32 s = 0;
+    for (x in xs) {
+        s += x;
+    }
+    return s;
+}
+
+@test
+void adds_two_numbers() {
+    assert(add(2, 3) == 5);
+}
+
+@test
+void keeps_the_sign() {
+    assert(add(-2, -3) == -5, "add(-2, -3) is {}", add(-2, -3));
+}
+
+@test
+void sums_a_slice() {
+    i32[4] xs = { 1, 2, 3, 4 };
+    assert(sum(xs) == 10);
+    assert(sum(xs[0..0]) == 0);
+}

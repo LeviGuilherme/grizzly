@@ -10,12 +10,16 @@ use crate::{borrow, bounds, check, modules, sigs};
 
 const USAGE: &str = "\
 usage: grizzly <command> <file.grz | folder> [-o <output>] [--release]
+       grizzly test <file.grz | folder> [text] [--list] [--release]
 
 commands:
   build    compile the program into an executable next to the input
   run      compile and run the program
   check    check the program without generating C
   emit-c   write the generated C to standard output
+  test     run the program's @test functions, each in its own process; with
+           a text, only those whose full name contains it; --list shows the
+           names without running them
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -32,6 +36,8 @@ pub fn run(args: &[String]) -> i32 {
     let mut input = None;
     let mut output = None;
     let mut release = false;
+    let mut filter = None;
+    let mut list = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -40,6 +46,7 @@ pub fn run(args: &[String]) -> i32 {
                 None => return usage_error("`-o` needs a path"),
             },
             "--release" => release = true,
+            "--list" => list = true,
             "-h" | "--help" | "help" => {
                 print!("{USAGE}");
                 return 0;
@@ -51,6 +58,7 @@ pub fn run(args: &[String]) -> i32 {
             }
             _ if command.is_none() => command = Some(a.clone()),
             _ if input.is_none() => input = Some(PathBuf::from(a)),
+            _ if command.as_deref() == Some("test") && filter.is_none() => filter = Some(a.clone()),
             _ => return usage_error(&format!("unexpected argument `{a}`")),
         }
     }
@@ -58,8 +66,14 @@ pub fn run(args: &[String]) -> i32 {
         eprint!("{USAGE}");
         return 2;
     };
-    if !matches!(command.as_str(), "build" | "run" | "check" | "emit-c") {
+    if !matches!(
+        command.as_str(),
+        "build" | "run" | "check" | "emit-c" | "test"
+    ) {
         return usage_error(&format!("unknown command `{command}`"));
+    }
+    if list && command != "test" {
+        return usage_error("`--list` goes with `test`");
     }
     let Some(input) = input else {
         return usage_error("missing the file or folder to compile");
@@ -70,7 +84,13 @@ pub fn run(args: &[String]) -> i32 {
         input.clone()
     };
     let mut sources = SourceMap::default();
-    let files = match compile(&entry, &mut sources, command == "check") {
+    let mode = match command.as_str() {
+        "check" => Mode::Check,
+        "test" if list => Mode::Check,
+        "test" => Mode::Test,
+        _ => Mode::Build,
+    };
+    let (files, tests) = match compile(&entry, &mut sources, mode, command == "test") {
         Ok(f) => f,
         Err(Failure::Diagnostics(d)) => {
             eprint!("{}", d.render(&sources));
@@ -89,6 +109,19 @@ pub fn run(args: &[String]) -> i32 {
     };
     match command.as_str() {
         "check" => 0,
+        "test" => {
+            let tests: Vec<TestCase> = tests
+                .into_iter()
+                .filter(|t| filter.as_deref().is_none_or(|f| t.name.contains(f)))
+                .collect();
+            if list {
+                for t in &tests {
+                    println!("{}", t.name);
+                }
+                return 0;
+            }
+            run_tests(&files, &tests, release)
+        }
         "emit-c" => {
             for f in &files {
                 println!("/* ==== {} ==== */", f.name);
@@ -139,11 +172,28 @@ enum Failure {
     Io(String),
 }
 
-/// The four phases: reading, signatures, bodies and emission.
-fn compile(entry: &Path, sources: &mut SourceMap, check_only: bool) -> Result<Vec<CFile>, Failure> {
+/// What a compilation is for.
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    /// The checks only, with no C.
+    Check,
+    /// The program, without its tests.
+    Build,
+    /// The test program of `grizzly test`.
+    Test,
+}
+
+/// The four phases: reading, signatures, bodies and emission. `for_tests`
+/// reads the program of `grizzly test`, which needs no `main`.
+fn compile(
+    entry: &Path,
+    sources: &mut SourceMap,
+    mode: Mode,
+    for_tests: bool,
+) -> Result<(Vec<CFile>, Vec<TestCase>), Failure> {
     let mut diags = Diags::default();
     let program = modules::load(entry, sources, &mut diags).map_err(Failure::Io)?;
-    let table = sigs::collect(&program, &mut diags, false);
+    let table = sigs::collect(&program, &mut diags, for_tests);
     let (mut fns, body_diags) = check::check_program(&table, &program, sources);
     diags.extend(body_diags);
     if !diags.is_empty() {
@@ -154,13 +204,114 @@ fn compile(entry: &Path, sources: &mut SourceMap, check_only: bool) -> Result<Ve
     if !rules.is_empty() {
         return Err(Failure::Diagnostics(rules));
     }
-    if check_only {
-        return Ok(Vec::new());
+    let tests = table
+        .tests()
+        .into_iter()
+        .map(|(id, name)| TestCase {
+            name,
+            trap: table.fns[id].test.as_ref().and_then(|t| t.trap.clone()),
+        })
+        .collect();
+    if mode == Mode::Check {
+        return Ok((Vec::new(), tests));
     }
     // The tests are checked with the program, but a build leaves them out.
-    fns.retain(|f| table.fns[f.id].test.is_none());
+    if mode == Mode::Build {
+        fns.retain(|f| table.fns[f.id].test.is_none());
+    }
     bounds::prove(&table, &mut fns);
-    Ok(emit::emit_program(&table, &fns, sources))
+    Ok((
+        emit::emit_program(&table, &fns, sources, mode == Mode::Test),
+        tests,
+    ))
+}
+
+/// A test of the program: its full name and the trap it expects.
+struct TestCase {
+    name: String,
+    trap: Option<String>,
+}
+
+/// The sanitizers of the C compiler, on for the test program on Linux and
+/// macOS (FR-006). A report from them is a defect of Grizzly.
+const SANITIZERS: [&str; 3] = [
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-fno-omit-frame-pointer",
+];
+
+/// `grizzly test`: builds the test program once, runs every test in its own
+/// process, as many at a time as the machine has threads, and writes the
+/// results in the order the tests are written (research.md R1 to R3).
+fn run_tests(files: &[CFile], tests: &[TestCase], release: bool) -> i32 {
+    let dir = scratch_dir();
+    let exe = dir.join(format!("tests{}", std::env::consts::EXE_SUFFIX));
+    let extra: &[&str] = if cfg!(windows) { &[] } else { &SANITIZERS };
+    if let Err(msg) = build_with(files, &exe, release, extra) {
+        eprintln!("error: {msg}");
+        let _ = std::fs::remove_dir_all(&dir);
+        return 1;
+    }
+    let n = tests.len();
+    println!("running {n} test{}", if n == 1 { "" } else { "s" });
+    let results: Vec<std::sync::Mutex<Option<Result<(), String>>>> =
+        tests.iter().map(|_| std::sync::Mutex::new(None)).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .min(n.max(1));
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| loop {
+                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let Some(t) = tests.get(i) else { break };
+                let r = run_one(&exe, t);
+                *results[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
+            });
+        }
+    });
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut failed = 0;
+    for (t, r) in tests.iter().zip(results) {
+        let r = r
+            .into_inner()
+            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(|| Err("did not run".into()));
+        match r {
+            Ok(()) => println!("  {} ... ok", t.name),
+            Err(why) => {
+                failed += 1;
+                println!("  {} ... FAILED", t.name);
+                for line in why.lines() {
+                    println!("    {line}");
+                }
+            }
+        }
+    }
+    println!("{} passed, {failed} failed", n - failed);
+    i32::from(failed > 0)
+}
+
+/// Runs one test and judges its end (research.md R2): `Err` carries what to
+/// show under the failed test.
+fn run_one(exe: &Path, t: &TestCase) -> Result<(), String> {
+    let out = Command::new(exe)
+        .arg(&t.name)
+        .output()
+        .map_err(|e| format!("cannot run the test: {e}"))?;
+    let stderr = String::from_utf8_lossy(&out.stderr).replace("\r\n", "\n");
+    let stderr = stderr.trim_end();
+    let code = out.status.code();
+    match (&t.trap, code) {
+        (None, Some(0)) => Ok(()),
+        (Some(kind), Some(0)) => Err(format!("expected a `{kind}` trap; the test ended")),
+        (Some(kind), Some(101)) if stderr.contains(&format!("trap: {kind} at ")) => Ok(()),
+        (_, Some(_)) if !stderr.is_empty() => Err(stderr.to_string()),
+        (_, Some(c)) => Err(format!("ended with exit code {c}")),
+        (_, None) if !stderr.is_empty() => Err(stderr.to_string()),
+        (_, None) => Err("stopped by a signal".to_string()),
+    }
 }
 
 /// `hello.grz` builds `hello` (or `hello.exe`) in the same folder; a folder
@@ -308,6 +459,11 @@ fn system_flags(origin: &Origin) -> Vec<String> {
 }
 
 fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
+    build_with(files, out, release, &[])
+}
+
+/// [`build`], with flags for the C compiler before those of `GRIZZLY_CFLAGS`.
+fn build_with(files: &[CFile], out: &Path, release: bool, extra: &[&str]) -> Result<(), String> {
     let cc = c_compiler()?;
     if cc.origin == Origin::Cc {
         eprintln!("warning: CC is set; only the C compiler of the installation is supported");
@@ -347,6 +503,7 @@ fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
         // `main` (research.md R10).
         cmd.args(["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH"]);
     }
+    cmd.args(extra);
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
         cmd.args(extra.split_whitespace());
     }
@@ -478,7 +635,7 @@ mod tests {
         let entry = dir.join("main.grz");
         std::fs::write(&entry, src).unwrap();
         let mut sources = super::SourceMap::default();
-        let Ok(files) = super::compile(&entry, &mut sources, false) else {
+        let Ok((files, _)) = super::compile(&entry, &mut sources, super::Mode::Build, false) else {
             panic!("the program does not compile");
         };
         files.into_iter().map(|f| f.text).collect()

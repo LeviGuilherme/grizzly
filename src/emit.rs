@@ -25,7 +25,9 @@ pub struct CFile {
     pub text: String,
 }
 
-pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile> {
+/// `tests` makes the program of `grizzly test`: its entry point runs the test
+/// named by its argument, or lists them with `--grz-list`, instead of `main`.
+pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap, tests: bool) -> Vec<CFile> {
     let mut files = vec![CFile {
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
@@ -44,13 +46,17 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Vec<CFile>
         let _ = writeln!(text, "#include \"{PROGRAM_HEADER}\"");
         // The C entry point comes before any `#line`, so a debugger shows it
         // in the generated file and not on a line of the Grizzly source.
-        if mi == sigs.entry {
+        if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
+            let _ = write!(
+                text,
+                "\nbool grz_out_pending = false;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
+            );
+        }
+        if mi == sigs.entry && tests {
+            text += &test_main(sigs);
+        } else if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
                 let info = &sigs.fns[main];
-                let _ = write!(
-                    text,
-                    "\nbool grz_out_pending = false;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
-                );
                 match &info.ret {
                     // An error that reaches `main`: written to standard
                     // error with its path, and exit code 1 (Chapter 12).
@@ -875,6 +881,46 @@ fn print_call_to(sigs: &Sigs, ty: &Ty, s: &str, w: &str) -> String {
         Ty::Enum(_) => format!("grz_{w}_{}({s});", c_type(sigs, ty)),
         _ => format!("grz_{w}_f((double){s});"),
     }
+}
+
+/// The entry point of the test program (research.md R1): `--grz-list` writes
+/// the full name of every test, one per line, and a full name runs that test.
+/// A `void!E` test that fails writes `returned` and the error, and exits with
+/// 1; a trap or a false `assert` exits with 101 on its own.
+fn test_main(sigs: &Sigs) -> String {
+    let tests = sigs.tests();
+    let mut out = String::from(
+        "\nint main(int argc, char **argv) {\n    grz_start();\n    if (argc != 2) {\n        fputs(\"usage: <program> --grz-list | <test>\\n\", stderr);\n        return 2;\n    }\n    if (strcmp(argv[1], \"--grz-list\") == 0) {\n",
+    );
+    for (_, name) in &tests {
+        let _ = writeln!(out, "        puts({});", c_string(name.as_bytes()));
+    }
+    out += "        return 0;\n    }\n";
+    for (id, name) in &tests {
+        let info = &sigs.fns[*id];
+        let _ = writeln!(
+            out,
+            "    if (strcmp(argv[1], {}) == 0) {{",
+            c_string(name.as_bytes())
+        );
+        match &info.ret {
+            Ty::Res(_, err) => {
+                let _ = write!(
+                    out,
+                    "        {} r = {}();\n        if (r.is_err) {{\n            fflush(stdout);\n            fputs(\"returned \", stderr);\n            grz_eprint_{}(r.as.err);\n            fputc('\\n', stderr);\n            grz_err_report();\n            fflush(stderr);\n            return 1;\n        }}\n",
+                    c_type(sigs, &info.ret),
+                    info.c_name,
+                    c_type(sigs, err)
+                );
+            }
+            _ => {
+                let _ = writeln!(out, "        {}();", info.c_name);
+            }
+        }
+        out += "        return 0;\n    }\n";
+    }
+    out += "    fprintf(stderr, \"no test named `%s`\\n\", argv[1]);\n    return 2;\n}\n";
+    out
 }
 
 /// The types that appear only inside expressions, such as the slices that
