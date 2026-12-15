@@ -256,7 +256,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
                 reads(h, out);
             }
         }
-        TExprKind::Binary(_, a, b, _) => {
+        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
             reads(a, out);
             reads(b, out);
         }
@@ -708,13 +708,23 @@ impl Checker<'_> {
                         format!("`{pn}` is read here"),
                     )
                 };
-                let d = Diagnostic::new("E0501", span, msg)
-                    .label(lab)
-                    .note(format!(
+                let d = Diagnostic::new("E0501", span, msg).label(lab);
+                // The hidden view a `for` over a collection walks.
+                let d = if hn == "#for" {
+                    let whole = self.f.locals[*h].span;
+                    let root = self.name(l.place.root).to_string();
+                    d.note(format!(
+                        "the `for` on line {} uses `{root}` until line {}",
+                        self.line((whole.lo, whole.lo)),
+                        self.line((whole.hi, whole.hi))
+                    ))
+                } else {
+                    d.note(format!(
                         "`{hn}` has been a reference to `{origin}` since line {}",
                         self.line(l.since)
                     ))
-                    .note(format!("`{hn}` is used again on line {}", self.line(at)));
+                    .note(format!("`{hn}` is used again on line {}", self.line(at)))
+                };
                 self.push(d);
                 return;
             }
@@ -876,7 +886,7 @@ impl Checker<'_> {
                 self.eval(b, st, None);
                 Held::new()
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 self.eval(a, st, None);
                 self.eval(b, st, None);
                 Held::new()

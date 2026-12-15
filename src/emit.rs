@@ -1107,7 +1107,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
                     expr(h, out);
                 }
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 expr(a, out);
                 expr(b, out);
             }
@@ -2135,6 +2135,11 @@ impl FnEmitter<'_> {
             TExprKind::Borrow(p) => {
                 let b = self.lvalue(p);
                 format!("(&{b})")
+            }
+            TExprKind::Within(i, count, inclusive) => {
+                let c = self.expr(count);
+                let n = if *inclusive { format!("({c} + 1)") } else { c };
+                self.index(i, &n, false, e.span)
             }
             TExprKind::ToDyn(p) => {
                 let Ty::Dyn(i, _) = e.ty else {

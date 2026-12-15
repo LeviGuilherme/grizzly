@@ -85,6 +85,10 @@ pub enum TExprKind {
     /// A call whose two arguments are evaluated in the order written and
     /// passed in the other: `a > b` is `less(b, a)` with `a` first.
     CallSwap(usize, Vec<TExpr>),
+    /// An index checked against a count known only at run time, as a
+    /// position of a list against its count (`true`: may equal it, for the
+    /// end of a range). Traps `bounds` otherwise.
+    Within(Box<TExpr>, Box<TExpr>, bool),
     /// `&place`, the argument of a `ref` parameter.
     Borrow(Box<TExpr>),
     /// A place of a type that is an interface, as a `ref dyn` or

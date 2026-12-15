@@ -36,6 +36,10 @@ pub struct StructInfo {
     pub inst: Option<usize>,
     /// The interfaces it declares after `:` (Chapter 18).
     pub ifaces: Vec<crate::ifaces::DeclIface>,
+    /// `@sequence(data, count)`, only in the standard library: the array
+    /// field and the count of the elements in use. The struct is indexed,
+    /// sliced, walked by `for` and given for a slice as `data[0..count]`.
+    pub sequence: Option<(usize, usize)>,
 }
 
 impl StructInfo {
@@ -373,6 +377,7 @@ fn io_writer() -> StructInfo {
         is_ref: false,
         inst: None,
         ifaces: Vec::new(),
+        sequence: None,
     }
 }
 
@@ -770,6 +775,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         is_ref: s.is_ref,
                         inst: None,
                         ifaces: Vec::new(),
+                        sequence: None,
                     });
                     ItemRef::Struct(sid)
                 }
@@ -1057,6 +1063,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             );
                         }
                     }
+                    sigs.structs[id.0].sequence = struct_attrs(&sigs, mi, s, &fields, diags);
                     sigs.structs[id.0].fields = fields;
                     for f in &s.fns {
                         let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
@@ -2967,6 +2974,46 @@ fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
     }
 }
 
+/// The attributes of a struct: `@sequence(data, count)` in the standard
+/// library, and `E0217` for any other, or anywhere else.
+fn struct_attrs(
+    sigs: &Sigs,
+    module: usize,
+    sd: &ast::StructDecl,
+    fields: &[FieldInfo],
+    diags: &mut Diags,
+) -> Option<(usize, usize)> {
+    let mut sequence = None;
+    let std = crate::modules::is_std(&sigs.modules[module].key);
+    for a in &sd.attrs {
+        let found = |n: &str| fields.iter().position(|f| f.name == n);
+        let got = match (a.name.as_str(), a.names.as_slice()) {
+            ("sequence", [(d, _), (c, _)]) if std => match (found(d), found(c)) {
+                (Some(d), Some(c))
+                    if matches!(fields[d].ty, Ty::Array(..) | Ty::Error)
+                        && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
+                {
+                    Some((d, c))
+                }
+                _ => None,
+            },
+            _ => None,
+        };
+        match got {
+            Some(s) => sequence = Some(s),
+            None => diags.push(
+                Diagnostic::new(
+                    "E0217",
+                    a.span,
+                    format!("`@{}` is not allowed here", a.name),
+                )
+                .label("a struct takes no attributes"),
+            ),
+        }
+    }
+    sequence
+}
+
 /// The interfaces a struct declares after `:`, with their conditions.
 fn decl_ifaces(
     sigs: &Sigs,
@@ -3116,6 +3163,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 is_ref: sd.is_ref,
                 inst: Some(inst),
                 ifaces: decl_ifaces(sigs, tinfo.module, sd, &mut Diags::default()),
+                sequence: None,
             });
             instance.sid = Some(sid);
         }
@@ -3211,6 +3259,7 @@ fn instance_signature(
                         span: f.span,
                     });
                 }
+                sigs.structs[sid.0].sequence = struct_attrs(sigs, mi, sd, &fields, d);
                 sigs.structs[sid.0].fields = fields;
                 for f in &sd.fns {
                     let Some(&fid) = sigs.structs[sid.0].fns.get(&f.name) else {

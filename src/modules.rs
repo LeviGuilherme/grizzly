@@ -35,6 +35,19 @@ pub struct Program {
     pub entry: usize,
 }
 
+/// The modules of the standard library written in Grizzly, embedded in the
+/// compiler (R9 of `specs/015-generics-and-collections`): `std.<name>`.
+pub const STD_MODULES: &[(&str, &str)] = &[
+    ("list", include_str!("std/list.grz")),
+    ("text", include_str!("std/text.grz")),
+];
+
+/// Whether a module key names a module of the standard library.
+pub fn is_std(key: &str) -> bool {
+    key.strip_prefix("std.")
+        .is_some_and(|n| STD_MODULES.iter().any(|(m, _)| *m == n))
+}
+
 /// Turns a file name into a module name: hyphens become underscores (FR-045).
 pub fn module_name(stem: &str) -> String {
     stem.replace('-', "_")
@@ -126,6 +139,17 @@ impl Loader<'_> {
             if let Some(&m) = self.by_key.get(&key) {
                 resolved.push((alias, Target::Module(m), imp.span));
                 continue;
+            }
+            if let [first, name] = imp.path.as_slice() {
+                if let Some((_, text)) = STD_MODULES
+                    .iter()
+                    .find(|(m, _)| first == "std" && m == name)
+                {
+                    let display = format!("std/{name}.grz");
+                    let m = self.add(key, format!("grz_{name}"), display, text.to_string());
+                    resolved.push((alias, Target::Module(m), imp.span));
+                    continue;
+                }
             }
             match self.find_file(&imp.path) {
                 Some(path) => match std::fs::read_to_string(&path) {

@@ -1,0 +1,106 @@
+// std.list: a sequence of values with its capacity in the type (Chapter 16).
+//
+// The elements past `count` are always zero: `pop`, `remove` and `clear`
+// take them out with `take`. The comparison and the hash a list derives from
+// its fields therefore see only what the list holds.
+
+pub enum Error {
+    Full,
+}
+
+@sequence(data, count)
+pub struct List<T, usize N> : Zero {
+    T[N] data;
+    usize count;
+
+    pub void!Error push(ref Self list, T value) {
+        if (list.count == N) {
+            return Error.Full;
+        }
+        list.data[list.count] = value;
+        list.count += 1;
+    }
+
+    pub T? pop(ref Self list) {
+        if (list.count == 0) {
+            return none;
+        }
+        list.count -= 1;
+        return take(list.data[list.count]);
+    }
+
+    pub void!Error insert(ref Self list, usize at, T value) {
+        if (at > list.count) {
+            panic("insert past the end of the list");
+        }
+        if (list.count == N) {
+            return Error.Full;
+        }
+        for (i in rev at..list.count) {
+            list.data[i + 1] = take(list.data[i]);
+        }
+        list.data[at] = value;
+        list.count += 1;
+    }
+
+    pub T remove(ref Self list, usize at) {
+        T value = take(list[at]);
+        for (i in at + 1..list.count) {
+            list.data[i - 1] = take(list.data[i]);
+        }
+        list.count -= 1;
+        return value;
+    }
+
+    pub void clear(ref Self list) {
+        while (list.count > 0) {
+            list.count -= 1;
+            _ = take(list.data[list.count]);
+        }
+    }
+
+    pub usize len(const ref Self list) {
+        return list.count;
+    }
+
+    pub usize cap(const ref Self list) {
+        return N;
+    }
+
+    // A heapsort: in place, n log n on every input, and not stable.
+    pub void sort(ref Self list) where T: Ord {
+        usize n = list.count;
+        for (k in rev 0..n / 2) {
+            sift(&list.data, k, n);
+        }
+        for (end in rev 1..n) {
+            swap(&list.data, 0, end);
+            sift(&list.data, 0, end);
+        }
+    }
+}
+
+void swap<T>(ref T[] data, usize a, usize b) {
+    T x = take(data[a]);
+    data[a] = take(data[b]);
+    data[b] = x;
+}
+
+// Moves `data[at]` down the heap of the first `n` elements.
+void sift<T: Ord>(ref T[] data, usize at, usize n) {
+    usize root = at;
+    while (true) {
+        usize child = 2 * root + 1;
+        if (child >= n) {
+            return;
+        }
+        if (child + 1 < n && data[child] < data[child + 1]) {
+            child += 1;
+        }
+        if (!(data[root] < data[child])) {
+            return;
+        }
+        swap(&data, root, child);
+        root = child;
+    }
+}

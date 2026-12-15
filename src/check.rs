@@ -648,6 +648,21 @@ impl<'a> Checker<'a> {
                 span,
             } => {
                 let it = self.expr(iter, None);
+                // A `for` over a list walks a view of it that a hidden
+                // variable holds until the loop ends, so the list is frozen
+                // for the whole loop (Chapter 16).
+                let mut hidden = None;
+                let it = if self.seq_elem(&it.ty).is_some() {
+                    let view = self.seq_view(it, false);
+                    self.scopes.push(Vec::new());
+                    let id = self.declare("#for", view.ty.clone(), false, *span);
+                    self.locals[id].c_name = format!("grz_for{id}");
+                    let (ty, vspan) = (view.ty.clone(), view.span);
+                    hidden = Some((id, view));
+                    texpr(TExprKind::Local(id), ty, vspan)
+                } else {
+                    it
+                };
                 let elem = match &it.ty {
                     Ty::Array(t, _) | Ty::Slice(t, _) => (**t).clone(),
                     Ty::Error => Ty::Error,
@@ -679,11 +694,18 @@ impl<'a> Checker<'a> {
                 let b = self.scoped_block(body);
                 self.loops -= 1;
                 self.scopes.pop();
-                TStmt::ForEach {
+                let each = TStmt::ForEach {
                     var: id,
                     iter: it,
                     body: b,
                     span: *span,
+                };
+                match hidden {
+                    Some((h, view)) => {
+                        self.scopes.pop();
+                        TStmt::Block(vec![TStmt::Let(h, view, *span), each], *span)
+                    }
+                    None => each,
                 }
             }
             Stmt::If {
@@ -1803,6 +1825,11 @@ impl<'a> Checker<'a> {
         if matches!(e.ty, Ty::Ranged(_)) {
             let e = self.decay(e);
             return self.coerce(e, target, span);
+        }
+        if let (Some(a), Ty::Slice(b, false)) = (self.seq_elem(&e.ty), target) {
+            if a == **b {
+                return self.seq_view(e, false);
+            }
         }
         match (&e.ty, target) {
             // A slice that changes its elements is also one that reads them.
@@ -3036,6 +3063,42 @@ impl<'a> Checker<'a> {
         if b.ty.is_error() || i.ty.is_error() {
             return error_expr(span);
         }
+        // `xs[i]` on a sequence: the element of its array, with `i` checked
+        // against the count instead of the capacity.
+        if let Some(elem) = self.seq_elem(&b.ty) {
+            if !matches!(i.ty, Ty::Int(_)) {
+                self.diags.error(
+                    "E0201",
+                    idx.span,
+                    format!(
+                        "an index must be an integer, found `{}`",
+                        self.tyname(&i.ty)
+                    ),
+                );
+                return error_expr(span);
+            }
+            let (data, count) = self.seq_parts(&b);
+            let len = match data.ty {
+                Ty::Array(_, n) => Some(n),
+                _ => None,
+            };
+            let ispan = i.span;
+            let checked = texpr(
+                TExprKind::Within(Box::new(i), Box::new(count), false),
+                Ty::Int(IntTy::Usize),
+                ispan,
+            );
+            return texpr(
+                TExprKind::Index {
+                    base: Box::new(data),
+                    idx: Box::new(checked),
+                    len,
+                    proven: true,
+                },
+                elem,
+                span,
+            );
+        }
         let (elem, len) = match b.ty.clone() {
             Ty::Array(elem, n) => (*elem, Some(n)),
             Ty::Slice(elem, _) => (*elem, None),
@@ -3099,6 +3162,55 @@ impl<'a> Checker<'a> {
         )
     }
 
+    /// The element type of a struct with `@sequence`.
+    fn seq_elem(&self, ty: &Ty) -> Option<Ty> {
+        let Ty::Struct(s) = ty else { return None };
+        let info = &self.sigs.structs[s.0];
+        let (d, _) = info.sequence?;
+        match &info.fields[d].ty {
+            Ty::Array(e, _) => Some((**e).clone()),
+            _ => None,
+        }
+    }
+
+    /// The array field of a struct with `@sequence`, and its count.
+    fn seq_parts(&self, b: &TExpr) -> (TExpr, TExpr) {
+        let Ty::Struct(s) = &b.ty else {
+            unreachable!("a sequence is a struct")
+        };
+        let info = &self.sigs.structs[s.0];
+        let (d, c) = info.sequence.expect("a struct with `@sequence`");
+        let data = texpr(
+            TExprKind::Field(Box::new(b.clone()), d),
+            info.fields[d].ty.clone(),
+            b.span,
+        );
+        let count = texpr(
+            TExprKind::Field(Box::new(b.clone()), c),
+            Ty::Int(IntTy::Usize),
+            b.span,
+        );
+        (data, count)
+    }
+
+    /// The elements in use of a sequence, as a slice: `data[0..count]`.
+    fn seq_view(&self, b: TExpr, mutable: bool) -> TExpr {
+        let elem = self.seq_elem(&b.ty).expect("a sequence");
+        let span = b.span;
+        let (data, count) = self.seq_parts(&b);
+        let mut zero = texpr(TExprKind::Int(0), Ty::Int(IntTy::Usize), span);
+        zero.cval = Some(0);
+        texpr(
+            TExprKind::SliceOf {
+                base: Box::new(data),
+                range: Some((Box::new(zero), Box::new(count))),
+                mutable,
+            },
+            Ty::Slice(Box::new(elem), mutable),
+            span,
+        )
+    }
+
     /// `base[lo..hi]`, or `&base[lo..hi]` when `mutable`.
     fn slice(&mut self, base: &Expr, lo: &Expr, hi: &Expr, mutable: bool, span: Span) -> TExpr {
         let b = self.expr(base, None);
@@ -3109,6 +3221,28 @@ impl<'a> Checker<'a> {
         let h = self.coerce(h, &usize_ty, hi.span);
         if b.ty.is_error() || l.ty.is_error() || h.ty.is_error() {
             return error_expr(span);
+        }
+        // `xs[a..b]` on a sequence: `b` is checked against the count.
+        if let Some(elem) = self.seq_elem(&b.ty) {
+            if mutable && !self.writable(&b, false) {
+                return error_expr(span);
+            }
+            let (data, count) = self.seq_parts(&b);
+            let hspan = h.span;
+            let h = texpr(
+                TExprKind::Within(Box::new(h), Box::new(count), true),
+                usize_ty,
+                hspan,
+            );
+            return texpr(
+                TExprKind::SliceOf {
+                    base: Box::new(data),
+                    range: Some((Box::new(l), Box::new(h))),
+                    mutable,
+                },
+                Ty::Slice(Box::new(elem), mutable),
+                span,
+            );
         }
         let (elem, len) = match b.ty.clone() {
             Ty::Array(elem, n) => (*elem, Some(n)),
@@ -4143,6 +4277,14 @@ impl<'a> Checker<'a> {
                 if t.ty.is_error() {
                     return t;
                 }
+                if self.seq_elem(&t.ty).as_ref() == Some(&**elem) {
+                    if !self.writable(&t, false) {
+                        return error_expr(span);
+                    }
+                    let mut v = self.seq_view(t, true);
+                    v.span = span;
+                    return v;
+                }
                 return match &t.ty {
                     Ty::Array(e, _) if e == elem => {
                         if !self.writable(&t, false) {
@@ -4234,7 +4376,8 @@ impl<'a> Checker<'a> {
             // A number for a type with a range: `coerce` checks the range.
             let ok = matches!(p.ty, Ty::Ranged(_))
                 || matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
-                || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, false)) if a == b);
+                || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, false)) if a == b)
+                || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, false)) if a == **b);
             if !ok {
                 let mut d = Diagnostic::new(
                     "E0205",
@@ -5381,7 +5524,9 @@ fn call_in(e: &TExpr) -> Option<Span> {
         | TExprKind::Convert(_, x)
         | TExprKind::Field(x, _)
         | TExprKind::Len(x) => call_in(x),
-        TExprKind::Binary(_, a, b, _) => call_in(a).or_else(|| call_in(b)),
+        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
+            call_in(a).or_else(|| call_in(b))
+        }
         TExprKind::Index { base, idx, .. } => call_in(base).or_else(|| call_in(idx)),
         _ => None,
     }

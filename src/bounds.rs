@@ -276,7 +276,7 @@ impl Prover<'_> {
                     self.expr(h, facts);
                 }
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 self.expr(a, facts);
                 self.expr(b, facts);
             }
@@ -444,7 +444,7 @@ fn assigned(stmts: &[TStmt], out: &mut Vec<LocalId>) {
                     expr(h, out);
                 }
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 expr(a, out);
                 expr(b, out);
             }
