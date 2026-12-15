@@ -73,6 +73,20 @@ pub struct DeclIface {
     pub cond: Vec<(usize, usize)>,
 }
 
+/// `extend Type : Interface { ... }`: an interface given to a type that
+/// already exists (Chapter 18).
+#[derive(Debug, Clone)]
+pub struct ExtendInfo {
+    pub module: usize,
+    /// The position of the `extend` among the module's items.
+    pub item: usize,
+    pub ty: Ty,
+    pub iface: usize,
+    pub span: Span,
+    /// Its functions, by name.
+    pub fns: std::collections::HashMap<String, usize>,
+}
+
 /// The library interfaces, with the functions of Chapter 18's table.
 pub fn core_ifaces() -> Vec<IfaceInfo> {
     CORE.iter()
@@ -156,6 +170,10 @@ impl Sigs {
             };
             return bounds.is_some_and(|b| b.contains(&iface));
         }
+        // Given by an `extend`.
+        if self.extends.iter().any(|x| x.iface == iface && x.ty == *ty) {
+            return true;
+        }
         // Declared on the struct, with its condition met.
         if let Ty::Struct(s) = ty {
             let info = &self.structs[s.0];
@@ -216,10 +234,15 @@ impl Sigs {
         }
     }
 
-    /// The function a struct or enum gives for a function of an interface:
-    /// its own method of that name.
-    pub fn impl_fn(&self, ty: &Ty, iface: usize, name: &str) -> Option<usize> {
-        let _ = iface;
-        self.fns_of(ty).and_then(|t| t.get(name)).copied()
+    /// A function called on a value of `ty` with a dot: its own, or one an
+    /// `extend` gives it.
+    pub fn method_of(&self, ty: &Ty, name: &str) -> Option<usize> {
+        if let Some(f) = self.fns_of(ty).and_then(|t| t.get(name)) {
+            return Some(*f);
+        }
+        self.extends
+            .iter()
+            .filter(|x| x.ty == *ty)
+            .find_map(|x| x.fns.get(name).copied())
     }
 }

@@ -386,6 +386,7 @@ pub struct Sigs {
     /// For a parameter of a template, the functions of the interfaces it is
     /// bound by: (template, parameter) -> name -> function.
     pub param_fns: HashMap<(usize, usize), HashMap<String, usize>>,
+    pub extends: Vec<crate::ifaces::ExtendInfo>,
     pub templates: Vec<TemplateInfo>,
     pub instances: Vec<Instance>,
     pub inst_index: HashMap<InstKey, usize>,
@@ -584,6 +585,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
     let mut sigs = Sigs {
         ifaces: crate::ifaces::core_ifaces(),
         param_fns: HashMap::new(),
+        extends: Vec::new(),
         templates: Vec::new(),
         instances: Vec::new(),
         inst_index: HashMap::new(),
@@ -904,6 +906,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
     // parameters of templates, and what every struct declares.
     iface_signatures(&mut sigs, prog, diags);
     template_bounds(&mut sigs, prog, diags);
+    collect_extends(&mut sigs, prog, diags);
     for (mi, m) in prog.modules.iter().enumerate() {
         for item in &m.ast.items {
             let ast::Item::Struct(sd) = item else {
@@ -1047,6 +1050,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     }
                 }
                 ast::Item::Range(_) | ast::Item::Interface(_) | ast::Item::Extend(_) => {}
+
                 ast::Item::Const(c) => {
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {
                         continue;
@@ -1061,7 +1065,23 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         }
     }
     instance_signatures(&mut sigs, prog, diags);
+    for k in 0..sigs.extends.len() {
+        let x = sigs.extends[k].clone();
+        let ast::Item::Extend(decl) = &prog.modules[x.module].ast.items[x.item] else {
+            continue;
+        };
+        for f in &decl.fns {
+            let Some(&fid) = x.fns.get(&f.name) else { continue };
+            if sigs.fns[fid].span != f.name_span {
+                continue;
+            }
+            let (params, ret) = fn_signature(&sigs, x.module, Some(&x.ty), &Env::default(), f, diags);
+            sigs.fns[fid].params = params;
+            sigs.fns[fid].ret = ret;
+        }
+    }
     check_decl_ifaces(&sigs, diags);
+    check_extends(&sigs, diags);
     check_recursive_structs(&sigs, diags);
     check_ref_structs(&sigs, prog, diags);
     // Constant values, in an order that follows their dependencies.
@@ -1353,6 +1373,59 @@ fn check_decl_ifaces(sigs: &Sigs, diags: &mut Diags) {
                         .label(format!("`{}` requires another `{}`", iface.name, req.name)),
                     );
                 }
+            }
+        }
+    }
+}
+
+/// E0704 for an `extend`: every function the interface requires, with its
+/// signature.
+fn check_extends(sigs: &Sigs, diags: &mut Diags) {
+    use crate::ifaces::subst_self;
+    for x in &sigs.extends {
+        let iface = &sigs.ifaces[x.iface];
+        let tn = sigs.type_name(&x.ty);
+        for req in &iface.fns {
+            let Some(&f) = x.fns.get(&req.name) else {
+                diags.push(
+                    Diagnostic::new(
+                        "E0704",
+                        x.span,
+                        format!("`extend {tn} : {}` is missing `{}`", iface.name, req.name),
+                    )
+                    .label(format!("`{}` requires `{}`", iface.name, req.name)),
+                );
+                continue;
+            };
+            let have = &sigs.fns[f];
+            let same = have.params.len() == req.params.len()
+                && have
+                    .params
+                    .iter()
+                    .zip(&req.params)
+                    .all(|(h, r)| h.mode == r.mode && h.ty == subst_self(&r.ty, x.iface, &x.ty))
+                && have.ret == subst_self(&req.ret, x.iface, &x.ty);
+            if !same {
+                diags.push(
+                    Diagnostic::new(
+                        "E0704",
+                        have.span,
+                        format!("`{}` is not the `{}` that `{}` requires", req.name, req.name, iface.name),
+                    )
+                    .label("a different signature"),
+                );
+            }
+        }
+        for (name, &f) in &x.fns {
+            if !iface.fns.iter().any(|r| r.name == *name) {
+                diags.push(
+                    Diagnostic::new(
+                        "E0704",
+                        sigs.fns[f].span,
+                        format!("`{}` does not require `{name}`", iface.name),
+                    )
+                    .label("only the functions of the interface go in an `extend`"),
+                );
             }
         }
     }
@@ -2621,6 +2694,107 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                     .or_default()
                     .insert(f.name.clone(), fid);
             }
+        }
+    }
+}
+
+/// The `extend` declarations: in the module of the interface or of the type
+/// (E0706), once per type and interface, with a function for each of theirs.
+fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for (ii, item) in m.ast.items.iter().enumerate() {
+            let ast::Item::Extend(decl) = item else { continue };
+            let ty = resolve_type(sigs, mi, None, &Env::default(), &decl.ty, false, diags);
+            let name = match &decl.iface.module {
+                Some(md) => format!("{md}.{}", decl.iface.name),
+                None => decl.iface.name.clone(),
+            };
+            let Some(iface) = resolve_iface(sigs, mi, &name, decl.iface.span, diags) else {
+                continue;
+            };
+            if ty.is_error() {
+                continue;
+            }
+            let own_iface = sigs.ifaces[iface].module == Some(mi);
+            let own_type = sigs.module_of(&ty) == Some(mi);
+            if !own_iface && !own_type {
+                diags.push(
+                    Diagnostic::new(
+                        "E0706",
+                        decl.span,
+                        format!(
+                            "`extend {} : {}` is outside the module of `{}` and of `{}`",
+                            sigs.type_name(&ty),
+                            sigs.ifaces[iface].name,
+                            sigs.type_name(&ty),
+                            sigs.ifaces[iface].name
+                        ),
+                    )
+                    .label("a third module cannot give a type an interface")
+                    .help("write it next to the interface or next to the type"),
+                );
+                continue;
+            }
+            let twice = sigs.extends.iter().any(|x| x.ty == ty && x.iface == iface)
+                || matches!(&ty, Ty::Struct(s) if sigs.structs[s.0].ifaces.iter().any(|d| d.iface == iface));
+            if twice {
+                diags.push(
+                    Diagnostic::new(
+                        "E0102",
+                        decl.iface.span,
+                        format!(
+                            "`{}` is already a `{}`",
+                            sigs.type_name(&ty),
+                            sigs.ifaces[iface].name
+                        ),
+                    )
+                    .label("a second implementation")
+                    .help("a type is an interface in one way only (Chapter 18)"),
+                );
+                continue;
+            }
+            let base: String = sigs
+                .type_name(&ty)
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+                .collect();
+            let mut fns = HashMap::new();
+            for f in &decl.fns {
+                if fns.contains_key(&f.name) {
+                    diags.error("E0102", f.name_span, format!("`{}` is declared twice here", f.name));
+                    continue;
+                }
+                sigs.fns.push(FnInfo {
+                    module: mi,
+                    name: f.name.clone(),
+                    is_pub: true,
+                    span: f.name_span,
+                    params: Vec::new(),
+                    ret: Ty::Void,
+                    c_name: format!(
+                        "{}_x{}_{base}_{}_{}",
+                        m.c_prefix,
+                        sigs.extends.len(),
+                        sigs.ifaces[iface].name,
+                        f.name
+                    ),
+                    owner: Some(ty.clone()),
+                    contract: f.contract.iter().map(|c| c.span).collect(),
+                    test: None,
+                    inst: None,
+                    iface: None,
+                    unmet: None,
+                });
+                fns.insert(f.name.clone(), sigs.fns.len() - 1);
+            }
+            sigs.extends.push(crate::ifaces::ExtendInfo {
+                module: mi,
+                item: ii,
+                ty,
+                iface,
+                span: decl.iface.span,
+                fns,
+            });
         }
     }
 }

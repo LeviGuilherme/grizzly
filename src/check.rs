@@ -48,6 +48,23 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
                         }
                     }
                 }
+                ast::Item::Extend(x) => {
+                    let Some(ext) = sigs.extends.iter().find(|e| e.module == mi && x.span == {
+                        match &m.ast.items[e.item] {
+                            ast::Item::Extend(d) => d.span,
+                            _ => Span::default(),
+                        }
+                    }) else {
+                        continue;
+                    };
+                    for f in &x.fns {
+                        if let Some(&id) = ext.fns.get(&f.name) {
+                            if sigs.fns[id].span == f.name_span {
+                                decls.push((mi, id, f));
+                            }
+                        }
+                    }
+                }
                 _ => {}
             }
         }
@@ -2938,11 +2955,11 @@ impl<'a> Checker<'a> {
                     && self.sigs.implements(&ty, iface, &self.env)
             }
             _ => false,
-        };
+        } || self.sigs.extends.iter().any(|x| x.ty == ty && x.iface == iface);
         if !param && !declared {
             return None;
         }
-        let f = *self.sigs.fns_of(&ty)?.get(fname)?;
+        let f = self.sigs.method_of(&ty, fname)?;
         if !param && self.sigs.fns[f].params.len() != 2 {
             return None;
         }
@@ -3319,6 +3336,9 @@ impl<'a> Checker<'a> {
                         _ => error_expr(span),
                     };
                 }
+                if self.sigs.method_of(&b.ty, method).is_some() && !matches!(b.ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..)) {
+                    return self.method_call(b, method, *mspan, args, span);
+                }
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
                 }
@@ -3661,7 +3681,7 @@ impl<'a> Checker<'a> {
         let owner = recv.ty.clone();
         let sname = self.tyname(&owner);
         let module = self.sigs.module_of(&owner).unwrap_or(self.module);
-        let Some(&f) = self.sigs.fns_of(&owner).and_then(|t| t.get(name)) else {
+        let Some(f) = self.sigs.method_of(&owner, name) else {
             let field = match &owner {
                 Ty::Struct(s) => self.sigs.structs[s.0].fields.iter().any(|x| x.name == name),
                 _ => false,

@@ -279,6 +279,7 @@ mod tests {
         Sigs {
             ifaces: Vec::new(),
             param_fns: HashMap::new(),
+            extends: Vec::new(),
             templates: Vec::new(),
             instances: Vec::new(),
             inst_index: HashMap::new(),
