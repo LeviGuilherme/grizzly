@@ -22,9 +22,9 @@ The language part of stage 4 (release v0.4.0), Chapters 15 to 18 of the book. Th
 
 | Principle | How the plan meets it |
 | --- | --- |
-| I. Design | One module per concern: `inst` (instances, pure over the typed tree), `ifaces` (implementation table and derived interfaces, part of the signature phase), the library in Grizzly; no I/O in any of them, each unit-tested |
+| I. Design | One module per concern: `ifaces` (implementation table and derived interfaces, part of the signature phase), the instances in `sigs` (where the signatures are) and the rounds that find them in the driver, the library in Grizzly; no I/O in any of them, each unit-tested |
 | II. Simplicity First | Value parameters are integers and `bool`; `dyn` only behind references; two-form names only in the standard library; no sorting, no iterators, no `Drop` for users (later stages); five attributes of the standard library instead of a general mechanism |
-| III. Architecture Style: pipeline | One phase added (`inst`, typed tree in, typed tree out) between `bounds` and `emit`; `ifaces` is part of the signature phase; the driver runs them in order; `tests/architecture.rs` gets the new modules |
+| III. Architecture Style: pipeline | No phase added: the driver runs the signature and body phases in rounds until no new instance appears (R1); `ifaces` is part of the signature phase; `tests/architecture.rs` gets the new module |
 | IV. Development Cycle | `tests/etapa-4/` and the book cases come before each piece; gaps in the book are in `research.md` (marked **Book gap**) and go to the author at plan approval |
 | Product requirements (TECH_SPEC) | Diagnostics in the book's format at the user's line; no hidden allocation (every allocator is an argument); checks kept in the optimized build; Linux, macOS and Windows in CI |
 | Architecture decisions | Follows ADR-0001 to ADR-0024; adds ADR-0025 to ADR-0027 (below) |
@@ -64,7 +64,6 @@ src/
 ├── check.rs        # bodies of templates with abstract parameters, deduction, bounds, operators as calls, take, auto, E0701, E0702, E0211, E0216
 ├── borrow.rs       # T treated as the most restricted type; from (E0506, E0508); collections as references to their source
 ├── bounds.rs       # value parameters as constants; indexes of @sequence types against len
-├── inst.rs         # NEW: instances reached from main and the tests, substituted copies of typed bodies, depth limit
 ├── emit.rs         # one C struct and set of functions per instance, tables for dyn, operator calls, @sequence and @text forms
 ├── std/            # NEW: list.grz, text.grz, map.grz, mem.grz, embedded with include_str!
 └── rt/grz_rt.h     # system allocation, strtod for f64.parse, the io.Writer
@@ -78,7 +77,7 @@ docs/grammar/                 # Appendix E grammar gains the new forms
 editors/                      # the new keywords in the TextMate grammar
 ```
 
-**Structure Decision**: the single crate of stages 1 to 3, with two new modules (`ifaces`, `inst`) and the first library sources in Grizzly (`src/std/`).
+**Structure Decision**: the single crate of stages 1 to 3, with one new module (`ifaces`) and the first library sources in Grizzly (`src/std/`).
 
 ## Compiler phases
 
@@ -89,13 +88,13 @@ AST ─ sigs (+ ifaces) ─▶ signatures, implementations ─ check ─▶ type
                                                             └ inst ─▶ typed tree of instances only ─ emit ─▶ C
 ```
 
-`check`, `borrow` and `bounds` see each template once, with its parameters abstract, so their errors are reported in the template's file (R1). `inst` runs last before `emit` and only copies and substitutes; it reports nothing but the depth limit.
+`check` and `borrow` see each template once, with its parameters abstract, so their errors are reported in the template's file (R1). Each concrete instance is checked again with its arguments known, without reporting, and that typed tree goes to `bounds` and `emit`; the rounds report nothing but the depth limit.
 
 ## Design decisions
 
 The decisions and their alternatives are in `research.md` (R1 to R21). In short:
 
-- **Templates** (R1 to R4): checked once, instantiated over the typed tree; `T` is the most restricted type; value parameters are constants usable in lengths and proofs; deduction by unification without widening.
+- **Templates** (R1 to R4): checked once on their own, instantiated in rounds; `T` is the most restricted type; value parameters are constants usable in lengths and proofs; deduction by unification without widening.
 - **Interfaces** (R5 to R8): an implementation table keyed by (type, interface), filled from declarations, `extend`, conditional implementations and derivation; operators on non-primitive types are calls to `eq`, `less`, `add`, `sub`, `mul`; `Show` writes through `io.Writer`; `dyn` is a value pointer and a table.
 - **Library** (R9 to R12): written in Grizzly in `src/std/`, with five attributes accepted only there; two forms per name; collections with an allocator hold a `const ref dyn mem.Allocator`, so Chapter 6 covers them; `Map` keeps insertion order with a hash table of positions.
 - **Smaller rules** (R13 to R18): `auto`, `take`, `: Zero` with `E0304`, `pub ref struct` with `E0507`, `from`, `T.parse`, and `xs.sort()` for `T: Ord`, in place and not stable.
@@ -123,13 +122,13 @@ FEAT-020, FEAT-021, FEAT-022 and FEAT-023, with IMP-020 and IMP-021, in release 
 
 - `tests/etapa-4/`: a `pass/` and a `fail/` (or `trap/`) case for each rule of FR-001 to FR-034, including the edge cases of the spec (a template never used still checked, a method with its own `where` absent from an instance, the same instance in two modules, the depth limit, `List<T, 0>`, `take` of a type without zero, a list of `fs.File`, a slice past `len`, `Map.put` of an existing key keeping its place, `f64.parse` of `1e400`, `mem.heap` failing).
 - `tests/book*/`: Chapters 15 to 18 extracted, in the four languages; the `registry` with `// stdin:` input in both capacities, the `wire` queue as a folder case. Examples that use what later stages bring (`adc_read`, `fs.File` in a `Pair`) are extracted only where the book gives a complete program.
-- Unit tests in `inst.rs` (substitution, keys, depth), `ifaces.rs` (derivation, conditional implementations, duplicates), the library modules through `@test` in Grizzly (`grizzly test src/std`), and `bounds.rs` (value parameters in intervals).
+- Unit tests in `sigs.rs` and `fmt.rs` (instances, keys, angles), `ifaces.rs` (derivation, conditional implementations, duplicates), the library modules through `@test` in Grizzly (`grizzly test src/std`), and `bounds.rs` (value parameters in intervals).
 - Manual suite: a new test for `grizzly emit-c` of the `wire` queue showing one function per instance (MT-RUN-008); MT-EDIT-001 and the debugger test still apply, and the debugger test steps into a method of a template.
 - Acceptance criteria: SC-001 to SC-006.
 
 ### Documentation (architecture-docs, user-docs)
 
-- Edit in place `docs/architecture/compiler.md` (the `ifaces` and `inst` modules, templates checked once, the library in Grizzly, IMP-021's rule), `runtime.md` (system allocation, `io.Writer`, `strtod`) and `acceptance.md` (stage 4 and the extracted chapters); `tests/architecture.rs` gets the phases of the new modules.
+- Edit in place `docs/architecture/compiler.md` (the `ifaces` module, the rounds of instances, templates checked once, the library in Grizzly, IMP-021's rule), `runtime.md` (system allocation, `io.Writer`, `strtod`) and `acceptance.md` (stage 4 and the extracted chapters); `tests/architecture.rs` gets the phases of the new modules.
 - ADR-0025: "Templates are checked once at their definition and emitted once per instance", with the alternatives of R1 and R8.
 - ADR-0026: "The standard library is written in Grizzly and embedded in the compiler", with the attributes of R9 and the alternative of built-in types.
 - ADR-0027: "A collection with an allocator is a reference to it", with R11's alternatives.
@@ -146,7 +145,7 @@ No secrets, no stored data, no network. `mem.heap` is the first code that calls 
 
 ## Execution steps and milestones
 
-1. **M1 Templates** (FEAT-020): generic structs and functions, value parameters, deduction, `where` on values (`E0703`), `take`, `: Zero` with `E0304`, `pub ref struct` with `E0507`, `inst.rs`; the `wire` queue of Chapter 17 without `contains`.
+1. **M1 Templates** (FEAT-020): generic structs and functions, value parameters, deduction, `where` on values (`E0703`), `take`, `: Zero` with `E0304`, `pub ref struct` with `E0507`, the rounds of instances; the `wire` queue of Chapter 17 without `contains`.
 2. **M2 Interfaces and `dyn`** (FEAT-020): interfaces, declarations on structs, `extend`, conditional implementations, bounds, the library interfaces and operators, `Show` and `io.Writer`, derived `Eq`, `Hash`, `Copy`, `dyn`, `E0701`, `E0702`, `E0704` to `E0706`; Chapter 17 complete and Chapter 18 up to "Um alocador qualquer".
 3. **M3 Collections with a capacity** (FEAT-021): `src/std/` with `list.grz`, `text.grz`, `map.grz`, the attributes of R9, `auto` with `E0216`, `E0211`, the conversions to slice and `str`, freezing while walked; the `registry` of Chapter 15 complete and Chapter 16 up to "Alocadores".
 4. **M4 Text to number** (FEAT-023): `T.parse`, `T.parse_base`, `bool.parse`, `text.ParseError`.

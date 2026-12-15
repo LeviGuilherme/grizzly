@@ -2,13 +2,20 @@
 
 Decisions for `plan.md`. Each one says what was chosen, why, and what else was considered. Where the book is silent, the narrowest reading is taken; the items marked **Book gap** go to the author at plan approval.
 
-## R1. Templates are checked once and instantiated over the typed tree
+## R1. Templates are checked once, on their own, and instantiated in rounds
 
-**Decision**: a type parameter is a new type, `Ty::Param(ParamId)`, and a value parameter a named constant of its declared type. `check` types the body of a template once, with its parameters abstract; `borrow` and `bounds` run on that body once too. An instance is the pair (template, arguments). A new phase, `inst` (typed tree in, typed tree out), runs after `borrow` and `bounds`: starting from `main` and the tests, it collects every instance reached, substitutes the arguments in a copy of the typed body, and gives `emit` a typed tree with no parameter left. Instances are keyed by their arguments, so the same instance used by several modules is emitted once, in the module of the template, with the release build's single unit unchanged.
+**Decision**: a type parameter is a new type, `Ty::Param(template, index)`, and a value parameter a named constant of its declared type. `sigs` records each generic struct or function as a template and makes two kinds of instance, keyed by (template, arguments):
 
-**Rationale**: Chapter 17 requires the error in the template's own file, even with no caller (`E0701` on `contains`); checking a substituted copy would report errors inside the template at the user's call, as C++ does, which the book names as what Grizzly avoids. Emitting from substituted typed trees gives the "one version per use" of Chapter 18, with nothing generic in the C.
+- the **abstract instance**, one per template, whose arguments are the parameters themselves (`Ty::Param`, and an unknown value for a value parameter). `check` and `borrow` run on it with their errors reported, so a template is checked once, in its own file, even when nothing uses it. It is never emitted;
+- a **concrete instance**, one per set of arguments the program uses. Its signature is resolved with the arguments bound, and its body is checked again with the arguments known, which gives the typed tree `emit` writes, with the value parameters as constants for `bounds`. Its errors are not reported again, and `borrow` does not run on it: the template was checked on its own.
 
-**Alternatives**: checking each instance (C++ templates; the wrong place for errors); one C function over `void *` with sizes passed at run time (a generic pointer and a cost the book says there is not); C11 `_Generic` and macros (no type for the value parameters, and debuggers lose the `#line`).
+An instance whose arguments still name the parameters of another template, as `Box<T>` inside `open_box<T>`, is checked like a concrete one and never emitted.
+
+The instances are found in rounds, in the driver. Each round builds the signatures with the instances known so far and checks every body. A use of an instance that does not exist yet is recorded; the next round makes it. The rounds end when one finds nothing new. A program whose instances keep making new ones (`grow<T>` calling `grow<Node<T>>`) stops after 64 rounds with `E0707` at the use that went past the limit (R21). The same instance used by several modules is one instance, emitted once.
+
+**Rationale**: Chapter 17 requires the error in the template's own file, even with no caller (`E0701` on `contains`); checking only the instances would report errors inside the template at the user's call, as C++ does, which the book names as what Grizzly avoids. Checking each concrete instance's body again, instead of substituting a copy of the abstract typed tree, reuses `check` as it is: a body typed with `T = u8` is an ordinary body, and the C it gives has nothing generic. Rounds keep `sigs` immutable while bodies are checked, as ADR-0001 requires.
+
+**Alternatives**: a separate `inst` phase that substitutes the arguments in a copy of the abstract typed tree (the first draft of this plan: a second walk over every node kind, for the same result); checking only the instances (C++ templates; the wrong place for errors); one C function over `void *` with sizes passed at run time (a generic pointer and a cost the book says there is not); C11 `_Generic` and macros (no type for the value parameters, and debuggers lose the `#line`).
 
 ## R2. What a template may do with a `T`
 
@@ -28,11 +35,11 @@ Decisions for `plan.md`. Each one says what was chosen, why, and what else was c
 
 ## R4. Deduction
 
-**Decision**: the arguments of a generic function are deduced by unifying the parameter types with the argument types, left to right, with no widening during deduction: `pick(true, 10, 20)` takes the type of the literal from the first argument that fixes it, and literals alone default as they do in a declaration without a type (Chapter 4). A parameter that no argument fixes needs `f<...>(...)`, otherwise it is refused with a help to write it. The arguments of a generic struct are always written; `auto` in a capacity is R13.
+**Decision**: the arguments of a generic function are deduced by unifying the parameter types with the argument types, left to right, with no widening during deduction: `pick(true, 10, 20)` takes the type of the literal from the first argument that fixes it, and literals alone default as they do in a declaration without a type (Chapter 4). A parameter that no argument fixes needs `f<...>(...)`, otherwise it is refused with a help to write it. The arguments of a generic struct are always written; `auto` in a capacity is R13. The arguments that have a type of their own are unified first, then the type the call's value is expected to have (`u16 z = zero_of();`), then the literals. Inside the parameters, an instance of a template is unified argument by argument (`open_box<T>(Box<T> b)` with a `Box<u8>`). A value parameter is not deduced: it is written.
 
-**Rationale**: the smallest rule that runs every example of Chapters 17 and 18.
+**Rationale**: the smallest rule that runs every example of Chapters 17 and 18; the expected type makes a call whose arguments are all literals take the declared type, as a literal does.
 
-**Alternatives**: deduction from the expected return type (not shown by the book).
+**Alternatives**: deducing value parameters from array lengths (not shown by the book).
 
 ## R5. Interfaces and implementations
 

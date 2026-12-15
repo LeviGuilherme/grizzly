@@ -6,9 +6,9 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 
 ## Phase 1: Setup
 
-- [ ] T001 `tests/etapa-4/{pass,trap,fail}/` folders and the suite's discovery of them in `tests/suite.rs`
-- [ ] T002 [P] `docs/tools/extract_cases.py`: `CHAPTERS` gains `ch15` to `ch18`, the `wire` queue as a folder case; regenerate `tests/book*/` and see the new cases fail
-- [ ] T003 [P] `tests/architecture.rs`: the phases of `ifaces` (signatures) and `inst` (after `bounds`)
+- [x] T001 `tests/etapa-4/{pass,trap,fail}/` folders and the suite's discovery of them in `tests/suite.rs`
+- [ ] T002 [P] `docs/tools/extract_cases.py`: `CHAPTERS` gains `ch15` to `ch18`, the `wire` queue as a folder case; regenerate `tests/book*/` and see the new cases fail (M1: folder cases and Chapter 17 up to its sixth section; the other chapters join with their milestones)
+- [ ] T003 [P] `tests/architecture.rs`: the phase of `ifaces` (signatures); instances need no module of their own (R1)
 
 ## Phase 2: Foundational
 
@@ -16,17 +16,17 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 - [ ] T005 `src/ast.rs`, `src/parser.rs`: generic parameters on structs and functions, generic arguments in types and calls, `where` with bounds and `+`, `interface` and `extend` declarations, `: I1, I2` and `: I if T: I` on structs, `dyn` types, `from(...)` clauses, `pub ref struct`; parser unit tests; `python3 docs/tools/check_grammar.py` still passes
 - [ ] T006 `src/types.rs`: `Ty::Param`, `Ty::Inst`, `Ty::Dyn`, `ArrayLen` with constant expressions (data-model)
 - [ ] T007 `src/sigs.rs`: `TemplateInfo`, value parameters in the constant evaluator, `StructInfo` with `is_ref`, `zero` and `attrs`, `FnInfo` with `generics`, `origins` and `stores` (data-model)
-- [ ] T008 `src/inst.rs` skeleton (typed tree in, typed tree out, identity with no template) and the driver running it after `bounds`
+- [x] T008 The driver runs the signature and body phases in rounds until no new instance appears (R1)
 
 ## Phase 3: Write a type or a function once for every type (US1, P1, M1, FEAT-020)
 
-- [ ] T009 [P] [US1] `tests/etapa-4/` cases: generic structs with methods and `Self`, generic functions with deduction and with written arguments, value parameters in lengths and expressions, `where N > 0`, `take`, `: Zero` from another module, the same instance in two modules, a template never used; `fail/` for `E0205` with the note on `T`, `E0703`, `E0304`, `E0507`, an argument that cannot be deduced, the depth limit
-- [ ] T010 [US1] `src/check.rs`: bodies of templates with abstract parameters, `T` as the most restricted type, deduction (R2, R4), `take` (R14)
-- [ ] T011 [US1] `src/sigs.rs`: `where` over value parameters (`E0703`), `: Zero` with `E0304` and `pub ref struct` with `E0507` (R3, R15)
-- [ ] T012 [US1] `src/borrow.rs`, `src/bounds.rs`: `T` moved and dropped as a resource; value parameters as constants in intervals
-- [ ] T013 [US1] `src/inst.rs`: instances from `main` and the tests, substitution, keys, C names, the depth limit (R1, R21); unit tests
-- [ ] T014 [US1] `src/emit.rs`: one struct and set of functions per instance, `#line` of the template (contracts/c-and-runtime.md)
-- [ ] T015 [US1] The `wire` queue of Chapter 17 up to "O que se pode fazer com um `T`" passes in `tests/book*/`; performance note for templates in `performance.md`
+- [x] T009 [P] [US1] `tests/etapa-4/` cases: generic structs with methods and `Self`, generic functions with deduction and with written arguments, value parameters in lengths and expressions, `where N > 0`, `take`, `: Zero` from another module, the same instance in two modules, a template never used; `fail/` for `E0205` with the note on `T`, `E0703`, `E0304`, `E0507`, an argument that cannot be deduced, the depth limit
+- [x] T010 [US1] `src/check.rs`: bodies of templates with abstract parameters, `T` as the most restricted type, deduction (R2, R4), `take` (R14)
+- [x] T011 [US1] `src/sigs.rs`: `where` over value parameters (`E0703`), `: Zero` with `E0304` and `pub ref struct` with `E0507` (R3, R15)
+- [x] T012 [US1] `src/borrow.rs`, `src/bounds.rs`: `T` moved and dropped as a resource; value parameters as constants in intervals (a resource given to a field of `{ ... }` now moves, which stage 2 missed)
+- [x] T013 [US1] `src/sigs.rs`, `src/driver.rs`: abstract and concrete instances, keys, C names, the depth limit (R1, R21); `grizzly fmt` keeps the angles of templates tight
+- [x] T014 [US1] `src/emit.rs`: one struct and set of functions per instance, `#line` of the template (contracts/c-and-runtime.md)
+- [x] T015 [US1] The `wire` queue of Chapter 17 up to "O que se pode fazer com um `T`" passes in `tests/book*/`; performance note for templates in `performance.md`
 
 ## Phase 4: Say what a template needs, and give it to a type (US2, P1, M2, FEAT-020)
 

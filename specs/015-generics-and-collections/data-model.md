@@ -6,7 +6,7 @@ The new entities of the compiler and of the library. Names are those of the code
 
 | Variant | Holds | Notes |
 | --- | --- | --- |
-| `Ty::Param(ParamId)` | A type parameter of the template being checked | Only inside a template body; `inst` replaces it |
+| `Ty::Param(template, index)` | A type parameter of the template being checked | Only in the abstract instance of a template and in instances that depend on it; never emitted |
 | `Ty::Inst(TemplateId, Vec<GenArg>)` | A use of a generic struct with its arguments | `GenArg` is `Type(Ty)` or `Value(ConstVal)`; `Queue<u8, 4>` |
 | `Ty::Dyn(InterfaceId)` | `dyn I` | Only as the target of a reference |
 | `Ty::Array(Box<Ty>, ArrayLen)` | Changed: `ArrayLen` is `Known(u64)` or `Expr(ConstExpr)` over value parameters | `T[N]`, `usize[N * 2]` |
@@ -21,11 +21,11 @@ A type is a reference for the rules of Chapter 6 when it is a slice, a `ref` fie
 - **FnInfo**, changed: `generics: Option<TemplateId>`, `origins: Option<Vec<Origin>>` (`Param(i)` or `Field(i, path)`), `stores: Vec<(usize, usize)>`.
 - **StructInfo**, changed: `is_ref` (`pub ref struct`), `zero` (declares `Zero`), `attrs` (`@sequence`, `@text`, `@release`, only in `src/std/`).
 
-## Instances (`inst.rs`)
+## Instances (`sigs.rs`, rounds in `driver.rs`)
 
-- **InstanceKey**: (template, arguments). Arguments are fully known types and values.
-- **Instance**: the key, the C name (`list_List_u32_8`, R1), and the substituted typed body of each function reached.
-- **Worklist**: instances found while copying bodies; processed until empty or the depth limit (R21).
+- **InstKey**: (template, arguments). An argument is a type or a value; in the abstract instance, the template's own parameters.
+- **Instance**: the key, its struct or function in the tables of `sigs`, the C name (`queue_Queue_u8_4`, R1), whether it is the template's abstract instance, and whether it depends on another template's parameters (never emitted).
+- **Requests**: the uses of instances that do not exist yet, with where each was used; the next round makes them, until a round finds none or the depth limit (R21).
 
 ## The library (`src/std/`)
 
