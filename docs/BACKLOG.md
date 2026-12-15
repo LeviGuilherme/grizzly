@@ -1139,3 +1139,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-15, #72
 - **Description**: specs/008-risk-prototype FR-011: prototype/risk/ is removed by a later pull request once the author has decided the proposed changes, which are backlog items now. Its measured results move next to the report; the code stays in the history.
+
+### ADJ-009: Prepare the v0.3.0 release candidate
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-15, stage 3 close
+- **Plan**: -
+- **Closed**: 2026-12-15, #74
+- **Description**: After the last milestone and the stage evaluation of stage 3: version 0.3.0 in every version file and the manual test run v0.3.0-rc.1, before the candidate tag.
