@@ -27,7 +27,7 @@ flowchart LR
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
 | [Editor Support](docs/architecture/editors.md) | The TextMate grammar, the VS Code extension and the book's highlighter that color Grizzly code. |
-| [Performance Suite](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, Rust and Go, and the runner that builds, checks and times them. |
+| [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust and Go, the safety set, and the runners that build, check, time and classify them. |
 | [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations and the grammar check. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -36,6 +36,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0022](docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md) | Every stage ends with an evaluation against C, Rust, C++ and Go | accepted | v0.3.0 | 2026-12-15 |
 | [ADR-0021](docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md) | The Clang of the installation is the only supported C compiler | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0020](docs/adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md) | A pure checked choice is emitted without a jump for Clang | accepted | v0.3.0 | 2026-12-14 |
 | [ADR-0019](docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md) | Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly | accepted | v0.3.0 | 2026-12-14 |

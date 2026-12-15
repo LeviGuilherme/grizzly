@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 6001c45c7a5eac51d87ce94bb3acbb1cea8973e86d4ef4ddb64673079138550a
-content-sha256: 09576cba3c213331f0d23aeadb96a46d6e27a623079321008d00db59ccc3f511
+sources-sha256: 817af48a6adf66e24f5a96809d3b21f0cd78465b58e9f99a8f062be01be86098
+content-sha256: 3c07547c0c53e04405a8daffe8121501c64f3f378a76145d29620a590b12cab4
 -->
 # grizzly Constitution
 
@@ -133,7 +133,7 @@ If you cannot point to the problem in the left column, do not use the pattern. N
 #### Performance
 
 - Stage 1 has no compile-speed target. From stage 5, `grizzly build` on an unchanged project must not recompile modules whose public interface did not change.
-- The cost of the always-on checks against the same program in C is measured by the risk prototype after stage 2; its target is set by that report.
+- The cost of the checks, set by the risk prototype report (`specs/008-risk-prototype/report.md`): with optimization on, a program of the book runs in at most **1.5** times the time of the same program in C, and a loop whose positions are proven in range in at most **1.05** times (`loop_proven` in `bench/programs`). The evaluation of every stage (`bench/evaluate.py`, [ADR-0022](../adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md)) reads these two numbers from this line and marks each program within or over them.
 - The goal is the speed of the same program in C and in Rust, and tasks that handle work as well as Go's, measured by the performance suite ([ADR-0014](../adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md)) and reached in the steps of [ADR-0017](../adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md). A program is equal to C when the ratio of the medians is at most 1.03; the suite is equal when the geometric mean of the ratios is at most 1.00.
 
   | Release | Every program against C | Geometric mean | Tasks against Go |
@@ -191,6 +191,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0019: Finish in Rust, translate faithfully to Grizzly, then build the new parts in Grizzly (`docs/adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md`)
 - ADR-0020: A pure checked choice is emitted without a jump for Clang (`docs/adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md`)
 - ADR-0021: The Clang of the installation is the only supported C compiler (`docs/adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md`)
+- ADR-0022: Every stage ends with an evaluation against C, Rust, C++ and Go (`docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md`)
 
 ## Governance
 
@@ -198,4 +199,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.10.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-14
+**Version**: 1.11.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15

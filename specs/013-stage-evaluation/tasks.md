@@ -30,16 +30,16 @@ Nothing under `src/` changes. `cargo test`, `cargo fmt --all --check` and `cargo
 
 ## Phase 5: The report and the v0.3.0 evaluation (M4, US3 and US4, P2)
 
-- [ ] T013 [US3] `bench/evaluate.py`: runs the suite and the safety set, counts the checks left in each program's generated C per kind, reads the target from `TECH_SPEC.md` and marks each program within or over it (FR-007, R7)
-- [ ] T014 [US4] The weak point rule and the report: the sections of the contract, "Not measured yet" with the stage of each, `--save` to `bench/results/<version>-evaluation.{md,json}` (FR-010, R9)
-- [ ] T015 [P] `bench/test_evaluate.py`: classification, check count, line count, weak point rule, report sections
-- [ ] T016 [P] ADJ-001: the cost target in `docs/product/TECH_SPEC.md`; ADR-0022 extending ADR-0014; regenerate the constitution with the protocol's generator (FR-011)
-- [ ] T017 [P] `bench.yml`: the `evaluate` input, informative only (R10)
-- [ ] T018 [P] Section 2 of `AGENTS.md`: the evaluation before each release candidate (FR-011, R10)
-- [ ] T019 [P] `tests/MANUAL_TESTS.md`: MT-PERF-002 "Evaluate a stage", with the protocol's manual test tool
-- [ ] T020 [P] `docs/architecture/benchmarks.md` and `bench/README.md` edited in place
+- [x] T013 [US3] `bench/evaluate.py`: runs the suite and the safety set, counts the checks left in each program's generated C per kind, reads the target from `TECH_SPEC.md` and marks each program within or over it (FR-007, R7)
+- [x] T014 [US4] The weak point rule and the report: the sections of the contract, "Not measured yet" with the stage of each, `--save` to `bench/results/<version>-evaluation.{md,json}` (FR-010, R9)
+- [x] T015 [P] `bench/test_evaluate.py`: classification, check count, line count, weak point rule, report sections
+- [x] T016 [P] ADJ-001: the cost target in `docs/product/TECH_SPEC.md`; ADR-0022 extending ADR-0014; regenerate the constitution with the protocol's generator (FR-011)
+- [x] T017 [P] `bench.yml`: the `evaluate` input, informative only (R10)
+- [x] T018 [P] Section 2 of `AGENTS.md`: the evaluation before each release candidate (FR-011, R10)
+- [x] T019 [P] `tests/MANUAL_TESTS.md`: MT-PERF-002 "Evaluate a stage", with the protocol's manual test tool
+- [x] T020 [P] `docs/architecture/benchmarks.md` and `bench/README.md` edited in place
 - [ ] T021 Run `evaluate.py --save v0.3.0` on the machine of record; check SC-001 to SC-003; write the cause and proposal of each weak point and bring them to the owner; the accepted ones become backlog items (SC-004)
-- [ ] T022 The protocol's documentation, README, manual test, backlog and roadmap checkers
+- [x] T022 The protocol's documentation, README, manual test, backlog and roadmap checkers
 
 ## Dependencies
 

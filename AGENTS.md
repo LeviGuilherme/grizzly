@@ -27,7 +27,7 @@ Map:
 | `docs/brand/` | The icon and logos |
 | `docs/archive/` | The first design notes, kept as history; the book replaces them |
 | `specs/` | Spec Kit specifications, one folder per feature; `roteiro.md`, the order of the stages, and `performance-path.md`, the stages after the ninth and the performance goal |
-| `bench/` | The performance suite: the same programs in Grizzly, C, Rust and Go and the runner that times them (`bench/README.md`) |
+| `bench/` | The performance suite and the evaluation of a stage: the same programs in Grizzly, C, C++, Rust and Go, the safety set, the runner that times them and the report (`bench/README.md`) |
 | `prototype/risk/` | The throwaway risk prototype of `specs/008-risk-prototype/`, outside the compiler; removed after the author decides on its report |
 | `editors/` | The TextMate grammar and the VS Code extension |
 | `installer/`, `install.sh` | The Windows `setup.exe` and the installer for Linux, macOS and the Unix shells of Windows, with their tests |
@@ -60,7 +60,7 @@ If the skill still does not load, read `~/.ai-code-agent-skills/dev-cycle/SKILL.
 
 The branching model is `integration`: work branches start from `dev` and their pull requests go into `dev`; a release reaches `main` through the release pull request from `dev`, after its candidate is accepted.
 
-The owner's gates are plan approval, release candidate acceptance and the release itself; never take them for the owner. The session opens the pull request with its full description and follows it through CI; the owner merges. The protocol's review of a pull request is done right after opening it and given to the owner in the conversation, never posted on GitHub.
+The owner's gates are plan approval, release candidate acceptance and the release itself; never take them for the owner. At the end of every stage, after its last milestone and before its release candidate, run `python3 bench/evaluate.py --save <version>` on Linux, commit `bench/results/<version>-evaluation.md` and `.json`, write the cause and a proposal for each weak point it lists (prove more and check less, never drop a check) and bring them to the owner, who decides which become backlog items (ADR-0022). The session opens the pull request with its full description and follows it through CI; the owner merges. The protocol's review of a pull request is done right after opening it and given to the owner in the conversation, never posted on GitHub.
 
 Rules of the language and the compiler that every change keeps:
 
@@ -113,6 +113,7 @@ Record every update to project knowledge only in the repository's agent files (A
 | One suite case | `cargo test --test suite -- <filter>`; `GRIZZLY_SKIP_SANITIZERS=1` skips the sanitizer run |
 | Format | `cargo fmt --all --check` |
 | Lint | `cargo clippy --all-targets -- -D warnings` |
+| Evaluate a stage | `python3 bench/evaluate.py --save <version>` (`--quick` builds and classifies only; `python3 bench/run.py` times the suite alone) |
 | Book cases | `python docs/tools/extract_cases.py` regenerates `tests/book/`; `--check` is what CI runs |
 | Book | `python docs/tools/book.py sync`, `build`, `all` or `cases`; `python docs/tools/check_grammar.py` parses every code block of the book |
 | Editors | `python docs/tools/check_highlighting.py`; in `editors/vscode`, `npm ci && npm test` |

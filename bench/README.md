@@ -42,7 +42,19 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 
 ## The evaluation of a stage
 
-Outline, completed with the evaluation itself: at the end of every stage, `bench/evaluate.py` runs this suite with peak memory, size, build time and spread, the safety set (`bench/safety/`) and the diagnostics case, counts the checks left in the generated C, and writes a report with the weak points of the stage.
+At the end of every stage, before its release candidate, the evaluation runs on Linux ([ADR-0022](../docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md)):
+
+```
+python3 bench/evaluate.py --save v0.3.0      # writes bench/results/v0.3.0-evaluation.md and .json
+python3 bench/evaluate.py --quick            # builds, checks outputs and classifies the safety set
+python3 bench/safety.py                      # the safety table alone
+```
+
+It runs this suite, then the safety set: `safety/<defect>/` holds a program per language with one classic defect (overflow, index, use_after_free, null, uninitialized, div_zero, narrowing), each line of the defect marked `// defect`, built with the language's release settings and run with a limit of 10 seconds. Each version is `compile` (`compile, other line` when the first line the compiler names is not marked), `run, line` (stopped at run time, naming a marked line), `run` (stopped without naming it) or `silent`. `safety/many_errors/` holds three mistakes a compiler can see, and the report counts how many marked lines each compiler names in one build. The evaluation also counts the checks left in the C that Grizzly generates, per kind, and compares each program's ratio to C with the target of `docs/product/TECH_SPEC.md`.
+
+The report ends with weak points, found by a fixed rule: Grizzly worse than C, or than the best of the other languages, by more than 5% and the noise; a defect Grizzly does not stop at compile time or at its line; a mistake it does not name; a program over its target. The session that runs it writes a cause and a proposal for each, and the owner decides which become backlog items. A weakness that comes from a deliberate choice is answered by proving more and checking less, never by dropping a check.
+
+To add a defect, make a folder in `safety/` with `<name>.grz`, `<name>.c`, `<name>.cpp`, `<name>.rs`, `<name>.go` and `input.py`. Write each the way an ordinary programmer of the language would, read the value that triggers the defect from standard input unless the defect is in the program's shape, and mark every line that holds it.
 
 ## Before a milestone's pull request
 

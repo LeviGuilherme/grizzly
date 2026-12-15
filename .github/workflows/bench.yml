@@ -1,7 +1,9 @@
 # Performance suite (bench/README.md): times the programs of bench/programs in
-# Grizzly, C, Rust and Go and keeps the report as an artifact. Run by hand, and
-# called by release.yml for every release. It is never a required check: the
-# runners' noise is larger than the regressions it would have to catch
+# Grizzly, C, C++, Rust and Go and keeps the report as an artifact. Run by hand,
+# and called by release.yml for every release. With `evaluate`, it runs the
+# whole evaluation of a stage instead (bench/evaluate.py, ADR-0022). It is never
+# a required check: the runners' noise is larger than the regressions it would
+# have to catch
 # (docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md).
 name: Bench
 
@@ -12,12 +14,22 @@ on:
         description: Branch or tag to measure
         required: false
         type: string
+      evaluate:
+        description: Run the evaluation of a stage instead of the suite alone
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
         description: Branch or tag to measure
         required: true
         type: string
+      evaluate:
+        description: Run the evaluation of a stage instead of the suite alone
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,7 +52,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Measure
+        if: ${{ !inputs.evaluate }}
         run: python3 bench/run.py --save "ci-${REF//\//-}"
+      - name: Evaluate
+        if: ${{ inputs.evaluate }}
+        run: python3 bench/evaluate.py --save "ci-${REF//\//-}"
       - uses: actions/upload-artifact@v4
         with:
           name: bench-report
