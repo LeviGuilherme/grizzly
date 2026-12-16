@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T13:58:12'
-updated_at: '2026-12-16T02:26:32'
+updated_at: '2026-12-16T04:18:11'
 session_id: null
 tags: []
 supersedes: null
@@ -43,7 +43,9 @@ milestones:
   done_at: '2026-12-16'
   by: LeviGuilherme
 - name: Origins of references
-  done: false
+  done: true
+  done_at: '2026-12-16'
+  by: LeviGuilherme
 - name: Book editors performance and docs
   done: false
 status_log:
@@ -74,6 +76,9 @@ status_log:
 - at: '2026-12-16T02:26:32'
   by: LeviGuilherme
   note: 'Milestone ''Allocators'' completed: Merged in PR 83: std.mem with the arena and the heap, collections with an allocator, and the fixes of the review.'
+- at: '2026-12-16T04:18:11'
+  by: LeviGuilherme
+  note: 'Milestone ''Origins of references'' completed: Merged in PR 84: from, E0506 and E0508, and the fixes of the review.'
 ---
 
 # Generics and collections
