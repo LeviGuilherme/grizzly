@@ -700,6 +700,8 @@ impl Sigs {
         parts.iter().any(|v| {
             slots.iter().any(|s| match (s, v) {
                 (Ty::Error, _) | (_, Ty::Error) => true,
+                // A `ref dyn` may be any type, and keep anything.
+                (Ty::Dyn(_, true), _) => true,
                 (Ty::Slice(a, m), Ty::Slice(b, n)) => a == b && (!m || *n),
                 (Ty::Dyn(i, m), Ty::Dyn(j, n)) => i == j && (!m || *n),
                 _ => false,
@@ -732,6 +734,17 @@ impl Sigs {
                 .any(|f| f.cell || self.has_cell(&f.ty, seen)),
             _ => false,
         }
+    }
+
+    /// Whether a value of the type reaches memory of its owner's caller
+    /// that it may change: a slice that changes its elements, or a
+    /// `ref dyn`. What is stored there, the caller sees (`E0508`).
+    pub fn reaches_out(&self, ty: &Ty) -> bool {
+        let mut atoms = Vec::new();
+        self.ref_atoms(ty, &mut atoms, &mut Vec::new());
+        atoms
+            .iter()
+            .any(|t| matches!(t, Ty::Slice(_, true) | Ty::Dyn(_, true)))
     }
 
     /// Whether the end of a value of the type reads memory it refers to: a
@@ -1330,7 +1343,6 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         }
         sigs.fns[fid].unmet = unmet;
     }
-    resolve_froms(&mut sigs, diags);
     for k in 0..sigs.extends.len() {
         let x = sigs.extends[k].clone();
         let ast::Item::Extend(decl) = &prog.modules[x.module].ast.items[x.item] else {
@@ -1350,6 +1362,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
             sigs.fns[fid].ret = ret;
         }
     }
+    resolve_froms(&mut sigs, diags);
     check_decl_ifaces(&sigs, diags);
     check_extends(&sigs, diags);
     check_recursive_structs(&sigs, diags);

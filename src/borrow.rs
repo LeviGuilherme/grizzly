@@ -540,6 +540,51 @@ impl Checker<'_> {
         matches!(ty, Ty::Dyn(..))
     }
 
+    /// The variable a destination is reached from, through fields,
+    /// positions, slices and `&`: `items` for `items[0].name`, `&dst` or
+    /// `&l[0..2]`.
+    fn dest_root(e: &TExpr) -> Option<LocalId> {
+        match &e.kind {
+            TExprKind::Local(id) => Some(*id),
+            TExprKind::Field(b, _)
+            | TExprKind::Index { base: b, .. }
+            | TExprKind::SliceOf { base: b, .. }
+            | TExprKind::Borrow(b)
+            | TExprKind::ToDyn(b) => Self::dest_root(b),
+            _ => None,
+        }
+    }
+
+    /// Stores references into a variable reached as a destination; a slice
+    /// variable passes them on to what it lends for writing.
+    fn store_into(
+        &mut self,
+        st: &mut State,
+        root: LocalId,
+        kept: Held,
+        at: Option<Span>,
+        sp: Span,
+    ) {
+        if let Some(at) = at {
+            self.declared_store(root, &kept, at);
+        }
+        let mut roots = vec![root];
+        if matches!(self.f.locals[root].ty, Ty::Slice(_, true)) {
+            if let Some(h) = st.loans.get(&root) {
+                for (_, l) in h {
+                    if l.write && !l.external && !roots.contains(&l.place.root) {
+                        roots.push(l.place.root);
+                    }
+                }
+            }
+        }
+        for r in roots {
+            if self.holds_refs(&self.f.locals[r].ty) {
+                self.store(st, r, Vec::new(), kept.clone(), sp, false);
+            }
+        }
+    }
+
     /// The parameter a local is, by its position.
     fn param_pos(&self, id: LocalId) -> Option<usize> {
         self.f.params.iter().position(|&p| p == id)
@@ -607,8 +652,10 @@ impl Checker<'_> {
         let Some(d) = self.param_pos(dest) else {
             return;
         };
+        // The caller sees what is stored in a `ref` parameter, and what is
+        // stored through a slice or a `ref dyn` the parameter holds.
         let local = &self.f.locals[dest];
-        if !local.by_ref && !matches!(local.ty, Ty::Slice(_, true)) {
+        if !local.by_ref && !self.sigs.reaches_out(&local.ty) {
             return;
         }
         let stores = self.sigs.fns[self.f.id]
@@ -618,6 +665,21 @@ impl Checker<'_> {
             .unwrap_or_default();
         for (_, l) in held {
             let Some(o) = self.param_pos(l.place.root) else {
+                // A variable of this function, stored where the caller sees
+                // it, would be gone when the caller looks (`E0504`).
+                if !l.external && !self.f.locals[l.place.root].by_ref {
+                    let (dn, on) = (self.name(dest).to_string(), self.place_name(&l.place));
+                    self.push(
+                        Diagnostic::new(
+                            "E0504",
+                            span,
+                            format!("a reference to `{on}` is stored in `{dn}`, and `{on}` ends when the function returns"),
+                        )
+                        .label(format!("this refers to `{on}`"))
+                        .note("the caller would get a reference to memory that no longer exists"),
+                    );
+                    return;
+                }
                 continue;
             };
             if o == d || self.generic_param(o) || stores.contains(&(d, o)) {
@@ -752,12 +814,10 @@ impl Checker<'_> {
                     None => {
                         // A write through a slice, or into a temporary. What a
                         // slice parameter's elements hold, the caller holds.
-                        if let TExprKind::Index { base, .. } = &p.kind {
-                            if let Some(b) = place_of(base) {
-                                self.declared_store(b.root, &held, v.span);
-                            }
-                        }
                         self.eval_place_parts(p, &mut st);
+                        if let Some(root) = Self::dest_root(p) {
+                            self.store_into(&mut st, root, held, Some(v.span), *sp);
+                        }
                     }
                 }
             }
@@ -1279,7 +1339,7 @@ impl Checker<'_> {
         // What each argument refers to, and the places lent for writing.
         let mut given: Vec<Held> = Vec::new();
         let mut full: Vec<Held> = Vec::new();
-        let mut written: Vec<(usize, Place, Span)> = Vec::new();
+        let mut written: Vec<(usize, LocalId, Span)> = Vec::new();
         for (k, a) in args.iter().enumerate() {
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
             let into = format!("into `{fname}`");
@@ -1355,9 +1415,9 @@ impl Checker<'_> {
                 }
             };
             if mode == ParamMode::Ref {
-                if let TExprKind::Borrow(inner) = &a.kind {
-                    if let Some(p) = place_of(inner) {
-                        written.push((k, p, a.span));
+                if let TExprKind::Borrow(_) | TExprKind::ToDyn(_) = &a.kind {
+                    if let Some(root) = Self::dest_root(a) {
+                        written.push((k, root, a.span));
                     }
                 }
             }
@@ -1397,23 +1457,15 @@ impl Checker<'_> {
             // them (`E0508`).
             let stores = from.map(|f| f.stores).unwrap_or_default();
             for (d, o) in stores {
-                let Some(dest) = args.get(d).and_then(|a| match &a.kind {
-                    TExprKind::Borrow(inner) => place_of(inner),
-                    TExprKind::SliceOf { base, .. } if matches!(base.ty, Ty::Array(..)) => {
-                        place_of(base)
-                    }
-                    _ => None,
-                }) else {
+                let Some(root) = args.get(d).and_then(Self::dest_root) else {
                     continue;
                 };
                 let kept: Held = full
                     .get(o)
                     .map(|h| h.iter().map(|(_, l)| (Vec::new(), l.clone())).collect())
                     .unwrap_or_default();
-                if !kept.is_empty() && self.holds_refs(&self.f.locals[dest.root].ty) {
-                    let sp = args[d].span;
-                    self.declared_store(dest.root, &kept, args[o].span);
-                    self.store(st, dest.root, Vec::new(), kept, sp, false);
+                if !kept.is_empty() {
+                    self.store_into(st, root, kept, Some(args[o].span), args[d].span);
                 }
             }
             written.clear();
@@ -1422,12 +1474,12 @@ impl Checker<'_> {
         // those of the other arguments, as `list.push(&tools, tool)` keeps
         // the references of `tool` (Chapter 15).
         let mut checks: Vec<(Held, Span)> = Vec::new();
-        for (k, p, sp) in written {
-            if !self.holds_refs(&self.f.locals[p.root].ty) {
+        for (k, root, sp) in written {
+            if !self.holds_refs(&self.f.locals[root].ty) {
                 continue;
             }
             let mut kept = Held::new();
-            let place_ty = &self.f.locals[p.root].ty;
+            let place_ty = &self.f.locals[root].ty;
             for (j, h) in given.iter().enumerate() {
                 if j == k || !self.sigs.can_keep(place_ty, &args[j].ty) {
                     continue;
@@ -1437,10 +1489,10 @@ impl Checker<'_> {
                 kept.extend(part);
             }
             for (part, at) in checks.drain(..) {
-                self.declared_store(p.root, &part, at);
+                self.declared_store(root, &part, at);
             }
             if !kept.is_empty() {
-                self.store(st, p.root, Vec::new(), kept, sp, false);
+                self.store_into(st, root, kept, None, sp);
             }
         }
         // Two arguments that lend the same place, one of them for writing.

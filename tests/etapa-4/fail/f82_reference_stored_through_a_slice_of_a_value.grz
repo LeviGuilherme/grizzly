@@ -1,0 +1,11 @@
+// expect-error: E0508 @ 7
+ref struct Box {
+    str[] names;
+}
+
+void put(Box bx, str s) {
+    bx.names[0] = s;
+}
+
+void main() {
+}

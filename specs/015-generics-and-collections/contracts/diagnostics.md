@@ -44,7 +44,7 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 - `E0304` covers `take` of a struct with private fields that does not declare `Zero`, outside its module and outside a template: a collection with an allocator has no zero value.
 - `E0217` covers `@cell` and `@release` outside the standard library; `E0103` covers a `ref` or `const ref` field whose type is not a `dyn` interface.
 - `E0101` covers the raw memory of `std.mem` (`mem.system_alloc` and the others) called from a program.
-- `E0506` is reported at the returned value, with `this comes from `separators`` (or a field, `it.sep`); `E0508` at the value stored, with `help: write `from(items: arena)` to declare it`, also for a store through a `ref T[]` parameter (`dst[0] = s`). A store of a template's `T` into its own `Self` needs no `from`: the instance decides. `E0101` covers a name in `from` that is not a parameter, or a field the parameter does not have.
+- `E0506` is reported at the returned value, with `this comes from `separators`` (or a field, `it.sep`); `E0508` at the value stored, with `help: write `from(items: arena)` to declare it`, also for a store through a `ref T[]` parameter (`dst[0] = s`), a field of an element (`items[0].name = v`), a slice passed on (`fill(&dst, s)`), a slice held by a value parameter, and a call through a `ref dyn` parameter, which may keep any argument. A variable of the function stored where the caller sees it is `E0504`. A store of a template's `T` into its own `Self` needs no `from`: the instance decides. `E0101` covers a name in `from` that is not a parameter, or a field the parameter does not have.
 
 ## Traps
 

@@ -1,0 +1,11 @@
+// expect-error: E0508 @ 7
+void fill(ref str[] dst, str s) from(dst: s) {
+    dst[0] = s;
+}
+
+void outer(ref str[] dst, str s) {
+    fill(&dst, s);
+}
+
+void main() {
+}
