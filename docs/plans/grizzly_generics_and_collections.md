@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T13:58:12'
-updated_at: '2026-12-15T23:56:46'
+updated_at: '2026-12-16T02:26:32'
 session_id: null
 tags: []
 supersedes: null
@@ -39,7 +39,9 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: Allocators
-  done: false
+  done: true
+  done_at: '2026-12-16'
+  by: LeviGuilherme
 - name: Origins of references
   done: false
 - name: Book editors performance and docs
@@ -69,6 +71,9 @@ status_log:
 - at: '2026-12-15T23:56:46'
   by: LeviGuilherme
   note: 'Milestone ''Text to number'' completed: T.parse, T.parse_base and bool.parse, also on types with a range, merged into dev'
+- at: '2026-12-16T02:26:32'
+  by: LeviGuilherme
+  note: 'Milestone ''Allocators'' completed: Merged in PR 83: std.mem with the arena and the heap, collections with an allocator, and the fixes of the review.'
 ---
 
 # Generics and collections
