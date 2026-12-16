@@ -1,0 +1,14 @@
+// expect-error: E0504 @ 12
+
+import std.io;
+
+void main() {
+    str last = "";
+    for (i in 0..3) {
+        if (i > 0) {
+            io.println("{last}");
+        }
+        u8[2] pair = { 97, u8(98 + i) };
+        last = pair[0..2];
+    }
+}

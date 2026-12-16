@@ -1,0 +1,12 @@
+// expect-error: E0504 @ 9
+
+import std.io;
+
+void main() {
+    str t = "";
+    {
+        u8[4] b = { 104, 105, 33, 33 };
+        t = b[0..4];
+    }
+    io.println("{t}");
+}
