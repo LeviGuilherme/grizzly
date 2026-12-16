@@ -198,6 +198,10 @@ pub struct FieldDecl {
     pub ty: TypeExpr,
     pub name: String,
     pub span: Span,
+    /// `ref` or `const ref` before a `dyn` type; `Value` otherwise.
+    pub mode: ParamMode,
+    /// `@cell`, only in the standard library.
+    pub attrs: Vec<Attr>,
 }
 
 #[derive(Debug, Clone)]

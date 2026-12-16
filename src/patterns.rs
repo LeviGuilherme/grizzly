@@ -272,6 +272,7 @@ mod tests {
                     ty,
                     is_pub: true,
                     span,
+                    cell: false,
                 })
                 .collect(),
             value: 0,

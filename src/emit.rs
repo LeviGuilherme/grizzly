@@ -424,6 +424,8 @@ fn eq_expr(sigs: &Sigs, ty: &Ty, a: &str, b: &str) -> String {
             "(({a}.ptr == NULL) == ({b}.ptr == NULL) && {})",
             eq_expr(sigs, t, a, b)
         ),
+        // Two references to the same value.
+        Ty::Dyn(..) => format!("({a}.self == {b}.self)"),
         Ty::Struct(_) | Ty::Array(..) | Ty::Slice(..) | Ty::Enum(_) | Ty::Opt(_) => {
             format!("grz_eq_{}({a}, {b})", c_type(sigs, ty))
         }
@@ -784,6 +786,10 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
             for f in &info.fields {
                 let _ = writeln!(out, "    {} {};", c_type(sigs, &f.ty), c_ident(&f.name));
             }
+            // C has no empty struct.
+            if info.fields.is_empty() {
+                let _ = writeln!(out, "    char grz_none;");
+            }
             let _ = writeln!(out, "}};");
             let mut fix = Vec::new();
             zero_fix(sigs, ty, "z", &mut fix);
@@ -792,7 +798,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                 "static inline {name} grz_zero_{name}(void) {{ {name} z; memset(&z, 0, sizeof z); {}return z; }}",
                 fix.iter().map(|l| format!("{l} ")).collect::<String>()
             );
-            if info.fields.iter().all(|f| !sigs.is_resource(&f.ty)) {
+            if !sigs.is_resource(ty) {
                 let tests: Vec<String> = info
                     .fields
                     .iter()
@@ -817,7 +823,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                     "static inline bool grz_eq_{name}({name} a, {name} b) {{ (void)a; (void)b; return {body}; }}"
                 );
             } else {
-                let drops: Vec<String> = info
+                let mut drops: Vec<String> = info
                     .fields
                     .iter()
                     .filter(|f| sigs.is_resource(&f.ty))
@@ -829,6 +835,11 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                         )
                     })
                     .collect();
+                // `@release(f)` runs first, while the fields still hold.
+                if let Some(f) = info.release.as_ref().and_then(|n| info.fns.get(n)) {
+                    let _ = writeln!(out, "{};", prototype(sigs, &sigs.fns[*f]));
+                    drops.insert(0, format!("{}(x);", sigs.fns[*f].c_name));
+                }
                 let _ = writeln!(
                     out,
                     "static inline void grz_drop_{name}({name} *x) {{ {} }}",
@@ -2114,7 +2125,15 @@ impl FnEmitter<'_> {
             TExprKind::Global(c) => const_c_name(self.sigs, *c),
             TExprKind::Field(b, idx) => {
                 let base = self.place(b);
-                format!("{base}.{}", self.field_name(&b.ty, *idx))
+                let field = self.field_name(&b.ty, *idx);
+                match &b.ty {
+                    // A `@cell` field is changed also through a `const ref`
+                    // (R11): the C pointer loses its `const` for that field.
+                    Ty::Struct(s) if self.sigs.structs[s.0].fields[*idx].cell => {
+                        format!("(*({} *)&{base}).{field}", c_type(self.sigs, &b.ty))
+                    }
+                    _ => format!("{base}.{field}"),
+                }
             }
             TExprKind::Index {
                 base,
@@ -2444,6 +2463,18 @@ impl FnEmitter<'_> {
                         return String::new();
                     }
                     Builtin::Hash => hash_expr(self.sigs, &args[0].ty, &vals[0]),
+                    Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
+                    Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),
+                    Builtin::SysGrow => {
+                        format!("grz_sys_grow({}, {}, {})", vals[0], vals[1], vals[2])
+                    }
+                    Builtin::SysFree => {
+                        self.line(&format!("grz_sys_free({});", vals[0]));
+                        return String::new();
+                    }
+                    Builtin::MemRenew | Builtin::MemDiscard => {
+                        return self.mem_block(*b, args, &vals, &e.ty);
+                    }
                     Builtin::FsReadLine => {
                         return self.fs_result(
                             &e.ty,
@@ -2926,6 +2957,66 @@ impl FnEmitter<'_> {
             }
             _ => unreachable!("a value with no type in a format is a `show`"),
         }
+    }
+
+    /// `mem.renew` and `mem.discard` (R11): a block of elements asked of an
+    /// allocator through its table, in bytes, with the alignment of the
+    /// element type; the new elements of a renewed block are zero.
+    fn mem_block(&mut self, b: Builtin, args: &[TExpr], vals: &[String], ty: &Ty) -> String {
+        let Ty::Dyn(i, _) = args[0].ty else {
+            unreachable!("an allocator is a `dyn`")
+        };
+        let Ty::Slice(elem, _) = &args[1].ty else {
+            unreachable!("a block is a slice")
+        };
+        let t = c_type(self.sigs, elem);
+        let a = self.temp(&args[0].ty, &vals[0]);
+        let old = self.temp(&args[1].ty, &vals[1]);
+        let bytes = format!("(grz_sl_u8){{ (uint8_t *){old}.ptr, {old}.len * sizeof({t}) }}");
+        let entry = |name: &str| c_ident(name);
+        if b == Builtin::MemDiscard {
+            self.line(&format!(
+                "if ({old}.len > 0) {a}.vt->{}({a}.self, {bytes});",
+                entry("free")
+            ));
+            return String::new();
+        }
+        let iface = &self.sigs.ifaces[i];
+        let given = iface
+            .fns
+            .iter()
+            .find(|f| f.name == "allocate")
+            .map(|f| f.ret.clone())
+            .expect("`mem.Allocator` has `allocate`");
+        let n = self.fresh("count");
+        self.line(&format!("size_t {n} = {};", vals[2]));
+        let size = self.fresh("size");
+        self.line(&format!(
+            "size_t {size} = {n} > SIZE_MAX / sizeof({t}) ? SIZE_MAX : {n} * sizeof({t});"
+        ));
+        let call = format!(
+            "{old}.len == 0 ? {a}.vt->{}({a}.self, {size}, _Alignof({t})) : {a}.vt->{}({a}.self, {bytes}, {size}, _Alignof({t}))",
+            entry("allocate"),
+            entry("grow")
+        );
+        let g = self.temp(&given, &call);
+        let rt = c_type(self.sigs, ty);
+        let r = self.temp(ty, &format!("grz_zero_{rt}()"));
+        self.line(&format!("if ({g}.is_err) {{"));
+        self.indent += 1;
+        self.line(&format!("{r}.is_err = true;"));
+        self.line(&format!("{r}.as.err = {g}.as.err;"));
+        self.indent -= 1;
+        self.line("} else {");
+        self.indent += 1;
+        self.line(&format!("{r}.as.ok.ptr = ({t} *){g}.as.ok.ptr;"));
+        self.line(&format!("{r}.as.ok.len = {n};"));
+        self.line(&format!(
+            "if ({n} > {old}.len) memset({r}.as.ok.ptr + {old}.len, 0, ({n} - {old}.len) * sizeof({t}));"
+        ));
+        self.indent -= 1;
+        self.line("}");
+        r
     }
 
     fn fs_result(&mut self, ty: &Ty, call: &str) -> String {

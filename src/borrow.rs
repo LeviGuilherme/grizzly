@@ -872,6 +872,12 @@ impl Checker<'_> {
                     Builtin::FsWrite => ("write", vec![ParamMode::Ref, ParamMode::Value]),
                     Builtin::FsReadLine => ("read_line", vec![ParamMode::Ref, ParamMode::Ref]),
                     Builtin::Hash => ("hash", vec![ParamMode::Value]),
+                    Builtin::MemPad => ("pad", Vec::new()),
+                    Builtin::MemRenew => ("renew", Vec::new()),
+                    Builtin::MemDiscard => ("discard", Vec::new()),
+                    Builtin::SysAlloc => ("system_alloc", Vec::new()),
+                    Builtin::SysGrow => ("system_grow", Vec::new()),
+                    Builtin::SysFree => ("system_free", Vec::new()),
                 };
                 let ret = e.ty.clone();
                 self.call(name, &modes, args, &ret, st)

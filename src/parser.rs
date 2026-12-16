@@ -384,11 +384,30 @@ impl Parser<'_> {
                 let mut fields = Vec::new();
                 let mut fns = Vec::new();
                 while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+                    let fattrs = self.attrs()?;
                     let fpub = self.eat(&Tok::Pub);
+                    // `const ref dyn I name;` or `ref dyn I name;`: a field
+                    // that is a reference to a value of any type that is an
+                    // `I` (Chapter 16).
+                    let is_const = self.peek() == &Tok::Const && self.peek_at(1) == &Tok::Ref;
+                    if is_const {
+                        self.bump();
+                        self.bump();
+                    }
+                    let mode = match (is_const, self.peek() == &Tok::Ref) {
+                        (true, _) => ParamMode::ConstRef,
+                        (false, true) => ParamMode::Ref,
+                        _ => ParamMode::Value,
+                    };
+                    if mode == ParamMode::Ref && !is_const {
+                        self.bump();
+                    }
                     let ty = self.type_expr()?;
                     let (fname, span) = self.ident("a field name")?;
-                    if self.peek() == &Tok::LParen {
-                        fns.push(self.fn_rest(fpub, ty, fname, span)?);
+                    if self.peek() == &Tok::LParen && mode == ParamMode::Value {
+                        let mut f = self.fn_rest(fpub, ty, fname, span)?;
+                        f.attrs = fattrs;
+                        fns.push(f);
                         continue;
                     }
                     self.expect(Tok::Semi)?;
@@ -397,6 +416,8 @@ impl Parser<'_> {
                         ty,
                         name: fname,
                         span,
+                        mode,
+                        attrs: fattrs,
                     });
                 }
                 self.expect(Tok::RBrace)?;
@@ -542,6 +563,8 @@ impl Parser<'_> {
                         ty,
                         name: fname,
                         span: fspan,
+                        mode: ParamMode::Value,
+                        attrs: Vec::new(),
                     });
                     if !self.eat(&Tok::Comma) {
                         break;

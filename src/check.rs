@@ -253,6 +253,14 @@ fn check_fn(
 }
 
 /// The way out a statement written in a `defer` would take, if any.
+/// The functions of `std.mem` the compiler gives the standard library.
+fn is_mem_builtin(name: &str) -> bool {
+    matches!(
+        name,
+        "pad" | "renew" | "discard" | "system_alloc" | "system_grow" | "system_free"
+    )
+}
+
 fn builtin_name(b: Builtin) -> &'static str {
     match b {
         Builtin::ReadLine => "io.read_line",
@@ -262,6 +270,12 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::FsWrite => "fs.write",
         Builtin::FsReadLine => "fs.read_line",
         Builtin::Hash => "hash",
+        Builtin::MemPad => "mem.pad",
+        Builtin::MemRenew => "mem.renew",
+        Builtin::MemDiscard => "mem.discard",
+        Builtin::SysAlloc => "mem.system_alloc",
+        Builtin::SysGrow => "mem.system_grow",
+        Builtin::SysFree => "mem.system_free",
     }
 }
 
@@ -1606,7 +1620,22 @@ impl<'a> Checker<'a> {
                 );
                 false
             }
-            TExprKind::Field(b, _) => self.writable_part(b),
+            TExprKind::Field(b, f) => match self.cell_field(&b.ty, *f) {
+                Some(true) => true,
+                Some(false) => {
+                    let n = self.cell_name(&b.ty, *f);
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0505",
+                            t.span,
+                            format!("cannot change `{n}`, which only its own module changes"),
+                        )
+                        .label(format!("`{n}` can only be read here")),
+                    );
+                    false
+                }
+                None => self.writable_part(b),
+            },
             // `t[i] = ...` on a `Text`.
             TExprKind::Index { base, idx, .. }
                 if matches!(idx.kind, TExprKind::Within(..))
@@ -1640,6 +1669,24 @@ impl<'a> Checker<'a> {
                     .error("E0201", t.span, "this expression cannot be changed");
                 false
             }
+        }
+    }
+
+    /// For a `@cell` field: whether this module may change it, which its own
+    /// module does even through a `const ref` (R11). `None` for any other.
+    fn cell_field(&self, owner: &Ty, field: usize) -> Option<bool> {
+        let Ty::Struct(s) = owner else { return None };
+        let info = &self.sigs.structs[s.0];
+        info.fields
+            .get(field)
+            .filter(|f| f.cell)
+            .map(|_| info.module == self.module)
+    }
+
+    fn cell_name(&self, owner: &Ty, field: usize) -> String {
+        match owner {
+            Ty::Struct(s) => self.sigs.structs[s.0].fields[field].name.clone(),
+            _ => String::new(),
         }
     }
 
@@ -1721,6 +1768,21 @@ impl<'a> Checker<'a> {
                     .help("move the whole value"),
                 );
                 error_expr(t.span)
+            }
+            // A resource given as the value of an error union or an
+            // optional moves into it.
+            TExprKind::WrapOk(_) | TExprKind::WrapSome(_) => {
+                let some = matches!(t.kind, TExprKind::WrapSome(_));
+                let (TExprKind::WrapOk(inner) | TExprKind::WrapSome(inner)) = t.kind else {
+                    unreachable!()
+                };
+                let inner = Box::new(self.consume(*inner));
+                let kind = if some {
+                    TExprKind::WrapSome(inner)
+                } else {
+                    TExprKind::WrapOk(inner)
+                };
+                texpr(kind, t.ty, t.span)
             }
             _ => t,
         }
@@ -3379,7 +3441,7 @@ impl<'a> Checker<'a> {
         let info = &self.sigs.structs[s.0];
         let (d, _) = info.sequence?;
         match &info.fields[d].ty {
-            Ty::Array(e, _) => Some((**e).clone()),
+            Ty::Array(e, _) | Ty::Slice(e, _) => Some((**e).clone()),
             _ => None,
         }
     }
@@ -3572,6 +3634,9 @@ impl<'a> Checker<'a> {
                     Some(ItemRef::Template(t)) => {
                         self.call_generic(t, None, args, callee.span, span)
                     }
+                    None if self.mem_module() == Some(self.module) && is_mem_builtin(n) => {
+                        self.mem_call(n, callee.span, args, span)
+                    }
                     None if n == "take" => self.take(args, span),
                     None if n == "panic" => self.panic(args, span),
                     None if n == "assert" => self.assert(args, span),
@@ -3679,6 +3744,12 @@ impl<'a> Checker<'a> {
                         Target::StdIo => self.io_call(method, *mspan, args, span),
                         Target::StdFs => self.fs_call(method, *mspan, args, span),
                         Target::Module(m) => match self.sigs.lookup(m, method) {
+                            None if Some(m) == self.mem_module()
+                                && is_mem_builtin(method)
+                                && crate::modules::is_std(&self.sigs.modules[self.module].key) =>
+                            {
+                                self.mem_call(method, *mspan, args, span)
+                            }
                             Some(ItemRef::Fn(f)) => {
                                 if !self.sigs.fns[f].is_pub {
                                     self.private(method, &alias, span);
@@ -5340,6 +5411,100 @@ impl<'a> Checker<'a> {
         self.builtin(b, &format!("fs.{name}"), &params, ret, args, span)
     }
 
+    /// The module `std.mem`, when the program loads it.
+    fn mem_module(&self) -> Option<usize> {
+        self.sigs.modules.iter().position(|m| m.key == "std.mem")
+    }
+
+    /// The raw memory of `std.mem` (R9, R11), for the standard library only:
+    /// `pad`, `renew`, `discard`, `system_alloc`, `system_grow` and
+    /// `system_free`.
+    fn mem_call(&mut self, name: &str, nspan: Span, args: &[Expr], span: Span) -> TExpr {
+        let usize_ty = Ty::Int(IntTy::Usize);
+        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), true);
+        let m = self.mem_module().expect("a call into `std.mem`");
+        let error = match self.sigs.lookup(m, "Error") {
+            Some(ItemRef::Enum(e)) => Ty::Enum(e),
+            _ => unreachable!("std.mem declares `Error`"),
+        };
+        let alloc_iface = match self.sigs.lookup(m, "Allocator") {
+            Some(ItemRef::Iface(i)) => i,
+            _ => unreachable!("std.mem declares `Allocator`"),
+        };
+        let (b, params, ret) = match name {
+            "pad" => (
+                Builtin::MemPad,
+                vec![
+                    param("bytes", Ty::str(), ParamMode::Value),
+                    param("align", usize_ty.clone(), ParamMode::Value),
+                ],
+                usize_ty,
+            ),
+            "system_alloc" => (
+                Builtin::SysAlloc,
+                vec![
+                    param("size", usize_ty.clone(), ParamMode::Value),
+                    param("align", usize_ty.clone(), ParamMode::Value),
+                ],
+                Ty::Opt(Box::new(u8s())),
+            ),
+            "system_grow" => (
+                Builtin::SysGrow,
+                vec![
+                    param("block", u8s(), ParamMode::Value),
+                    param("size", usize_ty.clone(), ParamMode::Value),
+                    param("align", usize_ty.clone(), ParamMode::Value),
+                ],
+                Ty::Opt(Box::new(u8s())),
+            ),
+            "system_free" => (
+                Builtin::SysFree,
+                vec![param("block", u8s(), ParamMode::Value)],
+                Ty::Void,
+            ),
+            _ => {
+                // `renew` and `discard` take a block of any element type.
+                let want = if name == "renew" { 3 } else { 2 };
+                if args.len() != want {
+                    self.diags.error(
+                        "E0201",
+                        nspan,
+                        format!("`mem.{name}` takes {want} arguments"),
+                    );
+                    self.args_only(args);
+                    return error_expr(span);
+                }
+                let alloc = self.expr(&args[0], None);
+                let block = self.expr(&args[1], None);
+                let mut targs = vec![alloc, block];
+                if name == "renew" {
+                    let c = self.expr(&args[2], Some(&usize_ty));
+                    targs.push(self.coerce(c, &usize_ty, args[2].span));
+                }
+                if targs.iter().any(|t| t.ty.is_error()) {
+                    return error_expr(span);
+                }
+                if !matches!(targs[0].ty, Ty::Dyn(i, _) if i == alloc_iface)
+                    || !matches!(targs[1].ty, Ty::Slice(_, true))
+                {
+                    self.diags.error(
+                        "E0201",
+                        span,
+                        format!("`mem.{name}` takes a `const ref dyn Allocator` and a `T[]`"),
+                    );
+                    return error_expr(span);
+                }
+                return if name == "renew" {
+                    let ret = Ty::Res(Box::new(targs[1].ty.clone()), Box::new(error));
+                    texpr(TExprKind::Builtin(Builtin::MemRenew, targs), ret, span)
+                } else {
+                    texpr(TExprKind::Builtin(Builtin::MemDiscard, targs), Ty::Void, span)
+                };
+            }
+        };
+        self.builtin(b, &format!("mem.{name}"), &params, ret, args, span)
+    }
+
     fn builtin(
         &mut self,
         b: Builtin,
@@ -5685,6 +5850,10 @@ impl<'a> Checker<'a> {
                 | Ty::Bool
                 | Ty::Enum(_)
                 | Ty::Opt(_) => texpr(TExprKind::Zero, target, span),
+                // The empty block of a collection with an allocator (R11).
+                Ty::Slice(..) if crate::modules::is_std(&self.sigs.modules[self.module].key) => {
+                    texpr(TExprKind::Zero, target, span)
+                }
                 _ => error_expr(span),
             };
         }

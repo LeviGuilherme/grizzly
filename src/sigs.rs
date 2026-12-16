@@ -16,6 +16,10 @@ pub struct FieldInfo {
     pub ty: Ty,
     pub is_pub: bool,
     pub span: Span,
+    /// `@cell`, only in the standard library: the functions of the struct's
+    /// module change it also through a `const ref`, and every other module
+    /// only reads it (the mark of `mem.Arena`, Chapter 16).
+    pub cell: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -46,6 +50,9 @@ pub struct StructInfo {
     /// `@walk(data, count)` instead of `@sequence`: only `for` goes through
     /// the elements, as the pairs of a `Map`.
     pub walk_only: bool,
+    /// `@release(f)`, only in the standard library: the struct is a resource,
+    /// and its function `f` runs when its owner ends (R11).
+    pub release: Option<String>,
 }
 
 impl StructInfo {
@@ -376,6 +383,7 @@ fn io_writer() -> StructInfo {
             ty: Ty::Int(IntTy::U8),
             is_pub: false,
             span: Span::new(FileId(0), 0, 0),
+            cell: false,
         }],
         c_name: "grz_io_Writer".into(),
         fns: HashMap::new(),
@@ -386,6 +394,7 @@ fn io_writer() -> StructInfo {
         sequence: None,
         text: false,
         walk_only: false,
+        release: None,
     }
 }
 
@@ -447,9 +456,25 @@ impl Sigs {
     pub fn lookup(&self, module: usize, name: &str) -> Option<ItemRef> {
         let m = &self.modules[module];
         m.items.get(name).copied().or_else(|| {
-            let other = *m.named.get(name)?;
+            let other = *m.named.get(crate::modules::plain_name(name))?;
             self.modules.get(other)?.items.get(name).copied()
         })
+    }
+
+    /// `lookup` of a type written with `arity` arguments: when the name has
+    /// two forms (R10), the one with that many parameters.
+    pub fn lookup_form(&self, module: usize, name: &str, arity: usize) -> Option<ItemRef> {
+        let first = self.lookup(module, name);
+        let fits = match first {
+            Some(ItemRef::Struct(_)) => arity == 0,
+            Some(ItemRef::Template(t)) => self.templates[t].params.len() == arity,
+            _ => true,
+        };
+        if fits {
+            return first;
+        }
+        self.lookup(module, &crate::modules::form_name(name, arity))
+            .or(first)
     }
 
     pub fn item_is_pub(&self, item: ItemRef) -> bool {
@@ -618,10 +643,13 @@ impl Sigs {
             }),
             Ty::File => true,
             Ty::Array(t, _) => self.is_resource(t),
-            Ty::Struct(s) => self.structs[s.0]
-                .fields
-                .iter()
-                .any(|f| self.is_resource(&f.ty)),
+            Ty::Struct(s) => {
+                self.structs[s.0].release.is_some()
+                    || self.structs[s.0]
+                        .fields
+                        .iter()
+                        .any(|f| self.is_resource(&f.ty))
+            }
             Ty::Enum(e) => self.enums[e.0]
                 .variants
                 .iter()
@@ -716,7 +744,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         Vec::new()
                     },
                     method_bounds: Vec::new(),
-                    c_base: format!("{}_{}", m.c_prefix, name),
+                    c_base: format!("{}_{}", m.c_prefix, name.replace('#', "_f")),
                 });
                 items.insert(name.clone(), ItemRef::Template(sigs.templates.len() - 1));
                 continue;
@@ -747,7 +775,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 }
                 ast::Item::Struct(s) => {
                     let sid = StructId(sigs.structs.len());
-                    let struct_c = format!("{}_{}", m.c_prefix, s.name);
+                    let struct_c = format!("{}_{}", m.c_prefix, s.name.replace('#', "_f"));
                     let mut fns = HashMap::new();
                     for f in &s.fns {
                         if fns.contains_key(&f.name) {
@@ -780,7 +808,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     }
                     sigs.structs.push(StructInfo {
                         module: mi,
-                        name: s.name.clone(),
+                        name: crate::modules::plain_name(&s.name).to_string(),
                         is_pub: s.is_pub,
                         span: s.name_span,
                         fields: Vec::new(),
@@ -796,6 +824,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         sequence: None,
                         text: false,
                         walk_only: false,
+                        release: None,
                     });
                     ItemRef::Struct(sid)
                 }
@@ -1039,15 +1068,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     let mut fields: Vec<FieldInfo> = Vec::new();
                     let owner = Ty::Struct(id);
                     for f in &s.fields {
-                        let ty = resolve_type(
-                            &sigs,
-                            mi,
-                            Some(&owner),
-                            &Env::default(),
-                            &f.ty,
-                            false,
-                            diags,
-                        );
+                        let info = field_info(&sigs, mi, Some(&owner), &Env::default(), f, diags);
                         if fields.iter().any(|x| x.name == f.name) {
                             diags.error(
                                 "E0102",
@@ -1055,12 +1076,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                                 format!("field `{}` is declared twice", f.name),
                             );
                         }
-                        fields.push(FieldInfo {
-                            name: f.name.clone(),
-                            ty,
-                            is_pub: f.is_pub,
-                            span: f.span,
-                        });
+                        fields.push(info);
                     }
                     // A field and a function of the same struct never share a
                     // name, so `p.len` and `p.len()` cannot mean different things.
@@ -1083,10 +1099,11 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             );
                         }
                     }
-                    let (seq, text, walk) = struct_attrs(&sigs, mi, s, &fields, diags);
+                    let (seq, text, walk, release) = struct_attrs(&sigs, mi, s, &fields, diags);
                     sigs.structs[id.0].sequence = seq;
                     sigs.structs[id.0].text = text;
                     sigs.structs[id.0].walk_only = walk;
+                    sigs.structs[id.0].release = release;
                     sigs.structs[id.0].fields = fields;
                     for f in &s.fns {
                         let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
@@ -1705,6 +1722,7 @@ fn enum_variants(sigs: &mut Sigs, module: usize, id: EnumId, e: &ast::EnumDecl, 
                 ty,
                 is_pub: true,
                 span: f.span,
+                cell: false,
             });
         }
         let mut value = next;
@@ -2056,7 +2074,7 @@ pub fn resolve_type(
             if let Some(t) = Ty::from_primitive(name) {
                 return t;
             }
-            match sigs.lookup(module, name) {
+            match sigs.lookup_form(module, name, 0) {
                 Some(ItemRef::Struct(s)) => Ty::Struct(s),
                 Some(ItemRef::Enum(e)) => Ty::Enum(e),
                 Some(ItemRef::Range(r)) => Ty::Ranged(r),
@@ -2088,7 +2106,7 @@ pub fn resolve_type(
                 ));
                 return Ty::Error;
             };
-            match sigs.lookup(other, name) {
+            match sigs.lookup_form(other, name, 0) {
                 Some(ItemRef::Struct(s)) => {
                     if !sigs.structs[s.0].is_pub {
                         diags.push(
@@ -2997,18 +3015,76 @@ fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
     }
 }
 
-/// The attributes of a struct: `@sequence(data, count)` in the standard
-/// library, and `E0217` for any other, or anywhere else.
+/// A field of a struct: its type, `ref dyn I` and `const ref dyn I`
+/// included, and `@cell`, which only the standard library writes.
+fn field_info(
+    sigs: &Sigs,
+    module: usize,
+    owner: Option<&Ty>,
+    env: &Env,
+    f: &ast::FieldDecl,
+    diags: &mut Diags,
+) -> FieldInfo {
+    let ty = match (&f.ty.kind, f.mode) {
+        (TypeKind::Dyn(m, n), ParamMode::Ref | ParamMode::ConstRef) => {
+            match resolve_dyn(sigs, module, m.as_deref(), n, f.ty.span, diags) {
+                Ty::Dyn(i, _) => Ty::Dyn(i, f.mode == ParamMode::Ref),
+                other => other,
+            }
+        }
+        (_, ParamMode::Ref | ParamMode::ConstRef) => {
+            diags.push(
+                Diagnostic::new(
+                    "E0103",
+                    f.ty.span,
+                    "a field is a reference only to a `dyn` interface",
+                )
+                .label("not a `dyn` type")
+                .help("hold a slice, or a `ref dyn` of an interface"),
+            );
+            Ty::Error
+        }
+        _ => resolve_type(sigs, module, owner, env, &f.ty, false, diags),
+    };
+    let std = crate::modules::is_std(&sigs.modules[module].key);
+    let mut cell = false;
+    for a in &f.attrs {
+        if a.name == "cell" && std && !a.has_args && !cell {
+            cell = true;
+            continue;
+        }
+        diags.push(
+            Diagnostic::new(
+                "E0217",
+                a.span,
+                format!("`@{}` is not allowed here", a.name),
+            )
+            .label("a field takes no attributes"),
+        );
+    }
+    FieldInfo {
+        name: f.name.clone(),
+        ty,
+        is_pub: f.is_pub,
+        span: f.span,
+        cell,
+    }
+}
+
+/// The attributes of a struct: `@sequence(data, count)`, `@walk`, `@text`
+/// and `@release(f)` in the standard library, and `E0217` for any other, or
+/// anywhere else.
 fn struct_attrs(
     sigs: &Sigs,
     module: usize,
     sd: &ast::StructDecl,
     fields: &[FieldInfo],
     diags: &mut Diags,
-) -> (Option<(usize, usize)>, bool, bool) {
+) -> (Option<(usize, usize)>, bool, bool, Option<String>) {
     let mut sequence = None;
     let mut text = false;
     let mut walk = false;
+    let mut release = None;
     let std = crate::modules::is_std(&sigs.modules[module].key);
     for a in &sd.attrs {
         let found = |n: &str| fields.iter().position(|f| f.name == n);
@@ -3016,10 +3092,16 @@ fn struct_attrs(
             text = true;
             continue;
         }
+        if let ("release", Some((f, _)), true) = (a.name.as_str(), &a.arg, std) {
+            if sd.fns.iter().any(|x| &x.name == f) {
+                release = Some(f.clone());
+                continue;
+            }
+        }
         let got = match (a.name.as_str(), a.names.as_slice()) {
             ("sequence" | "walk", [(d, _), (c, _)]) if std => match (found(d), found(c)) {
                 (Some(d), Some(c))
-                    if matches!(fields[d].ty, Ty::Array(..) | Ty::Error)
+                    if matches!(fields[d].ty, Ty::Array(..) | Ty::Slice(_, true) | Ty::Error)
                         && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
                 {
                     Some((d, c))
@@ -3043,7 +3125,7 @@ fn struct_attrs(
             ),
         }
     }
-    (sequence, text, walk)
+    (sequence, text, walk, release)
 }
 
 /// The interfaces a struct declares after `:`, with their conditions.
@@ -3091,7 +3173,11 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
     let tinfo = sigs.templates[t].clone();
     let inst = sigs.instances.len();
     let env = template_env(&tinfo, t, &args);
-    let shown = format!("{}<{}>", tinfo.name, args_text(sigs, &args));
+    let shown = format!(
+        "{}<{}>",
+        crate::modules::plain_name(&tinfo.name),
+        args_text(sigs, &args)
+    );
     let c_name = if is_abstract {
         format!("{}_T", tinfo.c_base)
     } else {
@@ -3198,6 +3284,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 sequence: None,
                 text: false,
                 walk_only: false,
+                release: None,
             });
             instance.sid = Some(sid);
         }
@@ -3278,7 +3365,7 @@ fn instance_signature(
                 let owner = Ty::Struct(sid);
                 let mut fields: Vec<FieldInfo> = Vec::new();
                 for f in &sd.fields {
-                    let ty = resolve_type(sigs, mi, Some(&owner), &env, &f.ty, false, d);
+                    let info = field_info(sigs, mi, Some(&owner), &env, f, d);
                     if fields.iter().any(|x| x.name == f.name) {
                         d.error(
                             "E0102",
@@ -3286,17 +3373,13 @@ fn instance_signature(
                             format!("field `{}` is declared twice", f.name),
                         );
                     }
-                    fields.push(FieldInfo {
-                        name: f.name.clone(),
-                        ty,
-                        is_pub: f.is_pub,
-                        span: f.span,
-                    });
+                    fields.push(info);
                 }
-                let (seq, text, walk) = struct_attrs(sigs, mi, sd, &fields, d);
+                let (seq, text, walk, release) = struct_attrs(sigs, mi, sd, &fields, d);
                 sigs.structs[sid.0].sequence = seq;
                 sigs.structs[sid.0].text = text;
                 sigs.structs[sid.0].walk_only = walk;
+                sigs.structs[sid.0].release = release;
                 sigs.structs[sid.0].fields = fields;
                 for f in &sd.fns {
                     let Some(&fid) = sigs.structs[sid.0].fns.get(&f.name) else {
@@ -3472,9 +3555,9 @@ fn resolve_generic(
     diags: &mut Diags,
 ) -> Ty {
     let item = match m {
-        None => sigs.lookup(module, name),
+        None => sigs.lookup_form(module, name, args.len()),
         Some(m) => match sigs.modules[module].imports.get(m) {
-            Some(Target::Module(other)) => sigs.lookup(*other, name),
+            Some(Target::Module(other)) => sigs.lookup_form(*other, name, args.len()),
             _ => None,
         },
     };
@@ -3636,7 +3719,11 @@ pub fn conds_hold(sigs: &Sigs, t: usize, args: &[GenArg], at: Span, diags: &mut 
     for c in &tinfo.conds {
         let mut scratch = Diags::default();
         if let Some(Some(0)) = value_arg(sigs, tinfo.module, &env, c, &mut scratch) {
-            let shown = format!("{}<{}>", tinfo.name, args_text(sigs, args));
+            let shown = format!(
+                "{}<{}>",
+                crate::modules::plain_name(&tinfo.name),
+                args_text(sigs, args)
+            );
             let text = c_text(c);
             diags.push(
                 Diagnostic::new("E0703", at, format!("`{shown}` does not meet `{text}`"))
