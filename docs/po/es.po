@@ -20504,24 +20504,24 @@ msgstr ""
 
 #: src/ch18-generics.md
 msgid "Uma função genérica pode chamar a si mesma com outro tipo, como uma `grow<T>` que embrulha o valor numa `Node<T>` e chama `grow` de novo com ela. Cada chamada pede uma versão nova, `grow<Node<T>>`, depois `grow<Node<Node<T>>>`, e a cadeia nunca terminaria. Por isso o compilador para em 64 níveis e aponta o uso que passou do limite com `E0707`."
-msgstr ""
+msgstr "Una función genérica puede llamarse a sí misma con otro tipo, como un `grow<T>` que envuelve el valor en un `Node<T>` y llama a `grow` nuevamente con él. Cada llamada pide una nueva versión, `grow<Node<T>>`, luego `grow<Node<Node<T>>>`, y la cadena nunca terminaría. Es por eso que el compilador se detiene en 64 niveles y señala el uso que excedió el límite con `E0707`."
 
 #: src/ch18-generics.md
 msgid "Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interface: junto do tipo, ou junto da interface. Um terceiro módulo, que não é dono de nenhum dos dois, não pode: o compilador recusa o `extend` com `E0706`. Assim, para saber se um tipo é um `Sensor`, basta olhar dois arquivos."
-msgstr ""
+msgstr "Por lo tanto, hay dos lugares en los que se puede decir que un tipo satisface una interfaz: al lado del tipo o al lado de la interfaz. Un tercer módulo, que no posee ninguno de los dos, no puede: el compilador rechaza `extend` con `E0706`. Entonces, para saber si un tipo es `Sensor`, basta con mirar dos archivos."
 
 #: src/ap-c-erros.md
 msgid "`E0706`"
-msgstr ""
+msgstr "`E0706`"
 
 #: src/ap-c-erros.md
 msgid "Um `extend` fora do módulo da interface e do módulo do tipo"
-msgstr ""
+msgstr "Un `extend` fuera del módulo de interfaz y del módulo de tipo"
 
 #: src/ap-c-erros.md
 msgid "`E0707`"
-msgstr ""
+msgstr "`E0707`"
 
 #: src/ap-c-erros.md
 msgid "Um molde que pede versões de si mesmo em mais de 64 níveis"
-msgstr ""
+msgstr "Un molde que pide versiones de ti mismo en más de 64 niveles"
