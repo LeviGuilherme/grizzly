@@ -22,6 +22,9 @@ struct Expect {
     errors: Vec<(String, usize)>,
     only_on: Option<String>,
     args: Vec<String>,
+    /// `expect-no-check` and `expect-check`: a kind of check, a file (empty
+    /// for the case's own) and a line, and whether the check must be there.
+    checks: Vec<(String, String, usize, bool)>,
 }
 
 fn parse_directives(src: &str) -> Expect {
@@ -43,6 +46,17 @@ fn parse_directives(src: &str) -> Expect {
             e.only_on = Some(v.trim().to_string());
         } else if let Some(v) = rest.strip_prefix("expect-trap:") {
             e.trap = Some(v.trim().to_string());
+        } else if let Some((v, kept)) = rest
+            .strip_prefix("expect-no-check:")
+            .map(|v| (v, false))
+            .or_else(|| rest.strip_prefix("expect-check:").map(|v| (v, true)))
+        {
+            let mut it = v.split('@');
+            let kind = it.next().unwrap_or("").trim().to_string();
+            let place = it.next().unwrap_or("").trim();
+            let (file, line) = place.rsplit_once(':').unwrap_or(("", place));
+            let line: usize = line.trim().parse().unwrap_or(0);
+            e.checks.push((kind, file.trim().to_string(), line, kept));
         } else if let Some(v) = rest.strip_prefix("expect-error:") {
             let mut it = v.split('@');
             let code = it.next().unwrap_or("").trim().to_string();
@@ -169,6 +183,9 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
     if case.kind == "test" {
         return run_test(bin, case, &exp);
     }
+    if !exp.checks.is_empty() {
+        check_generated_c(bin, case, &exp.checks)?;
+    }
     let warnings = "-Wall -Wextra -Werror";
     let mut flag_sets = vec![("warnings", warnings, false), ("release", warnings, true)];
     if sanitizers_on() {
@@ -283,6 +300,86 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             }
         }
         let _ = std::fs::remove_file(&exe);
+    }
+    Ok(())
+}
+
+/// The runtime functions that make each kind of check, as the evaluation
+/// counts them (`bench/evaluate.py`).
+fn check_functions(kind: &str) -> &'static [&'static str] {
+    match kind {
+        "bounds" => &["grz_index_", "grz_slice_"],
+        "overflow" => &["grz_add_", "grz_sub_", "grz_mul_", "grz_neg_"],
+        _ => &[],
+    }
+}
+
+/// Whether the generated C calls a check of `kind` for line `line` of the
+/// file named `file`: every check function takes the file and the line as
+/// its last two arguments.
+fn has_check(c: &str, kind: &str, file: &str, line: usize) -> bool {
+    let tail = format!("{file}\", {line})");
+    c.lines().any(|l| {
+        check_functions(kind).iter().any(|f| {
+            l.match_indices(f)
+                .any(|(at, _)| call_text(&l[at..]).is_some_and(|call| call.ends_with(&tail)))
+        })
+    })
+}
+
+/// The text of the call that starts `s`, up to its closing parenthesis.
+fn call_text(s: &str) -> Option<&str> {
+    let open = s.find('(')?;
+    let mut depth = 0;
+    for (i, ch) in s.char_indices().skip(open) {
+        match ch {
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(&s[..=i]);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// `expect-no-check` and `expect-check`: the C of the case, from
+/// `grizzly emit-c`, has, or has not, the check of each directive.
+fn check_generated_c(
+    bin: &Path,
+    case: &Case,
+    checks: &[(String, String, usize, bool)],
+) -> Result<(), String> {
+    let out = Command::new(bin)
+        .arg("emit-c")
+        .arg(&case.path)
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(format!(
+            "emit-c failed:\n{}",
+            String::from_utf8_lossy(&out.stderr)
+        ));
+    }
+    let c = String::from_utf8_lossy(&out.stdout);
+    let own = case
+        .entry
+        .file_name()
+        .unwrap()
+        .to_string_lossy()
+        .to_string();
+    for (kind, file, line, kept) in checks {
+        if check_functions(kind).is_empty() {
+            return Err(format!("unknown kind of check `{kind}`"));
+        }
+        let file = if file.is_empty() { &own } else { file };
+        if has_check(&c, kind, file, *line) != *kept {
+            let what = if *kept { "lost" } else { "kept" };
+            return Err(format!("the {kind} check of {file}:{line} was {what}"));
+        }
     }
     Ok(())
 }
