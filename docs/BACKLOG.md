@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-008: A reference stored in an outer variable outlives the inner block
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-16, v0.4.0 development, the review of the allocators milestone
+- **Plan**: -
+- **Description**: A reference stored into a variable declared outside an inner block, pointing to a variable of that block, stays usable after the block ends, with no compile error: str t; { u8[4] b; t = &b[0..4]; } io.println("{t}"); reads memory that no longer exists. A collection from an arena declared in an inner block reaches the same hole.
+
 ## Features
 
 ### FEAT-020: Generics and interfaces with extend, dyn and from
