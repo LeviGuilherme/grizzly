@@ -34,20 +34,23 @@ void put(str name, const u32[] xs) {
     }
 }
 
-// An allocator written by the program: the heap, telling what it is asked.
-struct Logged : mem.Allocator {
+// An allocator written by the program: an arena of its own, telling what
+// it is asked.
+ref struct Logged : mem.Allocator {
+    mem.Arena arena;
+
     u8[]!mem.Error allocate(const ref Self log, usize size, usize align) {
         io.println("pedido de {size} bytes");
-        return mem.heap.allocate(size, align);
+        return log.arena.allocate(size, align);
     }
 
     u8[]!mem.Error grow(const ref Self log, ref u8[] block, usize size, usize align) {
         io.println("mais {size} bytes");
-        return mem.heap.grow(&block, size, align);
+        return log.arena.grow(&block, size, align);
     }
 
     void free(const ref Self log, ref u8[] block) {
-        mem.heap.free(&block);
+        log.arena.free(&block);
     }
 }
 
@@ -66,7 +69,8 @@ void main() {
     put("heap", h);
     io.println("");
 
-    Logged logged = {};
+    u8[64] own = {};
+    Logged logged = { .arena = mem.arena(&own) };
     List<u32> c = try squares(logged, 5) else {
         return;
     }

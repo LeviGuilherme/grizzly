@@ -508,7 +508,7 @@ impl Sigs {
         let inst = &self.instances[i];
         format!(
             "{}<{}>",
-            self.templates[inst.template].name,
+            crate::modules::plain_name(&self.templates[inst.template].name),
             args_text(self, &inst.args)
         )
     }
@@ -543,6 +543,13 @@ impl Sigs {
 
     /// The name of an interface in C: `Show`, or `sensor_Sensor` for one a
     /// module declares.
+    /// Whether the interface is `mem.Allocator`, whose tables also tell
+    /// whether the allocator is one of the library's (R11).
+    pub fn is_mem_allocator(&self, i: usize) -> bool {
+        let f = &self.ifaces[i];
+        f.name == "Allocator" && f.module.is_some_and(|m| self.modules[m].key == "std.mem")
+    }
+
     pub fn iface_c(&self, i: usize) -> String {
         let f = &self.ifaces[i];
         match f.module {
@@ -685,17 +692,65 @@ impl Sigs {
         })
     }
 
+    /// Whether a copy of a value of the type must not be used in turns with
+    /// the original: the value holds a `ref dyn` that may change what it
+    /// points to, or a `@cell` field, as the mark of an arena, which two
+    /// copies would advance apart over the same block. Such a copy
+    /// reborrows the original for writing.
+    pub fn copy_reborrows(&self, ty: &Ty) -> bool {
+        let mut atoms = Vec::new();
+        self.ref_atoms(ty, &mut atoms, &mut Vec::new());
+        atoms.iter().any(|t| matches!(t, Ty::Dyn(_, true))) && !self.is_resource(ty)
+            || self.has_cell(ty, &mut Vec::new())
+    }
+
+    fn has_cell(&self, ty: &Ty, seen: &mut Vec<Ty>) -> bool {
+        if seen.contains(ty) {
+            return false;
+        }
+        seen.push(ty.clone());
+        match ty {
+            Ty::Array(t, _) | Ty::Opt(t) => self.has_cell(t, seen),
+            Ty::Struct(s) => self.structs[s.0]
+                .fields
+                .iter()
+                .any(|f| f.cell || self.has_cell(&f.ty, seen)),
+            _ => false,
+        }
+    }
+
     /// Whether the end of a value of the type reads memory it refers to: a
     /// collection with an allocator (`@release`) whose elements are
     /// resources, dropped one by one when it ends (R11).
+    /// A value that holds such a collection, in a field, an array, an
+    /// optional or a variant, reads it too.
     pub fn drops_through_refs(&self, ty: &Ty) -> bool {
-        let Ty::Struct(s) = ty else { return false };
-        let info = &self.structs[s.0];
-        info.release.is_some()
-            && info
-                .fields
+        self.drops_through(ty, &mut Vec::new())
+    }
+
+    fn drops_through(&self, ty: &Ty, seen: &mut Vec<Ty>) -> bool {
+        if seen.contains(ty) {
+            return false;
+        }
+        seen.push(ty.clone());
+        match ty {
+            Ty::Array(t, _) | Ty::Opt(t) => self.drops_through(t, seen),
+            Ty::Res(t, e) => self.drops_through(t, seen) || self.drops_through(e, seen),
+            Ty::Struct(s) => {
+                let info = &self.structs[s.0];
+                info.release.is_some()
+                    && info
+                        .fields
+                        .iter()
+                        .any(|f| matches!(&f.ty, Ty::Slice(e, _) if self.is_resource(e)))
+                    || info.fields.iter().any(|f| self.drops_through(&f.ty, seen))
+            }
+            Ty::Enum(e) => self.enums[e.0]
+                .variants
                 .iter()
-                .any(|f| matches!(&f.ty, Ty::Slice(e, _) if self.is_resource(e)))
+                .any(|v| v.fields.iter().any(|f| self.drops_through(&f.ty, seen))),
+            _ => false,
+        }
     }
 
     /// Whether the type is a resource, moved and never copied (Chapter 6).
@@ -1224,6 +1279,33 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         }
     }
     instance_signatures(&mut sigs, prog, diags);
+    // The `where` of each method of an instance, told again now that every
+    // struct has its fields: a struct that holds a file is not `Copy`, and
+    // that was not known when the instance was made.
+    for k in 0..sigs.inst_fns.len() {
+        let (fid, Some(m)) = (sigs.inst_fns[k].fn_id, sigs.inst_fns[k].method) else {
+            continue;
+        };
+        let Some(i) = sigs.fns[fid].inst else {
+            continue;
+        };
+        let inst = &sigs.instances[i];
+        let bounds = sigs.templates[inst.template]
+            .method_bounds
+            .get(m)
+            .cloned()
+            .unwrap_or_default();
+        let mut unmet = None;
+        for (p, need) in bounds {
+            if let Some(GenArg::Ty(a)) = inst.args.get(p) {
+                if !sigs.implements(a, need, &Env::default()) {
+                    unmet = Some((a.clone(), need));
+                    break;
+                }
+            }
+        }
+        sigs.fns[fid].unmet = unmet;
+    }
     for k in 0..sigs.extends.len() {
         let x = sigs.extends[k].clone();
         let ast::Item::Extend(decl) = &prog.modules[x.module].ast.items[x.item] else {

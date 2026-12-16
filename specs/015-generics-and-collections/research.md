@@ -112,6 +112,15 @@ The instances are found in rounds, in the driver. Each round builds the signatur
 
 A field may be a `ref dyn I` or `const ref dyn I`, in any program: it is how a collection holds its allocator, and the struct that holds it is a reference to its value for every rule of Chapter 6. The allocator interface works on blocks of bytes: `allocate(size, align)`, `grow(ref u8[] block, size, align)` and `free(ref u8[] block)`, all taking the allocator as `const ref`; on an arena `grow` takes a new piece and copies, as Chapter 16 says the old blocks stay behind until `reset`. The new places of a block are zero only when the element type owns a resource. `reserve(n)` makes room for `n` elements after the ones already there, as Chapter 16's "os próximos 64 `push`" reads. A collection whose elements own resources reads its block when it ends, so `reset` while it is alive is `E0501`.
 
+After the review of M5:
+
+- A view of the block a collection owns (a struct with `@release`) borrows the collection, so growing, which frees the block, waits until the view is no longer used.
+- A call through a `ref dyn` kept in a place lends that place as `Self`; a copy of a value holding a `ref dyn` that changes, or holding a `@cell` field (an arena), reborrows the original for writing. Two arenas over the same bytes, or two writers through one `ref dyn`, are never used in turns.
+- The functions of `mem.heap` are called only by the library (`E0302` elsewhere): a block of the heap is never seen by a program, which could keep a copy of it after `free` or give `free` memory the heap never gave. An allocator the program writes builds on an arena or on its own array.
+- The library trusts the blocks of its own allocators: each table of `mem.Allocator` carries `grz_std`. With an allocator of the program, a collection asks only for new blocks with `allocate`, copies its elements itself and gives the old block to `free`; a block shorter than asked or not aligned is a trap `panic`, and so is a collection whose elements own resources, since such an allocator could give one block to two collections and a resource would be given back twice.
+- A value that holds a collection of resources (a struct field, an array, an optional, a variant) also reads the arena when it ends.
+- The `where` of the methods of an instance is told again once every struct has its fields: `Map<u32, Holder, 4>` with `struct Holder { fs.File f; }` has no `get`, which needs `V: Copy`.
+
 ## R12. `Map`
 
 **Decision**: `Map<K, V, N>` keeps the pairs in an array of `N` entries in the order they were stored, and a table of `2N` slots (rounded up to a power of two) of entry positions, with linear probing over `hash`. `remove` marks the entry and leaves a tombstone in the table; `put` compacts the entries when it needs the space, keeping their order. A key type must implement `Eq` and `Hash`. Hashing for integers, `bool`, `str`, `Text` and derived structs is FNV-1a over the bytes of the value (fields one by one, never padding).

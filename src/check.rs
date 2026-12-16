@@ -252,7 +252,6 @@ fn check_fn(
     )
 }
 
-/// The way out a statement written in a `defer` would take, if any.
 /// The functions of `std.mem` the compiler gives the standard library.
 fn is_mem_builtin(name: &str) -> bool {
     matches!(
@@ -4416,8 +4415,37 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// `E0302`: a program that calls the functions of `mem.heap`, directly
+    /// or through `mem.Allocator`. A block of the heap is given back with
+    /// `free` and moved by `grow`, and a program could keep a copy of it or
+    /// give back memory the heap never gave: only the collections of the
+    /// library, which own their blocks, call them.
+    fn heap_call(&mut self, owner: &str, name: &str, span: Span) {
+        if crate::modules::is_std(&self.sigs.modules[self.module].key) {
+            return;
+        }
+        self.diags.push(
+            Diagnostic::new(
+                "E0302",
+                span,
+                format!("`{owner}.{name}` is private to module `std.mem`"),
+            )
+            .label("only the collections of the library call it")
+            .help("give the allocator to `list.new`, `text.new` or `map.new`"),
+        );
+    }
+
     fn call_fn(&mut self, f: usize, recv: Option<TExpr>, args: &[Expr], span: Span) -> TExpr {
         let info = self.sigs.fns[f].clone();
+        if let Some(Ty::Struct(s)) = &info.owner {
+            let st = &self.sigs.structs[s.0];
+            if st.name == "Heap" && self.sigs.modules[st.module].key == "std.mem" {
+                self.heap_call("mem.Heap", &info.name, span);
+                if !crate::modules::is_std(&self.sigs.modules[self.module].key) {
+                    return error_expr(span);
+                }
+            }
+        }
         let ret = info.ret.clone();
         let notes = match &recv {
             Some(r) => self.instance_notes(f, r),
@@ -4961,6 +4989,16 @@ impl<'a> Checker<'a> {
         let Ty::Dyn(iface, mutable) = recv.ty else {
             unreachable!("a call through a table has a `dyn` receiver")
         };
+        let decl = &self.sigs.ifaces[iface];
+        if decl.name == "Allocator"
+            && decl
+                .module
+                .is_some_and(|m| self.sigs.modules[m].key == "std.mem")
+            && !crate::modules::is_std(&self.sigs.modules[self.module].key)
+        {
+            self.heap_call("mem.Allocator", name, nspan);
+            return error_expr(span);
+        }
         let Some(k) = self.sigs.ifaces[iface]
             .fns
             .iter()

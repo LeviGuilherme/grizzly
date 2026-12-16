@@ -1,0 +1,10 @@
+// expect-error: E0302 @ 5
+import std.mem;
+
+void ask(const ref dyn mem.Allocator alloc) {
+    _ = alloc.allocate(8, 1);
+}
+
+void main() {
+    ask(mem.heap);
+}

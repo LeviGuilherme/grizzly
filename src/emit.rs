@@ -651,6 +651,13 @@ fn vtables(sigs: &Sigs, fns: &[TFn]) -> String {
             );
             entries.push(thunk);
         }
+        // An allocator of the library gives blocks the collections can
+        // trust; the blocks of one the program writes are checked (R11).
+        if sigs.is_mem_allocator(*i) {
+            let std = matches!(ty, Ty::Struct(s)
+                if crate::modules::is_std(&sigs.modules[sigs.structs[s.0].module].key));
+            entries.push(if std { "true" } else { "false" }.to_string());
+        }
         let _ = writeln!(
             out,
             "static const struct grz_vt_{} {table} = {{ {} }};",
@@ -767,6 +774,9 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                     c_ident(&g.name),
                     thunk_params(sigs, g)
                 );
+            }
+            if sigs.is_mem_allocator(*i) {
+                let _ = writeln!(out, "    bool grz_std;");
             }
             let _ = writeln!(out, "}};");
             let _ = writeln!(
@@ -1652,6 +1662,17 @@ impl FnEmitter<'_> {
             return "grz_site.file, grz_site.line".into();
         }
         format!("{}, {}", self.file_lit(span), self.line_no(span))
+    }
+
+    /// The place of a trap after a call that may run the program's code,
+    /// which moves `grz_site`: taken before the call.
+    fn site_before(&mut self, span: Span) -> String {
+        if !self.in_std(self.f.id) {
+            return self.loc(span);
+        }
+        let v = self.fresh("grz_at");
+        self.line(&format!("grz_site_t {v} = grz_site;"));
+        format!("{v}.file, {v}.line")
     }
 
     /// Whether a function belongs to the standard library written in
@@ -3024,6 +3045,7 @@ impl FnEmitter<'_> {
             self.field_name(&place.ty, a),
         );
         let p = self.lvalue(place);
+        let loc = self.site_before(place.span);
         let start = self.fresh("grz_fc");
         let sink = self.fresh("grz_fs");
         let prev = self.fresh("grz_fp");
@@ -3049,14 +3071,29 @@ impl FnEmitter<'_> {
             "size_t {want} = {sink}.need > SIZE_MAX - {start} ? SIZE_MAX : {start} + {sink}.need;"
         ));
         let call = format!(
-            "{p}.{dn}.len == 0 ? {p}.{an}.vt->{al}({p}.{an}.self, {want}, 1) : {p}.{an}.vt->{gr}({p}.{an}.self, {p}.{dn}, {want}, 1)",
+            "{p}.{dn}.len == 0 || !{p}.{an}.vt->grz_std ? {p}.{an}.vt->{al}({p}.{an}.self, {want}, 1) : {p}.{an}.vt->{gr}({p}.{an}.self, {p}.{dn}, {want}, 1)",
             al = c_ident("allocate"),
             gr = c_ident("grow")
         );
         let g = self.temp(&given, &call);
         self.line(&format!("if ({g}.is_err) {{ {failed} = true; break; }}"));
         self.line(&format!(
-            "memset({g}.as.ok.ptr + {p}.{dn}.len, 0, {want} - {p}.{dn}.len);"
+            "if ({g}.as.ok.len < {want}) grz_panic({}, {loc});",
+            c_text("the allocator gave a block smaller than asked or not aligned")
+        ));
+        self.line(&format!(
+            "if ({p}.{dn}.len > 0 && !{p}.{an}.vt->grz_std) {{"
+        ));
+        self.indent += 1;
+        self.line(&format!("memmove({g}.as.ok.ptr, {p}.{dn}.ptr, {start});"));
+        self.line(&format!(
+            "{p}.{an}.vt->{}({p}.{an}.self, {p}.{dn});",
+            c_ident("free")
+        ));
+        self.indent -= 1;
+        self.line("}");
+        self.line(&format!(
+            "memset({g}.as.ok.ptr + {start}, 0, {g}.as.ok.len - {start});"
         ));
         self.line(&format!("{p}.{dn} = {g}.as.ok;"));
         self.line(&format!(
@@ -3122,8 +3159,20 @@ impl FnEmitter<'_> {
         self.line(&format!(
             "size_t {size} = {n} > SIZE_MAX / sizeof({t}) ? SIZE_MAX : {n} * sizeof({t});"
         ));
+        let resource = self.sigs.is_resource(elem);
+        let loc = self.site_before(args[1].span);
+        // An allocator the program writes is asked only for new blocks: the
+        // elements are copied here, so a block it gives is never read before
+        // it is written, and a resource is never held in its memory, which
+        // it could give twice.
+        if resource {
+            self.line(&format!(
+                "if (!{a}.vt->grz_std) grz_panic({}, {loc});",
+                c_text("a collection of resources needs an allocator of the library")
+            ));
+        }
         let call = format!(
-            "{old}.len == 0 ? {a}.vt->{}({a}.self, {size}, _Alignof({t})) : {a}.vt->{}({a}.self, {bytes}, {size}, _Alignof({t}))",
+            "{old}.len == 0 || !{a}.vt->grz_std ? {a}.vt->{}({a}.self, {size}, _Alignof({t})) : {a}.vt->{}({a}.self, {bytes}, {size}, _Alignof({t}))",
             entry("allocate"),
             entry("grow")
         );
@@ -3137,6 +3186,18 @@ impl FnEmitter<'_> {
         self.indent -= 1;
         self.line("} else {");
         self.indent += 1;
+        self.line(&format!(
+            "if ({g}.as.ok.len < {size} || (uintptr_t){g}.as.ok.ptr % _Alignof({t}) != 0) grz_panic({}, {loc});",
+            c_text("the allocator gave a block smaller than asked or not aligned")
+        ));
+        self.line(&format!("if ({old}.len > 0 && !{a}.vt->grz_std) {{"));
+        self.indent += 1;
+        self.line(&format!(
+            "memmove({g}.as.ok.ptr, {old}.ptr, ({old}.len < {n} ? {old}.len : {n}) * sizeof({t}));"
+        ));
+        self.line(&format!("{a}.vt->{}({a}.self, {bytes});", entry("free")));
+        self.indent -= 1;
+        self.line("}");
         self.line(&format!("{r}.as.ok.ptr = ({t} *){g}.as.ok.ptr;"));
         self.line(&format!("{r}.as.ok.len = {n};"));
         // A new place is written before it is read, except by the assignment
@@ -3609,4 +3670,13 @@ fn loop_break(stmts: &[TStmt]) -> bool {
         TStmt::Switch { cases, .. } => cases.iter().any(|c| loop_break(&c.body)),
         _ => false,
     })
+}
+
+/// A text of the compiler as a Grizzly `str`, for `grz_panic`.
+fn c_text(text: &str) -> String {
+    format!(
+        "(grz_sl_u8){{ (uint8_t *){}, {} }}",
+        c_string(text.as_bytes()),
+        text.len()
+    )
 }

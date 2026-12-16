@@ -519,6 +519,42 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether the place holds a `dyn` reference. A call through it lends
+    /// the place as `Self`, but what the call gives back lives where the
+    /// reference points, which the place's own loans already name.
+    fn is_dyn_place(&self, p: &Place) -> bool {
+        let strip = |mut t: &Ty| {
+            while let Ty::Array(e, _) = t {
+                t = e;
+            }
+            t.clone()
+        };
+        let mut ty = strip(&self.f.locals[p.root].ty);
+        for &i in &p.path {
+            let Ty::Struct(s) = &ty else { return false };
+            let Some(f) = self.sigs.structs[s.0].fields.get(i) else {
+                return false;
+            };
+            ty = strip(&f.ty);
+        }
+        matches!(ty, Ty::Dyn(..))
+    }
+
+    /// The place of a slice field of a struct that owns its block
+    /// (`@release`), when the expression is one.
+    fn owned_block(&self, e: &TExpr) -> Option<Place> {
+        let TExprKind::Field(owner, _) = &e.kind else {
+            return None;
+        };
+        let Ty::Struct(s) = &owner.ty else {
+            return None;
+        };
+        if self.sigs.structs[s.0].release.is_none() || !matches!(e.ty, Ty::Slice(..)) {
+            return None;
+        }
+        place_of(e)
+    }
+
     fn holds_refs(&self, ty: &Ty) -> bool {
         self.sigs.holds_refs(ty)
     }
@@ -788,8 +824,24 @@ impl Checker<'_> {
         if let Some(p) = place_of(e) {
             self.use_root(st, p.root, root_span(e));
             self.index_parts(e, st);
-            self.access(st, &p, false, e.span, None);
-            return self.held_at(st, &p);
+            // A copy of a `ref dyn` that changes what it points to, or of
+            // an arena, borrows the place it is copied from for writing, so
+            // the two copies are never used in turns.
+            let reborrow = self.sigs.copy_reborrows(&e.ty);
+            self.access(st, &p, reborrow, e.span, None);
+            let mut h = self.held_at(st, &p);
+            if reborrow {
+                h.insert((
+                    Vec::new(),
+                    Loan {
+                        place: p,
+                        write: true,
+                        external: false,
+                        since: (e.span.lo, e.span.hi),
+                    },
+                ));
+            }
+            return h;
         }
         match &e.kind {
             TExprKind::Move(id) => {
@@ -859,12 +911,30 @@ impl Checker<'_> {
                     }
                     _ => {
                         let held = self.eval(base, st, None);
-                        held.into_iter()
+                        let mut h: Held = held
+                            .into_iter()
                             .map(|(p, mut l)| {
                                 l.write = l.write && *mutable;
                                 (p, l)
                             })
-                            .collect()
+                            .collect();
+                        // The block a collection owns (`@release`), as the
+                        // data of a list from an allocator: a view of it
+                        // borrows the collection, which may free the block
+                        // when it grows.
+                        if let Some(p) = self.owned_block(base) {
+                            self.access(st, &p, *mutable, e.span, None);
+                            h.insert((
+                                Vec::new(),
+                                Loan {
+                                    place: p,
+                                    write: *mutable,
+                                    external: false,
+                                    since: (e.span.lo, e.span.hi),
+                                },
+                            ));
+                        }
+                        h
                     }
                 }
             }
@@ -905,10 +975,26 @@ impl Checker<'_> {
             TExprKind::DynCall(i, k, recv, args) => {
                 let f = &self.sigs.ifaces[*i].fns[*k];
                 let fname = f.name.clone();
-                let mut modes = vec![ParamMode::Value];
+                // A receiver kept in a place (a variable, a field) lends
+                // that place as the function's `Self`: what the call gives
+                // back borrows it, and a `ref Self` call changes it, so a
+                // view taken through `s.store` holds against `s.store.add`.
+                let (first, mode) = match place_of(recv) {
+                    Some(_) => (
+                        TExpr {
+                            kind: TExprKind::Borrow(recv.clone()),
+                            ty: recv.ty.clone(),
+                            span: recv.span,
+                            cval: None,
+                        },
+                        f.params[0].mode,
+                    ),
+                    None => ((**recv).clone(), ParamMode::Value),
+                };
+                let mut modes = vec![mode];
                 modes.extend(f.params[1..].iter().map(|p| p.mode));
                 let ret = f.ret.clone();
-                let mut all = vec![(**recv).clone()];
+                let mut all = vec![first];
                 all.extend(args.iter().cloned());
                 self.call(&fname, &modes, &all, &ret, st)
             }
@@ -1232,7 +1318,7 @@ impl Checker<'_> {
         let mut held: Vec<_> = held.iter().collect();
         held.sort_by_key(|(_, l)| std::cmp::Reverse(l.place.root));
         for (path, l) in held {
-            if l.external {
+            if l.external || self.is_dyn_place(&l.place) {
                 continue;
             }
             let root = &self.f.locals[l.place.root];
