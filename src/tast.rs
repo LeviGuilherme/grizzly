@@ -256,6 +256,9 @@ pub enum Builtin {
     /// `mem.discard(const ref dyn Allocator alloc, T[] block)`: the block
     /// given back with `free`.
     MemDiscard,
+    /// `mem.drop_each(T[] elements)`: each element that owns a resource
+    /// gives it back; elements of other types are not touched (R11).
+    MemDropEach,
     /// `mem.system_alloc(usize size, usize align)`, `mem.system_grow(u8[]
     /// block, usize size, usize align)` and `mem.system_free(u8[] block)`:
     /// `malloc`, `realloc` and `free`, `none` on failure.

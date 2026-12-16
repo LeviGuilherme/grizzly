@@ -257,7 +257,7 @@ fn check_fn(
 fn is_mem_builtin(name: &str) -> bool {
     matches!(
         name,
-        "pad" | "renew" | "discard" | "system_alloc" | "system_grow" | "system_free"
+        "pad" | "renew" | "discard" | "drop_each" | "system_alloc" | "system_grow" | "system_free"
     )
 }
 
@@ -273,6 +273,7 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::MemPad => "mem.pad",
         Builtin::MemRenew => "mem.renew",
         Builtin::MemDiscard => "mem.discard",
+        Builtin::MemDropEach => "mem.drop_each",
         Builtin::SysAlloc => "mem.system_alloc",
         Builtin::SysGrow => "mem.system_grow",
         Builtin::SysFree => "mem.system_free",
@@ -3297,14 +3298,25 @@ impl<'a> Checker<'a> {
     }
 
     /// `text.format("...")`: writes the format into the text, or gives
-    /// `Error.Full` and leaves the text as it was.
+    /// `Error.Full` and leaves the text as it was. A text with an allocator
+    /// grows instead, and gives `mem.Error.OutOfMemory` when it cannot.
     fn format_into(&mut self, recv: TExpr, args: &[Expr], span: Span) -> TExpr {
         let Ty::Struct(s) = recv.ty else {
             unreachable!("a text is a struct")
         };
-        let module = self.sigs.structs[s.0].module;
+        let info = &self.sigs.structs[s.0];
+        let grows = matches!(
+            info.sequence.map(|(d, _)| &info.fields[d].ty),
+            Some(Ty::Slice(..))
+        );
+        let module = match grows {
+            true => self
+                .mem_module()
+                .expect("a text with an allocator imports std.mem"),
+            false => info.module,
+        };
         let Some(ItemRef::Enum(err)) = self.sigs.lookup(module, "Error") else {
-            unreachable!("std.text declares `Error`")
+            unreachable!("std.text and std.mem declare `Error`")
         };
         if !Self::is_place(&recv) {
             self.diags.error(
@@ -4956,6 +4968,15 @@ impl<'a> Checker<'a> {
             self.args_only(args);
             return error_expr(span);
         }
+        // A `ref dyn` kept in a field changes its value only when the field
+        // itself can be changed.
+        if f.params[0].mode == ParamMode::Ref
+            && matches!(recv.kind, TExprKind::Field(..) | TExprKind::Index { .. })
+            && !self.writable(&recv, false)
+        {
+            self.args_only(args);
+            return error_expr(span);
+        }
         let rest = &f.params[1..];
         if args.len() != rest.len() {
             self.diags.error(
@@ -5462,6 +5483,30 @@ impl<'a> Checker<'a> {
                 vec![param("block", u8s(), ParamMode::Value)],
                 Ty::Void,
             ),
+            "drop_each" => {
+                let b = match args {
+                    [a] => self.expr(a, None),
+                    _ => {
+                        self.diags
+                            .error("E0201", nspan, "`mem.drop_each` takes 1 argument");
+                        self.args_only(args);
+                        return error_expr(span);
+                    }
+                };
+                if b.ty.is_error() {
+                    return error_expr(span);
+                }
+                if !matches!(b.ty, Ty::Slice(_, true)) {
+                    self.diags
+                        .error("E0201", span, "`mem.drop_each` takes a `T[]`");
+                    return error_expr(span);
+                }
+                return texpr(
+                    TExprKind::Builtin(Builtin::MemDropEach, vec![b]),
+                    Ty::Void,
+                    span,
+                );
+            }
             _ => {
                 // `renew` and `discard` take a block of any element type.
                 let want = if name == "renew" { 3 } else { 2 };
@@ -5498,7 +5543,11 @@ impl<'a> Checker<'a> {
                     let ret = Ty::Res(Box::new(targs[1].ty.clone()), Box::new(error));
                     texpr(TExprKind::Builtin(Builtin::MemRenew, targs), ret, span)
                 } else {
-                    texpr(TExprKind::Builtin(Builtin::MemDiscard, targs), Ty::Void, span)
+                    texpr(
+                        TExprKind::Builtin(Builtin::MemDiscard, targs),
+                        Ty::Void,
+                        span,
+                    )
                 };
             }
         };
@@ -5904,6 +5953,22 @@ impl<'a> Checker<'a> {
                                 );
                             }
                             let fty = info.fields[idx].ty.clone();
+                            // A `ref dyn` field takes `&place`, and a
+                            // `const ref dyn` one a place, as an argument.
+                            if let Ty::Dyn(i, m) = fty {
+                                let v = match (&e.kind, m) {
+                                    (ExprKind::Borrow(inner), true) => {
+                                        let t = self.expr(inner, None);
+                                        self.as_dyn(t, i, true, e.span)
+                                    }
+                                    _ => {
+                                        let t = self.expr(e, None);
+                                        self.as_dyn(t, i, m, e.span)
+                                    }
+                                };
+                                out.push((idx, v));
+                                continue;
+                            }
                             let v = self.expr(e, Some(&fty));
                             let v = self.coerce(v, &fty, e.span);
                             // A resource given to a field moves into it.

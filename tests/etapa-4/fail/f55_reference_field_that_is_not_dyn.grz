@@ -1,0 +1,7 @@
+// expect-error: E0103 @ 3
+ref struct Holder {
+    const ref u32 value;
+}
+
+void main() {
+}

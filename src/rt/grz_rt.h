@@ -403,6 +403,9 @@ typedef struct grz_sink {
     size_t cap;
     size_t len;
     bool full;
+    /* Every byte asked to be written, also those that did not fit: the size
+     * a text with an allocator grows to. */
+    size_t need;
 } grz_sink_t;
 extern grz_sink_t *grz_sink;
 /* The value of a decimal number that `std.text` has already checked
@@ -486,7 +489,8 @@ typedef struct grz_site {
 extern grz_site_t grz_site;
 static inline void grz_out(const void *p, size_t n) {
     if (grz_sink) {
-        if (n > grz_sink->cap - grz_sink->len) {
+        grz_sink->need = n > SIZE_MAX - grz_sink->need ? SIZE_MAX : grz_sink->need + n;
+        if (grz_sink->full || n > grz_sink->cap - grz_sink->len) {
             grz_sink->full = true;
             return;
         }

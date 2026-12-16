@@ -100,6 +100,9 @@ enum Step<'a> {
     /// The names of the patterns of a `case` take parts of the value of the
     /// `switch`.
     Match(Vec<LocalId>, &'a TExpr, Span),
+    /// The end of a block, where a collection with an allocator whose
+    /// elements are resources drops them, which reads its block (R11).
+    Drop(Vec<(LocalId, Span)>),
 }
 
 struct Graph<'a> {
@@ -107,6 +110,8 @@ struct Graph<'a> {
     succ: Vec<Vec<usize>>,
     exit: usize,
     loops: Vec<(usize, usize)>,
+    /// The variables whose end reads them: `Step::Drop`.
+    dropped: BTreeSet<LocalId>,
 }
 
 impl<'a> Graph<'a> {
@@ -124,6 +129,17 @@ impl<'a> Graph<'a> {
             if let TStmt::Defer(inner, _) = s {
                 cur = self.stmt(inner, cur);
             }
+        }
+        let end = stmts.last().and_then(stmt_span).unwrap_or_default();
+        let ends: Vec<(LocalId, Span)> = stmts
+            .iter()
+            .filter_map(|s| match s {
+                TStmt::Let(id, _, _) if self.dropped.contains(id) => Some((*id, end)),
+                _ => None,
+            })
+            .collect();
+        if !ends.is_empty() {
+            cur = self.add(Step::Drop(ends), vec![cur]);
         }
         for s in stmts.iter().rev() {
             cur = self.stmt(s, cur);
@@ -338,6 +354,10 @@ fn uses_defs(s: &Step) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
             Some(*id)
         }
         Step::Define(id) => Some(*id),
+        Step::Drop(ids) => {
+            u.extend(ids.iter().copied());
+            None
+        }
         Step::Match(..) | Step::Nop | Step::Entry => None,
     };
     (u, def)
@@ -365,6 +385,13 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> Diags {
         succ: Vec::new(),
         exit: 0,
         loops: Vec::new(),
+        dropped: f
+            .locals
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| sigs.drops_through_refs(&l.ty))
+            .map(|(i, _)| i)
+            .collect(),
     };
     g.exit = g.add(Step::Nop, vec![]);
     let first = g.list(&f.body, g.exit);
@@ -498,7 +525,7 @@ impl Checker<'_> {
 
     fn transfer(&mut self, s: &Step, mut st: State) -> State {
         match s {
-            Step::Nop => {}
+            Step::Nop | Step::Drop(_) => {}
             Step::Entry => {
                 for (k, &p) in self.f.params.iter().enumerate() {
                     let l = &self.f.locals[p];
@@ -767,9 +794,18 @@ impl Checker<'_> {
         match &e.kind {
             TExprKind::Move(id) => {
                 self.use_root(st, *id, e.span);
+                // A resource that refers to something, as a list from an
+                // arena, takes its references along.
+                let held = self.held_at(
+                    st,
+                    &Place {
+                        root: *id,
+                        path: Vec::new(),
+                    },
+                );
                 let desc = moved.unwrap_or("away").to_string();
                 st.moved.insert(*id, (e.span.lo, e.span.hi, desc));
-                Held::new()
+                held
             }
             TExprKind::Index { base, idx, .. } => {
                 // An element of a slice: what the slice holds.
@@ -832,6 +868,26 @@ impl Checker<'_> {
                     }
                 }
             }
+            // A `dyn` made from a place to be kept, as the field of a
+            // struct: a reference to the place, for writing in a `ref dyn`.
+            TExprKind::ToDyn(inner) if place_of(inner).is_some() => {
+                let p = place_of(inner).expect("a place");
+                let write = matches!(e.ty, Ty::Dyn(_, true));
+                self.use_root(st, p.root, root_span(inner));
+                self.index_parts(inner, st);
+                self.access(st, &p, write, e.span, None);
+                let mut h = self.held_at(st, &p);
+                h.insert((
+                    Vec::new(),
+                    Loan {
+                        place: p,
+                        write,
+                        external: false,
+                        since: (e.span.lo, e.span.hi),
+                    },
+                ));
+                h
+            }
             TExprKind::Borrow(inner) | TExprKind::ToDyn(inner) => {
                 // A `const ref` argument outside a call's own check.
                 self.eval(inner, st, None);
@@ -875,6 +931,7 @@ impl Checker<'_> {
                     Builtin::MemPad => ("pad", Vec::new()),
                     Builtin::MemRenew => ("renew", Vec::new()),
                     Builtin::MemDiscard => ("discard", Vec::new()),
+                    Builtin::MemDropEach => ("drop_each", Vec::new()),
                     Builtin::SysAlloc => ("system_alloc", Vec::new()),
                     Builtin::SysGrow => ("system_grow", Vec::new()),
                     Builtin::SysFree => ("system_free", Vec::new()),
@@ -1111,8 +1168,9 @@ impl Checker<'_> {
                 continue;
             }
             let mut kept = Held::new();
+            let place_ty = &self.f.locals[p.root].ty;
             for (j, h) in given.iter().enumerate() {
-                if j == k {
+                if j == k || !self.sigs.can_keep(place_ty, &args[j].ty) {
                     continue;
                 }
                 kept.extend(h.iter().map(|(_, l)| (Vec::new(), l.clone())));
@@ -1169,6 +1227,10 @@ impl Checker<'_> {
 
     /// `E0504`: a returned value that refers to a variable of the function.
     fn escape(&mut self, e: &TExpr, held: &Held) {
+        // The nearest origin first: a list from an arena over an array
+        // refers to both, and the arena is the one it names.
+        let mut held: Vec<_> = held.iter().collect();
+        held.sort_by_key(|(_, l)| std::cmp::Reverse(l.place.root));
         for (path, l) in held {
             if l.external {
                 continue;
@@ -1203,9 +1265,10 @@ impl Checker<'_> {
                 .note(gone)
                 .help("let the caller own the space: take it as a `ref` parameter and return a slice of it")
             } else {
-                let mut part = match place_of(e) {
-                    Some(p) => self.place_name(&p),
-                    None => "the value".into(),
+                let mut part = match (place_of(e), &e.kind) {
+                    (Some(p), _) => self.place_name(&p),
+                    (None, TExprKind::Move(id)) => self.f.locals[*id].name.clone(),
+                    _ => "the value".into(),
                 };
                 let mut ty = e.ty.clone();
                 for &i in path {
@@ -1261,5 +1324,25 @@ fn root_span(e: &TExpr) -> Span {
     match &e.kind {
         TExprKind::Field(b, _) | TExprKind::Index { base: b, .. } => root_span(b),
         _ => e.span,
+    }
+}
+
+/// The span of a statement, where a block that ends with it ends.
+fn stmt_span(s: &TStmt) -> Option<Span> {
+    match s {
+        TStmt::Let(_, _, sp)
+        | TStmt::Assign(_, _, _, sp)
+        | TStmt::Expr(_, sp)
+        | TStmt::Discard(_, sp)
+        | TStmt::If(_, _, _, sp)
+        | TStmt::While(_, _, sp)
+        | TStmt::Break(sp)
+        | TStmt::Continue(sp)
+        | TStmt::Return(_, sp)
+        | TStmt::Defer(_, sp)
+        | TStmt::Block(_, sp) => Some(*sp),
+        TStmt::For { span, .. } | TStmt::ForEach { span, .. } | TStmt::Switch { span, .. } => {
+            Some(*span)
+        }
     }
 }

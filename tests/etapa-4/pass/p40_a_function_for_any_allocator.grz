@@ -1,0 +1,85 @@
+// expect-stdout:
+// arena: 0 1 4 9 16
+// heap: 0 1 4 9 16
+// pedido de 20 bytes
+// registrado: 0 1 4 9 16
+// dyn: 3 elementos
+// sem memória
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+List<u32>!mem.Error squares<A: mem.Allocator>(const ref A alloc, u32 count) {
+    List<u32> result = list.new(alloc);
+    try result.reserve(count);
+    for (i in 0..count) {
+        try result.push(i * i);
+    }
+    return result;
+}
+
+List<u32>!mem.Error firsts(const ref dyn mem.Allocator alloc, u32 count) {
+    List<u32> result = list.new(alloc);
+    for (i in 0..count) {
+        try result.push(i);
+    }
+    return result;
+}
+
+void put(str name, const u32[] xs) {
+    io.print("{name}:");
+    for (x in xs) {
+        io.print(" {x}");
+    }
+}
+
+// An allocator written by the program: the heap, telling what it is asked.
+struct Logged : mem.Allocator {
+    u8[]!mem.Error allocate(const ref Self log, usize size, usize align) {
+        io.println("pedido de {size} bytes");
+        return mem.heap.allocate(size, align);
+    }
+
+    u8[]!mem.Error grow(const ref Self log, ref u8[] block, usize size, usize align) {
+        io.println("mais {size} bytes");
+        return mem.heap.grow(&block, size, align);
+    }
+
+    void free(const ref Self log, ref u8[] block) {
+        mem.heap.free(&block);
+    }
+}
+
+void main() {
+    u8[64] space = {};
+    mem.Arena arena = mem.arena(&space);
+    List<u32> a = try squares(arena, 5) else {
+        return;
+    }
+    put("arena", a);
+    io.println("");
+
+    List<u32> h = try squares(mem.heap, 5) else {
+        return;
+    }
+    put("heap", h);
+    io.println("");
+
+    Logged logged = {};
+    List<u32> c = try squares(logged, 5) else {
+        return;
+    }
+    put("registrado", c);
+    io.println("");
+
+    List<u32> d = try firsts(mem.heap, 3) else {
+        return;
+    }
+    io.println("dyn: {} elementos", d.len());
+
+    List<u32> none_left = try squares(arena, 100) else {
+        io.println("sem memória");
+        return;
+    }
+}

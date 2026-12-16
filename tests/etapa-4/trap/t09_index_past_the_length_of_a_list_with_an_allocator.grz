@@ -1,0 +1,17 @@
+// expect-trap: bounds
+// expect-stderr:
+// trap: bounds at t09_index_past_the_length_of_a_list_with_an_allocator.grz:16
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+void main() {
+    List<u32> xs = list.new(mem.heap);
+    for (i in 0..2) {
+        try xs.push(u32(i)) else {
+            return;
+        }
+    }
+    io.println("{}", xs[2]);
+}

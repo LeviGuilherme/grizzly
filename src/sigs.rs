@@ -630,6 +630,74 @@ impl Sigs {
         }
     }
 
+    /// The references a value of the type is made of: every slice and `dyn`
+    /// in it, through fields, arrays, optionals, error unions and the data of
+    /// enums, and inside the elements of its slices.
+    fn ref_atoms(&self, ty: &Ty, out: &mut Vec<Ty>, seen: &mut Vec<Ty>) {
+        if seen.contains(ty) {
+            return;
+        }
+        seen.push(ty.clone());
+        match ty {
+            Ty::Slice(e, _) => {
+                out.push(ty.clone());
+                self.ref_atoms(e, out, seen);
+            }
+            Ty::Dyn(..) => out.push(ty.clone()),
+            Ty::Array(t, _) | Ty::Opt(t) => self.ref_atoms(t, out, seen),
+            Ty::Res(t, e) => {
+                self.ref_atoms(t, out, seen);
+                self.ref_atoms(e, out, seen);
+            }
+            Ty::Struct(s) => {
+                for f in &self.structs[s.0].fields {
+                    self.ref_atoms(&f.ty, out, seen);
+                }
+            }
+            Ty::Enum(e) => {
+                for v in &self.enums[e.0].variants {
+                    for f in &v.fields {
+                        self.ref_atoms(&f.ty, out, seen);
+                    }
+                }
+            }
+            // A parameter of a template may be anything.
+            Ty::Param(..) => out.push(Ty::Error),
+            _ => {}
+        }
+    }
+
+    /// Whether a value of type `value` can be stored somewhere inside a value
+    /// of type `place`: some reference of the value has a place of its type
+    /// there. A `const` slice never goes where a slice that changes its
+    /// elements is kept, so `text.append(s)` keeps nothing of `s`.
+    pub fn can_keep(&self, place: &Ty, value: &Ty) -> bool {
+        let (mut slots, mut parts) = (Vec::new(), Vec::new());
+        self.ref_atoms(place, &mut slots, &mut Vec::new());
+        self.ref_atoms(value, &mut parts, &mut Vec::new());
+        parts.iter().any(|v| {
+            slots.iter().any(|s| match (s, v) {
+                (Ty::Error, _) | (_, Ty::Error) => true,
+                (Ty::Slice(a, m), Ty::Slice(b, n)) => a == b && (!m || *n),
+                (Ty::Dyn(i, m), Ty::Dyn(j, n)) => i == j && (!m || *n),
+                _ => false,
+            })
+        })
+    }
+
+    /// Whether the end of a value of the type reads memory it refers to: a
+    /// collection with an allocator (`@release`) whose elements are
+    /// resources, dropped one by one when it ends (R11).
+    pub fn drops_through_refs(&self, ty: &Ty) -> bool {
+        let Ty::Struct(s) = ty else { return false };
+        let info = &self.structs[s.0];
+        info.release.is_some()
+            && info
+                .fields
+                .iter()
+                .any(|f| matches!(&f.ty, Ty::Slice(e, _) if self.is_resource(e)))
+    }
+
     /// Whether the type is a resource, moved and never copied (Chapter 6).
     pub fn is_resource(&self, ty: &Ty) -> bool {
         match ty {

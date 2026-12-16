@@ -1,0 +1,9 @@
+// expect-error: E0217 @ 3
+struct Counter {
+    @cell
+    u32 hits;
+}
+
+void main() {
+    Counter c = {};
+}
