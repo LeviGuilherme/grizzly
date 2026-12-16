@@ -58,9 +58,7 @@ CHAPTERS = [
 # same in every language. Every chapter up to the current stage is known in
 # full.
 UNTIL_SECTION = {
-    "ch15-registry": ("## ", 8),
-    "ch16-colecoes": ("## ", 5),
-    "ch18-generics": ("### ", 14),
+    "ch18-generics": ("### ", 16),
 }
 
 

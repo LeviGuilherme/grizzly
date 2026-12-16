@@ -2299,10 +2299,15 @@ impl FnEmitter<'_> {
                                 "grz_slice_check((uint64_t){l}, (uint64_t){h}, {n}, {loc});"
                             ));
                         }
-                        self.temp(
-                            &e.ty,
-                            &format!("({t}){{ {ptr} + {l}, (size_t)({h} - {l}) }}"),
-                        )
+                        // The empty block of a collection with an allocator
+                        // has no address, and nothing is added to it: its
+                        // only slice starts at 0.
+                        let start = match (known, lo.cval) {
+                            (Some(_), _) => format!("{ptr} + {l}"),
+                            (None, Some(0)) => ptr.clone(),
+                            (None, _) => format!("({l} ? {ptr} + {l} : {ptr})"),
+                        };
+                        self.temp(&e.ty, &format!("({t}){{ {start}, (size_t)({h} - {l}) }}"))
                     }
                 }
             }

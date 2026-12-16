@@ -3903,6 +3903,30 @@ impl<'a> Checker<'a> {
             );
             return error_expr(span);
         }
+        // Like `{}`: the zero value of a struct with private fields is made
+        // only by its own module, unless it declares `Zero` (Chapter 14).
+        // A template takes the values of its parameters, of any type, as
+        // the elements of a queue (Chapter 17), and so does the library.
+        if self.env.template.is_none()
+            && !crate::modules::is_std(&self.sigs.modules[self.module].key)
+        {
+            if let Some(sid) = self.zero_private(&p.ty) {
+                let info = &self.sigs.structs[sid.0];
+                let module = self.sigs.modules[info.module].key.clone();
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0304",
+                        args[0].span,
+                        format!(
+                            "`take` leaves the zero value, and `{}` has private fields and does not declare `Zero`",
+                            info.name
+                        ),
+                    )
+                    .label(format!("only the module `{module}` can create this value")),
+                );
+                return error_expr(span);
+            }
+        }
         let ty = p.ty.clone();
         texpr(TExprKind::Take(Box::new(p)), ty, span)
     }
