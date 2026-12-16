@@ -8,14 +8,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-008: A reference stored in an outer variable outlives the inner block
 - **Severity**: high
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-16, v0.4.0 development, the review of the allocators milestone
 - **Plan**: grizzly_proofs_and_references
 - **Description**: A reference stored into a variable declared outside an inner block, pointing to a variable of that block, stays usable after the block ends, with no compile error: str t; { u8[4] b; t = &b[0..4]; } io.println("{t}"); reads memory that no longer exists. A collection from an arena declared in an inner block reaches the same hole.
 
 ### BUG-009: The value a template's method returns is held as a reference to the collection
 - **Severity**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-16, v0.4.0 development, the book and performance milestone
 - **Plan**: grizzly_proofs_and_references
 - **Description**: A value returned by a method of a template is treated as borrowing every reference parameter, the cautious rule of Chapter 18, even when it is an element moved out of the collection: List<u32> out = table.remove(1); table.clear(); io.println("{}", out.len()); is refused with E0501 at clear, and so is putting the removed element back with table.insert(1, out), though out no longer points into table. Templates, dyn and builtins keep the cautious rule, and the library cannot say with from(...) that the result keeps only what the elements kept.
@@ -459,7 +459,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-005: Range elimination through % len and an earlier comparison
 - **Priority**: medium
 - **Epic**: EPIC-004
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: grizzly_proofs_and_references
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 3: an index e % a.len() is in range, and so is an index just compared against the length; the bounds checks of ring-buffer remain today.
@@ -490,14 +490,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-013: Overflow checks removed by range proof
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-13, performance analysis against C, Rust and Go
 - **Plan**: grizzly_proofs_and_references
 - **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
 
 ### IMP-014: Pass what the compiler proved to the C compiler
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-13, performance analysis against C, Rust and Go
 - **Plan**: grizzly_proofs_and_references
 - **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.

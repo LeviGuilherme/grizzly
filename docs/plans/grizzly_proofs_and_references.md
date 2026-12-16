@@ -4,10 +4,10 @@ project: grizzly
 title: Proofs and references
 kind: feature
 version: v0.4.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-16T05:19:58'
+updated_at: '2026-12-16T05:35:38'
 session_id: null
 tags: []
 supersedes: null
@@ -46,6 +46,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-16T05:35:38'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
 ---
 
 # Proofs and references
@@ -75,3 +79,7 @@ Design decisions with alternatives are in `research.md` (R1 to R6). There are tw
 ## Detail
 
 The specification, plan, research, data model, contracts, quickstart and tasks are in `specs/016-proofs-and-references/`.
+
+## Plan approval
+
+Approved by the owner on 2026-12-16. Gate 3 reports `installer/toolchain/llvm.env` as a tracked credential file because of its extension. The file holds only the pinned LLVM version and SHA-256 sums, no secret; the owner accepted the alert.
