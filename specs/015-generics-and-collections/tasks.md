@@ -75,11 +75,11 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 - [x] T040 [P] The book: Appendix C and Chapter 18 with the codes the author agrees to (`E0706`, `E0707`), Appendix E with the new forms; `docs/po/` updated; `python3 docs/tools/book.py cases`
   - Note (M7): the translations in `docs/po/` and `tests/book-<lang>/` are written by the book workflow, which commits them to the branch of the pull request.
 - [x] T041 [P] `editors/`: the new keywords; `python3 docs/tools/check_highlighting.py`; the Stage-4 sample in the editor snapshots
-- [x] T042 [P] `docs/architecture/compiler.md`, `runtime.md`, `acceptance.md`; ADR-0025, ADR-0026, ADR-0027; `architecture-docs build_index` and `check_docs`
+- [x] T042 [P] `docs/architecture/compiler.md`, `runtime.md`, `benchmarks.md` (`acceptance.md` needed no change); ADR-0025, ADR-0026, ADR-0027; `architecture-docs build_index` and `check_docs`
 - [x] T043 [P] README features up to Chapter 18, examples in English; `user-docs check_readme`
 - [x] T044 Manual test MT-RUN-010 (`grizzly emit-c` of the `wire` queue; MT-RUN-008 was taken by the tests of Chapter 20); `quality-assurance manual_tests validate`
 - [x] T045 Run `quickstart.md` end to end
-  - Note (M7): step 2 now names the cases that check the library, since a file of `src/std/` is not a program. Step 7: `List` push and index and the arena are within 5% of C (the notes of M3 and M5); `generic_queue` is 1.83 times C, all of it in the checks of `push` and `pop` and the zero `take` leaves, which the proofs of the second plan (IMP-005, IMP-013) take up.
+  - Note (M7): step 2 now names the cases that check the library, since a file of `src/std/` is not a program. Step 7: `List` push and index and the arena are within 5% of C (the notes of M3 and M5); `generic_queue` is 1.85 times C, all of it in the checks of `push` and `pop` and the zero `take` leaves, which the proofs of the second plan (IMP-005, IMP-013) take up.
 
 ## Dependencies
 

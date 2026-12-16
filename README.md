@@ -24,9 +24,9 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Contracts (`u8 double(u8 percent) where percent <= 100`), checked at compile time when the arguments are known and at the call otherwise, and types with a range (`type Percent = u8 in 0..101;`); both remove the checks they make unnecessary.
 - Modules, one per file, with `pub` for what other modules may use.
 - Collections with no hidden memory: `List<T, N>`, `Text<N>` and `Map<K, V, N>` with a fixed capacity, and `List<T>`, `Text` and `Map<K, V>` that grow in an allocator you pass, an arena (`mem.Arena`, reset in rounds) or `mem.heap`; a collection never outlives its arena, and `sort`, `format` and `parse` work on them.
-- Generics checked once where they are written: `struct Queue<T, usize N> where N > 0`, functions whose types are deduced (`pick(true, 10, 20)`), and each use compiled to its own code, with no cost at run time.
+- Generics checked once where they are written: `struct Queue<T, usize N> where N > 0`, functions whose types are deduced (`pick(true, 10, 20)`), and each use compiled to its own code, as if written by hand for its types.
 - Interfaces declared on purpose (`struct Thermometer : Sensor`, or `extend u32 : Sensor` beside the interface), conditional ones (`Pair<T> : Show if T: Show`), the library's `Eq`, `Ord`, `Hash`, `Show`, `Add` and `Copy` behind the operators, and `ref dyn Sensor` for one copy of the code over values of several types.
-- `from(...)` in a signature to say where a returned reference comes from, or which parameter keeps a reference to another (`from(words: line)`), when the default rule is too cautious.
+- `from(...)` in a signature to say where a returned reference comes from, or which parameter keeps a reference to another (`from(items: arena)`), when the default rule is too cautious.
 - `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files, where opening and reading give errors as values.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them.

@@ -7,6 +7,8 @@ import (
 	"os"
 )
 
+// Go has no constant parameters, so the length is a field; both capacities
+// are powers of two, and a mask is what the other compilers make of `% N`.
 type Queue[T any] struct {
 	data  []T
 	head  int
@@ -21,7 +23,7 @@ func (q *Queue[T]) push(value T) bool {
 	if q.count == len(q.data) {
 		return false
 	}
-	q.data[(q.head+q.count)%len(q.data)] = value
+	q.data[(q.head+q.count)&(len(q.data)-1)] = value
 	q.count++
 	return true
 }
@@ -32,7 +34,7 @@ func (q *Queue[T]) pop() (T, bool) {
 		return zero, false
 	}
 	value := q.data[q.head]
-	q.head = (q.head + 1) % len(q.data)
+	q.head = (q.head + 1) & (len(q.data) - 1)
 	q.count--
 	return value, true
 }

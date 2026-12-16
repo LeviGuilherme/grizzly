@@ -15,7 +15,7 @@ amended_by: []
 
 ## Context
 
-Chapter 16 gives the collections a second form, with no capacity, that asks an allocator for memory: `List<str> words = List.with(&arena);`. The book states that asking for memory counts as reading the allocator, that a collection may not outlive its arena, that `reset` while a collection is in use is an error, and that nothing allocates in hiding. Chapter 18 writes a function for any allocator, `squares<A: mem.Allocator>`, and `dyn` for one copy of the code. The rules of Chapter 6 on references (`E0501`, `E0504`) already describe how a value that points into another may be used.
+Chapter 16 gives the collections a second form, with no capacity, that asks an allocator for memory: `List<u32> xs = list.new(arena);`. The book states that asking for memory counts as reading the allocator, that a collection may not outlive its arena, that `reset` while a collection is in use is an error, and that nothing allocates in hiding. Chapter 18 writes a function for any allocator, `squares<A: mem.Allocator>`, and `dyn` for one copy of the code. The rules of Chapter 6 on references (`E0501`, `E0504`) already describe how a value that points into another may be used.
 
 ## Decision
 

@@ -97,22 +97,23 @@ One note per feature of the stage (IMP-020, R19): the C it becomes, its cost aga
 
 ## The suite's programs
 
-Five programs of `bench/programs/` (FR-036) use the stage as a reader would, each written also in C, C++, Rust and Go with the containers of that language. Measured with `python3 bench/run.py --runs 15`, clang 18 `-O2` on Linux x86-64, median time and ratio to the C version:
+Five programs of `bench/programs/` (FR-036) use the stage as a reader would, each written also in C, C++, Rust and Go with the containers of that language. Measured with `python3 bench/run.py --runs 15` (`generic_queue`, `registry` and `map_lookup` again after their inputs grew past 200 ms), clang 18 `-O2` on Linux x86-64, median time and ratio to the C version:
 
 | Program | Grizzly | C | Grizzly / C | C++ | Rust | Rust, checked | Go |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `registry` | 0.074 s | 0.089 s | 0.83 | 1.18 | 1.03 | 1.03 | 1.14 |
+| `registry` | 0.203 s | 0.236 s | 0.86 | 1.17 | 1.04 | 1.05 | 1.18 |
 | `text_build` | 0.506 s | 0.374 s | 1.35 | 0.46 | 0.52 | 0.51 | 0.46 |
-| `map_lookup` | 0.205 s | 0.120 s | 1.71 | 0.70 | 0.60 | 0.64 | 1.09 |
-| `generic_queue` | 0.203 s | 0.111 s | 1.83 | 1.01 | 1.16 | 1.05 | 10.60 |
+| `map_lookup` | 0.495 s | 0.293 s | 1.69 | 0.67 | 0.60 | 0.61 | 1.02 |
+| `generic_queue` | 0.515 s | 0.278 s | 1.85 | 0.96 | 1.14 | 1.06 | 4.67 |
 | `list_ops` | 0.236 s | 0.124 s | 1.90 | 1.27 | 1.49 | 1.80 | 1.59 |
 
 The C versions have no checks, and the ratios are the price of the checks Grizzly cannot yet prove unnecessary, which the second plan of the stage (IMP-005, IMP-013, IMP-014) and the evaluation of the stage take up:
 
-- `generic_queue`: with the index and overflow checks of `push` and `pop` taken out of the generated C by hand, the program runs at the speed of C (0.100 s against 0.106 s), and with the zero `take` leaves in the popped place also taken out, 15% more is gone. The checks are the ones of `ring_buffer` (`(head + count) % N` as an index, `count += 1` after `count == N` returned); there Clang removes them, here the optional result keeps them in the loop. Proving them (IMP-005, IMP-013) removes them for every instance.
+- `generic_queue`: with the index and overflow checks of `push` and `pop` taken out of the generated C by hand, the program runs about as fast as C, and the zero `take` leaves in the popped place costs about 15% of the Grizzly time on its own. The checks are the ones of `ring_buffer` (`(head + count) % N` as an index, `count += 1` after `count == N` returned); there Clang removes them, here the optional result keeps them in the loop. Proving them (IMP-005, IMP-013) removes them for every instance.
 - `list_ops`: `remove` in the middle of a list moved one element at a time, with a check per move, which made the program 2.94 times C; `mem.slide_down` and `mem.slide_up` move the elements as one block, as C's `memmove` does, and leave it at 1.90. What remains are the index checks of the reads and the overflow checks of the sum.
 - `map_lookup`: each `get` hashes the key with FNV-1a byte by byte, with a checked index per probe, where the C version hashes with one multiplication; C++ and Rust use their own faster hashes. A hash of a whole integer at once is a change of the library, not of the language.
 - `text_build`: `format` writes each value through `io.Writer` and checks the room of the text for each piece; C++, Rust and Go write a number straight into their string.
-- `registry`: the program of Chapter 15 reads short names and finds them in a `List<Entry, 32>` by comparing texts, with the length first and then the bytes, as the C version does. It runs in under 100 ms in every language, too short for its 17% lead over C to mean much; it shows that a program of the book pays nothing for its list.
+- `generic_queue` in Go: Go has no constant parameters, so its queue keeps the length in a field (both capacities are powers of two, and it indexes with a mask, as the other compilers do with `% N`); Go compiles one body for both element types and passes their details at run time, the likely cause of the rest of its 4.67.
+- `registry`: the program of Chapter 15 reads short names and finds them in a `List<Entry, 32>` by comparing texts, with the length first and then the bytes, as the C version does. The checks cost nothing that shows here: the work is reading lines and comparing short texts, and the Grizzly version is 14% faster than C.
 
 The existing programs did not change: every ratio is within the noise of the same suite measured on `dev` before the milestone.

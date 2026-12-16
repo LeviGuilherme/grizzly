@@ -6,6 +6,10 @@
 // 30 20 40
 // 0 1
 // 2 8 6
+// true true
+// full 1
+// 4 6 5 7
+// 0 3
 
 import std.io;
 import std.mem;
@@ -86,8 +90,80 @@ void!mem.Error grown() {
     table.clear();
 }
 
+// The places a fixed list leaves behind are zero, so `==` sees equal lists.
+void same() {
+    List<u32, 4> a = {};
+    List<u32, 4> b = {};
+    for (v in 1..4) {
+        try a.push(u32(v)) else {
+            return;
+        }
+    }
+    try b.push(1) else {
+        return;
+    }
+    try b.push(3) else {
+        return;
+    }
+    _ = a.remove(1);
+    io.print("{} ", a == b);
+    a.clear();
+    b.clear();
+    io.println("{}", a == b);
+}
+
+// A full fixed list refuses an insert and gives the value back by dropping it.
+void!mem.Error full() {
+    List<List<u32>, 1> table = {};
+    List<u32> row = list.new(mem.heap);
+    try row.push(1);
+    try table.push(row) else {
+        return;
+    }
+    List<u32> more = list.new(mem.heap);
+    try more.push(2);
+    try table.insert(0, more) else {
+        io.println("full {}", table.len());
+        return;
+    }
+}
+
+// Values in a list on the heap: insert at the end, remove, clear and push again.
+void!mem.Error values() {
+    List<u32> xs = list.new(mem.heap);
+    for (v in 4..8) {
+        try xs.insert(xs.len(), u32(v));
+    }
+    _ = xs.remove(1);
+    try xs.insert(2, 5);
+    io.println("{} {} {} {}", xs[0], xs[1], xs[2], xs[3]);
+    xs.clear();
+    usize empty = xs.len();
+    try xs.push(3);
+    io.println("{empty} {}", xs[0]);
+}
+
+// Lists in a list on the heap, used again after `clear`.
+void!mem.Error again() {
+    List<List<u32>> table = list.new(mem.heap);
+    for (r in 0..3) {
+        List<u32> row = list.new(mem.heap);
+        try row.push(u32(r));
+        try table.push(row);
+    }
+    table.clear();
+    List<u32> row = list.new(mem.heap);
+    try row.push(9);
+    try table.push(row);
+    table.clear();
+}
+
 void!mem.Error main() {
     plain();
     try rows();
     try grown();
+    same();
+    try full();
+    try values();
+    try again();
 }

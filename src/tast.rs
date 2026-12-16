@@ -257,7 +257,8 @@ pub enum Builtin {
     /// given back with `free`.
     MemDiscard,
     /// `mem.drop_each(T[] elements)`: each element that owns a resource
-    /// gives it back; elements of other types are not touched (R11).
+    /// gives it back and is left zero, so it is never given back twice;
+    /// elements of other types are not touched (R11).
     MemDropEach,
     /// `mem.slide_down(T[] elements)`: the elements from the second on move
     /// one place down, and the last place is zero; `mem.slide_up` moves
