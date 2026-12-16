@@ -1,0 +1,30 @@
+// A list that grows on the heap (Chapter 16): each round fills it with
+// 1000 numbers, reads every position, takes ten from the middle and clears
+// it; the run prints a sum of what was read and taken.
+import std.io;
+import std.mem;
+import std.list: List;
+
+void main() {
+    List<u32> list = list.new(mem.heap);
+    u64 sum = 0;
+
+    u32 rounds = io.ask_u32("");
+    for (round in 0..rounds) {
+        list.clear();
+        for (i in 0..u32(1000)) {
+            try list.push(wrap(i * 7 + round)) else {
+                io.println("sem memória");
+                return;
+            }
+        }
+        for (i in 0..list.len()) {
+            sum += list[i];
+        }
+        for (k in 0..10) {
+            sum += list.remove(list.len() / 2);
+        }
+    }
+
+    io.println("{sum} {}", list.len());
+}

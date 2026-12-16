@@ -1,0 +1,59 @@
+// The registry of Chapter 15 without its prompts: it reads a tool's name
+// and a number of calls until an empty line, adds the calls of a tool it
+// already has, and prints the report.
+import std.io;
+import std.list: List;
+import std.text: Text;
+
+void main() {
+    List<Entry, 32> tools = {};
+    u8[32] buffer = {};
+
+    while (true) {
+        str name = io.ask_str("", &buffer);
+        if (name.len() == 0) {
+            break;
+        }
+        u32 calls = io.ask_u32("");
+
+        if (find(tools, name) is some i) {
+            tools[i].calls += calls;
+            continue;
+        }
+
+        Entry tool = { .calls = calls };
+        try tool.name.set(name) else {
+            io.println("nome longo demais: {name}");
+            continue;
+        }
+        try tools.push(tool) else {
+            io.println("registro cheio, {name} ficou de fora");
+            break;
+        }
+    }
+
+    report(tools);
+}
+
+struct Entry {
+    Text<16> name;
+    u32 calls;
+}
+
+usize? find(const Entry[] tools, str name) {
+    for (i in 0..tools.len()) {
+        if (tools[i].name == name) {
+            return i;
+        }
+    }
+    return none;
+}
+
+void report(const Entry[] tools) {
+    u32 total = 0;
+    for (tool in tools) {
+        io.println("{tool.name}: {tool.calls}");
+        total += tool.calls;
+    }
+    io.println("{} ferramentas, {total} chamadas", tools.len());
+}
