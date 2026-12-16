@@ -540,6 +540,106 @@ impl Checker<'_> {
         matches!(ty, Ty::Dyn(..))
     }
 
+    /// The parameter a local is, by its position.
+    fn param_pos(&self, id: LocalId) -> Option<usize> {
+        self.f.params.iter().position(|&p| p == id)
+    }
+
+    /// Whether a parameter's type mentions a parameter of a template: what
+    /// a template stores of a `T` is its instance's business (Chapter 18,
+    /// "Generics e referências").
+    fn generic_param(&self, k: usize) -> bool {
+        fn has(t: &Ty) -> bool {
+            match t {
+                Ty::Param(..) => true,
+                Ty::Slice(e, _) | Ty::Array(e, _) | Ty::Opt(e) => has(e),
+                Ty::Res(a, b) => has(a) || has(b),
+                _ => false,
+            }
+        }
+        has(&self.sigs.fns[self.f.id].params[k].ty)
+    }
+
+    /// `E0506`: a returned value that refers to a parameter the function's
+    /// `from` does not name.
+    fn declared_origin(&mut self, e: &TExpr, held: &Held) {
+        let info = &self.sigs.fns[self.f.id];
+        let Some(list) = info.from.as_ref().and_then(|f| f.result.clone()) else {
+            return;
+        };
+        for (_, l) in held {
+            let Some(k) = self.param_pos(l.place.root) else {
+                continue;
+            };
+            let named = list
+                .iter()
+                .any(|(j, path)| *j == k && l.place.path.starts_with(path));
+            if named {
+                continue;
+            }
+            let declared: Vec<String> = list
+                .iter()
+                .map(|(j, path)| {
+                    self.place_name(&Place {
+                        root: self.f.params[*j],
+                        path: path.clone(),
+                    })
+                })
+                .collect();
+            let origin = self.place_name(&l.place);
+            let d = Diagnostic::new(
+                "E0506",
+                e.span,
+                format!(
+                    "the result is declared to come from `{}`, and this comes from `{origin}`",
+                    declared.join("`, `")
+                ),
+            )
+            .label(format!("this comes from `{origin}`"));
+            self.push(d);
+            return;
+        }
+    }
+
+    /// `E0508`: a reference to one parameter stored where the caller sees
+    /// it, in another, without `from(dest: origin)` in the signature.
+    fn declared_store(&mut self, dest: LocalId, held: &Held, span: Span) {
+        let Some(d) = self.param_pos(dest) else {
+            return;
+        };
+        let local = &self.f.locals[dest];
+        if !local.by_ref && !matches!(local.ty, Ty::Slice(_, true)) {
+            return;
+        }
+        let stores = self.sigs.fns[self.f.id]
+            .from
+            .as_ref()
+            .map(|f| f.stores.clone())
+            .unwrap_or_default();
+        for (_, l) in held {
+            let Some(o) = self.param_pos(l.place.root) else {
+                continue;
+            };
+            if o == d || self.generic_param(o) || stores.contains(&(d, o)) {
+                continue;
+            }
+            let (dn, on) = (
+                self.name(dest).to_string(),
+                self.name(l.place.root).to_string(),
+            );
+            self.push(
+                Diagnostic::new(
+                    "E0508",
+                    span,
+                    format!("a reference to `{on}` is stored in `{dn}`, and the signature does not say so"),
+                )
+                .label(format!("this refers to `{on}`"))
+                .help(format!("write `from({dn}: {on})` to declare it")),
+            );
+            return;
+        }
+    }
+
     /// The place of a slice field of a struct that owns its block
     /// (`@release`), when the expression is one.
     fn owned_block(&self, e: &TExpr) -> Option<Place> {
@@ -567,16 +667,30 @@ impl Checker<'_> {
                     let l = &self.f.locals[p];
                     let info = &self.sigs.fns[self.f.id].params[k];
                     if self.holds_refs(&l.ty) {
-                        let loan = Loan {
-                            place: Place {
-                                root: p,
-                                path: Vec::new(),
-                            },
-                            write: matches!(l.ty, Ty::Slice(_, true)),
-                            external: true,
-                            since: (l.span.lo, l.span.hi),
+                        // A struct's fields that refer to something are told
+                        // apart, for `from(it.rest)`.
+                        let parts: Vec<(Vec<usize>, bool)> = match &l.ty {
+                            Ty::Struct(s) => self.sigs.structs[s.0]
+                                .fields
+                                .iter()
+                                .enumerate()
+                                .filter(|(_, f)| self.holds_refs(&f.ty))
+                                .map(|(i, f)| (vec![i], matches!(f.ty, Ty::Slice(_, true))))
+                                .collect(),
+                            _ => vec![(Vec::new(), matches!(l.ty, Ty::Slice(_, true)))],
                         };
-                        st.loans.entry(p).or_default().insert((Vec::new(), loan));
+                        for (path, write) in parts {
+                            let loan = Loan {
+                                place: Place {
+                                    root: p,
+                                    path: path.clone(),
+                                },
+                                write,
+                                external: true,
+                                since: (l.span.lo, l.span.hi),
+                            };
+                            st.loans.entry(p).or_default().insert((path, loan));
+                        }
                     }
                     let _ = info;
                 }
@@ -630,12 +744,19 @@ impl Checker<'_> {
                                 st.moved.remove(&t.root);
                             }
                             if self.holds_refs(&self.f.locals[t.root].ty) {
+                                self.declared_store(t.root, &held, v.span);
                                 self.store(&mut st, t.root, t.path.clone(), held, *sp, whole);
                             }
                         }
                     }
                     None => {
-                        // A write through a slice, or into a temporary.
+                        // A write through a slice, or into a temporary. What a
+                        // slice parameter's elements hold, the caller holds.
+                        if let TExprKind::Index { base, .. } = &p.kind {
+                            if let Some(b) = place_of(base) {
+                                self.declared_store(b.root, &held, v.span);
+                            }
+                        }
                         self.eval_place_parts(p, &mut st);
                     }
                 }
@@ -644,6 +765,7 @@ impl Checker<'_> {
                 if let Some(e) = e {
                     let held = self.eval(e, &mut st, Some("out of the function"));
                     self.escape(e, &held);
+                    self.declared_origin(e, &held);
                 }
             }
             Step::Bind(id, it, sp) => {
@@ -970,7 +1092,7 @@ impl Checker<'_> {
                 self.eval(print, st, None);
                 self.eval(fail, st, None);
                 let target = vec![(**target).clone()];
-                self.call("format", &[ParamMode::Ref], &target, &Ty::Void, st)
+                self.call("format", None, &[ParamMode::Ref], &target, &Ty::Void, st)
             }
             TExprKind::DynCall(i, k, recv, args) => {
                 let f = &self.sigs.ifaces[*i].fns[*k];
@@ -996,14 +1118,14 @@ impl Checker<'_> {
                 let ret = f.ret.clone();
                 let mut all = vec![first];
                 all.extend(args.iter().cloned());
-                self.call(&fname, &modes, &all, &ret, st)
+                self.call(&fname, None, &modes, &all, &ret, st)
             }
             TExprKind::Call(f, args) | TExprKind::CallSwap(f, args) => {
                 let info = &self.sigs.fns[*f];
                 let fname = info.name.clone();
                 let modes: Vec<ParamMode> = info.params.iter().map(|p| p.mode).collect();
                 let ret = info.ret.clone();
-                self.call(&fname, &modes, args, &ret, st)
+                self.call(&fname, Some(*f), &modes, args, &ret, st)
             }
             TExprKind::Builtin(b, args) => {
                 let (name, modes): (&str, Vec<ParamMode>) = match b {
@@ -1023,7 +1145,7 @@ impl Checker<'_> {
                     Builtin::SysFree => ("system_free", Vec::new()),
                 };
                 let ret = e.ty.clone();
-                self.call(name, &modes, args, &ret, st)
+                self.call(name, None, &modes, args, &ret, st)
             }
             TExprKind::InitStruct(_, fields) => {
                 let mut out = Held::new();
@@ -1146,6 +1268,7 @@ impl Checker<'_> {
     fn call(
         &mut self,
         fname: &str,
+        callee: Option<usize>,
         modes: &[ParamMode],
         args: &[TExpr],
         ret: &Ty,
@@ -1155,6 +1278,7 @@ impl Checker<'_> {
         let mut result = Held::new();
         // What each argument refers to, and the places lent for writing.
         let mut given: Vec<Held> = Vec::new();
+        let mut full: Vec<Held> = Vec::new();
         let mut written: Vec<(usize, Place, Span)> = Vec::new();
         for (k, a) in args.iter().enumerate() {
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
@@ -1242,13 +1366,62 @@ impl Checker<'_> {
             } else {
                 Held::new()
             });
-            if self.holds_refs(&a.ty) || matches!(a.kind, TExprKind::Borrow(_)) {
+            let refers = self.holds_refs(&a.ty) || matches!(a.kind, TExprKind::Borrow(_));
+            full.push(if refers { held.clone() } else { Held::new() });
+            if refers {
                 result.extend(held);
             }
+        }
+        // A function whose body `borrow` checks says with `from` what its
+        // result refers to and what it stores (Chapter 18, R16). A template's
+        // instance, a call through a table and the library's builtins follow
+        // the cautious rule: any reference received.
+        let declared =
+            callee.filter(|&f| self.sigs.fns[f].inst.is_none() && self.sigs.fns[f].iface.is_none());
+        let from = declared.and_then(|f| self.sigs.fns[f].from.clone());
+        if let Some(list) = from.as_ref().and_then(|f| f.result.clone()) {
+            result = Held::new();
+            for (k, path) in list {
+                let Some(h) = full.get(k) else { continue };
+                for (p, l) in h {
+                    if path.is_empty() {
+                        result.insert((p.clone(), l.clone()));
+                    } else if p.starts_with(&path) || l.place.path.starts_with(&path) {
+                        result.insert((Vec::new(), l.clone()));
+                    }
+                }
+            }
+        }
+        if declared.is_some() {
+            // Only the stores the signature declares: the body was held to
+            // them (`E0508`).
+            let stores = from.map(|f| f.stores).unwrap_or_default();
+            for (d, o) in stores {
+                let Some(dest) = args.get(d).and_then(|a| match &a.kind {
+                    TExprKind::Borrow(inner) => place_of(inner),
+                    TExprKind::SliceOf { base, .. } if matches!(base.ty, Ty::Array(..)) => {
+                        place_of(base)
+                    }
+                    _ => None,
+                }) else {
+                    continue;
+                };
+                let kept: Held = full
+                    .get(o)
+                    .map(|h| h.iter().map(|(_, l)| (Vec::new(), l.clone())).collect())
+                    .unwrap_or_default();
+                if !kept.is_empty() && self.holds_refs(&self.f.locals[dest.root].ty) {
+                    let sp = args[d].span;
+                    self.declared_store(dest.root, &kept, args[o].span);
+                    self.store(st, dest.root, Vec::new(), kept, sp, false);
+                }
+            }
+            written.clear();
         }
         // A place lent for writing whose type can hold references may keep
         // those of the other arguments, as `list.push(&tools, tool)` keeps
         // the references of `tool` (Chapter 15).
+        let mut checks: Vec<(Held, Span)> = Vec::new();
         for (k, p, sp) in written {
             if !self.holds_refs(&self.f.locals[p.root].ty) {
                 continue;
@@ -1259,7 +1432,12 @@ impl Checker<'_> {
                 if j == k || !self.sigs.can_keep(place_ty, &args[j].ty) {
                     continue;
                 }
-                kept.extend(h.iter().map(|(_, l)| (Vec::new(), l.clone())));
+                let part: Held = h.iter().map(|(_, l)| (Vec::new(), l.clone())).collect();
+                checks.push((part.clone(), args[j].span));
+                kept.extend(part);
+            }
+            for (part, at) in checks.drain(..) {
+                self.declared_store(p.root, &part, at);
             }
             if !kept.is_empty() {
                 self.store(st, p.root, Vec::new(), kept, sp, false);

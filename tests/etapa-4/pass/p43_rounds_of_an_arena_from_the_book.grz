@@ -15,7 +15,7 @@ import std.mem;
 import std.list: List;
 
 // The words of `line`, split at each space (Chapter 16, "Reiniciar uma arena").
-void!mem.Error split(ref List<str> words, str line) {
+void!mem.Error split(ref List<str> words, str line) from(words: line) {
     usize start = 0;
     for (i in 0..line.len()) {
         if (line[i] == ' ') {

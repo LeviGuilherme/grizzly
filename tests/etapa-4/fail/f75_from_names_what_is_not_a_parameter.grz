@@ -1,0 +1,7 @@
+// expect-error: E0101 @ 2
+str first(str text) from(line) {
+    return text;
+}
+
+void main() {
+}

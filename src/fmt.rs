@@ -269,6 +269,15 @@ impl<'a> Printer<'a> {
                     if closes_top {
                         depth -= 1;
                     }
+                    // `from(...)` on the line after a signature continues it
+                    // (Chapter 18).
+                    let from = matches!(self.tok(i), Tok::Ident(s) if s == "from")
+                        && *self.tok(i - 1) == Tok::RParen
+                        && i + 1 < n
+                        && *self.tok(i + 1) == Tok::LParen;
+                    if from {
+                        depth += 1;
+                    }
                     for _ in 0..depth {
                         out.push_str("    ");
                     }
@@ -455,6 +464,14 @@ mod tests {
         assert_eq!(
             fmt("import std.io;\nvoid main(){\nio.println(\"Olá, mundo!\");}\n"),
             "import std.io;\n\nvoid main() {\n    io.println(\"Olá, mundo!\");\n}\n"
+        );
+    }
+
+    #[test]
+    fn from_on_its_own_line_continues_the_signature() {
+        assert_eq!(
+            fmt("void add(ref L items, str name)\nfrom(items: name) {\n}\n"),
+            "void add(ref L items, str name)\n    from(items: name) {\n}\n"
         );
     }
 

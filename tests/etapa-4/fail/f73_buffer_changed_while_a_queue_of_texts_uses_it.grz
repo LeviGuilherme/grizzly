@@ -1,0 +1,22 @@
+// expect-error: E0501 @ 20
+import std.io;
+
+struct Queue<T, usize N> : Zero {
+    T[N] data;
+    usize count;
+
+    void push(ref Self queue, T value) {
+        if (queue.count < N) {
+            queue.data[queue.count] = value;
+            queue.count += 1;
+        }
+    }
+}
+
+void main() {
+    u8[4] letters = { 'a', 'b', 'c', 'd' };
+    Queue<str, 4> names = {};
+    names.push(letters[0..1]);
+    letters[0] = 'z';
+    io.println("{}", names.data[0]);
+}

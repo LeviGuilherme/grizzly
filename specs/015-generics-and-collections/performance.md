@@ -12,7 +12,7 @@ One note per feature of the stage (IMP-020, R19): the C it becomes, its cost aga
 | `Map<K, V, N>` | M3 | [below](#mapk-v-n) |
 | `T.parse` | M4 | [below](#tparse) |
 | Arena and `mem.heap` | M5 | [below](#arena-and-memheap) |
-| `from` | M6 | pending: compile time only, nothing in the C |
+| `from` | M6 | compile time only: nothing in the C, and nothing at run time |
 
 ## Templates
 

@@ -675,6 +675,7 @@ impl Parser<'_> {
             }
         }
         self.expect(Tok::RParen)?;
+        let from = self.origins_clause()?;
         let (contract, bounds) = self.where_clause()?;
         if decl_only && self.peek() == &Tok::Semi {
             let end = self.bump().span;
@@ -692,6 +693,7 @@ impl Parser<'_> {
                     span: end,
                 },
                 attrs: Vec::new(),
+                from,
             };
             return Ok((f, false));
         }
@@ -711,6 +713,7 @@ impl Parser<'_> {
                 contract,
                 body,
                 attrs: Vec::new(),
+                from,
             },
             true,
         ))
@@ -783,6 +786,51 @@ impl Parser<'_> {
     }
 
     /// `where c1, c2`: conditions on values, and `T: I` conditions on types.
+    /// `from(a, it.rest, dest: origin)` after the parameters (Chapter 18).
+    /// `from` is not a keyword: a type may have a function named `from`.
+    fn origins_clause(&mut self) -> PResult<Option<Origins>> {
+        if !(matches!(self.peek(), Tok::Ident(s) if s == "from") && self.peek_at(1) == &Tok::LParen)
+        {
+            return Ok(None);
+        }
+        let start = self.bump().span;
+        self.expect(Tok::LParen)?;
+        let mut from = Origins {
+            result: Vec::new(),
+            stores: Vec::new(),
+            span: start,
+        };
+        loop {
+            let first = self.origin_path()?;
+            if self.eat(&Tok::Colon) {
+                let origin = self.origin_path()?;
+                from.stores.push((first, origin));
+            } else {
+                from.result.push(first);
+            }
+            if !self.eat(&Tok::Comma) {
+                break;
+            }
+        }
+        let end = self.expect(Tok::RParen)?;
+        from.span = start.to(end);
+        Ok(Some(from))
+    }
+
+    fn origin_path(&mut self) -> PResult<FromPath> {
+        let (name, span) = self.ident("a parameter")?;
+        let mut path = FromPath {
+            parts: vec![name],
+            span,
+        };
+        while self.eat(&Tok::Dot) {
+            let (name, s) = self.ident("a field")?;
+            path.parts.push(name);
+            path.span = span.to(s);
+        }
+        Ok(path)
+    }
+
     fn where_clause(&mut self) -> PResult<(Vec<Expr>, Vec<Bound>)> {
         let mut conds = Vec::new();
         let mut bounds = Vec::new();
@@ -2000,6 +2048,20 @@ mod tests {
         assert_eq!(errors("type Percent = u8 0..101;").first(), Some(&"E0002"));
         assert_eq!(
             errors("u8 f(u8 a) where { return a; }").first(),
+            Some(&"E0002")
+        );
+    }
+
+    #[test]
+    fn from_after_the_parameters() {
+        assert!(errors("str f(str a, str b) from(a) { return a; }").is_empty());
+        assert!(errors("str f(str a, str b) from(a, b) { return a; }").is_empty());
+        assert!(errors("str f(ref W it) from(it.rest) { return it.rest; }").is_empty());
+        assert!(errors("void f(ref L l, str s) from(l: s) where 1 < 2 { }").is_empty());
+        // `from` stays a name: a type may have a function called `from`.
+        assert!(errors("void f() { u8? b = Baud.from(9600); }").is_empty());
+        assert_eq!(
+            errors("str f(str a) from() { return a; }").first(),
             Some(&"E0002")
         );
     }
