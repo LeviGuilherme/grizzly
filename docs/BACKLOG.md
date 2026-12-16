@@ -13,6 +13,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A reference stored into a variable declared outside an inner block, pointing to a variable of that block, stays usable after the block ends, with no compile error: str t; { u8[4] b; t = &b[0..4]; } io.println("{t}"); reads memory that no longer exists. A collection from an arena declared in an inner block reaches the same hole.
 
+### BUG-009: The value a template's method returns is held as a reference to the collection
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-16, v0.4.0 development, the book and performance milestone
+- **Plan**: -
+- **Description**: A value returned by a method of a template is treated as borrowing every reference parameter, the cautious rule of Chapter 18, even when it is an element moved out of the collection: List<u32> out = table.remove(1); table.clear(); io.println("{}", out.len()); is refused with E0501 at clear, and so is putting the removed element back with table.insert(1, out), though out no longer points into table. Templates, dyn and builtins keep the cautious rule, and the library cannot say with from(...) that the result keeps only what the elements kept.
+
 ## Features
 
 ### FEAT-020: Generics and interfaces with extend, dyn and from
