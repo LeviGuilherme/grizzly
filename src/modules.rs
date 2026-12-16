@@ -41,7 +41,34 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("list", include_str!("std/list.grz")),
     ("text", include_str!("std/text.grz")),
     ("map", include_str!("std/map.grz")),
+    ("mem", include_str!("std/mem.grz")),
 ];
+
+/// The name a second declaration of a struct takes inside the compiler: its
+/// own name, `#` and its number of parameters, as `List#1` for `List<T>`
+/// beside `List<T, N>`. Only the standard library declares a name twice
+/// (R10), and the written arguments pick the form.
+pub fn form_name(name: &str, arity: usize) -> String {
+    format!("{name}#{arity}")
+}
+
+/// The name a program writes for a struct: `List` for `List#1`.
+pub fn plain_name(name: &str) -> &str {
+    name.split('#').next().unwrap_or(name)
+}
+
+/// Gives a struct declared a second time, with another number of
+/// parameters, its `form_name`.
+fn second_forms(ast: &mut ast::Module) {
+    let mut seen = std::collections::HashSet::new();
+    for item in &mut ast.items {
+        if let ast::Item::Struct(s) = item {
+            if !seen.insert(s.name.clone()) {
+                s.name = form_name(&s.name, s.generics.len());
+            }
+        }
+    }
+}
 
 /// Whether a module key names a module of the standard library.
 pub fn is_std(key: &str) -> bool {
@@ -128,7 +155,10 @@ impl Loader<'_> {
                 }
             }
         }
-        let ast = parse(toks, self.diags);
+        let mut ast = parse(toks, self.diags);
+        if key.starts_with("std.") {
+            second_forms(&mut ast);
+        }
         self.modules.push(LoadedModule {
             key: key.clone(),
             c_prefix,

@@ -1,0 +1,13 @@
+// expect-error: E0501 @ 11
+import std.io;
+import std.mem;
+import std.list: List;
+
+void main() {
+    List<u32> l = list.new(mem.heap);
+    try l.push(1) else { return; }
+    for (x in l) {
+        io.println("{x}");
+        try l.push(x) else { return; }
+    }
+}

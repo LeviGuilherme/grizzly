@@ -1,0 +1,33 @@
+// expect-error: E0501 @ 30
+import std.io;
+
+interface Counter {
+    u32 get(const ref Self c);
+    void bump(ref Self c);
+}
+
+struct Simple : Counter {
+    u32 n;
+
+    u32 get(const ref Self c) {
+        return c.n;
+    }
+
+    void bump(ref Self c) {
+        c.n += 1;
+    }
+}
+
+ref struct Holder {
+    ref dyn Counter counter;
+}
+
+void main() {
+    Simple s = { .n = 0 };
+    Holder a = { .counter = &s };
+    Holder b = a;
+    b.counter.bump();
+    a.counter.bump();
+    b.counter.bump();
+    io.println("{}", s.n);
+}

@@ -1,0 +1,84 @@
+// expect-stdout:
+// 1000 elementos, o último 999000
+// 9 depois de tirar 3: 0 1 2 4 5 6 7 8 9
+// [0 1 2 3 4 5 6 7 8 9] 21
+// 500 pares, 77 -> 5929
+// sem 3: false, 499 pares
+// ordenada: 1 2 3 5 8
+
+import std.io;
+import std.mem;
+import std.list: List;
+import std.text: Text;
+import std.map: Map;
+
+void main() {
+    List<u64> ids = list.new(mem.heap);
+    for (i in 0..1000) {
+        try ids.push(u64(i) * 1000) else {
+            return;
+        }
+    }
+    io.println("{} elementos, o último {}", ids.len(), ids[999]);
+
+    List<u32> few = list.new(mem.heap);
+    for (i in 0..10) {
+        try few.push(u32(i)) else {
+            return;
+        }
+    }
+    _ = few.remove(3);
+    io.print("{} depois de tirar 3:", few.len());
+    for (x in few) {
+        io.print(" {x}");
+    }
+    io.println("");
+
+    Text t = text.new(mem.heap);
+    try t.set("[") else {
+        return;
+    }
+    for (i in 0..10) {
+        if (i > 0) {
+            try t.append(" ") else {
+                return;
+            }
+        }
+        Text<4> digit = {};
+        try digit.format("{i}") else {
+            return;
+        }
+        try t.append(digit) else {
+            return;
+        }
+    }
+    try t.append("]") else {
+        return;
+    }
+    io.println("{t} {}", t.len());
+
+    Map<u32, u32> squares = map.new(mem.heap);
+    for (i in 0..500) {
+        try squares.put(u32(i), u32(i * i)) else {
+            return;
+        }
+    }
+    u32 sq = squares.get(77) else 0;
+    io.println("{} pares, 77 -> {sq}", squares.len());
+    _ = squares.remove(3);
+    io.println("sem 3: {}, {} pares", squares.has(3), squares.len());
+
+    List<u32> unsorted = list.new(mem.heap);
+    u32[5] values = { 8, 3, 5, 1, 2 };
+    for (v in values) {
+        try unsorted.push(v) else {
+            return;
+        }
+    }
+    unsorted.sort();
+    io.print("ordenada:");
+    for (v in unsorted) {
+        io.print(" {v}");
+    }
+    io.println("");
+}

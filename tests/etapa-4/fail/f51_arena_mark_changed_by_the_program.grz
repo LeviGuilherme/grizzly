@@ -1,0 +1,8 @@
+// expect-error: E0505 @ 7
+import std.mem;
+
+void main() {
+    u8[64] space = {};
+    mem.Arena arena = mem.arena(&space);
+    arena.used = 0;
+}

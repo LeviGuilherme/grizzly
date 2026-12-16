@@ -1,0 +1,15 @@
+// expect-error: E0501 @ 13
+import std.io;
+import std.mem;
+import std.list: List;
+
+void main() {
+    u8[256] space = {};
+    mem.Arena arena = mem.arena(&space);
+    List<u32> ids = list.new(arena);
+    try ids.push(7) else {
+        return;
+    }
+    arena.reset();
+    io.println("{}", ids.len());
+}

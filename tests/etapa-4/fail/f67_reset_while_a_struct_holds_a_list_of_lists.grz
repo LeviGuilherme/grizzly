@@ -1,0 +1,19 @@
+// expect-error: E0501 @ 17
+import std.io;
+import std.mem;
+import std.list: List;
+
+ref struct Bag {
+    List<List<u32>> lists;
+}
+
+void main() {
+    u8[512] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Bag b = { .lists = list.new(arena) };
+    List<u32> inner = list.new(mem.heap);
+    try inner.push(1) else { return; }
+    try b.lists.push(inner) else { return; }
+    arena.reset();
+    io.println("{}", arena.used);
+}

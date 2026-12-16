@@ -1,0 +1,7 @@
+// expect-error: E0302 @ 6
+import std.mem;
+
+void main() {
+    u8[16] x = {};
+    mem.heap.free(&x[0..16]);
+}

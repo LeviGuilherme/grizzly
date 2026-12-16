@@ -1,10 +1,12 @@
-// std.text: text that carries its own bytes (Chapter 16).
+// std.text: text that carries its own bytes, with its capacity in the type or
+// with an allocator (Chapter 16).
 //
 // The bytes past `count` are always zero, so the comparison and the hash a
 // text derives from its fields see only its content. The content is always
 // valid UTF-8: it only ever receives whole `str` values.
 
 import std.io;
+import std.mem;
 
 pub enum Error {
     Full,
@@ -56,6 +58,87 @@ pub struct Text<usize N> : Zero, Show {
         str s = text;
         out.print("{s}");
     }
+}
+
+// The form with an allocator: the bytes live in a block from `alloc`, which
+// doubles when it fills, from 4 bytes (R11). The text is a reference to its
+// allocator, and gives its block back when its owner ends.
+@sequence(bytes, count)
+@text
+@release(release)
+pub ref struct Text : Show {
+    u8[] bytes;
+    usize count;
+    const ref dyn mem.Allocator alloc;
+
+    pub void!mem.Error set(ref Self text, str s) {
+        if (s.len() > text.bytes.len()) {
+            try text.grow(s.len());
+        }
+        text.clear();
+        for (i in 0..s.len()) {
+            text.bytes[i] = s[i];
+        }
+        text.count = s.len();
+    }
+
+    pub void!mem.Error append(ref Self text, str s) {
+        if (s.len() > text.bytes.len() - text.count) {
+            try text.grow(text.count + s.len());
+        }
+        for (i in 0..s.len()) {
+            text.bytes[text.count + i] = s[i];
+        }
+        text.count += s.len();
+    }
+
+    pub void clear(ref Self text) {
+        for (i in 0..text.count) {
+            text.bytes[i] = 0;
+        }
+        text.count = 0;
+    }
+
+    pub usize len(const ref Self text) {
+        return text.count;
+    }
+
+    pub usize cap(const ref Self text) {
+        return text.bytes.len();
+    }
+
+    // Room for `more` bytes after the ones the text holds, asked at once.
+    pub void!mem.Error reserve(ref Self text, usize more) {
+        if (more > text.bytes.len() - text.count) {
+            text.bytes = try mem.renew(text.alloc, text.bytes, text.count + more);
+        }
+    }
+
+    // A block with room for at least `need` bytes: twice the one there is.
+    void!mem.Error grow(ref Self text, usize need) {
+        usize cap = text.bytes.len() * 2;
+        if (cap < 4) {
+            cap = 4;
+        }
+        if (cap < need) {
+            cap = need;
+        }
+        text.bytes = try mem.renew(text.alloc, text.bytes, cap);
+    }
+
+    void release(ref Self text) {
+        mem.discard(text.alloc, text.bytes);
+    }
+
+    void show(const ref Self text, ref io.Writer out) {
+        str s = text;
+        out.print("{s}");
+    }
+}
+
+// An empty text that takes its memory from `alloc`.
+pub Text new(const ref dyn mem.Allocator alloc) {
+    return { .bytes = {}, .count = 0, .alloc = alloc };
 }
 
 // Text that becomes a number (Chapter 16). `u32.parse(s)` and the others are

@@ -1,0 +1,40 @@
+// expect-stdout:
+// lista: 0 0
+// texto: [] 0
+// mapa: 0 false
+// fim
+
+import std.io;
+import std.mem;
+import std.list: List;
+import std.text: Text;
+import std.map: Map;
+
+void put(const u32[] xs) {
+    for (x in xs) {
+        io.print("{x} ");
+    }
+}
+
+void main() {
+    List<u32> xs = list.new(mem.heap);
+    for (x in xs) {
+        io.println("{x}");
+    }
+    xs.sort();
+    put(xs);
+    u32 last = xs.pop() else 0;
+    io.println("lista: {} {last}", xs.len());
+
+    Text t = text.new(mem.heap);
+    str s = t;
+    io.println("texto: [{t}] {}", s.len());
+
+    Map<u32, u32> m = map.new(mem.heap);
+    for (e in m) {
+        io.println("{e.key}");
+    }
+    u32? gone = m.remove(3);
+    io.println("mapa: {} {}", m.len(), m.has(1));
+    io.println("fim");
+}

@@ -1,0 +1,12 @@
+// expect-error: E0501 @ 9
+import std.io;
+import std.mem;
+
+void main() {
+    u8[16] space = {};
+    mem.Arena a = mem.arena(&space);
+    mem.Arena b = a;
+    str x = try a.copy("12345678") else { return; }
+    str y = try b.copy("abcdefgh") else { return; }
+    io.println("{x} {y}");
+}

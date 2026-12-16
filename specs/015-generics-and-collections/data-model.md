@@ -49,9 +49,11 @@ A type is a reference for the rules of Chapter 6 when it is a slice, a `ref` fie
 
 | Field | Type |
 | --- | --- |
-| `data` | `T[]` (the block; its length is the capacity) |
-| `len` | `usize` |
+| `data` | `T[]` (the block; its length is the capacity); the positions from `count` on are zero when `T` owns a resource, and never read otherwise |
+| `count` | `usize` |
 | `alloc` | `const ref dyn mem.Allocator` |
+
+`Text` has the same fields with `u8[] bytes`, whose positions from `count` on are always zero. `Map<K, V>` has `Entry<K, V>[] entries`, `count`, `u32[] slots` (twice as many as entries) and `alloc`. All three carry `@release`: when the owner ends, the elements that own a resource give it back and the blocks go to `alloc.free`.
 
 ### `Map<K, V, N>` (fields private)
 
@@ -67,11 +69,13 @@ A type is a reference for the rules of Chapter 6 when it is a slice, a `ref` fie
 
 | Field | Type |
 | --- | --- |
-| `space` | `u8[]` |
-| `used` | `usize`, public, read-only outside the module |
+| `space` | `u8[]`, the program's array |
+| `used` | `usize`, public, `@cell`: moved by `allocate` through a `const ref`, read-only outside `std.mem` |
+
+`mem.Heap` has no fields; `mem.heap` is its one constant.
 
 ## State and rules
 
 - A `List`, `Text` or `Map` with a capacity is an ordinary value: `Copy` when its elements are, dropped element by element when they own resources.
-- A collection with an allocator is frozen against its allocator from `new` until its last use; `reset` needs the arena unfrozen.
+- A collection with an allocator is a resource: moved, never copied, and released when its owner ends. It is frozen against its allocator from `new` until its last use (its end, when its elements own resources); `reset` needs the arena unfrozen.
 - A `for` over a collection, a slice of it, and a `str` taken from a `Text` freeze the collection until their last use.

@@ -337,6 +337,33 @@ typedef struct grz_sl_u8 {
     size_t len;
 } grz_sl_u8;
 
+/* The memory of `mem.heap` (Chapter 16), from `malloc`, `realloc` and
+ * `free`. A failure gives back the empty slice, never a trap: the library
+ * turns it into `mem.Error.OutOfMemory`. No type of the language asks for an
+ * alignment above that of `max_align_t`, which `malloc` already gives. */
+static inline grz_sl_u8 grz_sys_alloc(size_t size, size_t align) {
+    grz_sl_u8 r = {NULL, 0};
+    if (align > _Alignof(max_align_t)) return r;
+    r.ptr = (uint8_t *)malloc(size > 0 ? size : 1);
+    if (r.ptr) r.len = size;
+    return r;
+}
+static inline grz_sl_u8 grz_sys_grow(grz_sl_u8 block, size_t size, size_t align) {
+    grz_sl_u8 r = {NULL, 0};
+    if (align > _Alignof(max_align_t)) return r;
+    r.ptr = (uint8_t *)realloc(block.ptr, size > 0 ? size : 1);
+    if (r.ptr) r.len = size;
+    return r;
+}
+static inline void grz_sys_free(grz_sl_u8 block) {
+    free(block.ptr);
+}
+/* The bytes to skip from the start of `s` to an address that is a multiple
+ * of `align`, a power of two: how `mem.Arena` aligns what it hands out. */
+static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
+    return (size_t)(-(uintptr_t)s.ptr & (uintptr_t)(align - 1));
+}
+
 /* `panic(text)`: trap `panic`, with the program's own message (Chapter 12). */
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
     fflush(stdout);
@@ -376,6 +403,9 @@ typedef struct grz_sink {
     size_t cap;
     size_t len;
     bool full;
+    /* Every byte asked to be written, also those that did not fit: the size
+     * a text with an allocator grows to. */
+    size_t need;
 } grz_sink_t;
 extern grz_sink_t *grz_sink;
 /* The value of a decimal number that `std.text` has already checked
@@ -459,7 +489,8 @@ typedef struct grz_site {
 extern grz_site_t grz_site;
 static inline void grz_out(const void *p, size_t n) {
     if (grz_sink) {
-        if (n > grz_sink->cap - grz_sink->len) {
+        grz_sink->need = n > SIZE_MAX - grz_sink->need ? SIZE_MAX : grz_sink->need + n;
+        if (grz_sink->full || n > grz_sink->cap - grz_sink->len) {
             grz_sink->full = true;
             return;
         }

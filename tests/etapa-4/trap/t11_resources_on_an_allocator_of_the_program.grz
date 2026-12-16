@@ -1,0 +1,31 @@
+// expect-trap: panic
+// expect-stderr:
+// trap: panic at t11_resources_on_an_allocator_of_the_program.grz:30: a collection of resources needs an allocator of the library
+
+import std.mem;
+import std.list: List;
+
+// An allocator written by the program: it could give the same block to two
+// lists, and a resource held twice would be given back twice.
+ref struct Mine : mem.Allocator {
+    mem.Arena arena;
+
+    u8[]!mem.Error allocate(const ref Self s, usize size, usize align) {
+        return s.arena.allocate(size, align);
+    }
+
+    u8[]!mem.Error grow(const ref Self s, ref u8[] block, usize size, usize align) {
+        return s.arena.grow(&block, size, align);
+    }
+
+    void free(const ref Self s, ref u8[] block) {}
+}
+
+void main() {
+    u8[256] space = {};
+    Mine m = { .arena = mem.arena(&space) };
+    List<List<u32>> l = list.new(m);
+    List<u32> inner = list.new(mem.heap);
+    try inner.push(1) else { return; }
+    try l.push(inner) else { return; }
+}

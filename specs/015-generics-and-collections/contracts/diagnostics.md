@@ -35,7 +35,15 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 - A `{ a, b, c }` for a `List` with more elements than its capacity is `E0201`; for a `Map`, whose fields are private, it is `E0002`.
 - `T.parse` and `T.parse_base` give `T!text.ParseError`, also for a type with a range, where a value outside the range is `Range`: a result used as a number is `E0604`; `parse_base` on a float or on `bool` is `E0101`; a base outside 2 to 36 is a trap `panic` at the call.
 - Changing the bytes of a `Text` one by one (`t[0] = 255`, `&t` or `&t[a..b]` given as a `u8[]` that changes) is `E0505`: a text is always valid UTF-8, so only its functions change it. `auto` whose initial value is empty is `E0216`.
-- `E0504` covers a collection whose allocator ends with the function.
+- `E0504` covers a collection whose allocator ends with the function, named by the nearest origin (`arena`, not the array under it).
+- `E0501` covers `arena.reset()` while a collection from the arena is still used, and the end of a collection whose elements own resources, which reads them.
+- `E0501` covers changing a collection with an allocator while a view of its block is still used (`u32[] v = &l[0..1];`, `str v = t;`, a `for` over it), since growing frees the old block; changing what a `ref dyn` points to while a reference that came out of it is still used (`a.store.add(x)` after `str v = a.store.view();`); and using a copy of a value that holds a `ref dyn` that changes, or of an arena, in turns with the original: the copy reborrows it for writing.
+- `E0302` covers a program that calls the functions of `mem.heap`, directly, through a template's bound or through `dyn mem.Allocator`: only the collections of the library ask the heap for blocks, so no program holds a block of the heap or gives back one it never got.
+- The blocks of an allocator the program writes are checked when a collection gets them: a block shorter than asked or not aligned to the element type is a trap `panic`, and so is a collection whose elements own resources on such an allocator, which could give the same block to two collections.
+- `E0505` covers writing a `@cell` field outside its module (`arena.used = 0`) and calling a `ref Self` function through a `ref dyn` field of a value lent as `const ref`.
+- `E0304` covers `take` of a struct with private fields that does not declare `Zero`, outside its module and outside a template: a collection with an allocator has no zero value.
+- `E0217` covers `@cell` and `@release` outside the standard library; `E0103` covers a `ref` or `const ref` field whose type is not a `dyn` interface.
+- `E0101` covers the raw memory of `std.mem` (`mem.system_alloc` and the others) called from a program.
 
 ## Traps
 

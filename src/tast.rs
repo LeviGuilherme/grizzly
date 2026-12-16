@@ -244,6 +244,27 @@ pub enum Builtin {
     /// `value.hash()` of a type whose `Hash` the language gives: a number,
     /// `bool`, a simple enum, or a struct or array of such (Chapter 18).
     Hash,
+    /// The raw memory of `std.mem`, which only the standard library calls
+    /// (R9, R11). `mem.pad(const u8[] bytes, usize align)`: the bytes to skip
+    /// to an address that is a multiple of `align`.
+    MemPad,
+    /// `mem.renew(const ref dyn Allocator alloc, T[] block, usize count)`: a
+    /// block of `count` elements from `alloc` that keeps the elements of
+    /// `block` (taken with `allocate` when it is empty, `grow` otherwise), with
+    /// the new elements zero when they own resources; `T[]!mem.Error`.
+    MemRenew,
+    /// `mem.discard(const ref dyn Allocator alloc, T[] block)`: the block
+    /// given back with `free`.
+    MemDiscard,
+    /// `mem.drop_each(T[] elements)`: each element that owns a resource
+    /// gives it back; elements of other types are not touched (R11).
+    MemDropEach,
+    /// `mem.system_alloc(usize size, usize align)`, `mem.system_grow(u8[]
+    /// block, usize size, usize align)` and `mem.system_free(u8[] block)`:
+    /// `malloc`, `realloc` and `free`, `none` on failure.
+    SysAlloc,
+    SysGrow,
+    SysFree,
 }
 
 /// The bit methods every integer type has (Chapter 4).
