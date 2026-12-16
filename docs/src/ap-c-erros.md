@@ -91,6 +91,8 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0703` | Um valor que não atende ao `where` | 18 |
 | `E0704` | Uma interface declarada e não cumprida | 18 |
 | `E0705` | Duas interfaces que pedem uma função com o mesmo nome | 18 |
+| `E0706` | Um `extend` fora do módulo da interface e do módulo do tipo | 18 |
+| `E0707` | Um molde que pede versões de si mesmo em mais de 64 níveis | 18 |
 
 ### E08: `unsafe` e hardware
 

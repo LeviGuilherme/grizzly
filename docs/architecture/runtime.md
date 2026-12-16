@@ -48,3 +48,4 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 - [ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md): the error path, kept only in the development build.
 - [ADR-0020](../adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md): the flag-setting operations of a choice without a jump.
 - [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md): `assert` stops like a trap, with its own first words.
+- [ADR-0026](../adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md): the standard library is written in Grizzly and embedded in the compiler.

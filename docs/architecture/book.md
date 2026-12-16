@@ -43,3 +43,5 @@ Read by people learning the language. Its code blocks feed the [acceptance suite
 
 - [ADR-0004](../adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md): the book defines the language and is the acceptance test.
 - [ADR-0024](../adr/0024-the-backing-type-of-an-enum-follows-its-name-as-in-c23.md): the backing type of an enum follows its name, as in C23.
+- [ADR-0025](../adr/0025-templates-are-checked-once-at-their-definition-and-emitted-o.md): templates are checked once at their definition and emitted once per instance.
+- [ADR-0027](../adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md): a collection with an allocator is a reference to it.

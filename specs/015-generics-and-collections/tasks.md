@@ -72,11 +72,12 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 ## Phase 9: Polish and cross-cutting
 
 - [ ] T039 [P] `bench/programs/`: `registry`, `generic_queue`, `list_ops`, `text_build`, `map_lookup` in Grizzly, C, C++, Rust and Go (FR-036); `performance.md` complete (FR-035)
-- [ ] T040 [P] The book: Appendix C and Chapter 18 with the codes the author agrees to (`E0706`, `E0707`), Appendix E with the new forms; `docs/po/` updated; `python3 docs/tools/book.py cases`
-- [ ] T041 [P] `editors/`: the new keywords; `python3 docs/tools/check_highlighting.py`; the Stage-4 sample in the editor snapshots
-- [ ] T042 [P] `docs/architecture/compiler.md`, `runtime.md`, `acceptance.md`; ADR-0025, ADR-0026, ADR-0027; `architecture-docs build_index` and `check_docs`
-- [ ] T043 [P] README features up to Chapter 18, examples in English; `user-docs check_readme`
-- [ ] T044 Manual test MT-RUN-008 (`grizzly emit-c` of the `wire` queue); `quality-assurance manual_tests validate`
+- [x] T040 [P] The book: Appendix C and Chapter 18 with the codes the author agrees to (`E0706`, `E0707`), Appendix E with the new forms; `docs/po/` updated; `python3 docs/tools/book.py cases`
+  - Note (M7): the translations in `docs/po/` and `tests/book-<lang>/` are written by the book workflow, which commits them to the branch of the pull request.
+- [x] T041 [P] `editors/`: the new keywords; `python3 docs/tools/check_highlighting.py`; the Stage-4 sample in the editor snapshots
+- [x] T042 [P] `docs/architecture/compiler.md`, `runtime.md`, `acceptance.md`; ADR-0025, ADR-0026, ADR-0027; `architecture-docs build_index` and `check_docs`
+- [x] T043 [P] README features up to Chapter 18, examples in English; `user-docs check_readme`
+- [x] T044 Manual test MT-RUN-010 (`grizzly emit-c` of the `wire` queue; MT-RUN-008 was taken by the tests of Chapter 20); `quality-assurance manual_tests validate`
 - [ ] T045 Run `quickstart.md` end to end
 
 ## Dependencies

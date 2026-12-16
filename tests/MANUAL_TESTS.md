@@ -273,6 +273,21 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Result** (v0.3.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
+### MT-RUN-010: The queue of Chapter 17 runs and gives one C function per use
+
+- **Covers**: generic structs and functions, value parameters, instances per use, `grizzly emit-c` of a folder (Chapters 17 and 18)
+- **Prerequisites**: Grizzly installed on this machine (MT-INST-001, MT-INST-003 or MT-REL-001)
+- **Steps**:
+  1. Create the folder `wire` with `main.grz` and `queue.grz` from the section "O programa completo" of Chapter 17, and run `grizzly run wire`.
+  2. Run `grizzly emit-c wire > wire.c` and search it for `_push(`.
+  3. In `queue.grz`, add to `Queue<T, N>` a method that compares two elements with `==`, and run `grizzly run wire` again.
+- **Expected**:
+  - Step 1 prints the nine lines the book shows, from `fila cheia, 5 ficou de fora` to `tem a segunda? false`.
+  - Step 2 finds two `push` functions, one for the queue of bytes with 4 places (`Queue_u8_4_push`) and one for the queue of readings with 8 (`Queue_main_Reading_8_push`), each with its type and capacity written in.
+  - Step 3 is refused with `E0701` on the line of `==` in `queue.grz`, and no C compiler message.
+- **Result** (v0.4.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
 ## Debugging
 
 ### MT-DBG-001: Stop on a Grizzly line in the debugger of your system
