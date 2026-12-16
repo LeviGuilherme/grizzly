@@ -28,7 +28,7 @@ A programmer declares a variable, opens an inner block, makes the variable point
 
 1. **Given** `str t; { u8[4] b = {}; t = b[0..4]; } io.println("{t}");`, **When** it is compiled, **Then** `E0504` on the slice of `b`, with a note naming the line where `t` is used after the block.
 2. **Given** the same program without the use of `t` after the block, **When** it is compiled, **Then** it compiles: a reference that is not used after its origin ends is not an error.
-3. **Given** a `List<str>` declared outside a block and an arena declared inside it, with `list.new(arena)` assigned to the outer list and the list used after the block, **When** it is compiled, **Then** `E0504` on the use of the arena that the list keeps.
+3. **Given** a `List<str>` declared outside a block and an arena declared inside it, with `list.new(arena)` assigned to the outer list and the list used after the block, **When** it is compiled, **Then** `E0504` at `list.new(arena)`, where the list starts to keep the arena.
 4. **Given** a reference into an inner block's variable stored in an outer variable that is assigned again before the block ends, **When** the outer variable is used after the block, **Then** it compiles: what it points to now is still alive.
 5. **Given** a loop body that keeps a reference to a variable of the body in a variable declared before the loop, **When** that variable is used in the next round or after the loop, **Then** `E0504`.
 

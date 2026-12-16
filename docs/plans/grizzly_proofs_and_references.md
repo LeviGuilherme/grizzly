@@ -1,0 +1,77 @@
+---
+plan_id: grizzly_proofs_and_references
+project: grizzly
+title: Proofs and references
+kind: feature
+version: v0.4.0
+status: active
+author: LeviGuilherme
+created_at: '2026-12-16T05:19:37'
+updated_at: '2026-12-16T05:19:58'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- BUG-008
+- BUG-009
+- IMP-005
+- IMP-013
+- IMP-014
+spec_dir: specs/016-proofs-and-references
+milestones:
+- name: Blocks end their variables
+  done: false
+- name: Elements taken out of a collection
+  done: false
+- name: Remainders and early exits
+  done: false
+- name: Ranges of private fields
+  done: false
+- name: Facts for Clang
+  done: false
+- name: Performance and docs
+  done: false
+status_log:
+- at: '2026-12-16T05:19:37'
+  by: LeviGuilherme
+  status: draft
+  note: Plan created
+- at: '2026-12-16T05:19:51'
+  by: LeviGuilherme
+  status: planned
+  note: Plan updated
+- at: '2026-12-16T05:19:58'
+  by: LeviGuilherme
+  status: active
+  note: Plan updated
+---
+
+# Proofs and references
+
+## Goal and decisions
+
+This is the second plan of stage 4 of the roadmap, release v0.4.0, as the owner decided on 2026-12-15. It has two parts.
+
+The two reference bugs found during the first plan come first, as bugs do:
+
+- **BUG-008**: a reference into an inner block is checked when the block ends, and a later use is refused with `E0504`.
+- **BUG-009**: an element taken out of a collection no longer borrows the collection, so the program is accepted.
+
+Then the proofs that remove checks that cannot fail, with every check that can fail kept:
+
+- **IMP-005**: an index `e % len`, and an index just compared with the length, need no check.
+- **IMP-013**: the ranges of private fields are inferred over their module and proven by induction. This lets the queue of Chapter 17 and the ring buffer of Chapter 7 lose their index and overflow checks with the book's code unchanged.
+- **IMP-014**: Clang is given the proven facts as assumptions. An assumption is kept only where it is measured not to slow any program down.
+
+The language and the book do not change. The evaluation of the stage (ADR-0022) follows this plan.
+
+Design decisions with alternatives are in `research.md` (R1 to R6). There are two new ADRs:
+
+- **ADR-0028**: the ranges of private fields are inferred over their module.
+- **ADR-0029**: proven facts are given to Clang as assumptions.
+
+## Detail
+
+The specification, plan, research, data model, contracts, quickstart and tasks are in `specs/016-proofs-and-references/`.
