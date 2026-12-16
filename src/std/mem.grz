@@ -53,7 +53,7 @@ pub ref struct Arena : Allocator {
     }
 
     // A copy of `s` that lives as long as the arena.
-    pub str!Error copy(const ref Self arena, str s) {
+    pub str!Error copy(const ref Self arena, str s) from(arena) {
         u8[] bytes = try arena.allocate(s.len(), 1);
         for (i in 0..s.len()) {
             bytes[i] = s[i];

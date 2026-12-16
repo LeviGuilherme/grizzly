@@ -62,7 +62,9 @@ params: param ("," param)*
 param: attr* type NAME
 generic_params: "<" generic_param ("," generic_param)* ">"
 generic_param: NAME (":" bounds)? | type NAME
-from: "from" "(" (NAME ":")? expr ")"
+from: "from" "(" from_item ("," from_item)* ")"
+from_item: from_path (":" from_path)?
+from_path: NAME ("." NAME)*
 where: "where" constraint ("," constraint)*
 constraint: NAME ":" bounds | expr
 bounds: type ("+" type)*

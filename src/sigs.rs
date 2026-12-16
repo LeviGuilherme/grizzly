@@ -193,6 +193,21 @@ pub struct FnInfo {
     /// A method whose `where T: I` its instance does not meet: the argument
     /// and the interface. Calling it is `E0702` (Chapter 17).
     pub unmet: Option<(Ty, usize)>,
+    /// `from(...)` as written, resolved into `from` once every struct has
+    /// its fields (Chapter 18).
+    pub from_decl: Option<ast::Origins>,
+    pub from: Option<FromInfo>,
+}
+
+/// `from(...)` of a function, by the positions of its parameters
+/// (research.md R16).
+#[derive(Debug, Clone)]
+pub struct FromInfo {
+    /// The parameters, and fields of them, the result may refer to;
+    /// `None` when `from` names none, and the result may refer to any.
+    pub result: Option<Vec<(usize, Vec<usize>)>>,
+    /// `dest: origin`: the parameter `dest` may keep references of `origin`.
+    pub stores: Vec<(usize, usize)>,
 }
 
 /// A `@test` function: the trap it expects, from `@trap(kind)`.
@@ -685,6 +700,8 @@ impl Sigs {
         parts.iter().any(|v| {
             slots.iter().any(|s| match (s, v) {
                 (Ty::Error, _) | (_, Ty::Error) => true,
+                // A `ref dyn` may be any type, and keep anything.
+                (Ty::Dyn(_, true), _) => true,
                 (Ty::Slice(a, m), Ty::Slice(b, n)) => a == b && (!m || *n),
                 (Ty::Dyn(i, m), Ty::Dyn(j, n)) => i == j && (!m || *n),
                 _ => false,
@@ -717,6 +734,17 @@ impl Sigs {
                 .any(|f| f.cell || self.has_cell(&f.ty, seen)),
             _ => false,
         }
+    }
+
+    /// Whether a value of the type reaches memory of its owner's caller
+    /// that it may change: a slice that changes its elements, or a
+    /// `ref dyn`. What is stored there, the caller sees (`E0508`).
+    pub fn reaches_out(&self, ty: &Ty) -> bool {
+        let mut atoms = Vec::new();
+        self.ref_atoms(ty, &mut atoms, &mut Vec::new());
+        atoms
+            .iter()
+            .any(|t| matches!(t, Ty::Slice(_, true) | Ty::Dyn(_, true)))
     }
 
     /// Whether the end of a value of the type reads memory it refers to: a
@@ -893,6 +921,8 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         inst: None,
                         iface: None,
                         unmet: None,
+                        from_decl: None,
+                        from: None,
                     });
                     ItemRef::Fn(sigs.fns.len() - 1)
                 }
@@ -926,6 +956,8 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             inst: None,
                             iface: None,
                             unmet: None,
+                            from_decl: None,
+                            from: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -981,6 +1013,8 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             inst: None,
                             iface: None,
                             unmet: None,
+                            from_decl: None,
+                            from: None,
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
@@ -1179,6 +1213,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     let (params, ret) = fn_signature(&sigs, mi, None, &Env::default(), f, diags);
                     sigs.fns[id].test = test_info(f, &params, &ret, diags);
                     sigs.fns[id].params = params;
+                    sigs.fns[id].from_decl = f.from.clone();
                     sigs.fns[id].ret = ret;
                 }
                 ast::Item::Struct(s) => {
@@ -1238,6 +1273,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         let (params, ret) =
                             fn_signature(&sigs, mi, Some(&owner), &Env::default(), f, diags);
                         sigs.fns[fid].params = params;
+                        sigs.fns[fid].from_decl = f.from.clone();
                         sigs.fns[fid].ret = ret;
                     }
                 }
@@ -1260,6 +1296,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         let (params, ret) =
                             fn_signature(&sigs, mi, Some(&owner), &Env::default(), f, diags);
                         sigs.fns[fid].params = params;
+                        sigs.fns[fid].from_decl = f.from.clone();
                         sigs.fns[fid].ret = ret;
                     }
                 }
@@ -1321,9 +1358,11 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
             let (params, ret) =
                 fn_signature(&sigs, x.module, Some(&x.ty), &Env::default(), f, diags);
             sigs.fns[fid].params = params;
+            sigs.fns[fid].from_decl = f.from.clone();
             sigs.fns[fid].ret = ret;
         }
     }
+    resolve_froms(&mut sigs, diags);
     check_decl_ifaces(&sigs, diags);
     check_extends(&sigs, diags);
     check_recursive_structs(&sigs, diags);
@@ -3047,6 +3086,8 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                     inst: None,
                     iface: Some(i),
                     unmet: None,
+                    from_decl: None,
+                    from: None,
                 });
                 let fid = sigs.fns.len() - 1;
                 sigs.param_fns
@@ -3150,6 +3191,8 @@ fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                     inst: None,
                     iface: None,
                     unmet: None,
+                    from_decl: None,
+                    from: None,
                 });
                 fns.insert(f.name.clone(), sigs.fns.len() - 1);
             }
@@ -3404,6 +3447,8 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                     inst: Some(inst),
                     iface: None,
                     unmet,
+                    from_decl: None,
+                    from: None,
                 });
                 let fid = sigs.fns.len() - 1;
                 fns.insert(f.name.clone(), fid);
@@ -3453,6 +3498,8 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 inst: Some(inst),
                 iface: None,
                 unmet: None,
+                from_decl: None,
+                from: None,
             });
             let fid = sigs.fns.len() - 1;
             sigs.inst_fns.push(InstFn {
@@ -3540,6 +3587,7 @@ fn instance_signature(
                     }
                     let (params, ret) = fn_signature(sigs, mi, Some(&owner), &env, f, d);
                     sigs.fns[fid].params = params;
+                    sigs.fns[fid].from_decl = f.from.clone();
                     sigs.fns[fid].ret = ret;
                 }
             }
@@ -3547,6 +3595,7 @@ fn instance_signature(
                 let Some(fid) = inst.fid else { return };
                 let (params, ret) = fn_signature(sigs, mi, None, &env, f, d);
                 sigs.fns[fid].params = params;
+                sigs.fns[fid].from_decl = f.from.clone();
                 sigs.fns[fid].ret = ret;
             }
             _ => {}
@@ -3895,5 +3944,85 @@ fn c_text(e: &ast::Expr) -> String {
         ExprKind::Unary(UnOp::Not, x) => format!("!{}", c_text(x)),
         ExprKind::Binary(op, a, b, _) => format!("{} {} {}", c_text(a), op.symbol(), c_text(b)),
         _ => "...".into(),
+    }
+}
+
+/// `from(...)` of every function, by the positions of its parameters and
+/// the fields named after them (research.md R16). A name that is not a
+/// parameter, or a field the parameter does not have, is `E0101`.
+fn resolve_froms(sigs: &mut Sigs, diags: &mut Diags) {
+    for fid in 0..sigs.fns.len() {
+        let Some(decl) = sigs.fns[fid].from_decl.clone() else {
+            continue;
+        };
+        // An instance repeats its template's errors; they are told once.
+        let quiet = sigs.fns[fid]
+            .inst
+            .is_some_and(|i| !sigs.instances[i].is_abstract);
+        let mut local = Diags::default();
+        let path = |sigs: &Sigs, p: &ast::FromPath, d: &mut Diags| -> Option<(usize, Vec<usize>)> {
+            let f = &sigs.fns[fid];
+            let Some(k) = f.params.iter().position(|x| x.name == p.parts[0]) else {
+                d.push(
+                    Diagnostic::new(
+                        "E0101",
+                        p.span,
+                        format!("`{}` is not a parameter of `{}`", p.parts[0], f.name),
+                    )
+                    .label("`from` names the parameters"),
+                );
+                return None;
+            };
+            let mut ty = f.params[k].ty.clone();
+            let mut fields = Vec::new();
+            for name in &p.parts[1..] {
+                let found = match &ty {
+                    Ty::Struct(s) => sigs.structs[s.0]
+                        .fields
+                        .iter()
+                        .position(|x| &x.name == name)
+                        .map(|i| (i, sigs.structs[s.0].fields[i].ty.clone())),
+                    _ => None,
+                };
+                let Some((i, t)) = found else {
+                    d.push(
+                        Diagnostic::new(
+                            "E0101",
+                            p.span,
+                            format!("`{}` has no field `{name}`", sigs.type_name(&ty)),
+                        )
+                        .label("not a field of the parameter"),
+                    );
+                    return None;
+                };
+                fields.push(i);
+                ty = t;
+            }
+            Some((k, fields))
+        };
+        let mut info = FromInfo {
+            result: None,
+            stores: Vec::new(),
+        };
+        if !decl.result.is_empty() {
+            let mut list = Vec::new();
+            for p in &decl.result {
+                if let Some(x) = path(sigs, p, &mut local) {
+                    list.push(x);
+                }
+            }
+            info.result = Some(list);
+        }
+        for (dest, origin) in &decl.stores {
+            if let (Some((d, _)), Some((o, _))) =
+                (path(sigs, dest, &mut local), path(sigs, origin, &mut local))
+            {
+                info.stores.push((d, o));
+            }
+        }
+        if !quiet {
+            diags.extend(local);
+        }
+        sigs.fns[fid].from = Some(info);
     }
 }

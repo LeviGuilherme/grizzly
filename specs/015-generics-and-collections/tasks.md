@@ -64,9 +64,10 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 
 ## Phase 8: Say where a reference comes from (US5, P2, M6, FEAT-020)
 
-- [ ] T036 [P] [US5] `tests/etapa-4/` cases: `from(a)`, `from(a, b)`, `from(it.field)`, `from(dest: origin)` with a caller frozen against the origin, a `Queue<str, 4>` over a buffer; `fail/` for `E0501` without `from`, `E0506`, `E0508`
-- [ ] T037 [US5] `src/borrow.rs`: origins and stores in the body and at calls; the stores of the library's methods (R16)
-- [ ] T038 [US5] Chapter 18 complete passes in `tests/book*/`
+- [x] T036 [P] [US5] `tests/etapa-4/` cases: `from(a)`, `from(a, b)`, `from(it.field)`, `from(dest: origin)` with a caller frozen against the origin, a `Queue<str, 4>` over a buffer; `fail/` for `E0501` without `from`, `E0506`, `E0508`
+- [x] T037 [US5] `src/borrow.rs`: origins and stores in the body and at calls; the stores of the library's methods (R16)
+- [x] T038 [US5] Chapter 18 complete passes in `tests/book*/`
+  - The cases of "A origem das referências" are fragments, which `extract_cases.py` skips; `p46` and `f68` to `f72` run them as the book writes them. The extraction now covers the whole chapter.
 
 ## Phase 9: Polish and cross-cutting
 

@@ -1,0 +1,11 @@
+// expect-error: E0508 @ 7
+ref struct Label {
+    str name;
+}
+
+void rename(ref Label label, str name) {
+    label.name = name;
+}
+
+void main() {
+}

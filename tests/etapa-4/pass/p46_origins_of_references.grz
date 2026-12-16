@@ -1,0 +1,112 @@
+// expect-stdout:
+// ola
+// parafuso 3
+// um
+// abc
+// 2 b
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+struct Item {
+    str name;
+    u32 quantity;
+}
+
+// Chapter 18: the result comes only from `text`, so `separators` is free
+// after the call.
+str first_word(str text, const u8[] separators) from(text) {
+    for (i in 0..text.len()) {
+        for (mark in separators) {
+            if (text[i] == mark) {
+                return text[0..i];
+            }
+        }
+    }
+    return text;
+}
+
+// `items` keeps references to `arena`, and nothing of `name`, which is
+// copied.
+void!mem.Error add(ref List<Item> items, const ref mem.Arena arena, str name, u32 quantity)
+    from(items: arena) {
+    Item item = { .name = try arena.copy(name), .quantity = quantity };
+    try items.push(item);
+}
+
+ref struct Words {
+    str rest;
+    str sep;
+}
+
+// The result comes from where `it.rest` points, not from `it.sep`.
+str next(ref Words it) from(it.rest) {
+    for (i in 0..it.rest.len()) {
+        if (it.rest[i] == it.sep[0]) {
+            str word = it.rest[0..i];
+            it.rest = it.rest[i + 1..it.rest.len()];
+            return word;
+        }
+    }
+    str word = it.rest;
+    it.rest = it.rest[0..0];
+    return word;
+}
+
+str longer(str a, str b, str c) from(a, b) {
+    if (a.len() >= b.len()) {
+        return a;
+    }
+    return b;
+}
+
+struct Queue<T, usize N> : Zero {
+    T[N] data;
+    usize head;
+    usize count;
+
+    void push(ref Self queue, T value) {
+        if (queue.count < N) {
+            queue.data[(queue.head + queue.count) % N] = value;
+            queue.count += 1;
+        }
+    }
+}
+
+void main() {
+    u8[16] line = { 'o', 'l', 'a', ' ', 'm', 'u', 'n', 'd', 'o', 0, 0, 0, 0, 0, 0, 0 };
+    u8[4] marks = { ' ', ',', ';', 0 };
+    str word = first_word(line[0..9], marks);
+    marks[3] = '.';
+    io.println("{word}");
+
+    u8[256] space = {};
+    mem.Arena arena = mem.arena(&space);
+    List<Item> items = list.new(mem.heap);
+    u8[8] buffer = { 'p', 'a', 'r', 'a', 'f', 'u', 's', 'o' };
+    try add(&items, arena, buffer[0..8], 3) else {
+        return;
+    }
+    buffer[0] = 'P';
+    io.println("{} {}", items[0].name, items[0].quantity);
+
+    u8[2] sep = { ' ', 0 };
+    u8[9] text = { 'u', 'm', ' ', 'd', 'o', 'i', 's', ' ', 't' };
+    Words it = { .rest = text[0..9], .sep = sep[0..1] };
+    str first = next(&it);
+    sep[0] = ',';
+    io.println("{first}");
+
+    u8[3] other = { 'x', 'y', 'z' };
+    str l = longer(first, "abc", other[0..3]);
+    other[0] = 'w';
+    io.println("{l}");
+
+    u8[4] letters = { 'a', 'b', 'c', 'd' };
+    Queue<str, 4> names = {};
+    names.push(letters[0..1]);
+    names.push(letters[1..2]);
+    io.println("{} {}", names.count, names.data[1]);
+    letters[0] = 'z';
+}

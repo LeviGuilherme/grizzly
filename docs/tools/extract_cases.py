@@ -57,9 +57,7 @@ CHAPTERS = [
 # section with this position among them (counted from 1), so they stay the
 # same in every language. Every chapter up to the current stage is known in
 # full.
-UNTIL_SECTION = {
-    "ch18-generics": ("### ", 16),
-}
+UNTIL_SECTION = {}
 
 
 # A transcript of a program run after the change the text asks for: the

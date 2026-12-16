@@ -103,6 +103,28 @@ pub struct FnDecl {
     pub body: Block,
     /// The attributes written before the function, as `@test` (Appendix D).
     pub attrs: Vec<Attr>,
+    /// `from(...)` after the parameters: where the references of the
+    /// result come from, and what the function stores in a parameter
+    /// (Chapter 18).
+    pub from: Option<Origins>,
+}
+
+/// A parameter, or a field reached from it, named in `from`: `text`,
+/// `it.rest`.
+#[derive(Debug, Clone)]
+pub struct FromPath {
+    pub parts: Vec<String>,
+    pub span: Span,
+}
+
+/// `from(a, b)`, `from(it.rest)` and `from(dest: origin)`.
+#[derive(Debug, Clone)]
+pub struct Origins {
+    /// The places the result may refer to.
+    pub result: Vec<FromPath>,
+    /// The references a call may store: `dest` may hold `origin`.
+    pub stores: Vec<(FromPath, FromPath)>,
+    pub span: Span,
 }
 
 /// An attribute, `@name` or `@name(arguments)`, on the lines before an item.

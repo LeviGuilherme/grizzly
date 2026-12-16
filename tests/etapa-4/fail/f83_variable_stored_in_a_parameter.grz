@@ -1,0 +1,12 @@
+// expect-error: E0504 @ 8
+ref struct Label {
+    str name;
+}
+
+void keep(ref Label label) {
+    u8[4] b = { 'a', 'b', 'c', 'd' };
+    label.name = b[0..4];
+}
+
+void main() {
+}

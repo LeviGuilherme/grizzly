@@ -1,0 +1,24 @@
+// expect-error: E0504 @ 20
+struct Queue<T, usize N> : Zero {
+    T[N] data;
+    usize count;
+
+    void push(ref Self queue, T value) {
+        if (queue.count < N) {
+            queue.data[queue.count] = value;
+            queue.count += 1;
+        }
+    }
+}
+
+Queue<str, 4> names() {
+    u8[4] letters = { 'a', 'b', 'c', 'd' };
+    Queue<str, 4> q = {};
+    q.push(letters[0..1]);
+    Queue<str, 4> out = q;
+    letters[1] = 'y';
+    return out;
+}
+
+void main() {
+}

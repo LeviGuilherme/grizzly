@@ -1,0 +1,48 @@
+// expect-stdout:
+// abc
+// xyz
+
+import std.io;
+
+struct Item {
+    str name;
+}
+
+interface Rename {
+    void rename(ref Self it, str v);
+}
+
+extend Item : Rename {
+    void rename(ref Self it, str v) from(it: v) {
+        it.name = v;
+    }
+}
+
+interface Sink {
+    void put(ref Self s, str v);
+}
+
+struct Keep : Sink {
+    str last;
+
+    void put(ref Self s, str v) from(s: v) {
+        s.last = v;
+    }
+}
+
+// What a call through the table may store is declared, as for any other.
+void give(ref dyn Sink k, str v) from(k: v) {
+    k.put(v);
+}
+
+void main() {
+    Item item = { .name = "" };
+    u8[3] a = { 'a', 'b', 'c' };
+    item.rename(a[0..3]);
+    io.println("{}", item.name);
+
+    Keep k = { .last = "" };
+    u8[3] b = { 'x', 'y', 'z' };
+    give(&k, b[0..3]);
+    io.println("{}", k.last);
+}
