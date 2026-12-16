@@ -256,7 +256,16 @@ fn check_fn(
 fn is_mem_builtin(name: &str) -> bool {
     matches!(
         name,
-        "pad" | "renew" | "discard" | "drop_each" | "system_alloc" | "system_grow" | "system_free"
+        "pad"
+            | "renew"
+            | "discard"
+            | "drop_each"
+            | "clear_each"
+            | "slide_down"
+            | "slide_up"
+            | "system_alloc"
+            | "system_grow"
+            | "system_free"
     )
 }
 
@@ -273,6 +282,9 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::MemRenew => "mem.renew",
         Builtin::MemDiscard => "mem.discard",
         Builtin::MemDropEach => "mem.drop_each",
+        Builtin::MemSlideDown => "mem.slide_down",
+        Builtin::MemSlideUp => "mem.slide_up",
+        Builtin::MemClearEach => "mem.clear_each",
         Builtin::SysAlloc => "mem.system_alloc",
         Builtin::SysGrow => "mem.system_grow",
         Builtin::SysFree => "mem.system_free",
@@ -5545,12 +5557,12 @@ impl<'a> Checker<'a> {
                 vec![param("block", u8s(), ParamMode::Value)],
                 Ty::Void,
             ),
-            "drop_each" => {
+            "drop_each" | "clear_each" | "slide_down" | "slide_up" => {
                 let b = match args {
                     [a] => self.expr(a, None),
                     _ => {
                         self.diags
-                            .error("E0201", nspan, "`mem.drop_each` takes 1 argument");
+                            .error("E0201", nspan, format!("`mem.{name}` takes 1 argument"));
                         self.args_only(args);
                         return error_expr(span);
                     }
@@ -5560,14 +5572,16 @@ impl<'a> Checker<'a> {
                 }
                 if !matches!(b.ty, Ty::Slice(_, true)) {
                     self.diags
-                        .error("E0201", span, "`mem.drop_each` takes a `T[]`");
+                        .error("E0201", span, format!("`mem.{name}` takes a `T[]`"));
                     return error_expr(span);
                 }
-                return texpr(
-                    TExprKind::Builtin(Builtin::MemDropEach, vec![b]),
-                    Ty::Void,
-                    span,
-                );
+                let which = match name {
+                    "drop_each" => Builtin::MemDropEach,
+                    "slide_down" => Builtin::MemSlideDown,
+                    "clear_each" => Builtin::MemClearEach,
+                    _ => Builtin::MemSlideUp,
+                };
+                return texpr(TExprKind::Builtin(which, vec![b]), Ty::Void, span);
             }
             _ => {
                 // `renew` and `discard` take a block of any element type.

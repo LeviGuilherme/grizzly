@@ -121,6 +121,8 @@ After the review of M5:
 - A value that holds a collection of resources (a struct field, an array, an optional, a variant) also reads the arena when it ends.
 - The `where` of the methods of an instance is told again once every struct has its fields: `Map<u32, Holder, 4>` with `struct Holder { fs.File f; }` has no `get`, which needs `V: Copy`.
 
+**Changed in M7**: three more functions of `mem` move the elements of a list as a block, written by `emit` with `memmove` and `memset`: `mem.slide_down` (each element one place down, the last place left zero), `mem.slide_up` (each element one place up, the first place left zero) and `mem.clear_each` (each element dropped if it owns a resource, then zero). `List.insert`, `remove` and `clear` use them instead of moving one element at a time, which made `list_ops` of the performance suite three times slower than C. `mem.drop_each` now leaves zero in each element it gives back, so an element is never dropped twice.
+
 ## R12. `Map`
 
 **Decision**: `Map<K, V, N>` keeps the pairs in an array of `N` entries in the order they were stored, and a table of `2N` slots (rounded up to a power of two) of entry positions, with linear probing over `hash`. `remove` marks the entry and leaves a tombstone in the table; `put` compacts the entries when it needs the space, keeping their order. A key type must implement `Eq` and `Hash`. Hashing for integers, `bool`, `str`, `Text` and derived structs is FNV-1a over the bytes of the value (fields one by one, never padding).

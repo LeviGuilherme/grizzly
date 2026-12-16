@@ -6111,10 +6111,6 @@ msgid "\"constante\""
 msgstr "\"constant\""
 
 #: src/ch18-generics.md
-msgid "Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interface: junto do tipo, ou junto da interface. Um terceiro módulo, que não é dono de nenhum dos dois, não pode. Assim, para saber se um tipo é um `Sensor`, basta olhar dois arquivos."
-msgstr "There are, therefore, two places in which a type can be said to satisfy an interface: next to the type, or next to the interface. A third module, which owns neither of them, cannot. So, to know if a type is a `Sensor`, just look at two files."
-
-#: src/ch18-generics.md
 msgid "Os tipos primitivos satisfazem as que fazem sentido para eles. Três delas são a única exceção à declaração obrigatória, porque o compilador as deduz dos campos, pela regra que você viu no Capítulo 8 para o `==`: uma struct ou um enum é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. Elas não dependem de função nenhuma escrita por você, e portanto não há coincidência possível. É por isso que uma struct só de números já serve de chave num `Map`."
 msgstr "Primitive types satisfy those that make sense to them. Three of them are the only exception to the mandatory declaration, because the compiler deduces them from the fields, by the rule you saw in Chapter 8 for `==`: a struct or an enum is `Eq`, `Hash` or `Copy` when all its fields are. They do not depend on any function written by you, and therefore there is no possible coincidence. That's why a struct made up of just numbers already serves as a key in a `Map`."
 
@@ -20505,3 +20501,27 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/ch18-generics.md
+msgid "Uma função genérica pode chamar a si mesma com outro tipo, como uma `grow<T>` que embrulha o valor numa `Node<T>` e chama `grow` de novo com ela. Cada chamada pede uma versão nova, `grow<Node<T>>`, depois `grow<Node<Node<T>>>`, e a cadeia nunca terminaria. Por isso o compilador para em 64 níveis e aponta o uso que passou do limite com `E0707`."
+msgstr ""
+
+#: src/ch18-generics.md
+msgid "Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interface: junto do tipo, ou junto da interface. Um terceiro módulo, que não é dono de nenhum dos dois, não pode: o compilador recusa o `extend` com `E0706`. Assim, para saber se um tipo é um `Sensor`, basta olhar dois arquivos."
+msgstr ""
+
+#: src/ap-c-erros.md
+msgid "`E0706`"
+msgstr ""
+
+#: src/ap-c-erros.md
+msgid "Um `extend` fora do módulo da interface e do módulo do tipo"
+msgstr ""
+
+#: src/ap-c-erros.md
+msgid "`E0707`"
+msgstr ""
+
+#: src/ap-c-erros.md
+msgid "Um molde que pede versões de si mesmo em mais de 64 níveis"
+msgstr ""

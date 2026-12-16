@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 006cdba228e60e68bdd562fbe8390dfa57d5277050babf4b3a63857816b12b0f
-content-sha256: ab01001321bf3f563ad307014352ec26dc9cad4c153e352f1c4d43d16b284171
+sources-sha256: d1e250f3f25ad0c14ebd2941279504edb322e63974e94120bf25862521480199
+content-sha256: d672ad86f028716eaa4c91182761fef8249e6f26464c044d75fa737902fb7b85
 -->
 # grizzly Constitution
 
@@ -194,6 +194,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0022: Every stage ends with an evaluation against C, Rust, C++ and Go (`docs/adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md`)
 - ADR-0023: Tests run one per process and fmt keeps the author's lines (`docs/adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md`)
 - ADR-0024: The backing type of an enum follows its name, as in C23 (`docs/adr/0024-the-backing-type-of-an-enum-follows-its-name-as-in-c23.md`)
+- ADR-0025: Templates are checked once at their definition and emitted once per instance (`docs/adr/0025-templates-are-checked-once-at-their-definition-and-emitted-o.md`)
+- ADR-0026: The standard library is written in Grizzly and embedded in the compiler (`docs/adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md`)
+- ADR-0027: A collection with an allocator is a reference to it (`docs/adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md`)
 
 ## Governance
 
@@ -201,4 +204,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.13.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
+**Version**: 1.14.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-16

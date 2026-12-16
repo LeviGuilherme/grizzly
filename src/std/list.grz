@@ -1,8 +1,11 @@
 // std.list: a sequence of values, with its capacity in the type or with an
 // allocator (Chapter 16).
 //
-// The elements past `count` are always zero: `pop`, `remove` and `clear`
-// take them out with `take`, and a new block starts zero. The comparison and
+// The elements past `count` are always zero in a list with a capacity:
+// `pop` takes them out with `take`, `remove` slides the rest down over the
+// place it took and zeroes the last, and `clear` zeroes them all. In a list
+// with an allocator they are zero when they own resources, and never read
+// otherwise. The comparison and
 // the hash a list derives from its fields therefore see only what the list
 // holds.
 
@@ -40,27 +43,21 @@ pub struct List<T, usize N> : Zero {
         if (list.count == N) {
             return Error.Full;
         }
-        for (i in rev at..list.count) {
-            list.data[i + 1] = take(list.data[i]);
-        }
+        mem.slide_up(&list.data[at..list.count + 1]);
         list.data[at] = value;
         list.count += 1;
     }
 
     pub T remove(ref Self list, usize at) {
         T value = take(list[at]);
-        for (i in at + 1..list.count) {
-            list.data[i - 1] = take(list.data[i]);
-        }
+        mem.slide_down(&list.data[at..list.count]);
         list.count -= 1;
         return value;
     }
 
     pub void clear(ref Self list) {
-        while (list.count > 0) {
-            list.count -= 1;
-            _ = take(list.data[list.count]);
-        }
+        mem.clear_each(&list.data[0..list.count]);
+        list.count = 0;
     }
 
     pub usize len(const ref Self list) {
@@ -75,11 +72,11 @@ pub struct List<T, usize N> : Zero {
     pub void sort(ref Self list) where T: Ord {
         usize n = list.count;
         for (k in rev 0..n / 2) {
-            sift(&list.data, k, n);
+            sift_down(&list.data, k, n);
         }
         for (end in rev 1..n) {
             swap(&list.data, 0, end);
-            sift(&list.data, 0, end);
+            sift_down(&list.data, 0, end);
         }
     }
 }
@@ -117,27 +114,21 @@ pub ref struct List<T> {
         if (list.count == list.data.len()) {
             try list.grow(list.count + 1);
         }
-        for (i in rev at..list.count) {
-            list.data[i + 1] = take(list.data[i]);
-        }
+        mem.slide_up(&list.data[at..list.count + 1]);
         list.data[at] = value;
         list.count += 1;
     }
 
     pub T remove(ref Self list, usize at) {
         T value = take(list[at]);
-        for (i in at + 1..list.count) {
-            list.data[i - 1] = take(list.data[i]);
-        }
+        mem.slide_down(&list.data[at..list.count]);
         list.count -= 1;
         return value;
     }
 
     pub void clear(ref Self list) {
-        while (list.count > 0) {
-            list.count -= 1;
-            _ = take(list.data[list.count]);
-        }
+        mem.drop_each(&list.data[0..list.count]);
+        list.count = 0;
     }
 
     pub usize len(const ref Self list) {
@@ -159,11 +150,11 @@ pub ref struct List<T> {
     pub void sort(ref Self list) where T: Ord {
         usize n = list.count;
         for (k in rev 0..n / 2) {
-            sift(&list.data, k, n);
+            sift_down(&list.data, k, n);
         }
         for (end in rev 1..n) {
             swap(&list.data, 0, end);
-            sift(&list.data, 0, end);
+            sift_down(&list.data, 0, end);
         }
     }
 
@@ -180,8 +171,10 @@ pub ref struct List<T> {
     }
 
     // The elements that own a resource give it back, and the block returns
-    // to the allocator. Nothing else is written: an arena may already have
-    // handed the block to someone else.
+    // to the allocator. Elements of other types are not touched: an arena may
+    // already have handed the block to someone else. A list of resources
+    // keeps its arena from `reset` while it lives, so its block is still its
+    // own here.
     void release(ref Self list) {
         mem.drop_each(&list.data[0..list.count]);
         mem.discard(list.alloc, list.data);
@@ -200,7 +193,7 @@ void swap<T>(ref T[] data, usize a, usize b) {
 }
 
 // Moves `data[at]` down the heap of the first `n` elements.
-void sift<T: Ord>(ref T[] data, usize at, usize n) {
+void sift_down<T: Ord>(ref T[] data, usize at, usize n) {
     usize root = at;
     while (true) {
         usize child = 2 * root + 1;

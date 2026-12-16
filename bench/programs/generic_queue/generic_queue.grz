@@ -1,0 +1,64 @@
+// The generic queue of Chapter 17, used with two element types: the rounds
+// push three numbers and pop two into one queue, and move a byte through a
+// second one; the run prints a sum of what was taken and how much was lost.
+import std.io;
+
+void main() {
+    Queue<u32, 8> numbers = {};
+    Queue<u8, 4> bytes = {};
+    u32 next = 1;
+    u32 lost = 0;
+    u64 sum = 0;
+
+    u32 rounds = io.ask_u32("");
+    for (round in 0..rounds) {
+        for (i in 0..3) {
+            try numbers.push(next) else {
+                lost += 1;
+            }
+            next = wrap(next + 7);
+        }
+        for (i in 0..2) {
+            if (numbers.pop() is some value) {
+                sum += value;
+            }
+        }
+        try bytes.push(wrap(u8(round & 255) + 1)) else {
+            lost += 1;
+        }
+        if (bytes.pop() is some b) {
+            sum += b;
+        }
+    }
+
+    io.println("{} {}", sum, lost);
+}
+
+enum Error {
+    Full,
+}
+
+struct Queue<T, usize N> : Zero {
+    T[N] data;
+    usize head;
+    usize count;
+
+    void!Error push(ref Self queue, T value) {
+        if (queue.count == N) {
+            return Error.Full;
+        }
+        usize tail = (queue.head + queue.count) % N;
+        queue.data[tail] = value;
+        queue.count += 1;
+    }
+
+    T? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        T value = take(queue.data[queue.head]);
+        queue.head = (queue.head + 1) % N;
+        queue.count -= 1;
+        return value;
+    }
+}

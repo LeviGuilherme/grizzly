@@ -2503,15 +2503,43 @@ impl FnEmitter<'_> {
                         self.line(&format!("grz_sys_free({});", vals[0]));
                         return String::new();
                     }
-                    Builtin::MemDropEach => {
+                    Builtin::MemSlideDown | Builtin::MemSlideUp => {
+                        let Ty::Slice(elem, _) = &args[0].ty else {
+                            unreachable!("`slide` takes a slice")
+                        };
+                        let down = *b == Builtin::MemSlideDown;
+                        let s = self.temp(&args[0].ty, &vals[0]);
+                        let t = c_type(self.sigs, elem);
+                        let (to, from, zero) = if down {
+                            ("ptr", "ptr + 1", format!("{s}.len - 1"))
+                        } else {
+                            ("ptr + 1", "ptr", "0".to_string())
+                        };
+                        self.line(&format!(
+                            "if ({s}.len > 1) memmove({s}.{to}, {s}.{from}, ({s}.len - 1) * sizeof({t}));"
+                        ));
+                        self.line(&format!(
+                            "if ({s}.len > 0) memset(&{s}.ptr[{zero}], 0, sizeof({t}));"
+                        ));
+                        return String::new();
+                    }
+                    Builtin::MemDropEach | Builtin::MemClearEach => {
                         let Ty::Slice(elem, _) = &args[0].ty else {
                             unreachable!("`drop_each` takes a slice")
                         };
-                        if self.sigs.is_resource(elem) {
+                        if !self.sigs.is_resource(elem) && *b == Builtin::MemClearEach {
+                            let s = self.temp(&args[0].ty, &vals[0]);
+                            let t = c_type(self.sigs, elem);
+                            self.line(&format!(
+                                "if ({s}.len > 0) memset({s}.ptr, 0, {s}.len * sizeof({t}));"
+                            ));
+                        } else if self.sigs.is_resource(elem) {
+                            // Each place is zero after its drop, so a later
+                            // assignment there gives back nothing.
                             let b = self.temp(&args[0].ty, &vals[0]);
                             let t = c_type(self.sigs, elem);
                             self.line(&format!(
-                                "for (size_t grz_i = 0; grz_i < {b}.len; grz_i++) grz_drop_{t}(&{b}.ptr[grz_i]);"
+                                "for (size_t grz_i = 0; grz_i < {b}.len; grz_i++) {{ grz_drop_{t}(&{b}.ptr[grz_i]); memset(&{b}.ptr[grz_i], 0, sizeof({t})); }}"
                             ));
                         } else {
                             self.line(&format!("(void){};", vals[0]));

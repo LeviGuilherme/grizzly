@@ -1,0 +1,204 @@
+//	comment.line.double-slash.grizzly punctuation.definition.comment.grizzly
+Stage 4: templates, interfaces, extend, dyn, allocators and from.	comment.line.double-slash.grizzly
+import	keyword.control.directive.import.grizzly
+std.io	entity.name.namespace.grizzly
+;	punctuation.terminator.statement.grizzly
+import	keyword.control.directive.import.grizzly
+std.mem	entity.name.namespace.grizzly
+;	punctuation.terminator.statement.grizzly
+import	keyword.control.directive.import.grizzly
+std.list	entity.name.namespace.grizzly
+:	punctuation.separator.grizzly
+List	entity.name.type.grizzly
+;	punctuation.terminator.statement.grizzly
+interface	storage.type.grizzly
+Sensor	entity.name.type.grizzly
+{	-
+str	storage.type.built-in.primitive.grizzly
+name	entity.name.function.grizzly
+(	-
+const	storage.modifier.grizzly
+ref	storage.modifier.grizzly
+Self	storage.type.self.grizzly
+sensor	variable.other.readwrite.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+i32	storage.type.built-in.primitive.grizzly
+read	entity.name.function.grizzly
+(	-
+ref	storage.modifier.grizzly
+Self	storage.type.self.grizzly
+sensor	variable.other.readwrite.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+}	-
+struct	storage.type.grizzly
+Queue	entity.name.type.grizzly
+<	keyword.operator.comparison.grizzly
+T	entity.name.type.grizzly
+,	punctuation.separator.grizzly
+usize	storage.type.built-in.primitive.grizzly
+N	entity.name.type.grizzly
+>	keyword.operator.comparison.grizzly
+where	keyword.other.grizzly
+N	entity.name.type.grizzly
+>	keyword.operator.comparison.grizzly
+0	constant.numeric.decimal.grizzly
+{	-
+T	entity.name.type.grizzly
+[	-
+N	entity.name.type.grizzly
+]	-
+items	variable.other.readwrite.grizzly
+;	punctuation.terminator.statement.grizzly
+usize	storage.type.built-in.primitive.grizzly
+count	variable.other.readwrite.grizzly
+;	punctuation.terminator.statement.grizzly
+}	-
+extend	storage.type.grizzly
+u32	storage.type.built-in.primitive.grizzly
+:	punctuation.separator.grizzly
+Sensor	entity.name.type.grizzly
+{	-
+str	storage.type.built-in.primitive.grizzly
+name	entity.name.function.grizzly
+(	-
+const	storage.modifier.grizzly
+ref	storage.modifier.grizzly
+Self	storage.type.self.grizzly
+value	variable.other.readwrite.grizzly
+) {	-
+return	keyword.control.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+constant	string.quoted.double.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+;	punctuation.terminator.statement.grizzly
+}	-
+i32	storage.type.built-in.primitive.grizzly
+read	entity.name.function.grizzly
+(	-
+ref	storage.modifier.grizzly
+Self	storage.type.self.grizzly
+value	variable.other.readwrite.grizzly
+) {	-
+return	keyword.control.grizzly
+i32	storage.type.built-in.primitive.grizzly
+(	-
+value	variable.other.readwrite.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+}	-
+}	-
+str	storage.type.built-in.primitive.grizzly
+first	entity.name.function.grizzly
+(	-
+str	storage.type.built-in.primitive.grizzly
+line	variable.other.readwrite.grizzly
+,	punctuation.separator.grizzly
+str	storage.type.built-in.primitive.grizzly
+sep	variable.other.readwrite.grizzly
+)	-
+from	keyword.other.grizzly
+(	-
+line	variable.other.readwrite.grizzly
+) {	-
+return	keyword.control.grizzly
+line	variable.other.readwrite.grizzly
+[	-
+0	constant.numeric.decimal.grizzly
+..	keyword.operator.range.grizzly
+1	constant.numeric.decimal.grizzly
+]	-
+;	punctuation.terminator.statement.grizzly
+}	-
+void	storage.type.built-in.primitive.grizzly
+!	keyword.operator.logical.grizzly
+mem	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+Error	variable.other.enummember.grizzly
+keep	entity.name.function.grizzly
+(	-
+ref	storage.modifier.grizzly
+List	entity.name.type.grizzly
+<	keyword.operator.comparison.grizzly
+str	storage.type.built-in.primitive.grizzly
+>	keyword.operator.comparison.grizzly
+words	variable.other.readwrite.grizzly
+,	punctuation.separator.grizzly
+str	storage.type.built-in.primitive.grizzly
+word	variable.other.readwrite.grizzly
+)	-
+from	keyword.other.grizzly
+(	-
+words	variable.other.readwrite.grizzly
+:	punctuation.separator.grizzly
+word	variable.other.readwrite.grizzly
+) {	-
+try	keyword.control.grizzly
+words	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+push	entity.name.function.member.grizzly
+(	-
+word	variable.other.readwrite.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+}	-
+i32	storage.type.built-in.primitive.grizzly
+sample	entity.name.function.grizzly
+(	-
+ref	storage.modifier.grizzly
+dyn	storage.modifier.grizzly
+Sensor	entity.name.type.grizzly
+sensor	variable.other.readwrite.grizzly
+) {	-
+return	keyword.control.grizzly
+sensor	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+read	entity.name.function.member.grizzly
+()	-
+;	punctuation.terminator.statement.grizzly
+}	-
+void	storage.type.built-in.primitive.grizzly
+main	entity.name.function.grizzly
+() {	-
+Queue	entity.name.type.grizzly
+<	keyword.operator.comparison.grizzly
+u8	storage.type.built-in.primitive.grizzly
+,	punctuation.separator.grizzly
+4	constant.numeric.decimal.grizzly
+>	keyword.operator.comparison.grizzly
+queue	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+{}	-
+;	punctuation.terminator.statement.grizzly
+u32	storage.type.built-in.primitive.grizzly
+fixed	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+7	constant.numeric.decimal.grizzly
+;	punctuation.terminator.statement.grizzly
+i32	storage.type.built-in.primitive.grizzly
+value	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+sample	entity.name.function.grizzly
+(	-
+&	keyword.operator.bitwise.grizzly
+fixed	variable.other.readwrite.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+io	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+println	entity.name.function.member.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.begin.grizzly
+value	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.readwrite.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.end.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.begin.grizzly
+queue	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.readwrite.grizzly
+.	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly punctuation.separator.dot-access.grizzly
+count	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.member.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.end.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+}	-

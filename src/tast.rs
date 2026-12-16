@@ -257,8 +257,19 @@ pub enum Builtin {
     /// given back with `free`.
     MemDiscard,
     /// `mem.drop_each(T[] elements)`: each element that owns a resource
-    /// gives it back; elements of other types are not touched (R11).
+    /// gives it back and is left zero, so it is never given back twice;
+    /// elements of other types are not touched (R11).
     MemDropEach,
+    /// `mem.slide_down(T[] elements)`: the elements from the second on move
+    /// one place down, and the last place is zero; `mem.slide_up` moves
+    /// them one place up and zeroes the first. The place left behind is
+    /// taken first, so nothing is dropped or copied twice (`List.remove`
+    /// and `insert`).
+    MemSlideDown,
+    MemSlideUp,
+    /// `mem.clear_each(T[] elements)`: each element that owns a resource
+    /// gives it back, and every place is zero (`List<T, N>.clear`).
+    MemClearEach,
     /// `mem.system_alloc(usize size, usize align)`, `mem.system_grow(u8[]
     /// block, usize size, usize align)` and `mem.system_free(u8[] block)`:
     /// `malloc`, `realloc` and `free`, `none` on failure.

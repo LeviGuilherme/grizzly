@@ -1,0 +1,32 @@
+// A text that grows on the heap (Chapter 16): each round writes a number
+// into a small text with `format` and appends it, after a word, to a text
+// with an allocator; the run prints the total length written and the last
+// text's length.
+import std.io;
+import std.mem;
+import std.text: Text;
+
+void main() {
+    Text line = text.new(mem.heap);
+    Text<16> number = {};
+    usize total = 0;
+
+    u32 rounds = io.ask_u32("");
+    for (round in 0..rounds) {
+        line.clear();
+        for (i in 0..u32(200)) {
+            try number.format("{},", i + round) else {
+                return;
+            }
+            try line.append("item ") else {
+                return;
+            }
+            try line.append(number) else {
+                return;
+            }
+        }
+        total += line.len();
+    }
+
+    io.println("{total} {}", line.len());
+}
