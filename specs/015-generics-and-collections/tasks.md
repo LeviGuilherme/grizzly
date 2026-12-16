@@ -55,11 +55,12 @@ Tests come first in every phase: the cases of `tests/etapa-4/` and the book case
 
 ## Phase 7: Take memory from an allocator (US4, P2, M5, FEAT-022)
 
-- [ ] T031 [P] [US4] `tests/etapa-4/` cases: arena over an array, several collections on one arena, `reset` in rounds, `reserve`, `arena.copy`, `mem.heap` with lists, texts and maps, `squares<A: mem.Allocator>` with both allocators, an allocation that fails; `fail/` for `E0504` on a returned list, `E0501` on `reset`
-- [ ] T032 [US4] `src/std/mem.grz`: `Allocator`, `Arena`, `Heap`, `mem.heap`, `mem.carve`, `@release` (R11)
-- [ ] T033 [US4] `src/std/list.grz`, `text.grz`, `map.grz`: the forms without a capacity as `pub ref struct`, growth by doubling, `reserve`
-- [ ] T034 [US4] `src/borrow.rs`, `src/emit.rs`: `ref` fields in library structs, `@release` at the owner's end; `src/rt/grz_rt.h`: `grz_sys_alloc`, `grz_sys_grow`, `grz_sys_free`
-- [ ] T035 [US4] Chapter 16 complete and "Um alocador qualquer" of Chapter 18 pass in `tests/book*/`; performance note for the arena and the heap
+- [x] T031 [P] [US4] `tests/etapa-4/` cases: arena over an array, several collections on one arena, `reset` in rounds, `reserve`, `arena.copy`, `mem.heap` with lists, texts and maps, `squares<A: mem.Allocator>` with both allocators, an allocation that fails; `fail/` for `E0504` on a returned list, `E0501` on `reset`
+- [x] T032 [US4] `src/std/mem.grz`: `Allocator`, `Arena`, `Heap`, `mem.heap`, `mem.carve`, `@release` (R11)
+- [x] T033 [US4] `src/std/list.grz`, `text.grz`, `map.grz`: the forms without a capacity as `pub ref struct`, growth by doubling, `reserve`
+- [x] T034 [US4] `src/borrow.rs`, `src/emit.rs`: `ref` fields in library structs, `@release` at the owner's end; `src/rt/grz_rt.h`: `grz_sys_alloc`, `grz_sys_grow`, `grz_sys_free`
+- [x] T035 [US4] Chapter 16 complete and "Um alocador qualquer" of Chapter 18 pass in `tests/book*/`; performance note for the arena and the heap
+  - Note (M5): the extraction reads Chapters 15 and 16 whole and Chapter 18 up to "Quando a regra é cautelosa demais"; their allocator examples are pieces of programs, which the extraction skips, so `tests/etapa-4/` holds them as programs: `p38` to `p44` (the rounds of Chapter 16 in `p43`, `squares` in `p40`), `f49` (`make` of Chapter 15) and `f50`. `mem.carve` of T032 became `mem.renew`, `mem.discard`, `mem.drop_each` and `mem.pad` (R11, changed in M5).
 
 ## Phase 8: Say where a reference comes from (US5, P2, M6, FEAT-020)
 

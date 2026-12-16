@@ -93,6 +93,8 @@ The instances are found in rounds, in the driver. Each round builds the signatur
 
 **Alternatives**: one template with an optional capacity (the two forms have different fields and different rules of Chapter 6).
 
+**Changed in M5**: inside the compiler the second declaration is named with its number of parameters (`List#1`, `Text#0`), which the program never sees; a type written with `k` arguments finds the form with `k` parameters, and the C names of the second form carry `_f<k>` (`grz_list_List_f1_u32`).
+
 ## R11. Collections with an allocator
 
 **Decision**: `mem.Allocator` is an interface with `allocate`, `grow` and `free` over byte blocks. `mem.Arena` (array, size, mark) and `mem.Heap` (no fields; `mem.heap` is its one constant) implement it. A collection without a capacity is a `pub ref struct` that holds a `const ref dyn mem.Allocator`, so it is a reference to the allocator for every rule of Chapter 6 (`E0504`, `E0501` after `reset`) with no new rule. Asking for memory takes the allocator as `const ref` (it counts as reading, Chapter 16); `reset` takes `ref Self`. Growing doubles the block from 4 elements; `reserve(n)` grows once to at least `n`. A collection from `mem.heap` is released by `@release` when its owner ends; on an arena, `free` does nothing.
@@ -100,6 +102,15 @@ The instances are found in rounds, in the driver. Each round builds the signatur
 **Rationale**: the book's own rule ("pedir memória conta como leitura") becomes a signature, and Chapter 18's `squares<A: mem.Allocator>` works as written.
 
 **Alternatives**: the allocator as a type parameter of the collection (`List<T, A>`, which the book does not write); a hidden global heap (the book forbids hidden allocation).
+
+**Changed in M5**: what the language cannot say yet is given to `src/std/` alone, beside the attributes of R9:
+
+- `@cell` on a field: the functions of the struct's module change it also through a `const ref`, and every other module only reads it (`E0505`). It is the mark of the arena, `arena.used`, which asking for memory moves while the arena is only read.
+- `@release(f)` on a struct: the struct is a resource, and `f` runs when its owner ends.
+- The raw memory, as functions of `mem` that only the library calls (any other module gets `E0101`): `mem.pad` (the bytes to an aligned address), `mem.renew` and `mem.discard` (a typed block from a `const ref dyn Allocator`, with the size and alignment of the element type, written by the compiler), `mem.drop_each` (the elements that own a resource give it back; others are not touched, since an arena may have handed their memory to someone else after a `reset`), and `mem.system_alloc`, `mem.system_grow` and `mem.system_free` over `malloc`, `realloc` and `free`. They replace the `mem.carve` of R9.
+- `{}` of a slice, the empty block of a new collection.
+
+A field may be a `ref dyn I` or `const ref dyn I`, in any program: it is how a collection holds its allocator, and the struct that holds it is a reference to its value for every rule of Chapter 6. The allocator interface works on blocks of bytes: `allocate(size, align)`, `grow(ref u8[] block, size, align)` and `free(ref u8[] block)`, all taking the allocator as `const ref`; on an arena `grow` takes a new piece and copies, as Chapter 16 says the old blocks stay behind until `reset`. The new places of a block are zero only when the element type owns a resource. `reserve(n)` makes room for `n` elements after the ones already there, as Chapter 16's "os próximos 64 `push`" reads. A collection whose elements own resources reads its block when it ends, so `reset` while it is alive is `E0501`.
 
 ## R12. `Map`
 

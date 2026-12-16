@@ -3139,9 +3139,13 @@ impl FnEmitter<'_> {
         self.indent += 1;
         self.line(&format!("{r}.as.ok.ptr = ({t} *){g}.as.ok.ptr;"));
         self.line(&format!("{r}.as.ok.len = {n};"));
-        self.line(&format!(
-            "if ({n} > {old}.len) memset({r}.as.ok.ptr + {old}.len, 0, ({n} - {old}.len) * sizeof({t}));"
-        ));
+        // A new place is written before it is read, except by the assignment
+        // to a resource, which first gives back the zero value there.
+        if self.sigs.is_resource(elem) {
+            self.line(&format!(
+                "if ({n} > {old}.len) memset({r}.as.ok.ptr + {old}.len, 0, ({n} - {old}.len) * sizeof({t}));"
+            ));
+        }
         self.indent -= 1;
         self.line("}");
         r

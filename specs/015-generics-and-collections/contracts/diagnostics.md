@@ -35,7 +35,12 @@ What the user sees. Tests check the code and the line, never the text (tests/REA
 - A `{ a, b, c }` for a `List` with more elements than its capacity is `E0201`; for a `Map`, whose fields are private, it is `E0002`.
 - `T.parse` and `T.parse_base` give `T!text.ParseError`, also for a type with a range, where a value outside the range is `Range`: a result used as a number is `E0604`; `parse_base` on a float or on `bool` is `E0101`; a base outside 2 to 36 is a trap `panic` at the call.
 - Changing the bytes of a `Text` one by one (`t[0] = 255`, `&t` or `&t[a..b]` given as a `u8[]` that changes) is `E0505`: a text is always valid UTF-8, so only its functions change it. `auto` whose initial value is empty is `E0216`.
-- `E0504` covers a collection whose allocator ends with the function.
+- `E0504` covers a collection whose allocator ends with the function, named by the nearest origin (`arena`, not the array under it).
+- `E0501` covers `arena.reset()` while a collection from the arena is still used, and the end of a collection whose elements own resources, which reads them.
+- `E0505` covers writing a `@cell` field outside its module (`arena.used = 0`) and calling a `ref Self` function through a `ref dyn` field of a value lent as `const ref`.
+- `E0304` covers `take` of a struct with private fields that does not declare `Zero`, outside its module and outside a template: a collection with an allocator has no zero value.
+- `E0217` covers `@cell` and `@release` outside the standard library; `E0103` covers a `ref` or `const ref` field whose type is not a `dyn` interface.
+- `E0101` covers the raw memory of `std.mem` (`mem.system_alloc` and the others) called from a program.
 
 ## Traps
 

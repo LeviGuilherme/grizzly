@@ -251,7 +251,7 @@ pub enum Builtin {
     /// `mem.renew(const ref dyn Allocator alloc, T[] block, usize count)`: a
     /// block of `count` elements from `alloc` that keeps the elements of
     /// `block` (taken with `allocate` when it is empty, `grow` otherwise), with
-    /// the new elements zero; `T[]!mem.Error`.
+    /// the new elements zero when they own resources; `T[]!mem.Error`.
     MemRenew,
     /// `mem.discard(const ref dyn Allocator alloc, T[] block)`: the block
     /// given back with `free`.

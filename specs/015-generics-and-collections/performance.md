@@ -11,7 +11,7 @@ One note per feature of the stage (IMP-020, R19): the C it becomes, its cost aga
 | `Text<N>` | M3 | [below](#textn) |
 | `Map<K, V, N>` | M3 | [below](#mapk-v-n) |
 | `T.parse` | M4 | [below](#tparse) |
-| Arena and `mem.heap` | M5 | pending |
+| Arena and `mem.heap` | M5 | [below](#arena-and-memheap) |
 | `from` | M6 | pending: compile time only, nothing in the C |
 
 ## Templates
@@ -83,4 +83,14 @@ One note per feature of the stage (IMP-020, R19): the C it becomes, its cost aga
 **What it costs.** Nothing outside the call and about 800 bytes of stack for a float; `std.text` is loaded when a program calls `parse` or `parse_base` on a primitive type, even without its `import`. Nothing is allocated, whatever the length of the text.
 
 **Checks it adds.** At run time: `ParseError.Empty`, `Invalid` and `Range` as values, never traps; a base outside 2 to 36 is a trap `panic` at the line of the call. At compile time: `E0604` for a result used as a number without handling the error, and `E0101` for `parse_base` on a float or on `bool`.
+
+## Arena and `mem.heap`
+
+**The C.** `mem.Arena` is `struct { grz_sl_u8 space; size_t used; }`, a slice of the program's array and a mark. `allocate` is the padding to the alignment asked (`grz_pad`, one negation and one `&` on the address), a comparison with the room left and an addition, all in `std/mem.grz`. `mem.heap` is a struct with no data whose functions call `malloc`, `realloc` and `free` through `grz_sys_alloc`, `grz_sys_grow` and `grz_sys_free`, which give back an empty slice instead of trapping when the system has no memory. A collection with an allocator is `struct { grz_sl_T data; size_t count; grz_dyn_mem_Allocator alloc; }` (a `Map` has a second block for its slots): its block, its count and the allocator as a pointer and a table. Only growing goes through the table: `push` is a comparison of the count with the length of the block, then the store of a `List<T, N>`. Growing is `mem.renew`, written by the compiler for the library: the size in bytes of `count` elements (`SIZE_MAX` when it overflows, which no allocator gives), `allocate` for an empty block and `grow` for the others, with the alignment of the element type. The new places of the block are zero only when the element type owns a resource, because assigning to such a place gives back what was there. A collection whose owner ends calls its `release`: the elements that own a resource give it back, and the block goes to `free`, which does nothing on an arena.
+
+**Against hand-written C.** Measured with clang 18 `-O2` on Linux x86-64, the median of 15 runs: 20 rounds of 1,000,000 `push` of `u32` into a `List<u32>` from `mem.heap`, a sum with `for` and the end of the list take 0.025 s, against 0.018 s for the same doubling list written in C over `realloc` without checks and 0.025 s for that C with the index check of the store and the overflow check of the count (ratio 1.00). Copying an 8-byte text into an arena 200,000,000 times, with `reset` every 50,000, takes 0.009 s against 0.037 s for a bump allocator in C on an array of the same size: Clang sees through the Grizzly loop, which works on a local array, more than through the C one.
+
+**What it costs.** An arena costs the array it is given and nothing else; the blocks a collection leaves behind when it grows stay used until `reset`, as Chapter 16 says. A collection with an allocator costs three words more than its elements (four for a `Map`), and a `List` from `mem.heap` holds at most twice the memory of its elements. `Text.format` on a text with an allocator writes into the free part of its block and moves the result to the start; when it does not fit, the block grows once to the size the first pass counted and the text is written again, so the `show` of a value runs twice in that case.
+
+**Checks it adds.** At run time: `push`, `insert`, `reserve`, `set`, `append`, `format`, `put` and `arena.copy` returning `mem.Error.OutOfMemory`, never a trap. At compile time: `E0504` for a collection that would outlive its arena, `E0501` for `reset` while a collection from the arena is still used (also by its end, when its elements own resources), `E0505` for writing `arena.used`, and `E0304` for `take` of a collection with an allocator, which has no zero value.
 
