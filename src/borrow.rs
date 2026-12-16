@@ -139,10 +139,15 @@ impl<'a> Graph<'a> {
     fn scoped(&mut self, stmts: &'a [TStmt], cont: usize, extra: Vec<LocalId>) -> usize {
         let end = stmts.last().and_then(stmt_span).unwrap_or_default();
         let mut locals = extra;
-        locals.extend(stmts.iter().filter_map(|s| match s {
-            TStmt::Let(id, _, _) => Some(*id),
-            _ => None,
-        }));
+        for s in stmts {
+            match s {
+                TStmt::Let(id, _, _) => locals.push(*id),
+                // The names a condition's patterns give values to are
+                // declared in the block that holds the `if` or `while`.
+                TStmt::If(c, ..) | TStmt::While(c, ..) => condition_binds(c, &mut locals),
+                _ => {}
+            }
+        }
         let after = if locals.is_empty() {
             cont
         } else {
@@ -300,6 +305,19 @@ impl<'a> Graph<'a> {
         };
         let be = self.list(body, step);
         self.add(Step::Nop, vec![step, be])
+    }
+}
+
+/// The names the patterns of a condition (`x is some v && ...`) give values
+/// to, as `emit` declares them before the condition.
+fn condition_binds(e: &TExpr, out: &mut Vec<LocalId>) {
+    match &e.kind {
+        TExprKind::Is(_, p) => p.binds(out),
+        TExprKind::Binary(_, a, b, _) => {
+            condition_binds(a, out);
+            condition_binds(b, out);
+        }
+        _ => {}
     }
 }
 
@@ -972,6 +990,29 @@ impl Checker<'_> {
     /// them and still holds a reference into one of them, and is used
     /// again, would read memory that no longer exists (BUG-008).
     fn end_block(&mut self, st: &mut State, ids: &[LocalId], end: Span) {
+        // A variable that refers into an ended one, directly or through
+        // others, refers to memory that no longer exists: each one is mapped
+        // to the ended variable at the bottom of the chain.
+        let mut through: BTreeMap<LocalId, LocalId> = ids.iter().map(|&i| (i, i)).collect();
+        loop {
+            let mut grew = false;
+            for (h, held) in &st.loans {
+                if through.contains_key(h) {
+                    continue;
+                }
+                if let Some(l) = held
+                    .iter()
+                    .find(|(_, l)| !l.external && through.contains_key(&l.place.root))
+                {
+                    let bottom = through[&l.1.place.root];
+                    through.insert(*h, bottom);
+                    grew = true;
+                }
+            }
+            if !grew {
+                break;
+            }
+        }
         let live = &self.live_out[self.step];
         let mut found = Vec::new();
         for (h, held) in &st.loans {
@@ -980,15 +1021,18 @@ impl Checker<'_> {
             }
             let Some(next) = live.get(h) else { continue };
             for (_, l) in held {
-                if !l.external && ids.contains(&l.place.root) {
+                if l.external {
+                    continue;
+                }
+                if let Some(&bottom) = through.get(&l.place.root) {
                     let at = next.iter().next().copied().unwrap_or(l.since);
-                    found.push((*h, l.clone(), at));
+                    found.push((*h, l.clone(), bottom, at));
                     break;
                 }
             }
         }
-        for (h, l, at) in found {
-            let origin = self.place_name(&l.place);
+        for (h, l, bottom, at) in found {
+            let origin = self.name(bottom).to_string();
             let hn = self.name(h).to_string();
             let span = Span {
                 file: self.f_file(),
@@ -1000,11 +1044,18 @@ impl Checker<'_> {
                     "E0504",
                     span,
                     format!(
-                        "`{origin}` ends with its block on line {}, and `{hn}` still refers to it",
+                        "`{origin}` ends with its block after line {}, and `{hn}` still refers to it",
                         self.line((end.hi, end.hi))
                     ),
                 )
-                .label(format!("`{hn}` takes a reference to `{origin}` here"))
+                .label(if l.place.root == bottom {
+                    format!("`{hn}` takes a reference to `{origin}` here")
+                } else {
+                    format!(
+                        "`{hn}` takes a reference to `{}` here, which refers to `{origin}`",
+                        self.place_name(&l.place)
+                    )
+                })
                 .note(format!(
                     "`{hn}` is used on line {}, after `{origin}` no longer exists",
                     self.line(at)

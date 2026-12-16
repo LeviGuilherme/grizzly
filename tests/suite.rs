@@ -56,6 +56,8 @@ fn parse_directives(src: &str) -> Expect {
             let place = it.next().unwrap_or("").trim();
             let (file, line) = place.rsplit_once(':').unwrap_or(("", place));
             let line: usize = line.trim().parse().unwrap_or(0);
+            // A directive the runner cannot read fails the case, rather
+            // than checking nothing.
             e.checks.push((kind, file.trim().to_string(), line, kept));
         } else if let Some(v) = rest.strip_prefix("expect-error:") {
             let mut it = v.split('@');
@@ -176,6 +178,11 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
         .is_some_and(|os| os != std::env::consts::OS)
     {
         return Ok(());
+    }
+    if !exp.checks.is_empty() && !matches!(case.kind.as_str(), "pass" | "trap") {
+        return Err(
+            "`expect-check` and `expect-no-check` belong to `pass` and `trap` cases".into(),
+        );
     }
     if case.kind == "fail" {
         return run_fail(bin, case, &exp);
@@ -308,8 +315,21 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
 /// counts them (`bench/evaluate.py`).
 fn check_functions(kind: &str) -> &'static [&'static str] {
     match kind {
-        "bounds" => &["grz_index_", "grz_slice_"],
-        "overflow" => &["grz_add_", "grz_sub_", "grz_mul_", "grz_neg_"],
+        "bounds" => &[
+            "grz_index_",
+            "grz_slice_",
+            "grz_bit_",
+            "grz_field_",
+            "grz_with_field_",
+            "grz_trap(\"bounds\"",
+        ],
+        "overflow" => &[
+            "grz_add_",
+            "grz_sub_",
+            "grz_mul_",
+            "grz_neg_",
+            "grz_trap(\"overflow\"",
+        ],
         _ => &[],
     }
 }
@@ -319,10 +339,16 @@ fn check_functions(kind: &str) -> &'static [&'static str] {
 /// its last two arguments.
 fn has_check(c: &str, kind: &str, file: &str, line: usize) -> bool {
     let tail = format!("{file}\", {line})");
+    // The file is named by the path the compiler was given: the name must
+    // follow the quote or a separator, so `main.grz` is not `domain.grz`.
+    let names_file = |call: &str| {
+        call.strip_suffix(&tail)
+            .is_some_and(|head| head.ends_with(['"', '/', '\\']))
+    };
     c.lines().any(|l| {
         check_functions(kind).iter().any(|f| {
             l.match_indices(f)
-                .any(|(at, _)| call_text(&l[at..]).is_some_and(|call| call.ends_with(&tail)))
+                .any(|(at, _)| call_text(&l[at..]).is_some_and(names_file))
         })
     })
 }
@@ -331,8 +357,11 @@ fn has_check(c: &str, kind: &str, file: &str, line: usize) -> bool {
 fn call_text(s: &str) -> Option<&str> {
     let open = s.find('(')?;
     let mut depth = 0;
+    let mut quoted = false;
     for (i, ch) in s.char_indices().skip(open) {
         match ch {
+            '"' => quoted = !quoted,
+            _ if quoted => {}
             '(' => depth += 1,
             ')' => {
                 depth -= 1;
@@ -374,6 +403,9 @@ fn check_generated_c(
     for (kind, file, line, kept) in checks {
         if check_functions(kind).is_empty() {
             return Err(format!("unknown kind of check `{kind}`"));
+        }
+        if *line == 0 {
+            return Err(format!("a `{kind}` check directive needs `@ <line>`"));
         }
         let file = if file.is_empty() { &own } else { file };
         if has_check(&c, kind, file, *line) != *kept {
