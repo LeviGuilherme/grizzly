@@ -43,7 +43,7 @@ Each section gives the decision, the reasons and the alternatives. The code that
 
 **Decision**: `bounds` learns two more sources of facts.
 
-- **Remainder**: `e % n`, where `n` is the constant length of the array, a value parameter equal to it (a constant in the instance), or `xs.len()` of the slice being indexed, is in `0..n` for an unsigned `e`. When `n` is a length that could be zero, the remainder itself traps first (division by zero). So the index check after it can never fail.
+- **Remainder**: `e % n`, where `n` is the constant length of the array, a value parameter equal to it (a constant in the instance), or `xs.len()` of the slice being indexed, is in `0..n` for an `e` known not to be negative. When `n` is a length that could be zero, the remainder itself traps first (division by zero). So the index check after it can never fail.
 - **Early exit**: after `if (c) { return ...; }`, `break` or `continue`, the negation of `c` holds for the rest of the block. So `if (i >= xs.len()) { return; }` gives `i < xs.len()`.
 - **Equality guards**: `if (x == n) return;` with an earlier fact `x <= n` gives `x < n`. This gives the queue's `count < N`.
 - Facts about fields (`queue.count`) are kept like facts about locals, keyed by the place. A write to the place, or a call that receives the struct for writing, removes them.

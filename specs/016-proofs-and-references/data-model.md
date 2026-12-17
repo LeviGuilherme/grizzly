@@ -29,7 +29,8 @@ The entities are the compiler's own data between phases (the pipeline's stage co
   - a remainder by the length;
   - an equality guard combined with an upper bound;
   - the proven range of a field.
-- **Killed by**: an assignment to the subject or to any prefix of its path, a call that receives the subject or its struct for writing, and leaving the branch that made it.
+- **Killed by**: an assignment to the subject or to any prefix of its path, `&` or `take` of it or of a prefix, a later part of the condition that made it, for a field any call that receives its variable, and leaving the branch that made it.
+- **Never about**: a `@cell` field, which changes through any `const ref` to its struct.
 
 ## Field range (`fields`)
 

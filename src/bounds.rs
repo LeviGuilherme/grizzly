@@ -150,9 +150,9 @@ enum Fact {
 struct Changes {
     /// Assigned, lent to a `ref` parameter, taken or declared again.
     places: Vec<Subject>,
-    /// Given to a call in any way: a field may change through a `const ref`
-    /// only in the library's own `@cell` fields, which carry no facts, but a
-    /// fact about a field is dropped anyway.
+    /// Given to a call in any way. A field changes through a `const ref`
+    /// only when it is a `@cell`, which never has a fact, but a fact about a
+    /// field is dropped anyway.
     passed: Vec<LocalId>,
 }
 
@@ -401,7 +401,7 @@ impl Prover<'_> {
             // A variable or field given a value holds what the value may be.
             let given = match s {
                 TStmt::Let(id, v, _) => Some((Subject::local(*id), &*v)),
-                TStmt::Assign(p, None, v, _) => subject_of(p).map(|x| (x, &*v)),
+                TStmt::Assign(p, None, v, _) => self.subject(p).map(|x| (x, &*v)),
                 _ => None,
             };
             if let Some((x, v)) = given {
@@ -503,14 +503,38 @@ impl Prover<'_> {
     fn guards(&self, c: &TExpr, facts: &[Fact]) -> Vec<Fact> {
         let mut out = Vec::new();
         self.when(c, true, facts, &mut out);
-        out
+        self.after(c, out)
     }
 
     /// The facts a condition proves when it is false.
     fn negated(&self, c: &TExpr, facts: &[Fact]) -> Vec<Fact> {
         let mut out = Vec::new();
         self.when(c, false, facts, &mut out);
-        out
+        self.after(c, out)
+    }
+
+    /// The facts of a condition that still hold once all of it ran: a later
+    /// part of it may change what an earlier one compared (`i < 8 && f(&i)`).
+    fn after(&self, c: &TExpr, facts: Vec<Fact>) -> Vec<Fact> {
+        let mut changes = Changes::default();
+        changes.expr(c);
+        facts.into_iter().filter(|f| !changes.kills(f)).collect()
+    }
+
+    /// The subject an expression reads, if a fact may be kept about it: a
+    /// `@cell` field changes through any `const ref` to its struct, held
+    /// anywhere, so it never has one.
+    fn subject(&self, e: &TExpr) -> Option<Subject> {
+        let mut at = strip(e);
+        while let TExprKind::Field(b, i) = &at.kind {
+            if let Ty::Struct(s) = &b.ty {
+                if self.sigs.structs[s.0].fields[*i].cell {
+                    return None;
+                }
+            }
+            at = strip(b);
+        }
+        subject_of(e)
     }
 
     /// The facts `c == holds` proves: `a && b` true, or `a || b` false, gives
@@ -533,7 +557,7 @@ impl Prover<'_> {
         }
         // The comparison that holds, with the subject on the left.
         let op = if holds { *op } else { negate(*op) };
-        let (x, op, other) = match (subject_of(a), subject_of(b)) {
+        let (x, op, other) = match (self.subject(a), self.subject(b)) {
             (Some(x), _) if self.is_int(a) && (b.cval.is_some() || self.len_of(b).is_some()) => {
                 (x, op, b)
             }
@@ -548,11 +572,12 @@ impl Prover<'_> {
                 BinOp::Ge => Some((n, i128::MAX)),
                 BinOp::Eq => Some((n, n)),
                 // `x != n` cuts an end of what is known of `x`.
-                _ => match self.range_of(&x, a_or_b(a, b, &x), facts) {
+                BinOp::Ne => match self.range_of(&x, a_or_b(a, b, &x), facts) {
                     Some((lo, hi)) if hi == n => Some((lo, n - 1)),
                     Some((lo, hi)) if lo == n => Some((n + 1, hi)),
                     _ => None,
                 },
+                _ => None,
             };
             if let Some((lo, hi)) = r {
                 out.push(Fact::Range(x, lo, hi));
@@ -697,7 +722,7 @@ impl Prover<'_> {
         let inner = match &e.kind {
             TExprKind::Widen(x) => self.interval(x, facts),
             TExprKind::Local(_) | TExprKind::Field(..) => {
-                let x = subject_of(e)?;
+                let x = self.subject(e)?;
                 self.range_of(&x, e, facts)
             }
             // A checked result is in its type, or the program stopped.
