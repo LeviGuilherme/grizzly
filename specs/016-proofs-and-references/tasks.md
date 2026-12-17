@@ -51,8 +51,8 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 
 ## Phase 6: Facts for Clang (US4, P3, M5, IMP-014)
 
-- [ ] T017 [US4] `src/rt/grz_rt.h`: `GRZ_ASSUME`; `src/emit.rs`: assumptions for proven field ranges at the start of functions, and for facts that removed a check (R5, contracts/generated-c.md)
-- [ ] T018 [US4] Measure each kind of assumption with `bench/run.py`. Keep the kinds that slow no program down, remove the others, and record both in the performance note.
+- [x] T017 [US4] `src/rt/grz_rt.h`: `GRZ_ASSUME`; `src/emit.rs`: assumptions for proven field ranges at the start of functions, and for facts that removed a check (R5, contracts/generated-c.md)
+- [x] T018 [US4] Measure each kind of assumption with `bench/run.py`. Keep the kinds that slow no program down, remove the others, and record both in the performance note.
 
 ## Phase 7: Performance and docs (M6)
 

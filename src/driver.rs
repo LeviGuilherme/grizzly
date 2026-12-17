@@ -354,7 +354,7 @@ fn compile(
     let ranges = fields::prove(&table, &fns);
     bounds::prove(&table, &mut fns, &ranges);
     Ok((
-        emit::emit_program(&table, &fns, sources, mode == Mode::Test),
+        emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test),
         tests,
     ))
 }

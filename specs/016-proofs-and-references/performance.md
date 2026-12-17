@@ -8,6 +8,7 @@ One note per milestone of this plan that changes the generated C (FR-011): the c
 | M2 Elements taken out of a collection | checker only: the C of the 13 programs is unchanged |
 | M3 Remainders and early exits | [below](#remainders-and-early-exits) |
 | M4 Ranges of private fields | [below](#ranges-of-private-fields) |
+| M5 Facts for Clang | [below](#facts-for-clang) |
 
 ## Remainders and early exits
 
@@ -42,3 +43,19 @@ One note per milestone of this plan that changes the generated C (FR-011): the c
 The other programs are within the noise of `dev`. `ring_buffer` and `generic_queue` are now within 5% of C (SC-002): the checks left on their paths were the ones on fields, which no C compiler can remove, because the range of a field is an invariant of its module and not of one function.
 
 **What it costs.** Compile time: the fixed point checks every function again for each round, and a round drops at least one candidate; the programs of the suite need two or three rounds.
+
+## Facts for Clang
+
+**The two kinds.** `GRZ_ASSUME(cond)` in `grz_rt.h` is `__builtin_assume(cond)` under Clang and nothing under any other compiler. `emit` can write it in two places:
+
+- **Field ranges**: at the start of each function of a struct's module, for each struct parameter, `GRZ_ASSUME((uint64_t)x.f <= UINT64_C(hi))` for each field with a proven range.
+- **Positions**: before an index whose check was removed, when the position reads variables only, `GRZ_ASSUME((uint64_t)i < n)`.
+
+**Measured.** Only `ring_buffer` and `generic_queue` change their machine code with either kind; the other eleven programs are the same instruction for instruction. Median of 15 runs of each build, run alternately, in seconds:
+
+| Program | none | fields | positions | both |
+| --- | --- | --- | --- | --- |
+| `ring_buffer` | 0.190 | 0.156 | 0.156 | 0.157 |
+| `generic_queue` | 0.289 | 0.419 | 0.364 | 0.416 |
+
+The measurement was repeated with the same result. Each kind makes `ring_buffer` about 18% faster and `generic_queue` 25% to 45% slower, so by R5 neither is kept: `emit` writes no assumption, and the generated C is the same as after M4 apart from the macro in the runtime. The two kinds stay in `emit` behind `ASSUME_FIELDS` and `ASSUME_INDEXES`, off, so that a later stage can measure them again, for example once it knows why the queue slows down.

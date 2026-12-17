@@ -11,6 +11,7 @@ use std::fmt::Write;
 use crate::ast::ParamMode;
 use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::check::c_ident;
+use crate::fields::FieldRanges;
 use crate::sigs::{ConstVal, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
@@ -27,7 +28,13 @@ pub struct CFile {
 
 /// `tests` makes the program of `grizzly test`: its entry point runs the test
 /// named by its argument, or lists them with `--grz-list`, instead of `main`.
-pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap, tests: bool) -> Vec<CFile> {
+pub fn emit_program(
+    sigs: &Sigs,
+    fns: &[TFn],
+    fields: &FieldRanges,
+    sources: &SourceMap,
+    tests: bool,
+) -> Vec<CFile> {
     let mut files = vec![CFile {
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
@@ -92,7 +99,7 @@ pub fn emit_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap, tests: bool) 
         }
         for f in fns.iter().filter(|f| sigs.fns[f.id].module == mi) {
             text.push('\n');
-            text += &function(sigs, f, sources);
+            text += &function(sigs, f, fields, sources);
             if let Some(c) = &f.contract {
                 text.push('\n');
                 text += &contract_fn(sigs, f, c, sources);
@@ -1430,7 +1437,7 @@ fn is_place(e: &TExpr) -> bool {
     }
 }
 
-fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
+fn function(sigs: &Sigs, f: &TFn, fields: &FieldRanges, sources: &SourceMap) -> String {
     let info = &sigs.fns[f.id];
     let head = format!(
         "#line {} {}",
@@ -1460,6 +1467,9 @@ fn function(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> String {
         if !l.by_ref && info.mode == ParamMode::Value && sigs.is_resource(&l.ty) {
             e.scopes[0].1.push(Exit::Drop(name, l.ty.clone()));
         }
+    }
+    if ASSUME_FIELDS {
+        e.assume_fields(fields);
     }
     e.stmts(&f.body);
     e.drop_scope(0);
@@ -2200,6 +2210,40 @@ impl FnEmitter<'_> {
 
     /// A checked position. `n` is the C expression of the length. A position
     /// known to be in range is not checked.
+    /// For each struct parameter of a function of the struct's module, the
+    /// proven range of each of its fields, for the C compiler.
+    fn assume_fields(&mut self, fields: &FieldRanges) {
+        let module = self.sigs.fns[self.f.id].module;
+        for &p in &self.f.params {
+            let Ty::Struct(s) = &self.f.locals[p].ty else {
+                continue;
+            };
+            let info = &self.sigs.structs[s.0];
+            if info.module != module {
+                continue;
+            }
+            for (i, field) in info.fields.iter().enumerate() {
+                let Some(&(_, hi)) = fields.get(&(s.0, i)) else {
+                    continue;
+                };
+                let local = TExpr {
+                    kind: TExprKind::Local(p),
+                    ty: self.f.locals[p].ty.clone(),
+                    span: info.span,
+                    cval: None,
+                };
+                let read = TExpr {
+                    kind: TExprKind::Field(Box::new(local), i),
+                    ty: field.ty.clone(),
+                    span: info.span,
+                    cval: None,
+                };
+                let v = self.expr(&read);
+                self.line(&format!("GRZ_ASSUME((uint64_t){v} <= UINT64_C({hi}));"));
+            }
+        }
+    }
+
     fn index(&mut self, i: &TExpr, n: &str, proven: bool, span: Span) -> String {
         if let (Some(v), Ok(len)) = (i.cval, n.parse::<u64>()) {
             if v >= 0 && (v as u64) < len {
@@ -2208,6 +2252,16 @@ impl FnEmitter<'_> {
         }
         let iv = self.expr(i);
         if proven {
+            // A position read from variables alone is given to the C
+            // compiler as inside its array.
+            if ASSUME_INDEXES && reads_only(i) {
+                let len = if n.parse::<u64>().is_ok() {
+                    format!("UINT64_C({n})")
+                } else {
+                    format!("(uint64_t){n}")
+                };
+                self.line(&format!("GRZ_ASSUME((uint64_t){iv} < {len});"));
+            }
             return format!("(size_t){iv}");
         }
         let len = if n.parse::<u64>().is_ok() {
@@ -3708,3 +3762,20 @@ fn c_text(text: &str) -> String {
         text.len()
     )
 }
+
+/// Whether the C of an expression reads variables only, so that it can be
+/// given to `GRZ_ASSUME`.
+fn reads_only(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Local(_) | TExprKind::Int(_) => true,
+        TExprKind::Field(b, _) | TExprKind::Widen(b) => reads_only(b),
+        _ => false,
+    }
+}
+
+/// The kinds of facts given to the C compiler (R5), each kept only while
+/// `bench/run.py` shows no program slower with it. Both are off: each made
+/// `ring_buffer` about 18% faster and `generic_queue` 25% to 45% slower
+/// (`specs/016-proofs-and-references/performance.md`).
+const ASSUME_FIELDS: bool = false;
+const ASSUME_INDEXES: bool = false;

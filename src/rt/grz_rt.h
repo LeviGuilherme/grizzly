@@ -34,6 +34,16 @@
 #define GRZ_FN
 #endif
 
+/* A fact the compiler proved, given to the C compiler: a field inside its
+ * proven range, or a position inside its array. It never has a side effect,
+ * and a compiler with no such builtin ignores it (R5 of
+ * specs/016-proofs-and-references). */
+#if defined(__clang__)
+#define GRZ_ASSUME(cond) __builtin_assume(cond)
+#else
+#define GRZ_ASSUME(cond) ((void)0)
+#endif
+
 #include <stdbool.h>
 #include <errno.h>
 #include <stddef.h>
