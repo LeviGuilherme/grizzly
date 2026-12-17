@@ -66,8 +66,12 @@ The measurement was repeated with the same result. Each kind makes `ring_buffer`
 
 | Program | `dev` | now |
 | --- | --- | --- |
-| `generic_queue` | overflow 8, bounds 2, convert 1 | overflow 4, convert 1 |
+| `generic_queue` | overflow 8, bounds 2, convert 1 | overflow 5, convert 1 |
 | `ring_buffer` | overflow 6, bounds 2 | overflow 2 |
 | `loop_runtime` | overflow 1, bounds 1 | bounds 1 |
 
 The other programs keep the same count, and none has more (SC-003). `list_ops` and `registry` gained in the library's code (`std/list.grz`), which the count leaves out.
+
+## A proof that made the queue slower
+
+Taking `queue.data[queue.head]` with `take` counted as a change of all of `queue`, so the fact `count != 0` from the early exit of `pop` was dropped before `count -= 1`, which keeps its overflow check. Counting it as a change of the element alone proves `count -= 1` too, and the only change in the C is `grz_sub_usize` becoming `grz_wsub_usize` in the two `pop` functions. Yet `generic_queue` went from 0.29 s to 0.47 s, measured alternately 15 times, and aligning the loops (`-falign-loops=64`) did not change it. The change was reverted: the check stays, and finding why Clang makes the queue slower without it is a proposal of the stage evaluation.

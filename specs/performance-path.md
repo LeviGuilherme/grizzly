@@ -36,7 +36,7 @@ What the study found, and what answers it:
 | Finding | Where | Answer |
 | --- | --- | --- |
 | A check that stays in a tight loop keeps a branch the processor cannot predict | hailstone | IMP-012 (the choice computed without a jump, with the checks of the side taken tested where the sides meet), then the range analysis of stage 12 |
-| Checks that an earlier comparison already makes impossible are still emitted | ring_buffer | IMP-005 and IMP-013 (stage 4: the checks of `ring_buffer` fall from 8 to 2 and those of `generic_queue` from 11 to 5, and both run within 5% of C), then stage 12 |
+| Checks that an earlier comparison already makes impossible are still emitted | ring_buffer | IMP-005 and IMP-013 (stage 4: the checks of `ring_buffer` fall from 8 to 2 and those of `generic_queue` from 11 to 6, and both run within 5% of C), then stage 12 |
 | The C compiler does not know what the compiler proved | everywhere | IMP-014 on the C path, then the LLVM IR path of stage 13 |
 | Nothing yet measures several modules, heavy printing, collections, tasks or the network | the suite | The suite grows with each stage (A1) |
 
