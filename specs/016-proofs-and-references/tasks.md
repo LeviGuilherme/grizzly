@@ -47,7 +47,7 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
   - a `trap/` case that still traps when the range is broken by another write.
 - [x] T014 [US3] `src/fields.rs`: candidates, writes, induction to a fixed point, `FieldRanges` (R4, data-model); unit tests on small modules
 - [x] T015 [US3] `src/driver.rs`, `src/bounds.rs`: run `fields` between `check` and `bounds`; the proven ranges as facts on every read of the field in its module, also for overflow
-- [ ] T016 [US3] `bench/run.py --compare` against `dev`: `ring_buffer` and `generic_queue` within 5% of C (SC-002); performance note
+- [x] T016 [US3] `bench/run.py --compare` against `dev`: `ring_buffer` and `generic_queue` within 5% of C (SC-002); performance note
 
 ## Phase 6: Facts for Clang (US4, P3, M5, IMP-014)
 
