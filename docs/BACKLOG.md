@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-008: A reference stored in an outer variable outlives the inner block
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-16, v0.4.0 development, the review of the allocators milestone
-- **Plan**: grizzly_proofs_and_references
-- **Description**: A reference stored into a variable declared outside an inner block, pointing to a variable of that block, stays usable after the block ends, with no compile error: str t; { u8[4] b; t = &b[0..4]; } io.println("{t}"); reads memory that no longer exists. A collection from an arena declared in an inner block reaches the same hole.
-
 ### BUG-009: The value a template's method returns is held as a reference to the collection
 - **Severity**: medium
 - **Status**: in_progress
@@ -1175,3 +1168,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_generics_and_collections
 - **Closed**: 2026-12-16, plan grizzly_generics_and_collections
 - **Description**: The Rust compiler keeps to constructs with a direct Grizzly equivalent (structs, enums with data, Vec, HashMap and String used as List, Map and Text, explicit errors; no trait objects where an enum does, no lifetimes in data structures, no macros of its own), checked in each stage's review. specs/performance-path.md, A5; ADR-0019.
+
+### BUG-008: A reference stored in an outer variable outlives the inner block
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-16, v0.4.0 development, the review of the allocators milestone
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-17, PR #88
+- **Description**: A reference stored into a variable declared outside an inner block, pointing to a variable of that block, stays usable after the block ends, with no compile error: str t; { u8[4] b; t = &b[0..4]; } io.println("{t}"); reads memory that no longer exists. A collection from an arena declared in an inner block reaches the same hole.

@@ -18,7 +18,7 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
   - each shape of US1: a slice of an inner array kept in an outer `str`; a list from an inner arena; a loop body kept to the next round; `break` and `return` out of the block;
   - the matching `pass/` cases: not used after the block, and assigned again before the use.
 - [x] T004 [US1] `src/borrow.rs`: a scope-end step per block, branch, loop body and case, and before each jump out of blocks; a dead origin, `E0504` at the loan with a note at the use (R1, contracts/diagnostics.md)
-- [ ] T005 [US1] `backlog close BUG-008` with the pull request, on merge
+- [x] T005 [US1] `backlog close BUG-008` with the pull request, on merge
 
 ## Phase 3: Elements taken out of a collection (US2, P1, M2, BUG-009)
 

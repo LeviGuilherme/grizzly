@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-16T05:35:38'
+updated_at: '2026-12-17T15:56:13'
 session_id: null
 tags: []
 supersedes: null
@@ -22,7 +22,9 @@ backlog_items:
 spec_dir: specs/016-proofs-and-references
 milestones:
 - name: Blocks end their variables
-  done: false
+  done: true
+  done_at: '2026-12-17'
+  by: LeviGuilherme
 - name: Elements taken out of a collection
   done: false
 - name: Remainders and early exits
@@ -50,6 +52,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Plan updated
+- at: '2026-12-17T15:56:13'
+  by: LeviGuilherme
+  note: 'Milestone ''Blocks end their variables'' completed: PR 88'
 ---
 
 # Proofs and references
