@@ -1,11 +1,12 @@
-// expect-no-check: bounds @ 24
-// expect-no-check: overflow @ 24
-// expect-no-check: overflow @ 26
-// expect-no-check: bounds @ 33
-// expect-no-check: overflow @ 34
+// expect-no-check: bounds @ 25
+// expect-no-check: overflow @ 25
+// expect-no-check: overflow @ 27
+// expect-no-check: bounds @ 34
 // expect-no-check: overflow @ 35
-// expect-no-check: bounds @ 50
-// expect-no-check: overflow @ 52
+// expect-no-check: overflow @ 36
+// expect-no-check: bounds @ 51
+// expect-no-check: overflow @ 53
+// expect-no-check: overflow @ 37
 // expect-stdout:
 // 1 2 3 false
 // 7 8

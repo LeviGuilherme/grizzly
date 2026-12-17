@@ -279,11 +279,11 @@ impl Changes {
         }
     }
 
-    /// The target of an assignment. A store into an element changes no
+    /// A place written, lent or taken. A change to an element changes no
     /// subject, as subjects never go through a position.
     fn target(&mut self, p: &TExpr) {
         match &strip(p).kind {
-            TExprKind::Index { .. } => {}
+            TExprKind::Index { .. } | TExprKind::SliceOf { .. } => {}
             TExprKind::Field(b, _) if subject_of(p).is_none() => self.target(b),
             _ => self.place(p),
         }
@@ -306,7 +306,7 @@ impl Changes {
         use TExprKind as K;
         match &e.kind {
             K::Borrow(b) | K::ToDyn(b) | K::Take(b) => {
-                self.place(b);
+                self.target(b);
                 self.expr(b);
             }
             K::Call(_, a) | K::CallSwap(_, a) | K::Builtin(_, a) => self.args(a),
