@@ -280,11 +280,13 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Steps**:
   1. Create the folder `wire` with `main.grz` and `queue.grz` from the section "O programa completo" of Chapter 17, and run `grizzly run wire`.
   2. Run `grizzly emit-c wire > wire.c` and search it for `_push(`.
-  3. In `queue.grz`, add to `Queue<T, N>` a method without `where T: Eq` that compares two elements with `==`, and run `grizzly run wire` again.
+  3. In `wire.c`, read the bodies of `queue_Queue_u8_4_push` and `queue_Queue_u8_4_pop`.
+  4. In `queue.grz`, add to `Queue<T, N>` a method without `where T: Eq` that compares two elements with `==`, and run `grizzly run wire` again.
 - **Expected**:
   - Step 1 prints the nine lines the book shows, from `fila cheia, 5 ficou de fora` to `tem a segunda? false`.
   - Step 2 finds two `push` functions, one for the queue of bytes with 4 places (`queue_Queue_u8_4_push`) and one for the queue of readings with 8 (`queue_Queue_main_Reading_8_push`), each with its type and capacity written in.
-  - Step 3 is refused with `E0701` on the line of `==` in `queue.grz`, and no C compiler message.
+  - Step 3 finds no `grz_index_`, `grz_add_usize` or `grz_sub_usize` in either body: the ranges of `head` and `count` are proven, so `data[tail]`, `data[head]`, `count += 1`, `count -= 1` and `head + 1` carry no check (IMP-005, IMP-013).
+  - Step 4 is refused with `E0701` on the line of `==` in `queue.grz`, and no C compiler message.
 - **Result** (v0.4.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 

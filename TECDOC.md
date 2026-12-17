@@ -36,6 +36,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0029](docs/adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md) | Proven facts are given to Clang only where they make no program slower | accepted | v0.4.0 | 2026-12-17 |
+| [ADR-0028](docs/adr/0028-the-ranges-of-private-fields-are-inferred-over-their-module.md) | The ranges of private fields are inferred over their module | accepted | v0.4.0 | 2026-12-17 |
 | [ADR-0027](docs/adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md) | A collection with an allocator is a reference to it | accepted | v0.4.0 | 2026-12-16 |
 | [ADR-0026](docs/adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md) | The standard library is written in Grizzly and embedded in the compiler | accepted | v0.4.0 | 2026-12-16 |
 | [ADR-0025](docs/adr/0025-templates-are-checked-once-at-their-definition-and-emitted-o.md) | Templates are checked once at their definition and emitted once per instance | accepted | v0.4.0 | 2026-12-16 |

@@ -97,3 +97,5 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0025](../adr/0025-templates-are-checked-once-at-their-definition-and-emitted-o.md): templates are checked once at their definition and emitted once per instance.
 - [ADR-0026](../adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md): the standard library is written in Grizzly and embedded in the compiler.
 - [ADR-0027](../adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md): a collection with an allocator is a reference to it.
+- [ADR-0028](../adr/0028-the-ranges-of-private-fields-are-inferred-over-their-module.md): the ranges of private fields are inferred over their module.
+- [ADR-0029](../adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md): proven facts are given to Clang only where they make no program slower.

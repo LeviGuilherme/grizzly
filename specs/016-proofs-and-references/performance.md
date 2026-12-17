@@ -59,3 +59,15 @@ The other programs are within the noise of `dev`. `ring_buffer` and `generic_que
 | `generic_queue` | 0.289 | 0.419 | 0.364 | 0.416 |
 
 The measurement was repeated with the same result. Each kind makes `ring_buffer` about 18% faster and `generic_queue` 25% to 45% slower, so by R5 neither is kept: `emit` writes no assumption, and the generated C is the same as after M4 apart from the macro in the runtime. The two kinds stay in `emit` behind `ASSUME_FIELDS` and `ASSUME_INDEXES`, off, so that a later stage can measure them again, for example once it knows why the queue slows down.
+
+## The checks left
+
+`python3 bench/evaluate.py --quick` counts the checks left in the C of each program's own code, on `dev` and at the end of this plan:
+
+| Program | `dev` | now |
+| --- | --- | --- |
+| `generic_queue` | overflow 8, bounds 2, convert 1 | overflow 4, convert 1 |
+| `ring_buffer` | overflow 6, bounds 2 | overflow 2 |
+| `loop_runtime` | overflow 1, bounds 1 | bounds 1 |
+
+The other programs keep the same count, and none has more (SC-003). `list_ops` and `registry` gained in the library's code (`std/list.grz`), which the count leaves out.
