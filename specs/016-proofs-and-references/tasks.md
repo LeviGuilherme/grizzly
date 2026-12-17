@@ -22,13 +22,13 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 
 ## Phase 3: Elements taken out of a collection (US2, P1, M2, BUG-009)
 
-- [ ] T006 [P] [US2] `tests/etapa-4/pass/`:
+- [x] T006 [P] [US2] `tests/etapa-4/pass/`:
   - `remove`, then `clear`, then a use of the element;
   - `remove`, then `insert` of the same element;
   - `pop` of a `str`, then `clear`;
   - `fail/`: a write to the buffer while the popped `str` is used, and a method that returns a slice of its elements.
-- [ ] T007 [US2] `src/sigs.rs`: `can_point_into(holder, place)`, and the implementers of an interface for `ref dyn I` (R2, data-model); unit tests
-- [ ] T008 [US2] `src/borrow.rs`: under the cautious rule, the result borrows an argument only when `can_point_into` holds, and otherwise takes the argument's loans (R2)
+- [x] T007 [US2] `src/sigs.rs`: `can_point_into(holder, place)`, and the implementers of an interface for `ref dyn I` (R2, data-model); covered by the `tests/etapa-4/` cases `p50` and `f91` to `f93`, since the relation needs the types of a whole program
+- [x] T008 [US2] `src/borrow.rs`: under the cautious rule, the result borrows an argument only when `can_point_into` holds, and otherwise takes the argument's loans (R2)
 - [ ] T009 [US2] `backlog close BUG-009` with the pull request, on merge
 
 ## Phase 4: Remainders and early exits (US3, P2, M3, IMP-005)

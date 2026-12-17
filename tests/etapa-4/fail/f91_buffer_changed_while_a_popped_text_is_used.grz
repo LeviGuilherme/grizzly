@@ -1,0 +1,17 @@
+// expect-error: E0501 @ 15
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+void!mem.Error main() {
+    u8[2] buffer = { 97, 98 };
+    List<str> words = list.new(mem.heap);
+    try words.push(buffer[0..2]);
+    str w = words.pop() else {
+        return;
+    }
+    words.clear();
+    buffer[0] = 120;
+    io.println("{w}");
+}

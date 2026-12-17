@@ -1,0 +1,28 @@
+// expect-error: E0501 @ 26
+
+import std.io;
+
+struct Pair<T> : Zero {
+    T[2] items;
+
+    // A view of the elements: it points into the pair.
+    T[] both(ref Self pair) {
+        return &pair.items[0..2];
+    }
+
+    void set(ref Self pair, T value) {
+        pair.items[0] = value;
+    }
+}
+
+u32 first(const u32[] view) {
+    return view[0];
+}
+
+void main() {
+    Pair<u32> p = {};
+    p.set(4);
+    u32[] view = p.both();
+    p.set(5);
+    io.println("{}", first(view));
+}
