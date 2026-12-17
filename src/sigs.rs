@@ -790,8 +790,12 @@ impl Sigs {
                 .iter()
                 .any(|p| p == e.as_ref() || p.is_error() || matches!(p, Ty::Param(..))),
             Ty::Dyn(i, _) => places.iter().any(|p| match p {
-                Ty::Slice(..) | Ty::Dyn(..) => false,
+                // A `dyn` copied from a `dyn` points where the original
+                // does, never at the field that holds it.
+                Ty::Dyn(..) => false,
                 Ty::Param(..) => true,
+                // A slice counts too: `str` shows itself, so a `dyn Show`
+                // may point at one.
                 p => self.implements(p, *i, &env),
             }),
             _ => true,
