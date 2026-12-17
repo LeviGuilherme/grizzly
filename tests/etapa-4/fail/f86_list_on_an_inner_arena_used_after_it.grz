@@ -1,0 +1,16 @@
+// expect-error: E0504 @ 12
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+void!mem.Error main() {
+    List<u32> xs = list.new(mem.heap);
+    {
+        u8[64] space = {};
+        mem.Arena arena = mem.arena(&space);
+        xs = list.new(arena);
+        try xs.push(1);
+    }
+    io.println("{}", xs.len());
+}

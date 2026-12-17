@@ -8,44 +8,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-008: A reference stored in an outer variable outlives the inner block
 - **Severity**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-16, v0.4.0 development, the review of the allocators milestone
-- **Plan**: -
+- **Plan**: grizzly_proofs_and_references
 - **Description**: A reference stored into a variable declared outside an inner block, pointing to a variable of that block, stays usable after the block ends, with no compile error: str t; { u8[4] b; t = &b[0..4]; } io.println("{t}"); reads memory that no longer exists. A collection from an arena declared in an inner block reaches the same hole.
 
+### BUG-009: The value a template's method returns is held as a reference to the collection
+- **Severity**: medium
+- **Status**: in_progress
+- **Found**: 2026-12-16, v0.4.0 development, the book and performance milestone
+- **Plan**: grizzly_proofs_and_references
+- **Description**: A value returned by a method of a template is treated as borrowing every reference parameter, the cautious rule of Chapter 18, even when it is an element moved out of the collection: List<u32> out = table.remove(1); table.clear(); io.println("{}", out.len()); is refused with E0501 at clear, and so is putting the removed element back with table.insert(1, out), though out no longer points into table. Templates, dyn and builtins keep the cautious rule, and the library cannot say with from(...) that the result keeps only what the elements kept.
+
 ## Features
-
-### FEAT-020: Generics and interfaces with extend, dyn and from
-- **Priority**: medium
-- **Epic**: EPIC-004
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_generics_and_collections
-- **Description**: Generics and interfaces with extend, dyn and from.
-
-### FEAT-021: List, Text and Map
-- **Priority**: medium
-- **Epic**: EPIC-004
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_generics_and_collections
-- **Description**: List, Text and Map, with `xs.sort()` for a list whose elements are `Ord` (owner, 2026-12-15).
-
-### FEAT-022: Arenas and mem.heap
-- **Priority**: medium
-- **Epic**: EPIC-004
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_generics_and_collections
-- **Description**: Arenas and mem.heap.
-
-### FEAT-023: Text to number conversion
-- **Priority**: medium
-- **Epic**: EPIC-004
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_generics_and_collections
-- **Description**: Text to number conversion.
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
 - **Priority**: medium
@@ -484,9 +459,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-005: Range elimination through % len and an earlier comparison
 - **Priority**: medium
 - **Epic**: EPIC-004
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
+- **Plan**: grizzly_proofs_and_references
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 3: an index e % a.len() is in range, and so is an index just compared against the length; the bounds checks of ring-buffer remain today.
 
 ### IMP-006: Module interfaces carry pool sets and stored fn types
@@ -515,16 +490,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-013: Overflow checks removed by range proof
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
+- **Plan**: grizzly_proofs_and_references
 - **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
 
 ### IMP-014: Pass what the compiler proved to the C compiler
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: -
+- **Plan**: grizzly_proofs_and_references
 - **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
 
 ### IMP-019: Evaluate a build guided by a profile of a real run
@@ -534,20 +509,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
 - **Description**: Measure what profile-guided optimization gives on the performance suite through the LLVM path before promising it as one command. specs/performance-path.md, stage 13.
-
-### IMP-020: A performance note in every stage's specification
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-14, performance path decision
-- **Plan**: grizzly_generics_and_collections
-- **Description**: For each new feature of a stage: the C it becomes, its cost against hand-written C and the checks it adds, measured before its chapter closes. specs/performance-path.md, A2.
-
-### IMP-021: Translation readiness of the Rust compiler
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-14, performance path decision
-- **Plan**: grizzly_generics_and_collections
-- **Description**: The Rust compiler keeps to constructs with a direct Grizzly equivalent (structs, enums with data, Vec, HashMap and String used as List, Map and Text, explicit errors; no trait objects where an enum does, no lifetimes in data structures, no macros of its own), checked in each stage's review. specs/performance-path.md, A5; ADR-0019.
 
 ### IMP-022: Task programs against Go in the performance suite
 - **Priority**: medium
@@ -1162,3 +1123,55 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-15, #75
 - **Description**: Write ADR-0024 with the reasons for enum Name : type (C23, C++, C#, Swift; keyword then name for every declaration); the book, grammar and compiler already use it.
+
+### FEAT-020: Generics and interfaces with extend, dyn and from
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_generics_and_collections
+- **Closed**: 2026-12-16, plan grizzly_generics_and_collections
+- **Description**: Generics and interfaces with extend, dyn and from.
+
+### FEAT-021: List, Text and Map
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_generics_and_collections
+- **Closed**: 2026-12-16, plan grizzly_generics_and_collections
+- **Description**: List, Text and Map, with `xs.sort()` for a list whose elements are `Ord` (owner, 2026-12-15).
+
+### FEAT-022: Arenas and mem.heap
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_generics_and_collections
+- **Closed**: 2026-12-16, plan grizzly_generics_and_collections
+- **Description**: Arenas and mem.heap.
+
+### FEAT-023: Text to number conversion
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_generics_and_collections
+- **Closed**: 2026-12-16, plan grizzly_generics_and_collections
+- **Description**: Text to number conversion.
+
+### IMP-020: A performance note in every stage's specification
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: grizzly_generics_and_collections
+- **Closed**: 2026-12-16, plan grizzly_generics_and_collections
+- **Description**: For each new feature of a stage: the C it becomes, its cost against hand-written C and the checks it adds, measured before its chapter closes. specs/performance-path.md, A2.
+
+### IMP-021: Translation readiness of the Rust compiler
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: grizzly_generics_and_collections
+- **Closed**: 2026-12-16, plan grizzly_generics_and_collections
+- **Description**: The Rust compiler keeps to constructs with a direct Grizzly equivalent (structs, enums with data, Vec, HashMap and String used as List, Map and Text, explicit errors; no trait objects where an enum does, no lifetimes in data structures, no macros of its own), checked in each stage's review. specs/performance-path.md, A5; ADR-0019.
