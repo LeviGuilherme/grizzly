@@ -39,7 +39,7 @@ flowchart LR
 | `check`, `tast` | Phase 3: names and types per function, to a typed tree |
 | `patterns` | Phase 3: whether a `switch` handles every value (`E0601`) and whether a `case` can be reached (`E0603`), by the usefulness algorithm over the typed patterns; the missing value is written as the book writes it (`Command.Level(_)`, `none`) |
 | `borrow` | Phase 3, second part: single ownership and the rules of references over the typed tree (`E0501`, `E0503`, `E0504`, `E0509`), [ADR-0011](../adr/0011-ownership-and-references-checked-over-the-typed-tree.md) |
-| `bounds` | Marks the positions proven in range, whose check is not emitted (FR-052 of `specs/006-references-single-owner`), and the `+`, `-` and `*` whose result always fits, from the intervals of types with a range and of contracts (R15 of `specs/009-cases-and-errors`) |
+| `bounds` | Marks the positions proven in range, whose check is not emitted (FR-052 of `specs/006-references-single-owner`), and the `+`, `-` and `*` whose result always fits, from the intervals of types with a range and of contracts (R15 of `specs/009-cases-and-errors`), and from facts about variables and field paths (`queue.count`): guards, the negation of a condition after an early exit, `x != n` cutting an end of what is known, the value just given, and `e % n` or `e % s.len()` of a value that is not negative (R3 of `specs/016-proofs-and-references`) |
 | `emit` | Phase 4: one C file per module and the internal header |
 | `rt/grz_rt.h` | The [C runtime](runtime.md), embedded in the binary |
 

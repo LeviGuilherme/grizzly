@@ -33,11 +33,11 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 
 ## Phase 4: Remainders and early exits (US3, P2, M3, IMP-005)
 
-- [ ] T010 [P] [US3] `tests/etapa-4/`:
+- [x] T010 [P] [US3] `tests/etapa-4/`:
   - `pass/` with `expect-no-check: bounds` for `data[e % N]`, `data[e % xs.len()]`, and an index after `if (i >= xs.len()) return;`;
   - near misses that keep the check: `% (N + 1)`, the index changed after the test, and a signed `e`.
-- [ ] T011 [US3] `src/bounds.rs`: facts from `%` by the length, from the negation of a condition after an early exit, and from equality guards with an upper bound; facts keyed by field paths, killed by writes to the path or its prefixes (R3, data-model)
-- [ ] T012 [US3] `ring_buffer` and `generic_queue` in the suite: the generated C has lost the checks of `(head + count) % N`; performance note
+- [x] T011 [US3] `src/bounds.rs`: facts from `%` by the length, from the negation of a condition after an early exit, and from equality guards with an upper bound; facts keyed by field paths, killed by writes to the path or its prefixes (R3, data-model)
+- [x] T012 [US3] `ring_buffer` and `generic_queue` in the suite: the generated C has lost the checks of `(head + count) % N`; performance note
 
 ## Phase 5: Ranges of private fields (US3, P2, M4, IMP-013)
 
