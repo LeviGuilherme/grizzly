@@ -1,13 +1,18 @@
 //! The ranges of private fields (IMP-013, R4 of
-//! `specs/016-proofs-and-references`). A private integer field that its
-//! module compares with constants, or gives a remainder by one, gets a
-//! candidate range from zero to the largest of them. The candidates are
-//! assumed on every read and checked on every write: the zero value, struct
-//! literals, assignments and compound assignments, and `&` of the field, which
-//! may store anything. A field with a write that may leave its range is
-//! dropped, and the others are checked again, until none is dropped. What is
-//! left holds everywhere, since every value the field ever has was written
-//! inside its range.
+//! `specs/016-proofs-and-references`). A private integer field that is
+//! compared with constants, or given a remainder by one, gets a candidate
+//! range from zero to the largest of them. `bounds` assumes the candidates
+//! where a field is read through a variable (`q.count`), and checks every
+//! write: struct literals in functions and in module constants, assignments,
+//! compound assignments, and `&` of the field, which may store anything. The
+//! zero value is in every range by construction. A field with a write that
+//! may leave its range is dropped, and the others are checked again, until
+//! none is dropped. What is left holds everywhere: every value the field ever
+//! has is zero or was written inside its range.
+//!
+//! Only the field's module can name it, so only its functions write it; the
+//! pass reads every function of the program today, and stage 10, which
+//! compiles modules on their own, gives it the module's functions alone.
 
 use crate::bounds;
 use crate::sigs::Sigs;

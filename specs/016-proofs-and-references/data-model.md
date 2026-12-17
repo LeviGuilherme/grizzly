@@ -36,5 +36,5 @@ The entities are the compiler's own data between phases (the pipeline's stage co
 
 - **What**: a field of a struct, by struct and field index, with the interval `lo..=hi` its values stay in, proven over its module.
 - **Holds only for**: private integer fields of structs with at least one private field.
-- **Proof**: inductive. Every write in the module (zero value, literals, assignments, compound assignments) yields a value in the interval, assuming every proven field range on entry to the function.
+- **Proof**: inductive. The interval holds zero, and every write in the module (literals, also in module constants, assignments, compound assignments, `&` of the field) yields a value in the interval, assuming every proven field range on entry to the function.
 - **Output**: `FieldRanges`, a map from (struct, field) to interval, read by `bounds` (facts) and `emit` (assumptions).

@@ -22,10 +22,16 @@
 //! receives its variable. `e % n` of a value that is not negative is below
 //! `n`, and `e % s.len()` is a position of `s`, since a length of zero traps
 //! in the remainder first.
+//!
+//! A field read through a variable is also inside the range `fields` proved
+//! for it; in its two other modes this pass finds the candidates for those
+//! ranges and checks the writes against them. `x op= v` whose result always
+//! fits loses its overflow check, and a position `check` built already checked
+//! (`list[i]`, checked against the count) stays so.
 
 use crate::ast::{ArithMode, BinOp};
 use crate::fields::{FieldKey, FieldRanges};
-use crate::sigs::Sigs;
+use crate::sigs::{ConstVal, Sigs};
 use crate::tast::*;
 use crate::types::Ty;
 use std::cell::RefCell;
@@ -38,12 +44,17 @@ pub fn prove(sigs: &Sigs, fns: &mut [TFn], fields: &FieldRanges) {
 /// The ranges fields may have: for each private field compared with a
 /// constant or given a remainder, from zero to the largest constant.
 pub fn candidates(sigs: &Sigs, fns: &[TFn]) -> FieldRanges {
-    let audit = RefCell::new(Audit::default());
+    let audit = RefCell::new(Audit {
+        collecting: true,
+        ..Audit::default()
+    });
     run(sigs, &mut fns.to_vec(), &FieldRanges::new(), Some(&audit));
     audit
         .into_inner()
         .seen
         .into_iter()
+        // A range must hold zero, the value every field starts from.
+        .filter(|&(_, hi)| hi >= 0)
         .map(|(k, hi)| (k, (0, hi)))
         .collect()
 }
@@ -54,14 +65,53 @@ pub fn audit(sigs: &Sigs, fns: &[TFn], ranges: &FieldRanges) -> Vec<FieldKey> {
     let audit = RefCell::new(Audit::default());
     run(sigs, &mut fns.to_vec(), ranges, Some(&audit));
     let mut failed = audit.into_inner().failed;
+    // A module constant is a value made without a write in any function.
+    for c in &sigs.consts {
+        const_fields(sigs, &c.ty, &c.value, ranges, &mut failed);
+    }
     failed.sort_unstable();
     failed.dedup();
     failed
 }
 
+/// The fields of `ranges` a constant value gives a number outside the range.
+fn const_fields(
+    sigs: &Sigs,
+    ty: &Ty,
+    value: &ConstVal,
+    ranges: &FieldRanges,
+    failed: &mut Vec<FieldKey>,
+) {
+    match (ty, value) {
+        (Ty::Struct(s), ConstVal::Struct(fields)) => {
+            for (i, v) in fields.iter().enumerate() {
+                let Some(v) = v else { continue };
+                let key = (s.0, i);
+                match (ranges.get(&key), v) {
+                    (Some(&(lo, hi)), ConstVal::Int(n)) if *n >= lo && *n <= hi => {}
+                    (Some(_), ConstVal::Zero) if ranges[&key].0 <= 0 => {}
+                    (Some(_), _) => failed.push(key),
+                    (None, v) => {
+                        let fty = &sigs.structs[s.0].fields[i].ty;
+                        const_fields(sigs, fty, v, ranges, failed);
+                    }
+                }
+            }
+        }
+        (Ty::Array(t, _), ConstVal::Array(items)) => {
+            for v in items {
+                const_fields(sigs, t, v, ranges, failed);
+            }
+        }
+        _ => {}
+    }
+}
+
 /// What a pass over the program notes about fields.
 #[derive(Default)]
 struct Audit {
+    /// Looking for candidates, rather than checking them.
+    collecting: bool,
     /// The largest value each candidate field is compared with, or below
     /// a remainder it is given.
     seen: std::collections::HashMap<FieldKey, i128>,
@@ -550,6 +600,10 @@ impl Prover<'_> {
         Some((*ends.iter().min()?, *ends.iter().max()?))
     }
 
+    fn collecting(&self) -> bool {
+        self.audit.is_some_and(|a| a.borrow().collecting)
+    }
+
     /// The field a place names, when it may have a range: private, not a
     /// `@cell`, and of a type with no negative value.
     fn field_key(&self, p: &TExpr) -> Option<FieldKey> {
@@ -571,7 +625,7 @@ impl Prover<'_> {
             return;
         };
         let mut audit = audit.borrow_mut();
-        if self.fields.is_empty() {
+        if audit.collecting {
             if let Some((_, hi)) = v {
                 let seen = audit.seen.entry(key).or_insert(hi);
                 *seen = (*seen).max(hi);
@@ -586,7 +640,7 @@ impl Prover<'_> {
     /// Notes a write of a field outside an assignment: anything may be
     /// stored through `&` of it.
     fn note_write(&self, key: FieldKey, v: Option<(i128, i128)>) {
-        if !self.fields.is_empty() {
+        if !self.collecting() {
             self.note(key, v);
         }
     }
@@ -605,7 +659,7 @@ impl Prover<'_> {
                         (Some((BinOp::Rem, _)), _) => v.cval,
                         _ => None,
                     };
-                    if self.fields.is_empty() {
+                    if self.collecting() {
                         if let Some(n) = rem {
                             self.note(key, Some((0, n - 1)));
                         }
@@ -697,7 +751,7 @@ impl Prover<'_> {
                 let inner = self.kept(b, facts);
                 self.stmts(b, &inner);
             }
-            _ => {}
+            TStmt::Break(_) | TStmt::Continue(_) | TStmt::Return(None, _) => {}
         }
     }
 
@@ -766,7 +820,7 @@ impl Prover<'_> {
             (_, Some(x)) if self.is_int(b) && a.cval.is_some() => (x, flip(op), a),
             _ => return,
         };
-        if let (Some(n), true) = (other.cval, self.fields.is_empty()) {
+        if let (Some(n), true) = (other.cval, self.collecting()) {
             if let Some(key) = self.field_key(a_or_b(a, b, &x)) {
                 self.note(key, Some((0, n)));
             }
