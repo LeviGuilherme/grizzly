@@ -1,0 +1,91 @@
+// expect-check: bounds @ 20
+// expect-check: bounds @ 34
+// expect-check: bounds @ 51
+// expect-check: bounds @ 70
+// expect-stdout:
+// 2 3 4 1
+
+import std.io;
+
+// Another module may write a `pub` field.
+struct Open {
+    u8[4] data;
+    pub usize at;
+
+    void step(ref Open o) {
+        o.at = (o.at + 1) % 4;
+    }
+
+    u8 get(const ref Open o) {
+        return o.data[o.at];
+    }
+}
+
+// A literal of the module gives the field a value outside the range.
+struct Literal {
+    u8[4] data;
+    usize at;
+
+    void step(ref Literal l) {
+        l.at = (l.at + 1) % 4;
+    }
+
+    u8 get(const ref Literal l) {
+        return l.data[l.at];
+    }
+}
+
+// A write of a value that is not known.
+struct Loose {
+    u8[4] data;
+    usize at;
+
+    void step(ref Loose l, usize to) {
+        l.at = to;
+    }
+
+    u8 get(const ref Loose l) {
+        if (l.at == 4) {
+            return 0;
+        }
+        return l.data[l.at];
+    }
+}
+
+// `back` stays below 4 only while `at` does, and `at` does not.
+struct Pair {
+    u8[4] data;
+    usize at;
+    usize back;
+
+    void step(ref Pair p, usize to) {
+        p.back = p.at;
+        p.at = to;
+        if (p.back > 3) {
+            p.back = 0;
+        }
+    }
+
+    u8 get(const ref Pair p) {
+        return p.data[p.back];
+    }
+}
+
+Literal far() {
+    Literal l = { .at = 9 };
+    return l;
+}
+
+void main() {
+    Open o = { .data = { 1, 2, 3, 4 } };
+    o.step();
+    Literal l = { .data = { 1, 2, 3, 4 } };
+    l.step();
+    l.step();
+    Loose s = { .data = { 1, 2, 3, 4 } };
+    s.step(3);
+    Pair p = { .data = { 1, 2, 3, 4 } };
+    p.step(0);
+    io.println("{} {} {} {}", o.get(), l.get(), s.get(), p.get());
+    _ = far();
+}

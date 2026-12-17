@@ -1,0 +1,22 @@
+// expect-trap: bounds
+
+import std.io;
+
+struct Cursor {
+    u8[4] data;
+    usize at;
+
+    void step(ref Cursor c) {
+        c.at = (c.at + 1) % 4;
+    }
+
+    u8 get(const ref Cursor c) {
+        return c.data[c.at];
+    }
+}
+
+void main() {
+    Cursor c = { .at = 9 };
+    io.println("{}", c.get());
+    c.step();
+}

@@ -8,6 +8,7 @@ pub mod check;
 pub mod diag;
 pub mod driver;
 pub mod emit;
+pub mod fields;
 pub mod fmt;
 pub mod ifaces;
 pub mod lexer;
