@@ -31,6 +31,7 @@ Each section gives the decision, the reasons and the alternatives. The code that
 - For `table.remove(1)`, where `table` is a `List<List<u32>>`, the result is a `List<u32>`. Its references are a `u32[]` block and a `ref dyn mem.Allocator`. No `u32` lives inside a `List<List<u32>>` (its elements are lists, its block is a `List<u32>[]`), and no type inside it implements `Allocator`. So `out` does not borrow `table`. It does keep `mem.heap`, as `table` does.
 - For a `List<str>`, a `str` cannot point into a `List<str>`, since the list holds slices and not bytes. A `str` taken from it keeps the buffer the list kept. Writing to that buffer is still `E0501`.
 - A method that returns `xs.data[0..2]` returns a slice of `T`, and `T` lives inside the list. So it still borrows the list.
+- A slice field of a `@release` struct is the block it owns, so its elements count as the struct's own storage, and the result's own blocks point into the result. A place reached through a `dyn` stands for a value of an unknown type, so a result may always point into it.
 
 **Rationale**: the cautious rule exists because the body of a template is checked once, abstractly. So the call does not know which argument the result comes from. The type relation is sound for any body. A value can only point to a place whose type matches a reference inside it, so a result with no reference that could reach the argument's storage cannot depend on that storage. This narrows the rule without trusting the body.
 

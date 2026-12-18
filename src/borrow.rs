@@ -1510,7 +1510,16 @@ impl Checker<'_> {
         let mut given: Vec<Held> = Vec::new();
         let mut full: Vec<Held> = Vec::new();
         let mut written: Vec<(usize, LocalId, Span)> = Vec::new();
+        // A function whose body `borrow` checks says with `from` what its
+        // result refers to and what it stores (Chapter 18, R16). A template's
+        // instance, a call through a table and the library's builtins follow
+        // the cautious rule: any reference received, narrowed by type.
+        let declared =
+            callee.filter(|&f| self.sigs.fns[f].inst.is_none() && self.sigs.fns[f].iface.is_none());
         for (k, a) in args.iter().enumerate() {
+            // The place lent by `&place`, and whether the result may point
+            // into it.
+            let mut lent: Option<Place> = None;
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
             let into = format!("into `{fname}`");
             let held = match (&a.kind, mode) {
@@ -1533,6 +1542,9 @@ impl Checker<'_> {
                                 shown,
                             });
                             let mut h = self.held_at(st, &p);
+                            if declared.is_none() && !self.sigs.can_point_into(ret, &inner.ty) {
+                                lent = Some(p.clone());
+                            }
                             h.insert((
                                 Vec::new(),
                                 Loan {
@@ -1599,15 +1611,14 @@ impl Checker<'_> {
             let refers = self.holds_refs(&a.ty) || matches!(a.kind, TExprKind::Borrow(_));
             full.push(if refers { held.clone() } else { Held::new() });
             if refers {
-                result.extend(held);
+                // A result that cannot point into the lent place keeps only
+                // what the place refers to: an element moved out of a
+                // collection is its own (BUG-009).
+                result.extend(held.into_iter().filter(|(path, l)| {
+                    !(path.is_empty() && lent.as_ref().is_some_and(|p| l.place == *p))
+                }));
             }
         }
-        // A function whose body `borrow` checks says with `from` what its
-        // result refers to and what it stores (Chapter 18, R16). A template's
-        // instance, a call through a table and the library's builtins follow
-        // the cautious rule: any reference received.
-        let declared =
-            callee.filter(|&f| self.sigs.fns[f].inst.is_none() && self.sigs.fns[f].iface.is_none());
         let from = declared.and_then(|f| self.sigs.fns[f].from.clone());
         if let Some(list) = from.as_ref().and_then(|f| f.result.clone()) {
             result = Held::new();

@@ -689,6 +689,119 @@ impl Sigs {
         }
     }
 
+    /// The types of the places a value of type `ty` holds in its own
+    /// storage: its fields and elements, at any depth, and the elements of the
+    /// blocks it owns (the slices of a `@release` struct). What its other
+    /// slices and its `dyn` references point to is somewhere else.
+    fn owned_places(&self, ty: &Ty, out: &mut Vec<Ty>) {
+        let walk = |t: &Ty, out: &mut Vec<Ty>| {
+            if !out.contains(t) {
+                out.push(t.clone());
+                self.owned_places(t, out);
+            }
+        };
+        match ty {
+            Ty::Array(t, _) | Ty::Opt(t) => walk(t, out),
+            Ty::Res(t, e) => {
+                walk(t, out);
+                walk(e, out);
+            }
+            Ty::Struct(s) => {
+                let info = &self.structs[s.0];
+                for f in &info.fields {
+                    walk(&f.ty, out);
+                    if let (Ty::Slice(e, _), Some(_)) = (&f.ty, &info.release) {
+                        walk(e, out);
+                    }
+                }
+            }
+            Ty::Enum(e) => {
+                for v in &self.enums[e.0].variants {
+                    for f in &v.fields {
+                        walk(&f.ty, out);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The references of a value of type `ty` that may point outside it:
+    /// every slice and `dyn`, except the blocks a `@release` struct owns,
+    /// whose elements are searched instead.
+    fn outward_refs(&self, ty: &Ty, out: &mut Vec<Ty>, seen: &mut Vec<Ty>) {
+        if seen.contains(ty) {
+            return;
+        }
+        seen.push(ty.clone());
+        match ty {
+            Ty::Slice(e, _) => {
+                out.push(ty.clone());
+                self.outward_refs(e, out, seen);
+            }
+            Ty::Dyn(..) => out.push(ty.clone()),
+            Ty::Array(t, _) | Ty::Opt(t) => self.outward_refs(t, out, seen),
+            Ty::Res(t, e) => {
+                self.outward_refs(t, out, seen);
+                self.outward_refs(e, out, seen);
+            }
+            Ty::Struct(s) => {
+                let info = &self.structs[s.0];
+                for f in &info.fields {
+                    match (&f.ty, &info.release) {
+                        (Ty::Slice(e, _), Some(_)) => self.outward_refs(e, out, seen),
+                        _ => self.outward_refs(&f.ty, out, seen),
+                    }
+                }
+            }
+            Ty::Enum(e) => {
+                for v in &self.enums[e.0].variants {
+                    for f in &v.fields {
+                        self.outward_refs(&f.ty, out, seen);
+                    }
+                }
+            }
+            Ty::Param(..) | Ty::Error => out.push(Ty::Error),
+            _ => {}
+        }
+    }
+
+    /// Whether a value of type `holder` may refer to a place inside a value
+    /// of type `place`: the value itself, a field, an element, or an element
+    /// of a block it owns (BUG-009). A slice of `T` reaches a `T` there; a
+    /// `dyn I` reaches a value whose type implements `I`.
+    pub fn can_point_into(&self, holder: &Ty, place: &Ty) -> bool {
+        let mut refs = Vec::new();
+        self.outward_refs(holder, &mut refs, &mut Vec::new());
+        if refs.is_empty() {
+            return false;
+        }
+        // A place reached through a `dyn` stands for the value it points
+        // to, whose type and storage are unknown here.
+        if matches!(place, Ty::Dyn(..)) {
+            return true;
+        }
+        let mut places = vec![place.clone()];
+        self.owned_places(place, &mut places);
+        let env = Env::default();
+        refs.iter().any(|r| match r {
+            Ty::Error => true,
+            Ty::Slice(e, _) => places
+                .iter()
+                .any(|p| p == e.as_ref() || p.is_error() || matches!(p, Ty::Param(..))),
+            Ty::Dyn(i, _) => places.iter().any(|p| match p {
+                // A `dyn` copied from a `dyn` points where the original
+                // does, never at the field that holds it.
+                Ty::Dyn(..) => false,
+                Ty::Param(..) => true,
+                // A slice counts too: `str` shows itself, so a `dyn Show`
+                // may point at one.
+                p => self.implements(p, *i, &env),
+            }),
+            _ => true,
+        })
+    }
+
     /// Whether a value of type `value` can be stored somewhere inside a value
     /// of type `place`: some reference of the value has a place of its type
     /// there. A `const` slice never goes where a slice that changes its

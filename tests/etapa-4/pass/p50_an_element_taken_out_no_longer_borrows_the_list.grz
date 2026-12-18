@@ -1,0 +1,52 @@
+// expect-stdout:
+// 1 0
+// 2 1 3
+// ab 0
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+// A list removed from a list of lists is its own: the table can change.
+void!mem.Error removed() {
+    List<List<u32>> table = list.new(mem.heap);
+    for (r in 0..3) {
+        List<u32> row = list.new(mem.heap);
+        try row.push(u32(r));
+        try table.push(row);
+    }
+    List<u32> out = table.remove(1);
+    table.clear();
+    io.println("{} {}", out.len(), table.len());
+}
+
+// The same element goes back into the list it came from.
+void!mem.Error back() {
+    List<List<u32>> table = list.new(mem.heap);
+    for (r in 1..4) {
+        List<u32> row = list.new(mem.heap);
+        try row.push(u32(r));
+        try table.push(row);
+    }
+    List<u32> middle = table.remove(1);
+    try table.insert(0, middle);
+    io.println("{} {} {}", table[0][0], table[1][0], table[2][0]);
+}
+
+// A text taken from a list of texts points into the buffer, not the list.
+void!mem.Error popped() {
+    u8[2] buffer = { 97, 98 };
+    List<str> words = list.new(mem.heap);
+    try words.push(buffer[0..2]);
+    str w = words.pop() else {
+        return;
+    }
+    words.clear();
+    io.println("{w} {}", words.len());
+}
+
+void!mem.Error main() {
+    try removed();
+    try back();
+    try popped();
+}
