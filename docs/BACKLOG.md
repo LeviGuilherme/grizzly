@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-013: A field or variable read before a call in the same expression sees the call's change
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-18, v0.4.0, review of IMP-014
+- **Plan**: grizzly_proofs_and_references
+- **Description**: The parts of an expression are computed from left to right (Chapter 4), but emit wrote a call of a later part before the C expression and left an earlier read of memory inline: r.head + r.step() and add(n, bump(&n)) read the value after the call, on dev too. Since the ranges of private fields (IMP-013), a proven position such as r.data[r.head] + r.step() is read the same way and gives the element at the new position.
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
