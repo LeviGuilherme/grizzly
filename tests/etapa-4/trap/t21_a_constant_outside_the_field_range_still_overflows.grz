@@ -1,0 +1,23 @@
+// expect-trap: overflow
+
+import std.io;
+
+struct Dial {
+    u8 n;
+
+    void turn(ref Dial d) {
+        d.n = (d.n + 1) % 6;
+    }
+
+    u8 shifted(const ref Dial d) {
+        return d.n + 100;
+    }
+}
+
+const Dial START = { .n = 200 };
+
+void main() {
+    Dial d = START;
+    io.println("{}", d.shifted());
+    d.turn();
+}

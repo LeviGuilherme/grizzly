@@ -1,0 +1,75 @@
+// expect-no-check: bounds @ 24
+// expect-no-check: overflow @ 24
+// expect-no-check: overflow @ 26
+// expect-no-check: bounds @ 33
+// expect-no-check: overflow @ 34
+// expect-no-check: overflow @ 35
+// expect-no-check: bounds @ 50
+// expect-no-check: overflow @ 52
+// expect-stdout:
+// 1 2 3 false
+// 7 8
+
+import std.io;
+
+struct Queue<T, usize N> : Zero {
+    T[N] data;
+    usize head;
+    usize count;
+
+    bool push(ref Self queue, T value) {
+        if (queue.count == N) {
+            return false;
+        }
+        queue.data[(queue.head + queue.count) % N] = value;
+        // `count` is below `N` here, and never above it.
+        queue.count += 1;
+        return true;
+    }
+
+    T? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        T value = take(queue.data[queue.head]);
+        queue.head = (queue.head + 1) % N;
+        queue.count -= 1;
+        return value;
+    }
+}
+
+struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
+
+    bool pop(ref Ring ring, ref u8 value) {
+        if (ring.count == 0) {
+            return false;
+        }
+        value = ring.data[ring.head];
+        ring.head = (ring.head + 1) % ring.data.len();
+        ring.count = ring.count - 1;
+        return true;
+    }
+}
+
+void main() {
+    Queue<u32, 3> q = {};
+    for (k in 1..4) {
+        _ = q.push(u32(k));
+    }
+    bool more = q.push(4);
+    for (k in 0..3) {
+        if (q.pop() is some v) {
+            io.print("{v} ");
+        }
+    }
+    io.println("{more}");
+    Ring r = { .data = { 7, 8, 0, 0, 0, 0, 0, 0 }, .count = 2 };
+    u8 a = 0;
+    u8 b = 0;
+    _ = r.pop(&a);
+    _ = r.pop(&b);
+    io.println("{a} {b}");
+}

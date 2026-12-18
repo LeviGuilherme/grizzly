@@ -6,7 +6,7 @@ use std::process::Command;
 use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
-use crate::{borrow, bounds, check, modules, sigs};
+use crate::{borrow, bounds, check, fields, modules, sigs};
 
 const USAGE: &str = "\
 usage: grizzly <command> <file.grz | folder> [-o <output>] [--release]
@@ -351,7 +351,8 @@ fn compile(
     if mode == Mode::Build {
         fns.retain(|f| table.fns[f.id].test.is_none());
     }
-    bounds::prove(&table, &mut fns);
+    let ranges = fields::prove(&table, &fns);
+    bounds::prove(&table, &mut fns, &ranges);
     Ok((
         emit::emit_program(&table, &fns, sources, mode == Mode::Test),
         tests,

@@ -22,13 +22,104 @@
 //! receives its variable. `e % n` of a value that is not negative is below
 //! `n`, and `e % s.len()` is a position of `s`, since a length of zero traps
 //! in the remainder first.
+//!
+//! A field read through a variable is also inside the range `fields` proved
+//! for it; in its two other modes this pass finds the candidates for those
+//! ranges and checks the writes against them. `x op= v` whose result always
+//! fits loses its overflow check, and a position `check` built already checked
+//! (`list[i]`, checked against the count) stays so.
 
 use crate::ast::{ArithMode, BinOp};
-use crate::sigs::Sigs;
+use crate::fields::{FieldKey, FieldRanges};
+use crate::sigs::{ConstVal, Sigs};
 use crate::tast::*;
 use crate::types::Ty;
+use std::cell::RefCell;
 
-pub fn prove(sigs: &Sigs, fns: &mut [TFn]) {
+/// Marks the checks that cannot fail, knowing the proven ranges of fields.
+pub fn prove(sigs: &Sigs, fns: &mut [TFn], fields: &FieldRanges) {
+    run(sigs, fns, fields, None);
+}
+
+/// The ranges fields may have: for each private field compared with a
+/// constant or given a remainder, from zero to the largest constant.
+pub fn candidates(sigs: &Sigs, fns: &[TFn]) -> FieldRanges {
+    let audit = RefCell::new(Audit {
+        collecting: true,
+        ..Audit::default()
+    });
+    run(sigs, &mut fns.to_vec(), &FieldRanges::new(), Some(&audit));
+    audit
+        .into_inner()
+        .seen
+        .into_iter()
+        // A range must hold zero, the value every field starts from.
+        .filter(|&(_, hi)| hi >= 0)
+        .map(|(k, hi)| (k, (0, hi)))
+        .collect()
+}
+
+/// The fields of `ranges` some write may leave outside their range, when
+/// every field is assumed inside its range wherever it is read.
+pub fn audit(sigs: &Sigs, fns: &[TFn], ranges: &FieldRanges) -> Vec<FieldKey> {
+    let audit = RefCell::new(Audit::default());
+    run(sigs, &mut fns.to_vec(), ranges, Some(&audit));
+    let mut failed = audit.into_inner().failed;
+    // A module constant is a value made without a write in any function.
+    for c in &sigs.consts {
+        const_fields(sigs, &c.ty, &c.value, ranges, &mut failed);
+    }
+    failed.sort_unstable();
+    failed.dedup();
+    failed
+}
+
+/// The fields of `ranges` a constant value gives a number outside the range.
+fn const_fields(
+    sigs: &Sigs,
+    ty: &Ty,
+    value: &ConstVal,
+    ranges: &FieldRanges,
+    failed: &mut Vec<FieldKey>,
+) {
+    match (ty, value) {
+        (Ty::Struct(s), ConstVal::Struct(fields)) => {
+            for (i, v) in fields.iter().enumerate() {
+                let Some(v) = v else { continue };
+                let key = (s.0, i);
+                match (ranges.get(&key), v) {
+                    (Some(&(lo, hi)), ConstVal::Int(n)) if *n >= lo && *n <= hi => {}
+                    (Some(_), ConstVal::Zero) if ranges[&key].0 <= 0 => {}
+                    (Some(_), _) => failed.push(key),
+                    (None, v) => {
+                        let fty = &sigs.structs[s.0].fields[i].ty;
+                        const_fields(sigs, fty, v, ranges, failed);
+                    }
+                }
+            }
+        }
+        (Ty::Array(t, _), ConstVal::Array(items)) => {
+            for v in items {
+                const_fields(sigs, t, v, ranges, failed);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// What a pass over the program notes about fields.
+#[derive(Default)]
+struct Audit {
+    /// Looking for candidates, rather than checking them.
+    collecting: bool,
+    /// The largest value each candidate field is compared with, or below
+    /// a remainder it is given.
+    seen: std::collections::HashMap<FieldKey, i128>,
+    /// The fields written with a value that may be outside their range.
+    failed: Vec<FieldKey>,
+}
+
+fn run(sigs: &Sigs, fns: &mut [TFn], fields: &FieldRanges, audit: Option<&RefCell<Audit>>) {
     for f in fns {
         let mut known: Vec<Option<(i128, i128)>> = vec![None; f.locals.len()];
         if let Some(c) = &f.contract {
@@ -46,7 +137,12 @@ pub fn prove(sigs: &Sigs, fns: &mut [TFn]) {
                 known[id] = Some((cur.0.max(lo), cur.1.min(hi)));
             }
         }
-        let p = Prover { sigs, known };
+        let p = Prover {
+            sigs,
+            known,
+            fields,
+            audit,
+        };
         p.stmts(&mut f.body, &[]);
     }
 }
@@ -374,6 +470,13 @@ fn locals_in(e: &TExpr, f: &mut dyn FnMut(LocalId)) {
     }
 }
 
+/// The variable a fact is about.
+fn fact_root(f: &Fact) -> LocalId {
+    match f {
+        Fact::Range(s, ..) | Fact::BelowLen(s, _) => s.root,
+    }
+}
+
 /// Whether a list of statements never reaches its end.
 fn exits(stmts: &[TStmt]) -> bool {
     match stmts.last() {
@@ -389,25 +492,34 @@ struct Prover<'a> {
     sigs: &'a Sigs,
     /// The values each parameter may take, from the contract.
     known: Vec<Option<(i128, i128)>>,
+    /// The range of each field, proven or assumed.
+    fields: &'a FieldRanges,
+    /// Set when the pass looks for candidates or checks the writes of fields.
+    audit: Option<&'a RefCell<Audit>>,
 }
 
 impl Prover<'_> {
     fn stmts(&self, list: &mut [TStmt], facts: &[Fact]) {
         let mut facts = facts.to_vec();
         for s in list {
-            // A fact holds in a statement that never changes its subject.
-            facts = self.kept(std::slice::from_ref(s), &facts);
-            self.stmt(s, &facts);
+            // The parts of a statement run before it changes anything, except
+            // what they change themselves; a fact holds after a statement
+            // that never changes its subject.
+            let pre = match s {
+                TStmt::Let(_, e, _) => self.kept_in(&[&*e], &facts),
+                TStmt::Assign(p, _, v, _) => self.kept_in(&[&*p, &*v], &facts),
+                _ => self.kept(std::slice::from_ref(s), &facts),
+            };
+            self.stmt(s, &pre);
             // A variable or field given a value holds what the value may be.
             let given = match s {
-                TStmt::Let(id, v, _) => Some((Subject::local(*id), &*v)),
-                TStmt::Assign(p, None, v, _) => self.subject(p).map(|x| (x, &*v)),
+                TStmt::Let(id, v, _) => self.interval(v, &pre).map(|r| (Subject::local(*id), r)),
+                TStmt::Assign(p, op, v, _) => self.subject(p).zip(self.assigned(p, *op, v, &pre)),
                 _ => None,
             };
-            if let Some((x, v)) = given {
-                if let Some((lo, hi)) = self.interval(v, &facts) {
-                    facts.push(Fact::Range(x, lo, hi));
-                }
+            facts = self.kept(std::slice::from_ref(s), &facts);
+            if let Some((x, (lo, hi))) = given {
+                facts.push(Fact::Range(x, lo, hi));
             }
             // After `if (c) { return; }` the rest runs only when `c` is false,
             // and after `if (c) { ... } else { return; }` only when it is true.
@@ -433,13 +545,157 @@ impl Prover<'_> {
             .collect()
     }
 
+    /// Facts that still hold once some expressions ran.
+    fn kept_in(&self, exprs: &[&TExpr], facts: &[Fact]) -> Vec<Fact> {
+        let mut changes = Changes::default();
+        exprs.iter().for_each(|e| changes.expr(e));
+        facts
+            .iter()
+            .filter(|f| !changes.kills(f))
+            .cloned()
+            .collect()
+    }
+
+    /// The values `p = v` or `p op= v` may store, for an integer place.
+    fn assigned(
+        &self,
+        p: &TExpr,
+        op: Option<(BinOp, ArithMode)>,
+        v: &TExpr,
+        facts: &[Fact],
+    ) -> Option<(i128, i128)> {
+        let Some((op, mode)) = op else {
+            return self.interval(v, facts);
+        };
+        let full = type_range(self.sigs, &p.ty)?;
+        let Some((lo, hi)) = self.compound(p, op, v, facts) else {
+            return Some(full);
+        };
+        if lo >= full.0 && hi <= full.1 {
+            return Some((lo, hi));
+        }
+        // A checked result is in its type, or the program stopped; one that
+        // wraps or saturates may be anything in it.
+        Some(match mode {
+            ArithMode::Checked => (lo.max(full.0), hi.min(full.1)),
+            _ => full,
+        })
+    }
+
+    /// The values of `p op v`, before it is fitted to the type of `p`.
+    fn compound(&self, p: &TExpr, op: BinOp, v: &TExpr, facts: &[Fact]) -> Option<(i128, i128)> {
+        let ((pl, ph), (vl, vh)) = (self.interval(p, facts)?, self.interval(v, facts)?);
+        let ends: Vec<i128> = match op {
+            BinOp::Add => vec![pl.saturating_add(vl), ph.saturating_add(vh)],
+            BinOp::Sub => vec![pl.saturating_sub(vh), ph.saturating_sub(vl)],
+            BinOp::Mul => vec![
+                pl.saturating_mul(vl),
+                pl.saturating_mul(vh),
+                ph.saturating_mul(vl),
+                ph.saturating_mul(vh),
+            ],
+            BinOp::Rem if pl >= 0 && vl > 0 => vec![0, ph.min(vh - 1)],
+            _ => return None,
+        };
+        Some((*ends.iter().min()?, *ends.iter().max()?))
+    }
+
+    fn collecting(&self) -> bool {
+        self.audit.is_some_and(|a| a.borrow().collecting)
+    }
+
+    /// The field a place names, when it may have a range: private, not a
+    /// `@cell`, and of a type with no negative value.
+    fn field_key(&self, p: &TExpr) -> Option<FieldKey> {
+        let TExprKind::Field(b, i) = &strip(p).kind else {
+            return None;
+        };
+        let Ty::Struct(s) = &b.ty else {
+            return None;
+        };
+        let f = &self.sigs.structs[s.0].fields[*i];
+        let unsigned = type_range(self.sigs, &f.ty).is_some_and(|(lo, _)| lo >= 0);
+        (!f.is_pub && !f.cell && unsigned).then_some((s.0, *i))
+    }
+
+    /// Notes that a field may hold `v`: when looking for candidates, its
+    /// largest value; when checking, whether `v` is inside its range.
+    fn note(&self, key: FieldKey, v: Option<(i128, i128)>) {
+        let Some(audit) = self.audit else {
+            return;
+        };
+        let mut audit = audit.borrow_mut();
+        if audit.collecting {
+            if let Some((_, hi)) = v {
+                let seen = audit.seen.entry(key).or_insert(hi);
+                *seen = (*seen).max(hi);
+            }
+        } else if let Some(&(lo, hi)) = self.fields.get(&key) {
+            if !v.is_some_and(|(l, h)| l >= lo && h <= hi) {
+                audit.failed.push(key);
+            }
+        }
+    }
+
+    /// Notes a write of a field outside an assignment: anything may be
+    /// stored through `&` of it.
+    fn note_write(&self, key: FieldKey, v: Option<(i128, i128)>) {
+        if !self.collecting() {
+            self.note(key, v);
+        }
+    }
+
     fn stmt(&self, s: &mut TStmt, facts: &[Fact]) {
         match s {
             TStmt::Let(_, e, _) | TStmt::Expr(e, _) | TStmt::Discard(e, _) => self.expr(e, facts),
             TStmt::Return(Some(e), _) => self.expr(e, facts),
-            TStmt::Assign(p, _, v, _) => {
+            TStmt::Assign(p, op, v, _) => {
                 self.expr(p, facts);
                 self.expr(v, facts);
+                if let Some(key) = self.field_key(p) {
+                    // A candidate: the field compared with `n`, or given `e % n`.
+                    let rem = match (&*op, &strip(v).kind) {
+                        (None, TExprKind::Binary(BinOp::Rem, _, d, _)) => d.cval,
+                        (Some((BinOp::Rem, _)), _) => v.cval,
+                        _ => None,
+                    };
+                    if self.collecting() {
+                        if let Some(n) = rem {
+                            self.note(key, Some((0, n - 1)));
+                        }
+                    } else {
+                        self.note(key, self.assigned(p, *op, v, facts));
+                    }
+                }
+                // `x op= v` whose result always fits needs no overflow check.
+                if let Some((
+                    o @ (BinOp::Add | BinOp::Sub | BinOp::Mul),
+                    mode @ ArithMode::Checked,
+                )) = op
+                {
+                    let fits = type_range(self.sigs, &p.ty)
+                        .zip(self.compound(p, *o, v, facts))
+                        .is_some_and(|((lo, hi), (l, h))| l >= lo && h <= hi);
+                    if fits {
+                        *mode = ArithMode::Wrap;
+                    }
+                }
+            }
+            TStmt::Defer(d, _) => self.stmt(d, &[]),
+            TStmt::Switch {
+                scrutinee, cases, ..
+            } => {
+                self.expr(scrutinee, facts);
+                for c in cases {
+                    let mut binds = Vec::new();
+                    c.pats.iter().for_each(|p| p.binds(&mut binds));
+                    let inner: Vec<Fact> = self
+                        .kept(&c.body, facts)
+                        .into_iter()
+                        .filter(|f| !binds.iter().any(|b| fact_root(f) == *b))
+                        .collect();
+                    self.stmts(&mut c.body, &inner);
+                }
             }
             TStmt::If(c, t, e, _) => {
                 self.expr(c, facts);
@@ -495,7 +751,7 @@ impl Prover<'_> {
                 let inner = self.kept(b, facts);
                 self.stmts(b, &inner);
             }
-            _ => {}
+            TStmt::Break(_) | TStmt::Continue(_) | TStmt::Return(None, _) => {}
         }
     }
 
@@ -564,6 +820,11 @@ impl Prover<'_> {
             (_, Some(x)) if self.is_int(b) && a.cval.is_some() => (x, flip(op), a),
             _ => return,
         };
+        if let (Some(n), true) = (other.cval, self.collecting()) {
+            if let Some(key) = self.field_key(a_or_b(a, b, &x)) {
+                self.note(key, Some((0, n)));
+            }
+        }
         if let Some(n) = other.cval {
             let r = match op {
                 BinOp::Lt => Some((i128::MIN, n - 1)),
@@ -611,6 +872,10 @@ impl Prover<'_> {
                 hi = hi.min(h);
             }
         }
+        if let Some((l, h)) = self.field_key(e).and_then(|k| self.fields.get(&k)) {
+            lo = lo.max(*l);
+            hi = hi.min(*h);
+        }
         for f in facts {
             if let Fact::Range(s, l, h) = f {
                 if s == x {
@@ -623,8 +888,9 @@ impl Prover<'_> {
     }
 
     fn expr(&self, e: &mut TExpr, facts: &[Fact]) {
+        use TExprKind as K;
         match &mut e.kind {
-            TExprKind::Index {
+            K::Index {
                 base,
                 idx,
                 len,
@@ -632,51 +898,97 @@ impl Prover<'_> {
             } => {
                 self.expr(base, facts);
                 self.expr(idx, facts);
-                *proven = self.in_range(base, idx, *len, facts);
+                // `check` marks the positions it built already checked.
+                *proven = *proven || self.in_range(base, idx, *len, facts);
             }
-            TExprKind::Call(_, a)
-            | TExprKind::CallSwap(_, a)
-            | TExprKind::Builtin(_, a)
-            | TExprKind::InitArray(a) => a.iter_mut().for_each(|x| self.expr(x, facts)),
-            TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
+            K::Call(_, a)
+            | K::CallSwap(_, a)
+            | K::Builtin(_, a)
+            | K::InitArray(a)
+            | K::EnumValue(_, _, a) => a.iter_mut().for_each(|x| self.expr(x, facts)),
+            K::BitMethod(_, r, a) | K::DynCall(_, _, r, a) => {
                 self.expr(r, facts);
                 a.iter_mut().for_each(|x| self.expr(x, facts));
             }
-            TExprKind::FormatInto(t, p, f) => {
+            K::FormatInto(t, p, f) => {
                 self.expr(t, facts);
                 self.expr(p, facts);
                 self.expr(f, facts);
             }
-            TExprKind::Field(b, _)
-            | TExprKind::Len(b)
-            | TExprKind::Borrow(b)
-            | TExprKind::ToDyn(b)
-            | TExprKind::Unary(_, b, _)
-            | TExprKind::Widen(b)
-            | TExprKind::Shared(_, b)
-            | TExprKind::ParseNum(b, _)
-            | TExprKind::ParseRange(_, b, _)
-            | TExprKind::Convert(_, b) => self.expr(b, facts),
-            TExprKind::SliceOf { base, range, .. } => {
+            K::Borrow(b) | K::ToDyn(b) => {
+                // Anything may be stored through `&` of a field.
+                if let Some(key) = self.field_key(b) {
+                    self.note_write(key, None);
+                }
+                self.expr(b, facts);
+            }
+            K::Field(b, _)
+            | K::Len(b)
+            | K::Unary(_, b, _)
+            | K::Widen(b)
+            | K::Shared(_, b)
+            | K::ParseNum(b, None)
+            | K::Convert(_, b)
+            | K::EnumNumber(b)
+            | K::EnumFrom(_, b)
+            | K::WrapSome(b)
+            | K::WrapOk(b)
+            | K::WrapErr(b)
+            | K::Try(b)
+            | K::Unwrap(b, _)
+            | K::Checked(b)
+            | K::Panic(b)
+            | K::Take(b)
+            | K::Is(b, _) => self.expr(b, facts),
+            K::ParseNum(a, Some(b))
+            | K::ParseRange(_, a, b)
+            | K::Binary(_, a, b, _)
+            | K::Within(a, b, _)
+            | K::OrElse(a, b)
+            | K::TryElse(a, b) => {
+                self.expr(a, facts);
+                self.expr(b, facts);
+            }
+            K::OrElseBlock(a, body) | K::TryElseBlock(a, body) => {
+                self.expr(a, facts);
+                let inner = self.kept(body, facts);
+                self.stmts(body, &inner);
+            }
+            K::SliceOf { base, range, .. } => {
                 self.expr(base, facts);
                 if let Some((l, h)) = range {
                     self.expr(l, facts);
                     self.expr(h, facts);
                 }
             }
-            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
-                self.expr(a, facts);
-                self.expr(b, facts);
-            }
-            TExprKind::InitStruct(_, f) => f.iter_mut().for_each(|(_, x)| self.expr(x, facts)),
-            TExprKind::Print { parts, .. } => {
-                for p in parts {
-                    if let FmtPart::Value(v) = p {
-                        self.expr(v, facts);
+            K::InitStruct(s, f) => {
+                f.iter_mut().for_each(|(_, x)| self.expr(x, facts));
+                // A field left out is zero, inside every range.
+                for (i, x) in f.iter() {
+                    if self.fields.contains_key(&(s.0, *i)) {
+                        self.note_write((s.0, *i), self.interval(x, facts));
                     }
                 }
             }
-            _ => {}
+            K::Print { parts, .. } => self.parts(parts, facts),
+            K::Assert { cond, msg, .. } => {
+                self.expr(cond, facts);
+                self.parts(msg, facts);
+            }
+            K::Int(_)
+            | K::Float(_)
+            | K::Bool(_)
+            | K::Local(_)
+            | K::Str(_)
+            | K::Global(_)
+            | K::SharedAgain(_)
+            | K::Move(_)
+            | K::Zero
+            | K::Ask(..)
+            | K::NoneValue
+            | K::OkVoid
+            | K::ValueParam(_)
+            | K::Error => {}
         }
         // An operation whose result always fits needs no overflow check.
         if let TExprKind::Binary(BinOp::Add | BinOp::Sub | BinOp::Mul, _, _, ArithMode::Checked) =
@@ -686,6 +998,14 @@ impl Prover<'_> {
                 if let TExprKind::Binary(_, _, _, mode) = &mut e.kind {
                     *mode = ArithMode::Wrap;
                 }
+            }
+        }
+    }
+
+    fn parts(&self, parts: &mut [FmtPart], facts: &[Fact]) {
+        for p in parts {
+            if let FmtPart::Value(v) = p {
+                self.expr(v, facts);
             }
         }
     }
