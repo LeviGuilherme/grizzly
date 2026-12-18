@@ -1,0 +1,16 @@
+// expect-error: E0501 @ 14
+
+import std.io;
+import std.mem;
+import std.list: List;
+import std.text: Text;
+
+void!mem.Error main() {
+    List<Text> xs = list.new(mem.heap);
+    Text t = text.new(mem.heap);
+    try t.set("hello");
+    try xs.push(t);
+    str s = xs[0];
+    xs.clear();
+    io.println("{s}");
+}

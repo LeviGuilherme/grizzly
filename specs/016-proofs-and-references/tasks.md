@@ -61,11 +61,15 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 - [x] T021 [P] MT-RUN-010 gains a step on the generated C of the queue; `quality-assurance manual_tests validate`
 - [x] T022 Run `quickstart.md` end to end
 
-## Phase 8: Views into elements (M7, BUG-010, added on 2026-12-18)
+## Phase 8: Views into elements (M7, BUG-010 and BUG-011, added on 2026-12-18)
 
 - [x] T023 [P] `tests/etapa-4/`: `fail/f95` (a view into an element, then `clear`) and `f96` (a view returned by a method of an element, then `push`), both `E0501`; `pass/p55`, the same views used before the list changes and through a `const` slice parameter
 - [x] T024 `src/borrow.rs`: a place reached through a position of a slice borrows what the slice refers to, and the block a `@release` collection owns
-- [ ] T025 `backlog close BUG-010` with the pull request, on merge
+- [x] T026 [P] `tests/etapa-4/`: `fail/f97` to `f101`, a view or a `dyn` through a list inside a list, a `Text` of a list shown as `str`, an element lent to one call with its list, a `dyn` of an element and a view through a slice a call returned, all `E0501`; `pass/p56`, the same forms used before their lists change
+- [x] T027 `src/borrow.rs`: a collection that is an element of a slice is kept alive by what keeps that slice alive; an element lent with `&` lends the list to the other arguments of the call; a `dyn` of an element borrows the list
+- [x] T028 [P] BUG-011: `fail/f102` to `f104`, a `for` over a slice expression, over an array in an element and over a list inside a list, then a change of the list in the body, all `E0501`
+- [x] T029 BUG-011, `src/check.rs`: a `for` over a slice that is not a variable, or over an array in an element of a slice, keeps the slice in a hidden variable for the whole loop
+- [ ] T025 `backlog close BUG-010` and `backlog close BUG-011` with the pull request, on merge
 
 ## Dependencies
 

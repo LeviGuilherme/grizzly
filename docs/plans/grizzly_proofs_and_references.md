@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-18T20:07:54'
+updated_at: '2026-12-18T20:23:25'
 session_id: null
 tags: []
 supersedes: null
@@ -20,6 +20,7 @@ backlog_items:
 - IMP-013
 - IMP-014
 - BUG-010
+- BUG-011
 spec_dir: specs/016-proofs-and-references
 milestones:
 - name: Blocks end their variables
@@ -62,6 +63,10 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Plan updated
+- at: '2026-12-18T20:23:25'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
 ---
 
 # Proofs and references
@@ -99,3 +104,5 @@ Approved by the owner on 2026-12-16. Gate 3 reports `installer/toolchain/llvm.en
 ## Added on 2026-12-18: a view into an element of a list
 
 The review of BUG-009 found BUG-010: `u32[] d = &xs[0].items[0..2]` followed by `xs.clear()` compiled and read freed memory, on `dev` too. The owner chose to fix it in this plan, as a seventh milestone, "Views into elements": a place reached through a position of a slice now borrows what the slice refers to, and the block a `@release` collection owns, as a direct view of the block already did.
+
+The review of the first cut of BUG-010 found more ways to the same hole (a list inside a list, a `Text` of a list shown as `str`, an element lent with its list to one call, a `dyn` of an element, a view through a slice a call returned) and BUG-011, a `for` over a slice expression that held no loan during its body. The owner chose to fix BUG-011 in this milestone too.

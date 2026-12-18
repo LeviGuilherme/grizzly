@@ -798,49 +798,89 @@ impl Checker<'_> {
         place_of(e)
     }
 
-    /// What a place reached through a position of a slice refers to: the
-    /// references the slice holds, and the block it is when a collection
-    /// owns it (`@release`), which the collection may free.
-    fn through_slice(&mut self, e: &TExpr, st: &mut State, write: bool, span: Span) -> Held {
-        let mut at = e;
-        let slice = loop {
-            match &at.kind {
-                TExprKind::Field(b, _)
-                | TExprKind::Index {
-                    base: b,
-                    len: Some(_),
-                    ..
-                } => at = b,
-                TExprKind::Index {
-                    base, len: None, ..
-                } => break &**base,
-                _ => return Held::new(),
-            }
-        };
-        let Some(p) = place_of(slice) else {
-            return Held::new();
-        };
-        let mut h: Held = self
-            .held_at(st, &p)
-            .into_iter()
-            .map(|(path, mut l)| {
-                l.write = l.write && write;
-                (path, l)
-            })
-            .collect();
-        if self.owned_block(slice).is_some() {
-            self.access(st, &p, write, span, None);
-            h.insert((
-                Vec::new(),
-                Loan {
-                    place: p,
-                    write,
-                    external: false,
-                    since: (span.lo, span.hi),
-                },
-            ));
+    /// Evaluates an expression that names memory reached through a
+    /// position of a slice, as `xs[0].items` or `xs[0][1]`, for a
+    /// reference into it: what its value refers to, and what keeps the
+    /// memory of the slice alive (BUG-010). An expression that is not
+    /// reached through a slice is evaluated as it is.
+    fn view(&mut self, e: &TExpr, st: &mut State, write: bool, span: Span) -> Held {
+        if place_of(e).is_some() {
+            return self.eval(e, st, None);
         }
-        h
+        match &e.kind {
+            TExprKind::Field(b, i) => {
+                let held = self.view(b, st, write, span);
+                held.into_iter()
+                    .filter_map(|(p, l)| match p.split_first() {
+                        Some((f, rest)) if f == i => Some((rest.to_vec(), l)),
+                        Some(_) => None,
+                        None => Some((Vec::new(), l)),
+                    })
+                    .collect()
+            }
+            TExprKind::Index {
+                base,
+                idx,
+                len: Some(_),
+                ..
+            } => {
+                let h = self.view(base, st, write, span);
+                self.eval(idx, st, None);
+                h
+            }
+            TExprKind::Index {
+                base,
+                idx,
+                len: None,
+                ..
+            } => {
+                let h = self.slice_storage(base, st, write, span);
+                self.eval(idx, st, None);
+                h.into_iter().map(|(_, l)| (Vec::new(), l)).collect()
+            }
+            _ => self.eval(e, st, None),
+        }
+    }
+
+    /// Evaluates a slice for a reference into its memory: the references
+    /// it holds, and the collection that owns its block (`@release`),
+    /// which may free the block when it changes. A collection that is
+    /// itself an element of a slice, as `xs[0]` of a list of lists, is
+    /// kept alive by what keeps that slice alive.
+    fn slice_storage(&mut self, s: &TExpr, st: &mut State, write: bool, span: Span) -> Held {
+        let narrow = |h: Held| -> Held {
+            h.into_iter()
+                .map(|(path, mut l)| {
+                    l.write = l.write && write;
+                    (path, l)
+                })
+                .collect()
+        };
+        if let Some(p) = place_of(s) {
+            let mut h = narrow(self.eval(s, st, None));
+            if self.owned_block(s).is_some() {
+                self.access(st, &p, write, span, None);
+                h.insert((
+                    Vec::new(),
+                    Loan {
+                        place: p,
+                        write,
+                        external: false,
+                        since: (span.lo, span.hi),
+                    },
+                ));
+            }
+            return h;
+        }
+        if let TExprKind::Field(owner, _) = &s.kind {
+            if let Ty::Struct(k) = &owner.ty {
+                if self.sigs.structs[k.0].release.is_some() {
+                    let h = self.view(owner, st, write, span);
+                    return narrow(h.into_iter().map(|(_, l)| (Vec::new(), l)).collect());
+                }
+            }
+        }
+        narrow(self.eval(s, st, None))
     }
 
     fn holds_refs(&self, ty: &Ty) -> bool {
@@ -1303,37 +1343,13 @@ impl Checker<'_> {
                         // An array inside an element of a slice, as
                         // `xs[0].items`: the view borrows what the slice
                         // refers to.
-                        let mut h = self.eval(base, st, None);
-                        h.extend(self.through_slice(base, st, *mutable, e.span));
-                        h
+                        self.view(base, st, *mutable, e.span)
                     }
-                    _ => {
-                        let held = self.eval(base, st, None);
-                        let mut h: Held = held
-                            .into_iter()
-                            .map(|(p, mut l)| {
-                                l.write = l.write && *mutable;
-                                (p, l)
-                            })
-                            .collect();
-                        // The block a collection owns (`@release`), as the
-                        // data of a list from an allocator: a view of it
-                        // borrows the collection, which may free the block
-                        // when it grows.
-                        if let Some(p) = self.owned_block(base) {
-                            self.access(st, &p, *mutable, e.span, None);
-                            h.insert((
-                                Vec::new(),
-                                Loan {
-                                    place: p,
-                                    write: *mutable,
-                                    external: false,
-                                    since: (e.span.lo, e.span.hi),
-                                },
-                            ));
-                        }
-                        h
-                    }
+                    // The block a collection owns (`@release`), as the
+                    // data of a list from an allocator: a view of it
+                    // borrows the collection, which may free the block
+                    // when it grows.
+                    _ => self.slice_storage(base, st, *mutable, e.span),
                 }
             }
             // A `dyn` made from a place to be kept, as the field of a
@@ -1355,6 +1371,17 @@ impl Checker<'_> {
                     },
                 ));
                 h
+            }
+            // A `dyn` made from a place inside an element of a slice, as
+            // `&xs[0]`: a reference to the memory of the slice.
+            TExprKind::ToDyn(inner)
+                if matches!(inner.kind, TExprKind::Field(..) | TExprKind::Index { .. }) =>
+            {
+                let write = matches!(e.ty, Ty::Dyn(_, true));
+                self.view(inner, st, write, e.span)
+                    .into_iter()
+                    .map(|(_, l)| (Vec::new(), l))
+                    .collect()
             }
             TExprKind::Borrow(inner) | TExprKind::ToDyn(inner) => {
                 // A `const ref` argument outside a call's own check.
@@ -1608,8 +1635,18 @@ impl Checker<'_> {
                         None => {
                             // A place inside an element of a slice, as
                             // `&xs[0]`: what the slice refers to is lent.
-                            let mut h = self.eval(inner, st, None);
-                            h.extend(self.through_slice(inner, st, write, a.span));
+                            let h = self.view(inner, st, write, a.span);
+                            for (_, l) in &h {
+                                if l.external {
+                                    continue;
+                                }
+                                accesses.push(Access {
+                                    place: l.place.clone(),
+                                    write: l.write,
+                                    span: a.span,
+                                    shown: "an argument".into(),
+                                });
+                            }
                             h
                         }
                     }

@@ -1,0 +1,63 @@
+// expect-stdout:
+// 1
+// 4 3
+// 4
+// 5
+// 4
+// 4
+// 2
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+struct Pair {
+    u32[2] items;
+
+    u32[] both(ref Pair p) {
+        return &p.items[0..2];
+    }
+
+    void bump(ref Pair p) {
+        p.items[0] += 1;
+    }
+}
+
+void show(const ref Pair a, const ref Pair b) {
+    io.println("{} {}", a.items[0], b.items[0]);
+}
+
+void!mem.Error main() {
+    List<List<u32>> xs = list.new(mem.heap);
+    List<u32> inner = list.new(mem.heap);
+    try inner.push(1);
+    try inner.push(2);
+    try xs.push(inner);
+    u32[] d = &xs[0][0..2];
+    io.println("{}", d[0]);
+    xs.clear();
+    List<Pair> ps = list.new(mem.heap);
+    Pair a = { .items = { 3, 4 } };
+    try ps.push(a);
+    try ps.push(a);
+    ps[0].bump();
+    show(ps[0], ps[1]);
+    u32[] e = ps[1].both();
+    io.println("{}", e[1]);
+    try ps.push(a);
+    List<List<u32>> ys = list.new(mem.heap);
+    List<u32> in2 = list.new(mem.heap);
+    try in2.push(5);
+    try ys.push(in2);
+    for (v in ys[0]) {
+        List<u32> fresh = list.new(mem.heap);
+        try xs.push(fresh);
+        io.println("{v}");
+    }
+    for (v in ps[0].items) {
+        io.println("{v}");
+    }
+    try ps.push(a);
+    try ys[0].push(6);
+    io.println("{}", ys[0].len());
+}

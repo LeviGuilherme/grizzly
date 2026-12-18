@@ -22,9 +22,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-011: A for over a slice expression holds no loan during its body
 - **Severity**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-18, v0.4.0, review of BUG-010
-- **Plan**: -
+- **Plan**: grizzly_proofs_and_references
 - **Description**: for (v in xs[0..2]) { try xs.push(v); } and for (v in xs[0].items) compile on a heap list and read freed memory: only collections get the hidden #for view (src/check.rs), so for any other expression nothing holds the loan while the body runs. A for over a list variable itself is caught (E0501).
 
 ### BUG-012: An empty slice literal in user code fails in the C compiler
