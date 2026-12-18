@@ -1,0 +1,20 @@
+// expect-stdout:
+// 1 0
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+void!mem.Error main() {
+    List<List<List<u32>>> table = list.new(mem.heap);
+    List<List<u32>> rows = list.new(mem.heap);
+    for (r in 0..3) {
+        List<u32> row = list.new(mem.heap);
+        try row.push(u32(r));
+        try rows.push(row);
+    }
+    try table.push(rows);
+    List<u32> out = table[0].remove(1);
+    table.clear();
+    io.println("{} {}", out.len(), table.len());
+}

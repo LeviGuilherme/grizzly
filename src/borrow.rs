@@ -842,6 +842,34 @@ impl Checker<'_> {
         }
     }
 
+    /// The collections (`@release`) whose blocks hold the memory an
+    /// expression reached through positions of slices names: the places
+    /// `slice_storage` lends for that memory.
+    fn storage_owners(&self, e: &TExpr) -> Vec<Place> {
+        if place_of(e).is_some() {
+            return Vec::new();
+        }
+        match &e.kind {
+            TExprKind::Field(b, _)
+            | TExprKind::Index {
+                base: b,
+                len: Some(_),
+                ..
+            } => self.storage_owners(b),
+            TExprKind::Index {
+                base, len: None, ..
+            } => match place_of(base) {
+                Some(p) if self.owned_block(base).is_some() => vec![p],
+                Some(_) => Vec::new(),
+                None => match &base.kind {
+                    TExprKind::Field(owner, _) => self.storage_owners(owner),
+                    _ => Vec::new(),
+                },
+            },
+            _ => Vec::new(),
+        }
+    }
+
     /// Evaluates a slice for a reference into its memory: the references
     /// it holds, and the collection that owns its block (`@release`),
     /// which may free the block when it changes. A collection that is
@@ -982,6 +1010,13 @@ impl Checker<'_> {
                         // A write through a slice, or into a temporary. What a
                         // slice parameter's elements hold, the caller holds.
                         self.eval_place_parts(p, &mut st);
+                        // A resource written into an element of a slice ends
+                        // the one it replaces, and the block that one owns:
+                        // the write changes the collection that keeps the
+                        // memory alive, as `xs[0] = t` changes `xs`.
+                        if self.sigs.is_resource(&p.ty) {
+                            self.view(p, &mut st, true, *sp);
+                        }
                         if let Some(root) = Self::dest_root(p) {
                             self.store_into(&mut st, root, held, Some(v.span), *sp);
                         }
@@ -1595,7 +1630,7 @@ impl Checker<'_> {
         for (k, a) in args.iter().enumerate() {
             // The place lent by `&place`, and whether the result may point
             // into it.
-            let mut lent: Option<Place> = None;
+            let mut lent: Vec<Place> = Vec::new();
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
             let into = format!("into `{fname}`");
             let held = match (&a.kind, mode) {
@@ -1619,7 +1654,7 @@ impl Checker<'_> {
                             });
                             let mut h = self.held_at(st, &p);
                             if declared.is_none() && !self.sigs.can_point_into(ret, &inner.ty) {
-                                lent = Some(p.clone());
+                                lent.push(p.clone());
                             }
                             h.insert((
                                 Vec::new(),
@@ -1636,6 +1671,9 @@ impl Checker<'_> {
                             // A place inside an element of a slice, as
                             // `&xs[0]`: what the slice refers to is lent.
                             let h = self.view(inner, st, write, a.span);
+                            if declared.is_none() && !self.sigs.can_point_into(ret, &inner.ty) {
+                                lent = self.storage_owners(inner);
+                            }
                             for (_, l) in &h {
                                 if l.external {
                                     continue;
@@ -1706,9 +1744,10 @@ impl Checker<'_> {
                 // A result that cannot point into the lent place keeps only
                 // what the place refers to: an element moved out of a
                 // collection is its own (BUG-009).
-                result.extend(held.into_iter().filter(|(path, l)| {
-                    !(path.is_empty() && lent.as_ref().is_some_and(|p| l.place == *p))
-                }));
+                result.extend(
+                    held.into_iter()
+                        .filter(|(path, l)| !(path.is_empty() && lent.contains(&l.place))),
+                );
             }
         }
         let from = declared.and_then(|f| self.sigs.fns[f].from.clone());

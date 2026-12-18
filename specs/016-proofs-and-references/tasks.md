@@ -69,6 +69,7 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 - [x] T027 `src/borrow.rs`: a collection that is an element of a slice is kept alive by what keeps that slice alive; an element lent with `&` lends the list to the other arguments of the call; a `dyn` of an element borrows the list
 - [x] T028 [P] BUG-011: `fail/f102` to `f104`, a `for` over a slice expression, over an array in an element and over a list inside a list, then a change of the list in the body, all `E0501`
 - [x] T029 BUG-011, `src/check.rs`: a `for` over a slice that is not a variable, or over an array in an element of a slice, keeps the slice in a hidden variable for the whole loop
+- [x] T030 Review fixes: `fail/f105` and `f106`, a resource written into an element (or a field of one) while a view into it is used, `E0501`; `pass/p57`, an element taken out of a list inside a list is its own; `pass/p58`, a `for` over part of a variable's own array lets the array change
 - [ ] T025 `backlog close BUG-010` and `backlog close BUG-011` with the pull request, on merge
 
 ## Dependencies
