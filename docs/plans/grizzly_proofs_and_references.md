@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-18T20:44:30'
+updated_at: '2026-12-18T20:51:36'
 session_id: null
 tags: []
 supersedes: null
@@ -34,7 +34,9 @@ milestones:
   done_at: '2026-12-18'
   by: LeviGuilherme
 - name: Ranges of private fields
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Facts for Clang
   done: false
 - name: Performance and docs
@@ -65,6 +67,9 @@ status_log:
 - at: '2026-12-18T20:44:30'
   by: LeviGuilherme
   note: 'Milestone ''Remainders and early exits'' completed: Completed via PR #90'
+- at: '2026-12-18T20:51:36'
+  by: LeviGuilherme
+  note: 'Milestone ''Ranges of private fields'' completed: Completed via PR #91'
 ---
 
 # Proofs and references
