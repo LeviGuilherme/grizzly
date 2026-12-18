@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-17T15:56:13'
+updated_at: '2026-12-18T20:44:30'
 session_id: null
 tags: []
 supersedes: null
@@ -26,9 +26,13 @@ milestones:
   done_at: '2026-12-17'
   by: LeviGuilherme
 - name: Elements taken out of a collection
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Remainders and early exits
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Ranges of private fields
   done: false
 - name: Facts for Clang
@@ -55,6 +59,12 @@ status_log:
 - at: '2026-12-17T15:56:13'
   by: LeviGuilherme
   note: 'Milestone ''Blocks end their variables'' completed: PR 88'
+- at: '2026-12-18T20:33:45'
+  by: LeviGuilherme
+  note: 'Milestone ''Elements taken out of a collection'' completed: Completed via PR #89'
+- at: '2026-12-18T20:44:30'
+  by: LeviGuilherme
+  note: 'Milestone ''Remainders and early exits'' completed: Completed via PR #90'
 ---
 
 # Proofs and references
