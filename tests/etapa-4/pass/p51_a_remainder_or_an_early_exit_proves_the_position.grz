@@ -1,0 +1,76 @@
+// expect-no-check: bounds @ 22
+// expect-no-check: bounds @ 27
+// expect-no-check: bounds @ 35
+// expect-no-check: bounds @ 43
+// expect-check: bounds @ 49
+// expect-check: bounds @ 54
+// expect-check: bounds @ 62
+// expect-stdout:
+// 4 2 3 9 1 6
+// 5 5 7
+
+import std.io;
+
+struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
+}
+
+// The remainder by the length is a position of the array.
+u8 at_mod(const u8[8] data, usize e) {
+    return data[e % 8];
+}
+
+// The remainder by `xs.len()`, which traps first on an empty slice.
+u8 at_len(const u8[] xs, usize e) {
+    return xs[e % xs.len()];
+}
+
+// After `return` on a position past the end, the position is inside.
+u8 after(const u8[] xs, usize i) {
+    if (i >= xs.len()) {
+        return 0;
+    }
+    return xs[i];
+}
+
+// The ring buffer of Chapter 7 writes at `(head + count) % data.len()`.
+void put(ref Ring ring, u8 value) {
+    if (ring.count == ring.data.len()) {
+        return;
+    }
+    ring.data[(ring.head + ring.count) % ring.data.len()] = value;
+    ring.count += 1;
+}
+
+// Near misses: each one keeps its check.
+u8 wide(const u8[8] data, usize e) {
+    return data[e % 9];
+}
+
+u8 signed(const u8[8] data, i32 e) {
+    i32 at = e % 8;
+    return data[at];
+}
+
+u8 moved(const u8[] xs, usize i) {
+    if (i >= xs.len()) {
+        return 0;
+    }
+    usize j = i + 1;
+    return xs[j - 1];
+}
+
+void main() {
+    u8[8] data = { 1, 2, 3, 4, 5, 6, 7, 9 };
+    Ring ring = { .data = {}, .head = 6, .count = 0 };
+    put(&ring, 9);
+    put(&ring, 1);
+    u8 a = at_mod(data, 11);
+    u8 b = at_len(data[0..3], 4);
+    u8 c = after(data[0..4], 2);
+    u8 d = after(data[0..4], 9) + 6;
+    io.println("{a} {b} {c} {} {} {d}", ring.data[6], ring.data[7]);
+    io.println("{} {} {}", wide(data, 13), signed(data, 4), moved(data[0..8], 6));
+}

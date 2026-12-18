@@ -1,0 +1,86 @@
+// expect-no-check: bounds @ 24
+// expect-no-check: bounds @ 32
+// expect-no-check: bounds @ 41
+// expect-check: bounds @ 52
+// expect-check: bounds @ 60
+// expect-check: bounds @ 71
+// expect-stdout:
+// 3 7 2 0 5 7
+
+import std.io;
+
+type Count = usize in 0..9;
+
+struct Stack {
+    u8[8] data;
+    usize count;
+}
+
+// A field compared with the length, then read: the same path.
+u8 top(const ref Stack s) {
+    if (s.count == 0 || s.count > 8) {
+        return 0;
+    }
+    return s.data[s.count - 1];
+}
+
+// `c` is at most 8, so leaving on 8 keeps it below.
+u8 at_count(const u8[8] data, Count c) {
+    if (c == 8) {
+        return 0;
+    }
+    return data[c];
+}
+
+// A loop that leaves when the field reaches the length.
+void fill(ref Stack s, u8 v) {
+    while (true) {
+        if (s.count >= 8) {
+            break;
+        }
+        s.data[s.count] = v;
+        s.count += 1;
+    }
+}
+
+// Near misses: the field changes after the test, so the check stays.
+u8 changed(ref Stack s) {
+    if (s.count >= 8) {
+        return 0;
+    }
+    s.count = 9;
+    return s.data[s.count];
+}
+
+// A `Count` that may still be 8.
+u8 not_eight(const u8[8] data, Count c) {
+    if (c == 7) {
+        return 0;
+    }
+    return data[c];
+}
+
+// The branch that does not leave changes the position.
+u8 in_else(const u8[8] data, usize i) {
+    usize at = i;
+    if (at >= 8) {
+        return 0;
+    } else {
+        at = i + 1;
+    }
+    return data[at];
+}
+
+void main() {
+    Stack s = { .data = { 1, 2, 3, 0, 0, 0, 0, 0 }, .count = 3 };
+    u8[8] data = { 0, 0, 2, 0, 0, 0, 0, 7 };
+    io.print("{} ", top(s));
+    Count c = 7;
+    io.print("{} ", at_count(data, c));
+    Count d = 2;
+    io.print("{} ", not_eight(data, d));
+    fill(&s, 5);
+    io.print("{} ", top(s) - 5);
+    io.print("{} ", s.data[7]);
+    io.println("{}", in_else(data, 6));
+}

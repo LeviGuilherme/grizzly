@@ -1,0 +1,23 @@
+// expect-trap: bounds
+
+import std.io;
+
+bool bump(ref usize x) {
+    x = 100;
+    return true;
+}
+
+u8 loop(const u8[8] data, usize i0) {
+    usize i = i0;
+    u8 r = 0;
+    while (i < 8 && bump(&i)) {
+        r = data[i];
+        return r;
+    }
+    return r;
+}
+
+void main() {
+    u8[8] data = { 1, 2, 3, 4, 5, 6, 7, 9 };
+    io.println("{}", loop(data, 2));
+}

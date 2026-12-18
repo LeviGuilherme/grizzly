@@ -1,0 +1,12 @@
+// expect-trap: bounds
+
+import std.io;
+
+u8 wide(const u8[8] data, usize e) {
+    return data[e % 9];
+}
+
+void main() {
+    u8[8] data = {};
+    io.println("{}", wide(data, 17));
+}

@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-009: The value a template's method returns is held as a reference to the collection
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-16, v0.4.0 development, the book and performance milestone
-- **Plan**: grizzly_proofs_and_references
-- **Description**: A value returned by a method of a template is treated as borrowing every reference parameter, the cautious rule of Chapter 18, even when it is an element moved out of the collection: List<u32> out = table.remove(1); table.clear(); io.println("{}", out.len()); is refused with E0501 at clear, and so is putting the removed element back with table.insert(1, out), though out no longer points into table. Templates, dyn and builtins keep the cautious rule, and the library cannot say with from(...) that the result keeps only what the elements kept.
-
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
@@ -1176,3 +1169,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_proofs_and_references
 - **Closed**: 2026-12-17, PR #88
 - **Description**: A reference stored into a variable declared outside an inner block, pointing to a variable of that block, stays usable after the block ends, with no compile error: str t; { u8[4] b; t = &b[0..4]; } io.println("{t}"); reads memory that no longer exists. A collection from an arena declared in an inner block reaches the same hole.
+
+### BUG-009: The value a template's method returns is held as a reference to the collection
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-16, v0.4.0 development, the book and performance milestone
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-18, PR #89
+- **Description**: A value returned by a method of a template is treated as borrowing every reference parameter, the cautious rule of Chapter 18, even when it is an element moved out of the collection: List<u32> out = table.remove(1); table.clear(); io.println("{}", out.len()); is refused with E0501 at clear, and so is putting the removed element back with table.insert(1, out), though out no longer points into table. Templates, dyn and builtins keep the cautious rule, and the library cannot say with from(...) that the result keeps only what the elements kept.

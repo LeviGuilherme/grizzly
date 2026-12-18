@@ -1,0 +1,21 @@
+// expect-trap: bounds
+
+import std.io;
+
+struct Stack {
+    u8[8] data;
+    usize count;
+}
+
+u8 changed(ref Stack s) {
+    if (s.count >= 8) {
+        return 0;
+    }
+    s.count = 9;
+    return s.data[s.count];
+}
+
+void main() {
+    Stack s = {};
+    io.println("{}", changed(&s));
+}

@@ -1,0 +1,24 @@
+// expect-trap: bounds
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+u8 probe(const u8[8] data) {
+    u8[64] buf = {};
+    mem.Arena a = mem.arena(&buf);
+    List<u8> xs = list.new(a);
+    if (a.used >= 8) {
+        return 0;
+    }
+    for (k in 0..20) {
+        try xs.push(1) else { return 0; }
+    }
+    io.println("used {}", a.used);
+    return data[a.used];
+}
+
+void main() {
+    u8[8] data = { 1, 2, 3, 4, 5, 6, 7, 9 };
+    io.println("{}", probe(data));
+}

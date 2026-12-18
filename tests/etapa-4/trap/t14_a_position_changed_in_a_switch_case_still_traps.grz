@@ -1,0 +1,20 @@
+// expect-trap: bounds
+
+import std.io;
+
+u8 pick(const u8[] xs, usize i, u8 k) {
+    usize j = i;
+    if (j < xs.len()) {
+        switch (k) {
+            case 1: j = 100;
+            default: j = i;
+        }
+        return xs[j];
+    }
+    return 0;
+}
+
+void main() {
+    u8[4] data = { 1, 2, 3, 4 };
+    io.println("{}", pick(data, 1, 1));
+}
