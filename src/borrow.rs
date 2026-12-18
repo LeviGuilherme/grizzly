@@ -798,6 +798,51 @@ impl Checker<'_> {
         place_of(e)
     }
 
+    /// What a place reached through a position of a slice refers to: the
+    /// references the slice holds, and the block it is when a collection
+    /// owns it (`@release`), which the collection may free.
+    fn through_slice(&mut self, e: &TExpr, st: &mut State, write: bool, span: Span) -> Held {
+        let mut at = e;
+        let slice = loop {
+            match &at.kind {
+                TExprKind::Field(b, _)
+                | TExprKind::Index {
+                    base: b,
+                    len: Some(_),
+                    ..
+                } => at = b,
+                TExprKind::Index {
+                    base, len: None, ..
+                } => break &**base,
+                _ => return Held::new(),
+            }
+        };
+        let Some(p) = place_of(slice) else {
+            return Held::new();
+        };
+        let mut h: Held = self
+            .held_at(st, &p)
+            .into_iter()
+            .map(|(path, mut l)| {
+                l.write = l.write && write;
+                (path, l)
+            })
+            .collect();
+        if self.owned_block(slice).is_some() {
+            self.access(st, &p, write, span, None);
+            h.insert((
+                Vec::new(),
+                Loan {
+                    place: p,
+                    write,
+                    external: false,
+                    since: (span.lo, span.hi),
+                },
+            ));
+        }
+        h
+    }
+
     fn holds_refs(&self, ty: &Ty) -> bool {
         self.sigs.holds_refs(ty)
     }
@@ -1255,8 +1300,12 @@ impl Checker<'_> {
                         h
                     }
                     (Ty::Array(..), None) => {
-                        self.eval(base, st, None);
-                        Held::new()
+                        // An array inside an element of a slice, as
+                        // `xs[0].items`: the view borrows what the slice
+                        // refers to.
+                        let mut h = self.eval(base, st, None);
+                        h.extend(self.through_slice(base, st, *mutable, e.span));
+                        h
                     }
                     _ => {
                         let held = self.eval(base, st, None);
@@ -1556,7 +1605,13 @@ impl Checker<'_> {
                             ));
                             h
                         }
-                        None => self.eval(inner, st, None),
+                        None => {
+                            // A place inside an element of a slice, as
+                            // `&xs[0]`: what the slice refers to is lent.
+                            let mut h = self.eval(inner, st, None);
+                            h.extend(self.through_slice(inner, st, write, a.span));
+                            h
+                        }
                     }
                 }
                 _ => {

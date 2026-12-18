@@ -13,6 +13,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_proofs_and_references
 - **Description**: A value returned by a method of a template is treated as borrowing every reference parameter, the cautious rule of Chapter 18, even when it is an element moved out of the collection: List<u32> out = table.remove(1); table.clear(); io.println("{}", out.len()); is refused with E0501 at clear, and so is putting the removed element back with table.insert(1, out), though out no longer points into table. Templates, dyn and builtins keep the cautious rule, and the library cannot say with from(...) that the result keeps only what the elements kept.
 
+### BUG-010: A view into an element of a heap list does not borrow the list
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-18, v0.4.0, review of BUG-009
+- **Plan**: grizzly_proofs_and_references
+- **Description**: u32[] d = &xs[0].items[0..2] followed by xs.clear() compiles and reads freed memory; the same for a slice returned by a method of xs[0]. A place reached through a position of a slice took no loan on what the slice refers to, nor on the block a @release collection owns. Found by the review of the BUG-009 pull request.
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock

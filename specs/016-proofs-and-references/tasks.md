@@ -61,6 +61,12 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 - [x] T021 [P] MT-RUN-010 gains a step on the generated C of the queue; `quality-assurance manual_tests validate`
 - [x] T022 Run `quickstart.md` end to end
 
+## Phase 8: Views into elements (M7, BUG-010, added on 2026-12-18)
+
+- [x] T023 [P] `tests/etapa-4/`: `fail/f95` (a view into an element, then `clear`) and `f96` (a view returned by a method of an element, then `push`), both `E0501`; `pass/p55`, the same views used before the list changes and through a `const` slice parameter
+- [x] T024 `src/borrow.rs`: a place reached through a position of a slice borrows what the slice refers to, and the block a `@release` collection owns
+- [ ] T025 `backlog close BUG-010` with the pull request, on merge
+
 ## Dependencies
 
 - Phase 1 blocks the proofs (Phases 4 to 6). Phases 2 and 3, the bugs, come first and do not depend on each other. Phase 5 needs Phase 4's facts about fields. Phase 6 needs Phase 5. Phase 7 runs at the end.

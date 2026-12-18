@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-17T15:56:13'
+updated_at: '2026-12-18T20:07:54'
 session_id: null
 tags: []
 supersedes: null
@@ -19,6 +19,7 @@ backlog_items:
 - IMP-005
 - IMP-013
 - IMP-014
+- BUG-010
 spec_dir: specs/016-proofs-and-references
 milestones:
 - name: Blocks end their variables
@@ -34,6 +35,8 @@ milestones:
 - name: Facts for Clang
   done: false
 - name: Performance and docs
+  done: false
+- name: Views into elements
   done: false
 status_log:
 - at: '2026-12-16T05:19:37'
@@ -55,6 +58,10 @@ status_log:
 - at: '2026-12-17T15:56:13'
   by: LeviGuilherme
   note: 'Milestone ''Blocks end their variables'' completed: PR 88'
+- at: '2026-12-18T20:07:54'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
 ---
 
 # Proofs and references
@@ -88,3 +95,7 @@ The specification, plan, research, data model, contracts, quickstart and tasks a
 ## Plan approval
 
 Approved by the owner on 2026-12-16. Gate 3 reports `installer/toolchain/llvm.env` as a tracked credential file because of its extension. The file holds only the pinned LLVM version and SHA-256 sums, no secret; the owner accepted the alert.
+
+## Added on 2026-12-18: a view into an element of a list
+
+The review of BUG-009 found BUG-010: `u32[] d = &xs[0].items[0..2]` followed by `xs.clear()` compiled and read freed memory, on `dev` too. The owner chose to fix it in this plan, as a seventh milestone, "Views into elements": a place reached through a position of a slice now borrows what the slice refers to, and the block a `@release` collection owns, as a direct view of the block already did.
