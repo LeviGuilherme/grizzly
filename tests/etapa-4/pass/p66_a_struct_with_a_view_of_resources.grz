@@ -1,0 +1,23 @@
+// expect-stdout:
+// 0 2
+// 1
+
+import std.io;
+import std.text: Text;
+
+ref struct W {
+    Text[] items;
+    u32 k;
+}
+
+ref struct Pair {
+    W[2] ws;
+    W? maybe;
+}
+
+void main() {
+    W w = { .k = 2 };
+    io.println("{} {}", w.items.len(), w.k);
+    Pair p = {};
+    io.println("{}", p.ws.len() - 1);
+}
