@@ -27,6 +27,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: View v = { .d = {} }; for a slice field passes the checker and then fails in the C compiler with a defect message: an empty slice literal is allowed only in std modules (src/check.rs around line 5980) and elsewhere becomes an error expression without a diagnostic.
 
+### BUG-014: A struct with a slice field of resources fails in the C compiler
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, review of BUG-010
+- **Plan**: -
+- **Description**: ref struct W { Text[] items; u32 k; } passes the checker, but its C does not compile: the equality of the struct calls grz_eq_grz_sl_grz_text_Text_f0, which is never declared, and the build stops with the defect message of the C compiler. Found with a program that writes w.items[0].
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock

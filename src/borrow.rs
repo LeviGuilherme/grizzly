@@ -455,6 +455,10 @@ struct Checker<'a> {
     diags: Diags,
     reported: BTreeSet<(&'static str, u32, u32)>,
     report: bool,
+    /// Whether loans from the caller (`external`) count in `access`: only
+    /// for a resource written through a slice, which ends the value the
+    /// caller's memory held.
+    through_caller: bool,
     step: usize,
 }
 
@@ -517,6 +521,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> Diags {
         diags: Diags::default(),
         reported: BTreeSet::new(),
         report: false,
+        through_caller: false,
         step: 0,
     };
 
@@ -1015,7 +1020,18 @@ impl Checker<'_> {
                         // the write changes the collection that keeps the
                         // memory alive, as `xs[0] = t` changes `xs`.
                         if self.sigs.is_resource(&p.ty) {
-                            self.view(p, &mut st, true, *sp);
+                            // Through a slice that no collection here owns,
+                            // as `a[0] = u` with `a = &xs[0..1]` or a slice
+                            // parameter, what the slice points into changes:
+                            // a view taken through the same slice ends there.
+                            let held = self.view(p, &mut st, true, *sp);
+                            if self.storage_owners(p).is_empty() {
+                                self.through_caller = true;
+                                for (_, l) in held {
+                                    self.access(&st, &l.place, true, *sp, None);
+                                }
+                                self.through_caller = false;
+                            }
                         }
                         if let Some(root) = Self::dest_root(p) {
                             self.store_into(&mut st, root, held, Some(v.span), *sp);
@@ -1223,7 +1239,10 @@ impl Checker<'_> {
             }
             let Some(next) = live.get(h) else { continue };
             for (_, l) in held {
-                if l.external || !l.place.overlaps(p) || !(write || l.write) {
+                if (l.external && !self.through_caller)
+                    || !l.place.overlaps(p)
+                    || !(write || l.write)
+                {
                     continue;
                 }
                 let at = next
