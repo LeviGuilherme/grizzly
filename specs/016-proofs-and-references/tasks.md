@@ -10,7 +10,7 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 ## Phase 1: Setup
 
 - [x] T001 `tests/suite.rs` and `tests/README.md`: the directive `// expect-no-check: <bounds|overflow> @ L`, read against the generated C of the case (R6), with a unit test of the runner
-- [ ] T002 [P] `tests/architecture.rs`: the phase of `fields`, between `check` and `bounds` (M4, with the module)
+- [x] T002 [P] `tests/architecture.rs`: the phase of `fields`, between `check` and `bounds` (M4, with the module)
 
 ## Phase 2: Blocks end their variables (US1, P1, M1, BUG-008)
 
@@ -29,7 +29,7 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
   - `fail/`: a write to the buffer while the popped `str` is used, and a method that returns a slice of its elements.
 - [x] T007 [US2] `src/sigs.rs`: `can_point_into(holder, place)`, and the implementers of an interface for `ref dyn I` (R2, data-model); covered by the `tests/etapa-4/` cases `p50` and `f91` to `f93`, since the relation needs the types of a whole program
 - [x] T008 [US2] `src/borrow.rs`: under the cautious rule, the result borrows an argument only when `can_point_into` holds, and otherwise takes the argument's loans (R2)
-- [ ] T009 [US2] `backlog close BUG-009` with the pull request, on merge
+- [x] T009 [US2] `backlog close BUG-009` with the pull request, on merge
 
 ## Phase 4: Remainders and early exits (US3, P2, M3, IMP-005)
 
@@ -73,7 +73,7 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 - [x] T030 Review fixes: `fail/f105` and `f106`, a resource written into an element (or a field of one) while a view into it is used, `E0501`; `pass/p57`, an element taken out of a list inside a list is its own; `pass/p58`, a `for` over part of a variable's own array lets the array change
 - [x] T032 Second review: a resource written through a slice that no collection here owns (a slice variable, a `ref T[]` parameter) changes what the slice points into, so a view through the same slice ends there; `fail/f107`, `f108`, `pass/p60`. BUG-014 (a struct with a slice field of resources fails in the C compiler) goes to the backlog
 - [x] T031 `python3 bench/evaluate.py --save v0.4.0` again on Linux, with the stage's final code (BUG-013, BUG-010, BUG-011): the same weak points as the first run, all covered by the backlog items the owner approved
-- [ ] T025 `backlog close BUG-010` and `backlog close BUG-011` with the pull request, on merge
+- [x] T025 `backlog close BUG-010` and `backlog close BUG-011` with the pull request, on merge
 
 ## Dependencies
 

@@ -6,20 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-010: A view into an element of a heap list does not borrow the list
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-18, v0.4.0, review of BUG-009
-- **Plan**: grizzly_proofs_and_references
-- **Description**: u32[] d = &xs[0].items[0..2] followed by xs.clear() compiles and reads freed memory; the same for a slice returned by a method of xs[0]. A place reached through a position of a slice took no loan on what the slice refers to, nor on the block a @release collection owns. Found by the review of the BUG-009 pull request.
-
-### BUG-011: A for over a slice expression holds no loan during its body
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-18, v0.4.0, review of BUG-010
-- **Plan**: grizzly_proofs_and_references
-- **Description**: for (v in xs[0..2]) { try xs.push(v); } and for (v in xs[0].items) compile on a heap list and read freed memory: only collections get the hidden #for view (src/check.rs), so for any other expression nothing holds the loan while the body runs. A for over a list variable itself is caught (E0501).
-
 ### BUG-012: An empty slice literal in user code fails in the C compiler
 - **Severity**: low
 - **Status**: open
@@ -1265,3 +1251,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_proofs_and_references
 - **Closed**: 2026-12-19, PR #92
 - **Description**: The parts of an expression are computed from left to right (Chapter 4), but emit wrote a call of a later part before the C expression and left an earlier read of memory inline: r.head + r.step() and add(n, bump(&n)) read the value after the call, on dev too. Since the ranges of private fields (IMP-013), a proven position such as r.data[r.head] + r.step() is read the same way and gives the element at the new position.
+
+### BUG-010: A view into an element of a heap list does not borrow the list
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-18, v0.4.0, review of BUG-009
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-19, PR #94
+- **Description**: u32[] d = &xs[0].items[0..2] followed by xs.clear() compiles and reads freed memory; the same for a slice returned by a method of xs[0]. A place reached through a position of a slice took no loan on what the slice refers to, nor on the block a @release collection owns. Found by the review of the BUG-009 pull request.
+
+### BUG-011: A for over a slice expression holds no loan during its body
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-18, v0.4.0, review of BUG-010
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-19, PR #94
+- **Description**: for (v in xs[0..2]) { try xs.push(v); } and for (v in xs[0].items) compile on a heap list and read freed memory: only collections get the hidden #for view (src/check.rs), so for any other expression nothing holds the loan while the body runs. A for over a list variable itself is caught (E0501).

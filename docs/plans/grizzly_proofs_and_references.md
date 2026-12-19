@@ -4,10 +4,10 @@ project: grizzly
 title: Proofs and references
 kind: feature
 version: v0.4.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-19T03:29:54'
+updated_at: '2026-12-19T03:40:29'
 session_id: null
 tags: []
 supersedes: null
@@ -49,7 +49,9 @@ milestones:
   done_at: '2026-12-19'
   by: LeviGuilherme
 - name: Views into elements
-  done: false
+  done: true
+  done_at: '2026-12-19'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-16T05:19:37'
   by: LeviGuilherme
@@ -97,6 +99,13 @@ status_log:
 - at: '2026-12-19T03:29:54'
   by: LeviGuilherme
   note: 'Milestone ''Performance and docs'' completed: Completed via PR #93'
+- at: '2026-12-19T03:40:29'
+  by: LeviGuilherme
+  note: 'Milestone ''Views into elements'' completed: Completed via PR #94'
+- at: '2026-12-19T03:40:29'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Proofs and references
