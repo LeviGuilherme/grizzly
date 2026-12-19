@@ -1,0 +1,200 @@
+# Builds every asset of a release without publishing it: the compiler's
+# archives for Linux, macOS and Windows, the Windows setup.exe, the trimmed
+# Clang toolchains, the VS Code extension, install.sh and SHA256SUMS, all in
+# the artifact `release-assets`. release.yml publishes them for a tag;
+# candidate.yml tests them for a commit before a candidate exists
+# (docs/architecture/distribution.md).
+name: Package
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, branch or tag to build
+        required: true
+        type: string
+      tag:
+        description: Version tag the assets are named after; its version must match Cargo.toml
+        required: true
+        type: string
+      test:
+        description: Run cargo test before building
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux
+            cc: gcc
+          - os: macos-latest
+            target: aarch64-macos
+            cc: clang
+          - os: windows-latest
+            target: x86_64-windows
+            cc: gcc
+    env:
+      TAG: ${{ inputs.tag }}
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Version matches the tag
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          BASE="${TAG#v}"
+          BASE="${BASE%%-rc*}"
+          if [ "$VERSION" != "$BASE" ]; then
+            echo "Cargo.toml has $VERSION, the tag is $TAG" >&2
+            exit 1
+          fi
+
+      - name: Tests
+        if: inputs.test
+        run: cargo test
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Package
+        shell: bash
+        run: |
+          NAME="grizzly-${TAG}-${{ matrix.target }}"
+          mkdir -p "dist/$NAME"
+          cp README.md LICENSE LICENSE-RUNTIME NOTICE "dist/$NAME/"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp target/release/grizzly.exe target/release/grz.exe "dist/$NAME/"
+            (cd dist && 7z a -tzip "$NAME.zip" "$NAME" > /dev/null)
+          else
+            cp target/release/grizzly target/release/grz "dist/$NAME/"
+            tar -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+          fi
+          rm -rf "dist/$NAME"
+
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "grizzly-$env:TAG-${{ matrix.target }}"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item README.md, LICENSE, LICENSE-RUNTIME, NOTICE, target\release\grizzly.exe, target\release\grz.exe $stage
+          installer\windows\build.ps1 -Tag $env:TAG -SourceDir $stage -OutDir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
+  toolchain:
+    # The Clang of the installation (specs/012-bundled-clang): the pinned LLVM
+    # release of installer/toolchain/llvm.env, trimmed per target.
+    name: Toolchain (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        target: [x86_64-linux, aarch64-macos]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout: installer/toolchain
+
+      - name: Download, verify and trim LLVM
+        run: installer/toolchain/build.sh ${{ matrix.target }} dist
+
+      - name: The Linux toolchain runs
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          mkdir check
+          tar -xJf dist/*.tar.xz -C check
+          check/*/bin/clang --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolchain-${{ matrix.target }}
+          path: dist/*
+
+  vscode-extension:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Version matches the tag
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          BASE="${TAG#v}"
+          BASE="${BASE%%-rc*}"
+          if [ "$VERSION" != "$BASE" ]; then
+            echo "editors/vscode/package.json has $VERSION, the tag is $TAG" >&2
+            exit 1
+          fi
+
+      - run: npm ci
+      - name: Grammar scopes match the snapshots
+        run: npm test
+      - name: Package
+        run: |
+          mkdir -p ../../dist
+          npx vsce package --out "../../dist/grizzly-${TAG}.vsix"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-extension
+          path: dist/*
+
+  assemble:
+    # Every asset in one folder, as the release page holds them.
+    needs: [build, toolchain, vscode-extension]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: src
+          sparse-checkout: install.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Linux and macOS installer
+        run: cp src/install.sh dist/
+
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: dist/*

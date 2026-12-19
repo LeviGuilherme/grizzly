@@ -33,6 +33,12 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 
 In a `fail/` case, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called.
 
+## Other runs
+
+- `GRIZZLY_BIN=<path>` makes the suite and `tests/debugger.rs` use that `grizzly` instead of the one Cargo builds (the Candidate workflow runs them with the installed candidate). `GRIZZLY_DEBUGGER_REQUIRED=1` makes a missing debugger a failure.
+- `tests/integration/pass/` holds the integration program, a case like any other; `python3 tests/integration/round.py --save <version>` runs the integration round of a stage and writes `tests/integration/results/<version>-round-<N>.md` and `.json`.
+- `tests/candidate/` holds the checks of the Candidate workflow (`.github/workflows/candidate.yml`), started on demand for a release candidate; `python -m unittest discover -s tests/candidate -p 'test_*.py'` tests them.
+
 ## Rules
 
 - Tests check the code and line of the error, never the text of the message.

@@ -1,0 +1,535 @@
+# The tests of a release candidate on clean hosted runners (ADR-0030,
+# specs/017-candidate-tests-and-integration-round): the candidate is installed
+# with the public installers on Windows, macOS and Linux, and every check of
+# the old manual suite a program can decide runs against what was installed.
+# Started only on demand, never on a pull request or a push:
+# - with `tag`, the published candidate's assets, exactly as a user gets them;
+# - without it, the commit the workflow runs on, packaged by package.yml as
+#   the release would be (the integration round, before a candidate exists).
+# Ends with one report, candidate-report.md and .json, in the artifact
+# `candidate-report` and in the run's summary (tests/candidate/report.py).
+name: Candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published candidate tag (vX.Y.Z-rc.N); empty to package the branch's commit
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-${{ inputs.tag || github.sha }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONUTF8: "1"
+
+jobs:
+  subject:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.subject.outputs.tag }}
+      ref: ${{ steps.subject.outputs.ref }}
+      published: ${{ steps.subject.outputs.published }}
+      version: ${{ steps.subject.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: What is tested
+        id: subject
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$TAG" ]; then
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "ref=$TAG" >> "$GITHUB_OUTPUT"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            # A commit is packaged under its version with -rc.0: no published
+            # candidate has that number.
+            TAG="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)-rc.0"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+          VERSION="${TAG#v}"
+          echo "version=${VERSION%%-rc*}" >> "$GITHUB_OUTPUT"
+          echo "Testing $TAG ($([ -n "${{ inputs.tag }}" ] && echo published || echo "packaged from $GITHUB_SHA"))" >> "$GITHUB_STEP_SUMMARY"
+
+  package:
+    needs: subject
+    if: needs.subject.outputs.published == 'false'
+    uses: ./.github/workflows/package.yml
+    with:
+      ref: ${{ needs.subject.outputs.ref }}
+      tag: ${{ needs.subject.outputs.tag }}
+      test: false
+
+  assets:
+    needs: [subject, package]
+    if: always() && needs.subject.result == 'success' && (needs.package.result == 'success' || needs.package.result == 'skipped')
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.subject.outputs.tag }}
+      CANDIDATE_ROWS: rows/assets.jsonl
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - name: The packaged assets
+        if: needs.subject.outputs.published == 'false'
+        uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: candidate-assets
+      - name: The published assets
+        if: needs.subject.outputs.published == 'true'
+        run: |
+          mkdir -p candidate-assets
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name' > names.txt
+          while read -r name; do
+            curl -fsSL --retry 3 -o "candidate-assets/$name" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$name"
+          done < names.txt
+      - name: Every asset is there and matches SHA256SUMS
+        run: |
+          mkdir -p rows
+          python3 tests/candidate/check.py run --id assets --system linux --shell -- \
+            'cd candidate-assets && ls -l && for f in install.sh SHA256SUMS grizzly-'"$TAG"'-x86_64-linux.tar.gz grizzly-'"$TAG"'-aarch64-macos.tar.gz grizzly-'"$TAG"'-x86_64-windows.zip grizzly-'"$TAG"'-x86_64-windows-setup.exe grizzly-'"$TAG"'.vsix; do test -f "$f" || { echo "missing: $f"; exit 1; }; done && sha256sum -c SHA256SUMS'
+          python3 tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-assets
+          path: candidate-assets/*
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-assets
+          path: rows/
+
+  windows-silent:
+    # MT-INST-001, 002 and 004: install for the user with and without a C
+    # compiler, upgrade, uninstall (installer/test/setup-exe.ps1).
+    needs: [subject, assets]
+    if: always() && needs.assets.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      CANDIDATE_ROWS: rows/windows-silent.jsonl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-assets
+          path: candidate-assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Silent install, upgrade, Clang download, uninstall
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force rows | Out-Null
+          $setup = Resolve-Path "candidate-assets\grizzly-${{ needs.subject.outputs.tag }}-x86_64-windows-setup.exe"
+          python tests/candidate/check.py run --id "MT-INST-001,MT-INST-002,MT-INST-004" --system windows -- pwsh -NoProfile -File installer\test\setup-exe.ps1 -Setup $setup -Version ${{ needs.subject.outputs.version }} -DisplayVersion $('${{ needs.subject.outputs.tag }}'.TrimStart('v'))
+          python tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-windows-silent
+          path: rows/
+
+  windows-wizard:
+    # The wizard driven page by page in Portuguese, one screenshot per page:
+    # with the runner's compilers, and without them through the finish page's
+    # Clang download (MT-INST-005).
+    needs: [subject, assets]
+    if: always() && needs.assets.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      CANDIDATE_ROWS: rows/windows-wizard.jsonl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-assets
+          path: candidate-assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The wizard with a C compiler, and without one
+        timeout-minutes: 25
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force rows, wizard | Out-Null
+          $setup = Resolve-Path "candidate-assets\grizzly-${{ needs.subject.outputs.tag }}-x86_64-windows-setup.exe"
+          python tests/candidate/check.py run --id wizard-screenshots --system windows -- powershell -NoProfile -ExecutionPolicy Bypass -File tests\candidate\wizard.ps1 -Setup $setup -Version ${{ needs.subject.outputs.version }} -Round compiler -Out wizard
+          python tests/candidate/check.py run --id MT-INST-005 --system windows -- powershell -NoProfile -ExecutionPolicy Bypass -File tests\candidate\wizard.ps1 -Setup $setup -Version ${{ needs.subject.outputs.version }} -Round no-compiler -Out wizard
+          python tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wizard-screenshots
+          path: wizard/
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-windows-wizard
+          path: rows/
+
+  unix-install:
+    # The one-line installer as the README gives it, answering Enter to its
+    # questions: on macOS (MT-INST-003), on a Mac without the command line
+    # tools (MT-INST-006) and on a Debian without GCC or the C library's
+    # development files (MT-INST-008).
+    needs: [subject, assets]
+    if: always() && needs.assets.result == 'success'
+    name: install.sh (${{ matrix.check }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: MT-INST-003
+            os: macos-latest
+            system: macos
+          - check: MT-INST-006
+            os: macos-latest
+            system: macos
+          - check: MT-INST-008
+            os: ubuntu-latest
+            system: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      CANDIDATE_ROWS: rows/${{ matrix.check }}.jsonl
+      TAG: ${{ needs.subject.outputs.tag }}
+      PUBLISHED: ${{ needs.subject.outputs.published }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-assets
+          path: candidate-assets
+      - name: Where the installer downloads from
+        run: |
+          mkdir -p rows
+          # The published candidate comes from its release page; a packaged
+          # commit from a local server with the same layout.
+          if [ "$PUBLISHED" = true ]; then echo "ASSETS_ARG=" >> "$GITHUB_ENV"; else echo "ASSETS_ARG=--assets $PWD/candidate-assets" >> "$GITHUB_ENV"; fi
+      - name: A Mac without the command line tools
+        if: matrix.check == 'MT-INST-006'
+        run: |
+          # Only on this ephemeral runner: the tools and every Xcode moved
+          # aside, so `xcode-select -p` fails as on a new Mac.
+          sudo mv /Library/Developer/CommandLineTools /Library/Developer/CommandLineTools.aside
+          for app in /Applications/Xcode*.app; do sudo mv "$app" "$app.aside"; done
+          sudo xcode-select --reset || true
+          if xcode-select -p; then echo "the command line tools are still found" >&2; exit 1; fi
+      - name: Install with the one-line command
+        if: matrix.check != 'MT-INST-008'
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          # The tools take minutes to install, and a terminal made by
+          # `script` does not live through it on a runner: the answer is
+          # given in advance there.
+          if [ "${{ matrix.check }}" = MT-INST-006 ]; then ANSWER=--with-c-compiler; else ANSWER=--answer-yes; fi
+          python3 tests/candidate/check.py run --id ${{ matrix.check }} --system ${{ matrix.system }} -- sh tests/candidate/install-unix.sh "$TAG" $ANSWER $ASSETS_ARG
+          if [ "${{ matrix.check }}" = MT-INST-006 ]; then
+            python3 tests/candidate/check.py run --id MT-INST-006 --system macos --shell -- 'xcode-select -p && test -e "$(xcrun --show-sdk-path)/usr/include/errno.h"'
+          fi
+          python3 tests/candidate/check.py finish
+      - name: Install on a Debian without GCC and without the C library's development files
+        if: matrix.check == 'MT-INST-008'
+        run: |
+          if [ "$PUBLISHED" = true ]; then
+            URL_ARG=""
+          else
+            mkdir -p served && cp -r candidate-assets "served/$TAG"
+            python3 -m http.server 8765 --bind 127.0.0.1 --directory served > /dev/null 2>&1 &
+            URL_ARG="-e GRIZZLY_DOWNLOAD_URL=http://127.0.0.1:8765"
+          fi
+          python3 tests/candidate/check.py run --id MT-INST-008 --system linux --shell -- \
+            docker run --rm --network host $URL_ARG -v "$PWD:/w" -w /w debian:stable-slim sh -euc \
+            "'apt-get update -qq && apt-get install -y -qq curl ca-certificates xz-utils util-linux > /dev/null; if command -v gcc || test -e /usr/include/stdio.h; then echo not a clean Debian; exit 1; fi; mkdir -p /tmp/home; HOME=/tmp/home sh tests/candidate/install-unix.sh $TAG --answer-yes; test -e /usr/include/stdio.h; if command -v gcc; then echo gcc was installed; exit 1; fi'"
+          python3 tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-${{ matrix.check }}
+          path: rows/
+
+  windows-shells:
+    # The one-line installer in the Unix shells of Windows, with the
+    # uninstall (MT-INST-007).
+    needs: [subject, assets]
+    if: always() && needs.assets.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CANDIDATE_ROWS: rows/windows-shells.jsonl
+      TAG: ${{ needs.subject.outputs.tag }}
+      PUBLISHED: ${{ needs.subject.outputs.published }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-assets
+          path: candidate-assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: curl util-linux
+      - name: Serve a packaged commit
+        if: needs.subject.outputs.published == 'false'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "served\$env:TAG" | Out-Null
+          Copy-Item candidate-assets\* "served\$env:TAG"
+          Start-Process python -ArgumentList '-m', 'http.server', '8765', '--bind', '127.0.0.1', '--directory', 'served' -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+          "GRIZZLY_DOWNLOAD_URL=http://127.0.0.1:8765" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Git Bash
+        shell: bash
+        run: |
+          mkdir -p rows
+          export HOME="$(cygpath -u "$RUNNER_TEMP")/gitbash-home"
+          mkdir -p "$HOME"
+          python tests/candidate/check.py run --id "MT-INST-007 Git Bash" --system windows -- sh tests/candidate/install-unix.sh "$TAG" --no-toolchain --uninstall
+      - name: MSYS2
+        shell: msys2 {0}
+        timeout-minutes: 16
+        run: |
+          export HOME=/tmp/msys2-home
+          mkdir -p "$HOME"
+          code=0
+          timeout 900 sh tests/candidate/install-unix.sh "$TAG" --no-toolchain --with-c-compiler --uninstall > msys2.log 2>&1 || code=$?
+          cat msys2.log
+          echo "$code" > msys2.code
+      - name: Record MSYS2
+        shell: pwsh
+        run: |
+          python tests/candidate/check.py record --id "MT-INST-007 MSYS2" --system windows --code (Get-Content msys2.code) --log msys2.log --command "sh tests/candidate/install-unix.sh $env:TAG --no-toolchain --with-c-compiler --uninstall (MSYS2 UCRT64)"
+          python tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-windows-shells
+          path: rows/
+
+  archives:
+    # MT-REL-001: the archive of each system unpacked as a user would.
+    needs: [subject, assets]
+    if: always() && needs.assets.result == 'success'
+    name: archive (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux
+            system: linux
+          - os: macos-latest
+            target: aarch64-macos
+            system: macos
+          - os: windows-latest
+            target: x86_64-windows
+            system: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      CANDIDATE_ROWS: rows/archive-${{ matrix.system }}.jsonl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-assets
+          path: candidate-assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unpack and run
+        run: |
+          mkdir -p rows
+          python tests/candidate/check.py run --id MT-REL-001 --system ${{ matrix.system }} -- sh tests/candidate/archive.sh ${{ needs.subject.outputs.tag }} ${{ matrix.target }} candidate-assets
+          python tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-archive-${{ matrix.system }}
+          path: rows/
+
+  programs:
+    # The installed compiler on each system: the whole acceptance suite with
+    # the book's programs (input, output, errors, traps; development and
+    # release builds), the command-line checks and the debugger.
+    needs: [subject, assets]
+    if: always() && needs.assets.result == 'success'
+    name: programs (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            system: linux
+          - os: macos-latest
+            system: macos
+          - os: windows-latest
+            system: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      CANDIDATE_ROWS: rows/programs-${{ matrix.system }}.jsonl
+      TAG: ${{ needs.subject.outputs.tag }}
+      # The sanitizers are CI's: the Clang of the installation is trimmed.
+      GRIZZLY_SKIP_SANITIZERS: "1"
+      GRIZZLY_DEBUGGER_REQUIRED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-assets
+          path: candidate-assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Debugger (Linux)
+        if: runner.os == 'Linux'
+        run: command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)
+      - name: Install the candidate (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          ASSETS_ARG=""
+          [ "${{ needs.subject.outputs.published }}" = true ] || ASSETS_ARG="--assets $PWD/candidate-assets"
+          HOME="$RUNNER_TEMP/home" && mkdir -p "$RUNNER_TEMP/home"
+          HOME="$RUNNER_TEMP/home" sh tests/candidate/install-unix.sh "$TAG" $ASSETS_ARG
+          echo "GRIZZLY_BIN=$RUNNER_TEMP/home/.grizzly/bin/grizzly" >> "$GITHUB_ENV"
+      - name: Install the candidate (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Resolve-Path "candidate-assets\grizzly-$env:TAG-x86_64-windows-setup.exe"
+          $p = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup exited with $($p.ExitCode)" }
+          "GRIZZLY_BIN=$env:LOCALAPPDATA\Programs\Grizzly\bin\grizzly.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: The installed compiler
+        run: '"$GRIZZLY_BIN" --version'
+      - name: Build the tests
+        run: cargo test --no-run --test suite --test debugger
+      - name: Checks
+        run: |
+          mkdir -p rows
+          python tests/candidate/check.py run --id "MT-RUN suite" --system ${{ matrix.system }} -- cargo test --test suite
+          python tests/candidate/check.py run --id MT-RUN-002 --system ${{ matrix.system }} -- python tests/candidate/cli_checks.py trap
+          python tests/candidate/check.py run --id MT-RUN-009 --system ${{ matrix.system }} -- python tests/candidate/cli_checks.py fmt
+          python tests/candidate/check.py run --id MT-RUN-010 --system ${{ matrix.system }} -- python tests/candidate/cli_checks.py emit-c
+          python tests/candidate/check.py run --id MT-DBG-001 --system ${{ matrix.system }} -- cargo test --test debugger -- --nocapture
+          python tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-programs-${{ matrix.system }}
+          path: rows/
+
+  editor:
+    # MT-EDIT-001: the released .vsix's manifest and grammar.
+    needs: [subject, assets]
+    if: always() && needs.assets.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CANDIDATE_ROWS: rows/editor.jsonl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-assets
+          path: candidate-assets
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+        working-directory: editors/vscode
+      - name: The .vsix
+        run: |
+          mkdir -p rows
+          python3 tests/candidate/check.py run --id MT-EDIT-001 --system linux -- python3 tests/candidate/vsix_checks.py "candidate-assets/grizzly-${{ needs.subject.outputs.tag }}.vsix" --version ${{ needs.subject.outputs.version }}
+          python3 tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-editor
+          path: rows/
+
+  rules:
+    # MT-GOV-001: the rules of dev and main, read through GitHub's API.
+    needs: subject
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CANDIDATE_ROWS: rows/rules.jsonl
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.subject.outputs.ref }}
+      - name: Rulesets and code owners
+        run: |
+          mkdir -p rows
+          python3 tests/candidate/check.py run --id MT-GOV-001 --system linux -- python3 tests/candidate/rules_check.py
+          python3 tests/candidate/check.py finish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rows-rules
+          path: rows/
+
+  report:
+    needs: [subject, assets, windows-silent, windows-wizard, unix-install, windows-shells, archives, programs, editor, rules]
+    if: always() && needs.subject.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rows-*
+          path: rows
+      - name: The report
+        run: python3 tests/candidate/report.py rows --subject "${{ needs.subject.outputs.tag }} (${{ needs.subject.outputs.ref }})" --out report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-report
+          path: report/
+          retention-days: 90

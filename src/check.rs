@@ -4,8 +4,8 @@
 use std::collections::HashMap;
 
 use crate::ast::{
-    self, ArithMode, BinOp, Expr, ExprKind, InitItem, OrElse, ParamMode, PatKind, Pattern, Stmt,
-    UnOp,
+    self, ArithMode, ArrayLen, BinOp, Expr, ExprKind, InitItem, OrElse, ParamMode, PatKind,
+    Pattern, Stmt, TypeExpr, TypeKind, UnOp,
 };
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
@@ -76,12 +76,33 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
     // function declared after it.
     let mut diags = Diags::default();
     let mut contracts: Vec<Option<TExpr>> = vec![None; sigs.fns.len()];
-    for (mi, id, f) in &decls {
+    let no_env = Env::default();
+    // The functions of the instances of templates have their own contract:
+    // the template's, with its parameters replaced (Chapters 12 and 18).
+    let instances = sigs.inst_fns.iter().filter_map(|inst| {
+        if sigs.fns[inst.fn_id].unmet.is_some() {
+            return None;
+        }
+        match (&prog.modules[inst.module].ast.items[inst.item], inst.method) {
+            (ast::Item::Struct(sd), Some(m)) => {
+                Some((inst.module, inst.fn_id, &sd.fns[m], &inst.env))
+            }
+            (ast::Item::Fn(f), None) => Some((inst.module, inst.fn_id, f, &inst.env)),
+            _ => None,
+        }
+    });
+    let all: Vec<(usize, usize, &ast::FnDecl, &Env)> = decls
+        .iter()
+        .map(|(mi, id, f)| (*mi, *id, *f, &no_env))
+        .chain(instances)
+        .collect();
+    for (mi, id, f, env) in &all {
         if f.contract.is_empty() {
             continue;
         }
         let empty: Vec<Option<TExpr>> = Vec::new();
         let mut c = Checker::new(sigs, sources, &empty, *mi, *id);
+        c.env = (*env).clone();
         c.declare_params();
         let mut joined: Option<TExpr> = None;
         for cond in &f.contract {
@@ -160,6 +181,8 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             f,
             &inst.env,
         );
+        let mut tfn = tfn;
+        tfn.contract = contracts[inst.fn_id].clone();
         fns.push(tfn);
         // An error only a concrete instance shows names the instance; one
         // the template shows too is reported once, without the note.
@@ -2253,10 +2276,11 @@ impl<'a> Checker<'a> {
             _ => expected,
         };
         // A literal where a type with a range is expected is of its base
-        // type; `coerce` checks the range.
+        // type; `coerce` checks the range. A `try` passes the type on to the
+        // error union it unwraps, whose value already has the range.
         let ranged_base;
         let expected = match expected {
-            Some(Ty::Ranged(r)) if !matches!(e.kind, ExprKind::InitList(_)) => {
+            Some(Ty::Ranged(r)) if !matches!(e.kind, ExprKind::InitList(_) | ExprKind::Try(_)) => {
                 ranged_base = Ty::Int(self.sigs.ranges[r.0].base);
                 Some(&ranged_base)
             }
@@ -4058,7 +4082,14 @@ impl<'a> Checker<'a> {
                     continue;
                 }
                 let (p, a) = (&aparams[i], &args[i]);
-                if !mentions_param(self.sigs, &p.ty, t) {
+                // A value parameter still to find may be in any parameter
+                // whose type names a template (`Box<N>`).
+                let values_left = self.sigs.templates[t]
+                    .params
+                    .iter()
+                    .zip(&found)
+                    .any(|(tp, f)| tp.val_ty.is_some() && f.is_none());
+                if !mentions_param(self.sigs, &p.ty, t) && !values_left {
                     continue;
                 }
                 let mut scratch = Diags::default();
@@ -4080,6 +4111,15 @@ impl<'a> Checker<'a> {
                     broken = true;
                 } else {
                     unify(self.sigs, &p.ty, &ta.ty, t, &mut found);
+                    // A list where a slice is expected gives its elements
+                    // (Chapter 16).
+                    if let (Ty::Slice(x, _), Some(elem)) = (&p.ty, self.seq_elem(&ta.ty)) {
+                        unify(self.sigs, x, &elem, t, &mut found);
+                    }
+                    if let Some(written) = self.sigs.templates[t].param_types.get(i) {
+                        let written = written.clone();
+                        deduce_values(self.sigs, &written, &ta.ty, t, &mut found);
+                    }
                 }
             }
         }
@@ -6007,11 +6047,22 @@ impl<'a> Checker<'a> {
                 | Ty::Bool
                 | Ty::Enum(_)
                 | Ty::Opt(_) => texpr(TExprKind::Zero, target, span),
-                // The empty block of a collection with an allocator (R11).
-                Ty::Slice(..) if crate::modules::is_std(&self.sigs.modules[self.module].key) => {
-                    texpr(TExprKind::Zero, target, span)
+                // The empty slice: the zero value of a view is one with no
+                // elements (Chapter 8).
+                Ty::Slice(..) => texpr(TExprKind::Zero, target, span),
+                // A parameter of a template: each instance checks its own.
+                Ty::Param(..) => error_expr(span),
+                _ => {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0212",
+                            span,
+                            format!("`{}` has no zero value", self.tyname(&target)),
+                        )
+                        .label("must be given a value"),
+                    );
+                    error_expr(span)
                 }
-                _ => error_expr(span),
             };
         }
         match target.clone() {
@@ -6470,6 +6521,67 @@ fn unify(sigs: &Sigs, p: &Ty, a: &Ty, t: usize, found: &mut [Option<GenArg>]) {
             for (x, y) in pi.args.iter().zip(&ai.args) {
                 if let (GenArg::Ty(x), GenArg::Ty(y)) = (x, y) {
                     unify(sigs, x, y, t, found);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Deduces the value parameters of template `t` from the type of an
+/// argument, against the parameter's type as written: `N` in `Box<N>` or in
+/// `T[N]` is the value the argument's type has there (Chapter 18).
+fn deduce_values(sigs: &Sigs, written: &TypeExpr, a: &Ty, t: usize, found: &mut [Option<GenArg>]) {
+    let value_param = |te: &TypeExpr| -> Option<usize> {
+        let name = match &te.kind {
+            TypeKind::Named(None, n) => n,
+            TypeKind::Value(e) => match &e.kind {
+                ExprKind::Name(n) => n,
+                _ => return None,
+            },
+            _ => return None,
+        };
+        sigs.templates[t]
+            .params
+            .iter()
+            .position(|p| p.val_ty.is_some() && p.name == *name)
+    };
+    match (&written.kind, a) {
+        (TypeKind::Array(x, len), Ty::Array(y, n)) => {
+            if let ArrayLen::Expr(e) = len {
+                if let ExprKind::Name(name) = &e.kind {
+                    let i = sigs.templates[t]
+                        .params
+                        .iter()
+                        .position(|p| p.val_ty.is_some() && p.name == *name);
+                    if let Some(i) = i {
+                        if found[i].is_none() {
+                            found[i] = Some(GenArg::Val(Some(i128::from(*n))));
+                        }
+                    }
+                }
+            }
+            deduce_values(sigs, x, y, t, found);
+        }
+        (TypeKind::Slice(x), Ty::Slice(y, _) | Ty::Array(y, _))
+        | (TypeKind::Opt(x), Ty::Opt(y)) => deduce_values(sigs, x, y, t, found),
+        (TypeKind::Res(x1, x2), Ty::Res(y1, y2)) => {
+            deduce_values(sigs, x1, y1, t, found);
+            deduce_values(sigs, x2, y2, t, found);
+        }
+        (TypeKind::Generic(_, _, args), Ty::Struct(sid)) => {
+            let Some(ii) = sigs.structs[sid.0].inst else {
+                return;
+            };
+            for (w, got) in args.iter().zip(&sigs.instances[ii].args) {
+                match (value_param(w), got) {
+                    (Some(i), GenArg::Val(Some(v))) => {
+                        if found[i].is_none() {
+                            found[i] = Some(GenArg::Val(Some(*v)));
+                        }
+                    }
+                    (_, GenArg::Ty(y)) => deduce_values(sigs, w, y, t, found),
+                    _ => {}
                 }
             }
         }

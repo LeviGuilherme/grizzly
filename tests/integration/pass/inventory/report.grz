@@ -1,0 +1,56 @@
+// Writing the inventory: a map from the first letter of a name to how many
+// kinds start with it, on an arena, and money as text.
+
+import std.io;
+import std.mem;
+import std.map: Map;
+import std.text: Text;
+import stock: Item;
+
+pub Text<24>!text.Error money(u64 cents) {
+    Text<24> out = {};
+    u64 whole = cents / 100;
+    u64 part = cents % 100;
+    if (part < 10) {
+        try out.format("{whole},0{part}");
+    } else {
+        try out.format("{whole},{part}");
+    }
+    return out;
+}
+
+pub void letters(const Item[] items) {
+    u8[2048] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Map<Text<4>, u32> counts = map.new(arena);
+    for (item in items) {
+        Text<4> first = {};
+        try first.set(item.name[0..1]) else {
+            return;
+        }
+        u32 seen = counts.get(first) else 0;
+        try counts.put(first, seen + 1) else {
+            io.println("sem espaço para as letras");
+            return;
+        }
+    }
+    io.print("letras:");
+    for (e in counts) {
+        io.print(" {}={}", e.key, e.value);
+    }
+    io.println("");
+}
+
+@test
+void money_has_two_places() {
+    Text<24> a = try money(1205) else {
+        assert(false);
+        return;
+    }
+    assert(a == "12,05");
+    Text<24> b = try money(7) else {
+        assert(false);
+        return;
+    }
+    assert(b == "0,07");
+}
