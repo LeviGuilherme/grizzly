@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-013: A field or variable read before a call in the same expression sees the call's change
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-18, v0.4.0, review of IMP-014
+- **Plan**: grizzly_proofs_and_references
+- **Description**: The parts of an expression are computed from left to right (Chapter 4), but emit wrote a call of a later part before the C expression and left an earlier read of memory inline: r.head + r.step() and add(n, bump(&n)) read the value after the call, on dev too. Since the ranges of private fields (IMP-013), a proven position such as r.data[r.head] + r.step() is read the same way and gives the element at the new position.
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
@@ -465,13 +472,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
-
-### IMP-013: Overflow checks removed by range proof
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: grizzly_proofs_and_references
-- **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
 
 ### IMP-014: Pass what the compiler proved to the C compiler
 - **Priority**: medium
@@ -1178,3 +1178,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_proofs_and_references
 - **Closed**: 2026-12-18, PR #90
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 3: an index e % a.len() is in range, and so is an index just compared against the length; the bounds checks of ring-buffer remain today.
+
+### IMP-013: Overflow checks removed by range proof
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-18, PR #91
+- **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
