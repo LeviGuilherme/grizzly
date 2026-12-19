@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-17T15:56:13'
+updated_at: '2026-12-18T21:03:54'
 session_id: null
 tags: []
 supersedes: null
@@ -19,6 +19,7 @@ backlog_items:
 - IMP-005
 - IMP-013
 - IMP-014
+- BUG-013
 spec_dir: specs/016-proofs-and-references
 milestones:
 - name: Blocks end their variables
@@ -26,11 +27,17 @@ milestones:
   done_at: '2026-12-17'
   by: LeviGuilherme
 - name: Elements taken out of a collection
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Remainders and early exits
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Ranges of private fields
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Facts for Clang
   done: false
 - name: Performance and docs
@@ -55,6 +62,19 @@ status_log:
 - at: '2026-12-17T15:56:13'
   by: LeviGuilherme
   note: 'Milestone ''Blocks end their variables'' completed: PR 88'
+- at: '2026-12-18T20:33:45'
+  by: LeviGuilherme
+  note: 'Milestone ''Elements taken out of a collection'' completed: Completed via PR #89'
+- at: '2026-12-18T20:44:30'
+  by: LeviGuilherme
+  note: 'Milestone ''Remainders and early exits'' completed: Completed via PR #90'
+- at: '2026-12-18T20:51:36'
+  by: LeviGuilherme
+  note: 'Milestone ''Ranges of private fields'' completed: Completed via PR #91'
+- at: '2026-12-18T21:03:54'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
 ---
 
 # Proofs and references
@@ -88,3 +108,7 @@ The specification, plan, research, data model, contracts, quickstart and tasks a
 ## Plan approval
 
 Approved by the owner on 2026-12-16. Gate 3 reports `installer/toolchain/llvm.env` as a tracked credential file because of its extension. The file holds only the pinned LLVM version and SHA-256 sums, no secret; the owner accepted the alert.
+
+## Added on 2026-12-18: the order of the parts of an expression
+
+The review of IMP-014 found BUG-013: `emit` wrote a call of a later part of an expression before the C expression and left an earlier read of memory inline, so `r.head + r.step()` read `head` after the call, against Chapter 4, on `dev` too. The ranges of private fields made it reach a proven position (`r.data[r.head] + r.step()`). It is fixed in the fifth milestone, where it was found.

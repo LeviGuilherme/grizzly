@@ -1717,6 +1717,31 @@ impl FnEmitter<'_> {
         name
     }
 
+    /// The value of an operand read before a later one that may change
+    /// memory, as `r.head + r.step()`: kept in a temporary first, so the
+    /// parts of an expression are computed from left to right (Chapter 4)
+    /// even though the later call is written before the C expression.
+    fn hold<'e>(
+        &mut self,
+        v: String,
+        operand: &TExpr,
+        later: impl IntoIterator<Item = &'e TExpr>,
+    ) -> String {
+        let scalar = matches!(operand.ty, Ty::Int(_) | Ty::Bool | Ty::Float(_));
+        let constant = matches!(
+            operand.kind,
+            TExprKind::Int(_) | TExprKind::Bool(_) | TExprKind::Float(_)
+        );
+        let temp = v
+            .strip_prefix("grz_t")
+            .is_some_and(|n| !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit()));
+        if scalar && !constant && !temp && later.into_iter().any(|e| !calm(e)) {
+            self.temp(&operand.ty, &v)
+        } else {
+            v
+        }
+    }
+
     fn fresh(&mut self, base: &str) -> String {
         self.tmp += 1;
         format!("grz_{base}{}", self.tmp)
@@ -2208,8 +2233,6 @@ impl FnEmitter<'_> {
         }
     }
 
-    /// A checked position. `n` is the C expression of the length. A position
-    /// known to be in range is not checked.
     /// For each struct parameter of a function of the struct's module, the
     /// proven range of each of its fields, for the C compiler.
     fn assume_fields(&mut self, fields: &FieldRanges) {
@@ -2244,6 +2267,8 @@ impl FnEmitter<'_> {
         }
     }
 
+    /// A checked position. `n` is the C expression of the length. A position
+    /// known to be in range is not checked.
     fn index(&mut self, i: &TExpr, n: &str, proven: bool, span: Span) -> String {
         if let (Some(v), Ok(len)) = (i.cval, n.parse::<u64>()) {
             if v >= 0 && (v as u64) < len {
@@ -2620,7 +2645,11 @@ impl FnEmitter<'_> {
                 self.temp(&e.ty, &call)
             }
             TExprKind::Call(f, args) => {
-                let vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                let mut vals: Vec<String> = Vec::new();
+                for (k, a) in args.iter().enumerate() {
+                    let v = self.expr(a);
+                    vals.push(self.hold(v, a, &args[k + 1..]));
+                }
                 self.site(*f, e.span);
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
@@ -3627,6 +3656,7 @@ impl FnEmitter<'_> {
             return t;
         }
         let av = self.expr(a);
+        let av = self.hold(av, a, [b]);
         let bv = self.expr(b);
         if op.is_comparison() {
             let r = match &a.ty {
@@ -3779,3 +3809,39 @@ fn reads_only(e: &TExpr) -> bool {
 /// (`specs/016-proofs-and-references/performance.md`).
 const ASSUME_FIELDS: bool = false;
 const ASSUME_INDEXES: bool = false;
+
+/// Whether an expression changes no memory when it is computed: no call,
+/// no input or output, no early exit.
+fn calm(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Int(_)
+        | TExprKind::Float(_)
+        | TExprKind::Bool(_)
+        | TExprKind::Local(_)
+        | TExprKind::Str(_)
+        | TExprKind::Global(_)
+        | TExprKind::Zero
+        | TExprKind::NoneValue
+        | TExprKind::OkVoid
+        | TExprKind::Move(_) => true,
+        TExprKind::Field(x, _)
+        | TExprKind::Len(x)
+        | TExprKind::Borrow(x)
+        | TExprKind::ToDyn(x)
+        | TExprKind::Unary(_, x, _)
+        | TExprKind::Widen(x)
+        | TExprKind::Convert(_, x)
+        | TExprKind::EnumNumber(x)
+        | TExprKind::WrapSome(x)
+        | TExprKind::WrapOk(x)
+        | TExprKind::WrapErr(x) => calm(x),
+        TExprKind::Index { base, idx, .. } => calm(base) && calm(idx),
+        TExprKind::SliceOf { base, range, .. } => {
+            calm(base) && range.as_ref().is_none_or(|(l, h)| calm(l) && calm(h))
+        }
+        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => calm(a) && calm(b),
+        TExprKind::InitStruct(_, fs) => fs.iter().all(|(_, x)| calm(x)),
+        TExprKind::InitArray(xs) | TExprKind::EnumValue(_, _, xs) => xs.iter().all(calm),
+        _ => false,
+    }
+}

@@ -6,12 +6,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-009: The value a template's method returns is held as a reference to the collection
-- **Severity**: medium
+### BUG-013: A field or variable read before a call in the same expression sees the call's change
+- **Severity**: high
 - **Status**: in_progress
-- **Found**: 2026-12-16, v0.4.0 development, the book and performance milestone
+- **Found**: 2026-12-18, v0.4.0, review of IMP-014
 - **Plan**: grizzly_proofs_and_references
-- **Description**: A value returned by a method of a template is treated as borrowing every reference parameter, the cautious rule of Chapter 18, even when it is an element moved out of the collection: List<u32> out = table.remove(1); table.clear(); io.println("{}", out.len()); is refused with E0501 at clear, and so is putting the removed element back with table.insert(1, out), though out no longer points into table. Templates, dyn and builtins keep the cautious rule, and the library cannot say with from(...) that the result keeps only what the elements kept.
+- **Description**: The parts of an expression are computed from left to right (Chapter 4), but emit wrote a call of a later part before the C expression and left an earlier read of memory inline: r.head + r.step() and add(n, bump(&n)) read the value after the call, on dev too. Since the ranges of private fields (IMP-013), a proven position such as r.data[r.head] + r.step() is read the same way and gives the element at the new position.
 
 ## Features
 
@@ -449,14 +449,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
-### IMP-005: Range elimination through % len and an earlier comparison
-- **Priority**: medium
-- **Epic**: EPIC-004
-- **Status**: in_progress
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: grizzly_proofs_and_references
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 3: an index e % a.len() is in range, and so is an index just compared against the length; the bounds checks of ring-buffer remain today.
-
 ### IMP-006: Module interfaces carry pool sets and stored fn types
 - **Priority**: medium
 - **Epic**: EPIC-005
@@ -480,13 +472,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
-
-### IMP-013: Overflow checks removed by range proof
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: grizzly_proofs_and_references
-- **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
 
 ### IMP-014: Pass what the compiler proved to the C compiler
 - **Priority**: medium
@@ -1176,3 +1161,28 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_proofs_and_references
 - **Closed**: 2026-12-17, PR #88
 - **Description**: A reference stored into a variable declared outside an inner block, pointing to a variable of that block, stays usable after the block ends, with no compile error: str t; { u8[4] b; t = &b[0..4]; } io.println("{t}"); reads memory that no longer exists. A collection from an arena declared in an inner block reaches the same hole.
+
+### BUG-009: The value a template's method returns is held as a reference to the collection
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-16, v0.4.0 development, the book and performance milestone
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-18, PR #89
+- **Description**: A value returned by a method of a template is treated as borrowing every reference parameter, the cautious rule of Chapter 18, even when it is an element moved out of the collection: List<u32> out = table.remove(1); table.clear(); io.println("{}", out.len()); is refused with E0501 at clear, and so is putting the removed element back with table.insert(1, out), though out no longer points into table. Templates, dyn and builtins keep the cautious rule, and the library cannot say with from(...) that the result keeps only what the elements kept.
+
+### IMP-005: Range elimination through % len and an earlier comparison
+- **Priority**: medium
+- **Epic**: EPIC-004
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-18, PR #90
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 3: an index e % a.len() is in range, and so is an index just compared against the length; the bounds checks of ring-buffer remain today.
+
+### IMP-013: Overflow checks removed by range proof
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-18, PR #91
+- **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
