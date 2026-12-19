@@ -1,0 +1,31 @@
+// expect-stdout:
+// 2
+// 9
+// 3
+
+import std.io;
+
+u32 last<usize N>(const ref u32[N] xs) where N > 0 {
+    return xs[N - 1];
+}
+
+u32 at<usize N>(u32[N] xs, usize i) where i < N {
+    return xs[i];
+}
+
+struct Ring<usize N> {
+    u32[N] slots;
+
+    u32 get(const ref Self self, usize i) where i < N {
+        return self.slots[i];
+    }
+}
+
+void main() {
+    u32[3] xs = { 0, 1, 2 };
+    io.println("{}", last<3>(xs));
+    u32[2] ys = { 8, 9 };
+    io.println("{}", at<2>(ys, 1));
+    Ring<4> r = { .slots = { 0, 0, 0, 3 } };
+    io.println("{}", r.get(3));
+}

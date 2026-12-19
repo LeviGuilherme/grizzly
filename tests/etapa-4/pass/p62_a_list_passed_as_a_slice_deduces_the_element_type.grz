@@ -1,0 +1,29 @@
+// expect-stdout:
+// 3
+// 2
+// 6
+
+import std.io;
+import std.list: List;
+
+usize count<T>(const T[] xs) {
+    return xs.len();
+}
+
+u32 sum(const u32[] xs) {
+    u32 total = 0;
+    for (x in xs) {
+        total += x;
+    }
+    return total;
+}
+
+void!list.Error main() {
+    u32[3] a = { 1, 2, 3 };
+    List<u32, 4> l = {};
+    try l.push(1);
+    try l.push(2);
+    io.println("{}", count(a));
+    io.println("{}", count(l));
+    io.println("{}", sum(a));
+}

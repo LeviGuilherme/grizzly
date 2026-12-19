@@ -20,6 +20,34 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: ref struct W { Text[] items; u32 k; } passes the checker, but its C does not compile: the equality of the struct calls grz_eq_grz_sl_grz_text_Text_f0, which is never declared, and the build stops with the defect message of the C compiler. Found with a program that writes w.items[0].
 
+### BUG-015: Value parameters and the element type of a list are not deduced from the arguments
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: -
+- **Description**: size<usize N>(const ref Box<N> b) and length<T, usize N>(const ref T[N] xs) called as size(b) and length(xs) stop with E0205, and count<T>(const T[] xs) called with a List stops with E0205 too, although Chapters 16 and 18 say the parameters of a function are deduced from its arguments. Found while writing the integration program.
+
+### BUG-016: try on an error union of a type with a range gives the base type
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: -
+- **Description**: With Count!E make(u32 n) and type Count = u32 in 0..11, Count c = try make(5); stops with E0202 (expected Count, found u32): the expected Count was turned into u32 before the try, so the value lost its range. Found while writing the integration program.
+
+### BUG-017: A where on a function of a template instance fails in the C compiler
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: -
+- **Description**: u32 last<usize N>(const ref u32[N] xs) where N > 0 called as last<3>(xs), or a method of a generic struct with a where, passes the checker and then fails to link: the call tests main_last_3_where, which is never written, because only the contracts of functions that are not templates were checked and emitted. Found while writing the integration program.
+
+### BUG-018: install.sh can show a broken pipe panic of grizzly --version
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, Candidate workflow
+- **Plan**: -
+- **Description**: install.sh reads the installed version with grizzly --version | head -n 1; when head exits before grizzly writes its second line, grizzly stops with a panic (failed printing to stdout: Broken pipe) whose message the user sees in the middle of the installation. Seen on macOS in the Candidate workflow.
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock

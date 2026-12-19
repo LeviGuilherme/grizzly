@@ -311,6 +311,9 @@ pub struct TemplateInfo {
     /// For each function of a struct template, the `where T: I` of the
     /// function alone, as (parameter, interface) (Chapter 17).
     pub method_bounds: Vec<Vec<(usize, usize)>>,
+    /// For a function template, the types of its parameters as written, so
+    /// that a value parameter can be deduced from an argument (Chapter 18).
+    pub param_types: Vec<ast::TypeExpr>,
 }
 
 /// The names a template's body sees for its parameters, and their arguments.
@@ -1009,6 +1012,10 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     },
                     method_bounds: Vec::new(),
                     c_base: format!("{}_{}", m.c_prefix, name.replace('#', "_f")),
+                    param_types: match item {
+                        ast::Item::Fn(f) => f.params.iter().map(|p| p.ty.clone()).collect(),
+                        _ => Vec::new(),
+                    },
                 });
                 items.insert(name.clone(), ItemRef::Template(sigs.templates.len() - 1));
                 continue;
