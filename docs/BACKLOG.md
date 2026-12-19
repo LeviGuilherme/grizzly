@@ -41,6 +41,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: u32 last<usize N>(const ref u32[N] xs) where N > 0 called as last<3>(xs), or a method of a generic struct with a where, passes the checker and then fails to link: the call tests main_last_3_where, which is never written, because only the contracts of functions that are not templates were checked and emitted. Found while writing the integration program.
 
+### BUG-018: install.sh can show a broken pipe panic of grizzly --version
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, Candidate workflow
+- **Plan**: -
+- **Description**: install.sh reads the installed version with grizzly --version | head -n 1; when head exits before grizzly writes its second line, grizzly stops with a panic (failed printing to stdout: Broken pipe) whose message the user sees in the middle of the installation. Seen on macOS in the Candidate workflow.
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
