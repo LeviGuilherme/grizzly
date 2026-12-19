@@ -22,7 +22,7 @@ The compiler's behaviour does not change. `cargo test`, `cargo fmt --all --check
 - [x] T011 [US1] `tests/candidate/cli_checks.py` and the `programs` job on the three systems: the book's cases and the debugger with `GRIZZLY_BIN`, the CLI checks (MT-RUN-001 to 010, MT-DBG-001); `lldb` in `tests/debugger.rs` on macOS (FR-004, FR-005, FR-006)
 - [x] T012 [P] [US1] `tests/candidate/vsix_checks.py` and the `editor` job (MT-EDIT-001) (FR-007)
 - [x] T013 [P] [US1] `tests/candidate/rules_check.py` and the `rules` job (MT-GOV-001) (FR-008)
-- [ ] T014 [US1] Run the workflow with `tag: v0.3.0` and with `ref` of this branch; fix until both are green (SC-003, SC-004)
+- [x] T014 [US1] Run the workflow with `tag: v0.3.0` and with `ref` of this branch; fix until both are green (SC-003, SC-004). Green with `ref`; a tag made before this change has neither the checks nor `GRIZZLY_BIN`, so the tag mode first runs on the v0.4.0 candidate
 
 ## Phase 3: The manual file shrinks (M2, US3, P1)
 
@@ -36,6 +36,6 @@ The compiler's behaviour does not change. `cargo test`, `cargo fmt --all --check
 
 ## Phase 5: The first round of v0.4.0 (M4, US6, P1)
 
-- [ ] T019 [US6] Run `round.py --save v0.4.0`; record every defect as a bug in v0.4.0 with a case that fails before the fix
-- [ ] T020 [US6] Fix each bug on its own branch (`fix/<slug>`) into `dev`; bring to the owner any defect that needs a change of the language or the book (FR-015)
-- [ ] T021 [US6] Run the round again until it finds nothing; commit the last report (SC-005)
+- [x] T019 [US6] Run `round.py --save v0.4.0`; record every defect as a bug in v0.4.0 with a case that fails before the fix
+- [x] T020 [US6] Fix each bug on its own branch (`fix/<slug>`) into `dev`; bring to the owner any defect that needs a change of the language or the book (FR-015)
+- [x] T021 [US6] Run the round again until it finds nothing; commit the last report (SC-005)

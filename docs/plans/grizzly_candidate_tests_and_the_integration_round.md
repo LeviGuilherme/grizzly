@@ -4,10 +4,10 @@ project: grizzly
 title: Candidate tests and the integration round
 kind: feature
 version: v0.4.0
-status: active
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-19T03:54:47'
-updated_at: '2026-12-19T03:55:02'
+updated_at: '2026-12-19T06:23:13'
 session_id: null
 tags: []
 supersedes: null
@@ -19,13 +19,21 @@ backlog_items:
 spec_dir: specs/017-candidate-tests-and-integration-round
 milestones:
 - name: The candidate workflow
-  done: false
+  done: true
+  done_at: '2026-12-19'
+  by: LeviGuilherme
 - name: The manual file shrinks
-  done: false
+  done: true
+  done_at: '2026-12-19'
+  by: LeviGuilherme
 - name: The round and the integration program
-  done: false
+  done: true
+  done_at: '2026-12-19'
+  by: LeviGuilherme
 - name: The first round of v0.4.0
-  done: false
+  done: true
+  done_at: '2026-12-19'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-19T03:54:47'
   by: LeviGuilherme
@@ -35,6 +43,22 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-19T06:23:12'
+  by: LeviGuilherme
+  note: Milestone 'The candidate workflow' completed
+- at: '2026-12-19T06:23:12'
+  by: LeviGuilherme
+  note: Milestone 'The manual file shrinks' completed
+- at: '2026-12-19T06:23:13'
+  by: LeviGuilherme
+  note: Milestone 'The round and the integration program' completed
+- at: '2026-12-19T06:23:13'
+  by: LeviGuilherme
+  note: Milestone 'The first round of v0.4.0' completed
+- at: '2026-12-19T06:23:13'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Candidate tests and the integration round
