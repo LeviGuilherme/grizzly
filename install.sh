@@ -643,7 +643,8 @@ if [ -n "$NEW_TOOLCHAIN" ]; then
     say "installed Clang $tc_version in $PREFIX/toolchain"
 fi
 
-installed="$("$PREFIX/bin/grizzly$EXE" --version | head -n 1)"
+# sed reads to the end: a closed pipe would stop grizzly with an error.
+installed="$("$PREFIX/bin/grizzly$EXE" --version | sed -n 1p)"
 say "installed $installed in $PREFIX/bin"
 
 if [ "$MODIFY_PATH" = 1 ]; then
