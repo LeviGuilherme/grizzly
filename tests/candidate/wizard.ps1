@@ -238,10 +238,12 @@ if ($Round -eq 'no-compiler') {
     $env:Path = (@(Get-PathWithoutCompilers) + (Join-Path $App 'bin')) -join ';'
 } else {
     if ($finish -match 'Baixar e instalar o compilador C Clang agora') { Fail 'the finish page offers Clang on a machine that has it' }
-    $version = @(((& $grizzly --version) | Out-String) -split "`r?`n" | Where-Object { $_ })
-    Write-Host ($version -join "`n")
-    if ($version[0] -ne "grizzly $Version") { Fail "--version printed '$($version[0])'" }
-    if ($version[1] -notmatch 'C compiler:.*Programs\\Grizzly\\toolchain\\bin\\clang\.exe') { Fail '--version does not name the installed Clang' }
+    # Not $version: names are case-insensitive, and $Version is the [string]
+    # parameter, which would join the lines into one.
+    $printed = @(((& $grizzly --version) | Out-String) -split "`r?`n" | Where-Object { $_ })
+    Write-Host ($printed -join "`n")
+    if ($printed[0] -ne "grizzly $Version") { Fail "--version printed '$($printed[0])'" }
+    if ($printed[1] -notmatch 'C compiler:.*Programs\\Grizzly\\toolchain\\bin\\clang\.exe') { Fail '--version does not name the installed Clang' }
 }
 $hello = Join-Path $Out 'hello.grz'
 [IO.File]::WriteAllText($hello, "import std.io;`n`nvoid main() {`n    io.println(`"Olá, mundo!`");`n}`n", (New-Object System.Text.UTF8Encoding $false))
