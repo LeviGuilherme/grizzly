@@ -1,0 +1,33 @@
+// expect-error: E0501 @ 30
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+interface Sensor {
+    i32 read(ref Self sensor);
+}
+
+struct Thermometer : Sensor {
+    i32 last;
+
+    i32 read(ref Self t) {
+        t.last += 1;
+        return t.last;
+    }
+}
+
+ref struct Logger {
+    ref dyn Sensor sensor;
+}
+
+void!mem.Error main() {
+    List<Thermometer> xs = list.new(mem.heap);
+    Thermometer t = { .last = 20 };
+    try xs.push(t);
+    Logger l = { .sensor = &xs[0] };
+    for (i in 0..100) {
+        try xs.push(t);
+    }
+    io.println("{}", l.sensor.read());
+}

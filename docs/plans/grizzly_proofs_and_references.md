@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-19T03:09:04'
+updated_at: '2026-12-19T03:29:54'
 session_id: null
 tags: []
 supersedes: null
@@ -19,6 +19,8 @@ backlog_items:
 - IMP-005
 - IMP-013
 - IMP-014
+- BUG-010
+- BUG-011
 - BUG-013
 spec_dir: specs/016-proofs-and-references
 milestones:
@@ -43,6 +45,10 @@ milestones:
   done_at: '2026-12-19'
   by: LeviGuilherme
 - name: Performance and docs
+  done: true
+  done_at: '2026-12-19'
+  by: LeviGuilherme
+- name: Views into elements
   done: false
 status_log:
 - at: '2026-12-16T05:19:37'
@@ -64,6 +70,14 @@ status_log:
 - at: '2026-12-17T15:56:13'
   by: LeviGuilherme
   note: 'Milestone ''Blocks end their variables'' completed: PR 88'
+- at: '2026-12-18T20:07:54'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
+- at: '2026-12-18T20:23:25'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
 - at: '2026-12-18T20:33:45'
   by: LeviGuilherme
   note: 'Milestone ''Elements taken out of a collection'' completed: Completed via PR #89'
@@ -80,6 +94,9 @@ status_log:
 - at: '2026-12-19T03:09:04'
   by: LeviGuilherme
   note: 'Milestone ''Facts for Clang'' completed: Completed via PR #92'
+- at: '2026-12-19T03:29:54'
+  by: LeviGuilherme
+  note: 'Milestone ''Performance and docs'' completed: Completed via PR #93'
 ---
 
 # Proofs and references
@@ -113,6 +130,12 @@ The specification, plan, research, data model, contracts, quickstart and tasks a
 ## Plan approval
 
 Approved by the owner on 2026-12-16. Gate 3 reports `installer/toolchain/llvm.env` as a tracked credential file because of its extension. The file holds only the pinned LLVM version and SHA-256 sums, no secret; the owner accepted the alert.
+
+## Added on 2026-12-18: a view into an element of a list
+
+The review of BUG-009 found BUG-010: `u32[] d = &xs[0].items[0..2]` followed by `xs.clear()` compiled and read freed memory, on `dev` too. The owner chose to fix it in this plan, as a seventh milestone, "Views into elements": a place reached through a position of a slice now borrows what the slice refers to, and the block a `@release` collection owns, as a direct view of the block already did.
+
+The review of the first cut of BUG-010 found more ways to the same hole (a list inside a list, a `Text` of a list shown as `str`, an element lent with its list to one call, a `dyn` of an element, a view through a slice a call returned) and BUG-011, a `for` over a slice expression that held no loan during its body. The owner chose to fix BUG-011 in this milestone too.
 
 ## Added on 2026-12-18: the order of the parts of an expression
 

@@ -1,0 +1,28 @@
+// expect-stdout:
+// 3 7
+// 1 0
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+struct Pair {
+    u32[2] items;
+}
+
+u32 first(const Pair[] ps) {
+    const u32[] v = ps[0].items[0..2];
+    return v[0];
+}
+
+void!mem.Error main() {
+    List<Pair> xs = list.new(mem.heap);
+    Pair a = { .items = { 3, 4 } };
+    try xs.push(a);
+    u32[] d = &xs[0].items[0..2];
+    d[1] = 7;
+    io.println("{} {}", d[0], xs[0].items[1]);
+    Pair[2] arr = { { .items = { 1, 2 } }, {} };
+    io.println("{} {}", first(arr), xs.len() - 1);
+    xs.clear();
+}

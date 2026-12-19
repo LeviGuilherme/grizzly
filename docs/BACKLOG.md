@@ -6,6 +6,34 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-010: A view into an element of a heap list does not borrow the list
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-18, v0.4.0, review of BUG-009
+- **Plan**: grizzly_proofs_and_references
+- **Description**: u32[] d = &xs[0].items[0..2] followed by xs.clear() compiles and reads freed memory; the same for a slice returned by a method of xs[0]. A place reached through a position of a slice took no loan on what the slice refers to, nor on the block a @release collection owns. Found by the review of the BUG-009 pull request.
+
+### BUG-011: A for over a slice expression holds no loan during its body
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-18, v0.4.0, review of BUG-010
+- **Plan**: grizzly_proofs_and_references
+- **Description**: for (v in xs[0..2]) { try xs.push(v); } and for (v in xs[0].items) compile on a heap list and read freed memory: only collections get the hidden #for view (src/check.rs), so for any other expression nothing holds the loan while the body runs. A for over a list variable itself is caught (E0501).
+
+### BUG-012: An empty slice literal in user code fails in the C compiler
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-18, v0.4.0, review of BUG-010
+- **Plan**: -
+- **Description**: View v = { .d = {} }; for a slice field passes the checker and then fails in the C compiler with a defect message: an empty slice literal is allowed only in std modules (src/check.rs around line 5980) and elsewhere becomes an error expression without a diagnostic.
+
+### BUG-014: A struct with a slice field of resources fails in the C compiler
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, review of BUG-010
+- **Plan**: -
+- **Description**: ref struct W { Text[] items; u32 k; } passes the checker, but its C does not compile: the equality of the struct calls grz_eq_grz_sl_grz_text_Text_f0, which is never declared, and the build stops with the defect message of the C compiler. Found with a program that writes w.items[0].
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
@@ -558,28 +586,77 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: grizzly fmt keeps the author's line breaks in stage 3 (owner's decision, plan grizzly_tests_and_fmt). Later it can break a line longer than a fixed width at the places the book's style breaks them (arguments, initializers, conditions).
 
-### IMP-035: A workflow started on demand runs the release candidate's tests on Windows, macOS and Linux
+### IMP-035: Map slots a power of two, probed with a mask
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.4.0 evaluation (over the target): map_lookup runs at 1.58 times C. std.map finds a slot with % by the number of slots (std/map.grz lines 28, 37, 111, 120), a division per lookup and per probe step, where the C version keeps a power of two and masks with & (cap - 1). Proposal: keep the slot count a power of two and probe with & (n - 1); extend the bounds proof of i & (N - 1) to a block whose length is a power of two by an invariant of its module, as the field ranges of IMP-013 do. No check is dropped.
+
+### IMP-036: A for over a collection's len proves the position
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.4.0 evaluation (over the target): list_ops runs at 1.81 times C; sum += list[i] inside for (i in 0..list.len()) still checks i against the count each round, since the for proves i < s.len() only for slices. Rust with checks is at 1.78, so the cost is in the checks. Proposal: the for over 0..xs.len() of a collection gives the fact i < xs.count while the collection does not change, so the Within of list[i] needs no check there.
+
+### IMP-037: Find where text_build spends its time
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change.
+
+### IMP-038: One write for the constant parts of a println
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.4.0 evaluation (time): print_heavy runs at 1.20 times C; every value printed goes through grz_out and marks grz_out_pending. Proposal: measure, and if the cost is the call per part, join the constant parts of a println into one fwrite. Complements IMP-032.
+
+### IMP-039: Find why proving count -= 1 makes the queue slower
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.4.0 evaluation (time): proving the count -= 1 of the queue's pop (grz_sub_usize to grz_wsub_usize, nothing else changed in the C) made generic_queue about 60% slower with Clang (0.29 s to 0.47 s, run alternately); loop alignment did not change it. GRZ_ASSUME showed the same effect (ADR-0029). The proof was reverted and the check kept. Proposal: find the cause in the machine code before trying again.
+
+### IMP-040: Time the compiler's phases and clone less in fields
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.4.0 evaluation (build time): every program builds in about twice the time of C, the compiler's phases plus Clang on the single unit with the runtime and library embedded (see IMP-030). Proposal: a --timings option in the driver to measure the phases before optimizing; the fixed point of fields clones every function on each round and can clone only those that write candidate fields.
+
+### IMP-041: Give standard input its buffer on the first read
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.4.0 evaluation (peak memory): probe peaks at 1616 KB against 1488 KB for C, because grz_start gives standard input a 64 KiB buffer at start even in a program that reads little. Proposal: create the buffer on the first read, or a smaller one when the input is a terminal.
+
+### IMP-042: A workflow started on demand runs the release candidate's tests on Windows, macOS and Linux
 - **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
 - **Description**: A workflow that never runs on a pull request installs the candidate on clean hosted runners with the public installers and runs the tests of tests/MANUAL_TESTS.md a program can decide: the Windows setup.exe in silent mode with and without a C compiler, uninstall, the one-line installer on macOS and Linux, MSYS2, the release archives, the interactive programs of the book with scripted input, the VS Code tokens, the rules of dev and main through the API. The pages of the Windows wizard are captured as screenshots attached to the run. Each test it covers leaves the manual file. ADR-0030.
 
-### IMP-036: The integration round of a stage, with the first round from Chapter 1 to the current stage
+### IMP-043: The integration round of a stage, with the first round from Chapter 1 to the current stage
 - **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
 - **Description**: One command runs the round of ADR-0030 and writes its report: the integration program, the clean installation and the book followed as a reader, the tools end to end. The integration program is one program in the repository that uses what every stage delivered together and grows with each stage. The first round covers everything delivered up to v0.4.0; every defect becomes a bug with a failing acceptance case and is fixed before the next stage, and the round is repeated until it finds nothing.
 
-### IMP-037: Fuzzing of the compiler and of the generated programs in the integration round
+### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
 - **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030.
 
-### IMP-038: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
+### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-19, ADR-0030

@@ -687,16 +687,48 @@ impl<'a> Checker<'a> {
                 // variable holds until the loop ends, so the list is frozen
                 // for the whole loop (Chapter 16).
                 let mut hidden = None;
-                let it = if self.walk_elem(&it.ty).is_some() {
-                    let view = self.seq_view(it, false);
-                    self.scopes.push(Vec::new());
-                    let id = self.declare("#for", view.ty.clone(), false, *span);
-                    self.locals[id].c_name = format!("grz_for{id}");
-                    let (ty, vspan) = (view.ty.clone(), view.span);
-                    hidden = Some((id, view));
-                    texpr(TExprKind::Local(id), ty, vspan)
+                // Any other slice that is not a variable, and an array
+                // inside an element of a slice, are held the same way: what
+                // they point into is frozen for the whole loop too. A slice
+                // of a variable's own array needs no hold: its memory lives
+                // as long as the variable.
+                let held = match (&it.ty, &it.kind) {
+                    (Ty::Slice(..), TExprKind::Local(_)) => false,
+                    (Ty::Slice(..), TExprKind::SliceOf { base, .. }) => {
+                        !matches!(base.ty, Ty::Array(..)) || in_slice_element(base)
+                    }
+                    (Ty::Slice(..), _) => true,
+                    (Ty::Array(..), _) => in_slice_element(&it),
+                    _ => false,
+                };
+                let view = if self.walk_elem(&it.ty).is_some() {
+                    Some(self.seq_view(it.clone(), false))
+                } else if held {
+                    Some(match it.ty.clone() {
+                        Ty::Array(t, _) => texpr(
+                            TExprKind::SliceOf {
+                                base: Box::new(it.clone()),
+                                range: None,
+                                mutable: false,
+                            },
+                            Ty::Slice(t, false),
+                            it.span,
+                        ),
+                        _ => it.clone(),
+                    })
                 } else {
-                    it
+                    None
+                };
+                let it = match view {
+                    Some(view) => {
+                        self.scopes.push(Vec::new());
+                        let id = self.declare("#for", view.ty.clone(), false, *span);
+                        self.locals[id].c_name = format!("grz_for{id}");
+                        let (ty, vspan) = (view.ty.clone(), view.span);
+                        hidden = Some((id, view));
+                        texpr(TExprKind::Local(id), ty, vspan)
+                    }
+                    None => it,
                 };
                 let elem = match &it.ty {
                     Ty::Array(t, _) | Ty::Slice(t, _) => (**t).clone(),
@@ -6442,5 +6474,15 @@ fn unify(sigs: &Sigs, p: &Ty, a: &Ty, t: usize, found: &mut [Option<GenArg>]) {
             }
         }
         _ => {}
+    }
+}
+
+/// Whether a place is inside an element of a slice (`xs[0].items` of a
+/// list), so that the memory it is in belongs to what the slice points to.
+fn in_slice_element(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Field(b, _) => in_slice_element(b),
+        TExprKind::Index { base, len, .. } => len.is_none() || in_slice_element(base),
+        _ => false,
     }
 }
