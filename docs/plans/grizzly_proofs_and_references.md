@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-18T20:23:25'
+updated_at: '2026-12-19T03:09:04'
 session_id: null
 tags: []
 supersedes: null
@@ -21,6 +21,7 @@ backlog_items:
 - IMP-014
 - BUG-010
 - BUG-011
+- BUG-013
 spec_dir: specs/016-proofs-and-references
 milestones:
 - name: Blocks end their variables
@@ -28,13 +29,21 @@ milestones:
   done_at: '2026-12-17'
   by: LeviGuilherme
 - name: Elements taken out of a collection
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Remainders and early exits
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Ranges of private fields
-  done: false
+  done: true
+  done_at: '2026-12-18'
+  by: LeviGuilherme
 - name: Facts for Clang
-  done: false
+  done: true
+  done_at: '2026-12-19'
+  by: LeviGuilherme
 - name: Performance and docs
   done: false
 - name: Views into elements
@@ -67,6 +76,22 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Plan updated
+- at: '2026-12-18T20:33:45'
+  by: LeviGuilherme
+  note: 'Milestone ''Elements taken out of a collection'' completed: Completed via PR #89'
+- at: '2026-12-18T20:44:30'
+  by: LeviGuilherme
+  note: 'Milestone ''Remainders and early exits'' completed: Completed via PR #90'
+- at: '2026-12-18T20:51:36'
+  by: LeviGuilherme
+  note: 'Milestone ''Ranges of private fields'' completed: Completed via PR #91'
+- at: '2026-12-18T21:03:54'
+  by: LeviGuilherme
+  status: in_progress
+  note: Plan updated
+- at: '2026-12-19T03:09:04'
+  by: LeviGuilherme
+  note: 'Milestone ''Facts for Clang'' completed: Completed via PR #92'
 ---
 
 # Proofs and references
@@ -106,3 +131,7 @@ Approved by the owner on 2026-12-16. Gate 3 reports `installer/toolchain/llvm.en
 The review of BUG-009 found BUG-010: `u32[] d = &xs[0].items[0..2]` followed by `xs.clear()` compiled and read freed memory, on `dev` too. The owner chose to fix it in this plan, as a seventh milestone, "Views into elements": a place reached through a position of a slice now borrows what the slice refers to, and the block a `@release` collection owns, as a direct view of the block already did.
 
 The review of the first cut of BUG-010 found more ways to the same hole (a list inside a list, a `Text` of a list shown as `str`, an element lent with its list to one call, a `dyn` of an element, a view through a slice a call returned) and BUG-011, a `for` over a slice expression that held no loan during its body. The owner chose to fix BUG-011 in this milestone too.
+
+## Added on 2026-12-18: the order of the parts of an expression
+
+The review of IMP-014 found BUG-013: `emit` wrote a call of a later part of an expression before the C expression and left an earlier read of memory inline, so `r.head + r.step()` read `head` after the call, against Chapter 4, on `dev` too. The ranges of private fields made it reach a proven position (`r.data[r.head] + r.step()`). It is fixed in the fifth milestone, where it was found.
