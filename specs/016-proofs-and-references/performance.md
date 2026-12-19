@@ -28,7 +28,7 @@ One note per milestone of this plan that changes the generated C (FR-011): the c
 **Checks removed.** Against M3:
 
 - `ring_buffer`: the overflow checks of `head + count`, `count += 1`, `head + 1` and `count -= 1`, and the index check of `ring.data[ring.head]`, with `head` in `0..8` and `count` in `0..=8`.
-- `generic_queue`: the same five checks in both instances.
+- `generic_queue`: the same checks in both instances, except `count -= 1` in `pop`, which keeps its overflow check (see "A proof that made the queue slower" below).
 - `list_ops` and `registry`: the index check into a list's block after `list[i]` checked `i` against the count. `check` built that index as already checked, and `bounds` used to clear the mark; it now keeps it. The overflow check of `count -= 1` after `count == 0` returned goes too.
 - The library's `Map<K, V, N>.count` gets the range `0..=N`.
 
@@ -59,3 +59,19 @@ The other programs are within the noise of `dev`. `ring_buffer` and `generic_que
 | `generic_queue` | 0.289 | 0.419 | 0.364 | 0.416 |
 
 The measurement was repeated with the same result. Each kind makes `ring_buffer` about 18% faster and `generic_queue` 25% to 45% slower, so by R5 neither is kept: `emit` writes no assumption, and the generated C is the same as after M4 apart from the macro in the runtime. The two kinds stay in `emit` behind `ASSUME_FIELDS` and `ASSUME_INDEXES`, off, so that a later stage can measure them again, for example once it knows why the queue slows down.
+
+## The checks left
+
+`python3 bench/evaluate.py --quick` counts the checks left in the C of each program's own code, on `dev` and at the end of this plan:
+
+| Program | before this plan (v0.3.0) | now |
+| --- | --- | --- |
+| `generic_queue` | overflow 8, bounds 2, convert 1 | overflow 5, convert 1 |
+| `ring_buffer` | overflow 6, bounds 2 | overflow 2 |
+| `loop_runtime` | overflow 1, bounds 1 | bounds 1 |
+
+The other programs keep the same count, and none has more (SC-003). `list_ops` and `registry` lost checks in the library's code (`std/list.grz`), which the count leaves out, so their gain does not show in it.
+
+## A proof that made the queue slower
+
+Taking `queue.data[queue.head]` with `take` counted as a change of all of `queue`, so the fact `count != 0` from the early exit of `pop` was dropped before `count -= 1`, which keeps its overflow check. Counting it as a change of the element alone proves `count -= 1` too, and the only change in the C is `grz_sub_usize` becoming `grz_wsub_usize` in the two `pop` functions. Yet `generic_queue` went from 0.29 s to 0.47 s, measured alternately 15 times, and aligning the loops (`-falign-loops=64`) did not change it. The change was reverted: the check stays, and finding why Clang makes the queue slower without it is IMP-039 of the backlog, one of the proposals from the weak points of the stage evaluation that the owner approved.
