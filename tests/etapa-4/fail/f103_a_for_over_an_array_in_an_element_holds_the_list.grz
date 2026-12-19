@@ -1,0 +1,21 @@
+// expect-error: E0501 @ 17
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+struct Pair {
+    u32[2] items;
+}
+
+void!mem.Error main() {
+    List<Pair> xs = list.new(mem.heap);
+    Pair a = { .items = { 1, 2 } };
+    try xs.push(a);
+    for (v in xs[0].items) {
+        for (i in 0..100) {
+            try xs.push(a);
+        }
+        io.println("{v}");
+    }
+}

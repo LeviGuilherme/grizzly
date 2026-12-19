@@ -1,0 +1,48 @@
+// expect-stdout:
+// 5
+// 0
+// a 5
+// 3
+
+import std.io;
+import std.mem;
+import std.list: List;
+import std.text: Text;
+
+Text!mem.Error copy(str s) {
+    Text t = text.new(mem.heap);
+    try t.set(s);
+    return t;
+}
+
+struct P { Text t; u32 n; }
+void!mem.Error main() {
+    List<Text> xs = list.new(mem.heap);
+    for (i in 0..3) {
+        Text t = text.new(mem.heap);
+        try t.set("hello");
+        try xs.push(t);
+    }
+    xs[0] = try copy(xs[1]);
+    for (i in 0..xs.len()) {
+        xs[i] = try copy(xs[2]);
+    }
+    for (i in 1..xs.len()) {
+        str prev = xs[i - 1];
+        usize n = prev.len();
+        xs[i] = text.new(mem.heap);
+        io.println("{}", n);
+    }
+    List<P> ps = list.new(mem.heap);
+    P p = { .t = try copy("a"), .n = 1 };
+    try ps.push(p);
+    str s = ps[0].t;
+    ps[0].n = 5;
+    io.println("{s} {}", ps[0].n);
+    List<Text> ys = list.new(mem.heap);
+    try ys.push(try copy("b"));
+    for (i in 0..ys.len()) {
+        xs[0] = try copy(ys[i]);
+    }
+    io.println("{}", xs.len());
+}

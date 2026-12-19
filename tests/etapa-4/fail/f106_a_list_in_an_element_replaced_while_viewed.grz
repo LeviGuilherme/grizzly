@@ -1,0 +1,19 @@
+// expect-error: E0501 @ 17
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+ref struct Bag {
+    List<u32> l;
+}
+
+void!mem.Error main() {
+    List<Bag> xs = list.new(mem.heap);
+    Bag b = { .l = list.new(mem.heap) };
+    try b.l.push(4);
+    try xs.push(b);
+    const u32[] d = xs[0].l[0..1];
+    xs[0].l = list.new(mem.heap);
+    io.println("{}", d[0]);
+}
