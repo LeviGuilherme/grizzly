@@ -57,10 +57,10 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 
 ## Phase 7: Performance and docs (M6)
 
-- [ ] T019 [P] `docs/architecture/compiler.md` (`fields`, scope ends, the narrowed cautious rule, the new facts) and `runtime.md` (`GRZ_ASSUME`); ADR-0028 and ADR-0029; `architecture-docs build_index` and `check_docs`; the constitution regenerated
-- [ ] T020 [P] The performance notes of this plan; `specs/performance-path.md` (the checks stage 4 already removes); `bench/evaluate.py --quick` shows fewer checks left (SC-003)
-- [ ] T021 [P] MT-RUN-010 gains a step on the generated C of the queue; `quality-assurance manual_tests validate`
-- [ ] T022 Run `quickstart.md` end to end
+- [x] T019 [P] `docs/architecture/compiler.md` (`fields`, scope ends, the narrowed cautious rule, the new facts) and `runtime.md` (`GRZ_ASSUME`); ADR-0028 and ADR-0029; `architecture-docs build_index` and `check_docs`; the constitution regenerated
+- [x] T020 [P] The performance notes of this plan; `specs/performance-path.md` (the checks stage 4 already removes); `bench/evaluate.py --quick` shows fewer checks left (SC-003)
+- [x] T021 [P] MT-RUN-010 gains a step on the generated C of the queue; `quality-assurance manual_tests validate`
+- [x] T022 Run `quickstart.md` end to end
 
 ## Dependencies
 

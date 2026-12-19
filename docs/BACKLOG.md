@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-013: A field or variable read before a call in the same expression sees the call's change
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-18, v0.4.0, review of IMP-014
-- **Plan**: grizzly_proofs_and_references
-- **Description**: The parts of an expression are computed from left to right (Chapter 4), but emit wrote a call of a later part before the C expression and left an earlier read of memory inline: r.head + r.step() and add(n, bump(&n)) read the value after the call, on dev too. Since the ranges of private fields (IMP-013), a proven position such as r.data[r.head] + r.step() is read the same way and gives the element at the new position.
-
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
@@ -473,13 +466,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
 
-### IMP-014: Pass what the compiler proved to the C compiler
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-13, performance analysis against C, Rust and Go
-- **Plan**: grizzly_proofs_and_references
-- **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
-
 ### IMP-019: Evaluate a build guided by a profile of a real run
 - **Priority**: medium
 - **Epic**: EPIC-013
@@ -575,30 +561,30 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-035: A workflow started on demand runs the release candidate's tests on Windows, macOS and Linux
 - **Priority**: high
 - **Status**: open
-- **Found**: 2026-12-19, 2026-12-19, ADR-0028
+- **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
-- **Description**: A workflow that never runs on a pull request installs the candidate on clean hosted runners with the public installers and runs the tests of tests/MANUAL_TESTS.md a program can decide: the Windows setup.exe in silent mode with and without a C compiler, uninstall, the one-line installer on macOS and Linux, MSYS2, the release archives, the interactive programs of the book with scripted input, the VS Code tokens, the rules of dev and main through the API. The pages of the Windows wizard are captured as screenshots attached to the run. Each test it covers leaves the manual file. ADR-0028.
+- **Description**: A workflow that never runs on a pull request installs the candidate on clean hosted runners with the public installers and runs the tests of tests/MANUAL_TESTS.md a program can decide: the Windows setup.exe in silent mode with and without a C compiler, uninstall, the one-line installer on macOS and Linux, MSYS2, the release archives, the interactive programs of the book with scripted input, the VS Code tokens, the rules of dev and main through the API. The pages of the Windows wizard are captured as screenshots attached to the run. Each test it covers leaves the manual file. ADR-0030.
 
 ### IMP-036: The integration round of a stage, with the first round from Chapter 1 to the current stage
 - **Priority**: high
 - **Status**: open
-- **Found**: 2026-12-19, 2026-12-19, ADR-0028
+- **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
-- **Description**: One command runs the round of ADR-0028 and writes its report: the integration program, the clean installation and the book followed as a reader, the tools end to end. The integration program is one program in the repository that uses what every stage delivered together and grows with each stage. The first round covers everything delivered up to v0.4.0; every defect becomes a bug with a failing acceptance case and is fixed before the next stage, and the round is repeated until it finds nothing.
+- **Description**: One command runs the round of ADR-0030 and writes its report: the integration program, the clean installation and the book followed as a reader, the tools end to end. The integration program is one program in the repository that uses what every stage delivered together and grows with each stage. The first round covers everything delivered up to v0.4.0; every defect becomes a bug with a failing acceptance case and is fixed before the next stage, and the round is repeated until it finds nothing.
 
 ### IMP-037: Fuzzing of the compiler and of the generated programs in the integration round
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-19, 2026-12-19, ADR-0028
+- **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
-- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0028.
+- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030.
 
 ### IMP-038: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-19, 2026-12-19, ADR-0028
+- **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
-- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0028.
+- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
 
 ## Adjustments
 
@@ -1214,3 +1200,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_proofs_and_references
 - **Closed**: 2026-12-18, PR #91
 - **Description**: The compiler already proves indexes in range (bounds). The same range analysis can remove overflow checks that cannot fail: in ring-buffer, ring.count += 1 after the function returned on count == 8 cannot overflow. This is the way to reach the speed of C without giving up any check. Extends IMP-005.
+
+### IMP-014: Pass what the compiler proved to the C compiler
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-13, performance analysis against C, Rust and Go
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-19, PR #92
+- **Description**: Single ownership guarantees no aliasing everywhere, which hand-written C cannot promise. The emission already marks ref parameters restrict. Also pass the proven ranges, purity and non-null facts to the C compiler (attributes and assumptions), so it can optimize beyond what it can do for plain C.
+
+### BUG-013: A field or variable read before a call in the same expression sees the call's change
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-18, v0.4.0, review of IMP-014
+- **Plan**: grizzly_proofs_and_references
+- **Closed**: 2026-12-19, PR #92
+- **Description**: The parts of an expression are computed from left to right (Chapter 4), but emit wrote a call of a later part before the C expression and left an earlier read of memory inline: r.head + r.step() and add(n, bump(&n)) read the value after the call, on dev too. Since the ranges of private fields (IMP-013), a proven position such as r.data[r.head] + r.step() is read the same way and gives the element at the new position.

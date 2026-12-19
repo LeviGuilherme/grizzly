@@ -7,7 +7,7 @@ version: v0.4.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-16T05:19:37'
-updated_at: '2026-12-18T21:03:54'
+updated_at: '2026-12-19T03:09:04'
 session_id: null
 tags: []
 supersedes: null
@@ -39,7 +39,9 @@ milestones:
   done_at: '2026-12-18'
   by: LeviGuilherme
 - name: Facts for Clang
-  done: false
+  done: true
+  done_at: '2026-12-19'
+  by: LeviGuilherme
 - name: Performance and docs
   done: false
 status_log:
@@ -75,6 +77,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Plan updated
+- at: '2026-12-19T03:09:04'
+  by: LeviGuilherme
+  note: 'Milestone ''Facts for Clang'' completed: Completed via PR #92'
 ---
 
 # Proofs and references

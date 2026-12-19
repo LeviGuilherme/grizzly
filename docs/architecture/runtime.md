@@ -14,6 +14,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 
 ## Structure
 
+- `GRZ_ASSUME(cond)`: a fact the compiler proved, given to Clang as `__builtin_assume`, and nothing under any other compiler. `emit` can write it for the proven range of a field and for a position whose check was removed; both kinds are off until they make no program slower ([ADR-0029](../adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md)).
 - `grz_trap(kind, file, line)`: writes `trap: <kind> at file:line` to standard error and exits with code 101. It is declared `_Noreturn` and, with Clang and GCC, `cold` and `noinline`, so the C compiler keeps the trap path out of hot loops and a check costs a compare and a branch that is not taken.
 - `static inline` functions for checked index, division, conversion and shift, and for conversions inside `checked(...)`, which set a flag instead of trapping.
 - Addition, subtraction, multiplication and negation in five variants per integer type: checked (trap `overflow`), `wrap`, `sat`, and the variant of `checked(...)`, which sets a flag on overflow so that the expression gives `none`. A choice without a jump uses a fifth variant, `grz_f<op>_<T>`, which sets its own flag and returns the wrapped value, with `grz_f<op>k_<T>` comparing with the limit when the second operand is a constant ([ADR-0020](../adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md)).
@@ -49,3 +50,4 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 - [ADR-0020](../adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md): the flag-setting operations of a choice without a jump.
 - [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md): `assert` stops like a trap, with its own first words.
 - [ADR-0026](../adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md): the standard library is written in Grizzly and embedded in the compiler.
+- [ADR-0029](../adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md): proven facts are given to Clang only where they make no program slower.

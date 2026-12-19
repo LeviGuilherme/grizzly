@@ -1,5 +1,5 @@
 ---
-id: 28
+id: 30
 title: The session runs every acceptance test and every stage ends with a cumulative integration round
 status: accepted
 date: '2026-12-19'
@@ -11,7 +11,7 @@ amends: []
 amended_by: []
 ---
 
-# ADR-0028: The session runs every acceptance test and every stage ends with a cumulative integration round
+# ADR-0030: The session runs every acceptance test and every stage ends with a cumulative integration round
 
 ## Context
 

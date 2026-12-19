@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 11548d0a6480a326c85f426515799ac4c659150c92b1f3aeeac6dda2c31d90ae
-content-sha256: 661a686d5c929abe79ce759036c178a2c8c079bc593289222557e528acd2fa0b
+sources-sha256: ac12b86f8efbae6e889557d94bce7a60d5e9a9e5b86e103320ed74ca8d861fb9
+content-sha256: 42e341eb45aa1e0d6a3e343a2c0ab42869a977dcd0b949f360cc9702b888485d
 -->
 # grizzly Constitution
 
@@ -197,7 +197,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0025: Templates are checked once at their definition and emitted once per instance (`docs/adr/0025-templates-are-checked-once-at-their-definition-and-emitted-o.md`)
 - ADR-0026: The standard library is written in Grizzly and embedded in the compiler (`docs/adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md`)
 - ADR-0027: A collection with an allocator is a reference to it (`docs/adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md`)
-- ADR-0028: The session runs every acceptance test and every stage ends with a cumulative integration round (`docs/adr/0028-the-session-runs-every-acceptance-test-and-every-stage-ends.md`)
+- ADR-0028: The ranges of private fields are inferred over their module (`docs/adr/0028-the-ranges-of-private-fields-are-inferred-over-their-module.md`)
+- ADR-0029: Proven facts are given to Clang only where they make no program slower (`docs/adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md`)
+- ADR-0030: The session runs every acceptance test and every stage ends with a cumulative integration round (`docs/adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md`)
 
 ## Governance
 
@@ -205,4 +207,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.15.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-19
+**Version**: 1.16.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-19
