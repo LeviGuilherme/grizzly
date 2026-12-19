@@ -1,0 +1,63 @@
+"""Unit tests of the integration round's report (round.py)."""
+
+import importlib.util
+import os
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location("round_", os.path.join(HERE, "round.py"))
+round_ = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(round_)
+
+
+def result(rows, **extra):
+    r = {"version": "v9.9.9", "commit": "abc", "date": "2026-01-01", "chapters": [1, 2], "skipped": [], "fixed": [], "rows": rows}
+    r.update(extra)
+    return r
+
+
+class Report(unittest.TestCase):
+    def test_rounds_are_numbered_from_the_next_free_one(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(round_.next_round("v9.9.9", d), 1)
+            first = round_.save(result([]), d)
+            self.assertTrue(first.endswith("v9.9.9-round-1"))
+            second = round_.save(result([]), d)
+            self.assertTrue(second.endswith("v9.9.9-round-2"))
+            self.assertEqual(round_.next_round("v9.9.8", d), 1)
+
+    def test_a_clean_round_says_so_and_lists_what_is_not_covered(self):
+        md = round_.markdown(result([round_.row("program", "a check", True, "ok")], round=1))
+        self.assertIn("No defect found", md)
+        self.assertIn("## Not covered yet", md)
+        self.assertNotIn("## Defects", md)
+        for what, _ in round_.NOT_COVERED:
+            self.assertIn(what, md)
+
+    def test_a_defect_is_counted_and_shown_with_its_evidence(self):
+        rows = [round_.row("tools", "the debugger", False, "$ gdb\nno symbol")]
+        md = round_.markdown(result(rows, round=2, fixed=["BUG-001"], skipped=["installation"]))
+        self.assertIn("1 defect(s) found", md)
+        self.assertIn("## Defects", md)
+        self.assertIn("no symbol", md)
+        self.assertIn("BUG-001", md)
+        self.assertIn("`--skip`): installation", md)
+
+    def test_evidence_keeps_the_last_lines(self):
+        text = "\n".join(str(n) for n in range(100))
+        kept = round_.row("program", "x", True, text)["evidence"].splitlines()
+        self.assertEqual(len(kept), round_.EVIDENCE_LINES)
+        self.assertEqual(kept[-1], "99")
+
+    def test_the_trap_marker_is_in_the_program(self):
+        line = round_.marked_line(os.path.join(round_.PROGRAM, "main.grz"), round_.TRAP_MARKER)
+        self.assertIsNotNone(line)
+
+    def test_a_saved_round_cannot_skip_a_front(self):
+        with self.assertRaises(SystemExit):
+            round_.main(["--save", "v9.9.9", "--skip", "tools"])
+
+
+if __name__ == "__main__":
+    unittest.main()
