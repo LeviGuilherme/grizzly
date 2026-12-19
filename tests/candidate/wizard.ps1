@@ -162,6 +162,13 @@ function Step-Window($Window, $Texts) {
 # ------------------------------------------------------------------ round
 
 $script:SetupPath = (Resolve-Path $Setup).Path
+# A new machine: a Grizzly left by an earlier round is uninstalled first.
+$leftover = Join-Path $App 'unins000.exe'
+if (Test-Path $leftover) {
+    Write-Host "uninstalling the Grizzly an earlier round left"
+    Start-Process -FilePath $leftover -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+    Start-Sleep -Seconds 3
+}
 $log = Join-Path $Out "$Round-setup.log"
 $arguments = @('/LANG=brazilianportuguese', "/LOG=$log")
 $savedPath = $env:Path
@@ -218,7 +225,7 @@ if ($page -lt 5) { Fail "only $page pages were seen" }
 
 # ---------------------------------------------------------------- results
 
-$all = (Get-ChildItem $Out -Filter "$Round-*.txt" | Sort-Object Name | ForEach-Object { Get-Content $_ -Raw -Encoding UTF8 }) -join "`n"
+$all = (Get-ChildItem $Out -Filter "$Round-*.txt" | Sort-Object Name | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }) -join "`n"
 if ($all -notmatch 'Avançar') { Fail 'the wizard is not in Portuguese' }
 $grizzly = Join-Path $App 'bin\grizzly.exe'
 if (-not (Test-Path $grizzly)) { Fail "no $grizzly" }
