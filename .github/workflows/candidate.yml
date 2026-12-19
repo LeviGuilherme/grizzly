@@ -241,7 +241,14 @@ jobs:
         run: |
           export HOME="$RUNNER_TEMP/home"
           mkdir -p "$HOME"
-          python3 tests/candidate/check.py run --id ${{ matrix.check }} --system ${{ matrix.system }} -- sh tests/candidate/install-unix.sh "$TAG" --answer-yes $ASSETS_ARG
+          # The tools take minutes to install, and a terminal made by
+          # `script` does not live through it on a runner: the answer is
+          # given in advance there.
+          if [ "${{ matrix.check }}" = MT-INST-006 ]; then ANSWER=--with-c-compiler; else ANSWER=--answer-yes; fi
+          python3 tests/candidate/check.py run --id ${{ matrix.check }} --system ${{ matrix.system }} -- sh tests/candidate/install-unix.sh "$TAG" $ANSWER $ASSETS_ARG
+          if [ "${{ matrix.check }}" = MT-INST-006 ]; then
+            python3 tests/candidate/check.py run --id MT-INST-006 --system macos --shell -- 'xcode-select -p && test -e "$(xcrun --show-sdk-path)/usr/include/errno.h"'
+          fi
           python3 tests/candidate/check.py finish
       - name: Install on a Debian without GCC and without the C library's development files
         if: matrix.check == 'MT-INST-008'

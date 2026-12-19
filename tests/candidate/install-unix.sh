@@ -9,6 +9,8 @@
 #                       set, else from the release page on GitHub.
 #   --answer-yes        Answer Enter to every question of the installer, in a
 #                       terminal made with `script`.
+#   --with-c-compiler   Give the installer the answer in advance, without a
+#                       terminal: install what the C compiler needs.
 #   --no-toolchain      The target has no Clang of the release (Windows
 #                       shells): the C compiler is the one the shell has.
 #   --uninstall         Uninstall at the end and check nothing is left.
@@ -20,12 +22,14 @@ TAG="$1"
 shift
 ASSETS=""
 ANSWER_YES=""
+INSTALLER_ARGS=""
 TOOLCHAIN=yes
 UNINSTALL=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --assets) ASSETS="$2"; shift ;;
         --answer-yes) ANSWER_YES=yes ;;
+        --with-c-compiler) INSTALLER_ARGS="--with-c-compiler" ;;
         --no-toolchain) TOOLCHAIN="" ;;
         --uninstall) UNINSTALL=yes ;;
         *) echo "unknown option $1" >&2; exit 2 ;;
@@ -66,7 +70,7 @@ else
     URL="https://github.com/LeviGuilherme/grizzly/releases/download/$TAG/install.sh"
 fi
 
-COMMAND="curl -fsSL $URL | sh -s -- --version $TAG"
+COMMAND="curl -fsSL $URL | sh -s -- --version $TAG $INSTALLER_ARGS"
 echo "\$ $COMMAND"
 if [ -n "$ANSWER_YES" ] && ! command -v script >/dev/null 2>&1; then
     echo "no \`script\` here to give the installer a terminal; it runs without one"
