@@ -623,16 +623,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-042: A workflow started on demand runs the release candidate's tests on Windows, macOS and Linux
 - **Priority**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-19, ADR-0030
-- **Plan**: -
+- **Plan**: grizzly_candidate_tests_and_the_integration_round
 - **Description**: A workflow that never runs on a pull request installs the candidate on clean hosted runners with the public installers and runs the tests of tests/MANUAL_TESTS.md a program can decide: the Windows setup.exe in silent mode with and without a C compiler, uninstall, the one-line installer on macOS and Linux, MSYS2, the release archives, the interactive programs of the book with scripted input, the VS Code tokens, the rules of dev and main through the API. The pages of the Windows wizard are captured as screenshots attached to the run. Each test it covers leaves the manual file. ADR-0030.
 
 ### IMP-043: The integration round of a stage, with the first round from Chapter 1 to the current stage
 - **Priority**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-19, ADR-0030
-- **Plan**: -
+- **Plan**: grizzly_candidate_tests_and_the_integration_round
 - **Description**: One command runs the round of ADR-0030 and writes its report: the integration program, the clean installation and the book followed as a reader, the tools end to end. The integration program is one program in the repository that uses what every stage delivered together and grows with each stage. The first round covers everything delivered up to v0.4.0; every defect becomes a bug with a failing acceptance case and is fixed before the next stage, and the round is repeated until it finds nothing.
 
 ### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
