@@ -51,3 +51,7 @@ The language, the book and the compiler's behaviour do not change; the acceptanc
 ## Detail
 
 The specification, plan and tasks are in `specs/017-candidate-tests-and-integration-round/`.
+
+## Plan approval
+
+Approved by the owner on 2026-12-19, with BUG-012 and BUG-014 moved into v0.4.0 to be fixed before its candidate. Gate 3 still reports `installer/toolchain/llvm.env` as a tracked credential file because of its extension; it holds only the pinned LLVM version and SHA-256 sums, as the owner already accepted in the plan of the proofs and references.
