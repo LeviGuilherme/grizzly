@@ -1,6 +1,9 @@
 name: Candidate
 
 on:
+  push:
+    branches: [feat/017-candidate-tests-and-integration-round]
+    paths: [.github/workflows/candidate.yml]
   workflow_dispatch:
     inputs:
       tag:
