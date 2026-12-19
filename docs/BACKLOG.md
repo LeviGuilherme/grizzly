@@ -27,6 +27,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: size<usize N>(const ref Box<N> b) and length<T, usize N>(const ref T[N] xs) called as size(b) and length(xs) stop with E0205, and count<T>(const T[] xs) called with a List stops with E0205 too, although Chapters 16 and 18 say the parameters of a function are deduced from its arguments. Found while writing the integration program.
 
+### BUG-016: try on an error union of a type with a range gives the base type
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: -
+- **Description**: With Count!E make(u32 n) and type Count = u32 in 0..11, Count c = try make(5); stops with E0202 (expected Count, found u32): the expected Count was turned into u32 before the try, so the value lost its range. Found while writing the integration program.
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock

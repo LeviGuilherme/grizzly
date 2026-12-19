@@ -2253,10 +2253,11 @@ impl<'a> Checker<'a> {
             _ => expected,
         };
         // A literal where a type with a range is expected is of its base
-        // type; `coerce` checks the range.
+        // type; `coerce` checks the range. A `try` passes the type on to the
+        // error union it unwraps, whose value already has the range.
         let ranged_base;
         let expected = match expected {
-            Some(Ty::Ranged(r)) if !matches!(e.kind, ExprKind::InitList(_)) => {
+            Some(Ty::Ranged(r)) if !matches!(e.kind, ExprKind::InitList(_) | ExprKind::Try(_)) => {
                 ranged_base = Ty::Int(self.sigs.ranges[r.0].base);
                 Some(&ranged_base)
             }
