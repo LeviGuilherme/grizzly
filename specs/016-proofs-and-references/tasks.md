@@ -71,6 +71,7 @@ Tests come first in every phase. The cases of `tests/etapa-4/` are written, and 
 - [x] T028 [P] BUG-011: `fail/f102` to `f104`, a `for` over a slice expression, over an array in an element and over a list inside a list, then a change of the list in the body, all `E0501`
 - [x] T029 BUG-011, `src/check.rs`: a `for` over a slice that is not a variable, or over an array in an element of a slice, keeps the slice in a hidden variable for the whole loop
 - [x] T030 Review fixes: `fail/f105` and `f106`, a resource written into an element (or a field of one) while a view into it is used, `E0501`; `pass/p57`, an element taken out of a list inside a list is its own; `pass/p58`, a `for` over part of a variable's own array lets the array change
+- [x] T031 `python3 bench/evaluate.py --save v0.4.0` again on Linux, with the stage's final code (BUG-013, BUG-010, BUG-011): the same weak points as the first run, all covered by the backlog items the owner approved
 - [ ] T025 `backlog close BUG-010` and `backlog close BUG-011` with the pull request, on merge
 
 ## Dependencies
