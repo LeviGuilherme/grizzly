@@ -152,7 +152,7 @@ jobs:
     needs: [subject, assets]
     if: always() && needs.assets.result == 'success'
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       CANDIDATE_ROWS: rows/windows-wizard.jsonl
     steps:
@@ -167,6 +167,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: The wizard with a C compiler, and without one
+        timeout-minutes: 25
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force rows, wizard | Out-Null
@@ -315,17 +316,18 @@ jobs:
           python tests/candidate/check.py run --id "MT-INST-007 Git Bash" --system windows -- sh tests/candidate/install-unix.sh "$TAG" --no-toolchain --uninstall
       - name: MSYS2
         shell: msys2 {0}
+        timeout-minutes: 16
         run: |
           export HOME=/tmp/msys2-home
           mkdir -p "$HOME"
           code=0
-          sh tests/candidate/install-unix.sh "$TAG" --no-toolchain --answer-yes --uninstall > msys2.log 2>&1 || code=$?
+          timeout 900 sh tests/candidate/install-unix.sh "$TAG" --no-toolchain --with-c-compiler --uninstall > msys2.log 2>&1 || code=$?
           cat msys2.log
           echo "$code" > msys2.code
       - name: Record MSYS2
         shell: pwsh
         run: |
-          python tests/candidate/check.py record --id "MT-INST-007 MSYS2" --system windows --code (Get-Content msys2.code) --log msys2.log --command "sh tests/candidate/install-unix.sh $env:TAG --no-toolchain --answer-yes --uninstall (MSYS2 UCRT64)"
+          python tests/candidate/check.py record --id "MT-INST-007 MSYS2" --system windows --code (Get-Content msys2.code) --log msys2.log --command "sh tests/candidate/install-unix.sh $env:TAG --no-toolchain --with-c-compiler --uninstall (MSYS2 UCRT64)"
           python tests/candidate/check.py finish
       - uses: actions/upload-artifact@v4
         if: always()

@@ -31,7 +31,7 @@ public static class Win32 {
 '@
 [void][Win32]::SetProcessDPIAware()
 
-$PageTimeoutSeconds = 900   # the progress pages download Clang (182 MB)
+$PageTimeoutSeconds = 300   # a page whose texts do not change; the download page shows its progress
 $MaxPages = 25
 $SettleMilliseconds = 1500
 $Ui = [System.Windows.Automation.AutomationElement]
@@ -107,7 +107,7 @@ function Find-Control($Window, [string]$Type, [string]$Pattern) {
     $items = $Window.FindAll($Tree::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
     foreach ($e in $items) {
         try {
-            if ($e.Current.ControlType.ProgrammaticName -eq "ControlType.$Type" -and $e.Current.Name -match $Pattern -and $e.Current.IsEnabled -and -not $e.Current.IsOffscreen) { return $e }
+            if ($e.Current.ControlType.ProgrammaticName -eq "ControlType.$Type" -and ($e.Current.Name -replace '&', '') -match $Pattern -and $e.Current.IsEnabled -and -not $e.Current.IsOffscreen) { return $e }
         } catch { }
     }
     return $null
@@ -123,7 +123,8 @@ function Invoke-Control($Element) {
 # One step: answers the window on top and returns a short name of the page.
 function Step-Window($Window, $Texts) {
     $joined = $Texts -join "`n"
-    $forMe = Find-Control $Window 'Button' 'para mim'
+    # Inno Setup's Portuguese: "Instalar só pra mim".
+    $forMe = Find-Control $Window 'Button' 'p(a)?ra mim'
     if ($forMe) { Invoke-Control $forMe; return 'privileges' }
     $accept = Find-Control $Window 'RadioButton' '^Eu aceito'
     if ($accept) {
@@ -157,7 +158,14 @@ $waitedSince = Get-Date
 $finishTexts = @()
 while (-not $process.HasExited) {
     $windows = Get-InstallerWindows
-    if ($windows.Count -eq 0) { Start-Sleep -Milliseconds 500; continue }
+    if ($windows.Count -eq 0) {
+        if (((Get-Date) - $waitedSince).TotalSeconds -gt $PageTimeoutSeconds) {
+            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+            Fail "no window of the setup for $PageTimeoutSeconds seconds after page $page"
+        }
+        Start-Sleep -Milliseconds 500
+        continue
+    }
     $window = $windows[0]
     Start-Sleep -Milliseconds $SettleMilliseconds
     try { $texts = Get-Texts $window } catch { continue }
@@ -166,7 +174,7 @@ while (-not $process.HasExited) {
         $page++
         if ($page -gt $MaxPages) { Fail "more than $MaxPages pages" }
         $texts = Save-Page $window $page
-        Write-Host ("page {0:d2}: {1}" -f $page, (($texts | Select-Object -First 4) -join ' / '))
+        Write-Host ("page {0:d2}: {1}" -f $page, ($texts -join ' / '))
         $lastKey = $key
         $waitedSince = Get-Date
         if (($texts -join "`n") -match 'Concluir') { $finishTexts = $texts }
@@ -178,6 +186,8 @@ while (-not $process.HasExited) {
         Start-Sleep -Milliseconds 800
     } elseif (((Get-Date) - $waitedSince).TotalSeconds -gt $PageTimeoutSeconds) {
         [void](Save-Page $window 99)
+        Write-Host (Get-Texts $window | Out-String)
+        Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
         Fail "page $page did not move on in $PageTimeoutSeconds seconds"
     }
 }

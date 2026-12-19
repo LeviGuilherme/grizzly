@@ -45,6 +45,10 @@ EXPECTED = {
 RESULT_TEXT = {"pass": "Pass", "fail": "Fail"}
 
 
+REPORT_BEGIN = "=== candidate-report.json begin ==="
+REPORT_END = "=== candidate-report.json end ==="
+
+
 def read_rows(folder):
     rows = []
     for path in sorted(glob.glob(os.path.join(folder, "**", "*.jsonl"), recursive=True)):
@@ -122,6 +126,11 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     rows = build(args.rows, args.subject, args.out)
+    # The report in the job's log too, between markers: the integration
+    # round reads it there where the artifacts cannot be downloaded.
+    print(REPORT_BEGIN)
+    print(json.dumps({"subject": args.subject, "rows": rows}, ensure_ascii=False))
+    print(REPORT_END)
     failed = [r for r in rows if r["result"] != "pass"]
     print(f"{len(rows) - len(failed)} of {len(rows)} checks passed")
     return 1 if failed else 0

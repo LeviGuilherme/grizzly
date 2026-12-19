@@ -54,6 +54,17 @@ class Report(unittest.TestCase):
         line = round_.marked_line(os.path.join(round_.PROGRAM, "main.grz"), round_.TRAP_MARKER)
         self.assertIsNotNone(line)
 
+    def test_the_report_is_read_from_the_log_of_the_report_job(self):
+        log = (
+            "2026-01-01T00:00:00.0000000Z 3 of 3 checks passed\n"
+            "2026-01-01T00:00:00.0000000Z === candidate-report.json begin ===\n"
+            '2026-01-01T00:00:00.0000000Z {"subject": "v1", "rows": [{"id": "a", "system": "linux", "result": "pass", "evidence": "ok"}]}\n'
+            "2026-01-01T00:00:00.0000000Z === candidate-report.json end ===\n"
+        ).encode()
+        report = round_.report_from_log(log)
+        self.assertEqual(report["rows"][0]["id"], "a")
+        self.assertIsNone(round_.report_from_log(b"nothing here\n"))
+
     def test_a_saved_round_cannot_skip_a_front(self):
         with self.assertRaises(SystemExit):
             round_.main(["--save", "v9.9.9", "--skip", "tools"])

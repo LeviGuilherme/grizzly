@@ -171,14 +171,43 @@ def wait_for(run_id):
         time.sleep(POLL_SECONDS)
 
 
+REPORT_BEGIN = "=== candidate-report.json begin ==="
+REPORT_END = "=== candidate-report.json end ==="
+
+
+def report_from_log(log):
+    """The report that tests/candidate/report.py prints between markers."""
+    lines = log.decode("utf-8", errors="replace").splitlines()
+    inside = False
+    for line in lines:
+        # Each line of a job's log starts with its time.
+        text = line.split(" ", 1)[1] if line[:4].isdigit() and " " in line else line
+        if text.strip() == REPORT_BEGIN:
+            inside = True
+        elif inside:
+            return json.loads(text)
+    return None
+
+
 def candidate_report(run_id):
+    """The Candidate run's report: its artifact, or else the log of its
+    `report` job (artifacts are stored on a host some networks refuse)."""
     arts = gh_api(f"repos/{REPO}/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
     art = next((a for a in arts if a["name"] == "candidate-report"), None)
-    if art is None:
-        raise RuntimeError(f"run {run_id} has no candidate-report artifact")
-    data = gh_api(f"repos/{REPO}/actions/artifacts/{art['id']}/zip", raw=True)
-    with zipfile.ZipFile(io.BytesIO(data)) as z:
-        return json.loads(z.read("candidate-report.json"))
+    if art is not None:
+        try:
+            data = gh_api(f"repos/{REPO}/actions/artifacts/{art['id']}/zip", raw=True)
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                return json.loads(z.read("candidate-report.json"))
+        except (RuntimeError, zipfile.BadZipFile, KeyError):
+            pass
+    jobs = gh_api(f"repos/{REPO}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+    job = next((j for j in jobs if j["name"] == "report"), None)
+    if job is not None:
+        report = report_from_log(gh_api(f"repos/{REPO}/actions/jobs/{job['id']}/logs", raw=True))
+        if report is not None:
+            return report
+    raise RuntimeError(f"run {run_id} has no candidate report, neither as an artifact nor in the log of its report job")
 
 
 def front_installation(run_id=None):
