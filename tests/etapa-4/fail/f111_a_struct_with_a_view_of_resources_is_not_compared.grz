@@ -1,0 +1,14 @@
+// expect-error: E0201 @ 13
+
+import std.text: Text;
+
+ref struct W {
+    Text[] items;
+    u32 k;
+}
+
+void main() {
+    W a = {};
+    W b = {};
+    bool same = a == b;
+}
