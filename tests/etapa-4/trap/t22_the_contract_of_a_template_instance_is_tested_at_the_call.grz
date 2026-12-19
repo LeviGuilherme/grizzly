@@ -1,0 +1,20 @@
+// expect-trap: contract
+
+import std.io;
+
+struct Ring<usize N> {
+    u32[N] slots;
+
+    u32 get(const ref Self self, usize i) where i < N {
+        return self.slots[i];
+    }
+}
+
+void main() {
+    Ring<4> r = {};
+    usize i = 0;
+    while (i < 5) {
+        io.println("{}", r.get(i));
+        i += 1;
+    }
+}
