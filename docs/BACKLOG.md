@@ -635,6 +635,34 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (peak memory): probe peaks at 1616 KB against 1488 KB for C, because grz_start gives standard input a 64 KiB buffer at start even in a program that reads little. Proposal: create the buffer on the first read, or a smaller one when the input is a terminal.
 
+### IMP-042: A workflow started on demand runs the release candidate's tests on Windows, macOS and Linux
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: -
+- **Description**: A workflow that never runs on a pull request installs the candidate on clean hosted runners with the public installers and runs the tests of tests/MANUAL_TESTS.md a program can decide: the Windows setup.exe in silent mode with and without a C compiler, uninstall, the one-line installer on macOS and Linux, MSYS2, the release archives, the interactive programs of the book with scripted input, the VS Code tokens, the rules of dev and main through the API. The pages of the Windows wizard are captured as screenshots attached to the run. Each test it covers leaves the manual file. ADR-0030.
+
+### IMP-043: The integration round of a stage, with the first round from Chapter 1 to the current stage
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: -
+- **Description**: One command runs the round of ADR-0030 and writes its report: the integration program, the clean installation and the book followed as a reader, the tools end to end. The integration program is one program in the repository that uses what every stage delivered together and grows with each stage. The first round covers everything delivered up to v0.4.0; every defect becomes a bug with a failing acceptance case and is fixed before the next stage, and the round is repeated until it finds nothing.
+
+### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: -
+- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030.
+
+### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: -
+- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
+
 ## Adjustments
 
 ### ADJ-002: Chapter 24: indirect calls count every candidate's pools

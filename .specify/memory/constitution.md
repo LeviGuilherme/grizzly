@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: b31bd5a212d5c6b38416d4cc47da312dce8301fd4d38f56c70e8dff8667c13be
-content-sha256: 41ab447eccad192ef0c210699f292af02fec78246b600b92a1bcb4bdb0336037
+sources-sha256: ac12b86f8efbae6e889557d94bce7a60d5e9a9e5b86e103320ed74ca8d861fb9
+content-sha256: 42e341eb45aa1e0d6a3e343a2c0ab42869a977dcd0b949f360cc9702b888485d
 -->
 # grizzly Constitution
 
@@ -199,6 +199,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0027: A collection with an allocator is a reference to it (`docs/adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md`)
 - ADR-0028: The ranges of private fields are inferred over their module (`docs/adr/0028-the-ranges-of-private-fields-are-inferred-over-their-module.md`)
 - ADR-0029: Proven facts are given to Clang only where they make no program slower (`docs/adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md`)
+- ADR-0030: The session runs every acceptance test and every stage ends with a cumulative integration round (`docs/adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md`)
 
 ## Governance
 
@@ -206,4 +207,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.15.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-17
+**Version**: 1.16.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-19

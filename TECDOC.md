@@ -36,6 +36,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0030](docs/adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md) | The session runs every acceptance test and every stage ends with a cumulative integration round | accepted | v0.4.0 | 2026-12-19 |
 | [ADR-0029](docs/adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md) | Proven facts are given to Clang only where they make no program slower | accepted | v0.4.0 | 2026-12-17 |
 | [ADR-0028](docs/adr/0028-the-ranges-of-private-fields-are-inferred-over-their-module.md) | The ranges of private fields are inferred over their module | accepted | v0.4.0 | 2026-12-17 |
 | [ADR-0027](docs/adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md) | A collection with an allocator is a reference to it | accepted | v0.4.0 | 2026-12-16 |
