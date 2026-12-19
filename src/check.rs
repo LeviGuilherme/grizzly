@@ -6007,11 +6007,22 @@ impl<'a> Checker<'a> {
                 | Ty::Bool
                 | Ty::Enum(_)
                 | Ty::Opt(_) => texpr(TExprKind::Zero, target, span),
-                // The empty block of a collection with an allocator (R11).
-                Ty::Slice(..) if crate::modules::is_std(&self.sigs.modules[self.module].key) => {
-                    texpr(TExprKind::Zero, target, span)
+                // The empty slice: the zero value of a view is one with no
+                // elements (Chapter 8).
+                Ty::Slice(..) => texpr(TExprKind::Zero, target, span),
+                // A parameter of a template: each instance checks its own.
+                Ty::Param(..) => error_expr(span),
+                _ => {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0212",
+                            span,
+                            format!("`{}` has no zero value", self.tyname(&target)),
+                        )
+                        .label("must be given a value"),
+                    );
+                    error_expr(span)
                 }
-                _ => error_expr(span),
             };
         }
         match target.clone() {
