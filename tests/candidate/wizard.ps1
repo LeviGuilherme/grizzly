@@ -110,11 +110,13 @@ function Save-Page($Window, [int]$Number) {
     return $texts
 }
 
+# $Type is a pattern of control types: Inno Setup's own controls show as
+# `Pane` to UI Automation, the task dialog's command links too.
 function Find-Control($Window, [string]$Type, [string]$Pattern) {
     $items = $Window.FindAll($Tree::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
     foreach ($e in $items) {
         try {
-            if ($e.Current.ControlType.ProgrammaticName -eq "ControlType.$Type" -and ($e.Current.Name -replace '&', '') -match $Pattern -and $e.Current.IsEnabled -and -not $e.Current.IsOffscreen) { return $e }
+            if ($e.Current.ControlType.ProgrammaticName -match "^ControlType\.($Type)$" -and ($e.Current.Name -replace '&', '') -match $Pattern -and $e.Current.IsEnabled -and -not $e.Current.IsOffscreen) { return $e }
         } catch { }
     }
     return $null
@@ -138,16 +140,20 @@ function Invoke-Control($Element) {
 function Step-Window($Window, $Texts) {
     $joined = $Texts -join "`n"
     # Inno Setup's Portuguese: "Instalar só pra mim".
-    $forMe = Find-Control $Window 'Button' 'p(a)?ra mim'
-    if (-not $forMe) { $forMe = Find-Control $Window 'Pane' 'p(a)?ra mim' }
+    $forMe = Find-Control $Window 'Button|Pane' 'p(a)?ra mim'
     if ($forMe) { Invoke-Control $forMe; return 'privileges' }
-    $accept = Find-Control $Window 'RadioButton' '^Eu aceito'
+    $accept = Find-Control $Window 'RadioButton|Pane' '^Eu aceito'
     if ($accept) {
         $sel = $null
-        if ($accept.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sel) -and -not $sel.Current.IsSelected) { $sel.Select(); Start-Sleep -Milliseconds 300 }
+        if ($accept.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$sel)) {
+            if (-not $sel.Current.IsSelected) { $sel.Select() }
+        } else {
+            Invoke-Control $accept
+        }
+        Start-Sleep -Milliseconds 500
     }
     foreach ($label in '^Avançar', '^Instalar$', '^Concluir', '^OK$', '^Sim$') {
-        $button = Find-Control $Window 'Button' $label
+        $button = Find-Control $Window 'Button|Pane' $label
         if ($button) { Invoke-Control $button; return ($label -replace '[\^\$]', '') }
     }
     return ''
