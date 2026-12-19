@@ -76,12 +76,33 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
     // function declared after it.
     let mut diags = Diags::default();
     let mut contracts: Vec<Option<TExpr>> = vec![None; sigs.fns.len()];
-    for (mi, id, f) in &decls {
+    let no_env = Env::default();
+    // The functions of the instances of templates have their own contract:
+    // the template's, with its parameters replaced (Chapters 12 and 18).
+    let instances = sigs.inst_fns.iter().filter_map(|inst| {
+        if sigs.fns[inst.fn_id].unmet.is_some() {
+            return None;
+        }
+        match (&prog.modules[inst.module].ast.items[inst.item], inst.method) {
+            (ast::Item::Struct(sd), Some(m)) => {
+                Some((inst.module, inst.fn_id, &sd.fns[m], &inst.env))
+            }
+            (ast::Item::Fn(f), None) => Some((inst.module, inst.fn_id, f, &inst.env)),
+            _ => None,
+        }
+    });
+    let all: Vec<(usize, usize, &ast::FnDecl, &Env)> = decls
+        .iter()
+        .map(|(mi, id, f)| (*mi, *id, *f, &no_env))
+        .chain(instances)
+        .collect();
+    for (mi, id, f, env) in &all {
         if f.contract.is_empty() {
             continue;
         }
         let empty: Vec<Option<TExpr>> = Vec::new();
         let mut c = Checker::new(sigs, sources, &empty, *mi, *id);
+        c.env = (*env).clone();
         c.declare_params();
         let mut joined: Option<TExpr> = None;
         for cond in &f.contract {
@@ -160,6 +181,8 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             f,
             &inst.env,
         );
+        let mut tfn = tfn;
+        tfn.contract = contracts[inst.fn_id].clone();
         fns.push(tfn);
         // An error only a concrete instance shows names the instance; one
         // the template shows too is reported once, without the note.
