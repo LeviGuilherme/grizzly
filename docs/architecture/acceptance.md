@@ -38,3 +38,4 @@ Runs the [compiler](compiler.md) binary and the executables it produces. Its cas
 - [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): the suite runs with Clang on every system.
 - [ADR-0021](../adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md): the Clang of the installation is the only supported C compiler; the GCC run is gone.
 - [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md): the `test/` cases and the style of every case.
+- [ADR-0028](../adr/0028-the-session-runs-every-acceptance-test-and-every-stage-ends.md): the session runs every test of a release candidate, and every stage ends with a cumulative integration round.

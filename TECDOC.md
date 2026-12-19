@@ -36,6 +36,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0028](docs/adr/0028-the-session-runs-every-acceptance-test-and-every-stage-ends.md) | The session runs every acceptance test and every stage ends with a cumulative integration round | accepted | v0.4.0 | 2026-12-19 |
 | [ADR-0027](docs/adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md) | A collection with an allocator is a reference to it | accepted | v0.4.0 | 2026-12-16 |
 | [ADR-0026](docs/adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md) | The standard library is written in Grizzly and embedded in the compiler | accepted | v0.4.0 | 2026-12-16 |
 | [ADR-0025](docs/adr/0025-templates-are-checked-once-at-their-definition-and-emitted-o.md) | Templates are checked once at their definition and emitted once per instance | accepted | v0.4.0 | 2026-12-16 |

@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: d1e250f3f25ad0c14ebd2941279504edb322e63974e94120bf25862521480199
-content-sha256: d672ad86f028716eaa4c91182761fef8249e6f26464c044d75fa737902fb7b85
+sources-sha256: 11548d0a6480a326c85f426515799ac4c659150c92b1f3aeeac6dda2c31d90ae
+content-sha256: 661a686d5c929abe79ce759036c178a2c8c079bc593289222557e528acd2fa0b
 -->
 # grizzly Constitution
 
@@ -197,6 +197,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0025: Templates are checked once at their definition and emitted once per instance (`docs/adr/0025-templates-are-checked-once-at-their-definition-and-emitted-o.md`)
 - ADR-0026: The standard library is written in Grizzly and embedded in the compiler (`docs/adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md`)
 - ADR-0027: A collection with an allocator is a reference to it (`docs/adr/0027-a-collection-with-an-allocator-is-a-reference-to-it.md`)
+- ADR-0028: The session runs every acceptance test and every stage ends with a cumulative integration round (`docs/adr/0028-the-session-runs-every-acceptance-test-and-every-stage-ends.md`)
 
 ## Governance
 
@@ -204,4 +205,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.14.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-16
+**Version**: 1.15.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-19
