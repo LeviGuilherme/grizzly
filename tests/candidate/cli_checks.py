@@ -1,0 +1,147 @@
+"""Command-line checks of an installed Grizzly that the acceptance suite does
+not make: the trap's exit code from a fresh file, `grizzly fmt` and `--check`,
+and the C that `grizzly emit-c` writes for the queue of Chapter 17.
+
+    python tests/candidate/cli_checks.py <trap|fmt|emit-c> [--grizzly <path>]
+
+Exits 0 when the check holds and 1 with what differed. The compiler is
+$GRIZZLY_BIN, or `grizzly` on the PATH.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BOOK = os.path.join(ROOT, "tests", "book")
+TRAP_EXIT = 101
+
+TRAP_PROGRAM = """void main() {
+    u8 a = 200;
+    u8 b = 100;
+    u8 c = a + b;
+}
+"""
+TRAP_LINE = 4
+
+BRACELESS = "    if (true) return;\n"
+
+
+class CheckFailed(Exception):
+    pass
+
+
+def run(cmd, **kw):
+    print("$ " + " ".join(cmd), flush=True)
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", errors="replace", **kw)
+    if proc.stdout:
+        print(proc.stdout.rstrip())
+    if proc.stderr:
+        print(proc.stderr.rstrip())
+    return proc
+
+
+def expect(condition, message):
+    if not condition:
+        raise CheckFailed(message)
+
+
+def without_header(text):
+    """The program of an extracted case, without the comment lines above it."""
+    lines = text.splitlines(keepends=True)
+    i = 0
+    while i < len(lines) and lines[i].startswith("//"):
+        i += 1
+    while i < len(lines) and lines[i].strip() == "":
+        i += 1
+    return "".join(lines[i:])
+
+
+def check_trap(grizzly, work):
+    src = os.path.join(work, "trap.grz")
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
+        f.write(TRAP_PROGRAM)
+    p = run([grizzly, "run", "trap.grz"], cwd=work)
+    expect(p.returncode == TRAP_EXIT, f"exit code {p.returncode}, expected {TRAP_EXIT}")
+    expect(f"trap: overflow at trap.grz:{TRAP_LINE}" in p.stderr, f"no `trap: overflow at trap.grz:{TRAP_LINE}` on standard error")
+
+
+def check_fmt(grizzly, work):
+    with open(os.path.join(BOOK, "build", "ch02-02.grz"), encoding="utf-8") as f:
+        messy = without_header(f.read())
+    with open(os.path.join(BOOK, "build", "ch02-01.grz"), encoding="utf-8") as f:
+        tidy = without_header(f.read())
+    src = os.path.join(work, "hello-world.grz")
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
+        f.write(messy)
+    p = run([grizzly, "fmt", "--check", src])
+    expect(p.returncode == 1, f"fmt --check on the messy program exited with {p.returncode}, expected 1")
+    expect("hello-world.grz" in p.stdout + p.stderr, "fmt --check did not name the file")
+    with open(src, encoding="utf-8") as f:
+        expect(f.read() == messy, "fmt --check changed the file")
+    p = run([grizzly, "fmt", src])
+    expect(p.returncode == 0, f"fmt exited with {p.returncode}")
+    with open(src, encoding="utf-8") as f:
+        got = f.read().replace("\r\n", "\n")
+    expect(got == tidy, "fmt did not turn the messy program into the first program of Chapter 2:\n" + got)
+    p = run([grizzly, "fmt", "--check", src])
+    expect(p.returncode == 0 and p.stdout.strip() == "", f"fmt --check on the tidy program exited with {p.returncode}")
+    broken = tidy.replace("void main() {\n", "void main() {\n" + BRACELESS, 1)
+    expect(broken != tidy, "the tidy program has no `void main() {` line")
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
+        f.write(broken)
+    p = run([grizzly, "fmt", src])
+    expect(p.returncode != 0 and "E0003" in p.stdout + p.stderr, "fmt of a body without braces did not report E0003")
+    with open(src, encoding="utf-8") as f:
+        expect(f.read().replace("\r\n", "\n") == broken, "fmt changed a file it refused")
+
+
+def function_body(c, name):
+    m = re.search(r"^GRZ_FN [^\n;]*\b" + re.escape(name) + r"\([^\n;]*\) \{\n(.*?)^\}", c, re.S | re.M)
+    expect(m is not None, f"no body of `{name}` in the C")
+    return m.group(1)
+
+
+def check_emit_c(grizzly, work):
+    wire = os.path.join(work, "wire")
+    shutil.copytree(os.path.join(BOOK, "pass", "ch17-14"), wire)
+    p = run([grizzly, "run", wire])
+    expect(p.returncode == 0, f"grizzly run wire exited with {p.returncode}")
+    expect(p.stdout.splitlines()[:1] == ["fila cheia, 5 ficou de fora"], "the queue program did not print the book's first line")
+    p = run([grizzly, "emit-c", wire])
+    expect(p.returncode == 0, f"emit-c exited with {p.returncode}")
+    c = p.stdout
+    for name in ("queue_Queue_u8_4_push", "queue_Queue_main_Reading_8_push"):
+        expect(re.search(r"^GRZ_FN [^\n]*\b" + name + r"\(", c, re.M), f"no function `{name}` in the C")
+    for name in ("queue_Queue_u8_4_push", "queue_Queue_u8_4_pop"):
+        body = function_body(c, name)
+        expect("grz_index_" not in body, f"`{name}` still checks an index")
+        expect("grz_add_usize" not in body, f"`{name}` still checks an addition")
+
+
+CHECKS = {"trap": check_trap, "fmt": check_fmt, "emit-c": check_emit_c}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("check", choices=sorted(CHECKS))
+    parser.add_argument("--grizzly", default=os.environ.get("GRIZZLY_BIN") or shutil.which("grizzly") or "grizzly")
+    args = parser.parse_args(argv)
+    if os.sep in args.grizzly or "/" in args.grizzly:
+        args.grizzly = os.path.abspath(args.grizzly)
+    with tempfile.TemporaryDirectory() as work:
+        try:
+            CHECKS[args.check](args.grizzly, work)
+        except CheckFailed as e:
+            print(f"FAIL: {e}")
+            return 1
+    print("ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -440,6 +440,30 @@ fn eq_expr(sigs: &Sigs, ty: &Ty, a: &str, b: &str) -> String {
     }
 }
 
+/// Whether `grz_eq_<type>` is written for the type: never for a resource,
+/// nor for a value that holds a view of resources, which no program can
+/// compare either.
+fn has_c_eq(sigs: &Sigs, ty: &Ty) -> bool {
+    if sigs.is_resource(ty) {
+        return false;
+    }
+    match ty {
+        Ty::Slice(t, _) | Ty::Array(t, _) | Ty::Opt(t) => has_c_eq(sigs, t),
+        Ty::Struct(s) => {
+            own_eq(sigs, ty).is_some()
+                || sigs.structs[s.0]
+                    .fields
+                    .iter()
+                    .all(|f| has_c_eq(sigs, &f.ty))
+        }
+        Ty::Enum(e) => sigs.enums[e.0]
+            .variants
+            .iter()
+            .all(|v| v.fields.iter().all(|f| has_c_eq(sigs, &f.ty))),
+        _ => true,
+    }
+}
+
 /// The `eq` a struct declares, or an `extend` gives it, for `Eq`.
 fn own_eq(sigs: &Sigs, ty: &Ty) -> Option<usize> {
     let eq = crate::ifaces::core_id(crate::ifaces::Core::Eq);
@@ -816,6 +840,9 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                 fix.iter().map(|l| format!("{l} ")).collect::<String>()
             );
             if !sigs.is_resource(ty) {
+                if !has_c_eq(sigs, ty) {
+                    return;
+                }
                 let tests: Vec<String> = info
                     .fields
                     .iter()
@@ -883,7 +910,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                     out,
                     "static inline void grz_drop_{name}({name} *x) {{ for (size_t i = 0; i < {n}; i++) grz_drop_{e}(&x->data[i]); }}"
                 );
-            } else {
+            } else if has_c_eq(sigs, elem) {
                 let test = eq_expr(sigs, elem, "a.data[i]", "b.data[i]");
                 let _ = writeln!(
                     out,
@@ -904,7 +931,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                 );
             }
             // Resources are never compared.
-            if !sigs.is_resource(elem) {
+            if has_c_eq(sigs, elem) {
                 let test = eq_expr(sigs, elem, "a.ptr[i]", "b.ptr[i]");
                 let _ = writeln!(
                     out,
@@ -937,7 +964,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                     out,
                     "static inline void grz_drop_{name}({name} *x) {{ if (x->some) grz_drop_{t}(&x->value); }}"
                 );
-            } else {
+            } else if has_c_eq(sigs, inner) {
                 let test = eq_expr(sigs, inner, "a.value", "b.value");
                 let _ = writeln!(
                     out,
@@ -1072,7 +1099,7 @@ fn define_enum(
             out,
             "static inline void grz_drop_{name}({name} *x) {{ switch (x->tag) {{ {cases}default: break; }} }}"
         );
-    } else if info.has_data() {
+    } else if info.has_data() && has_c_eq(sigs, &ty) {
         let cases = per_variant(
             &|f, place| {
                 let other = place.replacen("a.", "b.", 1);

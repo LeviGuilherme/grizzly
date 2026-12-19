@@ -4,6 +4,8 @@
 // Usage (from editors/vscode, after `npm ci`):
 //   npm test             compare with the snapshots
 //   npm test -- --update rewrite the snapshots after a reviewed change
+// GRIZZLY_GRAMMAR names another grammar file, such as the one inside a
+// released .vsix (tests/candidate/vsix_checks.py).
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -17,7 +19,7 @@ const oniguruma = require("vscode-oniguruma");
 const wasm = readFileSync(require.resolve("vscode-oniguruma/release/onig.wasm"));
 await oniguruma.loadWASM(wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength));
 
-const grammarPath = join(here, "..", "grizzly.tmLanguage.json");
+const grammarPath = process.env.GRIZZLY_GRAMMAR || join(here, "..", "grizzly.tmLanguage.json");
 const registry = new vsctm.Registry({
     onigLib: Promise.resolve({
         createOnigScanner: (patterns) => new oniguruma.OnigScanner(patterns),

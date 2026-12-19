@@ -1,0 +1,44 @@
+// expect-stdout:
+// 0 0 0
+// []
+// 0
+// 0 3
+// ok
+
+import std.io;
+import std.text: Text;
+
+ref struct View {
+    u32[] d;
+}
+
+u32 sum(const u32[] xs) {
+    u32 total = 0;
+    for (x in xs) {
+        total += x;
+    }
+    return total;
+}
+
+void main() {
+    View v = { .d = {} };
+    str s = {};
+    const u32[] e = {};
+    io.println("{} {} {}", v.d.len(), s.len(), sum(e));
+    io.println("[{s}]");
+    str part = s[0..0];
+    io.println("{}", part.len());
+    Text<8> t = {};
+    try t.set(s) else {
+        io.println("too long");
+        return;
+    }
+    View w = {};
+    u32[3] xs = { 1, 1, 1 };
+    w.d = &xs[0..3];
+    io.println("{} {}", t.len(), sum(w.d));
+    switch (u32.parse(s)) {
+        case ok n: io.println("{n}");
+        case err x: io.println("ok");
+    }
+}

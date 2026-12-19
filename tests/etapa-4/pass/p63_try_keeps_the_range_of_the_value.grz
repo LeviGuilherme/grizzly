@@ -1,0 +1,29 @@
+// expect-stdout:
+// 5
+
+import std.io;
+
+type Count = u32 in 0..11;
+
+enum Error {
+    TooBig,
+}
+
+Count!Error make(u32 n) {
+    if (n > 10) {
+        return Error.TooBig;
+    }
+    return Count(n);
+}
+
+Count!Error twice(u32 n) {
+    Count c = try make(n);
+    return c;
+}
+
+void main() {
+    switch (twice(5)) {
+        case ok c: io.println("{c}");
+        case err e: io.println("error");
+    }
+}
