@@ -86,25 +86,25 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: release-assets
-          path: assets
+          path: candidate-assets
       - name: The published assets
         if: needs.subject.outputs.published == 'true'
         run: |
-          mkdir -p assets
+          mkdir -p candidate-assets
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name' > names.txt
           while read -r name; do
-            curl -fsSL --retry 3 -o "assets/$name" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$name"
+            curl -fsSL --retry 3 -o "candidate-assets/$name" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$name"
           done < names.txt
       - name: Every asset is there and matches SHA256SUMS
         run: |
           mkdir -p rows
           python3 tests/candidate/check.py run --id assets --system linux --shell -- \
-            'cd assets && ls -l && for f in install.sh SHA256SUMS grizzly-'"$TAG"'-x86_64-linux.tar.gz grizzly-'"$TAG"'-aarch64-macos.tar.gz grizzly-'"$TAG"'-x86_64-windows.zip grizzly-'"$TAG"'-x86_64-windows-setup.exe grizzly-'"$TAG"'.vsix; do test -f "$f" || { echo "missing: $f"; exit 1; }; done && sha256sum -c SHA256SUMS'
+            'cd candidate-assets && ls -l && for f in install.sh SHA256SUMS grizzly-'"$TAG"'-x86_64-linux.tar.gz grizzly-'"$TAG"'-aarch64-macos.tar.gz grizzly-'"$TAG"'-x86_64-windows.zip grizzly-'"$TAG"'-x86_64-windows-setup.exe grizzly-'"$TAG"'.vsix; do test -f "$f" || { echo "missing: $f"; exit 1; }; done && sha256sum -c SHA256SUMS'
           python3 tests/candidate/check.py finish
       - uses: actions/upload-artifact@v4
         with:
           name: candidate-assets
-          path: assets/*
+          path: candidate-assets/*
           retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
@@ -118,6 +118,7 @@ jobs:
     needs: [subject, assets]
     if: always() && needs.assets.result == 'success'
     runs-on: windows-latest
+    timeout-minutes: 20
     env:
       CANDIDATE_ROWS: rows/windows-silent.jsonl
     steps:
@@ -127,7 +128,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: candidate-assets
-          path: assets
+          path: candidate-assets
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -135,8 +136,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force rows | Out-Null
-          $setup = Resolve-Path "assets\grizzly-${{ needs.subject.outputs.tag }}-x86_64-windows-setup.exe"
-          python tests/candidate/check.py run --id "MT-INST-001,MT-INST-002,MT-INST-004" --system windows -- pwsh -NoProfile -File installer\test\setup-exe.ps1 -Setup $setup -Version ${{ needs.subject.outputs.version }}
+          $setup = Resolve-Path "candidate-assets\grizzly-${{ needs.subject.outputs.tag }}-x86_64-windows-setup.exe"
+          python tests/candidate/check.py run --id "MT-INST-001,MT-INST-002,MT-INST-004" --system windows -- pwsh -NoProfile -File installer\test\setup-exe.ps1 -Setup $setup -Version ${{ needs.subject.outputs.version }} -DisplayVersion $('${{ needs.subject.outputs.tag }}'.TrimStart('v'))
           python tests/candidate/check.py finish
       - uses: actions/upload-artifact@v4
         if: always()
@@ -151,6 +152,7 @@ jobs:
     needs: [subject, assets]
     if: always() && needs.assets.result == 'success'
     runs-on: windows-latest
+    timeout-minutes: 30
     env:
       CANDIDATE_ROWS: rows/windows-wizard.jsonl
     steps:
@@ -160,7 +162,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: candidate-assets
-          path: assets
+          path: candidate-assets
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -168,7 +170,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force rows, wizard | Out-Null
-          $setup = Resolve-Path "assets\grizzly-${{ needs.subject.outputs.tag }}-x86_64-windows-setup.exe"
+          $setup = Resolve-Path "candidate-assets\grizzly-${{ needs.subject.outputs.tag }}-x86_64-windows-setup.exe"
           python tests/candidate/check.py run --id wizard-screenshots --system windows -- powershell -NoProfile -ExecutionPolicy Bypass -File tests\candidate\wizard.ps1 -Setup $setup -Version ${{ needs.subject.outputs.version }} -Round compiler -Out wizard
           python tests/candidate/check.py run --id MT-INST-005 --system windows -- powershell -NoProfile -ExecutionPolicy Bypass -File tests\candidate\wizard.ps1 -Setup $setup -Version ${{ needs.subject.outputs.version }} -Round no-compiler -Out wizard
           python tests/candidate/check.py finish
@@ -206,6 +208,7 @@ jobs:
             os: ubuntu-latest
             system: linux
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     env:
       CANDIDATE_ROWS: rows/${{ matrix.check }}.jsonl
       TAG: ${{ needs.subject.outputs.tag }}
@@ -217,13 +220,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: candidate-assets
-          path: assets
+          path: candidate-assets
       - name: Where the installer downloads from
         run: |
           mkdir -p rows
           # The published candidate comes from its release page; a packaged
           # commit from a local server with the same layout.
-          if [ "$PUBLISHED" = true ]; then echo "ASSETS_ARG=" >> "$GITHUB_ENV"; else echo "ASSETS_ARG=--assets $PWD/assets" >> "$GITHUB_ENV"; fi
+          if [ "$PUBLISHED" = true ]; then echo "ASSETS_ARG=" >> "$GITHUB_ENV"; else echo "ASSETS_ARG=--assets $PWD/candidate-assets" >> "$GITHUB_ENV"; fi
       - name: A Mac without the command line tools
         if: matrix.check == 'MT-INST-006'
         run: |
@@ -246,7 +249,7 @@ jobs:
           if [ "$PUBLISHED" = true ]; then
             URL_ARG=""
           else
-            mkdir -p served && cp -r assets "served/$TAG"
+            mkdir -p served && cp -r candidate-assets "served/$TAG"
             python3 -m http.server 8765 --bind 127.0.0.1 --directory served > /dev/null 2>&1 &
             URL_ARG="-e GRIZZLY_DOWNLOAD_URL=http://127.0.0.1:8765"
           fi
@@ -266,6 +269,7 @@ jobs:
     needs: [subject, assets]
     if: always() && needs.assets.result == 'success'
     runs-on: windows-latest
+    timeout-minutes: 30
     env:
       CANDIDATE_ROWS: rows/windows-shells.jsonl
       TAG: ${{ needs.subject.outputs.tag }}
@@ -277,7 +281,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: candidate-assets
-          path: assets
+          path: candidate-assets
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -291,7 +295,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force "served\$env:TAG" | Out-Null
-          Copy-Item assets\* "served\$env:TAG"
+          Copy-Item candidate-assets\* "served\$env:TAG"
           Start-Process python -ArgumentList '-m', 'http.server', '8765', '--bind', '127.0.0.1', '--directory', 'served' -WindowStyle Hidden
           Start-Sleep -Seconds 3
           "GRIZZLY_DOWNLOAD_URL=http://127.0.0.1:8765" | Out-File -FilePath $env:GITHUB_ENV -Append
@@ -341,6 +345,7 @@ jobs:
             target: x86_64-windows
             system: windows
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -353,14 +358,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: candidate-assets
-          path: assets
+          path: candidate-assets
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Unpack and run
         run: |
           mkdir -p rows
-          python tests/candidate/check.py run --id MT-REL-001 --system ${{ matrix.system }} -- sh tests/candidate/archive.sh ${{ needs.subject.outputs.tag }} ${{ matrix.target }} assets
+          python tests/candidate/check.py run --id MT-REL-001 --system ${{ matrix.system }} -- sh tests/candidate/archive.sh ${{ needs.subject.outputs.tag }} ${{ matrix.target }} candidate-assets
           python tests/candidate/check.py finish
       - uses: actions/upload-artifact@v4
         if: always()
@@ -386,6 +391,7 @@ jobs:
           - os: windows-latest
             system: windows
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
@@ -402,7 +408,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: candidate-assets
-          path: assets
+          path: candidate-assets
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -414,7 +420,7 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           ASSETS_ARG=""
-          [ "${{ needs.subject.outputs.published }}" = true ] || ASSETS_ARG="--assets $PWD/assets"
+          [ "${{ needs.subject.outputs.published }}" = true ] || ASSETS_ARG="--assets $PWD/candidate-assets"
           HOME="$RUNNER_TEMP/home" && mkdir -p "$RUNNER_TEMP/home"
           HOME="$RUNNER_TEMP/home" sh tests/candidate/install-unix.sh "$TAG" $ASSETS_ARG
           echo "GRIZZLY_BIN=$RUNNER_TEMP/home/.grizzly/bin/grizzly" >> "$GITHUB_ENV"
@@ -422,7 +428,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $setup = Resolve-Path "assets\grizzly-$env:TAG-x86_64-windows-setup.exe"
+          $setup = Resolve-Path "candidate-assets\grizzly-$env:TAG-x86_64-windows-setup.exe"
           $p = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "setup exited with $($p.ExitCode)" }
           "GRIZZLY_BIN=$env:LOCALAPPDATA\Programs\Grizzly\bin\grizzly.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
@@ -450,6 +456,7 @@ jobs:
     needs: [subject, assets]
     if: always() && needs.assets.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       CANDIDATE_ROWS: rows/editor.jsonl
     steps:
@@ -459,7 +466,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: candidate-assets
-          path: assets
+          path: candidate-assets
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -468,7 +475,7 @@ jobs:
       - name: The .vsix
         run: |
           mkdir -p rows
-          python3 tests/candidate/check.py run --id MT-EDIT-001 --system linux -- python3 tests/candidate/vsix_checks.py "assets/grizzly-${{ needs.subject.outputs.tag }}.vsix" --version ${{ needs.subject.outputs.version }}
+          python3 tests/candidate/check.py run --id MT-EDIT-001 --system linux -- python3 tests/candidate/vsix_checks.py "candidate-assets/grizzly-${{ needs.subject.outputs.tag }}.vsix" --version ${{ needs.subject.outputs.version }}
           python3 tests/candidate/check.py finish
       - uses: actions/upload-artifact@v4
         if: always()
@@ -480,6 +487,7 @@ jobs:
     # MT-GOV-001: the rules of dev and main, read through GitHub's API.
     needs: subject
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CANDIDATE_ROWS: rows/rules.jsonl
       GH_TOKEN: ${{ github.token }}

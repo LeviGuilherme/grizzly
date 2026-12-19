@@ -24,19 +24,26 @@ cd "$ASSETS"
 [ -f "$ARCHIVE" ] || fail "no $ARCHIVE among the assets"
 echo "\$ sha256sum -c SHA256SUMS --ignore-missing"
 if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum -c SHA256SUMS --ignore-missing | tr -d '\r' | tee /dev/stderr | grep -q "^$ARCHIVE: OK" ||
-        fail "the checksum of $ARCHIVE does not match"
+    CHECKED="$(sha256sum -c SHA256SUMS --ignore-missing | tr -d '\r')"
 else
-    shasum -a 256 -c SHA256SUMS --ignore-missing | tee /dev/stderr | grep -q "^$ARCHIVE: OK" ||
-        fail "the checksum of $ARCHIVE does not match"
+    CHECKED="$(shasum -a 256 -c SHA256SUMS --ignore-missing)"
 fi
+echo "$CHECKED"
+echo "$CHECKED" | grep -q "^$ARCHIVE: OK" || fail "the checksum of $ARCHIVE does not match"
 for t in x86_64-linux aarch64-macos; do
     grep -q " grizzly-toolchain-.*-$t\.tar\.xz$" SHA256SUMS || fail "SHA256SUMS lists no toolchain for $t"
 done
 
 WORK="$(mktemp -d)"
 case "$ARCHIVE" in
-    *.zip) (cd "$WORK" && unzip -q "$ASSETS/$ARCHIVE") ;;
+    *.zip)
+        if command -v unzip >/dev/null 2>&1; then
+            (cd "$WORK" && unzip -q "$ASSETS/$ARCHIVE")
+        else
+            # Windows: Explorer's "Extract All", as PowerShell does it.
+            powershell -NoProfile -Command "Expand-Archive -LiteralPath '$(cygpath -w "$ASSETS/$ARCHIVE")' -DestinationPath '$(cygpath -w "$WORK")'"
+        fi
+        ;;
     *) tar -xzf "$ARCHIVE" -C "$WORK" ;;
 esac
 cd "$WORK/$NAME"
