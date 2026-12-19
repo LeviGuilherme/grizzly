@@ -1,0 +1,17 @@
+name: Candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Candidate tag
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "tag=${{ inputs.tag }}"
