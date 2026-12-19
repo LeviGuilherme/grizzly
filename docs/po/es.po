@@ -8171,8 +8171,8 @@ msgid "Pools, handles e recursos"
 msgstr "Pools, handles y características"
 
 #: src/ch08-structs.md
-msgid "Alguns tipos dos capítulos seguintes não têm valor zerado, como as funções guardadas em campos e os handles. Um campo de um tipo assim precisa sempre ser dado, e o compilador recusa as chaves vazias."
-msgstr "Algunos tipos de los siguientes capítulos no tienen un valor cero, como las funciones almacenadas en campos y handles. Siempre se debe proporcionar un campo de este tipo y el compilador rechaza las claves vacías."
+msgid "Alguns tipos dos capítulos seguintes não têm valor zerado, como as funções guardadas em campos e os handles. Um campo de um tipo assim precisa sempre ser dado, e o compilador recusa as chaves vazias. Uma fatia, como `str`, tem valor zerado: a fatia vazia, sem nenhum elemento."
+msgstr "Algunos tipos de los siguientes capítulos no tienen un valor cero, como las funciones almacenadas en campos y handles. Siempre se debe proporcionar un campo de este tipo y el compilador rechaza las llaves vacías. Una slice, como `str`, tiene valor cero: la slice vacía, sin ningún elemento."
 
 #: src/ch12-erros.md src/ap-c-erros.md
 msgid "`empty`"
