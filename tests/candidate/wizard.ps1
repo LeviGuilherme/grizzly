@@ -27,6 +27,13 @@ using System.Runtime.InteropServices;
 public static class Win32 {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
+    public static void Click(int x, int y) {
+        SetCursorPos(x, y);
+        mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
+    }
 }
 '@
 [void][Win32]::SetProcessDPIAware()
@@ -117,6 +124,13 @@ function Invoke-Control($Element) {
     $pattern = $null
     if ($Element.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) { $pattern.Invoke(); return }
     if ($Element.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) { $pattern.Select(); return }
+    # The command links of a task dialog offer no pattern: a click in the
+    # middle, as a person does.
+    $r = $Element.Current.BoundingRectangle
+    if ($r.Width -gt 0 -and $r.Height -gt 0) {
+        [Win32]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+        return
+    }
     Fail "cannot press $($Element.Current.Name)"
 }
 
@@ -125,6 +139,7 @@ function Step-Window($Window, $Texts) {
     $joined = $Texts -join "`n"
     # Inno Setup's Portuguese: "Instalar só pra mim".
     $forMe = Find-Control $Window 'Button' 'p(a)?ra mim'
+    if (-not $forMe) { $forMe = Find-Control $Window 'Pane' 'p(a)?ra mim' }
     if ($forMe) { Invoke-Control $forMe; return 'privileges' }
     $accept = Find-Control $Window 'RadioButton' '^Eu aceito'
     if ($accept) {
