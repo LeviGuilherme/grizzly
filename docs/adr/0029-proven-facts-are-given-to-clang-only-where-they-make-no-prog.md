@@ -15,7 +15,7 @@ amended_by: []
 
 ## Context
 
-`bounds` proves facts that remove checks: a position inside its array, a field inside its range (ADR-0028). The C compiler does not see these facts, and they could help it optimize the code around the removed checks. Clang has `__builtin_assume`, which takes a condition the program promises is true; GCC has no exact equivalent. An assumption changes the C compiler's choices in ways that are hard to predict, so it can make code slower as well as faster (R5 of `specs/016-proofs-and-references`).
+`bounds` proves facts that remove checks: a position inside its array, a field inside its range (ADR-0028). The C compiler does not see these facts, and they could help it optimize the code around the removed checks. Clang has `__builtin_assume`, which takes a condition the program promises is true; GCC has `__attribute__((assume(...)))` since version 13, but Clang is the reference compiler (ADR-0021). An assumption changes the C compiler's choices in ways that are hard to predict, so it can make code slower as well as faster (R5 of `specs/016-proofs-and-references`).
 
 ## Decision
 
