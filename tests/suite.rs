@@ -105,7 +105,10 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
     stage_dirs.sort();
     for stage in stage_dirs {
         let name = stage.file_name().unwrap().to_string_lossy().to_string();
-        if !(name.starts_with("etapa-") || name == "book" || name.starts_with("book-"))
+        if !(name.starts_with("etapa-")
+            || name == "book"
+            || name.starts_with("book-")
+            || name == "integration")
             || !stage.is_dir()
         {
             continue;
@@ -528,7 +531,11 @@ fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
 
 fn main() {
     let filter: Option<String> = std::env::args().skip(1).find(|a| !a.starts_with('-'));
-    let bin = PathBuf::from(env!("CARGO_BIN_EXE_grizzly"));
+    // GRIZZLY_BIN tests an installed compiler instead of the one Cargo built
+    // (the candidate workflow, tests/candidate).
+    let bin = std::env::var_os("GRIZZLY_BIN")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_grizzly")));
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut cases = Vec::new();
     collect(&root, &mut cases);
