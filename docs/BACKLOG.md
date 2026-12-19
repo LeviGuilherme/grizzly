@@ -20,6 +20,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: ref struct W { Text[] items; u32 k; } passes the checker, but its C does not compile: the equality of the struct calls grz_eq_grz_sl_grz_text_Text_f0, which is never declared, and the build stops with the defect message of the C compiler. Found with a program that writes w.items[0].
 
+### BUG-015: Value parameters and the element type of a list are not deduced from the arguments
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: -
+- **Description**: size<usize N>(const ref Box<N> b) and length<T, usize N>(const ref T[N] xs) called as size(b) and length(xs) stop with E0205, and count<T>(const T[] xs) called with a List stops with E0205 too, although Chapters 16 and 18 say the parameters of a function are deduced from its arguments. Found while writing the integration program.
+
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
