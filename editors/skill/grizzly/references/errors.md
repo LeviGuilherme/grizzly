@@ -18,7 +18,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | Code | What points | Chapter |
 | --- | --- | --- |
 | `E0101` | A name that was not declared | 4 |
-| `E0102` | A name that is already in use | 14 |
+| `E0102` | A name that is already in use | 14 and 20 |
 | `E0103` | A type that doesn't exist | 13 |
 
 ### E02: types and values
