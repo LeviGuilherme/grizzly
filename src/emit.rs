@@ -2503,8 +2503,26 @@ impl FnEmitter<'_> {
                 self.line(&format!(
                     "if ({v}.is_err) {{ {r}.is_err = true; {r}.as.err = {v}.as.err; }}"
                 ));
+                // A bound the parsed type already keeps is not tested: GCC
+                // warns that `x >= 0` on an unsigned value is always true.
+                let parsed = match &inner.ty {
+                    Ty::Res(ok, _) => ok.as_int(),
+                    _ => None,
+                };
+                let mut tests = Vec::new();
+                if parsed.is_none_or(|t| info.lo > t.min()) {
+                    tests.push(format!("{v}.as.ok >= {lo}"));
+                }
+                if parsed.is_none_or(|t| info.max < t.max()) {
+                    tests.push(format!("{v}.as.ok <= {hi}"));
+                }
+                let test = if tests.is_empty() {
+                    "1".to_string()
+                } else {
+                    tests.join(" && ")
+                };
                 self.line(&format!(
-                    "else if ({v}.as.ok >= {lo} && {v}.as.ok <= {hi}) {{ {r}.as.ok = ({okc}){v}.as.ok; }}"
+                    "else if ({test}) {{ {r}.as.ok = ({okc}){v}.as.ok; }}"
                 ));
                 self.line("else {");
                 self.indent += 1;
