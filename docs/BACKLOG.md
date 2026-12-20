@@ -70,7 +70,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: fn types, closures and Closure<F, N>.
+- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
 
 ### FEAT-032: Iterators
 - **Priority**: medium
@@ -126,7 +126,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: Stack analysis and the deadlock trap.
+- **Description**: Stack analysis and the deadlock trap. To design in Chapter 26: a ceiling a task declares for its stack, so the build fails when the computed stack passes it.
 
 ### FEAT-039: Supervised groups and --schedules
 - **Priority**: medium
@@ -166,7 +166,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: Compile-time functions and type reflection.
+- **Description**: Compile-time functions and type reflection. To design in Chapter 32: attributes on fields that reflection can read, such as the name a field takes in JSON or a field to leave out.
 
 ### FEAT-044: Build options, forbid and check --traps
 - **Priority**: medium
@@ -174,7 +174,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: Build options, forbid and check --traps.
+- **Description**: Build options, forbid and check --traps. The listing of check --traps is brought forward by FEAT-091 (v0.5.0), and FEAT-090 is forbid for one function.
 
 ### FEAT-045: grizzly publish and @deprecated
 - **Priority**: medium
@@ -198,7 +198,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: std.net, std.tls and std.http.
+- **Description**: std.net, std.tls and std.http. For many idle connections: a buffer declared in run() is part of the computed stack of every task, asleep or not (a million tasks with a 1 KB buffer pass 1 GB). std.net needs a way to wait until a connection can be read (wait_readable) and the idiom of a buffer borrowed from a pool or from an arena per thread only between that wait and the write; measured with IMP-023.
 
 ### FEAT-048: std.process, std.serial and std.json
 - **Priority**: medium
@@ -236,7 +236,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it.
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then.
 
 ### FEAT-057: Tree-sitter grammar
 - **Priority**: medium
@@ -258,7 +258,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
 - **Plan**: -
-- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on
+- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
 
 ### FEAT-061: Compiler modules translated to Grizzly in phase order
 - **Priority**: medium
@@ -354,7 +354,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
-- **Description**: A second emitter writes LLVM IR as text from the representation, one module for the whole program in release builds; Clang compiles it with the runtime, the same C header, optimized together with the program. The option's name and the default path are decided by the owner with the performance table. specs/performance-path.md, stage 13; ADR-0018.
+- **Description**: A second emitter writes LLVM IR as text from the representation, one module for the whole program in release builds; Clang compiles it with the runtime, the same C header, optimized together with the program. The option's name and the default path are decided by the owner with the performance table. specs/performance-path.md, stage 13; ADR-0018. Whether the path is built is decided by the owner with the report of stage 12 (specs/performance-path.md, stage 13).
 
 ### FEAT-073: What the compiler proved, told to the optimizer
 - **Priority**: medium
@@ -458,7 +458,35 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
-- **Description**: ensures on a function next to where, and where on a struct, written like C conditions (no ghost fields, models or proof language), checked at run time with a contract trap where not proven and removed when range analysis proves them. Starts in the book, chapter 12; must land before v1.0.0, since stages 10 to 14 do not change the language.
+- **Description**: ensures on a function next to where, and where on a struct, written like C conditions (no ghost fields, models or proof language), checked at run time with a contract trap where not proven and removed when range analysis proves them. Starts in the book, chapter 12; must land before v1.0.0, since stages 10 to 14 do not change the language. An invariant may relate two fields, as count <= N and head < N in a ring buffer, which the field ranges of ADR-0028 do not express.
+
+### FEAT-089: References to one value as results, locals and optionals (ref? T)
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: A reference to one value exists today only as a parameter and as a dyn field: a function cannot return const ref T or ref T and a local cannot hold one (E0002, E0103, E0502), so Map.get asks V: Copy and a value that is not copied cannot be reached in a collection. A function may return const ref T or ref T, with the origin rule of Chapter 6 and from(...) as for slices; & is written only for ref, as in arguments (return map.entries[i].value; to read, return &map.entries[i].value; to change). A local holds one, bound by is some, by else or declared, and reads and writes go through it as through a ref parameter; there is no new operator. The optional reference is written const ref? T and ref? T, with the ? right after what may be missing, because const ref T? already means a reference to an optional (Chapter 24, ref Timers.Id? head); it costs one pointer, as Chapter 10 says. Struct fields stay as they are (slices and dyn). Map keeps get, which copies, and gains find (const ref? V) and edit (ref? V), names to confirm in the specification; pools get the same pair in Chapter 24, next to Tasks[id] and has. Starts in the book: Chapters 6, 10, 16 and 24 and the grammar of Appendix E. It comes before stage 6, whose chapters use it. Decided by the owner on 2026-12-20. Its specification writes the rules of a returned, a local and an optional reference as a numbered list before any code, and its acceptance cases include adversarial ones that try to reach memory already given back or changed through such a reference, run under the sanitizers: in memory safety a simple rule that holds is worth more than a clever one with a gap.
+
+### FEAT-090: @no_traps on a function
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: The form for one function of forbid = [trap] of Chapter 30 (FEAT-044): a function marked @no_traps compiles only if no check is left in it after the proofs, so an edit that brings a check back into a hot loop is a compile error and not a silent cost. Starts in the book, Chapter 30 and Appendix D.
+
+### FEAT-091: grizzly check --traps lists the checks a program keeps
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: The listing of FEAT-060 and FEAT-044 brought forward to the stage of the tools: grizzly check --traps lists each place where the program can still trap, with its kind, as Chapter 12 shows. bench/evaluate.py counts the same today from the generated C. The reason each check stays is FEAT-071; the trap handler stays in FEAT-060 and forbid in FEAT-044.
+
+### FEAT-092: Splitting a slice into two parts that two tasks change at once
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
 ## Improvements
 
@@ -477,13 +505,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
-### IMP-006: Module interfaces carry pool sets and stored fn types
+### IMP-006: Module interfaces carry pool sets
 - **Priority**: medium
 - **Epic**: EPIC-005
 - **Status**: open
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: -
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes and the fn types the module stores values into; a change to either recompiles its dependents (with FEAT-030).
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone.
 
 ### IMP-007: Frame sizes from the C compiler's -fstack-usage report
 - **Priority**: medium
@@ -514,7 +542,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
-- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017.
+- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017. Its numbers for the memory of an idle task decide whether compiling a task as a state machine, as an optional attribute, is ever reopened (dropped in ADR-0017).
 
 ### IMP-023: A network server under load, with latency and memory in the runner
 - **Priority**: medium
@@ -598,7 +626,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (over the target): map_lookup runs at 1.58 times C. std.map finds a slot with % by the number of slots (std/map.grz lines 28, 37, 111, 120), a division per lookup and per probe step, where the C version keeps a power of two and masks with & (cap - 1). Proposal: keep the slot count a power of two and probe with & (n - 1); extend the bounds proof of i & (N - 1) to a block whose length is a power of two by an invariant of its module, as the field ranges of IMP-013 do. No check is dropped.
+- **Description**: Weak point of the v0.4.0 evaluation (over the target): map_lookup runs at 1.58 times C. std.map finds a slot with % by the number of slots (std/map.grz lines 28, 37, 111, 120), a division per lookup and per probe step, where the C version keeps a power of two and masks with & (cap - 1). Proposal: keep the slot count a power of two and probe with & (n - 1); extend the bounds proof of i & (N - 1) to a block whose length is a power of two by an invariant of its module, as the field ranges of IMP-013 do. No check is dropped. Measured on 2026-12-20: on this program remove, which builds the table again, costs more than the % (IMP-052).
 
 ### IMP-036: A for over a collection's len proves the position
 - **Priority**: high
@@ -612,7 +640,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change.
+- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change. A candidate found on 2026-12-20: the byte-by-byte copies of set and append (IMP-053).
 
 ### IMP-038: One write for the constant parts of a println
 - **Priority**: low
@@ -647,7 +675,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
-- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030.
+- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030. The generator also aims at the rules of ownership and references: every program the compiler accepts runs clean under the address sanitizer, and any report there is a soundness defect, recorded as a bug before anything else.
 
 ### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
 - **Priority**: medium
@@ -698,15 +726,43 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
 
+### IMP-052: Map.remove without rebuilding the table, one hash per put and a one-step hash for integers
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: Measured on 2026-12-20 on map_lookup (Linux x86_64, Clang 18, 1000 rounds): 0.40 s as it is and 0.145 s without its ten removes per round, against 0.225 s for C. So remove is the main cause of the 1.79 times C of the v0.4.0 evaluation, ahead of the % of IMP-035. In std/map.grz, remove slides every later pair down and builds the whole table of slots again, hashing every key; put in the form with an allocator hashes the key twice (find, then slot); and the hash of an integer key runs FNV-1a byte by byte. Proposal: a remove that keeps the order of the pairs without building the table again, one hash in put, and a one-step mix for integer keys. No check is dropped.
+
+### IMP-053: A block copy with one check in std.mem, used by Text and the arena
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
+
+### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
+
+### IMP-056: A struct with two reference fields keeps their origins apart
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: Checked on 2026-12-20: with Parser p = { .source = text, .delimiters = seps }, changing seps while only p.source is used again is refused (E0501), because the variable counts as one reference to both origins; a function with from(p.source) gives the precision back. It is safe and only cautious. Proposal: the origins of a local struct are kept per field, so a use of one field freezes only what that field refers to. The same inside a generic collection (a List of such structs) waits for a real program that needs it, such as the compiler written in Grizzly of stage 10.
+
 ## Adjustments
 
-### ADJ-002: Chapter 24: indirect calls count every candidate's pools
+### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
 - **Priority**: medium
 - **Epic**: EPIC-006
 - **Status**: open
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: -
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 4: a call through a fn value or an interface method counts the pools of every function the program stores there, and @pure on the type is the way to say none.
+- **Description**: Replaces change 4 of the risk prototype report (specs/008-risk-prototype/report.md), which counted the pools of every function the program stores in a fn type or implements for an interface: a library would compile or not depending on what the whole program stores there, and the error would appear in code its user cannot change. The rule stays local, as Chapter 26 already says: a call through a stored fn value or a dyn is taken to change any pool; @pure on the fn type or on the function of the interface promises none; and the new attribute @changes(Jobs, Stats), written in the same two places, promises only those pools. The compiler asks the promise of every function stored there or written for the interface, and a caller counts only the pools named. @changes speaks of pools only; locks and waiting stay with @pure. There is no inference for private fn types for now; it can be added later, since it only accepts more programs. The stack rule of ADJ-003 still looks at the whole program, because it runs at the final build. Chapter 33 says that @pure and @changes are part of a public interface (adding @pure breaks who implements it, removing it breaks who calls it) and advises a library to choose on purpose for its public interfaces and fn parameters; Appendix D lists @changes. Decided by the owner on 2026-12-20; the decision record is written with the plan.
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
 - **Priority**: medium
@@ -730,6 +786,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, v0.3.0 Appendix C check
 - **Plan**: -
 - **Description**: E0001 (invalid character or literal), E0003 (a body without braces), E0101 (a name that is not declared) and E0201 (mismatched types) are reported since stage 1 but are not listed in Appendix C of the book.
+
+### ADJ-013: Decide how std.tls and the constant-time parts of std.crypto are built
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: An open question for the plan of stage 9. TLS and the primitives that must run in constant time are not written by hand in this project, where a mistake is a security defect that no test shows. To decide then, with research: which audited C library they wrap, built by the Clang of the installation or taken from the system; what stays written in Grizzly, such as hashes checked against published vectors; what this means for ADR-0026 and for one small executable; and whether a trap or a checked choice can leak a secret through time.
 
 ## Epics
 
@@ -1448,3 +1511,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_named_constant_lengths_and_const_slice_returns
 - **Closed**: 2026-12-20, plan grizzly_named_constant_lengths_and_const_slice_returns
 - **Description**: Add to docs/product/VISION.md the direction the owner approved: Grizzly as a reference for people who build AI systems, on two fronts (code written by agents is safe to run without writing proofs; the language for AI infrastructure), and the comparison with Rattle in the problem statement.
+
+### ADJ-014: Record the decisions on an external analysis of v0.4.0
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Closed**: 2026-12-20, PR #111
+- **Description**: An external analysis of v0.4.0 proposed fourteen changes to the language, the library, the compiler and the roadmap. Each was checked against the code, the book and the decision records, and the owner decided on 2026-12-20 which become backlog items, which are notes on items that already exist and which are declined. This item is the pull request that records them in the backlog, the roadmap, specs/performance-path.md and .agents/memory/product.md.
+
+### IMP-054: A CI job that only compiles the generated C with GCC
+- **Priority**: medium
+- **Status**: dropped
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Closed**: 2026-12-20, CI already runs the whole suite with GCC on Linux (job test-gcc, added with the fix of BUG-019), which is more than this item asked
+- **Description**: Stage 8 reaches chips whose usual compilers are vendor GCCs (avr-gcc, xtensa-esp-elf-gcc), and the Uno sizes of the risk prototype were measured with avr-gcc 7.3.0. Since ADR-0021 only Clang builds the suite, so forms that only Clang accepts can pile up for four stages; BUG-019 was one, seen only by the release workflow. Proposal: one job on Linux that compiles the C the suite generates with GCC, warnings as errors, without running or timing it and without promising support. It amends ADR-0021 when planned. IMP-026 stays the way GCC becomes a supported compiler.
