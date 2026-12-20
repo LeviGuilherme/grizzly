@@ -112,6 +112,14 @@ class WeakPoints(unittest.TestCase):
             "diagnostics: Grizzly names 2 of the 3 mistakes in one run",
         ])
 
+    def test_incremental_build(self):
+        found = evaluate.weak_points([], SAFE, {}, (1.5, 1.05), {"c": 0.05, "grizzly": 0.10, "rust": 0.04})
+        self.assertEqual([evaluate.describe_weak(w) for w in found], [
+            "modules: incremental build time 0.10 s against c's 0.05 s",
+            "modules: incremental build time 0.10 s against rust's 0.04 s",
+        ])
+        self.assertEqual(evaluate.weak_points([], SAFE, {}, (1.5, 1.05), {"c": 0.10, "grizzly": 0.104}), [])
+
 
 class Report(unittest.TestCase):
     def test_sections(self):
@@ -132,6 +140,9 @@ class Report(unittest.TestCase):
         self.assertIn("| p | 1.00 | 1.5 | within | 2 |", text)
         self.assertIn("stage 7", text)
         self.assertIn("None found.", text)
+        self.assertNotIn("Building `modules` again", text)
+        report["incremental"] = {"c": 0.05, "grizzly": 0.1}
+        self.assertIn("| modules | 0.05 | 0.10 |", evaluate.report_text(report))
 
 
 if __name__ == "__main__":
