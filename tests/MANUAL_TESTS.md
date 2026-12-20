@@ -23,9 +23,41 @@ The tests that once lived here and a program decides now run in the Candidate wo
 | MT-RUN-002, MT-RUN-009, MT-RUN-010: errors and traps, `fmt`, the C of the queue | `programs` (`tests/candidate/cli_checks.py`) |
 | MT-RUN-011: a package from `grizzly new`, built twice, with a library from `grizzly new --lib` added by `grizzly add --path` | `programs` (`tests/candidate/cli_checks.py package`) |
 | MT-RUN-012: Git dependencies, versions, the lock, `update`, the mirror, `vendor` and incremental builds with the installed `grizzly` | `programs` (`tests/packages.rs`, with `GRIZZLY_BIN`) |
-| MT-DBG-001: the debugger | `programs` (`tests/debugger.rs`: `gdb`, or `lldb` on macOS) |
-| MT-EDIT-001: VS Code | `editor` (`tests/candidate/vsix_checks.py`) |
+| MT-RUN-013: the tools of Chapter 34 with the installed `grizzly`: JSON, `help`, `check --traps`, `doc`, the language server and `--watch` | `programs` (`tests/json.rs`, `help.rs`, `traps.rs`, `doc.rs`, `lsp.rs` and `watch.rs`, with `GRIZZLY_BIN`) |
+| MT-RUN-014: `fix` on a file, the pages of `doc` and the debugger's scripts where the installation put them | `programs` (`tests/candidate/cli_checks.py tools`) |
+| MT-DBG-001: the debugger, with the values shown as Grizzly by the installed scripts | `programs` (`tests/debugger.rs`: `gdb`, or `lldb` on macOS) |
+| MT-EDIT-001: VS Code, with the language client inside the `.vsix` | `editor` (`tests/candidate/vsix_checks.py`) |
 | MT-GOV-001: the rulesets of `dev` and `main` | `rules` (`tests/candidate/rules_check.py`, the live rulesets against `.github/rulesets/`) |
+
+## Tools
+
+### MT-DOC-001: The pages of the documentation read well
+
+- **Covers**: `grizzly doc`, `src/doc.rs`, `src/markdown.rs`
+- **Prerequisites**: the candidate installed on Linux; a browser that can take screenshots (Chromium through Playwright)
+- **Steps**:
+  1. Copy `tests/etapa-5/test/t02_the_examples_of_the_documentation_are_tests/wire` to a temporary folder and run `grizzly doc` in it.
+  2. Take a screenshot of `build/doc/index.html` and of `build/doc/wire.html` at a width of 1280 pixels and at 390 pixels.
+- **Expected**:
+  - The index lists the module with its summary; the module's page shows each public item with its signature in code, its text in paragraphs and its examples as code blocks.
+  - No text overflows the page at 390 pixels, and the pages need no script and no file outside `build/doc`.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
+### MT-EDIT-002: VS Code checks, completes and fixes while you type
+
+- **Covers**: `editors/vscode/extension.js`, `grizzly lsp`
+- **Prerequisites**: the candidate installed on Linux; VS Code (or `code-server`) with the candidate's `.vsix` installed
+- **Steps**:
+  1. Open a folder made by `grizzly new demo` and `src/main.grz` in it.
+  2. Delete the `;` of a line, then type `io.` on a new line inside `main`.
+  3. Hover the name of a function, run **Go to Definition** on it, and **Rename Symbol** on a local variable.
+  4. Open the quick fixes on the missing `;`, take a screenshot of each step.
+- **Expected**:
+  - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`.
+  - Hover shows the signature, definition jumps to the declaration, rename changes every use, and the quick fix inserts the `;` and clears the error.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ## Performance
 

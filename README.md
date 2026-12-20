@@ -30,11 +30,12 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `from(...)` in a signature to say where a returned reference comes from, or which parameter keeps a reference to another (`from(items: arena)`), when the default rule is too cautious.
 - `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files, where opening and reading give errors as values.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
-- Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them.
+- Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them, and scripts for both that show `str`, slices, optionals, errors and enums as Grizzly writes them.
 - Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable.
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
+- Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, and `grizzly fmt`. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
 
 ## Requirements
 
@@ -111,6 +112,12 @@ grizzly --version
 | `grizzly update [names]` | Chooses again the newest accepted versions of the Git dependencies, or of the ones named |
 | `grizzly vendor` | Copies the Git dependencies into `vendor/`, so the package builds without `git` or the network |
 | `grizzly fmt <files or folders> [--check]` | Rewrites every `.grz` file in the one style; `--check` changes nothing and exits with 1 when a file is out of style |
+| `grizzly fix [input] [--dry-run]` | Applies the fixes the diagnostics carry, then reports the errors left; `--dry-run` only counts them |
+| `grizzly doc [folder] [--list] [--open]` | Writes the pages of the public modules to `build/doc/`; `--list` prints the public items |
+| `grizzly help <code or subcommand>` | Explains an error code (`grizzly help E0210`), with a failing program and the same program fixed |
+| `grizzly lsp` | The language server, for editors, over standard input and output |
+
+`check` also takes `--traps`, which lists the places where the program can still stop with a trap, and `--docs`, which warns about public items without documentation (`--deny-warnings` turns warnings into errors). `--format json` makes `check`, `build`, `run` and `test` write diagnostics and traps as JSON Lines on standard error. `--watch` makes `check`, `run` and `test` run again when a file of the package changes.
 
 `--release` makes `build`, `run` and `test` compile the C with optimization (`-O2`); every check stays on. Without it the C is not optimized (`-g -O0`), so a debugger stops on every Grizzly line.
 
@@ -132,7 +139,7 @@ grizzly run                # builds build/probe and runs it
 
 ## Editors
 
-Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS Code, VSCodium and Cursor: install it with `code --install-extension grizzly-<version>.vsix`. The grammar it uses, `editors/grizzly.tmLanguage.json`, also works in Sublime Text and JetBrains IDEs ([editors/README.md](editors/README.md)).
+Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS Code, VSCodium and Cursor: install it with `code --install-extension grizzly-<version>.vsix`. The grammar it uses, `editors/grizzly.tmLanguage.json`, also works in Sublime Text and JetBrains IDEs. The extension starts `grizzly lsp`, for errors as you type, completion, hover, go to definition, rename and fixes, and gives the debugger scripts to CodeLLDB and the C/C++ extension. Neovim, Helix and Zed use the Tree-sitter grammar in `editors/tree-sitter/`. Every release also attaches `grizzly-skill-<version>.zip`, a skill in the `SKILL.md` format, generated from the book, that describes the language and the loop of `check`, `fix` and `test` ([editors/README.md](editors/README.md)).
 
 ## Configuration
 

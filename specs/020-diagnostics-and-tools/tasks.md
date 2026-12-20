@@ -54,10 +54,10 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 
 ## Phase 6: Docs and close (M7)
 
-- [ ] T030 ADR-0033 (the JSON form) and ADR-0034 (the language server is the compiler, and the debugger's formatters)
-- [ ] T031 [P] `docs/architecture/tools.md` (new), `compiler.md`, `editors.md`, `runtime.md`, `tests/architecture.rs`, edited in place
-- [ ] T032 [P] `README.md`: the new commands, the editor and the debugger
-- [ ] T033 [P] `tests/MANUAL_TESTS.md` and the Candidate workflow: the new commands with the installed `grizzly`; the screenshots of the pages and of VS Code
-- [ ] T034 `constitution generate`, then `constitution check`
-- [ ] T035 `architecture-docs build_index`, `check_docs`, `user-docs check_readme`, `software-design check_design`, `quality-assurance manual_tests validate`: zero errors
+- [x] T030 ADR-0033 (the JSON form) and ADR-0034 (the language server is the compiler, and the debugger's formatters)
+- [x] T031 [P] `docs/architecture/tools.md` (new), `compiler.md`, `editors.md`, `runtime.md`, `tests/architecture.rs`, edited in place
+- [x] T032 [P] `README.md`: the new commands, the editor and the debugger
+- [x] T033 [P] `tests/MANUAL_TESTS.md` and the Candidate workflow: the new commands with the installed `grizzly`; the screenshots of the pages and of VS Code
+- [x] T034 `constitution generate`, then `constitution check`
+- [x] T035 `architecture-docs build_index`, `check_docs`, `user-docs check_readme`, `software-design check_design`, `quality-assurance manual_tests validate`: zero errors
 - [ ] T036 IMP-048 moved to v1.0.0 on approval (2026-12-20); `backlog close` of the plan's items with the pull requests, on merge; the plan's milestones checked

@@ -5,7 +5,8 @@
 //! is `gdb`, or `lldb` on macOS when `gdb` is not installed. On Windows the
 //! program is built with GCC for `gdb`. Skipped when no debugger is installed,
 //! unless GRIZZLY_DEBUGGER_REQUIRED is set (the candidate workflow), and
-//! GRIZZLY_BIN tests an installed compiler instead of the one Cargo built.
+//! GRIZZLY_BIN tests an installed compiler instead of the one Cargo built,
+//! with the scripts its installation brought in `share/grizzly/debug`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -47,6 +48,28 @@ fn compiler() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_grizzly")))
 }
 
+/// The scripts of the installation when GRIZZLY_BIN names an installed
+/// compiler, otherwise those of the source.
+fn scripts() -> PathBuf {
+    if let Some(bin) = std::env::var_os("GRIZZLY_BIN") {
+        let bin = PathBuf::from(bin);
+        let installed = bin
+            .parent()
+            .and_then(Path::parent)
+            .map(|prefix| prefix.join("share/grizzly/debug"));
+        if let Some(dir) = installed.filter(|dir| dir.is_dir()) {
+            return dir;
+        }
+        if std::env::var_os("GRIZZLY_DEBUGGER_REQUIRED").is_some() {
+            panic!(
+                "the installation of {} has no share/grizzly/debug",
+                bin.display()
+            );
+        }
+    }
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("src/rt/debug")
+}
+
 fn script(debugger: Debugger) -> String {
     match debugger {
         Debugger::Gdb => {
@@ -59,7 +82,7 @@ fn script(debugger: Debugger) -> String {
 }
 
 fn run_debugger(debugger: Debugger, script: &Path, exe: &Path) -> String {
-    let debug = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/rt/debug");
+    let debug = scripts();
     let out = match debugger {
         // On Linux the program carries the GDB script itself; GDB runs it
         // from a folder in its safe path. Elsewhere it is loaded by hand.

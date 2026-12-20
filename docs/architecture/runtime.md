@@ -1,7 +1,7 @@
 ---
 title: C Runtime
 summary: 'The C header embedded in every generated program: traps, checked operations and output.'
-code: [src/rt]
+code: [src/rt, src/rt/debug]
 ---
 
 # C Runtime
@@ -31,6 +31,8 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 - `grz_fnv` and `grz_hash_mix`: FNV-1a over bytes and the combination of the hashes of the fields, for the `Hash` the language gives to numbers, `bool`, `Text`, enums (the tag, then the fields of its variant) and the structs made of them.
 - `std.fs`: `grz_file` (a `FILE *`), `grz_fs_open` and `grz_fs_read_line`, which report an `fs.Error` as a number (0 for success, then `NotFound`, `Denied` and `Other`) and write their value through a pointer ([ADR-0015](../adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md)), `grz_fs_write` (trap `io`), and `grz_drop_grz_file`, which closes a file once and does nothing on a file that was moved out (zero). A file opened for writing has no stdio buffer (`setvbuf` with `_IONBF`): each `fs.write` reaches the system at once, so a failure such as a full disk is trap `io` on the line of the write instead of a loss at close, and another handle on the same file sees what was written. Buffered writing, when the book needs it, is an explicit writer with a `flush` that reports its error.
 
+- The debugger's formatters ([ADR-0034](../adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md)): `debug/grizzly_gdb.py` and `debug/grizzly_lldb.py`, installed in `share/grizzly/debug/`, show slices, arrays, `T?`, `T!E` and enums as Grizzly writes them, by the C names `emit` gives (`grz_sl_<T>`, `grz_arr_<T>_<N>`, `grz_opt_<T>`, `grz_res_<T>_<E>`, `grz_u8`, `grz_i8`); a byte slice that is printable UTF-8 is shown as text. Under `GRZ_DEBUG` (the development build) each enum has a string `grz_dbg_<C name>` with its variants, and on ELF the GDB script is embedded in the section `.debug_gdb_scripts`, so GDB loads it once its safe path allows; a frame filter hides the `grz_t*` temporaries. LLDB loads its script with `command script import`. The release build has none of them.
+
 - The error path ([ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md)): a ring of the last 32 places (file, line, function) where an error started or a `try` passed it on, defined once next to the C `main` and compiled only when `GRZ_ERROR_PATH` is set, as in the development build. `grz_err_report` writes it under the `error:` line when `main` returns an error, and `grz_eprint_*` write values to standard error.
 
 ## Behavior
@@ -48,6 +50,7 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 - [ADR-0015](../adr/0015-opening-and-reading-a-file-return-an-fs-error-writing-still.md): opening and reading a file report an `fs.Error`; writing still traps.
 - [ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md): the error path, kept only in the development build.
 - [ADR-0020](../adr/0020-a-pure-checked-choice-is-emitted-without-a-jump-for-clang.md): the flag-setting operations of a choice without a jump.
+- [ADR-0034](../adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md): the debuggers show Grizzly through Python formatters.
 - [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md): `assert` stops like a trap, with its own first words.
 - [ADR-0026](../adr/0026-the-standard-library-is-written-in-grizzly-and-embedded-in-t.md): the standard library is written in Grizzly and embedded in the compiler.
 - [ADR-0029](../adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md): proven facts are given to Clang only where they make no program slower.
