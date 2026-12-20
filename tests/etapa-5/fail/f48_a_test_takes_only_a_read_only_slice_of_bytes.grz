@@ -1,0 +1,21 @@
+// expect-error: E0217 @ 8
+// expect-error: E0217 @ 13
+// expect-error: E0217 @ 18
+// expect-errors: 3
+
+void main() {}
+
+@test
+void changes(ref u8[] data) {
+    _ = data;
+}
+
+@test
+void two(const u8[] data, u32 n) {
+    _ = n;
+}
+
+@test
+void words(const u32[] data) {
+    _ = data;
+}

@@ -1,0 +1,36 @@
+// expect-exit: 0
+// expect-stdout:
+// running 2 tests
+//   wire.sums_a_packet ... ok
+//   wire.sum_survives_anything ... ok
+// 2 passed, 0 failed
+
+pub enum PacketError {
+    BadHeader,
+}
+
+pub u32!PacketError sum(const u8[] packet) {
+    if (packet.len() < 3 || packet[0] != 'G' || packet[1] != 'Z') {
+        return PacketError.BadHeader;
+    }
+    usize size = packet[2];
+    if (packet.len() - 3 < size) {
+        return PacketError.BadHeader;
+    }
+    u32 total = 0;
+    for (b in packet[3..3 + size]) {
+        total += b;
+    }
+    return total;
+}
+
+@test
+void sums_a_packet() {
+    u8[5] packet = { 'G', 'Z', 2, 10, 20 };
+    assert(sum(packet) is ok 30);
+}
+
+@test
+void sum_survives_anything(const u8[] data) {
+    _ = sum(data);
+}

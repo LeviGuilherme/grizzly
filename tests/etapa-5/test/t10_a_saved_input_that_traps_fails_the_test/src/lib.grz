@@ -1,0 +1,25 @@
+// expect-exit: 1
+// expect-stdout:
+// running 1 test
+//   outside.sum_survives_anything ... FAILED
+//     input tests/inputs/sum_survives_anything/002
+//     trap: bounds at t10_a_saved_input_that_traps_fails_the_test/src/lib.grz:15
+//       at sum (t10_a_saved_input_that_traps_fails_the_test/src/lib.grz:15)
+//       at sum_survives_anything (t10_a_saved_input_that_traps_fails_the_test/tests/outside.grz:5)
+// 0 passed, 1 failed
+
+pub enum PacketError {
+    BadHeader,
+}
+
+pub u32!PacketError sum(const u8[] packet) {
+    if (packet.len() < 3 || packet[0] != 'G' || packet[1] != 'Z') {
+        return PacketError.BadHeader;
+    }
+    usize size = packet[2];
+    u32 total = 0;
+    for (b in packet[3..3 + size]) {
+        total += b;
+    }
+    return total;
+}
