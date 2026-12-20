@@ -3,7 +3,7 @@
 ## R1. The type of a reference to one value
 
 - **Decision**:
-  - `types::Ty` gains `Ref(Box<Ty>, bool, bool)`: the type named, whether it writes, and whether it may be `none`.
+  - `types::Ty` gains `Ref(Box<Ty>, bool)`: the type named and whether it writes. `ref? T` is `Ty::Opt(Ty::Ref)` inside the compiler, so every operation on optionals serves it; only the parser's `ref?` can write it (ADR-0035).
   - The parser reads `const ref T`, `ref T`, `const ref? T` and `ref? T` where a result or a local's type is written. Appendix E gets the `?` after `ref`.
   - `sigs` and `check` refuse the type anywhere else (`E0201`).
   - In `check`, a value of type `Ref(T, ..)` is read as a `T` wherever a `T` is expected (auto-dereference, as a `ref` parameter is read today). The binding forms of rule 3 are the only ways to make one:
