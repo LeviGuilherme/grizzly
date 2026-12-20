@@ -7,7 +7,7 @@ version: v0.5.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T06:14:56'
-updated_at: '2026-12-20T07:11:11'
+updated_at: '2026-12-20T07:18:59'
 session_id: null
 tags: []
 supersedes: null
@@ -40,7 +40,9 @@ milestones:
   done_at: '2026-12-20'
   by: LeviGuilherme
 - name: Debugger
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Tree-sitter and skill
   done: false
 - name: Docs and close
@@ -71,6 +73,9 @@ status_log:
 - at: '2026-12-20T07:11:11'
   by: LeviGuilherme
   note: 'Milestone ''Language server'' completed: grizzly lsp with diagnostics, completion, definition, hover, rename, code actions and formatting; the VS Code client'
+- at: '2026-12-20T07:18:59'
+  by: LeviGuilherme
+  note: 'Milestone ''Debugger'' completed: GDB and LLDB scripts; u8, str, slices, optionals, error unions and enums shown as Grizzly; installed in share/grizzly/debug'
 ---
 
 # Implementation Plan: Diagnostics for tools, and the tools of the command
