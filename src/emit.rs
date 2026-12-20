@@ -2120,6 +2120,13 @@ impl FnEmitter<'_> {
                 self.directive(*span);
                 let v = self.expr(value);
                 let p = self.place(place);
+                // A place given to itself keeps what it holds: the C does
+                // nothing, which Clang would otherwise report (BUG-021), and
+                // a resource is not dropped before it is given back.
+                if op.is_none() && p == v {
+                    self.line(&format!("(void){p};"));
+                    return;
+                }
                 if op.is_none() && self.sigs.is_resource(&place.ty) {
                     // The old value ends here.
                     let t = c_type(self.sigs, &place.ty);
