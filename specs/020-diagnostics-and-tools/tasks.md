@@ -21,11 +21,11 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 
 ## Phase 2: Fix and watch (US4, P2, M2: FEAT-029)
 
-- [ ] T009 [US4] `docs/src/ch34-comando.md`: the codes `fix` knows and its listing; translations
-- [ ] T010 [P] [US4] `tests/suite.rs`: a `fix/` kind of case, a program and its `.fixed` result; one case per code of R3 (`E0002`, `E0210`, `E0205`, `E0302`, `E0505`, `E0603`) and one where nothing is fixed (`E0601`)
-- [ ] T011 [US4] edits on those diagnostics in `src/parser.rs`, `src/check.rs`, `src/sigs.rs`, `src/borrow.rs`, `src/patterns.rs`
-- [ ] T012 [US4] `src/fix.rs`: apply, check again, at most ten rounds, never a file that does not parse; `--dry-run`; the listing
-- [ ] T013 [US4] `src/watch.rs`: modification times every 250 ms, 100 ms of quiet, `--watch` on `check`, `run` and `test`; unit test of the debounce; an integration test that edits a file and sees the second build
+- [x] T009 [US4] `docs/src/ch34-comando.md`: the codes `fix` knows and its listing; translations
+- [x] T010 [P] [US4] `tests/suite.rs`: a `fix/` kind of case, a program and its `.fixed` result; one case per code of R3 (`E0002`, `E0210`, `E0205`, `E0302`, `E0505`, `E0603`) and one where nothing is fixed (`E0601`)
+- [x] T011 [US4] edits on those diagnostics in `src/parser.rs`, `src/check.rs`, `src/sigs.rs`, `src/borrow.rs`, `src/patterns.rs`
+- [x] T012 [US4] `src/fix.rs`: apply, check again, at most ten rounds, never a file that does not parse; `--dry-run`; the listing
+- [x] T013 [US4] `src/watch.rs`: modification times every 250 ms, 100 ms of quiet, `--watch` on `check`, `run` and `test`; unit test of the debounce; an integration test that edits a file and sees the second build
 
 ## Phase 3: Documentation (US5, P2, M3: FEAT-027)
 

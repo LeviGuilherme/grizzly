@@ -10,12 +10,13 @@ use crate::deps::{self, Graph};
 use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
-use crate::{borrow, bounds, cache, check, fields, manage, modules, project, sigs};
+use crate::{borrow, bounds, cache, check, fields, fix, manage, modules, project, sigs, watch};
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
-                         [--format json]
+                         [--format json] [--watch]
        grizzly check [file.grz | folder] --traps
+       grizzly fix [file.grz | folder] [--dry-run]
        grizzly test [file.grz | folder] [text] [--list] [--release]
        grizzly fmt <file.grz | folder>... [--check]
        grizzly new <name> [--lib] [--container]
@@ -35,6 +36,8 @@ commands:
   run      compile and run the program
   check    check the program without generating C; --traps lists the places
            where it can still stop with a trap
+  fix      apply the fixes the compiler knows to the files of the program,
+           then check it again; --dry-run lists them without changing a file
   emit-c   write the generated C to standard output
   test     run the program's @test functions, each in its own process; with
            a text, only those whose full name contains it; --list shows the
@@ -59,6 +62,9 @@ GRIZZLY_HOME/cache (by default ~/.grizzly/cache).
 --format json writes the diagnostics and traps of check, build, run and test
 on standard error as JSON, one object per line, with the fixes a tool can
 apply.
+
+--watch runs check, run or test again each time a file of the package or of
+a folder dependency is written.
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -198,6 +204,16 @@ fn run_command(args: &[String]) -> i32 {
     if let (Some("help"), Some(topic)) = (args.first().map(String::as_str), args.get(1)) {
         return help(topic);
     }
+    if args.iter().any(|a| a == "--watch") {
+        let rest: Vec<String> = args.iter().filter(|a| *a != "--watch").cloned().collect();
+        if !matches!(
+            positional(&rest).first().map(String::as_str),
+            Some("check" | "run" | "test")
+        ) {
+            return usage_error("`--watch` goes with `check`, `run` or `test`");
+        }
+        return watch::run(|| watch_roots(&rest), || run_command(&rest));
+    }
     match args.first().map(String::as_str) {
         Some("fmt") => return fmt_command(&args[1..]),
         Some(c @ ("new" | "add" | "remove" | "update" | "vendor")) => {
@@ -212,6 +228,7 @@ fn run_command(args: &[String]) -> i32 {
     let mut filter = None;
     let mut list = false;
     let mut traps = false;
+    let mut dry_run = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -222,6 +239,7 @@ fn run_command(args: &[String]) -> i32 {
             "--release" => release = true,
             "--list" => list = true,
             "--traps" => traps = true,
+            "--dry-run" => dry_run = true,
             "-h" | "--help" | "help" => {
                 print!("{USAGE}");
                 return 0;
@@ -243,7 +261,7 @@ fn run_command(args: &[String]) -> i32 {
     };
     if !matches!(
         command.as_str(),
-        "build" | "run" | "check" | "emit-c" | "test"
+        "build" | "run" | "check" | "emit-c" | "test" | "fix"
     ) {
         return usage_error(&format!("unknown command `{command}`"));
     }
@@ -252,6 +270,9 @@ fn run_command(args: &[String]) -> i32 {
     }
     if traps && command != "check" {
         return usage_error("`--traps` goes with `check`");
+    }
+    if dry_run && command != "fix" {
+        return usage_error("`--dry-run` goes with `fix`");
     }
     let input =
         match input {
@@ -297,7 +318,7 @@ fn run_command(args: &[String]) -> i32 {
         return 1;
     }
     let mode = match command.as_str() {
-        "check" => Mode::Check,
+        "check" | "fix" => Mode::Check,
         "test" if list => Mode::Check,
         "test" => Mode::Test,
         _ => Mode::Build,
@@ -311,6 +332,9 @@ fn run_command(args: &[String]) -> i32 {
     let for_tests = command == "test" || library;
     if traps {
         return list_traps(&entry, &graph, &mut sources, for_tests);
+    }
+    if command == "fix" {
+        return fix_command(&entry, &graph, for_tests, dry_run);
     }
     // A program of a package builds into its `build` folder through the
     // cache, unless `-o` names another place (FR-010, FR-011).
@@ -398,6 +422,136 @@ fn run_command(args: &[String]) -> i32 {
             let _ = std::fs::remove_dir_all(&dir);
             code
         }
+    }
+}
+
+/// The arguments that are not options, nor the values of `-o`, up to `--`.
+fn positional(args: &[String]) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--" => break,
+            "-o" => {
+                it.next();
+            }
+            _ if a.starts_with('-') => {}
+            _ => out.push(a.clone()),
+        }
+    }
+    out
+}
+
+/// The folders `--watch` reads: those of the package and of its
+/// dependencies, or the folder of a program of one file.
+fn watch_roots(args: &[String]) -> Vec<PathBuf> {
+    let input = match positional(args).get(1) {
+        Some(i) => PathBuf::from(i),
+        None => find_package().unwrap_or_default(),
+    };
+    if !input.is_dir() {
+        let dir = input.parent().unwrap_or(Path::new(""));
+        return vec![if dir.as_os_str().is_empty() {
+            PathBuf::from(".")
+        } else {
+            dir.to_path_buf()
+        }];
+    }
+    let mut sources = SourceMap::default();
+    let mut diags = Diags::default();
+    match deps::resolve(&input, &deps::Options::default(), &mut sources, &mut diags) {
+        Ok(g) => g
+            .packages
+            .iter()
+            .map(|p| {
+                if p.root.as_os_str().is_empty() {
+                    PathBuf::from(".")
+                } else {
+                    p.root.clone()
+                }
+            })
+            .collect(),
+        Err(_) => vec![input],
+    }
+}
+
+/// `grizzly fix` (Chapter 34, research.md R3): checks, applies the edits of
+/// the diagnostics to the files of the program, and checks again, for at
+/// most ten rounds.
+fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i32 {
+    let mut fixes = 0;
+    let mut dropped = Vec::new();
+    for _ in 0..10 {
+        let mut sources = SourceMap::default();
+        let diags = match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
+            Ok(_) => break,
+            Err(Failure::Diagnostics(d)) => d,
+            Err(Failure::Io(msg)) => {
+                error_line(&msg);
+                return 1;
+            }
+        };
+        let mut changed = false;
+        for file in fix::files(&diags) {
+            let display = sources.file(file).display.clone();
+            let path = PathBuf::from(&display);
+            // Only a file of the program as it is on disk: never a module
+            // of the standard library.
+            if std::fs::read_to_string(&path).ok().as_deref()
+                != Some(sources.file(file).text.as_str())
+            {
+                continue;
+            }
+            let r = fix::round(&diags, &sources, file);
+            for (line, code) in r.dropped {
+                let place = (display.clone(), line, code);
+                if !dropped.contains(&place) {
+                    println!("{display}:{line}  {code}  not fixed: the file would not parse");
+                    dropped.push(place);
+                }
+            }
+            if r.applied.is_empty() {
+                continue;
+            }
+            for a in &r.applied {
+                println!("{display}:{}  {}  {}", a.line, a.code, a.what);
+            }
+            fixes += r.applied.len();
+            if !dry_run {
+                if let Err(e) = std::fs::write(&path, &r.text) {
+                    eprintln!("error: cannot write `{display}`: {e}");
+                    return 1;
+                }
+            }
+            changed = true;
+        }
+        if !changed || dry_run {
+            break;
+        }
+    }
+    if dry_run {
+        println!("{fixes} fix{} to apply", if fixes == 1 { "" } else { "es" });
+        return 0;
+    }
+    let mut sources = SourceMap::default();
+    let left = match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
+        Ok(_) => None,
+        Err(Failure::Diagnostics(d)) => Some(d),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    let errors = left
+        .as_ref()
+        .map_or(0, |d| d.list.iter().filter(|x| !x.is_warning()).count());
+    println!("{}", fix::summary(fixes, errors));
+    match left {
+        Some(d) => {
+            eprint!("{}", d.render(&sources));
+            i32::from(errors > 0)
+        }
+        None => 0,
     }
 }
 

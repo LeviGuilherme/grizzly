@@ -233,7 +233,8 @@ impl Parser<'_> {
             };
             self.diags.push(
                 Diagnostic::new("E0002", at, "expected `;` after this statement")
-                    .label("add `;` here"),
+                    .label("add `;` here")
+                    .edit(Span { hi: prev.hi, ..at }, ";"),
             );
             Err(Bail)
         } else {
@@ -1047,8 +1048,10 @@ impl Parser<'_> {
 
     /// `T x`, `ref T x`, `const ref T x` or `const T[] x`.
     fn param(&mut self) -> PResult<Param> {
+        let start = self.span();
         let is_const = self.eat(&Tok::Const);
         let is_ref = self.eat(&Tok::Ref);
+        let mode_span = (is_const && is_ref).then(|| start.to(self.prev_span()));
         let mode = match (is_const, is_ref) {
             (_, false) => ParamMode::Value,
             (false, true) => ParamMode::Ref,
@@ -1062,6 +1065,7 @@ impl Parser<'_> {
             ty,
             name,
             span,
+            mode_span,
         })
     }
 

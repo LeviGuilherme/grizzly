@@ -96,7 +96,7 @@ $ grizzly run counter-server -- --port 8080
 
 Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa.
 
-Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`.
+Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote, ou de uma dependência que está numa pasta, é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`.
 
 ### `grizzly test`
 
@@ -137,11 +137,22 @@ Muitas mensagens do compilador terminam com um `help:` que diz exatamente o que 
 ```console
 $ grizzly fix stock
 stock/src/main.grz:14  E0603  removed a `case` that is never reached
-stock/src/items.grz:31  E0215  `Closure<u32 fn(u32), 4>` became `Closure<u32 fn(u32), 8>`
+stock/src/items.grz:31  E0505  `const ref` became `ref`
 2 fixes applied, 1 error left
 ```
 
-Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa. As outras continuam com você, e o comando as lista no fim. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro.
+Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa:
+
+| Código | A correção |
+| --- | --- |
+| `E0002` | Acrescenta o `;` que falta no fim da instrução |
+| `E0205` | Troca o nome de parâmetro escrito errado pelo nome que existe |
+| `E0210` | Entrega a `_` o resultado que não é usado |
+| `E0302` | Marca `pub` a função de outro módulo do pacote |
+| `E0505` | Troca `const ref` por `ref` no parâmetro que é alterado |
+| `E0603` | Remove o `case` que nunca é alcançado, com o seu corpo |
+
+Depois de cada rodada de correções, o comando confere o programa de novo, porque uma correção pode revelar outra, e para quando não há mais nada a corrigir. Uma correção que deixaria o arquivo sem compilar não é aplicada. As outras correções continuam com você: os erros que ficam aparecem depois da contagem, como em `check`. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro.
 
 ### `grizzly doc`
 

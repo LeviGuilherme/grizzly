@@ -1,0 +1,17 @@
+import std.io;
+
+enum Command {
+    On,
+    Level(u8 percent),
+}
+
+void apply(Command cmd) {
+    switch (cmd) {
+        case Command.On: io.println("on");
+        case Command.Level(percent): io.println("{percent}");
+    }
+}
+
+void main() {
+    apply(Command.On);
+}

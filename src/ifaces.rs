@@ -98,6 +98,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 ty: me.clone(),
                 mode,
                 span: Span::default(),
+                mode_span: None,
             };
             let two = |f: &str, mode: ParamMode, ret: Ty| IfaceFn {
                 name: f.into(),
@@ -124,6 +125,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                             ty: Ty::Struct(crate::sigs::WRITER),
                             mode: ParamMode::Ref,
                             span: Span::default(),
+                            mode_span: None,
                         },
                     ],
                     ret: Ty::Void,

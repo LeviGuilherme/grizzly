@@ -18,7 +18,7 @@
 
   | Code | Fix |
   | --- | --- |
-  | `E0002` | `=` becomes `==` in a condition |
+  | `E0002` | the missing `;` is added at the end of the statement (the compiler has no `=` for `==` help to attach an edit to) |
   | `E0210` | `_ = ` before the call |
   | `E0205` | the misspelt parameter name becomes the one that exists, when there is one at distance 1 or 2 |
   | `E0302` | `pub` before the item, in its module |
