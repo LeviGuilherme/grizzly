@@ -7,7 +7,7 @@ version: v0.5.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T18:08:24'
-updated_at: '2026-12-20T18:20:47'
+updated_at: '2026-12-20T18:36:17'
 session_id: null
 tags: []
 supersedes: null
@@ -23,9 +23,13 @@ milestones:
   done_at: '2026-12-20'
   by: LeviGuilherme
 - name: References
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Map
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -40,6 +44,12 @@ status_log:
 - at: '2026-12-20T18:20:47'
   by: LeviGuilherme
   note: 'Milestone ''Book'' completed: Chapters 6, 10, 16, 24 and Appendix E; translations; Tree-sitter grammar'
+- at: '2026-12-20T18:36:17'
+  by: LeviGuilherme
+  note: 'Milestone ''References'' completed: Ty::Ref, ref_value in check, loans of reference locals in borrow, pointers in C; 32 new cases and a debugger test'
+- at: '2026-12-20T18:36:17'
+  by: LeviGuilherme
+  note: 'Milestone ''Map'' completed: find and edit on both forms; backward-shift remove; one hash per put; grz_hash_int; map_lookup 0.407 s to 0.252 s (1.79x to 1.11x C)'
 ---
 
 # Implementation Plan: References to one value, and a faster Map
