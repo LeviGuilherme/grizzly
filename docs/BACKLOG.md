@@ -236,7 +236,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. IMP-054 keeps the generated C compiling with GCC until then.
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then.
 
 ### FEAT-057: Tree-sitter grammar
 - **Priority**: medium
@@ -739,13 +739,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
-
-### IMP-054: A CI job that only compiles the generated C with GCC
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
-- **Description**: Stage 8 reaches chips whose usual compilers are vendor GCCs (avr-gcc, xtensa-esp-elf-gcc), and the Uno sizes of the risk prototype were measured with avr-gcc 7.3.0. Since ADR-0021 only Clang builds the suite, so forms that only Clang accepts can pile up for four stages; BUG-019 was one, seen only by the release workflow. Proposal: one job on Linux that compiles the C the suite generates with GCC, warnings as errors, without running or timing it and without promising support. It amends ADR-0021 when planned. IMP-026 stays the way GCC becomes a supported compiler.
 
 ### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
 - **Priority**: low
@@ -1519,3 +1512,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-20, PR #111
 - **Description**: An external analysis of v0.4.0 proposed fourteen changes to the language, the library, the compiler and the roadmap. Each was checked against the code, the book and the decision records, and the owner decided on 2026-12-20 which become backlog items, which are notes on items that already exist and which are declined. This item is the pull request that records them in the backlog, the roadmap, specs/performance-path.md and .agents/memory/product.md.
+
+### IMP-054: A CI job that only compiles the generated C with GCC
+- **Priority**: medium
+- **Status**: dropped
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Closed**: 2026-12-20, CI already runs the whole suite with GCC on Linux (job test-gcc, added with the fix of BUG-019), which is more than this item asked
+- **Description**: Stage 8 reaches chips whose usual compilers are vendor GCCs (avr-gcc, xtensa-esp-elf-gcc), and the Uno sizes of the risk prototype were measured with avr-gcc 7.3.0. Since ADR-0021 only Clang builds the suite, so forms that only Clang accepts can pile up for four stages; BUG-019 was one, seen only by the release workflow. Proposal: one job on Linux that compiles the C the suite generates with GCC, warnings as errors, without running or timing it and without promising support. It amends ADR-0021 when planned. IMP-026 stays the way GCC becomes a supported compiler.
