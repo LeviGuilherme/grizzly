@@ -2,8 +2,7 @@
 // data, numbers from text and errors that say what was wrong.
 
 import std.text: Text;
-
-pub type Count = u32 in 0..1001;
+import stock: Count;
 
 pub enum Command {
     Add(Text<16> name, Count count, u32 cents),

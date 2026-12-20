@@ -51,7 +51,7 @@ class Report(unittest.TestCase):
         self.assertEqual(kept[-1], "99")
 
     def test_the_trap_marker_is_in_the_program(self):
-        line = round_.marked_line(os.path.join(round_.PROGRAM, "main.grz"), round_.TRAP_MARKER)
+        line = round_.marked_line(round_.MAIN, round_.TRAP_MARKER)
         self.assertIsNotNone(line)
 
     def test_the_report_is_read_from_the_log_of_the_report_job(self):

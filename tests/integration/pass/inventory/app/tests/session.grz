@@ -1,0 +1,21 @@
+// The commands and the stock together, from outside the program: a session
+// of the inventory without standard input.
+
+import inventory.command: Command;
+import stock: Item, Shelf;
+
+@test
+void an_added_item_is_found() {
+    Shelf<Item, 2> shelf = {};
+    switch (command.parse("add bucha 4 15")) {
+        case ok Command.Add(name, count, cents) {
+            Item item = { .name = name, .count = count, .cents = cents };
+            try shelf.put(item) else {
+                assert(false);
+            }
+        }
+        default: assert(false);
+    }
+    assert(stock.find(shelf, "bucha") is some 0);
+    assert(stock.worth(shelf.items) == 60);
+}
