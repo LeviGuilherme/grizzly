@@ -1353,3 +1353,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-20, PR #102
 - **Description**: The C of a parse into a type with a range tests x >= 0 on an unsigned value, which GCC reports as always true (-Wtype-limits); with warnings as errors the build stops with the defect message of the C compiler. The release workflow builds with GCC on Linux and Windows and failed on p36, p37 and the integration program; CI runs Clang only, so it did not see it.
+
+### ADJ-011: Limit the attribution rule to authorship
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, owner decision
+- **Plan**: -
+- **Closed**: 2026-12-20, #104
+- **Description**: AGENTS.md forbade any mention of AI anywhere in repository content, which kept the product from discussing AI systems as a field where Grizzly is used. The rule now forbids only crediting an AI, agent, model or assistant as author, co-author, reviewer or source.
