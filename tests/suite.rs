@@ -348,10 +348,7 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             // Places are written with the path the compiler was given:
             // the folder of the case does not count.
             let mut got = stderr.replace("\r\n", "\n");
-            if let Some(dir) = case.path.parent() {
-                let sep = std::path::MAIN_SEPARATOR;
-                got = got.replace(&format!("{}{sep}", dir.display()), "");
-            }
+            got = without_case_folder(&got, &case.path);
             if got.trim_end() != want.join("\n").trim_end() {
                 return Err(format!(
                     "[{label}] standard error differs\n--- expected\n{}\n--- got\n{got}",
@@ -566,6 +563,21 @@ fn check_generated_c(
 /// A `test/` case: `grizzly test` on it, in the development build and with
 /// `--release`, its own output checked like a program's. A text after
 /// `// test-args:` is passed to the command, as a filter or `--list`.
+/// Output with the places as the cases write them: the folder that holds
+/// the case does not count, and a case that is a folder names its files
+/// with `/` on every system.
+fn without_case_folder(text: &str, case: &Path) -> String {
+    let sep = std::path::MAIN_SEPARATOR;
+    let mut got = text.to_string();
+    if let Some(dir) = case.parent() {
+        got = got.replace(&format!("{}{sep}", dir.display()), "");
+    }
+    if let Some(name) = case.file_name().and_then(|n| n.to_str()) {
+        got = got.replace(&format!("{name}{sep}"), &format!("{name}/"));
+    }
+    got
+}
+
 fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
     for release in [false, true] {
         let label = if release { "release" } else { "development" };
@@ -600,10 +612,7 @@ fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
                 })
                 .collect();
             let mut got = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
-            if let Some(dir) = case.path.parent() {
-                let sep = std::path::MAIN_SEPARATOR;
-                got = got.replace(&format!("{}{sep}", dir.display()), "");
-            }
+            got = without_case_folder(&got, &case.path);
             if got.trim_end() != want.join("\n").trim_end() {
                 return Err(format!(
                     "[{label}] standard output differs\n--- expected\n{}\n--- got\n{got}",

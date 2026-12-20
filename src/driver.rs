@@ -117,6 +117,21 @@ fn error_line(msg: &str) {
     }
 }
 
+/// A warning that is not about the program, such as a C compiler chosen
+/// through `CC`: text, or a JSON object.
+fn warning_line(msg: &str) {
+    if json_mode() {
+        WARNINGS.fetch_add(1, Ordering::Relaxed);
+        emit_json(&Json::obj([
+            ("kind", Json::str("message")),
+            ("severity", Json::str("warning")),
+            ("message", Json::str(msg)),
+        ]));
+    } else {
+        eprintln!("warning: {msg}");
+    }
+}
+
 /// The JSON object of a runtime line `trap: <kind> at <file>:<line>[: text]`.
 fn trap_json(line: &str) -> Option<Json> {
     let rest = line.strip_prefix("trap: ")?;
@@ -1342,7 +1357,7 @@ fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
 fn build_with(files: &[CFile], out: &Path, release: bool, extra: &[&str]) -> Result<(), String> {
     let cc = c_compiler()?;
     if cc.origin == Origin::Cc {
-        eprintln!("warning: CC is set; only the C compiler of the installation is supported");
+        warning_line("CC is set; only the C compiler of the installation is supported");
     }
     let dir = scratch_dir();
     let mut sources = Vec::new();
@@ -1466,7 +1481,7 @@ fn build_package(
 fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Result<(), String> {
     let cc = c_compiler()?;
     if cc.origin == Origin::Cc {
-        eprintln!("warning: CC is set; only the C compiler of the installation is supported");
+        warning_line("CC is set; only the C compiler of the installation is supported");
     }
     let mkdir = |d: &Path| {
         std::fs::create_dir_all(d).map_err(|e| format!("cannot create `{}`: {e}", d.display()))
