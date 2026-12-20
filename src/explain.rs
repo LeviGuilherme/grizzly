@@ -55,6 +55,7 @@ pub const EXPLANATIONS: &[(&str, &str)] = &[
     ("E0705", include_str!("explain/E0705.txt")),
     ("E0706", include_str!("explain/E0706.txt")),
     ("E0707", include_str!("explain/E0707.txt")),
+    ("W0001", include_str!("explain/W0001.txt")),
 ];
 
 /// The explanation of `code`, if it has one.

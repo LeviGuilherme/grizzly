@@ -18,7 +18,7 @@
 | `grizzly fix` applies the fixes that keep what the program does and have one right form; `--dry-run`; the rest are listed | Ch. 34 | No |
 | `--watch` on `run`, `check` and `test` builds again when a file of the package is saved, redoing only what changed | Ch. 20, 34 | No |
 | `///` before an item is its documentation, in Markdown, first line the summary; `grizzly doc` writes pages in `build/doc`; `--list` prints the public interface; `--open` | Ch. 33, 34 | `///` is a plain comment |
-| The indented lines of a documentation comment are an example that `grizzly test` compiles and runs (`test lib.Queue (doc) ... ok`) | Ch. 33 | No |
+| The indented lines of a documentation comment are an example that `grizzly test` compiles and runs (`wire.Queue (doc) ... ok`) | Ch. 33 | No |
 | `grizzly check --docs` points at public items without documentation | Ch. 33, 34 | No |
 | `grizzly lsp`: errors while typing, completion, go to definition, the type of a variable, rename in every file, the fix of a message in one click; the editor and the build never disagree | Ch. 2, 34 | No; the VS Code extension only colors |
 | In the debugger, breakpoints by `.grz` file and line, variables with their names, slices, optionals and enums shown as in the code | Ch. 34 | Lines and names work; `u8` shows as a character, slices and optionals as C structs, the compiler's temporaries are visible |
@@ -100,7 +100,7 @@ A programmer of a service that must not stop runs `grizzly check --traps` and ge
 
 A library's author writes `///` comments; `grizzly doc --list` prints the public interface, `grizzly doc` writes pages, `grizzly test` runs the examples and `grizzly check --docs` points at what has none.
 
-**Independent Test**: the `wire` library of Chapter 33 gives the `--list` of the book; its example runs as `test lib.Queue (doc)`; a public function without `///` gives the warning.
+**Independent Test**: the `wire` library of Chapter 33 gives the `--list` of the book; its example runs as `wire.Queue (doc)`; a public function without `///` gives the warning.
 
 **Acceptance Scenarios**:
 

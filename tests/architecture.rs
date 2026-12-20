@@ -9,7 +9,10 @@ use std::path::Path;
 const PHASES: &[(&str, &[&str])] = &[
     ("foundation", &["span", "json", "diag", "types", "sha256"]),
     ("packages", &["toml", "project", "git", "deps"]),
-    ("reading", &["lexer", "parser", "ast", "modules", "fmt"]),
+    (
+        "reading",
+        &["lexer", "parser", "ast", "modules", "fmt", "docs"],
+    ),
     ("signatures", &["sigs", "ifaces"]),
     (
         "bodies",
@@ -19,8 +22,8 @@ const PHASES: &[(&str, &[&str])] = &[
     (
         "driver",
         &[
-            "driver", "manage", "cache", "explain", "traps", "fix", "watch", "lib", "main",
-            "bin/grz",
+            "driver", "manage", "cache", "explain", "traps", "fix", "watch", "doc", "markdown",
+            "lib", "main", "bin/grz",
         ],
     ),
 ];

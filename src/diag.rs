@@ -130,7 +130,12 @@ impl Diagnostic {
         } else {
             1
         };
-        let mut out = format!("error[{}]: {}\n", self.code, self.message);
+        let kind = if self.is_warning() {
+            "warning"
+        } else {
+            "error"
+        };
+        let mut out = format!("{kind}[{}]: {}\n", self.code, self.message);
         out += &format!(
             " --> {}:{line}:{col}\n",
             sources.file(self.span.file).display

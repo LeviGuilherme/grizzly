@@ -29,12 +29,12 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 
 ## Phase 3: Documentation (US5, P2, M3: FEAT-027)
 
-- [ ] T014 [US5] `docs/src/ch33-biblioteca.md` and `ch34-comando.md`: what `grizzly doc` writes, `W0001`, the name of a doc test; Appendix C opens the warnings; translations
-- [ ] T015 [US5] `src/lexer.rs` and `src/parser.rs`: `///` and `//!` kept and attached to items; `grizzly fmt` keeps them
-- [ ] T016 [P] [US5] `src/markdown.rs`: the subset of R4, escaping, unit tests
-- [ ] T017 [US5] `src/doc.rs`: `--list` in the book's form, the pages in `build/doc`, `--open`
-- [ ] T018 [US5] examples as tests in `grizzly test` (`<module>.<item> (doc)`); `check --docs` with `W0001`
-- [ ] T019 [US5] `tests/etapa-5/`: the `wire` library of Chapter 33 (its `--list`, its doc test), a failing example, `W0001`
+- [x] T014 [US5] `docs/src/ch33-biblioteca.md` and `ch34-comando.md`: what `grizzly doc` writes, `W0001`, the name of a doc test; Appendix C opens the warnings; translations
+- [x] T015 [US5] `src/lexer.rs` and `src/parser.rs`: `///` and `//!` kept and attached to items; `grizzly fmt` keeps them
+- [x] T016 [P] [US5] `src/markdown.rs`: the subset of R4, escaping, unit tests
+- [x] T017 [US5] `src/doc.rs`: `--list` in the book's form, the pages in `build/doc`, `--open`
+- [x] T018 [US5] examples as tests in `grizzly test` (`<module>.<item> (doc)`); `check --docs` with `W0001`
+- [x] T019 [US5] `tests/etapa-5/`: the `wire` library of Chapter 33 (its `--list`, its doc test), a failing example, `W0001`
 
 ## Phase 4: Language server (US6, P2, M4: FEAT-028)
 

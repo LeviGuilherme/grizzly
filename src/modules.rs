@@ -74,6 +74,31 @@ fn second_forms(ast: &mut ast::Module) {
     }
 }
 
+/// Set for `grizzly test`: the examples of the documentation are tests.
+pub static DOC_TESTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The text of a module with a test for each example of its documentation
+/// after it, and the lines its messages name (see [`SourceMap::add_mapped`]).
+fn with_doc_tests(text: String) -> (String, Option<crate::span::Added>) {
+    let mut scratch = Diags::default();
+    let toks = lex(crate::span::FileId(0), &text, &mut scratch);
+    let ast = parse(toks, &mut scratch);
+    if !scratch.is_empty() {
+        return (text, None);
+    }
+    let (tests, map) = crate::docs::tests(&crate::docs::items(&text, &ast), &ast, &text);
+    if tests.is_empty() {
+        return (text, None);
+    }
+    let mut out = text;
+    if !out.ends_with('\n') {
+        out.push('\n');
+    }
+    let from = out.matches('\n').count();
+    out.push_str(&tests);
+    (out, Some((from, map)))
+}
+
 /// The package of the modules of the standard library.
 pub const STD: usize = usize::MAX;
 
@@ -233,7 +258,20 @@ impl Loader<'_> {
             c_prefix
         };
         self.prefixes.insert(c_prefix.clone());
-        let file = self.sources.add(display, text);
+        // `grizzly test` runs the examples of the package's documentation
+        // as tests of their modules (Chapter 33).
+        let (text, map) = if package == 0
+            && !key.starts_with("std.")
+            && DOC_TESTS.load(std::sync::atomic::Ordering::Relaxed)
+        {
+            with_doc_tests(text)
+        } else {
+            (text, None)
+        };
+        let file = match map {
+            Some((from, map)) => self.sources.add_mapped(display, text, from, map),
+            None => self.sources.add(display, text),
+        };
         let src = self.sources.file(file).text.clone();
         let toks = lex(file, &src, self.diags);
         // `u32.parse(...)` needs `std.text`, imported or not (Chapter 16).

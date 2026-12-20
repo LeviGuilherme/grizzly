@@ -70,6 +70,7 @@ Confere o programa e para. É o comando mais rápido, porque não chama o compil
 | `--traps` | Lista os lugares em que o programa ainda pode parar com um trap |
 | `--unsafe` | Lista cada `unsafe` do programa e das dependências, e cada linha dos arquivos `.bind.toml` |
 | `--docs` | Aponta os itens públicos sem documentação |
+| `--deny-warnings` | Termina com erro se houver algum aviso, como os de `--docs` |
 
 ### `grizzly build`
 
@@ -156,7 +157,7 @@ Depois de cada rodada de correções, o comando confere o programa de novo, porq
 
 ### `grizzly doc`
 
-Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`.
+Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`: um `index.html` com os módulos e o resumo de cada um, e uma página por módulo, com cada item público, a sua assinatura e o seu texto. As páginas não precisam de servidor nem de JavaScript. As primeiras linhas de um arquivo que começam com `//!` são a documentação do próprio módulo.
 
 | Opção | O que faz |
 | --- | --- |

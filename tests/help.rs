@@ -17,7 +17,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-/// Every `"Ennnn"` written in the compiler's sources.
+/// Every `"Ennnn"` and `"Wnnnn"` written in the compiler's sources.
 fn emitted_codes() -> BTreeSet<String> {
     let mut codes = BTreeSet::new();
     let mut stack = vec![root().join("src")];
@@ -35,7 +35,7 @@ fn emitted_codes() -> BTreeSet<String> {
             let b = text.as_bytes();
             for i in 0..b.len().saturating_sub(6) {
                 if b[i] == b'"'
-                    && b[i + 1] == b'E'
+                    && (b[i + 1] == b'E' || b[i + 1] == b'W')
                     && b[i + 2..i + 6].iter().all(u8::is_ascii_digit)
                     && b[i + 6] == b'"'
                 {
@@ -58,7 +58,10 @@ fn target(side: &Path) -> PathBuf {
 fn codes_of(stderr: &str) -> BTreeSet<String> {
     stderr
         .lines()
-        .filter_map(|l| l.strip_prefix("error["))
+        .filter_map(|l| {
+            l.strip_prefix("error[")
+                .or_else(|| l.strip_prefix("warning["))
+        })
         .filter_map(|l| l.split(']').next())
         .map(str::to_string)
         .collect()
@@ -82,9 +85,12 @@ fn every_code_has_an_explanation_with_examples_that_hold() {
         if dir.join("NOT_RUN").is_file() {
             continue;
         }
+        // A warning is found by the option that asks for it.
+        let extra: &[&str] = if code == "W0001" { &["--docs"] } else { &[] };
         let fail = Command::new(bin())
             .arg("check")
             .arg(target(&dir.join("fail")))
+            .args(extra)
             .output()
             .unwrap();
         let got = codes_of(&String::from_utf8_lossy(&fail.stderr));
@@ -94,9 +100,10 @@ fn every_code_has_an_explanation_with_examples_that_hold() {
         let pass = Command::new(bin())
             .arg("check")
             .arg(target(&dir.join("pass")))
+            .args(extra)
             .output()
             .unwrap();
-        if !pass.status.success() {
+        if !pass.status.success() || !codes_of(&String::from_utf8_lossy(&pass.stderr)).is_empty() {
             problems.push(format!(
                 "{code}: the fixed example does not compile:\n{}",
                 String::from_utf8_lossy(&pass.stderr)

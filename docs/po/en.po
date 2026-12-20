@@ -12349,10 +12349,6 @@ msgid "Documentação desatualizada é pior do que nenhuma, e exemplos são a pr
 msgstr "Outdated documentation is worse than none, and examples are the first part to fall behind. An example that stops compiling or fails causes the tests to fail, and you find out the same day."
 
 #: src/ch33-biblioteca.md
-msgid "Um item público sem documentação é apontado por `grizzly check --docs`."
-msgstr "An undocumented public item is pointed to by `grizzly check --docs`."
-
-#: src/ch33-biblioteca.md
 msgid "O arquivo de projeto de uma biblioteca"
 msgstr "A library project file"
 
@@ -12656,7 +12652,7 @@ msgstr "`doc`"
 msgid "Gera a documentação"
 msgstr "Generate documentation"
 
-#: src/ch34-comando.md src/ap-b-operadores.md src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md
 msgid "33"
 msgstr "33"
 
@@ -12867,10 +12863,6 @@ msgstr "Rewrites files in the language's unique style, which has no options. Wit
 #: src/ch34-comando.md
 msgid "`grizzly doc`"
 msgstr "`grizzly doc`"
-
-#: src/ch34-comando.md
-msgid "Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`."
-msgstr "Generates package documentation pages in folder `build/doc`, from comments `///`."
 
 #: src/ch34-comando.md
 msgid "Escreve a interface pública no terminal, sem gerar páginas"
@@ -20783,3 +20775,39 @@ msgstr "Removes the `case` that is never reached, with its body"
 #: src/ch34-comando.md
 msgid "Depois de cada rodada de correções, o comando confere o programa de novo, porque uma correção pode revelar outra, e para quando não há mais nada a corrigir. Uma correção que deixaria o arquivo sem compilar não é aplicada. As outras correções continuam com você: os erros que ficam aparecem depois da contagem, como em `check`. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro."
 msgstr "After each round of fixes, the command checks the program again, because one fix can reveal another, and stops when there is nothing left to fix. A fix that would leave the file unable to compile is not applied. The other fixes stay with you: the errors that remain appear after the count, as in `check`. `--dry-run` shows what would be changed, without changing it. In the editor, the same fixes appear next to each error."
+
+#: src/ch33-biblioteca.md
+msgid "O teste leva o nome do módulo e do item, seguido de `(doc)`; um segundo exemplo do mesmo item é `(doc 2)`. Um exemplo que usa `try` roda num teste que devolve `void!Error`, com o `Error` do módulo. Um erro no exemplo aponta a linha dele no comentário."
+msgstr "The test takes the name of the module and of the item, followed by `(doc)`; a second example of the same item is `(doc 2)`. An example that uses `try` runs in a test that returns `void!Error`, with the module's `Error`. An error in the example points at its line in the comment."
+
+#: src/ch33-biblioteca.md
+msgid "Um item público sem documentação é apontado por `grizzly check --docs`, com o aviso `W0001`. O aviso não impede a compilação, a não ser com `--deny-warnings`."
+msgstr "A public item without documentation is pointed out by `grizzly check --docs`, with the warning `W0001`. The warning does not stop the build, unless with `--deny-warnings`."
+
+#: src/ch34-comando.md
+msgid "`--deny-warnings`"
+msgstr "`--deny-warnings`"
+
+#: src/ch34-comando.md
+msgid "Termina com erro se houver algum aviso, como os de `--docs`"
+msgstr "Ends with an error if there is any warning, such as those of `--docs`"
+
+#: src/ch34-comando.md
+msgid "Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`: um `index.html` com os módulos e o resumo de cada um, e uma página por módulo, com cada item público, a sua assinatura e o seu texto. As páginas não precisam de servidor nem de JavaScript. As primeiras linhas de um arquivo que começam com `//!` são a documentação do próprio módulo."
+msgstr "Writes the package's documentation pages into the `build/doc` folder, from the `///` comments: an `index.html` with the modules and the summary of each, and one page per module, with each public item, its signature and its text. The pages need neither a server nor JavaScript. The first lines of a file that start with `//!` are the documentation of the module itself."
+
+#: src/ap-c-erros.md
+msgid "Avisos do compilador"
+msgstr "Compiler warnings"
+
+#: src/ap-c-erros.md
+msgid "Um código que começa com `W` é um aviso: ele aponta algo que vale corrigir, mas não impede a compilação. Com `--deny-warnings`, um aviso faz o comando terminar com erro, o que serve à integração contínua."
+msgstr "A code that starts with `W` is a warning: it points at something worth fixing, but does not stop the build. With `--deny-warnings`, a warning makes the command end with an error, which suits continuous integration."
+
+#: src/ap-c-erros.md
+msgid "`W0001`"
+msgstr "`W0001`"
+
+#: src/ap-c-erros.md
+msgid "Um item público sem documentação, com `grizzly check --docs`"
+msgstr "A public item without documentation, with `grizzly check --docs`"

@@ -22,7 +22,7 @@ EXAMPLES = os.path.join(ROOT, "tests", "explain")
 OUT = os.path.join(ROOT, "src", "explain")
 TABLE = os.path.join(ROOT, "src", "explain.rs")
 
-ROW = re.compile(r"^\| `(E\d{4})` \| (.+?) \| (.+?) \|$")
+ROW = re.compile(r"^\| `([EW]\d{4})` \| (.+?) \| (.+?) \|$")
 
 
 def catalog():
@@ -92,7 +92,8 @@ def explanation(code, what, chapter, en):
     folder = os.path.join(EXAMPLES, code)
     text = f"{code}: {what}\n\n"
     text += f"The Grizzly Language, {chapter}, and Appendix C.\n\n"
-    text += "An example of the error:\n\n" + show(os.path.join(folder, "fail")) + "\n"
+    kind = "warning" if code.startswith("W") else "error"
+    text += f"An example of the {kind}:\n\n" + show(os.path.join(folder, "fail")) + "\n"
     text += "The same program, fixed:\n\n" + show(os.path.join(folder, "pass"))
     return text.rstrip("\n") + "\n"
 

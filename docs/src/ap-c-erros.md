@@ -121,6 +121,14 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0904` | Uma opção de pacote que não existe | 32 |
 | `E0905` | Algo que o pacote proibiu a si mesmo com `forbid` | 30 |
 
+## Avisos do compilador
+
+Um código que começa com `W` é um aviso: ele aponta algo que vale corrigir, mas não impede a compilação. Com `--deny-warnings`, um aviso faz o comando terminar com erro, o que serve à integração contínua.
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `W0001` | Um item público sem documentação, com `grizzly check --docs` | 33 |
+
 ## Traps
 
 Um trap interrompe o programa no ponto em que um defeito foi detectado. Num computador, ele escreve o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101.

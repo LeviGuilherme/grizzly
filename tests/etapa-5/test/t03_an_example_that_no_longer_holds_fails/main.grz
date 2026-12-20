@@ -1,0 +1,17 @@
+// expect-exit: 1
+// expect-stdout:
+// running 1 test
+//   main.twice (doc) ... FAILED
+//     assert failed at t03_an_example_that_no_longer_holds_fails/main.grz:10: twice(2) == 5
+// 0 passed, 1 failed
+
+/// Twice the value.
+///
+///     assert(twice(2) == 5);
+u32 twice(u32 x) {
+    return x * 2;
+}
+
+void main() {
+    _ = twice(1);
+}

@@ -10,13 +10,17 @@ use crate::deps::{self, Graph};
 use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
-use crate::{borrow, bounds, cache, check, fields, fix, manage, modules, project, sigs, watch};
+use crate::{
+    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, watch,
+};
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch]
        grizzly check [file.grz | folder] --traps
+       grizzly check [file.grz | folder] --docs [--deny-warnings]
        grizzly fix [file.grz | folder] [--dry-run]
+       grizzly doc [folder] [--list] [--open]
        grizzly test [file.grz | folder] [text] [--list] [--release]
        grizzly fmt <file.grz | folder>... [--check]
        grizzly new <name> [--lib] [--container]
@@ -35,7 +39,12 @@ commands:
            of one file into an executable next to it
   run      compile and run the program
   check    check the program without generating C; --traps lists the places
-           where it can still stop with a trap
+           where it can still stop with a trap; --docs warns about public
+           items without documentation (W0001), an error with
+           --deny-warnings
+  doc      write the pages of the package's documentation, from its ///
+           comments, into build/doc; --list prints the public interface
+           instead, --open opens the pages
   fix      apply the fixes the compiler knows to the files of the program,
            then check it again; --dry-run lists them without changing a file
   emit-c   write the generated C to standard output
@@ -229,6 +238,9 @@ fn run_command(args: &[String]) -> i32 {
     let mut list = false;
     let mut traps = false;
     let mut dry_run = false;
+    let mut docs = false;
+    let mut open = false;
+    let mut deny_warnings = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -240,6 +252,9 @@ fn run_command(args: &[String]) -> i32 {
             "--list" => list = true,
             "--traps" => traps = true,
             "--dry-run" => dry_run = true,
+            "--docs" => docs = true,
+            "--open" => open = true,
+            "--deny-warnings" => deny_warnings = true,
             "-h" | "--help" | "help" => {
                 print!("{USAGE}");
                 return 0;
@@ -261,12 +276,18 @@ fn run_command(args: &[String]) -> i32 {
     };
     if !matches!(
         command.as_str(),
-        "build" | "run" | "check" | "emit-c" | "test" | "fix"
+        "build" | "run" | "check" | "emit-c" | "test" | "fix" | "doc"
     ) {
         return usage_error(&format!("unknown command `{command}`"));
     }
-    if list && command != "test" {
-        return usage_error("`--list` goes with `test`");
+    if list && command != "test" && command != "doc" {
+        return usage_error("`--list` goes with `test` or `doc`");
+    }
+    if open && command != "doc" {
+        return usage_error("`--open` goes with `doc`");
+    }
+    if (docs || deny_warnings) && command != "check" {
+        return usage_error("`--docs` and `--deny-warnings` go with `check`");
     }
     if traps && command != "check" {
         return usage_error("`--traps` goes with `check`");
@@ -318,7 +339,7 @@ fn run_command(args: &[String]) -> i32 {
         return 1;
     }
     let mode = match command.as_str() {
-        "check" | "fix" => Mode::Check,
+        "check" | "fix" | "doc" => Mode::Check,
         "test" if list => Mode::Check,
         "test" => Mode::Test,
         _ => Mode::Build,
@@ -330,11 +351,24 @@ fn run_command(args: &[String]) -> i32 {
         mode
     };
     let for_tests = command == "test" || library;
+    modules::DOC_TESTS.store(command == "test", Ordering::Relaxed);
     if traps {
         return list_traps(&entry, &graph, &mut sources, for_tests);
     }
     if command == "fix" {
         return fix_command(&entry, &graph, for_tests, dry_run);
+    }
+    if command == "doc" || docs {
+        let what = if command == "doc" {
+            if list {
+                DocWhat::List
+            } else {
+                DocWhat::Pages(open)
+            }
+        } else {
+            DocWhat::Check(deny_warnings)
+        };
+        return doc_command(&entry, &graph, for_tests, what);
     }
     // A program of a package builds into its `build` folder through the
     // cache, unless `-o` names another place (FR-010, FR-011).
@@ -552,6 +586,109 @@ fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i
             i32::from(errors > 0)
         }
         None => 0,
+    }
+}
+
+/// What `doc_command` does.
+enum DocWhat {
+    /// `grizzly doc --list`.
+    List,
+    /// `grizzly doc`, opening the index with `--open`.
+    Pages(bool),
+    /// `grizzly check --docs`, failing on a warning with `--deny-warnings`.
+    Check(bool),
+}
+
+/// `grizzly doc` and `grizzly check --docs` (Chapters 33 and 34): the program
+/// is checked first, then its modules are read again for their comments.
+fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i32 {
+    let mut sources = SourceMap::default();
+    match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
+        Ok(_) => {}
+        Err(Failure::Diagnostics(d)) => return report(&d, &sources, entry),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    }
+    let mut sources = SourceMap::default();
+    let mut diags = Diags::default();
+    let prog = match modules::load_package(entry, graph, &mut sources, &mut diags) {
+        Ok(p) => p,
+        Err(msg) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    match what {
+        DocWhat::List => {
+            print!("{}", doc::list(&prog, &sources));
+            0
+        }
+        DocWhat::Check(deny) => {
+            let warnings = doc::missing(&prog, &sources);
+            let n = warnings.list.len();
+            if json_mode() {
+                for w in warnings.sorted() {
+                    WARNINGS.fetch_add(1, Ordering::Relaxed);
+                    emit_json(&w.json(&sources));
+                }
+            } else {
+                eprint!("{}", warnings.render(&sources));
+                if n > 0 {
+                    eprintln!(
+                        "warning: {n} public item{} without documentation",
+                        if n == 1 { "" } else { "s" }
+                    );
+                }
+            }
+            i32::from(deny && n > 0)
+        }
+        DocWhat::Pages(open) => {
+            let root = graph.root();
+            let dir = root.root.join("build").join("doc");
+            let name = if root.name.is_empty() {
+                entry
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("main")
+                    .to_string()
+            } else {
+                root.name.clone()
+            };
+            let files = match doc::write_pages(&prog, &sources, &name, &dir) {
+                Ok(f) => f,
+                Err(e) => {
+                    eprintln!("error: cannot write `{}`: {e}", dir.display());
+                    return 1;
+                }
+            };
+            println!("wrote {} pages in {}", files.len(), dir.display());
+            if open {
+                return open_page(&files[0]);
+            }
+            0
+        }
+    }
+}
+
+/// Opens a page with the system's program for it.
+fn open_page(page: &Path) -> i32 {
+    let mut cmd = if cfg!(windows) {
+        let mut c = Command::new("cmd");
+        c.args(["/c", "start", ""]);
+        c
+    } else if cfg!(target_os = "macos") {
+        Command::new("open")
+    } else {
+        Command::new("xdg-open")
+    };
+    match cmd.arg(page).status() {
+        Ok(s) if s.success() => 0,
+        _ => {
+            eprintln!("error: cannot open `{}`", page.display());
+            1
+        }
     }
 }
 
