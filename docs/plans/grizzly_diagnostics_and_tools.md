@@ -7,7 +7,7 @@ version: v0.5.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T06:14:56'
-updated_at: '2026-12-20T06:48:44'
+updated_at: '2026-12-20T06:58:25'
 session_id: null
 tags: []
 supersedes: null
@@ -32,7 +32,9 @@ milestones:
   done_at: '2026-12-20'
   by: LeviGuilherme
 - name: Documentation
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Language server
   done: false
 - name: Debugger
@@ -61,6 +63,9 @@ status_log:
 - at: '2026-12-20T06:48:44'
   by: LeviGuilherme
   note: 'Milestone ''Fix and watch'' completed: grizzly fix with the edits of E0002, E0205, E0210, E0302, E0505 and E0603; --watch on check, run and test; fix/ suite cases'
+- at: '2026-12-20T06:58:25'
+  by: LeviGuilherme
+  note: 'Milestone ''Documentation'' completed: /// and //! comments, grizzly doc pages and --list, examples as tests, check --docs with W0001'
 ---
 
 # Implementation Plan: Diagnostics for tools, and the tools of the command
