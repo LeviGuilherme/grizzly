@@ -18,6 +18,9 @@ use crate::tast::*;
 use crate::types::{FloatTy, IntTy, RangeId, Ty};
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
+/// The search of `grizzly test --fuzz`, in the test program of a package
+/// with a test that receives bytes (Chapter 20).
+pub const FUZZ: &str = include_str!("rt/grz_fuzz.h");
 pub const PROGRAM_HEADER: &str = "grz_program.h";
 
 /// A generated C file.
@@ -39,6 +42,17 @@ pub fn emit_program(
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
     }];
+    if tests
+        && sigs
+            .tests()
+            .iter()
+            .any(|(id, _)| sigs.fns[*id].test.as_ref().is_some_and(|t| t.bytes))
+    {
+        files.push(CFile {
+            name: "grz_fuzz.h".into(),
+            text: FUZZ.to_string(),
+        });
+    }
     files.push(CFile {
         name: PROGRAM_HEADER.into(),
         text: header(sigs, fns),
@@ -1274,48 +1288,73 @@ fn print_call_to(sigs: &Sigs, ty: &Ty, s: &str, w: &str) -> String {
 /// The entry point of the test program (research.md R1): `--grz-list` writes
 /// the full name of every test, one per line, and a full name runs that test.
 /// A `void!E` test that fails writes `returned` and the error, and exits with
-/// 1; a trap or a false `assert` exits with 101 on its own.
+/// 1; a trap or a false `assert` exits with 101 on its own. A test that
+/// receives bytes runs through a function of one slice, with the input of the
+/// file named after it, or under the search of `--fuzz` (Chapter 20).
 fn test_main(sigs: &Sigs) -> String {
     let tests = sigs.tests();
-    let mut out = String::from(
-        "\nint main(int argc, char **argv) {\n    grz_start();\n    if (argc < 2 || argc > 3) {\n        fputs(\"usage: <program> --grz-list | <test> [input]\\n\", stderr);\n        return 2;\n    }\n    if (strcmp(argv[1], \"--grz-list\") == 0) {\n",
-    );
+    let is_bytes = |id: usize| sigs.fns[id].test.as_ref().is_some_and(|t| t.bytes);
+    let mut out = String::new();
+    let bytes: Vec<(usize, &String)> = tests
+        .iter()
+        .filter(|(id, _)| is_bytes(*id))
+        .map(|(id, name)| (*id, name))
+        .collect();
+    if !bytes.is_empty() {
+        out += "\n#ifdef GRZ_FUZZ\n#include \"grz_fuzz.h\"\n#endif\n";
+    }
+    for (id, _) in &bytes {
+        let _ = writeln!(out, "\nstatic void grz_bytes_{id}(grz_sl_u8 data) {{");
+        out += &test_call(sigs, *id, "data", "exit(1);");
+        out += "}\n";
+    }
+    out += "\nint main(int argc, char **argv) {\n    grz_start();\n";
+    if !bytes.is_empty() {
+        out += "#ifdef GRZ_FUZZ\n    if (argc == 6 && strcmp(argv[1], \"--grz-fuzz\") == 0) {\n";
+        for (id, name) in &bytes {
+            let _ = writeln!(
+                out,
+                "        if (strcmp(argv[2], {}) == 0) return grz_fuzz_main(grz_bytes_{id}, argv);",
+                c_string(name.as_bytes())
+            );
+        }
+        out += "        fprintf(stderr, \"no test named `%s`\\n\", argv[2]);\n        return 2;\n    }\n#endif\n";
+    }
+    out += "    if (argc < 2 || argc > 3) {\n        fputs(\"usage: <program> --grz-list | <test> [input]\\n\", stderr);\n        return 2;\n    }\n    if (strcmp(argv[1], \"--grz-list\") == 0) {\n";
     for (_, name) in &tests {
         let _ = writeln!(out, "        puts({});", c_string(name.as_bytes()));
     }
     out += "        return 0;\n    }\n";
     for (id, name) in &tests {
-        let info = &sigs.fns[*id];
         let _ = writeln!(
             out,
             "    if (strcmp(argv[1], {}) == 0) {{",
             c_string(name.as_bytes())
         );
-        // A test that receives bytes reads its input from the file the
-        // runner names (Chapter 20).
-        let arg = if info.test.as_ref().is_some_and(|t| t.bytes) {
-            "grz_test_input(argc, argv)"
+        if is_bytes(*id) {
+            let _ = writeln!(out, "        grz_bytes_{id}(grz_test_input(argc, argv));");
         } else {
-            ""
-        };
-        match &info.ret {
-            Ty::Res(_, err) => {
-                let _ = write!(
-                    out,
-                    "        {} r = {}({arg});\n        if (r.is_err) {{\n            fflush(stdout);\n            fputs(\"returned \", stderr);\n            grz_eprint_{}(r.as.err);\n            fputc('\\n', stderr);\n            grz_err_report();\n            fflush(stderr);\n            return 1;\n        }}\n",
-                    c_type(sigs, &info.ret),
-                    info.c_name,
-                    c_type(sigs, err)
-                );
-            }
-            _ => {
-                let _ = writeln!(out, "        {}({arg});", info.c_name);
-            }
+            out += &test_call(sigs, *id, "", "return 1;");
         }
         out += "        return 0;\n    }\n";
     }
     out += "    fprintf(stderr, \"no test named `%s`\\n\", argv[1]);\n    return 2;\n}\n";
     out
+}
+
+/// The call of a test with its argument; a returned error writes `returned`
+/// and the error, then runs `fail`.
+fn test_call(sigs: &Sigs, id: usize, arg: &str, fail: &str) -> String {
+    let info = &sigs.fns[id];
+    match &info.ret {
+        Ty::Res(_, err) => format!(
+            "        {} r = {}({arg});\n        if (r.is_err) {{\n            fflush(stdout);\n            fputs(\"returned \", stderr);\n            grz_eprint_{}(r.as.err);\n            fputc('\\n', stderr);\n            grz_err_report();\n            fflush(stderr);\n            {fail}\n        }}\n",
+            c_type(sigs, &info.ret),
+            info.c_name,
+            c_type(sigs, err)
+        ),
+        _ => format!("        {}({arg});\n", info.c_name),
+    }
 }
 
 /// The types that appear only inside expressions, such as the slices that

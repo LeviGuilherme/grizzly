@@ -22,6 +22,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
        grizzly test [file.grz | folder] [text] [--list] [--release]
+       grizzly test [file.grz | folder] --fuzz <test> [--seconds n] [--max-len n]
        grizzly fmt <file.grz | folder>... [--check]
        grizzly lsp
        grizzly new <name> [--lib] [--container]
@@ -260,6 +261,9 @@ fn run_command(args: &[String]) -> i32 {
     let mut docs = false;
     let mut open = false;
     let mut deny_warnings = false;
+    let mut fuzz: Option<String> = None;
+    let mut seconds: Option<u64> = None;
+    let mut max_len: Option<usize> = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -268,6 +272,18 @@ fn run_command(args: &[String]) -> i32 {
                 None => return usage_error("`-o` needs a path"),
             },
             "--release" => release = true,
+            "--fuzz" => match it.next() {
+                Some(t) => fuzz = Some(t.clone()),
+                None => return usage_error("`--fuzz` needs the name of a test"),
+            },
+            "--seconds" => match it.next().and_then(|n| n.parse().ok()).filter(|n| *n > 0) {
+                Some(n) => seconds = Some(n),
+                None => return usage_error("`--seconds` needs a number of seconds"),
+            },
+            "--max-len" => match it.next().and_then(|n| n.parse().ok()).filter(|n| *n > 0) {
+                Some(n) => max_len = Some(n),
+                None => return usage_error("`--max-len` needs a number of bytes"),
+            },
             "--list" => list = true,
             "--traps" => traps = true,
             "--dry-run" => dry_run = true,
@@ -301,6 +317,12 @@ fn run_command(args: &[String]) -> i32 {
     }
     if list && command != "test" && command != "doc" {
         return usage_error("`--list` goes with `test` or `doc`");
+    }
+    if fuzz.is_some() && (command != "test" || list) {
+        return usage_error("`--fuzz` goes with `test`, without `--list`");
+    }
+    if (seconds.is_some() || max_len.is_some()) && fuzz.is_none() {
+        return usage_error("`--seconds` and `--max-len` go with `--fuzz`");
     }
     if open && command != "doc" {
         return usage_error("`--open` goes with `doc`");
@@ -426,6 +448,16 @@ fn run_command(args: &[String]) -> i32 {
                     println!("{}", t.name);
                 }
                 return 0;
+            }
+            if let Some(name) = &fuzz {
+                return fuzz_command(
+                    &files,
+                    &tests,
+                    name,
+                    &graph.root().root,
+                    seconds,
+                    max_len.unwrap_or(crate::fuzz::DEFAULT_MAX_LEN),
+                );
             }
             run_tests(&files, &tests, release, &graph.root().root)
         }
@@ -1195,6 +1227,87 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool, root: &Path) ->
     i32::from(failed > 0)
 }
 
+/// `grizzly test --fuzz` (Chapter 20): the test that receives bytes named
+/// `name`, by its full name or by its function's, searched with the test
+/// program built with the C compiler's coverage instrumentation, which only
+/// Clang has.
+fn fuzz_command(
+    files: &[CFile],
+    tests: &[TestCase],
+    name: &str,
+    root: &Path,
+    seconds: Option<u64>,
+    max_len: usize,
+) -> i32 {
+    let found: Vec<&TestCase> = tests
+        .iter()
+        .filter(|t| t.inputs.is_some())
+        .filter(|t| t.name == name || t.name.rsplit('.').next() == Some(name))
+        .collect();
+    let test = match found.as_slice() {
+        [t] => *t,
+        [] => {
+            return usage_error(&format!(
+                "there is no test that receives bytes named `{name}`"
+            ))
+        }
+        _ => {
+            return usage_error(&format!(
+                "more than one test is named `{name}`; write its full name, as `{}`",
+                found[0].name
+            ))
+        }
+    };
+    match c_compiler() {
+        Ok(cc) if is_clang(&cc) => {}
+        Ok(_) => {
+            return usage_error(
+                "`--fuzz` needs Clang, the C compiler installed with Grizzly: it follows the paths of the code with an instrumentation the other C compilers do not have",
+            )
+        }
+        Err(msg) => {
+            error_line(&msg);
+            return 1;
+        }
+    }
+    let dir = scratch_dir();
+    let exe = dir.join(format!("fuzz{}", std::env::consts::EXE_SUFFIX));
+    let mut extra: Vec<&str> = vec!["-DGRZ_FUZZ", "-fsanitize-coverage=trace-pc-guard,trace-cmp"];
+    if !cfg!(windows) {
+        extra.extend(SANITIZERS);
+    }
+    if let Err(msg) = build_with(files, &exe, true, &extra) {
+        error_line(&msg);
+        let _ = std::fs::remove_dir_all(&dir);
+        return 1;
+    }
+    let short = test.name.rsplit('.').next().unwrap_or(&test.name);
+    let inputs = format!("tests/inputs/{short}");
+    let code = crate::fuzz::run(&crate::fuzz::Search {
+        exe: &exe,
+        test: &test.name,
+        inputs: &inputs,
+        root,
+        saved: test.inputs.as_deref().unwrap_or_default(),
+        seconds,
+        max_len,
+        scratch: &dir,
+    });
+    let _ = std::fs::remove_dir_all(&dir);
+    code
+}
+
+/// Whether the C compiler is Clang: the one installed with Grizzly is, and
+/// another says so in its version.
+fn is_clang(cc: &CCompiler) -> bool {
+    cc.origin == Origin::Toolchain
+        || Command::new(&cc.cmd[0])
+            .args(&cc.cmd[1..])
+            .arg("--version")
+            .output()
+            .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("clang"))
+}
+
 /// The saved inputs of the test `name`: the files of
 /// `tests/inputs/<name>/` in the package's folder, in the order of their
 /// names, by their path from that folder (Chapter 20).
@@ -1228,15 +1341,30 @@ fn run_one(exe: &Path, t: &TestCase, root: &Path) -> Result<(), String> {
 }
 
 /// One run of a test, with the file of its input when it receives bytes.
+/// A test that receives bytes has a second for each input (Chapter 20).
 fn run_input(exe: &Path, t: &TestCase, input: Option<&Path>) -> Result<(), String> {
-    let out = Command::new(exe)
-        .arg(&t.name)
-        .args(input)
-        .output()
-        .map_err(|e| format!("cannot run the test: {e}"))?;
-    let stderr = String::from_utf8_lossy(&out.stderr).replace("\r\n", "\n");
+    let mut cmd = Command::new(exe);
+    cmd.arg(&t.name).args(input);
+    let (code, stderr) = if t.inputs.is_some() {
+        let end = crate::fuzz::run_limited(&mut cmd, crate::fuzz::RUN_LIMIT)
+            .map_err(|e| format!("cannot run the test: {e}"))?;
+        if end.hang {
+            return Err(format!(
+                "hang: more than {} s on one input",
+                crate::fuzz::RUN_LIMIT.as_secs()
+            ));
+        }
+        (end.code, end.stderr)
+    } else {
+        let out = cmd
+            .output()
+            .map_err(|e| format!("cannot run the test: {e}"))?;
+        (
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr).replace("\r\n", "\n"),
+        )
+    };
     let stderr = stderr.trim_end();
-    let code = out.status.code();
     match (&t.trap, code) {
         (None, Some(0)) => Ok(()),
         (Some(kind), Some(0)) => Err(format!("expected a `{kind}` trap; the test ended")),
