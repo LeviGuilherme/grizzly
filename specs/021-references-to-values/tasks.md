@@ -30,11 +30,11 @@ At the end of every phase:
 
 - [x] T012 [US1] `src/std/map.grz`: `find` and `edit` on both forms, with `from(map)`; the book's Chapter 16 cases; the map adversarial cases (a `put` that grows, two `edit`s, a `remove`)
 - [x] T013 [US3] `src/std/map.grz`: `remove` by backward-shift deletion and renumbering, and one hash per `put`; `src/emit.rs` and `src/rt/grz_rt.h`: the one-step integer hash; a case that removes and puts across a wrapped cluster
-- [ ] T014 [US3] `bench/run.py --only map_lookup` against `dev` (SC-002) and the whole `bench/run.py` against `dev` (SC-003)
+- [x] T014 [US3] `bench/run.py --only map_lookup` against `dev` (SC-002) and the whole `bench/run.py` against `dev` (SC-003)
 
 ## Phase 4: Tools and records (M4)
 
 - [x] T015 `editors/tree-sitter/grammar.js` with `ref?`, regenerated; `python docs/tools/skill.py`
-- [ ] T016 ADR-0035; `docs/architecture/compiler.md` and `runtime.md`; the README's feature list
-- [ ] T017 `constitution generate` and `check`, `architecture-docs build_index` and `check_docs`, `user-docs check_readme`, `software-design check_design` and `quality-assurance manual_tests validate`
+- [x] T016 ADR-0035; `docs/architecture/compiler.md` and `runtime.md`; the README's feature list
+- [x] T017 `constitution generate` and `check`, `architecture-docs build_index` and `check_docs`, `user-docs check_readme`, `software-design check_design` and `quality-assurance manual_tests validate`
 - [ ] T018 Close FEAT-089 and IMP-052 on merge, and check the plan's milestones
