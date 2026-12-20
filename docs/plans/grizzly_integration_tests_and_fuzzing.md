@@ -7,7 +7,7 @@ version: v0.5.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T20:03:49'
-updated_at: '2026-12-20T20:33:56'
+updated_at: '2026-12-20T20:37:41'
 session_id: null
 tags: []
 supersedes: null
@@ -19,7 +19,9 @@ backlog_items:
 spec_dir: specs/022-integration-tests-and-fuzzing
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Integration tests
   done: false
 - name: Bytes tests
@@ -39,6 +41,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-20 as proposed (R1 to R5); implementation started.
+- at: '2026-12-20T20:37:41'
+  by: LeviGuilherme
+  note: 'Milestone ''Book'' completed: Chapters 20 and 34, Appendices C and D, translations, explanations and the skill references'
 ---
 
 # Implementation Plan: Integration tests and fuzzing

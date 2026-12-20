@@ -3,8 +3,8 @@
 **Input**: `specs/022-integration-tests-and-fuzzing/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: The book (M1)
-- [ ] T001 `docs/src/ch20-testes.md` and `ch34-comando.md`: what R1 to R3 fix that the chapters leave open (`--max-len`, the time per run, the GCC message, the names `<file>.<function>`)
-- [ ] T002 Appendices C and D; translations; `check_grammar.py`, `extract_cases.py`
+- [x] T001 `docs/src/ch20-testes.md` and `ch34-comando.md`: what R1 to R3 fix that the chapters leave open (`--max-len`, the time per run, the GCC message, the names `<file>.<function>`)
+- [x] T002 Appendices C and D; translations; `check_grammar.py`, `extract_cases.py`
 
 ## Phase 2: Integration tests (M2)
 - [ ] T003 Cases in `tests/etapa-5/test/` (a library and a program with `tests/`, a private item, a name clash), seen failing
