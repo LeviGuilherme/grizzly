@@ -21,6 +21,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
 | MT-REL-001: unpack a release archive | `archives` (`tests/candidate/archive.sh`), on the three systems |
 | MT-RUN-001, MT-RUN-003 to MT-RUN-008: the book's programs | `programs`: the acceptance suite with the installed `grizzly` (`GRIZZLY_BIN`), on the three systems |
 | MT-RUN-002, MT-RUN-009, MT-RUN-010: errors and traps, `fmt`, the C of the queue | `programs` (`tests/candidate/cli_checks.py`) |
+| MT-RUN-011: a package from `grizzly new`, built twice, with a library from `grizzly new --lib` added by `grizzly add --path` | `programs` (`tests/candidate/cli_checks.py package`) |
+| MT-RUN-012: Git dependencies, versions, the lock, `update`, the mirror, `vendor` and incremental builds with the installed `grizzly` | `programs` (`tests/packages.rs`, with `GRIZZLY_BIN`) |
 | MT-DBG-001: the debugger | `programs` (`tests/debugger.rs`: `gdb`, or `lldb` on macOS) |
 | MT-EDIT-001: VS Code | `editor` (`tests/candidate/vsix_checks.py`) |
 | MT-GOV-001: the rulesets of `dev` and `main` | `rules` (`tests/candidate/rules_check.py`, the live rulesets against `.github/rulesets/`) |

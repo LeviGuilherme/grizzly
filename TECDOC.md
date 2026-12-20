@@ -36,6 +36,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0032](docs/adr/0032-a-package-is-built-incrementally-from-a-fingerprint-one-obje.md) | A package is built incrementally from a fingerprint, one object per module and interface summaries | accepted | v0.5.0 | 2026-12-20 |
+| [ADR-0031](docs/adr/0031-packages-are-folders-with-a-project-file-git-dependencies-ar.md) | Packages are folders with a project file, Git dependencies are fetched by the installed git and pinned by a lock with hashes | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0030](docs/adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md) | The session runs every acceptance test and every stage ends with a cumulative integration round | accepted | v0.4.0 | 2026-12-19 |
 | [ADR-0029](docs/adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md) | Proven facts are given to Clang only where they make no program slower | accepted | v0.4.0 | 2026-12-17 |
 | [ADR-0028](docs/adr/0028-the-ranges-of-private-fields-are-inferred-over-their-module.md) | The ranges of private fields are inferred over their module | accepted | v0.4.0 | 2026-12-17 |

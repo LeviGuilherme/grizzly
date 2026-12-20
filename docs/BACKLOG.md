@@ -712,7 +712,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
 
-### IMP-052: Check modules in parallel and skip the check of unchanged modules
+### IMP-056: Check modules in parallel and skip the check of unchanged modules
 - **Priority**: low
 - **Epic**: EPIC-005
 - **Status**: open

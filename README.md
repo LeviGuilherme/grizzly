@@ -22,7 +22,8 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Optionals (`T?`, `none`, `is some`, `else`) instead of null, and errors as values (`T!E`, `try`, `try ... else`), with the path of an error that reaches `main`.
 - `defer` for cleanup at every exit of a block, `checked(...)` for arithmetic that gives `none` instead of trapping, and `panic`.
 - Contracts (`u8 double(u8 percent) where percent <= 100`), checked at compile time when the arguments are known and at the call otherwise, and types with a range (`type Percent = u8 in 0..101;`); both remove the checks they make unnecessary.
-- Modules, one per file, with `pub` for what other modules may use.
+- Modules, one per file, with `pub` for what other modules may use, and `import a.b as c` to give one another name.
+- Packages: `grizzly.toml`, dependencies on a folder or on a Git repository with a version (`crc = { git = "...", version = "1.4" }`), a lock with the commit and a SHA-256 of each dependency, a mirror for locked versions, `vendor/` for builds without the network, and incremental builds that compile again only the modules that changed, in parallel.
 - Collections with no hidden memory: `List<T, N>`, `Text<N>` and `Map<K, V, N>` with a fixed capacity, and `List<T>`, `Text` and `Map<K, V>` that grow in an allocator you pass, an arena (`mem.Arena`, reset in rounds) or `mem.heap`; a collection never outlives its arena, and `sort`, `format` and `parse` work on them.
 - Generics checked once where they are written: `struct Queue<T, usize N> where N > 0`, functions whose types are deduced (`pick(true, 10, 20)`), and each use compiled to its own code, as if written by hand for its types.
 - Interfaces declared on purpose (`struct Thermometer : Sensor`, or `extend u32 : Sensor` beside the interface), conditional ones (`Pair<T> : Show if T: Show`), the library's `Eq`, `Ord`, `Hash`, `Show`, `Add` and `Copy` behind the operators, and `ref dyn Sensor` for one copy of the code over values of several types.
@@ -33,12 +34,13 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable.
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, the tests of Chapter 20 that a single program can use, and `grizzly fmt`. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, and `grizzly fmt`. See `docs/ROADMAP.md`.
 
 ## Requirements
 
 - Linux (x86_64), macOS (Apple silicon) or Windows (x64).
 - Nothing else to build programs: the installers bring Grizzly's own Clang, the only supported C compiler. On Linux it needs the C library's development files (`libc6-dev` or `glibc-devel`) and on macOS Apple's command line tools; the installer offers both.
+- [Git](https://git-scm.com), only for packages that depend on a Git repository.
 - [Rust](https://rustup.rs), only to build the compiler from source.
 
 ## Installation
@@ -104,11 +106,29 @@ grizzly --version
 | `grizzly check <input>` | Checks the program without generating C |
 | `grizzly emit-c <input>` | Writes the generated C to standard output |
 | `grizzly test <input> [text]` | Runs the `@test` functions whose full name (`module.name`) contains the text, or all of them; `--list` shows the names without running them |
+| `grizzly new <name> [--lib] [--container]` | Creates a package: `grizzly.toml`, `src/main.grz` (or `src/lib.grz`), a test, a `.gitignore` and a Git repository |
+| `grizzly add <name> --path <folder>` or `--git <url> [--version X.Y]` | Adds a dependency and updates `grizzly.lock`; `grizzly remove <name>` takes it out |
+| `grizzly update [names]` | Chooses again the newest accepted versions of the Git dependencies, or of the ones named |
+| `grizzly vendor` | Copies the Git dependencies into `vendor/`, so the package builds without `git` or the network |
 | `grizzly fmt <files or folders> [--check]` | Rewrites every `.grz` file in the one style; `--check` changes nothing and exits with 1 when a file is out of style |
 
 `--release` makes `build`, `run` and `test` compile the C with optimization (`-O2`); every check stays on. Without it the C is not optimized (`-g -O0`), so a debugger stops on every Grizzly line.
 
-`grz` is the same command with a shorter name. A folder is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error, a failed test or, with `fmt --check`, a file out of style. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
+`grz` is the same command with a shorter name. Without an input, a command uses the package of the nearest folder above with a `grizzly.toml`, whose program is `src/main.grz` and is built into `build/<name>`. A folder without a project file is a program whose entry point is `main.grz`, with its modules next to it. The exit code is 0 on success and 1 on a compile error, a failed test or, with `fmt --check`, a file out of style. A program stopped by a trap exits with code 101 and writes `trap: <kind> at file:line`.
+
+## Packages
+
+A package is a folder with a `grizzly.toml` and its modules in `src/`:
+
+```sh
+grizzly new probe          # grizzly.toml, src/main.grz, a test, a Git repository
+cd probe
+grizzly add ansi --path ../ansi
+grizzly add crc --git https://github.com/example/crc.git --version 1.4
+grizzly run                # builds build/probe and runs it
+```
+
+`import ansi;` reads the dependency's `src/lib.grz` and `import ansi.color;` its `src/color.grz`. A Git dependency takes the newest tag `vX.Y.Z` its version accepts (`1.4` means any 1.x from 1.4), and `grizzly.lock` records its commit and a SHA-256 of its files, so every build uses the same code until `grizzly update`. Git repositories are fetched with the installed `git` into the cache (`~/.grizzly/cache`); `grizzly vendor` copies them into `vendor/` for builds without the network. A second build compiles again only the modules that changed. Chapter 14 of the book describes it all.
 
 ## Editors
 
@@ -119,6 +139,7 @@ Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS
 | Variable | Default | Effect |
 | --- | --- | --- |
 | `CC` | Grizzly's Clang (`~/.grizzly/toolchain`), else `clang` on the `PATH` | Another C compiler to call, without support; Grizzly warns when it is set |
+| `GRIZZLY_HOME` | `~/.grizzly` (`%LOCALAPPDATA%\grizzly` on Windows) | Where the cache of Git dependencies is kept, in `cache/` |
 | `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` (or `-std=c11 -O2` with `--release`) |
 
 ## Troubleshooting
@@ -126,6 +147,7 @@ Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS
 - **`no C compiler found`**: install Grizzly with `install.sh` or the `setup.exe`, which bring its Clang; `grizzly --version` shows the C compiler it uses.
 - **`grizzly` is not found after installing**: open a new terminal, so it reads the new `PATH`. On Linux and macOS you can also run `. ~/.grizzly/env` in the current one.
 - **`install.sh` says there is no build for your system**: build from source with `cargo install --path .`.
+- **`E0307` because `git` is not found**: Git dependencies are fetched with the `git` on the `PATH`; install it, or build from a `vendor/` folder made with `grizzly vendor`.
 - **`the C compiler failed; this is a defect of the Grizzly compiler`**: the program is valid Grizzly and the generated C should always compile. Please open an issue with the program.
 
 ## Documentation

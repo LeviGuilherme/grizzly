@@ -1,8 +1,9 @@
 """Command-line checks of an installed Grizzly that the acceptance suite does
 not make: the trap's exit code from a fresh file, `grizzly fmt` and `--check`,
-and the C that `grizzly emit-c` writes for the queue of Chapter 17.
+the C that `grizzly emit-c` writes for the queue of Chapter 17, and a package
+made with `grizzly new` that depends on a library made the same way.
 
-    python tests/candidate/cli_checks.py <trap|fmt|emit-c> [--grizzly <path>]
+    python tests/candidate/cli_checks.py <trap|fmt|emit-c|package> [--grizzly <path>]
 
 Exits 0 when the check holds and 1 with what differed. The compiler is
 $GRIZZLY_BIN, or `grizzly` on the PATH.
@@ -123,7 +124,37 @@ def check_emit_c(grizzly, work):
         expect("grz_add_usize" not in body, f"`{name}` still checks an addition")
 
 
-CHECKS = {"trap": check_trap, "fmt": check_fmt, "emit-c": check_emit_c}
+def check_package(grizzly, work):
+    p = run([grizzly, "new", "hello"], cwd=work)
+    expect(p.returncode == 0, f"grizzly new exited with {p.returncode}")
+    hello = os.path.join(work, "hello")
+    for name in ("grizzly.toml", "grizzly.lock", ".gitignore", os.path.join("src", "main.grz")):
+        expect(os.path.isfile(os.path.join(hello, name)), f"grizzly new wrote no {name}")
+    p = run([grizzly, "run"], cwd=hello)
+    expect(p.returncode == 0, f"grizzly run exited with {p.returncode}")
+    expect(p.stdout.strip() == "Hello from hello!", "the new program did not print `Hello from hello!`")
+    p = run([grizzly, "test"], cwd=hello)
+    expect(p.returncode == 0, f"grizzly test exited with {p.returncode}")
+    p = run([grizzly, "build"], cwd=hello)
+    expect(p.returncode == 0, f"grizzly build exited with {p.returncode}")
+    exe = os.path.join(hello, "build", "hello" + (".exe" if os.name == "nt" else ""))
+    expect(os.path.isfile(exe), "grizzly build wrote no build/hello")
+    before = os.stat(exe).st_mtime_ns
+    p = run([grizzly, "build"], cwd=hello)
+    expect(p.returncode == 0 and os.stat(exe).st_mtime_ns == before, "a build with nothing changed wrote the program again")
+    p = run([grizzly, "new", "tools", "--lib"], cwd=work)
+    expect(p.returncode == 0, f"grizzly new --lib exited with {p.returncode}")
+    p = run([grizzly, "add", "tools", "--path", "../tools"], cwd=hello)
+    expect(p.returncode == 0, f"grizzly add exited with {p.returncode}")
+    with open(os.path.join(hello, "src", "main.grz"), "w", encoding="utf-8", newline="\n") as f:
+        f.write('import std.io;\nimport tools;\n\nvoid main() {\n    u32 n = tools.add(2, 3);\n    io.println("{n}");\n}\n')
+    p = run([grizzly, "run"], cwd=hello)
+    expect(p.returncode == 0 and p.stdout.strip() == "5", "the program that uses tools did not print 5")
+    with open(os.path.join(hello, "grizzly.lock"), encoding="utf-8") as f:
+        expect("[lock.tools]" in f.read(), "grizzly.lock has no entry for tools")
+
+
+CHECKS = {"trap": check_trap, "fmt": check_fmt, "emit-c": check_emit_c, "package": check_package}
 
 
 def main(argv=None):
