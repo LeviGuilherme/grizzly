@@ -8,6 +8,8 @@ People who program close to the hardware have to choose. C gives full control, a
 
 Teams cope today by writing C with sanitizers, static analyzers and coding standards, or by moving the parts they can to Rust and keeping C for the rest.
 
+More and more of this code is now written by coding agents. An agent writes fast and makes mistakes, and in C its mistakes are memory defects that nobody may read closely enough to find. One answer is to prove every program in full: Rattle, a research language published in December 2026, asks for a written proof of what each function does and checks it down to the bytes of the executable, at the price of a proof language few people write, one platform and a heavy toolchain. Between full proofs and no guarantee at all there is room for a language whose compiler proves memory and concurrency safety by itself, and stops at a located trap whatever it cannot prove.
+
 ## Target Users
 
 - **Embedded and firmware developers (primary).** They build products on microcontrollers such as the ESP32-S3 and the Arduino Uno. They want memory with a known size, the stack of each task checked, and no data shared without protection between tasks and interrupts. What gets in their way: defects that reset a board without explanation, and toolchains that need Makefiles, headers and vendor tools.
@@ -15,6 +17,7 @@ Teams cope today by writing C with sanitizers, static analyzers and coding stand
 - **Systems and service developers.** They write command-line tools, long-running services and programs that coordinate tools and network services. They want no collector pauses, no memory defect that appears after weeks, and one small executable.
 - **Teams maintaining C code.** They want to replace one module at a time, with the rest untouched and no adaptation layer.
 - **Students.** They want a small language with error messages that teach how a computer works.
+- **People who build AI systems.** They write the infrastructure under models (inference on servers and on small chips, model servers, tools for agents) in C, C++, Rust and Go, and they run code that coding agents write. They want that code to be safe to run without anyone writing proofs, and errors a tool can read and act on.
 
 ## Value Proposition
 
@@ -24,6 +27,7 @@ Teams cope today by writing C with sanitizers, static analyzers and coding stand
 - Checks that are never turned off: a runtime check exists only where the proof is impossible, it stops the program with a located trap, and it can always be seen and avoided.
 - The speed of C and Rust with the checks on, and tasks that handle work as well as Go's: a goal reached in measured steps ([ADR-0017](../adr/0017-performance-equal-to-c-and-rust-and-tasks-equal-to-go-are-pr.md)), by proving checks away and telling the optimizer what the compiler proved, never by turning a check off.
 - Gradual adoption: a Grizzly module calls and is called by existing C code, with no cost at run time.
+- A language that coding agents write safely: small and stable rules with no macros, diagnostics and traps with stable codes that a tool can read and apply, and a located trap as the net under whatever the compiler cannot prove. Grizzly aims to be a reference for AI systems on two fronts: code written by agents is safe to run without writing proofs, and Grizzly is a good language for the infrastructure of AI itself.
 
 ## Business Model
 
@@ -37,6 +41,7 @@ Open source with no revenue for now. The compiler is licensed under FSL-1.1-ALv2
 - The cost of the always-on checks, measured on the programs of stages 1 and 2 against the same code in C, stays within the target the risk prototype sets.
 - The performance suite reaches each step of ADR-0017 at its release: at v1.0.0 every program in at most 1.25 times the time of the same program in C; after the LLVM IR path every program in at most 1.03 times, with a geometric mean of at most 1.00, against C and against Rust; after the task runtime work, at least Go's throughput and at most its 99th percentile of latency and its memory per idle task.
 - A blink program and a serial echo for the Arduino Uno fit the chip, with a size close to the same program in C.
+- A public study measures the same set of tasks written by coding agents in Grizzly, C and Rust: how many programs compile at the first try, how many runs it takes to pass the tests, and how many memory defects reach run time. The method and the results are published next to the performance suite.
 
 ## Scope
 
