@@ -10,27 +10,28 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 
 ## Phase 1: Setup
 
-- [ ] T001 `tests/suite.rs` and `tests/README.md`: a case may be a folder with `grizzly.toml`, built as a package, with sibling folders as its dependencies (`tests/etapa-5/package/<case>/<pkg>/`); the case names which package is built and its expected exit code, output or diagnostic
+- [x] T001 `tests/suite.rs` and `tests/README.md`: a case may be a folder with `grizzly.toml`, built as a package, with sibling folders as its dependencies (`tests/etapa-5/<kind>/<case>/<pkg>/`); the package built is the one whose entry starts with the directives; `expect-error` takes a file, as `E0306 @ grizzly.toml:4`
 - [ ] T002 [P] `src/sha256.rs`: SHA-256 with unit tests from the FIPS 180-4 vectors (R5, FR-014)
 
 ## Phase 2: The project file and `src/` (US1, P1, M1, FEAT-024)
 
-- [ ] T003 [US1] `docs/src/ch14-modulos.md` and `docs/src/ch34-comando.md`: the fields of this release, the later fields refused with their release, `build/`; `docs/src/ap-c-erros.md`: `E0306`. Translations in `docs/po/`
-- [ ] T004 [P] [US1] `src/project.rs`: the TOML subset with positions (R1); unit tests for every form the book writes and the line of each malformed one (FR-014)
-- [ ] T005 [P] [US1] `tests/etapa-5/package/`: a program and a library with `src/`, a nested module `util.text` named `src/util/text.grz` in a message; `fail`: an unknown field, `[build] targets`, a missing `version`, a `version` that is not `X.Y.Z` (`E0306`, one diagnostic each)
-- [ ] T006 [US1] `src/project.rs`: `[package]`, `[dependencies]`, `[mirror]`, the refused later fields (FR-001)
-- [ ] T007 [US1] `src/modules.rs`: `load` takes a `Package` with its `src` folder; paths in messages from the package root (FR-002, FR-013)
-- [ ] T008 [US1] `src/driver.rs`: find the package from the folder given or the current folder upward; `build/` for a package's output; `run` of a library says it has no `main` (FR-010)
-- [ ] T009 [US1] `src/driver.rs`: `grizzly new` with `--lib` and `--container`, `git init` only outside a repository; a test that runs `new`, then `run`, `test` and `build` in the new folder (FR-003)
+- [x] T003 [US1] `docs/src/ch14-modulos.md` and `docs/src/ch34-comando.md`: the fields of this release, the later fields refused with their release, `build/`; `docs/src/ap-c-erros.md`: `E0306`. Translations in `docs/po/`
+- [x] T004 [P] [US1] `src/project.rs`: the TOML subset with positions (R1); unit tests for every form the book writes and the line of each malformed one (FR-014)
+- [x] T005 [P] [US1] `tests/etapa-5/`: a program and a library with `src/`, a nested module `util.text` named `src/util/text.grz` in a message; `fail`: an unknown field, `[build] targets`, a missing `version`, a `version` that is not `X.Y.Z` (`E0306`, one diagnostic each)
+- [x] T006 [US1] `src/project.rs`: `[package]`, `[dependencies]`, `[mirror]`, the refused later fields (FR-001)
+- [x] T007 [US1] `src/modules.rs`: `load` takes a `Package` with its `src` folder; paths in messages from the package root (FR-002, FR-013)
+- [x] T008 [US1] `src/driver.rs`: find the package from the folder given or the current folder upward; `build/` for a package's output; `run` of a library says it has no `main` (FR-010)
+- [x] T009 [US1] `src/driver.rs`: `grizzly new` with `--lib` and `--container`, `git init` only outside a repository; a test that runs `new`, then `run`, `test` and `build` in the new folder (FR-003)
 
 ## Phase 3: Folder dependencies (US2, P1, M2, FEAT-024)
 
-- [ ] T010 [US2] `docs/src/ch14-modulos.md`: the search order, `import ansi;` as the dependency's `lib.grz`, the errors of a dependency; `docs/src/ap-c-erros.md`: `E0307`. Translations in `docs/po/`
-- [ ] T011 [P] [US2] `tests/etapa-5/package/`: the `probe` of Chapter 13 with `ansi` of Chapter 14 (SC-001); the package's own module winning over a dependency; `fail`: a private item of `ansi` (`E0302`), a missing folder, no `lib.grz`, a program as a dependency, a cycle, a dependency named `std` (`E0307`)
-- [ ] T012 [US2] `src/deps.rs`: resolve folder dependencies into a `Package` graph; cycles; the C names of a dependency prefixed by its package (R2)
-- [ ] T013 [US2] `src/modules.rs`: look a path up in the package, then the dependencies, then `std` (FR-004)
-- [ ] T014 [US2] `src/project.rs` and `src/driver.rs`: `grizzly add --path` and `grizzly remove`, editing only the entry's lines; tests that compare the file before and after (FR-005)
-- [ ] T015 [US2] `src/deps.rs`: the lock for folder dependencies, written on the first build and refreshed when the folder changes (R5, FR-006)
+- [x] T010 [US2] `docs/src/ch14-modulos.md`: the search order, `import ansi;` as the dependency's `lib.grz`, the errors of a dependency; `docs/src/ap-c-erros.md`: `E0307`. Translations in `docs/po/`
+- [x] T011 [P] [US2] `tests/etapa-5/`: the `probe` of Chapter 13 with `ansi` of Chapter 14 (SC-001); the package's own module winning over a dependency; `fail`: a private item of `ansi` (`E0302`), a missing folder, no `lib.grz`, a program as a dependency, a cycle, a dependency named `std` (`E0307`)
+- [x] T012 [US2] `src/deps.rs`: resolve folder dependencies into a `Package` graph; cycles; the C names of a dependency prefixed by its package (R2)
+- [x] T013 [US2] `src/modules.rs`: look a path up in the package, then the dependencies, then `std` (FR-004)
+- [x] T014 [US2] `src/project.rs` and `src/driver.rs`: `grizzly add --path` and `grizzly remove`, editing only the entry's lines; tests that compare the file before and after (FR-005)
+- [x] T015 [US2] `src/deps.rs`: the lock for folder dependencies, with their source and version, written on the first build and when they change (R5, FR-006)
+- [x] T015a [US2] `import ... as` (Chapter 14, Appendix E), in `src/parser.rs`; distinct C names for items of modules whose prefixes meet (R2b); cases in `tests/etapa-5/`
 
 ## Phase 4: Git dependencies and the lock (US3, US4, P2, M3, FEAT-024, FEAT-025)
 

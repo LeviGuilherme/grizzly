@@ -14,7 +14,7 @@ Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:
 
 | Forma | Exemplo | O que é |
 | --- | --- | --- |
-| Nada | `grizzly test` | O pacote da pasta em que você está |
+| Nada | `grizzly test` | O pacote da pasta em que você está, ou da primeira pasta acima dela que tem um `grizzly.toml` |
 | Uma pasta | `grizzly test wire` | O pacote daquela pasta |
 | Um arquivo | `grizzly run hello-world.grz` | Um programa de um arquivo só, sem arquivo de projeto |
 
@@ -161,7 +161,7 @@ $ grizzly remove ansi
 $ grizzly update
 ```
 
-`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede.
+`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto e mudam só a linha da dependência: os comentários e a ordem do resto do arquivo ficam como você escreveu. Se a dependência nova não pode ser usada, o arquivo volta a ser o que era. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede.
 
 ### `grizzly publish`
 
@@ -182,7 +182,7 @@ Com o nome de um subcomando, mostra as opções dele. Com um código de erro, mo
 
 ## O arquivo de projeto
 
-O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado.
+O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão.
 
 ### `[package]`
 

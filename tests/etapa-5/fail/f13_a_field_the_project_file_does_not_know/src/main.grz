@@ -1,0 +1,5 @@
+// expect-error: E0306 @ grizzly.toml:4
+// expect-errors: 1
+
+void main() {
+}

@@ -276,6 +276,22 @@ ranger/
 
 O código fica separado dos arquivos do projeto. Num pacote com arquivo de projeto, os módulos moram na pasta `src`, e é a partir dela que os caminhos de `import` e das mensagens do compilador são contados: `src/util/text.grz` continua sendo o módulo `util.text`. A raiz fica para o que descreve o projeto. Uma pasta sem `grizzly.toml`, como a do Capítulo 13, continua valendo como um programa simples, com os módulos direto nela.
 
+Um campo que o comando não conhece, ou escrito de um jeito que ele não entende, é um erro que aponta a linha do arquivo de projeto, e nunca é ignorado:
+
+```toml
+[package]
+name = "probe"
+version = "0.1"
+```
+
+```console
+error[E0306]: `0.1` is not a version of three numbers, as `0.1.0`
+ --> probe/grizzly.toml:3:11
+  |
+3 | version = "0.1"
+  |           ^^^^^
+```
+
 Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `src/lib.grz` no lugar do `src/main.grz`.
 
 Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly`:
@@ -324,7 +340,21 @@ void main() {
 
 De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes é a mesma que existe entre módulos.
 
-Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código.
+Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga.
+
+Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:
+
+```console
+error[E0307]: `tool` is a program; a dependency is a library, with `src/lib.grz`
+ --> probe/grizzly.toml:6:1
+  |
+6 | tool = { path = "../tool" }
+  | ^^^^
+```
+
+Os testes de uma dependência são dela. `grizzly test` roda os testes do seu pacote, e não os das bibliotecas que ele usa.
+
+Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código. Uma dependência de pasta é usada como está na pasta: o `grizzly.lock` só anota a versão dela, porque é código que você mesmo está mudando.
 
 Um repositório pode sair do ar, e um programa não deveria deixar de compilar por isso. Há duas proteções. `grizzly vendor` copia o código das dependências para a pasta `vendor` do projeto, e dali em diante a compilação não precisa da rede. E um espelho, declarado no arquivo de projeto, é um segundo lugar de onde baixar:
 

@@ -1203,7 +1203,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 .imports
                 .iter()
                 .filter_map(|imp| {
-                    let alias = imp.path.last()?;
+                    let alias = imp.name();
                     match m.imports.iter().find(|(a, _, _)| a == alias)?.1 {
                         Target::Module(other) => Some((imp, other)),
                         _ => None,

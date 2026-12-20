@@ -1,0 +1,7 @@
+pub u32 three() {
+    return 3;
+}
+
+pub u32 four() {
+    return 4;
+}

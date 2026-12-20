@@ -2,7 +2,7 @@
 
 ## R1. The project file: a TOML subset in the crate
 
-- **Decision**: a reader of the TOML forms the book writes: `[table]` headers, `key = value` with bare and quoted keys, basic strings with the escapes `\\ \" \n \t \u`, integers, booleans, arrays of strings and inline tables `{ k = v, ... }`, and `#` comments. Every value keeps the line and column where it was written. Anything else (dates, multi-line strings, arrays of tables, dotted keys) is an error `E0306` at its line.
+- **Decision**: a reader of the TOML forms the book writes, in `src/toml.rs`, with the meaning of the fields in `src/project.rs`: `[table]` headers, `key = value` with bare and quoted keys, basic strings with the escapes `\\ \" \n \t \u`, integers, booleans, arrays of strings and inline tables `{ k = v, ... }`, and `#` comments. Every value keeps the line and column where it was written. Anything else (dates, multi-line strings, arrays of tables, dotted keys) is an error `E0306` at its line.
 - **Rationale**: ADR-0002 forbids a TOML crate. The book's project files use only these forms (Chapters 14, 30, 32, 34), and a small reader gives better positions for errors than a general one.
 - **Alternatives**: full TOML 1.0 (a large reader for forms no project file needs); a format of our own (the book already promises TOML).
 - **Editing**: `add` and `remove` rewrite only the lines of the entry they touch, so comments and the order of the file stay as written.
@@ -27,12 +27,18 @@
 ## R5. The lock and content hashes
 
 - **Decision**: `grizzly.lock` is written by the command in the same TOML subset, one table per dependency, sorted by name: `[lock.<name>]` with `source` (`path:...` or `git:<url>`), `version`, `commit` (Git only) and `hash = "sha256:<hex>"`. The hash is a SHA-256 of the package's files under its root, except `build/`, `vendor/` and `.git/`, in byte order of their relative paths with `/`, each as `path\0length\0content`. SHA-256 is written in the crate and tested against the FIPS 180-4 vectors. A hash that differs, from the cache, a mirror or `vendor/`, is `E0309` with the dependency's name.
-- **Rationale**: reproducible builds and a mirror that is never trusted. Folder dependencies are locked with their hash too, but a changed folder dependency is not an error: it is the package being worked on, so its hash is refreshed and only Git and vendored copies are checked.
+- **Rationale**: reproducible builds and a mirror that is never trusted. A folder dependency is the code being worked on: its entry records only its source and version, with no hash and no commit, so changing it never rewrites the lock or stops the build.
 - **Line endings**: files are hashed as bytes; `git` is called with `core.autocrlf=false` so Windows and Linux see the same bytes.
+
+## R2b. Names inside a build (found while building milestone 2)
+
+- **Decision**: a module is known by its package and its path in the package, so `util` of the program and `util` of a dependency are two modules. A dependency's modules are named `<package>.<path>` in messages and tests, and their C names start with `<package>_`. The name in `[dependencies]` must be the name the package gives itself, and a build has one package of each name (`E0307`), which keeps those names apart. When two items would still get the same C name (`extra_who` of `tools` and `who` of `tools.extra`, a case that existed before packages), the module with the longer prefix takes another one.
+- **`import ... as`**: Chapter 14 writes `import util.text as words;` and the grammar of Appendix E has it, but the compiler did not read it; packages make two modules with the same last name common, so it comes in this plan.
+- **Tests of dependencies**: `grizzly test` runs the tests of the package being built only.
 
 ## R6. Commands
 
-- **Decision**: `new`, `add`, `remove`, `update` and `vendor` join the driver's commands. `new` writes the files from templates in the crate (the first program, the first test, `.gitignore` with `build/`), and runs `git init` only when `git` exists and the folder is not inside a repository (`git rev-parse --is-inside-work-tree`). The build of a package writes `build/<name>` (and `build/<name>.exe` on Windows).
+- **Decision**: `new`, `add`, `remove`, `update` and `vendor` join the commands, in `src/manage.rs`; `build`, `run`, `check`, `test` and `emit-c` without a folder find the package in the current folder or the nearest one above with a project file. `new` writes the files from templates in the crate (the first program, the first test, `.gitignore` with `build/`), and runs `git init` only when `git` exists and the folder is not inside a repository (`git rev-parse --is-inside-work-tree`). The build of a package writes `build/<name>` (and `build/<name>.exe` on Windows).
 - **Rationale**: Chapter 14 and Chapter 34 describe them; the driver already dispatches by command name.
 
 ## R7. Incremental and parallel builds

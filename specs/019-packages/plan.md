@@ -68,11 +68,13 @@ specs/019-packages/
 ### Source Code (repository root)
 
 ```text
-src/project.rs        # grizzly.toml: the TOML subset, [package], [dependencies], [mirror]
+src/toml.rs           # the TOML subset, with the place of every value
+src/project.rs        # grizzly.toml: [package], [dependencies], [mirror]; editing an entry
 src/deps.rs           # folders, Git, versions, SHA-256, grizzly.lock, mirror, vendor/
 src/cache.rs          # interface summaries and per-module C in build/
 src/modules.rs        # load a package: src/, dependencies, the search order
-src/driver.rs         # new, add, remove, update, vendor; build/ for a package; parallel work
+src/manage.rs         # new, add, remove, update, vendor
+src/driver.rs         # the package of a folder; build/ for a package; parallel work
 tests/suite.rs        # package cases
 tests/etapa-5/package/  # one folder per case, with its sibling packages
 tests/architecture.rs
@@ -82,7 +84,7 @@ docs/architecture/compiler.md, docs/architecture/distribution.md
 installer/test/      # grizzly new and a package build after installation
 ```
 
-**Structure Decision**: the existing single crate; three new modules before and around the pipeline.
+**Structure Decision**: the existing single crate; a new phase, packages (`toml`, `project`, `deps`), between the foundation and reading in `tests/architecture.rs`; `cache` around the pipeline; `manage` with the driver.
 
 ## Complexity Tracking
 

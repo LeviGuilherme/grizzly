@@ -152,10 +152,52 @@ pub fn load_package(
             text.to_string(),
         );
     }
+    distinct_c_names(&mut loader.modules);
     Ok(Program {
         modules: loader.modules,
         entry: first,
     })
+}
+
+/// The C name of an item is its module's prefix, `_` and its name, so the
+/// function `extra_who` of `tools` and the function `who` of `tools.extra`
+/// would both be `tools_extra_who`. When two items meet, the module with the
+/// longer prefix takes another, until every name is its own.
+fn distinct_c_names(modules: &mut [LoadedModule]) {
+    for _ in 0..modules.len() {
+        let mut seen: HashMap<String, usize> = HashMap::new();
+        let mut clash = None;
+        'all: for (i, m) in modules.iter().enumerate() {
+            for item in &m.ast.items {
+                let name = match item {
+                    ast::Item::Fn(f) => &f.name,
+                    ast::Item::Struct(s) => &s.name,
+                    ast::Item::Enum(e) => &e.name,
+                    ast::Item::Const(c) => &c.name,
+                    ast::Item::Range(r) => &r.name,
+                    ast::Item::Interface(f) => &f.name,
+                    ast::Item::Extend(_) => continue,
+                };
+                let c = format!("{}_{name}", m.c_prefix);
+                match seen.get(&c) {
+                    Some(&j) if j != i => {
+                        let longer = if modules[j].c_prefix.len() > m.c_prefix.len() {
+                            j
+                        } else {
+                            i
+                        };
+                        clash = Some(longer);
+                        break 'all;
+                    }
+                    _ => {
+                        seen.insert(c, i);
+                    }
+                }
+            }
+        }
+        let Some(m) = clash else { return };
+        modules[m].c_prefix.push_str("_m");
+    }
 }
 
 struct Loader<'a> {
@@ -239,7 +281,7 @@ impl Loader<'_> {
         let imports = self.modules[id].ast.imports.clone();
         let mut resolved = Vec::new();
         for imp in imports {
-            let alias = imp.path.last().cloned().unwrap_or_default();
+            let alias = imp.name().to_string();
             if resolved
                 .iter()
                 .any(|(a, _, _): &(String, Target, Span)| *a == alias)

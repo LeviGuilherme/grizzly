@@ -1,0 +1,11 @@
+// expect-exit: 0
+// expect-stdout:
+// own
+
+import std.io;
+import shapes;
+
+void main() {
+    str n = shapes.name();
+    io.println("{n}");
+}

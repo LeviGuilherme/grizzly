@@ -29,7 +29,6 @@ version = 1
 [lock.ansi]
 source = "path:../ansi"
 version = "0.1.0"
-hash = "sha256:..."
 
 [lock.crc]
 source = "git:https://example.com/crc.git"

@@ -19,7 +19,8 @@ struct Expect {
     stderr: Option<Vec<String>>,
     stdin: Vec<String>,
     trap: Option<String>,
-    errors: Vec<(String, usize)>,
+    /// `expect-error`: a code, a file (empty for the entry file) and a line.
+    errors: Vec<(String, String, usize)>,
     /// `expect-errors: N`: the compiler reports exactly N errors in all.
     error_count: Option<usize>,
     only_on: Option<String>,
@@ -67,8 +68,10 @@ fn parse_directives(src: &str) -> Expect {
         } else if let Some(v) = rest.strip_prefix("expect-error:") {
             let mut it = v.split('@');
             let code = it.next().unwrap_or("").trim().to_string();
-            let line: usize = it.next().unwrap_or("0").trim().parse().unwrap_or(0);
-            e.errors.push((code, line));
+            let place = it.next().unwrap_or("0").trim();
+            let (file, line) = place.rsplit_once(':').unwrap_or(("", place));
+            let line: usize = line.trim().parse().unwrap_or(0);
+            e.errors.push((code, file.trim().to_string(), line));
         } else if rest == "expect-stdout:" || rest == "expect-stderr:" || rest == "stdin:" {
             let mut block = Vec::new();
             while let Some(next) = lines.peek() {
@@ -126,21 +129,56 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
                 entries.filter_map(|d| d.ok()).map(|d| d.path()).collect();
             paths.sort();
             for p in paths {
-                let entry = if p.is_dir() {
-                    p.join("main.grz")
-                } else if p.extension().is_some_and(|x| x == "grz") {
-                    p.clone()
-                } else {
+                let Some((path, entry)) = case_at(&p) else {
                     continue;
                 };
                 out.push(Case {
-                    path: p,
+                    path,
                     entry,
                     kind: kind.to_string(),
                 });
             }
         }
     }
+}
+
+/// What a case builds and the file with its directives: a `.grz` file; a
+/// folder with `main.grz`; a package, a folder with `grizzly.toml`, whose
+/// entry is `src/main.grz` or `src/lib.grz`; or a folder of packages, where
+/// the one built is the one whose entry starts with the directives, and the
+/// others are its dependencies.
+fn case_at(p: &Path) -> Option<(PathBuf, PathBuf)> {
+    if !p.is_dir() {
+        return p
+            .extension()
+            .is_some_and(|x| x == "grz")
+            .then(|| (p.to_path_buf(), p.to_path_buf()));
+    }
+    let package_entry = |dir: &Path| {
+        ["main.grz", "lib.grz"]
+            .iter()
+            .map(|f| dir.join("src").join(f))
+            .find(|f| f.is_file())
+    };
+    if p.join("grizzly.toml").is_file() {
+        return package_entry(p).map(|e| (p.to_path_buf(), e));
+    }
+    if p.join("main.grz").is_file() {
+        return Some((p.to_path_buf(), p.join("main.grz")));
+    }
+    let mut dirs: Vec<PathBuf> = std::fs::read_dir(p)
+        .ok()?
+        .filter_map(|d| d.ok())
+        .map(|d| d.path())
+        .collect();
+    dirs.sort();
+    dirs.into_iter().find_map(|d| {
+        let e = package_entry(&d)?;
+        let text = std::fs::read_to_string(&e).ok()?;
+        text.trim_start()
+            .starts_with("// expect-")
+            .then_some((d, e))
+    })
 }
 
 fn sanitizers_on() -> bool {
@@ -503,7 +541,7 @@ fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
         .unwrap()
         .to_string_lossy()
         .to_string();
-    let mut found = Vec::new();
+    let mut found: Vec<(String, String, usize)> = Vec::new();
     let mut code = None;
     let mut total = 0;
     for line in stderr.lines() {
@@ -516,18 +554,29 @@ fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
             let line_no: usize = parts.next().and_then(|l| l.parse().ok()).unwrap_or(0);
             let file = parts.next().unwrap_or("");
             if let Some(c) = code.take() {
-                let same_file = Path::new(file)
-                    .file_name()
-                    .is_some_and(|f| f.to_string_lossy() == entry_name);
-                if same_file {
-                    found.push((c, line_no));
-                }
+                found.push((c, file.replace('\\', "/"), line_no));
             }
         }
     }
-    for (c, l) in &exp.errors {
-        if !found.iter().any(|(fc, fl)| fc == c && fl == l) {
-            return Err(format!("expected {c} on line {l}, got {found:?}\n{stderr}"));
+    // A place without a file is in the entry file; one with a file is in
+    // the file whose path ends with it.
+    let at = |want: &str, got: &str| {
+        if want.is_empty() {
+            Path::new(got)
+                .file_name()
+                .is_some_and(|f| f.to_string_lossy() == entry_name)
+        } else {
+            got == want || got.ends_with(&format!("/{want}"))
+        }
+    };
+    for (c, f, l) in &exp.errors {
+        if !found
+            .iter()
+            .any(|(fc, ff, fl)| fc == c && fl == l && at(f, ff))
+        {
+            return Err(format!(
+                "expected {c} on line {l} of `{f}`, got {found:?}\n{stderr}"
+            ));
         }
     }
     if exp.errors.is_empty() {

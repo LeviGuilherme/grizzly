@@ -1,0 +1,31 @@
+import util.text;
+
+pub enum Command {
+    On,
+    Off,
+    Toggle,
+    Level(u8 percent),
+    Status,
+}
+
+pub Command? parse(str line) {
+    usize end = text.word_end(line);
+    str name = line[0..end];
+
+    switch (name) {
+        case "on": return Command.On;
+        case "off": return Command.Off;
+        case "toggle": return Command.Toggle;
+        case "status": return Command.Status;
+        case "level" {
+            if (end == line.len()) {
+                return none;
+            }
+            if (text.parse_percent(line[end + 1..line.len()]) is some percent) {
+                return Command.Level(percent);
+            }
+            return none;
+        }
+        default: return none;
+    }
+}

@@ -1,0 +1,9 @@
+// expect-error: E0302 @ 7
+// expect-errors: 1
+
+import calc;
+
+void main() {
+    u32 n = calc.secret();
+    n = n;
+}

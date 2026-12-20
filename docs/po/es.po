@@ -4663,10 +4663,6 @@ msgid "Com essa pasta, qualquer pessoa abre o projeto num ambiente idêntico ao 
 msgstr "Con esta carpeta, cualquiera puede abrir el proyecto en un entorno idéntico al suyo, sin instalar nada más que un programa contenedor, y los editores que conocen el formato lo hacen ellos mismos. Vale la pena en proyectos en equipo y en proyectos para microcontroladores, que dependen de herramientas difíciles de instalar."
 
 #: src/ch14-modulos.md
-msgid "Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código."
-msgstr "Cuando una dependencia ingresa al proyecto, el comando `grizzly` la descarga y escribe la versión exacta que usó en `grizzly.lock`, el archivo que `grizzly new` dejó al lado del archivo del proyecto. Mientras exista este archivo, cada compilación utilizará las mismas versiones, en su máquina y en la de todos los demás. Guárdelo junto con el código."
-
-#: src/ch14-modulos.md
 msgid "`README.md`"
 msgstr "`README.md`"
 
@@ -12569,10 +12565,6 @@ msgid "Forma"
 msgstr "Forma"
 
 #: src/ch34-comando.md
-msgid "O pacote da pasta em que você está"
-msgstr "El paquete de la carpeta en la que te encuentras."
-
-#: src/ch34-comando.md
 msgid "Uma pasta"
 msgstr "Una carpeta"
 
@@ -12927,10 +12919,6 @@ msgstr "Muestra el C que genera el compilador. C es legible a propósito: las fu
 #: src/ch34-comando.md
 msgid "Com o nome de um subcomando, mostra as opções dele. Com um código de erro, mostra uma explicação mais longa do que a mensagem, com um exemplo do erro e do conserto."
 msgstr "Con el nombre de un subcomando, muestra sus opciones. Con un código de error, muestra una explicación más larga que el mensaje, con un ejemplo del error y la solución."
-
-#: src/ch34-comando.md
-msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado."
-msgstr "El `grizzly.toml` está en la raíz del paquete. Un nombre de campo que el comando no conoce es un error y no se ignora."
 
 #: src/ch34-comando.md
 msgid "`[package]`"
@@ -15823,10 +15811,6 @@ msgstr "La compilación de desarrollo no optimiza C, por lo que es rápida. Con 
 #: src/ch34-comando.md
 msgid "`grizzly add`, `remove`, `update` e `vendor`"
 msgstr "`grizzly add`, `remove`, `update` y `vendor`"
-
-#: src/ch34-comando.md
-msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede."
-msgstr "`add` y `remove` editan la sección `[dependencies]` del archivo del proyecto. `update` busca versiones más nuevas dentro de lo que admite el archivo del proyecto y reescribe `grizzly.lock`. Sin `update`, las versiones nunca cambian por sí solas. `vendor` copia las dependencias a la carpeta `vendor` del proyecto y la compilación se vuelve independiente de la red."
 
 #: src/ch34-comando.md
 msgid "`[mirror]`"
@@ -20553,3 +20537,105 @@ msgstr "El argumento de un parámetro de valor sigue la regla del tamaño de un 
 #: src/ch18-generics.md
 msgid "As mesmas anotações valem para qualquer slice só para leitura que uma função devolve, seja um `str` ou um `const T[]` de qualquer tipo de elemento: `const u32[] first(const u32[] values, str label) from(values)` declara que o resultado vem só de `values`."
 msgstr "Las mismas anotaciones valen para cualquier slice de solo lectura que una función devuelve, sea un `str` o un `const T[]` de cualquier tipo de elemento: `const u32[] first(const u32[] values, str label) from(values)` declara que el resultado viene solo de `values`."
+
+#: src/ch14-modulos.md
+msgid "Um campo que o comando não conhece, ou escrito de um jeito que ele não entende, é um erro que aponta a linha do arquivo de projeto, e nunca é ignorado:"
+msgstr "Un campo que el comando no conoce, o escrito de una forma que no entiende, es un error que señala la línea del archivo del proyecto, y nunca se ignora:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1\"\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0306]: `0.1` is not a version of three numbers, as `0.1.0`\n"
+" --> probe/grizzly.toml:3:11\n"
+"  |\n"
+"3 | version = \"0.1\"\n"
+"  |           ^^^^^\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0306]: `0.1` is not a version of three numbers, as `0.1.0`\n"
+" --> probe/grizzly.toml:3:11\n"
+"  |\n"
+"3 | version = \"0.1\"\n"
+"  |           ^^^^^\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
+msgstr "Una dependencia es una biblioteca: una carpeta con su propio `grizzly.toml` y un `src/lib.grz`. El nombre con que la declaras es el nombre que ella se da en `[package]`. `import ansi;` trae su `lib.grz`, e `import ansi.color;` trae su `src/color.grz`. Dentro de la dependencia, las rutas de `import` se cuentan desde su `src`, y no desde el tuyo: cada paquete solo conoce sus propios módulos y sus propias dependencias. Las dependencias de una dependencia entran en el programa sin que las declares, pero solo ella las ve."
+
+#: src/ch14-modulos.md
+msgid "Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:"
+msgstr "Un programa tiene un paquete de cada nombre, y dos paquetes no pueden depender uno del otro, ni siquiera por un camino más largo. Estos errores, y una dependencia que no es una biblioteca o cuya carpeta no existe, señalan la línea del archivo del proyecto que la declara:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0307]: `tool` is a program; a dependency is a library, with `src/lib.grz`\n"
+" --> probe/grizzly.toml:6:1\n"
+"  |\n"
+"6 | tool = { path = \"../tool\" }\n"
+"  | ^^^^\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0307]: `tool` is a program; a dependency is a library, with `src/lib.grz`\n"
+" --> probe/grizzly.toml:6:1\n"
+"  |\n"
+"6 | tool = { path = \"../tool\" }\n"
+"  | ^^^^\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "Os testes de uma dependência são dela. `grizzly test` roda os testes do seu pacote, e não os das bibliotecas que ele usa."
+msgstr "Las pruebas de una dependencia son suyas. `grizzly test` ejecuta las pruebas de tu paquete, y no las de las bibliotecas que usa."
+
+#: src/ch14-modulos.md
+msgid "Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código. Uma dependência de pasta é usada como está na pasta: o `grizzly.lock` só anota a versão dela, porque é código que você mesmo está mudando."
+msgstr "Cuando una dependencia ingresa al proyecto, el comando `grizzly` la descarga y escribe la versión exacta que usó en `grizzly.lock`, el archivo que `grizzly new` dejó al lado del archivo del proyecto. Mientras exista este archivo, cada compilación utilizará las mismas versiones, en su máquina y en la de todos los demás. Guárdelo junto con el código. Una dependencia de carpeta se usa tal como está en la carpeta: `grizzly.lock` solo anota su versión, porque es código que tú mismo estás cambiando."
+
+#: src/ch34-comando.md
+msgid "O pacote da pasta em que você está, ou da primeira pasta acima dela que tem um `grizzly.toml`"
+msgstr "El paquete de la carpeta en la que te encuentras, o de la primera carpeta encima de ella que tiene un `grizzly.toml`"
+
+#: src/ch34-comando.md
+msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto e mudam só a linha da dependência: os comentários e a ordem do resto do arquivo ficam como você escreveu. Se a dependência nova não pode ser usada, o arquivo volta a ser o que era. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede."
+msgstr "`add` y `remove` editan la sección `[dependencies]` del archivo del proyecto y cambian solo la línea de la dependencia: los comentarios y el orden del resto del archivo quedan como los escribiste. Si la nueva dependencia no se puede usar, el archivo vuelve a ser lo que era. `update` busca versiones más nuevas dentro de lo que admite el archivo del proyecto y reescribe `grizzly.lock`. Sin `update`, las versiones nunca cambian por sí solas. `vendor` copia las dependencias a la carpeta `vendor` del proyecto y la compilación se vuelve independiente de la red."
+
+#: src/ch34-comando.md
+msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão."
+msgstr "El `grizzly.toml` está en la raíz del paquete. Un nombre de campo que el comando no conoce es un error y no se ignora. Los errores del archivo del proyecto y de `grizzly.lock` tienen el código `E0306` y señalan la línea en la que están."
+
+#: src/ap-c-erros.md
+msgid "`E0306`"
+msgstr "`E0306`"
+
+#: src/ap-c-erros.md
+msgid "Um campo ou um valor do `grizzly.toml` ou do `grizzly.lock` que não vale"
+msgstr "Un campo o un valor de `grizzly.toml` o de `grizzly.lock` que no es válido"
+
+#: src/ap-c-erros.md
+msgid "14 e 34"
+msgstr "14 y 34"
+
+#: src/ap-c-erros.md
+msgid "`E0307`"
+msgstr "`E0307`"
+
+#: src/ap-c-erros.md
+msgid "Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, ou os pacotes dependem um do outro"
+msgstr "Una dependencia que no se puede usar: su carpeta no existe, no es una biblioteca, tiene otro nombre, o los paquetes dependen unos de otros"
