@@ -794,13 +794,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: An open question for the plan of stage 9. TLS and the primitives that must run in constant time are not written by hand in this project, where a mistake is a security defect that no test shows. To decide then, with research: which audited C library they wrap, built by the Clang of the installation or taken from the system; what stays written in Grizzly, such as hashes checked against published vectors; what this means for ADR-0026 and for one small executable; and whether a trap or a checked choice can leak a secret through time.
 
-### ADJ-014: Record the decisions on an external analysis of v0.4.0
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
-- **Description**: An external analysis of v0.4.0 proposed fourteen changes to the language, the library, the compiler and the roadmap. Each was checked against the code, the book and the decision records, and the owner decided on 2026-12-20 which become backlog items, which are notes on items that already exist and which are declined. This item is the pull request that records them in the backlog, the roadmap, specs/performance-path.md and .agents/memory/product.md.
-
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -1518,3 +1511,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_named_constant_lengths_and_const_slice_returns
 - **Closed**: 2026-12-20, plan grizzly_named_constant_lengths_and_const_slice_returns
 - **Description**: Add to docs/product/VISION.md the direction the owner approved: Grizzly as a reference for people who build AI systems, on two fronts (code written by agents is safe to run without writing proofs; the language for AI infrastructure), and the comparison with Rattle in the problem statement.
+
+### ADJ-014: Record the decisions on an external analysis of v0.4.0
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Closed**: 2026-12-20, PR #111
+- **Description**: An external analysis of v0.4.0 proposed fourteen changes to the language, the library, the compiler and the roadmap. Each was checked against the code, the book and the decision records, and the owner decided on 2026-12-20 which become backlog items, which are notes on items that already exist and which are declined. This item is the pull request that records them in the backlog, the roadmap, specs/performance-path.md and .agents/memory/product.md.
