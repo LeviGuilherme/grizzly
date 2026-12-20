@@ -20975,10 +20975,6 @@ msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com
 msgstr "Están en la carpeta `tests`, en la raíz del paquete, que `grizzly new` ya crea con una primera prueba. Cada archivo de ahí es un módulo aparte, que importa el paquete por su nombre, como lo haría un paquete que dependiera de `wire`, y solo ve lo que es `pub`:"
 
 #: src/ch20-testes.md
-msgid "O nome de um teste de integração começa pelo nome do arquivo: o de cima é `usage.works_from_outside`. Por isso um arquivo de `tests` não pode ter o nome de um módulo do pacote, nem o do próprio pacote; o compilador recusa o arquivo com o erro `E0102`. Um programa, e não só uma biblioteca, também tem testes de integração: eles importam os módulos dele do mesmo jeito, como `import tool.parser;`, e a `main` nunca roda. Só `grizzly test` lê a pasta `tests`; `build`, `run` e `check` cuidam do programa."
-msgstr "El nombre de una prueba de integración empieza por el nombre del archivo: la de arriba es `usage.works_from_outside`. Por eso un archivo de `tests` no puede tener el nombre de un módulo del paquete, ni el del propio paquete; el compilador rechaza el archivo con el error `E0102`. Un programa, y no solo una biblioteca, también tiene pruebas de integración: importan sus módulos del mismo modo, como `import tool.parser;`, y `main` nunca se ejecuta. Solo `grizzly test` lee la carpeta `tests`; `build`, `run` y `check` se ocupan del programa."
-
-#: src/ch20-testes.md
 msgid "Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. O `wire` também lê pacotes que chegam pela rede: duas letras, `GZ`, um byte com o tamanho do conteúdo, e o conteúdo. Esta função soma o conteúdo de um pacote:"
 msgstr "Una tabla de casos comprueba las entradas en las que usted pensó. Los defectos suelen vivir en las otras. `wire` también lee paquetes que llegan por la red: dos letras, `GZ`, un byte con el tamaño del contenido, y el contenido. Esta función suma el contenido de un paquete:"
 
@@ -21039,10 +21035,6 @@ msgid "Procura por um minuto, e para"
 msgstr "Busca durante un minuto, y se detiene"
 
 #: src/ch20-testes.md
-msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/`, importam o pacote pelo nome e só enxergam o que é público."
-msgstr "Las pruebas unitarias están en el módulo y ven lo que es privado. Las pruebas de integración están en `tests/`, importan el paquete por su nombre y solo ven lo que es público."
-
-#: src/ch20-testes.md
 msgid "Um teste que recebe bytes afirma que nenhuma entrada provoca um trap. `--fuzz` procura uma que provoque, reduz e guarda; as entradas guardadas rodam em todo `grizzly test`."
 msgstr "Una prueba que recibe bytes afirma que ninguna entrada provoca un trap. `--fuzz` busca una que lo provoque, la reduce y la guarda; las entradas guardadas se ejecutan en cada `grizzly test`."
 
@@ -21069,3 +21061,11 @@ msgstr "La función es una prueba, y no entra en el programa; con los bytes, rec
 #: src/ap-d-atributos.md
 msgid "Num teste que não recebe bytes"
 msgstr "En una prueba que no recibe bytes"
+
+#: src/ch20-testes.md
+msgid "O nome de um teste de integração começa pelo nome do arquivo: o de cima é `usage.works_from_outside`. Por isso um arquivo de `tests` não pode ter o nome de um módulo do pacote, nem o do próprio pacote; o compilador recusa o arquivo com o erro `E0102`. Um programa, e não só uma biblioteca, também tem testes de integração: eles importam os módulos dele do mesmo jeito, como `import tool.parser;`, e a `main` nunca roda. Um arquivo de `tests` também importa as dependências do pacote, as que o `grizzly.toml` dele lista, para montar os valores que a interface pede; as dependências delas continuam fora do alcance, como em qualquer pacote. Só `grizzly test` lê a pasta `tests`; `build`, `run` e `check` cuidam do programa."
+msgstr "El nombre de una prueba de integración empieza por el nombre del archivo: la de arriba es `usage.works_from_outside`. Por eso un archivo de `tests` no puede tener el nombre de un módulo del paquete, ni el del propio paquete; el compilador rechaza el archivo con el error `E0102`. Un programa, y no solo una biblioteca, también tiene pruebas de integración: importan sus módulos del mismo modo, como `import tool.parser;`, y `main` nunca se ejecuta. Un archivo de `tests` también importa las dependencias del paquete, las que lista su `grizzly.toml`, para construir los valores que pide la interfaz; las dependencias de ellas quedan fuera de alcance, como en cualquier paquete. Solo `grizzly test` lee la carpeta `tests`; `build`, `run` y `check` se ocupan del programa."
+
+#: src/ch20-testes.md
+msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/`, importam o pacote pelo nome, e as dependências dele, e só enxergam o que é público."
+msgstr "Las pruebas unitarias están en el módulo y ven lo que es privado. Las pruebas de integración están en `tests/`, importan el paquete por su nombre, y sus dependencias, y solo ven lo que es público."

@@ -1,0 +1,11 @@
+// expect-exit: 0
+// expect-stdout:
+// running 1 test
+//   usage.sums_a_pair ... ok
+// 1 passed, 0 failed
+
+import numbers: Pair;
+
+pub u32 sum(Pair p) {
+    return p.a + p.b;
+}

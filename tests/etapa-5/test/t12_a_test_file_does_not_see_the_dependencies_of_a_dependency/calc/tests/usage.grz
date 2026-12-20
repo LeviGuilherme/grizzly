@@ -1,0 +1,7 @@
+import calc;
+import digits;
+
+@test
+void counts_from_one() {
+    assert(calc.four() == digits.one() + 3);
+}

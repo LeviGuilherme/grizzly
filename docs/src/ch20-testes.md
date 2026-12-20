@@ -148,7 +148,7 @@ void!queue.Error works_from_outside() {
 
 Esses testes conferem a interface. Se um deles não compila porque uma função deixou de ser pública, você descobriu, antes dos seus usuários, que quebrou uma promessa.
 
-O nome de um teste de integração começa pelo nome do arquivo: o de cima é `usage.works_from_outside`. Por isso um arquivo de `tests` não pode ter o nome de um módulo do pacote, nem o do próprio pacote; o compilador recusa o arquivo com o erro `E0102`. Um programa, e não só uma biblioteca, também tem testes de integração: eles importam os módulos dele do mesmo jeito, como `import tool.parser;`, e a `main` nunca roda. Só `grizzly test` lê a pasta `tests`; `build`, `run` e `check` cuidam do programa.
+O nome de um teste de integração começa pelo nome do arquivo: o de cima é `usage.works_from_outside`. Por isso um arquivo de `tests` não pode ter o nome de um módulo do pacote, nem o do próprio pacote; o compilador recusa o arquivo com o erro `E0102`. Um programa, e não só uma biblioteca, também tem testes de integração: eles importam os módulos dele do mesmo jeito, como `import tool.parser;`, e a `main` nunca roda. Um arquivo de `tests` também importa as dependências do pacote, as que o `grizzly.toml` dele lista, para montar os valores que a interface pede; as dependências delas continuam fora do alcance, como em qualquer pacote. Só `grizzly test` lê a pasta `tests`; `build`, `run` e `check` cuidam do programa.
 
 ### Código de apoio
 
@@ -358,7 +358,7 @@ Por isso não há motivo para economizar. Escreva o teste ao lado da função, n
 - O compilador confere a integridade do programa. Os testes conferem se ele faz o que deveria.
 - Um teste é uma função `@test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap.
 - `assert` aceita um texto para explicar a falha. `@trap(tipo)` antes de um teste espera um trap.
-- Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/`, importam o pacote pelo nome e só enxergam o que é público.
+- Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/`, importam o pacote pelo nome, e as dependências dele, e só enxergam o que é público.
 - O código de apoio são funções comuns, e o que só os testes usam fica fora do programa.
 - Uma tabela de casos e um laço substituem muitos testes parecidos.
 - Um teste que recebe bytes afirma que nenhuma entrada provoca um trap. `--fuzz` procura uma que provoque, reduz e guarda; as entradas guardadas rodam em todo `grizzly test`.
