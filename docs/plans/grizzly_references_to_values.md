@@ -4,10 +4,10 @@ project: grizzly
 title: References to one value, and a faster Map
 kind: feature
 version: v0.5.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T18:08:24'
-updated_at: '2026-12-20T18:08:24'
+updated_at: '2026-12-20T18:13:06'
 session_id: null
 tags: []
 supersedes: null
@@ -31,6 +31,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2026-12-20T18:13:06'
+  by: LeviGuilherme
+  status: in_progress
+  note: 'Approved by the owner on 2026-12-20 with the proposed answers: find and edit, a reference local bound once, results and locals only, no new List methods, pools in stage 6, backward-shift remove with one hash per put and a one-step integer hash, no new codes; gate 3 reports installer/toolchain/llvm.env as before (accepted); implementation started.'
 ---
 
 # Implementation Plan: References to one value, and a faster Map

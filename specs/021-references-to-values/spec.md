@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Proposed
+**Status**: Approved
 
 **Input**: The fourth of the plans of stage 5 of the roadmap (`specs/roteiro.md`), release v0.5.0, in the order the owner chose on 2026-12-20. The items are:
 
@@ -55,12 +55,12 @@ The item asks for the rules of a returned, a local and an optional reference to 
 ### Session 2026-12-20
 
 - Q: Which items are in this plan? → A (owner, 2026-12-20): FEAT-089 and IMP-052, after plan 3 and before the plan of integration tests and fuzzing.
-- Q: What are the names of the map's two lookups that do not copy? → **Proposed**: `find(k)`, which gives `const ref? V`, and `edit(k)`, which gives `ref? V`. `get` keeps copying and keeps `V: Copy`. Pools get the same pair in Chapter 24.
-- Q: Can a local reference be bound again? → **Proposed**: no (rule 4). `r = v` writes through it, as for a `ref` parameter, so the form has one meaning and the checker follows one origin per reference.
-- Q: Where may a reference to one value be written? → **Proposed**: results and locals only, with or without `?` (rule 1). Not parameters of the `?` form, fields, elements, `T!E` or generic arguments. Each can be added later with a decision of its own.
-- Q: Does `List` gain methods like `find`/`edit`? → **Proposed**: no. `ref T r = &xs[i];` and `const ref T r = xs[i];` already name an element with the check of Chapter 4, and the list is locked or frozen while `r` is in use.
-- Q: Are the pools' `find` and `edit` built now? → **Proposed**: no. Chapter 24 writes them now, and stage 6 builds them with the pools.
-- Q: How does `Map.remove` keep the order without building the table again (IMP-052)? → **Proposed**:
+- Q: What are the names of the map's two lookups that do not copy? → A (owner, 2026-12-20): `find(k)`, which gives `const ref? V`, and `edit(k)`, which gives `ref? V`. `get` keeps copying and keeps `V: Copy`. Pools get the same pair in Chapter 24.
+- Q: Can a local reference be bound again? → A (owner, 2026-12-20): no (rule 4). `r = v` writes through it, as for a `ref` parameter, so the form has one meaning and the checker follows one origin per reference.
+- Q: Where may a reference to one value be written? → A (owner, 2026-12-20): results and locals only, with or without `?` (rule 1). Not parameters of the `?` form, fields, elements, `T!E` or generic arguments. Each can be added later with a decision of its own.
+- Q: Does `List` gain methods like `find`/`edit`? → A (owner, 2026-12-20): no. `ref T r = &xs[i];` and `const ref T r = xs[i];` already name an element with the check of Chapter 4, and the list is locked or frozen while `r` is in use.
+- Q: Are the pools' `find` and `edit` built now? → A (owner, 2026-12-20): no. Chapter 24 writes them now, and stage 6 builds them with the pools.
+- Q: How does `Map.remove` keep the order without building the table again (IMP-052)? → A (owner, 2026-12-20):
   - `remove` takes the key's slot out by backward-shift deletion, which hashes only the keys of its cluster.
   - It renumbers the slots that pointed after the removed pair, with one pass and no hash.
   - `put` hashes once.
