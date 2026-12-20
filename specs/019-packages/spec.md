@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The second of the four plans of stage 5 of the roadmap (`specs/roteiro.md`), release v0.5.0, in the order the owner chose on 2026-12-20: packages as Chapter 14 and Chapter 34 of the book describe them. FEAT-024 (`grizzly.toml`, dependencies and `grizzly.lock`), FEAT-025 (`grizzly vendor`), FEAT-030 (incremental builds from module interfaces) and IMP-006 (module interfaces carry pool sets and stored `fn` types). The stage's program that must run is "the Chapter 13 program as a package": the `probe` of Chapter 13 with a project file, its code in `src/` and a dependency, as Chapter 14 shows it. The book in `docs/src/` stays the source of truth (ADR-0004); where the book does not say enough for a program to be written, the rule is written in the book first.
 
@@ -32,11 +32,11 @@
 ### Session 2026-12-20
 
 - Q: How is stage 5 split? → A: Four plans in sequence; this is the second (owner, 2026-12-20).
-- Q: How does the command fetch a `git` dependency, given the compiler has no third-party dependencies (ADR-0002)? → A (proposed): with the `git` installed on the machine, into a cache in the user's folder; a missing `git` is an error that says so. The compiler never speaks HTTPS itself.
-- Q: Which versions does `version = "1.2"` accept, and how many versions of one package can a build have? → A (proposed): the tags `v1.2.0` and later with the same major version (the book's "any 1.x from 1.2"); the newest that fits is chosen; one version of each package per build, and two requirements no single version meets are an error.
-- Q: What does the lock record, and how is content checked? → A (proposed): per dependency, its source, the exact version and commit, and a SHA-256 of its files, computed by the compiler; a vendored copy or a mirror's copy whose hash differs is refused.
-- Q: Which fields of the project file come in this plan? → A (proposed): `[package]` (`name`, `version`, `description`, `license`, `repository`), `[dependencies]` (`path`, `git`, `version`) and `[mirror]`. The fields whose features belong to later stages (`[build]`, `[options]`, `options` of a dependency, `unsafe`, `forbid`; `publish`) are known to the command and refused with a message that names the release that brings them.
-- Q: What happens to IMP-006 before pools and `fn` types exist? → A (proposed): the interface summary of FEAT-030 is built with a version number and room for those two facts, and IMP-006 moves to v0.6.0, where pools and `fn` types arrive and fill it.
+- Q: How does the command fetch a `git` dependency, given the compiler has no third-party dependencies (ADR-0002)? → A (owner, 2026-12-20): with the `git` installed on the machine, into a cache in the user's folder; a missing `git` is an error that says so. The compiler never speaks HTTPS itself.
+- Q: Which versions does `version = "1.2"` accept, and how many versions of one package can a build have? → A (owner, 2026-12-20): the tags `v1.2.0` and later with the same major version (the book's "any 1.x from 1.2"); the newest that fits is chosen; one version of each package per build, and two requirements no single version meets are an error.
+- Q: What does the lock record, and how is content checked? → A (owner, 2026-12-20): per dependency, its source, the exact version and commit, and a SHA-256 of its files, computed by the compiler; a vendored copy or a mirror's copy whose hash differs is refused.
+- Q: Which fields of the project file come in this plan? → A (owner, 2026-12-20): `[package]` (`name`, `version`, `description`, `license`, `repository`), `[dependencies]` (`path`, `git`, `version`) and `[mirror]`. The fields whose features belong to later stages (`[build]`, `[options]`, `options` of a dependency, `unsafe`, `forbid`; `publish`) are known to the command and refused with a message that names the release that brings them.
+- Q: What happens to IMP-006 before pools and `fn` types exist? → A (owner, 2026-12-20): the interface summary of FEAT-030 is built with a version number and room for those two facts, and IMP-006 moves to v0.6.0, where pools and `fn` types arrive and fill it.
 
 ## User Scenarios & Testing *(mandatory)*
 

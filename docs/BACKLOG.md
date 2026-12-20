@@ -11,7 +11,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_packages
 - **Description**: grizzly.toml, dependencies and grizzly.lock.
@@ -19,7 +19,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-025: grizzly vendor
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_packages
 - **Description**: grizzly vendor.
@@ -59,7 +59,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-030: Incremental builds from module interfaces
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_packages
 - **Description**: Incremental builds from module interfaces.
@@ -494,7 +494,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-006: Module interfaces carry pool sets and stored fn types
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: grizzly_packages
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes and the fn types the module stores values into; a change to either recompiles its dependents (with FEAT-030).
