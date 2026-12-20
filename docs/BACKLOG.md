@@ -16,30 +16,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Integration tests and fuzzing.
 
-### FEAT-027: grizzly doc
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: grizzly doc.
-
-### FEAT-028: grizzly lsp
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: grizzly lsp.
-
-### FEAT-029: grizzly fix and --watch
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: grizzly fix and --watch.
-
 ### FEAT-031: fn types, closures and Closure<F, N>
 - **Priority**: medium
 - **Epic**: EPIC-006
@@ -214,21 +190,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then.
 
-### FEAT-057: Tree-sitter grammar
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-10, 2026-12-10
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: A Tree-sitter grammar for Grizzly, for Neovim, Zed, Helix and GitHub.
-
-### FEAT-058: The debugger shows Grizzly, not C
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-10, 2026-12-10, manual test of v0.1.0-rc.2 in VS Code
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
-
 ### FEAT-060: Trap handler: on_trap and std.trap
 - **Priority**: medium
 - **Status**: open
@@ -401,13 +362,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A contract may use functions that can run at compile time (Chapter 12). None exist before Chapter 32, so a call inside a contract is E0201 today; allow those functions when they arrive.
 
-### FEAT-084: grizzly explain for every error code
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-20, Rattle comparison
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: grizzly explain E0214 prints the book's explanation of the code (Appendix C) with a short failing and passing example, so whoever wrote the code learns the rule where the error appears.
-
 ### FEAT-085: SIMD vectors in the standard library
 - **Priority**: medium
 - **Status**: open
@@ -449,13 +403,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: The form for one function of forbid = [trap] of Chapter 30 (FEAT-044): a function marked @no_traps compiles only if no check is left in it after the proofs, so an edit that brings a check back into a hot loop is a compile error and not a silent cost. Starts in the book, Chapter 30 and Appendix D.
-
-### FEAT-091: grizzly check --traps lists the checks a program keeps
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: The listing of FEAT-060 and FEAT-044 brought forward to the stage of the tools: grizzly check --traps lists each place where the program can still trap, with its kind, as Chapter 12 shows. bench/evaluate.py counts the same today from the generated C. The reason each check stays is FEAT-071; the trap handler stays in FEAT-060 and forbid in FEAT-044.
 
 ### FEAT-092: Splitting a slice into two parts that two tasks change at once
 - **Priority**: medium
@@ -651,20 +598,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
 - **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
-
-### IMP-046: Diagnostics and traps as JSON with machine-applicable fixes
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-20, Rattle comparison
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: grizzly check --format json (and the same for build, run and test) prints every diagnostic and trap with its code, file, line, column, notes and a help that a tool can apply without guessing; the codes stay stable, so agents and editors can act on them.
-
-### IMP-047: An official skill for writing Grizzly, generated from the book
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-20, Rattle comparison
-- **Plan**: grizzly_diagnostics_and_tools
-- **Description**: A skill in the open Agent Skills format, generated from the book and kept in step by CI, that teaches agents the language, the commands and the loop of check, fix and test.
 
 ### IMP-048: Public study of agent-written programs in Grizzly, C and Rust
 - **Priority**: medium
@@ -1538,3 +1471,79 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_packages
 - **Closed**: 2026-12-20, plan grizzly_packages
 - **Description**: Incremental builds from module interfaces.
+
+### IMP-046: Diagnostics and traps as JSON with machine-applicable fixes
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly check --format json (and the same for build, run and test) prints every diagnostic and trap with its code, file, line, column, notes and a help that a tool can apply without guessing; the codes stay stable, so agents and editors can act on them.
+
+### FEAT-084: grizzly explain for every error code
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly explain E0214 prints the book's explanation of the code (Appendix C) with a short failing and passing example, so whoever wrote the code learns the rule where the error appears.
+
+### FEAT-091: grizzly check --traps lists the checks a program keeps
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: The listing of FEAT-060 and FEAT-044 brought forward to the stage of the tools: grizzly check --traps lists each place where the program can still trap, with its kind, as Chapter 12 shows. bench/evaluate.py counts the same today from the generated C. The reason each check stays is FEAT-071; the trap handler stays in FEAT-060 and forbid in FEAT-044.
+
+### FEAT-029: grizzly fix and --watch
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly fix and --watch.
+
+### FEAT-027: grizzly doc
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly doc.
+
+### FEAT-028: grizzly lsp
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly lsp.
+
+### FEAT-058: The debugger shows Grizzly, not C
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-10, 2026-12-10, manual test of v0.1.0-rc.2 in VS Code
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
+
+### FEAT-057: Tree-sitter grammar
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10, 2026-12-10
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: A Tree-sitter grammar for Grizzly, for Neovim, Zed, Helix and GitHub.
+
+### IMP-047: An official skill for writing Grizzly, generated from the book
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: A skill in the open Agent Skills format, generated from the book and kept in step by CI, that teaches agents the language, the commands and the loop of check, fix and test.
