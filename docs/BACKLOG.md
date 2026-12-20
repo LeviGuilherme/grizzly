@@ -11,9 +11,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-026: Integration tests and fuzzing
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_integration_tests_and_fuzzing
 - **Description**: Integration tests and fuzzing.
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -587,9 +587,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-19, ADR-0030
-- **Plan**: -
+- **Plan**: grizzly_integration_tests_and_fuzzing
 - **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030. The generator also aims at the rules of ownership and references: every program the compiler accepts runs clean under the address sanitizer, and any report there is a soundness defect, recorded as a bug before anything else.
 
 ### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
