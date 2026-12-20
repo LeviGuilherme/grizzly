@@ -895,7 +895,13 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
         .filter(|f| f.name.ends_with(".h"))
         .map(|f| f.text.as_str())
         .collect();
-    let base = format!("{}\0{}\0{headers}", cc.cmd[0], flags.join("\0"));
+    // The version names the Clang of the installation too, which each release pins.
+    let base = format!(
+        "{}\0{}\0{}\0{headers}",
+        env!("CARGO_PKG_VERSION"),
+        cc.cmd[0],
+        flags.join("\0")
+    );
     let units: Vec<cache::Unit> = if release {
         let mut unit = String::from("#define GRZ_SINGLE_UNIT 1\n");
         for f in files.iter().filter(|f| f.name.ends_with(".c")) {
