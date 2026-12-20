@@ -361,7 +361,12 @@ impl Parser<'_> {
         if is_ref {
             self.bump();
         }
-        if !attrs.is_empty() && !matches!(self.peek(), Tok::Void | Tok::Ident(_) | Tok::Struct) {
+        if !attrs.is_empty()
+            && !matches!(
+                self.peek(),
+                Tok::Void | Tok::Ident(_) | Tok::Struct | Tok::Ref
+            )
+        {
             for a in &attrs {
                 self.diags.push(
                     Diagnostic::new(
@@ -410,8 +415,32 @@ impl Parser<'_> {
                     if mode == ParamMode::Ref && !is_const {
                         self.bump();
                     }
+                    let mstart = self.span();
+                    let optional = mode != ParamMode::Value && self.eat(&Tok::Question);
                     let ty = self.type_expr()?;
                     let (fname, span) = self.ident("a field name")?;
+                    // `ref T name(...)`: a function that returns a reference.
+                    if self.peek() == &Tok::LParen && (mode != ParamMode::Value) {
+                        let rspan = mstart.to(ty.span);
+                        let ret = TypeExpr {
+                            kind: TypeKind::Ref(Box::new(ty), mode == ParamMode::Ref, optional),
+                            span: rspan,
+                        };
+                        let mut f = self.fn_rest(fpub, ret, fname, span)?;
+                        f.attrs = fattrs;
+                        fns.push(f);
+                        continue;
+                    }
+                    if optional {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0201",
+                                span,
+                                "a field is not a reference that may be missing",
+                            )
+                            .label("`ref?` is only a result or a local"),
+                        );
+                    }
                     if self.peek() == &Tok::LParen && mode == ParamMode::Value {
                         let mut f = self.fn_rest(fpub, ty, fname, span)?;
                         f.attrs = fattrs;
@@ -512,6 +541,20 @@ impl Parser<'_> {
                     lo,
                     hi,
                 }))
+            }
+            Tok::Ref | Tok::Const if self.peek_at(1) == &Tok::Ref || self.peek() == &Tok::Ref => {
+                let ret = self.type_expr()?;
+                let (name, name_span) = self.ident("a function name")?;
+                if self.peek() != &Tok::LParen {
+                    self.diags.push(
+                        Diagnostic::new("E0201", ret.span, "a constant is not a reference")
+                            .label("a reference to one value is only a result or a local"),
+                    );
+                    return Err(Bail);
+                }
+                let mut f = self.fn_rest(is_pub, ret, name, name_span)?;
+                f.attrs = attrs;
+                Ok(Item::Fn(f))
             }
             Tok::Const => {
                 let start = self.bump().span;
@@ -1051,6 +1094,18 @@ impl Parser<'_> {
         let start = self.span();
         let is_const = self.eat(&Tok::Const);
         let is_ref = self.eat(&Tok::Ref);
+        if is_ref && self.peek() == &Tok::Question {
+            let at = start.to(self.bump().span);
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    at,
+                    "a parameter is not a reference that may be missing",
+                )
+                .label("`ref?` is only a result or a local")
+                .help("take a `ref` and let the caller decide, or take a `T?`"),
+            );
+        }
         let mode_span = (is_const && is_ref).then(|| start.to(self.prev_span()));
         let mode = match (is_const, is_ref) {
             (_, false) => ParamMode::Value,
@@ -1071,6 +1126,22 @@ impl Parser<'_> {
 
     fn type_expr(&mut self) -> PResult<TypeExpr> {
         let start = self.span();
+        // `ref T`, `const ref T`, `ref? T` and `const ref? T`: the `?` comes
+        // right after `ref`, since `ref T?` is a reference to an optional.
+        let konst = self.peek() == &Tok::Const && self.peek_at(1) == &Tok::Ref;
+        if konst || self.peek() == &Tok::Ref {
+            if konst {
+                self.bump();
+            }
+            self.bump();
+            let optional = self.eat(&Tok::Question);
+            let inner = self.type_expr()?;
+            let span = start.to(inner.span);
+            return Ok(TypeExpr {
+                kind: TypeKind::Ref(Box::new(inner), !konst, optional),
+                span,
+            });
+        }
         if self.eat(&Tok::Const) {
             let inner = self.type_expr()?;
             return self.read_only(start, inner);
@@ -1217,7 +1288,7 @@ impl Parser<'_> {
     fn looks_like_decl(&self) -> bool {
         let mut i = 0;
         match self.peek_at(i) {
-            Tok::Auto | Tok::Const => return true,
+            Tok::Auto | Tok::Const | Tok::Ref => return true,
             Tok::Ident(_) => i += 1,
             _ => return false,
         }
@@ -1423,7 +1494,7 @@ impl Parser<'_> {
 
     fn decl(&mut self) -> PResult<Stmt> {
         let start = self.span();
-        let is_const = self.eat(&Tok::Const);
+        let is_const = self.peek_at(1) != &Tok::Ref && self.eat(&Tok::Const);
         let ty = if self.eat(&Tok::Auto) {
             None
         } else {

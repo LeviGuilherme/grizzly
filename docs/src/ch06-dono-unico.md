@@ -480,7 +480,7 @@ error[E0501]: `sensors` is read while a reference that changes it is still in us
  --> exemplo.grz:15:22
    |
 15 |     io.println("{}", sensors[0].count);
-   |                      ^^^^^^^ `sensors` is read here
+   |                      ^^^^^^^^^^^^^^^^ `sensors` is read here
   note: `top` has been a reference to `sensors` since line 14
   note: `top` is used again on line 16
 ```

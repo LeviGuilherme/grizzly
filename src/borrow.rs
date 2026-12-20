@@ -341,6 +341,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         TExprKind::Field(b, _)
         | TExprKind::Len(b)
         | TExprKind::Borrow(b)
+        | TExprKind::Deref(b)
         | TExprKind::ToDyn(b)
         | TExprKind::Unary(_, b, _)
         | TExprKind::Widen(b)
@@ -401,7 +402,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
 }
 
 /// What a step reads and what it gives a new value.
-fn uses_defs(s: &Step) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
+fn uses_defs(s: &Step, f: &TFn) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
     let mut u = Vec::new();
     let def = match s {
         Step::Eval(es) => {
@@ -415,7 +416,9 @@ fn uses_defs(s: &Step) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
         Step::Assign(p, compound, v, _) => {
             reads(v, &mut u);
             match (&p.kind, compound) {
-                (TExprKind::Local(id), false) => Some(*id),
+                // A reference to one value is written through: its value,
+                // the place it names, is used (Chapter 6, rule 4).
+                (TExprKind::Local(id), false) if !is_ref_local(f, *id) => Some(*id),
                 _ => {
                     reads(p, &mut u);
                     None
@@ -484,7 +487,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> Diags {
     let n = g.steps.len();
 
     // Backward: live variables.
-    let ud: Vec<_> = g.steps.iter().map(uses_defs).collect();
+    let ud: Vec<_> = g.steps.iter().map(|s| uses_defs(s, f)).collect();
     let mut live_in: Vec<Live> = vec![Live::new(); n];
     let mut live_out: Vec<Live> = vec![Live::new(); n];
     let mut changed = true;
@@ -655,7 +658,7 @@ impl Checker<'_> {
             self.declared_store(root, &kept, at);
         }
         let mut roots = vec![root];
-        if matches!(self.f.locals[root].ty, Ty::Slice(_, true)) {
+        if matches!(self.f.locals[root].ty, Ty::Slice(_, true)) || is_ref_local(self.f, root) {
             if let Some(h) = st.loans.get(&root) {
                 for (_, l) in h {
                     if l.write && !l.external && !roots.contains(&l.place.root) {
@@ -665,7 +668,7 @@ impl Checker<'_> {
             }
         }
         for r in roots {
-            if self.holds_refs(&self.f.locals[r].ty) {
+            if self.holds_refs(&self.f.locals[r].ty) && !is_ref_local(self.f, r) {
                 self.store(st, r, Vec::new(), kept.clone(), sp, false);
             }
         }
@@ -920,6 +923,12 @@ impl Checker<'_> {
         self.sigs.holds_refs(ty)
     }
 
+    /// Whether a variable holds references: by its type, or because it is
+    /// a reference to one value itself.
+    fn holds(&self, id: LocalId) -> bool {
+        is_ref_local(self.f, id) || self.holds_refs(&self.f.locals[id].ty)
+    }
+
     fn transfer(&mut self, s: &Step, mut st: State) -> State {
         match s {
             Step::Nop | Step::Drop(_) => {}
@@ -1005,7 +1014,11 @@ impl Checker<'_> {
                             if whole {
                                 st.moved.remove(&t.root);
                             }
-                            if self.holds_refs(&self.f.locals[t.root].ty) {
+                            if is_ref_local(self.f, t.root) {
+                                // Written through: the place it names keeps
+                                // what the value refers to.
+                                self.store_into(&mut st, t.root, held, Some(v.span), *sp);
+                            } else if self.holds_refs(&self.f.locals[t.root].ty) {
                                 self.declared_store(t.root, &held, v.span);
                                 self.store(&mut st, t.root, t.path.clone(), held, *sp, whole);
                             }
@@ -1084,7 +1097,7 @@ impl Checker<'_> {
         sp: Span,
         whole: bool,
     ) {
-        if !self.holds_refs(&self.f.locals[id].ty) {
+        if !self.holds(id) {
             st.loans.remove(&id);
             return;
         }
@@ -1437,6 +1450,38 @@ impl Checker<'_> {
                     .map(|(_, l)| (Vec::new(), l))
                     .collect()
             }
+            // A reference to one value bound or returned: a loan of the
+            // place, for writing in a `ref` (Chapter 6, rule 5).
+            TExprKind::Borrow(inner) if matches!(e.ty, Ty::Ref(..)) => {
+                let write = matches!(e.ty, Ty::Ref(_, true));
+                match place_of(inner) {
+                    Some(p) => {
+                        self.use_root(st, p.root, root_span(inner));
+                        self.index_parts(inner, st);
+                        self.access(st, &p, write, e.span, None);
+                        let mut h = self.held_at(st, &p);
+                        h.insert((
+                            Vec::new(),
+                            Loan {
+                                place: p,
+                                write,
+                                external: false,
+                                since: (e.span.lo, e.span.hi),
+                            },
+                        ));
+                        h
+                    }
+                    None => self
+                        .view(inner, st, write, e.span)
+                        .into_iter()
+                        .map(|(_, mut l)| {
+                            l.write = l.write && write;
+                            (Vec::new(), l)
+                        })
+                        .collect(),
+                }
+            }
+            TExprKind::Deref(inner) => self.eval(inner, st, moved),
             TExprKind::Borrow(inner) | TExprKind::ToDyn(inner) => {
                 // A `const ref` argument outside a call's own check.
                 self.eval(inner, st, None);
@@ -1862,7 +1907,11 @@ impl Checker<'_> {
         if !self.holds_refs(ret) {
             return Held::new();
         }
-        let write = matches!(ret, Ty::Slice(_, true));
+        let write = match ret {
+            Ty::Slice(_, true) | Ty::Ref(_, true) => true,
+            Ty::Opt(r) => matches!(**r, Ty::Ref(_, true)),
+            _ => false,
+        };
         result
             .into_iter()
             .map(|(_, mut l)| {
@@ -1941,6 +1990,12 @@ impl Checker<'_> {
             return;
         }
     }
+}
+
+/// A local that is a reference to one value: a pointer to a place, as a
+/// `ref` parameter is, that holds the loan of that place (Chapter 6).
+fn is_ref_local(f: &TFn, id: LocalId) -> bool {
+    f.locals[id].by_ref && !f.params.contains(&id)
 }
 
 fn is_whole_local(e: &TExpr) -> bool {

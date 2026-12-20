@@ -1,0 +1,32 @@
+// Extracted from the es book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// 10 1
+
+import std.io;
+
+struct Sensor {
+    u8 id;
+    u32 count;
+}
+
+ref? Sensor by_id(ref Sensor[] all, u8 id) {
+    for (i in 0..all.len()) {
+        if (all[i].id == id) {
+            return &all[i];
+        }
+    }
+    return none;
+}
+
+void main() {
+    Sensor[2] sensors = { { .id = 3 }, { .id = 7 } };
+    if (by_id(&sensors, 7) is some s) {
+        s.count += 1;
+    }
+    ref Sensor first = by_id(&sensors, 3) else {
+        return;
+    }
+    first.count = 10;
+    io.println("{} {}", sensors[0].count, sensors[1].count);
+}

@@ -151,6 +151,7 @@ pub fn subst_self(ty: &Ty, iface: usize, with: &Ty) -> Ty {
         Ty::Array(t, n) => Ty::Array(Box::new(subst_self(t, iface, with)), *n),
         Ty::Slice(t, m) => Ty::Slice(Box::new(subst_self(t, iface, with)), *m),
         Ty::Opt(t) => Ty::Opt(Box::new(subst_self(t, iface, with))),
+        Ty::Ref(t, m) => Ty::Ref(Box::new(subst_self(t, iface, with)), *m),
         Ty::Res(a, b) => Ty::Res(
             Box::new(subst_self(a, iface, with)),
             Box::new(subst_self(b, iface, with)),
