@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-019: A parse into a type with a range fails under GCC with warnings as errors
-- **Severity**: high
-- **Status**: open
-- **Found**: 2026-12-20, v0.4.0-rc.1, release workflow
-- **Plan**: -
-- **Description**: The C of a parse into a type with a range tests x >= 0 on an unsigned value, which GCC reports as always true (-Wtype-limits); with warnings as errors the build stops with the defect message of the C compiler. The release workflow builds with GCC on Linux and Windows and failed on p36, p37 and the integration program; CI runs Clang only, so it did not see it.
-
 ## Features
 
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
@@ -1352,3 +1345,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-20, PR #97
 - **Description**: install.sh reads the installed version with grizzly --version | head -n 1; when head exits before grizzly writes its second line, grizzly stops with a panic (failed printing to stdout: Broken pipe) whose message the user sees in the middle of the installation. Seen on macOS in the Candidate workflow.
+
+### BUG-019: A parse into a type with a range fails under GCC with warnings as errors
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-20, v0.4.0-rc.1, release workflow
+- **Plan**: -
+- **Closed**: 2026-12-20, PR #102
+- **Description**: The C of a parse into a type with a range tests x >= 0 on an unsigned value, which GCC reports as always true (-Wtype-limits); with warnings as errors the build stops with the defect message of the C compiler. The release workflow builds with GCC on Linux and Windows and failed on p36, p37 and the integration program; CI runs Clang only, so it did not see it.
