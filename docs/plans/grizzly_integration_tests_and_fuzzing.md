@@ -4,10 +4,10 @@ project: grizzly
 title: Integration tests and fuzzing
 kind: feature
 version: v0.5.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-20T20:03:49'
-updated_at: '2026-12-20T20:41:59'
+updated_at: '2026-12-20T21:13:15'
 session_id: null
 tags: []
 supersedes: null
@@ -31,11 +31,17 @@ milestones:
   done_at: '2026-12-20'
   by: LeviGuilherme
 - name: Fuzzing
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Compiler fuzzing
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-20T20:03:49'
   by: LeviGuilherme
@@ -54,6 +60,19 @@ status_log:
 - at: '2026-12-20T20:41:59'
   by: LeviGuilherme
   note: 'Milestone ''Bytes tests'' completed: @test with (const u8[] data); the empty input and every file of tests/inputs/<test>/ each in its own process; E0217 for other shapes and for @trap'
+- at: '2026-12-20T21:13:14'
+  by: LeviGuilherme
+  note: 'Milestone ''Fuzzing'' completed: rt/grz_fuzz.h and src/fuzz.rs: coverage-guided search on Clang''s trace-pc-guard and trace-cmp, supervision through a mapped file, hangs, reduction, saving; tests/fuzz.rs passes on Linux, macOS and Windows in CI; the book''s example is found and reduced to its three bytes in under a second'
+- at: '2026-12-20T21:13:15'
+  by: LeviGuilherme
+  note: 'Milestone ''Compiler fuzzing'' completed: tests/fuzz/fuzz.py with four oracles, the fourth front of the round with its budget and seed; first runs found BUG-020 and BUG-021, both fixed with cases; a 600 s run (1570 programs, 660 accepted) found no other defect'
+- at: '2026-12-20T21:13:15'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: ADR-0036; compiler, runtime, tools and acceptance pages; README, AGENTS.md, tests/README.md, MANUAL_TESTS (MT-RUN-015 in the Candidate workflow); constitution regenerated; every checker clean. Items close on merge.'
+- at: '2026-12-20T21:13:15'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Implementation Plan: Integration tests and fuzzing

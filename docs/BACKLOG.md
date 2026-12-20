@@ -22,14 +22,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-026: Integration tests and fuzzing
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_integration_tests_and_fuzzing
-- **Description**: Integration tests and fuzzing.
-
 ### FEAT-031: fn types, closures and Closure<F, N>
 - **Priority**: medium
 - **Epic**: EPIC-006
@@ -591,13 +583,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (peak memory): probe peaks at 1616 KB against 1488 KB for C, because grz_start gives standard input a 64 KiB buffer at start even in a program that reads little. Proposal: create the buffer on the first read, or a smaller one when the input is a terminal.
-
-### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-19, ADR-0030
-- **Plan**: grizzly_integration_tests_and_fuzzing
-- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030. The generator also aims at the rules of ownership and references: every program the compiler accepts runs clean under the address sanitizer, and any report there is a soundness defect, recorded as a bug before anything else.
 
 ### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
 - **Priority**: medium
@@ -1563,3 +1548,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_references_to_values
 - **Closed**: 2026-12-20, plan grizzly_references_to_values
 - **Description**: Measured on 2026-12-20 on map_lookup (Linux x86_64, Clang 18, 1000 rounds): 0.40 s as it is and 0.145 s without its ten removes per round, against 0.225 s for C. So remove is the main cause of the 1.79 times C of the v0.4.0 evaluation, ahead of the % of IMP-035. In std/map.grz, remove slides every later pair down and builds the whole table of slots again, hashing every key; put in the form with an allocator hashes the key twice (find, then slot); and the hash of an integer key runs FNV-1a byte by byte. Proposal: a remove that keeps the order of the pairs without building the table again, one hash in put, and a one-step mix for integer keys. No check is dropped.
+
+### FEAT-026: Integration tests and fuzzing
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_integration_tests_and_fuzzing
+- **Closed**: 2026-12-20, plan grizzly_integration_tests_and_fuzzing
+- **Description**: Integration tests and fuzzing.
+
+### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: grizzly_integration_tests_and_fuzzing
+- **Closed**: 2026-12-20, plan grizzly_integration_tests_and_fuzzing
+- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030. The generator also aims at the rules of ownership and references: every program the compiler accepts runs clean under the address sanitizer, and any report there is a soundness defect, recorded as a bug before anything else.

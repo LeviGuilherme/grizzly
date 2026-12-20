@@ -15,16 +15,16 @@
 - [x] T006 `src/sigs.rs`, `src/emit.rs`, `src/driver.rs`: the shape, the harness, the runner over the inputs
 
 ## Phase 4: Fuzzing (M4)
-- [ ] T007 `src/rt/grz_fuzz.h`: coverage, mutations, corpus, limits
-- [ ] T008 `src/driver.rs`: `--fuzz`, `--seconds`, `--max-len`, supervision, reduction, saving
-- [ ] T009 `tests/fuzz.rs`: a planted defect found and reduced; a clean function stops at `--seconds`; GCC refused
-- [ ] T010 CI on Linux, macOS and Windows
+- [x] T007 `src/rt/grz_fuzz.h`: coverage, mutations, corpus, limits
+- [x] T008 `src/driver.rs`: `--fuzz`, `--seconds`, `--max-len`, supervision, reduction, saving
+- [x] T009 `tests/fuzz.rs`: a planted defect found and reduced; a clean function stops at `--seconds`; GCC refused
+- [x] T010 CI on Linux, macOS and Windows
 
 ## Phase 5: Compiler fuzzing (M5)
-- [ ] T011 `tests/fuzz/fuzz.py` (generator, mutator, oracles, reduction) and `tests/fuzz/test_fuzz.py`
-- [ ] T012 Step 3 of `tests/integration/round.py` with the budget in the report
-- [ ] T013 A first run; each finding as a bug with a failing case, fixed or brought to the owner
+- [x] T011 `tests/fuzz/fuzz.py` (generator, mutator, oracles, reduction) and `tests/fuzz/test_fuzz.py`
+- [x] T012 Step 3 of `tests/integration/round.py` with the budget in the report
+- [x] T013 A first run; each finding as a bug with a failing case, fixed or brought to the owner
 
 ## Phase 6: Docs and close (M6)
-- [ ] T014 ADR-0036; `docs/architecture/tools.md`, `runtime.md`; README; `tests/MANUAL_TESTS.md`
+- [x] T014 ADR-0036; `docs/architecture/tools.md`, `runtime.md`; README; `tests/MANUAL_TESTS.md`
 - [ ] T015 Protocol checks, `cargo test`, PR into `dev`; close FEAT-026 and IMP-044 on merge
