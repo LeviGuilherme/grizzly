@@ -23,7 +23,8 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019, BUG-004, IMP-004, ADJ-001, IMP-009, IMP-010, IMP-011, IMP-015, IMP-016, IMP-017, IMP-018, BUG-005, IMP-012, IMP-025, BUG-006, ADJ-005, BUG-007, ADJ-008, ADJ-009, ADJ-010
 
 ## v0.4.0: Generics and collections
-- **Status**: planned
+- **Status**: released
+- **Released**: 2026-12-20
 - **Goal**: Write generic code and use the standard collections with explicit allocators; registry runs.
 - **Items**: FEAT-020, FEAT-021, FEAT-022, FEAT-023, IMP-005, IMP-013, IMP-014, IMP-020, IMP-021, BUG-008, BUG-009, BUG-010, BUG-011, BUG-013, IMP-042, IMP-043, BUG-012, BUG-014, BUG-015, BUG-016, BUG-017, BUG-018, BUG-019, ADJ-011
 
