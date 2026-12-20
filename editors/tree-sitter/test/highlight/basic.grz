@@ -1,0 +1,21 @@
+import mem;
+// <- keyword
+
+pub struct Queue {
+// <- keyword.modifier
+//  ^ keyword
+//         ^ type
+    i32 count;
+//  ^ type.builtin
+//      ^ variable
+}
+
+i32 len(const ref Queue q) {
+//  ^ function
+//      ^ keyword.modifier
+//                ^ type
+//                      ^ variable.parameter
+    return q.count;
+//  ^ keyword.return
+//           ^ property
+}

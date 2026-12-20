@@ -49,8 +49,8 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 - [x] T025 [US7] `src/emit.rs`: Grizzly type names in the development build; temporaries in the innermost block; `src/rt/debug/grizzly_gdb.py` and `grizzly_lldb.py`; the `.debug_gdb_scripts` entry
 - [x] T026 [US7] `tests/debugger.rs`: `u8`, `str`, a slice, an optional, an error union and an enum shown as Grizzly in GDB and LLDB; temporaries hidden in GDB
 - [x] T027 [US7] the installers and the release archives bring `share/grizzly/debug/`; the extension's debug configuration loads the LLDB script
-- [ ] T028 [P] [US8] `editors/tree-sitter/`: the grammar, highlight queries, the generated parser; a CI job that parses every code block of the book (SC-005) and checks the committed parser
-- [ ] T029 [P] [US8] `docs/tools/skill.py` and `editors/skill/grizzly/`; `--check` in CI; the release attaches the skill
+- [x] T028 [P] [US8] `editors/tree-sitter/`: the grammar, highlight queries, the generated parser; a CI job that parses every code block of the book (SC-005) and checks the committed parser
+- [x] T029 [P] [US8] `docs/tools/skill.py` and `editors/skill/grizzly/`; `--check` in CI; the release attaches the skill
 
 ## Phase 6: Docs and close (M7)
 
