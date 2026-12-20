@@ -7,7 +7,7 @@ version: v0.5.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T06:14:56'
-updated_at: '2026-12-20T06:24:16'
+updated_at: '2026-12-20T06:48:44'
 session_id: null
 tags: []
 supersedes: null
@@ -28,7 +28,9 @@ milestones:
 - name: Diagnostics as data
   done: false
 - name: Fix and watch
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Documentation
   done: false
 - name: Language server
@@ -56,6 +58,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: 'Approved by the owner on 2026-12-20 with the proposed answers: grizzly help <code>, JSON Lines with edits, the fixes of R3, polling for --watch, static doc pages, the language server with every request the book names, Python formatters for GDB and LLDB, Tree-sitter and the skill checked in CI, IMP-048 moved to v1.0.0; gate 3 reports installer/toolchain/llvm.env as before (accepted); implementation started.'
+- at: '2026-12-20T06:48:44'
+  by: LeviGuilherme
+  note: 'Milestone ''Fix and watch'' completed: grizzly fix with the edits of E0002, E0205, E0210, E0302, E0505 and E0603; --watch on check, run and test; fix/ suite cases'
 ---
 
 # Implementation Plan: Diagnostics for tools, and the tools of the command
