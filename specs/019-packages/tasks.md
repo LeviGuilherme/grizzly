@@ -50,7 +50,7 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 - [x] T025 [P] [US5] `tests/packages.rs`: a package of 10 modules; an unchanged second build checks and compiles nothing; a body change checks and compiles one module; a public signature change reaches its importers; another compiler version or profile ignores the summaries; the executable runs like a clean build's (SC-003)
 - [x] T026 [US5] `src/cache.rs`: the fingerprint, the interface text, its hash, the summary file with `format`, `compiler`, `profile`, `source`, `imports`, `interface` and `changes`; written so a concurrent build never reads half a file (R7, FR-011)
 - [x] T027 [US5] `src/emit.rs` already writes one C file per module and one shared header: kept as it is, so the C of a program does not change
-- [x] T028 [US5] `src/driver.rs`: nothing to do when the fingerprint matches; compile the changed C files in parallel with `std::thread::scope`; link only when an object changed; threads of the standard library only (FR-014). Skipping the check of unchanged modules moves to IMP-056 (R7)
+- [x] T028 [US5] `src/driver.rs`: nothing to do when the fingerprint matches; compile the changed C files in parallel with `std::thread::scope`; link only when an object changed; threads of the standard library only (FR-014). Skipping the check of unchanged modules moves to IMP-057 (R7)
 
 ## Phase 6: Docs and installers (M5)
 

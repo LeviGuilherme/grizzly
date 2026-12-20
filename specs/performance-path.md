@@ -123,6 +123,7 @@ v1.0.0 follows v0.9.0: the complete language of the book, built by the Rust comp
 - **The pinned Clang.** One version, named in the compiler. The installers download it on the three systems into the installation (ADR-0009 amended here; on macOS Apple's command line tools are still needed for the system libraries and the linker). With another Clang the driver uses the C path and says so. Moving to a newer version is a planned item that runs every suite and the performance suite.
 - **How it is proven.** Every suite passes on both paths with the same outputs and traps; the sanitizers; the debugger test; a differential fuzzer between the two paths; the performance table with a row per path.
 - **Which path is the default** is decided by the owner with that table: the recommendation is the LLVM path for release builds on the host systems once no program is slower than on the C path, and C for development builds, GCC, the microcontrollers and whenever the pinned Clang is absent.
+- **Whether it is built** is decided by the owner with the report of stage 12 (decided on 2026-12-20): the path is built if that report leaves a gap to the goal that the C path cannot close. If the C path already reaches the step of this stage, the path is not built.
 - **After it.** A build guided by a profile of a real run, as one command, is evaluated with numbers before it is promised.
 
 ## Stage 14. Task runtime performance (v1.5.0)

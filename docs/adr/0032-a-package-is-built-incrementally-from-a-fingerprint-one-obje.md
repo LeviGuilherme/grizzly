@@ -23,7 +23,7 @@ Chapter 14 promises that a package builds again only what changed, and in parall
 - **Fingerprint**: a SHA-256 of the compiler version, the profile, `GRIZZLY_CFLAGS`, `CC`, the project files, the locks and every file of every package's `src`. When it matches the last build's and the executable exists, the build does nothing.
 - **One object per module**: in the development build each module's C is compiled on its own with `clang -c`, as many at a time as the machine has threads (`std::thread::scope`), and only when the key of its object changes: the hash of the compiler, the flags, the shared headers and the module's C. Objects are written through a temporary file renamed into place. The program is linked only when an object changed or the executable is missing. The release build stays one unit, `grz_unit.c`, cached the same way.
 - **Summaries**: each module gets `summaries/<module>.sum` with the format, the compiler, the profile, the hash of its source, the hash of its interface (its tokens without the bodies of functions that are not generic, so spaces, comments and bodies do not change it), its imports with their interface hashes, and `changes`, empty until stage 6 fills it (IMP-006). They are the starting point for checking only what changed.
-- The front end still checks the whole program on every build that is not up to date; checking modules in parallel and skipping unchanged ones is IMP-056.
+- The front end still checks the whole program on every build that is not up to date; checking modules in parallel and skipping unchanged ones is IMP-057.
 - A build with `-o`, a folder without a project file, a single file, `grizzly test` and `emit-c` are not cached and build as before.
 
 ## Alternatives Considered
