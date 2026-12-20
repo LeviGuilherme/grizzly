@@ -371,6 +371,7 @@ fn run_command(args: &[String]) -> i32 {
     };
     let for_tests = command == "test" || library;
     modules::DOC_TESTS.store(command == "test", Ordering::Relaxed);
+    modules::INTEGRATION_TESTS.store(command == "test", Ordering::Relaxed);
     if traps {
         return list_traps(&entry, &graph, &mut sources, for_tests);
     }
@@ -1090,7 +1091,8 @@ fn compile_saving(
         fns.retain(|f| table.fns[f.id].test.is_none());
     } else {
         fns.retain(|f| {
-            table.fns[f.id].test.is_none() || table.modules[table.fns[f.id].module].package == 0
+            table.fns[f.id].test.is_none()
+                || modules::is_own(table.modules[table.fns[f.id].module].package)
         });
     }
     let ranges = if PROOFS.load(Ordering::Relaxed) {

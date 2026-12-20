@@ -948,7 +948,9 @@ impl Sigs {
         self.fns
             .iter()
             .enumerate()
-            .filter(|(_, f)| f.test.is_some() && self.modules[f.module].package == 0)
+            .filter(|(_, f)| {
+                f.test.is_some() && crate::modules::is_own(self.modules[f.module].package)
+            })
             .map(|(id, f)| {
                 let name = crate::docs::test_name(&f.name).unwrap_or_else(|| f.name.clone());
                 (id, format!("{}.{name}", self.modules[f.module].key))
