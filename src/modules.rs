@@ -74,6 +74,29 @@ fn second_forms(ast: &mut ast::Module) {
     }
 }
 
+thread_local! {
+    /// Texts that stand for files, by their full path: the files open in
+    /// the editor of `grizzly lsp`, with what is not saved yet.
+    static OPEN: std::cell::RefCell<HashMap<std::path::PathBuf, String>> =
+        std::cell::RefCell::new(HashMap::new());
+}
+
+/// Gives the texts that stand for files (see [`read_source`]).
+pub fn set_open_files(files: HashMap<std::path::PathBuf, String>) {
+    OPEN.with(|o| *o.borrow_mut() = files);
+}
+
+/// The text of a source file: the one open in the editor, if any.
+pub fn read_source(path: &Path) -> std::io::Result<String> {
+    let full = std::fs::canonicalize(path)
+        .or_else(|_| std::path::absolute(path))
+        .unwrap_or_else(|_| path.to_path_buf());
+    if let Some(text) = OPEN.with(|o| o.borrow().get(&full).cloned()) {
+        return Ok(text);
+    }
+    std::fs::read_to_string(path)
+}
+
 /// Set for `grizzly test`: the examples of the documentation are tests.
 pub static DOC_TESTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -130,8 +153,7 @@ pub fn load_package(
     sources: &mut SourceMap,
     diags: &mut Diags,
 ) -> Result<Program, String> {
-    let text = std::fs::read_to_string(entry)
-        .map_err(|e| format!("cannot read `{}`: {e}", entry.display()))?;
+    let text = read_source(entry).map_err(|e| format!("cannot read `{}`: {e}", entry.display()))?;
     let stem = entry
         .file_stem()
         .and_then(|s| s.to_str())
@@ -387,7 +409,7 @@ impl Loader<'_> {
                 }
             }
             match found {
-                Some((pkg, path, file)) => match std::fs::read_to_string(&file) {
+                Some((pkg, path, file)) => match read_source(&file) {
                     Ok(text) => {
                         let display = file.display().to_string();
                         let key = if pkg == 0 {

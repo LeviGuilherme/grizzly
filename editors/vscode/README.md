@@ -1,6 +1,8 @@
 # Grizzly for Visual Studio Code
 
-Syntax highlighting for [Grizzly](https://github.com/LeviGuilherme/grizzly), a systems programming language with the syntax of C and safety checked at compile time.
+Highlighting and the language server for [Grizzly](https://github.com/LeviGuilherme/grizzly), a systems programming language with the syntax of C and safety checked at compile time.
+
+- Starts `grizzly lsp`, the compiler's own language server: errors as you type, with the messages of the build; completion of names and of the members after `.`; go to definition; the type of a name on hover, with its `///` documentation; rename; the fixes of `grizzly fix` as quick fixes; and formatting with `grizzly fmt`. The setting `grizzly.path` names the `grizzly` command; empty, it is found on the `PATH`. When the server cannot start, a warning says so and the colors still work.
 
 - Colors keywords, types, numbers, strings with `{...}` interpolation, characters, comments and attributes such as `@test` in `.grz` files.
 - `.grz` files show the Grizzly icon in the explorer and in the tabs, with any file icon theme that does not define its own.

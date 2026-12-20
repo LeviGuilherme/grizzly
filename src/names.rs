@@ -1,0 +1,84 @@
+//! The names of a program, for the language server (research.md R5 of
+//! `specs/020-diagnostics-and-tools`): each place a name is written, and
+//! what it names. The phases record them as they resolve names; recording
+//! is off unless the server turns it on, so a build pays nothing.
+
+use std::cell::{Cell, RefCell};
+
+use crate::span::Span;
+use crate::types::{EnumId, StructId, Ty};
+
+/// What a name refers to.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Def {
+    /// A variable or parameter: where it is declared, and its type.
+    Local {
+        decl: Span,
+        ty: Ty,
+    },
+    /// A function, by its place in the signatures.
+    Fn(usize),
+    /// A field of a struct.
+    Field(StructId, usize),
+    Struct(StructId),
+    Enum(EnumId),
+    /// A variant of an enum.
+    Variant(EnumId, usize),
+    /// A constant of a module.
+    Const(usize),
+}
+
+thread_local! {
+    static ON: Cell<bool> = const { Cell::new(false) };
+    static LIST: RefCell<Vec<(Span, Def)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Starts recording, with an empty list.
+pub fn start() {
+    ON.with(|o| o.set(true));
+    clear();
+}
+
+/// Whether names are being recorded.
+pub fn is_on() -> bool {
+    ON.with(Cell::get)
+}
+
+/// Empties the list: a new round of the checks writes it again.
+pub fn clear() {
+    LIST.with(|l| l.borrow_mut().clear());
+}
+
+/// Notes that the name at `span` refers to `def`.
+pub fn record(span: Span, def: Def) {
+    if ON.with(Cell::get) && span.hi > span.lo {
+        LIST.with(|l| l.borrow_mut().push((span, def)));
+    }
+}
+
+/// Stops recording and gives what was recorded, one entry per place (the
+/// first when a template's body is checked more than once).
+pub fn take() -> Vec<(Span, Def)> {
+    ON.with(|o| o.set(false));
+    let list = LIST.with(|l| std::mem::take(&mut *l.borrow_mut()));
+    let mut seen = std::collections::HashSet::new();
+    list.into_iter().filter(|(s, _)| seen.insert(*s)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::span::FileId;
+
+    #[test]
+    fn records_only_when_on() {
+        let s = Span::new(FileId(0), 1, 3);
+        record(s, Def::Fn(0));
+        assert!(take().is_empty());
+        start();
+        record(s, Def::Fn(0));
+        record(s, Def::Fn(1));
+        record(Span::new(FileId(0), 4, 4), Def::Fn(2));
+        assert_eq!(take(), vec![(s, Def::Fn(0))]);
+    }
+}

@@ -505,6 +505,13 @@ impl<'a> Checker<'a> {
             format!("{base}_{n}")
         };
         *n += 1;
+        crate::names::record(
+            span,
+            crate::names::Def::Local {
+                decl: span,
+                ty: ty.clone(),
+            },
+        );
         self.locals.push(Local {
             name: name.to_string(),
             ty,
@@ -2448,7 +2455,15 @@ impl<'a> Checker<'a> {
 
     fn name(&mut self, n: &str, span: Span) -> TExpr {
         if let Some(id) = self.find_local(n) {
-            return texpr(TExprKind::Local(id), self.locals[id].ty.clone(), span);
+            let l = &self.locals[id];
+            crate::names::record(
+                span,
+                crate::names::Def::Local {
+                    decl: l.span,
+                    ty: l.ty.clone(),
+                },
+            );
+            return texpr(TExprKind::Local(id), l.ty.clone(), span);
         }
         // A value parameter of the template: a constant of the instance, or
         // an unknown while the template is checked on its own (Chapter 17).
@@ -2475,7 +2490,10 @@ impl<'a> Checker<'a> {
             };
         }
         match self.sigs.lookup(self.module, n) {
-            Some(ItemRef::Const(c)) => self.const_value(c, span),
+            Some(ItemRef::Const(c)) => {
+                crate::names::record(span, crate::names::Def::Const(c));
+                self.const_value(c, span)
+            }
             Some(_) => {
                 self.diags
                     .error("E0201", span, format!("`{n}` is not a value"));
@@ -3017,6 +3035,23 @@ impl<'a> Checker<'a> {
     }
 
     fn field(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
+        let t = self.field_of(base, field, fspan, span);
+        match &t.kind {
+            TExprKind::Field(b, idx) => {
+                if let Ty::Struct(sid) = &b.ty {
+                    crate::names::record(fspan, crate::names::Def::Field(*sid, *idx));
+                }
+            }
+            TExprKind::EnumValue(e, v, _) => {
+                crate::names::record(base.span, crate::names::Def::Enum(*e));
+                crate::names::record(fspan, crate::names::Def::Variant(*e, *v));
+            }
+            _ => {}
+        }
+        t
+    }
+
+    fn field_of(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
         if let Some(e) = self.enum_path(base) {
             return self.enum_value(e, field, fspan, span);
         }
@@ -3724,6 +3759,25 @@ impl<'a> Checker<'a> {
     }
 
     fn call(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
+        let t = self.call_of(callee, args, span);
+        if let TExprKind::Call(f, _) = &t.kind {
+            let named = match &callee.kind {
+                ExprKind::Generic(inner, _) => inner.as_ref(),
+                _ => callee,
+            };
+            let at = match &named.kind {
+                ExprKind::Field(_, _, mspan) => Some(*mspan),
+                ExprKind::Name(_) => Some(named.span),
+                _ => None,
+            };
+            if let Some(at) = at {
+                crate::names::record(at, crate::names::Def::Fn(*f));
+            }
+        }
+        t
+    }
+
+    fn call_of(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
         if let ExprKind::Generic(inner, targs) = &callee.kind {
             if let ExprKind::Name(n) = &inner.kind {
                 if let Some(ItemRef::Template(t)) = self.sigs.lookup(self.module, n) {
@@ -5979,7 +6033,19 @@ impl<'a> Checker<'a> {
         let first = segs.next().unwrap_or("");
         let mut end = first.len();
         let mut cur = match self.find_local(first) {
-            Some(id) => texpr(TExprKind::Local(id), self.locals[id].ty.clone(), at(0, end)),
+            Some(id) => {
+                let l = &self.locals[id];
+                if exact {
+                    crate::names::record(
+                        at(0, end),
+                        crate::names::Def::Local {
+                            decl: l.span,
+                            ty: l.ty.clone(),
+                        },
+                    );
+                }
+                texpr(TExprKind::Local(id), l.ty.clone(), at(0, end))
+            }
             None => match self.sigs.lookup(self.module, first) {
                 Some(ItemRef::Const(c)) => self.const_value(c, at(0, end)),
                 _ => {
@@ -6012,6 +6078,9 @@ impl<'a> Checker<'a> {
                 self.diags.push(d);
                 return error_expr(hole);
             };
+            if exact {
+                crate::names::record(sspan, crate::names::Def::Field(sid, idx));
+            }
             if info.module != self.module && !info.fields[idx].is_pub {
                 self.diags.error(
                     "E0303",

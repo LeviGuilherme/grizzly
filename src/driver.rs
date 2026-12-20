@@ -23,6 +23,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly doc [folder] [--list] [--open]
        grizzly test [file.grz | folder] [text] [--list] [--release]
        grizzly fmt <file.grz | folder>... [--check]
+       grizzly lsp
        grizzly new <name> [--lib] [--container]
        grizzly add <name> --path <folder>
        grizzly add <name> --git <url> [--version <version>]
@@ -45,6 +46,8 @@ commands:
   doc      write the pages of the package's documentation, from its ///
            comments, into build/doc; --list prints the public interface
            instead, --open opens the pages
+  lsp      serve an editor with the language server protocol on standard
+           input and output; the editor's extension starts it
   fix      apply the fixes the compiler knows to the files of the program,
            then check it again; --dry-run lists them without changing a file
   emit-c   write the generated C to standard output
@@ -225,6 +228,7 @@ fn run_command(args: &[String]) -> i32 {
     }
     match args.first().map(String::as_str) {
         Some("fmt") => return fmt_command(&args[1..]),
+        Some("lsp") => return crate::lsp::run(),
         Some(c @ ("new" | "add" | "remove" | "update" | "vendor")) => {
             return manage::run(c, &args[1..])
         }
@@ -587,6 +591,21 @@ fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i
         }
         None => 0,
     }
+}
+
+/// The check of `grizzly lsp`: the diagnostics of the program, with the
+/// names of the program recorded for the server (an empty list when it
+/// checks).
+pub(crate) fn check_for_server(entry: &Path, graph: &Graph) -> (SourceMap, Diags) {
+    let mut sources = SourceMap::default();
+    crate::names::start();
+    // The tests are checked too, as `grizzly test` checks them.
+    let diags = match compile(entry, graph, &mut sources, Mode::Check, true) {
+        Ok(_) | Err(Failure::Io(_)) => Diags::default(),
+        Err(Failure::Diagnostics(d)) => d,
+    };
+    let _ = crate::names::take();
+    (sources, diags)
 }
 
 /// What `doc_command` does.
@@ -984,6 +1003,8 @@ fn compile_saving(
     let mut rounds = 0;
     let (table, mut fns, mut diags) = loop {
         rounds += 1;
+        // The names of the language server come from the last round.
+        crate::names::clear();
         let mut diags = Diags::default();
         let table = sigs::collect(&program, &known, &mut diags, for_tests);
         let (fns, body_diags) = check::check_program(&table, &program, sources);
@@ -1010,6 +1031,9 @@ fn compile_saving(
         }
         known.extend(new.into_iter().map(|(k, _)| k));
     };
+    if crate::names::is_on() {
+        crate::lsp::keep(&table, sources, crate::names::take());
+    }
     let mut all = load_diags;
     all.extend(diags);
     diags = all.dedup();

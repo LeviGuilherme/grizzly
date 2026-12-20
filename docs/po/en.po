@@ -20811,3 +20811,7 @@ msgstr "`W0001`"
 #: src/ap-c-erros.md
 msgid "Um item público sem documentação, com `grizzly check --docs`"
 msgstr "A public item without documentation, with `grizzly check --docs`"
+
+#: src/ch02-primeiros-passos.md
+msgid "No VS Code, a extensão procura o `grizzly` no `PATH`, ou onde a opção `grizzly.path` disser. Se ela não consegue iniciar o servidor, avisa uma vez e continua colorindo o código."
+msgstr "In VS Code, the extension looks for `grizzly` on the `PATH`, or where the `grizzly.path` setting says. If it cannot start the server, it warns once and keeps coloring the code."

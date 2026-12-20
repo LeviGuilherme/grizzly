@@ -38,11 +38,11 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 
 ## Phase 4: Language server (US6, P2, M4: FEAT-028)
 
-- [ ] T020 [US6] `docs/src/ch02-primeiros-passos.md`: what the editor does with `grizzly lsp`; translations
-- [ ] T021 [US6] `src/names.rs`: declarations and uses with spans, from the typed tree and the signatures
-- [ ] T022 [US6] `src/lsp.rs`: framing, `initialize`, `shutdown`, `exit`, the text sync, diagnostics after 150 ms of quiet, `completion`, `definition`, `hover`, `rename`, `codeAction`, `formatting`; UTF-16 positions
-- [ ] T023 [US6] `tests/lsp.rs`: each request on a package of the suite, the answer time (SC-004), a file that does not parse
-- [ ] T024 [US6] `editors/vscode/`: `vscode-languageclient`, the `grizzly.path` setting, colors kept when the server cannot start; its tests start the server
+- [x] T020 [US6] `docs/src/ch02-primeiros-passos.md`: what the editor does with `grizzly lsp`; translations
+- [x] T021 [US6] `src/names.rs`: declarations and uses with spans, from the typed tree and the signatures
+- [x] T022 [US6] `src/lsp.rs`: framing, `initialize`, `shutdown`, `exit`, the text sync, diagnostics after 150 ms of quiet, `completion`, `definition`, `hover`, `rename`, `codeAction`, `formatting`; UTF-16 positions
+- [x] T023 [US6] `tests/lsp.rs`: each request on a package of the suite, the answer time (SC-004), a file that does not parse
+- [x] T024 [US6] `editors/vscode/`: `vscode-languageclient`, the `grizzly.path` setting, colors kept when the server cannot start; its tests start the server
 
 ## Phase 5: Debugger, Tree-sitter and skill (US7, US8, P3, M5 and M6: FEAT-058, FEAT-057, IMP-047)
 

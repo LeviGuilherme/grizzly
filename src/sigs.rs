@@ -2259,6 +2259,39 @@ pub fn resolve_type(
     allow_void: bool,
     diags: &mut Diags,
 ) -> Ty {
+    let ty = resolve_type_of(sigs, module, self_ty, env, te, allow_void, diags);
+    // The name of a struct or enum, for the language server.
+    let name = match &te.kind {
+        TypeKind::Named(m, n) | TypeKind::Generic(m, n, _) => {
+            let skip = m.as_ref().map_or(0, |m| m.len() + 1);
+            let lo = te.span.lo + skip as u32;
+            Some(Span {
+                lo,
+                hi: lo + n.len() as u32,
+                ..te.span
+            })
+        }
+        _ => None,
+    };
+    if let Some(at) = name {
+        match &ty {
+            Ty::Struct(s) => crate::names::record(at, crate::names::Def::Struct(*s)),
+            Ty::Enum(e) => crate::names::record(at, crate::names::Def::Enum(*e)),
+            _ => {}
+        }
+    }
+    ty
+}
+
+fn resolve_type_of(
+    sigs: &Sigs,
+    module: usize,
+    self_ty: Option<&Ty>,
+    env: &Env,
+    te: &TypeExpr,
+    allow_void: bool,
+    diags: &mut Diags,
+) -> Ty {
     match &te.kind {
         TypeKind::Named(None, name) if env.get(name).is_some() => match env.get(name) {
             Some((_, GenArg::Ty(t))) => t.clone(),

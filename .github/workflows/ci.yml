@@ -77,8 +77,13 @@ jobs:
       - name: Highlighters know the words of the language
         run: python ../../docs/tools/check_highlighting.py
       - run: npm ci
-      - name: Grammar scopes match the snapshots
+      - name: Build the compiler for the language server test
+        working-directory: .
+        run: cargo build
+      - name: Grammar scopes match the snapshots, and the server answers the extension's client
         run: npm test
+        env:
+          GRIZZLY_BIN: ${{ github.workspace }}/target/debug/grizzly
       - name: Package the extension
         run: npx vsce package --out grizzly.vsix
       - uses: actions/upload-artifact@v4
