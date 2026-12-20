@@ -390,13 +390,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: ensures on a function next to where, and where on a struct, written like C conditions (no ghost fields, models or proof language), checked at run time with a contract trap where not proven and removed when range analysis proves them. Starts in the book, chapter 12; must land before v1.0.0, since stages 10 to 14 do not change the language. An invariant may relate two fields, as count <= N and head < N in a ring buffer, which the field ranges of ADR-0028 do not express.
 
-### FEAT-089: References to one value as results, locals and optionals (ref? T)
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: grizzly_references_to_values
-- **Description**: A reference to one value exists today only as a parameter and as a dyn field: a function cannot return const ref T or ref T and a local cannot hold one (E0002, E0103, E0502), so Map.get asks V: Copy and a value that is not copied cannot be reached in a collection. A function may return const ref T or ref T, with the origin rule of Chapter 6 and from(...) as for slices; & is written only for ref, as in arguments (return map.entries[i].value; to read, return &map.entries[i].value; to change). A local holds one, bound by is some, by else or declared, and reads and writes go through it as through a ref parameter; there is no new operator. The optional reference is written const ref? T and ref? T, with the ? right after what may be missing, because const ref T? already means a reference to an optional (Chapter 24, ref Timers.Id? head); it costs one pointer, as Chapter 10 says. Struct fields stay as they are (slices and dyn). Map keeps get, which copies, and gains find (const ref? V) and edit (ref? V), names to confirm in the specification; pools get the same pair in Chapter 24, next to Tasks[id] and has. Starts in the book: Chapters 6, 10, 16 and 24 and the grammar of Appendix E. It comes before stage 6, whose chapters use it. Decided by the owner on 2026-12-20. Its specification writes the rules of a returned, a local and an optional reference as a numbered list before any code, and its acceptance cases include adversarial ones that try to reach memory already given back or changed through such a reference, run under the sanitizers: in memory safety a simple rule that holds is worth more than a clever one with a gap.
-
 ### FEAT-090: @no_traps on a function
 - **Priority**: medium
 - **Status**: open
@@ -626,13 +619,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
-
-### IMP-052: Map.remove without rebuilding the table, one hash per put and a one-step hash for integers
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: grizzly_references_to_values
-- **Description**: Measured on 2026-12-20 on map_lookup (Linux x86_64, Clang 18, 1000 rounds): 0.40 s as it is and 0.145 s without its ten removes per round, against 0.225 s for C. So remove is the main cause of the 1.79 times C of the v0.4.0 evaluation, ahead of the % of IMP-035. In std/map.grz, remove slides every later pair down and builds the whole table of slots again, hashing every key; put in the form with an allocator hashes the key twice (find, then slot); and the hash of an integer key runs FNV-1a byte by byte. Proposal: a remove that keeps the order of the pairs without building the table again, one hash in put, and a one-step mix for integer keys. No check is dropped.
 
 ### IMP-053: A block copy with one check in std.mem, used by Text and the arena
 - **Priority**: medium
@@ -1547,3 +1533,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_diagnostics_and_tools
 - **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
 - **Description**: A skill in the open Agent Skills format, generated from the book and kept in step by CI, that teaches agents the language, the commands and the loop of check, fix and test.
+
+### FEAT-089: References to one value as results, locals and optionals (ref? T)
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_references_to_values
+- **Closed**: 2026-12-20, plan grizzly_references_to_values
+- **Description**: A reference to one value exists today only as a parameter and as a dyn field: a function cannot return const ref T or ref T and a local cannot hold one (E0002, E0103, E0502), so Map.get asks V: Copy and a value that is not copied cannot be reached in a collection. A function may return const ref T or ref T, with the origin rule of Chapter 6 and from(...) as for slices; & is written only for ref, as in arguments (return map.entries[i].value; to read, return &map.entries[i].value; to change). A local holds one, bound by is some, by else or declared, and reads and writes go through it as through a ref parameter; there is no new operator. The optional reference is written const ref? T and ref? T, with the ? right after what may be missing, because const ref T? already means a reference to an optional (Chapter 24, ref Timers.Id? head); it costs one pointer, as Chapter 10 says. Struct fields stay as they are (slices and dyn). Map keeps get, which copies, and gains find (const ref? V) and edit (ref? V), names to confirm in the specification; pools get the same pair in Chapter 24, next to Tasks[id] and has. Starts in the book: Chapters 6, 10, 16 and 24 and the grammar of Appendix E. It comes before stage 6, whose chapters use it. Decided by the owner on 2026-12-20. Its specification writes the rules of a returned, a local and an optional reference as a numbered list before any code, and its acceptance cases include adversarial ones that try to reach memory already given back or changed through such a reference, run under the sanitizers: in memory safety a simple rule that holds is worth more than a clever one with a gap.
+
+### IMP-052: Map.remove without rebuilding the table, one hash per put and a one-step hash for integers
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_references_to_values
+- **Closed**: 2026-12-20, plan grizzly_references_to_values
+- **Description**: Measured on 2026-12-20 on map_lookup (Linux x86_64, Clang 18, 1000 rounds): 0.40 s as it is and 0.145 s without its ten removes per round, against 0.225 s for C. So remove is the main cause of the 1.79 times C of the v0.4.0 evaluation, ahead of the % of IMP-035. In std/map.grz, remove slides every later pair down and builds the whole table of slots again, hashing every key; put in the form with an allocator hashes the key twice (find, then slot); and the hash of an integer key runs FNV-1a byte by byte. Proposal: a remove that keeps the order of the pairs without building the table again, one hash in put, and a one-step mix for integer keys. No check is dropped.
