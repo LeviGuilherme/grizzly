@@ -4,10 +4,10 @@ project: grizzly
 title: References to one value, and a faster Map
 kind: feature
 version: v0.5.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-20T18:08:24'
-updated_at: '2026-12-20T18:36:17'
+updated_at: '2026-12-20T20:01:46'
 session_id: null
 tags: []
 supersedes: null
@@ -31,7 +31,9 @@ milestones:
   done_at: '2026-12-20'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-20T18:08:24'
   by: LeviGuilherme
@@ -50,6 +52,17 @@ status_log:
 - at: '2026-12-20T18:36:17'
   by: LeviGuilherme
   note: 'Milestone ''Map'' completed: find and edit on both forms; backward-shift remove; one hash per put; grz_hash_int; map_lookup 0.407 s to 0.252 s (1.79x to 1.11x C)'
+- at: '2026-12-20T20:01:45'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: ADR-0035, architecture pages, README, protocol checks; merged into dev'
+- at: '2026-12-20T20:01:45'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
+- at: '2026-12-20T20:01:46'
+  by: LeviGuilherme
+  status: completed
+  note: Status completed -> completed
 ---
 
 # Implementation Plan: References to one value, and a faster Map

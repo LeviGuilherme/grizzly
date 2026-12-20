@@ -37,4 +37,4 @@ At the end of every phase:
 - [x] T015 `editors/tree-sitter/grammar.js` with `ref?`, regenerated; `python docs/tools/skill.py`
 - [x] T016 ADR-0035; `docs/architecture/compiler.md` and `runtime.md`; the README's feature list
 - [x] T017 `constitution generate` and `check`, `architecture-docs build_index` and `check_docs`, `user-docs check_readme`, `software-design check_design` and `quality-assurance manual_tests validate`
-- [ ] T018 Close FEAT-089 and IMP-052 on merge, and check the plan's milestones
+- [x] T018 Close FEAT-089 and IMP-052 on merge, and check the plan's milestones
