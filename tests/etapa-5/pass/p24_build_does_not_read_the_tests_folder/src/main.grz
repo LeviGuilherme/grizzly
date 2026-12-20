@@ -1,0 +1,9 @@
+// expect-exit: 0
+// expect-stdout:
+// built
+
+import std.io;
+
+void main() {
+    io.println("built");
+}

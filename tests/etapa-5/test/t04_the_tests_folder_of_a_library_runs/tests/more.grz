@@ -1,0 +1,6 @@
+import calc.extra;
+
+@test
+void triples_from_outside() {
+    assert(extra.triple(2) == 6);
+}

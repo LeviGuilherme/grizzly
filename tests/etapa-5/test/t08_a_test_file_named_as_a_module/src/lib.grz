@@ -1,0 +1,8 @@
+// expect-exit: 1
+// expect-error: E0102 @ tests/extra.grz:1
+// expect-error: E0102 @ tests/calc.grz:1
+// expect-errors: 2
+
+pub u32 add(u32 a, u32 b) {
+    return a + b;
+}

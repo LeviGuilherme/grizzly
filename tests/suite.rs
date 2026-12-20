@@ -620,6 +620,9 @@ fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
                 ));
             }
         }
+        if !exp.errors.is_empty() {
+            check_errors(&stderr, case, exp).map_err(|e| format!("[{label}] {e}"))?;
+        }
     }
     Ok(())
 }
@@ -645,6 +648,12 @@ fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
             out.status.code()
         ));
     }
+    check_errors(&stderr, case, exp)
+}
+
+/// The errors of `expect-error` and the count of `expect-errors`, read from
+/// the compiler's standard error.
+fn check_errors(stderr: &str, case: &Case, exp: &Expect) -> Result<(), String> {
     let entry_name = case
         .entry
         .file_name()

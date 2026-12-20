@@ -1,0 +1,3 @@
+pub u32 triple(u32 x) {
+    return x * 3;
+}
