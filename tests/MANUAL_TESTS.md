@@ -38,7 +38,7 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
   - The two runs give Grizzly to C ratios within 5% of each other.
   - No `grizzly` row is marked `slower`, or each one marked is explained in the release notes.
-- **Result** (v0.3.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.4.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-PERF-002: Evaluate a stage
@@ -54,5 +54,5 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
   - The `grizzly` column of the safety table has no `silent`.
   - The second safety run gives the same table as the report.
-- **Result** (v0.3.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Result** (v0.4.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
