@@ -180,6 +180,9 @@ jobs:
           $stage = Join-Path $env:RUNNER_TEMP 'stage'
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item README.md, LICENSE, LICENSE-RUNTIME, NOTICE, target\release\grizzly.exe, target\release\grz.exe $stage
+          $debug = Join-Path $stage 'share\grizzly\debug'
+          New-Item -ItemType Directory -Force -Path $debug | Out-Null
+          Copy-Item src\rt\debug\grizzly_gdb.py, src\rt\debug\grizzly_lldb.py $debug
           installer\windows\build.ps1 -Tag "v$version" -SourceDir $stage -OutDir (Join-Path $env:RUNNER_TEMP 'dist')
       - name: Build with a candidate tag
         shell: pwsh

@@ -98,13 +98,23 @@ fn run_debugger(debugger: Debugger, script: &Path, exe: &Path) -> String {
             .arg(script)
             .arg(exe)
             .output(),
-        Debugger::Gdb => Command::new("gdb")
-            .args(["-q", "-batch", "-nx", "-iex"])
-            .arg(format!("source {}", debug.join("grizzly_gdb.py").display()))
-            .arg("-x")
-            .arg(script)
-            .arg(exe)
-            .output(),
+        // The script is sourced from the commands file, with forward
+        // slashes: Windows builds of gdb split a quoted argument at its
+        // spaces and read backslashes as escapes.
+        Debugger::Gdb => {
+            let source = debug.join("grizzly_gdb.py").display().to_string();
+            let commands = std::fs::read_to_string(script).unwrap();
+            std::fs::write(
+                script,
+                format!("source {}\n{commands}", source.replace('\\', "/")),
+            )
+            .unwrap();
+            Command::new("gdb")
+                .args(["-q", "-batch", "-nx", "-x"])
+                .arg(script)
+                .arg(exe)
+                .output()
+        }
         Debugger::Lldb => Command::new("lldb")
             .args(["--batch", "--no-lldbinit", "-O"])
             .arg(format!(
