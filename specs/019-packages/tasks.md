@@ -63,7 +63,7 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 ## Phase 7: Close
 
 - [x] T034 `architecture-docs build_index`, `architecture-docs check_docs`, `user-docs check_readme`, `software-design check_design`, `quality-assurance manual_tests validate`: zero errors
-- [ ] T035 IMP-006 back to `open` in the backlog for v0.6.0 (moved on approval, 2026-12-20); `backlog close FEAT-024 FEAT-025 FEAT-030` with the pull requests, on merge; the plan's milestones checked
+- [x] T035 IMP-006 back to `open` in the backlog for v0.6.0 (moved on approval, 2026-12-20); `backlog close FEAT-024 FEAT-025 FEAT-030` with the pull requests, on merge; the plan's milestones checked
 
 ## Dependencies
 

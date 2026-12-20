@@ -8,22 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-024: grizzly.toml, dependencies and grizzly.lock
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_packages
-- **Description**: grizzly.toml, dependencies and grizzly.lock.
-
-### FEAT-025: grizzly vendor
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_packages
-- **Description**: grizzly vendor.
-
 ### FEAT-026: Integration tests and fuzzing
 - **Priority**: medium
 - **Epic**: EPIC-005
@@ -55,14 +39,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10
 - **Plan**: -
 - **Description**: grizzly fix and --watch.
-
-### FEAT-030: Incremental builds from module interfaces
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_packages
-- **Description**: Incremental builds from module interfaces.
 
 ### FEAT-031: fn types, closures and Closure<F, N>
 - **Priority**: medium
@@ -505,14 +481,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
-### IMP-006: Module interfaces carry pool sets
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: grizzly_packages
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone.
-
 ### IMP-007: Frame sizes from the C compiler's -fstack-usage report
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -761,6 +729,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, specs/019-packages, research R7
 - **Plan**: -
 - **Description**: Chapter 14 says the compiler checks each function on its own, on every core, and that a module whose summary is current is not checked again. The packages plan saves the build's time in the C compiler, which is 99% of it (research R7): the front end still checks the whole program, in one thread, on every build that is not up to date. Start from the interface summaries of build/cache, when large programs or the language server make the check matter.
+
+### IMP-006: Module interfaces carry pool sets
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone. Stage 5 (FEAT-030) left the place for it: every module summary has a `changes` set, empty until stage 6 fills it.
 
 ## Adjustments
 
@@ -1535,3 +1511,30 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-20, CI already runs the whole suite with GCC on Linux (job test-gcc, added with the fix of BUG-019), which is more than this item asked
 - **Description**: Stage 8 reaches chips whose usual compilers are vendor GCCs (avr-gcc, xtensa-esp-elf-gcc), and the Uno sizes of the risk prototype were measured with avr-gcc 7.3.0. Since ADR-0021 only Clang builds the suite, so forms that only Clang accepts can pile up for four stages; BUG-019 was one, seen only by the release workflow. Proposal: one job on Linux that compiles the C the suite generates with GCC, warnings as errors, without running or timing it and without promising support. It amends ADR-0021 when planned. IMP-026 stays the way GCC becomes a supported compiler.
+
+### FEAT-024: grizzly.toml, dependencies and grizzly.lock
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_packages
+- **Closed**: 2026-12-20, plan grizzly_packages
+- **Description**: grizzly.toml, dependencies and grizzly.lock.
+
+### FEAT-025: grizzly vendor
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_packages
+- **Closed**: 2026-12-20, plan grizzly_packages
+- **Description**: grizzly vendor.
+
+### FEAT-030: Incremental builds from module interfaces
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_packages
+- **Closed**: 2026-12-20, plan grizzly_packages
+- **Description**: Incremental builds from module interfaces.
