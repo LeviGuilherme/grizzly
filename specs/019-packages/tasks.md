@@ -11,7 +11,7 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 ## Phase 1: Setup
 
 - [x] T001 `tests/suite.rs` and `tests/README.md`: a case may be a folder with `grizzly.toml`, built as a package, with sibling folders as its dependencies (`tests/etapa-5/<kind>/<case>/<pkg>/`); the package built is the one whose entry starts with the directives; `expect-error` takes a file, as `E0306 @ grizzly.toml:4`
-- [ ] T002 [P] `src/sha256.rs`: SHA-256 with unit tests from the FIPS 180-4 vectors (R5, FR-014)
+- [x] T002 [P] `src/sha256.rs`: SHA-256 with unit tests from the FIPS 180-4 vectors (R5, FR-014)
 
 ## Phase 2: The project file and `src/` (US1, P1, M1, FEAT-024)
 
@@ -35,13 +35,13 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 
 ## Phase 4: Git dependencies and the lock (US3, US4, P2, M3, FEAT-024, FEAT-025)
 
-- [ ] T016 [US3] `docs/src/ch14-modulos.md`: the version rule, the lock check, the mirror, `vendor`; `docs/src/ch34-comando.md`: `add --git`, `update`, `vendor`; `docs/src/ap-c-erros.md`: `E0308`, `E0309`. Translations in `docs/po/` (FR-012)
-- [ ] T017 [P] [US3] `src/deps.rs`: the version rule (R4) with unit tests, `0.x` included
-- [ ] T018 [P] [US3] `tests/packages.rs`: an integration test that makes local Git repositories with tags and builds through `file://` URLs: the newest accepted tag, the lock kept after a new tag, `update`, two incompatible requirements (`E0308`), a changed hash (`E0309`), no `git` on the `PATH` (`E0307`), the mirror used when the original is gone and refused when its hash differs
-- [ ] T019 [US3] `src/deps.rs`: Git through the installed `git`, argument lists only, into `$GRIZZLY_HOME/cache` (R3, FR-007)
-- [ ] T020 [US3] `src/deps.rs` and `src/driver.rs`: the lock for Git dependencies, `grizzly add --git`, `grizzly update` (FR-005, FR-006)
-- [ ] T021 [US3] `src/deps.rs`: `[mirror]` (FR-008)
-- [ ] T022 [US4] `src/driver.rs` and `src/deps.rs`: `grizzly vendor`; a build with `vendor/` checks each copy against the lock and needs no `git`; a dependency missing from `vendor/` asks for `grizzly vendor` again; cases in `tests/packages.rs` with `git` hidden (FR-009, SC-004)
+- [x] T016 [US3] `docs/src/ch14-modulos.md`: the version rule, the lock check, the mirror, `vendor`; `docs/src/ch34-comando.md`: `add --git`, `update`, `vendor`; `docs/src/ap-c-erros.md`: `E0308`, `E0309`. Translations in `docs/po/` (FR-012)
+- [x] T017 [P] [US3] `src/deps.rs`: the version rule (R4) with unit tests, `0.x` included
+- [x] T018 [P] [US3] `tests/packages.rs`: an integration test that makes local Git repositories with tags and builds through `file://` URLs: the newest accepted tag, the lock kept after a new tag, `update`, two incompatible requirements (`E0308`), a changed hash (`E0309`), no `git` on the `PATH` (`E0307`), the mirror used when the original is gone and refused when its hash differs
+- [x] T019 [US3] `src/deps.rs`: Git through the installed `git`, argument lists only, into `$GRIZZLY_HOME/cache` (R3, FR-007)
+- [x] T020 [US3] `src/deps.rs` and `src/driver.rs`: the lock for Git dependencies, `grizzly add --git`, `grizzly update` (FR-005, FR-006)
+- [x] T021 [US3] `src/deps.rs`: `[mirror]` (FR-008)
+- [x] T022 [US4] `src/driver.rs` and `src/deps.rs`: `grizzly vendor`; a build with `vendor/` checks each copy against the lock and needs no `git`; a dependency missing from `vendor/` asks for `grizzly vendor` again; cases in `tests/packages.rs` with `git` hidden (FR-009, SC-004)
 
 ## Phase 5: Incremental and parallel builds (US5, P3, M4, FEAT-030)
 

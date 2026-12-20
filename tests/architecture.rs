@@ -7,8 +7,8 @@ use std::path::Path;
 
 /// Phases in pipeline order, with their modules.
 const PHASES: &[(&str, &[&str])] = &[
-    ("foundation", &["span", "diag", "types"]),
-    ("packages", &["toml", "project", "deps"]),
+    ("foundation", &["span", "diag", "types", "sha256"]),
+    ("packages", &["toml", "project", "git", "deps"]),
     ("reading", &["lexer", "parser", "ast", "modules", "fmt"]),
     ("signatures", &["sigs", "ifaces"]),
     (

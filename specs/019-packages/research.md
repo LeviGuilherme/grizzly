@@ -15,7 +15,8 @@
 
 ## R3. Git through the installed `git`
 
-- **Decision**: `deps` calls `git` with `std::process::Command` and argument lists only (never a shell): `git clone --bare` into the cache on the first use, `git fetch --tags` on `update`, `git ls-remote --tags` to list versions, `git archive` or `git --work-tree=... checkout <commit> -- .` to extract a commit into the cache. The cache is `$GRIZZLY_HOME/cache` (default `~/.grizzly/cache`, `%LOCALAPPDATA%\grizzly\cache` on Windows), one folder per URL hash.
+- **Decision**: `src/git.rs` calls `git` with `std::process::Command` and argument lists only (never a shell), with `GIT_TERMINAL_PROMPT=0` and `core.autocrlf=false`: `git init --bare` and `git fetch --tags <url>` into a bare copy per URL, `git for-each-ref refs/tags` for the versions (an annotated tag is followed to its commit), and `git checkout <commit> -- .` with a temporary index into a folder beside the destination, renamed into place, so a build never sees half of the files. The cache is `$GRIZZLY_HOME/cache` (default `~/.grizzly/cache`, `%LOCALAPPDATA%\grizzly\cache` on Windows): `git/<hash of the URL>` for the bare copies and `src/<name>-<version>-<commit>` for the files. A locked version already in the cache needs no `git` at all.
+- **Mirror**: `[mirror] url` keeps a dependency at `<url>/<name>.git`; it is fetched only when the repository itself fails, and only for a version the lock records, whose commit and hash it must match (`E0309`); a new version is always chosen from the repository itself.
 - **Rationale**: ADR-0002; Git already handles HTTPS, SSH, proxies and credentials the way the user configured them. A missing `git` is `E0307` with the dependency's line.
 - **Alternatives**: an HTTP client in the crate (TLS without dependencies is not reasonable); tarball downloads (needs HTTP too).
 

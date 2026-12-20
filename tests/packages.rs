@@ -190,3 +190,234 @@ fn a_folder_without_a_project_file_works_as_before() {
     assert!(!dir.join("build").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `file://` and the folder, which `git` reads like any address.
+fn url(p: &Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    if s.starts_with('/') {
+        format!("file://{s}")
+    } else {
+        format!("file:///{s}")
+    }
+}
+
+fn git(dir: &Path, args: &[&str]) {
+    let out = Command::new("git")
+        .args(["-c", "user.name=Test", "-c", "user.email=test@example.com"])
+        .args(["-c", "init.defaultBranch=main", "-c", "core.autocrlf=false"])
+        .args(args)
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+/// A commit of the library `crc` whose `version()` returns `value`, tagged
+/// `v<version>`.
+fn release(repo: &Path, version: &str, value: u32, annotated: bool) {
+    std::fs::create_dir_all(repo.join("src")).unwrap();
+    std::fs::write(
+        repo.join("grizzly.toml"),
+        format!("[package]\nname = \"crc\"\nversion = \"{version}\"\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        repo.join("src/lib.grz"),
+        format!("pub u32 version() {{\n    return {value};\n}}\n"),
+    )
+    .unwrap();
+    git(repo, &["add", "-A"]);
+    git(repo, &["commit", "--quiet", "-m", version]);
+    let tag = format!("v{version}");
+    if annotated {
+        git(repo, &["tag", "-a", &tag, "-m", &tag]);
+    } else {
+        git(repo, &["tag", &tag]);
+    }
+}
+
+/// `grizzly` with the cache of the test, and optionally without `git`: the
+/// `PATH` is then an empty folder and `CC` names the C compiler.
+fn grizzly_in(dir: &Path, home: &Path, no_git: Option<&Path>, args: &[&str]) -> Output {
+    let mut cmd = Command::new(bin());
+    cmd.args(args)
+        .current_dir(dir)
+        .env("GRIZZLY_HOME", home)
+        .env("GIT_CEILING_DIRECTORIES", std::env::temp_dir());
+    if let Some(empty) = no_git {
+        cmd.env("PATH", empty).env("CC", clang());
+    }
+    cmd.output().unwrap()
+}
+
+fn clang() -> PathBuf {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    std::env::split_paths(&path)
+        .map(|d| d.join(format!("clang{}", std::env::consts::EXE_SUFFIX)))
+        .find(|c| c.is_file())
+        .unwrap_or_else(|| PathBuf::from("clang"))
+}
+
+fn says(out: &Output, code: &str) -> bool {
+    String::from_utf8_lossy(&out.stderr).contains(&format!("error[{code}]"))
+}
+
+fn stdout(out: &Output) -> String {
+    assert!(
+        out.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n")
+}
+
+#[test]
+fn git_dependencies_are_chosen_locked_updated_vendored_and_mirrored() {
+    if !has_git() {
+        return;
+    }
+    let dir = scratch("git");
+    let home = dir.join("home");
+    let repo = dir.join("crc");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "--quiet"]);
+    release(&repo, "2.0.0", 200, false);
+    release(&repo, "2.1.0", 210, true);
+    release(&repo, "2.3.1", 231, false);
+    release(&repo, "3.0.0", 300, true);
+    ok(&dir, &["new", "app"]);
+    let app = dir.join("app");
+    std::fs::write(
+        app.join("src/main.grz"),
+        "import std.io;\nimport crc;\n\nvoid main() {\n    u32 v = crc.version();\n    io.println(\"{v}\");\n}\n",
+    )
+    .unwrap();
+    let run = |args: &[&str]| grizzly_in(&app, &home, None, args);
+
+    // The newest tag the requirement accepts, written to the lock.
+    stdout(&run(&[
+        "add",
+        "crc",
+        "--git",
+        &url(&repo),
+        "--version",
+        "2.1",
+    ]));
+    let lock = read(&app.join("grizzly.lock"));
+    assert!(lock.contains("version = \"2.3.1\""), "{lock}");
+    assert!(lock.contains("commit = \"") && lock.contains("hash = \"sha256:"));
+    assert_eq!(stdout(&run(&["run"])), "231\n");
+
+    // A new tag changes nothing until `update`.
+    release(&repo, "2.4.0", 240, false);
+    assert_eq!(stdout(&run(&["run"])), "231\n");
+    stdout(&run(&["update"]));
+    assert!(read(&app.join("grizzly.lock")).contains("version = \"2.4.0\""));
+    assert_eq!(stdout(&run(&["run"])), "240\n");
+
+    // Files that are not the ones the lock records are refused.
+    let good = read(&app.join("grizzly.lock"));
+    let hash_at = good.find("hash = \"sha256:").unwrap() + "hash = \"sha256:".len();
+    let bad = format!("{}00{}", &good[..hash_at], &good[hash_at + 2..]);
+    std::fs::write(app.join("grizzly.lock"), &bad).unwrap();
+    let out = run(&["check"]);
+    assert!(
+        says(&out, "E0309"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    std::fs::write(app.join("grizzly.lock"), &good).unwrap();
+
+    // No version that meets the requirement, and two that cannot meet.
+    let toml = read(&app.join("grizzly.toml"));
+    std::fs::write(app.join("grizzly.toml"), toml.replace("\"2.1\"", "\"5.0\"")).unwrap();
+    assert!(says(&run(&["check"]), "E0308"));
+    std::fs::write(app.join("grizzly.toml"), &toml).unwrap();
+    ok(&dir, &["new", "wire", "--lib"]);
+    let wire = dir.join("wire");
+    std::fs::write(
+        wire.join("grizzly.toml"),
+        format!("[package]\nname = \"wire\"\nversion = \"0.1.0\"\n\n[dependencies]\ncrc = {{ git = \"{}\", version = \"3.0\" }}\n", url(&repo)),
+    )
+    .unwrap();
+    std::fs::write(
+        app.join("grizzly.toml"),
+        format!("{toml}wire = {{ path = \"../wire\" }}\n"),
+    )
+    .unwrap();
+    let out = run(&["check"]);
+    assert!(
+        says(&out, "E0308"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    std::fs::write(app.join("grizzly.toml"), &toml).unwrap();
+    std::fs::write(app.join("grizzly.lock"), &good).unwrap();
+
+    // `vendor`: the build needs no Git and no cache.
+    stdout(&run(&["vendor"]));
+    assert!(app.join("vendor/crc/src/lib.grz").is_file());
+    std::fs::remove_dir_all(&home).unwrap();
+    if cfg!(unix) {
+        let empty = dir.join("empty");
+        std::fs::create_dir_all(&empty).unwrap();
+        let out = grizzly_in(&app, &home, Some(&empty), &["run"]);
+        assert_eq!(stdout(&out), "240\n");
+        // Without `vendor`, a Git dependency needs `git`.
+        std::fs::rename(app.join("vendor"), dir.join("vendor-kept")).unwrap();
+        let out = grizzly_in(&app, &home, Some(&empty), &["check"]);
+        assert!(
+            says(&out, "E0307"),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        std::fs::rename(dir.join("vendor-kept"), app.join("vendor")).unwrap();
+    }
+    std::fs::write(
+        app.join("vendor/crc/src/lib.grz"),
+        "pub u32 version() {\n    return 666;\n}\n",
+    )
+    .unwrap();
+    assert!(says(&run(&["check"]), "E0309"));
+    std::fs::remove_dir_all(app.join("vendor")).unwrap();
+
+    // A mirror serves the locked version when the repository is gone.
+    let mirror = dir.join("mirror");
+    std::fs::create_dir_all(&mirror).unwrap();
+    git(
+        &mirror,
+        &["clone", "--quiet", "--bare", &url(&repo), "crc.git"],
+    );
+    std::fs::rename(&repo, dir.join("crc-gone")).unwrap();
+    let _ = std::fs::remove_dir_all(&home);
+    std::fs::write(
+        app.join("grizzly.toml"),
+        format!("{toml}\n[mirror]\nurl = \"{}\"\n", url(&mirror)),
+    )
+    .unwrap();
+    assert_eq!(stdout(&run(&["run"])), "240\n");
+    // A mirror with other files does not have the locked commit.
+    let _ = std::fs::remove_dir_all(&home);
+    std::fs::remove_dir_all(mirror.join("crc.git")).unwrap();
+    let other = dir.join("other");
+    std::fs::create_dir_all(&other).unwrap();
+    git(&other, &["init", "--quiet"]);
+    release(&other, "2.4.0", 999, false);
+    git(
+        &mirror,
+        &["clone", "--quiet", "--bare", &url(&other), "crc.git"],
+    );
+    let out = run(&["run"]);
+    assert!(
+        says(&out, "E0309"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!String::from_utf8_lossy(&out.stdout).contains("999"));
+    let _ = std::fs::remove_dir_all(&dir);
+}

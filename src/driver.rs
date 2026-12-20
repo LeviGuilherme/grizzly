@@ -15,7 +15,10 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly fmt <file.grz | folder>... [--check]
        grizzly new <name> [--lib] [--container]
        grizzly add <name> --path <folder>
+       grizzly add <name> --git <url> [--version <version>]
        grizzly remove <name>
+       grizzly update [name]...
+       grizzly vendor
 
 Without a file or a folder, a command acts on the package of the current
 folder: the nearest folder, going up, with a grizzly.toml.
@@ -36,6 +39,13 @@ commands:
            adds a .devcontainer folder
   add      add a dependency to grizzly.toml, or replace it
   remove   remove a dependency from grizzly.toml
+  update   choose again the newest versions grizzly.toml accepts, for every
+           Git dependency or for those named, and rewrite grizzly.lock
+  vendor   copy the Git dependencies into the vendor folder; the build then
+           needs neither the network nor git
+
+Git dependencies are fetched with the git on the PATH into a cache, in
+GRIZZLY_HOME/cache (by default ~/.grizzly/cache).
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -50,7 +60,9 @@ to it.
 pub fn run(args: &[String]) -> i32 {
     match args.first().map(String::as_str) {
         Some("fmt") => return fmt_command(&args[1..]),
-        Some(c @ ("new" | "add" | "remove")) => return manage::run(c, &args[1..]),
+        Some(c @ ("new" | "add" | "remove" | "update" | "vendor")) => {
+            return manage::run(c, &args[1..])
+        }
         _ => {}
     }
     let mut command = None;
@@ -109,12 +121,13 @@ pub fn run(args: &[String]) -> i32 {
     let mut sources = SourceMap::default();
     let graph = if input.is_dir() {
         let mut diags = Diags::default();
-        let graph = deps::resolve(&input, &mut sources, &mut diags).and_then(|g| {
-            if diags.is_empty() {
-                deps::update_lock(&g, &mut sources, &mut diags)?;
-            }
-            Ok(g)
-        });
+        let graph = deps::resolve(&input, &deps::Options::default(), &mut sources, &mut diags)
+            .and_then(|g| {
+                if diags.is_empty() {
+                    deps::update_lock(&g, &mut sources, &mut diags)?;
+                }
+                Ok(g)
+            });
         match graph {
             Ok(g) if diags.is_empty() => g,
             Ok(_) => return report(&diags, &sources, &input),

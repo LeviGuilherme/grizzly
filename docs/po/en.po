@@ -15508,10 +15508,6 @@ msgstr ""
 "url = \"https://mirror.example.com\"\n"
 "```"
 
-#: src/ch14-modulos.md
-msgid "O conteúdo vindo de um espelho é conferido contra o `grizzly.lock`, e por isso um espelho não precisa ser de confiança."
-msgstr "Content coming from a mirror is checked against `grizzly.lock`, and therefore a mirror does not need to be trusted."
-
 #: src/ch22-closures-iteradores.md
 msgid "Closures que são guardadas"
 msgstr "Closures that are saved"
@@ -15815,10 +15811,6 @@ msgstr "`grizzly add`, `remove`, `update` and `vendor`"
 #: src/ch34-comando.md
 msgid "`[mirror]`"
 msgstr "`[mirror]`"
-
-#: src/ch34-comando.md
-msgid "O campo `url` dá um segundo lugar de onde baixar as dependências. O conteúdo é conferido contra o `grizzly.lock`."
-msgstr "The `url` field gives a second place to download dependencies from. The content is checked against `grizzly.lock`."
 
 #: src/ap-a-palavras.md
 msgid "Declarar um pool, num módulo ou numa struct"
@@ -20613,10 +20605,6 @@ msgid "O pacote da pasta em que você está, ou da primeira pasta acima dela que
 msgstr "The package of the folder you are in, or of the first folder above it that has a `grizzly.toml`"
 
 #: src/ch34-comando.md
-msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto e mudam só a linha da dependência: os comentários e a ordem do resto do arquivo ficam como você escreveu. Se a dependência nova não pode ser usada, o arquivo volta a ser o que era. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede."
-msgstr "`add` and `remove` edit section `[dependencies]` of the project file and change only the dependency's line: the comments and the order of the rest of the file stay as you wrote them. If the new dependency cannot be used, the file goes back to what it was. `update` looks for newer versions within what the project file supports, and rewrites `grizzly.lock`. Without `update`, versions never change on their own. `vendor` copies the dependencies to the project's `vendor` folder, and the compilation becomes network-independent."
-
-#: src/ch34-comando.md
 msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão."
 msgstr "The `grizzly.toml` is at the root of the package. A field name that the command does not know is an error, and is not ignored. The errors of the project file and of `grizzly.lock` have the code `E0306` and point at the line they are on."
 
@@ -20636,6 +20624,74 @@ msgstr "14 and 34"
 msgid "`E0307`"
 msgstr "`E0307`"
 
+#: src/ch14-modulos.md
+msgid "Uma dependência do Git é escolhida pelas tags do repositório que têm a forma `vX.Y.Z`. `version = \"2.1\"` aceita a `2.1.0` e qualquer versão mais nova com o mesmo primeiro número, até a `3.0.0`, que não entra: uma versão nova no primeiro número é a que pode quebrar quem a usa. Antes da `1.0`, é o segundo número que marca essa fronteira, e `\"0.3\"` aceita só as `0.3.x`. Entre as tags aceitas, o comando escolhe a mais nova, e o `grizzly.lock` grava a versão, o commit da tag e um resumo do conteúdo dos arquivos, um hash. Daí em diante, a compilação usa esse commit, e só `grizzly update` escolhe de novo."
+msgstr "A dependency from Git is chosen by the repository's tags that have the form `vX.Y.Z`. `version = \"2.1\"` accepts `2.1.0` and any newer version with the same first number, up to `3.0.0`, which does not enter: a new version in the first number is the one that may break those who use it. Before `1.0`, the second number marks that border, and `\"0.3\"` accepts only the `0.3.x`. Among the accepted tags, the command chooses the newest, and `grizzly.lock` records the version, the tag's commit and a summary of the content of the files, a hash. From then on, the build uses that commit, and only `grizzly update` chooses again."
+
+#: src/ch14-modulos.md
+msgid "Um programa tem uma versão de cada pacote. Se duas partes dele pedem versões que nenhuma tag atende ao mesmo tempo, como `\"1.4\"` e `\"2.0\"`, o erro mostra os dois pedidos, e a saída é atualizar uma das partes:"
+msgstr "A program has one version of each package. If two parts of it ask for versions that no tag meets at the same time, such as `\"1.4\"` and `\"2.0\"`, the error shows both requests, and the way out is to update one of the parts:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0308]: `crc` 2.0 cannot be used: the build already has `crc` 1.4.2\n"
+" --> wire/grizzly.toml:6:1\n"
+"  |\n"
+"6 | crc = { git = \"https://example.com/crc.git\", version = \"2.0\" }\n"
+"  | ^^^\n"
+"  note: probe/grizzly.toml:6 asks for `crc` 1.4\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0308]: `crc` 2.0 cannot be used: the build already has `crc` 1.4.2\n"
+" --> wire/grizzly.toml:6:1\n"
+"  |\n"
+"6 | crc = { git = \"https://example.com/crc.git\", version = \"2.0\" }\n"
+"  | ^^^\n"
+"  note: probe/grizzly.toml:6 asks for `crc` 1.4\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "O comando baixa as dependências do Git com o próprio `git` da sua máquina, e por isso elas vêm do mesmo jeito que um `git clone` traria, com o seu acesso aos repositórios. Ele guarda uma cópia de cada uma numa pasta do seu usuário, `~/.grizzly/cache`, e não baixa de novo o que já tem. Os arquivos de uma cópia que não batem com o hash do `grizzly.lock` param a compilação:"
+msgstr "The command downloads Git dependencies with your machine's own `git`, so they come the same way a `git clone` would bring them, with your access to the repositories. It keeps a copy of each one in a folder of your user, `~/.grizzly/cache`, and does not download again what it already has. The files of a copy that do not match the hash in `grizzly.lock` stop the build:"
+
+#: src/ch14-modulos.md
+msgid "O espelho guarda cada dependência como `crc.git`, com o nome dela, e o comando só o procura quando o repositório original não responde. O conteúdo vindo de um espelho é conferido contra o `grizzly.lock`, e por isso um espelho não precisa ser de confiança. Pela mesma razão, um espelho só serve versões que o `grizzly.lock` já tem: a escolha de uma versão nova é feita sempre no repositório original."
+msgstr "The mirror keeps each dependency as `crc.git`, with its name, and the command looks for it only when the original repository does not answer. Content from a mirror is checked against `grizzly.lock`, so a mirror does not need to be trusted. For the same reason, a mirror only serves versions that `grizzly.lock` already has: a new version is always chosen in the original repository."
+
+#: src/ch14-modulos.md
+msgid "A pasta `vendor` recebe as dependências do Git, e a compilação as procura ali antes de tudo, conferidas contra o `grizzly.lock` como as do espelho. As dependências de pasta não são copiadas, porque já estão na sua máquina."
+msgstr "The `vendor` folder receives the Git dependencies, and the build looks for them there first, checked against `grizzly.lock` like those of the mirror. Folder dependencies are not copied, because they are already on your machine."
+
+#: src/ch34-comando.md
+msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto e mudam só a linha da dependência: os comentários e a ordem do resto do arquivo ficam como você escreveu. Se a dependência nova não pode ser usada, o arquivo volta a ser o que era. Sem `--version`, `add --git` escolhe a tag mais nova e grava no arquivo de projeto os dois primeiros números dela. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`; com nomes, só para essas dependências. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências do Git para a pasta `vendor` do projeto, e a compilação passa a não depender da rede nem do `git`."
+msgstr "`add` and `remove` edit section `[dependencies]` of the project file and change only the dependency's line: the comments and the order of the rest of the file stay as you wrote them. If the new dependency cannot be used, the file goes back to what it was. Without `--version`, `add --git` chooses the newest tag and writes its first two numbers to the project file. `update` looks for newer versions within what the project file supports, and rewrites `grizzly.lock`; with names, only for those dependencies. Without `update`, versions never change on their own. `vendor` copies the Git dependencies to the project's `vendor` folder, and the build no longer depends on the network or on `git`."
+
+#: src/ch34-comando.md
+msgid "As dependências do Git são baixadas com o `git` instalado na máquina, para a pasta `cache` dentro de `GRIZZLY_HOME`, que é `~/.grizzly` quando a variável não está definida."
+msgstr "Git dependencies are downloaded with the `git` installed on the machine, into the `cache` folder inside `GRIZZLY_HOME`, which is `~/.grizzly` when the variable is not set."
+
+#: src/ch34-comando.md
+msgid "O campo `url` dá um segundo lugar de onde baixar as dependências: a dependência `crc` fica em `url/crc.git`. O conteúdo é conferido contra o `grizzly.lock`, e o espelho só serve as versões que ele já grava."
+msgstr "The `url` field gives a second place to download the dependencies from: the dependency `crc` is at `url/crc.git`. The content is checked against `grizzly.lock`, and the mirror only serves the versions it already records."
+
 #: src/ap-c-erros.md
-msgid "Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, ou os pacotes dependem um do outro"
-msgstr "A dependency that cannot be used: its folder does not exist, it is not a library, it has another name, or the packages depend on each other"
+msgid "Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, os pacotes dependem um do outro, ou não há como baixá-la"
+msgstr "A dependency that cannot be used: its folder does not exist, it is not a library, it has another name, the packages depend on each other, or there is no way to download it"
+
+#: src/ap-c-erros.md
+msgid "`E0308`"
+msgstr "`E0308`"
+
+#: src/ap-c-erros.md
+msgid "Pedidos de versão que nenhuma tag atende"
+msgstr "Version requests that no tag meets"
+
+#: src/ap-c-erros.md
+msgid "`E0309`"
+msgstr "`E0309`"
+
+#: src/ap-c-erros.md
+msgid "Arquivos de uma dependência que não batem com o `grizzly.lock`"
+msgstr "Files of a dependency that do not match `grizzly.lock`"

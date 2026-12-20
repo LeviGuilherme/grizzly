@@ -1,10 +1,12 @@
 //! The commands that manage a package (Chapters 14 and 34): `new` creates
-//! one, `add` and `remove` edit its dependencies and keep `grizzly.lock`.
+//! one, `add` and `remove` edit its dependencies, `update` chooses their
+//! versions again, and `vendor` copies them into the package; every one
+//! keeps `grizzly.lock`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::deps;
+use crate::deps::{self, Graph, Options};
 use crate::diag::Diags;
 use crate::project::{self, LOCK_FILE, PROJECT_FILE};
 use crate::span::SourceMap;
@@ -15,6 +17,8 @@ pub fn run(command: &str, args: &[String]) -> i32 {
     match command {
         "new" => new(args),
         "add" => add(args),
+        "update" => update(args),
+        "vendor" => vendor(args),
         _ => remove(args),
     }
 }
@@ -187,7 +191,7 @@ fn add(args: &[String]) -> i32 {
     let Some(name) = name else {
         return usage("`grizzly add` needs the name of the dependency");
     };
-    let value = match (path, git, version) {
+    let value = match (path.clone(), git.clone(), version.clone()) {
         (Some(p), None, None) => format!("{{ path = {} }}", toml::quote(&p.replace('\\', "/"))),
         (None, Some(g), None) => format!("{{ git = {} }}", toml::quote(&g)),
         (None, Some(g), Some(v)) => {
@@ -201,7 +205,37 @@ fn add(args: &[String]) -> i32 {
         (Some(_), Some(_), _) => return usage("a dependency comes from `--path` or from `--git`"),
         (None, None, _) => return usage("`grizzly add` needs `--path <folder>` or `--git <url>`"),
     };
-    edit(|text| project::with_dependency(text, &name, &value).map(Some))
+    let no_version = git.is_some() && version.is_none();
+    let code = edit(|text| project::with_dependency(text, &name, &value).map(Some));
+    if code != 0 || !no_version {
+        return code;
+    }
+    // Without `--version`, the project file accepts the version chosen and
+    // the ones after it up to the next breaking one.
+    let Ok(root) = here() else { return 1 };
+    let mut sources = SourceMap::default();
+    let mut diags = Diags::default();
+    let Ok(Some((lock, _))) = deps::read_lock(&root, &mut sources, &mut diags) else {
+        return 0;
+    };
+    let (Some(l), Some(g)) = (lock.get(&name), git.as_ref()) else {
+        return 0;
+    };
+    let v = format!("{}.{}", l.version.major, l.version.minor);
+    let value = format!(
+        "{{ git = {}, version = {} }}",
+        toml::quote(g),
+        toml::quote(&v)
+    );
+    let path = root.join(PROJECT_FILE);
+    let written = std::fs::read_to_string(&path)
+        .map_err(|e| e.to_string())
+        .and_then(|t| project::with_dependency(&t, &name, &value))
+        .and_then(|t| std::fs::write(&path, t).map_err(|e| e.to_string()));
+    match written {
+        Ok(()) => 0,
+        Err(e) => fail(e),
+    }
 }
 
 /// `grizzly remove <name>`.
@@ -219,6 +253,31 @@ fn remove(args: &[String]) -> i32 {
         return fail(format!("`{PROJECT_FILE}` has no dependency `{name}`"));
     }
     code
+}
+
+/// Resolves the package at `root` and writes its lock; the diagnostics are
+/// written, and the exit code returned, when it does not resolve.
+fn resolve_and_lock(root: &Path, opts: &Options) -> Result<Graph, i32> {
+    let mut sources = SourceMap::default();
+    let mut diags = Diags::default();
+    let result = deps::resolve(root, opts, &mut sources, &mut diags).and_then(|g| {
+        if diags.is_empty() {
+            deps::update_lock(&g, &mut sources, &mut diags)?;
+        }
+        Ok(g)
+    });
+    match result {
+        Ok(g) if diags.is_empty() => Ok(g),
+        Ok(_) => {
+            eprint!("{}", diags.render(&sources));
+            Err(1)
+        }
+        Err(e) => {
+            eprint!("{}", diags.render(&sources));
+            eprintln!("error: {e}");
+            Err(1)
+        }
+    }
 }
 
 /// Changes the project file, resolves the dependencies again and writes the
@@ -241,22 +300,73 @@ fn edit(change: impl FnOnce(&str) -> Result<Option<String>, String>) -> i32 {
     if let Err(e) = std::fs::write(&path, &after) {
         return fail(format!("cannot write `{}`: {e}", path.display()));
     }
-    let mut sources = SourceMap::default();
-    let mut diags = Diags::default();
-    let result = deps::resolve(&root, &mut sources, &mut diags).and_then(|g| {
-        if diags.is_empty() {
-            deps::update_lock(&g, &mut sources, &mut diags)?;
-        }
-        Ok(())
-    });
-    if result.is_err() || !diags.is_empty() {
+    if resolve_and_lock(&root, &Options::default()).is_err() {
         let _ = std::fs::write(&path, &before);
-        eprint!("{}", diags.render(&sources));
-        if let Err(e) = result {
-            eprintln!("error: {e}");
-        }
         eprintln!("error: `{PROJECT_FILE}` was left as it was");
         return 1;
+    }
+    0
+}
+
+/// `grizzly update [name...]`: the newest versions the project file
+/// accepts, for every Git dependency or for those named.
+fn update(args: &[String]) -> i32 {
+    if let Some(a) = args.iter().find(|a| a.starts_with('-')) {
+        return usage(&format!("unexpected argument `{a}`"));
+    }
+    let root = match here() {
+        Ok(r) => r,
+        Err(e) => return fail(e),
+    };
+    let opts = Options {
+        update: Some(args.to_vec()),
+        ..Options::default()
+    };
+    match resolve_and_lock(&root, &opts) {
+        Ok(g) => {
+            for name in args {
+                if !g.packages.iter().skip(1).any(|p| &p.name == name) {
+                    return fail(format!("the package has no dependency `{name}`"));
+                }
+            }
+            0
+        }
+        Err(code) => code,
+    }
+}
+
+/// `grizzly vendor`: every Git dependency, at its locked version, copied
+/// into `vendor/<name>`, so the build needs neither the network nor Git.
+/// Folder dependencies are already on the machine and stay where they are.
+fn vendor(args: &[String]) -> i32 {
+    if let Some(a) = args.first() {
+        return usage(&format!("unexpected argument `{a}`"));
+    }
+    let root = match here() {
+        Ok(r) => r,
+        Err(e) => return fail(e),
+    };
+    let opts = Options {
+        ignore_vendor: true,
+        ..Options::default()
+    };
+    let graph = match resolve_and_lock(&root, &opts) {
+        Ok(g) => g,
+        Err(code) => return code,
+    };
+    let dir = root.join("vendor");
+    let _ = std::fs::remove_dir_all(&dir);
+    for p in &graph.packages[1..] {
+        let from_git = p
+            .locked
+            .as_ref()
+            .is_some_and(|l| l.source.starts_with("git:"));
+        if !from_git {
+            continue;
+        }
+        if let Err(e) = crate::git::copy_tree(&p.root, &dir.join(&p.name)) {
+            return fail(format!("cannot copy `{}` into `vendor`: {e}", p.name));
+        }
     }
     0
 }
