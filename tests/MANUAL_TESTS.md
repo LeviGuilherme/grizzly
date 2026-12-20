@@ -38,8 +38,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
   - The two runs give Grizzly to C ratios within 5% of each other.
   - No `grizzly` row is marked `slower`, or each one marked is explained in the release notes.
-- **Result** (v0.4.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.4.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: `python3 bench/run.py --compare bench/results/v0.3.0-base.json`, run twice on Linux with Clang. The generated C of all 13 programs is byte-identical between the run's build and the candidate's tag. Both runs printed all 78 rows (13 programs, each with `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`), no `error:` line and no `slower` mark. The Grizzly to C ratios of the two runs are within 2% of each other (generic_queue 0.99/0.99, list_ops 1.81/1.82, map_lookup 1.78/1.77, ring_buffer 0.94/0.95, text_build 1.35/1.35, probe 0.76/0.75, startup 1.00/1.02, the rest identical).
 
 ### MT-PERF-002: Evaluate a stage
 
@@ -54,5 +54,5 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
   - The `grizzly` column of the safety table has no `silent`.
   - The second safety run gives the same table as the report.
-- **Result** (v0.4.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.4.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: `python3 bench/evaluate.py --save v0.4.0-rc.2` on Linux at the candidate's code exited 0 in 715 s and wrote the `.md` and the `.json`, with every section listed above and a column for each language. The `grizzly` safety column has no `silent`: div_zero, index and overflow trap at run time with the line; narrowing, null, uninitialized and use_after_free are refused at compile time. The second `python3 bench/safety.py` gave the same table. The stage's committed evaluation is `bench/results/v0.4.0-evaluation.md`.
