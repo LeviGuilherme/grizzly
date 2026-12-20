@@ -205,7 +205,7 @@ BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "wi
                    "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from",
                    # The collections of Chapter 16.
                    "push", "pop", "insert", "remove", "clear", "cap", "sort", "set", "append",
-                   "format", "get", "has", "put", "find", "edit", "add"} | {
+                   "format", "get", "has", "put", "find", "edit"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
 
 

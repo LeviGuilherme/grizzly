@@ -19,7 +19,7 @@ void main() {
 
     if (tools.edit("read") is some stats) {
         stats.calls += 1;
-        try stats.times.add(12) else { return; }
+        try stats.times.push(12) else { return; }
     }
 
     if (tools.find("read") is some stats) {
