@@ -1,0 +1,28 @@
+// expect-stdout:
+// 3 3 6 2 6 3
+
+import std.io;
+import lim;
+
+struct Shelf<T, usize N> {
+    T[N] items;
+}
+
+struct Frame {
+    u8[lim.CAP] bytes;
+}
+
+usize count(u8[lim.CAP] bytes) {
+    return bytes.len();
+}
+
+void main() {
+    u8[lim.CAP] local = {};
+    Frame frame = {};
+    u8[lim.CAP * 2] wide = {};
+    u8[lim.SMALL] small = {};
+    u8[lim.TWICE] twice = {};
+    Shelf<u8, lim.CAP> shelf = {};
+    Shelf<u8, 3> same = shelf;
+    io.println("{} {} {} {} {} {}", local.len(), count(frame.bytes), wide.len(), small.len(), twice.len(), same.items.len());
+}

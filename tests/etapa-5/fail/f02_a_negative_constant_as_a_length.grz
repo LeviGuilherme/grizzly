@@ -1,0 +1,8 @@
+// expect-error: E0703 @ 7
+// expect-errors: 1
+
+const i32 BACK = -1;
+
+void main() {
+    u8[BACK] buffer = {};
+}

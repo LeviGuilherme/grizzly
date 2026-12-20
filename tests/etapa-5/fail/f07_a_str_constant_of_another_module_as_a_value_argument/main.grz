@@ -1,0 +1,12 @@
+// expect-error: E0205 @ 11
+// expect-errors: 1
+
+import lim;
+
+struct Shelf<T, usize N> {
+    T[N] items;
+}
+
+void main() {
+    Shelf<u8, lim.NAME> shelf = {};
+}

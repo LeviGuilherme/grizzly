@@ -1278,6 +1278,43 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
             }
         }
     }
+    // Constant values, in an order that follows their dependencies. The
+    // constants of a primitive type come first, before any field or
+    // signature, because a length or a value argument may name them
+    // (`u8[MAX]`, `Shelf<u8, lim.CAP>`); the others follow the types.
+    let decls: Vec<(usize, &ast::ConstDecl)> = prog
+        .modules
+        .iter()
+        .enumerate()
+        .flat_map(|(mi, m)| {
+            m.ast.items.iter().filter_map(move |it| match it {
+                ast::Item::Const(c) => Some((mi, c)),
+                _ => None,
+            })
+        })
+        .collect();
+    let mut state = vec![0u8; sigs.consts.len()];
+    for (mi, c) in &decls {
+        let ast::TypeKind::Named(None, tn) = &c.ty.kind else {
+            continue;
+        };
+        if !matches!(Ty::from_primitive(tn), Some(Ty::Int(_) | Ty::Bool)) {
+            continue;
+        }
+        if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
+            if sigs.consts[id].span == c.name_span {
+                sigs.consts[id].ty =
+                    resolve_type(&sigs, *mi, None, &Env::default(), &c.ty, false, diags);
+            }
+        }
+    }
+    for (mi, c) in &decls {
+        if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
+            if sigs.consts[id].span == c.name_span && !sigs.consts[id].ty.is_error() {
+                eval_const(&mut sigs, &decls, id, &mut state, diags);
+            }
+        }
+    }
     // The interfaces: the functions each requires, the bounds of the
     // parameters of templates, and what every struct declares.
     iface_signatures(&mut sigs, prog, diags);
@@ -1426,7 +1463,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {
                         continue;
                     };
-                    if sigs.consts[id].span != c.name_span {
+                    if sigs.consts[id].span != c.name_span || state[id] == 2 {
                         continue;
                     }
                     sigs.consts[id].ty =
@@ -1487,19 +1524,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
     check_extends(&sigs, diags);
     check_recursive_structs(&sigs, diags);
     check_ref_structs(&sigs, prog, diags);
-    // Constant values, in an order that follows their dependencies.
-    let decls: Vec<(usize, &ast::ConstDecl)> = prog
-        .modules
-        .iter()
-        .enumerate()
-        .flat_map(|(mi, m)| {
-            m.ast.items.iter().filter_map(move |it| match it {
-                ast::Item::Const(c) => Some((mi, c)),
-                _ => None,
-            })
-        })
-        .collect();
-    let mut state = vec![0u8; sigs.consts.len()];
+    // The other constant values, now that every type is known.
     for (mi, c) in &decls {
         if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
             if sigs.consts[id].span == c.name_span {
@@ -2266,6 +2291,19 @@ pub fn resolve_type(
             }
             Ty::Slice(Box::new(t), true)
         }
+        TypeKind::Const(inner) => {
+            fn read_only(t: Ty) -> Ty {
+                match t {
+                    Ty::Slice(e, _) => Ty::Slice(e, false),
+                    Ty::Opt(x) => Ty::Opt(Box::new(read_only(*x))),
+                    Ty::Res(x, e) => Ty::Res(Box::new(read_only(*x)), e),
+                    other => other,
+                }
+            }
+            read_only(resolve_type(
+                sigs, module, self_ty, env, inner, allow_void, diags,
+            ))
+        }
         TypeKind::Opt(inner) => {
             let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
             if matches!(t, Ty::Res(..)) {
@@ -2570,7 +2608,13 @@ fn eval_const(
             ev.eval(sigs, &c.value, &info.ty, ArithMode::Checked)
                 .unwrap_or(ConstVal::Error)
         }
-        _ => ConstVal::Error,
+        _ => {
+            // The type is not known yet (a constant of a struct type asked
+            // for by an early one) or is wrong: nothing is kept, so a later
+            // pass computes it again once the types are known.
+            state[id] = 0;
+            return ConstVal::Error;
+        }
     };
     sigs.consts[id].value = value.clone();
     state[id] = 2;
@@ -3768,6 +3812,42 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
         .join("_")
 }
 
+/// The value of the constant `c`, named `n`, where a value known at compile
+/// time is expected.
+fn const_value(
+    sigs: &Sigs,
+    c: usize,
+    n: &str,
+    span: Span,
+    diags: &mut Diags,
+) -> Option<Option<i128>> {
+    match &sigs.consts[c].value {
+        ConstVal::Int(v) => Some(Some(*v)),
+        ConstVal::Bool(b) => Some(Some(*b as i128)),
+        _ => {
+            diags.error("E0205", span, format!("`{n}` is not a number"));
+            None
+        }
+    }
+}
+
+/// `CAP` or `lim.CAP` written where a type could be, read as a value.
+pub fn named_value(module: Option<&str>, name: &str, span: Span) -> ast::Expr {
+    let name_expr = |n: &str| ast::Expr {
+        kind: ExprKind::Name(n.to_string()),
+        span,
+        paren: false,
+    };
+    match module {
+        None => name_expr(name),
+        Some(m) => ast::Expr {
+            kind: ExprKind::Field(Box::new(name_expr(m)), name.to_string(), span),
+            span,
+            paren: false,
+        },
+    }
+}
+
 /// The value of an argument or a length written in a type: `4`, `N`, `N * 2`
 /// or a constant. `Some(None)` when it depends on a value parameter not known
 /// yet; `None` after an error.
@@ -3796,20 +3876,42 @@ pub fn value_arg(
                 };
             }
             if let Some(ItemRef::Const(c)) = sigs.lookup(module, n) {
-                return match &sigs.consts[c].value {
-                    ConstVal::Int(v) => Some(Some(*v)),
-                    ConstVal::Bool(b) => Some(Some(*b as i128)),
-                    _ => {
-                        diags.error("E0205", e.span, format!("`{n}` is not a number"));
-                        None
-                    }
-                };
+                return const_value(sigs, c, n, e.span, diags);
             }
             diags.push(
                 Diagnostic::new("E0101", e.span, format!("unknown name `{n}`"))
                     .label("not a value known at compile time"),
             );
             None
+        }
+        // `lim.CAP`: a constant of another module.
+        ExprKind::Field(base, n, _) if matches!(&base.kind, ExprKind::Name(_)) => {
+            let ExprKind::Name(m) = &base.kind else {
+                unreachable!()
+            };
+            let Some(Target::Module(other)) = sigs.modules[module].imports.get(m).copied() else {
+                diags.push(
+                    Diagnostic::new("E0201", e.span, "this is not a value known at compile time")
+                        .label("a number, a value parameter or a constant"),
+                );
+                return None;
+            };
+            let Some(ItemRef::Const(c)) = sigs.lookup(other, n) else {
+                diags.push(
+                    Diagnostic::new("E0201", e.span, "this is not a value known at compile time")
+                        .label("a number, a value parameter or a constant"),
+                );
+                return None;
+            };
+            if !sigs.consts[c].is_pub {
+                diags.error(
+                    "E0302",
+                    e.span,
+                    format!("constant `{n}` is private to module `{m}`"),
+                );
+                return None;
+            }
+            const_value(sigs, c, n, e.span, diags)
         }
         ExprKind::Unary(UnOp::Neg, x) => Some(value_arg(sigs, module, env, x, diags)?.map(|v| -v)),
         ExprKind::Unary(UnOp::Not, x) => {
@@ -3947,15 +4049,11 @@ fn resolve_generic(
                         );
                         None
                     }
-                    TypeKind::Named(None, n) => value_arg(
+                    TypeKind::Named(m, n) => value_arg(
                         sigs,
                         module,
                         env,
-                        &ast::Expr {
-                            kind: ExprKind::Name(n.clone()),
-                            span: a.span,
-                            paren: false,
-                        },
+                        &named_value(m.as_deref(), n, a.span),
                         diags,
                     ),
                     _ => {

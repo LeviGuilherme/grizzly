@@ -177,6 +177,37 @@ io.println("{}", primes.len());
 
 A posição e o tamanho são do tipo `usize`.
 
+O tamanho é conhecido na compilação. Além de um número, ele pode ser uma constante inteira, e assim o tamanho fica escrito num lugar só:
+
+```c,grizzly
+const usize LINE = 64;
+
+void main() {
+    u8[LINE] line = {};
+    io.println("{}", line.len());
+}
+```
+
+A constante pode ser de qualquer tipo inteiro, desde que o valor seja maior que zero e caiba num `usize`. Uma constante de outro módulo também serve, escrita com o nome do módulo, como `limits.LINE`, desde que seja `pub`. Uma constante que não é um número não serve:
+
+**Não compila**
+
+```c,grizzly
+const str NAME = "probe";
+
+void main() {
+    u8[NAME] buffer = {};
+}
+```
+
+```console
+error[E0205]: `NAME` is not a number
+ --> exemplo.grz:4:8
+  |
+4 |     u8[NAME] buffer = {};
+  |        ^^^^
+```
+
 E se a posição não existe? Depende de quando o compilador fica sabendo. Se ela está escrita no programa, o erro é de compilação:
 
 **Não compila**

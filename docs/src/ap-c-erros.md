@@ -25,7 +25,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0202` | Uma conversão que precisa ser escrita | 4 |
 | `E0203` | Tipos com e sem sinal na mesma conta | 4 |
 | `E0204` | Uma condição que não é `bool` | 4 |
-| `E0205` | Um valor de um tipo onde se espera outro | 17 |
+| `E0205` | Um valor de um tipo onde se espera outro | 4 |
 | `E0206` | Uma função que não devolve valor em todos os caminhos | 4 |
 | `E0207` | Um campo que não existe | 8 |
 | `E0208` | Uma atribuição a uma constante | 4 |

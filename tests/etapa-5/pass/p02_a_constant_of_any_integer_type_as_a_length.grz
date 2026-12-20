@@ -1,0 +1,17 @@
+// expect-stdout:
+// 4 2
+
+import std.io;
+
+const u8 FOUR = 4;
+const i32 TWO = 2;
+
+struct Shelf<T, usize N> {
+    T[N] items;
+}
+
+void main() {
+    u8[FOUR] bytes = {};
+    Shelf<u16, TWO> shelf = {};
+    io.println("{} {}", bytes.len(), shelf.items.len());
+}

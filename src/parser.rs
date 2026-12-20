@@ -506,9 +506,17 @@ impl Parser<'_> {
                 }))
             }
             Tok::Const => {
-                self.bump();
+                let start = self.bump().span;
                 let ty = self.type_expr()?;
                 let (name, name_span) = self.ident("a constant name")?;
+                // `const T[] name(...)`: a function that returns a read-only
+                // slice, not a constant.
+                if self.peek() == &Tok::LParen {
+                    let ret = self.read_only(start, ty)?;
+                    let mut f = self.fn_rest(is_pub, ret, name, name_span)?;
+                    f.attrs = attrs;
+                    return Ok(Item::Fn(f));
+                }
                 self.expect(Tok::Eq)?;
                 let value = self.expr()?;
                 self.expect(Tok::Semi)?;
@@ -1052,6 +1060,10 @@ impl Parser<'_> {
 
     fn type_expr(&mut self) -> PResult<TypeExpr> {
         let start = self.span();
+        if self.eat(&Tok::Const) {
+            let inner = self.type_expr()?;
+            return self.read_only(start, inner);
+        }
         let mut ty = if self.eat(&Tok::Void) {
             TypeExpr {
                 kind: TypeKind::Void,
@@ -1141,6 +1153,55 @@ impl Parser<'_> {
         Ok(ty)
     }
 
+    /// `const` written at `start` before `inner`: only a slice, alone or
+    /// under `?` or `!E`, can be read only.
+    fn read_only(&mut self, start: Span, inner: TypeExpr) -> PResult<TypeExpr> {
+        fn slice_at_top(t: &TypeExpr) -> bool {
+            match &t.kind {
+                TypeKind::Slice(_) => true,
+                TypeKind::Opt(x) | TypeKind::Res(x, _) => slice_at_top(x),
+                _ => false,
+            }
+        }
+        if !slice_at_top(&inner) {
+            self.diags.push(
+                Diagnostic::new("E0002", start, "`const` before a type that is not a slice")
+                    .label("only a slice is read only by its type, as in `const u8[]`"),
+            );
+            return Err(Bail);
+        }
+        let span = start.to(inner.span);
+        Ok(TypeExpr {
+            kind: TypeKind::Const(Box::new(inner)),
+            span,
+        })
+    }
+
+    /// The position after `[ length ]` when the tokens from `i` are a length
+    /// that can be written in a type: a number, a name, a name of a module
+    /// (`lim.CAP`), and arithmetic of those in parentheses or not. `None`
+    /// for anything else, such as `[]` or an index with a call.
+    fn length_end(&self, i: usize) -> Option<usize> {
+        if self.peek_at(i) != &Tok::LBracket {
+            return None;
+        }
+        let mut j = i + 1;
+        let mut depth = 0usize;
+        let mut operand = false;
+        loop {
+            match self.peek_at(j) {
+                Tok::Int(_) | Tok::Ident(_) => operand = true,
+                Tok::Dot if operand && matches!(self.peek_at(j + 1), Tok::Ident(_)) => {}
+                Tok::Plus | Tok::Minus | Tok::Star | Tok::Slash | Tok::Percent => operand = false,
+                Tok::LParen => depth += 1,
+                Tok::RParen if depth > 0 => depth -= 1,
+                Tok::RBracket if depth == 0 && operand => return Some(j + 1),
+                _ => return None,
+            }
+            j += 1;
+        }
+    }
+
     /// `T x`, `a.T x` or `T[N] x` at the start of a statement.
     fn looks_like_decl(&self) -> bool {
         let mut i = 0;
@@ -1156,11 +1217,8 @@ impl Parser<'_> {
             i = end;
         }
         loop {
-            if self.peek_at(i) == &Tok::LBracket
-                && matches!(self.peek_at(i + 1), Tok::Int(_) | Tok::Ident(_))
-                && self.peek_at(i + 2) == &Tok::RBracket
-            {
-                i += 3;
+            if let Some(end) = self.length_end(i) {
+                i = end;
             } else if self.peek_at(i) == &Tok::LBracket && self.peek_at(i + 1) == &Tok::RBracket {
                 i += 2;
             } else if self.peek_at(i) == &Tok::Question {
@@ -2005,6 +2063,29 @@ mod tests {
         // library has `@sequence` (R9 of specs/015-generics-and-collections).
         assert!(errors("@test\nstruct S { u32 n; }").is_empty());
         assert_eq!(errors("@trap(div"), ["E0002"]);
+    }
+
+    #[test]
+    fn const_at_the_top_starts_a_constant_or_a_function() {
+        let src = "const u32 LAST = 10;\nconst u32[] first(const u32[] xs) from(xs) { return xs; }";
+        let mut d = Diags::default();
+        let prog = parse(lex(FileId(0), src, &mut d), &mut d);
+        assert!(d.list.is_empty());
+        assert!(matches!(prog.items[0], Item::Const(_)));
+        let Item::Fn(f) = &prog.items[1] else {
+            panic!("a function")
+        };
+        assert!(matches!(f.ret.kind, TypeKind::Const(_)));
+        assert_eq!(errors("const u32 count() { return 0; }"), ["E0002"]);
+    }
+
+    #[test]
+    fn a_length_with_a_module_starts_a_declaration() {
+        assert!(errors("void main() { u8[lim.CAP] b = {}; }").is_empty());
+        assert!(errors("void main() { u8[(lim.CAP + 1) * 2] b = {}; }").is_empty());
+        // An element indexed by a constant stays an assignment.
+        assert!(errors("void main() { b[lim.CAP] = 1; }").is_empty());
+        assert!(errors("void main() { b[f(1)] = 1; }").is_empty());
     }
 
     #[test]

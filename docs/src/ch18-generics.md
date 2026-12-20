@@ -27,6 +27,8 @@ T pick<T>(bool use_first, T a, T b) {
 
 Numa struct, os parâmetros vêm depois do nome. Numa função também, antes dos parênteses. Por costume, um parâmetro de tipo tem uma letra maiúscula só, e um de valor, também.
 
+O argumento de um parâmetro de valor segue a regra do tamanho de um array, do Capítulo 4: um número, um parâmetro de valor ou uma constante inteira, também de outro módulo. Com `const usize SLOTS = 8;`, `Queue<u8, SLOTS>` e `Queue<u8, 8>` são o mesmo tipo, e `Queue<u8, limits.SLOTS>` usa a constante `pub` do módulo `limits`.
+
 ### Dedução
 
 Ao usar uma struct genérica, você escreve os argumentos: `Pair<u32>`, `Queue<u8, 4>`. Ao chamar uma função genérica, o compilador os deduz pelos argumentos da chamada:
@@ -519,6 +521,8 @@ A regra completa cabe em quatro linhas:
 | A função guarda num parâmetro uma referência a outro | `from(destino: origem)` |
 
 A forma com o campo aparece no Capítulo 22, com os iteradores.
+
+As mesmas anotações valem para qualquer slice só para leitura que uma função devolve, seja um `str` ou um `const T[]` de qualquer tipo de elemento: `const u32[] first(const u32[] values, str label) from(values)` declara que o resultado vem só de `values`.
 
 ### Generics e referências
 

@@ -15,14 +15,15 @@ Reproduced on `dev` at the merge of v0.4.0 (`1920e95`):
 | Program | Today | The grammar and the rule |
 | --- | --- | --- |
 | `const usize MAX = 4;` then `u8[MAX] buf = {};` and `Shelf<u8, MAX> s = {};` | Compiles | Accepted |
-| `import lim: CAP;` then `u8[CAP]` and `Shelf<u8, CAP>` | Compiles | Accepted |
+| `import lim: CAP;` then `u8[CAP]` and `Shelf<u8, CAP>` in a function | Compiles | Accepted |
+| `const usize MAX = 4;` then `u8[MAX] b;` as a field, or `Shelf<u8, MAX>` in a signature | `E0205` "`MAX` is not a number": constants were computed after the fields and signatures (the case the round found) | Accepted |
 | `import lim;` then `u8[lim.CAP] other = {};` in a function | `E0002`, the statement is not read as a declaration | Accepted |
 | `u8[lim.CAP] b;` as a field or a parameter | `E0201` "not a value known at compile time" | Accepted |
 | `Shelf<u8, lim.CAP>` | `E0205` "`N` is a value, and this is a type", then a cascade `E0212` on `{error}` | Accepted |
 | `const str NAME = "x";` then `u8[NAME]` | `E0205`, then a cascade `E0212` on `{error}` | Refused with one error, `E0205` |
 | `const i32 NEG = -1;` then `u8[NEG]` | `E0703`, then a cascade `E0212` | Refused with one error, `E0703` |
 | `const u32[] first(const u32[] xs) from(xs) { ... }` | `E0002`: `const` at the start of an item is read as a constant | Accepted |
-| `const u32[] head(const ref Self it) from(it.rest)` inside `extend` | `E0002` | Accepted |
+| `const u32[] head(const ref Self it) from(it.rest)` as a method | `E0002` | Accepted |
 | `const u32[] rest;` as a field of a struct | `E0002` "expected a type, found `const`" | Accepted (Chapter 21 needs it) |
 
 ## Clarifications
@@ -67,7 +68,7 @@ A programmer writes a function that returns part of a slice it received, of any 
 **Acceptance Scenarios**:
 
 1. **Given** `const u32[] first(const u32[] xs) from(xs) { return xs[0..1]; }`, **When** it is compiled and called, **Then** it compiles and returns the first element.
-2. **Given** a method `const u32[] head(const ref Self it) from(it.rest)` in `extend`, **When** it is compiled, **Then** it compiles.
+2. **Given** a method `const u32[] head(const ref Self it) from(it.rest)` of a struct, **When** it is compiled, **Then** it compiles.
 3. **Given** `const u8[]?` and `const u8[]!Error` as result types, **When** they are compiled, **Then** both compile.
 4. **Given** a struct with a field `const u8[] rest`, **When** it is built from a slice of an array and read, **Then** it compiles and runs.
 5. **Given** a function that returns a `const T[]` with two slice parameters and no `from`, **When** the caller changes one of them while the result is in use, **Then** the same error that `str` gives in that case (Chapter 18, `E0501`).
@@ -110,7 +111,7 @@ Someone reading the vision learns that Grizzly aims to be a reference for people
 - **FR-003**: The compiler MUST refuse a constant of a type that is not an integer with `E0205`, and an integer constant that is negative or does not fit in `usize` with `E0703`, with one diagnostic and no cascade on the declaration that uses it.
 - **FR-004**: The book MUST state, in Chapter 6 (slices) and in Chapter 18 (the origin of references), that `const T[]` of any element type is a type wherever a type is written, also as the result of a function, under the same `from(...)` rules as `str`.
 - **FR-005**: The compiler MUST accept `const T[]`, `const T[]?` and `const T[]!E` as the result of a function and of a method, as the type of a field, and as a generic argument, with the origin checks that `str` has.
-- **FR-006**: The parser MUST tell a top-level constant (`const T NAME = ...;`) from a function whose result starts with `const` (`const T[] name(...)`) by what follows the type and the name, and the grammar of Appendix E MUST say the same.
+- **FR-006**: The parser MUST tell a top-level constant (`const T NAME = ...;`) from a function whose result starts with `const` (`const T[] name(...)`) by what follows the type and the name, as the grammar of Appendix E already allows.
 - **FR-007**: Every new rule MUST come with a case in `tests/etapa-5/pass/` and one in `tests/etapa-5/fail/`; the tests check the code and line, never the text (`tests/README.md`).
 - **FR-008**: `docs/product/VISION.md` MUST carry the direction of ADJ-012, and the constitution MUST be generated again from it.
 - **FR-009**: No book example, no existing test and no program of `bench/` changes its result.

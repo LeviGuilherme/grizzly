@@ -238,6 +238,22 @@ Um slice também serve para alterar os elementos, e aqui valem as regras que voc
 
 Num parâmetro, o slice segue a regra de todos os outros tipos. A função que só lê recebe `const u32[]`. A que altera recebe `ref u32[]`, com o `&` na chamada. Um parâmetro escrito só como `u32[]` não compila: o compilador pede que você escolha uma das duas formas.
 
+Fora dos parâmetros, `const u32[]` é um tipo como outro qualquer. Ele pode ser o tipo de um campo, o argumento de um generic e o resultado de uma função, que devolve então um pedaço do que recebeu:
+
+```c,grizzly
+const u32[] tail(const u32[] values) {
+    return values[1..values.len()];
+}
+
+void main() {
+    u32[5] primes = { 2, 3, 5, 7, 11 };
+    const u32[] rest = tail(primes);
+    io.println("{}", rest.len());
+}
+```
+
+O resultado aponta para `primes`, e por isso `primes` não pode ser alterado enquanto `rest` for usado. É a mesma regra de toda referência, e o Capítulo 18 mostra como uma função diz de qual parâmetro vem o slice que ela devolve.
+
 ### `str`
 
 O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8.
