@@ -4,10 +4,10 @@ project: grizzly
 title: Named constant lengths and const slice returns
 kind: feature
 version: v0.5.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T02:32:39'
-updated_at: '2026-12-20T02:36:50'
+updated_at: '2026-12-20T02:39:56'
 session_id: null
 tags: []
 supersedes: null
@@ -34,6 +34,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-20T02:39:56'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-20, with const T[] accepted wherever a type is written and a pub constant of another module accepted as a length; gate 3 reports installer/toolchain/llvm.env as before (version and SHA-256 sums only, accepted); implementation started.
 ---
 
 # Named constant lengths and const slice returns
