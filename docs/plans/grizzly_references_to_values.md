@@ -7,7 +7,7 @@ version: v0.5.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T18:08:24'
-updated_at: '2026-12-20T18:13:06'
+updated_at: '2026-12-20T18:20:47'
 session_id: null
 tags: []
 supersedes: null
@@ -19,7 +19,9 @@ backlog_items:
 spec_dir: specs/021-references-to-values
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: References
   done: false
 - name: Map
@@ -35,6 +37,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: 'Approved by the owner on 2026-12-20 with the proposed answers: find and edit, a reference local bound once, results and locals only, no new List methods, pools in stage 6, backward-shift remove with one hash per put and a one-step integer hash, no new codes; gate 3 reports installer/toolchain/llvm.env as before (accepted); implementation started.'
+- at: '2026-12-20T18:20:47'
+  by: LeviGuilherme
+  note: 'Milestone ''Book'' completed: Chapters 6, 10, 16, 24 and Appendix E; translations; Tree-sitter grammar'
 ---
 
 # Implementation Plan: References to one value, and a faster Map
