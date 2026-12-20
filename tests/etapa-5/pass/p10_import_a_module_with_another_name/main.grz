@@ -1,0 +1,14 @@
+// expect-exit: 0
+// expect-stdout:
+// 1 2 3
+
+import std.io;
+import util.text as words;
+import screen.text as shown: m;
+
+void main() {
+    u32 a = words.n();
+    u32 b = shown.n();
+    u32 c = m();
+    io.println("{a} {b} {c}");
+}

@@ -1,0 +1,25 @@
+pub usize word_end(str text) {
+    for (i in 0..text.len()) {
+        if (text[i] == ' ') {
+            return i;
+        }
+    }
+    return text.len();
+}
+
+pub u8? parse_percent(str text) {
+    if (text.len() == 0 || text.len() > 3) {
+        return none;
+    }
+    u32 value = 0;
+    for (ch in text) {
+        if (ch < '0' || ch > '9') {
+            return none;
+        }
+        value = value * 10 + (ch - '0');
+    }
+    if (value > 100) {
+        return none;
+    }
+    return u8(value);
+}

@@ -1,0 +1,15 @@
+import util;
+import extra;
+import numbers;
+
+pub str who() {
+    return util.who();
+}
+
+pub str other() {
+    return extra.who();
+}
+
+pub u32 seven() {
+    return numbers.three() + numbers.four();
+}

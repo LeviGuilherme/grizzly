@@ -329,6 +329,12 @@ impl Parser<'_> {
         while self.eat(&Tok::Dot) {
             path.push(self.ident("a module name")?.0);
         }
+        let alias = if matches!(self.peek(), Tok::Ident(a) if a == "as") {
+            self.bump();
+            Some(self.ident("the name of the module")?)
+        } else {
+            None
+        };
         let mut names = Vec::new();
         if self.eat(&Tok::Colon) {
             loop {
@@ -341,6 +347,7 @@ impl Parser<'_> {
         let end = self.expect(Tok::Semi)?;
         Ok(Import {
             path,
+            alias,
             names,
             span: start.to(end),
         })

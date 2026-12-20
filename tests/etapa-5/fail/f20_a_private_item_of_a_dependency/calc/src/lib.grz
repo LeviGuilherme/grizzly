@@ -1,0 +1,7 @@
+pub u32 add(u32 a, u32 b) {
+    return a + b;
+}
+
+u32 secret() {
+    return 1;
+}

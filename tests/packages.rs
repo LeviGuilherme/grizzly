@@ -1,0 +1,569 @@
+//! The commands that make and change packages (`specs/019-packages`):
+//! `grizzly new`, `add` and `remove`, and a command run without a folder
+//! inside a package. Each test works in a folder of its own.
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+fn bin() -> PathBuf {
+    std::env::var_os("GRIZZLY_BIN")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_grizzly")))
+}
+
+/// An empty folder for one test, outside any Git repository.
+fn scratch(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("grizzly-packages-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn grizzly(dir: &Path, args: &[&str]) -> Output {
+    Command::new(bin())
+        .args(args)
+        .current_dir(dir)
+        .env("GIT_CEILING_DIRECTORIES", std::env::temp_dir())
+        .output()
+        .unwrap()
+}
+
+fn ok(dir: &Path, args: &[&str]) -> String {
+    let out = grizzly(dir, args);
+    assert!(
+        out.status.success(),
+        "grizzly {args:?} failed:\n{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n")
+}
+
+fn read(p: &Path) -> String {
+    std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+fn has_git() -> bool {
+    Command::new("git").arg("--version").output().is_ok()
+}
+
+#[test]
+fn new_makes_a_program_that_runs_tests_and_builds() {
+    let dir = scratch("new");
+    ok(&dir, &["new", "ranger"]);
+    let pkg = dir.join("ranger");
+    for f in [
+        ".gitignore",
+        "README.md",
+        "grizzly.toml",
+        "grizzly.lock",
+        "src/main.grz",
+        "tests/example.grz",
+    ] {
+        assert!(pkg.join(f).is_file(), "{f} is missing");
+    }
+    assert!(!pkg.join(".devcontainer").exists());
+    if has_git() {
+        assert!(pkg.join(".git").is_dir());
+    }
+    assert_eq!(
+        read(&pkg.join("grizzly.toml")),
+        "[package]\nname = \"ranger\"\nversion = \"0.1.0\"\n"
+    );
+    assert!(read(&pkg.join(".gitignore")).contains("/build/"));
+    assert_eq!(ok(&pkg, &["run"]), "Hello from ranger!\n");
+    ok(&pkg, &["test"]);
+    ok(&pkg, &["build"]);
+    let exe = format!("ranger{}", std::env::consts::EXE_SUFFIX);
+    assert!(pkg.join("build").join(&exe).is_file());
+    // From a folder inside the package, and from outside with its name.
+    assert_eq!(ok(&pkg.join("src"), &["run"]), "Hello from ranger!\n");
+    assert_eq!(ok(&dir, &["run", "ranger"]), "Hello from ranger!\n");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn new_inside_a_repository_makes_no_other() {
+    if !has_git() {
+        return;
+    }
+    let dir = scratch("inside");
+    assert!(Command::new("git")
+        .args(["init", "--quiet"])
+        .current_dir(&dir)
+        .status()
+        .unwrap()
+        .success());
+    ok(&dir, &["new", "inner"]);
+    assert!(dir.join("inner/grizzly.toml").is_file());
+    assert!(!dir.join("inner/.git").exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn new_makes_a_library_and_a_container() {
+    let dir = scratch("lib");
+    ok(&dir, &["new", "ansi", "--lib", "--container"]);
+    let pkg = dir.join("ansi");
+    assert!(pkg.join("src/lib.grz").is_file());
+    assert!(!pkg.join("src/main.grz").exists());
+    let docker = read(&pkg.join(".devcontainer/Dockerfile"));
+    assert!(docker.contains("install.sh"));
+    assert!(docker.contains(&format!("--version v{}", env!("CARGO_PKG_VERSION"))));
+    assert!(read(&pkg.join(".devcontainer/devcontainer.json"))
+        .contains("\"dockerfile\": \"Dockerfile\""));
+    ok(&pkg, &["build"]);
+    assert!(ok(&pkg, &["test"]).contains("ansi.adds ... ok"));
+    let run = grizzly(&pkg, &["run"]);
+    assert_eq!(run.status.code(), Some(1));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn new_refuses_a_folder_that_is_not_empty_and_a_name_import_cannot_write() {
+    let dir = scratch("refuse");
+    std::fs::create_dir_all(dir.join("taken")).unwrap();
+    std::fs::write(dir.join("taken/notes.txt"), "mine").unwrap();
+    assert_eq!(grizzly(&dir, &["new", "taken"]).status.code(), Some(1));
+    assert_eq!(read(&dir.join("taken/notes.txt")), "mine");
+    assert_eq!(grizzly(&dir, &["new", "my-app"]).status.code(), Some(1));
+    assert!(!dir.join("my-app").exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn add_and_remove_edit_the_project_file_and_the_lock() {
+    let dir = scratch("add");
+    ok(&dir, &["new", "ansi", "--lib"]);
+    ok(&dir, &["new", "probe"]);
+    let probe = dir.join("probe");
+    std::fs::write(
+        probe.join("grizzly.toml"),
+        "[package]\nname = \"probe\" # the instrument\nversion = \"0.1.0\"\n",
+    )
+    .unwrap();
+    ok(&probe, &["add", "ansi", "--path", "../ansi"]);
+    assert_eq!(
+        read(&probe.join("grizzly.toml")),
+        "[package]\nname = \"probe\" # the instrument\nversion = \"0.1.0\"\n\n[dependencies]\nansi = { path = \"../ansi\" }\n"
+    );
+    assert!(read(&probe.join("grizzly.lock"))
+        .contains("[lock.ansi]\nsource = \"path:../ansi\"\nversion = \"0.1.0\"\n"));
+    std::fs::write(
+        probe.join("src/main.grz"),
+        "import std.io;\nimport ansi;\n\nvoid main() {\n    u32 n = ansi.add(2, 3);\n    io.println(\"{n}\");\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&probe, &["run"]), "5\n");
+
+    // A folder that is not a package is refused, and nothing changes.
+    let before = read(&probe.join("grizzly.toml"));
+    let bad = grizzly(&probe, &["add", "nope", "--path", "../missing"]);
+    assert_eq!(bad.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("error[E0307]"));
+    assert_eq!(read(&probe.join("grizzly.toml")), before);
+
+    ok(&probe, &["remove", "ansi"]);
+    assert_eq!(
+        read(&probe.join("grizzly.toml")),
+        "[package]\nname = \"probe\" # the instrument\nversion = \"0.1.0\"\n\n[dependencies]\n"
+    );
+    assert!(!read(&probe.join("grizzly.lock")).contains("ansi"));
+    let gone = grizzly(&probe, &["run"]);
+    assert_eq!(gone.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&gone.stderr).contains("error[E0301]"));
+    assert_eq!(grizzly(&probe, &["remove", "ansi"]).status.code(), Some(1));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_folder_without_a_project_file_works_as_before() {
+    let dir = scratch("plain");
+    std::fs::write(
+        dir.join("main.grz"),
+        "import std.io;\n\nvoid main() {\n    io.println(\"plain\");\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&dir, &["run", "."]), "plain\n");
+    assert_eq!(ok(&dir, &["run"]), "plain\n");
+    ok(&dir, &["build", "."]);
+    assert!(!dir.join("build").exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// `file://` and the folder, which `git` reads like any address.
+fn url(p: &Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    if s.starts_with('/') {
+        format!("file://{s}")
+    } else {
+        format!("file:///{s}")
+    }
+}
+
+fn git(dir: &Path, args: &[&str]) {
+    let out = Command::new("git")
+        .args(["-c", "user.name=Test", "-c", "user.email=test@example.com"])
+        .args(["-c", "init.defaultBranch=main", "-c", "core.autocrlf=false"])
+        .args(args)
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+/// A commit of the library `crc` whose `version()` returns `value`, tagged
+/// `v<version>`.
+fn release(repo: &Path, version: &str, value: u32, annotated: bool) {
+    std::fs::create_dir_all(repo.join("src")).unwrap();
+    std::fs::write(
+        repo.join("grizzly.toml"),
+        format!("[package]\nname = \"crc\"\nversion = \"{version}\"\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        repo.join("src/lib.grz"),
+        format!("pub u32 version() {{\n    return {value};\n}}\n"),
+    )
+    .unwrap();
+    git(repo, &["add", "-A"]);
+    git(repo, &["commit", "--quiet", "-m", version]);
+    let tag = format!("v{version}");
+    if annotated {
+        git(repo, &["tag", "-a", &tag, "-m", &tag]);
+    } else {
+        git(repo, &["tag", &tag]);
+    }
+}
+
+/// `grizzly` with the cache of the test, and optionally with a `PATH` that
+/// has no `git` (see `path_without_git`).
+fn grizzly_in(dir: &Path, home: &Path, no_git: Option<&std::ffi::OsStr>, args: &[&str]) -> Output {
+    let mut cmd = Command::new(bin());
+    cmd.args(args)
+        .current_dir(dir)
+        .env("GRIZZLY_HOME", home)
+        .env("GIT_CEILING_DIRECTORIES", std::env::temp_dir());
+    if let Some(path) = no_git {
+        cmd.env("PATH", path);
+    }
+    cmd.output().unwrap()
+}
+
+/// The `PATH` of the test without `git`: a folder that holds `git` is
+/// replaced by `bin`, filled with links to everything else in it, so the C
+/// compiler still finds its linker.
+#[cfg(unix)]
+fn path_without_git(bin: &Path) -> std::ffi::OsString {
+    std::fs::create_dir_all(bin).unwrap();
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let mut dirs = vec![bin.to_path_buf()];
+    for d in std::env::split_paths(&path) {
+        if !d.join("git").exists() {
+            dirs.push(d);
+            continue;
+        }
+        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+            let name = e.file_name();
+            let text = name.to_string_lossy();
+            if text == "git" || text.starts_with("git-") || bin.join(&name).exists() {
+                continue;
+            }
+            let _ = std::os::unix::fs::symlink(e.path(), bin.join(&name));
+        }
+    }
+    std::env::join_paths(dirs).unwrap()
+}
+
+fn says(out: &Output, code: &str) -> bool {
+    String::from_utf8_lossy(&out.stderr).contains(&format!("error[{code}]"))
+}
+
+fn stdout(out: &Output) -> String {
+    assert!(
+        out.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n")
+}
+
+#[test]
+fn git_dependencies_are_chosen_locked_updated_vendored_and_mirrored() {
+    if !has_git() {
+        return;
+    }
+    let dir = scratch("git");
+    let home = dir.join("home");
+    let repo = dir.join("crc");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "--quiet"]);
+    release(&repo, "2.0.0", 200, false);
+    release(&repo, "2.1.0", 210, true);
+    release(&repo, "2.3.1", 231, false);
+    release(&repo, "3.0.0", 300, true);
+    ok(&dir, &["new", "app"]);
+    let app = dir.join("app");
+    std::fs::write(
+        app.join("src/main.grz"),
+        "import std.io;\nimport crc;\n\nvoid main() {\n    u32 v = crc.version();\n    io.println(\"{v}\");\n}\n",
+    )
+    .unwrap();
+    let run = |args: &[&str]| grizzly_in(&app, &home, None, args);
+
+    // The newest tag the requirement accepts, written to the lock.
+    stdout(&run(&[
+        "add",
+        "crc",
+        "--git",
+        &url(&repo),
+        "--version",
+        "2.1",
+    ]));
+    let lock = read(&app.join("grizzly.lock"));
+    assert!(lock.contains("version = \"2.3.1\""), "{lock}");
+    assert!(lock.contains("commit = \"") && lock.contains("hash = \"sha256:"));
+    assert_eq!(stdout(&run(&["run"])), "231\n");
+
+    // A new tag changes nothing until `update`.
+    release(&repo, "2.4.0", 240, false);
+    assert_eq!(stdout(&run(&["run"])), "231\n");
+    stdout(&run(&["update"]));
+    assert!(read(&app.join("grizzly.lock")).contains("version = \"2.4.0\""));
+    assert_eq!(stdout(&run(&["run"])), "240\n");
+
+    // Files that are not the ones the lock records are refused.
+    let good = read(&app.join("grizzly.lock"));
+    let hash_at = good.find("hash = \"sha256:").unwrap() + "hash = \"sha256:".len();
+    let bad = format!("{}00{}", &good[..hash_at], &good[hash_at + 2..]);
+    std::fs::write(app.join("grizzly.lock"), &bad).unwrap();
+    let out = run(&["check"]);
+    assert!(
+        says(&out, "E0309"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    std::fs::write(app.join("grizzly.lock"), &good).unwrap();
+
+    // No version that meets the requirement, and two that cannot meet.
+    let toml = read(&app.join("grizzly.toml"));
+    std::fs::write(app.join("grizzly.toml"), toml.replace("\"2.1\"", "\"5.0\"")).unwrap();
+    assert!(says(&run(&["check"]), "E0308"));
+    std::fs::write(app.join("grizzly.toml"), &toml).unwrap();
+    ok(&dir, &["new", "wire", "--lib"]);
+    let wire = dir.join("wire");
+    std::fs::write(
+        wire.join("grizzly.toml"),
+        format!("[package]\nname = \"wire\"\nversion = \"0.1.0\"\n\n[dependencies]\ncrc = {{ git = \"{}\", version = \"3.0\" }}\n", url(&repo)),
+    )
+    .unwrap();
+    std::fs::write(
+        app.join("grizzly.toml"),
+        format!("{toml}wire = {{ path = \"../wire\" }}\n"),
+    )
+    .unwrap();
+    let out = run(&["check"]);
+    assert!(
+        says(&out, "E0308"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    std::fs::write(app.join("grizzly.toml"), &toml).unwrap();
+    std::fs::write(app.join("grizzly.lock"), &good).unwrap();
+
+    // `vendor`: the build needs no Git and no cache.
+    stdout(&run(&["vendor"]));
+    assert!(app.join("vendor/crc/src/lib.grz").is_file());
+    std::fs::remove_dir_all(&home).unwrap();
+    #[cfg(unix)]
+    {
+        let no_git = path_without_git(&dir.join("bin"));
+        let no_git = Some(no_git.as_os_str());
+        let out = grizzly_in(&app, &home, no_git, &["run"]);
+        assert_eq!(stdout(&out), "240\n");
+        // Without `vendor`, a Git dependency needs `git`.
+        std::fs::rename(app.join("vendor"), dir.join("vendor-kept")).unwrap();
+        let out = grizzly_in(&app, &home, no_git, &["check"]);
+        assert!(
+            says(&out, "E0307"),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        std::fs::rename(dir.join("vendor-kept"), app.join("vendor")).unwrap();
+    }
+    std::fs::write(
+        app.join("vendor/crc/src/lib.grz"),
+        "pub u32 version() {\n    return 666;\n}\n",
+    )
+    .unwrap();
+    assert!(says(&run(&["check"]), "E0309"));
+    std::fs::remove_dir_all(app.join("vendor")).unwrap();
+
+    // A mirror serves the locked version when the repository is gone.
+    let mirror = dir.join("mirror");
+    std::fs::create_dir_all(&mirror).unwrap();
+    git(
+        &mirror,
+        &["clone", "--quiet", "--bare", &url(&repo), "crc.git"],
+    );
+    std::fs::rename(&repo, dir.join("crc-gone")).unwrap();
+    let _ = std::fs::remove_dir_all(&home);
+    std::fs::write(
+        app.join("grizzly.toml"),
+        format!("{toml}\n[mirror]\nurl = \"{}\"\n", url(&mirror)),
+    )
+    .unwrap();
+    assert_eq!(stdout(&run(&["run"])), "240\n");
+    // A mirror with other files does not have the locked commit.
+    let _ = std::fs::remove_dir_all(&home);
+    std::fs::remove_dir_all(mirror.join("crc.git")).unwrap();
+    let other = dir.join("other");
+    std::fs::create_dir_all(&other).unwrap();
+    git(&other, &["init", "--quiet"]);
+    release(&other, "2.4.0", 999, false);
+    git(
+        &mirror,
+        &["clone", "--quiet", "--bare", &url(&other), "crc.git"],
+    );
+    let out = run(&["run"]);
+    assert!(
+        says(&out, "E0309"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!String::from_utf8_lossy(&out.stdout).contains("999"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn modified(p: &Path) -> std::time::SystemTime {
+    std::fs::metadata(p)
+        .and_then(|m| m.modified())
+        .unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+/// The objects of the development build and when each was written.
+fn objects(pkg: &Path) -> Vec<(String, std::time::SystemTime)> {
+    let dir = pkg.join("build/cache/development/obj");
+    let mut out: Vec<(String, std::time::SystemTime)> = std::fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "o"))
+        .map(|p| {
+            (
+                p.file_name().unwrap().to_string_lossy().to_string(),
+                modified(&p),
+            )
+        })
+        .collect();
+    out.sort();
+    out
+}
+
+fn changed(
+    before: &[(String, std::time::SystemTime)],
+    after: &[(String, std::time::SystemTime)],
+) -> Vec<String> {
+    after
+        .iter()
+        .filter(|(n, t)| !before.iter().any(|(m, u)| m == n && u == t))
+        .map(|(n, _)| n.clone())
+        .collect()
+}
+
+fn interface_of(pkg: &Path, module: &str) -> String {
+    let text = read(&pkg.join(format!("build/cache/development/summaries/{module}.sum")));
+    text.lines()
+        .find(|l| l.starts_with("interface = "))
+        .unwrap()
+        .to_string()
+}
+
+/// Waits so a file written next has a later time than the ones before.
+fn tick() {
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+}
+
+#[test]
+fn a_build_compiles_again_only_what_a_change_reaches() {
+    let dir = scratch("incremental");
+    ok(&dir, &["new", "many"]);
+    let pkg = dir.join("many");
+    let mut main = String::from("import std.io;\n");
+    let mut sum = String::from("    u32 total = 0;\n");
+    for i in 0..10 {
+        std::fs::write(
+            pkg.join(format!("src/m{i}.grz")),
+            format!("pub u32 value() {{\n    return {i};\n}}\n"),
+        )
+        .unwrap();
+        main += &format!("import m{i};\n");
+        sum += &format!("    total = total + m{i}.value();\n");
+    }
+    main += &format!("\nvoid main() {{\n{sum}    io.println(\"{{total}}\");\n}}\n");
+    std::fs::write(pkg.join("src/main.grz"), &main).unwrap();
+    let exe = pkg.join(format!("build/many{}", std::env::consts::EXE_SUFFIX));
+
+    assert_eq!(ok(&pkg, &["run"]), "45\n");
+    let first = objects(&pkg);
+    assert_eq!(first.len(), 11, "{first:?}");
+    let linked = modified(&exe);
+    let print = modified(&pkg.join("build/cache/development/fingerprint"));
+    let interface = interface_of(&pkg, "m3");
+
+    // Nothing changed: nothing is checked, compiled or linked.
+    tick();
+    ok(&pkg, &["build"]);
+    assert_eq!(objects(&pkg), first);
+    assert_eq!(modified(&exe), linked);
+    assert_eq!(
+        modified(&pkg.join("build/cache/development/fingerprint")),
+        print
+    );
+
+    // A change inside a body: one module, and the same interface.
+    tick();
+    std::fs::write(
+        pkg.join("src/m3.grz"),
+        "pub u32 value() {\n    // three\n    return 3 + 10;\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "55\n");
+    let second = objects(&pkg);
+    assert_eq!(changed(&first, &second), vec!["m3.o".to_string()]);
+    assert_eq!(interface_of(&pkg, "m3"), interface);
+    assert!(modified(&exe) > linked);
+
+    // A change to a public signature reaches the modules that import it.
+    tick();
+    std::fs::write(
+        pkg.join("src/m3.grz"),
+        "pub u32 value() {\n    return 13;\n}\n\npub u32 other() {\n    return 1;\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "55\n");
+    let third = objects(&pkg);
+    let again = changed(&second, &third);
+    assert!(
+        again.contains(&"m3.o".to_string()) && again.contains(&"main.o".to_string()),
+        "{again:?}"
+    );
+    assert_ne!(interface_of(&pkg, "m3"), interface);
+
+    // The release build has its own cache, and runs the same.
+    assert_eq!(ok(&pkg, &["run", "--release"]), "55\n");
+    assert!(pkg.join("build/cache/release/obj/grz_unit.o").is_file());
+    assert_eq!(objects(&pkg), third);
+
+    // A clean build gives the same program.
+    std::fs::remove_dir_all(pkg.join("build")).unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "55\n");
+    let summary = read(&pkg.join("build/cache/development/summaries/m3.sum"));
+    assert!(summary.contains("format = 1\n") && summary.contains("changes = []\n"));
+    let _ = std::fs::remove_dir_all(&dir);
+}

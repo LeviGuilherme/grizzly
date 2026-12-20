@@ -1,0 +1,7 @@
+pub u32 n() {
+    return 2;
+}
+
+pub u32 m() {
+    return 3;
+}

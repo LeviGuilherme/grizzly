@@ -11,10 +11,24 @@ pub struct Module {
 #[derive(Debug, Clone)]
 pub struct Import {
     pub path: Vec<String>,
+    /// The name given after `as`, as `words` in `import util.text as words;`
+    /// (Chapter 14).
+    pub alias: Option<(String, Span)>,
     /// The items brought by name, as `Queue` in `import queue: Queue;`
     /// (Chapter 13).
     pub names: Vec<(String, Span)>,
     pub span: Span,
+}
+
+impl Import {
+    /// The name the module is reached by: the one after `as`, or the last
+    /// name of the path.
+    pub fn name(&self) -> &str {
+        match &self.alias {
+            Some((a, _)) => a,
+            None => self.path.last().map_or("", String::as_str),
+        }
+    }
 }
 
 #[derive(Debug, Clone)]

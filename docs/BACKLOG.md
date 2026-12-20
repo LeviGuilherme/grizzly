@@ -11,17 +11,17 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-024: grizzly.toml, dependencies and grizzly.lock
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_packages
 - **Description**: grizzly.toml, dependencies and grizzly.lock.
 
 ### FEAT-025: grizzly vendor
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_packages
 - **Description**: grizzly vendor.
 
 ### FEAT-026: Integration tests and fuzzing
@@ -59,9 +59,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-030: Incremental builds from module interfaces
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_packages
 - **Description**: Incremental builds from module interfaces.
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -508,9 +508,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-006: Module interfaces carry pool sets
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
+- **Plan**: grizzly_packages
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone.
 
 ### IMP-007: Frame sizes from the C compiler's -fstack-usage report
@@ -753,6 +753,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: Checked on 2026-12-20: with Parser p = { .source = text, .delimiters = seps }, changing seps while only p.source is used again is refused (E0501), because the variable counts as one reference to both origins; a function with from(p.source) gives the precision back. It is safe and only cautious. Proposal: the origins of a local struct are kept per field, so a use of one field freezes only what that field refers to. The same inside a generic collection (a List of such structs) waits for a real program that needs it, such as the compiler written in Grizzly of stage 10.
+
+### IMP-057: Check modules in parallel and skip the check of unchanged modules
+- **Priority**: low
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-20, specs/019-packages, research R7
+- **Plan**: -
+- **Description**: Chapter 14 says the compiler checks each function on its own, on every core, and that a module whose summary is current is not checked again. The packages plan saves the build's time in the C compiler, which is 99% of it (research R7): the front end still checks the whole program, in one thread, on every build that is not up to date. Start from the interface summaries of build/cache, when large programs or the language server make the check matter.
 
 ## Adjustments
 

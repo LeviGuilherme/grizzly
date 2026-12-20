@@ -1,0 +1,7 @@
+// expect-error: E0301 @ 4
+// expect-errors: 1
+
+import ansi.color;
+
+void main() {
+}

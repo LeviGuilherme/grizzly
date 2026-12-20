@@ -375,6 +375,9 @@ pub struct InstFn {
 pub struct ModSigs {
     pub key: String,
     pub file: FileId,
+    /// The package of the module; `grizzly test` runs the tests of the
+    /// package being built, not those of its dependencies.
+    pub package: usize,
     pub c_prefix: String,
     pub items: HashMap<String, ItemRef>,
     pub imports: HashMap<String, Target>,
@@ -935,7 +938,7 @@ impl Sigs {
         self.fns
             .iter()
             .enumerate()
-            .filter(|(_, f)| f.test.is_some())
+            .filter(|(_, f)| f.test.is_some() && self.modules[f.module].package == 0)
             .map(|(id, f)| (id, format!("{}.{}", self.modules[f.module].key, f.name)))
             .collect()
     }
@@ -1191,6 +1194,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         sigs.modules.push(ModSigs {
             key: m.key.clone(),
             file: m.file,
+            package: m.package,
             c_prefix: m.c_prefix.clone(),
             items,
             imports: m.imports.iter().map(|(a, t, _)| (a.clone(), *t)).collect(),
@@ -1199,7 +1203,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 .imports
                 .iter()
                 .filter_map(|imp| {
-                    let alias = imp.path.last()?;
+                    let alias = imp.name();
                     match m.imports.iter().find(|(a, _, _)| a == alias)?.1 {
                         Target::Module(other) => Some((imp, other)),
                         _ => None,

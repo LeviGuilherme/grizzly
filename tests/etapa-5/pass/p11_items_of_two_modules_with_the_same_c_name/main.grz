@@ -1,0 +1,15 @@
+// expect-exit: 0
+// expect-stdout:
+// tools
+// tools.extra
+
+import std.io;
+import tools;
+import tools.extra;
+
+void main() {
+    str a = tools.extra_who();
+    io.println("{a}");
+    str b = extra.who();
+    io.println("{b}");
+}

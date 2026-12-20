@@ -1,0 +1,5 @@
+# Written by grizzly. Do not edit.
+version = 1
+
+[lock.ansi]
+source = "path:../ansi"

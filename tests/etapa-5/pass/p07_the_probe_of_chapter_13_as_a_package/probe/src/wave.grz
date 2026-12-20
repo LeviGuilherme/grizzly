@@ -1,0 +1,25 @@
+import std.io;
+import command: Command;
+
+pub struct Wave {
+    pub bool on;
+    pub u8 level;
+
+    pub void show(Wave wave) {
+        if (wave.on) {
+            io.println("ligada em {wave.level}%");
+        } else {
+            io.println("desligada");
+        }
+    }
+
+    pub void apply(ref Wave wave, Command cmd) {
+        switch (cmd) {
+            case Command.On: wave.on = true;
+            case Command.Off: wave.on = false;
+            case Command.Toggle: wave.on = !wave.on;
+            case Command.Level(percent): wave.level = percent;
+            case Command.Status: wave.show();
+        }
+    }
+}

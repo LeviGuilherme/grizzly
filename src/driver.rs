@@ -3,18 +3,29 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use crate::deps::{self, Graph};
 use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
-use crate::{borrow, bounds, check, fields, modules, sigs};
+use crate::{borrow, bounds, cache, check, fields, manage, modules, project, sigs};
 
 const USAGE: &str = "\
-usage: grizzly <command> <file.grz | folder> [-o <output>] [--release]
-       grizzly test <file.grz | folder> [text] [--list] [--release]
+usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
+       grizzly test [file.grz | folder] [text] [--list] [--release]
        grizzly fmt <file.grz | folder>... [--check]
+       grizzly new <name> [--lib] [--container]
+       grizzly add <name> --path <folder>
+       grizzly add <name> --git <url> [--version <version>]
+       grizzly remove <name>
+       grizzly update [name]...
+       grizzly vendor
+
+Without a file or a folder, a command acts on the package of the current
+folder: the nearest folder, going up, with a grizzly.toml.
 
 commands:
-  build    compile the program into an executable next to the input
+  build    compile the program: a package into its build folder, a program
+           of one file into an executable next to it
   run      compile and run the program
   check    check the program without generating C
   emit-c   write the generated C to standard output
@@ -24,6 +35,17 @@ commands:
   fmt      rewrite .grz files, or every .grz file in folders, in the one
            style of the language; --check changes nothing and exits with 1
            when a file is out of style
+  new      create a package: a program, or a library with --lib; --container
+           adds a .devcontainer folder
+  add      add a dependency to grizzly.toml, or replace it
+  remove   remove a dependency from grizzly.toml
+  update   choose again the newest versions grizzly.toml accepts, for every
+           Git dependency or for those named, and rewrite grizzly.lock
+  vendor   copy the Git dependencies into the vendor folder; the build then
+           needs neither the network nor git
+
+Git dependencies are fetched with the git on the PATH into a cache, in
+GRIZZLY_HOME/cache (by default ~/.grizzly/cache).
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -36,8 +58,12 @@ to it.
 
 /// Runs one command and returns the process exit code.
 pub fn run(args: &[String]) -> i32 {
-    if args.first().map(String::as_str) == Some("fmt") {
-        return fmt_command(&args[1..]);
+    match args.first().map(String::as_str) {
+        Some("fmt") => return fmt_command(&args[1..]),
+        Some(c @ ("new" | "add" | "remove" | "update" | "vendor")) => {
+            return manage::run(c, &args[1..])
+        }
+        _ => {}
     }
     let mut command = None;
     let mut input = None;
@@ -82,33 +108,81 @@ pub fn run(args: &[String]) -> i32 {
     if list && command != "test" {
         return usage_error("`--list` goes with `test`");
     }
-    let Some(input) = input else {
-        return usage_error("missing the file or folder to compile");
-    };
-    let entry = if input.is_dir() {
-        input.join("main.grz")
-    } else {
-        input.clone()
-    };
+    let input =
+        match input {
+            Some(i) => i,
+            None => match find_package() {
+                Some(dir) => dir,
+                None => return usage_error(
+                    "missing the file or folder to compile: there is no grizzly.toml here or above",
+                ),
+            },
+        };
     let mut sources = SourceMap::default();
+    let graph = if input.is_dir() {
+        let mut diags = Diags::default();
+        let graph = deps::resolve(&input, &deps::Options::default(), &mut sources, &mut diags)
+            .and_then(|g| {
+                if diags.is_empty() {
+                    deps::update_lock(&g, &mut sources, &mut diags)?;
+                }
+                Ok(g)
+            });
+        match graph {
+            Ok(g) if diags.is_empty() => g,
+            Ok(_) => return report(&diags, &sources, &input),
+            Err(msg) => {
+                eprintln!("error: {msg}");
+                return 1;
+            }
+        }
+    } else {
+        Graph::plain(input.parent().unwrap_or(Path::new("")))
+    };
+    let (entry, library) = if input.is_dir() {
+        graph.entry()
+    } else {
+        (input.clone(), false)
+    };
+    if library && command == "run" {
+        eprintln!(
+            "error: `{}` is a library: it has no `main` to run",
+            graph.root().name
+        );
+        return 1;
+    }
     let mode = match command.as_str() {
         "check" => Mode::Check,
         "test" if list => Mode::Check,
         "test" => Mode::Test,
         _ => Mode::Build,
     };
-    let (files, tests) = match compile(&entry, &mut sources, mode, command == "test") {
+    // A library has no `main`; its build checks it (FR-003).
+    let mode = if library && command == "build" {
+        Mode::Check
+    } else {
+        mode
+    };
+    let for_tests = command == "test" || library;
+    // A program of a package builds into its `build` folder through the
+    // cache, unless `-o` names another place (FR-010, FR-011).
+    let cached = graph.root().project.is_some()
+        && !library
+        && output.is_none()
+        && matches!(command.as_str(), "build" | "run");
+    if cached {
+        return build_package(
+            &graph,
+            &entry,
+            &mut sources,
+            mode,
+            release,
+            command == "run",
+        );
+    }
+    let (files, tests) = match compile(&entry, &graph, &mut sources, mode, for_tests) {
         Ok(f) => f,
-        Err(Failure::Diagnostics(d)) => {
-            eprint!("{}", d.render(&sources));
-            let n = d.list.len();
-            eprintln!(
-                "error: could not compile `{}` due to {n} error{}",
-                entry.display(),
-                if n == 1 { "" } else { "s" }
-            );
-            return 1;
-        }
+        Err(Failure::Diagnostics(d)) => return report(&d, &sources, &entry),
         Err(Failure::Io(msg)) => {
             eprintln!("error: {msg}");
             return 1;
@@ -136,8 +210,25 @@ pub fn run(args: &[String]) -> i32 {
             }
             0
         }
+        "build" if library => 0,
         "build" => {
-            let out = output.unwrap_or_else(|| default_output(&input));
+            let out = match output {
+                Some(o) => o,
+                None if graph.root().project.is_some() => {
+                    // A package builds into its `build` folder (FR-010).
+                    let dir = graph.root().root.join("build");
+                    if let Err(e) = std::fs::create_dir_all(&dir) {
+                        eprintln!("error: cannot create `{}`: {e}", dir.display());
+                        return 1;
+                    }
+                    dir.join(format!(
+                        "{}{}",
+                        graph.root().name,
+                        std::env::consts::EXE_SUFFIX
+                    ))
+                }
+                None => default_output(&input),
+            };
             match build(&files, &out, release) {
                 Ok(()) => 0,
                 Err(msg) => {
@@ -166,6 +257,40 @@ pub fn run(args: &[String]) -> i32 {
             code
         }
     }
+}
+
+/// Writes the diagnostics and the line that ends them; the exit code is 1.
+fn report(d: &Diags, sources: &SourceMap, what: &Path) -> i32 {
+    eprint!("{}", d.render(sources));
+    let n = d.list.len();
+    eprintln!(
+        "error: could not compile `{}` due to {n} error{}",
+        what.display(),
+        if n == 1 { "" } else { "s" }
+    );
+    1
+}
+
+/// The package of the current folder: the nearest folder, going up, with a
+/// project file, as a relative path (`""`, `..`, ...); otherwise the current
+/// folder when it holds a `main.grz` (Chapter 34).
+fn find_package() -> Option<PathBuf> {
+    let mut dir = PathBuf::new();
+    let mut here = std::env::current_dir().ok()?;
+    loop {
+        if here.join(project::PROJECT_FILE).is_file() {
+            return Some(if dir.as_os_str().is_empty() {
+                PathBuf::from(".")
+            } else {
+                dir
+            });
+        }
+        if !here.pop() {
+            break;
+        }
+        dir.push("..");
+    }
+    Path::new("main.grz").is_file().then(|| PathBuf::from("."))
 }
 
 /// `grizzly fmt`: every `.grz` file named, or found in a folder named, in
@@ -274,12 +399,27 @@ enum Mode {
 /// reads the program of `grizzly test`, which needs no `main`.
 fn compile(
     entry: &Path,
+    graph: &Graph,
     sources: &mut SourceMap,
     mode: Mode,
     for_tests: bool,
 ) -> Result<(Vec<CFile>, Vec<TestCase>), Failure> {
+    compile_saving(entry, graph, sources, mode, for_tests, None)
+}
+
+/// [`compile`], writing the summary of each module's interface into the
+/// folder of the cache when one is given.
+fn compile_saving(
+    entry: &Path,
+    graph: &Graph,
+    sources: &mut SourceMap,
+    mode: Mode,
+    for_tests: bool,
+    summaries: Option<(&Path, bool)>,
+) -> Result<(Vec<CFile>, Vec<TestCase>), Failure> {
     let mut load_diags = Diags::default();
-    let program = modules::load(entry, sources, &mut load_diags).map_err(Failure::Io)?;
+    let program =
+        modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
     // Rounds: each one finds the uses of templates the one before did not
     // make yet, until a round finds none (research.md R1).
     let mut known: Vec<sigs::InstKey> = Vec::new();
@@ -347,12 +487,20 @@ fn compile(
     if mode == Mode::Check {
         return Ok((Vec::new(), tests));
     }
-    // The tests are checked with the program, but a build leaves them out.
+    // The tests are checked with the program, but a build leaves them out,
+    // and the tests of the dependencies are theirs to run.
     if mode == Mode::Build {
         fns.retain(|f| table.fns[f.id].test.is_none());
+    } else {
+        fns.retain(|f| {
+            table.fns[f.id].test.is_none() || table.modules[table.fns[f.id].module].package == 0
+        });
     }
     let ranges = fields::prove(&table, &fns);
     bounds::prove(&table, &mut fns, &ranges);
+    if let Some((dir, release)) = summaries {
+        cache::save_summaries(dir, &program, sources, release).map_err(Failure::Io)?;
+    }
     Ok((
         emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test),
         tests,
@@ -627,28 +775,38 @@ fn build_with(files: &[CFile], out: &Path, release: bool, extra: &[&str]) -> Res
         sources = vec![p];
     }
     let mut cmd = Command::new(&cc.cmd[0]);
-    cmd.args(&cc.cmd[1..]);
-    cmd.args(system_flags(&cc.origin));
-    if release {
+    cmd.args(c_flags(&cc, release, extra));
+    cmd.arg("-I").arg(&dir);
+    cmd.args(&sources);
+    cmd.arg("-o").arg(out);
+    let result = cmd.output();
+    let _ = std::fs::remove_dir_all(&dir);
+    c_result(&cc, result)
+}
+
+/// The arguments of every call of the C compiler, before the files.
+fn c_flags(cc: &CCompiler, release: bool, extra: &[&str]) -> Vec<String> {
+    let mut args: Vec<String> = cc.cmd[1..].to_vec();
+    args.extend(system_flags(&cc.origin));
+    let own: &[&str] = if release {
         // Optimized; the checks are in the C, so every one of them stays.
-        cmd.args(["-std=c11", "-O2"]);
+        &["-std=c11", "-O2"]
     } else {
         // No optimization: at -O1 and -Og the C compiler inlines small
         // functions and a breakpoint on their lines lands in the caller
         // (SC-004).
         // The development build keeps the path of an error that reaches
         // `main` (research.md R10).
-        cmd.args(["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH"]);
-    }
-    cmd.args(extra);
+        &["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH"]
+    };
+    args.extend(own.iter().chain(extra).map(|s| s.to_string()));
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
-        cmd.args(extra.split_whitespace());
+        args.extend(extra.split_whitespace().map(String::from));
     }
-    cmd.arg("-I").arg(&dir);
-    cmd.args(&sources);
-    cmd.arg("-o").arg(out);
-    let result = cmd.output();
-    let _ = std::fs::remove_dir_all(&dir);
+    args
+}
+
+fn c_result(cc: &CCompiler, result: std::io::Result<std::process::Output>) -> Result<(), String> {
     let output =
         result.map_err(|e| format!("could not run the C compiler `{}`: {e}", cc.cmd[0]))?;
     if !output.status.success() {
@@ -661,6 +819,169 @@ fn build_with(files: &[CFile], out: &Path, release: bool, extra: &[&str]) -> Res
     Ok(())
 }
 
+/// `grizzly build` and `grizzly run` of a package's program: into
+/// `build/<name>`, through the cache of its profile. A build that reads the
+/// same files as the last one does nothing (research.md R7).
+fn build_package(
+    graph: &Graph,
+    entry: &Path,
+    sources: &mut SourceMap,
+    mode: Mode,
+    release: bool,
+    run: bool,
+) -> i32 {
+    let out = graph.root().root.join("build").join(format!(
+        "{}{}",
+        graph.root().name,
+        std::env::consts::EXE_SUFFIX
+    ));
+    let dir = cache::dir(graph, release);
+    let how = format!(
+        "release={release} cflags={} cc={}",
+        std::env::var("GRIZZLY_CFLAGS").unwrap_or_default(),
+        std::env::var("CC").unwrap_or_default()
+    );
+    let print = cache::fingerprint(graph, &how);
+    if !cache::up_to_date(&dir, &print, &out) {
+        let files = match compile_saving(entry, graph, sources, mode, false, Some((&dir, release)))
+        {
+            Ok((f, _)) => f,
+            Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
+            Err(Failure::Io(msg)) => {
+                eprintln!("error: {msg}");
+                return 1;
+            }
+        };
+        let built = build_cached(&files, &out, release, &dir)
+            .and_then(|()| cache::save_fingerprint(&dir, &print, &out));
+        if let Err(msg) = built {
+            eprintln!("error: {msg}");
+            return 1;
+        }
+    }
+    if !run {
+        return 0;
+    }
+    match Command::new(&out).status() {
+        Ok(status) => status.code().unwrap_or(101),
+        Err(e) => {
+            eprintln!("error: cannot run the program: {e}");
+            1
+        }
+    }
+}
+
+/// The build of a package's program through its cache (research.md R7):
+/// each module's C compiled on its own into an object, again only when the
+/// C, the headers or the flags change, as many at a time as the machine has
+/// threads, then linked. The release build is one unit, so the C compiler
+/// can inline across modules, kept while its C stays the same.
+fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Result<(), String> {
+    let cc = c_compiler()?;
+    if cc.origin == Origin::Cc {
+        eprintln!("warning: CC is set; only the C compiler of the installation is supported");
+    }
+    let mkdir = |d: &Path| {
+        std::fs::create_dir_all(d).map_err(|e| format!("cannot create `{}`: {e}", d.display()))
+    };
+    let c_dir = dir.join("c");
+    let obj_dir = dir.join("obj");
+    mkdir(&c_dir)?;
+    mkdir(&obj_dir)?;
+    cache::write_changed(&c_dir, files)?;
+    let flags = c_flags(&cc, release, &[]);
+    let headers: String = files
+        .iter()
+        .filter(|f| f.name.ends_with(".h"))
+        .map(|f| f.text.as_str())
+        .collect();
+    // The version names the Clang of the installation too, which each release pins.
+    let base = format!(
+        "{}\0{}\0{}\0{headers}",
+        env!("CARGO_PKG_VERSION"),
+        cc.cmd[0],
+        flags.join("\0")
+    );
+    let units: Vec<cache::Unit> = if release {
+        let mut unit = String::from("#define GRZ_SINGLE_UNIT 1\n");
+        for f in files.iter().filter(|f| f.name.ends_with(".c")) {
+            unit += &format!("#include \"{}\"\n", f.name);
+        }
+        let all: String = files.iter().map(|f| f.text.as_str()).collect();
+        cache::write_changed(
+            &c_dir,
+            &[CFile {
+                name: "grz_unit.c".into(),
+                text: unit,
+            }],
+        )?;
+        vec![cache::Unit {
+            source: c_dir.join("grz_unit.c"),
+            object: obj_dir.join("grz_unit.o"),
+            key: crate::sha256::hex(format!("{base}\0{all}").as_bytes()),
+        }]
+    } else {
+        files
+            .iter()
+            .filter(|f| f.name.ends_with(".c"))
+            .map(|f| cache::Unit {
+                source: c_dir.join(&f.name),
+                object: obj_dir.join(format!("{}.o", f.name.trim_end_matches(".c"))),
+                key: crate::sha256::hex(format!("{base}\0{}", f.text).as_bytes()),
+            })
+            .collect()
+    };
+    let stale = cache::stale(&units);
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let errors = std::sync::Mutex::new(Vec::new());
+    let threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .min(stale.len().max(1));
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| loop {
+                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let Some(u) = stale.get(i) else { break };
+                let tmp = u
+                    .object
+                    .with_extension(format!("o.tmp-{}", std::process::id()));
+                let mut cmd = Command::new(&cc.cmd[0]);
+                cmd.args(&flags)
+                    .arg("-I")
+                    .arg(&c_dir)
+                    .arg("-c")
+                    .arg(&u.source)
+                    .arg("-o")
+                    .arg(&tmp);
+                let r = c_result(&cc, cmd.output()).and_then(|()| {
+                    std::fs::rename(&tmp, &u.object)
+                        .map_err(|e| format!("cannot write `{}`: {e}", u.object.display()))?;
+                    cache::write(&u.object.with_extension("key"), &u.key)
+                });
+                if let Err(e) = r {
+                    let _ = std::fs::remove_file(&tmp);
+                    errors.lock().unwrap_or_else(|e| e.into_inner()).push(e);
+                }
+            });
+        }
+    });
+    let errors = errors.into_inner().unwrap_or_else(|e| e.into_inner());
+    if let Some(e) = errors.into_iter().next() {
+        return Err(e);
+    }
+    if stale.is_empty() && out.is_file() {
+        return Ok(());
+    }
+    if let Some(d) = out.parent() {
+        mkdir(d)?;
+    }
+    let mut link = Command::new(&cc.cmd[0]);
+    link.args(&flags);
+    link.args(units.iter().map(|u| &u.object));
+    link.arg("-o").arg(out);
+    c_result(&cc, link.output())
+}
 #[cfg(test)]
 mod tests {
     use super::{find_c_compiler, CCompiler, Origin};
@@ -772,7 +1093,10 @@ mod tests {
         let entry = dir.join("main.grz");
         std::fs::write(&entry, src).unwrap();
         let mut sources = super::SourceMap::default();
-        let Ok((files, _)) = super::compile(&entry, &mut sources, super::Mode::Build, false) else {
+        let graph = super::Graph::plain(&dir);
+        let Ok((files, _)) =
+            super::compile(&entry, &graph, &mut sources, super::Mode::Build, false)
+        else {
             panic!("the program does not compile");
         };
         files.into_iter().map(|f| f.text).collect()

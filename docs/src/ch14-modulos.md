@@ -276,6 +276,22 @@ ranger/
 
 O código fica separado dos arquivos do projeto. Num pacote com arquivo de projeto, os módulos moram na pasta `src`, e é a partir dela que os caminhos de `import` e das mensagens do compilador são contados: `src/util/text.grz` continua sendo o módulo `util.text`. A raiz fica para o que descreve o projeto. Uma pasta sem `grizzly.toml`, como a do Capítulo 13, continua valendo como um programa simples, com os módulos direto nela.
 
+Um campo que o comando não conhece, ou escrito de um jeito que ele não entende, é um erro que aponta a linha do arquivo de projeto, e nunca é ignorado:
+
+```toml
+[package]
+name = "probe"
+version = "0.1"
+```
+
+```console
+error[E0306]: `0.1` is not a version of three numbers, as `0.1.0`
+ --> probe/grizzly.toml:3:11
+  |
+3 | version = "0.1"
+  |           ^^^^^
+```
+
 Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `src/lib.grz` no lugar do `src/main.grz`.
 
 Com `--container`, o comando acrescenta a pasta `.devcontainer`, com a receita de uma imagem Linux que já tem o comando `grizzly`:
@@ -324,7 +340,44 @@ void main() {
 
 De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes é a mesma que existe entre módulos.
 
-Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código.
+Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga.
+
+Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:
+
+```console
+error[E0307]: `tool` is a program; a dependency is a library, with `src/lib.grz`
+ --> probe/grizzly.toml:6:1
+  |
+6 | tool = { path = "../tool" }
+  | ^^^^
+```
+
+Os testes de uma dependência são dela. `grizzly test` roda os testes do seu pacote, e não os das bibliotecas que ele usa.
+
+Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código. Uma dependência de pasta é usada como está na pasta: o `grizzly.lock` só anota a versão dela, porque é código que você mesmo está mudando.
+
+Uma dependência do Git é escolhida pelas tags do repositório que têm a forma `vX.Y.Z`. `version = "2.1"` aceita a `2.1.0` e qualquer versão mais nova com o mesmo primeiro número, até a `3.0.0`, que não entra: uma versão nova no primeiro número é a que pode quebrar quem a usa. Antes da `1.0`, é o segundo número que marca essa fronteira, e `"0.3"` aceita só as `0.3.x`. Entre as tags aceitas, o comando escolhe a mais nova, e o `grizzly.lock` grava a versão, o commit da tag e um resumo do conteúdo dos arquivos, um hash. Daí em diante, a compilação usa esse commit, e só `grizzly update` escolhe de novo.
+
+Um programa tem uma versão de cada pacote. Se duas partes dele pedem versões que nenhuma tag atende ao mesmo tempo, como `"1.4"` e `"2.0"`, o erro mostra os dois pedidos, e a saída é atualizar uma das partes:
+
+```console
+error[E0308]: `crc` 2.0 cannot be used: the build already has `crc` 1.4.2
+ --> wire/grizzly.toml:6:1
+  |
+6 | crc = { git = "https://example.com/crc.git", version = "2.0" }
+  | ^^^
+  note: probe/grizzly.toml:6 asks for `crc` 1.4
+```
+
+O comando baixa as dependências do Git com o próprio `git` da sua máquina, e por isso elas vêm do mesmo jeito que um `git clone` traria, com o seu acesso aos repositórios. Ele guarda uma cópia de cada uma numa pasta do seu usuário, `~/.grizzly/cache`, e não baixa de novo o que já tem. Os arquivos de uma cópia que não batem com o hash do `grizzly.lock` param a compilação:
+
+```console
+error[E0309]: the files of `crc` from `vendor` are not the ones `grizzly.lock` records
+ --> probe/grizzly.lock:4:1
+  |
+4 | [lock.crc]
+  | ^^^^^^^^^^ the hash differs
+```
 
 Um repositório pode sair do ar, e um programa não deveria deixar de compilar por isso. Há duas proteções. `grizzly vendor` copia o código das dependências para a pasta `vendor` do projeto, e dali em diante a compilação não precisa da rede. E um espelho, declarado no arquivo de projeto, é um segundo lugar de onde baixar:
 
@@ -333,7 +386,9 @@ Um repositório pode sair do ar, e um programa não deveria deixar de compilar p
 url = "https://mirror.example.com"
 ```
 
-O conteúdo vindo de um espelho é conferido contra o `grizzly.lock`, e por isso um espelho não precisa ser de confiança.
+O espelho guarda cada dependência como `crc.git`, com o nome dela, e o comando só o procura quando o repositório original não responde. O conteúdo vindo de um espelho é conferido contra o `grizzly.lock`, e por isso um espelho não precisa ser de confiança. Pela mesma razão, um espelho só serve versões que o `grizzly.lock` já tem: a escolha de uma versão nova é feita sempre no repositório original.
+
+A pasta `vendor` recebe as dependências do Git, e a compilação as procura ali antes de tudo, conferidas contra o `grizzly.lock` como as do espelho. As dependências de pasta não são copiadas, porque já estão na sua máquina.
 
 O Capítulo 33 mostra o outro lado: como transformar um pacote seu numa biblioteca e publicá-la. O Capítulo 34 percorre o comando `grizzly` inteiro, com todos os subcomandos e as opções de cada um.
 
