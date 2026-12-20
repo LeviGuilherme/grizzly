@@ -1,0 +1,16 @@
+// expect-exit: 1
+// expect-error: E0302 @ tests/outside.grz:5
+// expect-errors: 1
+
+pub u32 add(u32 a, u32 b) {
+    return a + b;
+}
+
+u32 secret() {
+    return 7;
+}
+
+@test
+void secret_inside() {
+    assert(secret() == 7);
+}

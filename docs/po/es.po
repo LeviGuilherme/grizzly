@@ -6627,10 +6627,6 @@ msgid "O compilador confere a integridade do programa. Os testes conferem se ele
 msgstr "El compilador verifica la integridad del programa. Las pruebas comprueban si hace lo que debería."
 
 #: src/ch20-testes.md
-msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público."
-msgstr "Las pruebas unitarias permanecen en el módulo y ven qué es privado. Las pruebas de integración permanecen en `tests/` y solo ven lo que es público."
-
-#: src/ch20-testes.md
 msgid "O código de apoio são funções comuns, e o que só os testes usam fica fora do programa."
 msgstr "El código de soporte son funciones comunes, y lo que solo usan las pruebas se deja fuera del programa."
 
@@ -6661,10 +6657,6 @@ msgstr "`tests/`"
 #: src/ch14-modulos.md
 msgid "A pasta dos testes, com um primeiro teste que já passa. Os testes são o assunto dos Capítulos 19 e 20"
 msgstr "La carpeta de pruebas, con una primera prueba ya superada. Las pruebas son el tema de los Capítulos 19 y 20."
-
-#: src/ch20-testes.md
-msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:"
-msgstr "Se encuentran en la carpeta `tests`, en la raíz del paquete, que `grizzly new` ya crea con una primera prueba. Cada archivo tiene un módulo separado, que importa el paquete como lo haría cualquier usuario y solo ve lo que es `pub`:"
 
 #: src/ch15-registry.md
 msgid "Escreva uma função que devolve uma `List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?"
@@ -14949,20 +14941,8 @@ msgid "Entradas que ninguém pensou"
 msgstr "Entradas en las que nadie pensó"
 
 #: src/ch20-testes.md
-msgid "Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. Um teste que recebe um slice de bytes deixa o comando procurar por elas:"
-msgstr "Una tabla de casos verifica las entradas en las que pensó. Los defectos suelen vivir en los demás. Una prueba que recibe un slice de bytes permite que el comando los busque:"
-
-#: src/ch20-testes.md
 msgid "O teste não diz qual é a resposta certa. Ele afirma algo mais simples e mais forte: para qualquer entrada, a função devolve um valor ou um erro, e nunca para com um trap."
 msgstr "La prueba no le dice cuál es la respuesta correcta. Dice algo más simple y contundente: para cualquier entrada, la función devuelve un valor o un error, y nunca se detiene en trap."
-
-#: src/ch20-testes.md
-msgid "O comando gera entradas sem parar, e observa quais caminhos do código cada uma percorre para escolher as próximas. Quando uma derruba o teste, ele a reduz à menor entrada que ainda falha e a guarda numa pasta. Dali em diante, todo `grizzly test` roda o teste com as entradas guardadas, e o defeito encontrado uma vez não volta sem ser visto. Guarde a pasta junto com o código."
-msgstr "El comando genera entradas sin parar y observa qué rutas de código toma cada una para elegir las siguientes. Cuando uno descarta la prueba, la reduce a la entrada más pequeña que aún falla y la almacena en una carpeta. A partir de ese momento, cada `grizzly test` ejecuta la prueba con las entradas guardadas y el defecto encontrado una vez no regresa sin ser visto. Guarde la carpeta junto con el código."
-
-#: src/ch20-testes.md
-msgid "Sem `--fuzz`, um teste desses roda só com as entradas guardadas e com a entrada vazia, e leva o tempo de um teste comum. Com `--seconds`, a procura tem hora para acabar, o que serve à integração contínua."
-msgstr "Sin `--fuzz`, dicha prueba se ejecuta solo con las entradas guardadas y con la entrada vacía, y toma el tiempo de una prueba común. Con `--seconds`, la búsqueda tiene un tiempo para finalizar, lo que sirve para una integración continua."
 
 #: src/ch20-testes.md
 msgid "Todo código que lê o que vem de fora merece um teste assim: analisadores de texto, leitores de formatos, protocolos."
@@ -15447,10 +15427,6 @@ msgstr "Un valor de un tipo `Linear` que no se ha consumido"
 #: src/ap-d-atributos.md
 msgid "`@trap(tipo)`"
 msgstr "`@trap(tipo)`"
-
-#: src/ap-d-atributos.md
-msgid "Num teste"
-msgstr "En una prueba"
 
 #: src/ap-d-atributos.md
 msgid "O teste passa se parar com aquele trap"
@@ -16303,10 +16279,6 @@ msgstr "Ejecuta las funciones `@bench` del paquete, compiladas como en `--releas
 #: src/ap-d-atributos.md
 msgid "`@test`"
 msgstr "`@test`"
-
-#: src/ap-d-atributos.md
-msgid "A função é um teste, e não entra no programa"
-msgstr "La función es una prueba y no entra al programa."
 
 #: src/ap-d-atributos.md
 msgid "`@bench`"
@@ -20997,3 +20969,103 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/ch20-testes.md
+msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote pelo nome dele, como faria um pacote que dependesse do `wire`, e só enxerga o que é `pub`:"
+msgstr "Están en la carpeta `tests`, en la raíz del paquete, que `grizzly new` ya crea con una primera prueba. Cada archivo de ahí es un módulo aparte, que importa el paquete por su nombre, como lo haría un paquete que dependiera de `wire`, y solo ve lo que es `pub`:"
+
+#: src/ch20-testes.md
+msgid "O nome de um teste de integração começa pelo nome do arquivo: o de cima é `usage.works_from_outside`. Por isso um arquivo de `tests` não pode ter o nome de um módulo do pacote, nem o do próprio pacote; o compilador recusa o arquivo com o erro `E0102`. Um programa, e não só uma biblioteca, também tem testes de integração: eles importam os módulos dele do mesmo jeito, como `import tool.parser;`, e a `main` nunca roda. Só `grizzly test` lê a pasta `tests`; `build`, `run` e `check` cuidam do programa."
+msgstr "El nombre de una prueba de integración empieza por el nombre del archivo: la de arriba es `usage.works_from_outside`. Por eso un archivo de `tests` no puede tener el nombre de un módulo del paquete, ni el del propio paquete; el compilador rechaza el archivo con el error `E0102`. Un programa, y no solo una biblioteca, también tiene pruebas de integración: importan sus módulos del mismo modo, como `import tool.parser;`, y `main` nunca se ejecuta. Solo `grizzly test` lee la carpeta `tests`; `build`, `run` y `check` se ocupan del programa."
+
+#: src/ch20-testes.md
+msgid "Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. O `wire` também lê pacotes que chegam pela rede: duas letras, `GZ`, um byte com o tamanho do conteúdo, e o conteúdo. Esta função soma o conteúdo de um pacote:"
+msgstr "Una tabla de casos comprueba las entradas en las que usted pensó. Los defectos suelen vivir en las otras. `wire` también lee paquetes que llegan por la red: dos letras, `GZ`, un byte con el tamaño del contenido, y el contenido. Esta función suma el contenido de un paquete:"
+
+#: src/ch20-testes.md
+msgid "'G'"
+msgstr "'G'"
+
+#: src/ch20-testes.md
+msgid "'Z'"
+msgstr "'Z'"
+
+#: src/ch20-testes.md
+msgid "Os testes com pacotes bem formados passam. Um teste que recebe um slice de bytes deixa o comando procurar pelas entradas que ninguém escreveu:"
+msgstr "Las pruebas con paquetes bien formados pasan. Una prueba que recibe un slice de bytes deja que el comando busque las entradas que nadie escribió:"
+
+#: src/ch20-testes.md
+msgid "O comando gera entradas sem parar, e observa quais caminhos do código cada uma percorre para escolher as próximas. Quando uma derruba o teste, ele a reduz à menor entrada que ainda falha e a guarda numa pasta. Aqui, três bytes bastaram: `G`, `Z` e um tamanho maior que o conteúdo que vem depois. A função acreditou no tamanho que o pacote declarou, e o conserto é conferi-lo antes de usá-lo:"
+msgstr "El comando genera entradas sin parar, y observa qué caminos del código recorre cada una para elegir las siguientes. Cuando una derriba la prueba, la reduce a la menor entrada que aún falla y la guarda en una carpeta. Aquí bastaron tres bytes: `G`, `Z` y un tamaño mayor que el contenido que viene después. La función creyó el tamaño que el paquete declaró, y el arreglo es comprobarlo antes de usarlo:"
+
+#: src/ch20-testes.md
+msgid "Dali em diante, todo `grizzly test` roda o teste com as entradas guardadas, cada uma como uma execução à parte, e o defeito encontrado uma vez não volta sem ser visto:"
+msgstr "A partir de ahí, cada `grizzly test` ejecuta la prueba con las entradas guardadas, cada una como una ejecución aparte, y el defecto encontrado una vez no vuelve sin ser visto:"
+
+#: src/ch20-testes.md
+msgid "Guarde a pasta junto com o código. Sem `--fuzz`, um teste desses roda só com as entradas guardadas e com a entrada vazia, e leva o tempo de um teste comum."
+msgstr "Guarde la carpeta junto con el código. Sin `--fuzz`, una prueba así solo se ejecuta con las entradas guardadas y con la entrada vacía, y tarda lo que una prueba común."
+
+#: src/ch20-testes.md
+msgid "Algumas regras completam o quadro:"
+msgstr "Algunas reglas completan el cuadro:"
+
+#: src/ch20-testes.md
+msgid "Um teste que recebe bytes tem exatamente o parâmetro `const u8[] data`, com o nome que você quiser, e devolve `void` ou `void!E`. Ele não pode ter `@trap`, porque o que ele afirma é que nada para com um trap; os dois juntos são o erro `E0217`."
+msgstr "Una prueba que recibe bytes tiene exactamente el parámetro `const u8[] data`, con el nombre que usted quiera, y devuelve `void` o `void!E`. No puede tener `@trap`, porque lo que afirma es que nada se detiene con un trap; los dos juntos son el error `E0217`."
+
+#: src/ch20-testes.md
+msgid "A procura gera entradas de até 4096 bytes, e `--max-len n` muda o limite. Uma entrada guardada maior que isso continua rodando."
+msgstr "La búsqueda genera entradas de hasta 4096 bytes, y `--max-len n` cambia el límite. Una entrada guardada mayor que eso se sigue ejecutando."
+
+#: src/ch20-testes.md
+msgid "Cada execução tem um segundo. Uma entrada que passa disso conta como falha, com a palavra `hang` no lugar do trap, e é guardada como as outras."
+msgstr "Cada ejecución tiene un segundo. Una entrada que lo supera cuenta como fallo, con la palabra `hang` en lugar del trap, y se guarda como las demás."
+
+#: src/ch20-testes.md
+msgid "Com `--seconds n`, a procura tem hora para acabar, o que serve à integração contínua. O comando termina com 1 quando acha uma entrada que falha, e com 0 quando o tempo acaba sem achar."
+msgstr "Con `--seconds n`, la búsqueda tiene hora de terminar, lo que sirve a la integración continua. El comando termina con 1 cuando encuentra una entrada que falla, y con 0 cuando el tiempo se acaba sin encontrarla."
+
+#: src/ch20-testes.md
+msgid "Para seguir os caminhos do código, a procura usa uma instrumentação que o Clang oferece, e o GCC não. Com outro compilador C, `--fuzz` avisa que precisa do Clang e para; as entradas guardadas rodam com qualquer um."
+msgstr "Para seguir los caminos del código, la búsqueda usa una instrumentación que Clang ofrece y GCC no. Con otro compilador de C, `--fuzz` avisa que necesita Clang y se detiene; las entradas guardadas se ejecutan con cualquiera."
+
+#: src/ch20-testes.md
+msgid "`grizzly test pacote --fuzz nome --seconds 60`"
+msgstr "`grizzly test pacote --fuzz nome --seconds 60`"
+
+#: src/ch20-testes.md
+msgid "Procura por um minuto, e para"
+msgstr "Busca durante un minuto, y se detiene"
+
+#: src/ch20-testes.md
+msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/`, importam o pacote pelo nome e só enxergam o que é público."
+msgstr "Las pruebas unitarias están en el módulo y ven lo que es privado. Las pruebas de integración están en `tests/`, importan el paquete por su nombre y solo ven lo que es público."
+
+#: src/ch20-testes.md
+msgid "Um teste que recebe bytes afirma que nenhuma entrada provoca um trap. `--fuzz` procura uma que provoque, reduz e guarda; as entradas guardadas rodam em todo `grizzly test`."
+msgstr "Una prueba que recibe bytes afirma que ninguna entrada provoca un trap. `--fuzz` busca una que lo provoque, la reduce y la guarda; las entradas guardadas se ejecutan en cada `grizzly test`."
+
+#: src/ch34-comando.md
+msgid "`--max-len n`"
+msgstr "`--max-len n`"
+
+#: src/ch34-comando.md
+msgid "Limita o tamanho das entradas que `--fuzz` gera, 4096 bytes se não for dado"
+msgstr "Limita el tamaño de las entradas que genera `--fuzz`, 4096 bytes si no se indica"
+
+#: src/ap-c-erros.md
+msgid "14 e 20"
+msgstr "14 y 20"
+
+#: src/ap-d-atributos.md
+msgid "Numa função sem parâmetros, ou só com `const u8[]`"
+msgstr "En una función sin parámetros, o solo con `const u8[]`"
+
+#: src/ap-d-atributos.md
+msgid "A função é um teste, e não entra no programa; com os bytes, ela recebe as entradas guardadas e as de `--fuzz`"
+msgstr "La función es una prueba, y no entra en el programa; con los bytes, recibe las entradas guardadas y las de `--fuzz`"
+
+#: src/ap-d-atributos.md
+msgid "Num teste que não recebe bytes"
+msgstr "En una prueba que no recibe bytes"

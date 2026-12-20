@@ -15,7 +15,7 @@ Map:
 | `.agents/memory/` | What past sessions learned (see section 4) |
 | `src/` | The compiler: lexer, parser, checks (`check`, `borrow`, `bounds`), C emission and the driver; `src/bin/grz.rs` is the `grz` alias |
 | `src/rt/grz_rt.h` | The C runtime embedded in every generated program |
-| `tests/` | The acceptance suite (`suite.rs`, one folder per stage, `book*/` generated from the book), the debugger test, the integration program and round (`integration/`), the checks of the Candidate workflow (`candidate/`) and `MANUAL_TESTS.md`; rules in `tests/README.md` |
+| `tests/` | The acceptance suite (`suite.rs`, one folder per stage, `book*/` generated from the book), the debugger test, the integration program and round (`integration/`), the compiler fuzzer of the round (`fuzz/`), the checks of the Candidate workflow (`candidate/`) and `MANUAL_TESTS.md`; rules in `tests/README.md` |
 | `docs/src/` | The book, written in Portuguese |
 | `docs/po/`, `docs/pages.toml` | The book's translations (English, French, Spanish) and published page names |
 | `docs/grammar/`, `docs/tools/`, `docs/theme/` | The grammar of Appendix E, the book's tools (build, translations, case extraction, grammar and highlighting checks) and its theme |
@@ -113,7 +113,7 @@ Record every update to project knowledge only in the repository's agent files (A
 | Format | `cargo fmt --all --check` |
 | Lint | `cargo clippy --all-targets -- -D warnings` |
 | Evaluate a stage | `python3 bench/evaluate.py --save <version>` (`--quick` builds and classifies only; `python3 bench/run.py` times the suite alone) |
-| Integration round | `python3 tests/integration/round.py --save <version>` (starts the Candidate workflow through `gh`; `--version <v> --skip installation` runs the rest locally without saving) |
+| Integration round | `python3 tests/integration/round.py --save <version>` (starts the Candidate workflow through `gh` and fuzzes the compiler for `--fuzz-seconds`, 600 by default; `--version <v> --skip installation` runs the rest locally without saving) |
 | Test a candidate | `gh api -X POST repos/LeviGuilherme/grizzly/actions/workflows/candidate.yml/dispatches -f ref=<branch> [-f 'inputs[tag]=<tag>']` |
 | Book cases | `python docs/tools/extract_cases.py` regenerates `tests/book/`; `--check` is what CI runs |
 | Book | `python docs/tools/book.py sync`, `build`, `all` or `cases`; `python docs/tools/check_grammar.py` parses every code block of the book |

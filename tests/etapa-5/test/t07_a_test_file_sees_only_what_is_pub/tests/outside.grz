@@ -1,0 +1,6 @@
+import calc;
+
+@test
+void uses_a_secret() {
+    assert(calc.secret() == 7);
+}

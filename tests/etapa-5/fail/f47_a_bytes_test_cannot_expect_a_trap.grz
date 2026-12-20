@@ -1,0 +1,13 @@
+// expect-error: E0217 @ 9
+
+void main() {}
+
+void parse(const u8[] data) {
+    _ = data;
+}
+
+@trap(bounds)
+@test
+void survives(const u8[] data) {
+    parse(data);
+}

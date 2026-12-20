@@ -26,7 +26,7 @@ const PHASES: &[(&str, &[&str])] = &[
         "driver",
         &[
             "driver", "manage", "cache", "explain", "traps", "fix", "watch", "doc", "markdown",
-            "lsp", "lib", "main", "bin/grz",
+            "lsp", "fuzz", "lib", "main", "bin/grz",
         ],
     ),
 ];

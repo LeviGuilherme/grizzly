@@ -1,0 +1,6 @@
+import calc.extra;
+
+@test
+void triples() {
+    assert(extra.triple(1) == 3);
+}

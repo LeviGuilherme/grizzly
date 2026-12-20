@@ -16,6 +16,7 @@ pub mod explain;
 pub mod fields;
 pub mod fix;
 pub mod fmt;
+pub mod fuzz;
 pub mod git;
 pub mod ifaces;
 pub mod json;

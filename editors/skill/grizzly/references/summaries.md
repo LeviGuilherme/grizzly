@@ -111,9 +111,10 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - The compiler checks the integrity of the program. The tests check if it does what it should.
 - A test is a function `@test`. It fails with a `assert` false, an error returned, or a trap.
 - `assert` accepts text to explain the failure. `@trap(tipo)` before a test expects a trap.
-- Unit tests stay in the module and see what is private. Integration tests stay at `tests/` and only see what is public.
+- Unit tests live in the module and see what is private. Integration tests live in `tests/`, import the package by its name and see only what is public.
 - The supporting code is common functions, and what only the tests use is left outside the program.
 - A case table and a loop replace many similar tests.
+- A test that receives bytes asserts that no input causes a trap. `--fuzz` searches for one that does, reduces it and saves it; the saved inputs run in every `grizzly test`.
 - With the allocator and dependencies delivered as arguments, failure paths test themselves without gimmicks.
 - `grizzly test` runs the tests isolated and in parallel, and ends with 1 if any fail.
 - A function `@bench` measures the time of a section, and `grizzly bench` compares it with the saved measurement.

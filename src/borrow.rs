@@ -983,6 +983,13 @@ impl Checker<'_> {
                     .as_ref()
                     .map(|t| format!("to `{}`", self.place_name(t)));
                 let held = self.eval(v, &mut st, desc.as_deref());
+                // A value that holds no references, as one read through a
+                // reference to a copied type, refers to nothing (BUG-020).
+                let held = if self.holds_refs(&v.ty) || self.sigs.copy_reborrows(&v.ty) {
+                    held
+                } else {
+                    Held::new()
+                };
                 match &target {
                     Some(t) => {
                         if *compound || !t.path.is_empty() {

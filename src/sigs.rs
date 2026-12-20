@@ -218,6 +218,8 @@ pub struct FromInfo {
 #[derive(Debug, Clone, PartialEq)]
 pub struct TestInfo {
     pub trap: Option<String>,
+    /// A test that receives bytes, `(const u8[] data)` (Chapter 20).
+    pub bytes: bool,
 }
 
 /// The traps a test of this stage can expect with `@trap` (Appendix C).
@@ -948,7 +950,9 @@ impl Sigs {
         self.fns
             .iter()
             .enumerate()
-            .filter(|(_, f)| f.test.is_some() && self.modules[f.module].package == 0)
+            .filter(|(_, f)| {
+                f.test.is_some() && crate::modules::is_own(self.modules[f.module].package)
+            })
             .map(|(id, f)| {
                 let name = crate::docs::test_name(&f.name).unwrap_or_else(|| f.name.clone());
                 (id, format!("{}.{name}", self.modules[f.module].key))
@@ -1688,15 +1692,30 @@ fn test_info(
         );
         return None;
     }
-    if !params.is_empty() || !void {
+    // The only parameter a test takes is the bytes of its input.
+    let bytes = matches!(params, [p] if p.ty == Ty::str() && p.mode == ParamMode::Value);
+    if !(params.is_empty() || bytes) || !void {
         diags.push(
             Diagnostic::new("E0217", t.span, format!("`{}` cannot be a test", f.name))
-                .label("a test takes no parameters and returns `void` or `void!E`"),
+                .label("a test takes no parameters, or only `const u8[] data`, and returns `void` or `void!E`"),
+        );
+        return None;
+    }
+    if let (true, Some(a)) = (bytes, trap) {
+        diags.push(
+            Diagnostic::new(
+                "E0217",
+                a.span,
+                "a test that receives bytes cannot expect a trap",
+            )
+            .label("it asserts that no input stops it with a trap")
+            .help("remove `@trap`, or the parameter"),
         );
         return None;
     }
     Some(TestInfo {
         trap: trap.and_then(|a| a.arg.as_ref()).map(|(k, _)| k.clone()),
+        bytes,
     })
 }
 

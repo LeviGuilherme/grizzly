@@ -1,0 +1,13 @@
+// expect-exit: 0
+// expect-stdout:
+// running 1 test
+//   usage.counts_words ... ok
+// 1 passed, 0 failed
+
+import std.io;
+import parser;
+
+void main() {
+    io.println("main ran");
+    _ = parser.words("a b");
+}

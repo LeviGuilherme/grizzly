@@ -1,6 +1,6 @@
 E0102: A name that is already in use
 
-The Grizzly Language, Chapter 14, and Appendix C.
+The Grizzly Language, Chapters 14 and 20, and Appendix C.
 
 An example of the error:
 

@@ -69,6 +69,27 @@ class Report(unittest.TestCase):
         with self.assertRaises(SystemExit):
             round_.main(["--save", "v9.9.9", "--skip", "tools"])
 
+    def test_the_fuzzing_front_writes_its_budget_and_seed_and_each_finding(self):
+        import sys
+        import types
+
+        fake = types.ModuleType("fuzz")
+        fake.fuzz = lambda seconds, seed, grizzly: {
+            "seconds": seconds, "elapsed": seconds, "seed": seed, "generated": 10, "mutated": 4, "accepted": 6, "refused": 8,
+            "findings": [{"oracle": "c", "origin": "generated", "seed": 77, "program": "void main() {}", "detail": "x.c: error: [-Werror,-Wself-assign]"}],
+        }
+        fake.kind_of = lambda oracle, detail: "[-Werror,-Wself-assign]"
+        sys.modules["fuzz"] = fake
+        try:
+            rows = round_.front_fuzzing(30, seed=5)
+        finally:
+            del sys.modules["fuzz"]
+        self.assertEqual(rows[0]["result"], "fail")
+        self.assertIn("budget 30 s, seed 5", rows[0]["evidence"])
+        self.assertEqual(rows[1]["result"], "fail")
+        self.assertIn("seed 77", rows[1]["evidence"])
+        self.assertIn("-Wself-assign", rows[1]["check"])
+
 
 if __name__ == "__main__":
     unittest.main()

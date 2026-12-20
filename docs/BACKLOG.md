@@ -6,15 +6,21 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-## Features
-
-### FEAT-026: Integration tests and fuzzing
-- **Priority**: medium
-- **Epic**: EPIC-005
+### BUG-020: A value read through a reference local and written into its origin is refused with E0509
+- **Severity**: medium
 - **Status**: open
-- **Found**: 2026-12-10
+- **Found**: 2026-12-20, v0.5.0, compiler fuzzing (IMP-044)
 - **Plan**: -
-- **Description**: Integration tests and fuzzing.
+- **Description**: Found by the compiler fuzzer of IMP-044 while it was being written: with ref u32 r = &arr[1].b; the statement arr[0].a = r; is refused with E0509 (a field of a struct refers to the same struct), although r is read as a u32, which is a copy and refers to nothing. u32 v = r; arr[0].a = v; is accepted. The check of E0509 counts the loans a reference local holds as loans of the value read through it; a value whose type holds no reference carries no loan. Fix: an assignment of a value that holds no references carries none.
+
+### BUG-021: An assignment of a variable to itself fails in the C compiler with warnings as errors
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-20, v0.5.0, compiler fuzzing (IMP-044)
+- **Plan**: -
+- **Description**: Found by the compiler fuzzer of IMP-044: x = x; is accepted, and its C is the same assignment, which Clang reports with -Wself-assign, part of -Wall; with warnings as errors the build stops with the defect message of the C compiler. Fix: the C of an assignment of a local to itself does nothing and keeps the local used.
+
+## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
 - **Priority**: medium
@@ -577,13 +583,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (peak memory): probe peaks at 1616 KB against 1488 KB for C, because grz_start gives standard input a 64 KiB buffer at start even in a program that reads little. Proposal: create the buffer on the first read, or a smaller one when the input is a terminal.
-
-### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-19, ADR-0030
-- **Plan**: -
-- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030. The generator also aims at the rules of ownership and references: every program the compiler accepts runs clean under the address sanitizer, and any report there is a soundness defect, recorded as a bug before anything else.
 
 ### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
 - **Priority**: medium
@@ -1549,3 +1548,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_references_to_values
 - **Closed**: 2026-12-20, plan grizzly_references_to_values
 - **Description**: Measured on 2026-12-20 on map_lookup (Linux x86_64, Clang 18, 1000 rounds): 0.40 s as it is and 0.145 s without its ten removes per round, against 0.225 s for C. So remove is the main cause of the 1.79 times C of the v0.4.0 evaluation, ahead of the % of IMP-035. In std/map.grz, remove slides every later pair down and builds the whole table of slots again, hashing every key; put in the form with an allocator hashes the key twice (find, then slot); and the hash of an integer key runs FNV-1a byte by byte. Proposal: a remove that keeps the order of the pairs without building the table again, one hash in put, and a one-step mix for integer keys. No check is dropped.
+
+### FEAT-026: Integration tests and fuzzing
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_integration_tests_and_fuzzing
+- **Closed**: 2026-12-20, plan grizzly_integration_tests_and_fuzzing
+- **Description**: Integration tests and fuzzing.
+
+### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: grizzly_integration_tests_and_fuzzing
+- **Closed**: 2026-12-20, plan grizzly_integration_tests_and_fuzzing
+- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030. The generator also aims at the rules of ownership and references: every program the compiler accepts runs clean under the address sanitizer, and any report there is a soundness defect, recorded as a bug before anything else.

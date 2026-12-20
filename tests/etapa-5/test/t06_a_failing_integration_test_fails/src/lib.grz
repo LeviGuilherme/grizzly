@@ -1,0 +1,10 @@
+// expect-exit: 1
+// expect-stdout:
+// running 1 test
+//   outside.adds_wrong ... FAILED
+//     assert failed at t06_a_failing_integration_test_fails/tests/outside.grz:5: calc.add(2, 2) == 5
+// 0 passed, 1 failed
+
+pub u32 add(u32 a, u32 b) {
+    return a + b;
+}

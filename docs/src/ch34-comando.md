@@ -114,6 +114,7 @@ Um texto depois do pacote escolhe os testes cujo nome o contém.
 | `--seed n` | Repete a ordem de tarefas que fez um teste falhar |
 | `--fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
 | `--seconds n` | Limita o tempo de `--fuzz` |
+| `--max-len n` | Limita o tamanho das entradas que `--fuzz` gera, 4096 bytes se não for dado |
 | `--checked` | Acompanha cada ponteiro cru e acusa o uso errado |
 | `--watch` | Roda de novo a cada vez que um arquivo é gravado |
 

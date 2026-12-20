@@ -12,6 +12,6 @@ An attribute is written before a declaration, with `@`, and changes how the comp
 | `@export("nome")` | In a function | Offers the function to C, with that name | 30 |
 | `@pure` | In a type `fn` or in an interface function | Promises that the function does not change pools, does not take locks and does not wait | 26 |
 | `@deprecated("texto")` | In a public item | Notify the user that the item will be shipped | 33 |
-| `@test` | In a function | The function is a test, and does not enter the program | 19 and 20 |
+| `@test` | In a function without parameters, or with only `const u8[]` | The function is a test, and does not go into the program; with the bytes, it receives the saved inputs and those of `--fuzz` | 19 and 20 |
 | `@bench` | In a function | The function is a time measurement | 20 |
-| `@trap(tipo)` | In a test | The test passes if it stops with that trap | 20 |
+| `@trap(tipo)` | In a test that does not receive bytes | The test passes if it stops with that trap | 20 |

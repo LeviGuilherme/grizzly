@@ -18,7 +18,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
 | `E0101` | Um nome que não foi declarado | 4 |
-| `E0102` | Um nome que já está em uso | 14 |
+| `E0102` | Um nome que já está em uso | 14 e 20 |
 | `E0103` | Um tipo que não existe | 13 |
 
 ### E02: tipos e valores

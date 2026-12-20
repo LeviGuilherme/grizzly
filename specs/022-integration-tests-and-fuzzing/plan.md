@@ -1,0 +1,40 @@
+# Implementation Plan: Integration tests and fuzzing
+
+**Branch**: `feat/022-integration-tests-and-fuzzing` | **Date**: 2026-12-20 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+The fifth plan of stage 5. `grizzly test` runs the tests of `tests/` (R1), a test may receive bytes (R2), `--fuzz` searches for inputs that break it with a coverage-guided engine in the runtime (R3), and the integration round attacks the compiler with generated and mutated programs (R4).
+
+## Technical Context
+
+**Language/Version**: Rust, stable (ADR-0002), with generated C11; Python 3.12 for the round
+
+**Primary Dependencies**: none (Clang's coverage instrumentation for `--fuzz`)
+
+**Testing**: `tests/etapa-5/test/` cases for integration tests and bytes tests; a Rust test (`tests/fuzz.rs`) that runs `--fuzz --seconds` on a planted three-byte defect and on a clean function; `tests/fuzz/test_fuzz.py` for the compiler fuzzer's oracles on known-bad inputs; the book's Chapter 20 example.
+
+**Target Platform**: Linux, macOS and Windows (ADR-0005); `--fuzz` needs Clang
+
+**Performance Goals**: the planted defect found within 60 s on a CI runner; a bytes test without `--fuzz` costs a common test per input
+
+**Constraints**: one crate, no dependencies, no `unsafe`; tests check codes and lines; the book first
+
+## Constitution Check
+
+| Principle | How the plan meets it |
+| --- | --- |
+| I. Design | The engine lives in the runtime, behind one entry point the emitter calls only in the fuzzing build. |
+| II. Simplicity First | One test shape for bytes; no new code; the loader's dependency path serves `tests/`. |
+| III. Pipeline | `driver` finds `tests/` and the inputs; `sigs` accepts the new test shape; `emit` writes the harness; the runtime runs the search. |
+| IV. Development Cycle | Book, then failing cases, then code; the round's findings become bugs with cases. |
+| Architecture decisions | Follows ADR-0001 to ADR-0035. Adds ADR-0036: integration tests as dependents, a fuzzing engine of our own on Clang's coverage, and the compiler fuzzer of the round. |
+
+## Milestones
+
+1. **Book**: Chapters 20 and 34, Appendices C and D, translations.
+2. **Integration tests**: `tests/` in `grizzly test`, cases.
+3. **Bytes tests and saved inputs**: the test shape, the runner, cases.
+4. **Fuzzing**: the engine, reduction, `--fuzz`, `--seconds`, `tests/fuzz.rs`, three systems in CI.
+5. **Compiler fuzzing**: `tests/fuzz/fuzz.py`, step 3 of the round, a first run with its findings handled.
+6. **Docs and close**: ADR-0036, architecture pages (`tools.md`, `runtime.md`), README, `MANUAL_TESTS.md` (MT for `--fuzz`), protocol checks, PR.

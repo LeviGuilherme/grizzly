@@ -114,6 +114,7 @@ A text after the package chooses the tests whose name contains it.
 | `--seed n` | Repeat the order of tasks that caused a test to fail |
 | `--fuzz nome` | Looks for inputs that crash a test that receives bytes |
 | `--seconds n` | Limits the time of `--fuzz` |
+| `--max-len n` | Limits the size of the inputs `--fuzz` generates, 4096 bytes if not given |
 | `--checked` | Monitors each raw pointer and reports incorrect use |
 | `--watch` | Runs again each time a file is written |
 

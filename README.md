@@ -31,7 +31,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files, where opening and reading give errors as values.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them, and scripts for both that show `str`, slices, optionals, errors and enums as Grizzly writes them.
-- Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable.
+- Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable. The files of a package's `tests/` folder are integration tests that import the package by its name, and a test that receives bytes (`const u8[] data`) runs with its saved inputs; `grizzly test --fuzz <test>` searches, guided by the paths the code takes, for an input that makes it trap, reduces it and saves it.
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 - Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
@@ -107,6 +107,7 @@ grizzly --version
 | `grizzly check <input>` | Checks the program without generating C |
 | `grizzly emit-c <input>` | Writes the generated C to standard output |
 | `grizzly test <input> [text]` | Runs the `@test` functions whose full name (`module.name`) contains the text, or all of them; `--list` shows the names without running them |
+| `grizzly test <input> --fuzz <test> [--seconds n] [--max-len n]` | Searches for an input that breaks a test that receives bytes, reduces it and saves it in `tests/inputs/<test>/`; needs Clang |
 | `grizzly new <name> [--lib] [--container]` | Creates a package: `grizzly.toml`, `src/main.grz` (or `src/lib.grz`), a test, a `.gitignore` and a Git repository |
 | `grizzly add <name> --path <folder>` or `--git <url> [--version X.Y]` | Adds a dependency and updates `grizzly.lock`; `grizzly remove <name>` takes it out |
 | `grizzly update [names]` | Chooses again the newest accepted versions of the Git dependencies, or of the ones named |

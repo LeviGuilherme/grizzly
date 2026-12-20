@@ -1,0 +1,16 @@
+// expect-exit: 0
+// expect-stdout:
+// running 3 tests
+//   calc.adds_inside ... ok
+//   more.triples_from_outside ... ok
+//   outside.adds_from_outside ... ok
+// 3 passed, 0 failed
+
+pub u32 add(u32 a, u32 b) {
+    return a + b;
+}
+
+@test
+void adds_inside() {
+    assert(add(1, 2) == 3);
+}

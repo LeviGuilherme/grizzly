@@ -1,0 +1,13 @@
+pub usize words(str line) {
+    usize n = 0;
+    bool inside = false;
+    for (ch in line) {
+        if (ch == ' ') {
+            inside = false;
+        } else if (!inside) {
+            inside = true;
+            n += 1;
+        }
+    }
+    return n;
+}
