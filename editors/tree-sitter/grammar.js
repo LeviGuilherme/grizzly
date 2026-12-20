@@ -133,7 +133,7 @@ module.exports = grammar({
     type_identifier_def: ($) => alias($.identifier, $.type_identifier),
 
     // ---- types
-    type: ($) => seq(optional("const"), optional(seq("ref", optional("dyn"))), $.plain_type),
+    type: ($) => seq(optional("const"), optional(seq("ref", optional("?"), optional("dyn"))), $.plain_type),
     plain_type: ($) =>
       choice(
         prec(PREC.postfix, seq($.plain_type, "[", optional($._expression), "]")),

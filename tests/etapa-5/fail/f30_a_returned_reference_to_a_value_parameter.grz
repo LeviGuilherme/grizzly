@@ -1,0 +1,7 @@
+// expect-error: E0504 @ 4
+
+const ref u32 echo(u32 n) {
+    return n;
+}
+
+void main() {}

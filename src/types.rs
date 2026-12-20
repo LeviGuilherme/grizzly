@@ -180,6 +180,11 @@ pub enum Ty {
     /// a reference to a value of any type that is an `I`, with the table of
     /// its functions (Chapter 18). Like a slice, it is a reference itself.
     Dyn(usize, bool),
+    /// `ref T` (`true`: it writes) or `const ref T`: the address of one
+    /// value, the result of a function (Chapter 6). A local of this type
+    /// holds `T` behind a pointer, as a `ref` parameter does. `ref? T` is
+    /// `Opt(Ref(..))`, whose `none` is the null address (Chapter 10).
+    Ref(Box<Ty>, bool),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,

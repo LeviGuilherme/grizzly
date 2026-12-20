@@ -1,0 +1,19 @@
+// expect-stdout:
+// 6
+// expect-check: bounds @ 9
+
+import std.io;
+
+// Rule 9: the place is checked when it is named, and the C is a pointer.
+ref u32 at(ref u32[] xs, usize i) {
+    return &xs[i];
+}
+
+void main() {
+    u32[4] xs = { 1, 2, 3, 4 };
+    for (i in 0..xs.len()) {
+        at(&xs, i) += 1;
+    }
+    const ref u32 last = xs[3];
+    io.println("{}", last + 1);
+}

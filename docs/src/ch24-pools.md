@@ -17,6 +17,7 @@ A declaração cria três coisas de uma vez: o pool `Tasks`, o tipo de handle `T
 | `Tasks.add(value)` | Guarda o valor e devolve o handle, ou `Tasks.Error.Full` |
 | `Tasks[id]` | O valor, para ler ou alterar. Um handle vencido é um trap |
 | `Tasks.has(id)` | Diz se o handle ainda vale |
+| `Tasks.find(id)` e `Tasks.edit(id)` | Uma referência ao valor, `const ref? Task` ou `ref? Task`, que é `none` se o handle venceu, em vez de um trap |
 | `Tasks.remove(id)` | Retira o valor e o devolve, ou `none` se o handle já venceu |
 | `Tasks.ids()` | Um iterador com os handles dos valores presentes |
 | `Tasks.len()` e `Tasks.cap()` | Quantos valores há, e quantos cabem |
@@ -223,6 +224,14 @@ void!list.Error clear_done()
 ```
 
 Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`.
+
+`Tasks[id]` para o programa com um trap quando o handle venceu. Quando um handle vencido é um caso esperado, e não um defeito, `find` e `edit` devolvem uma referência opcional, como a busca de um `Map` no Capítulo 16. Valem as mesmas regras: enquanto a referência está em uso, o pool não muda por outro caminho.
+
+```c,grizzly
+if (Tasks.edit(id) is some task) {
+    task.done = true;
+}
+```
 
 Há uma restrição no outro sentido. Um pool vive o programa inteiro, e por isso um valor guardado nele não pode conter uma referência para algo que dura menos:
 

@@ -107,8 +107,12 @@ pub enum TExprKind {
     /// `text.format("...")`: the `Print` written into the text given as
     /// `&text`, or the error (the third) when it does not fit (Chapter 16).
     FormatInto(Box<TExpr>, Box<TExpr>, Box<TExpr>),
-    /// `&place`, the argument of a `ref` parameter.
+    /// `&place`, the argument of a `ref` parameter, and the address a
+    /// reference to one value is bound to.
     Borrow(Box<TExpr>),
+    /// The value a reference to one value names: the result of a call
+    /// that returns `ref T` or `const ref T`, read or written in place.
+    Deref(Box<TExpr>),
     /// A place of a type that is an interface, as a `ref dyn` or
     /// `const ref dyn` of it: the value's address and the table of its type.
     ToDyn(Box<TExpr>),

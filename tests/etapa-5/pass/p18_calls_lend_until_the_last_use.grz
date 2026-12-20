@@ -1,0 +1,19 @@
+// expect-stdout:
+// 11 21 3
+
+import std.io;
+
+ref u32 at(ref u32[] xs, usize i) {
+    return &xs[i];
+}
+
+// Rule 8: each result lends `xs` only while it is in use.
+void main() {
+    u32[3] xs = { 1, 2, 3 };
+    at(&xs, 0) += 10;
+    ref u32 a = at(&xs, 1);
+    a += 19;
+    ref u32 b = at(&xs, 0);
+    b += 0;
+    io.println("{} {} {}", xs[0], xs[1], xs[2]);
+}

@@ -1,0 +1,5 @@
+// expect-error: E0201 @ 3
+
+const ref u32 LIMIT = 4;
+
+void main() {}

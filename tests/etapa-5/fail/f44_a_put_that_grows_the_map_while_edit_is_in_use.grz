@@ -1,0 +1,14 @@
+// expect-error: E0501 @ 12
+
+import std.mem;
+import std.map: Map;
+
+void main() {
+    u8[1024] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Map<u32, u32> m = map.new(arena);
+    try m.put(1, 10) else { return; }
+    ref u32 v = m.edit(1) else { return; }
+    try m.put(2, 20) else { return; }
+    v = 11;
+}

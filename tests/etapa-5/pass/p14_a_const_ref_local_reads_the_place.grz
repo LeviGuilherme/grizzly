@@ -1,0 +1,20 @@
+// expect-stdout:
+// 9 1
+// 9
+
+import std.io;
+
+struct Sensor {
+    u32 count;
+    u32 errors;
+}
+
+// Rule 3: a `const ref` local is bound without `&`, and only reads.
+void main() {
+    Sensor[2] sensors = { { .count = 4, .errors = 1 }, { .count = 9, .errors = 1 } };
+    const ref Sensor s = sensors[1];
+    io.println("{} {}", s.count, sensors[0].errors);
+    const ref u32 n = sensors[1].count;
+    u32 copy = n;
+    io.println("{copy}");
+}

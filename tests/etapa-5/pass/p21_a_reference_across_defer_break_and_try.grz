@@ -1,0 +1,47 @@
+// expect-stdout:
+// 3
+// 1 2 3
+// 8
+
+import std.io;
+
+enum Error {
+    Bad,
+}
+
+ref u32 at(ref u32[] xs, usize i) {
+    return &xs[i];
+}
+
+u32!Error limited(u32 v) {
+    if (v > 100) {
+        return Error.Bad;
+    }
+    return v;
+}
+
+void!Error add(ref u32[] xs) {
+    ref u32 r = at(&xs, 0);
+    r = try limited(r + 7);
+}
+
+// An edge case: a reference held across `defer`, `break` and `try`.
+void main() {
+    u32[3] xs = { 1, 2, 3 };
+    {
+        ref u32 r = at(&xs, 2);
+        defer io.println("{}", xs[2]);
+        r = 3;
+    }
+    for (i in 0..xs.len()) {
+        ref u32 r = at(&xs, i);
+        if (r == 3) {
+            break;
+        }
+    }
+    io.println("{} {} {}", xs[0], xs[1], xs[2]);
+    try add(&xs) else {
+        return;
+    }
+    io.println("{}", xs[0]);
+}

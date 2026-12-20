@@ -69,6 +69,13 @@ static inline uint64_t grz_fnv(uint64_t h, const void *p, size_t n) {
     return h;
 }
 static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) { return grz_fnv(h, &x, sizeof x); }
+/* The hash of an integer, a `bool` or an enum without data: one multiply by
+   the golden ratio of SplitMix64, and the high half folded into the low one,
+   which the slot of a map keeps (IMP-052). */
+static inline uint64_t grz_hash_int(uint64_t x) {
+    x *= UINT64_C(0x9E3779B97F4A7C15);
+    return x ^ (x >> 32);
+}
 
 /* A trap ends the program: `noreturn` lets the C compiler drop everything
  * after it, and `cold` keeps its call out of the hot path, so a check costs a

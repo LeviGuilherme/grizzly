@@ -315,6 +315,49 @@ switch (ring.pop()) {
 
 Para saber apenas se há valor, sem usá-lo, compare com `none`: `if (level == none)`.
 
+### Uma referência que pode faltar
+
+O Capítulo 6 mostrou que uma função pode devolver uma referência a um valor, um `const ref T` ou um `ref T`. Quando o valor pode não existir, como numa busca, o resultado é uma referência opcional, escrita `const ref? T` ou `ref? T`:
+
+```c,grizzly
+import std.io;
+
+struct Sensor {
+    u8 id;
+    u32 count;
+}
+
+ref? Sensor by_id(ref Sensor[] all, u8 id) {
+    for (i in 0..all.len()) {
+        if (all[i].id == id) {
+            return &all[i];
+        }
+    }
+    return none;
+}
+
+void main() {
+    Sensor[2] sensors = { { .id = 3 }, { .id = 7 } };
+    if (by_id(&sensors, 7) is some s) {
+        s.count += 1;
+    }
+    ref Sensor first = by_id(&sensors, 3) else {
+        return;
+    }
+    first.count = 10;
+    io.println("{} {}", sensors[0].count, sensors[1].count);
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+10 1
+```
+
+O `?` fica logo depois do `ref`, e não no fim, porque `const ref T?` já tem outro sentido: uma referência a um opcional, como o `ref Timers.Id? head` do Capítulo 24. Em `ref? Sensor`, o que pode faltar é a referência. Em `ref Sensor?`, é o sensor.
+
+As três portas são as mesmas de qualquer opcional. `is some s` entrega `s` como um `ref Sensor`. O `else` entrega a referência ou sai do bloco. E o `switch` tem os casos `some` e `none`. Enquanto a referência estiver em uso, valem as regras do Capítulo 6: o array fica travado até a última linha que usa `s` ou `first`.
+
 ### Opcionais dentro de outros tipos
 
 Um opcional é um tipo como os outros, e pode ser campo de uma struct, elemento de um array ou dado de uma variante:
@@ -344,7 +387,7 @@ typedef struct {
 
 Um `Event` ocupa seis bytes: a etiqueta, um byte de alinhamento e os quatro bytes de um `Move`, que é a maior variante. O `switch` vira um `switch` de C sobre a etiqueta.
 
-Um opcional vira o valor acompanhado de um `bool` que diz se ele existe. Quando o tipo é uma referência, nem isso: o endereço zero, que nenhuma referência válida usa, representa o `none`, e um `str?` ocupa o mesmo espaço que um `str`.
+Um opcional vira o valor acompanhado de um `bool` que diz se ele existe. Quando o tipo é uma referência, nem isso: o endereço zero, que nenhuma referência válida usa, representa o `none`. Um `str?` ocupa o mesmo espaço que um `str`, e um `ref? Sensor` é um ponteiro só.
 
 A diferença para o C escrito à mão não está no resultado, e sim em quem confere. A regra de olhar a etiqueta antes de ler a `union`, e o `bool` antes de ler o valor, deixou de ser um cuidado seu e passou a ser uma verificação do compilador.
 
@@ -358,5 +401,6 @@ A diferença para o C escrito à mão não está no resultado, e sim em quem con
 - Um enum tem métodos, escritos dentro das chaves, depois das variantes.
 - `T?` é um valor de `T` ou `none`. Um tipo sem `?` nunca é `none`.
 - Chega-se ao valor de um opcional com `is some`, com `else` ou com `switch`.
+- `const ref? T` e `ref? T` são referências que podem faltar, do tamanho de um ponteiro.
 
 Um opcional diz que algo pode faltar, mas não diz por quê. Quando `parse_percent` devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No Capítulo 11 você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa.

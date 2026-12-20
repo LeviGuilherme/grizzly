@@ -1,0 +1,12 @@
+import std.io;
+
+ref u32 at(ref u32[] xs, usize i) {
+    return &xs[i];
+}
+
+void main() {
+    u32[3] xs = { 4, 5, 6 };
+    ref u32 r = at(&xs, 1);
+    r += 37;
+    io.println("{r}");
+}

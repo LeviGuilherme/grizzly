@@ -1,0 +1,76 @@
+// expect-stdout:
+// fixed ok 400
+// grown ok 400
+
+import std.io;
+import std.mem;
+import std.map: Map;
+
+// Puts and removes in a long pseudo-random sequence, so clusters form and
+// wrap around the end of the table; after each step every key the map
+// should hold is found, at its value, and no other (IMP-052).
+void main() {
+    Map<u32, u32, 8> fixed = {};
+    bool[32] held = {};
+    u32 seed = 7;
+    u32 steps = 0;
+    for (n in 0..400) {
+        seed = wrap(seed * 1103515245 + 12345);
+        u32 k = (seed >> 8) % 32;
+        if (held[k]) {
+            u32 v = fixed.remove(k) else {
+                io.println("fixed: {k} missing");
+                return;
+            }
+            if (v != k * 3) {
+                io.println("fixed: {k} had {v}");
+                return;
+            }
+            held[k] = false;
+        } else if (fixed.len() < 8) {
+            try fixed.put(k, k * 3) else { return; }
+            held[k] = true;
+        }
+        for (j in 0..32) {
+            if (fixed.has(u32(j)) != held[j]) {
+                io.println("fixed: {j} wrong after step {n}");
+                return;
+            }
+        }
+        steps += 1;
+    }
+    io.println("fixed ok {steps}");
+
+    u8[8192] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Map<u32, u32> grown = map.new(arena);
+    bool[32] in_grown = {};
+    steps = 0;
+    for (n in 0..400) {
+        seed = wrap(seed * 1103515245 + 12345);
+        u32 k = (seed >> 8) % 32;
+        if (in_grown[k]) {
+            u32 v = grown.remove(k) else {
+                io.println("grown: {k} missing");
+                return;
+            }
+            if (v != k + 1) {
+                io.println("grown: {k} had {v}");
+                return;
+            }
+            in_grown[k] = false;
+        } else {
+            try grown.put(k, k + 1) else { return; }
+            in_grown[k] = true;
+        }
+        for (j in 0..32) {
+            bool found = grown.find(u32(j)) is some;
+            if (found != in_grown[j]) {
+                io.println("grown: {j} wrong after step {n}");
+                return;
+            }
+        }
+        steps += 1;
+    }
+    io.println("grown ok {steps}");
+}

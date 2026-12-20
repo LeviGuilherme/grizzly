@@ -403,6 +403,92 @@ O resultado de `first_word(line)` é tratado como uma referência a `line`, que 
 
 Quando a função recebe mais de um, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só.
 
+### Uma referência a um valor, fora dos parâmetros
+
+Um slice pode ser devolvido por uma função e guardado numa variável. Um `const ref` e um `ref` também podem, e servem quando o que interessa é um valor só, e não um pedaço de array:
+
+```c,grizzly
+import std.io;
+
+struct Sensor {
+    u32 count;
+    u32 errors;
+}
+
+ref Sensor busiest(ref Sensor[] all) {
+    usize best = 0;
+    for (i in 0..all.len()) {
+        if (all[i].count > all[best].count) {
+            best = i;
+        }
+    }
+    return &all[best];
+}
+
+void main() {
+    Sensor[3] sensors = { { .count = 4 }, { .count = 9 }, { .count = 2 } };
+    ref Sensor top = busiest(&sensors);
+    top.errors += 1;
+    top.count = 0;
+    io.println("{} {}", sensors[1].count, sensors[1].errors);
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+0 1
+```
+
+`busiest` não devolve uma cópia do sensor. Devolve o lugar onde ele está, dentro do array de quem chamou, e `top` passa a ser esse lugar. Escrever em `top.count` é escrever em `sensors[1].count`, como acontece com um parâmetro `ref`.
+
+As regras são as que você já conhece, aplicadas a mais dois lugares:
+
+1. `const ref T` e `ref T` podem ser o resultado de uma função e o tipo de uma variável local. Num campo de struct, num elemento de array ou numa constante, não: ali continuam valendo os slices.
+2. A origem de uma referência devolvida segue a regra da seção anterior: são as referências e os empréstimos que a função recebeu. Devolver uma referência a uma variável da própria função é o erro `E0504`, como para um slice.
+3. O `&` marca quem escreve, como nos argumentos. `return &all[best];` devolve um `ref`, e `return all[best];` devolveria um `const ref`. Uma variável `ref Sensor s = &sensors[0];` também leva o `&`, e uma `const ref Sensor s = sensors[0];` não leva.
+4. Uma variável referência aponta para um lugar só, a vida inteira. `top = other;` não faz `top` apontar para outro sensor: copia `other` para dentro do lugar, como faria com um parâmetro `ref`.
+5. Enquanto a referência ainda vai ser usada, a origem fica congelada, se a referência é `const ref`, ou travada, se é `ref`. E a referência não vive mais que a origem.
+6. Nada sai de dentro de uma referência. `Sensor copy = top;` copia, porque um `Sensor` é feito de dados simples. Se ele guardasse um recurso, seria o erro `E0503`, como num parâmetro.
+
+A regra 5 é a que pede atenção. Troque a ordem das linhas da `main`, para ler o array enquanto `top` ainda vai escrever nele:
+
+**Não compila**
+
+```c,grizzly
+import std.io;
+
+struct Sensor {
+    u32 count;
+    u32 errors;
+}
+
+ref Sensor busiest(ref Sensor[] all) {
+    return &all[0];
+}
+
+void main() {
+    Sensor[3] sensors = { { .count = 4 }, { .count = 9 }, { .count = 2 } };
+    ref Sensor top = busiest(&sensors);
+    io.println("{}", sensors[0].count);
+    top.count = 0;
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+error[E0501]: `sensors` is read while a reference that changes it is still in use
+ --> exemplo.grz:15:22
+   |
+15 |     io.println("{}", sensors[0].count);
+   |                      ^^^^^^^^^^^^^^^^ `sensors` is read here
+  note: `top` has been a reference to `sensors` since line 14
+  note: `top` is used again on line 16
+```
+
+É o mesmo erro do `probe`, pelo mesmo motivo: quem escreve fica sozinho, até o último uso. Depois da última linha que usa `top`, o array volta a ser livre.
+
+Uma referência a um valor que pode faltar, como o resultado de uma busca, é escrita `const ref? T` ou `ref? T`. O Capítulo 10 mostra como usá-la, e o Capítulo 16 mostra a busca num `Map` que devolve uma.
+
 ## O que você ganhou
 
 Junte as peças e veja o que deixou de ser possível num programa Grizzly:
@@ -416,7 +502,7 @@ Junte as peças e veja o que deixou de ser possível num programa Grizzly:
 | Ler ou escrever fora de um array | Arrays e slices carregam o tamanho, e toda posição é conferida |
 | Ler e escrever o mesmo dado ao mesmo tempo | Quem escreve está sempre sozinho |
 
-Nada disso exigiu um coletor de lixo. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado.
+Nada disso exigiu um coletor de lixo. No C gerado, um `const ref` e um `ref`, parâmetros, resultados ou variáveis, são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado.
 
 ### O que custa e o que não custa
 
@@ -440,6 +526,7 @@ Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido fal
 - Vários podem ler ao mesmo tempo, mas quem escreve fica sozinho.
 - Um slice é um pedaço de um array alheio, com o tamanho junto. `str` é um slice de bytes que formam texto.
 - Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada.
+- Uma função pode devolver um `const ref` ou um `ref`, e uma variável pode guardar um. O `&` marca quem escreve, e a variável aponta para o mesmo lugar a vida inteira.
 
 As regras parecem muitas na primeira leitura, e ficam naturais com o uso. Quase sempre o compilador só confirma o que você já ia fazer. Quando ele reclama, costuma estar apontando um defeito que em C você levaria uma tarde para achar.
 

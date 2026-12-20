@@ -1,0 +1,8 @@
+// expect-error: E0504 @ 5
+
+ref u32 make() {
+    u32 n = 1;
+    return &n;
+}
+
+void main() {}

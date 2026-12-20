@@ -1,0 +1,12 @@
+// expect-error: E0505 @ 9
+
+struct Pair {
+    u32 a;
+    u32 b;
+}
+
+ref u32 first(const ref Pair p) {
+    return &p.a;
+}
+
+void main() {}

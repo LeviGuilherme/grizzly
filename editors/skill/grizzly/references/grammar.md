@@ -8,7 +8,7 @@ The grammar of Grizzly can be read without knowing which names are types. In C t
 
 1. **The words in Appendix A are never names.** An attribute is a single word, together with `@`, and therefore `@as` cannot be confused with `as`.
 2. **A type followed by a name is a declaration.** No expression has two names in a row, and this is what separates `List<u32, 4> xs = {};` from a count.
-3. **`const` and `ref` come in front and are valid for the integer type.** `ref u8[8]` is a reference to an array, and never an array of references.
+3. **`const` and `ref` come in front and apply to the whole type.** `ref u8[8]` is a reference to an array, and never an array of references. The `?` right after `ref` makes the reference optional: `ref? Sensor` can be `none`, and `ref Sensor?` points to an optional.
 4. **A closure and a value enclosed in braces are integer values.** They appear in a declaration, in a `return`, in an argument, or in a field, and never as part of an account. The body of a closure goes as far as it can: `b => b == 10` is a closure that compares, and not a closure compared with 10.
 5. **Comparisons are not chained.** `a < b < c` is not an expression. With parentheses, `(a < b) == c` is.
 6. **`nome<...>(` is a typed call.** When a name is followed by `<`, a list of types, `>` and `(` or `.`, the passage is read as `pick<u32>(...)`. Only one rare case comes up against this: two arguments in a row that are comparisons, the second with parentheses, as in `f(a < b, c > (d))`. It asks for parentheses around one of the comparisons.
@@ -70,8 +70,9 @@ constraint: NAME ":" bounds | expr
 bounds: type ("+" type)*
 
 // ---- types
-// `const` and `ref` are written once, at the front, and apply to the whole type.
-type: CONST? (REF DYN?)? plain_type
+// `const` and `ref` are written once, at the front, and apply to the whole type;
+// `ref?` is a reference that may be missing (`const ref? T`).
+type: CONST? (REF "?"? DYN?)? plain_type
 plain_type: plain_type "[" expr? "]"
     | plain_type "?"
     | plain_type "!" type_name

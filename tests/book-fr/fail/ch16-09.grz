@@ -1,0 +1,16 @@
+// Extracted from the fr book, docs/src/ch16-colecoes.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0501 @ 12
+
+import std.io;
+import std.map: Map;
+import std.text: Text;
+
+void main() {
+    Map<Text<16>, u32, 8> limits = {};
+    try limits.put("read", 100) else { return; }
+    const ref? u32 read = limits.find("read");
+    try limits.put("write", 250) else { return; }
+    if (read is some n) {
+        io.println("{n}");
+    }
+}

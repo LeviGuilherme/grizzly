@@ -634,7 +634,13 @@ impl Sigs {
                 }
             }
             Ty::Ranged(r) => self.ranges[r.0].name.clone(),
-            Ty::Opt(t) => format!("{}?", self.type_name(t)),
+            Ty::Opt(t) => match &**t {
+                Ty::Ref(x, true) => format!("ref? {}", self.type_name(x)),
+                Ty::Ref(x, false) => format!("const ref? {}", self.type_name(x)),
+                _ => format!("{}?", self.type_name(t)),
+            },
+            Ty::Ref(t, true) => format!("ref {}", self.type_name(t)),
+            Ty::Ref(t, false) => format!("const ref {}", self.type_name(t)),
             Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),
             Ty::Dyn(i, true) => format!("dyn {}", self.ifaces[*i].name),
             Ty::Dyn(i, false) => format!("const dyn {}", self.ifaces[*i].name),
@@ -646,7 +652,7 @@ impl Sigs {
     /// array with one inside (Chapter 8).
     pub fn holds_refs(&self, ty: &Ty) -> bool {
         match ty {
-            Ty::Slice(..) | Ty::Dyn(..) => true,
+            Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) => true,
             Ty::Array(t, _) => self.holds_refs(t),
             Ty::Struct(s) => self.structs[s.0]
                 .fields
@@ -671,7 +677,7 @@ impl Sigs {
         }
         seen.push(ty.clone());
         match ty {
-            Ty::Slice(e, _) => {
+            Ty::Slice(e, _) | Ty::Ref(e, _) => {
                 out.push(ty.clone());
                 self.ref_atoms(e, out, seen);
             }
@@ -745,7 +751,7 @@ impl Sigs {
         }
         seen.push(ty.clone());
         match ty {
-            Ty::Slice(e, _) => {
+            Ty::Slice(e, _) | Ty::Ref(e, _) => {
                 out.push(ty.clone());
                 self.outward_refs(e, out, seen);
             }
@@ -796,7 +802,7 @@ impl Sigs {
         let env = Env::default();
         refs.iter().any(|r| match r {
             Ty::Error => true,
-            Ty::Slice(e, _) => places
+            Ty::Slice(e, _) | Ty::Ref(e, _) => places
                 .iter()
                 .any(|p| p == e.as_ref() || p.is_error() || matches!(p, Ty::Param(..))),
             Ty::Dyn(i, _) => places.iter().any(|p| match p {
@@ -2160,7 +2166,7 @@ fn fn_signature(
     f: &ast::FnDecl,
     diags: &mut Diags,
 ) -> (Vec<ParamInfo>, Ty) {
-    let ret = resolve_type(sigs, module, owner, env, &f.ret, true, diags);
+    let ret = resolve_held_type(sigs, module, owner, env, &f.ret, true, diags);
     let mut params: Vec<ParamInfo> = Vec::new();
     for p in &f.params {
         let ty = match &p.ty.kind {
@@ -2248,6 +2254,44 @@ fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, Pa
     }
 }
 
+/// Resolves the type of a result or a local, the two places where a
+/// reference to one value may be written (Chapter 6): `ref T` is
+/// `Ty::Ref`, and `ref? T` is `Ty::Opt(Ty::Ref)`.
+pub fn resolve_held_type(
+    sigs: &Sigs,
+    module: usize,
+    self_ty: Option<&Ty>,
+    env: &Env,
+    te: &TypeExpr,
+    allow_void: bool,
+    diags: &mut Diags,
+) -> Ty {
+    let TypeKind::Ref(inner, write, optional) = &te.kind else {
+        return resolve_type(sigs, module, self_ty, env, te, allow_void, diags);
+    };
+    let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
+    if t.is_error() {
+        return Ty::Error;
+    }
+    if matches!(t, Ty::Dyn(..)) {
+        diags.push(
+            Diagnostic::new(
+                "E0201",
+                te.span,
+                "a `dyn` is not held by a reference to one value",
+            )
+            .label("not a reference here"),
+        );
+        return Ty::Error;
+    }
+    let r = Ty::Ref(Box::new(t), *write);
+    if *optional {
+        Ty::Opt(Box::new(r))
+    } else {
+        r
+    }
+}
+
 /// Resolves a written type in the context of a module. `self_ty` is the
 /// struct whose body the type is written in, which `Self` names.
 pub fn resolve_type(
@@ -2330,6 +2374,18 @@ fn resolve_type_of(
                 )
                 .label("not a type here")
                 .help(format!("take it as `ref dyn {n}` or `const ref dyn {n}`")),
+            );
+            Ty::Error
+        }
+        TypeKind::Ref(..) => {
+            diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    te.span,
+                    "a reference to one value is only a result or a local",
+                )
+                .label("not a reference here")
+                .help("hold a slice, or the value itself"),
             );
             Ty::Error
         }
@@ -3005,7 +3061,7 @@ fn depends(sigs: &Sigs, ty: &Ty) -> bool {
     match ty {
         Ty::Param(..) => true,
         Ty::Array(t, n) => crate::types::is_unknown_len(*n) || depends(sigs, t),
-        Ty::Slice(t, _) | Ty::Opt(t) => depends(sigs, t),
+        Ty::Slice(t, _) | Ty::Opt(t) | Ty::Ref(t, _) => depends(sigs, t),
         Ty::Res(a, b) => depends(sigs, a) || depends(sigs, b),
         Ty::Struct(s) => sigs.structs[s.0]
             .inst
@@ -3075,7 +3131,7 @@ fn resolve_dyn(
 fn mentions_self(ty: &Ty) -> bool {
     match ty {
         Ty::Param(t, _) => *t == crate::ifaces::SELF_T,
-        Ty::Array(t, _) | Ty::Slice(t, _) | Ty::Opt(t) => mentions_self(t),
+        Ty::Array(t, _) | Ty::Slice(t, _) | Ty::Opt(t) | Ty::Ref(t, _) => mentions_self(t),
         Ty::Res(t, e) => mentions_self(t) || mentions_self(e),
         _ => false,
     }
@@ -3848,6 +3904,7 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
             Ty::Array(t, n) => format!("A{n}{}", ty(sigs, t)),
             Ty::Slice(t, m) => format!("S{}{}", if *m { "m" } else { "" }, ty(sigs, t)),
             Ty::Opt(t) => format!("O{}", ty(sigs, t)),
+            Ty::Ref(t, m) => format!("F{}{}", if *m { "m" } else { "" }, ty(sigs, t)),
             Ty::Res(t, e) => format!("R{}E{}", ty(sigs, t), ty(sigs, e)),
             Ty::Param(_, i) => format!("P{i}"),
             Ty::Dyn(i, m) => format!("D{}{}", if *m { "m" } else { "" }, sigs.iface_c(*i)),

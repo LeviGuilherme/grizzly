@@ -1,0 +1,29 @@
+// Extracted from the es book, docs/src/ch06-dono-unico.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// 0 1
+
+import std.io;
+
+struct Sensor {
+    u32 count;
+    u32 errors;
+}
+
+ref Sensor busiest(ref Sensor[] all) {
+    usize best = 0;
+    for (i in 0..all.len()) {
+        if (all[i].count > all[best].count) {
+            best = i;
+        }
+    }
+    return &all[best];
+}
+
+void main() {
+    Sensor[3] sensors = { { .count = 4 }, { .count = 9 }, { .count = 2 } };
+    ref Sensor top = busiest(&sensors);
+    top.errors += 1;
+    top.count = 0;
+    io.println("{} {}", sensors[1].count, sensors[1].errors);
+}

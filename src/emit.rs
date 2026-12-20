@@ -184,6 +184,7 @@ fn mangle(sigs: &Sigs, ty: &Ty) -> String {
         Ty::Enum(e) => sigs.enums[e.0].c_name.clone(),
         Ty::Ranged(r) => sigs.ranges[r.0].base.name().into(),
         Ty::Opt(t) => format!("opt_{}", mangle(sigs, t)),
+        Ty::Ref(t, m) => format!("ref{}_{}", if *m { "" } else { "c" }, mangle(sigs, t)),
         Ty::Res(t, e) => format!("res_{}_{}", mangle(sigs, t), mangle(sigs, e)),
         Ty::Dyn(i, _) => format!("dyn_{}", sigs.iface_c(*i)),
         Ty::Void | Ty::Error | Ty::Param(..) => "void".into(),
@@ -206,7 +207,9 @@ pub fn c_type(sigs: &Sigs, ty: &Ty) -> String {
         Ty::Enum(e) => sigs.enums[e.0].c_name.clone(),
         Ty::Ranged(r) => int_c(sigs.ranges[r.0].base).into(),
         // `none` of a reference is the null address (FR-013).
-        Ty::Opt(t) if t.is_slice() => c_type(sigs, t),
+        Ty::Opt(t) if t.is_slice() || matches!(**t, Ty::Ref(..)) => c_type(sigs, t),
+        Ty::Ref(t, true) => format!("{} *", c_type(sigs, t)),
+        Ty::Ref(t, false) => format!("const {} *", c_type(sigs, t)),
         Ty::Opt(t) => format!("grz_opt_{}", mangle(sigs, t)),
         Ty::Res(..) | Ty::Dyn(..) => format!("grz_{}", mangle(sigs, ty)),
         Ty::Void | Ty::Error | Ty::Param(..) => "void".into(),
@@ -217,7 +220,7 @@ pub fn c_type(sigs: &Sigs, ty: &Ty) -> String {
 fn is_aggregate(ty: &Ty) -> bool {
     match ty {
         Ty::Struct(_) | Ty::Array(..) | Ty::Enum(_) | Ty::Res(..) => true,
-        Ty::Opt(t) => !t.is_slice(),
+        Ty::Opt(t) => !t.is_slice() && !matches!(**t, Ty::Ref(..)),
         _ => false,
     }
 }
@@ -265,6 +268,14 @@ fn variant_c(name: &str) -> String {
 /// Pure C tests and accesses for the patterns of the optionals.
 fn opt_test(ty: &Ty, v: &str, some: bool) -> String {
     match ty {
+        // `none` of a reference to one value is the null address.
+        Ty::Opt(t) if matches!(**t, Ty::Ref(..)) => {
+            if some {
+                format!("{v} != NULL")
+            } else {
+                format!("{v} == NULL")
+            }
+        }
         Ty::Opt(t) if t.is_slice() => {
             if some {
                 format!("{v}.ptr != NULL")
@@ -284,7 +295,7 @@ fn opt_test(ty: &Ty, v: &str, some: bool) -> String {
 
 fn opt_value(ty: &Ty, v: &str) -> String {
     match ty {
-        Ty::Opt(t) if t.is_slice() => v.to_string(),
+        Ty::Opt(t) if t.is_slice() || matches!(**t, Ty::Ref(..)) => v.to_string(),
         _ => format!("{v}.value"),
     }
 }
@@ -540,6 +551,9 @@ fn hash_expr(sigs: &Sigs, ty: &Ty, v: &str) -> String {
             format!("grz_hash_{}({v})", c_type(sigs, ty))
         }
         Ty::Enum(e) if sigs.enums[e.0].has_data() => format!("grz_hash_{}({v})", c_type(sigs, ty)),
+        Ty::Int(_) | Ty::Ranged(_) | Ty::Bool | Ty::Enum(_) => {
+            format!("grz_hash_int((uint64_t)({v}))")
+        }
         _ => {
             let ct = c_type(sigs, ty);
             format!("grz_fnv(GRZ_FNV0, &(({ct}[1]){{{v}}})[0], sizeof({ct}))")
@@ -985,7 +999,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
         }
         Ty::Opt(inner) => {
             define(sigs, inner, done, out);
-            if inner.is_slice() || !done.insert(name.clone()) {
+            if inner.is_slice() || matches!(**inner, Ty::Ref(..)) || !done.insert(name.clone()) {
                 return;
             }
             let t = c_type(sigs, inner);
@@ -1319,6 +1333,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             TExprKind::Field(b, _)
             | TExprKind::Len(b)
             | TExprKind::Borrow(b)
+            | TExprKind::Deref(b)
             | TExprKind::ToDyn(b)
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
@@ -2045,10 +2060,10 @@ impl FnEmitter<'_> {
                 self.directive(*span);
                 let v = self.expr(value);
                 let l = self.local(*id).clone();
-                let t = c_type(self.sigs, &l.ty);
+                let t = self.local_type(&l);
                 self.line(&format!("{t} {} = {v};", l.c_name));
                 self.line(&format!("(void){};", l.c_name));
-                if self.sigs.is_resource(&l.ty) {
+                if !l.by_ref && self.sigs.is_resource(&l.ty) {
                     let last = self.scopes.len() - 1;
                     self.scopes[last]
                         .1
@@ -2293,6 +2308,16 @@ impl FnEmitter<'_> {
         }
     }
 
+    /// The C type of a variable: a pointer for a reference to one value.
+    fn local_type(&self, l: &Local) -> String {
+        let t = c_type(self.sigs, &l.ty);
+        match (l.by_ref, l.read_only) {
+            (false, _) => t,
+            (true, false) => format!("{t} *"),
+            (true, true) => format!("const {t} *"),
+        }
+    }
+
     /// A variable as a C expression: a `ref` parameter is a pointer.
     fn local_name(&self, id: LocalId) -> String {
         let l = self.local(id);
@@ -2492,6 +2517,7 @@ impl FnEmitter<'_> {
                 let b = self.lvalue(p);
                 format!("(&{b})")
             }
+            TExprKind::Deref(p) => format!("(*{})", self.expr(p)),
             TExprKind::FormatInto(target, print, fail) => {
                 let TExprKind::Borrow(place) = &target.kind else {
                     unreachable!("`format` writes into a place")
@@ -2819,6 +2845,9 @@ impl FnEmitter<'_> {
                     format!("grz_zero_{}()", c_type(self.sigs, &e.ty))
                 } else {
                     match &e.ty {
+                        Ty::Opt(t) if matches!(**t, Ty::Ref(..)) => {
+                            format!("(({})NULL)", c_type(self.sigs, &e.ty))
+                        }
                         Ty::Slice(..) | Ty::File | Ty::Opt(_) => {
                             format!("(({}){{0}})", c_type(self.sigs, &e.ty))
                         }
@@ -2978,7 +3007,7 @@ impl FnEmitter<'_> {
             }
             TExprKind::WrapSome(x) => {
                 let v = self.expr(x);
-                if x.ty.is_slice() {
+                if x.ty.is_slice() || matches!(x.ty, Ty::Ref(..)) {
                     return v;
                 }
                 let t = c_type(self.sigs, &e.ty);
@@ -3487,6 +3516,10 @@ impl FnEmitter<'_> {
             return format!("grz_zero_{}()", c_type(self.sigs, ty));
         }
         match ty {
+            Ty::Ref(..) => format!("(({})NULL)", c_type(self.sigs, ty)),
+            Ty::Opt(t) if matches!(**t, Ty::Ref(..)) => {
+                format!("(({})NULL)", c_type(self.sigs, ty))
+            }
             Ty::Slice(..) | Ty::File | Ty::Opt(_) => format!("(({}){{0}})", c_type(self.sigs, ty)),
             Ty::Bool => "false".into(),
             Ty::Float(ft) => float_lit(*ft, 0.0),
@@ -3511,8 +3544,12 @@ impl FnEmitter<'_> {
         walk(c, &mut ids);
         for id in ids {
             let l = self.local(id).clone();
-            let t = c_type(self.sigs, &l.ty);
-            let z = self.zero_value(&l.ty);
+            let t = self.local_type(&l);
+            let z = if l.by_ref {
+                "NULL".to_string()
+            } else {
+                self.zero_value(&l.ty)
+            };
             self.line(&format!("{t} {} = {z};", l.c_name));
             self.line(&format!("(void){};", l.c_name));
         }
@@ -3637,10 +3674,10 @@ impl FnEmitter<'_> {
         }
         for (id, from) in binds {
             let l = self.local(id).clone();
-            let t = c_type(self.sigs, &l.ty);
+            let t = self.local_type(&l);
             self.line(&format!("{t} {} = {from};", l.c_name));
             self.line(&format!("(void){};", l.c_name));
-            if self.sigs.is_resource(&l.ty) {
+            if !l.by_ref && self.sigs.is_resource(&l.ty) {
                 if owned {
                     self.line(&format!("memset(&{from}, 0, sizeof {from});"));
                 }

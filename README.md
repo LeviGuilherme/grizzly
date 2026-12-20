@@ -15,7 +15,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Bits read and changed by name, with checked positions: `x.bit(3)`, `x.with_bit(3, true)`, `x.field(4, 3)`, `x.with_field(4, 3, 5)`.
 - Functions, `if`, `while`, `for` over ranges and over the elements of arrays, arrays and structs.
 - Slices and text (`u8[]`, `str`, `a[i..j]`), with checked positions; checks proven unnecessary are left out.
-- `ref` and `const ref` parameters, marked with `&` at the call when the function changes the argument.
+- `ref` and `const ref` parameters, marked with `&` at the call when the function changes the argument, and references to one value as results and locals (`ref Sensor top = busiest(&sensors);`, `ref? V` when it may be missing).
 - Single ownership checked at compile time: a reference never outlives its origin, its origin does not change while it is in use, and a resource such as an open file is moved, never copied, and closed exactly once.
 - Methods, functions called on the type, `Self`, named arguments (`set_alarm(&clock, .hour = 7, .minute = 30)`), results that must be used or discarded with `_ =`, struct equality and constant tables.
 - Enums with data and an exhaustive `switch` with patterns; `is` to test a value against a pattern.
@@ -24,7 +24,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Contracts (`u8 double(u8 percent) where percent <= 100`), checked at compile time when the arguments are known and at the call otherwise, and types with a range (`type Percent = u8 in 0..101;`); both remove the checks they make unnecessary.
 - Modules, one per file, with `pub` for what other modules may use, and `import a.b as c` to give one another name.
 - Packages: `grizzly.toml`, dependencies on a folder or on a Git repository with a version (`crc = { git = "...", version = "1.4" }`), a lock with the commit and a SHA-256 of each dependency, a mirror for locked versions, `vendor/` for builds without the network, and incremental builds that compile again only the modules that changed, in parallel.
-- Collections with no hidden memory: `List<T, N>`, `Text<N>` and `Map<K, V, N>` with a fixed capacity, and `List<T>`, `Text` and `Map<K, V>` that grow in an allocator you pass, an arena (`mem.Arena`, reset in rounds) or `mem.heap`; a collection never outlives its arena, and `sort`, `format` and `parse` work on them.
+- Collections with no hidden memory: `List<T, N>`, `Text<N>` and `Map<K, V, N>` with a fixed capacity, and `List<T>`, `Text` and `Map<K, V>` that grow in an allocator you pass, an arena (`mem.Arena`, reset in rounds) or `mem.heap`; a collection never outlives its arena, `Map.find` and `Map.edit` reach a value where it is, and `sort`, `format` and `parse` work on them.
 - Generics checked once where they are written: `struct Queue<T, usize N> where N > 0`, functions whose types are deduced (`pick(true, 10, 20)`), and each use compiled to its own code, as if written by hand for its types.
 - Interfaces declared on purpose (`struct Thermometer : Sensor`, or `extend u32 : Sensor` beside the interface), conditional ones (`Pair<T> : Show if T: Show`), the library's `Eq`, `Ord`, `Hash`, `Show`, `Add` and `Copy` behind the operators, and `ref dyn Sensor` for one copy of the code over values of several types.
 - `from(...)` in a signature to say where a returned reference comes from, or which parameter keeps a reference to another (`from(items: arena)`), when the default rule is too cautious.

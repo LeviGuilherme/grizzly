@@ -1,0 +1,51 @@
+// expect-stdout:
+// 3 none 7
+// 2 none 9
+
+import std.io;
+import std.mem;
+import std.map: Map;
+import std.text: Text;
+
+struct Stats {
+    u32 calls;
+    u32 last;
+}
+
+// `find` reads a value where it is, `edit` changes it there (Chapter 16).
+void main() {
+    Map<Text<8>, Stats, 4> fixed = {};
+    try fixed.put("read", {}) else { return; }
+    for (i in 0..3) {
+        if (fixed.edit("read") is some s) {
+            s.calls += 1;
+        }
+    }
+    ref Stats r = fixed.edit("read") else {
+        return;
+    }
+    r.last = 7;
+    const ref? Stats gone = fixed.find("write");
+    if (gone is none) {
+        const ref Stats seen = fixed.find("read") else {
+            return;
+        }
+        io.println("{} none {}", seen.calls, seen.last);
+    }
+
+    u8[1024] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Map<u32, Stats> grown = map.new(arena);
+    for (k in 0..10) {
+        try grown.put(u32(k), { .calls = u32(k) }) else { return; }
+    }
+    if (grown.edit(2) is some s) {
+        s.last = 9;
+    }
+    if (grown.find(11) is none) {
+        const ref Stats two = grown.find(2) else {
+            return;
+        }
+        io.println("{} none {}", two.calls, two.last);
+    }
+}

@@ -184,9 +184,9 @@ def missing(code):
     """The functions a piece of code calls and the types it names that it
     does not define."""
     code = re.sub(r'"(?:[^"\\]|\\.)*"' + r"|'(?:[^'\\]|\\.)*'|//[^\n]*", '""', code)
-    defined = set(re.findall(r"^(?:pub )?(?:const )?\w[\w.!?\[\]<>]*\s+(\w+)(?:<[^(]*>)?\(", code, re.M))
+    defined = set(re.findall(r"^(?:pub )?(?:const )?(?:ref\?? )?\w[\w.!?\[\]<>]*\s+(\w+)(?:<[^(]*>)?\(", code, re.M))
     defined |= set(re.findall(r"^(?:pub (?:ref )?)?(?:struct|enum|type) (\w+)", code, re.M))
-    defined |= set(re.findall(r"^    (?:pub )?(?:const )?\w[\w.!?\[\]<>]*\s+(\w+)\(", code, re.M))
+    defined |= set(re.findall(r"^    (?:pub )?(?:const )?(?:ref\?? )?\w[\w.!?\[\]<>]*\s+(\w+)\(", code, re.M))
     # `import queue: Queue;` names what another file defines.
     for names in re.findall(r"^import [\w.]+: ([\w, ]+);", code, re.M):
         defined |= {n.strip() for n in names.split(",")}
@@ -205,7 +205,7 @@ BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "wi
                    "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from",
                    # The collections of Chapter 16.
                    "push", "pop", "insert", "remove", "clear", "cap", "sort", "set", "append",
-                   "format", "get", "has", "put"} | {
+                   "format", "get", "has", "put", "find", "edit"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
 
 

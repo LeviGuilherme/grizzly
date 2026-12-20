@@ -237,3 +237,22 @@ fn values_are_shown_as_grizzly() {
         assert!(!text.contains("grz_t1 ="), "a temporary is shown:\n{text}");
     }
 }
+
+const LINE_OF_REFERENCE: u32 = 11;
+
+/// FEAT-089: a reference to one value is a C pointer, and the debugger
+/// shows the value it points to.
+#[test]
+fn a_reference_shows_its_value() {
+    let Some((_, text)) = debug("references", |d| {
+        match d {
+        Debugger::Gdb => format!("break references.grz:{LINE_OF_REFERENCE}\nrun\nprint *r\n"),
+        Debugger::Lldb => format!(
+            "breakpoint set --file references.grz --line {LINE_OF_REFERENCE}\nrun\nframe variable *r\nkill\nquit\n"
+        ),
+    }
+    }) else {
+        return;
+    };
+    assert!(text.contains("= 42"), "no `= 42`:\n{text}");
+}

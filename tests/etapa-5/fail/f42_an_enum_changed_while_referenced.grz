@@ -1,0 +1,14 @@
+// expect-error: E0501 @ 12
+
+enum Shape {
+    Circle(u32 radius),
+    Square(u32 side),
+}
+
+void main() {
+    Shape s = Shape.Circle(2);
+    ref Shape r = &s;
+    r = Shape.Square(3);
+    s = Shape.Circle(1);
+    r = Shape.Circle(4);
+}
