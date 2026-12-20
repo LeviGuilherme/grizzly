@@ -7,7 +7,7 @@ version: v0.5.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T20:03:49'
-updated_at: '2026-12-20T20:37:41'
+updated_at: '2026-12-20T20:39:43'
 session_id: null
 tags: []
 supersedes: null
@@ -23,7 +23,9 @@ milestones:
   done_at: '2026-12-20'
   by: LeviGuilherme
 - name: Integration tests
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Bytes tests
   done: false
 - name: Fuzzing
@@ -44,6 +46,9 @@ status_log:
 - at: '2026-12-20T20:37:41'
   by: LeviGuilherme
   note: 'Milestone ''Book'' completed: Chapters 20 and 34, Appendices C and D, translations, explanations and the skill references'
+- at: '2026-12-20T20:39:43'
+  by: LeviGuilherme
+  note: 'Milestone ''Integration tests'' completed: tests/ files are modules of their own that import the package by name; E0102 for a name clash; build, run and check do not read tests/'
 ---
 
 # Implementation Plan: Integration tests and fuzzing

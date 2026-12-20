@@ -7,8 +7,8 @@
 - [x] T002 Appendices C and D; translations; `check_grammar.py`, `extract_cases.py`
 
 ## Phase 2: Integration tests (M2)
-- [ ] T003 Cases in `tests/etapa-5/test/` (a library and a program with `tests/`, a private item, a name clash), seen failing
-- [ ] T004 `src/driver.rs`, `src/project.rs`, `src/modules.rs`: `tests/` as dependents of the package in `grizzly test`
+- [x] T003 Cases in `tests/etapa-5/test/` (a library and a program with `tests/`, a private item, a name clash), seen failing
+- [x] T004 `src/driver.rs`, `src/project.rs`, `src/modules.rs`: `tests/` as dependents of the package in `grizzly test`
 
 ## Phase 3: Bytes tests (M3)
 - [ ] T005 Cases: a bytes test with saved inputs, one that fails on a saved input, `E0217` for other shapes and for `@trap`
