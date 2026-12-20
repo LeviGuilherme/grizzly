@@ -48,6 +48,11 @@
 #include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
+
+/* The `u8` and `i8` of Grizzly, by their own names: a debugger shows them as
+   numbers, not as characters. */
+typedef uint8_t grz_u8;
+typedef int8_t grz_i8;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

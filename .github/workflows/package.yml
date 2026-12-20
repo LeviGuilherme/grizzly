@@ -79,6 +79,8 @@ jobs:
           NAME="grizzly-${TAG}-${{ matrix.target }}"
           mkdir -p "dist/$NAME"
           cp README.md LICENSE LICENSE-RUNTIME NOTICE "dist/$NAME/"
+          mkdir -p "dist/$NAME/share/grizzly/debug"
+          cp src/rt/debug/grizzly_gdb.py src/rt/debug/grizzly_lldb.py "dist/$NAME/share/grizzly/debug/"
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp target/release/grizzly.exe target/release/grz.exe "dist/$NAME/"
             (cd dist && 7z a -tzip "$NAME.zip" "$NAME" > /dev/null)
@@ -95,6 +97,9 @@ jobs:
           $stage = Join-Path $env:RUNNER_TEMP "grizzly-$env:TAG-${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item README.md, LICENSE, LICENSE-RUNTIME, NOTICE, target\release\grizzly.exe, target\release\grz.exe $stage
+          $debug = Join-Path $stage "share\grizzly\debug"
+          New-Item -ItemType Directory -Force -Path $debug | Out-Null
+          Copy-Item src\rt\debug\grizzly_gdb.py, src\rt\debug\grizzly_lldb.py $debug
           installer\windows\build.ps1 -Tag $env:TAG -SourceDir $stage -OutDir dist
 
       - uses: actions/upload-artifact@v4

@@ -259,7 +259,9 @@ O executável aponta para o código Grizzly, e não para o C gerado. Use o depur
 
 - os pontos de parada são marcados por arquivo `.grz` e linha;
 - as variáveis têm o nome que você deu a elas;
-- slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam.
+- slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam: um `u8` é um número, um `str` é um texto entre aspas, um slice é `[1, 2, 3]`, um opcional vazio é `none`, um erro é `error(Err.Bad)` e um enum é `Shape.Circle(3)`.
+
+Quem mostra os valores assim são dois scripts que vêm com o Grizzly, na pasta `share/grizzly/debug` da instalação. O GDB acha o seu sozinho, porque a compilação de desenvolvimento o leva dentro do executável; ele só pede, uma vez, que a pasta do programa seja de confiança, com `add-auto-load-safe-path` no arquivo `~/.gdbinit`. O LLDB carrega o seu com `command script import`, numa linha do `~/.lldbinit`. No VS Code, a extensão de Grizzly faz isso nas configurações de depuração do CodeLLDB e da extensão de C/C++. A compilação com `--release` não leva nada disso.
 
 Uma mensagem do compilador C nunca deveria aparecer. Todo erro do seu programa é encontrado antes de o C ser gerado, e uma reclamação do compilador C é um defeito do compilador Grizzly, a ser relatado.
 

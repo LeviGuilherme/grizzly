@@ -1388,7 +1388,9 @@ fn c_flags(cc: &CCompiler, release: bool, extra: &[&str]) -> Vec<String> {
         // (SC-004).
         // The development build keeps the path of an error that reaches
         // `main` (research.md R10).
-        &["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH"]
+        // `GRZ_DEBUG` adds what the debugger's scripts read (research.md
+        // R6 of `specs/020-diagnostics-and-tools`).
+        &["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"]
     };
     args.extend(own.iter().chain(extra).map(|s| s.to_string()));
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {

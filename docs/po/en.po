@@ -13105,10 +13105,6 @@ msgid "as variáveis têm o nome que você deu a elas;"
 msgstr "variables have the name you gave them;"
 
 #: src/ch34-comando.md
-msgid "slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam."
-msgstr "slices, optionals, enums, and handles appear as they do in the code, not as the C structs that represent them."
-
-#: src/ch34-comando.md
 msgid "Uma mensagem do compilador C nunca deveria aparecer. Todo erro do seu programa é encontrado antes de o C ser gerado, e uma reclamação do compilador C é um defeito do compilador Grizzly, a ser relatado."
 msgstr "A C compiler message should never appear. Every bug in your program is found before the C is generated, and a C compiler complaint is a compiler defect Grizzly, to be reported."
 
@@ -20815,3 +20811,11 @@ msgstr "A public item without documentation, with `grizzly check --docs`"
 #: src/ch02-primeiros-passos.md
 msgid "No VS Code, a extensão procura o `grizzly` no `PATH`, ou onde a opção `grizzly.path` disser. Se ela não consegue iniciar o servidor, avisa uma vez e continua colorindo o código."
 msgstr "In VS Code, the extension looks for `grizzly` on the `PATH`, or where the `grizzly.path` setting says. If it cannot start the server, it warns once and keeps coloring the code."
+
+#: src/ch34-comando.md
+msgid "slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam: um `u8` é um número, um `str` é um texto entre aspas, um slice é `[1, 2, 3]`, um opcional vazio é `none`, um erro é `error(Err.Bad)` e um enum é `Shape.Circle(3)`."
+msgstr "slices, optionals, enums and handles appear as in the code, and not as the C structs that represent them: a `u8` is a number, a `str` is quoted text, a slice is `[1, 2, 3]`, an empty optional is `none`, an error is `error(Err.Bad)` and an enum is `Shape.Circle(3)`."
+
+#: src/ch34-comando.md
+msgid "Quem mostra os valores assim são dois scripts que vêm com o Grizzly, na pasta `share/grizzly/debug` da instalação. O GDB acha o seu sozinho, porque a compilação de desenvolvimento o leva dentro do executável; ele só pede, uma vez, que a pasta do programa seja de confiança, com `add-auto-load-safe-path` no arquivo `~/.gdbinit`. O LLDB carrega o seu com `command script import`, numa linha do `~/.lldbinit`. No VS Code, a extensão de Grizzly faz isso nas configurações de depuração do CodeLLDB e da extensão de C/C++. A compilação com `--release` não leva nada disso."
+msgstr "Two scripts that come with Grizzly, in the `share/grizzly/debug` folder of the installation, show the values this way. GDB finds its own, because the development build carries it inside the executable; it only asks, once, that the program's folder be trusted, with `add-auto-load-safe-path` in the `~/.gdbinit` file. LLDB loads its own with `command script import`, in a line of `~/.lldbinit`. In VS Code, the Grizzly extension does this in the debug configurations of CodeLLDB and of the C/C++ extension. A build with `--release` carries none of this."
