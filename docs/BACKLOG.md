@@ -463,28 +463,28 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-089: References to one value as results, locals and optionals (ref? T)
 - **Priority**: high
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: A reference to one value exists today only as a parameter and as a dyn field: a function cannot return const ref T or ref T and a local cannot hold one (E0002, E0103, E0502), so Map.get asks V: Copy and a value that is not copied cannot be reached in a collection. A function may return const ref T or ref T, with the origin rule of Chapter 6 and from(...) as for slices; & is written only for ref, as in arguments (return map.entries[i].value; to read, return &map.entries[i].value; to change). A local holds one, bound by is some, by else or declared, and reads and writes go through it as through a ref parameter; there is no new operator. The optional reference is written const ref? T and ref? T, with the ? right after what may be missing, because const ref T? already means a reference to an optional (Chapter 24, ref Timers.Id? head); it costs one pointer, as Chapter 10 says. Struct fields stay as they are (slices and dyn). Map keeps get, which copies, and gains find (const ref? V) and edit (ref? V), names to confirm in the specification; pools get the same pair in Chapter 24, next to Tasks[id] and has. Starts in the book: Chapters 6, 10, 16 and 24 and the grammar of Appendix E. It comes before stage 6, whose chapters use it. Decided by the owner on 2026-12-20.
 
 ### FEAT-090: @no_traps on a function
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: The form for one function of forbid = [trap] of Chapter 30 (FEAT-044): a function marked @no_traps compiles only if no check is left in it after the proofs, so an edit that brings a check back into a hot loop is a compile error and not a silent cost. Starts in the book, Chapter 30 and Appendix D.
 
 ### FEAT-091: grizzly check --traps lists the checks a program keeps
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: The listing of FEAT-060 and FEAT-044 brought forward to the stage of the tools: grizzly check --traps lists each place where the program can still trap, with its kind, as Chapter 12 shows. bench/evaluate.py counts the same today from the generated C. The reason each check stays is FEAT-071; the trap handler stays in FEAT-060 and forbid in FEAT-044.
 
 ### FEAT-092: Splitting a slice into two parts that two tasks change at once
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
@@ -729,28 +729,28 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-052: Map.remove without rebuilding the table, one hash per put and a one-step hash for integers
 - **Priority**: high
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: Measured on 2026-12-20 on map_lookup (Linux x86_64, Clang 18, 1000 rounds): 0.40 s as it is and 0.145 s without its ten removes per round, against 0.225 s for C. So remove is the main cause of the 1.79 times C of the v0.4.0 evaluation, ahead of the % of IMP-035. In std/map.grz, remove slides every later pair down and builds the whole table of slots again, hashing every key; put in the form with an allocator hashes the key twice (find, then slot); and the hash of an integer key runs FNV-1a byte by byte. Proposal: a remove that keeps the order of the pairs without building the table again, one hash in put, and a one-step mix for integer keys. No check is dropped.
 
 ### IMP-053: A block copy with one check in std.mem, used by Text and the arena
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
 
 ### IMP-054: A CI job that only compiles the generated C with GCC
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: Stage 8 reaches chips whose usual compilers are vendor GCCs (avr-gcc, xtensa-esp-elf-gcc), and the Uno sizes of the risk prototype were measured with avr-gcc 7.3.0. Since ADR-0021 only Clang builds the suite, so forms that only Clang accepts can pile up for four stages; BUG-019 was one, seen only by the release workflow. Proposal: one job on Linux that compiles the C the suite generates with GCC, warnings as errors, without running or timing it and without promising support. It amends ADR-0021 when planned. IMP-026 stays the way GCC becomes a supported compiler.
 
 ### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
 - **Priority**: low
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
 
@@ -790,7 +790,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-013: Decide how std.tls and the constant-time parts of std.crypto are built
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: An open question for the plan of stage 9. TLS and the primitives that must run in constant time are not written by hand in this project, where a mistake is a security defect that no test shows. To decide then, with research: which audited C library they wrap, built by the Clang of the installation or taken from the system; what stays written in Grizzly, such as hashes checked against published vectors; what this means for ADR-0026 and for one small executable; and whether a trap or a checked choice can leak a secret through time.
 
@@ -1515,7 +1515,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-014: Record the decisions on an external analysis of v0.4.0
 - **Priority**: medium
 - **Status**: done
-- **Found**: 2026-12-20, 2026-12-20, review of an external analysis of v0.4.0
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Closed**: 2026-12-20, PR #111
 - **Description**: An external analysis of v0.4.0 proposed fourteen changes to the language, the library, the compiler and the roadmap. Each was checked against the code, the book and the decision records, and the owner decided on 2026-12-20 which become backlog items, which are notes on items that already exist and which are declined. This item is the pull request that records them in the backlog, the roadmap, specs/performance-path.md and .agents/memory/product.md.
