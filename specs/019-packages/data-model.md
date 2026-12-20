@@ -37,7 +37,7 @@ commit = "..."
 hash = "sha256:..."
 ```
 
-## Module interface summary (`build/cache/<module>.sum`)
+## Module interface summary (`build/cache/<profile>/summaries/<module>.sum`)
 
 | Field | Meaning |
 | --- | --- |
@@ -48,7 +48,6 @@ hash = "sha256:..."
 | `imports` | each imported module with its interface hash |
 | `interface` | SHA-256 of the public interface text |
 | `changes` | pools each public function changes (empty until stage 6) |
-| `stores` | `fn` types the module stores (empty until stage 6) |
 
 ## Package (in memory)
 

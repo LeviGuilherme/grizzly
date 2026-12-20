@@ -45,12 +45,12 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 
 ## Phase 5: Incremental and parallel builds (US5, P3, M4, FEAT-030)
 
-- [ ] T023 [US5] List every fact `check`, `borrow` and `bounds` read from a function of another module beyond its signature; each goes into the interface summary (R7 risk); the list goes in `research.md`
-- [ ] T024 [US5] `docs/src/ch14-modulos.md` and `docs/src/ch34-comando.md`: what a change recompiles, only where the book does not say it yet. Translations in `docs/po/`
-- [ ] T025 [P] [US5] `tests/packages.rs`: a package of 10 modules; an unchanged second build checks and compiles nothing; a body change checks and compiles one module; a public signature change reaches its importers; another compiler version or profile ignores the summaries; the executable runs like a clean build's (SC-003)
-- [ ] T026 [US5] `src/cache.rs`: the interface text, its hash, the summary file with `format`, `compiler`, `profile`, `source`, `imports`, `interface`, `changes` and `stores`; written so a concurrent build never reads half a file (R7, FR-011)
-- [ ] T027 [US5] `src/emit.rs`: one C file and one header per module for a package; one C file, unchanged, without a project file
-- [ ] T028 [US5] `src/driver.rs` and `src/check.rs`: skip the check of a module whose summary is current, loading its interface from the summary; compile the changed C files in parallel with `std::thread::scope`; link only when an object changed; threads of the standard library only (FR-014)
+- [x] T023 [US5] Measure the front end against the C compiler before choosing what to save (R7: 3 ms against 425 ms); the facts that cross modules stay in the whole-program check, so none goes into the summary
+- [x] T024 [US5] `docs/src/ch14-modulos.md` and `docs/src/ch34-comando.md`: what a change recompiles, only where the book does not say it yet. Translations in `docs/po/`
+- [x] T025 [P] [US5] `tests/packages.rs`: a package of 10 modules; an unchanged second build checks and compiles nothing; a body change checks and compiles one module; a public signature change reaches its importers; another compiler version or profile ignores the summaries; the executable runs like a clean build's (SC-003)
+- [x] T026 [US5] `src/cache.rs`: the fingerprint, the interface text, its hash, the summary file with `format`, `compiler`, `profile`, `source`, `imports`, `interface` and `changes`; written so a concurrent build never reads half a file (R7, FR-011)
+- [x] T027 [US5] `src/emit.rs` already writes one C file per module and one shared header: kept as it is, so the C of a program does not change
+- [x] T028 [US5] `src/driver.rs`: nothing to do when the fingerprint matches; compile the changed C files in parallel with `std::thread::scope`; link only when an object changed; threads of the standard library only (FR-014). Skipping the check of unchanged modules moves to IMP-052 (R7)
 
 ## Phase 6: Docs and installers (M5)
 

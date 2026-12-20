@@ -4,6 +4,7 @@
 pub mod ast;
 pub mod borrow;
 pub mod bounds;
+pub mod cache;
 pub mod check;
 pub mod deps;
 pub mod diag;

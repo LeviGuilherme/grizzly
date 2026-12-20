@@ -421,3 +421,131 @@ fn git_dependencies_are_chosen_locked_updated_vendored_and_mirrored() {
     assert!(!String::from_utf8_lossy(&out.stdout).contains("999"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn modified(p: &Path) -> std::time::SystemTime {
+    std::fs::metadata(p)
+        .and_then(|m| m.modified())
+        .unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+/// The objects of the development build and when each was written.
+fn objects(pkg: &Path) -> Vec<(String, std::time::SystemTime)> {
+    let dir = pkg.join("build/cache/development/obj");
+    let mut out: Vec<(String, std::time::SystemTime)> = std::fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "o"))
+        .map(|p| {
+            (
+                p.file_name().unwrap().to_string_lossy().to_string(),
+                modified(&p),
+            )
+        })
+        .collect();
+    out.sort();
+    out
+}
+
+fn changed(
+    before: &[(String, std::time::SystemTime)],
+    after: &[(String, std::time::SystemTime)],
+) -> Vec<String> {
+    after
+        .iter()
+        .filter(|(n, t)| !before.iter().any(|(m, u)| m == n && u == t))
+        .map(|(n, _)| n.clone())
+        .collect()
+}
+
+fn interface_of(pkg: &Path, module: &str) -> String {
+    let text = read(&pkg.join(format!("build/cache/development/summaries/{module}.sum")));
+    text.lines()
+        .find(|l| l.starts_with("interface = "))
+        .unwrap()
+        .to_string()
+}
+
+/// Waits so a file written next has a later time than the ones before.
+fn tick() {
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+}
+
+#[test]
+fn a_build_compiles_again_only_what_a_change_reaches() {
+    let dir = scratch("incremental");
+    ok(&dir, &["new", "many"]);
+    let pkg = dir.join("many");
+    let mut main = String::from("import std.io;\n");
+    let mut sum = String::from("    u32 total = 0;\n");
+    for i in 0..10 {
+        std::fs::write(
+            pkg.join(format!("src/m{i}.grz")),
+            format!("pub u32 value() {{\n    return {i};\n}}\n"),
+        )
+        .unwrap();
+        main += &format!("import m{i};\n");
+        sum += &format!("    total = total + m{i}.value();\n");
+    }
+    main += &format!("\nvoid main() {{\n{sum}    io.println(\"{{total}}\");\n}}\n");
+    std::fs::write(pkg.join("src/main.grz"), &main).unwrap();
+    let exe = pkg.join(format!("build/many{}", std::env::consts::EXE_SUFFIX));
+
+    assert_eq!(ok(&pkg, &["run"]), "45\n");
+    let first = objects(&pkg);
+    assert_eq!(first.len(), 11, "{first:?}");
+    let linked = modified(&exe);
+    let print = modified(&pkg.join("build/cache/development/fingerprint"));
+    let interface = interface_of(&pkg, "m3");
+
+    // Nothing changed: nothing is checked, compiled or linked.
+    tick();
+    ok(&pkg, &["build"]);
+    assert_eq!(objects(&pkg), first);
+    assert_eq!(modified(&exe), linked);
+    assert_eq!(
+        modified(&pkg.join("build/cache/development/fingerprint")),
+        print
+    );
+
+    // A change inside a body: one module, and the same interface.
+    tick();
+    std::fs::write(
+        pkg.join("src/m3.grz"),
+        "pub u32 value() {\n    // three\n    return 3 + 10;\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "55\n");
+    let second = objects(&pkg);
+    assert_eq!(changed(&first, &second), vec!["m3.o".to_string()]);
+    assert_eq!(interface_of(&pkg, "m3"), interface);
+    assert!(modified(&exe) > linked);
+
+    // A change to a public signature reaches the modules that import it.
+    tick();
+    std::fs::write(
+        pkg.join("src/m3.grz"),
+        "pub u32 value() {\n    return 13;\n}\n\npub u32 other() {\n    return 1;\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "55\n");
+    let third = objects(&pkg);
+    let again = changed(&second, &third);
+    assert!(
+        again.contains(&"m3.o".to_string()) && again.contains(&"main.o".to_string()),
+        "{again:?}"
+    );
+    assert_ne!(interface_of(&pkg, "m3"), interface);
+
+    // The release build has its own cache, and runs the same.
+    assert_eq!(ok(&pkg, &["run", "--release"]), "55\n");
+    assert!(pkg.join("build/cache/release/obj/grz_unit.o").is_file());
+    assert_eq!(objects(&pkg), third);
+
+    // A clean build gives the same program.
+    std::fs::remove_dir_all(pkg.join("build")).unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "55\n");
+    let summary = read(&pkg.join("build/cache/development/summaries/m3.sum"));
+    assert!(summary.contains("format = 1\n") && summary.contains("changes = []\n"));
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -125,10 +125,10 @@ A programmer changes the body of a function in one module of a large package. Th
 **Acceptance Scenarios**:
 
 1. **Given** a built package, **When** nothing changes, **Then** the second build checks and compiles nothing and the executable is not linked again.
-2. **Given** a change inside a function body, **Then** only its module is checked and compiled again, and the result runs like a clean build.
-3. **Given** a change to a public signature, a public struct or a public constant, **Then** the module and every module that imports it are checked and compiled again.
+2. **Given** a change inside a function body, **Then** only its module's C is compiled again, and the result runs like a clean build.
+3. **Given** a change to a public signature, a public struct or a public constant, **Then** the module and every module that imports it are compiled again.
 4. **Given** a different compiler version, or a release build after a development one, **Then** the stored summaries are not used.
-5. **Given** a summary in the build folder, **Then** it has a format version and two empty sets, the pools each public function changes and the `fn` types the module stores, which stage 6 fills (IMP-006).
+5. **Given** a summary in the build folder, **Then** it has a format version and an empty set, the pools each public function changes, which stage 6 fills (IMP-006).
 
 ### Edge Cases
 
@@ -157,7 +157,7 @@ A programmer changes the body of a function in one module of a large package. Th
 - **FR-008**: `[mirror] url` MUST be tried when the original source fails, and its content MUST be accepted only when its hash matches the lock.
 - **FR-009**: `grizzly vendor` MUST copy every dependency at its locked version into `vendor/`; a build with `vendor/` MUST use it, check it against the lock, and need neither the network nor `git`.
 - **FR-010**: The build of a package MUST write into `build/` at the package root; the `.gitignore` of `grizzly new` ignores it.
-- **FR-011**: The build MUST store a summary of each module's public interface, with a format version and room for the pools each public function changes and the `fn` types the module stores; it MUST check and compile again only the modules whose source or whose imported interfaces changed, and do the per-module work in parallel.
+- **FR-011**: The build MUST store a summary of each module's public interface, with a format version and room for the pools each public function changes; a build of an unchanged package MUST do nothing, and a changed one MUST compile again only the C of the modules a change reaches, several at a time (research R7: the front end, 1% of a build, checks the whole program).
 - **FR-012**: The errors of the project file, the lock and dependencies MUST have codes listed in Appendix C, and the book MUST state the rules this plan decides where Chapter 14 does not yet (the version rule, the lock check, the errors).
 - **FR-013**: A folder without a project file and a program of one file MUST behave exactly as today.
 - **FR-014**: The compiler MUST stay a single crate with no third-party dependencies and no `unsafe` (ADR-0002): the TOML subset, SHA-256 and the parallel work are written in the crate.
@@ -167,7 +167,7 @@ A programmer changes the body of a function in one module of a large package. Th
 - **Package**: a folder with a project file; a program (`src/main.grz`) or a library (`src/lib.grz`); a name and a version.
 - **Dependency**: a name used in `import`, and a source: a folder, or a Git repository with a version requirement.
 - **Lock entry**: a dependency's resolved source, version, commit and content hash.
-- **Module interface summary**: per module, the public items with their signatures, a hash of them, the format version, and the two sets of IMP-006.
+- **Module interface summary**: per module, a hash of its interface and of the interfaces it imports, the format version, and the set of IMP-006.
 
 ## Success Criteria *(mandatory)*
 
@@ -175,7 +175,7 @@ A programmer changes the body of a function in one module of a large package. Th
 
 - **SC-001**: The `probe` of Chapter 13 with the project file and the `ansi` dependency of Chapter 14 builds and runs as the book shows, as a case of the stage 5 suite.
 - **SC-002**: Every example of Chapter 14 and of the project-file sections of Chapter 34 that the book shows as a program or a transcript is a passing case.
-- **SC-003**: A second `grizzly build` of an unchanged package of 10 modules does no checking and no C compilation; after a change in one function body it checks and compiles one module.
+- **SC-003**: A second `grizzly build` of an unchanged package of 10 modules does no checking and no C compilation; after a change in one function body it compiles one module's C.
 - **SC-004**: With `vendor/`, a build succeeds with no network and no `git`.
 - **SC-005**: The full suite passes on Linux, macOS and Windows in CI, and `bench/run.py` shows no program slower than on `dev`.
 

@@ -16,7 +16,10 @@ const PHASES: &[(&str, &[&str])] = &[
         &["tast", "check", "patterns", "borrow", "fields", "bounds"],
     ),
     ("emission", &["emit"]),
-    ("driver", &["driver", "manage", "lib", "main", "bin/grz"]),
+    (
+        "driver",
+        &["driver", "manage", "cache", "lib", "main", "bin/grz"],
+    ),
 ];
 
 fn phase_of(module: &str) -> Option<(usize, &'static str)> {
