@@ -37,6 +37,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0035](docs/adr/0035-a-reference-to-one-value-is-a-result-or-a-local-and-a-map-re.md) | A reference to one value is a result or a local, and a map removes without rehashing | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0034](docs/adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md) | The language server is the compiler, and the debuggers show Grizzly through Python formatters | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0033](docs/adr/0033-diagnostics-and-traps-are-json-lines-on-standard-error-with.md) | Diagnostics and traps are JSON Lines on standard error, with the edits that fix them | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0032](docs/adr/0032-a-package-is-built-incrementally-from-a-fingerprint-one-obje.md) | A package is built incrementally from a fingerprint, one object per module and interface summaries | accepted | v0.5.0 | 2026-12-20 |
