@@ -4,10 +4,10 @@ project: grizzly
 title: Diagnostics for tools, and the tools of the command
 kind: feature
 version: v0.5.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-20T06:14:56'
-updated_at: '2026-12-20T07:41:04'
+updated_at: '2026-12-20T18:00:10'
 session_id: null
 tags: []
 supersedes: null
@@ -86,6 +86,10 @@ status_log:
 - at: '2026-12-20T07:41:04'
   by: LeviGuilherme
   note: 'Milestone ''Docs and close'' completed: ADR-0033 and ADR-0034, docs/architecture/tools.md and the compiler, editors and runtime pages, README, MANUAL_TESTS with MT-RUN-013, MT-RUN-014, MT-DOC-001 and MT-EDIT-002, the Candidate checks; constitution regenerated; every checker clean. Items close on merge.'
+- at: '2026-12-20T18:00:10'
+  by: LeviGuilherme
+  status: completed
+  note: Merged in PR 114.
 ---
 
 # Implementation Plan: Diagnostics for tools, and the tools of the command
