@@ -37,6 +37,8 @@ jobs:
           python-version: "3.12"
       - name: Book cases are up to date
         run: python docs/tools/extract_cases.py --check
+      - name: The explanations of the error codes are up to date
+        run: python docs/tools/explain.py --check
       - name: Performance suite and evaluation build, outputs agree, safety set classified
         run: |
           python -m unittest discover -s bench -p 'test_*.py'

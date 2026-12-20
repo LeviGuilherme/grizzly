@@ -1,0 +1,15 @@
+E0201: A form the language does not accept in that place
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        panic(3);
+    }
+
+The same program, fixed:
+
+    void main() {
+        panic("three");
+    }

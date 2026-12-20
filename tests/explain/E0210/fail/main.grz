@@ -1,0 +1,7 @@
+bool ok() {
+    return true;
+}
+
+void main() {
+    ok();
+}

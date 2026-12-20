@@ -2,6 +2,9 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+use crate::json::Json;
 
 use crate::deps::{self, Graph};
 use crate::diag::Diags;
@@ -11,6 +14,8 @@ use crate::{borrow, bounds, cache, check, fields, manage, modules, project, sigs
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
+                         [--format json]
+       grizzly check [file.grz | folder] --traps
        grizzly test [file.grz | folder] [text] [--list] [--release]
        grizzly fmt <file.grz | folder>... [--check]
        grizzly new <name> [--lib] [--container]
@@ -19,6 +24,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly remove <name>
        grizzly update [name]...
        grizzly vendor
+       grizzly help [command | error code]
 
 Without a file or a folder, a command acts on the package of the current
 folder: the nearest folder, going up, with a grizzly.toml.
@@ -27,7 +33,8 @@ commands:
   build    compile the program: a package into its build folder, a program
            of one file into an executable next to it
   run      compile and run the program
-  check    check the program without generating C
+  check    check the program without generating C; --traps lists the places
+           where it can still stop with a trap
   emit-c   write the generated C to standard output
   test     run the program's @test functions, each in its own process; with
            a text, only those whose full name contains it; --list shows the
@@ -43,9 +50,15 @@ commands:
            Git dependency or for those named, and rewrite grizzly.lock
   vendor   copy the Git dependencies into the vendor folder; the build then
            needs neither the network nor git
+  help     explain a command, or an error code with an example of the error
+           and of its fix
 
 Git dependencies are fetched with the git on the PATH into a cache, in
 GRIZZLY_HOME/cache (by default ~/.grizzly/cache).
+
+--format json writes the diagnostics and traps of check, build, run and test
+on standard error as JSON, one object per line, with the fixes a tool can
+apply.
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -56,8 +69,135 @@ from the PATH. --version shows which one is used. GRIZZLY_CFLAGS adds flags
 to it.
 ";
 
+/// `--format json` (research.md R1 of `specs/020-diagnostics-and-tools`).
+static JSON: AtomicBool = AtomicBool::new(false);
+static ERRORS: AtomicUsize = AtomicUsize::new(0);
+static WARNINGS: AtomicUsize = AtomicUsize::new(0);
+/// Off only to count, for `check --traps`, the checks the proofs remove.
+static PROOFS: AtomicBool = AtomicBool::new(true);
+
+fn json_mode() -> bool {
+    JSON.load(Ordering::Relaxed)
+}
+
+/// One line of the JSON form on standard error.
+fn emit_json(v: &Json) {
+    eprintln!("{}", v.text());
+}
+
+/// An error that is not a diagnostic of the program: text, or a JSON object.
+fn error_line(msg: &str) {
+    if json_mode() {
+        ERRORS.fetch_add(1, Ordering::Relaxed);
+        emit_json(&Json::obj([
+            ("kind", Json::str("message")),
+            ("severity", Json::str("error")),
+            ("message", Json::str(msg)),
+        ]));
+    } else {
+        eprintln!("error: {msg}");
+    }
+}
+
+/// The JSON object of a runtime line `trap: <kind> at <file>:<line>[: text]`.
+fn trap_json(line: &str) -> Option<Json> {
+    let rest = line.strip_prefix("trap: ")?;
+    let (kind, rest) = rest.split_once(" at ")?;
+    let (place, message) = match rest.split_once(": ") {
+        Some((p, m)) => (p, Some(m)),
+        None => (rest, None),
+    };
+    let (file, line) = place.rsplit_once(':')?;
+    let line: usize = line.trim().parse().ok()?;
+    let mut members = vec![
+        ("kind".to_string(), Json::str("trap")),
+        ("trap".to_string(), Json::str(kind)),
+        ("file".to_string(), Json::str(file)),
+        ("line".to_string(), Json::int(line)),
+    ];
+    if let Some(m) = message {
+        members.push(("message".to_string(), Json::str(m)));
+    }
+    Some(Json::Obj(members))
+}
+
+/// Runs a program; in the JSON form its trap line becomes an object and
+/// every other line of its standard error passes through.
+fn run_program(exe: &Path) -> i32 {
+    if !json_mode() {
+        return match Command::new(exe).status() {
+            Ok(status) => status.code().unwrap_or(101),
+            Err(e) => {
+                error_line(&format!("cannot run the program: {e}"));
+                1
+            }
+        };
+    }
+    use std::io::BufRead;
+    let child = Command::new(exe)
+        .stderr(std::process::Stdio::piped())
+        .spawn();
+    let mut child = match child {
+        Ok(c) => c,
+        Err(e) => {
+            error_line(&format!("cannot run the program: {e}"));
+            return 1;
+        }
+    };
+    if let Some(err) = child.stderr.take() {
+        for line in std::io::BufReader::new(err).lines().map_while(Result::ok) {
+            match trap_json(&line) {
+                Some(v) => emit_json(&v),
+                None => eprintln!("{line}"),
+            }
+        }
+    }
+    match child.wait() {
+        Ok(status) => status.code().unwrap_or(101),
+        Err(e) => {
+            error_line(&format!("cannot run the program: {e}"));
+            1
+        }
+    }
+}
+
 /// Runs one command and returns the process exit code.
 pub fn run(args: &[String]) -> i32 {
+    let mut args: Vec<String> = args.to_vec();
+    if let Some(i) = args.iter().position(|a| a == "--format") {
+        match args.get(i + 1).map(String::as_str) {
+            Some("json") => JSON.store(true, Ordering::Relaxed),
+            Some("text") => {}
+            _ => return usage_error("`--format` takes `json` or `text`"),
+        }
+        args.drain(i..i + 2);
+        if !matches!(
+            args.first().map(String::as_str),
+            Some("check" | "build" | "run" | "test")
+        ) {
+            return usage_error("`--format` goes with check, build, run and test");
+        }
+    }
+    if !json_mode() {
+        return run_command(&args);
+    }
+    emit_json(&Json::obj([
+        ("kind", Json::str("start")),
+        ("version", Json::int(1)),
+    ]));
+    let code = run_command(&args);
+    emit_json(&Json::obj([
+        ("kind", Json::str("end")),
+        ("errors", Json::int(ERRORS.load(Ordering::Relaxed))),
+        ("warnings", Json::int(WARNINGS.load(Ordering::Relaxed))),
+    ]));
+    code
+}
+
+fn run_command(args: &[String]) -> i32 {
+    if let (Some("help"), Some(topic)) = (args.first().map(String::as_str), args.get(1)) {
+        return help(topic);
+    }
     match args.first().map(String::as_str) {
         Some("fmt") => return fmt_command(&args[1..]),
         Some(c @ ("new" | "add" | "remove" | "update" | "vendor")) => {
@@ -71,6 +211,7 @@ pub fn run(args: &[String]) -> i32 {
     let mut release = false;
     let mut filter = None;
     let mut list = false;
+    let mut traps = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -80,6 +221,7 @@ pub fn run(args: &[String]) -> i32 {
             },
             "--release" => release = true,
             "--list" => list = true,
+            "--traps" => traps = true,
             "-h" | "--help" | "help" => {
                 print!("{USAGE}");
                 return 0;
@@ -108,6 +250,9 @@ pub fn run(args: &[String]) -> i32 {
     if list && command != "test" {
         return usage_error("`--list` goes with `test`");
     }
+    if traps && command != "check" {
+        return usage_error("`--traps` goes with `check`");
+    }
     let input =
         match input {
             Some(i) => i,
@@ -132,7 +277,7 @@ pub fn run(args: &[String]) -> i32 {
             Ok(g) if diags.is_empty() => g,
             Ok(_) => return report(&diags, &sources, &input),
             Err(msg) => {
-                eprintln!("error: {msg}");
+                error_line(&msg);
                 return 1;
             }
         }
@@ -164,6 +309,9 @@ pub fn run(args: &[String]) -> i32 {
         mode
     };
     let for_tests = command == "test" || library;
+    if traps {
+        return list_traps(&entry, &graph, &mut sources, for_tests);
+    }
     // A program of a package builds into its `build` folder through the
     // cache, unless `-o` names another place (FR-010, FR-011).
     let cached = graph.root().project.is_some()
@@ -184,7 +332,7 @@ pub fn run(args: &[String]) -> i32 {
         Ok(f) => f,
         Err(Failure::Diagnostics(d)) => return report(&d, &sources, &entry),
         Err(Failure::Io(msg)) => {
-            eprintln!("error: {msg}");
+            error_line(&msg);
             return 1;
         }
     };
@@ -232,7 +380,7 @@ pub fn run(args: &[String]) -> i32 {
             match build(&files, &out, release) {
                 Ok(()) => 0,
                 Err(msg) => {
-                    eprintln!("error: {msg}");
+                    error_line(&msg);
                     1
                 }
             }
@@ -241,15 +389,9 @@ pub fn run(args: &[String]) -> i32 {
             let dir = scratch_dir();
             let exe = dir.join(format!("program{}", std::env::consts::EXE_SUFFIX));
             let code = match build(&files, &exe, release) {
-                Ok(()) => match Command::new(&exe).status() {
-                    Ok(status) => status.code().unwrap_or(101),
-                    Err(e) => {
-                        eprintln!("error: cannot run the program: {e}");
-                        1
-                    }
-                },
+                Ok(()) => run_program(&exe),
                 Err(msg) => {
-                    eprintln!("error: {msg}");
+                    error_line(&msg);
                     1
                 }
             };
@@ -259,8 +401,133 @@ pub fn run(args: &[String]) -> i32 {
     }
 }
 
+/// `grizzly check --traps` (Chapter 12, research.md R9): every place the
+/// program can still trap, and how many checks the proofs removed, counted
+/// as the places a build without them would keep.
+fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: bool) -> i32 {
+    let places = |proofs: bool, sources: &mut SourceMap| {
+        PROOFS.store(proofs, Ordering::Relaxed);
+        let r = compile(entry, graph, sources, Mode::Build, for_tests);
+        PROOFS.store(true, Ordering::Relaxed);
+        r.map(|(files, _)| {
+            crate::traps::sites(files.iter().map(|f| (f.name.as_str(), f.text.as_str())))
+        })
+    };
+    let left = match places(true, sources) {
+        Ok(s) => s,
+        Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    let mut unproven = SourceMap::default();
+    let all = places(false, &mut unproven).map_or(left.len(), |s| s.len());
+    let proven = all.saturating_sub(left.len());
+    let text_of = |s: &crate::traps::Site| {
+        sources
+            .find(&s.file)
+            .map(|f| sources.line_text(f, s.line).trim().to_string())
+            .unwrap_or_default()
+    };
+    if json_mode() {
+        for s in &left {
+            emit_json(&Json::obj([
+                ("kind", Json::str("trap_site")),
+                ("trap", Json::str(s.kind)),
+                ("file", Json::str(s.file.clone())),
+                ("line", Json::int(s.line)),
+                ("text", Json::str(text_of(s))),
+            ]));
+        }
+        emit_json(&Json::obj([
+            ("kind", Json::str("sites")),
+            ("sites", Json::int(left.len())),
+            ("proven", Json::int(proven)),
+        ]));
+        return 0;
+    }
+    let width = left
+        .iter()
+        .map(|s| format!("{}:{}", s.file, s.line).chars().count())
+        .max()
+        .unwrap_or(0);
+    for s in &left {
+        let place = format!("{}:{}", s.file, s.line);
+        println!("{place:<width$}   {:<9}  {}", s.kind, text_of(s));
+    }
+    if !left.is_empty() {
+        println!();
+    }
+    let n = left.len();
+    println!(
+        "{n} place{} can trap, {proven} {} proven safe",
+        if n == 1 { "" } else { "s" },
+        if proven == 1 { "was" } else { "were" }
+    );
+    0
+}
+
+/// `grizzly help <code>` and `grizzly help <command>` (Chapter 34).
+fn help(topic: &str) -> i32 {
+    if let Some(text) = crate::explain::explain(topic) {
+        print!("{text}");
+        return 0;
+    }
+    if topic.len() == 5 && topic.starts_with(['E', 'W']) {
+        eprintln!(
+            "error: `{topic}` is not an error code of Grizzly; Appendix C of the book lists them"
+        );
+        return 1;
+    }
+    let lines: Vec<&str> = USAGE.lines().collect();
+    let Some(start) = lines
+        .iter()
+        .position(|l| l.starts_with(&format!("  {topic} ")))
+    else {
+        eprintln!("error: `{topic}` is not a command of grizzly; `grizzly help` lists them");
+        return 1;
+    };
+    let mut keep = false;
+    for l in lines.iter().take_while(|l| !l.is_empty()) {
+        let form = l.trim_start_matches("usage:").trim_start();
+        if form.starts_with("grizzly ") {
+            keep = form.starts_with(&format!("grizzly {topic} "))
+                || form == format!("grizzly {topic}")
+                || (form.starts_with("grizzly <command>")
+                    && matches!(topic, "build" | "run" | "check" | "emit-c"));
+            if keep {
+                println!("{form}");
+            }
+        } else if keep {
+            println!("{l}");
+        }
+    }
+    println!();
+    println!("{}", lines[start]);
+    for l in &lines[start + 1..] {
+        if !l.starts_with("           ") {
+            break;
+        }
+        println!("{l}");
+    }
+    0
+}
+
 /// Writes the diagnostics and the line that ends them; the exit code is 1.
 fn report(d: &Diags, sources: &SourceMap, what: &Path) -> i32 {
+    if json_mode() {
+        for diag in d.sorted() {
+            let counter = if diag.is_warning() {
+                &WARNINGS
+            } else {
+                &ERRORS
+            };
+            counter.fetch_add(1, Ordering::Relaxed);
+            emit_json(&diag.json(sources));
+        }
+        return 1;
+    }
     eprint!("{}", d.render(sources));
     let n = d.list.len();
     eprintln!(
@@ -496,8 +763,13 @@ fn compile_saving(
             table.fns[f.id].test.is_none() || table.modules[table.fns[f.id].module].package == 0
         });
     }
-    let ranges = fields::prove(&table, &fns);
-    bounds::prove(&table, &mut fns, &ranges);
+    let ranges = if PROOFS.load(Ordering::Relaxed) {
+        let ranges = fields::prove(&table, &fns);
+        bounds::prove(&table, &mut fns, &ranges);
+        ranges
+    } else {
+        fields::FieldRanges::default()
+    };
     if let Some((dir, release)) = summaries {
         cache::save_summaries(dir, &program, sources, release).map_err(Failure::Io)?;
     }
@@ -533,7 +805,7 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool) -> i32 {
     let exe = dir.join(format!("tests{}", std::env::consts::EXE_SUFFIX));
     let extra: &[&str] = if cfg!(windows) { &[] } else { &SANITIZERS };
     if let Err(msg) = build_with(files, &exe, release, extra) {
-        eprintln!("error: {msg}");
+        error_line(&msg);
         let _ = std::fs::remove_dir_all(&dir);
         return 1;
     }
@@ -570,6 +842,10 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool) -> i32 {
                 println!("  {} ... FAILED", t.name);
                 for line in why.lines() {
                     println!("    {line}");
+                    if let Some(Json::Obj(mut m)) = json_mode().then(|| trap_json(line)).flatten() {
+                        m.push(("test".to_string(), Json::str(t.name.clone())));
+                        emit_json(&Json::Obj(m));
+                    }
                 }
             }
         }
@@ -848,27 +1124,21 @@ fn build_package(
             Ok((f, _)) => f,
             Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
             Err(Failure::Io(msg)) => {
-                eprintln!("error: {msg}");
+                error_line(&msg);
                 return 1;
             }
         };
         let built = build_cached(&files, &out, release, &dir)
             .and_then(|()| cache::save_fingerprint(&dir, &print, &out));
         if let Err(msg) = built {
-            eprintln!("error: {msg}");
+            error_line(&msg);
             return 1;
         }
     }
     if !run {
         return 0;
     }
-    match Command::new(&out).status() {
-        Ok(status) => status.code().unwrap_or(101),
-        Err(e) => {
-            eprintln!("error: cannot run the program: {e}");
-            1
-        }
-    }
+    run_program(&out)
 }
 
 /// The build of a package's program through its cache (research.md R7):

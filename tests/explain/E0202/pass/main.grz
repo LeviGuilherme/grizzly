@@ -1,0 +1,5 @@
+void main() {
+    u32 wide = 300;
+    u8 small = u8.sat(wide);
+    _ = small;
+}

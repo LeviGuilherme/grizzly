@@ -8,13 +8,16 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
+| `E0001` | Um caractere que não faz parte da linguagem, ou um comentário que não termina | 1 |
 | `E0002` | Um símbolo que falta ou que não era esperado | 1 |
+| `E0003` | O corpo de um `if`, `while` ou `for` fora de chaves | 2 |
 | `E0004` | Uma mistura de operadores que pede parênteses | 4 |
 
 ### E01: nomes
 
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
+| `E0101` | Um nome que não foi declarado | 4 |
 | `E0102` | Um nome que já está em uso | 14 |
 | `E0103` | Um tipo que não existe | 13 |
 
@@ -22,6 +25,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
+| `E0201` | Uma forma que a linguagem não aceita naquele lugar | 4 |
 | `E0202` | Uma conversão que precisa ser escrita | 4 |
 | `E0203` | Tipos com e sem sinal na mesma conta | 4 |
 | `E0204` | Uma condição que não é `bool` | 4 |

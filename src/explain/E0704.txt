@@ -1,0 +1,33 @@
+E0704: A declared and unfulfilled interface
+
+The Grizzly Language, Chapter 18, and Appendix C.
+
+An example of the error:
+
+    interface Sensor {
+        i32 read(ref Self sensor);
+    }
+
+    struct Barometer : Sensor {
+        u8 pin;
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    interface Sensor {
+        i32 read(ref Self sensor);
+    }
+
+    struct Barometer : Sensor {
+        u8 pin;
+
+        i32 read(ref Self b) {
+            return 1013;
+        }
+    }
+
+    void main() {
+    }

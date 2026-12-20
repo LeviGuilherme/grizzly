@@ -1,0 +1,5 @@
+void main() {
+    i32[4] v = {};
+    i32 last = v[4];
+    _ = last;
+}

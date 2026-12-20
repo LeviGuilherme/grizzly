@@ -1,0 +1,21 @@
+E0216: `auto` instead of a size, in a public item or in a field
+
+The Grizzly Language, Chapter 22, and Appendix C.
+
+An example of the error:
+
+    import std.text: Text;
+
+    void main() {
+        Text<auto> t = "";
+        _ = t;
+    }
+
+The same program, fixed:
+
+    import std.text: Text;
+
+    void main() {
+        Text<auto> t = "ready";
+        _ = t;
+    }

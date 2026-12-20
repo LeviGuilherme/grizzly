@@ -1,0 +1,8 @@
+const u32[] local() {
+    u32[3] x = { 1, 2, 3 };
+    return x[0..3];
+}
+
+void main() {
+    _ = local();
+}

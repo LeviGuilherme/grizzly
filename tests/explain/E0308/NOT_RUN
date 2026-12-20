@@ -1,0 +1,1 @@
+needs a Git repository whose newest tag is v1.4.2; tests/packages.rs checks E0308

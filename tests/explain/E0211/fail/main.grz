@@ -1,0 +1,6 @@
+import std.text: Text;
+
+void main() {
+    Text<8> unit = "packaging";
+    _ = unit;
+}

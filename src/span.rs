@@ -61,6 +61,14 @@ impl SourceMap {
         FileId(self.files.len() as u32 - 1)
     }
 
+    /// The file shown as `display`.
+    pub fn find(&self, display: &str) -> Option<FileId> {
+        self.files
+            .iter()
+            .position(|f| f.display == display)
+            .map(|i| FileId(i as u32))
+    }
+
     pub fn file(&self, id: FileId) -> &SourceFile {
         &self.files[id.0 as usize]
     }

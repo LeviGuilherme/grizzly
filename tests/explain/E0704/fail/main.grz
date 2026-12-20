@@ -1,0 +1,10 @@
+interface Sensor {
+    i32 read(ref Self sensor);
+}
+
+struct Barometer : Sensor {
+    u8 pin;
+}
+
+void main() {
+}

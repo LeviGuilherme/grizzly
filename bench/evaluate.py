@@ -95,20 +95,20 @@ CONSTANT_DIVISOR = re.compile(r",\s*\(\(\w+\)(?:\w+\()?([0-9]+)\)?\)\s*,\s*\"[^\
 
 def count_checks(code: str) -> dict[str, int]:
     """The checks left in a program's C, per kind, as the number of source
-    lines that keep one: the compiler may emit a function twice (a version
+    lines (of each file) that keep one: the compiler may emit a function twice (a version
     without jumps beside the plain one), and a line is what a reader fixes.
     A division by a constant other than zero is left out: its check is
     written, but the C compiler removes it."""
-    lines: dict[str, set[int]] = {k: set() for k in KINDS}
+    lines: dict[str, set[tuple[str, int]]] = {k: set() for k in KINDS}
     for text in code.splitlines():
         for kind, pattern in CHECK_CALLS:
-            for m in re.finditer(rf"\b{pattern}\w*\((.*?\"[^\"]*\",\s*(\d+))\)", text):
+            for m in re.finditer(rf"\b{pattern}\w*\((.*?\"([^\"]*)\",\s*(\d+))\)", text):
                 if kind == "division" and (c := CONSTANT_DIVISOR.search(m.group(0))) and int(c.group(1)) != 0:
                     continue
-                lines[kind].add(int(m.group(2)))
-        for m in re.finditer(r'\bgrz_trap\("(\w+)",\s*"[^"]*",\s*(\d+)\)', text):
+                lines[kind].add((m.group(2), int(m.group(3))))
+        for m in re.finditer(r'\bgrz_trap\("(\w+)",\s*"([^"]*)",\s*(\d+)\)', text):
             if m.group(1) in TRAP_KINDS:
-                lines[TRAP_KINDS[m.group(1)]].add(int(m.group(2)))
+                lines[TRAP_KINDS[m.group(1)]].add((m.group(2), int(m.group(3))))
     return {k: len(v) for k, v in lines.items()}
 
 

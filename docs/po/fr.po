@@ -72,7 +72,7 @@ msgstr "1"
 msgid "`grizzly test`"
 msgstr "`grizzly test`"
 
-#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "2"
 msgstr "2"
 
@@ -20695,3 +20695,59 @@ msgstr "`E0309`"
 #: src/ap-c-erros.md
 msgid "Arquivos de uma dependência que não batem com o `grizzly.lock`"
 msgstr "Des fichiers d'une dépendance qui ne correspondent pas à `grizzly.lock`"
+
+#: src/ap-c-erros.md
+msgid "`E0001`"
+msgstr "`E0001`"
+
+#: src/ap-c-erros.md
+msgid "Um caractere que não faz parte da linguagem, ou um comentário que não termina"
+msgstr "Un caractère qui ne fait pas partie du langage, ou un commentaire qui ne se termine pas"
+
+#: src/ap-c-erros.md
+msgid "`E0003`"
+msgstr "`E0003`"
+
+#: src/ap-c-erros.md
+msgid "O corpo de um `if`, `while` ou `for` fora de chaves"
+msgstr "Le corps d’un `if`, `while` ou `for` hors des accolades"
+
+#: src/ap-c-erros.md
+msgid "`E0101`"
+msgstr "`E0101`"
+
+#: src/ap-c-erros.md
+msgid "Um nome que não foi declarado"
+msgstr "Un nom qui n’a pas été déclaré"
+
+#: src/ap-c-erros.md
+msgid "`E0201`"
+msgstr "`E0201`"
+
+#: src/ap-c-erros.md
+msgid "Uma forma que a linguagem não aceita naquele lugar"
+msgstr "Une forme que le langage n’accepte pas à cet endroit"
+
+#: src/ch12-erros.md
+msgid ""
+"```console\n"
+"$ grizzly check --traps config-reader\n"
+"config-reader/config.grz:31   overflow   value = value * 10 + digit;\n"
+"config-reader/config.grz:58   bounds     u8 ch = line[i];\n"
+"config-reader/main.grz:12     panic      panic(\"the built-in limit is not a number\");\n"
+"\n"
+"3 places can trap, 41 were proven safe\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly check --traps config-reader\n"
+"config-reader/config.grz:31   overflow   value = value * 10 + digit;\n"
+"config-reader/config.grz:58   bounds     u8 ch = line[i];\n"
+"config-reader/main.grz:12     panic      panic(\"the built-in limit is not a number\");\n"
+"\n"
+"3 places can trap, 41 were proven safe\n"
+"```"
+
+#: src/ch12-erros.md
+msgid "Cada linha traz o arquivo, a linha, o tipo de trap e o texto daquela linha do programa. A conta final diz quantas conferências o compilador provou que nunca falham e tirou do programa."
+msgstr "Chaque ligne donne le fichier, la ligne, le type de trap et le texte de cette ligne du programme. Le total à la fin indique combien de vérifications le compilateur a prouvé qu’elles n’échouent jamais et a retirées du programme."

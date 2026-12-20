@@ -1,0 +1,21 @@
+E0204: A condition that is not `bool`
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        i32 n = 1;
+        if (n) {
+            return;
+        }
+    }
+
+The same program, fixed:
+
+    void main() {
+        i32 n = 1;
+        if (n != 0) {
+            return;
+        }
+    }

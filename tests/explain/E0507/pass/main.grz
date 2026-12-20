@@ -1,0 +1,6 @@
+pub ref struct Entry {
+    pub str key;
+}
+
+void main() {
+}

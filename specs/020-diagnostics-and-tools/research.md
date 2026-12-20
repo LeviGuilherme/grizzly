@@ -72,6 +72,5 @@
 | Code | What | Where |
 | --- | --- | --- |
 | `W0001` | A public item without documentation, under `check --docs` | the item |
-| `E0010` | `grizzly help` with a code or subcommand that does not exist | none (command line) |
 
 `W0001` opens the group of warnings in Appendix C.

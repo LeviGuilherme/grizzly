@@ -1,0 +1,21 @@
+E0701: An operation that not every mold type accepts
+
+The Grizzly Language, Chapter 17, and Appendix C.
+
+An example of the error:
+
+    void show_twice<T>(const ref T value) {
+        _ = value == value;
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    void show_twice<T>(const ref T value) where T: Eq {
+        _ = value == value;
+    }
+
+    void main() {
+    }

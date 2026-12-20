@@ -1,0 +1,6 @@
+import clock;
+
+void main() {
+    clock.Time t = clock.wake();
+    _ = t.hour;
+}

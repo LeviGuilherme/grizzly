@@ -1,0 +1,18 @@
+E0101: A name that was not declared
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        i32 y = x;
+        _ = y;
+    }
+
+The same program, fixed:
+
+    void main() {
+        i32 x = 1;
+        i32 y = x;
+        _ = y;
+    }

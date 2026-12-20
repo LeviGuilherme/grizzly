@@ -91,12 +91,14 @@ O compilador prova que muitas conferências nunca vão falhar, e as tira do prog
 
 ```console
 $ grizzly check --traps config-reader
-config.grz:31   overflow   value * 10 + digit
-config.grz:58   bounds     line[i]
-main.grz:12     panic      the built-in limit is not a number
+config-reader/config.grz:31   overflow   value = value * 10 + digit;
+config-reader/config.grz:58   bounds     u8 ch = line[i];
+config-reader/main.grz:12     panic      panic("the built-in limit is not a number");
 
 3 places can trap, 41 were proven safe
 ```
+
+Cada linha traz o arquivo, a linha, o tipo de trap e o texto daquela linha do programa. A conta final diz quantas conferências o compilador provou que nunca falham e tirou do programa.
 
 Cada linha é uma pergunta: este caso pode acontecer? Se pode, ele merece um erro, ou um teste. Se não pode, o compilador só precisa de ajuda para enxergar, com uma faixa mais precisa ou com um dos contratos do fim deste capítulo. Num programa que não pode parar, o objetivo é uma lista vazia.
 

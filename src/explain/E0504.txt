@@ -1,0 +1,25 @@
+E0504: A reference that would outlive its value
+
+The Grizzly Language, Chapter 6, and Appendix C.
+
+An example of the error:
+
+    const u32[] local() {
+        u32[3] x = { 1, 2, 3 };
+        return x[0..3];
+    }
+
+    void main() {
+        _ = local();
+    }
+
+The same program, fixed:
+
+    const u32[] first(const u32[] xs) {
+        return xs[0..1];
+    }
+
+    void main() {
+        u32[3] x = { 1, 2, 3 };
+        _ = first(x);
+    }

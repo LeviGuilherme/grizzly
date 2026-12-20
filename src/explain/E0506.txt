@@ -1,0 +1,21 @@
+E0506: A result that does not come from where the signature says
+
+The Grizzly Language, Chapter 18, and Appendix C.
+
+An example of the error:
+
+    const u32[] first(const u32[] xs, const u32[] ys) from(xs) {
+        return ys;
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    const u32[] first(const u32[] xs, const u32[] ys) from(xs) {
+        return xs;
+    }
+
+    void main() {
+    }

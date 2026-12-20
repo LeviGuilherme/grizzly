@@ -1,0 +1,26 @@
+E0602: An option used without checking
+
+The Grizzly Language, Chapter 10, and Appendix C.
+
+An example of the error:
+
+    u8 half(u8? level) {
+        return level / 2;
+    }
+
+    void main() {
+        u8? level = none;
+        _ = half(level);
+    }
+
+The same program, fixed:
+
+    u8 half(u8? level) {
+        u8 l = level else 0;
+        return l / 2;
+    }
+
+    void main() {
+        u8? level = none;
+        _ = half(level);
+    }

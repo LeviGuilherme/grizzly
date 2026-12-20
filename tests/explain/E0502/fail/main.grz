@@ -1,0 +1,8 @@
+void clear(ref u8[] xs) {
+    xs[0] = 0;
+}
+
+void main() {
+    u8[4] b = {};
+    clear(b);
+}

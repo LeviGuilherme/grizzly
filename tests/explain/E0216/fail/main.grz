@@ -1,0 +1,6 @@
+import std.text: Text;
+
+void main() {
+    Text<auto> t = "";
+    _ = t;
+}

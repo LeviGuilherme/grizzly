@@ -1,0 +1,4 @@
+void main() {
+    u32 baud = u32.parse("115200");
+    _ = baud;
+}

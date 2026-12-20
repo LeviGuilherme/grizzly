@@ -1,0 +1,7 @@
+void show(const ref dyn Show x) {
+}
+
+void main() {
+    u32 n = 1;
+    show(n);
+}

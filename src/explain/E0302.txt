@@ -1,0 +1,33 @@
+E0302: A private item from another module
+
+The Grizzly Language, Chapter 13, and Appendix C.
+
+An example of the error:
+
+  main.grz:
+
+    import tools;
+
+    void main() {
+        tools.hello();
+    }
+
+  tools.grz:
+
+    void hello() {
+    }
+
+The same program, fixed:
+
+  main.grz:
+
+    import tools;
+
+    void main() {
+        tools.hello();
+    }
+
+  tools.grz:
+
+    pub void hello() {
+    }

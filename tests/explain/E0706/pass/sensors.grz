@@ -1,0 +1,3 @@
+pub interface Sensor {
+    i32 read(ref Self sensor);
+}

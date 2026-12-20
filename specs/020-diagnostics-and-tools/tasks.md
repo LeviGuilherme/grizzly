@@ -10,14 +10,14 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 
 ## Phase 1: Diagnostics as data (US1, US2, US3, P1, M1: IMP-046, FEAT-084, FEAT-091)
 
-- [ ] T001 [P] `src/json.rs`: write and read JSON, unit tests from RFC 8259; its phase in `tests/architecture.rs`
-- [ ] T002 [US1] `src/diag.rs`: `Edit` and `Diagnostic.edits`; the JSON form of `contracts/json.md`; `src/driver.rs`: `--format json` on `check`, `build`, `run` and `test`, traps read from the runtime's line
-- [ ] T003 [US1] `tests/json.rs`: every `fail/` case of the suite through `--format json` gives the codes and lines of the text form (SC-001); a trap through `run --format json`
-- [ ] T004 [US2] `docs/src/ap-c-erros.md` and `docs/src/ch34-comando.md`: `grizzly help <code>`, `E0010`; translations
-- [ ] T005 [US2] `docs/tools/explain.py` (with `--check`), `tests/explain.toml`, `src/explain.rs` and `src/explain/`: `grizzly help <code>` and `grizzly help <subcommand>`; `tests/help.rs`: every code the compiler emits has an explanation, and its examples give that code and compile (SC-002)
-- [ ] T006 [US3] `docs/src/ch12-erros.md`: the listing of `--traps` as the compiler prints it; translations
-- [ ] T007 [US3] `src/emit.rs` records each check left with span, kind and source text; `src/bounds.rs` counts the ones removed; `src/driver.rs`: `check --traps`, text and JSON
-- [ ] T008 [US3] `tests/etapa-5/`: `--traps` cases (a bounds, an overflow, a panic, none left); a test that the counts equal `bench/evaluate.py`'s for `bench/programs` (SC-003)
+- [x] T001 [P] `src/json.rs`: write and read JSON, unit tests from RFC 8259; its phase in `tests/architecture.rs`
+- [x] T002 [US1] `src/diag.rs`: `Edit` and `Diagnostic.edits`; the JSON form of `contracts/json.md`; `src/driver.rs`: `--format json` on `check`, `build`, `run` and `test`, traps read from the runtime's line
+- [x] T003 [US1] `tests/json.rs`: every `fail/` case of the suite through `--format json` gives the codes and lines of the text form (SC-001); a trap through `run --format json`
+- [x] T004 [US2] `docs/src/ap-c-erros.md` and `docs/src/ch34-comando.md`: `grizzly help <code>`; the four codes the compiler gives that the appendix lacked (`E0001`, `E0003`, `E0101`, `E0201`); translations
+- [x] T005 [US2] `docs/tools/explain.py` (with `--check`), `tests/explain.toml`, `src/explain.rs` and `src/explain/`: `grizzly help <code>` and `grizzly help <subcommand>`; `tests/help.rs`: every code the compiler emits has an explanation, and its examples give that code and compile (SC-002)
+- [x] T006 [US3] `docs/src/ch12-erros.md`: the listing of `--traps` as the compiler prints it; translations
+- [x] T007 [US3] `src/emit.rs` records each check left with span, kind and source text; `src/bounds.rs` counts the ones removed; `src/driver.rs`: `check --traps`, text and JSON
+- [x] T008 [US3] `tests/etapa-5/`: `--traps` cases (a bounds, an overflow, a panic, none left); a test that the counts equal `bench/evaluate.py`'s for `bench/programs` (SC-003)
 
 ## Phase 2: Fix and watch (US4, P2, M2: FEAT-029)
 

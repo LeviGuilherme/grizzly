@@ -1,0 +1,16 @@
+E0001: A character that is not part of the language, or a comment that does not end
+
+The Grizzly Language, Chapter 1, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        u32 price = 12$;
+    }
+
+The same program, fixed:
+
+    void main() {
+        u32 price = 12;
+        _ = price;
+    }

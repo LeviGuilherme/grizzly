@@ -1,0 +1,7 @@
+const i32 LIMIT = 10;
+
+void main() {
+    i32 limit = LIMIT;
+    limit = 11;
+    _ = limit;
+}

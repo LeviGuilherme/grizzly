@@ -1,0 +1,21 @@
+E0505: A change by a read-only reference
+
+The Grizzly Language, Chapter 6, and Appendix C.
+
+An example of the error:
+
+    void zero(const ref u8[] bytes) {
+        bytes[0] = 0;
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    void zero(ref u8[] bytes) {
+        bytes[0] = 0;
+    }
+
+    void main() {
+    }

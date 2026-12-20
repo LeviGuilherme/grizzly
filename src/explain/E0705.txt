@@ -1,0 +1,49 @@
+E0705: Two interfaces that request a function with the same name
+
+The Grizzly Language, Chapter 18, and Appendix C.
+
+An example of the error:
+
+    interface Sensor {
+        i32 read(ref Self sensor);
+    }
+
+    interface Reader {
+        i32 read(ref Self r);
+    }
+
+    struct Probe : Sensor, Reader {
+        u8 pin;
+
+        i32 read(ref Self p) {
+            return 1;
+        }
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    interface Sensor {
+        i32 read(ref Self sensor);
+    }
+
+    interface Reader {
+        i32 fetch(ref Self r);
+    }
+
+    struct Probe : Sensor, Reader {
+        u8 pin;
+
+        i32 read(ref Self p) {
+            return 1;
+        }
+
+        i32 fetch(ref Self p) {
+            return 2;
+        }
+    }
+
+    void main() {
+    }

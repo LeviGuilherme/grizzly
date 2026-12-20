@@ -1,0 +1,8 @@
+u8 half(u8? level) {
+    return level / 2;
+}
+
+void main() {
+    u8? level = none;
+    _ = half(level);
+}
