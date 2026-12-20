@@ -7,7 +7,7 @@ version: v0.5.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T20:03:49'
-updated_at: '2026-12-20T20:39:43'
+updated_at: '2026-12-20T20:41:59'
 session_id: null
 tags: []
 supersedes: null
@@ -27,7 +27,9 @@ milestones:
   done_at: '2026-12-20'
   by: LeviGuilherme
 - name: Bytes tests
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Fuzzing
   done: false
 - name: Compiler fuzzing
@@ -49,6 +51,9 @@ status_log:
 - at: '2026-12-20T20:39:43'
   by: LeviGuilherme
   note: 'Milestone ''Integration tests'' completed: tests/ files are modules of their own that import the package by name; E0102 for a name clash; build, run and check do not read tests/'
+- at: '2026-12-20T20:41:59'
+  by: LeviGuilherme
+  note: 'Milestone ''Bytes tests'' completed: @test with (const u8[] data); the empty input and every file of tests/inputs/<test>/ each in its own process; E0217 for other shapes and for @trap'
 ---
 
 # Implementation Plan: Integration tests and fuzzing

@@ -11,8 +11,8 @@
 - [x] T004 `src/driver.rs`, `src/project.rs`, `src/modules.rs`: `tests/` as dependents of the package in `grizzly test`
 
 ## Phase 3: Bytes tests (M3)
-- [ ] T005 Cases: a bytes test with saved inputs, one that fails on a saved input, `E0217` for other shapes and for `@trap`
-- [ ] T006 `src/sigs.rs`, `src/emit.rs`, `src/driver.rs`: the shape, the harness, the runner over the inputs
+- [x] T005 Cases: a bytes test with saved inputs, one that fails on a saved input, `E0217` for other shapes and for `@trap`
+- [x] T006 `src/sigs.rs`, `src/emit.rs`, `src/driver.rs`: the shape, the harness, the runner over the inputs
 
 ## Phase 4: Fuzzing (M4)
 - [ ] T007 `src/rt/grz_fuzz.h`: coverage, mutations, corpus, limits
