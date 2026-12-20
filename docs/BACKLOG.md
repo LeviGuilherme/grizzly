@@ -6,6 +6,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-020: A value read through a reference local and written into its origin is refused with E0509
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-20, v0.5.0, compiler fuzzing (IMP-044)
+- **Plan**: -
+- **Description**: Found by the compiler fuzzer of IMP-044 while it was being written: with ref u32 r = &arr[1].b; the statement arr[0].a = r; is refused with E0509 (a field of a struct refers to the same struct), although r is read as a u32, which is a copy and refers to nothing. u32 v = r; arr[0].a = v; is accepted. The check of E0509 counts the loans a reference local holds as loans of the value read through it; a value whose type holds no reference carries no loan. Fix: an assignment of a value that holds no references carries none.
+
+### BUG-021: An assignment of a variable to itself fails in the C compiler with warnings as errors
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-20, v0.5.0, compiler fuzzing (IMP-044)
+- **Plan**: -
+- **Description**: Found by the compiler fuzzer of IMP-044: x = x; is accepted, and its C is the same assignment, which Clang reports with -Wself-assign, part of -Wall; with warnings as errors the build stops with the defect message of the C compiler. Fix: the C of an assignment of a local to itself does nothing and keeps the local used.
+
 ## Features
 
 ### FEAT-026: Integration tests and fuzzing
