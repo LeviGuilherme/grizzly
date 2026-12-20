@@ -37,4 +37,4 @@ The book changes first in every phase (ADR-0004). Then the cases of `tests/etapa
 ## Phase 5: Close
 
 - [x] T015 `architecture-docs build_index`, `architecture-docs check_docs`, `user-docs check_readme`, `software-design check_design`: zero errors
-- [ ] T016 `backlog close FEAT-082 FEAT-083 ADJ-012` with the pull requests, on merge; the plan's milestones checked
+- [x] T016 `backlog close FEAT-082 FEAT-083 ADJ-012` with the pull requests, on merge; the plan's milestones checked
