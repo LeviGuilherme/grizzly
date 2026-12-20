@@ -1,7 +1,7 @@
 # Builds every asset of a release without publishing it: the compiler's
 # archives for Linux, macOS and Windows, the Windows setup.exe, the trimmed
-# Clang toolchains, the VS Code extension, install.sh and SHA256SUMS, all in
-# the artifact `release-assets`. release.yml publishes them for a tag;
+# Clang toolchains, the VS Code extension, the skill, install.sh and
+# SHA256SUMS, all in the artifact `release-assets`. release.yml publishes them for a tag;
 # candidate.yml tests them for a commit before a candidate exists
 # (docs/architecture/distribution.md).
 name: Package
@@ -79,6 +79,8 @@ jobs:
           NAME="grizzly-${TAG}-${{ matrix.target }}"
           mkdir -p "dist/$NAME"
           cp README.md LICENSE LICENSE-RUNTIME NOTICE "dist/$NAME/"
+          mkdir -p "dist/$NAME/share/grizzly/debug"
+          cp src/rt/debug/grizzly_gdb.py src/rt/debug/grizzly_lldb.py "dist/$NAME/share/grizzly/debug/"
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp target/release/grizzly.exe target/release/grz.exe "dist/$NAME/"
             (cd dist && 7z a -tzip "$NAME.zip" "$NAME" > /dev/null)
@@ -95,6 +97,9 @@ jobs:
           $stage = Join-Path $env:RUNNER_TEMP "grizzly-$env:TAG-${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item README.md, LICENSE, LICENSE-RUNTIME, NOTICE, target\release\grizzly.exe, target\release\grz.exe $stage
+          $debug = Join-Path $stage "share\grizzly\debug"
+          New-Item -ItemType Directory -Force -Path $debug | Out-Null
+          Copy-Item src\rt\debug\grizzly_gdb.py, src\rt\debug\grizzly_lldb.py $debug
           installer\windows\build.ps1 -Tag $env:TAG -SourceDir $stage -OutDir dist
 
       - uses: actions/upload-artifact@v4
@@ -160,7 +165,8 @@ jobs:
 
       - run: npm ci
       - name: Grammar scopes match the snapshots
-        run: npm test
+        # The language server test needs the compiler; ci.yml runs it.
+        run: node ../test/run.mjs
       - name: Package
         run: |
           mkdir -p ../../dist
@@ -175,6 +181,8 @@ jobs:
     # Every asset in one folder, as the release page holds them.
     needs: [build, toolchain, vscode-extension]
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -185,11 +193,16 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           path: src
-          sparse-checkout: install.sh
+          sparse-checkout: |
+            install.sh
+            editors/skill
           sparse-checkout-cone-mode: false
 
       - name: Linux and macOS installer
         run: cp src/install.sh dist/
+
+      - name: The skill for writing Grizzly
+        run: cd src/editors/skill && zip -qr "../../../dist/grizzly-skill-${TAG}.zip" grizzly
 
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS

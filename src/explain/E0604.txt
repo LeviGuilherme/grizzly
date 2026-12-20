@@ -1,0 +1,17 @@
+E0604: An error that was not handled
+
+The Grizzly Language, Chapter 11, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        u32 baud = u32.parse("115200");
+        _ = baud;
+    }
+
+The same program, fixed:
+
+    void main() {
+        u32 baud = try u32.parse("115200") else 9600;
+        _ = baud;
+    }

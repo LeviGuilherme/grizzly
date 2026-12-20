@@ -5,8 +5,9 @@ Usage: python docs/tools/check_highlighting.py
 The words of the language come from docs/grammar/grizzly.lark (the names a
 program cannot use) and from Appendix A (the basic types and the functions
 that are part of the language). Both highlighters must list exactly those:
-editors/grizzly.tmLanguage.json, for the editors, and
-docs/theme/grizzly-highlight.js, for the book.
+editors/grizzly.tmLanguage.json, for the editors,
+editors/tree-sitter/queries/highlights.scm, for the editors that use
+Tree-sitter, and docs/theme/grizzly-highlight.js, for the book.
 """
 import json
 import pathlib
@@ -18,6 +19,7 @@ LARK = ROOT / "docs" / "grammar" / "grizzly.lark"
 APPENDIX = ROOT / "docs" / "src" / "ap-a-palavras.md"
 TEXTMATE = ROOT / "editors" / "grizzly.tmLanguage.json"
 HLJS = ROOT / "docs" / "theme" / "grizzly-highlight.js"
+TREE_SITTER = ROOT / "editors" / "tree-sitter" / "queries" / "highlights.scm"
 
 
 def language_words():
@@ -70,6 +72,21 @@ def hljs_words():
     return keywords, lists.get("type", set()), lists.get("built_in", set())
 
 
+def tree_sitter_words():
+    """Keywords are the words the query names as tokens; `pub`, `true` and
+    `false` are nodes of their own (visibility, boolean). Basic types and
+    built-in functions are the lists of their #any-of? predicates."""
+    text = TREE_SITTER.read_text(encoding="utf-8")
+    lists = {}
+    for capture, words in re.findall(r"(?<!not-)#any-of\? @([\w.]+)((?:\s+\"[^\"]*\")+)\)", text):
+        lists[capture] = set(re.findall(r"\"([^\"]*)\"", words))
+    tokens = re.sub(r"#(?:not-)?any-of\?[^)]*\)", "", text)
+    words = set(re.findall(r"\"([A-Za-z_]+)\"", tokens))
+    keywords = (words - {"void"}) | {"pub", "true", "false"}
+    types = lists.get("type.builtin", set()) | (words & {"void"})
+    return keywords, types, lists.get("function.builtin", set())
+
+
 def compare(what, where, expected, actual):
     problems = []
     if expected - actual:
@@ -83,6 +100,7 @@ def main():
     expected = language_words()
     problems = []
     for where, found in (("editors/grizzly.tmLanguage.json", textmate_words()),
+                         ("editors/tree-sitter/queries/highlights.scm", tree_sitter_words()),
                          ("docs/theme/grizzly-highlight.js", hljs_words())):
         for what, want, have in zip(("keywords", "basic types", "built-in functions"), expected, found):
             problems += compare(what, where, want, have)

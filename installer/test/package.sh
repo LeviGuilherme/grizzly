@@ -20,6 +20,8 @@ case "$TARGET" in *windows) EXE=".exe" ;; esac
 STAGE="$(mktemp -d)"
 mkdir -p "$STAGE/$NAME" "$OUT"
 cp README.md LICENSE LICENSE-RUNTIME NOTICE "$STAGE/$NAME/"
+mkdir -p "$STAGE/$NAME/share/grizzly/debug"
+cp src/rt/debug/grizzly_gdb.py src/rt/debug/grizzly_lldb.py "$STAGE/$NAME/share/grizzly/debug/"
 cp "target/release/grizzly$EXE" "target/release/grz$EXE" "$STAGE/$NAME/"
 OUT_ABS="$(cd "$OUT" && pwd)"
 if [ -n "$EXE" ]; then

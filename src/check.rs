@@ -370,6 +370,9 @@ fn flexible(e: &Expr) -> bool {
 }
 
 struct Checker<'a> {
+    /// Where each `const ref` parameter writes `const ref`, for the fix of
+    /// `E0505`.
+    const_refs: Vec<(LocalId, Span)>,
     /// The (type, interface) pairs turned into a `dyn`, for their tables.
     dyn_uses: Vec<(Ty, usize)>,
     /// The types whose language-given `hash` is called.
@@ -450,6 +453,7 @@ impl<'a> Checker<'a> {
     ) -> Checker<'a> {
         let info = &sigs.fns[id];
         Checker {
+            const_refs: Vec::new(),
             dyn_uses: Vec::new(),
             hashed: Vec::new(),
             shared: std::cell::Cell::new(0),
@@ -484,6 +488,9 @@ impl<'a> Checker<'a> {
             let l = &mut self.locals[id];
             l.by_ref = p.by_pointer();
             l.read_only = p.mode == ParamMode::ConstRef;
+            if let Some(s) = p.mode_span {
+                self.const_refs.push((id, s));
+            }
             params.push(id);
         }
         params
@@ -498,6 +505,13 @@ impl<'a> Checker<'a> {
             format!("{base}_{n}")
         };
         *n += 1;
+        crate::names::record(
+            span,
+            crate::names::Def::Local {
+                decl: span,
+                ty: ty.clone(),
+            },
+        );
         self.locals.push(Local {
             name: name.to_string(),
             ty,
@@ -1511,6 +1525,7 @@ impl<'a> Checker<'a> {
             let pats: Vec<&TPat> = rows.iter().map(|(p, _)| *p).collect();
             let report = crate::patterns::check(self.sigs, &ty, &pats);
             let mut reported = Vec::new();
+            let dead = report.unreachable.clone();
             for r in report.unreachable {
                 let case = rows[r].1;
                 if reported.contains(&case) {
@@ -1544,11 +1559,20 @@ impl<'a> Checker<'a> {
                     }
                     None => "the cases above already handle every value it matches".into(),
                 };
-                self.diags.push(
-                    Diagnostic::new("E0603", cspan, what)
-                        .label("never reached")
-                        .note(note),
-                );
+                let mut d = Diagnostic::new("E0603", cspan, what)
+                    .label("never reached")
+                    .note(note);
+                // The fix removes the case when none of its patterns is
+                // ever reached.
+                let whole = rows
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, (_, k))| *k == case)
+                    .all(|(i, _)| dead.contains(&i));
+                if whole {
+                    d = d.edit(cspan, "");
+                }
+                self.diags.push(d);
             }
             if let Some(missing) = report.missing {
                 let head = Span::new(span.file, span.lo as usize, span.lo as usize + 6);
@@ -1651,15 +1675,17 @@ impl<'a> Checker<'a> {
                 let l = &self.locals[*id];
                 let n = l.name.clone();
                 if l.read_only {
-                    self.diags.push(
-                        Diagnostic::new(
-                            "E0505",
-                            t.span,
-                            format!("cannot change `{n}`, which is a `const ref`"),
-                        )
-                        .label(format!("`{n}` can only be read"))
-                        .help("declare the parameter as `ref` to change it"),
-                    );
+                    let mut d = Diagnostic::new(
+                        "E0505",
+                        t.span,
+                        format!("cannot change `{n}`, which is a `const ref`"),
+                    )
+                    .label(format!("`{n}` can only be read"))
+                    .help("declare the parameter as `ref` to change it");
+                    if let Some((_, s)) = self.const_refs.iter().find(|(l, _)| l == id) {
+                        d = d.edit(*s, "ref");
+                    }
+                    self.diags.push(d);
                     return false;
                 }
                 if !l.mutable {
@@ -1714,18 +1740,22 @@ impl<'a> Checker<'a> {
                 Ty::Slice(_, true) => true,
                 Ty::Slice(..) => {
                     let what = self.root_name(base);
-                    self.diags.push(
-                        Diagnostic::new(
-                            "E0505",
-                            base.span,
-                            format!(
-                                "cannot change the elements of {what}, a `{}`",
-                                self.tyname(&base.ty)
-                            ),
-                        )
-                        .label("it can only be read")
-                        .help("take a `ref` slice to change the elements"),
-                    );
+                    let mut d = Diagnostic::new(
+                        "E0505",
+                        base.span,
+                        format!(
+                            "cannot change the elements of {what}, a `{}`",
+                            self.tyname(&base.ty)
+                        ),
+                    )
+                    .label("it can only be read")
+                    .help("take a `ref` slice to change the elements");
+                    if let TExprKind::Local(id) = &base.kind {
+                        if let Some((_, s)) = self.const_refs.iter().find(|(l, _)| l == id) {
+                            d = d.edit(*s, "ref");
+                        }
+                    }
+                    self.diags.push(d);
                     false
                 }
                 _ => self.writable_part(base),
@@ -1876,11 +1906,20 @@ impl<'a> Checker<'a> {
         } else {
             format!("write `_ = {name}(...)` to discard it on purpose")
         };
-        self.diags.push(
-            Diagnostic::new("E0210", span, format!("the result of `{name}` is not used"))
-                .label(format!("returns a `{}`", self.tyname(&t.ty)))
-                .help(help),
-        );
+        let fixable = !matches!(t.ty, Ty::Res(..));
+        let mut d = Diagnostic::new("E0210", span, format!("the result of `{name}` is not used"))
+            .label(format!("returns a `{}`", self.tyname(&t.ty)))
+            .help(help);
+        if fixable {
+            d = d.edit(
+                Span {
+                    hi: span.lo,
+                    ..span
+                },
+                "_ = ",
+            );
+        }
+        self.diags.push(d);
     }
 
     /// Makes `e` fit `target`, widening when every value fits (FR-024).
@@ -2416,7 +2455,15 @@ impl<'a> Checker<'a> {
 
     fn name(&mut self, n: &str, span: Span) -> TExpr {
         if let Some(id) = self.find_local(n) {
-            return texpr(TExprKind::Local(id), self.locals[id].ty.clone(), span);
+            let l = &self.locals[id];
+            crate::names::record(
+                span,
+                crate::names::Def::Local {
+                    decl: l.span,
+                    ty: l.ty.clone(),
+                },
+            );
+            return texpr(TExprKind::Local(id), l.ty.clone(), span);
         }
         // A value parameter of the template: a constant of the instance, or
         // an unknown while the template is checked on its own (Chapter 17).
@@ -2443,7 +2490,10 @@ impl<'a> Checker<'a> {
             };
         }
         match self.sigs.lookup(self.module, n) {
-            Some(ItemRef::Const(c)) => self.const_value(c, span),
+            Some(ItemRef::Const(c)) => {
+                crate::names::record(span, crate::names::Def::Const(c));
+                self.const_value(c, span)
+            }
             Some(_) => {
                 self.diags
                     .error("E0201", span, format!("`{n}` is not a value"));
@@ -2985,6 +3035,23 @@ impl<'a> Checker<'a> {
     }
 
     fn field(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
+        let t = self.field_of(base, field, fspan, span);
+        match &t.kind {
+            TExprKind::Field(b, idx) => {
+                if let Ty::Struct(sid) = &b.ty {
+                    crate::names::record(fspan, crate::names::Def::Field(*sid, *idx));
+                }
+            }
+            TExprKind::EnumValue(e, v, _) => {
+                crate::names::record(base.span, crate::names::Def::Enum(*e));
+                crate::names::record(fspan, crate::names::Def::Variant(*e, *v));
+            }
+            _ => {}
+        }
+        t
+    }
+
+    fn field_of(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
         if let Some(e) = self.enum_path(base) {
             return self.enum_value(e, field, fspan, span);
         }
@@ -3082,14 +3149,25 @@ impl<'a> Checker<'a> {
     }
 
     fn private(&mut self, name: &str, module: &str, span: Span) {
-        self.diags.push(
-            Diagnostic::new(
-                "E0302",
-                span,
-                format!("`{name}` is private to module `{module}`"),
-            )
-            .help(format!("mark it `pub` in `{module}` to use it here")),
-        );
+        self.diags.push(private_diag(name, module, span));
+    }
+
+    /// `E0302` for a private function; when the function is in the package
+    /// being built, the fix writes `pub` before its declaration.
+    fn private_fn(&mut self, f: usize, name: &str, module: &str, span: Span) {
+        let mut d = private_diag(name, module, span);
+        let info = &self.sigs.fns[f];
+        let m = &self.sigs.modules[info.module];
+        if m.package == 0 && !crate::modules::is_std(&m.key) && info.decl != Span::default() {
+            d = d.edit(
+                Span {
+                    hi: info.decl.lo,
+                    ..info.decl
+                },
+                "pub ",
+            );
+        }
+        self.diags.push(d);
     }
 
     /// Whether `==` applies to values of the type (FR-038): every field
@@ -3681,6 +3759,25 @@ impl<'a> Checker<'a> {
     }
 
     fn call(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
+        let t = self.call_of(callee, args, span);
+        if let TExprKind::Call(f, _) = &t.kind {
+            let named = match &callee.kind {
+                ExprKind::Generic(inner, _) => inner.as_ref(),
+                _ => callee,
+            };
+            let at = match &named.kind {
+                ExprKind::Field(_, _, mspan) => Some(*mspan),
+                ExprKind::Name(_) => Some(named.span),
+                _ => None,
+            };
+            if let Some(at) = at {
+                crate::names::record(at, crate::names::Def::Fn(*f));
+            }
+        }
+        t
+    }
+
+    fn call_of(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
         if let ExprKind::Generic(inner, targs) = &callee.kind {
             if let ExprKind::Name(n) = &inner.kind {
                 if let Some(ItemRef::Template(t)) = self.sigs.lookup(self.module, n) {
@@ -3831,7 +3928,7 @@ impl<'a> Checker<'a> {
                             }
                             Some(ItemRef::Fn(f)) => {
                                 if !self.sigs.fns[f].is_pub {
-                                    self.private(method, &alias, span);
+                                    self.private_fn(f, method, &alias, span);
                                 }
                                 self.call_fn(f, None, args, span)
                             }
@@ -4276,7 +4373,7 @@ impl<'a> Checker<'a> {
             return error_expr(span);
         }
         if module != self.module && !self.sigs.fns[f].is_pub {
-            self.private(name, &sname, span);
+            self.private_fn(f, name, &sname, span);
         }
         self.call_fn(f, None, args, span)
     }
@@ -4477,7 +4574,7 @@ impl<'a> Checker<'a> {
             return error_expr(span);
         }
         if module != self.module && !self.sigs.fns[f].is_pub {
-            self.private(name, &sname, span);
+            self.private_fn(f, name, &sname, span);
         }
         self.call_fn(f, Some(recv), args, span)
     }
@@ -4717,7 +4814,9 @@ impl<'a> Checker<'a> {
                         if let Some(close) =
                             closest(name, params.iter().skip(skip).map(|p| p.name.as_str()))
                         {
-                            d = d.help(format!("there is a parameter named `{close}`"));
+                            d = d
+                                .help(format!("there is a parameter named `{close}`"))
+                                .edit(*nspan, format!(".{close}"));
                         }
                         self.diags.push(d);
                         self.expr(value, None);
@@ -5934,7 +6033,19 @@ impl<'a> Checker<'a> {
         let first = segs.next().unwrap_or("");
         let mut end = first.len();
         let mut cur = match self.find_local(first) {
-            Some(id) => texpr(TExprKind::Local(id), self.locals[id].ty.clone(), at(0, end)),
+            Some(id) => {
+                let l = &self.locals[id];
+                if exact {
+                    crate::names::record(
+                        at(0, end),
+                        crate::names::Def::Local {
+                            decl: l.span,
+                            ty: l.ty.clone(),
+                        },
+                    );
+                }
+                texpr(TExprKind::Local(id), l.ty.clone(), at(0, end))
+            }
             None => match self.sigs.lookup(self.module, first) {
                 Some(ItemRef::Const(c)) => self.const_value(c, at(0, end)),
                 _ => {
@@ -5967,6 +6078,9 @@ impl<'a> Checker<'a> {
                 self.diags.push(d);
                 return error_expr(hole);
             };
+            if exact {
+                crate::names::record(sspan, crate::names::Def::Field(sid, idx));
+            }
             if info.module != self.module && !info.fields[idx].is_pub {
                 self.diags.error(
                     "E0303",
@@ -6429,6 +6543,7 @@ fn param(name: &str, ty: Ty, mode: ParamMode) -> ParamInfo {
         ty,
         mode,
         span: Span::new(crate::span::FileId(0), 0, 0),
+        mode_span: None,
     }
 }
 
@@ -6598,4 +6713,13 @@ fn in_slice_element(e: &TExpr) -> bool {
         TExprKind::Index { base, len, .. } => len.is_none() || in_slice_element(base),
         _ => false,
     }
+}
+
+fn private_diag(name: &str, module: &str, span: Span) -> Diagnostic {
+    Diagnostic::new(
+        "E0302",
+        span,
+        format!("`{name}` is private to module `{module}`"),
+    )
+    .help(format!("mark it `pub` in `{module}` to use it here"))
 }

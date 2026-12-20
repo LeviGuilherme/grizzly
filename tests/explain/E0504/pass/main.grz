@@ -1,0 +1,8 @@
+const u32[] first(const u32[] xs) {
+    return xs[0..1];
+}
+
+void main() {
+    u32[3] x = { 1, 2, 3 };
+    _ = first(x);
+}

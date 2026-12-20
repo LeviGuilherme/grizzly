@@ -1,0 +1,21 @@
+E0203: Signed and unsigned types on the same account
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        i32 a = 1;
+        u32 b = 2;
+        bool less = a < b;
+        _ = less;
+    }
+
+The same program, fixed:
+
+    void main() {
+        i32 a = 1;
+        u32 b = 2;
+        bool less = a < i32(b);
+        _ = less;
+    }

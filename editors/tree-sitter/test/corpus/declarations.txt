@@ -1,0 +1,47 @@
+==================
+A variable of a type from a module
+==================
+
+void main() {
+    mem.Arena arena = mem.arena(&space);
+}
+
+---
+
+(source_file
+  (function_declaration
+    (signature
+      (type (plain_type (type_name (path))))
+      (identifier)
+      (parameters))
+    (block
+      (var_declaration
+        (type (plain_type (type_name (path (path (identifier)) (identifier)))))
+        (identifier)
+        (postfix_expression
+          (postfix_expression (primary_path (identifier)) (identifier))
+          (arguments (argument (unary_expression (primary_path (identifier))))))))))
+
+==================
+A comparison is not a list of generic arguments
+==================
+
+bool early(int a, int b) {
+    return a < b || b > a;
+}
+
+---
+
+(source_file
+  (function_declaration
+    (signature
+      (type (plain_type (type_name (path (identifier)))))
+      (identifier)
+      (parameters
+        (parameter (type (plain_type (type_name (path (identifier))))) (identifier))
+        (parameter (type (plain_type (type_name (path (identifier))))) (identifier))))
+    (block
+      (return_statement
+        (binary_expression
+          (binary_expression (primary_path (identifier)) (primary_path (identifier)))
+          (binary_expression (primary_path (identifier)) (primary_path (identifier))))))))

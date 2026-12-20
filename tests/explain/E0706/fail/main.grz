@@ -1,0 +1,11 @@
+import shapes;
+import sensors;
+
+extend shapes.Square : sensors.Sensor {
+    i32 read(ref Self s) {
+        return 4;
+    }
+}
+
+void main() {
+}

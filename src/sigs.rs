@@ -153,6 +153,8 @@ pub struct ParamInfo {
     pub ty: Ty,
     pub mode: ParamMode,
     pub span: Span,
+    /// Where `const ref` is written, when it is.
+    pub mode_span: Option<Span>,
 }
 
 impl ParamInfo {
@@ -175,6 +177,8 @@ pub struct FnInfo {
     pub name: String,
     pub is_pub: bool,
     pub span: Span,
+    /// Where the declaration starts, where `pub` goes (the fix of `E0302`).
+    pub decl: Span,
     pub params: Vec<ParamInfo>,
     pub ret: Ty,
     pub c_name: String,
@@ -939,7 +943,10 @@ impl Sigs {
             .iter()
             .enumerate()
             .filter(|(_, f)| f.test.is_some() && self.modules[f.module].package == 0)
-            .map(|(id, f)| (id, format!("{}.{}", self.modules[f.module].key, f.name)))
+            .map(|(id, f)| {
+                let name = crate::docs::test_name(&f.name).unwrap_or_else(|| f.name.clone());
+                (id, format!("{}.{name}", self.modules[f.module].key))
+            })
             .collect()
     }
 }
@@ -1035,6 +1042,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         name: f.name.clone(),
                         is_pub: f.is_pub,
                         span: f.name_span,
+                        decl: f.ret.span,
                         params: Vec::new(),
                         ret: Ty::Void,
                         c_name,
@@ -1070,6 +1078,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             name: f.name.clone(),
                             is_pub: f.is_pub,
                             span: f.name_span,
+                            decl: f.ret.span,
                             params: Vec::new(),
                             ret: Ty::Void,
                             c_name: format!("{struct_c}_{}", f.name),
@@ -1127,6 +1136,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             name: f.name.clone(),
                             is_pub: f.is_pub,
                             span: f.name_span,
+                            decl: f.ret.span,
                             params: Vec::new(),
                             ret: Ty::Void,
                             c_name: format!("{enum_c}_{}", f.name),
@@ -2170,6 +2180,7 @@ fn fn_signature(
             ty,
             mode,
             span: p.span,
+            mode_span: p.mode_span,
         });
     }
     (params, ret)
@@ -2240,6 +2251,39 @@ fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, Pa
 /// Resolves a written type in the context of a module. `self_ty` is the
 /// struct whose body the type is written in, which `Self` names.
 pub fn resolve_type(
+    sigs: &Sigs,
+    module: usize,
+    self_ty: Option<&Ty>,
+    env: &Env,
+    te: &TypeExpr,
+    allow_void: bool,
+    diags: &mut Diags,
+) -> Ty {
+    let ty = resolve_type_of(sigs, module, self_ty, env, te, allow_void, diags);
+    // The name of a struct or enum, for the language server.
+    let name = match &te.kind {
+        TypeKind::Named(m, n) | TypeKind::Generic(m, n, _) => {
+            let skip = m.as_ref().map_or(0, |m| m.len() + 1);
+            let lo = te.span.lo + skip as u32;
+            Some(Span {
+                lo,
+                hi: lo + n.len() as u32,
+                ..te.span
+            })
+        }
+        _ => None,
+    };
+    if let Some(at) = name {
+        match &ty {
+            Ty::Struct(s) => crate::names::record(at, crate::names::Def::Struct(*s)),
+            Ty::Enum(e) => crate::names::record(at, crate::names::Def::Enum(*e)),
+            _ => {}
+        }
+    }
+    ty
+}
+
+fn resolve_type_of(
     sigs: &Sigs,
     module: usize,
     self_ty: Option<&Ty>,
@@ -3239,6 +3283,7 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                     name: f.name.clone(),
                     is_pub: true,
                     span: sigs.templates[t].params[p].span,
+                    decl: Span::default(),
                     params: f
                         .params
                         .iter()
@@ -3345,6 +3390,7 @@ fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                     name: f.name.clone(),
                     is_pub: true,
                     span: f.name_span,
+                    decl: f.ret.span,
                     params: Vec::new(),
                     ret: Ty::Void,
                     c_name: format!(
@@ -3607,6 +3653,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                     name: f.name.clone(),
                     is_pub: f.is_pub,
                     span: f.name_span,
+                    decl: f.ret.span,
                     params: Vec::new(),
                     ret: Ty::Void,
                     c_name: format!("{c_name}_{}", f.name),
@@ -3658,6 +3705,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 name: f.name.clone(),
                 is_pub: f.is_pub,
                 span: f.name_span,
+                decl: f.ret.span,
                 params: Vec::new(),
                 ret: Ty::Void,
                 c_name,

@@ -1,8 +1,9 @@
 # Builds the Windows installer with Inno Setup 6.
 #   installer\windows\build.ps1 -Tag v0.1.0 -SourceDir <folder> -OutDir <folder>
-# <folder> holds grizzly.exe, grz.exe, README.md, LICENSE, LICENSE-RUNTIME and
-# NOTICE. Writes <OutDir>\grizzly-<tag>-x86_64-windows-setup.exe. Installs Inno
-# Setup with Chocolatey when it is missing, and fails on any compiler warning.
+# <folder> holds grizzly.exe, grz.exe, README.md, LICENSE, LICENSE-RUNTIME,
+# NOTICE and share\grizzly\debug with the debugger's scripts. Writes
+# <OutDir>\grizzly-<tag>-x86_64-windows-setup.exe. Installs Inno Setup with
+# Chocolatey when it is missing, and fails on any compiler warning.
 param(
     [Parameter(Mandatory = $true)][string]$Tag,
     [Parameter(Mandatory = $true)][string]$SourceDir,

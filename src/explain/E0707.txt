@@ -1,0 +1,35 @@
+E0707: A mold that asks for versions of yourself in over 64 levels
+
+The Grizzly Language, Chapter 18, and Appendix C.
+
+An example of the error:
+
+    struct Node<T> {
+        T item;
+    }
+
+    void grow<T>(T value) {
+        Node<T> n = { .item = value };
+        grow(n);
+    }
+
+    void main() {
+        u8 one = 1;
+        grow(one);
+    }
+
+The same program, fixed:
+
+    struct Node<T> {
+        T item;
+    }
+
+    void wrap_once<T>(T value) {
+        Node<T> n = { .item = value };
+        _ = n;
+    }
+
+    void main() {
+        u8 one = 1;
+        wrap_once(one);
+    }

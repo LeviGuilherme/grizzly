@@ -1,0 +1,6 @@
+void main() {
+    i32 n = 1;
+    if (n != 0) {
+        return;
+    }
+}

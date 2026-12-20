@@ -1,0 +1,21 @@
+E0508: A reference saved without the signature saying
+
+The Grizzly Language, Chapter 18, and Appendix C.
+
+An example of the error:
+
+    void fill(ref str[] dst, str s) {
+        dst[0] = s;
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    void fill(ref str[] dst, str s) from(dst: s) {
+        dst[0] = s;
+    }
+
+    void main() {
+    }

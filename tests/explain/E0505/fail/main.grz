@@ -1,0 +1,6 @@
+void zero(const ref u8[] bytes) {
+    bytes[0] = 0;
+}
+
+void main() {
+}

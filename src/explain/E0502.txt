@@ -1,0 +1,25 @@
+E0502: An argument that will be changed and was not passed with `&`
+
+The Grizzly Language, Chapter 5, and Appendix C.
+
+An example of the error:
+
+    void clear(ref u8[] xs) {
+        xs[0] = 0;
+    }
+
+    void main() {
+        u8[4] b = {};
+        clear(b);
+    }
+
+The same program, fixed:
+
+    void clear(ref u8[] xs) {
+        xs[0] = 0;
+    }
+
+    void main() {
+        u8[4] b = {};
+        clear(&b);
+    }

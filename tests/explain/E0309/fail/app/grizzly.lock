@@ -1,0 +1,8 @@
+# Written by grizzly. Do not edit.
+version = 1
+
+[lock.crc]
+source = "git:https://example.com/crc.git"
+version = "1.4.2"
+commit = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000"

@@ -1,0 +1,21 @@
+E0103: A type that doesn't exist
+
+The Grizzly Language, Chapter 13, and Appendix C.
+
+An example of the error:
+
+    void show(dyn Eq x) {
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    void show(const ref dyn Show x) {
+    }
+
+    void main() {
+        u32 n = 1;
+        show(n);
+    }

@@ -4,7 +4,9 @@
 
 Unpacks the .vsix and checks that its manifest declares the language Grizzly
 for .grz files with its icons, the extension's icon and version, the line
-comment `//` and the closing pairs of quotes and parentheses; then tokenizes
+comment `//` and the closing pairs of quotes and parentheses, and that it
+starts the language server (its `main`, the `grizzly.path` setting and the
+client library inside the .vsix); then tokenizes
 the samples of editors/test with the grammar inside the .vsix and compares
 the scopes with the snapshots (editors/test/run.mjs, which needs `npm ci` in
 editors/vscode). Exits 1 with what differed.
@@ -54,6 +56,12 @@ def check_manifest(ext, version):
     opens = {pair.get("open") for pair in config.get("autoClosingPairs", [])}
     for opener in ('"', "(", "{"):
         expect(opener in opens, f"`{opener}` does not close on its own")
+    main = manifest.get("main")
+    expect(main and os.path.isfile(os.path.join(ext, main)), "the extension has no `main` to start the server")
+    expect("onLanguage:grizzly" in manifest.get("activationEvents", []), "the extension does not start with .grz files")
+    settings = manifest.get("contributes", {}).get("configuration", {}).get("properties", {})
+    expect("grizzly.path" in settings, "no `grizzly.path` setting")
+    expect(os.path.isdir(os.path.join(ext, "node_modules", "vscode-languageclient")), "the client library is not in the .vsix")
     grammars = manifest.get("contributes", {}).get("grammars", [])
     grammar = next((g for g in grammars if g.get("language") == "grizzly"), None)
     expect(grammar is not None, "no grammar for the language")

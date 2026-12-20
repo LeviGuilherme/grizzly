@@ -1,0 +1,21 @@
+E0208: An assignment to a constant
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    const i32 LIMIT = 10;
+
+    void main() {
+        LIMIT = 11;
+    }
+
+The same program, fixed:
+
+    const i32 LIMIT = 10;
+
+    void main() {
+        i32 limit = LIMIT;
+        limit = 11;
+        _ = limit;
+    }

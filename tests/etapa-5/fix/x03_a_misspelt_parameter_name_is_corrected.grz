@@ -1,0 +1,9 @@
+import std.io;
+
+void connect(u16 port, u32 timeout) {
+    io.println("{port} {timeout}");
+}
+
+void main() {
+    connect(.port = 80, .timout = 5);
+}

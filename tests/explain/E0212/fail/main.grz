@@ -1,0 +1,5 @@
+import std.fs;
+
+void main() {
+    fs.File f = {};
+}

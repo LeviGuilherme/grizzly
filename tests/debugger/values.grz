@@ -1,0 +1,32 @@
+import std.io;
+
+enum Color { Red, Green }
+enum Shape { Dot, Circle(u32 r) }
+enum Err { Bad, Worse }
+
+u32!Err half(u32 x) {
+    if (x % 2 == 1) {
+        return Err.Bad;
+    }
+    return x / 2;
+}
+
+void main() {
+    u8 small = 7;
+    i8 neg = -3;
+    str name = "bear";
+    u8[3] arr = {1, 2, 3};
+    u8[] view = &arr[0..3];
+    u8? got = view[0];
+    u8? nothing = none;
+    Color c = Color.Green;
+    Shape s = Shape.Circle(3);
+    u32!Err h = half(4);
+    u32!Err bad = half(3);
+    io.println("{small} {neg} {name} {c}");
+    _ = got;
+    _ = nothing;
+    _ = s;
+    _ = h;
+    _ = bad;
+}

@@ -160,6 +160,8 @@ O comando também conversa com o seu editor. `grizzly lsp` é um servidor de lin
 
 Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável, renomeia um item em todos os arquivos e aplica com um clique a correção que uma mensagem sugere. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam.
 
+No VS Code, a extensão procura o `grizzly` no `PATH`, ou onde a opção `grizzly.path` disser. Se ela não consegue iniciar o servidor, avisa uma vez e continua colorindo o código.
+
 ## Os arquivos `.grz`
 
 Para terminar, três regras sobre os arquivos em que você escreve.

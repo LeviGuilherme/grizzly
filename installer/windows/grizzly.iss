@@ -6,9 +6,10 @@
 ;   iscc /DAppVersion=0.1.0 /DSourceDir=<folder> /O<output folder>
 ;        /Fgrizzly-v0.1.0-x86_64-windows-setup installer\windows\grizzly.iss
 ;
-; <folder> holds grizzly.exe, grz.exe, README.md, LICENSE, LICENSE-RUNTIME and
-; NOTICE. The installer runs for the current user without administrator rights
-; by default (%LOCALAPPDATA%\Programs\Grizzly), or for all users when chosen
+; <folder> holds grizzly.exe, grz.exe, README.md, LICENSE, LICENSE-RUNTIME,
+; NOTICE and share\grizzly\debug with the debugger's scripts. The installer
+; runs for the current user without administrator rights by default
+; (%LOCALAPPDATA%\Programs\Grizzly), or for all users when chosen
 ; (Program Files\Grizzly). Silent install: setup.exe /VERYSILENT /CURRENTUSER.
 
 #ifndef AppVersion
@@ -116,6 +117,8 @@ Source: "{#SourceDir}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\LICENSE-RUNTIME"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\share\grizzly\debug\grizzly_gdb.py"; DestDir: "{app}\share\grizzly\debug"; Flags: ignoreversion
+Source: "{#SourceDir}\share\grizzly\debug\grizzly_lldb.py"; DestDir: "{app}\share\grizzly\debug"; Flags: ignoreversion
 Source: "assets\grizzly.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [UninstallDelete]

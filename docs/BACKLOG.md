@@ -19,25 +19,25 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-027: grizzly doc
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: grizzly doc.
 
 ### FEAT-028: grizzly lsp
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: grizzly lsp.
 
 ### FEAT-029: grizzly fix and --watch
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: grizzly fix and --watch.
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -217,16 +217,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-057: Tree-sitter grammar
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10, 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: A Tree-sitter grammar for Grizzly, for Neovim, Zed, Helix and GitHub.
 
 ### FEAT-058: The debugger shows Grizzly, not C
 - **Priority**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-10, 2026-12-10, manual test of v0.1.0-rc.2 in VS Code
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
 
 ### FEAT-060: Trap handler: on_trap and std.trap
@@ -403,9 +403,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-084: grizzly explain for every error code
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: grizzly explain E0214 prints the book's explanation of the code (Appendix C) with a short failing and passing example, so whoever wrote the code learns the rule where the error appears.
 
 ### FEAT-085: SIMD vectors in the standard library
@@ -452,9 +452,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-091: grizzly check --traps lists the checks a program keeps
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: The listing of FEAT-060 and FEAT-044 brought forward to the stage of the tools: grizzly check --traps lists each place where the program can still trap, with its kind, as Chapter 12 shows. bench/evaluate.py counts the same today from the generated C. The reason each check stays is FEAT-071; the trap handler stays in FEAT-060 and forbid in FEAT-044.
 
 ### FEAT-092: Splitting a slice into two parts that two tasks change at once
@@ -654,16 +654,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-046: Diagnostics and traps as JSON with machine-applicable fixes
 - **Priority**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: grizzly check --format json (and the same for build, run and test) prints every diagnostic and trap with its code, file, line, column, notes and a help that a tool can apply without guessing; the codes stay stable, so agents and editors can act on them.
 
 ### IMP-047: An official skill for writing Grizzly, generated from the book
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
+- **Plan**: grizzly_diagnostics_and_tools
 - **Description**: A skill in the open Agent Skills format, generated from the book and kept in step by CI, that teaches agents the language, the commands and the loop of check, fix and test.
 
 ### IMP-048: Public study of agent-written programs in Grizzly, C and Rust

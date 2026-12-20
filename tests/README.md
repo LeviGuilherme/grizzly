@@ -11,6 +11,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 - `fail/`: the compiler refuses the program with the given error.
 - `build/`: the program only has to compile (with warnings as errors and the sanitizers); it is not run. Used for book programs that wait for input or never end.
 - `test/`: `grizzly test` runs the program's tests, once in the development build and once with `--release`, with warnings as errors; the runner turns the sanitizers on by itself on Linux and macOS. Checks the exit code and the runner's standard output, where the folder of the case does not count and, in the release build, the lines of an error path do not either.
+- `fix/`: `grizzly fix` runs on a copy of the program, which must then equal `<case>.fixed` (a file for a program of one file, a folder of the same files otherwise); without a `.fixed`, no file may change. The exit code is 0 unless `expect-exit` says otherwise. One case per code `fix` knows (Chapter 34) and one where nothing is fixed.
 
 ## Cases from the book
 
@@ -37,6 +38,8 @@ In a `fail/` case without `expect-errors`, the compiler may report additional er
 ## Other runs
 
 - `GRIZZLY_BIN=<path>` makes the suite and `tests/debugger.rs` use that `grizzly` instead of the one Cargo builds (the Candidate workflow runs them with the installed candidate). `GRIZZLY_DEBUGGER_REQUIRED=1` makes a missing debugger a failure.
+- `tests/explain/<code>/` holds, for every error code, a program that gives it (`fail/`) and the same program fixed (`pass/`); a project file stands in for the program in the codes of packages. `tests/help.rs` checks them, and `python3 docs/tools/explain.py` turns them, with the line of Appendix C, into the text of `grizzly help <code>`. A `NOT_RUN` file names why an example is only shown (it needs a Git repository).
+- `tests/json.rs` runs every `fail/` case with `--format json` and holds it to the codes and lines of the text form; `tests/traps.rs` holds `grizzly check --traps` to the counts of `bench/evaluate.py`. `tests/watch.rs` edits a file under `grizzly check --watch` and waits for the second check. `tests/lsp.rs` talks to `grizzly lsp` through the protocol and checks each request the book names. `tests/doc.rs` holds `grizzly doc --list` to the listing of Chapter 33, reads the pages it writes and the places of `W0001`.
 - `tests/integration/pass/` holds the integration program, a case like any other; `python3 tests/integration/round.py --save <version>` runs the integration round of a stage and writes `tests/integration/results/<version>-round-<N>.md` and `.json`.
 - `tests/candidate/` holds the checks of the Candidate workflow (`.github/workflows/candidate.yml`), started on demand for a release candidate; `python -m unittest discover -s tests/candidate -p 'test_*.py'` tests them.
 

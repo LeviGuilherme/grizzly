@@ -31,12 +31,21 @@ impl Span {
     }
 }
 
+/// The lines added after a file's own text and the lines messages about
+/// them name: see [`SourceMap::add_mapped`].
+pub type Added = (usize, Vec<(usize, isize)>);
+
 /// One loaded source file.
 pub struct SourceFile {
     /// The path shown in diagnostics and traps.
     pub display: String,
     pub text: String,
     line_starts: Vec<usize>,
+    /// For a text with code added after the file's own (the examples of
+    /// its documentation, Chapter 33): the first added line, zero-based,
+    /// and for each added line the line messages name and the columns to
+    /// add.
+    added: Option<Added>,
 }
 
 /// Every source file of a compilation.
@@ -57,8 +66,41 @@ impl SourceMap {
             display,
             text,
             line_starts,
+            added: None,
         });
         FileId(self.files.len() as u32 - 1)
+    }
+
+    /// [`add`](Self::add) for a text whose lines from `from` (zero-based)
+    /// on were added to the file: messages about the added line `i` name
+    /// the line `map[i].0`, with `map[i].1` columns more.
+    pub fn add_mapped(
+        &mut self,
+        display: String,
+        text: String,
+        from: usize,
+        map: Vec<(usize, isize)>,
+    ) -> FileId {
+        let id = self.add(display, text);
+        self.files[id.0 as usize].added = Some((from, map));
+        id
+    }
+
+    /// The file shown as `display`.
+    pub fn find(&self, display: &str) -> Option<FileId> {
+        self.files
+            .iter()
+            .position(|f| f.display == display)
+            .map(|i| FileId(i as u32))
+    }
+
+    /// How many files there are.
+    pub fn len(&self) -> usize {
+        self.files.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.files.is_empty()
     }
 
     pub fn file(&self, id: FileId) -> &SourceFile {
@@ -79,6 +121,11 @@ impl SourceMap {
             .text
             .get(start..end)
             .map_or(end - start, |s| s.chars().count());
+        if let Some((from, map)) = &f.added {
+            if let Some((l, shift)) = line.checked_sub(*from).and_then(|i| map.get(i)) {
+                return (*l, (col as isize + 1 + shift).max(1) as usize);
+            }
+        }
         (line + 1, col + 1)
     }
 

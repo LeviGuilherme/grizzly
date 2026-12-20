@@ -1,0 +1,23 @@
+E0503: A value used after being moved
+
+The Grizzly Language, Chapter 6, and Appendix C.
+
+An example of the error:
+
+    T keep<T>(T a) {
+        T b = a;
+        return a;
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    T keep<T>(T a) {
+        T b = a;
+        return b;
+    }
+
+    void main() {
+    }

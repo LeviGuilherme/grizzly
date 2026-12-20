@@ -1,0 +1,23 @@
+E0205: A value of one type where another is expected
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    i32 add(i32 a, i32 b) {
+        return a + b;
+    }
+
+    void main() {
+        _ = add(1);
+    }
+
+The same program, fixed:
+
+    i32 add(i32 a, i32 b) {
+        return a + b;
+    }
+
+    void main() {
+        _ = add(1, 2);
+    }

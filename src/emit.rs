@@ -58,6 +58,7 @@ pub fn emit_program(
                 text,
                 "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
             );
+            text += &gdb_script();
         }
         if mi == sigs.entry && tests {
             text += &test_main(sigs);
@@ -113,6 +114,39 @@ pub fn emit_program(
     files
 }
 
+/// The script of `src/rt/debug/grizzly_gdb.py` in the program's
+/// `.debug_gdb_scripts` section, for the development build on ELF systems
+/// (research.md R6): GDB runs it when it loads the program.
+fn gdb_script() -> String {
+    const SCRIPT: &str = include_str!("rt/debug/grizzly_gdb.py");
+    // Each line of the script is an `.ascii` string of the assembler, inside
+    // a string of C: both escape `\\` and `"` the same way. The lines go in
+    // pieces, each its own `__asm__`, so no string of C is longer than the
+    // 4095 characters every C compiler takes.
+    let escape = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+    let mut lines = vec![
+        ".byte 4".to_string(),
+        ".ascii \"gdb.inlined-script.grizzly\\n\"".to_string(),
+    ];
+    for line in SCRIPT.lines() {
+        if line.trim_start().starts_with('#') || line.trim().is_empty() {
+            continue;
+        }
+        lines.push(format!(".ascii \"{}\\n\"", escape(line)));
+    }
+    lines.push(".byte 0".to_string());
+    let mut out = String::from("\n#if defined(GRZ_DEBUG) && defined(__ELF__)\n");
+    for piece in lines.chunks(40) {
+        out.push_str("__asm__(\n    \".pushsection \\\".debug_gdb_scripts\\\", \\\"MS\\\",%progbits,1\\n\"\n");
+        for l in piece {
+            out.push_str(&format!("    \"{}\\n\"\n", escape(l)));
+        }
+        out.push_str("    \".popsection\\n\");\n");
+    }
+    out.push_str("#endif\n");
+    out
+}
+
 fn int_c(it: IntTy) -> &'static str {
     match it {
         IntTy::I8 => "int8_t",
@@ -158,6 +192,10 @@ fn mangle(sigs: &Sigs, ty: &Ty) -> String {
 
 pub fn c_type(sigs: &Sigs, ty: &Ty) -> String {
     match ty {
+        // Their own names, so a debugger shows them as numbers and not as
+        // characters (research.md R6).
+        Ty::Int(IntTy::U8) => "grz_u8".into(),
+        Ty::Int(IntTy::I8) => "grz_i8".into(),
         Ty::Int(i) => int_c(*i).into(),
         Ty::Float(FloatTy::F32) => "float".into(),
         Ty::Float(FloatTy::F64) => "double".into(),
@@ -1063,6 +1101,18 @@ fn define_enum(
     } else {
         let _ = writeln!(out, "typedef {tag_c} {name};");
     }
+    // The variants by number, for the debugger's scripts (research.md R6).
+    let table: Vec<String> = info
+        .variants
+        .iter()
+        .map(|v| format!("{}:{}:{}", v.value, v.name, variant_c(&v.name)))
+        .collect();
+    let _ = writeln!(
+        out,
+        "#ifdef GRZ_DEBUG\nstatic const char grz_dbg_{name}[] __attribute__((used)) = \"{}|{}\";\n#endif",
+        info.name,
+        table.join(",")
+    );
     let mut fix = Vec::new();
     zero_fix(sigs, &ty, "z", &mut fix);
     let _ = writeln!(

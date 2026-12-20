@@ -1,0 +1,19 @@
+E0202: A conversion that needs to be written
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        u32 wide = 300;
+        u8 small = wide;
+        _ = small;
+    }
+
+The same program, fixed:
+
+    void main() {
+        u32 wide = 300;
+        u8 small = u8.sat(wide);
+        _ = small;
+    }

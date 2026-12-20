@@ -1,0 +1,21 @@
+{
+  "grammars": [
+    {
+      "name": "grizzly",
+      "camelcase": "Grizzly",
+      "scope": "source.grizzly",
+      "path": ".",
+      "file-types": ["grz"],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^(grizzly|grz)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.4.0",
+    "license": "FSL-1.1-ALv2",
+    "description": "The Grizzly grammar for Tree-sitter",
+    "authors": [{ "name": "Levi Guilherme" }],
+    "links": { "repository": "https://github.com/LeviGuilherme/grizzly" }
+  },
+  "bindings": { "c": false, "go": false, "node": false, "python": false, "rust": false, "swift": false }
+}

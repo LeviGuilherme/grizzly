@@ -1,0 +1,6 @@
+[package]
+name = "probe"
+version = "0.1.0"
+
+[dependencies]
+crc = { git = "https://example.com/crc.git", version = "1.4" }

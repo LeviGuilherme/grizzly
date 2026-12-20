@@ -1,0 +1,34 @@
+E0601: A `switch` that doesn't handle all cases
+
+The Grizzly Language, Chapter 9, and Appendix C.
+
+An example of the error:
+
+    import std.io;
+
+    void status(u16 code) {
+        switch (code) {
+            case 200: io.println("ok");
+            case 404: io.println("not found");
+        }
+    }
+
+    void main() {
+        status(200);
+    }
+
+The same program, fixed:
+
+    import std.io;
+
+    void status(u16 code) {
+        switch (code) {
+            case 200: io.println("ok");
+            case 404: io.println("not found");
+            default: io.println("other");
+        }
+    }
+
+    void main() {
+        status(200);
+    }

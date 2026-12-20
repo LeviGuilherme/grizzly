@@ -1,0 +1,9 @@
+struct Parser {
+    u8[64] buffer;
+    str current;
+}
+
+void main() {
+    Parser p = {};
+    p.current = p.buffer[0..4];
+}

@@ -1,0 +1,19 @@
+E0401: A constant position outside the array
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        i32[4] v = {};
+        i32 last = v[4];
+        _ = last;
+    }
+
+The same program, fixed:
+
+    void main() {
+        i32[4] v = {};
+        i32 last = v[3];
+        _ = last;
+    }

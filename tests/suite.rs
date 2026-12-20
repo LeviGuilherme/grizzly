@@ -121,7 +121,7 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
         {
             continue;
         }
-        for kind in ["pass", "trap", "fail", "build", "test"] {
+        for kind in ["pass", "trap", "fail", "build", "test", "fix"] {
             let Ok(entries) = std::fs::read_dir(stage.join(kind)) else {
                 continue;
             };
@@ -129,6 +129,10 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
                 entries.filter_map(|d| d.ok()).map(|d| d.path()).collect();
             paths.sort();
             for p in paths {
+                // The result a `fix/` case must reach is not a case.
+                if p.extension().is_some_and(|x| x == "fixed") {
+                    continue;
+                }
                 let Some((path, entry)) = case_at(&p) else {
                     continue;
                 };
@@ -236,6 +240,9 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
     if case.kind == "test" {
         return run_test(bin, case, &exp);
     }
+    if case.kind == "fix" {
+        return run_fix(bin, case, root, scratch, &exp);
+    }
     if !exp.checks.is_empty() {
         check_generated_c(bin, case, &exp.checks)?;
     }
@@ -341,10 +348,7 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             // Places are written with the path the compiler was given:
             // the folder of the case does not count.
             let mut got = stderr.replace("\r\n", "\n");
-            if let Some(dir) = case.path.parent() {
-                let sep = std::path::MAIN_SEPARATOR;
-                got = got.replace(&format!("{}{sep}", dir.display()), "");
-            }
+            got = without_case_folder(&got, &case.path);
             if got.trim_end() != want.join("\n").trim_end() {
                 return Err(format!(
                     "[{label}] standard error differs\n--- expected\n{}\n--- got\n{got}",
@@ -355,6 +359,100 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
         let _ = std::fs::remove_file(&exe);
     }
     Ok(())
+}
+
+/// A `fix/` case: `grizzly fix` on a copy of the program must turn every
+/// file into the one of the same name in `<case>.fixed` (a file for a
+/// program of one file, a folder otherwise); without it, nothing changes.
+/// The exit code is 0 unless `expect-exit` says otherwise.
+fn run_fix(
+    bin: &Path,
+    case: &Case,
+    root: &Path,
+    scratch: &Path,
+    exp: &Expect,
+) -> Result<(), String> {
+    let copy = scratch.join(executable_stem(case, root));
+    let _ = std::fs::remove_dir_all(&copy);
+    let file_name = case.path.file_name().unwrap();
+    let target = copy.join(file_name);
+    copy_all(&case.path, &target).map_err(|e| e.to_string())?;
+    let out = Command::new(bin)
+        .arg("fix")
+        .arg(&target)
+        .output()
+        .map_err(|e| e.to_string())?;
+    let code = out.status.code().unwrap_or(-1);
+    let want = exp.exit.unwrap_or(0);
+    if code != want {
+        return Err(format!(
+            "expected exit {want}, got {code}\nstdout: {}\nstderr: {}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        ));
+    }
+    let fixed = case.path.with_extension("fixed");
+    let expected = if fixed.exists() {
+        fixed
+    } else {
+        case.path.clone()
+    };
+    let mut files = Vec::new();
+    grz_files(&target, Path::new(""), &mut files);
+    for rel in files {
+        let got = std::fs::read_to_string(under(&target, &rel)).unwrap_or_default();
+        let want = std::fs::read_to_string(under(&expected, &rel)).unwrap_or_default();
+        if got.replace("\r\n", "\n") != want.replace("\r\n", "\n") {
+            return Err(format!(
+                "`{}` differs after `grizzly fix`\n--- expected\n{want}--- got\n{got}",
+                rel.display()
+            ));
+        }
+    }
+    let _ = std::fs::remove_dir_all(&copy);
+    Ok(())
+}
+
+/// `base/rel`, or `base` itself when `rel` is empty.
+fn under(base: &Path, rel: &Path) -> PathBuf {
+    if rel.as_os_str().is_empty() {
+        base.to_path_buf()
+    } else {
+        base.join(rel)
+    }
+}
+
+fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
+    if from.is_file() {
+        std::fs::create_dir_all(to.parent().unwrap())?;
+        std::fs::copy(from, to)?;
+        return Ok(());
+    }
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)? {
+        let e = e?;
+        copy_all(&e.path(), &to.join(e.file_name()))?;
+    }
+    Ok(())
+}
+
+/// The `.grz` files under `base` (itself, when it is a file), relative to it.
+fn grz_files(base: &Path, rel: &Path, out: &mut Vec<PathBuf>) {
+    let here = under(base, rel);
+    if here.is_file() {
+        out.push(rel.to_path_buf());
+        return;
+    }
+    let Ok(entries) = std::fs::read_dir(&here) else {
+        return;
+    };
+    let mut names: Vec<PathBuf> = entries.flatten().map(|e| rel.join(e.file_name())).collect();
+    names.sort();
+    for n in names {
+        if under(base, &n).is_dir() || n.extension().is_some_and(|x| x == "grz") {
+            grz_files(base, &n, out);
+        }
+    }
 }
 
 /// The runtime functions that make each kind of check, as the evaluation
@@ -465,6 +563,21 @@ fn check_generated_c(
 /// A `test/` case: `grizzly test` on it, in the development build and with
 /// `--release`, its own output checked like a program's. A text after
 /// `// test-args:` is passed to the command, as a filter or `--list`.
+/// Output with the places as the cases write them: the folder that holds
+/// the case does not count, and a case that is a folder names its files
+/// with `/` on every system.
+fn without_case_folder(text: &str, case: &Path) -> String {
+    let sep = std::path::MAIN_SEPARATOR;
+    let mut got = text.to_string();
+    if let Some(dir) = case.parent() {
+        got = got.replace(&format!("{}{sep}", dir.display()), "");
+    }
+    if let Some(name) = case.file_name().and_then(|n| n.to_str()) {
+        got = got.replace(&format!("{name}{sep}"), &format!("{name}/"));
+    }
+    got
+}
+
 fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
     for release in [false, true] {
         let label = if release { "release" } else { "development" };
@@ -499,10 +612,7 @@ fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
                 })
                 .collect();
             let mut got = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
-            if let Some(dir) = case.path.parent() {
-                let sep = std::path::MAIN_SEPARATOR;
-                got = got.replace(&format!("{}{sep}", dir.display()), "");
-            }
+            got = without_case_folder(&got, &case.path);
             if got.trim_end() != want.join("\n").trim_end() {
                 return Err(format!(
                     "[{label}] standard output differs\n--- expected\n{}\n--- got\n{got}",

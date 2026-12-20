@@ -2,23 +2,35 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+use crate::json::Json;
 
 use crate::deps::{self, Graph};
 use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
-use crate::{borrow, bounds, cache, check, fields, manage, modules, project, sigs};
+use crate::{
+    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, watch,
+};
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
+                         [--format json] [--watch]
+       grizzly check [file.grz | folder] --traps
+       grizzly check [file.grz | folder] --docs [--deny-warnings]
+       grizzly fix [file.grz | folder] [--dry-run]
+       grizzly doc [folder] [--list] [--open]
        grizzly test [file.grz | folder] [text] [--list] [--release]
        grizzly fmt <file.grz | folder>... [--check]
+       grizzly lsp
        grizzly new <name> [--lib] [--container]
        grizzly add <name> --path <folder>
        grizzly add <name> --git <url> [--version <version>]
        grizzly remove <name>
        grizzly update [name]...
        grizzly vendor
+       grizzly help [command | error code]
 
 Without a file or a folder, a command acts on the package of the current
 folder: the nearest folder, going up, with a grizzly.toml.
@@ -27,7 +39,17 @@ commands:
   build    compile the program: a package into its build folder, a program
            of one file into an executable next to it
   run      compile and run the program
-  check    check the program without generating C
+  check    check the program without generating C; --traps lists the places
+           where it can still stop with a trap; --docs warns about public
+           items without documentation (W0001), an error with
+           --deny-warnings
+  doc      write the pages of the package's documentation, from its ///
+           comments, into build/doc; --list prints the public interface
+           instead, --open opens the pages
+  lsp      serve an editor with the language server protocol on standard
+           input and output; the editor's extension starts it
+  fix      apply the fixes the compiler knows to the files of the program,
+           then check it again; --dry-run lists them without changing a file
   emit-c   write the generated C to standard output
   test     run the program's @test functions, each in its own process; with
            a text, only those whose full name contains it; --list shows the
@@ -43,9 +65,18 @@ commands:
            Git dependency or for those named, and rewrite grizzly.lock
   vendor   copy the Git dependencies into the vendor folder; the build then
            needs neither the network nor git
+  help     explain a command, or an error code with an example of the error
+           and of its fix
 
 Git dependencies are fetched with the git on the PATH into a cache, in
 GRIZZLY_HOME/cache (by default ~/.grizzly/cache).
+
+--format json writes the diagnostics and traps of check, build, run and test
+on standard error as JSON, one object per line, with the fixes a tool can
+apply.
+
+--watch runs check, run or test again each time a file of the package or of
+a folder dependency is written.
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -56,10 +87,163 @@ from the PATH. --version shows which one is used. GRIZZLY_CFLAGS adds flags
 to it.
 ";
 
+/// `--format json` (research.md R1 of `specs/020-diagnostics-and-tools`).
+static JSON: AtomicBool = AtomicBool::new(false);
+static ERRORS: AtomicUsize = AtomicUsize::new(0);
+static WARNINGS: AtomicUsize = AtomicUsize::new(0);
+/// Off only to count, for `check --traps`, the checks the proofs remove.
+static PROOFS: AtomicBool = AtomicBool::new(true);
+
+fn json_mode() -> bool {
+    JSON.load(Ordering::Relaxed)
+}
+
+/// One line of the JSON form on standard error.
+fn emit_json(v: &Json) {
+    eprintln!("{}", v.text());
+}
+
+/// An error that is not a diagnostic of the program: text, or a JSON object.
+fn error_line(msg: &str) {
+    if json_mode() {
+        ERRORS.fetch_add(1, Ordering::Relaxed);
+        emit_json(&Json::obj([
+            ("kind", Json::str("message")),
+            ("severity", Json::str("error")),
+            ("message", Json::str(msg)),
+        ]));
+    } else {
+        eprintln!("error: {msg}");
+    }
+}
+
+/// A warning that is not about the program, such as a C compiler chosen
+/// through `CC`: text, or a JSON object.
+fn warning_line(msg: &str) {
+    if json_mode() {
+        WARNINGS.fetch_add(1, Ordering::Relaxed);
+        emit_json(&Json::obj([
+            ("kind", Json::str("message")),
+            ("severity", Json::str("warning")),
+            ("message", Json::str(msg)),
+        ]));
+    } else {
+        eprintln!("warning: {msg}");
+    }
+}
+
+/// The JSON object of a runtime line `trap: <kind> at <file>:<line>[: text]`.
+fn trap_json(line: &str) -> Option<Json> {
+    let rest = line.strip_prefix("trap: ")?;
+    let (kind, rest) = rest.split_once(" at ")?;
+    let (place, message) = match rest.split_once(": ") {
+        Some((p, m)) => (p, Some(m)),
+        None => (rest, None),
+    };
+    let (file, line) = place.rsplit_once(':')?;
+    let line: usize = line.trim().parse().ok()?;
+    let mut members = vec![
+        ("kind".to_string(), Json::str("trap")),
+        ("trap".to_string(), Json::str(kind)),
+        ("file".to_string(), Json::str(file)),
+        ("line".to_string(), Json::int(line)),
+    ];
+    if let Some(m) = message {
+        members.push(("message".to_string(), Json::str(m)));
+    }
+    Some(Json::Obj(members))
+}
+
+/// Runs a program; in the JSON form its trap line becomes an object and
+/// every other line of its standard error passes through.
+fn run_program(exe: &Path) -> i32 {
+    if !json_mode() {
+        return match Command::new(exe).status() {
+            Ok(status) => status.code().unwrap_or(101),
+            Err(e) => {
+                error_line(&format!("cannot run the program: {e}"));
+                1
+            }
+        };
+    }
+    use std::io::BufRead;
+    let child = Command::new(exe)
+        .stderr(std::process::Stdio::piped())
+        .spawn();
+    let mut child = match child {
+        Ok(c) => c,
+        Err(e) => {
+            error_line(&format!("cannot run the program: {e}"));
+            return 1;
+        }
+    };
+    if let Some(err) = child.stderr.take() {
+        for line in std::io::BufReader::new(err).lines().map_while(Result::ok) {
+            match trap_json(&line) {
+                Some(v) => emit_json(&v),
+                None => eprintln!("{line}"),
+            }
+        }
+    }
+    match child.wait() {
+        Ok(status) => status.code().unwrap_or(101),
+        Err(e) => {
+            error_line(&format!("cannot run the program: {e}"));
+            1
+        }
+    }
+}
+
 /// Runs one command and returns the process exit code.
 pub fn run(args: &[String]) -> i32 {
+    let mut args: Vec<String> = args.to_vec();
+    if let Some(i) = args.iter().position(|a| a == "--format") {
+        match args.get(i + 1).map(String::as_str) {
+            Some("json") => JSON.store(true, Ordering::Relaxed),
+            Some("text") => {}
+            _ => return usage_error("`--format` takes `json` or `text`"),
+        }
+        args.drain(i..i + 2);
+        if !matches!(
+            args.first().map(String::as_str),
+            Some("check" | "build" | "run" | "test")
+        ) {
+            return usage_error("`--format` goes with check, build, run and test");
+        }
+    }
+    if !json_mode() {
+        return run_command(&args);
+    }
+    emit_json(&Json::obj([
+        ("kind", Json::str("start")),
+        ("version", Json::int(1)),
+    ]));
+    let code = run_command(&args);
+    emit_json(&Json::obj([
+        ("kind", Json::str("end")),
+        ("errors", Json::int(ERRORS.load(Ordering::Relaxed))),
+        ("warnings", Json::int(WARNINGS.load(Ordering::Relaxed))),
+    ]));
+    code
+}
+
+fn run_command(args: &[String]) -> i32 {
+    if let (Some("help"), Some(topic)) = (args.first().map(String::as_str), args.get(1)) {
+        return help(topic);
+    }
+    if args.iter().any(|a| a == "--watch") {
+        let rest: Vec<String> = args.iter().filter(|a| *a != "--watch").cloned().collect();
+        if !matches!(
+            positional(&rest).first().map(String::as_str),
+            Some("check" | "run" | "test")
+        ) {
+            return usage_error("`--watch` goes with `check`, `run` or `test`");
+        }
+        return watch::run(|| watch_roots(&rest), || run_command(&rest));
+    }
     match args.first().map(String::as_str) {
         Some("fmt") => return fmt_command(&args[1..]),
+        Some("lsp") => return crate::lsp::run(),
         Some(c @ ("new" | "add" | "remove" | "update" | "vendor")) => {
             return manage::run(c, &args[1..])
         }
@@ -71,6 +255,11 @@ pub fn run(args: &[String]) -> i32 {
     let mut release = false;
     let mut filter = None;
     let mut list = false;
+    let mut traps = false;
+    let mut dry_run = false;
+    let mut docs = false;
+    let mut open = false;
+    let mut deny_warnings = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -80,6 +269,11 @@ pub fn run(args: &[String]) -> i32 {
             },
             "--release" => release = true,
             "--list" => list = true,
+            "--traps" => traps = true,
+            "--dry-run" => dry_run = true,
+            "--docs" => docs = true,
+            "--open" => open = true,
+            "--deny-warnings" => deny_warnings = true,
             "-h" | "--help" | "help" => {
                 print!("{USAGE}");
                 return 0;
@@ -101,12 +295,24 @@ pub fn run(args: &[String]) -> i32 {
     };
     if !matches!(
         command.as_str(),
-        "build" | "run" | "check" | "emit-c" | "test"
+        "build" | "run" | "check" | "emit-c" | "test" | "fix" | "doc"
     ) {
         return usage_error(&format!("unknown command `{command}`"));
     }
-    if list && command != "test" {
-        return usage_error("`--list` goes with `test`");
+    if list && command != "test" && command != "doc" {
+        return usage_error("`--list` goes with `test` or `doc`");
+    }
+    if open && command != "doc" {
+        return usage_error("`--open` goes with `doc`");
+    }
+    if (docs || deny_warnings) && command != "check" {
+        return usage_error("`--docs` and `--deny-warnings` go with `check`");
+    }
+    if traps && command != "check" {
+        return usage_error("`--traps` goes with `check`");
+    }
+    if dry_run && command != "fix" {
+        return usage_error("`--dry-run` goes with `fix`");
     }
     let input =
         match input {
@@ -132,7 +338,7 @@ pub fn run(args: &[String]) -> i32 {
             Ok(g) if diags.is_empty() => g,
             Ok(_) => return report(&diags, &sources, &input),
             Err(msg) => {
-                eprintln!("error: {msg}");
+                error_line(&msg);
                 return 1;
             }
         }
@@ -152,7 +358,7 @@ pub fn run(args: &[String]) -> i32 {
         return 1;
     }
     let mode = match command.as_str() {
-        "check" => Mode::Check,
+        "check" | "fix" | "doc" => Mode::Check,
         "test" if list => Mode::Check,
         "test" => Mode::Test,
         _ => Mode::Build,
@@ -164,6 +370,25 @@ pub fn run(args: &[String]) -> i32 {
         mode
     };
     let for_tests = command == "test" || library;
+    modules::DOC_TESTS.store(command == "test", Ordering::Relaxed);
+    if traps {
+        return list_traps(&entry, &graph, &mut sources, for_tests);
+    }
+    if command == "fix" {
+        return fix_command(&entry, &graph, for_tests, dry_run);
+    }
+    if command == "doc" || docs {
+        let what = if command == "doc" {
+            if list {
+                DocWhat::List
+            } else {
+                DocWhat::Pages(open)
+            }
+        } else {
+            DocWhat::Check(deny_warnings)
+        };
+        return doc_command(&entry, &graph, for_tests, what);
+    }
     // A program of a package builds into its `build` folder through the
     // cache, unless `-o` names another place (FR-010, FR-011).
     let cached = graph.root().project.is_some()
@@ -184,7 +409,7 @@ pub fn run(args: &[String]) -> i32 {
         Ok(f) => f,
         Err(Failure::Diagnostics(d)) => return report(&d, &sources, &entry),
         Err(Failure::Io(msg)) => {
-            eprintln!("error: {msg}");
+            error_line(&msg);
             return 1;
         }
     };
@@ -232,7 +457,7 @@ pub fn run(args: &[String]) -> i32 {
             match build(&files, &out, release) {
                 Ok(()) => 0,
                 Err(msg) => {
-                    eprintln!("error: {msg}");
+                    error_line(&msg);
                     1
                 }
             }
@@ -241,15 +466,9 @@ pub fn run(args: &[String]) -> i32 {
             let dir = scratch_dir();
             let exe = dir.join(format!("program{}", std::env::consts::EXE_SUFFIX));
             let code = match build(&files, &exe, release) {
-                Ok(()) => match Command::new(&exe).status() {
-                    Ok(status) => status.code().unwrap_or(101),
-                    Err(e) => {
-                        eprintln!("error: cannot run the program: {e}");
-                        1
-                    }
-                },
+                Ok(()) => run_program(&exe),
                 Err(msg) => {
-                    eprintln!("error: {msg}");
+                    error_line(&msg);
                     1
                 }
             };
@@ -259,8 +478,381 @@ pub fn run(args: &[String]) -> i32 {
     }
 }
 
+/// The arguments that are not options, nor the values of `-o`, up to `--`.
+fn positional(args: &[String]) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--" => break,
+            "-o" => {
+                it.next();
+            }
+            _ if a.starts_with('-') => {}
+            _ => out.push(a.clone()),
+        }
+    }
+    out
+}
+
+/// The folders `--watch` reads: those of the package and of its
+/// dependencies, or the folder of a program of one file.
+fn watch_roots(args: &[String]) -> Vec<PathBuf> {
+    let input = match positional(args).get(1) {
+        Some(i) => PathBuf::from(i),
+        None => find_package().unwrap_or_default(),
+    };
+    if !input.is_dir() {
+        let dir = input.parent().unwrap_or(Path::new(""));
+        return vec![if dir.as_os_str().is_empty() {
+            PathBuf::from(".")
+        } else {
+            dir.to_path_buf()
+        }];
+    }
+    let mut sources = SourceMap::default();
+    let mut diags = Diags::default();
+    match deps::resolve(&input, &deps::Options::default(), &mut sources, &mut diags) {
+        Ok(g) => g
+            .packages
+            .iter()
+            .map(|p| {
+                if p.root.as_os_str().is_empty() {
+                    PathBuf::from(".")
+                } else {
+                    p.root.clone()
+                }
+            })
+            .collect(),
+        Err(_) => vec![input],
+    }
+}
+
+/// `grizzly fix` (Chapter 34, research.md R3): checks, applies the edits of
+/// the diagnostics to the files of the program, and checks again, for at
+/// most ten rounds.
+fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i32 {
+    let mut fixes = 0;
+    let mut dropped = Vec::new();
+    for _ in 0..10 {
+        let mut sources = SourceMap::default();
+        let diags = match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
+            Ok(_) => break,
+            Err(Failure::Diagnostics(d)) => d,
+            Err(Failure::Io(msg)) => {
+                error_line(&msg);
+                return 1;
+            }
+        };
+        let mut changed = false;
+        for file in fix::files(&diags) {
+            let display = sources.file(file).display.clone();
+            let path = PathBuf::from(&display);
+            // Only a file of the program as it is on disk: never a module
+            // of the standard library.
+            if std::fs::read_to_string(&path).ok().as_deref()
+                != Some(sources.file(file).text.as_str())
+            {
+                continue;
+            }
+            let r = fix::round(&diags, &sources, file);
+            for (line, code) in r.dropped {
+                let place = (display.clone(), line, code);
+                if !dropped.contains(&place) {
+                    println!("{display}:{line}  {code}  not fixed: the file would not parse");
+                    dropped.push(place);
+                }
+            }
+            if r.applied.is_empty() {
+                continue;
+            }
+            for a in &r.applied {
+                println!("{display}:{}  {}  {}", a.line, a.code, a.what);
+            }
+            fixes += r.applied.len();
+            if !dry_run {
+                if let Err(e) = std::fs::write(&path, &r.text) {
+                    eprintln!("error: cannot write `{display}`: {e}");
+                    return 1;
+                }
+            }
+            changed = true;
+        }
+        if !changed || dry_run {
+            break;
+        }
+    }
+    if dry_run {
+        println!("{fixes} fix{} to apply", if fixes == 1 { "" } else { "es" });
+        return 0;
+    }
+    let mut sources = SourceMap::default();
+    let left = match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
+        Ok(_) => None,
+        Err(Failure::Diagnostics(d)) => Some(d),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    let errors = left
+        .as_ref()
+        .map_or(0, |d| d.list.iter().filter(|x| !x.is_warning()).count());
+    println!("{}", fix::summary(fixes, errors));
+    match left {
+        Some(d) => {
+            eprint!("{}", d.render(&sources));
+            i32::from(errors > 0)
+        }
+        None => 0,
+    }
+}
+
+/// The check of `grizzly lsp`: the diagnostics of the program, with the
+/// names of the program recorded for the server (an empty list when it
+/// checks).
+pub(crate) fn check_for_server(entry: &Path, graph: &Graph) -> (SourceMap, Diags) {
+    let mut sources = SourceMap::default();
+    crate::names::start();
+    // The tests are checked too, as `grizzly test` checks them.
+    let diags = match compile(entry, graph, &mut sources, Mode::Check, true) {
+        Ok(_) | Err(Failure::Io(_)) => Diags::default(),
+        Err(Failure::Diagnostics(d)) => d,
+    };
+    let _ = crate::names::take();
+    (sources, diags)
+}
+
+/// What `doc_command` does.
+enum DocWhat {
+    /// `grizzly doc --list`.
+    List,
+    /// `grizzly doc`, opening the index with `--open`.
+    Pages(bool),
+    /// `grizzly check --docs`, failing on a warning with `--deny-warnings`.
+    Check(bool),
+}
+
+/// `grizzly doc` and `grizzly check --docs` (Chapters 33 and 34): the program
+/// is checked first, then its modules are read again for their comments.
+fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i32 {
+    let mut sources = SourceMap::default();
+    match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
+        Ok(_) => {}
+        Err(Failure::Diagnostics(d)) => return report(&d, &sources, entry),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    }
+    let mut sources = SourceMap::default();
+    let mut diags = Diags::default();
+    let prog = match modules::load_package(entry, graph, &mut sources, &mut diags) {
+        Ok(p) => p,
+        Err(msg) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    match what {
+        DocWhat::List => {
+            print!("{}", doc::list(&prog, &sources));
+            0
+        }
+        DocWhat::Check(deny) => {
+            let warnings = doc::missing(&prog, &sources);
+            let n = warnings.list.len();
+            if json_mode() {
+                for w in warnings.sorted() {
+                    WARNINGS.fetch_add(1, Ordering::Relaxed);
+                    emit_json(&w.json(&sources));
+                }
+            } else {
+                eprint!("{}", warnings.render(&sources));
+                if n > 0 {
+                    eprintln!(
+                        "warning: {n} public item{} without documentation",
+                        if n == 1 { "" } else { "s" }
+                    );
+                }
+            }
+            i32::from(deny && n > 0)
+        }
+        DocWhat::Pages(open) => {
+            let root = graph.root();
+            let dir = root.root.join("build").join("doc");
+            let name = if root.name.is_empty() {
+                entry
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("main")
+                    .to_string()
+            } else {
+                root.name.clone()
+            };
+            let files = match doc::write_pages(&prog, &sources, &name, &dir) {
+                Ok(f) => f,
+                Err(e) => {
+                    eprintln!("error: cannot write `{}`: {e}", dir.display());
+                    return 1;
+                }
+            };
+            println!("wrote {} pages in {}", files.len(), dir.display());
+            if open {
+                return open_page(&files[0]);
+            }
+            0
+        }
+    }
+}
+
+/// Opens a page with the system's program for it.
+fn open_page(page: &Path) -> i32 {
+    let mut cmd = if cfg!(windows) {
+        let mut c = Command::new("cmd");
+        c.args(["/c", "start", ""]);
+        c
+    } else if cfg!(target_os = "macos") {
+        Command::new("open")
+    } else {
+        Command::new("xdg-open")
+    };
+    match cmd.arg(page).status() {
+        Ok(s) if s.success() => 0,
+        _ => {
+            eprintln!("error: cannot open `{}`", page.display());
+            1
+        }
+    }
+}
+
+/// `grizzly check --traps` (Chapter 12, research.md R9): every place the
+/// program can still trap, and how many checks the proofs removed, counted
+/// as the places a build without them would keep.
+fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: bool) -> i32 {
+    let places = |proofs: bool, sources: &mut SourceMap| {
+        PROOFS.store(proofs, Ordering::Relaxed);
+        let r = compile(entry, graph, sources, Mode::Build, for_tests);
+        PROOFS.store(true, Ordering::Relaxed);
+        r.map(|(files, _)| {
+            crate::traps::sites(files.iter().map(|f| (f.name.as_str(), f.text.as_str())))
+        })
+    };
+    let left = match places(true, sources) {
+        Ok(s) => s,
+        Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    let mut unproven = SourceMap::default();
+    let all = places(false, &mut unproven).map_or(left.len(), |s| s.len());
+    let proven = all.saturating_sub(left.len());
+    let text_of = |s: &crate::traps::Site| {
+        sources
+            .find(&s.file)
+            .map(|f| sources.line_text(f, s.line).trim().to_string())
+            .unwrap_or_default()
+    };
+    if json_mode() {
+        for s in &left {
+            emit_json(&Json::obj([
+                ("kind", Json::str("trap_site")),
+                ("trap", Json::str(s.kind)),
+                ("file", Json::str(s.file.clone())),
+                ("line", Json::int(s.line)),
+                ("text", Json::str(text_of(s))),
+            ]));
+        }
+        emit_json(&Json::obj([
+            ("kind", Json::str("sites")),
+            ("sites", Json::int(left.len())),
+            ("proven", Json::int(proven)),
+        ]));
+        return 0;
+    }
+    let width = left
+        .iter()
+        .map(|s| format!("{}:{}", s.file, s.line).chars().count())
+        .max()
+        .unwrap_or(0);
+    for s in &left {
+        let place = format!("{}:{}", s.file, s.line);
+        println!("{place:<width$}   {:<9}  {}", s.kind, text_of(s));
+    }
+    if !left.is_empty() {
+        println!();
+    }
+    let n = left.len();
+    println!(
+        "{n} place{} can trap, {proven} {} proven safe",
+        if n == 1 { "" } else { "s" },
+        if proven == 1 { "was" } else { "were" }
+    );
+    0
+}
+
+/// `grizzly help <code>` and `grizzly help <command>` (Chapter 34).
+fn help(topic: &str) -> i32 {
+    if let Some(text) = crate::explain::explain(topic) {
+        print!("{text}");
+        return 0;
+    }
+    if topic.len() == 5 && topic.starts_with(['E', 'W']) {
+        eprintln!(
+            "error: `{topic}` is not an error code of Grizzly; Appendix C of the book lists them"
+        );
+        return 1;
+    }
+    let lines: Vec<&str> = USAGE.lines().collect();
+    let Some(start) = lines
+        .iter()
+        .position(|l| l.starts_with(&format!("  {topic} ")))
+    else {
+        eprintln!("error: `{topic}` is not a command of grizzly; `grizzly help` lists them");
+        return 1;
+    };
+    let mut keep = false;
+    for l in lines.iter().take_while(|l| !l.is_empty()) {
+        let form = l.trim_start_matches("usage:").trim_start();
+        if form.starts_with("grizzly ") {
+            keep = form.starts_with(&format!("grizzly {topic} "))
+                || form == format!("grizzly {topic}")
+                || (form.starts_with("grizzly <command>")
+                    && matches!(topic, "build" | "run" | "check" | "emit-c"));
+            if keep {
+                println!("{form}");
+            }
+        } else if keep {
+            println!("{l}");
+        }
+    }
+    println!();
+    println!("{}", lines[start]);
+    for l in &lines[start + 1..] {
+        if !l.starts_with("           ") {
+            break;
+        }
+        println!("{l}");
+    }
+    0
+}
+
 /// Writes the diagnostics and the line that ends them; the exit code is 1.
 fn report(d: &Diags, sources: &SourceMap, what: &Path) -> i32 {
+    if json_mode() {
+        for diag in d.sorted() {
+            let counter = if diag.is_warning() {
+                &WARNINGS
+            } else {
+                &ERRORS
+            };
+            counter.fetch_add(1, Ordering::Relaxed);
+            emit_json(&diag.json(sources));
+        }
+        return 1;
+    }
     eprint!("{}", d.render(sources));
     let n = d.list.len();
     eprintln!(
@@ -426,6 +1018,8 @@ fn compile_saving(
     let mut rounds = 0;
     let (table, mut fns, mut diags) = loop {
         rounds += 1;
+        // The names of the language server come from the last round.
+        crate::names::clear();
         let mut diags = Diags::default();
         let table = sigs::collect(&program, &known, &mut diags, for_tests);
         let (fns, body_diags) = check::check_program(&table, &program, sources);
@@ -452,6 +1046,9 @@ fn compile_saving(
         }
         known.extend(new.into_iter().map(|(k, _)| k));
     };
+    if crate::names::is_on() {
+        crate::lsp::keep(&table, sources, crate::names::take());
+    }
     let mut all = load_diags;
     all.extend(diags);
     diags = all.dedup();
@@ -496,8 +1093,13 @@ fn compile_saving(
             table.fns[f.id].test.is_none() || table.modules[table.fns[f.id].module].package == 0
         });
     }
-    let ranges = fields::prove(&table, &fns);
-    bounds::prove(&table, &mut fns, &ranges);
+    let ranges = if PROOFS.load(Ordering::Relaxed) {
+        let ranges = fields::prove(&table, &fns);
+        bounds::prove(&table, &mut fns, &ranges);
+        ranges
+    } else {
+        fields::FieldRanges::default()
+    };
     if let Some((dir, release)) = summaries {
         cache::save_summaries(dir, &program, sources, release).map_err(Failure::Io)?;
     }
@@ -533,7 +1135,7 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool) -> i32 {
     let exe = dir.join(format!("tests{}", std::env::consts::EXE_SUFFIX));
     let extra: &[&str] = if cfg!(windows) { &[] } else { &SANITIZERS };
     if let Err(msg) = build_with(files, &exe, release, extra) {
-        eprintln!("error: {msg}");
+        error_line(&msg);
         let _ = std::fs::remove_dir_all(&dir);
         return 1;
     }
@@ -570,6 +1172,10 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool) -> i32 {
                 println!("  {} ... FAILED", t.name);
                 for line in why.lines() {
                     println!("    {line}");
+                    if let Some(Json::Obj(mut m)) = json_mode().then(|| trap_json(line)).flatten() {
+                        m.push(("test".to_string(), Json::str(t.name.clone())));
+                        emit_json(&Json::Obj(m));
+                    }
                 }
             }
         }
@@ -751,7 +1357,7 @@ fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
 fn build_with(files: &[CFile], out: &Path, release: bool, extra: &[&str]) -> Result<(), String> {
     let cc = c_compiler()?;
     if cc.origin == Origin::Cc {
-        eprintln!("warning: CC is set; only the C compiler of the installation is supported");
+        warning_line("CC is set; only the C compiler of the installation is supported");
     }
     let dir = scratch_dir();
     let mut sources = Vec::new();
@@ -797,7 +1403,9 @@ fn c_flags(cc: &CCompiler, release: bool, extra: &[&str]) -> Vec<String> {
         // (SC-004).
         // The development build keeps the path of an error that reaches
         // `main` (research.md R10).
-        &["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH"]
+        // `GRZ_DEBUG` adds what the debugger's scripts read (research.md
+        // R6 of `specs/020-diagnostics-and-tools`).
+        &["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"]
     };
     args.extend(own.iter().chain(extra).map(|s| s.to_string()));
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
@@ -848,27 +1456,21 @@ fn build_package(
             Ok((f, _)) => f,
             Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
             Err(Failure::Io(msg)) => {
-                eprintln!("error: {msg}");
+                error_line(&msg);
                 return 1;
             }
         };
         let built = build_cached(&files, &out, release, &dir)
             .and_then(|()| cache::save_fingerprint(&dir, &print, &out));
         if let Err(msg) = built {
-            eprintln!("error: {msg}");
+            error_line(&msg);
             return 1;
         }
     }
     if !run {
         return 0;
     }
-    match Command::new(&out).status() {
-        Ok(status) => status.code().unwrap_or(101),
-        Err(e) => {
-            eprintln!("error: cannot run the program: {e}");
-            1
-        }
-    }
+    run_program(&out)
 }
 
 /// The build of a package's program through its cache (research.md R7):
@@ -879,7 +1481,7 @@ fn build_package(
 fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Result<(), String> {
     let cc = c_compiler()?;
     if cc.origin == Origin::Cc {
-        eprintln!("warning: CC is set; only the C compiler of the installation is supported");
+        warning_line("CC is set; only the C compiler of the installation is supported");
     }
     let mkdir = |d: &Path| {
         std::fs::create_dir_all(d).map_err(|e| format!("cannot create `{}`: {e}", d.display()))

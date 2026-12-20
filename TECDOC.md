@@ -26,9 +26,10 @@ flowchart LR
 | [C Runtime](docs/architecture/runtime.md) | The C header embedded in every generated program: traps, checked operations and output. |
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
-| [Editor Support](docs/architecture/editors.md) | The TextMate grammar, the VS Code extension and the book's highlighter that color Grizzly code. |
+| [Editor Support](docs/architecture/editors.md) | The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly. |
 | [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust and Go, the safety set, and the runners that build, check, time and classify them. |
 | [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations and the grammar check. |
+| [Tools](docs/architecture/tools.md) | The commands around the compiler that read its diagnostics, its names and its documentation comments - JSON, help, fix, watch, doc and the language server. |
 <!-- architecture-docs:subsystems:end -->
 
 ## Architecture Decision Records
@@ -36,6 +37,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0034](docs/adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md) | The language server is the compiler, and the debuggers show Grizzly through Python formatters | accepted | v0.5.0 | 2026-12-20 |
+| [ADR-0033](docs/adr/0033-diagnostics-and-traps-are-json-lines-on-standard-error-with.md) | Diagnostics and traps are JSON Lines on standard error, with the edits that fix them | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0032](docs/adr/0032-a-package-is-built-incrementally-from-a-fingerprint-one-obje.md) | A package is built incrementally from a fingerprint, one object per module and interface summaries | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0031](docs/adr/0031-packages-are-folders-with-a-project-file-git-dependencies-ar.md) | Packages are folders with a project file, Git dependencies are fetched by the installed git and pinned by a lock with hashes | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0030](docs/adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md) | The session runs every acceptance test and every stage ends with a cumulative integration round | accepted | v0.4.0 | 2026-12-19 |

@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 25e68afcfd1c95822c3a36619594124abbfbf7ed846abf582abca8d0166794e7
-content-sha256: 0ddb0d99d9a12a39bf610cdaebfe4aaaf3c2b7a462ef15f84c28fee4c23a606a
+sources-sha256: f5fd3c7f450b0b493ceff3d9924cff45cde542c30ec0af26b0da72ff8bd443be
+content-sha256: 9e77f2b3f4ba44069c462a9b58a5ee9a49a8e731c3d52335201c44700269b632
 -->
 # grizzly Constitution
 
@@ -202,6 +202,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0030: The session runs every acceptance test and every stage ends with a cumulative integration round (`docs/adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md`)
 - ADR-0031: Packages are folders with a project file, Git dependencies are fetched by the installed git and pinned by a lock with hashes (`docs/adr/0031-packages-are-folders-with-a-project-file-git-dependencies-ar.md`)
 - ADR-0032: A package is built incrementally from a fingerprint, one object per module and interface summaries (`docs/adr/0032-a-package-is-built-incrementally-from-a-fingerprint-one-obje.md`)
+- ADR-0033: Diagnostics and traps are JSON Lines on standard error, with the edits that fix them (`docs/adr/0033-diagnostics-and-traps-are-json-lines-on-standard-error-with.md`)
+- ADR-0034: The language server is the compiler, and the debuggers show Grizzly through Python formatters (`docs/adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md`)
 
 ## Governance
 
@@ -209,4 +211,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.17.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-20
+**Version**: 1.18.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-20

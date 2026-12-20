@@ -1,0 +1,6 @@
+import std.fs;
+
+void main() {
+    fs.File? f = none;
+    _ = f is none;
+}

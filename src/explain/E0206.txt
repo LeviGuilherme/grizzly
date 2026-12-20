@@ -1,0 +1,28 @@
+E0206: A function that does not return a value in all paths
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    i32 sign(i32 n) {
+        if (n > 0) {
+            return 1;
+        }
+    }
+
+    void main() {
+        _ = sign(1);
+    }
+
+The same program, fixed:
+
+    i32 sign(i32 n) {
+        if (n > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    void main() {
+        _ = sign(1);
+    }

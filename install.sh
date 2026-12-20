@@ -202,7 +202,7 @@ remove_from_path() {
 
 # Only the files this installer writes are removed, never the whole folder,
 # so a --prefix that holds other things is safe.
-INSTALLED_FILES="bin/grizzly bin/grz bin/grizzly.exe bin/grz.exe env env.fish README.md LICENSE LICENSE-RUNTIME NOTICE .grizzly-install"
+INSTALLED_FILES="bin/grizzly bin/grz bin/grizzly.exe bin/grz.exe env env.fish README.md LICENSE LICENSE-RUNTIME NOTICE .grizzly-install share/grizzly/debug/grizzly_gdb.py share/grizzly/debug/grizzly_lldb.py"
 # The Clang this installer unpacks; removed whole only when it carries the
 # installer's marker.
 TOOLCHAIN_MARK=.grizzly-toolchain
@@ -225,7 +225,7 @@ if [ "$UNINSTALL" = 1 ]; then
     for f in $INSTALLED_FILES; do
         rm -f "${PREFIX:?}/${f:?}"
     done
-    rmdir "$PREFIX/bin" 2>/dev/null || true
+    rmdir "$PREFIX/bin" "$PREFIX/share/grizzly/debug" "$PREFIX/share/grizzly" "$PREFIX/share" 2>/dev/null || true
     rmdir "$PREFIX" 2>/dev/null || warn "$PREFIX still holds other files; it was left in place"
     say "Grizzly was removed from $PREFIX"
     exit 0
@@ -624,6 +624,15 @@ done
 for f in README.md LICENSE LICENSE-RUNTIME NOTICE; do
     if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "$PREFIX/$f"; fi
 done
+# The scripts that show Grizzly's values in GDB and LLDB.
+if [ -d "$SRC/share/grizzly/debug" ]; then
+    mkdir -p "$PREFIX/share/grizzly/debug"
+    for f in grizzly_gdb.py grizzly_lldb.py; do
+        if [ -f "$SRC/share/grizzly/debug/$f" ]; then
+            cp "$SRC/share/grizzly/debug/$f" "$PREFIX/share/grizzly/debug/$f"
+        fi
+    done
+fi
 printf '%s\n' "$VERSION" >"$PREFIX/.grizzly-install"
 
 # The new Clang goes next to the old one, is checked there, and only then

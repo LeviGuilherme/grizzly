@@ -1,0 +1,6 @@
+void show_twice<T>(const ref T value) {
+    _ = value == value;
+}
+
+void main() {
+}

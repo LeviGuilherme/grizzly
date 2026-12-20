@@ -1,0 +1,5 @@
+import tools;
+
+void main() {
+    tools.hello();
+}

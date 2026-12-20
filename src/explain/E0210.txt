@@ -1,0 +1,23 @@
+E0210: A result that was not used
+
+The Grizzly Language, Chapter 7, and Appendix C.
+
+An example of the error:
+
+    bool ok() {
+        return true;
+    }
+
+    void main() {
+        ok();
+    }
+
+The same program, fixed:
+
+    bool ok() {
+        return true;
+    }
+
+    void main() {
+        _ = ok();
+    }

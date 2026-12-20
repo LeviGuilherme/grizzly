@@ -1,0 +1,7 @@
+T keep<T>(T a) {
+    T b = a;
+    return b;
+}
+
+void main() {
+}

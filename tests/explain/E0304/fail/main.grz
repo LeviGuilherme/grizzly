@@ -1,0 +1,8 @@
+import std.mem;
+import std.list: List;
+
+void main() {
+    List<u32> xs = list.new(mem.heap);
+    List<u32> ys = take(xs);
+    _ = ys;
+}

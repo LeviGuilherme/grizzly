@@ -163,6 +163,8 @@ pub struct Param {
     pub ty: TypeExpr,
     pub name: String,
     pub span: Span,
+    /// Where `const ref` is written, for the fix of `E0505`.
+    pub mode_span: Option<Span>,
 }
 
 /// How a parameter receives its argument (Chapter 6).
