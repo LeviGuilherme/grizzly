@@ -1,0 +1,13 @@
+// expect-error: E0703 @ 12
+// expect-errors: 1
+
+import lim;
+
+struct Shelf<T, usize N> where N > 0 {
+    T[N] items;
+    usize count;
+}
+
+void main() {
+    Shelf<u8, lim.NONE> shelf = {};
+}

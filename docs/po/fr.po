@@ -20525,3 +20525,31 @@ msgstr "`E0707`"
 #: src/ap-c-erros.md
 msgid "Um molde que pede versões de si mesmo em mais de 64 níveis"
 msgstr "Un moule qui demande des versions de vous-même dans plus de 64 niveaux"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O tamanho é conhecido na compilação. Além de um número, ele pode ser uma constante inteira, e assim o tamanho fica escrito num lugar só:"
+msgstr "La taille est connue à la compilation. En plus d'un nombre, elle peut être une constante entière, et la taille est alors écrite à un seul endroit :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A constante pode ser de qualquer tipo inteiro, desde que o valor seja maior que zero e caiba num `usize`. Uma constante de outro módulo também serve, escrita com o nome do módulo, como `limits.LINE`, desde que seja `pub`. Uma constante que não é um número não serve:"
+msgstr "La constante peut être de n'importe quel type entier, pourvu que sa valeur soit supérieure à zéro et tienne dans un `usize`. Une constante d'un autre module convient aussi, écrite avec le nom du module, comme `limits.LINE`, pourvu qu'elle soit `pub`. Une constante qui n'est pas un nombre ne convient pas :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"probe\""
+msgstr "\"probe\""
+
+#: src/ch06-dono-unico.md
+msgid "Fora dos parâmetros, `const u32[]` é um tipo como outro qualquer. Ele pode ser o tipo de um campo, o argumento de um generic e o resultado de uma função, que devolve então um pedaço do que recebeu:"
+msgstr "En dehors des paramètres, `const u32[]` est un type comme un autre. Il peut être le type d'un champ, l'argument d'un générique et le résultat d'une fonction, qui renvoie alors un morceau de ce qu'elle a reçu :"
+
+#: src/ch06-dono-unico.md
+msgid "O resultado aponta para `primes`, e por isso `primes` não pode ser alterado enquanto `rest` for usado. É a mesma regra de toda referência, e o Capítulo 18 mostra como uma função diz de qual parâmetro vem o slice que ela devolve."
+msgstr "Le résultat pointe vers `primes`, et donc `primes` ne peut pas être modifié tant que `rest` est utilisé. C'est la même règle que pour toute référence, et le chapitre 18 montre comment une fonction indique de quel paramètre vient la slice qu'elle renvoie."
+
+#: src/ch18-generics.md
+msgid "O argumento de um parâmetro de valor segue a regra do tamanho de um array, do Capítulo 4: um número, um parâmetro de valor ou uma constante inteira, também de outro módulo. Com `const usize SLOTS = 8;`, `Queue<u8, SLOTS>` e `Queue<u8, 8>` são o mesmo tipo, e `Queue<u8, limits.SLOTS>` usa a constante `pub` do módulo `limits`."
+msgstr "L'argument d'un paramètre de valeur suit la règle de la taille d'un tableau, du chapitre 4 : un nombre, un paramètre de valeur ou une constante entière, y compris d'un autre module. Avec `const usize SLOTS = 8;`, `Queue<u8, SLOTS>` et `Queue<u8, 8>` sont le même type, et `Queue<u8, limits.SLOTS>` utilise la constante `pub` du module `limits`."
+
+#: src/ch18-generics.md
+msgid "As mesmas anotações valem para qualquer slice só para leitura que uma função devolve, seja um `str` ou um `const T[]` de qualquer tipo de elemento: `const u32[] first(const u32[] values, str label) from(values)` declara que o resultado vem só de `values`."
+msgstr "Les mêmes annotations valent pour toute slice en lecture seule qu'une fonction renvoie, qu'il s'agisse d'un `str` ou d'un `const T[]` de n'importe quel type d'élément : `const u32[] first(const u32[] values, str label) from(values)` déclare que le résultat vient seulement de `values`."

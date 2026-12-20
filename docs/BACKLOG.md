@@ -427,16 +427,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-082: A named constant as the length of an array and as a value argument of a generic
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-19, v0.4.0, integration round
-- **Plan**: -
+- **Plan**: grizzly_named_constant_lengths_and_const_slice_returns
 - **Description**: u8[MAX] and Shelf<Item, MAX> stop with 'MAX is not a number', although the grammar of Appendix E takes an expression there. Rule to write in the book first: an integer const known at compile time that fits in usize is accepted wherever a length or a value argument is; a const of another type, or one out of range, is refused. Cases in pass/ and fail/. The owner agreed to it.
 
 ### FEAT-083: const T[] as the type a function returns
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-19, v0.4.0, integration round
-- **Plan**: -
+- **Plan**: grizzly_named_constant_lengths_and_const_slice_returns
 - **Description**: The parser refuses const T[] as a return type, although the grammar of Appendix E takes it and str, which is const u8[], is returned with from(param) already. Rule to write in the book first: a function returns a const slice of any element type under the same from(...) origin rules as str. Cases in pass/ and fail/. The owner agreed to it.
 
 ### FEAT-084: grizzly explain for every error code
@@ -747,9 +747,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### ADJ-012: Name AI systems in the vision
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
+- **Plan**: grizzly_named_constant_lengths_and_const_slice_returns
 - **Description**: Add to docs/product/VISION.md the direction the owner approved: Grizzly as a reference for people who build AI systems, on two fronts (code written by agents is safe to run without writing proofs; the language for AI infrastructure), and the comparison with Rattle in the problem statement.
 
 ## Epics

@@ -4195,11 +4195,7 @@ impl<'a> Checker<'a> {
             Some(_) => {
                 let e = match &w.kind {
                     ast::TypeKind::Value(e) => (**e).clone(),
-                    ast::TypeKind::Named(None, n) => Expr {
-                        kind: ExprKind::Name(n.clone()),
-                        span: w.span,
-                        paren: false,
-                    },
+                    ast::TypeKind::Named(m, n) => crate::sigs::named_value(m.as_deref(), n, w.span),
                     _ => {
                         self.diags.error(
                             "E0205",
@@ -5992,6 +5988,10 @@ impl<'a> Checker<'a> {
             );
             return error_expr(span);
         };
+        // The type was refused where it was written, with its own error.
+        if target.is_error() {
+            return error_expr(span);
+        }
         if items.is_empty() {
             if let Some(r) = self.zero_less(&target) {
                 let info = &self.sigs.ranges[r.0];
@@ -6565,6 +6565,7 @@ fn deduce_values(sigs: &Sigs, written: &TypeExpr, a: &Ty, t: usize, found: &mut 
         }
         (TypeKind::Slice(x), Ty::Slice(y, _) | Ty::Array(y, _))
         | (TypeKind::Opt(x), Ty::Opt(y)) => deduce_values(sigs, x, y, t, found),
+        (TypeKind::Const(x), _) => deduce_values(sigs, x, a, t, found),
         (TypeKind::Res(x1, x2), Ty::Res(y1, y2)) => {
             deduce_values(sigs, x1, y1, t, found);
             deduce_values(sigs, x2, y2, t, found);

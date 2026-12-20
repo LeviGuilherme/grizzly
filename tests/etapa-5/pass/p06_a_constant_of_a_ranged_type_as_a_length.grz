@@ -1,0 +1,17 @@
+// expect-stdout:
+// 4
+
+import std.io;
+
+type Percent = u8 in 0..100;
+
+const Percent P = 4;
+
+struct Frame {
+    u8[P] bytes;
+}
+
+void main() {
+    Frame frame = {};
+    io.println("{}", frame.bytes.len());
+}

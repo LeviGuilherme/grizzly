@@ -1,0 +1,10 @@
+// expect-error: E0504 @ 5
+
+const u32[] local() {
+    u32[3] x = { 1, 2, 3 };
+    return x[0..3];
+}
+
+void main() {
+    const u32[] r = local();
+}

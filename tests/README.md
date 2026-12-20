@@ -28,10 +28,11 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | `// test-args: ...` | In a `test/` case, the arguments after the file: a filter, `--list` |
 | `// only-on: os` | The case runs only on that system (`linux`, `macos`, `windows`), for behavior that needs something of that system, such as `/dev/full` |
 | `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |
+| `// expect-errors: N` | In a `fail/` case, the compiler reports exactly `N` errors in all, so a refusal does not bring other errors in cascade |
 | `// expect-no-check: kind @ L` | The C of the case (`grizzly emit-c`) has no check of that kind for line `L`: `bounds` (an index or a slice) or `overflow` (`+`, `-`, `*`, negation). `L` may be `file.grz:L` for another module of a folder case. Checked before the case is built |
 | `// expect-check: kind @ L` | The same check is in the C: the near miss that shows a proof needs its facts |
 
-In a `fail/` case, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called.
+In a `fail/` case without `expect-errors`, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called.
 
 ## Other runs
 

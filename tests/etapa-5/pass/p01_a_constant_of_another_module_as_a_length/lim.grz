@@ -1,0 +1,3 @@
+pub const usize CAP = 3;
+pub const u8 SMALL = 2;
+pub const usize TWICE = CAP * 2;

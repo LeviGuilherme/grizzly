@@ -248,6 +248,9 @@ pub enum TypeKind {
     Array(Box<TypeExpr>, ArrayLen),
     /// `T[]`: a slice.
     Slice(Box<TypeExpr>),
+    /// `const T[]`, also `const T[]?` and `const T[]!E`: the slice is read
+    /// only, as `str` is (Chapter 6).
+    Const(Box<TypeExpr>),
     /// `T?`: a `T` or `none`.
     Opt(Box<TypeExpr>),
     /// `T!E`: a `T`, or an error `E`.
