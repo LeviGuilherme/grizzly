@@ -439,6 +439,41 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The parser refuses const T[] as a return type, although the grammar of Appendix E takes it and str, which is const u8[], is returned with from(param) already. Rule to write in the book first: a function returns a const slice of any element type under the same from(...) origin rules as str. Cases in pass/ and fail/. The owner agreed to it.
 
+### FEAT-084: grizzly explain for every error code
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: grizzly explain E0214 prints the book's explanation of the code (Appendix C) with a short failing and passing example, so whoever wrote the code learns the rule where the error appears.
+
+### FEAT-085: SIMD vectors in the standard library
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: A vector type with a fixed number of lanes and its operations, emitted as C vector extensions or intrinsics, with lane semantics defined in the book (integer lanes wrap or saturate explicitly); needed for matrix and quantization kernels.
+
+### FEAT-086: Short floating point and small integer types for quantized data
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: f16 and bf16, and 4- and 8-bit integers with packed arrays, with conversions and sat arithmetic defined in the book; quantized weights are the central data of inference.
+
+### FEAT-087: Memory-mapped files and aligned allocation
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: std.fs maps a file into memory as a const slice without copying, and allocators accept an alignment; needed to load model weights of several gigabytes.
+
+### FEAT-088: Postconditions and type invariants with C-like syntax
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: ensures on a function next to where, and where on a struct, written like C conditions (no ghost fields, models or proof language), checked at run time with a contract trap where not proven and removed when range analysis proves them. Starts in the book, chapter 12; must land before v1.0.0, since stages 10 to 14 do not change the language.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -635,6 +670,48 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
 
+### IMP-046: Diagnostics and traps as JSON with machine-applicable fixes
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: grizzly check --format json (and the same for build, run and test) prints every diagnostic and trap with its code, file, line, column, notes and a help that a tool can apply without guessing; the codes stay stable, so agents and editors can act on them.
+
+### IMP-047: An official skill for writing Grizzly, generated from the book
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: A skill in the open Agent Skills format, generated from the book and kept in step by CI, that teaches agents the language, the commands and the loop of check, fix and test.
+
+### IMP-048: Public study of agent-written programs in Grizzly, C and Rust
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: The same set of tasks written by coding agents in Grizzly, C and Rust, measuring how many compile at the first try, how many runs it takes to pass the tests and how many memory defects reach run time; published next to bench/ with its method.
+
+### IMP-049: import c checked against ggml and a GPU runtime, @export callable from Python
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: Acceptance cases that bind ggml and the CUDA runtime headers with import c, and a Grizzly module exported with @export and called from Python through the C ABI.
+
+### IMP-050: Inference server and agent tool server examples
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: Two example programs on tasks, channels, std.http and std.json: a server that runs a small model and a server of tools for agents, measured in the performance suite.
+
+### IMP-051: Edge inference demonstration on the ESP32-S3
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
+
 ## Adjustments
 
 ### ADJ-002: Chapter 24: indirect calls count every candidate's pools
@@ -667,6 +744,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, v0.3.0 Appendix C check
 - **Plan**: -
 - **Description**: E0001 (invalid character or literal), E0003 (a body without braces), E0101 (a name that is not declared) and E0201 (mismatched types) are reported since stage 1 but are not listed in Appendix C of the book.
+
+### ADJ-012: Name AI systems in the vision
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: -
+- **Description**: Add to docs/product/VISION.md the direction the owner approved: Grizzly as a reference for people who build AI systems, on two fronts (code written by agents is safe to run without writing proofs; the language for AI infrastructure), and the comparison with Rattle in the problem statement.
 
 ## Epics
 
