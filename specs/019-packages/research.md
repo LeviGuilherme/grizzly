@@ -1,0 +1,54 @@
+# Research: Packages
+
+## R1. The project file: a TOML subset in the crate
+
+- **Decision**: a reader of the TOML forms the book writes: `[table]` headers, `key = value` with bare and quoted keys, basic strings with the escapes `\\ \" \n \t \u`, integers, booleans, arrays of strings and inline tables `{ k = v, ... }`, and `#` comments. Every value keeps the line and column where it was written. Anything else (dates, multi-line strings, arrays of tables, dotted keys) is an error `E0306` at its line.
+- **Rationale**: ADR-0002 forbids a TOML crate. The book's project files use only these forms (Chapters 14, 30, 32, 34), and a small reader gives better positions for errors than a general one.
+- **Alternatives**: full TOML 1.0 (a large reader for forms no project file needs); a format of our own (the book already promises TOML).
+- **Editing**: `add` and `remove` rewrite only the lines of the entry they touch, so comments and the order of the file stay as written.
+
+## R2. Packages in the loader
+
+- **Decision**: `modules::load` receives a `Package`: its root, its source folder (`src/` with a project file, the folder itself without one) and a map from dependency name to the resolved root of each dependency. A path `a.b.c` is looked up in the package, then in the dependency named `a` (`a.b.c` → `<dep>/src/b/c.grz`, `a` alone → `<dep>/src/lib.grz`), then in `std`. Each loaded module carries the package it belongs to; visibility is unchanged, so only `pub` items of a dependency are visible, as between modules today.
+- **Rationale**: the loader stays a phase that reads files and never fetches; resolution happens before it.
+- **Module names in C**: the package name prefixes the C names of a dependency's items, so two packages may have modules with the same name.
+
+## R3. Git through the installed `git`
+
+- **Decision**: `deps` calls `git` with `std::process::Command` and argument lists only (never a shell): `git clone --bare` into the cache on the first use, `git fetch --tags` on `update`, `git ls-remote --tags` to list versions, `git archive` or `git --work-tree=... checkout <commit> -- .` to extract a commit into the cache. The cache is `$GRIZZLY_HOME/cache` (default `~/.grizzly/cache`, `%LOCALAPPDATA%\grizzly\cache` on Windows), one folder per URL hash.
+- **Rationale**: ADR-0002; Git already handles HTTPS, SSH, proxies and credentials the way the user configured them. A missing `git` is `E0307` with the dependency's line.
+- **Alternatives**: an HTTP client in the crate (TLS without dependencies is not reasonable); tarball downloads (needs HTTP too).
+
+## R4. Versions
+
+- **Decision**: a requirement `"X.Y"` or `"X.Y.Z"` accepts the tags `vA.B.C` with `A == X` and `(B, C) >= (Y, Z)`; for `X == 0`, `B == Y` as well (a minor version is the breaking one before 1.0). The newest accepted tag is chosen. One version per package name per build; when two requirements accept no common version, `E0308` names both lines. Tags that are not `vX.Y.Z` are ignored.
+- **Rationale**: the book says "any 1.x from 1.2"; this is the usual caret rule, small and predictable.
+
+## R5. The lock and content hashes
+
+- **Decision**: `grizzly.lock` is written by the command in the same TOML subset, one table per dependency, sorted by name: `[lock.<name>]` with `source` (`path:...` or `git:<url>`), `version`, `commit` (Git only) and `hash = "sha256:<hex>"`. The hash is a SHA-256 of the package's files under its root, except `build/`, `vendor/` and `.git/`, in byte order of their relative paths with `/`, each as `path\0length\0content`. SHA-256 is written in the crate and tested against the FIPS 180-4 vectors. A hash that differs, from the cache, a mirror or `vendor/`, is `E0309` with the dependency's name.
+- **Rationale**: reproducible builds and a mirror that is never trusted. Folder dependencies are locked with their hash too, but a changed folder dependency is not an error: it is the package being worked on, so its hash is refreshed and only Git and vendored copies are checked.
+- **Line endings**: files are hashed as bytes; `git` is called with `core.autocrlf=false` so Windows and Linux see the same bytes.
+
+## R6. Commands
+
+- **Decision**: `new`, `add`, `remove`, `update` and `vendor` join the driver's commands. `new` writes the files from templates in the crate (the first program, the first test, `.gitignore` with `build/`), and runs `git init` only when `git` exists and the folder is not inside a repository (`git rev-parse --is-inside-work-tree`). The build of a package writes `build/<name>` (and `build/<name>.exe` on Windows).
+- **Rationale**: Chapter 14 and Chapter 34 describe them; the driver already dispatches by command name.
+
+## R7. Incremental and parallel builds
+
+- **Decision**: after `check`, each module's public interface (its public items with their checked signatures, structs, constants and interfaces) is written in a stable text form; its SHA-256 is the module's interface hash. `build/cache/<module>.sum` holds the format version, the compiler version, the build profile, the hash of the module's source, the hashes of the interfaces it imported, its interface hash and two empty sets, `changes` (pools) and `stores` (`fn` types), for stage 6. A module is checked again when its source hash or any imported interface hash differs; its C is compiled again when it was checked again and its C changed. Each module becomes its own C file and object in `build/cache/`, compiled in parallel with `std::thread::scope` on `std::thread::available_parallelism()` threads; the objects are linked when any changed.
+- **Today's pipeline**: `check` runs over the whole program and `emit` writes one C file. This plan splits emission per module (a header of public declarations per module, included by its importers) and lets `check` skip a module whose summary is current by loading its interface from the summary. The emitted C of a program without a project file stays one file, unchanged.
+- **Rationale**: the book's promise; the summary is the place IMP-006's facts go.
+- **Risk**: the checks that cross modules (borrow facts of called functions, bounds facts). Where a check of module A reads facts of a function of B beyond its signature, those facts go into B's summary; the first task of milestone 4 lists every such fact from `borrow` and `bounds`.
+
+## R8. Error codes
+
+| Code | What it points at | Where |
+| --- | --- | --- |
+| `E0306` | A field or value of the project file or the lock that is not valid, or that belongs to a later release | the file, line and column |
+| `E0307` | A dependency that cannot be used: a missing folder, no `lib.grz`, a program, a cycle, a name like `std`, no `git` | the dependency's line |
+| `E0308` | Version requirements no tag meets, or that no single version meets together | the requirements' lines |
+| `E0309` | Content that does not match its hash in the lock | the dependency's line in the lock |
+
+They go in group E03 (modules) of Appendix C, with Chapter 14.
