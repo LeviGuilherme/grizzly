@@ -31,7 +31,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.5.0: Packages and tools
 - **Status**: in_progress
 - **Goal**: Build packages with dependencies and use the language server, doc, fix and fuzzing.
-- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-044, FEAT-082, FEAT-083, ADJ-012, IMP-046, FEAT-084, IMP-047, IMP-048, FEAT-089, IMP-052, FEAT-091, ADJ-014
+- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-044, FEAT-082, FEAT-083, ADJ-012, IMP-046, FEAT-084, IMP-047, FEAT-089, IMP-052, FEAT-091, ADJ-014
 
 ## v0.6.0: Closures and pools
 - **Status**: planned
@@ -56,7 +56,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v1.0.0: The complete language
 - **Status**: planned
 - **Goal**: The nine stages of the book accepted together on Linux, macOS and Windows, built by the compiler written in Rust on the C output; the first step of the performance goal is measured and reported.
-- **Items**: IMP-024
+- **Items**: IMP-024, IMP-048
 
 ## v1.1.0: The compiler in Grizzly
 - **Status**: planned

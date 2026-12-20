@@ -65,7 +65,7 @@
 
 ## R10. IMP-048
 
-- **Decision (proposed)**: moved to v1.0.0. The study needs coding agents run over a set of tasks in three languages, with access to their services that neither the sessions nor CI have, and its subject is the complete language. Nothing of it is in this plan.
+- **Decision (owner, 2026-12-20)**: moved to v1.0.0. The study needs coding agents run over a set of tasks in three languages, with access to their services that neither the sessions nor CI have, and its subject is the complete language. Nothing of it is in this plan.
 
 ## R11. Error and warning codes
 

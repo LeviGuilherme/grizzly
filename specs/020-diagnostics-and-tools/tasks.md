@@ -60,4 +60,4 @@ The book changes first in every phase (ADR-0004). Then the cases are written, an
 - [ ] T033 [P] `tests/MANUAL_TESTS.md` and the Candidate workflow: the new commands with the installed `grizzly`; the screenshots of the pages and of VS Code
 - [ ] T034 `constitution generate`, then `constitution check`
 - [ ] T035 `architecture-docs build_index`, `check_docs`, `user-docs check_readme`, `software-design check_design`, `quality-assurance manual_tests validate`: zero errors
-- [ ] T036 IMP-048 to v1.0.0 (on approval); `backlog close` of the plan's items with the pull requests, on merge; the plan's milestones checked
+- [ ] T036 IMP-048 moved to v1.0.0 on approval (2026-12-20); `backlog close` of the plan's items with the pull requests, on merge; the plan's milestones checked

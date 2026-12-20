@@ -4,10 +4,10 @@ project: grizzly
 title: Diagnostics for tools, and the tools of the command
 kind: feature
 version: v0.5.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-20T06:14:56'
-updated_at: '2026-12-20T06:15:13'
+updated_at: '2026-12-20T06:24:16'
 session_id: null
 tags: []
 supersedes: null
@@ -52,6 +52,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Proposed to the owner for approval
+- at: '2026-12-20T06:24:16'
+  by: LeviGuilherme
+  status: in_progress
+  note: 'Approved by the owner on 2026-12-20 with the proposed answers: grizzly help <code>, JSON Lines with edits, the fixes of R3, polling for --watch, static doc pages, the language server with every request the book names, Python formatters for GDB and LLDB, Tree-sitter and the skill checked in CI, IMP-048 moved to v1.0.0; gate 3 reports installer/toolchain/llvm.env as before (accepted); implementation started.'
 ---
 
 # Implementation Plan: Diagnostics for tools, and the tools of the command
