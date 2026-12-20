@@ -70,7 +70,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: fn types, closures and Closure<F, N>.
+- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
 
 ### FEAT-032: Iterators
 - **Priority**: medium
@@ -465,7 +465,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
-- **Description**: A reference to one value exists today only as a parameter and as a dyn field: a function cannot return const ref T or ref T and a local cannot hold one (E0002, E0103, E0502), so Map.get asks V: Copy and a value that is not copied cannot be reached in a collection. A function may return const ref T or ref T, with the origin rule of Chapter 6 and from(...) as for slices; & is written only for ref, as in arguments (return map.entries[i].value; to read, return &map.entries[i].value; to change). A local holds one, bound by is some, by else or declared, and reads and writes go through it as through a ref parameter; there is no new operator. The optional reference is written const ref? T and ref? T, with the ? right after what may be missing, because const ref T? already means a reference to an optional (Chapter 24, ref Timers.Id? head); it costs one pointer, as Chapter 10 says. Struct fields stay as they are (slices and dyn). Map keeps get, which copies, and gains find (const ref? V) and edit (ref? V), names to confirm in the specification; pools get the same pair in Chapter 24, next to Tasks[id] and has. Starts in the book: Chapters 6, 10, 16 and 24 and the grammar of Appendix E. It comes before stage 6, whose chapters use it. Decided by the owner on 2026-12-20.
+- **Description**: A reference to one value exists today only as a parameter and as a dyn field: a function cannot return const ref T or ref T and a local cannot hold one (E0002, E0103, E0502), so Map.get asks V: Copy and a value that is not copied cannot be reached in a collection. A function may return const ref T or ref T, with the origin rule of Chapter 6 and from(...) as for slices; & is written only for ref, as in arguments (return map.entries[i].value; to read, return &map.entries[i].value; to change). A local holds one, bound by is some, by else or declared, and reads and writes go through it as through a ref parameter; there is no new operator. The optional reference is written const ref? T and ref? T, with the ? right after what may be missing, because const ref T? already means a reference to an optional (Chapter 24, ref Timers.Id? head); it costs one pointer, as Chapter 10 says. Struct fields stay as they are (slices and dyn). Map keeps get, which copies, and gains find (const ref? V) and edit (ref? V), names to confirm in the specification; pools get the same pair in Chapter 24, next to Tasks[id] and has. Starts in the book: Chapters 6, 10, 16 and 24 and the grammar of Appendix E. It comes before stage 6, whose chapters use it. Decided by the owner on 2026-12-20. Its specification writes the rules of a returned, a local and an optional reference as a numbered list before any code, and its acceptance cases include adversarial ones that try to reach memory already given back or changed through such a reference, run under the sanitizers: in memory safety a simple rule that holds is worth more than a clever one with a gap.
 
 ### FEAT-090: @no_traps on a function
 - **Priority**: medium
@@ -675,7 +675,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
-- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030.
+- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030. The generator also aims at the rules of ownership and references: every program the compiler accepts runs clean under the address sanitizer, and any report there is a soundness defect, recorded as a bug before anything else.
 
 ### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
 - **Priority**: medium
@@ -746,6 +746,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
+
+### IMP-056: A struct with two reference fields keeps their origins apart
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: Checked on 2026-12-20: with Parser p = { .source = text, .delimiters = seps }, changing seps while only p.source is used again is refused (E0501), because the variable counts as one reference to both origins; a function with from(p.source) gives the precision back. It is safe and only cautious. Proposal: the origins of a local struct are kept per field, so a use of one field freezes only what that field refers to. The same inside a generic collection (a List of such structs) waits for a real program that needs it, such as the compiler written in Grizzly of stage 10.
 
 ## Adjustments
 
