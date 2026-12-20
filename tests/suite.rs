@@ -613,6 +613,11 @@ fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
                 .collect();
             let mut got = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
             got = without_case_folder(&got, &case.path);
+            // The runner's report names the files of a package by their
+            // path, which Windows writes with a backslash.
+            if cfg!(windows) {
+                got = got.replace('\\', "/");
+            }
             if got.trim_end() != want.join("\n").trim_end() {
                 return Err(format!(
                     "[{label}] standard output differs\n--- expected\n{}\n--- got\n{got}",

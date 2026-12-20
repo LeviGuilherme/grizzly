@@ -43,6 +43,8 @@ if "ASAN" in text:
     lines.append("sys.stderr.write('==1==ERROR: AddressSanitizer: heap-use-after-free on address 0x1\\n'); sys.exit(1)")
 if "LEAKTRAP" in text:
     lines.append("sys.stderr.write('trap: bounds at a.grz:3\\n==1==ERROR: LeakSanitizer: detected memory leaks\\n'); sys.exit(101)")
+if "SPIN" in text and not release:
+    lines.append("import time; time.sleep(30)")
 if "DIFF" in text and release:
     lines.append("print('2')")
 else:
@@ -105,6 +107,14 @@ class Oracles(unittest.TestCase):
     def test_builds_that_print_differently_are_a_finding(self):
         found, _ = self.judged("DIFF")
         self.assertEqual(found[0], "release")
+
+    def test_a_build_that_runs_out_of_time_is_no_finding(self):
+        old = fuzz.RUN_LIMIT
+        fuzz.RUN_LIMIT = 1
+        try:
+            self.assertEqual(self.judged("SPIN DIFF"), (None, True))
+        finally:
+            fuzz.RUN_LIMIT = old
 
     def test_a_finding_is_reduced_to_what_makes_it(self):
         text = "\n".join(["a", "b", "PANIC", "c", "d", "e", "f"])

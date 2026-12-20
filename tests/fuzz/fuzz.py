@@ -495,7 +495,9 @@ def judged(text, grizzly, work, sanitizers=True):
             return ("sanitizer", err[-2000:]), True
         # The leak report after a trap would change the exit code.
         ends.append((101 if trap else code, out, trap.group(0) if trap else ""))
-    if ends[0] != ends[1]:
+    # A build that runs out of time says nothing about the other: the
+    # development build is many times slower.
+    if ends[0] != ends[1] and all(e[0] != "hang" for e in ends):
         return ("release", f"development: {ends[0]}\nrelease: {ends[1]}"), True
     return None, True
 
