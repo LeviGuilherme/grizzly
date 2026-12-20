@@ -41,8 +41,9 @@ constraint: NAME ":" bounds | expr
 bounds: type ("+" type)*
 
 // ---- types
-// `const` and `ref` are written once, at the front, and apply to the whole type.
-type: CONST? (REF DYN?)? plain_type
+// `const` and `ref` are written once, at the front, and apply to the whole type;
+// `ref?` is a reference that may be missing (`const ref? T`).
+type: CONST? (REF "?"? DYN?)? plain_type
 plain_type: plain_type "[" expr? "]"
     | plain_type "?"
     | plain_type "!" type_name

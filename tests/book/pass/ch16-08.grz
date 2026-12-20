@@ -1,0 +1,28 @@
+// Extracted from docs/src/ch16-colecoes.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// read: 1 chamadas, 1 tempos
+
+import std.io;
+import std.list: List;
+import std.map: Map;
+import std.text: Text;
+
+struct Stats {
+    u32 calls;
+    List<u32, 8> times;
+}
+
+void main() {
+    Map<Text<16>, Stats, 8> tools = {};
+    try tools.put("read", {}) else { return; }
+
+    if (tools.edit("read") is some stats) {
+        stats.calls += 1;
+        try stats.times.add(12) else { return; }
+    }
+
+    if (tools.find("read") is some stats) {
+        io.println("read: {} chamadas, {} tempos", stats.calls, stats.times.len());
+    }
+}

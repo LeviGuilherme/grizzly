@@ -29,6 +29,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - Several can read at the same time, but whoever writes is alone.
 - A slice is a piece of an unrelated array, with the size attached. `str` is a slice of bytes that form text.
 - A reference points to data from another owner. It does not live longer than the origin, and the origin does not change from the outside while the reference will still be used.
+- A function can return a `const ref` or a `ref`, and a variable can store one. The `&` marks whoever writes, and the variable points to the same place throughout life.
 
 ## Chapter 8: Structures and methods
 
@@ -54,6 +55,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - An enum has methods, written inside the braces, after the variants.
 - `T?` is a value of `T` or `none`. A type without `?` is never `none`.
 - The value of an optional is reached with `is some`, with `else` or with `switch`.
+- `const ref? T` and `ref? T` are references that can be missing, the size of a pointer.
 
 ## Chapter 12: Handling errors
 
@@ -84,7 +86,8 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - The most used collections are `List`, `Text` and `Map`.
 - Each has two forms: with capacity in the type, which is a common value, and with allocator, which is a reference to the allocator.
 - Every operation that may not have space returns an error, and every search that may not find returns an optional one.
-- A collection is frozen while it is browsed or while one slice of it is in use.
+- A collection is frozen while it is traversed or while a slice or reference to it is in use.
+- `Map.get` copies the value. `find` and `edit` return a reference to it, which locks the map while it is in use.
 - `str` is a reference to a text, and `Text` is where the text lives. Functions receive `str`.
 - `T.parse(text)` converts text to a number, and returns an error when the text is not a number or does not fit the type.
 - An allocator is a value passed as an argument. No memory is secretly allocated.
