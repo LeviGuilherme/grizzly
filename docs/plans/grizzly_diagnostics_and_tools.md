@@ -7,7 +7,7 @@ version: v0.5.0
 status: completed
 author: LeviGuilherme
 created_at: '2026-12-20T06:14:56'
-updated_at: '2026-12-20T18:00:10'
+updated_at: '2026-12-20T18:05:49'
 session_id: null
 tags: []
 supersedes: null
@@ -26,7 +26,9 @@ backlog_items:
 spec_dir: specs/020-diagnostics-and-tools
 milestones:
 - name: Diagnostics as data
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Fix and watch
   done: true
   done_at: '2026-12-20'
@@ -90,6 +92,9 @@ status_log:
   by: LeviGuilherme
   status: completed
   note: Merged in PR 114.
+- at: '2026-12-20T18:05:49'
+  by: LeviGuilherme
+  note: 'Milestone ''Diagnostics as data'' completed: Delivered in PR 114 (recorded late): JSON Lines with edits, grizzly help for every code, check --traps.'
 ---
 
 # Implementation Plan: Diagnostics for tools, and the tools of the command
