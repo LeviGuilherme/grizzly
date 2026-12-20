@@ -7,7 +7,7 @@ version: v0.5.0
 status: completed
 author: LeviGuilherme
 created_at: '2026-12-20T20:03:49'
-updated_at: '2026-12-20T21:13:15'
+updated_at: '2026-12-20T23:06:57'
 session_id: null
 tags: []
 supersedes: null
@@ -73,6 +73,10 @@ status_log:
   by: LeviGuilherme
   status: completed
   note: All milestones completed
+- at: '2026-12-20T23:06:57'
+  by: LeviGuilherme
+  status: completed
+  note: PR merged into dev; FEAT-026 and IMP-044 delivered, with BUG-020 and BUG-021 found by the compiler fuzzer and fixed.
 ---
 
 # Implementation Plan: Integration tests and fuzzing
