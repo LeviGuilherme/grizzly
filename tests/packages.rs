@@ -240,26 +240,43 @@ fn release(repo: &Path, version: &str, value: u32, annotated: bool) {
     }
 }
 
-/// `grizzly` with the cache of the test, and optionally without `git`: the
-/// `PATH` is then an empty folder and `CC` names the C compiler.
-fn grizzly_in(dir: &Path, home: &Path, no_git: Option<&Path>, args: &[&str]) -> Output {
+/// `grizzly` with the cache of the test, and optionally with a `PATH` that
+/// has no `git` (see `path_without_git`).
+fn grizzly_in(dir: &Path, home: &Path, no_git: Option<&std::ffi::OsStr>, args: &[&str]) -> Output {
     let mut cmd = Command::new(bin());
     cmd.args(args)
         .current_dir(dir)
         .env("GRIZZLY_HOME", home)
         .env("GIT_CEILING_DIRECTORIES", std::env::temp_dir());
-    if let Some(empty) = no_git {
-        cmd.env("PATH", empty).env("CC", clang());
+    if let Some(path) = no_git {
+        cmd.env("PATH", path);
     }
     cmd.output().unwrap()
 }
 
-fn clang() -> PathBuf {
+/// The `PATH` of the test without `git`: a folder that holds `git` is
+/// replaced by `bin`, filled with links to everything else in it, so the C
+/// compiler still finds its linker.
+#[cfg(unix)]
+fn path_without_git(bin: &Path) -> std::ffi::OsString {
+    std::fs::create_dir_all(bin).unwrap();
     let path = std::env::var_os("PATH").unwrap_or_default();
-    std::env::split_paths(&path)
-        .map(|d| d.join(format!("clang{}", std::env::consts::EXE_SUFFIX)))
-        .find(|c| c.is_file())
-        .unwrap_or_else(|| PathBuf::from("clang"))
+    let mut dirs = vec![bin.to_path_buf()];
+    for d in std::env::split_paths(&path) {
+        if !d.join("git").exists() {
+            dirs.push(d);
+            continue;
+        }
+        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+            let name = e.file_name();
+            let text = name.to_string_lossy();
+            if text == "git" || text.starts_with("git-") || bin.join(&name).exists() {
+                continue;
+            }
+            let _ = std::os::unix::fs::symlink(e.path(), bin.join(&name));
+        }
+    }
+    std::env::join_paths(dirs).unwrap()
 }
 
 fn says(out: &Output, code: &str) -> bool {
@@ -363,14 +380,15 @@ fn git_dependencies_are_chosen_locked_updated_vendored_and_mirrored() {
     stdout(&run(&["vendor"]));
     assert!(app.join("vendor/crc/src/lib.grz").is_file());
     std::fs::remove_dir_all(&home).unwrap();
-    if cfg!(unix) {
-        let empty = dir.join("empty");
-        std::fs::create_dir_all(&empty).unwrap();
-        let out = grizzly_in(&app, &home, Some(&empty), &["run"]);
+    #[cfg(unix)]
+    {
+        let no_git = path_without_git(&dir.join("bin"));
+        let no_git = Some(no_git.as_os_str());
+        let out = grizzly_in(&app, &home, no_git, &["run"]);
         assert_eq!(stdout(&out), "240\n");
         // Without `vendor`, a Git dependency needs `git`.
         std::fs::rename(app.join("vendor"), dir.join("vendor-kept")).unwrap();
-        let out = grizzly_in(&app, &home, Some(&empty), &["check"]);
+        let out = grizzly_in(&app, &home, no_git, &["check"]);
         assert!(
             says(&out, "E0307"),
             "{}",
