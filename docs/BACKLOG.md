@@ -467,6 +467,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A contract may use functions that can run at compile time (Chapter 12). None exist before Chapter 32, so a call inside a contract is E0201 today; allow those functions when they arrive.
 
+### FEAT-082: A named constant as the length of an array and as a value argument of a generic
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: -
+- **Description**: u8[MAX] and Shelf<Item, MAX> stop with 'MAX is not a number', although the grammar of Appendix E takes an expression there. Rule to write in the book first: an integer const known at compile time that fits in usize is accepted wherever a length or a value argument is; a const of another type, or one out of range, is refused. Cases in pass/ and fail/. The owner agreed to it.
+
+### FEAT-083: const T[] as the type a function returns
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: -
+- **Description**: The parser refuses const T[] as a return type, although the grammar of Appendix E takes it and str, which is const u8[], is returned with from(param) already. Rule to write in the book first: a function returns a const slice of any element type under the same from(...) origin rules as str. Cases in pass/ and fail/. The owner agreed to it.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
