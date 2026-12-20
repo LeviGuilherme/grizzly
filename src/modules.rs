@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use crate::ast;
+use crate::deps::Graph;
 use crate::diag::{Diagnostic, Diags};
 use crate::lexer::{lex, Tok};
 use crate::parser::parse;
@@ -24,6 +25,9 @@ pub struct LoadedModule {
     /// The prefix of the C names of its items, such as `geom_vec`.
     pub c_prefix: String,
     pub file: FileId,
+    /// The package it belongs to, in the build's [`Graph`]; [`STD`] for the
+    /// standard library.
+    pub package: usize,
     pub ast: ast::Module,
     /// The name each import is reachable by (its last segment), and its target.
     pub imports: Vec<(String, Target, Span)>,
@@ -70,6 +74,9 @@ fn second_forms(ast: &mut ast::Module) {
     }
 }
 
+/// The package of the modules of the standard library.
+pub const STD: usize = usize::MAX;
+
 /// Whether a module key names a module of the standard library.
 pub fn is_std(key: &str) -> bool {
     key.strip_prefix("std.")
@@ -81,35 +88,55 @@ pub fn module_name(stem: &str) -> String {
     stem.replace('-', "_")
 }
 
-/// Loads the program whose entry point is `entry` (a `.grz` file). Imports are
-/// relative to the entry file's folder; circular imports are allowed.
+/// Loads the program whose entry point is `entry` (a `.grz` file) without a
+/// package around it: imports are relative to the entry file's folder.
 pub fn load(entry: &Path, sources: &mut SourceMap, diags: &mut Diags) -> Result<Program, String> {
+    let root = entry.parent().map(Path::to_path_buf).unwrap_or_default();
+    load_package(entry, &Graph::plain(&root), sources, diags)
+}
+
+/// Loads the program whose entry point is `entry`, a file of the first
+/// package of `graph`. A path is looked up in the package of the module that
+/// imports it, then in that package's dependencies, then in `std` (Chapter
+/// 14); circular imports are allowed.
+pub fn load_package(
+    entry: &Path,
+    graph: &Graph,
+    sources: &mut SourceMap,
+    diags: &mut Diags,
+) -> Result<Program, String> {
     let text = std::fs::read_to_string(entry)
         .map_err(|e| format!("cannot read `{}`: {e}", entry.display()))?;
-    let root = entry.parent().map(Path::to_path_buf).unwrap_or_default();
     let stem = entry
         .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or("main")
         .to_string();
-    let name = module_name(&stem);
+    // A library's `lib.grz` is the module of the package's name, as its
+    // dependents import it.
+    let name = if stem == "lib" && !graph.root().name.is_empty() {
+        graph.root().name.clone()
+    } else {
+        module_name(&stem)
+    };
     let mut loader = Loader {
-        root,
+        graph,
         sources,
         diags,
         modules: Vec::new(),
         by_key: HashMap::new(),
+        prefixes: Default::default(),
         parse_on: Default::default(),
     };
     let display = entry.display().to_string();
-    let first = loader.add(name.clone(), name, display, text);
+    let first = loader.add(0, name.clone(), name.clone(), name, display, text);
     let mut next = 0;
     loop {
         while next < loader.modules.len() {
             loader.resolve_imports(next);
             next += 1;
         }
-        if loader.by_key.contains_key("std.text") || !loader.wants_text() {
+        if loader.by_key.contains_key(&(STD, "text".into())) || !loader.wants_text() {
             break;
         }
         let (_, text) = STD_MODULES
@@ -117,6 +144,8 @@ pub fn load(entry: &Path, sources: &mut SourceMap, diags: &mut Diags) -> Result<
             .find(|(m, _)| *m == "text")
             .expect("std.text is embedded");
         loader.add(
+            STD,
+            "text".into(),
             "std.text".into(),
             "grz_text".into(),
             "std/text.grz".into(),
@@ -130,18 +159,38 @@ pub fn load(entry: &Path, sources: &mut SourceMap, diags: &mut Diags) -> Result<
 }
 
 struct Loader<'a> {
-    root: PathBuf,
+    graph: &'a Graph,
     sources: &'a mut SourceMap,
     diags: &'a mut Diags,
     modules: Vec<LoadedModule>,
-    by_key: HashMap<String, usize>,
+    /// A module by its package and its path inside the package (`""` for a
+    /// library's `lib.grz`).
+    by_key: HashMap<(usize, String), usize>,
+    /// The prefixes of C names already given.
+    prefixes: std::collections::HashSet<String>,
     /// The names `parse` or `parse_base` is called on, as `u32` in
     /// `u32.parse(...)`.
     parse_on: std::collections::HashSet<String>,
 }
 
 impl Loader<'_> {
-    fn add(&mut self, key: String, c_prefix: String, display: String, text: String) -> usize {
+    fn add(
+        &mut self,
+        package: usize,
+        path: String,
+        key: String,
+        c_prefix: String,
+        display: String,
+        text: String,
+    ) -> usize {
+        // Two packages may have modules with the same C name: the second
+        // takes the number of its package.
+        let c_prefix = if self.prefixes.contains(&c_prefix) {
+            format!("{c_prefix}_p{package}")
+        } else {
+            c_prefix
+        };
+        self.prefixes.insert(c_prefix.clone());
         let file = self.sources.add(display, text);
         let src = self.sources.file(file).text.clone();
         let toks = lex(file, &src, self.diags);
@@ -160,14 +209,15 @@ impl Loader<'_> {
             second_forms(&mut ast);
         }
         self.modules.push(LoadedModule {
-            key: key.clone(),
+            key,
             c_prefix,
             file,
+            package,
             ast,
             imports: Vec::new(),
         });
         let id = self.modules.len() - 1;
-        self.by_key.insert(key, id);
+        self.by_key.insert((package, path), id);
         id
     }
 
@@ -209,27 +259,69 @@ impl Loader<'_> {
                 resolved.push((alias, Target::StdFs, imp.span));
                 continue;
             }
+            let package = self.modules[id].package;
             let key = imp.path.join(".");
-            if let Some(&m) = self.by_key.get(&key) {
-                resolved.push((alias, Target::Module(m), imp.span));
-                continue;
-            }
             if let [first, name] = imp.path.as_slice() {
                 if let Some((_, text)) = STD_MODULES
                     .iter()
                     .find(|(m, _)| first == "std" && m == name)
                 {
+                    if let Some(&m) = self.by_key.get(&(STD, name.clone())) {
+                        resolved.push((alias, Target::Module(m), imp.span));
+                        continue;
+                    }
                     let display = format!("std/{name}.grz");
-                    let m = self.add(key, format!("grz_{name}"), display, text.to_string());
+                    let m = self.add(
+                        STD,
+                        name.clone(),
+                        key,
+                        format!("grz_{name}"),
+                        display,
+                        text.to_string(),
+                    );
                     resolved.push((alias, Target::Module(m), imp.span));
                     continue;
                 }
             }
-            match self.find_file(&imp.path) {
-                Some(path) => match std::fs::read_to_string(&path) {
+            // The package's own module, then a dependency's (Chapter 14).
+            let own = (package != STD)
+                .then(|| self.find_file(&self.graph.packages[package].src, &imp.path))
+                .flatten()
+                .map(|f| (package, imp.path.join("."), f));
+            let found = own.or_else(|| {
+                let deps = &self.graph.packages.get(package)?.deps;
+                let (_, dep) = deps.iter().find(|(n, _)| *n == imp.path[0])?;
+                let src = &self.graph.packages[*dep].src;
+                let rest = &imp.path[1..];
+                let file = if rest.is_empty() {
+                    Some(src.join("lib.grz")).filter(|f| f.is_file())
+                } else {
+                    self.find_file(src, rest)
+                }?;
+                Some((*dep, rest.join("."), file))
+            });
+            if let Some((pkg, path, _)) = &found {
+                if let Some(&m) = self.by_key.get(&(*pkg, path.clone())) {
+                    resolved.push((alias, Target::Module(m), imp.span));
+                    continue;
+                }
+            }
+            match found {
+                Some((pkg, path, file)) => match std::fs::read_to_string(&file) {
                     Ok(text) => {
-                        let display = path.display().to_string();
-                        let m = self.add(key, imp.path.join("_"), display, text);
+                        let display = file.display().to_string();
+                        let key = if pkg == 0 {
+                            path.clone()
+                        } else {
+                            let name = &self.graph.packages[pkg].name;
+                            if path.is_empty() {
+                                name.clone()
+                            } else {
+                                format!("{name}.{path}")
+                            }
+                        };
+                        let prefix = key.replace('.', "_");
+                        let m = self.add(pkg, path, key, prefix, display, text);
                         resolved.push((alias, Target::Module(m), imp.span));
                     }
                     Err(e) => self.diags.push(Diagnostic::new(
@@ -244,10 +336,18 @@ impl Loader<'_> {
                         imp.span,
                         format!("module `{}` not found", imp.path.join(".")),
                     )
-                    .label(format!(
-                        "looked for `{}.grz` next to the entry file",
-                        imp.path.join("/")
-                    )),
+                    .label(if self.graph.root().project.is_some() {
+                        format!(
+                            "looked for `{}.grz` in `src`, and for a dependency `{}`",
+                            imp.path.join("/"),
+                            imp.path[0]
+                        )
+                    } else {
+                        format!(
+                            "looked for `{}.grz` next to the entry file",
+                            imp.path.join("/")
+                        )
+                    }),
                 ),
             }
         }
@@ -256,8 +356,8 @@ impl Loader<'_> {
 
     /// `a.b` is `a/b.grz`; a module name with underscores may be a file name
     /// with hyphens (`unit_square` is `unit-square.grz`).
-    fn find_file(&self, path: &[String]) -> Option<PathBuf> {
-        let mut dir = self.root.clone();
+    fn find_file(&self, root: &Path, path: &[String]) -> Option<PathBuf> {
+        let mut dir = root.to_path_buf();
         for seg in &path[..path.len() - 1] {
             dir.push(seg);
         }

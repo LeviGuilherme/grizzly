@@ -8,6 +8,7 @@ use std::path::Path;
 /// Phases in pipeline order, with their modules.
 const PHASES: &[(&str, &[&str])] = &[
     ("foundation", &["span", "diag", "types"]),
+    ("packages", &["toml", "project", "deps"]),
     ("reading", &["lexer", "parser", "ast", "modules", "fmt"]),
     ("signatures", &["sigs", "ifaces"]),
     (
@@ -15,7 +16,7 @@ const PHASES: &[(&str, &[&str])] = &[
         &["tast", "check", "patterns", "borrow", "fields", "bounds"],
     ),
     ("emission", &["emit"]),
-    ("driver", &["driver", "lib", "main", "bin/grz"]),
+    ("driver", &["driver", "manage", "lib", "main", "bin/grz"]),
 ];
 
 fn phase_of(module: &str) -> Option<(usize, &'static str)> {

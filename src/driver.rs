@@ -3,18 +3,26 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use crate::deps::{self, Graph};
 use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
-use crate::{borrow, bounds, check, fields, modules, sigs};
+use crate::{borrow, bounds, check, fields, manage, modules, project, sigs};
 
 const USAGE: &str = "\
-usage: grizzly <command> <file.grz | folder> [-o <output>] [--release]
-       grizzly test <file.grz | folder> [text] [--list] [--release]
+usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
+       grizzly test [file.grz | folder] [text] [--list] [--release]
        grizzly fmt <file.grz | folder>... [--check]
+       grizzly new <name> [--lib] [--container]
+       grizzly add <name> --path <folder>
+       grizzly remove <name>
+
+Without a file or a folder, a command acts on the package of the current
+folder: the nearest folder, going up, with a grizzly.toml.
 
 commands:
-  build    compile the program into an executable next to the input
+  build    compile the program: a package into its build folder, a program
+           of one file into an executable next to it
   run      compile and run the program
   check    check the program without generating C
   emit-c   write the generated C to standard output
@@ -24,6 +32,10 @@ commands:
   fmt      rewrite .grz files, or every .grz file in folders, in the one
            style of the language; --check changes nothing and exits with 1
            when a file is out of style
+  new      create a package: a program, or a library with --lib; --container
+           adds a .devcontainer folder
+  add      add a dependency to grizzly.toml, or replace it
+  remove   remove a dependency from grizzly.toml
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -36,8 +48,10 @@ to it.
 
 /// Runs one command and returns the process exit code.
 pub fn run(args: &[String]) -> i32 {
-    if args.first().map(String::as_str) == Some("fmt") {
-        return fmt_command(&args[1..]);
+    match args.first().map(String::as_str) {
+        Some("fmt") => return fmt_command(&args[1..]),
+        Some(c @ ("new" | "add" | "remove")) => return manage::run(c, &args[1..]),
+        _ => {}
     }
     let mut command = None;
     let mut input = None;
@@ -82,33 +96,64 @@ pub fn run(args: &[String]) -> i32 {
     if list && command != "test" {
         return usage_error("`--list` goes with `test`");
     }
-    let Some(input) = input else {
-        return usage_error("missing the file or folder to compile");
-    };
-    let entry = if input.is_dir() {
-        input.join("main.grz")
-    } else {
-        input.clone()
-    };
+    let input =
+        match input {
+            Some(i) => i,
+            None => match find_package() {
+                Some(dir) => dir,
+                None => return usage_error(
+                    "missing the file or folder to compile: there is no grizzly.toml here or above",
+                ),
+            },
+        };
     let mut sources = SourceMap::default();
+    let graph = if input.is_dir() {
+        let mut diags = Diags::default();
+        let graph = deps::resolve(&input, &mut sources, &mut diags).and_then(|g| {
+            if diags.is_empty() {
+                deps::update_lock(&g, &mut sources, &mut diags)?;
+            }
+            Ok(g)
+        });
+        match graph {
+            Ok(g) if diags.is_empty() => g,
+            Ok(_) => return report(&diags, &sources, &input),
+            Err(msg) => {
+                eprintln!("error: {msg}");
+                return 1;
+            }
+        }
+    } else {
+        Graph::plain(input.parent().unwrap_or(Path::new("")))
+    };
+    let (entry, library) = if input.is_dir() {
+        graph.entry()
+    } else {
+        (input.clone(), false)
+    };
+    if library && command == "run" {
+        eprintln!(
+            "error: `{}` is a library: it has no `main` to run",
+            graph.root().name
+        );
+        return 1;
+    }
     let mode = match command.as_str() {
         "check" => Mode::Check,
         "test" if list => Mode::Check,
         "test" => Mode::Test,
         _ => Mode::Build,
     };
-    let (files, tests) = match compile(&entry, &mut sources, mode, command == "test") {
+    // A library has no `main`; its build checks it (FR-003).
+    let mode = if library && command == "build" {
+        Mode::Check
+    } else {
+        mode
+    };
+    let for_tests = command == "test" || library;
+    let (files, tests) = match compile(&entry, &graph, &mut sources, mode, for_tests) {
         Ok(f) => f,
-        Err(Failure::Diagnostics(d)) => {
-            eprint!("{}", d.render(&sources));
-            let n = d.list.len();
-            eprintln!(
-                "error: could not compile `{}` due to {n} error{}",
-                entry.display(),
-                if n == 1 { "" } else { "s" }
-            );
-            return 1;
-        }
+        Err(Failure::Diagnostics(d)) => return report(&d, &sources, &entry),
         Err(Failure::Io(msg)) => {
             eprintln!("error: {msg}");
             return 1;
@@ -136,8 +181,25 @@ pub fn run(args: &[String]) -> i32 {
             }
             0
         }
+        "build" if library => 0,
         "build" => {
-            let out = output.unwrap_or_else(|| default_output(&input));
+            let out = match output {
+                Some(o) => o,
+                None if graph.root().project.is_some() => {
+                    // A package builds into its `build` folder (FR-010).
+                    let dir = graph.root().root.join("build");
+                    if let Err(e) = std::fs::create_dir_all(&dir) {
+                        eprintln!("error: cannot create `{}`: {e}", dir.display());
+                        return 1;
+                    }
+                    dir.join(format!(
+                        "{}{}",
+                        graph.root().name,
+                        std::env::consts::EXE_SUFFIX
+                    ))
+                }
+                None => default_output(&input),
+            };
             match build(&files, &out, release) {
                 Ok(()) => 0,
                 Err(msg) => {
@@ -166,6 +228,40 @@ pub fn run(args: &[String]) -> i32 {
             code
         }
     }
+}
+
+/// Writes the diagnostics and the line that ends them; the exit code is 1.
+fn report(d: &Diags, sources: &SourceMap, what: &Path) -> i32 {
+    eprint!("{}", d.render(sources));
+    let n = d.list.len();
+    eprintln!(
+        "error: could not compile `{}` due to {n} error{}",
+        what.display(),
+        if n == 1 { "" } else { "s" }
+    );
+    1
+}
+
+/// The package of the current folder: the nearest folder, going up, with a
+/// project file, as a relative path (`""`, `..`, ...); otherwise the current
+/// folder when it holds a `main.grz` (Chapter 34).
+fn find_package() -> Option<PathBuf> {
+    let mut dir = PathBuf::new();
+    let mut here = std::env::current_dir().ok()?;
+    loop {
+        if here.join(project::PROJECT_FILE).is_file() {
+            return Some(if dir.as_os_str().is_empty() {
+                PathBuf::from(".")
+            } else {
+                dir
+            });
+        }
+        if !here.pop() {
+            break;
+        }
+        dir.push("..");
+    }
+    Path::new("main.grz").is_file().then(|| PathBuf::from("."))
 }
 
 /// `grizzly fmt`: every `.grz` file named, or found in a folder named, in
@@ -274,12 +370,14 @@ enum Mode {
 /// reads the program of `grizzly test`, which needs no `main`.
 fn compile(
     entry: &Path,
+    graph: &Graph,
     sources: &mut SourceMap,
     mode: Mode,
     for_tests: bool,
 ) -> Result<(Vec<CFile>, Vec<TestCase>), Failure> {
     let mut load_diags = Diags::default();
-    let program = modules::load(entry, sources, &mut load_diags).map_err(Failure::Io)?;
+    let program =
+        modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
     // Rounds: each one finds the uses of templates the one before did not
     // make yet, until a round finds none (research.md R1).
     let mut known: Vec<sigs::InstKey> = Vec::new();
@@ -347,9 +445,14 @@ fn compile(
     if mode == Mode::Check {
         return Ok((Vec::new(), tests));
     }
-    // The tests are checked with the program, but a build leaves them out.
+    // The tests are checked with the program, but a build leaves them out,
+    // and the tests of the dependencies are theirs to run.
     if mode == Mode::Build {
         fns.retain(|f| table.fns[f.id].test.is_none());
+    } else {
+        fns.retain(|f| {
+            table.fns[f.id].test.is_none() || table.modules[table.fns[f.id].module].package == 0
+        });
     }
     let ranges = fields::prove(&table, &fns);
     bounds::prove(&table, &mut fns, &ranges);
@@ -772,7 +875,10 @@ mod tests {
         let entry = dir.join("main.grz");
         std::fs::write(&entry, src).unwrap();
         let mut sources = super::SourceMap::default();
-        let Ok((files, _)) = super::compile(&entry, &mut sources, super::Mode::Build, false) else {
+        let graph = super::Graph::plain(&dir);
+        let Ok((files, _)) =
+            super::compile(&entry, &graph, &mut sources, super::Mode::Build, false)
+        else {
             panic!("the program does not compile");
         };
         files.into_iter().map(|f| f.text).collect()
