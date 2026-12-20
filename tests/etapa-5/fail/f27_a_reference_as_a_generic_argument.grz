@@ -1,0 +1,7 @@
+// expect-error: E0201 @ 6
+
+import std.list: List;
+
+void main() {
+    List<ref u32, 4> refs = {};
+}

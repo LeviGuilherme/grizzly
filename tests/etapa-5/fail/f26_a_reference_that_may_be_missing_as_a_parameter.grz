@@ -1,0 +1,7 @@
+// expect-error: E0201 @ 3
+
+u32 count(ref? u32 n) {
+    return 0;
+}
+
+void main() {}

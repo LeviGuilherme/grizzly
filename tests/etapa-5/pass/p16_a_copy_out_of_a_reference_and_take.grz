@@ -1,0 +1,24 @@
+// expect-stdout:
+// 4 0 4
+
+import std.io;
+import std.list: List;
+
+struct Box {
+    List<u32, 4> items;
+    u32 count;
+}
+
+ref Box only(ref Box[] all) {
+    return &all[0];
+}
+
+// Rule 6: a copied type is copied out; `take` through a `ref` is allowed.
+void main() {
+    Box[1] boxes = { { .count = 4 } };
+    ref Box b = only(&boxes);
+    u32 n = b.count;
+    List<u32, 4> items = take(b.items);
+    usize left = b.items.len() + items.len();
+    io.println("{} {} {}", n, left, boxes[0].count);
+}

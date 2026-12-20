@@ -1,0 +1,10 @@
+// expect-error: E0501 @ 8
+
+import std.io;
+
+void main() {
+    u32[2] xs = { 1, 2 };
+    const ref u32 r = xs[0];
+    xs[1] = 5;
+    io.println("{r}");
+}

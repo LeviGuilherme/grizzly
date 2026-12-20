@@ -1,0 +1,18 @@
+// expect-stdout:
+// 2 2
+// 12
+
+import std.io;
+
+// Rule 5: the origin is locked only until the reference's last use.
+void main() {
+    u32 a = 1;
+    ref u32 r = &a;
+    r += 1;
+    io.println("{} {}", a, a);
+    u32[3] xs = { 1, 2, 3 };
+    const ref u32 first = xs[0];
+    u32 seen = first;
+    xs[0] = 10;
+    io.println("{}", xs[0] + seen + 1);
+}

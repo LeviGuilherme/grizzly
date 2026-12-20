@@ -1,0 +1,7 @@
+// expect-error: E0502 @ 5
+
+void main() {
+    u32 a = 1;
+    ref u32 r = a;
+    r = 2;
+}

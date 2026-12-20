@@ -1,0 +1,12 @@
+// expect-error: E0501 @ 10
+
+ref u32 at(ref u32[] xs, usize i) {
+    return &xs[i];
+}
+
+void main() {
+    u32[2] xs = { 1, 2 };
+    ref u32 a = at(&xs, 0);
+    ref u32 b = at(&xs, 1);
+    a += b;
+}

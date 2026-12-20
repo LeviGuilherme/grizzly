@@ -1,0 +1,29 @@
+// expect-stdout:
+// 5 2
+
+import std.io;
+
+struct Pair {
+    u32 a;
+    u32 b;
+}
+
+ref u32 first(ref Pair p) {
+    return &p.a;
+}
+
+ref u32 again(ref Pair p) {
+    return first(&p);
+}
+
+const ref u32 second(const ref Pair p) {
+    return p.b;
+}
+
+// An edge case: a reference returned through two calls.
+void main() {
+    Pair p = { .a = 1, .b = 2 };
+    ref u32 r = again(&p);
+    r = 5;
+    io.println("{} {}", p.a, second(p));
+}
