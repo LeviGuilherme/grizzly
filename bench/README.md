@@ -39,6 +39,11 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 | `modules` | hailstone with its step in a second module or file: what a program of several files costs |
 | `print_heavy` | hailstone printing a line per start: formatting numbers and buffered output |
 | `startup` | nothing: the cost of starting a process in each language, short on purpose |
+| `registry` | the registry of Chapter 15 without prompts: a `List<Entry, 32>` of fixed texts, looked up by name for every line read |
+| `generic_queue` | the generic queue of Chapter 17 with two element types: one copy of the code per type |
+| `list_ops` | a `List<u32>` on the heap: growing, reading every position and taking from the middle |
+| `text_build` | a `Text` on the heap built from words and numbers written with `format` |
+| `map_lookup` | a `Map<u32, u32>` on the heap: putting, looking up present and missing keys, and removing |
 
 ## The evaluation of a stage
 

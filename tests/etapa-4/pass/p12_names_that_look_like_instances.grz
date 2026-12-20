@@ -1,0 +1,29 @@
+// expect-stdout:
+// 1 9 3
+
+import std.io;
+
+struct Pair<A, B> {
+    A a;
+    B b;
+}
+
+struct Pair_u8_u8 {
+    u32 z;
+}
+
+T keep<T>(T x) {
+    return x;
+}
+
+u32 keep_u8(u32 y) {
+    return y + 1;
+}
+
+void main() {
+    Pair<u8, u8> x = { .a = 1, .b = 2 };
+    Pair_u8_u8 y = { .z = 9 };
+    u8 k = keep<u8>(2);
+    u32 j = keep_u8(k);
+    io.println("{} {} {}", x.a, y.z, j);
+}

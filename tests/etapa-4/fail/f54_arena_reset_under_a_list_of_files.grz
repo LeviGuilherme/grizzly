@@ -1,0 +1,13 @@
+// expect-error: E0501 @ 12
+import std.fs;
+import std.mem;
+import std.list: List;
+
+void!fs.Error main() {
+    u8[256] space = {};
+    mem.Arena arena = mem.arena(&space);
+    List<fs.File> files = list.new(arena);
+    fs.File f = try fs.create("target/grz_etapa4_f54.txt");
+    try files.push(f) else {}
+    arena.reset();
+}

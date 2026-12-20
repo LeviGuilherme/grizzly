@@ -1,0 +1,70 @@
+// expect-stdout:
+// 3 arquivos abertos
+// 2 listas, 5 números
+// 2 nomes: parafuso porca
+// fim
+
+import std.io;
+import std.fs;
+import std.mem;
+import std.list: List;
+import std.text: Text;
+
+void!fs.Error main() {
+    // Files in a list: each one is closed when the list ends.
+    List<fs.File> files = list.new(mem.heap);
+    for (i in 0..3) {
+        Text<32> path = {};
+        try path.format("target/grz_etapa4_files_{i}.txt") else {
+            return;
+        }
+        fs.File f = try fs.create(path);
+        try files.push(f) else {
+            return;
+        }
+    }
+    io.println("{} arquivos abertos", files.len());
+    fs.File last = files.pop() else {
+        return;
+    }
+    fs.write(&last, "último\n");
+
+    // Lists inside a list: each one gives its block back.
+    List<List<u32>> rows = list.new(mem.heap);
+    for (r in 0..2) {
+        List<u32> row = list.new(mem.heap);
+        for (k in 0..r + 2) {
+            try row.push(u32(k)) else {
+                return;
+            }
+        }
+        try rows.push(row) else {
+            return;
+        }
+    }
+    usize total = 0;
+    for (k in 0..rows.len()) {
+        total += rows[k].len();
+    }
+    io.println("{} listas, {total} números", rows.len());
+
+    // Texts inside a list.
+    List<Text> names = list.new(mem.heap);
+    str[2] given = { "parafuso", "porca" };
+    for (g in given) {
+        Text t = text.new(mem.heap);
+        try t.set(g) else {
+            return;
+        }
+        try names.push(t) else {
+            return;
+        }
+    }
+    io.print("{} nomes:", names.len());
+    for (k in 0..names.len()) {
+        str n = names[k];
+        io.print(" {n}");
+    }
+    io.println("");
+    io.println("fim");
+}

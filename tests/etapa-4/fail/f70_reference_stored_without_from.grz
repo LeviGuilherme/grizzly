@@ -1,0 +1,16 @@
+// expect-error: E0508 @ 12
+import std.mem;
+import std.list: List;
+
+struct Item {
+    str name;
+    u32 quantity;
+}
+
+void!mem.Error add(ref List<Item> items, const ref mem.Arena arena, str name, u32 quantity) {
+    Item item = { .name = try arena.copy(name), .quantity = quantity };
+    try items.push(item);
+}
+
+void main() {
+}

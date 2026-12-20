@@ -40,6 +40,8 @@ jobs:
       - name: Performance suite and evaluation build, outputs agree, safety set classified
         run: |
           python -m unittest discover -s bench -p 'test_*.py'
+          python -m unittest discover -s tests/candidate -p 'test_*.py'
+          python -m unittest discover -s tests/integration -p 'test_*.py'
           CC=clang python bench/evaluate.py --quick
 
   editors:
@@ -100,6 +102,24 @@ jobs:
         run: clang --version
       - name: Debugger (Linux)
         if: runner.os == 'Linux'
+        run: command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)
+      - name: Tests and acceptance suite
+        run: cargo test
+
+  test-gcc:
+    # The package workflow builds and tests the release with GCC on Linux and
+    # Windows, so the suite runs with it here too: a warning GCC reports and
+    # Clang does not would otherwise reach a release candidate first.
+    name: test (ubuntu-latest, gcc)
+    runs-on: ubuntu-latest
+    env:
+      CC: gcc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: C compiler
+        run: gcc --version
+      - name: Debugger
         run: command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)
       - name: Tests and acceptance suite
         run: cargo test

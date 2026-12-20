@@ -1,0 +1,48 @@
+// expect-stdout:
+// p = <1;-2>!
+// <1;-2> e 7
+// <1;-2> <1;-2>
+// q = (3, 4)
+// r = (<1;-2>, <5;6>)
+
+import std.io;
+
+struct Pair<T> : Show if T: Show {
+    T first;
+    T second;
+
+    void show(const ref Self pair, ref io.Writer out) {
+        out.print("({pair.first}, {pair.second})");
+    }
+}
+
+struct Point : Show {
+    i32 x;
+    i32 y;
+
+    void show(const ref Self p, ref io.Writer out) {
+        out.print("<{p.x};{p.y}>");
+    }
+}
+
+struct Raw {
+    u8 b;
+}
+
+void twice<T: Show>(const ref T v) {
+    io.println("{} {}", v, v);
+}
+
+void main() {
+    Point p = { .x = 1, .y = -2 };
+    io.println("p = {p}!");
+    io.println("{} e {}", p, 7);
+    twice(p);
+    Pair<u32> q = { .first = 3, .second = 4 };
+    io.println("q = {q}");
+    Pair<Point> r = { .first = p, .second = { .x = 5, .y = 6 } };
+    io.println("r = {r}");
+    // A pair of values that cannot be written is still a pair.
+    Pair<Raw> s = { .first = { .b = 1 }, .second = { .b = 2 } };
+    s.first.b = s.second.b;
+}

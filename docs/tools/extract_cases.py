@@ -46,12 +46,24 @@ CHAPTERS = [
     "ch10-enums",
     "ch11-config-reader",
     "ch12-erros",
+    "ch15-registry",
+    "ch16-colecoes",
+    "ch17-generic-queue",
+    "ch18-generics",
 ]
 
 # A chapter the compiler knows only in part: its cases stop before the
-# `## ` section with this number (counted from 1), so they stay the same in
-# every language. Every chapter up to the current stage is known in full.
+# `## ` section with this number (counted from 1), or before the `### `
+# section with this position among them (counted from 1), so they stay the
+# same in every language. Every chapter up to the current stage is known in
+# full.
 UNTIL_SECTION = {}
+
+
+# A transcript of a program run after the change the text asks for: the
+# change, by chapter and block, so the case runs what the transcript shows.
+# Chapter 15 runs the registry with a capacity of 4.
+CHANGED_FOR_RUN = {("ch15-registry", 9): ("List<Entry, 32>", "List<Entry, 4>")}
 
 
 def known_part(chapter, text):
@@ -59,10 +71,11 @@ def known_part(chapter, text):
     stop = UNTIL_SECTION.get(chapter)
     if stop is None:
         return text
+    mark, stop = stop if isinstance(stop, tuple) else ("## ", stop)
     lines = text.split("\n")
     seen = 0
     for i, line in enumerate(lines):
-        if line.startswith("## "):
+        if line.startswith(mark):
             seen += 1
             if seen == stop:
                 return "\n".join(lines[:i]) + "\n"
@@ -112,7 +125,8 @@ def fenced_blocks(text):
 
 
 BUILTIN_CALLS = {"if", "while", "for", "return", "wrap", "sat", "switch", "checked", "panic", "i8", "i16", "i32", "i64",
-                 "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main"}
+                 "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main", "take"}
+BUILTIN_TYPES = {"Self", "Zero", "Eq", "Ord", "Hash", "Show", "Add", "Sub", "Mul", "Copy", "Linear"}
 
 
 def top_level(body):
@@ -122,8 +136,8 @@ def top_level(body):
     i = 0
     while i < len(body):
         line = body[i]
-        m = (re.match(r"^(?:struct|enum) (\w+)[^{]*\{", line)
-             or re.match(r"^[\w!?][\w.!?\[\]]*\s+(\w+)\(.*\{\s*$", line))
+        m = (re.match(r"^(?:pub (?:ref )?)?(?:struct|enum) (\w+)[^{]*\{", line)
+             or re.match(r"^(?:pub )?[\w!?][\w.!?\[\]<>]*\s+(\w+)(?:<[^(]*>)?\(.*\{\s*$", line))
         t = re.match(r"^type (\w+) = .*;\s*$", line)
         if t:
             found[t.group(1)] = [line]
@@ -170,23 +184,55 @@ def missing(code):
     """The functions a piece of code calls and the types it names that it
     does not define."""
     code = re.sub(r'"(?:[^"\\]|\\.)*"' + r"|'(?:[^'\\]|\\.)*'|//[^\n]*", '""', code)
-    defined = set(re.findall(r"^\w[\w.!?\[\]]*\s+(\w+)\(", code, re.M))
-    defined |= set(re.findall(r"^(?:struct|enum|type) (\w+)", code, re.M))
-    defined |= set(re.findall(r"^    \w[\w.!?\[\]]*\s+(\w+)\(", code, re.M))
-    for body in re.findall(r"^enum \w+[^{]*\{(.*?)^\}", code, re.M | re.S):
+    defined = set(re.findall(r"^(?:pub )?\w[\w.!?\[\]<>]*\s+(\w+)(?:<[^(]*>)?\(", code, re.M))
+    defined |= set(re.findall(r"^(?:pub (?:ref )?)?(?:struct|enum|type) (\w+)", code, re.M))
+    defined |= set(re.findall(r"^    (?:pub )?\w[\w.!?\[\]<>]*\s+(\w+)\(", code, re.M))
+    # `import queue: Queue;` names what another file defines.
+    for names in re.findall(r"^import [\w.]+: ([\w, ]+);", code, re.M):
+        defined |= {n.strip() for n in names.split(",")}
+    for body in re.findall(r"^(?:pub )?enum \w+[^{]*\{(.*?)^\}", code, re.M | re.S):
         defined |= set(re.findall(r"^    ([A-Z]\w*)\s*[(,=\n]", body + "\n", re.M))
     called = set(re.findall(r"(?<![\w.])(\w+)\(", code)) - BUILTIN_CALLS
     methods = set(re.findall(r"(?<=[\w\])]\.)(\w+)\(", code)) - BUILTIN_METHODS
     called |= methods - set(re.findall(r"^(?:import|const) .*?\b(\w+)\b", code, re.M))
-    types = set(re.findall(r"(?<![\w.])([A-Z][a-z]\w*)\b", code)) - {"Self"}
+    types = set(re.findall(r"(?<![\w.])([A-Z][a-z]\w*)\b", code)) - BUILTIN_TYPES
     return (called | types) - defined
 
 
 # Functions of the standard library and of the types every program has,
 # called with a dot.
 BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "with_bit", "field",
-                   "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from"} | {
+                   "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from",
+                   # The collections of Chapter 16.
+                   "push", "pop", "insert", "remove", "clear", "cap", "sort", "set", "append",
+                   "format", "get", "has", "put"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
+
+
+def local_imports(code):
+    """The modules of the program's own folder that a file imports by name,
+    as `import queue: Queue;`: module -> names."""
+    return {m: [n.strip() for n in names.split(",")]
+            for m, names in re.findall(r"^import (\w+): ([\w, ]+);", code, re.M) if m != "std"}
+
+
+def module_files(body, earlier):
+    """The other files of a program whose `main.grz` is `body`: each module
+    it imports, made of the latest definitions of the chapter's earlier
+    blocks of the names it imports and of what they use. None when one is
+    not in the chapter; {} for a program of one file."""
+    files = {}
+    for module, names in local_imports("\n".join(body)).items():
+        chosen = set()
+        need = set(names)
+        while need:
+            if not earlier or any(n not in earlier for n in need):
+                return None
+            chosen |= need
+            lines = [l for n, d in earlier.items() if n in chosen for l in d + [""]]
+            need = missing("\n".join(lines)) - chosen
+        files[f"{module}.grz"] = lines[:-1]
+    return files
 
 
 def as_program(body, earlier=None):
@@ -206,13 +252,18 @@ def as_program(body, earlier=None):
     if re.search(r"^void(?:!\w+(?:\.\w+)?)? main\(\)", code, re.M) is None:
         return None
     added = []
-    need = missing(code)
+    modules = module_files(body, earlier)
+    if modules is None:
+        return None
+    # What the other files define counts as defined.
+    others = [l for lines in modules.values() for l in lines + [""]]
+    need = missing("\n".join(others + body))
     while need:
         name = min(need)  # a fixed order, so the cases do not change between runs
         if not earlier or name not in earlier:
             return None
         added = earlier[name] + [""] + added
-        need = missing("\n".join(added + body))
+        need = missing("\n".join(others + added + body))
     head = []
     if "io." in "\n".join(added + body) and "import std.io;" not in code:
         head = ["import std.io;", ""]
@@ -375,10 +426,24 @@ def extract():
             if offset is None:
                 offset = program.index(first) - body.index(first) if first in program else 0
             body = program
+            change = CHANGED_FOR_RUN.get((chapter, n))
+            if change:
+                body = [line.replace(*change) for line in body]
             console = None
             if i + 1 < len(blocks) and blocks[i + 1][0] == "console":
                 console = blocks[i + 1][1]
-            name = f"{chapter[:4]}-{n:02d}.grz"
+            stem = f"{chapter[:4]}-{n:02d}"
+            files = module_files(body, earlier) or {}
+
+            def put(kind, text):
+                # A program of several files is a folder with `main.grz`.
+                if not files:
+                    cases[f"{kind}/{stem}.grz"] = text
+                    return
+                cases[f"{kind}/{stem}/main.grz"] = text
+                for file, lines in files.items():
+                    cases[f"{kind}/{stem}/{file}"] = render(f"{chapter}.md", "module", lines)
+
             shows_error = any(line.startswith("error[") for line in console or [])
             if marker == "fail" or shows_error:
                 error = expected_error(console or [])
@@ -387,19 +452,17 @@ def extract():
                     continue
                 line = error_line(body, error[1] + offset, error[2])
                 error = (error[0], line)
-                cases[f"fail/{name}"] = render(f"{chapter}.md", "fail", body, error=error)
+                put("fail", render(f"{chapter}.md", "fail", body, error=error))
                 continue
             run = expected_run(console, body)
             if run is None:
-                cases[f"build/{name}"] = render(f"{chapter}.md", "build", body)
+                put("build", render(f"{chapter}.md", "build", body))
                 continue
             stdin, out, trap = run
             if marker == "trap" or trap:
-                cases[f"trap/{name}"] = render(
-                    f"{chapter}.md", "trap", body, stdin=stdin, stdout=out, trap=trap or "?"
-                )
+                put("trap", render(f"{chapter}.md", "trap", body, stdin=stdin, stdout=out, trap=trap or "?"))
             else:
-                cases[f"pass/{name}"] = render(f"{chapter}.md", "pass", body, stdin=stdin, stdout=out)
+                put("pass", render(f"{chapter}.md", "pass", body, stdin=stdin, stdout=out))
     return cases, skipped
 
 

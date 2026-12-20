@@ -1,0 +1,91 @@
+// expect-stdout:
+// temperatura: 21
+// temperatura: 22
+// pressão: 1000
+// constante: 7
+// [temperatura]
+// temperatura: 23
+// [temperatura]
+// 23
+// <Barometer(500)>
+// <7>
+// <true>
+
+import std.io;
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+struct Thermometer : Sensor {
+    i32 last;
+
+    str name(const ref Self t) {
+        return "temperatura";
+    }
+
+    i32 read(ref Self t) {
+        t.last = t.last + 1;
+        return t.last;
+    }
+}
+
+struct Barometer : Sensor, Show {
+    i32 base;
+
+    str name(const ref Self b) {
+        return "pressão";
+    }
+
+    i32 read(ref Self b) {
+        return b.base * 2;
+    }
+
+    void show(const ref Self b, ref io.Writer out) {
+        out.print("Barometer({b.base})");
+    }
+}
+
+extend u32 : Sensor {
+    str name(const ref Self value) {
+        return "constante";
+    }
+
+    i32 read(ref Self value) {
+        return i32(value);
+    }
+}
+
+void log(ref dyn Sensor sensor) {
+    io.println("{}: {}", sensor.name(), sensor.read());
+}
+
+void label(const ref dyn Sensor sensor) {
+    io.println("[{}]", sensor.name());
+}
+
+void twice(ref dyn Sensor sensor) {
+    log(&sensor);
+    label(sensor);
+}
+
+void put(const ref dyn Show v) {
+    io.println("<{}>", v);
+}
+
+void main() {
+    Thermometer probe = { .last = 20 };
+    Barometer bar = { .base = 500 };
+    u32 k = 7;
+    log(&probe);
+    log(&probe);
+    log(&bar);
+    log(&k);
+    label(probe);
+    twice(&probe);
+    io.println("{}", probe.last);
+    put(bar);
+    put(k);
+    put(true);
+}

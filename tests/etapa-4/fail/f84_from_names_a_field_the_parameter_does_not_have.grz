@@ -1,0 +1,11 @@
+// expect-error: E0101 @ 6
+ref struct Words {
+    str rest;
+}
+
+str next(ref Words it) from(it.nope) {
+    return it.rest;
+}
+
+void main() {
+}

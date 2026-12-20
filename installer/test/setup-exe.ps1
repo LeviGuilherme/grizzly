@@ -1,13 +1,17 @@
 # Tests the Windows installer: silent install for the current user and for all
 # users, PATH, upgrade in place, uninstall, and the Clang download.
-#   installer\test\setup-exe.ps1 -Setup <setup.exe> -Version <X.Y.Z> [-BadHashSetup <setup.exe>]
+#   installer\test\setup-exe.ps1 -Setup <setup.exe> -Version <X.Y.Z> [-DisplayVersion <X.Y.Z-rc.N>] [-BadHashSetup <setup.exe>]
+# -DisplayVersion is the version Installed apps shows, the tag's (a
+# candidate's keeps its -rc suffix); it is -Version when not given.
 # -BadHashSetup is the same installer built with a wrong Clang SHA-256.
 # The all-users round needs administrator rights (GitHub's Windows runners have them).
 param(
     [Parameter(Mandatory = $true)][string]$Setup,
     [Parameter(Mandatory = $true)][string]$Version,
+    [string]$DisplayVersion = '',
     [string]$BadHashSetup = ''
 )
+if (-not $DisplayVersion) { $DisplayVersion = $Version }
 $ErrorActionPreference = 'Stop'
 
 $AppId = '{6E2B3C1A-9F4D-4B7E-A2C5-3D8F1E0B7A64}_is1'
@@ -84,7 +88,7 @@ if (-not (Test-Path (Join-Path $App 'toolchain\bin\clang.exe'))) { Fail 'Clang w
 Test-NewTerminal 'grizzly'
 Test-NewTerminal 'grz'
 $entry = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
-if ($entry.DisplayVersion -ne $Version) { Fail "Installed apps shows version '$($entry.DisplayVersion)'" }
+if ($entry.DisplayVersion -ne $DisplayVersion) { Fail "Installed apps shows version '$($entry.DisplayVersion)'" }
 if ($entry.DisplayIcon -ne (Join-Path $App 'grizzly.ico')) { Fail "Installed apps shows the icon '$($entry.DisplayIcon)'" }
 
 Step 'install again: upgrade in place, no duplicate PATH entry'

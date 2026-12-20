@@ -1,0 +1,8 @@
+// expect-error: E0101 @ 5
+import std.mem;
+
+void main() {
+    u8[] block = mem.system_alloc(16, 1) else {
+        return;
+    }
+}

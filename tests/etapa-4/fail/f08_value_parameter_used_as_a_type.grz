@@ -1,0 +1,8 @@
+// expect-error: E0103 @ 4
+
+struct Buffer<usize N> {
+    N count;
+}
+
+void main() {
+}

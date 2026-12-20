@@ -1,0 +1,96 @@
+// std.mem: where the memory of a collection without a capacity comes from
+// (Chapter 16).
+//
+// An allocator is a value handed to whoever needs memory, never a hidden
+// global. Asking for memory takes the allocator as `const ref`: a new block
+// never changes a block already given, so it counts as reading, and one
+// arena serves several collections. Giving everything back at once, as
+// `reset` does, takes it as `ref`.
+//
+// `pad`, `system_alloc`, `system_grow` and `system_free` are the raw memory
+// the compiler gives this library alone (R9 and R11 of
+// `specs/015-generics-and-collections`).
+
+pub enum Error {
+    OutOfMemory,
+}
+
+// What every allocator does, over blocks of bytes. `grow` gives a block of
+// `size` bytes that starts with the bytes of `block`.
+pub interface Allocator {
+    u8[]!Error allocate(const ref Self alloc, usize size, usize align);
+    u8[]!Error grow(const ref Self alloc, ref u8[] block, usize size, usize align);
+    void free(const ref Self alloc, ref u8[] block);
+}
+
+// The arena: pieces of an array handed out one after the other, by moving a
+// mark. A piece is never given back alone; `reset` gives back all of them.
+pub ref struct Arena : Allocator {
+    u8[] space;
+    @cell
+    pub usize used;
+
+    pub u8[]!Error allocate(const ref Self arena, usize size, usize align) {
+        u8[] space = arena.space;
+        usize start = arena.used + pad(space[arena.used..space.len()], align);
+        if (start > space.len() || size > space.len() - start) {
+            return Error.OutOfMemory;
+        }
+        arena.used = start + size;
+        return &space[start..start + size];
+    }
+
+    // A new piece, and the old one stays where it is until `reset`.
+    pub u8[]!Error grow(const ref Self arena, ref u8[] block, usize size, usize align) {
+        u8[] more = try arena.allocate(size, align);
+        for (i in 0..block.len()) {
+            more[i] = block[i];
+        }
+        return more;
+    }
+
+    pub void free(const ref Self arena, ref u8[] block) {
+    }
+
+    // A copy of `s` that lives as long as the arena.
+    pub str!Error copy(const ref Self arena, str s) from(arena) {
+        u8[] bytes = try arena.allocate(s.len(), 1);
+        for (i in 0..s.len()) {
+            bytes[i] = s[i];
+        }
+        return bytes;
+    }
+
+    // Everything the arena gave becomes free again.
+    pub void reset(ref Self arena) {
+        arena.used = 0;
+    }
+}
+
+// An arena over the whole of `space`.
+pub Arena arena(ref u8[] space) {
+    return { .space = &space[0..space.len()], .used = 0 };
+}
+
+// The memory of the system, block by block. It lives as long as the program.
+pub struct Heap : Allocator {
+    pub u8[]!Error allocate(const ref Self heap, usize size, usize align) {
+        u8[] block = system_alloc(size, align) else {
+            return Error.OutOfMemory;
+        }
+        return block;
+    }
+
+    pub u8[]!Error grow(const ref Self heap, ref u8[] block, usize size, usize align) {
+        u8[] more = system_grow(block, size, align) else {
+            return Error.OutOfMemory;
+        }
+        return more;
+    }
+
+    pub void free(const ref Self heap, ref u8[] block) {
+        system_free(block);
+    }
+}
+
+pub const Heap heap = {};

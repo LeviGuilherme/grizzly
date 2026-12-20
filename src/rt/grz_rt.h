@@ -34,6 +34,16 @@
 #define GRZ_FN
 #endif
 
+/* A fact the compiler proved, given to the C compiler: a field inside its
+ * proven range, or a position inside its array. It never has a side effect,
+ * and a compiler with no such builtin ignores it (R5 of
+ * specs/016-proofs-and-references). */
+#if defined(__clang__)
+#define GRZ_ASSUME(cond) __builtin_assume(cond)
+#else
+#define GRZ_ASSUME(cond) ((void)0)
+#endif
+
 #include <stdbool.h>
 #include <errno.h>
 #include <stddef.h>
@@ -41,6 +51,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* FNV-1a, the hash of `Hash` (Chapter 18): over the bytes of a value, and
+   over the hashes of the parts of a struct, one after another. */
+#define GRZ_FNV0 UINT64_C(14695981039346656037)
+static inline uint64_t grz_fnv(uint64_t h, const void *p, size_t n) {
+    const unsigned char *b = (const unsigned char *)p;
+    for (size_t i = 0; i < n; i++) {
+        h ^= b[i];
+        h *= UINT64_C(1099511628211);
+    }
+    return h;
+}
+static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) { return grz_fnv(h, &x, sizeof x); }
 
 /* A trap ends the program: `noreturn` lets the C compiler drop everything
  * after it, and `cold` keeps its call out of the hot path, so a check costs a
@@ -324,6 +347,33 @@ typedef struct grz_sl_u8 {
     size_t len;
 } grz_sl_u8;
 
+/* The memory of `mem.heap` (Chapter 16), from `malloc`, `realloc` and
+ * `free`. A failure gives back the empty slice, never a trap: the library
+ * turns it into `mem.Error.OutOfMemory`. No type of the language asks for an
+ * alignment above that of `max_align_t`, which `malloc` already gives. */
+static inline grz_sl_u8 grz_sys_alloc(size_t size, size_t align) {
+    grz_sl_u8 r = {NULL, 0};
+    if (align > _Alignof(max_align_t)) return r;
+    r.ptr = (uint8_t *)malloc(size > 0 ? size : 1);
+    if (r.ptr) r.len = size;
+    return r;
+}
+static inline grz_sl_u8 grz_sys_grow(grz_sl_u8 block, size_t size, size_t align) {
+    grz_sl_u8 r = {NULL, 0};
+    if (align > _Alignof(max_align_t)) return r;
+    r.ptr = (uint8_t *)realloc(block.ptr, size > 0 ? size : 1);
+    if (r.ptr) r.len = size;
+    return r;
+}
+static inline void grz_sys_free(grz_sl_u8 block) {
+    free(block.ptr);
+}
+/* The bytes to skip from the start of `s` to an address that is a multiple
+ * of `align`, a power of two: how `mem.Arena` aligns what it hands out. */
+static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
+    return (size_t)(-(uintptr_t)s.ptr & (uintptr_t)(align - 1));
+}
+
 /* `panic(text)`: trap `panic`, with the program's own message (Chapter 12). */
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
     fflush(stdout);
@@ -355,34 +405,133 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
  * reading a line flushes only when there is a question or an answer to show
  * first (IMP-011). It is defined once, next to the C `main`. */
 extern bool grz_out_pending;
-static inline void grz_print_s(int64_t v) {
+/* Where the writers write: standard output, or the bytes of a `Text` while
+ * its `format` runs (Chapter 16). A text that would overflow is marked
+ * `full` and keeps what it had. */
+typedef struct grz_sink {
+    uint8_t *data;
+    size_t cap;
+    size_t len;
+    bool full;
+    /* Every byte asked to be written, also those that did not fit: the size
+     * a text with an allocator grows to. */
+    size_t need;
+} grz_sink_t;
+extern grz_sink_t *grz_sink;
+/* The value of a decimal number that `std.text` has already checked
+ * (Chapter 16), for `strtod` and `strtof`, which need the text to end with a
+ * zero. The text is written again into a buffer on the stack as
+ * it is, or, when it is longer than 780 bytes, as
+ * `-0.<digits>e<exponent>`: leading zeros dropped, at most 780 significant
+ * digits (more than a correctly rounded `double` needs), a `1` in place of
+ * the dropped digits when any is not zero, and an exponent held to six
+ * digits, beyond which every value is zero or infinite. So no text is too
+ * long, and nothing is allocated. */
+#define GRZ_FLOAT_DIGITS 780
+static inline void grz_float_text(grz_sl_u8 s, char *out) {
+    /* A text that fits is copied as it is. */
+    if (s.len < GRZ_FLOAT_DIGITS) {
+        memcpy(out, s.ptr, s.len);
+        out[s.len] = 0;
+        return;
+    }
+    size_t i = 0, n = 0;
+    char *o = out;
+    if (i < s.len && s.ptr[i] == '-') { *o++ = '-'; i++; }
+    long long point = 0;   /* digits before the point, leading zeros dropped */
+    bool started = false, sticky = false, in_frac = false;
+    char *digits = o + 2;
+    for (; i < s.len; i++) {
+        uint8_t c = s.ptr[i];
+        if (c == '.') { in_frac = true; continue; }
+        if (c < '0' || c > '9') break;
+        if (!started && c == '0') {
+            if (in_frac) point--;
+            continue;
+        }
+        started = true;
+        if (!in_frac) point++;
+        if (n < GRZ_FLOAT_DIGITS) digits[n++] = (char)c;
+        else if (c != '0') sticky = true;
+    }
+    if (sticky) digits[n++] = '1';
+    long long exp = 0;
+    if (i < s.len && (s.ptr[i] == 'e' || s.ptr[i] == 'E')) {
+        i++;
+        bool neg = false;
+        if (i < s.len && (s.ptr[i] == '+' || s.ptr[i] == '-')) { neg = s.ptr[i] == '-'; i++; }
+        for (; i < s.len; i++) {
+            if (exp < 1000000) exp = exp * 10 + (s.ptr[i] - '0');
+        }
+        if (neg) exp = -exp;
+    }
+    if (n == 0) { o[0] = '0'; o[1] = 0; return; }
+    o[0] = '0';
+    o[1] = '.';
+    o = digits + n;
+    long long e = exp + point;
+    if (e > 1000000) e = 1000000;
+    if (e < -1000000) e = -1000000;
+    snprintf(o, 24, "e%lld", e);
+}
+static inline bool grz_parse_f64(grz_sl_u8 s, double *out) {
+    char buf[GRZ_FLOAT_DIGITS + 40];
+    grz_float_text(s, buf);
+    double v = strtod(buf, NULL);
+    *out = v;
+    /* False for an infinite result, which is too large for the type. */
+    return (v - v) == (v - v);
+}
+static inline bool grz_parse_f32(grz_sl_u8 s, float *out) {
+    char buf[GRZ_FLOAT_DIGITS + 40];
+    grz_float_text(s, buf);
+    float v = strtof(buf, NULL);
+    *out = v;
+    return (v - v) == (v - v);
+}
+/* The place in the program of the last call into the standard library: a
+ * check that fails inside `std.list`, `std.text` or `std.map` reports the
+ * line that called it, which is where the defect is (Chapter 16). */
+typedef struct grz_site {
+    const char *file;
+    int line;
+} grz_site_t;
+extern grz_site_t grz_site;
+static inline void grz_out(const void *p, size_t n) {
+    if (grz_sink) {
+        grz_sink->need = n > SIZE_MAX - grz_sink->need ? SIZE_MAX : grz_sink->need + n;
+        if (grz_sink->full || n > grz_sink->cap - grz_sink->len) {
+            grz_sink->full = true;
+            return;
+        }
+        if (n > 0) memcpy(grz_sink->data + grz_sink->len, p, n);
+        grz_sink->len += n;
+        return;
+    }
     grz_out_pending = true;
-    printf("%lld", (long long)v);
+    if (n > 0) fwrite(p, 1, n, stdout);
+}
+static inline void grz_print_s(int64_t v) {
+    char b[32];
+    int n = snprintf(b, sizeof b, "%lld", (long long)v);
+    grz_out(b, (size_t)n);
 }
 static inline void grz_print_u(uint64_t v) {
-    grz_out_pending = true;
-    printf("%llu", (unsigned long long)v);
+    char b[32];
+    int n = snprintf(b, sizeof b, "%llu", (unsigned long long)v);
+    grz_out(b, (size_t)n);
 }
 static inline void grz_print_bool(bool v) {
-    grz_out_pending = true;
-    fputs(v ? "true" : "false", stdout);
+    if (v) grz_out("true", 4); else grz_out("false", 5);
 }
 static inline void grz_print_f(double v) {
-    grz_out_pending = true;
-    printf("%g", v);
+    char b[64];
+    int n = snprintf(b, sizeof b, "%g", v);
+    grz_out(b, (size_t)n);
 }
-static inline void grz_print_text(const char *s, size_t n) {
-    grz_out_pending = true;
-    fwrite(s, 1, n, stdout);
-}
-static inline void grz_print_nl(void) {
-    grz_out_pending = true;
-    putchar('\n');
-}
-static inline void grz_print_str(grz_sl_u8 s) {
-    grz_out_pending = true;
-    if (s.len > 0) fwrite(s.ptr, 1, s.len, stdout);
-}
+static inline void grz_print_text(const char *s, size_t n) { grz_out(s, n); }
+static inline void grz_print_nl(void) { grz_out("\n", 1); }
+static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
 /* The same writers for standard error, used when `main` returns an error. */
 static inline void grz_eprint_s(int64_t v) { fprintf(stderr, "%lld", (long long)v); }
 static inline void grz_eprint_u(uint64_t v) { fprintf(stderr, "%llu", (unsigned long long)v); }

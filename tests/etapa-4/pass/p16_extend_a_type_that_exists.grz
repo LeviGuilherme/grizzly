@@ -1,0 +1,42 @@
+// expect-stdout:
+// constante: 7
+// true
+
+import std.io;
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+extend u32 : Sensor {
+    str name(const ref Self value) {
+        return "constante";
+    }
+
+    i32 read(ref Self value) {
+        return i32(value);
+    }
+}
+
+struct Task {
+    u32 at;
+}
+
+extend Task : Ord {
+    bool less(const ref Self a, const ref Self b) {
+        return a.at < b.at;
+    }
+}
+
+void log<S: Sensor>(ref S sensor) {
+    io.println("{}: {}", sensor.name(), sensor.read());
+}
+
+void main() {
+    u32 k = 7;
+    log(&k);
+    Task a = { .at = 1 };
+    Task b = { .at = 2 };
+    io.println("{}", a < b);
+}

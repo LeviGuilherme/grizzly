@@ -1,0 +1,29 @@
+// expect-trap: panic
+// expect-stderr:
+// trap: panic at t10_an_allocator_that_gives_a_short_block.grz:28: the allocator gave a block smaller than asked or not aligned
+
+import std.mem;
+import std.list: List;
+
+// An allocator written by the program that gives one byte, whatever it
+// is asked.
+ref struct Short : mem.Allocator {
+    mem.Arena arena;
+
+    u8[]!mem.Error allocate(const ref Self s, usize size, usize align) {
+        return s.arena.allocate(1, 1);
+    }
+
+    u8[]!mem.Error grow(const ref Self s, ref u8[] block, usize size, usize align) {
+        return s.arena.allocate(1, 1);
+    }
+
+    void free(const ref Self s, ref u8[] block) {}
+}
+
+void main() {
+    u8[64] space = {};
+    Short s = { .arena = mem.arena(&space) };
+    List<u64> l = list.new(s);
+    try l.push(1) else { return; }
+}

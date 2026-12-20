@@ -1,0 +1,13 @@
+// expect-error: E0503 @ 12
+
+import std.fs;
+
+struct Box<T> {
+    T item;
+}
+
+void!fs.Error main() {
+    fs.File f = try fs.create("target/grz_etapa4_moved.txt");
+    Box<fs.File> b = { .item = f };
+    fs.write(&f, "x");
+}

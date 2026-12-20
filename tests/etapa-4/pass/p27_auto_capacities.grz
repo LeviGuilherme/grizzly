@@ -1,0 +1,18 @@
+// expect-stdout:
+// embalagem 9 9
+// 5 5
+// born full
+
+import std.io;
+import std.list: List;
+import std.text: Text;
+
+void main() {
+    Text<auto> unit = "embalagem";
+    List<u32, auto> primes = { 2, 3, 5, 7, 11 };
+    io.println("{unit} {} {}", unit.len(), unit.cap());
+    io.println("{} {}", primes.len(), primes.cap());
+    try primes.push(13) else {
+        io.println("born full");
+    }
+}

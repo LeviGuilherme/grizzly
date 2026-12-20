@@ -1,0 +1,13 @@
+// expect-trap: panic
+// expect-stderr:
+// trap: panic at t08_parse_base_with_base_37.grz:9: parse_base: the base goes from 2 to 36
+
+import std.io;
+
+void main() {
+    u32 base = 37;
+    u32 v = try u32.parse_base("1", base) else {
+        return;
+    }
+    io.println("{v}");
+}

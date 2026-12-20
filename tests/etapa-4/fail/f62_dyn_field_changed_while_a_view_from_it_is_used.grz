@@ -1,0 +1,35 @@
+// expect-error: E0501 @ 33
+import std.io;
+import std.mem;
+import std.text: Text;
+
+interface Store {
+    str view(const ref Self s);
+    void add(ref Self s, str x);
+}
+
+ref struct Heaped : Store {
+    Text t;
+
+    str view(const ref Self s) {
+        str v = s.t;
+        return v;
+    }
+
+    void add(ref Self s, str x) {
+        try s.t.append(x) else { return; }
+    }
+}
+
+ref struct Holder {
+    ref dyn Store store;
+}
+
+void main() {
+    Heaped h = { .t = text.new(mem.heap) };
+    h.add("abc");
+    Holder a = { .store = &h };
+    str v = a.store.view();
+    a.store.add("0123456789");
+    io.println("{v}");
+}

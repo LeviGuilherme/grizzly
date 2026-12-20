@@ -1,0 +1,10 @@
+// expect-error: E0703 @ 9
+
+struct Ring<T, usize N> where N > 0 {
+    T[N] data;
+    usize count;
+}
+
+void main() {
+    Ring<u8, 0> r = {};
+}

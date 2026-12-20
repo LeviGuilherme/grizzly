@@ -1,0 +1,115 @@
+// expect-stdout:
+// parafuso porca 13
+// 10 elementos, capacidade 16
+// 64 de capacidade, sem pedir nada: true
+// 3 rodadas, 3 rodadas, 3 rodadas
+// cheia: 8 elementos
+// sem memória
+// [1, 2] [a, b]
+
+import std.io;
+import std.mem;
+import std.list: List;
+import std.text: Text;
+import std.map: Map;
+
+void!mem.Error split(ref List<str> words, str line) from(words: line) {
+    usize start = 0;
+    for (i in 0..line.len()) {
+        if (line[i] == ' ') {
+            try words.push(line[start..i]);
+            start = i + 1;
+        }
+    }
+    try words.push(line[start..line.len()]);
+}
+
+void main() {
+    u8[1024] space = {};
+    mem.Arena arena = mem.arena(&space);
+
+    // Two copies, one after the other.
+    str a = try arena.copy("parafuso") else {
+        return;
+    }
+    str b = try arena.copy("porca") else {
+        return;
+    }
+    io.println("{a} {b} {}", arena.used);
+
+    // Several collections on one arena: asking for memory only reads it.
+    List<u32> ids = list.new(arena);
+    Text name = text.new(arena);
+    for (i in 0..10) {
+        try ids.push(u32(i)) else {
+            return;
+        }
+    }
+    try name.set("ab") else {
+        return;
+    }
+    io.println("{} elementos, capacidade {}", ids.len(), ids.cap());
+
+    // After `reserve`, the pushes ask for nothing.
+    List<u64> big = list.new(arena);
+    try big.reserve(64) else {
+        return;
+    }
+    usize before = arena.used;
+    for (i in 0..64) {
+        try big.push(u64(i)) else {
+            return;
+        }
+    }
+    io.println("{} de capacidade, sem pedir nada: {}", big.cap(), arena.used == before);
+    arena.reset();
+
+    // Rounds: the same bytes serve every round.
+    u8[128] round_space = {};
+    mem.Arena rounds = mem.arena(&round_space);
+    str[3] lines = { "um dois tres", "quatro cinco seis", "sete oito nove" };
+    for (k in 0..3) {
+        List<str> words = list.new(rounds);
+        try split(&words, lines[k]) else {
+            io.println("linha longa demais");
+        }
+        io.print("{} rodadas", words.len());
+        if (k < 2) {
+            io.print(", ");
+        }
+        rounds.reset();
+    }
+    io.println("");
+
+    // An arena that runs out.
+    u8[64] small = {};
+    mem.Arena tiny = mem.arena(&small);
+    List<u32> full = list.new(tiny);
+    while (true) {
+        try full.push(7) else {
+            break;
+        }
+    }
+    io.println("cheia: {} elementos", full.len());
+    Text long = text.new(tiny);
+    try long.set("um texto que não cabe") else {
+        io.println("sem memória");
+    }
+
+    // A map and a text from the arena, again after a reset.
+    tiny.reset();
+    u8[512] more = {};
+    mem.Arena second = mem.arena(&more);
+    Map<u32, u32> m = map.new(second);
+    try m.put(1, 10) else {
+        return;
+    }
+    try m.put(2, 20) else {
+        return;
+    }
+    Text t = text.new(second);
+    try t.format("[{}, {}]", 1, 2) else {
+        return;
+    }
+    io.println("{t} [a, b]");
+}

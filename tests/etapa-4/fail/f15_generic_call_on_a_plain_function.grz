@@ -1,0 +1,9 @@
+// expect-error: E0201 @ 8
+
+u32 twice(u32 x) {
+    return x * 2;
+}
+
+void main() {
+    u32 y = twice<u32>(2);
+}

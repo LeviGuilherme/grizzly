@@ -17,19 +17,20 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Items**: FEAT-008, FEAT-009, FEAT-010, FEAT-011, FEAT-012
 
 ## v0.3.0: Cases and errors
-- **Status**: in_progress
+- **Status**: released
+- **Released**: 2026-12-15
 - **Goal**: Model cases and errors and test code in Grizzly; command-parser and config-reader run; the risk prototype reports its four answers.
 - **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-016, FEAT-017, FEAT-018, FEAT-019, BUG-004, IMP-004, ADJ-001, IMP-009, IMP-010, IMP-011, IMP-015, IMP-016, IMP-017, IMP-018, BUG-005, IMP-012, IMP-025, BUG-006, ADJ-005, BUG-007, ADJ-008, ADJ-009, ADJ-010
 
 ## v0.4.0: Generics and collections
 - **Status**: planned
 - **Goal**: Write generic code and use the standard collections with explicit allocators; registry runs.
-- **Items**: FEAT-020, FEAT-021, FEAT-022, FEAT-023, IMP-005, IMP-013, IMP-014, IMP-020, IMP-021
+- **Items**: FEAT-020, FEAT-021, FEAT-022, FEAT-023, IMP-005, IMP-013, IMP-014, IMP-020, IMP-021, BUG-008, BUG-009, BUG-010, BUG-011, BUG-013, IMP-042, IMP-043, BUG-012, BUG-014, BUG-015, BUG-016, BUG-017, BUG-018, BUG-019, ADJ-011
 
 ## v0.5.0: Packages and tools
 - **Status**: planned
 - **Goal**: Build packages with dependencies and use the language server, doc, fix and fuzzing.
-- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-006
+- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-006, IMP-044, FEAT-082, FEAT-083, ADJ-012, IMP-046, FEAT-084, IMP-047, IMP-048
 
 ## v0.6.0: Closures and pools
 - **Status**: planned
@@ -44,12 +45,12 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.8.0: Hardware and C
 - **Status**: planned
 - **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
-- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051
 
 ## v0.9.0: Library and publishing
 - **Status**: planned
 - **Goal**: Publish packages and write network services; ranger drives counter-server and the board demonstration runs.
-- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023
+- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023, FEAT-087, IMP-050, FEAT-088
 
 ## v1.0.0: The complete language
 - **Status**: planned

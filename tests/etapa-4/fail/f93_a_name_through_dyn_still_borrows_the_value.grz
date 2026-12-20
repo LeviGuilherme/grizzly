@@ -1,0 +1,26 @@
+// expect-error: E0501 @ 24
+
+import std.io;
+
+interface Named {
+    str name(const ref Self n);
+}
+
+struct Probe : Named {
+    u8[3] label;
+
+    str name(const ref Self p) {
+        return p.label[0..3];
+    }
+}
+
+str call(const ref dyn Named n) {
+    return n.name();
+}
+
+void main() {
+    Probe p = { .label = { 97, 98, 99 } };
+    str s = call(p);
+    p.label[0] = 120;
+    io.println("{s}");
+}

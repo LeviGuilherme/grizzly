@@ -1,0 +1,65 @@
+// expect-stdout:
+// 0: 0
+// 100: 100
+// 101: Range
+// 256: Range
+// -1: Range
+// empty: Empty
+// 5x: Invalid
+// 64 in base 16: 100
+// 65 in base 16: Range
+// celsius -40
+// -41: Range
+// celsius 125
+// floor 0: Range
+// half 50
+
+import std.io;
+import std.text;
+
+type Percent = u8 in 0..101;
+type Celsius = i16 in -40..126;
+type Floor = u8 in 1..11;
+
+void name(str what, text.ParseError e) {
+    switch (e) {
+        case text.ParseError.Empty: io.println("{what}: Empty");
+        case text.ParseError.Invalid: io.println("{what}: Invalid");
+        case text.ParseError.Range: io.println("{what}: Range");
+    }
+}
+
+void percent(str what, Percent!text.ParseError r) {
+    switch (r) {
+        case ok v: io.println("{what}: {v}");
+        case err e: name(what, e);
+    }
+}
+
+void main() {
+    percent("0", Percent.parse("0"));
+    percent("100", Percent.parse("100"));
+    percent("101", Percent.parse("101"));
+    percent("256", Percent.parse("256"));
+    percent("-1", Percent.parse("-1"));
+    percent("empty", Percent.parse(""));
+    percent("5x", Percent.parse("5x"));
+    percent("64 in base 16", Percent.parse_base("64", 16));
+    percent("65 in base 16", Percent.parse_base("65", 16));
+    if (Celsius.parse("-40") is ok c) {
+        io.println("celsius {c}");
+    }
+    if (Celsius.parse("-41") is err e) {
+        name("-41", e);
+    }
+    if (Celsius.parse("125") is ok c) {
+        io.println("celsius {c}");
+    }
+    if (Floor.parse("0") is err e) {
+        name("floor 0", e);
+    }
+    Percent half = try Percent.parse("50") else {
+        return;
+    }
+    io.println("half {half}");
+}

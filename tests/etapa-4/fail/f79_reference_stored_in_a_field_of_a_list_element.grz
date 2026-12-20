@@ -1,0 +1,13 @@
+// expect-error: E0508 @ 9
+import std.list: List;
+
+struct Item {
+    str name;
+}
+
+void put(ref List<Item, 4> items, str v) {
+    items[0].name = v;
+}
+
+void main() {
+}

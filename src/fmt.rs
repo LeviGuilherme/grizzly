@@ -5,21 +5,44 @@
 
 use crate::diag::Diags;
 use crate::lexer::{lex, lex_with_comments, Tok, Token};
-use crate::parser::parse;
-use crate::span::FileId;
+use crate::parser::parse_with_angles;
+use crate::span::{FileId, Span};
 
 /// The text in the one style, or the errors that keep the file from being
 /// read: a file that does not parse is not touched.
 pub fn format(file: FileId, src: &str) -> Result<String, Diags> {
     let mut diags = Diags::default();
     let plain = lex(file, src, &mut diags);
-    parse(plain, &mut diags);
+    let (_, angles) = parse_with_angles(plain, &mut diags);
     if !diags.is_empty() {
         return Err(diags);
     }
     let mut toks = lex_with_comments(file, src, &mut diags);
     toks.retain(|t| t.tok != Tok::Eof);
-    Ok(Printer::new(src, toks).print())
+    // The `>>` that closes two lists of template arguments is two `>`.
+    let mut split = Vec::with_capacity(toks.len());
+    for t in toks {
+        if t.tok == Tok::Shr && angles.contains(&t.span.lo) {
+            let mid = t.span.lo + 1;
+            split.push(Token {
+                tok: Tok::Gt,
+                span: Span { hi: mid, ..t.span },
+            });
+            split.push(Token {
+                tok: Tok::Gt,
+                span: Span { lo: mid, ..t.span },
+            });
+        } else {
+            split.push(t);
+        }
+    }
+    let mut printer = Printer::new(src, split);
+    printer.angle = printer
+        .toks
+        .iter()
+        .map(|t| matches!(t.tok, Tok::Lt | Tok::Gt) && angles.contains(&t.span.lo))
+        .collect();
+    Ok(printer.print())
 }
 
 /// What an opening bracket is.
@@ -41,6 +64,9 @@ struct Printer<'a> {
     /// For each closing bracket, the index of its opening one.
     open: Vec<Option<usize>>,
     kind: Vec<Option<Open>>,
+    /// Whether each token is a `<` or `>` around the parameters or
+    /// arguments of a template, written with no spaces.
+    angle: Vec<bool>,
 }
 
 impl<'a> Printer<'a> {
@@ -68,6 +94,7 @@ impl<'a> Printer<'a> {
             close,
             open,
             kind,
+            angle: vec![false; n],
         };
         let mut kind = vec![None; n];
         for i in 0..n {
@@ -88,6 +115,19 @@ impl<'a> Printer<'a> {
 
     fn tok(&self, i: usize) -> &Tok {
         &self.toks[i].tok
+    }
+
+    /// Whether token `p` is in the head of an `extend`, before its `{`.
+    fn in_extend(&self, p: usize) -> bool {
+        let mut k = p;
+        loop {
+            match self.tok(k) {
+                Tok::Extend => return true,
+                Tok::LBrace | Tok::RBrace | Tok::Semi | Tok::Colon => return false,
+                _ if k == 0 => return false,
+                _ => k -= 1,
+            }
+        }
     }
 
     /// The token before `i` that is not a comment.
@@ -166,7 +206,7 @@ impl<'a> Printer<'a> {
                 matches!(
                     self.tok(j),
                     Tok::Ident(_) | Tok::Void | Tok::RBracket | Tok::Question
-                )
+                ) || self.angle[j]
             })
     }
 
@@ -228,6 +268,15 @@ impl<'a> Printer<'a> {
                                 .is_some_and(|&o| self.close[o] == Some(i) && self.indents(o));
                     if closes_top {
                         depth -= 1;
+                    }
+                    // `from(...)` on the line after a signature continues it
+                    // (Chapter 18).
+                    let from = matches!(self.tok(i), Tok::Ident(s) if s == "from")
+                        && *self.tok(i - 1) == Tok::RParen
+                        && i + 1 < n
+                        && *self.tok(i + 1) == Tok::LParen;
+                    if from {
+                        depth += 1;
                     }
                     for _ in 0..depth {
                         out.push_str("    ");
@@ -355,6 +404,11 @@ impl<'a> Printer<'a> {
             (Tok::LParen | Tok::LBracket, _) | (_, Tok::RParen | Tok::RBracket) => return false,
             // `enum Baud : u32`, unlike `case X:`.
             (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Enum => return true,
+            // `struct Ring : Zero`, `struct Queue<T, usize N> : Zero`.
+            (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Struct => return true,
+            (Tok::Gt, Tok::Colon) if self.angle[p] => return true,
+            // `extend u32 : Sensor`, `extend clock.Tick : Sensor`.
+            (_, Tok::Colon) if self.in_extend(p) => return true,
             (_, Tok::Comma | Tok::Semi | Tok::Colon | Tok::Question) => return false,
             (Tok::Comma | Tok::Semi | Tok::Colon, _) => return true,
             (Tok::At, _) => return false,
@@ -362,6 +416,14 @@ impl<'a> Printer<'a> {
             (Tok::Dot, _) => return false,
             (_, Tok::Dot) => return false,
             _ => {}
+        }
+        // `Queue<u8, 4>`, `pick<u32>(...)`.
+        if self.angle[i] || (self.angle[p] && *prev == Tok::Lt) {
+            return false;
+        }
+        // `pick<u32>(...)`, `Entry<K, V>[N]`, `Box<u8>!E`.
+        if self.angle[p] && matches!(t, Tok::LParen | Tok::LBracket | Tok::Bang) {
+            return false;
         }
         if self.is_union(i) || (p > 0 && self.is_union(p)) {
             return false;
@@ -402,6 +464,14 @@ mod tests {
         assert_eq!(
             fmt("import std.io;\nvoid main(){\nio.println(\"Olá, mundo!\");}\n"),
             "import std.io;\n\nvoid main() {\n    io.println(\"Olá, mundo!\");\n}\n"
+        );
+    }
+
+    #[test]
+    fn from_on_its_own_line_continues_the_signature() {
+        assert_eq!(
+            fmt("void add(ref L items, str name)\nfrom(items: name) {\n}\n"),
+            "void add(ref L items, str name)\n    from(items: name) {\n}\n"
         );
     }
 
@@ -460,12 +530,36 @@ mod tests {
     }
 
     #[test]
+    fn templates_keep_their_angles_tight() {
+        assert_eq!(
+            fmt("pub struct Queue < T , usize N >:Zero where N>0 { T[N] data; }\nvoid f(){ Box < Pair < u8 , u16 >> b = {}; u32 x = pick < u32 > (a < b, c); }\n"),
+            "pub struct Queue<T, usize N> : Zero where N > 0 { T[N] data; }\nvoid f() { Box<Pair<u8, u16>> b = {}; u32 x = pick<u32>(a < b, c); }\n"
+        );
+    }
+
+    #[test]
+    fn interfaces_and_extend() {
+        assert_eq!(
+            fmt("struct Pair<T>:Show if T:Show { T a; }\nextend u32:Sensor { }\nextend clock.Tick:Sensor { }\nvoid log(ref dyn Sensor s) { }\n"),
+            "struct Pair<T> : Show if T: Show { T a; }\nextend u32 : Sensor {}\nextend clock.Tick : Sensor {}\nvoid log(ref dyn Sensor s) {}\n"
+        );
+    }
+
+    #[test]
     fn a_file_with_crlf_keeps_it() {
         let src = "import std.io; // top\r\n\r\nvoid main() {\r\n    io.println(\"x\");\r\n}\r\n";
         assert_eq!(fmt(src), src);
         assert_eq!(
             fmt("void main(){\r\nf();}\r\n"),
             "void main() {\r\n    f();\r\n}\r\n"
+        );
+    }
+
+    #[test]
+    fn an_array_of_an_instance_keeps_its_brackets_on_the_type() {
+        assert_eq!(
+            fmt("struct S {\n    Entry<K, V> [N] entries;\n}\n"),
+            "struct S {\n    Entry<K, V>[N] entries;\n}\n"
         );
     }
 

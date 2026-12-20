@@ -1,0 +1,17 @@
+// expect-error: E0501 @ 10
+// expect-error: E0210 @ 14
+import std.io;
+import std.list: List;
+
+void main() {
+    List<str, 4> names = {};
+    u8[16] buffer = {};
+    while (true) {
+        str name = io.ask_str("name: ", &buffer);
+        if (name.len() == 0) {
+            break;
+        }
+        names.push(name);
+    }
+    io.println("{}", names.len());
+}

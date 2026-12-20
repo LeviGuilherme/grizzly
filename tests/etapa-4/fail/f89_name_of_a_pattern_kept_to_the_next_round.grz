@@ -1,0 +1,25 @@
+// expect-error: E0504 @ 22
+
+import std.io;
+
+struct Word {
+    u8[4] letters;
+}
+
+Word? make() {
+    Word w = { .letters = { 104, 105, 33, 33 } };
+    return w;
+}
+
+void main() {
+    str t = "";
+    for (i in 0..3) {
+        if (i > 0) {
+            io.println("{t}");
+        }
+        if (make() is some w) {
+            // `w` ends with the round of the loop.
+            t = w.letters[0..4];
+        }
+    }
+}

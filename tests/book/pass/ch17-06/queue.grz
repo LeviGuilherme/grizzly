@@ -1,0 +1,30 @@
+// Extracted from docs/src/ch17-generic-queue.md. Do not edit: run docs/tools/extract_cases.py.
+
+pub enum Error {
+    Full,
+}
+
+pub struct Queue<T, usize N> : Zero {
+    T[N] data;
+    usize head;
+    usize count;
+
+    pub void!Error push(ref Self queue, T value) {
+        if (queue.count == N) {
+            return Error.Full;
+        }
+        usize tail = (queue.head + queue.count) % N;
+        queue.data[tail] = value;
+        queue.count += 1;
+    }
+
+    pub T? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        T value = take(queue.data[queue.head]);
+        queue.head = (queue.head + 1) % N;
+        queue.count -= 1;
+        return value;
+    }
+}

@@ -1,0 +1,37 @@
+// expect-stdout:
+// make
+// name
+// make
+// 1 2 3 make
+// 2 true 6
+
+import std.io;
+import std.list: List;
+import std.text: Text;
+
+List<u32, 4> make() {
+    io.println("make");
+    return { 1, 2, 3 };
+}
+
+Text<8> name() {
+    io.println("name");
+    return "abc";
+}
+
+u32 sum(const u32[] xs) {
+    u32 t = 0;
+    for (x in xs) {
+        t += x;
+    }
+    return t;
+}
+
+void main() {
+    u32 x = make()[1];
+    bool b = name() == "abc";
+    for (v in make()) {
+        io.print("{v} ");
+    }
+    io.println("{x} {b} {}", sum(make()));
+}

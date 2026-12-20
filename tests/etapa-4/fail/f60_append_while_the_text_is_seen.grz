@@ -1,0 +1,12 @@
+// expect-error: E0501 @ 10
+import std.io;
+import std.mem;
+import std.text: Text;
+
+void main() {
+    Text t = text.new(mem.heap);
+    try t.append("abc") else { return; }
+    str v = t;
+    try t.append("0123456789") else { return; }
+    io.println("{v}");
+}

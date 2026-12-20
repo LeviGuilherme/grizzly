@@ -1,0 +1,77 @@
+// expect-stdout:
+// 0 1
+// 49
+// 3
+// 4950 012345678910111213141516171819
+// 30
+
+import std.io;
+import std.fs;
+import std.mem;
+import std.list: List;
+import std.map: Map;
+import std.text: Text;
+
+struct Holder {
+    fs.File? f;
+}
+
+// An allocator written by the program whose `grow` gives a new block and
+// copies nothing: the collections copy their elements themselves.
+ref struct Fresh : mem.Allocator {
+    mem.Arena arena;
+
+    u8[]!mem.Error allocate(const ref Self s, usize size, usize align) {
+        return s.arena.allocate(size, align);
+    }
+
+    u8[]!mem.Error grow(const ref Self s, ref u8[] block, usize size, usize align) {
+        return s.arena.allocate(size, align);
+    }
+
+    void free(const ref Self s, ref u8[] block) {}
+}
+
+void main() {
+    Map<u32, Holder, 4> fixed = {};
+    Map<u32, Holder> grown = map.new(mem.heap);
+    try grown.put(1, { .f = none }) else { return; }
+    io.println("{} {}", fixed.len(), grown.len());
+
+    Map<u32, Text> texts = map.new(mem.heap);
+    for (i in 0..100) {
+        Text t = text.new(mem.heap);
+        try t.format("v{i}") else { return; }
+        try texts.put(u32(i % 50), t) else { return; }
+    }
+    _ = texts.remove(7);
+    _ = texts.remove(7);
+    io.println("{}", texts.len());
+
+    Map<u32, List<u32>> lists = map.new(mem.heap);
+    for (i in 0..u32(3)) {
+        List<u32> l = list.new(mem.heap);
+        for (j in 0..i) {
+            try l.push(j) else { return; }
+        }
+        try lists.put(i, l) else { return; }
+    }
+    io.println("{}", lists.len());
+
+    u8[4096] space = {};
+    Fresh f = { .arena = mem.arena(&space) };
+    List<u64> l = list.new(f);
+    for (i in 0..100) {
+        try l.push(u64(i)) else { return; }
+    }
+    u64 sum = 0;
+    for (x in l) {
+        sum += x;
+    }
+    Text t = text.new(f);
+    for (i in 0..20) {
+        try t.format("{t}{i}") else { return; }
+    }
+    io.println("{sum} {t}");
+    io.println("{}", t.len());
+}

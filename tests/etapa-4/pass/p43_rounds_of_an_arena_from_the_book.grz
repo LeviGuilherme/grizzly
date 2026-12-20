@@ -1,0 +1,48 @@
+// stdin:
+// leia o sensor três
+// uma linha com palavras demais para caber na arena desta rodada
+// fim
+//
+// expect-stdout:
+// > 4 palavras
+// > linha longa demais
+// 4 palavras
+// > 1 palavras
+// >
+
+import std.io;
+import std.mem;
+import std.list: List;
+
+// The words of `line`, split at each space (Chapter 16, "Reiniciar uma arena").
+void!mem.Error split(ref List<str> words, str line) from(words: line) {
+    usize start = 0;
+    for (i in 0..line.len()) {
+        if (line[i] == ' ') {
+            try words.push(line[start..i]);
+            start = i + 1;
+        }
+    }
+    try words.push(line[start..line.len()]);
+}
+
+void main() {
+    u8[96] space = {};
+    mem.Arena arena = mem.arena(&space);
+    u8[128] buffer = {};
+
+    while (true) {
+        str line = io.ask_str("> ", &buffer);
+        if (line.len() == 0) {
+            break;
+        }
+
+        List<str> words = list.new(arena);
+        try split(&words, line) else {
+            io.println("linha longa demais");
+        }
+        io.println("{} palavras", words.len());
+
+        arena.reset();
+    }
+}

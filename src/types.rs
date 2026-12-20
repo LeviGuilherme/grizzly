@@ -117,6 +117,39 @@ pub struct RangeId(pub usize);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EnumId(pub usize);
 
+/// The length of an array whose length is an expression over the value
+/// parameters of a template being checked on its own: not known until the
+/// template is used.
+pub const UNKNOWN_LEN: u64 = u64::MAX;
+
+/// The largest number of templates whose value parameters can be told
+/// apart as lengths; the lengths of later ones are all `UNKNOWN_LEN`.
+const PARAM_LENS: u64 = 1 << 20;
+
+/// The length of an array whose length is value parameter `index` of
+/// template `template`, as `T[N]`: unknown, and different from `T[M]`.
+pub fn param_len(template: usize, index: usize) -> u64 {
+    let k = (template as u64) * 64 + index as u64;
+    if index >= 64 || k >= PARAM_LENS * 64 {
+        return UNKNOWN_LEN;
+    }
+    UNKNOWN_LEN - 1 - k
+}
+
+/// Whether a length is one of the unknown lengths above.
+pub fn is_unknown_len(n: u64) -> bool {
+    n >= UNKNOWN_LEN - PARAM_LENS * 64
+}
+
+/// The template and the value parameter a length stands for, if it is one.
+pub fn param_of_len(n: u64) -> Option<(usize, usize)> {
+    if !is_unknown_len(n) || n == UNKNOWN_LEN {
+        return None;
+    }
+    let k = UNKNOWN_LEN - 1 - n;
+    Some(((k / 64) as usize, (k % 64) as usize))
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Ty {
     Int(IntTy),
@@ -140,6 +173,13 @@ pub enum Ty {
     /// `T!E`: a `T`, or an error `E` (always an enum). `T` is `Void` in
     /// `void!E`.
     Res(Box<Ty>, Box<Ty>),
+    /// A type parameter of a template, while the template is checked on its
+    /// own (Chapter 17): the template and the position of the parameter.
+    Param(usize, usize),
+    /// `ref dyn I` (`true`: the value can be changed) or `const ref dyn I`:
+    /// a reference to a value of any type that is an `I`, with the table of
+    /// its functions (Chapter 18). Like a slice, it is a reference itself.
+    Dyn(usize, bool),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,

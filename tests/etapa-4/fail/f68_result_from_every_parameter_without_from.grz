@@ -1,0 +1,20 @@
+// expect-error: E0501 @ 18
+import std.io;
+
+str first_word(str text, const u8[] separators) {
+    for (i in 0..text.len()) {
+        for (mark in separators) {
+            if (text[i] == mark) {
+                return text[0..i];
+            }
+        }
+    }
+    return text;
+}
+
+void main() {
+    u8[4] marks = { ' ', ',', ';', 0 };
+    str word = first_word("ola mundo", marks);
+    marks[3] = '.';
+    io.println("{word}");
+}

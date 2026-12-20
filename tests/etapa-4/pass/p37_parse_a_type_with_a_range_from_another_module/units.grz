@@ -1,0 +1,1 @@
+pub type Percent = u8 in 0..101;

@@ -1,0 +1,212 @@
+// std.list: a sequence of values, with its capacity in the type or with an
+// allocator (Chapter 16).
+//
+// The elements past `count` are always zero in a list with a capacity:
+// `pop` takes them out with `take`, `remove` slides the rest down over the
+// place it took and zeroes the last, and `clear` zeroes them all. In a list
+// with an allocator they are zero when they own resources, and never read
+// otherwise. The comparison and
+// the hash a list derives from its fields therefore see only what the list
+// holds.
+
+import std.mem;
+
+pub enum Error {
+    Full,
+}
+
+@sequence(data, count)
+pub struct List<T, usize N> : Zero {
+    T[N] data;
+    usize count;
+
+    pub void!Error push(ref Self list, T value) {
+        if (list.count == N) {
+            return Error.Full;
+        }
+        list.data[list.count] = value;
+        list.count += 1;
+    }
+
+    pub T? pop(ref Self list) {
+        if (list.count == 0) {
+            return none;
+        }
+        list.count -= 1;
+        return take(list.data[list.count]);
+    }
+
+    pub void!Error insert(ref Self list, usize at, T value) {
+        if (at > list.count) {
+            panic("insert past the end of the list");
+        }
+        if (list.count == N) {
+            return Error.Full;
+        }
+        mem.slide_up(&list.data[at..list.count + 1]);
+        list.data[at] = value;
+        list.count += 1;
+    }
+
+    pub T remove(ref Self list, usize at) {
+        T value = take(list[at]);
+        mem.slide_down(&list.data[at..list.count]);
+        list.count -= 1;
+        return value;
+    }
+
+    pub void clear(ref Self list) {
+        mem.clear_each(&list.data[0..list.count]);
+        list.count = 0;
+    }
+
+    pub usize len(const ref Self list) {
+        return list.count;
+    }
+
+    pub usize cap(const ref Self list) {
+        return N;
+    }
+
+    // A heapsort: in place, n log n on every input, and not stable.
+    pub void sort(ref Self list) where T: Ord {
+        usize n = list.count;
+        for (k in rev 0..n / 2) {
+            sift_down(&list.data, k, n);
+        }
+        for (end in rev 1..n) {
+            swap(&list.data, 0, end);
+            sift_down(&list.data, 0, end);
+        }
+    }
+}
+
+// The form with an allocator: the elements live in a block from `alloc`,
+// which doubles when it fills, from 4 elements (R11). The list is a
+// reference to its allocator, and gives its block back when its owner ends.
+@sequence(data, count)
+@release(release)
+pub ref struct List<T> {
+    T[] data;
+    usize count;
+    const ref dyn mem.Allocator alloc;
+
+    pub void!mem.Error push(ref Self list, T value) {
+        if (list.count == list.data.len()) {
+            try list.grow(list.count + 1);
+        }
+        list.data[list.count] = value;
+        list.count += 1;
+    }
+
+    pub T? pop(ref Self list) {
+        if (list.count == 0) {
+            return none;
+        }
+        list.count -= 1;
+        return take(list.data[list.count]);
+    }
+
+    pub void!mem.Error insert(ref Self list, usize at, T value) {
+        if (at > list.count) {
+            panic("insert past the end of the list");
+        }
+        if (list.count == list.data.len()) {
+            try list.grow(list.count + 1);
+        }
+        mem.slide_up(&list.data[at..list.count + 1]);
+        list.data[at] = value;
+        list.count += 1;
+    }
+
+    pub T remove(ref Self list, usize at) {
+        T value = take(list[at]);
+        mem.slide_down(&list.data[at..list.count]);
+        list.count -= 1;
+        return value;
+    }
+
+    pub void clear(ref Self list) {
+        mem.drop_each(&list.data[0..list.count]);
+        list.count = 0;
+    }
+
+    pub usize len(const ref Self list) {
+        return list.count;
+    }
+
+    pub usize cap(const ref Self list) {
+        return list.data.len();
+    }
+
+    // Room for `more` elements after the ones the list holds, asked of the
+    // allocator at once: the next `more` pushes ask for nothing.
+    pub void!mem.Error reserve(ref Self list, usize more) {
+        if (more > list.data.len() - list.count) {
+            list.data = try mem.renew(list.alloc, list.data, list.count + more);
+        }
+    }
+
+    pub void sort(ref Self list) where T: Ord {
+        usize n = list.count;
+        for (k in rev 0..n / 2) {
+            sift_down(&list.data, k, n);
+        }
+        for (end in rev 1..n) {
+            swap(&list.data, 0, end);
+            sift_down(&list.data, 0, end);
+        }
+    }
+
+    // A block with room for at least `need` elements: twice the one there is.
+    void!mem.Error grow(ref Self list, usize need) {
+        usize cap = list.data.len() * 2;
+        if (cap < 4) {
+            cap = 4;
+        }
+        if (cap < need) {
+            cap = need;
+        }
+        list.data = try mem.renew(list.alloc, list.data, cap);
+    }
+
+    // The elements that own a resource give it back, and the block returns
+    // to the allocator. Elements of other types are not touched: an arena may
+    // already have handed the block to someone else. A list of resources
+    // keeps its arena from `reset` while it lives, so its block is still its
+    // own here.
+    void release(ref Self list) {
+        mem.drop_each(&list.data[0..list.count]);
+        mem.discard(list.alloc, list.data);
+    }
+}
+
+// An empty list that takes its memory from `alloc`.
+pub List<T> new<T>(const ref dyn mem.Allocator alloc) {
+    return { .data = {}, .count = 0, .alloc = alloc };
+}
+
+void swap<T>(ref T[] data, usize a, usize b) {
+    T x = take(data[a]);
+    data[a] = take(data[b]);
+    data[b] = x;
+}
+
+// Moves `data[at]` down the heap of the first `n` elements.
+void sift_down<T: Ord>(ref T[] data, usize at, usize n) {
+    usize root = at;
+    while (true) {
+        usize child = 2 * root + 1;
+        if (child >= n) {
+            return;
+        }
+        if (child + 1 < n && data[child] < data[child + 1]) {
+            child += 1;
+        }
+        if (!(data[root] < data[child])) {
+            return;
+        }
+        swap(&data, root, child);
+        root = child;
+    }
+}

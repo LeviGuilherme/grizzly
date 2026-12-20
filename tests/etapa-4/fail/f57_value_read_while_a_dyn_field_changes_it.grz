@@ -1,0 +1,31 @@
+// expect-error: E0501 @ 29
+import std.io;
+
+interface Sensor {
+    i32 read(ref Self sensor);
+}
+
+struct Thermometer : Sensor {
+    i32 last;
+
+    i32 read(ref Self t) {
+        t.last += 1;
+        return t.last;
+    }
+}
+
+ref struct Logger {
+    ref dyn Sensor sensor;
+}
+
+void log(ref Logger l) {
+    io.println("{}", l.sensor.read());
+}
+
+void main() {
+    Thermometer probe = { .last = 20 };
+    Logger l = { .sensor = &probe };
+    log(&l);
+    io.println("{}", probe.last);
+    log(&l);
+}

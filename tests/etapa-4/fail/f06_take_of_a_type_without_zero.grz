@@ -1,0 +1,8 @@
+// expect-error: E0212 @ 7
+
+type Level = u8 in 1..6;
+
+void main() {
+    Level[2] levels = { 1, 2 };
+    Level first = take(levels[0]);
+}

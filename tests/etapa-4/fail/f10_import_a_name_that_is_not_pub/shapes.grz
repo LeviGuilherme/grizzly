@@ -1,0 +1,7 @@
+pub struct Square {
+    pub u32 side;
+}
+
+struct Secret {
+    u32 code;
+}

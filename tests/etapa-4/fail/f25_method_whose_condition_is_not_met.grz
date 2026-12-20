@@ -1,0 +1,21 @@
+// expect-error: E0702 @ 20
+
+import std.io;
+
+struct Pair<T> : Show if T: Show {
+    T first;
+    T second;
+
+    void show(const ref Self pair, ref io.Writer out) {
+        out.print("({pair.first}, {pair.second})");
+    }
+}
+
+struct Raw {
+    u8 b;
+}
+
+void main() {
+    Pair<Raw> q = { .first = { .b = 1 }, .second = { .b = 2 } };
+    q.show();
+}

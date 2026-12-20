@@ -1,0 +1,26 @@
+// Extracted from the es book, docs/src/ch17-generic-queue.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// cola llena, 5 quedó fuera
+// cola llena, 6 quedó fuera
+// 1
+// 2
+// 3
+// 4
+
+import std.io;
+import queue: Queue;
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("cola llena, {next} quedó fuera");
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{value}");
+    }
+}

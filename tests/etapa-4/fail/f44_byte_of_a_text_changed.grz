@@ -1,0 +1,12 @@
+// expect-error: E0505 @ 10
+import std.text: Text;
+
+void fill(ref u8[] b) {
+    b[0] = 255;
+}
+
+void main() {
+    Text<8> t = "abc";
+    t[0] = 255;
+    fill(&t);
+}

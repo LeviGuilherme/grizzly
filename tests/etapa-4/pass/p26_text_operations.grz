@@ -1,0 +1,36 @@
+// expect-stdout:
+// [caixa] 5 16
+// caixas 6
+// true true
+// true
+// ação 6
+// full, still ação
+// 3 x ação
+// [] 0
+
+import std.io;
+import std.text: Text;
+
+usize count(str s) {
+    return s.len();
+}
+
+void!text.Error main() {
+    Text<16> unit = "caixa";
+    io.println("[{unit}] {} {}", unit.len(), unit.cap());
+    try unit.append("s");
+    io.println("{unit} {}", count(unit));
+    io.println("{} {}", unit == "caixas", unit != "caixa");
+    Text<8> other = "caixas";
+    io.println("{}", unit == other);
+    try unit.set("ação");
+    io.println("{unit} {}", unit.len());
+    try unit.set("um texto longo demais") else {
+        io.println("full, still {unit}");
+    }
+    u32 n = 3;
+    try unit.format("{n} x {unit}");
+    io.println("{unit}");
+    unit.clear();
+    io.println("[{unit}] {}", unit.len());
+}

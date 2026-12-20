@@ -1,0 +1,13 @@
+// expect-trap: bounds
+// expect-stderr:
+// trap: bounds at t06_remove_a_missing_position.grz:11
+
+import std.io;
+import std.list: List;
+
+void main() {
+    List<u32, 4> xs = { 1, 2 };
+    usize at = 2;
+    u32 v = xs.remove(at);
+    io.println("{v}");
+}

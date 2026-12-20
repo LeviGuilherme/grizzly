@@ -1,0 +1,1544 @@
+{
+  "version": "v0.4.0",
+  "date": "2026-12-19",
+  "machine": "x86_64, x86_64",
+  "os": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "tools": {
+    "cc": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "cxx": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "grizzly": "grizzly 0.3.0",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "go": "go version go1.24.7 linux/amd64"
+  },
+  "runs": 30,
+  "programs": [
+    {
+      "name": "generic_queue",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.214480072,
+          "iqr_s": 0.004648477249999977,
+          "ratio_c": 1.0,
+          "spread": 1.1805854764912613,
+          "peak_kb": 1676.0,
+          "size_bytes": 16072,
+          "build_s": 0.06727009800000872,
+          "lines": 83
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.209338411,
+          "iqr_s": 0.008199336500000015,
+          "ratio_c": 0.9760273252798983,
+          "spread": 1.1367759402740474,
+          "peak_kb": 1488.0,
+          "size_bytes": 16872,
+          "build_s": 0.11802281200000664,
+          "lines": 54
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.213655953,
+          "iqr_s": 0.005995444250000009,
+          "ratio_c": 0.9961575964036418,
+          "spread": 1.027841597280465,
+          "peak_kb": 3498.0,
+          "size_bytes": 16456,
+          "build_s": 0.4052219220000097,
+          "lines": 62
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.252229128,
+          "iqr_s": 0.007902489250000005,
+          "ratio_c": 1.1760026264817742,
+          "spread": 1.075243724428211,
+          "peak_kb": 2186.0,
+          "size_bytes": 4371768,
+          "build_s": 0.16672247500000026,
+          "lines": 62
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.236835452,
+          "iqr_s": 0.007135660999999988,
+          "ratio_c": 1.1042305692623975,
+          "spread": 1.0229263058133713,
+          "peak_kb": 2208.0,
+          "size_bytes": 4372392,
+          "build_s": 0.1610688410000023,
+          "lines": 62
+        },
+        {
+          "lang": "go",
+          "median_s": 1.0356346365,
+          "iqr_s": 0.035206250749999946,
+          "ratio_c": 4.828582100158937,
+          "spread": 1.0296279869546445,
+          "peak_kb": 2004.0,
+          "size_bytes": 2368936,
+          "build_s": 3.16743383299999,
+          "lines": 61
+        }
+      ]
+    },
+    {
+      "name": "hailstone",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.135701903,
+          "iqr_s": 0.0019900055000000028,
+          "ratio_c": 1.0,
+          "spread": 1.0150009171205212,
+          "peak_kb": 1676.0,
+          "size_bytes": 16072,
+          "build_s": 0.053712867999990976,
+          "lines": 25
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.13526569100000002,
+          "iqr_s": 0.0012025175,
+          "ratio_c": 0.9967855130226141,
+          "spread": 1.046113201018579,
+          "peak_kb": 1488.0,
+          "size_bytes": 16872,
+          "build_s": 0.093087115000003,
+          "lines": 19
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.1363731405,
+          "iqr_s": 0.0018827382499999878,
+          "ratio_c": 1.004946411842139,
+          "spread": 1.033324887022016,
+          "peak_kb": 3486.0,
+          "size_bytes": 16528,
+          "build_s": 0.35716500999998857,
+          "lines": 25
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.144992549,
+          "iqr_s": 0.001792033999999998,
+          "ratio_c": 1.0684636382733703,
+          "spread": 1.036058535669995,
+          "peak_kb": 2212.0,
+          "size_bytes": 4371480,
+          "build_s": 0.14194130099997437,
+          "lines": 21
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.27167021550000003,
+          "iqr_s": 0.005609820999999959,
+          "ratio_c": 2.0019631964925355,
+          "spread": 1.0213920929436593,
+          "peak_kb": 2212.0,
+          "size_bytes": 4372112,
+          "build_s": 0.14747036399998592,
+          "lines": 21
+        },
+        {
+          "lang": "go",
+          "median_s": 0.20581868749999999,
+          "iqr_s": 0.002442165000000024,
+          "ratio_c": 1.5166971350431244,
+          "spread": 1.0177219500537336,
+          "peak_kb": 2000.0,
+          "size_bytes": 2363488,
+          "build_s": 2.8646442460000117,
+          "lines": 25
+        }
+      ]
+    },
+    {
+      "name": "list_ops",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.1032498255,
+          "iqr_s": 0.0036584807499999983,
+          "ratio_c": 1.0,
+          "spread": 1.0570937284538073,
+          "peak_kb": 1676.0,
+          "size_bytes": 16272,
+          "build_s": 0.05986689900001352,
+          "lines": 55
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.18787327599999998,
+          "iqr_s": 0.00487111925,
+          "ratio_c": 1.819598968716901,
+          "spread": 1.0344441963102833,
+          "peak_kb": 1488.0,
+          "size_bytes": 17152,
+          "build_s": 0.1470249299999864,
+          "lines": 24
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.13127763850000002,
+          "iqr_s": 0.0023697787499999956,
+          "ratio_c": 1.2714562747614524,
+          "spread": 1.0367757872183234,
+          "peak_kb": 3492.0,
+          "size_bytes": 16968,
+          "build_s": 0.3758160929999974,
+          "lines": 28
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.15439132449999998,
+          "iqr_s": 0.0042257404999999915,
+          "ratio_c": 1.4953180187214938,
+          "spread": 1.0446735885085308,
+          "peak_kb": 2156.0,
+          "size_bytes": 4372896,
+          "build_s": 0.1647005110000066,
+          "lines": 21
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.187560095,
+          "iqr_s": 0.005342291499999985,
+          "ratio_c": 1.8165657335663004,
+          "spread": 1.0353806442676412,
+          "peak_kb": 2202.0,
+          "size_bytes": 4373312,
+          "build_s": 0.1602336250000178,
+          "lines": 21
+        },
+        {
+          "lang": "go",
+          "median_s": 0.16227710750000002,
+          "iqr_s": 0.005663086249999977,
+          "ratio_c": 1.5716937700780909,
+          "spread": 1.09706056351787,
+          "peak_kb": 2128.0,
+          "size_bytes": 2363752,
+          "build_s": 2.958454286999995,
+          "lines": 27
+        }
+      ]
+    },
+    {
+      "name": "loop_proven",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.20094835049999998,
+          "iqr_s": 0.0035555342500000198,
+          "ratio_c": 1.0,
+          "spread": 1.0591122369028854,
+          "peak_kb": 1676.0,
+          "size_bytes": 16072,
+          "build_s": 0.061582033999997066,
+          "lines": 22
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.200330073,
+          "iqr_s": 0.003737267999999988,
+          "ratio_c": 0.9969232019150116,
+          "spread": 1.029074097127694,
+          "peak_kb": 1488.0,
+          "size_bytes": 16928,
+          "build_s": 0.09789978100002372,
+          "lines": 15
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.2010156035,
+          "iqr_s": 0.003436328250000009,
+          "ratio_c": 1.0003346780395692,
+          "spread": 1.0703617045330514,
+          "peak_kb": 3548.0,
+          "size_bytes": 16584,
+          "build_s": 0.3486539310000012,
+          "lines": 22
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.1999099915,
+          "iqr_s": 0.005396846750000045,
+          "ratio_c": 0.9948327070243854,
+          "spread": 1.020250916272987,
+          "peak_kb": 2190.0,
+          "size_bytes": 4371752,
+          "build_s": 0.1486801190000051,
+          "lines": 17
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.20121359249999998,
+          "iqr_s": 0.004342764500000013,
+          "ratio_c": 1.001319951118484,
+          "spread": 1.077993316977331,
+          "peak_kb": 2222.0,
+          "size_bytes": 4371752,
+          "build_s": 0.15227612099999988,
+          "lines": 17
+        },
+        {
+          "lang": "go",
+          "median_s": 0.5327226345,
+          "iqr_s": 0.013405097499999963,
+          "ratio_c": 2.6510425846964094,
+          "spread": 1.0425728569263562,
+          "peak_kb": 1936.0,
+          "size_bytes": 2363640,
+          "build_s": 2.9399013279999906,
+          "lines": 21
+        }
+      ]
+    },
+    {
+      "name": "loop_runtime",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.403391043,
+          "iqr_s": 0.009480051499999975,
+          "ratio_c": 1.0,
+          "spread": 1.0201349735968233,
+          "peak_kb": 1804.0,
+          "size_bytes": 16072,
+          "build_s": 0.05564726599999403,
+          "lines": 25
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.4201859665,
+          "iqr_s": 0.006494019999999989,
+          "ratio_c": 1.041634349079982,
+          "spread": 1.0214595731863882,
+          "peak_kb": 1488.0,
+          "size_bytes": 16928,
+          "build_s": 0.09725327500001413,
+          "lines": 17
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.403145467,
+          "iqr_s": 0.008062760499999988,
+          "ratio_c": 0.9993912209895052,
+          "spread": 1.0341334236061248,
+          "peak_kb": 3536.0,
+          "size_bytes": 16584,
+          "build_s": 0.3270987020000007,
+          "lines": 26
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.540943604,
+          "iqr_s": 0.011720713250000014,
+          "ratio_c": 1.3409906178804272,
+          "spread": 1.0284648711735207,
+          "peak_kb": 2190.0,
+          "size_bytes": 4371896,
+          "build_s": 0.14569333200000756,
+          "lines": 19
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.5417086879999999,
+          "iqr_s": 0.010768445999999932,
+          "ratio_c": 1.3428872489863388,
+          "spread": 1.0263543899447298,
+          "peak_kb": 2202.0,
+          "size_bytes": 4371896,
+          "build_s": 0.14886541399999942,
+          "lines": 19
+        },
+        {
+          "lang": "go",
+          "median_s": 0.5583730520000001,
+          "iqr_s": 0.013593636250000096,
+          "ratio_c": 1.3841979431357876,
+          "spread": 1.0323832945290488,
+          "peak_kb": 1900.0,
+          "size_bytes": 2363408,
+          "build_s": 2.858011490000024,
+          "lines": 23
+        }
+      ]
+    },
+    {
+      "name": "map_lookup",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.22252888850000002,
+          "iqr_s": 0.0053987279999999915,
+          "ratio_c": 1.0,
+          "spread": 1.0283985937403357,
+          "peak_kb": 1996.0,
+          "size_bytes": 16200,
+          "build_s": 0.0712339780000093,
+          "lines": 105
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.39731386150000003,
+          "iqr_s": 0.01052884049999997,
+          "ratio_c": 1.785448460998357,
+          "spread": 1.0330084947212443,
+          "peak_kb": 1748.0,
+          "size_bytes": 21696,
+          "build_s": 0.20351433000001862,
+          "lines": 30
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.164050555,
+          "iqr_s": 0.003772255749999981,
+          "ratio_c": 0.7372101487847946,
+          "spread": 1.0227721509384715,
+          "peak_kb": 3764.0,
+          "size_bytes": 18136,
+          "build_s": 0.4393454269999779,
+          "lines": 35
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.14370434199999998,
+          "iqr_s": 0.0025507329999999717,
+          "ratio_c": 0.6457783659850527,
+          "spread": 1.0222984146157532,
+          "peak_kb": 2326.0,
+          "size_bytes": 4389152,
+          "build_s": 0.28772662300002594,
+          "lines": 28
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.14520822649999998,
+          "iqr_s": 0.004463293999999979,
+          "ratio_c": 0.6525365199943466,
+          "spread": 1.1945629540486125,
+          "peak_kb": 2368.0,
+          "size_bytes": 4389744,
+          "build_s": 0.2778916859999754,
+          "lines": 28
+        },
+        {
+          "lang": "go",
+          "median_s": 0.230895931,
+          "iqr_s": 0.008482467999999993,
+          "ratio_c": 1.0375998035868497,
+          "spread": 1.0377591669209623,
+          "peak_kb": 7124.0,
+          "size_bytes": 2371238,
+          "build_s": 3.1292397980000146,
+          "lines": 34
+        }
+      ]
+    },
+    {
+      "name": "modules",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.1390026755,
+          "iqr_s": 0.0016348360000000006,
+          "ratio_c": 1.0,
+          "spread": 1.0227499469965238,
+          "peak_kb": 1676.0,
+          "size_bytes": 16128,
+          "build_s": 0.08292530500000339,
+          "lines": 32
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.1391202675,
+          "iqr_s": 0.0006328744999999913,
+          "ratio_c": 1.0008459693281226,
+          "spread": 1.020303249488792,
+          "peak_kb": 1488.0,
+          "size_bytes": 16872,
+          "build_s": 0.10339943599996104,
+          "lines": 20
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.1441755425,
+          "iqr_s": 0.0009164922500000394,
+          "ratio_c": 1.0372141541980606,
+          "spread": 1.0552114204806962,
+          "peak_kb": 3490.0,
+          "size_bytes": 16600,
+          "build_s": 0.3938445999999658,
+          "lines": 39
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.145320177,
+          "iqr_s": 0.0014041255000000197,
+          "ratio_c": 1.0454487762719358,
+          "spread": 1.0275745672949461,
+          "peak_kb": 2204.0,
+          "size_bytes": 4371456,
+          "build_s": 0.15833210099998496,
+          "lines": 22
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.2183025865,
+          "iqr_s": 0.00229311774999999,
+          "ratio_c": 1.5704919758900613,
+          "spread": 1.0766575319527878,
+          "peak_kb": 2192.0,
+          "size_bytes": 4372152,
+          "build_s": 0.15937126300002546,
+          "lines": 22
+        },
+        {
+          "lang": "go",
+          "median_s": 0.206435709,
+          "iqr_s": 0.0016655747500000095,
+          "ratio_c": 1.485120399714896,
+          "spread": 1.0453736325240126,
+          "peak_kb": 1936.0,
+          "size_bytes": 2363504,
+          "build_s": 3.078700260000005,
+          "lines": 26
+        }
+      ]
+    },
+    {
+      "name": "print_heavy",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.19444838650000001,
+          "iqr_s": 0.004759836999999989,
+          "ratio_c": 1.0,
+          "spread": 1.051442291088386,
+          "peak_kb": 1676.0,
+          "size_bytes": 16072,
+          "build_s": 0.048979164999991553,
+          "lines": 25
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.22185076250000002,
+          "iqr_s": 0.004113953000000031,
+          "ratio_c": 1.1409236481373426,
+          "spread": 1.0574800661322945,
+          "peak_kb": 1488.0,
+          "size_bytes": 16872,
+          "build_s": 0.0920503880000183,
+          "lines": 19
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.19080733,
+          "iqr_s": 0.005031297749999969,
+          "ratio_c": 0.9812749461924694,
+          "spread": 1.0156564111032842,
+          "peak_kb": 3488.0,
+          "size_bytes": 16528,
+          "build_s": 0.3049461279999832,
+          "lines": 25
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.17998576300000002,
+          "iqr_s": 0.00298069225,
+          "ratio_c": 0.9256223013195329,
+          "spread": 1.0251051745687239,
+          "peak_kb": 2202.0,
+          "size_bytes": 4375632,
+          "build_s": 0.16533680800000639,
+          "lines": 22
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.304267707,
+          "iqr_s": 0.0066661184999999845,
+          "ratio_c": 1.5647736269593575,
+          "spread": 1.0454313773101134,
+          "peak_kb": 2188.0,
+          "size_bytes": 4376296,
+          "build_s": 0.1628373380000312,
+          "lines": 22
+        },
+        {
+          "lang": "go",
+          "median_s": 0.2794485165,
+          "iqr_s": 0.004621676249999984,
+          "ratio_c": 1.4371346634959092,
+          "spread": 1.0221133487391405,
+          "peak_kb": 6100.0,
+          "size_bytes": 2368809,
+          "build_s": 2.7185306140000307,
+          "lines": 27
+        }
+      ]
+    },
+    {
+      "name": "probe",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.1295172115,
+          "iqr_s": 0.002393987000000014,
+          "ratio_c": 1.0,
+          "spread": 1.054934339749895,
+          "peak_kb": 1488.0,
+          "size_bytes": 16208,
+          "build_s": 0.06698056899995208,
+          "lines": 46
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.097630402,
+          "iqr_s": 0.0038935277500000143,
+          "ratio_c": 0.7538025322603552,
+          "spread": 1.0780837305166477,
+          "peak_kb": 1616.0,
+          "size_bytes": 16840,
+          "build_s": 0.1028559869999981,
+          "lines": 48
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.177877854,
+          "iqr_s": 0.00401515375,
+          "ratio_c": 1.373391628339682,
+          "spread": 1.079548559204003,
+          "peak_kb": 3542.0,
+          "size_bytes": 17712,
+          "build_s": 0.35361802800002806,
+          "lines": 39
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.10623582300000001,
+          "iqr_s": 0.0024625504999999936,
+          "ratio_c": 0.8202448290048308,
+          "spread": 1.04139741073969,
+          "peak_kb": 2220.0,
+          "size_bytes": 4370528,
+          "build_s": 0.14515936899999815,
+          "lines": 49
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.127816752,
+          "iqr_s": 0.0023993874999999887,
+          "ratio_c": 0.9868707835792156,
+          "spread": 1.025531003948528,
+          "peak_kb": 2168.0,
+          "size_bytes": 4370664,
+          "build_s": 0.15544927299993105,
+          "lines": 49
+        },
+        {
+          "lang": "go",
+          "median_s": 0.0985640475,
+          "iqr_s": 0.0016202529999999882,
+          "ratio_c": 0.7610111919372199,
+          "spread": 1.0382687054323738,
+          "peak_kb": 1812.0,
+          "size_bytes": 2226968,
+          "build_s": 3.0222846219999155,
+          "lines": 42
+        }
+      ]
+    },
+    {
+      "name": "registry",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.1927006265,
+          "iqr_s": 0.0026140442500000305,
+          "ratio_c": 1.0,
+          "spread": 1.0328377007118865,
+          "peak_kb": 1616.0,
+          "size_bytes": 16312,
+          "build_s": 0.06148941900005411,
+          "lines": 58
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.16722725249999998,
+          "iqr_s": 0.004182510999999972,
+          "ratio_c": 0.8678085563982325,
+          "spread": 1.2358040565188382,
+          "peak_kb": 1620.0,
+          "size_bytes": 21216,
+          "build_s": 0.15840125500005797,
+          "lines": 48
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.2313591915,
+          "iqr_s": 0.003368344999999995,
+          "ratio_c": 1.2006146305912504,
+          "spread": 1.148006635387987,
+          "peak_kb": 3544.0,
+          "size_bytes": 17776,
+          "build_s": 0.42516045499996835,
+          "lines": 48
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.2024472565,
+          "iqr_s": 0.003351879249999995,
+          "ratio_c": 1.050579129798522,
+          "spread": 1.073871430804003,
+          "peak_kb": 2196.0,
+          "size_bytes": 4374304,
+          "build_s": 0.18835518200000934,
+          "lines": 49
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.2024357785,
+          "iqr_s": 0.0035746627500000128,
+          "ratio_c": 1.0505195659029163,
+          "spread": 1.0524180931781286,
+          "peak_kb": 2204.0,
+          "size_bytes": 4374768,
+          "build_s": 0.18077090999997836,
+          "lines": 49
+        },
+        {
+          "lang": "go",
+          "median_s": 0.2180167905,
+          "iqr_s": 0.005738423749999999,
+          "ratio_c": 1.1313756185426829,
+          "spread": 1.082839374245352,
+          "peak_kb": 7028.0,
+          "size_bytes": 2257202,
+          "build_s": 2.881772177000016,
+          "lines": 54
+        }
+      ]
+    },
+    {
+      "name": "ring_buffer",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.141899574,
+          "iqr_s": 0.01495351100000003,
+          "ratio_c": 1.0,
+          "spread": 1.1756823103640888,
+          "peak_kb": 1676.0,
+          "size_bytes": 16072,
+          "build_s": 0.06693347399993854,
+          "lines": 55
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.1332078025,
+          "iqr_s": 0.02619129549999999,
+          "ratio_c": 0.9387470218902841,
+          "spread": 1.2088130573282296,
+          "peak_kb": 1488.0,
+          "size_bytes": 16872,
+          "build_s": 0.11017494800000804,
+          "lines": 46
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.1410343355,
+          "iqr_s": 0.006376743749999997,
+          "ratio_c": 0.993902458791032,
+          "spread": 1.1403437782000256,
+          "peak_kb": 3492.0,
+          "size_bytes": 16528,
+          "build_s": 0.3954458489999979,
+          "lines": 55
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.119653546,
+          "iqr_s": 0.004111364000000006,
+          "ratio_c": 0.8432269571154597,
+          "spread": 1.0373325333793284,
+          "peak_kb": 2212.0,
+          "size_bytes": 4371648,
+          "build_s": 0.16514142300002277,
+          "lines": 50
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.1452035525,
+          "iqr_s": 0.00492664525,
+          "ratio_c": 1.0232839212047247,
+          "spread": 1.0402073874879887,
+          "peak_kb": 2206.0,
+          "size_bytes": 4372248,
+          "build_s": 0.16545166799994604,
+          "lines": 50
+        },
+        {
+          "lang": "go",
+          "median_s": 0.6610178105,
+          "iqr_s": 0.01579170675000008,
+          "ratio_c": 4.658349506391048,
+          "spread": 1.0409650013507465,
+          "peak_kb": 2000.0,
+          "size_bytes": 2363728,
+          "build_s": 3.0392679970000245,
+          "lines": 52
+        }
+      ]
+    },
+    {
+      "name": "startup",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.000900339,
+          "iqr_s": 7.967450000000002e-05,
+          "ratio_c": 1.0,
+          "spread": 1.128189493068722,
+          "peak_kb": 1176.0,
+          "size_bytes": 15888,
+          "build_s": 0.04383770399999776,
+          "lines": 3
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.000898472,
+          "iqr_s": 5.080150000000001e-05,
+          "ratio_c": 0.9979263366354229,
+          "spread": 1.3090035081783293,
+          "peak_kb": 1228.0,
+          "size_bytes": 16200,
+          "build_s": 0.06301443100005599,
+          "lines": 2
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.0013366229999999999,
+          "iqr_s": 5.354624999999989e-05,
+          "ratio_c": 1.484577475817442,
+          "spread": 1.0725544899347088,
+          "peak_kb": 3360.0,
+          "size_bytes": 15888,
+          "build_s": 0.06287628000006862,
+          "lines": 3
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.0010848354999999999,
+          "iqr_s": 5.400099999999992e-05,
+          "ratio_c": 1.2049189249827008,
+          "spread": 1.0829310065904,
+          "peak_kb": 2200.0,
+          "size_bytes": 4351632,
+          "build_s": 0.07288001500000973,
+          "lines": 1
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.001099149,
+          "iqr_s": 6.250450000000007e-05,
+          "ratio_c": 1.220816825662334,
+          "spread": 1.1547042302726926,
+          "peak_kb": 2196.0,
+          "size_bytes": 4351632,
+          "build_s": 0.06963217600002736,
+          "lines": 1
+        },
+        {
+          "lang": "go",
+          "median_s": 0.000864283,
+          "iqr_s": 8.788475000000003e-05,
+          "ratio_c": 0.9599528621996826,
+          "spread": 1.1396730006259523,
+          "peak_kb": 1240.0,
+          "size_bytes": 1571434,
+          "build_s": 1.5252523450000126,
+          "lines": 2
+        }
+      ]
+    },
+    {
+      "name": "text_build",
+      "rows": [
+        {
+          "lang": "c",
+          "median_s": 0.311222088,
+          "iqr_s": 0.00872256199999999,
+          "ratio_c": 1.0,
+          "spread": 1.033331718409395,
+          "peak_kb": 1676.0,
+          "size_bytes": 16256,
+          "build_s": 0.06317142199998216,
+          "lines": 49
+        },
+        {
+          "lang": "grizzly",
+          "median_s": 0.4216007045,
+          "iqr_s": 0.0051327109999999565,
+          "ratio_c": 1.3546618982261953,
+          "spread": 1.0369762558117357,
+          "peak_kb": 1488.0,
+          "size_bytes": 17544,
+          "build_s": 0.13658979799993176,
+          "lines": 25
+        },
+        {
+          "lang": "cpp",
+          "median_s": 0.144608801,
+          "iqr_s": 0.0033544584999999905,
+          "ratio_c": 0.46464825787043756,
+          "spread": 1.0559823533838717,
+          "peak_kb": 3490.0,
+          "size_bytes": 17352,
+          "build_s": 0.3867208799999844,
+          "lines": 24
+        },
+        {
+          "lang": "rust",
+          "median_s": 0.15852233599999999,
+          "iqr_s": 0.004055840499999991,
+          "ratio_c": 0.5093543874687968,
+          "spread": 1.0347077083194132,
+          "peak_kb": 2148.0,
+          "size_bytes": 4374272,
+          "build_s": 0.16881378599998698,
+          "lines": 21
+        },
+        {
+          "lang": "rust-checked",
+          "median_s": 0.1607190985,
+          "iqr_s": 0.0029895652499999925,
+          "ratio_c": 0.5164128919410116,
+          "spread": 1.03487662357688,
+          "peak_kb": 2148.0,
+          "size_bytes": 4374696,
+          "build_s": 0.16873637000003328,
+          "lines": 21
+        },
+        {
+          "lang": "go",
+          "median_s": 0.1453630645,
+          "iqr_s": 0.002981057250000002,
+          "ratio_c": 0.46707181175392665,
+          "spread": 1.048412425289782,
+          "peak_kb": 1936.0,
+          "size_bytes": 2364187,
+          "build_s": 3.0986633989999746,
+          "lines": 25
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "defects": {
+      "div_zero": {
+        "c": {
+          "kind": "run",
+          "names_line": null
+        },
+        "grizzly": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "cpp": {
+          "kind": "run",
+          "names_line": null
+        },
+        "rust": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "rust-checked": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "go": {
+          "kind": "run, line",
+          "names_line": null
+        }
+      },
+      "index": {
+        "c": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "grizzly": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "cpp": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "rust": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "rust-checked": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "go": {
+          "kind": "run, line",
+          "names_line": null
+        }
+      },
+      "narrowing": {
+        "c": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "grizzly": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "cpp": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "rust": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "rust-checked": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "go": {
+          "kind": "compile",
+          "names_line": true
+        }
+      },
+      "null": {
+        "c": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "grizzly": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "cpp": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "rust": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "rust-checked": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "go": {
+          "kind": "run, line",
+          "names_line": null
+        }
+      },
+      "overflow": {
+        "c": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "grizzly": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "cpp": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "rust": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "rust-checked": {
+          "kind": "run, line",
+          "names_line": null
+        },
+        "go": {
+          "kind": "silent",
+          "names_line": null
+        }
+      },
+      "uninitialized": {
+        "c": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "grizzly": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "cpp": {
+          "kind": "silent",
+          "names_line": null
+        },
+        "rust": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "rust-checked": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "go": {
+          "kind": "silent",
+          "names_line": null
+        }
+      },
+      "use_after_free": {
+        "c": {
+          "kind": "run",
+          "names_line": null
+        },
+        "grizzly": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "cpp": {
+          "kind": "run",
+          "names_line": null
+        },
+        "rust": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "rust-checked": {
+          "kind": "compile",
+          "names_line": true
+        },
+        "go": {
+          "kind": "silent",
+          "names_line": null
+        }
+      }
+    },
+    "many_errors": {
+      "c": 3,
+      "grizzly": 3,
+      "cpp": 3,
+      "rust": 3,
+      "rust-checked": 3,
+      "go": 3
+    },
+    "marked": 3
+  },
+  "checks": {
+    "generic_queue": {
+      "overflow": 5,
+      "bounds": 0,
+      "convert": 1,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "hailstone": {
+      "overflow": 2,
+      "bounds": 0,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "list_ops": {
+      "overflow": 2,
+      "bounds": 1,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "loop_proven": {
+      "overflow": 0,
+      "bounds": 0,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "loop_runtime": {
+      "overflow": 0,
+      "bounds": 1,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "map_lookup": {
+      "overflow": 5,
+      "bounds": 0,
+      "convert": 1,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "modules": {
+      "overflow": 2,
+      "bounds": 0,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "print_heavy": {
+      "overflow": 2,
+      "bounds": 0,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "probe": {
+      "overflow": 3,
+      "bounds": 3,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "registry": {
+      "overflow": 2,
+      "bounds": 4,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "ring_buffer": {
+      "overflow": 2,
+      "bounds": 0,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "startup": {
+      "overflow": 0,
+      "bounds": 0,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    },
+    "text_build": {
+      "overflow": 2,
+      "bounds": 1,
+      "convert": 0,
+      "division": 0,
+      "shift": 0,
+      "contract": 0
+    }
+  },
+  "targets": {
+    "program": 1.5,
+    "proven_loop": 1.05
+  },
+  "not_measured": [
+    {
+      "measure": "Data races in the safety set",
+      "when": "stage 7, with tasks"
+    },
+    {
+      "measure": "Tasks against Go (IMP-022)",
+      "when": "stage 7"
+    },
+    {
+      "measure": "Incremental compile time",
+      "when": "stage 5, when an unchanged module is not compiled again"
+    },
+    {
+      "measure": "Checks proven and removed, from `grizzly check --traps`",
+      "when": "stage 8"
+    },
+    {
+      "measure": "Latency percentiles and requests per second under load (IMP-023)",
+      "when": "stage 9, with the network server"
+    }
+  ],
+  "weak_points": [
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "generic_queue",
+      "against": "c",
+      "grizzly": 0.11802281200000664,
+      "other": 0.06727009800000872
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "hailstone",
+      "against": "c",
+      "grizzly": 0.093087115000003,
+      "other": 0.053712867999990976
+    },
+    {
+      "kind": "measure",
+      "measure": "time",
+      "program": "list_ops",
+      "against": "c",
+      "grizzly": 0.18787327599999998,
+      "other": 0.1032498255
+    },
+    {
+      "kind": "measure",
+      "measure": "executable size",
+      "program": "list_ops",
+      "against": "c",
+      "grizzly": 17152,
+      "other": 16272
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "list_ops",
+      "against": "c",
+      "grizzly": 0.1470249299999864,
+      "other": 0.05986689900001352
+    },
+    {
+      "kind": "measure",
+      "measure": "lines of code",
+      "program": "list_ops",
+      "against": "rust",
+      "grizzly": 24,
+      "other": 21
+    },
+    {
+      "kind": "target",
+      "program": "list_ops",
+      "ratio_c": 1.819598968716901,
+      "target": 1.5,
+      "checks": {
+        "overflow": 2,
+        "bounds": 1,
+        "convert": 0,
+        "division": 0,
+        "shift": 0,
+        "contract": 0
+      }
+    },
+    {
+      "kind": "measure",
+      "measure": "executable size",
+      "program": "loop_proven",
+      "against": "c",
+      "grizzly": 16928,
+      "other": 16072
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "loop_proven",
+      "against": "c",
+      "grizzly": 0.09789978100002372,
+      "other": 0.061582033999997066
+    },
+    {
+      "kind": "measure",
+      "measure": "executable size",
+      "program": "loop_runtime",
+      "against": "c",
+      "grizzly": 16928,
+      "other": 16072
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "loop_runtime",
+      "against": "c",
+      "grizzly": 0.09725327500001413,
+      "other": 0.05564726599999403
+    },
+    {
+      "kind": "measure",
+      "measure": "time",
+      "program": "map_lookup",
+      "against": "c",
+      "grizzly": 0.39731386150000003,
+      "other": 0.22252888850000002
+    },
+    {
+      "kind": "measure",
+      "measure": "time",
+      "program": "map_lookup",
+      "against": "rust",
+      "grizzly": 0.39731386150000003,
+      "other": 0.14370434199999998
+    },
+    {
+      "kind": "measure",
+      "measure": "executable size",
+      "program": "map_lookup",
+      "against": "c",
+      "grizzly": 21696,
+      "other": 16200
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "map_lookup",
+      "against": "c",
+      "grizzly": 0.20351433000001862,
+      "other": 0.0712339780000093
+    },
+    {
+      "kind": "measure",
+      "measure": "lines of code",
+      "program": "map_lookup",
+      "against": "rust",
+      "grizzly": 30,
+      "other": 28
+    },
+    {
+      "kind": "target",
+      "program": "map_lookup",
+      "ratio_c": 1.785448460998357,
+      "target": 1.5,
+      "checks": {
+        "overflow": 5,
+        "bounds": 0,
+        "convert": 1,
+        "division": 0,
+        "shift": 0,
+        "contract": 0
+      }
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "modules",
+      "against": "c",
+      "grizzly": 0.10339943599996104,
+      "other": 0.08292530500000339
+    },
+    {
+      "kind": "measure",
+      "measure": "time",
+      "program": "print_heavy",
+      "against": "c",
+      "grizzly": 0.22185076250000002,
+      "other": 0.19444838650000001
+    },
+    {
+      "kind": "measure",
+      "measure": "time",
+      "program": "print_heavy",
+      "against": "rust",
+      "grizzly": 0.22185076250000002,
+      "other": 0.17998576300000002
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "print_heavy",
+      "against": "c",
+      "grizzly": 0.0920503880000183,
+      "other": 0.048979164999991553
+    },
+    {
+      "kind": "measure",
+      "measure": "peak memory",
+      "program": "probe",
+      "against": "c",
+      "grizzly": 1616.0,
+      "other": 1488.0
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "probe",
+      "against": "c",
+      "grizzly": 0.1028559869999981,
+      "other": 0.06698056899995208
+    },
+    {
+      "kind": "measure",
+      "measure": "lines of code",
+      "program": "probe",
+      "against": "cpp",
+      "grizzly": 48,
+      "other": 39
+    },
+    {
+      "kind": "measure",
+      "measure": "executable size",
+      "program": "registry",
+      "against": "c",
+      "grizzly": 21216,
+      "other": 16312
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "registry",
+      "against": "c",
+      "grizzly": 0.15840125500005797,
+      "other": 0.06148941900005411
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "ring_buffer",
+      "against": "c",
+      "grizzly": 0.11017494800000804,
+      "other": 0.06693347399993854
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "startup",
+      "against": "c",
+      "grizzly": 0.06301443100005599,
+      "other": 0.04383770399999776
+    },
+    {
+      "kind": "measure",
+      "measure": "time",
+      "program": "text_build",
+      "against": "c",
+      "grizzly": 0.4216007045,
+      "other": 0.311222088
+    },
+    {
+      "kind": "measure",
+      "measure": "time",
+      "program": "text_build",
+      "against": "cpp",
+      "grizzly": 0.4216007045,
+      "other": 0.144608801
+    },
+    {
+      "kind": "measure",
+      "measure": "executable size",
+      "program": "text_build",
+      "against": "c",
+      "grizzly": 17544,
+      "other": 16256
+    },
+    {
+      "kind": "measure",
+      "measure": "build time",
+      "program": "text_build",
+      "against": "c",
+      "grizzly": 0.13658979799993176,
+      "other": 0.06317142199998216
+    },
+    {
+      "kind": "measure",
+      "measure": "lines of code",
+      "program": "text_build",
+      "against": "rust",
+      "grizzly": 25,
+      "other": 21
+    }
+  ]
+}

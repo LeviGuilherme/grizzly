@@ -1,0 +1,17 @@
+// expect-error: E0505 @ 13
+
+interface Sensor {
+    i32 read(ref Self sensor);
+}
+
+void log(ref dyn Sensor sensor) {
+    i32 v = sensor.read();
+}
+
+void label(const ref dyn Sensor sensor) {
+    // `label` only reads.
+    log(&sensor);
+}
+
+void main() {
+}

@@ -1,0 +1,15 @@
+// expect-error: E0504 @ 10
+import std.mem;
+import std.list: List;
+
+List<u32> make() {
+    u8[256] space = {};
+    mem.Arena arena = mem.arena(&space);
+    List<u32> numbers = list.new(arena);
+    try numbers.push(1) else {}
+    return numbers;
+}
+
+void main() {
+    List<u32> xs = make();
+}

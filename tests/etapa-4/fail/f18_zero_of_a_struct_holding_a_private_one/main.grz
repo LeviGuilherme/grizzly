@@ -1,0 +1,17 @@
+// expect-error: E0304 @ 14
+
+import parser: Parser;
+
+struct Box<T> {
+    T item;
+}
+
+struct Holder {
+    Parser p;
+}
+
+void main() {
+    Box<Parser> b = {};
+    Holder h = {};
+    Parser[2] ps = {};
+}

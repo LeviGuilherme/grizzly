@@ -1,0 +1,43 @@
+// Extracted from the en book, docs/src/ch17-generic-queue.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// queue full, 5 left out
+// queue full, 6 left out
+// 1
+// 2
+// 3
+// 4
+// 1 reading in the queue
+// has the first? true
+// has the second? false
+
+import std.io;
+import queue: Queue;
+
+void main() {
+    Queue<u8, 4> bytes = {};
+    u8 next = 1;
+    for (i in 0..6) {
+        try bytes.push(next) else {
+            io.println("queue full, {next} left out");
+        }
+        next += 1;
+    }
+    while (bytes.pop() is some value) {
+        io.println("{value}");
+    }
+
+    Queue<Reading, 8> readings = {};
+    Reading first = { .sensor = 2, .value = -40 };
+    Reading second = { .sensor = 5, .value = 17 };
+    try readings.push(first) else { return; }
+
+    io.println("{} reading in the queue", readings.len());
+    io.println("has the first? {}", readings.contains(first));
+    io.println("has the second? {}", readings.contains(second));
+}
+
+struct Reading {
+    u16 sensor;
+    i16 value;
+}

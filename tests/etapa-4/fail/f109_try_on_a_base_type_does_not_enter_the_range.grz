@@ -1,0 +1,23 @@
+// expect-error: E0202 @ 17
+
+type Count = u32 in 0..11;
+
+enum Error {
+    TooBig,
+}
+
+u32!Error make(u32 n) {
+    if (n > 10) {
+        return Error.TooBig;
+    }
+    return n;
+}
+
+Count!Error twice(u32 n) {
+    Count c = try make(n);
+    return c;
+}
+
+void main() {
+    u32 n = 1;
+}

@@ -1,0 +1,55 @@
+// expect-stdout:
+// temperatura: 3
+// 12
+// 7
+
+import std.io;
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+struct Thermometer : Sensor {
+    u8 pin;
+    i32 offset;
+
+    str name(const ref Self t) {
+        return "temperatura";
+    }
+
+    i32 read(ref Self t) {
+        t.offset = t.offset + 1;
+        return i32(t.pin) + t.offset - 1;
+    }
+}
+
+void log<S: Sensor>(ref S sensor) {
+    io.println("{}: {}", sensor.name(), sensor.read());
+}
+
+i32 hottest<S: Sensor>(ref S sensor, u32 samples) {
+    i32 best = sensor.read();
+    for (i in 1..samples) {
+        i32 value = sensor.read();
+        if (value > best) {
+            best = value;
+        }
+    }
+    return best;
+}
+
+T larger<T>(T a, T b) where T: Ord {
+    if (a < b) {
+        return b;
+    }
+    return a;
+}
+
+void main() {
+    Thermometer probe = { .pin = 3 };
+    log(&probe);
+    i32 peak = hottest(&probe, 9);
+    io.println("{peak}");
+    io.println("{}", larger(7, 2));
+}

@@ -82,8 +82,39 @@ pub enum TExprKind {
         range: Option<(Box<TExpr>, Box<TExpr>)>,
         mutable: bool,
     },
+    /// A call whose two arguments are evaluated in the order written and
+    /// passed in the other: `a > b` is `less(b, a)` with `a` first.
+    CallSwap(usize, Vec<TExpr>),
+    /// An index checked against a count known only at run time, as a
+    /// position of a list against its count (`true`: may equal it, for the
+    /// end of a range). Traps `bounds` otherwise.
+    Within(Box<TExpr>, Box<TExpr>, bool),
+    /// A value used in two places and computed once, at the first: a list
+    /// returned by a call, whose array and count are both read. The second
+    /// place is `SharedAgain` with the same number.
+    Shared(u32, Box<TExpr>),
+    /// `u8.parse(s)` and the others: the result of the library's function,
+    /// `u64!ParseError`, `i64!ParseError` or `str!ParseError`, as the type
+    /// named. An integer is narrowed, as it always fits; a float is computed
+    /// from the checked text, and the error (`Range`) is given when it is
+    /// infinite.
+    ParseNum(Box<TExpr>, Option<Box<TExpr>>),
+    /// `Percent.parse(s)`: the `u64!ParseError` or `i64!ParseError` of the
+    /// base type's parse, and the error (`Range`) for a value outside the
+    /// range of the type.
+    ParseRange(crate::types::RangeId, Box<TExpr>, Box<TExpr>),
+    SharedAgain(u32),
+    /// `text.format("...")`: the `Print` written into the text given as
+    /// `&text`, or the error (the third) when it does not fit (Chapter 16).
+    FormatInto(Box<TExpr>, Box<TExpr>, Box<TExpr>),
     /// `&place`, the argument of a `ref` parameter.
     Borrow(Box<TExpr>),
+    /// A place of a type that is an interface, as a `ref dyn` or
+    /// `const ref dyn` of it: the value's address and the table of its type.
+    ToDyn(Box<TExpr>),
+    /// `value.name(args)` on a `dyn I`: the function at position `k` of the
+    /// interface, called through the table.
+    DynCall(usize, usize, Box<TExpr>, Vec<TExpr>),
     /// A read of a resource that moves it out of a variable: the variable is
     /// no longer cleaned up at the end of its scope.
     Move(LocalId),
@@ -151,6 +182,12 @@ pub enum TExprKind {
         text: Vec<u8>,
         msg: Vec<FmtPart>,
     },
+    /// `take(place)`: the value of the place, which is left with the zero
+    /// value of its type (Chapter 17).
+    Take(Box<TExpr>),
+    /// A value parameter of a template checked on its own: a constant whose
+    /// value is not known yet (never emitted).
+    ValueParam(usize),
     Error,
 }
 
@@ -204,6 +241,41 @@ pub enum Builtin {
     FsWrite,
     /// `fs.read_line(ref fs.File file, ref u8[] buffer)`.
     FsReadLine,
+    /// `value.hash()` of a type whose `Hash` the language gives: a number,
+    /// `bool`, a simple enum, or a struct or array of such (Chapter 18).
+    Hash,
+    /// The raw memory of `std.mem`, which only the standard library calls
+    /// (R9, R11). `mem.pad(const u8[] bytes, usize align)`: the bytes to skip
+    /// to an address that is a multiple of `align`.
+    MemPad,
+    /// `mem.renew(const ref dyn Allocator alloc, T[] block, usize count)`: a
+    /// block of `count` elements from `alloc` that keeps the elements of
+    /// `block` (taken with `allocate` when it is empty, `grow` otherwise), with
+    /// the new elements zero when they own resources; `T[]!mem.Error`.
+    MemRenew,
+    /// `mem.discard(const ref dyn Allocator alloc, T[] block)`: the block
+    /// given back with `free`.
+    MemDiscard,
+    /// `mem.drop_each(T[] elements)`: each element that owns a resource
+    /// gives it back and is left zero, so it is never given back twice;
+    /// elements of other types are not touched (R11).
+    MemDropEach,
+    /// `mem.slide_down(T[] elements)`: the elements from the second on move
+    /// one place down, and the last place is zero; `mem.slide_up` moves
+    /// them one place up and zeroes the first. The place left behind is
+    /// taken first, so nothing is dropped or copied twice (`List.remove`
+    /// and `insert`).
+    MemSlideDown,
+    MemSlideUp,
+    /// `mem.clear_each(T[] elements)`: each element that owns a resource
+    /// gives it back, and every place is zero (`List<T, N>.clear`).
+    MemClearEach,
+    /// `mem.system_alloc(usize size, usize align)`, `mem.system_grow(u8[]
+    /// block, usize size, usize align)` and `mem.system_free(u8[] block)`:
+    /// `malloc`, `realloc` and `free`, `none` on failure.
+    SysAlloc,
+    SysGrow,
+    SysFree,
 }
 
 /// The bit methods every integer type has (Chapter 4).
@@ -314,4 +386,9 @@ pub struct TFn {
     /// The `where` conditions joined with `&&`, over the parameters
     /// (Chapter 12).
     pub contract: Option<TExpr>,
+    /// The types this function turns into a `dyn` of an interface: each
+    /// pair has a table of functions in the program.
+    pub dyn_uses: Vec<(Ty, usize)>,
+    /// The types whose `hash` the language gives that this function asks.
+    pub hashed: Vec<Ty>,
 }

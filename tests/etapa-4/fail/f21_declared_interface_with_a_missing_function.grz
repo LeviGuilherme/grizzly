@@ -1,0 +1,17 @@
+// expect-error: E0704 @ 8
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+struct Barometer : Sensor {
+    u8 pin;
+
+    str name(const ref Self b) {
+        return "pressão";
+    }
+}
+
+void main() {
+}

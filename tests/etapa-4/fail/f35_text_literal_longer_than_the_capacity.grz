@@ -1,0 +1,6 @@
+// expect-error: E0211 @ 5
+import std.text: Text;
+
+void main() {
+    Text<8> unit = "embalagem";
+}

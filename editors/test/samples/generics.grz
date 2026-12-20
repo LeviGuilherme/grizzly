@@ -1,0 +1,43 @@
+// Stage 4: templates, interfaces, extend, dyn, allocators and from.
+import std.io;
+import std.mem;
+import std.list: List;
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+struct Queue<T, usize N> where N > 0 {
+    T[N] items;
+    usize count;
+}
+
+extend u32 : Sensor {
+    str name(const ref Self value) {
+        return "constant";
+    }
+
+    i32 read(ref Self value) {
+        return i32(value);
+    }
+}
+
+str first(str line, str sep) from(line) {
+    return line[0..1];
+}
+
+void!mem.Error keep(ref List<str> words, str word) from(words: word) {
+    try words.push(word);
+}
+
+i32 sample(ref dyn Sensor sensor) {
+    return sensor.read();
+}
+
+void main() {
+    Queue<u8, 4> queue = {};
+    u32 fixed = 7;
+    i32 value = sample(&fixed);
+    io.println("{value} {queue.count}");
+}

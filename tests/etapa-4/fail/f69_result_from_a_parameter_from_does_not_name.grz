@@ -1,0 +1,10 @@
+// expect-error: E0506 @ 5
+import std.io;
+
+str first_word(str text, str separators) from(text) {
+    return separators;
+}
+
+void main() {
+    io.println("{}", first_word("ola mundo", " "));
+}

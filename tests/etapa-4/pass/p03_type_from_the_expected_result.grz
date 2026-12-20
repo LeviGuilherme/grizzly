@@ -1,0 +1,26 @@
+// expect-stdout:
+// 0
+// 7
+
+import std.io;
+
+struct Box<T> {
+    T item;
+}
+
+T zero_of<T>() {
+    T value = {};
+    return value;
+}
+
+T open_box<T>(Box<T> b) {
+    return take(b.item);
+}
+
+void main() {
+    u16 z = zero_of();
+    Box<u8> b = { .item = 7 };
+    u8 f = open_box(b);
+    io.println("{z}");
+    io.println("{f}");
+}

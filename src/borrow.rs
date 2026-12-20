@@ -100,6 +100,13 @@ enum Step<'a> {
     /// The names of the patterns of a `case` take parts of the value of the
     /// `switch`.
     Match(Vec<LocalId>, &'a TExpr, Span),
+    /// The end of a block, where a collection with an allocator whose
+    /// elements are resources drops them, which reads its block (R11).
+    Drop(Vec<(LocalId, Span)>),
+    /// The variables of a block end with it: a reference into one of them
+    /// that another variable still uses is `E0504` (BUG-008). The span is
+    /// the last statement of the block.
+    End(Vec<LocalId>, Span),
 }
 
 struct Graph<'a> {
@@ -107,6 +114,13 @@ struct Graph<'a> {
     succ: Vec<Vec<usize>>,
     exit: usize,
     loops: Vec<(usize, usize)>,
+    /// The variables whose end reads them: `Step::Drop`.
+    dropped: BTreeSet<LocalId>,
+    /// The variables of each block being built, outermost first, and the
+    /// span of its last statement.
+    scopes: Vec<(Vec<LocalId>, Span)>,
+    /// How many blocks were open when each loop started.
+    loop_scopes: Vec<usize>,
 }
 
 impl<'a> Graph<'a> {
@@ -117,6 +131,37 @@ impl<'a> Graph<'a> {
     }
 
     fn list(&mut self, stmts: &'a [TStmt], cont: usize) -> usize {
+        self.scoped(stmts, cont, Vec::new())
+    }
+
+    /// A block whose variables are its `let`s and `extra` (a loop variable,
+    /// the names of a `case`): they end with it.
+    fn scoped(&mut self, stmts: &'a [TStmt], cont: usize, extra: Vec<LocalId>) -> usize {
+        let end = stmts.last().and_then(stmt_span).unwrap_or_default();
+        let mut locals = extra;
+        for s in stmts {
+            match s {
+                TStmt::Let(id, _, _) => locals.push(*id),
+                // The names a condition's patterns give values to are
+                // declared in the block that holds the `if` or `while`.
+                TStmt::If(c, ..) | TStmt::While(c, ..) => condition_binds(c, &mut locals),
+                _ => {}
+            }
+        }
+        let after = if locals.is_empty() {
+            cont
+        } else {
+            self.add(Step::End(locals.clone(), end), vec![cont])
+        };
+        self.scopes.push((locals, end));
+        let first = self.block_body(stmts, after);
+        self.scopes.pop();
+        first
+    }
+
+    /// The statements of a block, its deferred statements and the drops at
+    /// its end, before `cont`.
+    fn block_body(&mut self, stmts: &'a [TStmt], cont: usize) -> usize {
         let mut cur = cont;
         // The deferred statements run when the block ends, the first one
         // registered last.
@@ -124,6 +169,17 @@ impl<'a> Graph<'a> {
             if let TStmt::Defer(inner, _) = s {
                 cur = self.stmt(inner, cur);
             }
+        }
+        let end = stmts.last().and_then(stmt_span).unwrap_or_default();
+        let ends: Vec<(LocalId, Span)> = stmts
+            .iter()
+            .filter_map(|s| match s {
+                TStmt::Let(id, _, _) if self.dropped.contains(id) => Some((*id, end)),
+                _ => None,
+            })
+            .collect();
+        if !ends.is_empty() {
+            cur = self.add(Step::Drop(ends), vec![cur]);
         }
         for s in stmts.iter().rev() {
             cur = self.stmt(s, cur);
@@ -149,9 +205,9 @@ impl<'a> Graph<'a> {
             } => {
                 let mut heads = Vec::new();
                 for c in cases {
-                    let be = self.list(&c.body, cont);
                     let mut b = Vec::new();
                     c.pats.iter().for_each(|p| p.binds(&mut b));
+                    let be = self.scoped(&c.body, cont, b.clone());
                     heads.push(self.add(Step::Match(b, scrutinee, *span), vec![be]));
                 }
                 self.add(Step::Eval(vec![scrutinee]), heads)
@@ -163,10 +219,12 @@ impl<'a> Graph<'a> {
             }
             TStmt::Break(_) => {
                 let t = self.loops.last().map_or(cont, |l| l.0);
+                let t = self.leave_loop(t);
                 self.add(Step::Nop, vec![t])
             }
             TStmt::Continue(_) => {
                 let t = self.loops.last().map_or(cont, |l| l.1);
+                let t = self.leave_loop(t);
                 self.add(Step::Nop, vec![t])
             }
             TStmt::If(c, t, e, _) => {
@@ -177,7 +235,9 @@ impl<'a> Graph<'a> {
             TStmt::While(c, body, _) => {
                 let head = self.add(Step::Eval(vec![c]), vec![]);
                 self.loops.push((cont, head));
+                self.loop_scopes.push(self.scopes.len());
                 let be = self.list(body, head);
+                self.loop_scopes.pop();
                 self.loops.pop();
                 self.succ[head] = vec![be, cont];
                 head
@@ -191,7 +251,9 @@ impl<'a> Graph<'a> {
             } => {
                 let head = self.add(Step::Define(*var), vec![]);
                 self.loops.push((cont, head));
-                let be = self.list(body, head);
+                self.loop_scopes.push(self.scopes.len());
+                let be = self.scoped(body, head, vec![*var]);
+                self.loop_scopes.pop();
                 self.loops.pop();
                 self.succ[head] = vec![be, cont];
                 self.add(Step::Eval(vec![start, end]), vec![head])
@@ -204,7 +266,9 @@ impl<'a> Graph<'a> {
             } => {
                 let head = self.add(Step::Bind(*var, iter, *span), vec![]);
                 self.loops.push((cont, head));
-                let be = self.list(body, head);
+                self.loop_scopes.push(self.scopes.len());
+                let be = self.scoped(body, head, vec![*var]);
+                self.loop_scopes.pop();
                 self.loops.pop();
                 self.succ[head] = vec![be, cont];
                 self.add(Step::Eval(vec![iter]), vec![head])
@@ -213,6 +277,24 @@ impl<'a> Graph<'a> {
             // Placed at the end of its block by `list`.
             TStmt::Defer(..) => cont,
         }
+    }
+
+    /// A `break` or `continue` to `target` leaves the blocks opened inside
+    /// the loop: their variables end first.
+    fn leave_loop(&mut self, target: usize) -> usize {
+        let Some(&depth) = self.loop_scopes.last() else {
+            return target;
+        };
+        let mut locals = Vec::new();
+        let mut end = Span::default();
+        for (ids, sp) in &self.scopes[depth..] {
+            locals.extend(ids.iter().copied());
+            end = *sp;
+        }
+        if locals.is_empty() {
+            return target;
+        }
+        self.add(Step::End(locals, end), vec![target])
     }
 
     /// A value given with `else { ... }`: the block may run before the
@@ -226,22 +308,45 @@ impl<'a> Graph<'a> {
     }
 }
 
+/// The names the patterns of a condition (`x is some v && ...`) give values
+/// to, as `emit` declares them before the condition.
+fn condition_binds(e: &TExpr, out: &mut Vec<LocalId>) {
+    match &e.kind {
+        TExprKind::Is(_, p) => p.binds(out),
+        TExprKind::Binary(_, a, b, _) => {
+            condition_binds(a, out);
+            condition_binds(b, out);
+        }
+        _ => {}
+    }
+}
+
 /// The variables an expression reads, with where.
 fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
     match &e.kind {
         TExprKind::Local(id) | TExprKind::Move(id) => out.push((*id, e.span)),
-        TExprKind::Call(_, a) | TExprKind::Builtin(_, a) | TExprKind::InitArray(a) => {
-            a.iter().for_each(|x| reads(x, out))
-        }
-        TExprKind::BitMethod(_, r, a) => {
+        TExprKind::Call(_, a)
+        | TExprKind::CallSwap(_, a)
+        | TExprKind::Builtin(_, a)
+        | TExprKind::InitArray(a) => a.iter().for_each(|x| reads(x, out)),
+        TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
             reads(r, out);
             a.iter().for_each(|x| reads(x, out));
+        }
+        TExprKind::FormatInto(t, p, f) => {
+            reads(t, out);
+            reads(p, out);
+            reads(f, out);
         }
         TExprKind::Field(b, _)
         | TExprKind::Len(b)
         | TExprKind::Borrow(b)
+        | TExprKind::ToDyn(b)
         | TExprKind::Unary(_, b, _)
         | TExprKind::Widen(b)
+        | TExprKind::Shared(_, b)
+        | TExprKind::ParseNum(b, _)
+        | TExprKind::ParseRange(_, b, _)
         | TExprKind::Convert(_, b) => reads(b, out),
         TExprKind::Index { base, idx, .. } => {
             reads(base, out);
@@ -254,7 +359,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
                 reads(h, out);
             }
         }
-        TExprKind::Binary(_, a, b, _) => {
+        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
             reads(a, out);
             reads(b, out);
         }
@@ -328,7 +433,11 @@ fn uses_defs(s: &Step) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
             Some(*id)
         }
         Step::Define(id) => Some(*id),
-        Step::Match(..) | Step::Nop | Step::Entry => None,
+        Step::Drop(ids) => {
+            u.extend(ids.iter().copied());
+            None
+        }
+        Step::Match(..) | Step::Nop | Step::Entry | Step::End(..) => None,
     };
     (u, def)
 }
@@ -346,6 +455,10 @@ struct Checker<'a> {
     diags: Diags,
     reported: BTreeSet<(&'static str, u32, u32)>,
     report: bool,
+    /// Whether loans from the caller (`external`) count in `access`: only
+    /// for a resource written through a slice, which ends the value the
+    /// caller's memory held.
+    through_caller: bool,
     step: usize,
 }
 
@@ -355,6 +468,15 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> Diags {
         succ: Vec::new(),
         exit: 0,
         loops: Vec::new(),
+        dropped: f
+            .locals
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| sigs.drops_through_refs(&l.ty))
+            .map(|(i, _)| i)
+            .collect(),
+        scopes: Vec::new(),
+        loop_scopes: Vec::new(),
     };
     g.exit = g.add(Step::Nop, vec![]);
     let first = g.list(&f.body, g.exit);
@@ -399,6 +521,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> Diags {
         diags: Diags::default(),
         reported: BTreeSet::new(),
         report: false,
+        through_caller: false,
         step: 0,
     };
 
@@ -482,28 +605,354 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether the place holds a `dyn` reference. A call through it lends
+    /// the place as `Self`, but what the call gives back lives where the
+    /// reference points, which the place's own loans already name.
+    fn is_dyn_place(&self, p: &Place) -> bool {
+        let strip = |mut t: &Ty| {
+            while let Ty::Array(e, _) = t {
+                t = e;
+            }
+            t.clone()
+        };
+        let mut ty = strip(&self.f.locals[p.root].ty);
+        for &i in &p.path {
+            let Ty::Struct(s) = &ty else { return false };
+            let Some(f) = self.sigs.structs[s.0].fields.get(i) else {
+                return false;
+            };
+            ty = strip(&f.ty);
+        }
+        matches!(ty, Ty::Dyn(..))
+    }
+
+    /// The variable a destination is reached from, through fields,
+    /// positions, slices and `&`: `items` for `items[0].name`, `&dst` or
+    /// `&l[0..2]`.
+    fn dest_root(e: &TExpr) -> Option<LocalId> {
+        match &e.kind {
+            TExprKind::Local(id) => Some(*id),
+            TExprKind::Field(b, _)
+            | TExprKind::Index { base: b, .. }
+            | TExprKind::SliceOf { base: b, .. }
+            | TExprKind::Borrow(b)
+            | TExprKind::ToDyn(b) => Self::dest_root(b),
+            _ => None,
+        }
+    }
+
+    /// Stores references into a variable reached as a destination; a slice
+    /// variable passes them on to what it lends for writing.
+    fn store_into(
+        &mut self,
+        st: &mut State,
+        root: LocalId,
+        kept: Held,
+        at: Option<Span>,
+        sp: Span,
+    ) {
+        if let Some(at) = at {
+            self.declared_store(root, &kept, at);
+        }
+        let mut roots = vec![root];
+        if matches!(self.f.locals[root].ty, Ty::Slice(_, true)) {
+            if let Some(h) = st.loans.get(&root) {
+                for (_, l) in h {
+                    if l.write && !l.external && !roots.contains(&l.place.root) {
+                        roots.push(l.place.root);
+                    }
+                }
+            }
+        }
+        for r in roots {
+            if self.holds_refs(&self.f.locals[r].ty) {
+                self.store(st, r, Vec::new(), kept.clone(), sp, false);
+            }
+        }
+    }
+
+    /// The parameter a local is, by its position.
+    fn param_pos(&self, id: LocalId) -> Option<usize> {
+        self.f.params.iter().position(|&p| p == id)
+    }
+
+    /// Whether a parameter's type mentions a parameter of a template: what
+    /// a template stores of a `T` is its instance's business (Chapter 18,
+    /// "Generics e referências").
+    fn generic_param(&self, k: usize) -> bool {
+        fn has(t: &Ty) -> bool {
+            match t {
+                Ty::Param(..) => true,
+                Ty::Slice(e, _) | Ty::Array(e, _) | Ty::Opt(e) => has(e),
+                Ty::Res(a, b) => has(a) || has(b),
+                _ => false,
+            }
+        }
+        has(&self.sigs.fns[self.f.id].params[k].ty)
+    }
+
+    /// `E0506`: a returned value that refers to a parameter the function's
+    /// `from` does not name.
+    fn declared_origin(&mut self, e: &TExpr, held: &Held) {
+        let info = &self.sigs.fns[self.f.id];
+        let Some(list) = info.from.as_ref().and_then(|f| f.result.clone()) else {
+            return;
+        };
+        for (_, l) in held {
+            let Some(k) = self.param_pos(l.place.root) else {
+                continue;
+            };
+            let named = list
+                .iter()
+                .any(|(j, path)| *j == k && l.place.path.starts_with(path));
+            if named {
+                continue;
+            }
+            let declared: Vec<String> = list
+                .iter()
+                .map(|(j, path)| {
+                    self.place_name(&Place {
+                        root: self.f.params[*j],
+                        path: path.clone(),
+                    })
+                })
+                .collect();
+            let origin = self.place_name(&l.place);
+            let d = Diagnostic::new(
+                "E0506",
+                e.span,
+                format!(
+                    "the result is declared to come from `{}`, and this comes from `{origin}`",
+                    declared.join("`, `")
+                ),
+            )
+            .label(format!("this comes from `{origin}`"));
+            self.push(d);
+            return;
+        }
+    }
+
+    /// `E0508`: a reference to one parameter stored where the caller sees
+    /// it, in another, without `from(dest: origin)` in the signature.
+    fn declared_store(&mut self, dest: LocalId, held: &Held, span: Span) {
+        let Some(d) = self.param_pos(dest) else {
+            return;
+        };
+        // The caller sees what is stored in a `ref` parameter, and what is
+        // stored through a slice or a `ref dyn` the parameter holds.
+        let local = &self.f.locals[dest];
+        if !local.by_ref && !self.sigs.reaches_out(&local.ty) {
+            return;
+        }
+        let stores = self.sigs.fns[self.f.id]
+            .from
+            .as_ref()
+            .map(|f| f.stores.clone())
+            .unwrap_or_default();
+        for (_, l) in held {
+            let Some(o) = self.param_pos(l.place.root) else {
+                // A variable of this function, stored where the caller sees
+                // it, would be gone when the caller looks (`E0504`).
+                if !l.external && !self.f.locals[l.place.root].by_ref {
+                    let (dn, on) = (self.name(dest).to_string(), self.place_name(&l.place));
+                    self.push(
+                        Diagnostic::new(
+                            "E0504",
+                            span,
+                            format!("a reference to `{on}` is stored in `{dn}`, and `{on}` ends when the function returns"),
+                        )
+                        .label(format!("this refers to `{on}`"))
+                        .note("the caller would get a reference to memory that no longer exists"),
+                    );
+                    return;
+                }
+                continue;
+            };
+            if o == d || self.generic_param(o) || stores.contains(&(d, o)) {
+                continue;
+            }
+            let (dn, on) = (
+                self.name(dest).to_string(),
+                self.name(l.place.root).to_string(),
+            );
+            self.push(
+                Diagnostic::new(
+                    "E0508",
+                    span,
+                    format!("a reference to `{on}` is stored in `{dn}`, and the signature does not say so"),
+                )
+                .label(format!("this refers to `{on}`"))
+                .help(format!("write `from({dn}: {on})` to declare it")),
+            );
+            return;
+        }
+    }
+
+    /// The place of a slice field of a struct that owns its block
+    /// (`@release`), when the expression is one.
+    fn owned_block(&self, e: &TExpr) -> Option<Place> {
+        let TExprKind::Field(owner, _) = &e.kind else {
+            return None;
+        };
+        let Ty::Struct(s) = &owner.ty else {
+            return None;
+        };
+        if self.sigs.structs[s.0].release.is_none() || !matches!(e.ty, Ty::Slice(..)) {
+            return None;
+        }
+        place_of(e)
+    }
+
+    /// Evaluates an expression that names memory reached through a
+    /// position of a slice, as `xs[0].items` or `xs[0][1]`, for a
+    /// reference into it: what its value refers to, and what keeps the
+    /// memory of the slice alive (BUG-010). An expression that is not
+    /// reached through a slice is evaluated as it is.
+    fn view(&mut self, e: &TExpr, st: &mut State, write: bool, span: Span) -> Held {
+        if place_of(e).is_some() {
+            return self.eval(e, st, None);
+        }
+        match &e.kind {
+            TExprKind::Field(b, i) => {
+                let held = self.view(b, st, write, span);
+                held.into_iter()
+                    .filter_map(|(p, l)| match p.split_first() {
+                        Some((f, rest)) if f == i => Some((rest.to_vec(), l)),
+                        Some(_) => None,
+                        None => Some((Vec::new(), l)),
+                    })
+                    .collect()
+            }
+            TExprKind::Index {
+                base,
+                idx,
+                len: Some(_),
+                ..
+            } => {
+                let h = self.view(base, st, write, span);
+                self.eval(idx, st, None);
+                h
+            }
+            TExprKind::Index {
+                base,
+                idx,
+                len: None,
+                ..
+            } => {
+                let h = self.slice_storage(base, st, write, span);
+                self.eval(idx, st, None);
+                h.into_iter().map(|(_, l)| (Vec::new(), l)).collect()
+            }
+            _ => self.eval(e, st, None),
+        }
+    }
+
+    /// The collections (`@release`) whose blocks hold the memory an
+    /// expression reached through positions of slices names: the places
+    /// `slice_storage` lends for that memory.
+    fn storage_owners(&self, e: &TExpr) -> Vec<Place> {
+        if place_of(e).is_some() {
+            return Vec::new();
+        }
+        match &e.kind {
+            TExprKind::Field(b, _)
+            | TExprKind::Index {
+                base: b,
+                len: Some(_),
+                ..
+            } => self.storage_owners(b),
+            TExprKind::Index {
+                base, len: None, ..
+            } => match place_of(base) {
+                Some(p) if self.owned_block(base).is_some() => vec![p],
+                Some(_) => Vec::new(),
+                None => match &base.kind {
+                    TExprKind::Field(owner, _) => self.storage_owners(owner),
+                    _ => Vec::new(),
+                },
+            },
+            _ => Vec::new(),
+        }
+    }
+
+    /// Evaluates a slice for a reference into its memory: the references
+    /// it holds, and the collection that owns its block (`@release`),
+    /// which may free the block when it changes. A collection that is
+    /// itself an element of a slice, as `xs[0]` of a list of lists, is
+    /// kept alive by what keeps that slice alive.
+    fn slice_storage(&mut self, s: &TExpr, st: &mut State, write: bool, span: Span) -> Held {
+        let narrow = |h: Held| -> Held {
+            h.into_iter()
+                .map(|(path, mut l)| {
+                    l.write = l.write && write;
+                    (path, l)
+                })
+                .collect()
+        };
+        if let Some(p) = place_of(s) {
+            let mut h = narrow(self.eval(s, st, None));
+            if self.owned_block(s).is_some() {
+                self.access(st, &p, write, span, None);
+                h.insert((
+                    Vec::new(),
+                    Loan {
+                        place: p,
+                        write,
+                        external: false,
+                        since: (span.lo, span.hi),
+                    },
+                ));
+            }
+            return h;
+        }
+        if let TExprKind::Field(owner, _) = &s.kind {
+            if let Ty::Struct(k) = &owner.ty {
+                if self.sigs.structs[k.0].release.is_some() {
+                    let h = self.view(owner, st, write, span);
+                    return narrow(h.into_iter().map(|(_, l)| (Vec::new(), l)).collect());
+                }
+            }
+        }
+        narrow(self.eval(s, st, None))
+    }
+
     fn holds_refs(&self, ty: &Ty) -> bool {
         self.sigs.holds_refs(ty)
     }
 
     fn transfer(&mut self, s: &Step, mut st: State) -> State {
         match s {
-            Step::Nop => {}
+            Step::Nop | Step::Drop(_) => {}
+            Step::End(ids, end) => self.end_block(&mut st, ids, *end),
             Step::Entry => {
                 for (k, &p) in self.f.params.iter().enumerate() {
                     let l = &self.f.locals[p];
                     let info = &self.sigs.fns[self.f.id].params[k];
                     if self.holds_refs(&l.ty) {
-                        let loan = Loan {
-                            place: Place {
-                                root: p,
-                                path: Vec::new(),
-                            },
-                            write: matches!(l.ty, Ty::Slice(_, true)),
-                            external: true,
-                            since: (l.span.lo, l.span.hi),
+                        // A struct's fields that refer to something are told
+                        // apart, for `from(it.rest)`.
+                        let parts: Vec<(Vec<usize>, bool)> = match &l.ty {
+                            Ty::Struct(s) => self.sigs.structs[s.0]
+                                .fields
+                                .iter()
+                                .enumerate()
+                                .filter(|(_, f)| self.holds_refs(&f.ty))
+                                .map(|(i, f)| (vec![i], matches!(f.ty, Ty::Slice(_, true))))
+                                .collect(),
+                            _ => vec![(Vec::new(), matches!(l.ty, Ty::Slice(_, true)))],
                         };
-                        st.loans.entry(p).or_default().insert((Vec::new(), loan));
+                        for (path, write) in parts {
+                            let loan = Loan {
+                                place: Place {
+                                    root: p,
+                                    path: path.clone(),
+                                },
+                                write,
+                                external: true,
+                                since: (l.span.lo, l.span.hi),
+                            };
+                            st.loans.entry(p).or_default().insert((path, loan));
+                        }
                     }
                     let _ = info;
                 }
@@ -557,13 +1006,36 @@ impl Checker<'_> {
                                 st.moved.remove(&t.root);
                             }
                             if self.holds_refs(&self.f.locals[t.root].ty) {
+                                self.declared_store(t.root, &held, v.span);
                                 self.store(&mut st, t.root, t.path.clone(), held, *sp, whole);
                             }
                         }
                     }
                     None => {
-                        // A write through a slice, or into a temporary.
+                        // A write through a slice, or into a temporary. What a
+                        // slice parameter's elements hold, the caller holds.
                         self.eval_place_parts(p, &mut st);
+                        // A resource written into an element of a slice ends
+                        // the one it replaces, and the block that one owns:
+                        // the write changes the collection that keeps the
+                        // memory alive, as `xs[0] = t` changes `xs`.
+                        if self.sigs.is_resource(&p.ty) {
+                            // Through a slice that no collection here owns,
+                            // as `a[0] = u` with `a = &xs[0..1]` or a slice
+                            // parameter, what the slice points into changes:
+                            // a view taken through the same slice ends there.
+                            let held = self.view(p, &mut st, true, *sp);
+                            if self.storage_owners(p).is_empty() {
+                                self.through_caller = true;
+                                for (_, l) in held {
+                                    self.access(&st, &l.place, true, *sp, None);
+                                }
+                                self.through_caller = false;
+                            }
+                        }
+                        if let Some(root) = Self::dest_root(p) {
+                            self.store_into(&mut st, root, held, Some(v.span), *sp);
+                        }
                     }
                 }
             }
@@ -571,6 +1043,7 @@ impl Checker<'_> {
                 if let Some(e) = e {
                     let held = self.eval(e, &mut st, Some("out of the function"));
                     self.escape(e, &held);
+                    self.declared_origin(e, &held);
                 }
             }
             Step::Bind(id, it, sp) => {
@@ -649,6 +1122,91 @@ impl Checker<'_> {
             .collect()
     }
 
+    /// The variables `ids` end with their block. A variable that outlives
+    /// them and still holds a reference into one of them, and is used
+    /// again, would read memory that no longer exists (BUG-008).
+    fn end_block(&mut self, st: &mut State, ids: &[LocalId], end: Span) {
+        // A variable that refers into an ended one, directly or through
+        // others, refers to memory that no longer exists: each one is mapped
+        // to the ended variable at the bottom of the chain.
+        let mut through: BTreeMap<LocalId, LocalId> = ids.iter().map(|&i| (i, i)).collect();
+        loop {
+            let mut grew = false;
+            for (h, held) in &st.loans {
+                if through.contains_key(h) {
+                    continue;
+                }
+                if let Some(l) = held
+                    .iter()
+                    .find(|(_, l)| !l.external && through.contains_key(&l.place.root))
+                {
+                    let bottom = through[&l.1.place.root];
+                    through.insert(*h, bottom);
+                    grew = true;
+                }
+            }
+            if !grew {
+                break;
+            }
+        }
+        let live = &self.live_out[self.step];
+        let mut found = Vec::new();
+        for (h, held) in &st.loans {
+            if ids.contains(h) {
+                continue;
+            }
+            let Some(next) = live.get(h) else { continue };
+            for (_, l) in held {
+                if l.external {
+                    continue;
+                }
+                if let Some(&bottom) = through.get(&l.place.root) {
+                    let at = next.iter().next().copied().unwrap_or(l.since);
+                    found.push((*h, l.clone(), bottom, at));
+                    break;
+                }
+            }
+        }
+        for (h, l, bottom, at) in found {
+            let origin = self.name(bottom).to_string();
+            let hn = self.name(h).to_string();
+            let span = Span {
+                file: self.f_file(),
+                lo: l.since.0,
+                hi: l.since.1,
+            };
+            self.push(
+                Diagnostic::new(
+                    "E0504",
+                    span,
+                    format!(
+                        "`{origin}` ends with its block after line {}, and `{hn}` still refers to it",
+                        self.line((end.hi, end.hi))
+                    ),
+                )
+                .label(if l.place.root == bottom {
+                    format!("`{hn}` takes a reference to `{origin}` here")
+                } else {
+                    format!(
+                        "`{hn}` takes a reference to `{}` here, which refers to `{origin}`",
+                        self.place_name(&l.place)
+                    )
+                })
+                .note(format!(
+                    "`{hn}` is used on line {}, after `{origin}` no longer exists",
+                    self.line(at)
+                )),
+            );
+        }
+        for held in st.loans.values_mut() {
+            held.retain(|(_, l)| l.external || !ids.contains(&l.place.root));
+        }
+        st.loans.retain(|k, _| !ids.contains(k));
+        for id in ids {
+            st.moved.remove(id);
+        }
+    }
+
     /// A variable whose value is read: it must not have been moved.
     fn use_root(&mut self, st: &State, id: LocalId, span: Span) {
         if let Some((lo, hi, desc)) = st.moved.get(&id) {
@@ -681,7 +1239,10 @@ impl Checker<'_> {
             }
             let Some(next) = live.get(h) else { continue };
             for (_, l) in held {
-                if l.external || !l.place.overlaps(p) || !(write || l.write) {
+                if (l.external && !self.through_caller)
+                    || !l.place.overlaps(p)
+                    || !(write || l.write)
+                {
                     continue;
                 }
                 let at = next
@@ -706,13 +1267,23 @@ impl Checker<'_> {
                         format!("`{pn}` is read here"),
                     )
                 };
-                let d = Diagnostic::new("E0501", span, msg)
-                    .label(lab)
-                    .note(format!(
+                let d = Diagnostic::new("E0501", span, msg).label(lab);
+                // The hidden view a `for` over a collection walks.
+                let d = if hn == "#for" {
+                    let whole = self.f.locals[*h].span;
+                    let root = self.name(l.place.root).to_string();
+                    d.note(format!(
+                        "the `for` on line {} uses `{root}` until line {}",
+                        self.line((whole.lo, whole.lo)),
+                        self.line((whole.hi, whole.hi))
+                    ))
+                } else {
+                    d.note(format!(
                         "`{hn}` has been a reference to `{origin}` since line {}",
                         self.line(l.since)
                     ))
-                    .note(format!("`{hn}` is used again on line {}", self.line(at)));
+                    .note(format!("`{hn}` is used again on line {}", self.line(at)))
+                };
                 self.push(d);
                 return;
             }
@@ -741,15 +1312,40 @@ impl Checker<'_> {
         if let Some(p) = place_of(e) {
             self.use_root(st, p.root, root_span(e));
             self.index_parts(e, st);
-            self.access(st, &p, false, e.span, None);
-            return self.held_at(st, &p);
+            // A copy of a `ref dyn` that changes what it points to, or of
+            // an arena, borrows the place it is copied from for writing, so
+            // the two copies are never used in turns.
+            let reborrow = self.sigs.copy_reborrows(&e.ty);
+            self.access(st, &p, reborrow, e.span, None);
+            let mut h = self.held_at(st, &p);
+            if reborrow {
+                h.insert((
+                    Vec::new(),
+                    Loan {
+                        place: p,
+                        write: true,
+                        external: false,
+                        since: (e.span.lo, e.span.hi),
+                    },
+                ));
+            }
+            return h;
         }
         match &e.kind {
             TExprKind::Move(id) => {
                 self.use_root(st, *id, e.span);
+                // A resource that refers to something, as a list from an
+                // arena, takes its references along.
+                let held = self.held_at(
+                    st,
+                    &Place {
+                        root: *id,
+                        path: Vec::new(),
+                    },
+                );
                 let desc = moved.unwrap_or("away").to_string();
                 st.moved.insert(*id, (e.span.lo, e.span.hi, desc));
-                Held::new()
+                held
             }
             TExprKind::Index { base, idx, .. } => {
                 // An element of a slice: what the slice holds.
@@ -798,31 +1394,95 @@ impl Checker<'_> {
                         h
                     }
                     (Ty::Array(..), None) => {
-                        self.eval(base, st, None);
-                        Held::new()
+                        // An array inside an element of a slice, as
+                        // `xs[0].items`: the view borrows what the slice
+                        // refers to.
+                        self.view(base, st, *mutable, e.span)
                     }
-                    _ => {
-                        let held = self.eval(base, st, None);
-                        held.into_iter()
-                            .map(|(p, mut l)| {
-                                l.write = l.write && *mutable;
-                                (p, l)
-                            })
-                            .collect()
-                    }
+                    // The block a collection owns (`@release`), as the
+                    // data of a list from an allocator: a view of it
+                    // borrows the collection, which may free the block
+                    // when it grows.
+                    _ => self.slice_storage(base, st, *mutable, e.span),
                 }
             }
-            TExprKind::Borrow(inner) => {
+            // A `dyn` made from a place to be kept, as the field of a
+            // struct: a reference to the place, for writing in a `ref dyn`.
+            TExprKind::ToDyn(inner) if place_of(inner).is_some() => {
+                let p = place_of(inner).expect("a place");
+                let write = matches!(e.ty, Ty::Dyn(_, true));
+                self.use_root(st, p.root, root_span(inner));
+                self.index_parts(inner, st);
+                self.access(st, &p, write, e.span, None);
+                let mut h = self.held_at(st, &p);
+                h.insert((
+                    Vec::new(),
+                    Loan {
+                        place: p,
+                        write,
+                        external: false,
+                        since: (e.span.lo, e.span.hi),
+                    },
+                ));
+                h
+            }
+            // A `dyn` made from a place inside an element of a slice, as
+            // `&xs[0]`: a reference to the memory of the slice.
+            TExprKind::ToDyn(inner)
+                if matches!(inner.kind, TExprKind::Field(..) | TExprKind::Index { .. }) =>
+            {
+                let write = matches!(e.ty, Ty::Dyn(_, true));
+                self.view(inner, st, write, e.span)
+                    .into_iter()
+                    .map(|(_, l)| (Vec::new(), l))
+                    .collect()
+            }
+            TExprKind::Borrow(inner) | TExprKind::ToDyn(inner) => {
                 // A `const ref` argument outside a call's own check.
                 self.eval(inner, st, None);
                 Held::new()
             }
-            TExprKind::Call(f, args) => {
+            TExprKind::FormatInto(target, print, fail) => {
+                // The values are taken first, then the text changes: the
+                // output goes through a buffer of its own, so the text may
+                // appear among its own values (`t.format("{t}!")`).
+                self.eval(print, st, None);
+                self.eval(fail, st, None);
+                let target = vec![(**target).clone()];
+                self.call("format", None, &[ParamMode::Ref], &target, &Ty::Void, st)
+            }
+            TExprKind::DynCall(i, k, recv, args) => {
+                let f = &self.sigs.ifaces[*i].fns[*k];
+                let fname = f.name.clone();
+                // A receiver kept in a place (a variable, a field) lends
+                // that place as the function's `Self`: what the call gives
+                // back borrows it, and a `ref Self` call changes it, so a
+                // view taken through `s.store` holds against `s.store.add`.
+                let (first, mode) = match place_of(recv) {
+                    Some(_) => (
+                        TExpr {
+                            kind: TExprKind::Borrow(recv.clone()),
+                            ty: recv.ty.clone(),
+                            span: recv.span,
+                            cval: None,
+                        },
+                        f.params[0].mode,
+                    ),
+                    None => ((**recv).clone(), ParamMode::Value),
+                };
+                let mut modes = vec![mode];
+                modes.extend(f.params[1..].iter().map(|p| p.mode));
+                let ret = f.ret.clone();
+                let mut all = vec![first];
+                all.extend(args.iter().cloned());
+                self.call(&fname, None, &modes, &all, &ret, st)
+            }
+            TExprKind::Call(f, args) | TExprKind::CallSwap(f, args) => {
                 let info = &self.sigs.fns[*f];
                 let fname = info.name.clone();
                 let modes: Vec<ParamMode> = info.params.iter().map(|p| p.mode).collect();
                 let ret = info.ret.clone();
-                self.call(&fname, &modes, args, &ret, st)
+                self.call(&fname, Some(*f), &modes, args, &ret, st)
             }
             TExprKind::Builtin(b, args) => {
                 let (name, modes): (&str, Vec<ParamMode>) = match b {
@@ -832,9 +1492,20 @@ impl Checker<'_> {
                     Builtin::FsCreate => ("create", vec![ParamMode::Value]),
                     Builtin::FsWrite => ("write", vec![ParamMode::Ref, ParamMode::Value]),
                     Builtin::FsReadLine => ("read_line", vec![ParamMode::Ref, ParamMode::Ref]),
+                    Builtin::Hash => ("hash", vec![ParamMode::Value]),
+                    Builtin::MemPad => ("pad", Vec::new()),
+                    Builtin::MemRenew => ("renew", Vec::new()),
+                    Builtin::MemDiscard => ("discard", Vec::new()),
+                    Builtin::MemDropEach => ("drop_each", Vec::new()),
+                    Builtin::MemSlideDown => ("slide_down", Vec::new()),
+                    Builtin::MemSlideUp => ("slide_up", Vec::new()),
+                    Builtin::MemClearEach => ("clear_each", Vec::new()),
+                    Builtin::SysAlloc => ("system_alloc", Vec::new()),
+                    Builtin::SysGrow => ("system_grow", Vec::new()),
+                    Builtin::SysFree => ("system_free", Vec::new()),
                 };
                 let ret = e.ty.clone();
-                self.call(name, &modes, args, &ret, st)
+                self.call(name, None, &modes, args, &ret, st)
             }
             TExprKind::InitStruct(_, fields) => {
                 let mut out = Held::new();
@@ -864,7 +1535,12 @@ impl Checker<'_> {
                 self.eval(b, st, None);
                 Held::new()
             }
-            TExprKind::Binary(_, a, b, _) => {
+            TExprKind::Shared(_, b) => self.eval(b, st, None),
+            TExprKind::ParseNum(b, _) | TExprKind::ParseRange(_, b, _) => {
+                self.eval(b, st, None);
+                Held::new()
+            }
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
                 self.eval(a, st, None);
                 self.eval(b, st, None);
                 Held::new()
@@ -952,6 +1628,7 @@ impl Checker<'_> {
     fn call(
         &mut self,
         fname: &str,
+        callee: Option<usize>,
         modes: &[ParamMode],
         args: &[TExpr],
         ret: &Ty,
@@ -959,11 +1636,24 @@ impl Checker<'_> {
     ) -> Held {
         let mut accesses: Vec<Access> = Vec::new();
         let mut result = Held::new();
+        // What each argument refers to, and the places lent for writing.
+        let mut given: Vec<Held> = Vec::new();
+        let mut full: Vec<Held> = Vec::new();
+        let mut written: Vec<(usize, LocalId, Span)> = Vec::new();
+        // A function whose body `borrow` checks says with `from` what its
+        // result refers to and what it stores (Chapter 18, R16). A template's
+        // instance, a call through a table and the library's builtins follow
+        // the cautious rule: any reference received, narrowed by type.
+        let declared =
+            callee.filter(|&f| self.sigs.fns[f].inst.is_none() && self.sigs.fns[f].iface.is_none());
         for (k, a) in args.iter().enumerate() {
+            // The place lent by `&place`, and whether the result may point
+            // into it.
+            let mut lent: Vec<Place> = Vec::new();
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
             let into = format!("into `{fname}`");
             let held = match (&a.kind, mode) {
-                (TExprKind::Borrow(inner), _) => {
+                (TExprKind::Borrow(inner) | TExprKind::ToDyn(inner), _) => {
                     let write = mode == ParamMode::Ref;
                     match place_of(inner) {
                         Some(p) => {
@@ -982,6 +1672,9 @@ impl Checker<'_> {
                                 shown,
                             });
                             let mut h = self.held_at(st, &p);
+                            if declared.is_none() && !self.sigs.can_point_into(ret, &inner.ty) {
+                                lent.push(p.clone());
+                            }
                             h.insert((
                                 Vec::new(),
                                 Loan {
@@ -993,7 +1686,26 @@ impl Checker<'_> {
                             ));
                             h
                         }
-                        None => self.eval(inner, st, None),
+                        None => {
+                            // A place inside an element of a slice, as
+                            // `&xs[0]`: what the slice refers to is lent.
+                            let h = self.view(inner, st, write, a.span);
+                            if declared.is_none() && !self.sigs.can_point_into(ret, &inner.ty) {
+                                lent = self.storage_owners(inner);
+                            }
+                            for (_, l) in &h {
+                                if l.external {
+                                    continue;
+                                }
+                                accesses.push(Access {
+                                    place: l.place.clone(),
+                                    write: l.write,
+                                    span: a.span,
+                                    shown: "an argument".into(),
+                                });
+                            }
+                            h
+                        }
                     }
                 }
                 _ => {
@@ -1033,8 +1745,85 @@ impl Checker<'_> {
                     held
                 }
             };
-            if self.holds_refs(&a.ty) || matches!(a.kind, TExprKind::Borrow(_)) {
-                result.extend(held);
+            if mode == ParamMode::Ref {
+                if let TExprKind::Borrow(_) | TExprKind::ToDyn(_) = &a.kind {
+                    if let Some(root) = Self::dest_root(a) {
+                        written.push((k, root, a.span));
+                    }
+                }
+            }
+            given.push(if self.holds_refs(&a.ty) {
+                held.clone()
+            } else {
+                Held::new()
+            });
+            let refers = self.holds_refs(&a.ty) || matches!(a.kind, TExprKind::Borrow(_));
+            full.push(if refers { held.clone() } else { Held::new() });
+            if refers {
+                // A result that cannot point into the lent place keeps only
+                // what the place refers to: an element moved out of a
+                // collection is its own (BUG-009).
+                result.extend(
+                    held.into_iter()
+                        .filter(|(path, l)| !(path.is_empty() && lent.contains(&l.place))),
+                );
+            }
+        }
+        let from = declared.and_then(|f| self.sigs.fns[f].from.clone());
+        if let Some(list) = from.as_ref().and_then(|f| f.result.clone()) {
+            result = Held::new();
+            for (k, path) in list {
+                let Some(h) = full.get(k) else { continue };
+                for (p, l) in h {
+                    if path.is_empty() {
+                        result.insert((p.clone(), l.clone()));
+                    } else if p.starts_with(&path) || l.place.path.starts_with(&path) {
+                        result.insert((Vec::new(), l.clone()));
+                    }
+                }
+            }
+        }
+        if declared.is_some() {
+            // Only the stores the signature declares: the body was held to
+            // them (`E0508`).
+            let stores = from.map(|f| f.stores).unwrap_or_default();
+            for (d, o) in stores {
+                let Some(root) = args.get(d).and_then(Self::dest_root) else {
+                    continue;
+                };
+                let kept: Held = full
+                    .get(o)
+                    .map(|h| h.iter().map(|(_, l)| (Vec::new(), l.clone())).collect())
+                    .unwrap_or_default();
+                if !kept.is_empty() {
+                    self.store_into(st, root, kept, Some(args[o].span), args[d].span);
+                }
+            }
+            written.clear();
+        }
+        // A place lent for writing whose type can hold references may keep
+        // those of the other arguments, as `list.push(&tools, tool)` keeps
+        // the references of `tool` (Chapter 15).
+        let mut checks: Vec<(Held, Span)> = Vec::new();
+        for (k, root, sp) in written {
+            if !self.holds_refs(&self.f.locals[root].ty) {
+                continue;
+            }
+            let mut kept = Held::new();
+            let place_ty = &self.f.locals[root].ty;
+            for (j, h) in given.iter().enumerate() {
+                if j == k || !self.sigs.can_keep(place_ty, &args[j].ty) {
+                    continue;
+                }
+                let part: Held = h.iter().map(|(_, l)| (Vec::new(), l.clone())).collect();
+                checks.push((part.clone(), args[j].span));
+                kept.extend(part);
+            }
+            for (part, at) in checks.drain(..) {
+                self.declared_store(root, &part, at);
+            }
+            if !kept.is_empty() {
+                self.store_into(st, root, kept, None, sp);
             }
         }
         // Two arguments that lend the same place, one of them for writing.
@@ -1085,8 +1874,12 @@ impl Checker<'_> {
 
     /// `E0504`: a returned value that refers to a variable of the function.
     fn escape(&mut self, e: &TExpr, held: &Held) {
+        // The nearest origin first: a list from an arena over an array
+        // refers to both, and the arena is the one it names.
+        let mut held: Vec<_> = held.iter().collect();
+        held.sort_by_key(|(_, l)| std::cmp::Reverse(l.place.root));
         for (path, l) in held {
-            if l.external {
+            if l.external || self.is_dyn_place(&l.place) {
                 continue;
             }
             let root = &self.f.locals[l.place.root];
@@ -1119,9 +1912,10 @@ impl Checker<'_> {
                 .note(gone)
                 .help("let the caller own the space: take it as a `ref` parameter and return a slice of it")
             } else {
-                let mut part = match place_of(e) {
-                    Some(p) => self.place_name(&p),
-                    None => "the value".into(),
+                let mut part = match (place_of(e), &e.kind) {
+                    (Some(p), _) => self.place_name(&p),
+                    (None, TExprKind::Move(id)) => self.f.locals[*id].name.clone(),
+                    _ => "the value".into(),
                 };
                 let mut ty = e.ty.clone();
                 for &i in path {
@@ -1177,5 +1971,25 @@ fn root_span(e: &TExpr) -> Span {
     match &e.kind {
         TExprKind::Field(b, _) | TExprKind::Index { base: b, .. } => root_span(b),
         _ => e.span,
+    }
+}
+
+/// The span of a statement, where a block that ends with it ends.
+fn stmt_span(s: &TStmt) -> Option<Span> {
+    match s {
+        TStmt::Let(_, _, sp)
+        | TStmt::Assign(_, _, _, sp)
+        | TStmt::Expr(_, sp)
+        | TStmt::Discard(_, sp)
+        | TStmt::If(_, _, _, sp)
+        | TStmt::While(_, _, sp)
+        | TStmt::Break(sp)
+        | TStmt::Continue(sp)
+        | TStmt::Return(_, sp)
+        | TStmt::Defer(_, sp)
+        | TStmt::Block(_, sp) => Some(*sp),
+        TStmt::For { span, .. } | TStmt::ForEach { span, .. } | TStmt::Switch { span, .. } => {
+            Some(*span)
+        }
     }
 }

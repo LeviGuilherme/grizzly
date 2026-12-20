@@ -1,0 +1,317 @@
+// std.text: text that carries its own bytes, with its capacity in the type or
+// with an allocator (Chapter 16).
+//
+// The bytes past `count` are always zero, so the comparison and the hash a
+// text derives from its fields see only its content. The content is always
+// valid UTF-8: it only ever receives whole `str` values.
+
+import std.io;
+import std.mem;
+
+pub enum Error {
+    Full,
+}
+
+@sequence(bytes, count)
+@text
+pub struct Text<usize N> : Zero, Show {
+    u8[N] bytes;
+    usize count;
+
+    pub void!Error set(ref Self text, str s) {
+        if (s.len() > N) {
+            return Error.Full;
+        }
+        text.clear();
+        for (i in 0..s.len()) {
+            text.bytes[i] = s[i];
+        }
+        text.count = s.len();
+    }
+
+    pub void!Error append(ref Self text, str s) {
+        if (s.len() > N - text.count) {
+            return Error.Full;
+        }
+        for (i in 0..s.len()) {
+            text.bytes[text.count + i] = s[i];
+        }
+        text.count += s.len();
+    }
+
+    pub void clear(ref Self text) {
+        for (i in 0..text.count) {
+            text.bytes[i] = 0;
+        }
+        text.count = 0;
+    }
+
+    pub usize len(const ref Self text) {
+        return text.count;
+    }
+
+    pub usize cap(const ref Self text) {
+        return N;
+    }
+
+    void show(const ref Self text, ref io.Writer out) {
+        str s = text;
+        out.print("{s}");
+    }
+}
+
+// The form with an allocator: the bytes live in a block from `alloc`, which
+// doubles when it fills, from 4 bytes (R11). The text is a reference to its
+// allocator, and gives its block back when its owner ends.
+@sequence(bytes, count)
+@text
+@release(release)
+pub ref struct Text : Show {
+    u8[] bytes;
+    usize count;
+    const ref dyn mem.Allocator alloc;
+
+    pub void!mem.Error set(ref Self text, str s) {
+        if (s.len() > text.bytes.len()) {
+            try text.grow(s.len());
+        }
+        text.clear();
+        for (i in 0..s.len()) {
+            text.bytes[i] = s[i];
+        }
+        text.count = s.len();
+    }
+
+    pub void!mem.Error append(ref Self text, str s) {
+        if (s.len() > text.bytes.len() - text.count) {
+            try text.grow(text.count + s.len());
+        }
+        for (i in 0..s.len()) {
+            text.bytes[text.count + i] = s[i];
+        }
+        text.count += s.len();
+    }
+
+    pub void clear(ref Self text) {
+        for (i in 0..text.count) {
+            text.bytes[i] = 0;
+        }
+        text.count = 0;
+    }
+
+    pub usize len(const ref Self text) {
+        return text.count;
+    }
+
+    pub usize cap(const ref Self text) {
+        return text.bytes.len();
+    }
+
+    // Room for `more` bytes after the ones the text holds, asked at once.
+    pub void!mem.Error reserve(ref Self text, usize more) {
+        if (more > text.bytes.len() - text.count) {
+            text.bytes = try mem.renew(text.alloc, text.bytes, text.count + more);
+        }
+    }
+
+    // A block with room for at least `need` bytes: twice the one there is.
+    void!mem.Error grow(ref Self text, usize need) {
+        usize cap = text.bytes.len() * 2;
+        if (cap < 4) {
+            cap = 4;
+        }
+        if (cap < need) {
+            cap = need;
+        }
+        text.bytes = try mem.renew(text.alloc, text.bytes, cap);
+    }
+
+    void release(ref Self text) {
+        mem.discard(text.alloc, text.bytes);
+    }
+
+    void show(const ref Self text, ref io.Writer out) {
+        str s = text;
+        out.print("{s}");
+    }
+}
+
+// An empty text that takes its memory from `alloc`.
+pub Text new(const ref dyn mem.Allocator alloc) {
+    return { .bytes = {}, .count = 0, .alloc = alloc };
+}
+
+// Text that becomes a number (Chapter 16). `u32.parse(s)` and the others are
+// calls to these functions, which the compiler makes for the type named; they
+// are private, so a program reaches them only through the type:
+// the integer functions take the width of the type in bits, and the result
+// is narrowed to the type after the check, where it always fits.
+
+pub enum ParseError {
+    Empty,
+    Invalid,
+    Range,
+}
+
+// The value of the digit `c` in `base`, from 2 to 36; none when it is not one.
+u32? digit(u8 c, u32 base) {
+    u32 d = 99;
+    if (c >= '0' && c <= '9') {
+        d = u32(c - '0');
+    } else if (c >= 'a' && c <= 'z') {
+        d = u32(c - 'a') + 10;
+    } else if (c >= 'A' && c <= 'Z') {
+        d = u32(c - 'A') + 10;
+    }
+    if (d >= base) {
+        return none;
+    }
+    return d;
+}
+
+// The digits of `s` in `base`, at most `max`. Every byte is a digit, or the
+// text is `Invalid`, even when the number is already too large.
+u64!ParseError digits(str s, u32 base, u64 max) {
+    if (s.len() == 0) {
+        return ParseError.Empty;
+    }
+    u64 value = 0;
+    bool over = false;
+    for (c in s) {
+        u32 d = digit(c, base) else {
+            return ParseError.Invalid;
+        }
+        if (!over) {
+            u64? next = checked(value * u64(base) + u64(d));
+            if (next is some n) {
+                value = n;
+            } else {
+                over = true;
+            }
+        }
+    }
+    if (over || value > max) {
+        return ParseError.Range;
+    }
+    return value;
+}
+
+u64!ParseError parse_unsigned(str s, u32 base, u32 bits) {
+    check_base(base);
+    u64 all = 0xffff_ffff_ffff_ffff;
+    u64 max = all >> (64 - bits);
+    // A negative number is a number, out of the range of the type.
+    if (s.len() > 0 && s[0] == '-') {
+        str rest = s[1..s.len()];
+        if (rest.len() == 0) {
+            return ParseError.Invalid;
+        }
+        u64 size = try digits(rest, base, all);
+        if (size != 0) {
+            return ParseError.Range;
+        }
+        return 0;
+    }
+    return digits(s, base, max);
+}
+
+i64!ParseError parse_signed(str s, u32 base, u32 bits) {
+    check_base(base);
+    // The largest value, and the size of the smallest, which is one more.
+    u64 half = 0x7fff_ffff_ffff_ffff;
+    u64 max = half >> (64 - bits);
+    if (s.len() > 0 && s[0] == '-') {
+        str rest = s[1..s.len()];
+        if (rest.len() == 0) {
+            return ParseError.Invalid;
+        }
+        u64 size = try digits(rest, base, max + 1);
+        if (size == max + 1) {
+            return -i64(max) - 1;
+        }
+        return -i64(size);
+    }
+    u64 value = try digits(s, base, max);
+    return i64(value);
+}
+
+// A base is a defect of the program when it is not one of 2 to 36.
+void check_base(u32 base) {
+    if (base < 2 || base > 36) {
+        panic("parse_base: the base goes from 2 to 36");
+    }
+}
+
+// A decimal number with an optional `-`, a fraction and an exponent, and
+// nothing else: no spaces, no `+` before it, no `inf` or `nan`. The text is
+// given back, for the C library to compute its value.
+str!ParseError check_float(str s) {
+    if (s.len() == 0) {
+        return ParseError.Empty;
+    }
+    usize at = 0;
+    if (s[0] == '-') {
+        at = 1;
+    }
+    usize whole = count_digits(s, at);
+    at += whole;
+    if (whole == 0) {
+        return ParseError.Invalid;
+    }
+    if (at < s.len() && s[at] == '.') {
+        usize part = count_digits(s, at + 1);
+        if (part == 0) {
+            return ParseError.Invalid;
+        }
+        at += 1 + part;
+    }
+    if (at < s.len() && (s[at] == 'e' || s[at] == 'E')) {
+        at += 1;
+        if (at < s.len() && (s[at] == '+' || s[at] == '-')) {
+            at += 1;
+        }
+        usize power = count_digits(s, at);
+        if (power == 0) {
+            return ParseError.Invalid;
+        }
+        at += power;
+    }
+    if (at != s.len()) {
+        return ParseError.Invalid;
+    }
+    return s;
+}
+
+// How many decimal digits follow position `at`.
+usize count_digits(str s, usize at) {
+    usize n = 0;
+    while (at + n < s.len() && s[at + n] >= '0' && s[at + n] <= '9') {
+        n += 1;
+    }
+    return n;
+}
+
+bool!ParseError parse_bool(str s) {
+    if (s.len() == 0) {
+        return ParseError.Empty;
+    }
+    if (same(s, "true")) {
+        return true;
+    }
+    if (same(s, "false")) {
+        return false;
+    }
+    return ParseError.Invalid;
+}
+
+bool same(str a, str b) {
+    if (a.len() != b.len()) {
+        return false;
+    }
+    for (i in 0..a.len()) {
+        if (a[i] != b[i]) {
+            return false;
+        }
+    }
+    return true;
+}

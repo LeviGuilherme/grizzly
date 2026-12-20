@@ -6,7 +6,7 @@ use std::process::Command;
 use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
-use crate::{borrow, bounds, check, modules, sigs};
+use crate::{borrow, bounds, check, fields, modules, sigs};
 
 const USAGE: &str = "\
 usage: grizzly <command> <file.grz | folder> [-o <output>] [--release]
@@ -278,18 +278,63 @@ fn compile(
     mode: Mode,
     for_tests: bool,
 ) -> Result<(Vec<CFile>, Vec<TestCase>), Failure> {
-    let mut diags = Diags::default();
-    let program = modules::load(entry, sources, &mut diags).map_err(Failure::Io)?;
-    let table = sigs::collect(&program, &mut diags, for_tests);
-    let (mut fns, body_diags) = check::check_program(&table, &program, sources);
-    diags.extend(body_diags);
-    if !diags.is_empty() {
+    let mut load_diags = Diags::default();
+    let program = modules::load(entry, sources, &mut load_diags).map_err(Failure::Io)?;
+    // Rounds: each one finds the uses of templates the one before did not
+    // make yet, until a round finds none (research.md R1).
+    let mut known: Vec<sigs::InstKey> = Vec::new();
+    let mut rounds = 0;
+    let (table, mut fns, mut diags) = loop {
+        rounds += 1;
+        let mut diags = Diags::default();
+        let table = sigs::collect(&program, &known, &mut diags, for_tests);
+        let (fns, body_diags) = check::check_program(&table, &program, sources);
+        diags.extend(body_diags);
+        let new: Vec<(sigs::InstKey, crate::span::Span)> = table
+            .requests
+            .borrow()
+            .iter()
+            .filter(|(k, _)| !known.contains(k))
+            .cloned()
+            .collect();
+        if new.is_empty() || rounds > MAX_INSTANCE_DEPTH {
+            if !new.is_empty() {
+                diags.push(crate::diag::Diagnostic::new(
+                    "E0707",
+                    new[0].1,
+                    format!(
+                        "`{}` is used inside itself more than {MAX_INSTANCE_DEPTH} levels deep",
+                        table.templates[new[0].0 .0].name
+                    ),
+                ));
+            }
+            break (table, fns, diags);
+        }
+        known.extend(new.into_iter().map(|(k, _)| k));
+    };
+    let mut all = load_diags;
+    all.extend(diags);
+    diags = all.dedup();
+    // A result nobody uses (`E0210`) leaves the types right, so the rules of
+    // ownership still run and their errors come in the same report
+    // (Chapter 15).
+    if diags.list.iter().any(|d| d.code != "E0210") {
         return Err(Failure::Diagnostics(diags));
     }
     // The rules of ownership and references, on bodies whose types are right.
-    let rules = borrow::check_program(&table, &fns, sources);
-    if !rules.is_empty() {
-        return Err(Failure::Diagnostics(rules));
+    // A concrete instance of a template is not checked again: its template
+    // was, on its own (research.md R1).
+    let own: Vec<_> = fns
+        .iter()
+        .filter(|f| !table.concrete_inst(f.id))
+        .cloned()
+        .collect();
+    let rules = borrow::check_program(&table, &own, sources);
+    // The instance that checks a template on its own is never emitted.
+    fns.retain(|f| !table.abstract_inst(f.id));
+    if !rules.is_empty() || !diags.is_empty() {
+        diags.extend(rules);
+        return Err(Failure::Diagnostics(diags));
     }
     let tests = table
         .tests()
@@ -306,12 +351,17 @@ fn compile(
     if mode == Mode::Build {
         fns.retain(|f| table.fns[f.id].test.is_none());
     }
-    bounds::prove(&table, &mut fns);
+    let ranges = fields::prove(&table, &fns);
+    bounds::prove(&table, &mut fns, &ranges);
     Ok((
-        emit::emit_program(&table, &fns, sources, mode == Mode::Test),
+        emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test),
         tests,
     ))
 }
+
+/// How many rounds of instances a program may need: a template used inside
+/// itself with ever larger arguments stops here (research.md R21).
+const MAX_INSTANCE_DEPTH: usize = 64;
 
 /// A test of the program: its full name and the trap it expects.
 struct TestCase {

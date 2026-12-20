@@ -1,0 +1,26 @@
+// expect-stdout:
+// 3
+// 8
+// 14
+
+import std.io;
+
+T keep<T: Copy>(T a) {
+    T b = a;
+    return a;
+}
+
+T get<T: Copy>(const ref T a) {
+    return a;
+}
+
+T twice<T: Add + Copy>(T a) {
+    return a + a;
+}
+
+void main() {
+    io.println("{}", keep(3));
+    u32 eight = 8;
+    io.println("{}", get(eight));
+    io.println("{}", twice(7));
+}

@@ -1,0 +1,18 @@
+// expect-stdout:
+// 3 4
+
+import std.io;
+
+struct Pair<A, B> {
+    A first;
+    B second;
+}
+
+struct Box<T> {
+    T item;
+}
+
+void main() {
+    Box<Pair<u8, u16>> b = { .item = { .first = 3, .second = 4 } };
+    io.println("{b.item.first} {b.item.second}");
+}

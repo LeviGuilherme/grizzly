@@ -1,0 +1,7 @@
+// expect-error: E0103 @ 3
+
+void same(const ref dyn Eq x) {
+}
+
+void main() {
+}

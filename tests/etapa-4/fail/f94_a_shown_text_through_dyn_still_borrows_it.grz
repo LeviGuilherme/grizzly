@@ -1,0 +1,22 @@
+// expect-error: E0504 @ 19
+
+import std.io;
+
+ref struct View {
+    const ref dyn Show v;
+}
+
+View keep<T>(const ref dyn Show s, T tag) {
+    View w = { .v = s };
+    return w;
+}
+
+void main() {
+    bool flag = true;
+    View d = { .v = flag };
+    {
+        str x = "inner";
+        d = keep(x, 0);
+    }
+    io.println("{}", d.v);
+}

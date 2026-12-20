@@ -1,0 +1,7 @@
+// expect-error: E0212 @ 6
+
+import std.fs;
+
+void main() {
+    fs.File f = {};
+}

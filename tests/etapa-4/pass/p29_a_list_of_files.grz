@@ -1,0 +1,26 @@
+// expect-stdout:
+// 0
+
+import std.io;
+import std.fs;
+import std.list: List;
+
+void!fs.Error main() {
+    List<fs.File, 2> files = {};
+    try files.push(try fs.create("target/grz_etapa4_list_a.txt")) else {
+        return;
+    }
+    try files.push(try fs.create("target/grz_etapa4_list_b.txt")) else {
+        return;
+    }
+    for (i in 0..files.len()) {
+        fs.write(&files[i], "line\n");
+    }
+    switch (files.pop()) {
+        case some last: fs.write(&last, "last\n");
+        case none: io.println("no file");
+    }
+    fs.File first = files.remove(0);
+    fs.write(&first, "first\n");
+    io.println("{}", files.len());
+}

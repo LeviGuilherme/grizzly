@@ -1,0 +1,33 @@
+// expect-stdout:
+// true
+// true
+// true
+
+import std.io;
+
+struct Digit : Eq {
+    i32 v;
+
+    bool eq(const ref Self a, const ref Self b) {
+        return a.v % 10 == b.v % 10;
+    }
+}
+
+struct Outer {
+    Digit d;
+    u8 tag;
+}
+
+bool same<T: Eq>(T a, T b) {
+    return a == b;
+}
+
+void main() {
+    Digit a = { .v = 1 };
+    Digit b = { .v = 11 };
+    io.println("{}", a == b);
+    Outer x = { .d = a, .tag = 2 };
+    Outer y = { .d = b, .tag = 2 };
+    io.println("{}", x == y);
+    io.println("{}", same(x, y));
+}

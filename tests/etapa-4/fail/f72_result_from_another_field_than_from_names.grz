@@ -1,0 +1,13 @@
+// expect-error: E0506 @ 9
+ref struct Words {
+    str rest;
+    str sep;
+}
+
+str next(ref Words it) from(it.rest) {
+    str word = it.rest;
+    return it.sep;
+}
+
+void main() {
+}

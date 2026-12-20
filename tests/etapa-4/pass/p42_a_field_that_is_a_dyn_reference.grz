@@ -1,0 +1,43 @@
+// expect-stdout:
+// temperatura: 21
+// temperatura: 22
+// 2 leituras
+
+import std.io;
+
+interface Sensor {
+    str name(const ref Self sensor);
+    i32 read(ref Self sensor);
+}
+
+struct Thermometer : Sensor {
+    i32 last;
+
+    str name(const ref Self t) {
+        return "temperatura";
+    }
+
+    i32 read(ref Self t) {
+        t.last += 1;
+        return t.last;
+    }
+}
+
+// A struct that keeps a sensor of any type, to change it.
+ref struct Logger {
+    ref dyn Sensor sensor;
+    u32 count;
+}
+
+void log(ref Logger l) {
+    io.println("{}: {}", l.sensor.name(), l.sensor.read());
+    l.count += 1;
+}
+
+void main() {
+    Thermometer probe = { .last = 20 };
+    Logger l = { .sensor = &probe, .count = 0 };
+    log(&l);
+    log(&l);
+    io.println("{} leituras", l.count);
+}

@@ -11,6 +11,9 @@ pub struct Module {
 #[derive(Debug, Clone)]
 pub struct Import {
     pub path: Vec<String>,
+    /// The items brought by name, as `Queue` in `import queue: Queue;`
+    /// (Chapter 13).
+    pub names: Vec<(String, Span)>,
     pub span: Span,
 }
 
@@ -21,6 +24,31 @@ pub enum Item {
     Enum(EnumDecl),
     Const(ConstDecl),
     Range(RangeDecl),
+    Interface(InterfaceDecl),
+    Extend(ExtendDecl),
+}
+
+/// `interface Name { functions }` (Chapter 18): the functions a type needs,
+/// with `Self` for the type. A function with a body is given to every type.
+#[derive(Debug, Clone)]
+pub struct InterfaceDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    pub fns: Vec<FnDecl>,
+    /// For each function: written without a body, so every type needs it.
+    pub required: Vec<bool>,
+}
+
+/// `extend Type : Interface { functions }` (Chapter 18): an interface given
+/// to a type that already exists, in the module of the type or of the
+/// interface.
+#[derive(Debug, Clone)]
+pub struct ExtendDecl {
+    pub ty: TypeExpr,
+    pub iface: IfaceDecl,
+    pub fns: Vec<FnDecl>,
+    pub span: Span,
 }
 
 /// `type Name = <integer type> in lo..hi;` (Chapter 12): an integer that only
@@ -64,6 +92,10 @@ pub struct FnDecl {
     pub ret: TypeExpr,
     pub name: String,
     pub name_span: Span,
+    /// The parameters between `<` and `>` after the name (Chapter 18).
+    pub generics: Vec<GenericParam>,
+    /// The `where T: I` conditions on its type parameters (Chapter 17).
+    pub bounds: Vec<Bound>,
     pub params: Vec<Param>,
     /// `where` conditions, joined with `&&` or written apart with `,`
     /// (Chapter 12).
@@ -71,6 +103,28 @@ pub struct FnDecl {
     pub body: Block,
     /// The attributes written before the function, as `@test` (Appendix D).
     pub attrs: Vec<Attr>,
+    /// `from(...)` after the parameters: where the references of the
+    /// result come from, and what the function stores in a parameter
+    /// (Chapter 18).
+    pub from: Option<Origins>,
+}
+
+/// A parameter, or a field reached from it, named in `from`: `text`,
+/// `it.rest`.
+#[derive(Debug, Clone)]
+pub struct FromPath {
+    pub parts: Vec<String>,
+    pub span: Span,
+}
+
+/// `from(a, b)`, `from(it.rest)` and `from(dest: origin)`.
+#[derive(Debug, Clone)]
+pub struct Origins {
+    /// The places the result may refer to.
+    pub result: Vec<FromPath>,
+    /// The references a call may store: `dest` may hold `origin`.
+    pub stores: Vec<(FromPath, FromPath)>,
+    pub span: Span,
 }
 
 /// An attribute, `@name` or `@name(arguments)`, on the lines before an item.
@@ -79,6 +133,9 @@ pub struct Attr {
     pub name: String,
     /// The argument when it is one name, as `bounds` in `@trap(bounds)`.
     pub arg: Option<(String, Span)>,
+    /// The arguments when they are names separated by commas, as
+    /// `data, count` in `@sequence(data, count)`.
+    pub names: Vec<(String, Span)>,
     /// Whether it was written with parentheses at all.
     pub has_args: bool,
     pub span: Span,
@@ -108,11 +165,53 @@ pub enum ParamMode {
 #[derive(Debug, Clone)]
 pub struct StructDecl {
     pub is_pub: bool,
+    /// `pub ref struct`: a public struct that holds references (Chapter 14).
+    pub is_ref: bool,
     pub name: String,
     pub name_span: Span,
+    /// The parameters between `<` and `>` after the name (Chapter 17).
+    pub generics: Vec<GenericParam>,
+    /// The interfaces after `:`, as `Zero` in `struct Ring : Zero`, with the
+    /// condition of `if T: I` when there is one (Chapter 18).
+    pub ifaces: Vec<IfaceDecl>,
+    /// The `where` conditions on the parameters: on values, as `N > 0`.
+    pub conds: Vec<Expr>,
+    /// The `where T: I` conditions on its type parameters.
+    pub bounds: Vec<Bound>,
     pub fields: Vec<FieldDecl>,
     /// The functions written inside the struct, after the fields.
     pub fns: Vec<FnDecl>,
+    /// The attributes written before it; only the standard library has
+    /// any (`@sequence`).
+    pub attrs: Vec<Attr>,
+}
+
+/// A parameter of a template: a type, `T`, or a value, `usize N`.
+#[derive(Debug, Clone)]
+pub struct GenericParam {
+    pub name: String,
+    pub span: Span,
+    /// The type of a value parameter; `None` for a type parameter.
+    pub value_ty: Option<TypeExpr>,
+    /// `T: Eq + Show`, written in the list.
+    pub bounds: Vec<(String, Span)>,
+}
+
+/// `T: Eq + Show`, in a `where` or a conditional interface.
+#[derive(Debug, Clone)]
+pub struct Bound {
+    pub param: String,
+    pub span: Span,
+    pub ifaces: Vec<(String, Span)>,
+}
+
+/// An interface a struct declares: `Show`, or `Show if T: Show`.
+#[derive(Debug, Clone)]
+pub struct IfaceDecl {
+    pub module: Option<String>,
+    pub name: String,
+    pub span: Span,
+    pub cond: Vec<Bound>,
 }
 
 #[derive(Debug, Clone)]
@@ -121,6 +220,10 @@ pub struct FieldDecl {
     pub ty: TypeExpr,
     pub name: String,
     pub span: Span,
+    /// `ref` or `const ref` before a `dyn` type; `Value` otherwise.
+    pub mode: ParamMode,
+    /// `@cell`, only in the standard library.
+    pub attrs: Vec<Attr>,
 }
 
 #[derive(Debug, Clone)]
@@ -137,13 +240,29 @@ pub enum TypeKind {
     Void,
     /// A type name, optionally qualified by a module: `u8`, `Point`, `vec.Vec2`.
     Named(Option<String>, String),
-    Array(Box<TypeExpr>, u64),
+    /// A template with its arguments: `Queue<u8, 4>`, `list.List<u32>`.
+    Generic(Option<String>, String, Vec<TypeExpr>),
+    /// A value written as an argument of a template, as `4` in `Queue<u8, 4>`
+    /// (a name, such as `N`, is parsed as a type and told apart later).
+    Value(Box<Expr>),
+    Array(Box<TypeExpr>, ArrayLen),
     /// `T[]`: a slice.
     Slice(Box<TypeExpr>),
     /// `T?`: a `T` or `none`.
     Opt(Box<TypeExpr>),
     /// `T!E`: a `T`, or an error `E`.
     Res(Box<TypeExpr>, Box<TypeExpr>),
+    /// `dyn Sensor`: a value of any type that is a `Sensor`, behind a
+    /// reference (Chapter 18).
+    Dyn(Option<String>, String),
+}
+
+/// The length of an array type: a number, or a constant expression over the
+/// value parameters of a template, as `N` in `T[N]`.
+#[derive(Debug, Clone)]
+pub enum ArrayLen {
+    Lit(u64),
+    Expr(Box<Expr>),
 }
 
 #[derive(Debug, Clone)]
@@ -208,6 +327,9 @@ pub enum Stmt {
         body: Block,
         span: Span,
     },
+    /// `try e else { ... }` or `try e else value;` as a statement: the error
+    /// of `e` is handled in place (Chapter 15).
+    TryElse(Expr, OrElse, Span),
     /// `_ = e;`: evaluates `e` and discards its value.
     Discard(Expr, Span),
     Break(Span),
@@ -381,6 +503,9 @@ pub enum ExprKind {
     Field(Box<Expr>, String, Span),
     Index(Box<Expr>, Box<Expr>),
     Call(Box<Expr>, Vec<Expr>),
+    /// `name<T, ...>`, the arguments of a generic function written before
+    /// its call (Chapter 18).
+    Generic(Box<Expr>, Vec<TypeExpr>),
     Unary(UnOp, Box<Expr>),
     Binary(BinOp, Box<Expr>, Box<Expr>, Span),
     /// `wrap(e)` and `sat(e)`.
