@@ -4,10 +4,10 @@ project: grizzly
 title: Named constant lengths and const slice returns
 kind: feature
 version: v0.5.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-20T02:32:39'
-updated_at: '2026-12-20T02:39:56'
+updated_at: '2026-12-20T03:20:48'
 session_id: null
 tags: []
 supersedes: null
@@ -20,11 +20,17 @@ backlog_items:
 spec_dir: specs/018-constant-lengths-slice-returns
 milestones:
 - name: Named lengths
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Const slices as types
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 - name: Vision
-  done: false
+  done: true
+  done_at: '2026-12-20'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-20T02:32:39'
   by: LeviGuilherme
@@ -38,6 +44,19 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-20, with const T[] accepted wherever a type is written and a pub constant of another module accepted as a length; gate 3 reports installer/toolchain/llvm.env as before (version and SHA-256 sums only, accepted); implementation started.
+- at: '2026-12-20T03:20:47'
+  by: LeviGuilherme
+  note: 'Milestone ''Named lengths'' completed: Merged into dev in PR 109'
+- at: '2026-12-20T03:20:48'
+  by: LeviGuilherme
+  note: 'Milestone ''Const slices as types'' completed: Merged into dev in PR 109'
+- at: '2026-12-20T03:20:48'
+  by: LeviGuilherme
+  note: 'Milestone ''Vision'' completed: Merged into dev in PR 109'
+- at: '2026-12-20T03:20:48'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Named constant lengths and const slice returns
