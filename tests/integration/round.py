@@ -21,6 +21,10 @@ The fronts:
                 with --installation-run;
   tools         the formatter over every program of the book, the debugger,
                 the editor grammar and the book's cases;
+  fuzzing       the attack on the guarantees (IMP-044): programs generated
+                and mutated from the book's, held to the oracles of
+                tests/fuzz/fuzz.py for the budget of --fuzz-seconds, which
+                the report writes with the seed;
 and the fronts a later stage brings, listed as not covered yet.
 """
 
@@ -47,12 +51,12 @@ EVIDENCE_LINES = 40
 POLL_SECONDS = 60
 WAIT_MINUTES = 120
 
-FRONTS = ("program", "installation", "tools")
+FRONTS = ("program", "installation", "tools", "fuzzing")
+FUZZ_SECONDS = 600
 
 # The fronts of ADR-0030 that come with later stages, and the release that
 # brings each. A stage that brings one moves it into FRONTS.
 NOT_COVERED = [
-    ("Attack on the guarantees: fuzzing of the compiler and of the generated programs", "IMP-044, v0.5.0"),
     ("A long-running service under load", "the stage of tasks, v0.7.0"),
     ("The boards in QEMU", "IMP-045, v0.8.0"),
     ("Packages, language server, `doc` and `fix` end to end", "the stage of packages and tools, v0.5.0"),
@@ -260,6 +264,23 @@ def front_tools():
     return rows
 
 
+def front_fuzzing(seconds, seed=None):
+    sys.path.insert(0, os.path.join(ROOT, "tests", "fuzz"))
+    import fuzz
+
+    seed = seed if seed is not None else int(time.time())
+    result = fuzz.fuzz(seconds, seed, grizzly())
+    summary = (
+        f"{result['generated']} programs generated and {result['mutated']} mutated from the book's in "
+        f"{result['elapsed']} s (budget {seconds} s, seed {seed}); {result['accepted']} accepted by the compiler"
+    )
+    rows = [row("fuzzing", f"the compiler fuzzer for {seconds} s: no crash, no C warning, no sanitizer report, the same output in both builds", not result["findings"], summary)]
+    for f in result["findings"]:
+        evidence = f"seed {f['seed']} ({f['origin']})\n{f['program']}\n--- what went wrong\n{f['detail']}"
+        rows.append(row("fuzzing", f"finding of the `{f['oracle']}` oracle: {fuzz.kind_of(f['oracle'], f['detail'])}", False, evidence))
+    return rows
+
+
 # ---------------------------------------------------------------- report
 
 
@@ -292,7 +313,12 @@ def markdown(result):
         lines += [f"Fixed since the previous round: {', '.join(result['fixed'])}.", ""]
     if result.get("skipped"):
         lines += [f"Not run in this round (`--skip`): {', '.join(result['skipped'])}.", ""]
-    titles = {"program": "The integration program", "installation": "Clean installation and the book as a reader", "tools": "The tools end to end"}
+    titles = {
+        "program": "The integration program",
+        "installation": "Clean installation and the book as a reader",
+        "tools": "The tools end to end",
+        "fuzzing": "Attack on the guarantees: fuzzing of the compiler and of the generated programs",
+    }
     for front in FRONTS:
         mine = [r for r in rows if r["front"] == front]
         if not mine:
@@ -310,8 +336,8 @@ def markdown(result):
     return "\n".join(lines)
 
 
-def run_round(version, skip=(), installation_run=None, fixed=()):
-    if "program" not in skip or "tools" not in skip:
+def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FUZZ_SECONDS, fuzz_seed=None):
+    if "program" not in skip or "tools" not in skip or "fuzzing" not in skip:
         code, out = sh(["cargo", "build"])
         if code != 0:
             raise RuntimeError("cargo build failed:\n" + tail(out))
@@ -322,6 +348,8 @@ def run_round(version, skip=(), installation_run=None, fixed=()):
         rows += front_installation(installation_run)
     if "tools" not in skip:
         rows += front_tools()
+    if "fuzzing" not in skip:
+        rows += front_fuzzing(fuzz_seconds, fuzz_seed)
     return {
         "version": version,
         "commit": git("rev-parse", "HEAD"),
@@ -353,12 +381,14 @@ def main(argv=None):
     parser.add_argument("--skip", action="append", default=[], choices=FRONTS, help="leave a front out (not with --save)")
     parser.add_argument("--installation-run", type=int, help="a Candidate run of this commit, instead of starting one")
     parser.add_argument("--fixed", default="", help="bugs fixed since the previous round, as BUG-001,BUG-002")
+    parser.add_argument("--fuzz-seconds", type=int, default=FUZZ_SECONDS, help="the budget of the fuzzing front")
+    parser.add_argument("--fuzz-seed", type=int, help="the seed of the fuzzing front, to repeat a round")
     args = parser.parse_args(argv)
     if args.save and args.skip:
         parser.error("a saved round runs every front")
     version = args.save or args.version
     fixed = [b for b in args.fixed.split(",") if b]
-    result = run_round(version, set(args.skip), args.installation_run, fixed)
+    result = run_round(version, set(args.skip), args.installation_run, fixed, args.fuzz_seconds, args.fuzz_seed)
     if args.save:
         base = save(result)
         print(markdown(result))
