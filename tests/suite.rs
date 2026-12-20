@@ -20,6 +20,8 @@ struct Expect {
     stdin: Vec<String>,
     trap: Option<String>,
     errors: Vec<(String, usize)>,
+    /// `expect-errors: N`: the compiler reports exactly N errors in all.
+    error_count: Option<usize>,
     only_on: Option<String>,
     args: Vec<String>,
     /// `expect-no-check` and `expect-check`: a kind of check, a file (empty
@@ -59,6 +61,9 @@ fn parse_directives(src: &str) -> Expect {
             // A directive the runner cannot read fails the case, rather
             // than checking nothing.
             e.checks.push((kind, file.trim().to_string(), line, kept));
+        } else if let Some(v) = rest.strip_prefix("expect-errors:") {
+            // An unreadable count fails the case rather than checking nothing.
+            e.error_count = Some(v.trim().parse().unwrap_or(usize::MAX));
         } else if let Some(v) = rest.strip_prefix("expect-error:") {
             let mut it = v.split('@');
             let code = it.next().unwrap_or("").trim().to_string();
@@ -500,8 +505,10 @@ fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
         .to_string();
     let mut found = Vec::new();
     let mut code = None;
+    let mut total = 0;
     for line in stderr.lines() {
         if let Some(rest) = line.strip_prefix("error[") {
+            total += 1;
             code = rest.split(']').next().map(String::from);
         } else if let Some(loc) = line.trim_start().strip_prefix("--> ") {
             let mut parts = loc.rsplitn(3, ':');
@@ -525,6 +532,11 @@ fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
     }
     if exp.errors.is_empty() {
         return Err("a `fail` case needs an `expect-error` directive".into());
+    }
+    if let Some(n) = exp.error_count {
+        if total != n {
+            return Err(format!("expected {n} errors in all, got {total}\n{stderr}"));
+        }
     }
     Ok(())
 }
