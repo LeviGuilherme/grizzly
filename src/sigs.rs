@@ -1279,7 +1279,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         }
     }
     // Constant values, in an order that follows their dependencies. The
-    // constants of a primitive type come first, before any field or
+    // constants of an integer, `bool` or ranged type come first, before any field or
     // signature, because a length or a value argument may name them
     // (`u8[MAX]`, `Shelf<u8, lim.CAP>`); the others follow the types.
     let decls: Vec<(usize, &ast::ConstDecl)> = prog
@@ -1295,16 +1295,17 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         .collect();
     let mut state = vec![0u8; sigs.consts.len()];
     for (mi, c) in &decls {
-        let ast::TypeKind::Named(None, tn) = &c.ty.kind else {
-            continue;
-        };
-        if !matches!(Ty::from_primitive(tn), Some(Ty::Int(_) | Ty::Bool)) {
+        if !matches!(c.ty.kind, ast::TypeKind::Named(..)) {
             continue;
         }
         if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
             if sigs.consts[id].span == c.name_span {
-                sigs.consts[id].ty =
-                    resolve_type(&sigs, *mi, None, &Env::default(), &c.ty, false, diags);
+                // Errors in the type are reported once, by the later pass.
+                let mut quiet = Diags::default();
+                let ty = resolve_type(&sigs, *mi, None, &Env::default(), &c.ty, false, &mut quiet);
+                if matches!(ty, Ty::Int(_) | Ty::Bool | Ty::Ranged(_)) {
+                    sigs.consts[id].ty = ty;
+                }
             }
         }
     }
@@ -3824,6 +3825,8 @@ fn const_value(
     match &sigs.consts[c].value {
         ConstVal::Int(v) => Some(Some(*v)),
         ConstVal::Bool(b) => Some(Some(*b as i128)),
+        // Its own error was reported at the constant.
+        ConstVal::Error => None,
         _ => {
             diags.error("E0205", span, format!("`{n}` is not a number"));
             None
