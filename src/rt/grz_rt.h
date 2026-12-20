@@ -359,6 +359,41 @@ typedef struct grz_sl_u8 {
     size_t len;
 } grz_sl_u8;
 
+/* The input of a test that receives bytes (Chapter 20): the file named by
+ * the third argument, or the empty input. The block has exactly the size of
+ * the input, so a read past its end is a report of the sanitizers. */
+static inline grz_sl_u8 grz_test_input(int argc, char **argv) {
+    /* Kept here, so that the input is never reported as a leak. */
+    static grz_sl_u8 r = {NULL, 0};
+    if (argc < 3) return r;
+    FILE *f = fopen(argv[2], "rb");
+    if (!f) {
+        fprintf(stderr, "cannot read the input `%s`\n", argv[2]);
+        exit(2);
+    }
+    size_t cap = 0;
+    uint8_t *buf = NULL;
+    for (;;) {
+        if (r.len == cap) {
+            cap = cap ? cap * 2 : 4096;
+            uint8_t *more = (uint8_t *)realloc(buf, cap);
+            if (!more) exit(2);
+            buf = more;
+        }
+        size_t n = fread(buf + r.len, 1, cap - r.len, f);
+        if (n == 0) break;
+        r.len += n;
+    }
+    fclose(f);
+    if (r.len > 0) {
+        r.ptr = (uint8_t *)malloc(r.len);
+        if (!r.ptr) exit(2);
+        memcpy(r.ptr, buf, r.len);
+    }
+    free(buf);
+    return r;
+}
+
 /* The memory of `mem.heap` (Chapter 16), from `malloc`, `realloc` and
  * `free`. A failure gives back the empty slice, never a trap: the library
  * turns it into `mem.Error.OutOfMemory`. No type of the language asks for an

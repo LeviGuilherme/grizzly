@@ -3,9 +3,7 @@
 // running 1 test
 //   outside.sum_survives_anything ... FAILED
 //     input tests/inputs/sum_survives_anything/002
-//     trap: bounds at t10_a_saved_input_that_traps_fails_the_test/src/lib.grz:15
-//       at sum (t10_a_saved_input_that_traps_fails_the_test/src/lib.grz:15)
-//       at sum_survives_anything (t10_a_saved_input_that_traps_fails_the_test/tests/outside.grz:5)
+//     trap: bounds at t10_a_saved_input_that_traps_fails_the_test/src/lib.grz:19
 // 0 passed, 1 failed
 
 pub enum PacketError {

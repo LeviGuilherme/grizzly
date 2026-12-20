@@ -1278,7 +1278,7 @@ fn print_call_to(sigs: &Sigs, ty: &Ty, s: &str, w: &str) -> String {
 fn test_main(sigs: &Sigs) -> String {
     let tests = sigs.tests();
     let mut out = String::from(
-        "\nint main(int argc, char **argv) {\n    grz_start();\n    if (argc != 2) {\n        fputs(\"usage: <program> --grz-list | <test>\\n\", stderr);\n        return 2;\n    }\n    if (strcmp(argv[1], \"--grz-list\") == 0) {\n",
+        "\nint main(int argc, char **argv) {\n    grz_start();\n    if (argc < 2 || argc > 3) {\n        fputs(\"usage: <program> --grz-list | <test> [input]\\n\", stderr);\n        return 2;\n    }\n    if (strcmp(argv[1], \"--grz-list\") == 0) {\n",
     );
     for (_, name) in &tests {
         let _ = writeln!(out, "        puts({});", c_string(name.as_bytes()));
@@ -1291,18 +1291,25 @@ fn test_main(sigs: &Sigs) -> String {
             "    if (strcmp(argv[1], {}) == 0) {{",
             c_string(name.as_bytes())
         );
+        // A test that receives bytes reads its input from the file the
+        // runner names (Chapter 20).
+        let arg = if info.test.as_ref().is_some_and(|t| t.bytes) {
+            "grz_test_input(argc, argv)"
+        } else {
+            ""
+        };
         match &info.ret {
             Ty::Res(_, err) => {
                 let _ = write!(
                     out,
-                    "        {} r = {}();\n        if (r.is_err) {{\n            fflush(stdout);\n            fputs(\"returned \", stderr);\n            grz_eprint_{}(r.as.err);\n            fputc('\\n', stderr);\n            grz_err_report();\n            fflush(stderr);\n            return 1;\n        }}\n",
+                    "        {} r = {}({arg});\n        if (r.is_err) {{\n            fflush(stdout);\n            fputs(\"returned \", stderr);\n            grz_eprint_{}(r.as.err);\n            fputc('\\n', stderr);\n            grz_err_report();\n            fflush(stderr);\n            return 1;\n        }}\n",
                     c_type(sigs, &info.ret),
                     info.c_name,
                     c_type(sigs, err)
                 );
             }
             _ => {
-                let _ = writeln!(out, "        {}();", info.c_name);
+                let _ = writeln!(out, "        {}({arg});", info.c_name);
             }
         }
         out += "        return 0;\n    }\n";
