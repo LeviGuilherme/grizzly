@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-022: A file of tests/ cannot import the package's dependencies
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-20, v0.5.0 integration round
-- **Plan**: -
-- **Description**: Found by the v0.5.0 integration round: a test in the tests folder of a package that depends on another (the inventory on stock) could not import that dependency (E0301), so a public function that takes a type of a dependency could not be called from an integration test. A file of tests/ now imports the package's own dependencies, as its grizzly.toml lists them, and not theirs (Chapter 20, ADR-0036). Cases: tests/etapa-5/test/t11 and t12.
-
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -1581,3 +1574,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-20, PR #118
 - **Description**: Found by the compiler fuzzer of IMP-044: x = x; is accepted, and its C is the same assignment, which Clang reports with -Wself-assign, part of -Wall; with warnings as errors the build stops with the defect message of the C compiler. Fix: the C of an assignment of a local to itself does nothing and keeps the local used.
+
+### BUG-022: A file of tests/ cannot import the package's dependencies
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-20, v0.5.0 integration round
+- **Plan**: -
+- **Closed**: 2026-12-21, PR #121
+- **Description**: Found by the v0.5.0 integration round: a test in the tests folder of a package that depends on another (the inventory on stock) could not import that dependency (E0301), so a public function that takes a type of a dependency could not be called from an integration test. A file of tests/ now imports the package's own dependencies, as its grizzly.toml lists them, and not theirs (Chapter 20, ADR-0036). Cases: tests/etapa-5/test/t11 and t12.
