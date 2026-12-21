@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-023: The language server completes nothing after io. or fs.
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-21, v0.5.0-rc.1, MT-EDIT-002
+- **Plan**: -
+- **Description**: Found by MT-EDIT-002 on v0.5.0-rc.1: in VS Code, typing io. inside main listed only the words of the file. std.io and std.fs are part of the language and have no module of their own, so the completion found no module for them. The language server now lists the functions of std.io (print, println, read_line, ask_str and ask_<integer>) and of std.fs. Case: tests/lsp.rs, completion_after_a_module_of_the_language.
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
