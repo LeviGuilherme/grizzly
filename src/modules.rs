@@ -463,44 +463,48 @@ impl Loader<'_> {
                     continue;
                 }
             }
+            // A dependency of `package` named by the import's first part.
+            let dependency = |package: usize| {
+                let deps = &self.graph.packages.get(package)?.deps;
+                let (_, dep) = deps.iter().find(|(n, _)| *n == imp.path[0])?;
+                let src = &self.graph.packages[*dep].src;
+                let rest = &imp.path[1..];
+                let file = if rest.is_empty() {
+                    Some(src.join("lib.grz")).filter(|f| f.is_file())
+                } else {
+                    self.find_file(src, rest)
+                }?;
+                Some((*dep, rest.join("."), file))
+            };
             // The package's own module, then a dependency's (Chapter 14).
             // A file of `tests/` has no modules of its own: it imports the
-            // package by its name.
+            // package by its name, and the package's dependencies.
             let found = if package == TESTS {
                 let root = self.graph.root();
                 let rest = &imp.path[1..];
-                let file = if imp.path[0] != root.name {
-                    None
-                } else if rest.is_empty() {
-                    Some(root.src.join("lib.grz")).filter(|f| f.is_file())
+                if imp.path[0] != root.name {
+                    dependency(0)
                 } else {
-                    self.find_file(&root.src, rest)
-                };
-                // A library's `lib.grz` is the entry, kept under the
-                // package's name.
-                let path = if rest.is_empty() {
-                    root.name.clone()
-                } else {
-                    rest.join(".")
-                };
-                file.map(|f| (0, path, f))
+                    let file = if rest.is_empty() {
+                        Some(root.src.join("lib.grz")).filter(|f| f.is_file())
+                    } else {
+                        self.find_file(&root.src, rest)
+                    };
+                    // A library's `lib.grz` is the entry, kept under the
+                    // package's name.
+                    let path = if rest.is_empty() {
+                        root.name.clone()
+                    } else {
+                        rest.join(".")
+                    };
+                    file.map(|f| (0, path, f))
+                }
             } else {
                 let own = (package != STD)
                     .then(|| self.find_file(&self.graph.packages[package].src, &imp.path))
                     .flatten()
                     .map(|f| (package, imp.path.join("."), f));
-                own.or_else(|| {
-                    let deps = &self.graph.packages.get(package)?.deps;
-                    let (_, dep) = deps.iter().find(|(n, _)| *n == imp.path[0])?;
-                    let src = &self.graph.packages[*dep].src;
-                    let rest = &imp.path[1..];
-                    let file = if rest.is_empty() {
-                        Some(src.join("lib.grz")).filter(|f| f.is_file())
-                    } else {
-                        self.find_file(src, rest)
-                    }?;
-                    Some((*dep, rest.join("."), file))
-                })
+                own.or_else(|| dependency(package))
             };
             if let Some((pkg, path, _)) = &found {
                 if let Some(&m) = self.by_key.get(&(*pkg, path.clone())) {

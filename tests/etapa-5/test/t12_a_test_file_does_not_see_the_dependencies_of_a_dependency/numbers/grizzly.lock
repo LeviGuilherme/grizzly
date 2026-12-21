@@ -1,0 +1,6 @@
+# Written by grizzly. Do not edit.
+version = 1
+
+[lock.digits]
+source = "path:../digits"
+version = "0.1.0"

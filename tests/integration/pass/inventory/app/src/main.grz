@@ -1,7 +1,3 @@
-// The integration program (ADR-0030): one program that uses what every stage
-// delivered, together, and grows with each stage. At v0.4.0, an inventory
-// read from standard input, in four modules. tests/integration/round.py runs
-// it with its tests, the formatter and the scenario that traps.
 // expect-exit: 0
 // stdin:
 // add parafuso 120 25
@@ -40,10 +36,17 @@
 // linha 15: campos demais
 // 15 linhas
 
+// The integration program (ADR-0030): one program that uses what every stage
+// delivered, together, and grows with each stage. At v0.5.0, an inventory
+// read from standard input: this program package in three modules, and the
+// library package `stock` it depends on, with its documentation and the tests
+// of its tests folder. tests/integration/round.py runs it with its tests, the
+// formatter, the scenario that traps and the tools of packages.
+
 import std.io;
 import std.text: Text;
-import command: Command, Count;
-import stock: Item, Shelf;
+import command: Command;
+import stock: Count, Item, Shelf;
 import report;
 
 void main() {

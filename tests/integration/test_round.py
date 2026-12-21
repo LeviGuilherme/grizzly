@@ -50,8 +50,12 @@ class Report(unittest.TestCase):
         self.assertEqual(len(kept), round_.EVIDENCE_LINES)
         self.assertEqual(kept[-1], "99")
 
+    def test_answers_leave_out_the_command_and_the_warnings(self):
+        out = "$ grizzly run\nwarning: CC is set; only the C compiler of the installation is supported\nparafuso x120 a 25\n3 linhas\n"
+        self.assertEqual(round_.answers(out), ["parafuso x120 a 25", "3 linhas", ""])
+
     def test_the_trap_marker_is_in_the_program(self):
-        line = round_.marked_line(os.path.join(round_.PROGRAM, "main.grz"), round_.TRAP_MARKER)
+        line = round_.marked_line(round_.MAIN, round_.TRAP_MARKER)
         self.assertIsNotNone(line)
 
     def test_the_report_is_read_from_the_log_of_the_report_job(self):
