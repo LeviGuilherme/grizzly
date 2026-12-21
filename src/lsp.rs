@@ -221,6 +221,8 @@ pub fn keep(sigs: &Sigs, sources: &SourceMap, records: Vec<(Span, Def)>) {
         list.extend(fn_items(sigs, e.fns.values()));
         ix.members.insert(format!("e{i}"), list);
     }
+    ix.members.insert("std.io".into(), std_io_items());
+    ix.members.insert("std.fs".into(), std_fs_items());
     for (i, m) in sigs.modules.iter().enumerate() {
         let all = module_items(sigs, i, false);
         ix.members
@@ -281,6 +283,53 @@ fn fn_items<'a>(sigs: &Sigs, fns: impl Iterator<Item = &'a usize>) -> Vec<Item> 
         .collect();
     list.sort_by(|a, b| a.label.cmp(&b.label));
     list
+}
+
+/// The functions of `std.io`, which the checks know by name (Chapters 3
+/// and 4).
+fn std_io_items() -> Vec<Item> {
+    let mut list: Vec<Item> = [
+        ("print", "void print(str format, ...)"),
+        ("println", "void println(str format, ...)"),
+        ("read_line", "str read_line(ref u8[] buffer)"),
+        ("ask_str", "str ask_str(str prompt, ref u8[] buffer)"),
+    ]
+    .iter()
+    .map(|(label, detail)| Item {
+        label: label.to_string(),
+        kind: 3,
+        detail: detail.to_string(),
+    })
+    .collect();
+    for t in crate::types::ALL_INTS {
+        list.push(Item {
+            label: format!("ask_{}", t.name()),
+            kind: 3,
+            detail: format!("{0} ask_{0}(str prompt)", t.name()),
+        });
+    }
+    list.sort_by(|a, b| a.label.cmp(&b.label));
+    list
+}
+
+/// The functions of `std.fs` (Chapter 6).
+fn std_fs_items() -> Vec<Item> {
+    [
+        ("create", "File!fs.Error create(str path)"),
+        ("open", "File!fs.Error open(str path)"),
+        (
+            "read_line",
+            "str!fs.Error read_line(ref File file, ref u8[] buffer)",
+        ),
+        ("write", "void write(ref File file, str text)"),
+    ]
+    .iter()
+    .map(|(label, detail)| Item {
+        label: label.to_string(),
+        kind: 3,
+        detail: detail.to_string(),
+    })
+    .collect()
 }
 
 fn module_items(sigs: &Sigs, m: usize, only_pub: bool) -> Vec<Item> {
@@ -787,6 +836,11 @@ impl Server {
                     // A module reached by its import.
                     let here = ix.items.get(&file)?;
                     let m = here.iter().find(|i| i.kind == 9 && i.label == base)?;
+                    // `std.io` and `std.fs` are part of the language, with
+                    // no module of their own.
+                    if ix.members.contains_key(&m.detail) {
+                        return Some(m.detail.clone());
+                    }
                     let n = ix.module_keys.iter().position(|k| *k == m.detail)?;
                     Some(format!("m{n}"))
                 });

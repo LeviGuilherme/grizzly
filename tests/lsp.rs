@@ -406,3 +406,50 @@ fn every_request_the_book_names() {
     c.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// After `io.` the functions of `std.io`, and after `fs.` those of `std.fs`,
+/// even while the file does not parse (BUG-023).
+#[test]
+fn completion_after_a_module_of_the_language() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-std-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;\nimport std.fs;\n\nvoid main() {\n    io.println(\"hi\");\n}\n";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert!(c.diagnostics(&uri).is_empty());
+
+    let labels = |c: &mut Client, line: usize, character: usize| -> Vec<String> {
+        let comp = c.request("textDocument/completion", at(&uri, line, character));
+        comp.get("result")
+            .and_then(Json::as_array)
+            .unwrap()
+            .iter()
+            .map(|i| i.get("label").and_then(Json::as_str).unwrap().to_string())
+            .collect()
+    };
+    let with_io = program.replace("io.println(\"hi\");", "io.println(\"hi\")\n    io.");
+    c.change(&uri, &with_io);
+    let io = labels(&mut c, 5, 7);
+    for f in ["print", "println", "read_line", "ask_str", "ask_u32"] {
+        assert!(io.contains(&f.to_string()), "{f} in {io:?}");
+    }
+    let with_fs = program.replace("io.println(\"hi\");", "fs.");
+    c.change(&uri, &with_fs);
+    let fs = labels(&mut c, 4, 7);
+    for f in ["open", "create", "write", "read_line"] {
+        assert!(fs.contains(&f.to_string()), "{f} in {fs:?}");
+    }
+
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
