@@ -642,6 +642,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone. Stage 5 (FEAT-030) left the place for it: every module summary has a `changes` set, empty until stage 6 fills it.
 
+### IMP-058: A precompiled runtime header in the build cache
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-21, v0.5.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030.
+
 ## Adjustments
 
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
