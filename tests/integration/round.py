@@ -324,6 +324,13 @@ def path_without_git():
     return os.pathsep.join(kept)
 
 
+def answers(out):
+    """What a run of the program printed: the output without the command
+    line that `sh` writes first and without the compiler's warnings (such as
+    the one for a CC that is set)."""
+    return [l for l in out.split("\n")[1:] if not l.startswith("warning:")]
+
+
 def check_packages(ws):
     """The build, the incremental build, a Git dependency, `vendor` and a
     build that needs neither the network nor git."""
@@ -333,7 +340,7 @@ def check_packages(ws):
     code, out = sh([grizzly(), "build"], cwd=app)
     built = code == 0 and os.path.isfile(exe)
     rows.append(row("packages", "`grizzly build` builds the program and its path dependency into `build/`", built, out))
-    expected = sh([exe], stdin=SESSION_INPUT)[1].split("\n", 1)[-1] if built else None
+    expected = answers(sh([exe], stdin=SESSION_INPUT)[1]) if built else None
     before = os.path.getmtime(exe) if built else None
     code, out = sh([grizzly(), "build"], cwd=app)
     rows.append(row("packages", "a second `grizzly build` with nothing changed leaves the program as it is", code == 0 and built and os.path.getmtime(exe) == before, out))
@@ -363,7 +370,7 @@ def check_packages(ws):
         log += out
     with open(os.path.join(app, "grizzly.lock"), encoding="utf-8") as f:
         lock = f.read()
-    git_ok = code == 0 and expected is not None and out.split("\n", 1)[-1] == expected and 'version = "0.1.0"' in lock and "commit = " in lock
+    git_ok = code == 0 and expected is not None and answers(out) == expected and 'version = "0.1.0"' in lock and "commit = " in lock
     rows.append(row("packages", "`stock` as a Git dependency with a version: `add`, the lock and the same answers", git_ok, log + "\n" + lock))
 
     code, out = sh([grizzly(), "vendor"], cwd=app, env=env)
@@ -376,7 +383,7 @@ def check_packages(ws):
     if code == 0:
         code, out = sh([grizzly(), "run"], stdin=SESSION_INPUT, cwd=app, env=offline)
         log += out
-    vendored = code == 0 and expected is not None and out.split("\n", 1)[-1] == expected
+    vendored = code == 0 and expected is not None and answers(out) == expected
     what = "without the repository, the cache" + (" or git" if no_git is not None else "")
     rows.append(row("packages", f"`grizzly vendor`, then the program builds and runs {what}", vendored, log))
     return rows
