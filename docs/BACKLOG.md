@@ -677,6 +677,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030.
 
+### IMP-062: Time a candidate side by side with the previous release
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0-rc.4, MT-PERF-001
+- **Plan**: -
+- **Description**: MT-PERF-001 compares a candidate with a table saved on another day and asks two runs to agree within 5%. On v0.5.0-rc.4 it ended Blocked on that criterion alone: the C programs themselves varied by up to 18% between runs, and five Grizzly to C ratios moved by more than 5%. Timing the programs built by two compilers side by side is what settled BUG-029. Proposal: the performance test of a candidate builds each program with the new compiler and with the previous release's, runs them alternately on the same machine and judges the candidate by the ratio between the two, so the noise falls on both alike; MT-PERF-001 then follows it.
+
 ## Adjustments
 
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
