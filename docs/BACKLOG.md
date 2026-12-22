@@ -20,6 +20,27 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
 
+### BUG-032: Rename in a file that does not parse edits the wrong places
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-031
+- **Plan**: -
+- **Description**: While a file has a syntax error, hover, definition and rename answer from the last check that parsed, with the positions of that older text. With a line added above and a ; missing, renaming total to n gives edits one line off, which write over other text. Rename should be refused until the file parses, or follow the text as it is; hover and definition should not answer from positions that moved.
+
+### BUG-034: Rename leaves uses behind in programs that are right
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, audit of the language server
+- **Plan**: -
+- **Description**: In 236 programs of the repository, about one rename in ten left a program that does not check. The index of names does not record the field names of a literal ({ .x = 1 }) and of module constants, variants in patterns, generic types, type parameters, contracts, from(...), items imported by name and the names of modules, so rename changes only part of the uses.
+
+### BUG-035: Hover and go to definition answer nothing in many places
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, audit of the language server
+- **Plan**: -
+- **Description**: Nothing for the names of declarations, modules (io, mem), the functions of the language (println, len, parse), type parameters, types with a range, interfaces, variants in patterns and literal fields; and go to definition never enters the standard library, whose text is inside the compiler. In 236 programs, over half of the members after a . have no hover.
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -1683,3 +1704,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #132
 - **Description**: The prose of some chapters named code by its line number, while the page shows only part of the file, so the reader could not find the line (lines 39, 44 and 46 in Chapter 5). The prose now quotes the code or names what it does, in the four languages; numbers stay only in the output of the compiler and of the programs and where a sentence explains how to read it.
+
+### BUG-031: The language server completes little outside the simplest places
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, reported by the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #137
+- **Description**: Reported by the owner on v0.5.0: ring. on the last line of a for listed nothing, and neither did the . after a str. The completion looked the name up by its position in the text of the last check that parsed, so any line written before it moved the answer, and it knew only the members of structs, enums and modules. Of 64 places tried, 50 were wrong: nothing after a text, slice, array, number, primitive type, call, index or parameter of a template, in an unfinished if, while, switch or call, or in the braces of a format; private fields and functions of other modules, methods after a type and variants after a value offered; variables of closed blocks offered; no keyword, item imported by name or module after import. The server now checks the package with a mark in the place of the word being written, the parser forgives the unfinished statement, and the checks say what goes there. Cases: tests/lsp.rs, completion_in_every_place and completion_across_modules.
+
+### BUG-033: The language server ends on some texts
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, audit of the language server
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #137
+- **Description**: Found by driving the server over 236 programs of the repository. A missing ; right before an accented letter ended the server, because the place of the error fell inside the letter; the completion after a dyn reference, added by the fix of BUG-031, ended it too, naming the Self of an interface. The place now moves to the start of the letter, Self has its name, and a defect in a check loses one answer instead of the server. Case: tests/lsp.rs, the_server_keeps_answering.

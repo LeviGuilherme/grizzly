@@ -613,6 +613,8 @@ impl Sigs {
                 }
             }
             Ty::Array(t, n) => format!("{}[{n}]", self.type_name(t)),
+            // `Self` in the functions an interface requires.
+            Ty::Param(crate::ifaces::SELF_T, _) => "Self".into(),
             Ty::Param(t, i) => self.templates[*t].params[*i].name.clone(),
             Ty::Slice(t, mutable) => {
                 if !mutable && **t == Ty::Int(IntTy::U8) {
@@ -1240,6 +1242,17 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 let Some(&other) = sigs.modules[mi].named.get(n) else {
                     continue;
                 };
+                if crate::names::is_cursor(n) {
+                    crate::cursor::found(
+                        true,
+                        crate::cursor::Cursor {
+                            module: mi,
+                            owner: None,
+                            env: Env::default(),
+                            place: crate::cursor::Place::Module(Target::Module(other)),
+                        },
+                    );
+                }
                 match sigs.modules[other].items.get(n).copied() {
                     None => diags.push(
                         Diagnostic::new(

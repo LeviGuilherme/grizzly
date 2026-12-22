@@ -16,7 +16,7 @@ const PHASES: &[(&str, &[&str])] = &[
         "reading",
         &["lexer", "parser", "ast", "modules", "fmt", "docs"],
     ),
-    ("signatures", &["sigs", "ifaces"]),
+    ("signatures", &["sigs", "ifaces", "cursor"]),
     (
         "bodies",
         &["tast", "check", "patterns", "borrow", "fields", "bounds"],
@@ -26,7 +26,7 @@ const PHASES: &[(&str, &[&str])] = &[
         "driver",
         &[
             "driver", "manage", "cache", "explain", "traps", "fix", "watch", "doc", "markdown",
-            "lsp", "fuzz", "lib", "main", "bin/grz",
+            "lsp", "complete", "fuzz", "lib", "main", "bin/grz",
         ],
     ),
 ];

@@ -11,11 +11,12 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::Duration;
 
+use crate::complete::{self, fn_sig, kind, Item};
 use crate::diag::Diags;
 use crate::json::Json;
-use crate::modules::Target;
-use crate::names::Def;
-use crate::sigs::{FnInfo, ItemRef, Sigs};
+use crate::lexer::Tok;
+use crate::names::{Def, CURSOR};
+use crate::sigs::{Env, ItemRef, Sigs};
 use crate::span::{FileId, SourceMap, Span};
 use crate::types::Ty;
 
@@ -37,15 +38,8 @@ struct Name {
     /// What the name refers to; every place with the same one is renamed
     /// together.
     key: String,
-    /// The members of the value's type or of the type named, for `.`.
+    /// The key in `members` of what goes after the `.` of this name.
     members: Option<String>,
-}
-
-#[derive(Debug, Clone)]
-struct Item {
-    label: String,
-    kind: u32,
-    detail: String,
 }
 
 /// What the last check of a package found.
@@ -56,21 +50,67 @@ pub struct Index {
     paths: Vec<Option<PathBuf>>,
     texts: Vec<String>,
     names: Vec<Name>,
-    /// The members of each struct (`s<id>`) and enum (`e<id>`), and the
-    /// public items of each module (`m<id>`).
+    /// What goes after a `.`, by the module that writes it and the type:
+    /// `v<module>:<type>` for a value, `t<module>:<name>` for the name of a
+    /// type and `m<module>:<alias>` for a module it imports.
     members: HashMap<String, Vec<Item>>,
-    /// The items each file can name without a module, and where each of
-    /// its functions starts.
-    items: HashMap<usize, Vec<Item>>,
-    fn_starts: HashMap<usize, Vec<usize>>,
-    /// Variables: their file, where they are declared, name and type.
-    locals: Vec<(usize, usize, String, String)>,
-    /// The key of each module, by its number.
-    module_keys: Vec<String>,
+    /// What each file names without a module, and its module's number.
+    items: HashMap<usize, (usize, Vec<Item>)>,
+    /// What goes at the cursor, when the text had one and a check reached it.
+    cursor: Option<Vec<Item>>,
 }
 
 thread_local! {
     static KEPT: RefCell<Option<Index>> = const { RefCell::new(None) };
+}
+
+/// What the check that just ran left.
+pub fn take_kept() -> Option<Index> {
+    KEPT.with(|k| k.borrow_mut().take())
+}
+
+impl Index {
+    /// The number of a file in this check.
+    fn file_of(&self, path: &Path) -> Option<usize> {
+        self.paths.iter().position(|p| p.as_deref() == Some(path))
+    }
+
+    /// What goes at the token `i`, at the offset `at`, by the names alone:
+    /// for a place no check reaches. After a `.`, the word before it is the
+    /// module, the type or, of the variables with that name, the nearest.
+    fn around(
+        &self,
+        path: &Path,
+        toks: &[crate::lexer::Token],
+        i: usize,
+        at: usize,
+    ) -> Option<Vec<Item>> {
+        let file = self.file_of(path)?;
+        let (module, here) = self.items.get(&file)?;
+        if i == 0 || toks[i - 1].tok != Tok::Dot {
+            let mut list = here.clone();
+            list.extend(complete::language());
+            return Some(list);
+        }
+        let Tok::Ident(base) = &toks.get(i.checked_sub(2)?)?.tok else {
+            return None;
+        };
+        if i >= 3 && toks[i - 3].tok == Tok::Dot {
+            return None;
+        }
+        let text = &self.texts[file];
+        let value = self
+            .names
+            .iter()
+            .filter(|n| n.file == file && text.get(n.lo..n.hi) == Some(base))
+            .filter_map(|n| Some((n.lo.abs_diff(at), n.members.as_ref()?)))
+            .min_by_key(|(far, _)| *far)
+            .and_then(|(_, key)| self.members.get(key));
+        value
+            .or_else(|| self.members.get(&format!("m{module}:{base}")))
+            .or_else(|| self.members.get(&format!("t{module}:{base}")))
+            .cloned()
+    }
 }
 
 fn full_path(display: &str) -> Option<PathBuf> {
@@ -87,9 +127,15 @@ fn full_path(display: &str) -> Option<PathBuf> {
 /// need from the signatures and the names.
 pub fn keep(sigs: &Sigs, sources: &SourceMap, records: Vec<(Span, Def)>) {
     let mut ix = Index {
-        module_keys: sigs.modules.iter().map(|m| m.key.clone()).collect(),
+        cursor: crate::cursor::take().map(|c| complete::at(sigs, &c)),
         ..Index::default()
     };
+    let module_in: HashMap<FileId, usize> = sigs
+        .modules
+        .iter()
+        .enumerate()
+        .map(|(i, m)| (m.file, i))
+        .collect();
     for n in 0..sources.len() {
         let id = FileId(n as u32);
         let f = sources.file(id);
@@ -114,19 +160,13 @@ pub fn keep(sigs: &Sigs, sources: &SourceMap, records: Vec<(Span, Def)>) {
         crate::docs::comment_before(&sources.file(s.file).text, s.lo as usize)
     };
     for (span, def) in records {
-        let (decl, hover, members) = match &def {
+        let (decl, hover, value) = match &def {
             Def::Local { decl, ty } => {
                 let name = text_of(*decl);
-                ix.locals.push((
-                    decl.file.0 as usize,
-                    decl.lo as usize,
-                    name.clone(),
-                    sigs.type_name(ty),
-                ));
                 (
                     *decl,
                     format!("{} {name}", sigs.type_name(ty)),
-                    members_of(ty),
+                    Some(ty.clone()),
                 )
             }
             Def::Fn(f) => {
@@ -138,24 +178,16 @@ pub fn keep(sigs: &Sigs, sources: &SourceMap, records: Vec<(Span, Def)>) {
                 (
                     fi.span,
                     format!("{} {}", sigs.type_name(&fi.ty), fi.name),
-                    members_of(&fi.ty),
+                    Some(fi.ty.clone()),
                 )
             }
             Def::Struct(s) => {
                 let info = &sigs.structs[s.0];
-                (
-                    info.span,
-                    format!("struct {}", info.name),
-                    Some(format!("s{}", s.0)),
-                )
+                (info.span, format!("struct {}", info.name), None)
             }
             Def::Enum(e) => {
                 let info = &sigs.enums[e.0];
-                (
-                    info.span,
-                    format!("enum {}", info.name),
-                    Some(format!("e{}", e.0)),
-                )
+                (info.span, format!("enum {}", info.name), None)
             }
             Def::Variant(e, i) => {
                 let info = &sigs.enums[e.0];
@@ -184,6 +216,14 @@ pub fn keep(sigs: &Sigs, sources: &SourceMap, records: Vec<(Span, Def)>) {
                 .paths
                 .get(decl.file.0 as usize)
                 .is_some_and(Option::is_some);
+        let members = value.and_then(|ty| {
+            let m = *module_in.get(&span.file)?;
+            let key = format!("v{m}:{}", sigs.type_name(&ty));
+            ix.members
+                .entry(key.clone())
+                .or_insert_with(|| complete::of_value(sigs, m, &ty, &Env::default()));
+            Some(key)
+        });
         ix.names.push(Name {
             file: span.file.0 as usize,
             lo: span.lo as usize,
@@ -194,192 +234,39 @@ pub fn keep(sigs: &Sigs, sources: &SourceMap, records: Vec<(Span, Def)>) {
             members,
         });
     }
-    // Members of types and modules, and what each file names directly.
-    for (i, s) in sigs.structs.iter().enumerate() {
-        let mut list: Vec<Item> = s
-            .fields
-            .iter()
-            .map(|f| Item {
-                label: f.name.clone(),
-                kind: 5,
-                detail: sigs.type_name(&f.ty),
-            })
-            .collect();
-        list.extend(fn_items(sigs, s.fns.values()));
-        ix.members.insert(format!("s{i}"), list);
-    }
-    for (i, e) in sigs.enums.iter().enumerate() {
-        let mut list: Vec<Item> = e
-            .variants
-            .iter()
-            .map(|v| Item {
-                label: v.name.clone(),
-                kind: 20,
-                detail: format!("{}.{}", e.name, v.name),
-            })
-            .collect();
-        list.extend(fn_items(sigs, e.fns.values()));
-        ix.members.insert(format!("e{i}"), list);
-    }
-    ix.members.insert("std.io".into(), std_io_items());
-    ix.members.insert("std.fs".into(), std_fs_items());
     for (i, m) in sigs.modules.iter().enumerate() {
-        let all = module_items(sigs, i, false);
-        ix.members
-            .insert(format!("m{i}"), module_items(sigs, i, true));
-        let mut here = all;
-        for (alias, target) in &m.imports {
-            let detail = match target {
-                Target::Module(t) => sigs.modules[*t].key.clone(),
-                Target::StdIo => "std.io".into(),
-                Target::StdFs => "std.fs".into(),
+        if ix.paths[m.file.0 as usize].is_none() {
+            continue;
+        }
+        let here = complete::of_file(sigs, i);
+        for name in here.iter().map(|x| &x.label) {
+            let ty = match sigs.lookup(i, name) {
+                Some(ItemRef::Struct(s)) => Ty::Struct(s),
+                Some(ItemRef::Enum(e)) => Ty::Enum(e),
+                Some(ItemRef::Range(r)) => Ty::Ranged(r),
+                _ => continue,
             };
-            here.push(Item {
-                label: alias.clone(),
-                kind: 9,
-                detail,
-            });
+            ix.members
+                .insert(format!("t{i}:{name}"), complete::of_type(sigs, i, &ty));
         }
-        ix.items.insert(m.file.0 as usize, here);
-    }
-    for f in &sigs.fns {
-        if f.span != Span::default() {
-            ix.fn_starts
-                .entry(f.span.file.0 as usize)
-                .or_default()
-                .push(line_start(
-                    &sources.file(f.span.file).text,
-                    f.span.lo as usize,
-                ));
+        for t in crate::types::ALL_INTS {
+            let ty = Ty::Int(t);
+            ix.members.insert(
+                format!("t{i}:{}", t.name()),
+                complete::of_type(sigs, i, &ty),
+            );
         }
-    }
-    for v in ix.fn_starts.values_mut() {
-        v.sort_unstable();
-        v.dedup();
+        for (alias, target) in &m.imports {
+            ix.members
+                .insert(format!("m{i}:{alias}"), complete::of_module(sigs, *target));
+        }
+        ix.items.insert(m.file.0 as usize, (i, here));
     }
     KEPT.with(|k| *k.borrow_mut() = Some(ix));
 }
 
 fn line_start(text: &str, at: usize) -> usize {
     text[..at.min(text.len())].rfind('\n').map_or(0, |i| i + 1)
-}
-
-/// The members a value of `ty` has after `.`.
-fn members_of(ty: &Ty) -> Option<String> {
-    match ty {
-        Ty::Struct(s) => Some(format!("s{}", s.0)),
-        Ty::Enum(e) => Some(format!("e{}", e.0)),
-        _ => None,
-    }
-}
-
-fn fn_items<'a>(sigs: &Sigs, fns: impl Iterator<Item = &'a usize>) -> Vec<Item> {
-    let mut list: Vec<Item> = fns
-        .map(|f| Item {
-            label: sigs.fns[*f].name.clone(),
-            kind: 2,
-            detail: fn_sig(sigs, &sigs.fns[*f]),
-        })
-        .collect();
-    list.sort_by(|a, b| a.label.cmp(&b.label));
-    list
-}
-
-/// The functions of `std.io`, which the checks know by name (Chapters 3
-/// and 4).
-fn std_io_items() -> Vec<Item> {
-    let mut list: Vec<Item> = [
-        ("print", "void print(str format, ...)"),
-        ("println", "void println(str format, ...)"),
-        ("read_line", "str read_line(ref u8[] buffer)"),
-        ("ask_str", "str ask_str(str prompt, ref u8[] buffer)"),
-    ]
-    .iter()
-    .map(|(label, detail)| Item {
-        label: label.to_string(),
-        kind: 3,
-        detail: detail.to_string(),
-    })
-    .collect();
-    for t in crate::types::ALL_INTS {
-        list.push(Item {
-            label: format!("ask_{}", t.name()),
-            kind: 3,
-            detail: format!("{0} ask_{0}(str prompt)", t.name()),
-        });
-    }
-    list.sort_by(|a, b| a.label.cmp(&b.label));
-    list
-}
-
-/// The functions of `std.fs` (Chapter 6).
-fn std_fs_items() -> Vec<Item> {
-    [
-        ("create", "File!fs.Error create(str path)"),
-        ("open", "File!fs.Error open(str path)"),
-        (
-            "read_line",
-            "str!fs.Error read_line(ref File file, ref u8[] buffer)",
-        ),
-        ("write", "void write(ref File file, str text)"),
-    ]
-    .iter()
-    .map(|(label, detail)| Item {
-        label: label.to_string(),
-        kind: 3,
-        detail: detail.to_string(),
-    })
-    .collect()
-}
-
-fn module_items(sigs: &Sigs, m: usize, only_pub: bool) -> Vec<Item> {
-    let mut list = Vec::new();
-    for (name, item) in &sigs.modules[m].items {
-        let (kind, detail, public) = match item {
-            ItemRef::Fn(f) => (3, fn_sig(sigs, &sigs.fns[*f]), sigs.fns[*f].is_pub),
-            ItemRef::Struct(s) => (22, format!("struct {name}"), sigs.structs[s.0].is_pub),
-            ItemRef::Enum(e) => (13, format!("enum {name}"), sigs.enums[e.0].is_pub),
-            ItemRef::Const(c) => (
-                21,
-                format!("const {} {name}", sigs.type_name(&sigs.consts[*c].ty)),
-                sigs.consts[*c].is_pub,
-            ),
-            ItemRef::Range(r) => (22, format!("type {name}"), sigs.ranges[r.0].is_pub),
-            ItemRef::Template(t) => (22, name.clone(), sigs.templates[*t].is_pub),
-            ItemRef::Iface(i) => (8, format!("interface {name}"), sigs.ifaces[*i].is_pub),
-        };
-        if public || !only_pub {
-            list.push(Item {
-                label: name.clone(),
-                kind,
-                detail,
-            });
-        }
-    }
-    list.sort_by(|a, b| a.label.cmp(&b.label));
-    list
-}
-
-/// `u32 add(u32 a, ref Point p)`.
-fn fn_sig(sigs: &Sigs, f: &FnInfo) -> String {
-    let params: Vec<String> = f
-        .params
-        .iter()
-        .map(|p| {
-            let mode = match p.mode {
-                crate::ast::ParamMode::Value => "",
-                crate::ast::ParamMode::Ref => "ref ",
-                crate::ast::ParamMode::ConstRef => "const ref ",
-            };
-            format!("{mode}{} {}", sigs.type_name(&p.ty), p.name)
-        })
-        .collect();
-    format!(
-        "{} {}({})",
-        sigs.type_name(&f.ret),
-        f.name,
-        params.join(", ")
-    )
 }
 
 // ---------------------------------------------------------------------
@@ -406,7 +293,12 @@ fn offset(text: &str, line: usize, col: usize) -> usize {
 
 /// The line and UTF-16 column of a byte offset.
 fn position(text: &str, at: usize) -> Json {
-    let at = at.min(text.len());
+    // An error can end inside a letter, as the place of a missing `;` does
+    // before an accent.
+    let mut at = at.min(text.len());
+    while !text.is_char_boundary(at) {
+        at -= 1;
+    }
     let before = &text[..at];
     let line = before.matches('\n').count();
     let start = line_start(text, at);
@@ -574,12 +466,7 @@ impl Server {
     /// Checks every package with an open file, and publishes what it found.
     fn check(&mut self) {
         self.dirty = false;
-        let files: HashMap<PathBuf, String> = self
-            .open
-            .iter()
-            .map(|(p, o)| (p.clone(), o.text.clone()))
-            .collect();
-        crate::modules::set_open_files(files);
+        crate::modules::set_open_files(self.texts());
         let mut targets: Vec<(PathBuf, PathBuf, crate::deps::Graph)> = Vec::new();
         for p in self.open.keys() {
             if let Some(t) = target_of(p) {
@@ -594,7 +481,7 @@ impl Server {
             let (sources, diags) = crate::driver::check_for_server(&entry, &graph);
             // The names come from the last check whose files parse.
             let parsed = !diags.list.iter().any(|d| d.code.starts_with("E00"));
-            if let Some(ix) = KEPT.with(|k| k.borrow_mut().take()) {
+            if let Some(ix) = take_kept() {
                 if parsed || !self.index.contains_key(&key) {
                     self.index.insert(key, ix);
                 }
@@ -696,7 +583,7 @@ impl Server {
         let col = pos.get("character")?.as_usize()?;
         let (key, _, _) = target_of(&path)?;
         let ix = self.index.get(&key)?.clone();
-        let file = ix.paths.iter().position(|p| p.as_deref() == Some(&path))?;
+        let file = ix.file_of(&path)?;
         let at = offset(&ix.texts[file], line, col);
         Some((ix, file, at))
     }
@@ -797,81 +684,19 @@ impl Server {
     }
 
     fn completion(&mut self, params: &Json) -> Json {
-        let Some((ix, file, at)) = self.locate(params) else {
-            return Json::Arr(vec![]);
-        };
-        // The text as it is now in the editor, which may be newer than the
-        // last check that parsed.
-        let path = ix.paths[file].clone();
-        let (text, at) = match path.as_ref().and_then(|p| self.open.get(p)) {
-            Some(o) => {
-                let pos = params.get("position");
-                let line = pos
-                    .and_then(|p| p.get("line"))
-                    .and_then(Json::as_usize)
-                    .unwrap_or(0);
-                let col = pos
-                    .and_then(|p| p.get("character"))
-                    .and_then(Json::as_usize)
-                    .unwrap_or(0);
-                (o.text.clone(), offset(&o.text, line, col))
-            }
-            None => (ix.texts[file].clone(), at),
-        };
-        let text = text.as_str();
-        // The word being written, and whether a `.` comes before it.
-        let word_start = text[..at]
-            .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-            .map_or(0, |i| i + 1);
-        let mut items: Vec<Item> = Vec::new();
-        if word_start > 0 && text.as_bytes()[word_start - 1] == b'.' {
-            let base_end = word_start - 1;
-            let base_start = text[..base_end]
-                .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-                .map_or(0, |i| i + 1);
-            let base = &text[base_start..base_end];
-            let key = Self::name_at(&ix, file, base_start)
-                .and_then(|n| n.members.clone())
-                .or_else(|| {
-                    // A module reached by its import.
-                    let here = ix.items.get(&file)?;
-                    let m = here.iter().find(|i| i.kind == 9 && i.label == base)?;
-                    // `std.io` and `std.fs` are part of the language, with
-                    // no module of their own.
-                    if ix.members.contains_key(&m.detail) {
-                        return Some(m.detail.clone());
-                    }
-                    let n = ix.module_keys.iter().position(|k| *k == m.detail)?;
-                    Some(format!("m{n}"))
-                });
-            if let Some(list) = key.and_then(|k| ix.members.get(&k)) {
-                items.extend(list.iter().cloned());
-            }
-        } else {
-            let start = ix
-                .fn_starts
-                .get(&file)
-                .and_then(|v| v.iter().rev().find(|s| **s <= at).copied())
-                .unwrap_or(0);
-            let mut seen = BTreeSet::new();
-            for (f, lo, name, ty) in ix.locals.iter().rev() {
-                if *f == file && *lo >= start && *lo < at && seen.insert(name.clone()) {
-                    items.push(Item {
-                        label: name.clone(),
-                        kind: 6,
-                        detail: ty.clone(),
-                    });
-                }
-            }
-            if let Some(list) = ix.items.get(&file) {
-                items.extend(list.iter().cloned());
-            }
-        }
+        let list = self.complete(params).unwrap_or_default();
         Json::Arr(
-            items
-                .into_iter()
+            list.into_iter()
                 .map(|i| {
+                    // What the program names comes before the words of the
+                    // language, and its variables before the rest.
+                    let order = match i.kind {
+                        kind::VARIABLE => "0",
+                        kind::KEYWORD => "2",
+                        _ => "1",
+                    };
                     Json::obj([
+                        ("sortText", Json::str(format!("{order}{}", i.label))),
                         ("label", Json::str(i.label)),
                         ("kind", Json::int(i.kind as usize)),
                         ("detail", Json::str(i.detail)),
@@ -879,6 +704,95 @@ impl Server {
                 })
                 .collect(),
         )
+    }
+
+    /// What goes at a position (BUG-031). The word there is replaced by
+    /// [`CURSOR`] and the package is checked with it: the parser forgives a
+    /// statement that is not finished, and the checks say what they know
+    /// where they reach the cursor. In a place no check reaches, such as the
+    /// type of a field, the names of the last checks answer.
+    fn complete(&mut self, params: &Json) -> Option<Vec<Item>> {
+        let uri = params.get("textDocument")?.get("uri")?.as_str()?;
+        let path = canonical(&uri_to_path(uri)?);
+        let pos = params.get("position")?;
+        let line = pos.get("line")?.as_usize()?;
+        let col = pos.get("character")?.as_usize()?;
+        let text = match self.open.get(&path) {
+            Some(o) => o.text.clone(),
+            None => std::fs::read_to_string(&path).ok()?,
+        };
+        let at = offset(&text, line, col);
+        let in_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        let lo = at - (text[..at].len() - text[..at].trim_end_matches(in_word).len());
+        let hi = text.len() - text[at..].trim_start_matches(in_word).len();
+        if text[lo..].starts_with(|c: char| c.is_ascii_digit()) {
+            return None;
+        }
+        let text = format!("{}{CURSOR}{}", &text[..lo], &text[hi..]);
+        let toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
+        let word = toks
+            .iter()
+            .position(|t| matches!(&t.tok, Tok::Ident(n) if n == CURSOR));
+        let (folder, entry, graph) = target_of(&path)?;
+        match word {
+            Some(i) => {
+                if complete::is_new_name(&toks, i, &text) {
+                    return None;
+                }
+                if let Some(before) = complete::import_path(&toks, i) {
+                    return Some(complete::of_import(&before, &graph));
+                }
+                // `1.` is a number being written.
+                if i >= 2
+                    && toks[i - 1].tok == Tok::Dot
+                    && matches!(toks[i - 2].tok, Tok::Int(_) | Tok::Float(_))
+                {
+                    return None;
+                }
+            }
+            // Inside a text, only the braces of a format take a name.
+            None => {
+                let in_text = |t: &crate::lexer::Token| {
+                    matches!(t.tok, Tok::Str(_))
+                        && (t.span.lo as usize..t.span.hi as usize).contains(&lo)
+                };
+                if !toks.iter().any(in_text) {
+                    return None;
+                }
+            }
+        }
+        let mut files = self.texts();
+        files.insert(path.clone(), text);
+        crate::modules::set_open_files(files);
+        let mut now = crate::driver::check_at_cursor(&entry, &graph);
+        // A file nothing imports yet is checked on its own.
+        if now.file_of(&path).is_none() && entry != path {
+            now = crate::driver::check_at_cursor(&path, &graph);
+        }
+        if let Some(list) = now.cursor.take() {
+            return Some(list);
+        }
+        let i = word?;
+        let last = self.index.get(&folder);
+        let mut list = now.around(&path, &toks, i, lo).unwrap_or_default();
+        // The mark may have broken the item it is in, or the ones after it.
+        for old in last
+            .and_then(|ix| ix.around(&path, &toks, i, lo))
+            .unwrap_or_default()
+        {
+            if !list.iter().any(|n| n.label == old.label) {
+                list.push(old);
+            }
+        }
+        Some(list)
+    }
+
+    /// The texts open in the editor, which stand for their files.
+    fn texts(&self) -> HashMap<PathBuf, String> {
+        self.open
+            .iter()
+            .map(|(p, o)| (p.clone(), o.text.clone()))
+            .collect()
     }
 
     fn code_action(&mut self, params: &Json) -> Json {
@@ -1107,7 +1021,8 @@ pub fn run() -> i32 {
             match rx.recv_timeout(QUIET) {
                 Ok(m) => m,
                 Err(mpsc::RecvTimeoutError::Timeout) => {
-                    server.check();
+                    let check = std::panic::AssertUnwindSafe(|| server.check());
+                    let _ = std::panic::catch_unwind(check);
                     continue;
                 }
                 Err(mpsc::RecvTimeoutError::Disconnected) => return 0,
@@ -1118,8 +1033,21 @@ pub fn run() -> i32 {
                 Err(_) => return 0,
             }
         };
-        if !server.handle(&msg) {
-            return 0;
+        // A defect in a check loses one answer, not the server.
+        let handled =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| server.handle(&msg)));
+        match handled {
+            Ok(true) => {}
+            Ok(false) => return 0,
+            Err(_) => {
+                if let Some(id) = msg.get("id") {
+                    server.error(
+                        id,
+                        -32603,
+                        "the compiler stopped; see the output of the server",
+                    );
+                }
+            }
         }
     }
 }
