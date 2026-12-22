@@ -637,8 +637,11 @@ static inline void grz_err_report(void) {}
  * where a letter such as `ú` can come as a zero, so a line typed into the
  * console is read in UTF-16 and turned into UTF-8 here. A pipe or a file is
  * read and written as bytes, as on every other system. The few functions of
- * the system are declared here, without <windows.h> and its macros. */
-#if defined(_WIN32)
+ * the system are declared here, without <windows.h> and its macros, which
+ * the search of `grizzly test --fuzz` brings in (grz_fuzz.h); that search
+ * reads no console and keeps none of this. */
+#if defined(_WIN32) && !defined(GRZ_FUZZ)
+#define GRZ_CONSOLE 1
 #if defined(_M_IX86) || defined(__i386__)
 #define GRZ_WINAPI __stdcall
 #else
@@ -731,7 +734,7 @@ static int grz_console_getc(void) {
 static void grz_start(void) {
     static char in[1 << 16];
     setvbuf(stdin, in, _IOFBF, sizeof in);
-#if defined(_WIN32)
+#if defined(GRZ_CONSOLE)
     grz_console_start();
 #endif
 }
@@ -750,7 +753,11 @@ static inline void grz_flush_pending(void) {
 #if defined(_WIN32)
 #define GRZ_LOCK(in) ((void)0)
 #define GRZ_UNLOCK(in) ((void)0)
+#if defined(GRZ_CONSOLE)
 #define GRZ_GETC(in) (GRZ_CONSOLE_IN(in) ? grz_console_getc() : getc(in))
+#else
+#define GRZ_GETC(in) getc(in)
+#endif
 #else
 #define GRZ_LOCK(in) flockfile(in)
 #define GRZ_UNLOCK(in) funlockfile(in)
