@@ -613,6 +613,8 @@ impl Sigs {
                 }
             }
             Ty::Array(t, n) => format!("{}[{n}]", self.type_name(t)),
+            // `Self` in the functions an interface requires.
+            Ty::Param(crate::ifaces::SELF_T, _) => "Self".into(),
             Ty::Param(t, i) => self.templates[*t].params[*i].name.clone(),
             Ty::Slice(t, mutable) => {
                 if !mutable && **t == Ty::Int(IntTy::U8) {

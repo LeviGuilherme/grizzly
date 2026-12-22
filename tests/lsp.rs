@@ -671,6 +671,9 @@ fn completion_in_every_place() {
         // A block that is not closed, which hides what comes after it.
         ("/*2*/", "if (total > 1) {\n ring.|", ring, "main"),
         ("/*2*/", "while (true) {\n text.|", "len", "main"),
+        // The word before a `.`, when the rest is already written.
+        ("/*1*/", "ri|.push(1);", "ring rings", "inner"),
+        ("/*1*/", "total = u32(ri|.count);", "ring rings", "inner"),
         // Types, where no value goes.
         (
             "Probe probe;",
@@ -849,6 +852,43 @@ void show(Local item) {
     let got = complete(&mut c, &other, "", &alone.replace('|', "io.|"));
     has(&got, "println");
 
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Places where the server ended instead of answering: a missing `;` before
+/// an accent, and the functions of an interface behind `dyn` (BUG-033).
+#[test]
+fn the_server_keeps_answering() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-alive-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let base = "import std.io;
+
+interface Sensor { u32 read(const ref Self s); bool same(const ref Self s, u32 other); }
+
+void log(const ref dyn Sensor sensor) {
+    /*1*/
+}
+
+void main() { io.println(\"a\"); }
+";
+    std::fs::write(&main, base).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, base);
+    let got = complete(&mut c, &uri, base, &base.replace("/*1*/", "sensor.|"));
+    assert_eq!(got, ["read", "same"]);
+
+    c.change(&uri, &base.replace("/*1*/", "u32 a = 1\u{e7}\u{e3}o"));
+    let hover = c.request("textDocument/hover", at(&uri, 0, 0));
+    assert!(hover.get("result").is_some(), "{hover:?}");
     c.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -42,6 +42,7 @@ thread_local! {
 /// Starts recording, with an empty list.
 pub fn start() {
     ON.with(|o| o.set(true));
+    CURSOR_ON.with(|o| o.set(false));
     clear();
 }
 

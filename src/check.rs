@@ -4355,7 +4355,10 @@ impl<'a> Checker<'a> {
                     };
                 }
                 if let ExprKind::Name(b) = &base.kind {
-                    if self.find_local(b).is_none() && self.sigs.lookup(self.module, b).is_none() {
+                    if self.find_local(b).is_none()
+                        && self.sigs.lookup(self.module, b).is_none()
+                        && !crate::names::is_cursor(b)
+                    {
                         self.diags.push(
                             Diagnostic::new(
                                 "E0101",

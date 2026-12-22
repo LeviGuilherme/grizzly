@@ -293,7 +293,12 @@ fn offset(text: &str, line: usize, col: usize) -> usize {
 
 /// The line and UTF-16 column of a byte offset.
 fn position(text: &str, at: usize) -> Json {
-    let at = at.min(text.len());
+    // An error can end inside a letter, as the place of a missing `;` does
+    // before an accent.
+    let mut at = at.min(text.len());
+    while !text.is_char_boundary(at) {
+        at -= 1;
+    }
     let before = &text[..at];
     let line = before.matches('\n').count();
     let start = line_start(text, at);
@@ -768,10 +773,18 @@ impl Server {
             return Some(list);
         }
         let i = word?;
-        now.around(&path, &toks, i, lo).or_else(|| {
-            let last = self.index.get(&folder)?;
-            last.around(&path, &toks, i, lo)
-        })
+        let last = self.index.get(&folder);
+        let mut list = now.around(&path, &toks, i, lo).unwrap_or_default();
+        // The mark may have broken the item it is in, or the ones after it.
+        for old in last
+            .and_then(|ix| ix.around(&path, &toks, i, lo))
+            .unwrap_or_default()
+        {
+            if !list.iter().any(|n| n.label == old.label) {
+                list.push(old);
+            }
+        }
+        Some(list)
     }
 
     /// The texts open in the editor, which stand for their files.
@@ -1008,7 +1021,8 @@ pub fn run() -> i32 {
             match rx.recv_timeout(QUIET) {
                 Ok(m) => m,
                 Err(mpsc::RecvTimeoutError::Timeout) => {
-                    server.check();
+                    let check = std::panic::AssertUnwindSafe(|| server.check());
+                    let _ = std::panic::catch_unwind(check);
                     continue;
                 }
                 Err(mpsc::RecvTimeoutError::Disconnected) => return 0,
@@ -1019,8 +1033,21 @@ pub fn run() -> i32 {
                 Err(_) => return 0,
             }
         };
-        if !server.handle(&msg) {
-            return 0;
+        // A defect in a check loses one answer, not the server.
+        let handled =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| server.handle(&msg)));
+        match handled {
+            Ok(true) => {}
+            Ok(false) => return 0,
+            Err(_) => {
+                if let Some(id) = msg.get("id") {
+                    server.error(
+                        id,
+                        -32603,
+                        "the compiler stopped; see the output of the server",
+                    );
+                }
+            }
         }
     }
 }

@@ -37,7 +37,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.6.0: Closures and pools
 - **Status**: planned
 - **Goal**: Use closures, iterators and pools with handles; hex-dump and task-graph run.
-- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002, IMP-006, BUG-028, BUG-030, IMP-060, IMP-061, IMP-036, IMP-037, IMP-053, IMP-062, BUG-031, BUG-032
+- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002, IMP-006, BUG-028, BUG-030, IMP-060, IMP-061, IMP-036, IMP-037, IMP-053, IMP-062, BUG-031, BUG-032, BUG-033, BUG-034, BUG-035
 
 ## v0.7.0: Tasks
 - **Status**: planned
