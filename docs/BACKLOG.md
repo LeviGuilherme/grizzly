@@ -429,49 +429,49 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: The Unicode forms of FEAT-093, decided with the owner on 2026-12-22, after it and with the size of the table in a program measured first. On str and Text: a.eq_nocase(b). On Text only: lower and upper in place, and to_lower and to_upper, which return a copy as in FEAT-093. The conversion goes letter by letter and never makes the text grow, so it returns no error and needs no trap: a letter whose other case takes more bytes in UTF-8 stays as it is (2 letters in lower, U+023A and U+023E, and 18 phonetic letters in upper, counted in Unicode 15.1), and so does a letter that would become several, such as the sharp s, as in the simple mapping of Unicode. The list of those letters goes into an appendix of the book. The table enters only the programs that call one of these five functions. To decide in the book: the rule of eq_nocase for the letters left as they are. Also, asked by the owner on 2026-12-22 so that nothing Rust converts is left out: lower_full and upper_full on Text, with the full mapping of Unicode, where a letter may become several and the text may grow; they return an error when the result does not fit a Text<N>, and grow a Text with an allocator. The final sigma of Greek keeps its size and may enter lower itself.
+- **Description**: The Unicode forms of FEAT-093, decided with the owner on 2026-12-22, after it and with the size of the table in a program measured first. On str and Text: a.eq_nocase(b). On Text only: lower and upper in place, and to_lower and to_upper, which return a copy as in FEAT-093. The conversion goes letter by letter and never makes the text grow, so it returns no error and needs no trap: a letter whose other case takes more bytes in UTF-8 stays as it is (2 letters in lower, U+023A and U+023E, and 18 phonetic letters in upper, counted in Unicode 15.1), and so does a letter that would become several, such as the sharp s, as in the simple mapping of Unicode. The list of those letters goes into an appendix of the book. The table enters only the programs that call one of these five functions. To decide in the book: the rule of eq_nocase for the letters left as they are. Also, asked by the owner on 2026-12-22 so that nothing Rust converts is left out: lower_full and upper_full on Text, with the full mapping of Unicode, where a letter may become several and the text may grow; they return an error when the result does not fit a Text<N>, and grow a Text with an allocator. The final sigma of Greek keeps its size and may enter lower itself. Names decided with the owner on 2026-12-22: lower_full, upper_full, to_lower_full and to_upper_full for the full mapping; the four may return an error.
 
 ### FEAT-095: Search in text: find, contains, starts_with and ends_with
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033.
+- **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033. Names decided with the owner on 2026-12-22: s.find(x) gives usize?, and s.contains(x), s.starts_with(x) and s.ends_with(x) give bool.
 
 ### FEAT-096: Walk a text letter by letter
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-038.
+- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-038. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here.
 
 ### FEAT-097: Replace a text inside a text
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust, which has replace: a function of Text that replaces every occurrence of a text by another. The result may be longer than the original, so a Text<N> returns an error when it does not fit and a Text with an allocator grows. To decide in the book: the form in place, the form that returns a copy with to_, as in FEAT-093, and one that replaces only the first occurrence.
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust, which has replace: a function of Text that replaces every occurrence of a text by another. The result may be longer than the original, so a Text<N> returns an error when it does not fit and a Text with an allocator grows. To decide in the book: the form in place, the form that returns a copy with to_, as in FEAT-093, and one that replaces only the first occurrence. Names decided with the owner on 2026-12-22: t.replace(from, to) replaces every occurrence and t.replace_first(from, to) the first, both in place on Text and returning an error when the result does not fit; no form with to_.
 
 ### FEAT-098: Order two texts with <, <=, > and >=
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and == is accepted. The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book.
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and == is accepted. The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book. No new name: the four operators.
 
 ### FEAT-099: Search from the end and take a prefix or a suffix off a text
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust (rfind, strip_prefix, strip_suffix), on str and Text with no copy: the position of the last occurrence of a text inside another, or none; and the text without a given beginning or end, or none when it does not begin or end with it. The names follow FEAT-095 and are decided in the book.
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust (rfind, strip_prefix, strip_suffix), on str and Text with no copy: the position of the last occurrence of a text inside another, or none; and the text without a given beginning or end, or none when it does not begin or end with it. The names follow FEAT-095 and are decided in the book. Names decided with the owner on 2026-12-22: s.find_last(x) gives usize?; s.strip_prefix(x) and s.strip_suffix(x) give str?, none when the text does not begin or end with x, so that if (line.strip_prefix("write ") is some rest) reads a command.
 
 ### FEAT-100: Say what a letter is: digit, letter, space, upper or lower case
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book.
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book. Names decided with the owner on 2026-12-22: is_digit, is_letter, is_space, is_upper and is_lower on a rune, in Unicode; the same five with _ascii on a rune and on a u8, with no table.
 
 ## Improvements
 
@@ -589,7 +589,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-15, v0.3.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book. Extended by the owner on 2026-12-22, so that text stands level with Rust: the same way of walking the parts of a str serves a separator given by the program and the lines of a text; each part is a slice of the original, with no copy.
+- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book. Extended by the owner on 2026-12-22, so that text stands level with Rust: the same way of walking the parts of a str serves a separator given by the program and the lines of a text; each part is a slice of the original, with no copy. Names decided with the owner on 2026-12-22: s.words() walks the words between spaces, s.split(sep) the parts between a separator and s.lines() the lines.
 
 ### IMP-034: grizzly fmt breaks long lines
 - **Priority**: low
