@@ -410,6 +410,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
+### FEAT-093: Trim and change the case of text
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-22, owner's request, 2026-12-22
+- **Plan**: -
+- **Description**: Functions for str and Text in the standard library, decided with the owner on 2026-12-22, starting in Chapter 16 of the book. On str and Text, without a copy: trim, trim_start and trim_end return a slice of the text without the spaces, tabs and line breaks at its ends. On Text, in place: lower and upper by the Unicode mapping, for any language, which fail and leave the text unchanged when the result does not fit (a few letters grow in bytes, as U+023A does), and lower_ascii and upper_ascii, which change only A to Z or a to z and never fail. On Text, returning a new one: to_lower, to_upper, to_lower_ascii and to_upper_ascii, with the capacity or the allocator of the original; the ascii forms of Text<N> never fail. A str has no capacity and no allocator, so it is copied into a Text with set first. The Unicode table enters only the programs that call lower, upper, to_lower or to_upper. Left out: a comparison that ignores case, a UTF-16 form (a str is always UTF-8) and mappings of one language, such as Turkish. Related: IMP-033.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
