@@ -41,6 +41,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
 
+### BUG-029: Programs that ask a number run a third slower since the console fix
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0-rc.3, MT-PERF-001
+- **Plan**: -
+- **Description**: Found by MT-PERF-001 on v0.5.0-rc.3: generic_queue went from 0.98 to 1.27-1.34 times C and map_lookup from 1.10 to 1.44-1.48; the same programs built by the rc.2 compiler, timed side by side, kept their old times. The fix of BUG-024 made io.ask_<T> read its line with a loop of getc_unlocked instead of fgets; inlined into main, the loop made its hot loop slower, though it runs once. io.ask_<T> reads with fgets again, and only a Windows console goes through the reader of BUG-024. The best of 7 runs: generic_queue 0.214 s (C 0.217, rc.3 0.304), map_lookup 0.257 s (C 0.245, rc.3 0.333).
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
