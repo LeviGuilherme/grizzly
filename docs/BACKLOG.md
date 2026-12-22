@@ -410,12 +410,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
-### FEAT-093: Trim and change the case of text
+### FEAT-093: Trim, compare and change the case of text in ASCII
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request, 2026-12-22
 - **Plan**: -
-- **Description**: Functions for str and Text in the standard library, decided with the owner on 2026-12-22, starting in Chapter 16 of the book. On str and Text, without a copy: trim, trim_start and trim_end return a slice of the text without the spaces, tabs and line breaks at its ends. On Text, in place: lower and upper by the Unicode mapping, for any language, which fail and leave the text unchanged when the result does not fit (a few letters grow in bytes, as U+023A does), and lower_ascii and upper_ascii, which change only A to Z or a to z and never fail. On Text, returning a new one: to_lower, to_upper, to_lower_ascii and to_upper_ascii, with the capacity or the allocator of the original; the ascii forms of Text<N> never fail. A str has no capacity and no allocator, so it is copied into a Text with set first. The Unicode table enters only the programs that call lower, upper, to_lower or to_upper. Left out: a comparison that ignores case, a UTF-16 form (a str is always UTF-8) and mappings of one language, such as Turkish. Related: IMP-033.
+- **Description**: Eight functions of the standard library, decided with the owner on 2026-12-22, starting in Chapter 16 of the book; none of them returns an error, except the copies of a Text with an allocator. On str and Text, with no copy: trim, trim_start and trim_end return a slice of the text without the spaces, tabs and line breaks at its ends, and a.eq_nocase_ascii(b) compares two texts ignoring the case of A to Z. On Text only, in place: lower_ascii and upper_ascii, which change only A to Z or a to z. On Text only, returning a new Text and leaving the original as it is: to_lower_ascii and to_upper_ascii, with the capacity of the original, where the copy always fits, or with its allocator, where the copy asks for memory and returns mem.Error. The rule of the names, shared with FEAT-094: no prefix changes the text itself and to_ returns a copy; _ascii limits the function to A to Z and no mark means Unicode. A str only reads, so it has no lower or upper: it is stored in a Text with set first. Left out: mappings of one language, such as Turkish, and UTF-16, since a str is always UTF-8. Related: IMP-033.
+
+### FEAT-094: Compare and change the case of text in any language
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-22, owner's request
+- **Plan**: -
+- **Description**: The Unicode forms of FEAT-093, decided with the owner on 2026-12-22, after it and with the size of the table in a program measured first. On str and Text: a.eq_nocase(b). On Text only: lower and upper in place, and to_lower and to_upper, which return a copy as in FEAT-093. The conversion goes letter by letter and never makes the text grow, so it returns no error and needs no trap: a letter whose other case takes more bytes in UTF-8 stays as it is (2 letters in lower, U+023A and U+023E, and 18 phonetic letters in upper, counted in Unicode 15.1), and so does a letter that would become several, such as the sharp s, as in the simple mapping of Unicode. The list of those letters goes into an appendix of the book. The table enters only the programs that call one of these five functions. To decide in the book: the rule of eq_nocase for the letters left as they are.
 
 ## Improvements
 
