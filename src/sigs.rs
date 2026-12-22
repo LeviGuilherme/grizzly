@@ -1547,7 +1547,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
     resolve_froms(&mut sigs, diags);
     check_decl_ifaces(&sigs, diags);
     check_extends(&sigs, diags);
-    check_recursive_structs(&sigs, diags);
+    check_recursive_structs(&mut sigs, diags);
     check_ref_structs(&sigs, prog, diags);
     // The other constant values, now that every type is known.
     for (mi, c) in &decls {
@@ -1976,7 +1976,9 @@ fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
     }
 }
 
-fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
+/// E0201 for a struct or an enum that holds itself. The field that closes the
+/// circle loses its type, so what reads the types later comes to an end.
+fn check_recursive_structs(sigs: &mut Sigs, diags: &mut Diags) {
     fn fields_of(sigs: &Sigs, ty: &Ty) -> Vec<Ty> {
         match ty {
             Ty::Struct(s) => sigs.structs[s.0]
@@ -2028,6 +2030,7 @@ fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
                 sigs.enums[i].span,
             )
         }));
+    let mut circular = Vec::new();
     for (ty, what, name, span) in all {
         if fields_of(sigs, &ty)
             .iter()
@@ -2038,6 +2041,29 @@ fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
                 span,
                 format!("{what} `{name}` contains itself, so it has no size"),
             );
+            circular.push(ty);
+        }
+    }
+    let closes = |sigs: &Sigs, f: &FieldInfo, ty: &Ty| contains(sigs, &f.ty, ty, &mut Vec::new());
+    for ty in &circular {
+        match ty {
+            Ty::Struct(s) => {
+                for k in 0..sigs.structs[s.0].fields.len() {
+                    if closes(sigs, &sigs.structs[s.0].fields[k], ty) {
+                        sigs.structs[s.0].fields[k].ty = Ty::Error;
+                    }
+                }
+            }
+            Ty::Enum(e) => {
+                for v in 0..sigs.enums[e.0].variants.len() {
+                    for k in 0..sigs.enums[e.0].variants[v].fields.len() {
+                        if closes(sigs, &sigs.enums[e.0].variants[v].fields[k], ty) {
+                            sigs.enums[e.0].variants[v].fields[k].ty = Ty::Error;
+                        }
+                    }
+                }
+            }
+            _ => {}
         }
     }
 }
