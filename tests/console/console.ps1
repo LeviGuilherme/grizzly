@@ -152,20 +152,26 @@ try {
 }
 $shell.WaitForExit(10000) | Out-Null
 
-# The output of this script goes to its own standard output, a pipe.
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-Write-Output "screen:"
-Write-Output $screen
-Write-Output "code page after the program: $page"
+# The output of this script goes to its own standard output, a pipe, written
+# as UTF-8 bytes: without a console, PowerShell cannot change its encoding.
+$stdout = [Console]::OpenStandardOutput()
+function Say([string]$text) {
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($text + "`n")
+    $stdout.Write($bytes, 0, $bytes.Length)
+    $stdout.Flush()
+}
+Say "screen:"
+Say $screen
+Say "code page after the program: $page"
 foreach ($expected in @('Digite um número: 7', 'Seu nome: João', 'Olá, João! O número é 7.')) {
     if (-not $screen.Contains($expected)) {
-        Write-Output "missing on the screen: $expected"
+        Say "missing on the screen: $expected"
         $failed = $true
     }
 }
 if ($page -notmatch '\d' -or $page -match '65001') {
-    Write-Output "the console did not get its code page back: $page"
+    Say "the console did not get its code page back: $page"
     $failed = $true
 }
 if ($failed) { exit 1 }
-Write-Output "ok"
+Say "ok"
