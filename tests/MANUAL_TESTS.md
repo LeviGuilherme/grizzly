@@ -42,8 +42,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Expected**:
   - The index lists the module with its summary; the module's page shows each public item with its signature in code, its text in paragraphs and its examples as code blocks.
   - No text overflows the page at 390 pixels, and the pages need no script and no file outside `build/doc`.
-- **Result** (v0.5.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.5.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: On v0.5.0-rc.2, with `grizzly` from the release archive `grizzly-v0.5.0-rc.2-x86_64-linux.tar.gz` (checksum checked against `SHA256SUMS`) and the system Clang 18: `grizzly doc` in a copy of `wire` printed `wrote 2 pages in build/doc`. Screenshots of `index.html` and `wire.html` at 1280 and 390 pixels, taken with Chromium through Playwright: the index lists the module `wire` (the package has no module summary, so none is shown); the module's page shows `enum Error { Full }`, `struct Queue<T, usize N> : Zero where N > 0` and its four methods with their signatures in code, their text in paragraphs and both examples as code blocks. At 390 pixels the page's scroll width equals its width (no overflow); the pages make no request outside `build/doc` and contain no script. Also passed on rc.1.
 
 ### MT-EDIT-002: VS Code checks, completes and fixes while you type
 
@@ -57,8 +57,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Expected**:
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`.
   - Hover shows the signature, definition jumps to the declaration, rename changes every use, and the quick fix inserts the `;` and clears the error.
-- **Result** (v0.5.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.5.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: On v0.5.0-rc.2, in code-server 4.151.0 (the open-source VS Code server, driven with Playwright) with `grizzly-v0.5.0-rc.2.vsix` installed and `grizzly` from the release archive on the `PATH`, in a package from `grizzly new demo` with a function `twice` and a local `count`: deleting the `;` of `io.println("{count}");` underlined it after 278 ms and the Problems panel showed `expected ; after this statement grizzly(E0002) [Ln 9, Col 26]`; typing `io.` on a new line listed `ask_i16` ... `ask_usize`, `ask_str`, `print`, `println` and `read_line` as functions; hover on `twice` showed `u32 twice(u32 n)`; Go to Definition moved to Ln 3; Rename Symbol from `count` to `total` changed the declaration and the use in the format; the quick fix offered `Fix` and `Explain`, `Fix` inserted the `;` and left no error. On rc.1 every step passed except completion, which listed only the words of the file: BUG-023, fixed in rc.2 with a test in `tests/lsp.rs`.
 
 ## Performance
 
@@ -73,8 +73,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
   - The two runs give Grizzly to C ratios within 5% of each other.
   - No `grizzly` row is marked `slower`, or each one marked is explained in the release notes.
-- **Result** (v0.5.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.5.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: `python3 bench/run.py --compare bench/results/v0.4.0-evaluation.json`, run twice on Linux with Clang 18 at v0.5.0-rc.1, whose compiler differs from rc.2 only in the language server (`src/lsp.rs`), so the generated C is the same. Both runs printed all 78 rows, no `error:` line and no `slower` mark. The Grizzly to C ratios of the two runs are within 4% of each other (generic_queue 0.98/0.98, hailstone 0.99/1.00, list_ops 1.80/1.81, loop_proven 1.00/1.00, loop_runtime 1.04/1.04, map_lookup 1.10/1.11, modules 1.00/0.99, print_heavy 1.12/1.13, probe 0.77/0.74, registry 0.86/0.86, ring_buffer 0.93/0.93, startup 1.02/1.00, text_build 1.35/1.35).
 
 ### MT-PERF-002: Evaluate a stage
 
@@ -89,5 +89,5 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
   - The `grizzly` column of the safety table has no `silent`.
   - The second safety run gives the same table as the report.
-- **Result** (v0.5.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.5.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: `python3 bench/evaluate.py --save v0.5.0-rc.1` on Linux at the candidate's code (rc.2 differs only in the language server) exited 0 in 750 s and wrote the `.md` and the `.json`, with every section listed above (Compile time now also has the incremental build) and a column for each language. The `grizzly` safety column has no `silent`: div_zero, index and overflow trap at run time with the line; narrowing, null, uninitialized and use_after_free are refused at compile time. The second `python3 bench/safety.py` gave the same table except C's `use_after_free`, `silent` in the report and `run` in the second run: undefined behaviour in C, which differs between runs; every Grizzly cell is the same. The stage's committed evaluation is `bench/results/v0.5.0-evaluation.md`.
