@@ -1,0 +1,11 @@
+// Extracted from the es book, docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/book.py cases.
+// expect-stdout:
+// expect-trap: overflow
+
+import std.io;
+
+void main() {
+    usize count = 0;
+    usize last = count - 1;
+    io.println("{last}");
+}

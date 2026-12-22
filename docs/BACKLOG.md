@@ -684,6 +684,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030.
 
+### IMP-060: Explain usize in Chapter 4 of the book
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-22, request of the owner
+- **Plan**: -
+- **Description**: The book introduced usize in one paragraph of Chapter 4 and never said when to use it or how it converts. Chapter 4 now has a section on it, after the conversions: why its size follows the machine, when to use it and when a type of fixed size fits better, which conversions to and from it are automatic, and the subtraction that goes below zero.
+
 ## Adjustments
 
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
@@ -723,6 +730,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: An open question for the plan of stage 9. TLS and the primitives that must run in constant time are not written by hand in this project, where a mistake is a security defect that no test shows. To decide then, with research: which audited C library they wrap, built by the Clang of the installation or taken from the system; what stays written in Grizzly, such as hashes checked against published vectors; what this means for ADR-0026 and for one small executable; and whether a trap or a checked choice can leak a secret through time.
+
+### ADJ-015: Decide how u32 converts to usize where usize has 16 bits
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-22, while writing the section on usize
+- **Plan**: -
+- **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
 
 ## Epics
 
