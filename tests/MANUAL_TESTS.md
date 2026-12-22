@@ -76,8 +76,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
   - The two runs give Grizzly to C ratios within 5% of each other.
   - No `grizzly` row is marked `slower`, or each one marked is explained in the release notes.
-- **Result** (v0.5.1-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.5.1-rc.1): [ ] Pass [ ] Fail [x] Blocked
+- **Notes**: Blocked on the 5% criterion only, by the noise of the sandbox. Two runs of `python3 bench/run.py --compare bench/results/v0.5.0-evaluation.json` on Linux with Clang 18 at the candidate's commit printed every row, no `error:` line and no `slower` mark. Between the two runs the Grizzly to C ratio moved more than 5% in generic_queue (0.89, 0.97), list_ops (1.62, 1.73), loop_proven (0.76, 1.03), loop_runtime (1.04, 1.10) and ring_buffer (0.90, 1.00), and less in the other eight. The C that `grizzly emit-c` writes for the programs of `bench/programs/` is byte-identical to that of v0.5.0, so their speed did not change.
 
 ### MT-PERF-002: Evaluate a stage
 
@@ -92,5 +92,5 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
   - The `grizzly` column of the safety table has no `silent`.
   - The second safety run gives the same table as the report.
-- **Result** (v0.5.1-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.5.1-rc.1): [ ] Pass [ ] Fail [x] Blocked
+- **Notes**: Blocked on the last criterion only, by the C column. `python3 bench/evaluate.py --save v0.5.1-rc.1` on Linux at the candidate's commit exited 0 in 891 s and wrote the `.md` and the `.json`, with every section listed above and a column for each language. The `grizzly` column of the safety table has no `silent`: div_zero, index and overflow trap at run time with the line; narrowing, null, uninitialized and use_after_free are refused at compile time. Four more runs of `python3 bench/safety.py` gave the same table in every language but C, whose use_after_free was `run` in the report and `silent` in the four runs: it is undefined behaviour in C, and what it does changes between runs.
