@@ -648,17 +648,29 @@ impl<'a> Checker<'a> {
                     }
                 });
                 let Some(init) = init else {
-                    let shown = declared
-                        .as_ref()
-                        .map(|t| self.tyname(t))
-                        .unwrap_or_else(|| "auto".into());
+                    let label = match &declared {
+                        None => "give it a value: `auto` takes the type from it".to_string(),
+                        Some(t) => match self.starting_value(t) {
+                            Some(v) => {
+                                // The type as it was written, unless a length
+                                // after the name, as in C, is part of it.
+                                let written = ty
+                                    .as_ref()
+                                    .filter(|w| w.span.hi <= name_span.lo)
+                                    .map(|_| self.source_text(span.lo, *name_span))
+                                    .unwrap_or_else(|| self.tyname(t));
+                                format!("give it a value, as in `{written} {name} = {v};`")
+                            }
+                            None => "give it a value".to_string(),
+                        },
+                    };
                     self.diags.push(
                         Diagnostic::new(
                             "E0209",
                             *name_span,
                             format!("variable `{name}` has no initial value"),
                         )
-                        .label(format!("give it a value, as in `{shown} {name} = 0;`")),
+                        .label(label),
                     );
                     let t = declared.unwrap_or(Ty::Error);
                     self.declare_checked(name, *name_span, t, !*is_const);
@@ -2218,15 +2230,7 @@ impl<'a> Checker<'a> {
             if e.ty.is_error() {
                 return e;
             }
-            self.diags.push(Diagnostic::new(
-                "E0201",
-                span,
-                format!(
-                    "expected `{}`, found `{}`",
-                    self.tyname(target),
-                    self.tyname(&e.ty)
-                ),
-            ));
+            self.wrong_type(&e, target, span);
             return error_expr(span);
         }
         if matches!(e.ty, Ty::Ranged(_)) {
@@ -2306,7 +2310,12 @@ impl<'a> Checker<'a> {
             );
             return error_expr(span);
         }
-        self.diags.push(Diagnostic::new(
+        self.wrong_type(&e, target, span);
+        error_expr(span)
+    }
+
+    fn wrong_type(&mut self, e: &TExpr, target: &Ty, span: Span) {
+        let d = Diagnostic::new(
             "E0201",
             span,
             format!(
@@ -2314,8 +2323,31 @@ impl<'a> Checker<'a> {
                 self.tyname(target),
                 self.tyname(&e.ty)
             ),
-        ));
-        error_expr(span)
+        );
+        let d = self.say_the_type(d, e, target);
+        self.diags.push(d);
+    }
+
+    /// Says on `d` what to write instead of `e` where a `target` goes: a
+    /// value of the type for one known at compile time, and the conversion
+    /// between two numbers.
+    fn say_the_type(&self, d: Diagnostic, e: &TExpr, target: &Ty) -> Diagnostic {
+        let shown = self.tyname(target);
+        let constant = e.cval.is_some()
+            || matches!(
+                e.kind,
+                TExprKind::Int(_) | TExprKind::Float(_) | TExprKind::Bool(_) | TExprKind::Str(_)
+            );
+        if constant {
+            if let Some(v) = self.starting_value(target) {
+                return d.label(format!("change it to a `{shown}` value, as in `{v}`"));
+            }
+        }
+        let d = d.label(format!("the value must be a `{shown}`"));
+        if e.ty.is_numeric() && target.is_numeric() {
+            return d.help(format!("convert it with `{shown}(...)`"));
+        }
+        d
     }
 
     /// The common type of two operands (FR-023, FR-026).
@@ -2484,6 +2516,68 @@ impl<'a> Checker<'a> {
                 .find_map(|f| self.zero_less(&f.ty)),
             _ => None,
         }
+    }
+
+    /// The simplest value a variable of the type can start with, as it is
+    /// written in the program; `None` when the type has none, as a file or a
+    /// type only its own module can create.
+    fn starting_value(&self, ty: &Ty) -> Option<String> {
+        Some(match ty {
+            Ty::Int(_) => "0".into(),
+            Ty::Float(_) => "0.0".into(),
+            Ty::Bool => "false".into(),
+            Ty::Opt(_) => "none".into(),
+            Ty::Ranged(r) => {
+                let info = &self.sigs.ranges[r.0];
+                if info.holds(0) {
+                    "0".into()
+                } else {
+                    info.lo.to_string()
+                }
+            }
+            _ if *ty == Ty::str() => "\"\"".into(),
+            Ty::Struct(s) if self.sigs.structs[s.0].text => "\"\"".into(),
+            _ if self.zero_less(ty).is_none()
+                && self.zero_private(ty).is_none()
+                && self.all_zero(ty, 0) =>
+            {
+                "{}".into()
+            }
+            _ => return None,
+        })
+    }
+
+    /// Whether every part of a value of the type has a zero value.
+    fn all_zero(&self, ty: &Ty, depth: usize) -> bool {
+        // A struct that holds itself is refused on its own (E0201).
+        if depth > 64 {
+            return false;
+        }
+        let fields =
+            |fs: &[crate::sigs::FieldInfo]| fs.iter().all(|f| self.all_zero(&f.ty, depth + 1));
+        match ty {
+            Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Opt(_) | Ty::Slice(..) => true,
+            Ty::Ranged(r) => self.sigs.ranges[r.0].holds(0),
+            Ty::Array(t, _) => self.all_zero(t, depth + 1),
+            Ty::Struct(s) => {
+                let info = &self.sigs.structs[s.0];
+                info.zero || fields(&info.fields)
+            }
+            // The zero value of an enum is its first variant (Chapter 10).
+            Ty::Enum(e) => self.sigs.enums[e.0]
+                .variants
+                .first()
+                .is_some_and(|v| fields(&v.fields)),
+            _ => false,
+        }
+    }
+
+    /// The program's text from `lo` to the start of `end`, on one line.
+    fn source_text(&self, lo: u32, end: Span) -> String {
+        self.sources.file(end.file).text[lo as usize..end.lo as usize]
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
     }
 
     /// A value of a type with a range as a value of its base type.
@@ -5286,6 +5380,7 @@ impl<'a> Checker<'a> {
                         self.tyname(&t.ty)
                     ),
                 );
+                d = self.say_the_type(d, &t, &p.ty);
                 if let Some((_, note)) = self.arg_notes.iter().find(|(n, _)| *n == p.name) {
                     d = d.note(note.clone());
                 }

@@ -37,6 +37,8 @@ error[E0209]: variable `n` has no initial value
 
 Em C essa declaração é aceita, e `n` começa com o que por acaso estava naquele pedaço da memória. Ler esse valor é um dos defeitos mais antigos e mais difíceis de achar. Grizzly fecha essa porta na compilação: se você ainda não sabe o valor, diga isso com um zero.
 
+O zero vale para os números. O valor inicial de cada um dos outros tipos está numa tabela no fim da seção sobre tipos de dados.
+
 ### Variáveis mudam, constantes não
 
 Uma variável pode receber um valor novo a qualquer momento. É o que o nome promete, e é o que `n = next(n);` fazia a cada volta do laço.
@@ -239,6 +241,40 @@ trap: bounds at exemplo.grz:6
 ```
 
 Em C, as duas versões leriam um pedaço de memória que não pertence ao array, e o programa seguiria com um valor qualquer. Esse é o defeito por trás de boa parte das falhas de segurança já registradas. Em Grizzly ele não existe: ou o programa não compila, ou para com um trap.
+
+### O valor inicial de cada tipo
+
+Toda variável nasce com um valor, e esse valor precisa ser do tipo dela. Quando ainda não há um valor de verdade para dar, use o mais simples do tipo:
+
+| Tipo | Valor inicial | Exemplo |
+| --- | --- | --- |
+| Inteiros | `0` | `u32 n = 0;` |
+| `f32` e `f64` | `0.0` | `f64 ratio = 0.0;` |
+| `bool` | `false` | `bool found = false;` |
+| `str` | `""`, o texto vazio | `str name = "";` |
+| Arrays | `{}`, todos os elementos zerados | `u8[64] buffer = {};` |
+
+Os tipos dos próximos capítulos seguem a mesma ideia: `{}` para uma struct (Capítulo 8) ou um enum (Capítulo 10), e `none` para um opcional (Capítulo 10). Alguns tipos não têm um valor assim, como um arquivo aberto, e a variável só pode nascer com o valor definitivo.
+
+Um valor de outro tipo é recusado. O zero não serve para um texto:
+
+**Não compila**
+
+```c,grizzly
+void main() {
+    str name = 0;
+}
+```
+
+```console
+error[E0201]: expected `str`, found `i32`
+ --> exemplo.grz:2:16
+  |
+2 |     str name = 0;
+  |                ^ change it to a `str` value, as in `""`
+```
+
+Tanto aqui quanto na variável sem valor inicial, o compilador mostra um valor que serve para aquele tipo.
 
 ## Contas
 
