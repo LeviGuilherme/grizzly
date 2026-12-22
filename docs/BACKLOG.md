@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-024: Accented text is garbled in the Windows console
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0-rc.2, by the owner
+- **Plan**: -
+- **Description**: Found by the owner on v0.5.0-rc.2: in a Windows console (a UCRT64 bash of MSYS2), io.ask_u32("Digite um número: ") showed n├║mero. The runtime writes UTF-8 and the console shows bytes in its own code page, 850 or 437 by default; a letter typed into the console comes in that code page too. The runtime now sets the console's output code page to UTF-8 while the program runs and puts the old one back at exit and at Ctrl+C, and reads what is typed into a console in UTF-16 and turns it into UTF-8. Pipes and files are unchanged. Case: tests/console.rs, which runs tests/console/ask.grz in a real console on Windows.
+
 ### BUG-025: The error of a variable with no initial value suggests 0 for every type
 - **Severity**: low
 - **Status**: open
@@ -1604,3 +1611,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #123
 - **Description**: Found by MT-EDIT-002 on v0.5.0-rc.1: in VS Code, typing io. inside main listed only the words of the file. std.io and std.fs are part of the language and have no module of their own, so the completion found no module for them. The language server now lists the functions of std.io (print, println, read_line, ask_str and ask_<integer>) and of std.fs. Case: tests/lsp.rs, completion_after_a_module_of_the_language.
+
+### IMP-059: The VS Code extension formats .grz files on save
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, request of the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #124
+- **Description**: The extension formats a .grz file only when the person asks. Its manifest makes the extension the formatter of the language and turns editor.formatOnSave on for it, so saving runs grizzly fmt; a file with a syntax error is saved as it is, and the person's own settings for [grizzly] win.

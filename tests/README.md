@@ -43,6 +43,7 @@ In a `fail/` case without `expect-errors`, the compiler may report additional er
 - `tests/integration/pass/` holds the integration program, a case like any other: `inventory/app`, a program package, and `inventory/stock`, the library package it depends on, each with its `tests/` folder; `python3 tests/integration/round.py --save <version>` runs the integration round of a stage and writes `tests/integration/results/<version>-round-<N>.md` and `.json`.
 - `tests/initial_value.rs` writes the line `E0209` suggests in the place of the one with the error, for each kind of type, and compiles it; it does the same with the value `E0201` and `E0205` suggest for one of another type.
 - `tests/fuzz.rs` holds `grizzly test --fuzz` to the book's example of Chapter 20, a hang and `--seconds`; its searches run only when the C compiler is Clang. `tests/fuzz/fuzz.py` is the compiler fuzzer of the integration round (IMP-044), and `python -m unittest discover -s tests/fuzz -p 'test_*.py'` tests its oracles.
+- `tests/console.rs` runs `tests/console/ask.grz` in a real Windows console through `tests/console/console.ps1`, which types accented answers into it and reads the screen: the text shows as written and the console gets its code page back (BUG-024). It runs only on Windows, and uses `GRIZZLY_BIN` as the suite does.
 - `tests/candidate/` holds the checks of the Candidate workflow (`.github/workflows/candidate.yml`), started on demand for a release candidate; `python -m unittest discover -s tests/candidate -p 'test_*.py'` tests them.
 
 ## Rules

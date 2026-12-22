@@ -17,7 +17,7 @@ Coloring Grizzly the same way wherever people read or write it, in editors and i
 | Path | What lives there |
 | --- | --- |
 | `editors/grizzly.tmLanguage.json` | The TextMate grammar (scope `source.grizzly`): the single source of the editor colors |
-| `editors/vscode/` | The VS Code extension: manifest, language configuration, icon; it copies the grammar at packaging time; `extension.js` starts `grizzly lsp` through `vscode-languageclient` (setting `grizzly.path`) and adds the debugger scripts to the CodeLLDB and C/C++ debug configurations |
+| `editors/vscode/` | The VS Code extension: manifest, language configuration, icon; it copies the grammar at packaging time; `extension.js` starts `grizzly lsp` through `vscode-languageclient` (setting `grizzly.path`) and adds the debugger scripts to the CodeLLDB and C/C++ debug configurations; the manifest's `configurationDefaults` make the extension the formatter of `.grz` files and format them on save |
 | `editors/tree-sitter/` | The Tree-sitter grammar, written from `docs/grammar/grizzly.lark`, its highlight queries, tests and the generated parser, committed |
 | `editors/skill/grizzly/` | The skill for writing Grizzly (`SKILL.md` and `references/`), written by `docs/tools/skill.py` from the book in English |
 | `editors/test/` | Samples and the scope snapshots they must produce; `lsp.mjs` drives the server with the extension's client library |
