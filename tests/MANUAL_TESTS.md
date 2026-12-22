@@ -54,11 +54,13 @@ The tests that once lived here and a program decides now run in the Candidate wo
   2. Delete the `;` of a line, then type `io.` on a new line inside `main`.
   3. Hover the name of a function, run **Go to Definition** on it, and **Rename Symbol** on a local variable.
   4. Open the quick fixes on the missing `;`, take a screenshot of each step.
+  5. Without touching the editor's settings, remove the indentation of a line and save the file.
 - **Expected**:
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`.
   - Hover shows the signature, definition jumps to the declaration, rename changes every use, and the quick fix inserts the `;` and clears the error.
+  - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
 - **Result** (v0.5.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: On v0.5.0-rc.2, in code-server 4.151.0 (the open-source VS Code server, driven with Playwright) with `grizzly-v0.5.0-rc.2.vsix` installed and `grizzly` from the release archive on the `PATH`, in a package from `grizzly new demo` with a function `twice` and a local `count`: deleting the `;` of `io.println("{count}");` underlined it after 278 ms and the Problems panel showed `expected ; after this statement grizzly(E0002) [Ln 9, Col 26]`; typing `io.` on a new line listed `ask_i16` ... `ask_usize`, `ask_str`, `print`, `println` and `read_line` as functions; hover on `twice` showed `u32 twice(u32 n)`; Go to Definition moved to Ln 3; Rename Symbol from `count` to `total` changed the declaration and the use in the format; the quick fix offered `Fix` and `Explain`, `Fix` inserted the `;` and left no error. On rc.1 every step passed except completion, which listed only the words of the file: BUG-023, fixed in rc.2 with a test in `tests/lsp.rs`.
+- **Notes**: On v0.5.0-rc.2, in code-server 4.151.0 (the open-source VS Code server, driven with Playwright) with `grizzly-v0.5.0-rc.2.vsix` installed and `grizzly` from the release archive on the `PATH`, in a package from `grizzly new demo` with a function `twice` and a local `count`: deleting the `;` of `io.println("{count}");` underlined it after 278 ms and the Problems panel showed `expected ; after this statement grizzly(E0002) [Ln 9, Col 26]`; typing `io.` on a new line listed `ask_i16` ... `ask_usize`, `ask_str`, `print`, `println` and `read_line` as functions; hover on `twice` showed `u32 twice(u32 n)`; Go to Definition moved to Ln 3; Rename Symbol from `count` to `total` changed the declaration and the use in the format; the quick fix offered `Fix` and `Explain`, `Fix` inserted the `;` and left no error. On rc.1 every step passed except completion, which listed only the words of the file: BUG-023, fixed in rc.2 with a test in `tests/lsp.rs`. Step 5 was added after this run and has no result on rc.2.
 
 ## Performance
 

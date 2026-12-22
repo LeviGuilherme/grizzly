@@ -1590,3 +1590,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #123
 - **Description**: Found by MT-EDIT-002 on v0.5.0-rc.1: in VS Code, typing io. inside main listed only the words of the file. std.io and std.fs are part of the language and have no module of their own, so the completion found no module for them. The language server now lists the functions of std.io (print, println, read_line, ask_str and ask_<integer>) and of std.fs. Case: tests/lsp.rs, completion_after_a_module_of_the_language.
+
+### IMP-059: The VS Code extension formats .grz files on save
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, request of the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #124
+- **Description**: The extension formats a .grz file only when the person asks. Its manifest makes the extension the formatter of the language and turns editor.formatOnSave on for it, so saving runs grizzly fmt; a file with a syntax error is saved as it is, and the person's own settings for [grizzly] win.

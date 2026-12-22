@@ -57,6 +57,12 @@
         "language": "grizzly"
       }
     ],
+    "configurationDefaults": {
+      "[grizzly]": {
+        "editor.defaultFormatter": "leviguilherme.grizzly",
+        "editor.formatOnSave": true
+      }
+    },
     "configuration": {
       "title": "Grizzly",
       "properties": {
