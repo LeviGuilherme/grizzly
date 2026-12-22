@@ -53,12 +53,12 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Steps**:
   1. Open a folder made by `grizzly new demo` and `src/main.grz` in it.
   2. Delete the `;` of a line, then type `io.` on a new line inside `main`, and the name of a `str` and `.` on the last line of a `for`.
-  3. Hover the name of a function, run **Go to Definition** on it, and **Rename Symbol** on a local variable.
+  3. Hover the name of a function, run **Go to Definition** on it and on `println`, and **Rename Symbol** on a local variable.
   4. Open the quick fixes on the missing `;`, take a screenshot of each step.
   5. Without touching the editor's settings, remove the indentation of a line and save the file.
 - **Expected**:
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`, and after the `str`, `len`.
-  - Hover shows the signature, definition jumps to the declaration, rename changes every use, and the quick fix inserts the `;` and clears the error.
+  - Hover shows the signature, definition jumps to the declaration (for `println`, in a read-only file of the standard library), rename changes every use, and the quick fix inserts the `;` and clears the error.
   - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
 - **Result** (v0.5.0-rc.4): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: On v0.5.0-rc.4, in code-server 4.151.0 (the open-source VS Code server, driven with Playwright) with `grizzly-v0.5.0-rc.4.vsix` installed, `grizzly` from the release archive on the `PATH` and a new user data folder (no editor settings), in a package from `grizzly new demo` with a function `twice` and a local `count`: deleting the `;` of `io.println("{count}");` underlined it after 270 ms and the Problems panel showed `expected ; after this statement grizzly(E0002) [Ln 9, Col 26]`; typing `io.` on a new line listed `ask_i16` ... `ask_usize`, `ask_str`, `print` and `println` as functions; hover on `twice` showed `u32 twice(u32 n)`; Go to Definition moved to Ln 3; Rename Symbol from `count` to `total` changed the declaration and the use in the format; the quick fix offered `Fix` and `Explain`, `Fix` inserted the `;` and left no error. Step 5: with the four spaces before `io.println` deleted, Ctrl+S put them back in the editor and the file on disk had them. The same run passed on rc.3. On rc.1, completion listed only the words of the file (BUG-023, fixed in rc.2).

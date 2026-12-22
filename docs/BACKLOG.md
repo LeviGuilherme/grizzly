@@ -41,6 +41,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Nothing for the names of declarations, modules (io, mem), the functions of the language (println, len, parse), type parameters, types with a range, interfaces, variants in patterns and literal fields; and go to definition never enters the standard library, whose text is inside the compiler. In 236 programs, over half of the members after a . have no hover.
 
+### BUG-036: The language server says nothing in the files the program does not import
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, the mass test of the language server
+- **Plan**: -
+- **Description**: A file of tests/, a module of src/ that nothing imports yet and, without a package, a file in a folder below main.grz were outside the program the server checks: no error, hover, definition or completion in them, and a rename in src/ left the old name in tests/. A rename also reached into the package of a dependency. Every open file of the package and the files of tests/ are now part of what the server checks, and a name of a dependency is not renamed from outside its package. Cases: tests/editor.rs and tests/lsp.rs, a_file_the_program_does_not_import_is_answered.
+
+### BUG-037: A method with a where of its own is not checked with its template
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, the mass test of the language server
+- **Plan**: -
+- **Description**: The body of bool contains(...) where T: Eq was checked only when a program called it with a type that is an Eq: an error in it stayed hidden in the library, against Chapter 17, which says that a template is checked once, on its own. The template now checks it with what its where gives. Cases: tests/etapa-4, f112, f113 and p67.
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
