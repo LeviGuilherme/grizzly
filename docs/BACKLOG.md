@@ -20,6 +20,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
 
+### BUG-031: The language server completes little outside the simplest places
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, reported by the owner
+- **Plan**: -
+- **Description**: Reported by the owner on v0.5.0: ring. on the last line of a for listed nothing, and neither did the . after a str. The completion looked the name up by its position in the text of the last check that parsed, so any line written before it moved the answer, and it knew only the members of structs, enums and modules. Of 64 places tried, 50 were wrong: nothing after a text, slice, array, number, primitive type, call, index or parameter of a template, in an unfinished if, while, switch or call, or in the braces of a format; private fields and functions of other modules, methods after a type and variants after a value offered; variables of closed blocks offered; no keyword, item imported by name or module after import. The server now checks the package with a mark in the place of the word being written, the parser forgives the unfinished statement, and the checks say what goes there. Cases: tests/lsp.rs, completion_in_every_place and completion_across_modules.
+
+### BUG-032: Rename in a file that does not parse edits the wrong places
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-031
+- **Plan**: -
+- **Description**: While a file has a syntax error, hover, definition and rename answer from the last check that parsed, with the positions of that older text. With a line added above and a ; missing, renaming total to n gives edits one line off, which write over other text. Rename should be refused until the file parses, or follow the text as it is; hover and definition should not answer from positions that moved.
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>

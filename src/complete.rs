@@ -1,0 +1,577 @@
+//! What the editor offers at the cursor (`grizzly lsp`, ADR-0034): the
+//! checks say what is there ([`Place`]), and this module lists what the
+//! language and the program let the person write in that place.
+
+use crate::ast::ParamMode;
+use crate::cursor::{Cursor, Place};
+use crate::ifaces::{core_id, Core};
+use crate::lexer::{Tok, Token};
+use crate::modules::Target;
+use crate::names::CURSOR;
+use crate::sigs::{Env, FnInfo, ItemRef, ParamInfo, Sigs, WRITER};
+use crate::tast::BitOp;
+use crate::types::{IntTy, Ty, ALL_INTS};
+
+/// The kinds of the protocol (`CompletionItemKind`) this module uses.
+pub mod kind {
+    pub const METHOD: u32 = 2;
+    pub const FUNCTION: u32 = 3;
+    pub const FIELD: u32 = 5;
+    pub const VARIABLE: u32 = 6;
+    pub const INTERFACE: u32 = 8;
+    pub const MODULE: u32 = 9;
+    pub const ENUM: u32 = 13;
+    pub const KEYWORD: u32 = 14;
+    pub const VARIANT: u32 = 20;
+    pub const CONSTANT: u32 = 21;
+    pub const STRUCT: u32 = 22;
+    pub const TYPE_PARAM: u32 = 25;
+}
+
+/// One name the editor offers.
+#[derive(Debug, Clone)]
+pub struct Item {
+    pub label: String,
+    pub kind: u32,
+    pub detail: String,
+}
+
+fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item {
+    Item {
+        label: label.into(),
+        kind,
+        detail: detail.into(),
+    }
+}
+
+/// The words of the language that start or continue a statement or an item.
+#[rustfmt::skip]
+const KEYWORDS: &[&str] = &[
+    "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum",
+    "extend", "false", "for", "if", "import", "in", "interface", "is", "none", "pub", "ref",
+    "return", "rev", "struct", "switch", "true", "try", "type", "void", "where", "while",
+];
+
+/// The functions of the language that need no import.
+const BUILTINS: &[(&str, &str)] = &[
+    ("assert", "void assert(bool condition)"),
+    ("checked", "T? checked(T calculation)"),
+    ("panic", "void panic(str message)"),
+    ("sat", "T sat(T calculation)"),
+    ("take", "T take(T place)"),
+    ("wrap", "T wrap(T calculation)"),
+];
+
+/// The keywords, the primitive types, the functions of the language and its
+/// interfaces: what every place for a name has.
+pub fn language() -> Vec<Item> {
+    let mut list: Vec<Item> = KEYWORDS
+        .iter()
+        .map(|k| item(*k, kind::KEYWORD, ""))
+        .collect();
+    list.extend(ALL_INTS.iter().map(|t| item(t.name(), kind::KEYWORD, "")));
+    list.extend(["f32", "f64", "bool", "str"].map(|t| item(t, kind::KEYWORD, "")));
+    list.extend(BUILTINS.iter().map(|(n, d)| item(*n, kind::FUNCTION, *d)));
+    list.extend(
+        crate::ifaces::CORE
+            .iter()
+            .map(|(_, n)| item(*n, kind::INTERFACE, format!("interface {n}"))),
+    );
+    list
+}
+
+fn params(sigs: &Sigs, params: &[ParamInfo]) -> String {
+    let list: Vec<String> = params
+        .iter()
+        .map(|p| {
+            let mode = match p.mode {
+                ParamMode::Value => "",
+                ParamMode::Ref => "ref ",
+                ParamMode::ConstRef => "const ref ",
+            };
+            format!("{mode}{} {}", sigs.type_name(&p.ty), p.name)
+        })
+        .collect();
+    list.join(", ")
+}
+
+/// `u32 add(u32 a, ref Point p)`.
+pub fn fn_sig(sigs: &Sigs, f: &FnInfo) -> String {
+    format!(
+        "{} {}({})",
+        sigs.type_name(&f.ret),
+        f.name,
+        params(sigs, &f.params)
+    )
+}
+
+/// The functions of a type that `module` can call: the methods, on a value,
+/// or the others, on the type.
+fn fns(sigs: &Sigs, module: usize, ty: &Ty, env: &Env, methods: bool) -> Vec<Item> {
+    let near = sigs.module_of(ty).is_none_or(|m| m == module);
+    let extended = sigs
+        .extends
+        .iter()
+        .filter(|x| x.ty == *ty)
+        .flat_map(|x| x.fns.values());
+    let mut list: Vec<Item> = sigs
+        .fns_of(ty)
+        .into_iter()
+        .flat_map(|t| t.values())
+        .chain(extended)
+        .map(|f| &sigs.fns[*f])
+        .filter(|f| f.is_method() == methods && (near || f.is_pub) && f.unmet.is_none())
+        // On a parameter of a template, only what its bounds here give.
+        .filter(|f| match (ty, f.iface) {
+            (Ty::Param(..), Some(i)) => sigs.implements(ty, i, env),
+            _ => true,
+        })
+        .map(|f| {
+            let k = if methods {
+                kind::METHOD
+            } else {
+                kind::FUNCTION
+            };
+            item(f.name.clone(), k, fn_sig(sigs, f))
+        })
+        .collect();
+    list.sort_by(|a, b| a.label.cmp(&b.label));
+    list
+}
+
+/// The fields of a struct that `module` can use.
+fn fields(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
+    let Ty::Struct(s) = ty else {
+        return Vec::new();
+    };
+    let info = &sigs.structs[s.0];
+    info.fields
+        .iter()
+        .filter(|f| *s != WRITER && (info.module == module || f.is_pub))
+        .map(|f| item(f.name.clone(), kind::FIELD, sigs.type_name(&f.ty)))
+        .collect()
+}
+
+/// What goes after the `.` of a value.
+pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
+    let mut list = fields(sigs, module, ty);
+    list.extend(fns(sigs, module, ty, env, true));
+    match ty {
+        // A value that may be missing has nothing until it is unwrapped.
+        Ty::Opt(_) | Ty::Res(..) | Ty::Error | Ty::Void => return Vec::new(),
+        Ty::Array(..) | Ty::Slice(..) => list.push(item("len", kind::METHOD, "usize len()")),
+        Ty::Int(it) => list.extend(bit_methods(*it)),
+        // The library alone calls an allocator.
+        Ty::Dyn(i, _) if !sigs.is_mem_allocator(*i) => {
+            list.extend(sigs.ifaces[*i].fns.iter().map(|f| {
+                let sig = format!(
+                    "{} {}({})",
+                    sigs.type_name(&f.ret),
+                    f.name,
+                    params(sigs, &f.params)
+                );
+                item(f.name.clone(), kind::METHOD, sig)
+            }));
+        }
+        Ty::Struct(s) if *s == WRITER => {
+            for n in ["print", "println"] {
+                list.push(item(n, kind::METHOD, format!("void {n}(str format, ...)")));
+            }
+        }
+        Ty::Struct(s) if sigs.structs[s.0].text => {
+            list.push(item("format", kind::METHOD, "format(str format, ...)"));
+        }
+        _ => {}
+    }
+    let hashes = !matches!(ty, Ty::Dyn(..) | Ty::File)
+        && sigs.implements(ty, core_id(Core::Hash), env)
+        && !list.iter().any(|i| i.label == "hash");
+    if hashes {
+        list.push(item("hash", kind::METHOD, "u64 hash()"));
+    }
+    list
+}
+
+/// The bit methods of an integer (Chapter 4).
+fn bit_methods(it: IntTy) -> impl Iterator<Item = Item> {
+    use BitOp::*;
+    [Bit, WithBit, Field, WithField, Rotl, Rotr]
+        .into_iter()
+        .map(move |op| {
+            let ret = if op == Bit { "bool" } else { it.name() };
+            let sig = format!("{ret} {}{}", op.name(), op.params());
+            item(op.name(), kind::METHOD, sig)
+        })
+}
+
+/// What goes after the `.` of the name of a type.
+pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
+    let name = sigs.type_name(ty);
+    let mut list = Vec::new();
+    if matches!(ty, Ty::Int(_) | Ty::Float(_)) {
+        list.push(item("min", kind::CONSTANT, name.clone()));
+        list.push(item("max", kind::CONSTANT, name.clone()));
+    }
+    if matches!(ty, Ty::Int(_) | Ty::Ranged(_)) {
+        for (n, args) in [
+            ("parse_base", "str text, u32 base"),
+            ("sat", "value"),
+            ("wrap", "value"),
+        ] {
+            list.push(item(n, kind::FUNCTION, format!("{n}({args})")));
+        }
+    }
+    if matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool) {
+        list.push(item("parse", kind::FUNCTION, "parse(str text)"));
+    }
+    if let Ty::Enum(e) = ty {
+        list.extend(variants(sigs, ty));
+        if let (Some(r), false) = (
+            sigs.enums[e.0].repr,
+            sigs.enums[e.0].fns.contains_key("from"),
+        ) {
+            let sig = format!("{name}? from({} number)", r.name());
+            list.push(item("from", kind::FUNCTION, sig));
+        }
+    }
+    list.extend(fns(sigs, module, ty, &Env::default(), false));
+    list
+}
+
+fn variants(sigs: &Sigs, ty: &Ty) -> Vec<Item> {
+    let Ty::Enum(e) = ty else {
+        return Vec::new();
+    };
+    let info = &sigs.enums[e.0];
+    info.variants
+        .iter()
+        .map(|v| {
+            let data: Vec<String> = v
+                .fields
+                .iter()
+                .map(|f| format!("{} {}", sigs.type_name(&f.ty), f.name))
+                .collect();
+            let data = if data.is_empty() {
+                String::new()
+            } else {
+                format!("({})", data.join(", "))
+            };
+            let detail = format!("{}.{}{data}", info.name, v.name);
+            item(v.name.clone(), kind::VARIANT, detail)
+        })
+        .collect()
+}
+
+/// The functions of `std.io`, which the checks know by name (Chapters 3
+/// and 4).
+fn std_io() -> Vec<Item> {
+    let mut list: Vec<Item> = [
+        ("print", "void print(str format, ...)"),
+        ("println", "void println(str format, ...)"),
+        ("read_line", "str read_line(ref u8[] buffer)"),
+        ("ask_str", "str ask_str(str prompt, ref u8[] buffer)"),
+    ]
+    .iter()
+    .map(|(n, d)| item(*n, kind::FUNCTION, *d))
+    .collect();
+    for t in ALL_INTS {
+        let n = t.name();
+        list.push(item(
+            format!("ask_{n}"),
+            kind::FUNCTION,
+            format!("{n} ask_{n}(str prompt)"),
+        ));
+    }
+    // The writer a `show` receives (Chapter 18).
+    list.push(item("Writer", kind::STRUCT, "struct Writer"));
+    list.sort_by(|a, b| a.label.cmp(&b.label));
+    list
+}
+
+/// The functions and types of `std.fs` (Chapter 6).
+fn std_fs() -> Vec<Item> {
+    [
+        ("Error", kind::ENUM, "enum Error"),
+        ("File", kind::STRUCT, "struct File"),
+        ("create", kind::FUNCTION, "File!fs.Error create(str path)"),
+        ("open", kind::FUNCTION, "File!fs.Error open(str path)"),
+        (
+            "read_line",
+            kind::FUNCTION,
+            "str!fs.Error read_line(ref File file, ref u8[] buffer)",
+        ),
+        (
+            "write",
+            kind::FUNCTION,
+            "void write(ref File file, str text)",
+        ),
+    ]
+    .iter()
+    .map(|(n, k, d)| item(*n, *k, *d))
+    .collect()
+}
+
+/// What goes after the `.` of a module.
+pub fn of_module(sigs: &Sigs, target: Target) -> Vec<Item> {
+    match target {
+        Target::StdIo => std_io(),
+        Target::StdFs => std_fs(),
+        Target::Module(m) => declared(sigs, m, true),
+    }
+}
+
+/// The items a module declares.
+fn declared(sigs: &Sigs, m: usize, only_pub: bool) -> Vec<Item> {
+    let mut list: Vec<Item> = sigs.modules[m]
+        .items
+        .iter()
+        .filter(|(_, i)| !only_pub || sigs.item_is_pub(**i))
+        .map(|(name, i)| of_item(sigs, name, *i))
+        .collect();
+    // A type with two forms, as `List`, is one name.
+    list.sort_by(|a, b| a.label.cmp(&b.label));
+    list.dedup_by(|a, b| a.label == b.label);
+    list
+}
+
+fn of_item(sigs: &Sigs, name: &str, i: ItemRef) -> Item {
+    let name = crate::modules::plain_name(name);
+    let (k, detail) = match i {
+        ItemRef::Fn(f) => (kind::FUNCTION, fn_sig(sigs, &sigs.fns[f])),
+        ItemRef::Struct(_) => (kind::STRUCT, format!("struct {name}")),
+        ItemRef::Enum(_) => (kind::ENUM, format!("enum {name}")),
+        ItemRef::Const(c) => {
+            let ty = sigs.type_name(&sigs.consts[c].ty);
+            (kind::CONSTANT, format!("const {ty} {name}"))
+        }
+        ItemRef::Range(_) => (kind::STRUCT, format!("type {name}")),
+        ItemRef::Template(t) => {
+            let k = match sigs.templates[t].kind {
+                crate::sigs::TemplKind::Struct => kind::STRUCT,
+                crate::sigs::TemplKind::Fn => kind::FUNCTION,
+            };
+            (k, name.to_string())
+        }
+        ItemRef::Iface(_) => (kind::INTERFACE, format!("interface {name}")),
+    };
+    item(name, k, detail)
+}
+
+/// What a file names without a module: what it declares, the modules it
+/// imports and the items it imports by name.
+pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
+    let mut list = declared(sigs, m, false);
+    for (alias, target) in &sigs.modules[m].imports {
+        let detail = match target {
+            Target::Module(t) => sigs.modules[*t].key.clone(),
+            Target::StdIo => "std.io".into(),
+            Target::StdFs => "std.fs".into(),
+        };
+        list.push(item(alias.clone(), kind::MODULE, detail));
+    }
+    for (name, other) in &sigs.modules[m].named {
+        if let Some(i) = sigs.modules[*other].items.get(name) {
+            list.push(of_item(sigs, name, *i));
+        }
+    }
+    list
+}
+
+fn variables(sigs: &Sigs, names: &[(String, Ty)]) -> Vec<Item> {
+    names
+        .iter()
+        // The word being written may be the name of a declaration.
+        .filter(|(n, _)| n != CURSOR)
+        .map(|(n, t)| item(n.clone(), kind::VARIABLE, sigs.type_name(t)))
+        .collect()
+}
+
+/// What goes at the cursor the checks found.
+pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
+    let m = cursor.module;
+    let mut list = match &cursor.place {
+        Place::Value(ty) => of_value(sigs, m, ty, &cursor.env),
+        Place::Type(ty) => of_type(sigs, m, ty),
+        Place::Module(t) => of_module(sigs, *t),
+        Place::Names(names) => {
+            let mut list = variables(sigs, names);
+            let params = cursor.env.names.iter();
+            list.extend(params.map(|n| item(n.clone(), kind::TYPE_PARAM, "")));
+            if cursor.owner.is_some() {
+                list.push(item("Self", kind::KEYWORD, ""));
+            }
+            list.extend(of_file(sigs, m));
+            list.extend(language());
+            list
+        }
+        Place::FormatName(names) => {
+            let mut list = variables(sigs, names);
+            let file = of_file(sigs, m).into_iter();
+            list.extend(file.filter(|i| i.kind == kind::CONSTANT));
+            list
+        }
+        Place::FormatField(ty) => fields(sigs, m, ty),
+        Place::Field(ty, given) => fields(sigs, m, ty)
+            .into_iter()
+            .filter(|i| !given.contains(&i.label))
+            .collect(),
+        Place::Param(names) => variables(sigs, names),
+        Place::Pattern(ty) => {
+            let words: &[&str] = match ty {
+                Ty::Opt(_) => &["some", "none"],
+                Ty::Res(..) => &["ok", "err"],
+                _ => &[],
+            };
+            let mut list: Vec<Item> = words.iter().map(|w| item(*w, kind::KEYWORD, "")).collect();
+            if let Ty::Enum(_) = ty {
+                list.push(item(sigs.type_name(ty), kind::ENUM, ""));
+                list.extend(
+                    of_file(sigs, m)
+                        .into_iter()
+                        .filter(|i| i.kind == kind::MODULE),
+                );
+            }
+            list
+        }
+        Place::Variant(ty) => variants(sigs, ty),
+    };
+    // The innermost name hides the others.
+    let mut seen = std::collections::HashSet::new();
+    list.retain(|i| seen.insert(i.label.clone()));
+    list
+}
+
+/// Whether the word at `i` is the name of something being declared, which
+/// nothing that exists completes: `u32 total`, `struct Ring`, `for (i in`.
+pub fn is_new_name(toks: &[Token], i: usize, text: &str) -> bool {
+    let Some(prev) = i.checked_sub(1).map(|p| &toks[p]) else {
+        return false;
+    };
+    let same_line = !text[prev.span.hi as usize..toks[i].span.lo as usize].contains('\n');
+    match &prev.tok {
+        // A pattern follows these.
+        Tok::Ident(n) => same_line && !matches!(n.as_str(), "some" | "ok" | "err"),
+        Tok::RBracket | Tok::Question => same_line,
+        Tok::Auto | Tok::Void | Tok::Struct | Tok::Enum | Tok::Interface | Tok::Type => true,
+        Tok::LParen => i >= 2 && toks[i - 2].tok == Tok::For,
+        _ => false,
+    }
+}
+
+/// The path before the word at `i` when it is a part of an import: `std` in
+/// `import std.li`.
+pub fn import_path(toks: &[Token], i: usize) -> Option<Vec<String>> {
+    let mut path = Vec::new();
+    let mut at = i;
+    while at >= 2 && toks[at - 1].tok == Tok::Dot {
+        let Tok::Ident(n) = &toks[at - 2].tok else {
+            return None;
+        };
+        path.insert(0, n.clone());
+        at -= 2;
+    }
+    (at >= 1 && toks[at - 1].tok == Tok::Import).then_some(path)
+}
+
+/// What an `import` can name after `path`: the library, the modules in the
+/// folder of the package, and its dependencies.
+pub fn of_import(path: &[String], graph: &crate::deps::Graph) -> Vec<Item> {
+    let modules = |dir: &std::path::Path| -> Vec<Item> {
+        let mut list: Vec<Item> = std::fs::read_dir(dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                let p = e.path();
+                let name = crate::modules::module_name(p.file_stem()?.to_str()?);
+                let ident = !name.is_empty()
+                    && !name.starts_with(|c: char| c.is_ascii_digit())
+                    && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+                let module = p.extension().is_some_and(|x| x == "grz") && name != "main";
+                (ident && (module || p.is_dir())).then(|| item(name, kind::MODULE, ""))
+            })
+            .collect();
+        list.sort_by(|a, b| a.label.cmp(&b.label));
+        list
+    };
+    let root = graph.root();
+    let Some(first) = path.first() else {
+        let mut list = vec![item("std", kind::MODULE, "the standard library")];
+        list.extend(modules(&root.src));
+        list.extend(
+            root.deps
+                .iter()
+                .map(|(n, _)| item(n.clone(), kind::MODULE, "")),
+        );
+        return list;
+    };
+    if first == "std" {
+        let known = crate::modules::STD_MODULES.iter().map(|(n, _)| *n);
+        return if path.len() == 1 {
+            ["io", "fs"]
+                .into_iter()
+                .chain(known)
+                .map(|n| item(n, kind::MODULE, format!("std.{n}")))
+                .collect()
+        } else {
+            Vec::new()
+        };
+    }
+    let dep = root.deps.iter().find(|(n, _)| n == first);
+    let (mut dir, rest) = match dep {
+        Some((_, d)) => (graph.packages[*d].src.clone(), &path[1..]),
+        None => (root.src.clone(), path),
+    };
+    dir.extend(rest);
+    modules(&dir)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::diag::Diags;
+    use crate::span::FileId;
+
+    fn at_cursor(text: &str) -> (Vec<Token>, usize, String) {
+        let text = text.replace('|', CURSOR);
+        let toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
+        let i = toks
+            .iter()
+            .position(|t| t.tok == Tok::Ident(CURSOR.into()))
+            .unwrap();
+        (toks, i, text)
+    }
+
+    #[test]
+    fn every_keyword_is_a_word_of_the_lexer() {
+        for k in KEYWORDS {
+            let toks = crate::lexer::lex(FileId(0), k, &mut Diags::default());
+            assert!(!matches!(toks[0].tok, Tok::Ident(_)), "{k}");
+        }
+    }
+
+    #[test]
+    fn a_name_being_declared_is_new() {
+        for new in ["u32 |", "struct |", "for (|", "u8[4] |", "u32? |", "auto |"] {
+            let (toks, i, text) = at_cursor(new);
+            assert!(is_new_name(&toks, i, &text), "{new}");
+        }
+        for old in ["|", "x = |", "f(|", "x\n|", "x is some |", "a + |", "a[|"] {
+            let (toks, i, text) = at_cursor(old);
+            assert!(!is_new_name(&toks, i, &text), "{old}");
+        }
+    }
+
+    #[test]
+    fn the_path_of_an_import() {
+        for (text, want) in [
+            ("import |", Some(vec![])),
+            ("import std.|", Some(vec!["std".to_string()])),
+            ("x = std.|", None),
+            ("|", None),
+        ] {
+            let (toks, i, _) = at_cursor(text);
+            assert_eq!(import_path(&toks, i), want, "{text}");
+        }
+    }
+}

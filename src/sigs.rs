@@ -1240,6 +1240,17 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 let Some(&other) = sigs.modules[mi].named.get(n) else {
                     continue;
                 };
+                if crate::names::is_cursor(n) {
+                    crate::cursor::found(
+                        true,
+                        crate::cursor::Cursor {
+                            module: mi,
+                            owner: None,
+                            env: Env::default(),
+                            place: crate::cursor::Place::Module(Target::Module(other)),
+                        },
+                    );
+                }
                 match sigs.modules[other].items.get(n).copied() {
                     None => diags.push(
                         Diagnostic::new(

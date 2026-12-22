@@ -1,7 +1,7 @@
 ---
 title: Tools
 summary: The commands around the compiler that read its diagnostics, its names and its documentation comments - JSON, help, fix, watch, doc and the language server - and the fuzzing search of grizzly test.
-code: [src/fuzz.rs, src/json.rs, src/explain.rs, src/explain, src/traps.rs, src/fix.rs, src/watch.rs, src/docs.rs, src/markdown.rs, src/doc.rs, src/names.rs, src/lsp.rs, docs/tools/explain.py]
+code: [src/fuzz.rs, src/json.rs, src/explain.rs, src/explain, src/traps.rs, src/fix.rs, src/watch.rs, src/docs.rs, src/markdown.rs, src/doc.rs, src/names.rs, src/cursor.rs, src/complete.rs, src/lsp.rs, docs/tools/explain.py]
 ---
 
 # Tools
@@ -24,6 +24,8 @@ Turning what the compiler knows into tools for the person writing the program, w
 | `fix` | driver | `grizzly fix`: applies the edits of the diagnostics |
 | `watch` | driver | `--watch`: waits for a change of the files of the package |
 | `markdown`, `doc` | driver | `grizzly doc`: the pages of the documentation, and `check --docs` (`W0001`) |
+| `cursor` | signatures | What the checks know where they reach the cursor of the editor: the type before the `.`, the variables in scope, the fields or arguments not given yet |
+| `complete` | driver | The list the editor shows for what `cursor` holds |
 | `lsp` | driver | `grizzly lsp`: the language server |
 | `fuzz` | driver | `grizzly test --fuzz`: supervises the search, reduces and saves the input that fails |
 
@@ -35,7 +37,7 @@ Turning what the compiler knows into tools for the person writing the program, w
 - **Watch**: `check`, `run` and `test` with `--watch` run again when a `.grz` or project file of the package changes (size and modification time, polled every 250 ms, run after 100 ms with no other change); `build/` and dot-folders are left out.
 - **Doc**: `grizzly doc` writes `build/doc/index.html` and one page per public module, static HTML with the CSS inside and no script; `--list` prints the public items as the book shows them, and `--open` opens the index. `grizzly test` turns each example of a `///` comment (lines indented by four spaces) into a test named `<module>.<item> (doc)`, whose lines report at the line of the comment. `check --docs` gives `W0001` to a public item without documentation, an error under `--deny-warnings`.
 - **Fuzzing** ([ADR-0036](../adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md)): `grizzly test --fuzz <test>` builds the test program with Clang's coverage instrumentation, `GRZ_FUZZ`, optimization and the sanitizers, starts it with `--grz-fuzz`, a file it maps in memory and the saved inputs, and watches the count of inputs run in that file: when the program stops, or the count stands still for a second, the input in the file is the finding. It is run again alone, reduced by removing pieces of halving size while it fails the same way, and saved as the next `NNN` of `tests/inputs/<test>/`. `--seconds` ends the search with 0; a line every ten seconds says how far it went. With a C compiler that is not Clang, `--fuzz` is a usage error.
-- **Language server** ([ADR-0034](../adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md)): `grizzly lsp` reads framed JSON-RPC from standard input, keeps the open texts, checks the package 150 ms after the last change with those texts in place of the files (`modules::set_open_files`), and answers definition, hover, completion, rename, code actions and formatting from the last check that parsed. The VS Code extension starts it ([editor support](editors.md)).
+- **Language server** ([ADR-0034](../adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md)): `grizzly lsp` reads framed JSON-RPC from standard input, keeps the open texts, checks the package 150 ms after the last change with those texts in place of the files (`modules::set_open_files`), and answers definition, hover, rename, code actions and formatting from the last check that parsed. A completion runs a check of its own on the text as it is: the word at the cursor is replaced by a mark (`names::CURSOR`), the parser forgives what is missing to close the statement that holds it, and `check` notes what it knows when it reaches the mark, so the answer follows the rules of the language with no copy of them. Where no check reaches (the type of a field, a file with an open block), the names of that check, then of the last one that parsed, answer. The VS Code extension starts it ([editor support](editors.md)).
 
 ## Interfaces
 

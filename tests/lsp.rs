@@ -453,3 +453,402 @@ fn completion_after_a_module_of_the_language() {
     c.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A program with one thing of each kind that a `.` can follow. `/*1*/`
+/// marks the end of `main`, and `/*2*/` a line inside its `for`.
+const KINDS: &str = "import std.io;
+import std.list;
+
+type Month = u8 in 1..13;
+
+enum Color : u8 { Red = 1, Green = 2, void paint(Color c) { io.println(\"{c}\"); } }
+
+interface Sensor { u32 read(Self s); }
+
+struct Probe : Sensor { u32 last; u32 read(Self s) { return s.last; } }
+
+struct Ring {
+    u8[8] data;
+    usize count;
+    Probe probe;
+
+    bool push(ref Self ring, u8 byte) {
+        /*3*/
+        ring.data[0] = byte;
+        return true;
+    }
+
+    Probe first(Self ring) { return ring.probe; }
+
+    Ring make() { return {}; }
+}
+
+struct Box<T> { T item; bool open(Self b) { return true; } }
+
+u32 poll<S: Sensor>(S device) {
+    /*4*/
+    return device.read();
+}
+
+Probe probe_of(Ring r) {
+    return r.probe;
+}
+
+u32? find(u32 key) {
+    if (key == 0) { return none; }
+    return key;
+}
+
+void main() {
+    Ring ring = {};
+    Ring[2] rings = {};
+    Box<Probe> box = {};
+    list.List<u32, 4> numbers = {};
+    str text = \"abc\";
+    u32 total = 0;
+    Color color = Color.Red;
+    for (round in 0..3) {
+        u8 inner = 1;
+        _ = ring.push(inner);
+        total += u32(round);
+        /*2*/
+    }
+    /*1*/
+    io.println(\"{total} {text} {color}\");
+    io.println(\"{} {} {}\", rings[0].count, box.item.last, numbers.len());
+}
+";
+
+/// Opens a program, then changes it to `edited`, where `|` is the cursor, as
+/// an editor does, and gives the labels of the completion there.
+fn complete(c: &mut Client, uri: &str, base: &str, edited: &str) -> Vec<String> {
+    c.change(uri, base);
+    let _ = c.request("textDocument/hover", at(uri, 0, 0));
+    let cursor = edited.find('|').expect("a cursor");
+    let line = edited[..cursor].matches('\n').count();
+    let start = edited[..cursor].rfind('\n').map_or(0, |i| i + 1);
+    let column = edited[start..cursor].encode_utf16().count();
+    c.change(uri, &edited.replacen('|', "", 1));
+    let answer = c.request("textDocument/completion", at(uri, line, column));
+    answer
+        .get("result")
+        .and_then(Json::as_array)
+        .unwrap()
+        .iter()
+        .map(|i| i.get("label").and_then(Json::as_str).unwrap().to_string())
+        .collect()
+}
+
+/// Completion in every place a name can be written, in a file that does not
+/// parse at that moment (BUG-031). Each case is the mark it replaces, the
+/// text typed there, what the list must have and what it must not.
+#[test]
+fn completion_in_every_place() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-all-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    std::fs::write(&main, KINDS).unwrap();
+    let uri = uri_of(&main);
+
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, KINDS);
+    assert_eq!(c.diagnostics(&uri), vec![], "the program checks");
+
+    let ring = "data count probe push first";
+    let int = "bit with_bit field with_field rotl rotr";
+    let cases: &[(&str, &str, &str, &str)] = &[
+        // Values, at the end of `main` and inside the `for`.
+        ("/*1*/", "ring.|", ring, "make main total"),
+        ("/*2*/", "ring.|", ring, "make main total"),
+        ("/*2*/", "ring.pu|", ring, "main"),
+        ("/*2*/", "ring.|\n        total = 5;", ring, "main"),
+        ("/*2*/", "ring.|\n        ring.count = 1;", ring, "main"),
+        ("/*2*/", "ring.pu|(1);", ring, "main"),
+        ("/*3*/", "ring.|", ring, "main"),
+        ("/*1*/", "ring.\n    |", ring, "main"),
+        // Text, slices and arrays.
+        ("/*1*/", "text.|", "len", "main"),
+        ("/*2*/", "text.|", "len", "main"),
+        ("/*1*/", "\"some text\".|", "len", "main"),
+        ("/*1*/", "ring.data.|", "len", "main"),
+        ("/*1*/", "ring.data[0..2].|", "len", "main"),
+        // Numbers and types.
+        ("/*1*/", "total.|", int, "main"),
+        (
+            "/*1*/",
+            "u32.|",
+            "min max parse parse_base wrap sat",
+            "main",
+        ),
+        ("/*1*/", "f64.|", "min max parse", "wrap sat"),
+        ("/*1*/", "bool.|", "parse", "min wrap"),
+        ("/*1*/", "Month.|", "parse wrap sat", "main"),
+        // A type gives its functions, a value its methods.
+        ("/*1*/", "Ring.|", "make", "data push"),
+        ("/*1*/", "Color.|", "Red Green from", "paint main"),
+        ("/*1*/", "color.|", "paint", "Red Green from"),
+        // Expressions.
+        ("/*1*/", "rings[0].|", ring, "main"),
+        ("/*1*/", "ring.probe.|", "last read", "main"),
+        ("/*1*/", "probe_of(ring).|", "last read", "main"),
+        ("/*1*/", "(ring).|", ring, "main"),
+        ("/*1*/", "box.|", "item open", "main"),
+        ("/*1*/", "ring.first().|", "last read", "main"),
+        ("/*1*/", "numbers.|", "push len", "count data main"),
+        ("/*1*/", "list.|", "List Error", "main"),
+        ("/*1*/", "io.|", "println ask_u32", "main"),
+        // Statements that are not finished.
+        ("/*2*/", "if (ring.|", ring, "main"),
+        ("/*2*/", "if (ring.|) {\n        }", ring, "main"),
+        ("/*2*/", "while (ring.|) {}", ring, "main"),
+        ("/*2*/", "usize n = ring.|", ring, "main"),
+        ("/*2*/", "total += ring.|", ring, "main"),
+        ("/*2*/", "io.println(\"{}\", ring.|)", ring, "main"),
+        ("/*2*/", "io.println(\"{}\", ring.|", ring, "main"),
+        (
+            "/*2*/",
+            "io.println(\"{ring.|}\")",
+            "data count",
+            "main push",
+        ),
+        (
+            "/*2*/",
+            "io.println(\"{ring.|\")",
+            "data count",
+            "main push",
+        ),
+        ("/*2*/", "io.println(\"{ri|\")", "ring round", "main while"),
+        (
+            "/*2*/",
+            "io.println(\"{ring.|}\");",
+            "data count probe",
+            "main push",
+        ),
+        ("/*2*/", "probe_of(ring).last.|", int, "main"),
+        ("/*2*/", "for (x in ring.|", ring, "main"),
+        ("/*2*/", "for (x in 0..ring.|) {}", ring, "main"),
+        ("/*2*/", "switch (ring.|", ring, "main"),
+        (
+            "/*2*/",
+            "switch (color) {\n case Color.|",
+            "Red Green",
+            "main from",
+        ),
+        ("/*1*/", "return ring.|", ring, "main"),
+        ("/*1*/", "Ring other = ring;\n    other.|", ring, "main"),
+        ("/*1*/", "if (find(1) is some n && n.|", int, "main"),
+        ("/*4*/", "device.|", "read", "main last"),
+        // The fields of a literal and the names of arguments.
+        ("/*1*/", "Probe p = { .|", "last", "read main"),
+        ("/*1*/", "Probe p = { .| };", "last", "read main"),
+        ("/*1*/", "_ = find(.|)", "key", "main"),
+        ("/*1*/", "_ = find(probe_of(&ring.|", ring, "main"),
+        ("/*2*/", "if (total > 1 && (ring.|", ring, "main"),
+        (
+            "/*2*/",
+            "if (total > 1) { } else if (ring.|) { }",
+            ring,
+            "main",
+        ),
+        ("/*2*/", "if (color is Color.|", "Red Green", "main from"),
+        ("/*2*/", "switch (color) {\n case |", "Color", "main total"),
+        ("/*2*/", "defer ring.|", ring, "main"),
+        ("/*2*/", "u32 n = total + ring.| + 1;", ring, "main"),
+        ("/*2*/", "ring.data[ring.|] = 1;", ring, "main"),
+        (
+            "/*2*/",
+            "// ação\n        str s = \"é\"; ring.|",
+            ring,
+            "main",
+        ),
+        ("/*1*/", "Color.|(3);", "Red Green from", "main"),
+        // A block that is not closed, which hides what comes after it.
+        ("/*2*/", "if (total > 1) {\n ring.|", ring, "main"),
+        ("/*2*/", "while (true) {\n text.|", "len", "main"),
+        // Types, where no value goes.
+        (
+            "Probe probe;",
+            "Probe probe;\n    |",
+            "u32 Probe list",
+            "ring total",
+        ),
+        ("Probe probe;", "Probe probe;\n    list.|", "List", "main"),
+        (
+            "u32? find(u32 key)",
+            "u32? find(|",
+            "u32 Probe",
+            "ring total",
+        ),
+        ("u32? find(u32 key)", "u32 lo|", "", "main u32"),
+        ("/*1*/", "u32 ri|", "", "ring main"),
+        ("/*1*/", "for (|", "", "ring main"),
+        // Not a name: a number, a comment and a text.
+        ("/*1*/", "u32 n = 1.|", "", "main total"),
+        ("/*1*/", "// ring.|", "", "data"),
+        ("/*1*/", "io.println(\"ring.|\");", "", "data"),
+        ("/*1*/", "io.println(\"ri|\");", "", "ring main"),
+        ("/*1*/", "// ri|", "", "ring main"),
+        ("/*1*/", "nothing.|", "", "main total"),
+        // Names, by what is in scope.
+        (
+            "/*2*/",
+            "|",
+            "ring inner round total main Ring io while u32 assert",
+            "round_ key",
+        ),
+        ("/*1*/", "in|", "ring total main", "inner round"),
+        ("/*1*/", "u32 later = to|", "total", "later inner"),
+        (
+            "/*1*/",
+            "io.println(\"{to|}\");",
+            "ring total",
+            "inner main while",
+        ),
+        ("/*3*/", "ri|", "ring byte Self", "total rings"),
+        ("/*1*/", "find(to|)", "total find", "inner"),
+        (
+            "import std.list;",
+            "import std.|",
+            "io fs list map mem text",
+            "main",
+        ),
+        (
+            "type Month",
+            "|\n\ntype Month",
+            "struct enum import Ring",
+            "ring total",
+        ),
+    ];
+    let mut failed = Vec::new();
+    for (mark, typed, has, hasnt) in cases {
+        let edited = KINDS.replacen(mark, typed, 1);
+        let got = complete(&mut c, &uri, KINDS, &edited);
+        let missing: Vec<&str> = has
+            .split_whitespace()
+            .filter(|w| !got.iter().any(|g| g == w))
+            .collect();
+        let extra: Vec<&str> = hasnt
+            .split_whitespace()
+            .filter(|w| got.iter().any(|g| g == w))
+            .collect();
+        if !missing.is_empty() || !extra.is_empty() {
+            failed.push(format!(
+                "{mark} {typed:?}: missing {missing:?}, should not have {extra:?}, got {} items",
+                got.len()
+            ));
+        }
+    }
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(
+        failed.is_empty(),
+        "{} of {} places:\n{}",
+        failed.len(),
+        cases.len(),
+        failed.join("\n")
+    );
+}
+
+/// Completion with more than one file: only what is `pub` in the others,
+/// the names of an import, and a file that nothing imports yet (BUG-031).
+#[test]
+fn completion_across_modules() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-mods-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let base = "import std.io;
+import std.list: List;
+import shape_kit;
+
+void main() {
+    shape_kit.Square s = shape_kit.square(2);
+    List<u32, 4> sizes = {};
+    io.println(\"{} {}\", s.side, sizes.len());
+    /*1*/
+}
+";
+    let shape = "/// A square.
+pub struct Square {
+    pub u32 side;
+    u32 secret;
+
+    pub u32 area(Self s) { return s.side * s.side; }
+
+    u32 hidden(Self s) { return s.secret; }
+}
+
+pub Square square(u32 side) { return { .side = side, .secret = 0 }; }
+
+void helper() { }
+";
+    let alone = "import std.io;
+
+struct Local { u32 only; }
+
+void show(Local item) {
+    |
+}
+";
+    let main = dir.join("main.grz");
+    std::fs::write(&main, base).unwrap();
+    std::fs::write(dir.join("shape-kit.grz"), shape).unwrap();
+    let other = dir.join("alone.grz");
+    std::fs::write(&other, "").unwrap();
+    let uri = uri_of(&main);
+
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, base);
+    assert_eq!(c.diagnostics(&uri), vec![], "the program checks");
+
+    let has = |got: &[String], names: &str| {
+        for n in names.split_whitespace() {
+            assert!(got.iter().any(|g| g == n), "{n} in {got:?}");
+        }
+    };
+    let hasnt = |got: &[String], names: &str| {
+        for n in names.split_whitespace() {
+            assert!(!got.iter().any(|g| g == n), "no {n} in {got:?}");
+        }
+    };
+    let got = complete(&mut c, &uri, base, &base.replace("/*1*/", "s.|"));
+    has(&got, "side area");
+    hasnt(&got, "secret hidden");
+    let got = complete(&mut c, &uri, base, &base.replace("/*1*/", "shape_kit.|"));
+    has(&got, "Square square");
+    hasnt(&got, "helper");
+    let got = complete(&mut c, &uri, base, &base.replace("/*1*/", "|"));
+    has(&got, "s sizes List shape_kit io");
+    // A type with two forms is one name.
+    assert_eq!(got.iter().filter(|g| g.starts_with("List")).count(), 1);
+    let got = complete(&mut c, &uri, base, &base.replace("list: List;", "list: |;"));
+    has(&got, "List Error");
+    let got = complete(
+        &mut c,
+        &uri,
+        base,
+        &base.replace("import shape_kit", "import |"),
+    );
+    has(&got, "std shape_kit alone");
+    hasnt(&got, "main");
+
+    let other = uri_of(&other);
+    c.open(&other, "");
+    let got = complete(&mut c, &other, "", &alone.replace('|', "item.|"));
+    assert_eq!(got, ["only", "hash"]);
+    let got = complete(&mut c, &other, "", &alone.replace('|', "io.|"));
+    has(&got, "println");
+
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}

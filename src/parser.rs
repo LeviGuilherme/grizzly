@@ -19,6 +19,8 @@ pub fn parse_with_angles(tokens: Vec<Token>, diags: &mut Diags) -> (Module, Vec<
         pos: 0,
         diags,
         angles: Vec::new(),
+        has_cursor: crate::names::has_cursor(),
+        forgive: false,
     };
     let m = p.module();
     (m, p.angles)
@@ -29,6 +31,13 @@ struct Parser<'d> {
     pos: usize,
     diags: &'d mut Diags,
     angles: Vec<u32>,
+    /// The language server asks what goes at the cursor, which one of the
+    /// files has as a name.
+    has_cursor: bool,
+    /// The cursor was read in this statement: what is missing to close it is
+    /// not an error, so the checks reach the cursor with all that is around
+    /// it (BUG-031).
+    forgive: bool,
 }
 
 /// A syntax error already reported; the caller recovers.
@@ -192,6 +201,15 @@ impl Parser<'_> {
 
     fn bump(&mut self) -> Token {
         let t = self.toks[self.pos].clone();
+        if self.has_cursor {
+            let cursor = crate::names::CURSOR;
+            self.forgive |= match &t.tok {
+                Tok::Ident(n) => n == cursor,
+                // Inside the braces of a format.
+                Tok::Str(s) => s.windows(cursor.len()).any(|w| w == cursor.as_bytes()),
+                _ => false,
+            };
+        }
         if self.pos < self.toks.len() - 1 {
             self.pos += 1;
         }
@@ -223,6 +241,13 @@ impl Parser<'_> {
     fn expect(&mut self, t: Tok) -> PResult<Span> {
         if self.peek() == &t {
             Ok(self.bump().span)
+        } else if self.forgive
+            && matches!(
+                t,
+                Tok::Semi | Tok::RParen | Tok::RBracket | Tok::RBrace | Tok::Colon
+            )
+        {
+            Ok(self.prev_span())
         } else if t == Tok::Semi && self.pos > 0 {
             // Point just after the statement, where the `;` is missing.
             let prev = self.prev_span();
@@ -320,6 +345,7 @@ impl Parser<'_> {
                 Ok(it) => m.items.push(it),
                 Err(Bail) => self.recover_item(),
             }
+            self.forgive = false;
         }
         m
     }
@@ -1287,6 +1313,13 @@ impl Parser<'_> {
     /// `T x`, `a.T x` or `T[N] x` at the start of a statement.
     fn looks_like_decl(&self) -> bool {
         let mut i = 0;
+        // `ring.` before a line that starts with a name is not a type.
+        if self.has_cursor {
+            let end = if self.peek_at(1) == &Tok::Dot { 2 } else { 0 };
+            if matches!(self.peek_at(end), Tok::Ident(n) if n == crate::names::CURSOR) {
+                return false;
+            }
+        }
         match self.peek_at(i) {
             Tok::Auto | Tok::Const | Tok::Ref => return true,
             Tok::Ident(_) => i += 1,
@@ -1352,6 +1385,7 @@ impl Parser<'_> {
                     }
                 }
             }
+            self.forgive = false;
         }
         let end = self.span();
         let _ = self.expect(Tok::RBrace);
@@ -1361,9 +1395,20 @@ impl Parser<'_> {
         }
     }
 
+    /// The body a statement with the cursor does not have yet.
+    fn no_block(&self) -> Block {
+        Block {
+            stmts: Vec::new(),
+            span: self.prev_span(),
+        }
+    }
+
     /// The body of `if`, `else`, `while` and `for` must be a block (FR-031).
     fn body(&mut self, after: &str) -> PResult<Block> {
         if self.peek() != &Tok::LBrace {
+            if self.forgive {
+                return Ok(self.no_block());
+            }
             self.diags.push(
                 Diagnostic::new(
                     "E0003",
@@ -1401,8 +1446,10 @@ impl Parser<'_> {
                 self.expect(Tok::In)?;
                 let rev = self.eat(&Tok::Rev);
                 let start_e = self.binary(4)?;
-                if !rev && self.peek() == &Tok::RParen {
-                    self.bump();
+                if !rev
+                    && (self.peek() == &Tok::RParen || self.forgive && self.peek() != &Tok::DotDot)
+                {
+                    self.expect(Tok::RParen)?;
                     let body = self.body("for")?;
                     return Ok(Stmt::ForEach {
                         var,
@@ -1590,8 +1637,15 @@ impl Parser<'_> {
         self.expect(Tok::LParen)?;
         let scrutinee = self.expr()?;
         self.expect(Tok::RParen)?;
-        self.expect(Tok::LBrace)?;
         let mut cases = Vec::new();
+        if self.forgive && self.peek() != &Tok::LBrace {
+            return Ok(Stmt::Switch {
+                scrutinee,
+                cases,
+                span: start.to(self.prev_span()),
+            });
+        }
+        self.expect(Tok::LBrace)?;
         while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
             let cstart = self.span();
             let mut patterns = Vec::new();
@@ -1615,6 +1669,8 @@ impl Parser<'_> {
                 }
             } else if self.peek() == &Tok::LBrace {
                 self.block()
+            } else if self.forgive {
+                self.no_block()
             } else {
                 return Err(self.syntax_error("`:` or `{`"));
             };
@@ -1995,14 +2051,26 @@ impl Parser<'_> {
         }
         let start = self.bump().span;
         let (name, nsp) = self.ident("a parameter name")?;
-        self.expect(Tok::Eq)?;
-        let value = self.expr()?;
+        let value = self.named_value(&name, nsp)?;
         let span = start.to(value.span);
         Ok(Expr {
             kind: ExprKind::NamedArg(name, start.to(nsp), Box::new(value)),
             span,
             paren: false,
         })
+    }
+
+    /// `= e` after `.name`, which the cursor may not have yet.
+    fn named_value(&mut self, name: &str, span: Span) -> PResult<Expr> {
+        if self.peek() != &Tok::Eq && crate::names::is_cursor(name) {
+            return Ok(Expr {
+                kind: ExprKind::Error,
+                span,
+                paren: false,
+            });
+        }
+        self.expect(Tok::Eq)?;
+        self.expr()
     }
 
     fn primary(&mut self) -> PResult<Expr> {
@@ -2082,8 +2150,7 @@ impl Parser<'_> {
             if self.peek() == &Tok::Dot {
                 self.bump();
                 let (name, nsp) = self.ident("a field name")?;
-                self.expect(Tok::Eq)?;
-                let v = self.expr()?;
+                let v = self.named_value(&name, nsp)?;
                 items.push(InitItem::Named(name, nsp, v));
             } else {
                 items.push(InitItem::Positional(self.expr()?));

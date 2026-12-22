@@ -656,6 +656,17 @@ pub(crate) fn check_for_server(entry: &Path, graph: &Graph) -> (SourceMap, Diags
     (sources, diags)
 }
 
+/// The check of a completion: one of the files has [`crate::names::CURSOR`]
+/// where the person writes.
+pub(crate) fn check_at_cursor(entry: &Path, graph: &Graph) -> crate::lsp::Index {
+    let mut sources = SourceMap::default();
+    crate::names::start_at_cursor();
+    // Its errors are of a text the person did not write.
+    let _ = compile(entry, graph, &mut sources, Mode::Check, true);
+    let _ = crate::names::take();
+    crate::lsp::take_kept().unwrap_or_default()
+}
+
 /// What `doc_command` does.
 enum DocWhat {
     /// `grizzly doc --list`.
@@ -1053,6 +1064,7 @@ fn compile_saving(
         rounds += 1;
         // The names of the language server come from the last round.
         crate::names::clear();
+        crate::cursor::clear();
         let mut diags = Diags::default();
         let table = sigs::collect(&program, &known, &mut diags, for_tests);
         let (fns, body_diags) = check::check_program(&table, &program, sources);

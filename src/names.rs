@@ -28,7 +28,13 @@ pub enum Def {
     Const(usize),
 }
 
+/// The name that stands for the word being written when the editor asks what
+/// goes there: the parser forgives what is missing after it, and the checks
+/// note what they know when they reach it.
+pub const CURSOR: &str = "grz_cursor__";
+
 thread_local! {
+    static CURSOR_ON: Cell<bool> = const { Cell::new(false) };
     static ON: Cell<bool> = const { Cell::new(false) };
     static LIST: RefCell<Vec<(Span, Def)>> = const { RefCell::new(Vec::new()) };
 }
@@ -37,6 +43,22 @@ thread_local! {
 pub fn start() {
     ON.with(|o| o.set(true));
     clear();
+}
+
+/// Starts recording with [`CURSOR`] in the text of one of the files.
+pub fn start_at_cursor() {
+    start();
+    CURSOR_ON.with(|o| o.set(true));
+}
+
+/// Whether the text of one of the files has [`CURSOR`].
+pub fn has_cursor() -> bool {
+    CURSOR_ON.with(Cell::get)
+}
+
+/// Whether `name` is the word being written.
+pub fn is_cursor(name: &str) -> bool {
+    name == CURSOR && has_cursor()
 }
 
 /// Whether names are being recorded.
@@ -60,6 +82,7 @@ pub fn record(span: Span, def: Def) {
 /// first when a template's body is checked more than once).
 pub fn take() -> Vec<(Span, Def)> {
     ON.with(|o| o.set(false));
+    CURSOR_ON.with(|o| o.set(false));
     let list = LIST.with(|l| std::mem::take(&mut *l.borrow_mut()));
     let mut seen = std::collections::HashSet::new();
     list.into_iter().filter(|(s, _)| seen.insert(*s)).collect()

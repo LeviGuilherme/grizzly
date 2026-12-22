@@ -52,12 +52,12 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Prerequisites**: the candidate installed on Linux; VS Code (or `code-server`) with the candidate's `.vsix` installed
 - **Steps**:
   1. Open a folder made by `grizzly new demo` and `src/main.grz` in it.
-  2. Delete the `;` of a line, then type `io.` on a new line inside `main`.
+  2. Delete the `;` of a line, then type `io.` on a new line inside `main`, and the name of a `str` and `.` on the last line of a `for`.
   3. Hover the name of a function, run **Go to Definition** on it, and **Rename Symbol** on a local variable.
   4. Open the quick fixes on the missing `;`, take a screenshot of each step.
   5. Without touching the editor's settings, remove the indentation of a line and save the file.
 - **Expected**:
-  - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`.
+  - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`, and after the `str`, `len`.
   - Hover shows the signature, definition jumps to the declaration, rename changes every use, and the quick fix inserts the `;` and clears the error.
   - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
 - **Result** (v0.5.0-rc.4): [x] Pass [ ] Fail [ ] Blocked

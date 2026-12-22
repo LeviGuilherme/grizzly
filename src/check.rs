@@ -7,6 +7,7 @@ use crate::ast::{
     self, ArithMode, ArrayLen, BinOp, Expr, ExprKind, InitItem, OrElse, ParamMode, PatKind,
     Pattern, Stmt, TypeExpr, TypeKind, UnOp,
 };
+use crate::cursor::Place;
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
 use crate::sigs::{ConstVal, Env, GenArg, ItemRef, ParamInfo, Sigs};
@@ -574,6 +575,62 @@ impl<'a> Checker<'a> {
         l.by_ref = true;
         l.read_only = !write;
         id
+    }
+
+    /// Notes what goes at the cursor of the editor, which the checks reached.
+    fn at_cursor(&mut self, place: Place, span: Span) -> TExpr {
+        crate::cursor::found(
+            self.sigs.abstract_inst(self.fn_id),
+            crate::cursor::Cursor {
+                module: self.module,
+                owner: self.owner.clone(),
+                env: self.env.clone(),
+                place,
+            },
+        );
+        // An error keeps the program from the phases after the checks.
+        self.diags
+            .error("E0101", span, "a name is being written here");
+        error_expr(span)
+    }
+
+    /// The variables in scope, the innermost first.
+    fn visible(&self) -> Vec<(String, Ty)> {
+        let mut out: Vec<(String, Ty)> = Vec::new();
+        for (name, id) in self.scopes.iter().rev().flat_map(|s| s.iter().rev()) {
+            if !out.iter().any(|(n, _)| n == name) {
+                out.push((name.clone(), self.locals[*id].ty.clone()));
+            }
+        }
+        out
+    }
+
+    /// `base.` with the cursor after it: notes what `base` is.
+    fn cursor_after(&mut self, base: &Expr, span: Span) -> TExpr {
+        if let Some(e) = self.enum_path(base) {
+            return self.at_cursor(Place::Type(Ty::Enum(e)), span);
+        }
+        if let ExprKind::Name(n) = &base.kind {
+            if self.find_local(n).is_none() {
+                let ty = Ty::from_primitive(n).or_else(|| match self.sigs.lookup(self.module, n) {
+                    Some(ItemRef::Struct(s)) => Some(Ty::Struct(s)),
+                    Some(ItemRef::Range(r)) => Some(Ty::Ranged(r)),
+                    None if n == "Self" => self.owner.clone(),
+                    _ => None,
+                });
+                if let Some(ty) = ty {
+                    return self.at_cursor(Place::Type(ty), span);
+                }
+            }
+        }
+        if let Some((_, target)) = self.module_alias(base) {
+            return self.at_cursor(Place::Module(target), span);
+        }
+        let b = self.expr(base, None);
+        if b.ty.is_error() {
+            return error_expr(span);
+        }
+        self.at_cursor(Place::Value(b.ty), span)
     }
 
     fn find_local(&self, name: &str) -> Option<LocalId> {
@@ -1532,6 +1589,16 @@ impl<'a> Checker<'a> {
         }
         match &p.kind {
             PatKind::Wild => TPat::Wild,
+            PatKind::Bind(name) if crate::names::is_cursor(name) => {
+                self.at_cursor(Place::Pattern(ty.clone()), p.span);
+                TPat::Wild
+            }
+            PatKind::Variant(path, _)
+                if path.last().is_some_and(|n| crate::names::is_cursor(n)) =>
+            {
+                self.at_cursor(Place::Variant(ty.clone()), p.span);
+                TPat::Wild
+            }
             PatKind::Bind(name) => {
                 let id = self.declare_bound(name, p.span, ty.clone(), true);
                 TPat::Bind(id)
@@ -2777,6 +2844,10 @@ impl<'a> Checker<'a> {
     }
 
     fn name(&mut self, n: &str, span: Span) -> TExpr {
+        if crate::names::is_cursor(n) {
+            let names = self.visible();
+            return self.at_cursor(Place::Names(names), span);
+        }
         if let Some(id) = self.find_local(n) {
             let l = &self.locals[id];
             crate::names::record(
@@ -3358,6 +3429,9 @@ impl<'a> Checker<'a> {
     }
 
     fn field(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
+        if crate::names::is_cursor(field) {
+            return self.cursor_after(base, span);
+        }
         let t = self.field_of(base, field, fspan, span);
         match &t.kind {
             TExprKind::Field(b, idx) => {
@@ -4120,6 +4194,11 @@ impl<'a> Checker<'a> {
             return error_expr(span);
         }
         match &callee.kind {
+            ExprKind::Name(n) | ExprKind::Field(_, n, _) if crate::names::is_cursor(n) => {
+                let t = self.expr(callee, None);
+                self.args_only(args);
+                t
+            }
             ExprKind::Name(n) if self.find_local(n).is_none() => {
                 if let Some(Ty::Int(it)) = Ty::from_primitive(n) {
                     return self.convert(ConvKind::Checked, it, args, span);
@@ -5117,6 +5196,21 @@ impl<'a> Checker<'a> {
         for a in args {
             if let ExprKind::NamedArg(name, nspan, value) = &a.kind {
                 seen_named = true;
+                if crate::names::is_cursor(name) {
+                    let given = |p: &ParamInfo| {
+                        args.iter()
+                            .any(|a| matches!(&a.kind, ExprKind::NamedArg(n, ..) if *n == p.name))
+                    };
+                    let left = params
+                        .iter()
+                        .skip(skip + positional)
+                        .filter(|p| !given(p))
+                        .map(|p| (p.name.clone(), p.ty.clone()))
+                        .collect();
+                    self.at_cursor(Place::Param(left), *nspan);
+                    ok = false;
+                    continue;
+                }
                 match params.iter().skip(skip).position(|p| p.name == *name) {
                     Some(i) => {
                         let i = i + skip;
@@ -6178,7 +6272,11 @@ impl<'a> Checker<'a> {
                 continue;
             }
             if c == b'{' {
-                let Some(close) = fmt[i..].iter().position(|&x| x == b'}') else {
+                let close = fmt[i..]
+                    .iter()
+                    .position(|&x| x == b'}')
+                    .or_else(|| cursor_end(&fmt[i..]));
+                let Some(close) = close else {
                     self.diags
                         .error("E0002", fspan, "a `{` in the format is not closed");
                     bad = true;
@@ -6352,6 +6450,22 @@ impl<'a> Checker<'a> {
                 )),
             );
             return error_expr(hole);
+        }
+        if let Some(before) = path
+            .strip_suffix(crate::names::CURSOR)
+            .filter(|_| crate::names::has_cursor())
+        {
+            let place = match before.strip_suffix('.') {
+                Some(base) => {
+                    let b = self.format_path(base, hole, hole);
+                    if b.ty.is_error() {
+                        return b;
+                    }
+                    Place::FormatField(b.ty)
+                }
+                None => Place::FormatName(self.visible()),
+            };
+            return self.at_cursor(place, hole);
         }
         let mut segs = path.split('.');
         let first = segs.next().unwrap_or("");
@@ -6535,6 +6649,16 @@ impl<'a> Checker<'a> {
                             );
                             return error_expr(span);
                         }
+                        InitItem::Named(name, nspan, _) if crate::names::is_cursor(name) => {
+                            let given = items
+                                .iter()
+                                .filter_map(|i| match i {
+                                    InitItem::Named(n, ..) => Some(n.clone()),
+                                    InitItem::Positional(_) => None,
+                                })
+                                .collect();
+                            self.at_cursor(Place::Field(target.clone(), given), *nspan);
+                        }
                         InitItem::Named(name, nspan, e) => {
                             let Some(idx) = info.fields.iter().position(|f| f.name == *name) else {
                                 let d = info.no_field(name, *nspan);
@@ -6715,6 +6839,17 @@ impl<'a> Checker<'a> {
             span,
         )
     }
+}
+
+/// Where the braces of a format end when the cursor is inside them and the
+/// `}` is not written yet.
+fn cursor_end(text: &[u8]) -> Option<usize> {
+    if !crate::names::has_cursor() {
+        return None;
+    }
+    let cursor = crate::names::CURSOR.as_bytes();
+    let at = text.windows(cursor.len()).position(|w| w == cursor)?;
+    Some(at + cursor.len())
 }
 
 /// `Text<auto> t = "abc";` and `List<u32, auto> xs = { 1, 2 };`: the type

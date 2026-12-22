@@ -6,6 +6,8 @@ pub mod borrow;
 pub mod bounds;
 pub mod cache;
 pub mod check;
+pub mod complete;
+pub mod cursor;
 pub mod deps;
 pub mod diag;
 pub mod doc;
