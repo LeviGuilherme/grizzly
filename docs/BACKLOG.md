@@ -445,6 +445,34 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-038.
 
+### FEAT-097: Replace a text inside a text
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-22, owner's request
+- **Plan**: -
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust, which has replace: a function of Text that replaces every occurrence of a text by another. The result may be longer than the original, so a Text<N> returns an error when it does not fit and a Text with an allocator grows. To decide in the book: the form in place, the form that returns a copy with to_, as in FEAT-093, and one that replaces only the first occurrence.
+
+### FEAT-098: Order two texts with <, <=, > and >=
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-22, owner's request
+- **Plan**: -
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and == is accepted. The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book.
+
+### FEAT-099: Search from the end and take a prefix or a suffix off a text
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-22, owner's request
+- **Plan**: -
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust (rfind, strip_prefix, strip_suffix), on str and Text with no copy: the position of the last occurrence of a text inside another, or none; and the text without a given beginning or end, or none when it does not begin or end with it. The names follow FEAT-095 and are decided in the book.
+
+### FEAT-100: Say what a letter is: digit, letter, space, upper or lower case
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-22, owner's request
+- **Plan**: -
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -556,12 +584,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.3.0 evaluation (time): print_heavy takes 0.224 s in Grizzly, 0.215 s in C and 0.183 s in Rust. Grizzly formats numbers with printf, as C does; Rust has its own formatting. Proposal: the runtime writes integer digits straight into its output buffer, without printf.
 
-### IMP-033: Split text into words in the standard library
-- **Priority**: low
+### IMP-033: Split text into words, by a separator and into lines
+- **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-15, v0.3.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book.
+- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book. Extended by the owner on 2026-12-22, so that text stands level with Rust: the same way of walking the parts of a str serves a separator given by the program and the lines of a text; each part is a slice of the original, with no copy.
 
 ### IMP-034: grizzly fmt breaks long lines
 - **Priority**: low
