@@ -1,0 +1,14 @@
+// expect-error: E0503 @ 9
+// `where T: Eq` does not say that `T` is copied, so `get` moves it out of
+// the box: the template says it on its own (Chapter 18).
+struct Box<T> {
+    T item;
+    usize count;
+
+    T get(const ref Self box) where T: Eq {
+        return box.item;
+    }
+}
+
+void main() {
+}

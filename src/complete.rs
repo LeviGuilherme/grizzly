@@ -4,7 +4,7 @@
 
 use crate::ast::ParamMode;
 use crate::cursor::{Cursor, Place};
-use crate::ifaces::{core_id, Core};
+use crate::ifaces::{core_id, Core, IfaceFn};
 use crate::lexer::{Tok, Token};
 use crate::modules::Target;
 use crate::names::CURSOR;
@@ -80,6 +80,115 @@ pub fn language() -> Vec<Item> {
     list
 }
 
+/// The attributes a program writes before a function (Appendix D).
+pub fn attributes() -> Vec<Item> {
+    [("test", "@test"), ("trap", "@trap(kind)")]
+        .iter()
+        .map(|(n, d)| item(*n, kind::KEYWORD, *d))
+        .collect()
+}
+
+/// What goes at the word at `i` when it is in an attribute: `@te`,
+/// `@trap(ove`.
+pub fn attribute(toks: &[Token], i: usize) -> Option<Vec<Item>> {
+    let before = |n: usize| i.checked_sub(n).map(|p| &toks[p].tok);
+    if before(1) == Some(&Tok::At) {
+        return Some(attributes());
+    }
+    let name = matches!(before(2), Some(Tok::Ident(n)) if n == "trap");
+    if before(1) == Some(&Tok::LParen) && name && before(3) == Some(&Tok::At) {
+        let kinds = crate::sigs::TRAP_KINDS.iter();
+        return Some(kinds.map(|k| item(*k, kind::CONSTANT, "a trap")).collect());
+    }
+    None
+}
+
+/// The parameters the word at `i` sees when no check reaches it, as in the
+/// signature of a function being written: the ones of the declaration that
+/// has it, and of the ones around.
+pub fn declared_params(toks: &[Token], i: usize) -> Vec<Item> {
+    let ends = |p: &usize| {
+        matches!(
+            toks[*p].tok,
+            Tok::Semi | Tok::LBrace | Tok::RBrace | Tok::Eof
+        )
+    };
+    let mut list = Vec::new();
+    let mut at = i;
+    loop {
+        let start = (0..at).rev().find(ends).map_or(0, |p| p + 1);
+        let end = (at..toks.len()).find(ends).unwrap_or(toks.len());
+        header_params(&toks[start..end], &mut list);
+        // The brace the word is inside of, after the header of what has it.
+        let mut depth = 0;
+        let open = (0..at).rev().find(|p| match toks[*p].tok {
+            Tok::RBrace => {
+                depth += 1;
+                false
+            }
+            Tok::LBrace if depth == 0 => true,
+            Tok::LBrace => {
+                depth -= 1;
+                false
+            }
+            _ => false,
+        });
+        match open.and_then(|p| p.checked_sub(1)) {
+            Some(before) => at = before,
+            None => return list,
+        }
+    }
+}
+
+/// `T` and `N` of `struct Box<T, usize N>`, and `a` of `f<T>(T a)`.
+fn header_params(toks: &[Token], out: &mut Vec<Item>) {
+    let name = |i: usize| match toks.get(i).map(|t| &t.tok) {
+        Some(Tok::Ident(n)) if n != CURSOR => Some(n.clone()),
+        _ => None,
+    };
+    let is = |i: usize, t: &Tok| toks.get(i).is_some_and(|x| x.tok == *t);
+    // The name declared: after `struct`, or a type, and before `<` or `(`.
+    let Some(at) = (1..toks.len()).find(|&i| {
+        let opens = is(i + 1, &Tok::Lt) || is(i + 1, &Tok::LParen);
+        let typed = matches!(
+            toks[i - 1].tok,
+            Tok::Struct | Tok::Void | Tok::Ident(_) | Tok::RBracket | Tok::Question | Tok::Gt
+        );
+        opens && typed && name(i).is_some()
+    }) else {
+        return;
+    };
+    let mut i = at + 1;
+    if is(i, &Tok::Lt) {
+        while i < toks.len() && !is(i, &Tok::Gt) {
+            i += 1;
+            let ends = is(i + 1, &Tok::Comma) || is(i + 1, &Tok::Gt) || is(i + 1, &Tok::Colon);
+            // After a `:` come the interfaces, not a parameter.
+            let first = is(i - 1, &Tok::Lt) || is(i - 1, &Tok::Comma) || name(i - 1).is_some();
+            if let (Some(n), true, true) = (name(i), ends, first) {
+                out.push(item(n, kind::TYPE_PARAM, ""));
+            }
+        }
+        i += 1;
+    }
+    // What is written before a function is not inside of it.
+    let cursor = |t: &Token| matches!(&t.tok, Tok::Ident(n) if n == CURSOR);
+    if !is(i, &Tok::LParen) || toks[..i].iter().any(cursor) {
+        return;
+    }
+    while i < toks.len() && !is(i, &Tok::RParen) {
+        i += 1;
+        let typed = matches!(
+            toks[i.min(toks.len()) - 1].tok,
+            Tok::Ident(_) | Tok::RBracket | Tok::Question | Tok::Gt
+        );
+        let ends = is(i + 1, &Tok::Comma) || is(i + 1, &Tok::RParen);
+        if let (Some(n), true, true) = (name(i), typed, ends) {
+            out.push(item(n, kind::VARIABLE, ""));
+        }
+    }
+}
+
 fn params(sigs: &Sigs, params: &[ParamInfo]) -> String {
     let list: Vec<String> = params
         .iter()
@@ -105,6 +214,12 @@ pub fn fn_sig(sigs: &Sigs, f: &FnInfo) -> String {
     )
 }
 
+/// `fn_sig` of a function an interface requires.
+pub fn iface_fn_sig(sigs: &Sigs, f: &IfaceFn) -> String {
+    let ret = sigs.type_name(&f.ret);
+    format!("{ret} {}({})", f.name, params(sigs, &f.params))
+}
+
 /// The functions of a type that `module` can call: the methods, on a value,
 /// or the others, on the type.
 fn fns(sigs: &Sigs, module: usize, ty: &Ty, env: &Env, methods: bool) -> Vec<Item> {
@@ -119,8 +234,9 @@ fn fns(sigs: &Sigs, module: usize, ty: &Ty, env: &Env, methods: bool) -> Vec<Ite
         .into_iter()
         .flat_map(|t| t.values())
         .chain(extended)
+        .filter(|f| sigs.unmet_in(**f, env).is_none())
         .map(|f| &sigs.fns[*f])
-        .filter(|f| f.is_method() == methods && (near || f.is_pub) && f.unmet.is_none())
+        .filter(|f| f.is_method() == methods && (near || f.is_pub))
         // On a parameter of a template, only what its bounds here give.
         .filter(|f| match (ty, f.iface) {
             (Ty::Param(..), Some(i)) => sigs.implements(ty, i, env),
@@ -163,15 +279,8 @@ pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
         Ty::Int(it) => list.extend(bit_methods(*it)),
         // The library alone calls an allocator.
         Ty::Dyn(i, _) if !sigs.is_mem_allocator(*i) => {
-            list.extend(sigs.ifaces[*i].fns.iter().map(|f| {
-                let sig = format!(
-                    "{} {}({})",
-                    sigs.type_name(&f.ret),
-                    f.name,
-                    params(sigs, &f.params)
-                );
-                item(f.name.clone(), kind::METHOD, sig)
-            }));
+            let fns = sigs.ifaces[*i].fns.iter();
+            list.extend(fns.map(|f| item(f.name.clone(), kind::METHOD, iface_fn_sig(sigs, f))));
         }
         Ty::Struct(s) if *s == WRITER => {
             for n in ["print", "println"] {
@@ -451,6 +560,8 @@ pub fn is_new_name(toks: &[Token], i: usize, text: &str) -> bool {
     match &prev.tok {
         // A pattern follows these.
         Tok::Ident(n) => same_line && !matches!(n.as_str(), "some" | "ok" | "err"),
+        // `ref? Sensor`: the type comes after the `?`.
+        Tok::Question if i >= 2 && toks[i - 2].tok == Tok::Ref => false,
         Tok::RBracket | Tok::Question => same_line,
         Tok::Auto | Tok::Void | Tok::Struct | Tok::Enum | Tok::Interface | Tok::Type => true,
         Tok::LParen => i >= 2 && toks[i - 2].tok == Tok::For,
@@ -474,8 +585,9 @@ pub fn import_path(toks: &[Token], i: usize) -> Option<Vec<String>> {
 }
 
 /// What an `import` can name after `path`: the library, the modules in the
-/// folder of the package, and its dependencies.
-pub fn of_import(path: &[String], graph: &crate::deps::Graph) -> Vec<Item> {
+/// folder of the package, and its dependencies. A file of `tests/` imports
+/// the package by its name (Chapter 20).
+pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) -> Vec<Item> {
     let modules = |dir: &std::path::Path| -> Vec<Item> {
         let mut list: Vec<Item> = std::fs::read_dir(dir)
             .into_iter()
@@ -497,7 +609,11 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph) -> Vec<Item> {
     let root = graph.root();
     let Some(first) = path.first() else {
         let mut list = vec![item("std", kind::MODULE, "the standard library")];
-        list.extend(modules(&root.src));
+        if in_tests {
+            list.push(item(root.name.clone(), kind::MODULE, ""));
+        } else {
+            list.extend(modules(&root.src));
+        }
         list.extend(
             root.deps
                 .iter()
@@ -520,6 +636,7 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph) -> Vec<Item> {
     let dep = root.deps.iter().find(|(n, _)| n == first);
     let (mut dir, rest) = match dep {
         Some((_, d)) => (graph.packages[*d].src.clone(), &path[1..]),
+        None if in_tests && *first == root.name => (root.src.clone(), &path[1..]),
         None => (root.src.clone(), path),
     };
     dir.extend(rest);
@@ -556,9 +673,36 @@ mod tests {
             let (toks, i, text) = at_cursor(new);
             assert!(is_new_name(&toks, i, &text), "{new}");
         }
-        for old in ["|", "x = |", "f(|", "x\n|", "x is some |", "a + |", "a[|"] {
+        for old in [
+            "|",
+            "x = |",
+            "f(|",
+            "x\n|",
+            "x is some |",
+            "a + |",
+            "a[|",
+            "ref? |",
+        ] {
             let (toks, i, text) = at_cursor(old);
             assert!(!is_new_name(&toks, i, &text), "{old}");
+        }
+    }
+
+    #[test]
+    fn a_signature_being_written_has_its_parameters() {
+        for (text, want) in [
+            ("struct Box<T, usize N> { T[|] data; }", vec!["T", "N"]),
+            ("struct Box<T: Eq + Show> { T a; |", vec!["T"]),
+            ("T pick<T>(bool first, |", vec!["T", "first"]),
+            ("str f(str a, str b) from(|) { return a; }", vec!["a", "b"]),
+            ("void f() { g(a, b); |", vec![]),
+            ("struct S { u8 a; | void f(u8 b) { } }", vec![]),
+            ("|", vec![]),
+        ] {
+            let (toks, i, _) = at_cursor(text);
+            let got = declared_params(&toks, i);
+            let got: Vec<&str> = got.iter().map(|x| x.label.as_str()).collect();
+            assert_eq!(got, want, "{text}");
         }
     }
 

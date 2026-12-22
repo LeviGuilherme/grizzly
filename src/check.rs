@@ -164,8 +164,9 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
     // The functions of the instances of templates: the body of the template,
     // with its parameters replaced by the arguments of the instance.
     for inst in &sigs.inst_fns {
-        // A method whose `where` the instance does not meet has no body.
-        if sigs.fns[inst.fn_id].unmet.is_some() {
+        // A method whose `where` the instance does not meet has no body; the
+        // template on its own checks it, with what the `where` gives.
+        if sigs.fns[inst.fn_id].unmet.is_some() && !inst.is_abstract {
             continue;
         }
         let f = match (&prog.modules[inst.module].ast.items[inst.item], inst.method) {
@@ -173,6 +174,7 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             (ast::Item::Fn(f), None) => f,
             _ => continue,
         };
+        sigs.enter(inst.fn_id);
         let (tfn, d) = check_fn(
             sigs,
             sources,
@@ -185,6 +187,12 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
         let mut tfn = tfn;
         tfn.contract = contracts[inst.fn_id].clone();
         fns.push(tfn);
+        // `sift_down<T>`, called by the body of `sort<T>`, does not know the
+        // `where` of `sort`. Its template was checked on its own, and the
+        // call was checked against what it needs.
+        if !inst.is_abstract && sigs.abstract_inst(inst.fn_id) {
+            continue;
+        }
         // An error only a concrete instance shows names the instance; one
         // the template shows too is reported once, without the note.
         let shown = sigs.fns[inst.fn_id].inst.map(|i| sigs.instance_name(i));
@@ -1596,7 +1604,13 @@ impl<'a> Checker<'a> {
             PatKind::Variant(path, _)
                 if path.last().is_some_and(|n| crate::names::is_cursor(n)) =>
             {
-                self.at_cursor(Place::Variant(ty.clone()), p.span);
+                // `case text.` is a module, whose enum comes next.
+                let module = match &path[..] {
+                    [m, _] => self.sigs.modules[self.module].imports.get(m).copied(),
+                    _ => None,
+                };
+                let place = module.map_or(Place::Variant(ty.clone()), Place::Module);
+                self.at_cursor(place, p.span);
                 TPat::Wild
             }
             PatKind::Bind(name) => {
@@ -2863,6 +2877,10 @@ impl<'a> Checker<'a> {
         // an unknown while the template is checked on its own (Chapter 17).
         if let Some((i, a)) = self.env.get(n) {
             let ty = self.env.val_tys[i].clone();
+            if let Some(t) = self.env.template {
+                let decl = self.sigs.templates[t].params[i].span;
+                crate::names::record(span, crate::names::Def::Generic(decl));
+            }
             return match (a, ty) {
                 (GenArg::Val(Some(v)), Some(ty)) => {
                     let kind = match ty {
@@ -3203,10 +3221,9 @@ impl<'a> Checker<'a> {
         if self.find_local(n).is_some() {
             return None;
         }
-        self.sigs.modules[self.module]
-            .imports
-            .get(n)
-            .map(|t| (n.clone(), *t))
+        let target = *self.sigs.modules[self.module].imports.get(n)?;
+        crate::names::record(base.span, crate::names::Def::Module(self.module, n.clone()));
+        Some((n.clone(), target))
     }
 
     /// The enum a type name before a dot names: `Command`, `Self` inside an
@@ -3214,16 +3231,18 @@ impl<'a> Checker<'a> {
     fn enum_path(&mut self, base: &Expr) -> Option<EnumId> {
         match &base.kind {
             ExprKind::Name(n) if self.find_local(n).is_none() => {
-                match self.sigs.lookup(self.module, n) {
-                    Some(ItemRef::Enum(e)) => Some(e),
+                let e = match self.sigs.lookup(self.module, n) {
+                    Some(ItemRef::Enum(e)) => e,
                     None if n == "Self" => match self.owner {
-                        Some(Ty::Enum(e)) => Some(e),
-                        _ => None,
+                        Some(Ty::Enum(e)) => e,
+                        _ => return None,
                     },
-                    _ => None,
-                }
+                    _ => return None,
+                };
+                crate::names::record(base.span, crate::names::Def::Enum(e));
+                Some(e)
             }
-            ExprKind::Field(m, name, _) => {
+            ExprKind::Field(m, name, nspan) => {
                 let (alias, target) = self.module_alias(m)?;
                 let Target::Module(mi) = target else {
                     return None;
@@ -3233,6 +3252,7 @@ impl<'a> Checker<'a> {
                         if !self.sigs.enums[e.0].is_pub {
                             self.private(name, &alias, base.span);
                         }
+                        crate::names::record(*nspan, crate::names::Def::Enum(e));
                         Some(e)
                     }
                     _ => None,
@@ -3333,9 +3353,12 @@ impl<'a> Checker<'a> {
                 let v = self.coerce(v, &f.ty, a.span);
                 vals.push(self.consume(v));
             }
+            crate::names::record(nspan, crate::names::Def::Variant(e, i));
             return texpr(TExprKind::EnumValue(e, i, vals), Ty::Enum(e), span);
         }
         if name == "from" && !info.fns.contains_key("from") {
+            let word = crate::names::Def::Member(Ty::Enum(e), false, name.into());
+            crate::names::record(nspan, word);
             let Some(repr) = info.repr else {
                 self.diags.push(
                     Diagnostic::new(
@@ -3440,7 +3463,6 @@ impl<'a> Checker<'a> {
                 }
             }
             TExprKind::EnumValue(e, v, _) => {
-                crate::names::record(base.span, crate::names::Def::Enum(*e));
                 crate::names::record(fspan, crate::names::Def::Variant(*e, *v));
             }
             _ => {}
@@ -3456,6 +3478,8 @@ impl<'a> Checker<'a> {
         if let ExprKind::Name(n) = &base.kind {
             if self.find_local(n).is_none() {
                 if let Some(prim) = Ty::from_primitive(n) {
+                    let word = crate::names::Def::Member(prim.clone(), false, field.into());
+                    crate::names::record(fspan, word);
                     return match (&prim, field) {
                         (Ty::Int(it), "min" | "max") => {
                             let v = if field == "min" { it.min() } else { it.max() };
@@ -3491,6 +3515,7 @@ impl<'a> Checker<'a> {
                     if !self.sigs.consts[c].is_pub {
                         self.private(field, &alias, span);
                     }
+                    crate::names::record(fspan, crate::names::Def::Const(c));
                     self.const_value(c, span)
                 }
                 Some(_) => {
@@ -4208,16 +4233,25 @@ impl<'a> Checker<'a> {
                 }
                 match self.sigs.lookup(self.module, n) {
                     Some(ItemRef::Fn(f)) => self.call_fn(f, None, args, span),
-                    Some(ItemRef::Range(r)) => self.convert_range(ConvKind::Checked, r, args, span),
+                    Some(ItemRef::Range(r)) => {
+                        crate::names::record(callee.span, crate::names::Def::Range(r));
+                        self.convert_range(ConvKind::Checked, r, args, span)
+                    }
                     Some(ItemRef::Template(t)) => {
                         self.call_generic(t, None, args, callee.span, span)
                     }
                     None if self.mem_module() == Some(self.module) && is_mem_builtin(n) => {
                         self.mem_call(n, callee.span, args, span)
                     }
-                    None if n == "take" => self.take(args, span),
-                    None if n == "panic" => self.panic(args, span),
-                    None if n == "assert" => self.assert(args, span),
+                    None if matches!(n.as_str(), "take" | "panic" | "assert") => {
+                        let word = crate::names::Def::Language(n.clone());
+                        crate::names::record(callee.span, word);
+                        match n.as_str() {
+                            "take" => self.take(args, span),
+                            "panic" => self.panic(args, span),
+                            _ => self.assert(args, span),
+                        }
+                    }
                     Some(_) => {
                         self.diags
                             .error("E0201", callee.span, format!("`{n}` is not a function"));
@@ -4251,6 +4285,8 @@ impl<'a> Checker<'a> {
                     if self.find_local(b).is_none() {
                         // `u32.parse(text)`, `f64.parse(text)`, `bool.parse(text)`.
                         if let Some(t) = Ty::from_primitive(b) {
+                            let word = crate::names::Def::Member(t.clone(), false, method.clone());
+                            crate::names::record(*mspan, word);
                             if matches!(t, Ty::Int(_) | Ty::Float(_) | Ty::Bool) {
                                 if let Some(p) = self.parse_call(&t, method, *mspan, args, span) {
                                     return p;
@@ -4282,6 +4318,10 @@ impl<'a> Checker<'a> {
                             return self.convert(kind, it, args, span);
                         }
                         if let Some(ItemRef::Range(r)) = self.sigs.lookup(self.module, b) {
+                            crate::names::record(base.span, crate::names::Def::Range(r));
+                            let word =
+                                crate::names::Def::Member(Ty::Ranged(r), false, method.clone());
+                            crate::names::record(*mspan, word);
                             if let Some(p) =
                                 self.parse_call(&Ty::Ranged(r), method, *mspan, args, span)
                             {
@@ -4310,14 +4350,25 @@ impl<'a> Checker<'a> {
                         };
                         match owner {
                             Some(Ty::Enum(e)) => {
+                                crate::names::record(base.span, crate::names::Def::Enum(e));
                                 return self.enum_call(e, method, *mspan, args, span);
                             }
-                            Some(t) => return self.type_call(&t, method, *mspan, args, span),
+                            Some(t) => {
+                                if let Ty::Struct(s) = &t {
+                                    crate::names::record(base.span, crate::names::Def::Struct(*s));
+                                }
+                                return self.type_call(&t, method, *mspan, args, span);
+                            }
                             None => {}
                         }
                     }
                 }
                 if let Some((alias, target)) = self.module_alias(base) {
+                    if !matches!(target, Target::Module(_)) {
+                        let word =
+                            crate::names::Def::InModule(self.module, alias.clone(), method.clone());
+                        crate::names::record(*mspan, word);
+                    }
                     return match target {
                         Target::StdIo => self.io_call(method, *mspan, args, span),
                         Target::StdFs => self.fs_call(method, *mspan, args, span),
@@ -4377,6 +4428,10 @@ impl<'a> Checker<'a> {
                     }
                 }
                 let b = self.expr(base, None);
+                if self.sigs.method_of(&b.ty, method).is_none() && !matches!(b.ty, Ty::Dyn(..)) {
+                    let word = crate::names::Def::Member(b.ty.clone(), true, method.clone());
+                    crate::names::record(*mspan, word);
+                }
                 if method == "len" && matches!(b.ty, Ty::Array(..) | Ty::Slice(..) | Ty::Error) {
                     if !args.is_empty() {
                         self.diags
@@ -4937,7 +4992,7 @@ impl<'a> Checker<'a> {
             self.args_only(args);
             return error_expr(span);
         };
-        if let Some((arg, need)) = self.sigs.fns[f].unmet.clone() {
+        if let Some((arg, need)) = self.sigs.unmet_in(f, &self.env) {
             let (an, iname) = (self.tyname(&arg), self.sigs.ifaces[need].name.clone());
             self.diags.push(
                 Diagnostic::new("E0702", nspan, format!("`{an}` is not a `{iname}`"))
@@ -5217,6 +5272,8 @@ impl<'a> Checker<'a> {
                 match params.iter().skip(skip).position(|p| p.name == *name) {
                     Some(i) => {
                         let i = i + skip;
+                        let (decl, ty) = (params[i].span, params[i].ty.clone());
+                        crate::names::record(*nspan, crate::names::Def::Local { decl, ty });
                         if slots[i].is_some() {
                             self.diags
                                 .error("E0205", *nspan, format!("`{name}` is given twice"));
@@ -5295,6 +5352,15 @@ impl<'a> Checker<'a> {
             }
             self.diags.push(d);
             ok = false;
+        }
+        if !ok && crate::names::has_cursor() {
+            // The cursor may be in a value whose type the parameter says.
+            for (p, a) in params.iter().zip(&slots) {
+                if let Some(a) = a {
+                    self.argument(fname, p, a);
+                }
+            }
+            return None;
         }
         if !ok {
             for a in args {
@@ -5616,6 +5682,7 @@ impl<'a> Checker<'a> {
             self.args_only(args);
             return error_expr(span);
         };
+        crate::names::record(nspan, crate::names::Def::IfaceFn(iface, k));
         let f = self.sigs.ifaces[iface].fns[k].clone();
         if f.params[0].mode == ParamMode::Ref && !mutable {
             let iname = self.sigs.ifaces[iface].name.clone();
@@ -6488,7 +6555,12 @@ impl<'a> Checker<'a> {
                 texpr(TExprKind::Local(id), l.ty.clone(), at(0, end))
             }
             None => match self.sigs.lookup(self.module, first) {
-                Some(ItemRef::Const(c)) => self.const_value(c, at(0, end)),
+                Some(ItemRef::Const(c)) => {
+                    if exact {
+                        crate::names::record(at(0, end), crate::names::Def::Const(c));
+                    }
+                    self.const_value(c, at(0, end))
+                }
                 _ => {
                     self.diags.push(
                         Diagnostic::new(
@@ -6669,6 +6741,7 @@ impl<'a> Checker<'a> {
                                 self.expr(e, None);
                                 continue;
                             };
+                            crate::names::record(*nspan, crate::names::Def::Field(sid, idx));
                             if out.iter().any(|(i, _)| *i == idx) {
                                 self.diags.error(
                                     "E0102",

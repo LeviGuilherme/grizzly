@@ -1,0 +1,32 @@
+// expect-exit: 0
+// expect-stdout:
+// 7 true
+
+import std.io;
+
+// The body of a method with a `where` of its own is checked with what it
+// says: `T` is copied in `get`, and `has` is called where `T` is an `Eq`
+// (Chapter 18).
+struct Box<T> {
+    T item;
+
+    T get(const ref Self box) where T: Copy {
+        T one = box.item;
+        T two = one;
+        return one;
+    }
+
+    bool has(const ref Self box, const ref T other) where T: Eq {
+        return box.item == other;
+    }
+
+    bool same(const ref Self box, const ref Self other) where T: Eq {
+        return box.has(other.item);
+    }
+}
+
+void main() {
+    Box<u32> a = { .item = 7 };
+    Box<u32> b = { .item = 7 };
+    io.println("{} {}", a.get(), a.same(b));
+}

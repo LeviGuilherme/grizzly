@@ -20,27 +20,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
 
-### BUG-032: Rename in a file that does not parse edits the wrong places
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0, while fixing BUG-031
-- **Plan**: -
-- **Description**: While a file has a syntax error, hover, definition and rename answer from the last check that parsed, with the positions of that older text. With a line added above and a ; missing, renaming total to n gives edits one line off, which write over other text. Rename should be refused until the file parses, or follow the text as it is; hover and definition should not answer from positions that moved.
-
-### BUG-034: Rename leaves uses behind in programs that are right
-- **Severity**: high
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0, audit of the language server
-- **Plan**: -
-- **Description**: In 236 programs of the repository, about one rename in ten left a program that does not check. The index of names does not record the field names of a literal ({ .x = 1 }) and of module constants, variants in patterns, generic types, type parameters, contracts, from(...), items imported by name and the names of modules, so rename changes only part of the uses.
-
-### BUG-035: Hover and go to definition answer nothing in many places
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0, audit of the language server
-- **Plan**: -
-- **Description**: Nothing for the names of declarations, modules (io, mem), the functions of the language (println, len, parse), type parameters, types with a range, interfaces, variants in patterns and literal fields; and go to definition never enters the standard library, whose text is inside the compiler. In 236 programs, over half of the members after a . have no hover.
-
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -1720,3 +1699,43 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #137
 - **Description**: Found by driving the server over 236 programs of the repository. A missing ; right before an accented letter ended the server, because the place of the error fell inside the letter; the completion after a dyn reference, added by the fix of BUG-031, ended it too, naming the Self of an interface. The place now moves to the start of the letter, Self has its name, and a defect in a check loses one answer instead of the server. Case: tests/lsp.rs, the_server_keeps_answering.
+
+### BUG-032: Rename in a file that does not parse edits the wrong places
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-031
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #138
+- **Description**: While a file has a syntax error, hover, definition and rename answer from the last check that parsed, with the positions of that older text. With a line added above and a ; missing, renaming total to n gives edits one line off, which write over other text. Rename should be refused until the file parses, or follow the text as it is; hover and definition should not answer from positions that moved.
+
+### BUG-034: Rename leaves uses behind in programs that are right
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, audit of the language server
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #138
+- **Description**: In 236 programs of the repository, about one rename in ten left a program that does not check. The index of names does not record the field names of a literal ({ .x = 1 }) and of module constants, variants in patterns, generic types, type parameters, contracts, from(...), items imported by name and the names of modules, so rename changes only part of the uses.
+
+### BUG-035: Hover and go to definition answer nothing in many places
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, audit of the language server
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #138
+- **Description**: Nothing for the names of declarations, modules (io, mem), the functions of the language (println, len, parse), type parameters, types with a range, interfaces, variants in patterns and literal fields; and go to definition never enters the standard library, whose text is inside the compiler. In 236 programs, over half of the members after a . have no hover.
+
+### BUG-036: The language server says nothing in the files the program does not import
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, the mass test of the language server
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #138
+- **Description**: A file of tests/, a module of src/ that nothing imports yet and, without a package, a file in a folder below main.grz were outside the program the server checks: no error, hover, definition or completion in them, and a rename in src/ left the old name in tests/. A rename also reached into the package of a dependency. Every open file of the package and the files of tests/ are now part of what the server checks, and a name of a dependency is not renamed from outside its package. Cases: tests/editor.rs and tests/lsp.rs, a_file_the_program_does_not_import_is_answered.
+
+### BUG-037: A method with a where of its own is not checked with its template
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, the mass test of the language server
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #138
+- **Description**: The body of bool contains(...) where T: Eq was checked only when a program called it with a type that is an Eq: an error in it stayed hidden in the library, against Chapter 17, which says that a template is checked once, on its own. The template now checks it with what its where gives. Cases: tests/etapa-4, f112, f113 and p67.

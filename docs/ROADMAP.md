@@ -34,10 +34,15 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Goal**: Build packages with dependencies and use the language server, doc, fix and fuzzing.
 - **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-044, FEAT-082, FEAT-083, ADJ-012, IMP-046, FEAT-084, IMP-047, FEAT-089, IMP-052, FEAT-091, ADJ-014, BUG-020, BUG-021, BUG-022, BUG-023, IMP-059, BUG-024, BUG-025, BUG-026, BUG-027, BUG-029
 
+## v0.5.1: The editor
+- **Status**: planned
+- **Goal**: The language server answers for every name of every program: completion, hover, definition and rename without a failure.
+- **Items**: BUG-031, BUG-032, BUG-033, BUG-034, BUG-035, BUG-036, BUG-037
+
 ## v0.6.0: Closures and pools
 - **Status**: planned
 - **Goal**: Use closures, iterators and pools with handles; hex-dump and task-graph run.
-- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002, IMP-006, BUG-028, BUG-030, IMP-060, IMP-061, IMP-036, IMP-037, IMP-053, IMP-062, BUG-031, BUG-032, BUG-033, BUG-034, BUG-035
+- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002, IMP-006, BUG-028, BUG-030, IMP-060, IMP-061, IMP-036, IMP-037, IMP-053, IMP-062
 
 ## v0.7.0: Tasks
 - **Status**: planned

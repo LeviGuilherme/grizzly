@@ -21,7 +21,8 @@ The fronts:
                 through GitHub's API (`gh`) and waited for, or the run given
                 with --installation-run;
   tools         the formatter over every program of the book, the debugger,
-                the editor grammar and the book's cases;
+                the language server on every name of every program, the
+                editor grammar and the book's cases;
   packages      the integration program through the tools of packages, end
                 to end: its build and the incremental build, `stock` as a Git
                 dependency, `vendor` and a build without the network or git,
@@ -293,6 +294,8 @@ def front_tools():
     rows.append(row("tools", "the formatter's style is the book's, in the four languages", code == 0, out))
     code, out = sh(["cargo", "test", "--test", "debugger", "--", "--nocapture"], env={"GRIZZLY_DEBUGGER_REQUIRED": "1"})
     rows.append(row("tools", "the debugger stops on a Grizzly line", code == 0, out))
+    code, out = sh(["cargo", "test", "--release", "--test", "editor"], env={"GRIZZLY_EDITOR_ALL": "1"})
+    rows.append(row("tools", "the language server answers for every name of every program", code == 0, out))
     code, out = sh([sys.executable, "docs/tools/check_highlighting.py"])
     rows.append(row("tools", "the editor grammar colors every program of the book", code == 0, out))
     code, out = sh([sys.executable, "docs/tools/extract_cases.py", "--check"])

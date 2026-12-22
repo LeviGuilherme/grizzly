@@ -2,19 +2,12 @@
 //! on a program written to a temporary folder, through the protocol's own
 //! framing on standard input and output.
 
-use std::io::{BufRead, BufReader, Read, Write};
-use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use grizzly::json::Json;
 
-fn bin() -> PathBuf {
-    std::env::var_os("GRIZZLY_BIN")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_grizzly")))
-}
+mod lsp_client;
+use lsp_client::{at, uri_of, Client};
 
 const PROGRAM: &str = "import std.io;
 
@@ -31,199 +24,6 @@ void main() {
     io.println(\"{total}\");
 }
 ";
-
-struct Client {
-    child: Child,
-    input: ChildStdin,
-    rx: mpsc::Receiver<Json>,
-    next: usize,
-    /// Notifications that came while waiting for an answer.
-    pending: std::collections::VecDeque<Json>,
-}
-
-impl Client {
-    fn start() -> Client {
-        let mut child = Command::new(bin())
-            .arg("lsp")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .spawn()
-            .unwrap();
-        let input = child.stdin.take().unwrap();
-        let out = child.stdout.take().unwrap();
-        let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
-            let mut r = BufReader::new(out);
-            loop {
-                let mut len = 0;
-                loop {
-                    let mut line = String::new();
-                    if r.read_line(&mut line).unwrap_or(0) == 0 {
-                        return;
-                    }
-                    let line = line.trim_end();
-                    if line.is_empty() {
-                        break;
-                    }
-                    if let Some(v) = line.strip_prefix("Content-Length:") {
-                        len = v.trim().parse().unwrap();
-                    }
-                }
-                let mut body = vec![0; len];
-                if r.read_exact(&mut body).is_err() {
-                    return;
-                }
-                let v = Json::parse(&String::from_utf8_lossy(&body)).unwrap();
-                if tx.send(v).is_err() {
-                    return;
-                }
-            }
-        });
-        Client {
-            child,
-            input,
-            rx,
-            next: 0,
-            pending: Default::default(),
-        }
-    }
-
-    fn send(&mut self, v: Json) {
-        let body = v.text();
-        write!(self.input, "Content-Length: {}\r\n\r\n{body}", body.len()).unwrap();
-        self.input.flush().unwrap();
-    }
-
-    fn notify(&mut self, method: &str, params: Json) {
-        self.send(Json::obj([
-            ("jsonrpc", Json::str("2.0")),
-            ("method", Json::str(method)),
-            ("params", params),
-        ]));
-    }
-
-    /// Sends a request and waits for its answer, setting aside the
-    /// notifications that come before it.
-    fn request(&mut self, method: &str, params: Json) -> Json {
-        self.next += 1;
-        let id = self.next;
-        self.send(Json::obj([
-            ("jsonrpc", Json::str("2.0")),
-            ("id", Json::int(id)),
-            ("method", Json::str(method)),
-            ("params", params),
-        ]));
-        loop {
-            let v = self
-                .rx
-                .recv_timeout(Duration::from_secs(30))
-                .expect("an answer");
-            if v.get("id").and_then(Json::as_usize) == Some(id) {
-                return v;
-            }
-            self.pending.push_back(v);
-        }
-    }
-
-    /// The next diagnostics published for `uri`.
-    fn diagnostics(&mut self, uri: &str) -> Vec<(String, usize)> {
-        loop {
-            let v = match self.pending.pop_front() {
-                Some(v) => v,
-                None => self
-                    .rx
-                    .recv_timeout(Duration::from_secs(30))
-                    .expect("diagnostics"),
-            };
-            if v.get("method").and_then(Json::as_str) != Some("textDocument/publishDiagnostics") {
-                continue;
-            }
-            let p = v.get("params").unwrap();
-            if p.get("uri").and_then(Json::as_str) != Some(uri) {
-                continue;
-            }
-            return p
-                .get("diagnostics")
-                .and_then(Json::as_array)
-                .unwrap()
-                .iter()
-                .map(|d| {
-                    (
-                        d.get("code").and_then(Json::as_str).unwrap().to_string(),
-                        d.get("range")
-                            .and_then(|r| r.get("start"))
-                            .and_then(|s| s.get("line"))
-                            .and_then(Json::as_usize)
-                            .unwrap(),
-                    )
-                })
-                .collect();
-        }
-    }
-
-    fn open(&mut self, uri: &str, text: &str) {
-        self.notify(
-            "textDocument/didOpen",
-            Json::obj([(
-                "textDocument",
-                Json::obj([
-                    ("uri", Json::str(uri)),
-                    ("languageId", Json::str("grizzly")),
-                    ("version", Json::int(1)),
-                    ("text", Json::str(text)),
-                ]),
-            )]),
-        );
-    }
-
-    fn change(&mut self, uri: &str, text: &str) {
-        self.notify(
-            "textDocument/didChange",
-            Json::obj([
-                (
-                    "textDocument",
-                    Json::obj([("uri", Json::str(uri)), ("version", Json::int(2))]),
-                ),
-                (
-                    "contentChanges",
-                    Json::Arr(vec![Json::obj([("text", Json::str(text))])]),
-                ),
-            ]),
-        );
-    }
-
-    fn stop(mut self) {
-        let r = self.request("shutdown", Json::Null);
-        assert_eq!(r.get("result"), Some(&Json::Null));
-        self.notify("exit", Json::Null);
-        let status = self.child.wait().unwrap();
-        assert!(status.success());
-    }
-}
-
-fn at(uri: &str, line: usize, character: usize) -> Json {
-    Json::obj([
-        ("textDocument", Json::obj([("uri", Json::str(uri))])),
-        (
-            "position",
-            Json::obj([
-                ("line", Json::int(line)),
-                ("character", Json::int(character)),
-            ]),
-        ),
-    ])
-}
-
-fn uri_of(p: &Path) -> String {
-    let p = std::fs::canonicalize(p).unwrap();
-    let s = p.to_string_lossy().replace('\\', "/");
-    let s = s.strip_prefix("//?/").unwrap_or(&s).replace(' ', "%20");
-    if s.starts_with('/') {
-        format!("file://{s}")
-    } else {
-        format!("file:///{s}")
-    }
-}
 
 fn start_line(v: &Json) -> usize {
     v.get("range")
@@ -889,6 +689,90 @@ void main() { io.println(\"a\"); }
     c.change(&uri, &base.replace("/*1*/", "u32 a = 1\u{e7}\u{e3}o"));
     let hover = c.request("textDocument/hover", at(&uri, 0, 0));
     assert!(hover.get("result").is_some(), "{hover:?}");
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A file nothing imports, one of a folder below the program's and one of
+/// `tests/` are answered as the others.
+#[test]
+fn a_file_the_program_does_not_import_is_answered() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-apart-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let write = |path: &str, text: &str| {
+        let p = dir.join(path);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, text).unwrap();
+        uri_of(&p)
+    };
+    // Without a package: `util.words` imports its neighbour by the path from
+    // the folder of `main.grz`.
+    write(
+        "plain/main.grz",
+        "import util.words;\n\nvoid main() { words.show(); }\n",
+    );
+    write("plain/util/lines.grz", "pub u32 total() { return 1; }\n");
+    let words =
+        "import util.lines;\n\npub void show() {\n    u32 n = lines.total();\n    _ = n;\n}\n";
+    let words_uri = write("plain/util/words.grz", words);
+    // A package.
+    write(
+        "tool/grizzly.toml",
+        "[package]\nname = \"tool\"\nversion = \"0.1.0\"\n",
+    );
+    write("tool/src/main.grz", "void main() { }\n");
+    let apart = "pub u32 twice(u32 n) {\n    return n * 2;\n}\n";
+    let apart_uri = write("tool/src/apart.grz", apart);
+    let test =
+        "import tool.apart;\n\n@test\nvoid doubles() {\n    assert(apart.twice(2) == 4);\n}\n";
+    let test_uri = write("tool/tests/usage.grz", test);
+
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&words_uri, words);
+    assert_eq!(c.diagnostics(&words_uri), vec![]);
+    let got = c.request("textDocument/definition", at(&words_uri, 3, 19));
+    let to = got.get("result").and_then(|r| r.get("uri"));
+    assert!(to.and_then(Json::as_str).unwrap().ends_with("lines.grz"));
+    let got = complete(&mut c, &words_uri, words, &words.replace("total()", "|"));
+    assert_eq!(got, ["total"]);
+
+    c.open(&apart_uri, apart);
+    assert_eq!(c.diagnostics(&apart_uri), vec![]);
+    let got = c.request("textDocument/hover", at(&apart_uri, 1, 11));
+    assert!(got.text().contains("u32 n"), "{}", got.text());
+    c.change(&apart_uri, &apart.replace("n * 2", "m * 2"));
+    assert_eq!(c.diagnostics(&apart_uri), vec![("E0101".to_string(), 1)]);
+    c.change(&apart_uri, apart);
+
+    // The new name reaches the test, which is not open.
+    let mut rename = at(&apart_uri, 0, 9);
+    if let Json::Obj(list) = &mut rename {
+        list.push(("newName".into(), Json::str("double")));
+    }
+    let got = c.request("textDocument/rename", rename).text();
+    assert!(
+        got.contains("apart.grz") && got.contains("usage.grz"),
+        "{got}"
+    );
+
+    c.open(&test_uri, test);
+    assert_eq!(c.diagnostics(&test_uri), vec![]);
+    let got = complete(&mut c, &test_uri, test, &test.replace("twice(2)", "|"));
+    assert_eq!(got, ["twice"]);
+    let got = complete(&mut c, &test_uri, test, &test.replace("tool.apart", "|"));
+    assert!(got.contains(&"tool".to_string()) && !got.contains(&"apart".to_string()));
+    let got = complete(
+        &mut c,
+        &test_uri,
+        test,
+        &test.replace("tool.apart", "tool.|"),
+    );
+    assert_eq!(got, ["apart"]);
     c.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }

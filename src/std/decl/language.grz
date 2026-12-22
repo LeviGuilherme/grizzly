@@ -1,0 +1,133 @@
+//! What the language gives without an import.
+//!
+//! The compiler gives it itself: this file only says what it is, for the
+//! editor. `T` is the type of the value.
+
+/// Stops the program when the condition is false. A second argument, a text,
+/// explains the failure (Chapter 20).
+void assert(bool condition);
+
+/// Makes the calculation, and gives `none` if a part of it does not fit in
+/// its type (Chapter 4).
+T? checked(T calculation);
+
+/// Stops the program with the message (Chapter 12).
+void panic(str message);
+
+/// Makes the calculation stopping at the limits of the type (Chapter 4).
+T sat(T calculation);
+
+/// Moves the value out of the place and leaves the zero value there
+/// (Chapter 17).
+T take(T place);
+
+/// Makes the calculation going around the limits of the type (Chapter 4).
+T wrap(T calculation);
+
+/// The type is compared with `==` and `!=` (Chapter 18).
+interface Eq {
+    /// Whether the two values are equal.
+    bool eq(const ref Self a, const ref Self b);
+}
+
+/// The type is compared with `<`, `<=`, `>` and `>=`, and sorted
+/// (Chapter 18).
+interface Ord {
+    /// Whether `a` comes before `b`.
+    bool less(const ref Self a, const ref Self b);
+}
+
+/// The type is the key of a `Map` (Chapter 18).
+interface Hash {
+    /// A number made from the value; equal values have the same.
+    u64 hash(const ref Self value);
+}
+
+/// The type is written by a `{}` of `io.println` (Chapter 18).
+interface Show {
+    /// Writes the value to `out`.
+    void show(const ref Self value, ref io.Writer out);
+}
+
+/// The type has `+` (Chapter 18).
+interface Add {
+    /// The value of `a + b`.
+    Self add(Self a, Self b);
+}
+
+/// The type has `-` (Chapter 18).
+interface Sub {
+    /// The value of `a - b`.
+    Self sub(Self a, Self b);
+}
+
+/// The type has `*` (Chapter 18).
+interface Mul {
+    /// The value of `a * b`.
+    Self mul(Self a, Self b);
+}
+
+/// The type is copied, not moved (Chapter 18).
+interface Copy {}
+
+/// The type is made with `{}` outside its module, even with private fields
+/// (Chapter 18).
+interface Zero {}
+
+/// A value of the type cannot be left behind (Chapter 18).
+interface Linear {}
+
+/// Before a function: `grizzly test` runs it (Chapter 20).
+@test
+
+/// Before `@test`: the test passes when it stops with this trap
+/// (Chapter 20).
+@trap(kind)
+
+/// The least value of a type of number, as `u8.min` (Chapter 4).
+T min;
+
+/// The greatest value of a type of number, as `u8.max` (Chapter 4).
+T max;
+
+/// Converts keeping the low bits: `u8.wrap(300)` is 44 (Chapter 4).
+T wrap(value);
+
+/// Converts stopping at the limits: `u8.sat(300)` is 255 (Chapter 4).
+T sat(value);
+
+/// Reads a number or a `bool` from a text (Chapter 16).
+T!text.ParseError parse(str text);
+
+/// Reads an integer written in a base from 2 to 36 (Chapter 16).
+T!text.ParseError parse_base(str text, u32 base);
+
+/// The value of an enum with this number, or `none` (Chapter 10).
+T? from(number);
+
+/// The count of elements of an array or a slice, or of bytes of a text.
+usize len();
+
+/// Whether the bit is on; bit 0 is the lowest (Chapter 4).
+bool bit(position);
+
+/// The value with the bit on or off (Chapter 4).
+T with_bit(position, on);
+
+/// `width` bits from the bit `start`, as a number (Chapter 4).
+T field(start, width);
+
+/// The value with those bits replaced (Chapter 4).
+T with_field(start, width, value);
+
+/// Turns the bits to the left: what leaves on one side enters on the other
+/// (Chapter 4).
+T rotl(count);
+
+/// Turns the bits to the right: what leaves on one side enters on the other
+/// (Chapter 4).
+T rotr(count);
+
+/// Replaces what a `Text` holds, with the format of `io.println`
+/// (Chapter 16).
+void!text.Error format(str format, ...);
