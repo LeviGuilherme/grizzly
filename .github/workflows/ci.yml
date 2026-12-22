@@ -103,7 +103,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Every name of every program has its answer
-        run: cargo test --release --test editor
+        run: cargo test --release --test editor --test editor_time
         env:
           GRIZZLY_EDITOR_ALL: "1"
 

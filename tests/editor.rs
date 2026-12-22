@@ -11,7 +11,6 @@ use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
 
 use grizzly::json::Json;
 use grizzly::lexer::{lex, Tok, Token};
@@ -556,39 +555,4 @@ fn the_editor_and_the_terminal_show_the_same_errors() {
         }
         vec![format!("editor {editor:?}, terminal {terminal:?}")]
     });
-}
-
-/// A file of thousands of lines is answered while the person writes.
-#[test]
-fn a_long_file_is_answered_in_time() {
-    let dir = std::env::temp_dir().join(format!("grizzly-editor-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let mut text = String::from("import std.io;\n\nstruct P { u32 x; }\n");
-    for i in 0..1000 {
-        text += &format!(
-            "u32 f{i}(u32 a) {{\n    P p = {{ .x = a }};\n    io.println(\"{{a}}\");\n    return p.x;\n}}\n"
-        );
-    }
-    text += "void main() {\n    P last = {};\n    last.x = 1;\n}\n";
-    let path = dir.join("long.grz");
-    std::fs::write(&path, &text).unwrap();
-    let mut p = Program::open(&path);
-    let o = text.rfind("x = 1").unwrap();
-    let mut times: Vec<Duration> = Vec::new();
-    for _ in 0..5 {
-        let uri = p.uri.clone();
-        p.client.change(&uri, &text);
-        let start = Instant::now();
-        let got = p.ask("completion", &text, o, None);
-        let list = got.get("result").and_then(Json::as_array).unwrap();
-        assert!(list.iter().any(|x| str_of(x, "label") == "x"));
-        p.ask("hover", &text, o, None);
-        times.push(start.elapsed());
-    }
-    p.client.stop();
-    let _ = std::fs::remove_dir_all(&dir);
-    times.sort();
-    // Without optimization and on a busy machine; the server people run
-    // answers in less than a tenth of this.
-    assert!(times[2] < Duration::from_secs(2), "{times:?}");
 }
