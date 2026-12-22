@@ -54,9 +54,11 @@ The tests that once lived here and a program decides now run in the Candidate wo
   2. Delete the `;` of a line, then type `io.` on a new line inside `main`.
   3. Hover the name of a function, run **Go to Definition** on it, and **Rename Symbol** on a local variable.
   4. Open the quick fixes on the missing `;`, take a screenshot of each step.
+  5. Without touching the editor's settings, remove the indentation of a line and save the file.
 - **Expected**:
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`.
   - Hover shows the signature, definition jumps to the declaration, rename changes every use, and the quick fix inserts the `;` and clears the error.
+  - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
 - **Result** (v0.5.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 

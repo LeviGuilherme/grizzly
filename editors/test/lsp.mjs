@@ -1,6 +1,7 @@
 // Starts `grizzly lsp` the way the extension does, through the protocol
 // library the extension uses, and checks that it answers: its capabilities,
-// and the diagnostics of a file with an error.
+// the diagnostics of a file with an error, which formatting leaves alone, and
+// the formatting of a file without one, which is what the editor runs on save.
 //
 // GRIZZLY_BIN names the compiler; otherwise `grizzly` from the PATH. Without
 // one, the test is skipped, except in CI, where it fails.
@@ -64,6 +65,25 @@ await conn.sendNotification("textDocument/didOpen", {
 const got = await diagnostics;
 if (got.length !== 1 || got[0].code !== "E0002" || got[0].range.start.line !== 1) {
     console.error("lsp: expected E0002 on line 2, got", JSON.stringify(got));
+    failed++;
+}
+const format = () =>
+    conn.sendRequest("textDocument/formatting", {
+        textDocument: { uri },
+        options: { tabSize: 4, insertSpaces: true },
+    });
+const broken = await format();
+if (!Array.isArray(broken) || broken.length !== 0) {
+    console.error("lsp: a file with a syntax error was formatted:", JSON.stringify(broken));
+    failed++;
+}
+await conn.sendNotification("textDocument/didChange", {
+    textDocument: { uri, version: 2 },
+    contentChanges: [{ text: "void main(){\nu32 x=1;}\n" }],
+});
+const edits = await format();
+if (edits?.length !== 1 || edits[0].newText !== "void main() {\n    u32 x = 1;\n}\n") {
+    console.error("lsp: expected the formatted text, got", JSON.stringify(edits));
     failed++;
 }
 await conn.sendRequest("shutdown");
