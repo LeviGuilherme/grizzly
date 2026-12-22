@@ -70,7 +70,7 @@ pub fn emit_program(
         if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
             let _ = write!(
                 text,
-                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
+                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n#ifdef _WIN32\ngrz_console_t grz_console;\n#endif\n"
             );
             text += &gdb_script();
         }

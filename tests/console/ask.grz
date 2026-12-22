@@ -1,0 +1,8 @@
+import std.io;
+
+void main() {
+    u32 n = io.ask_u32("Digite um número: ");
+    u8[64] buffer = {};
+    str name = io.ask_str("Seu nome: ", &buffer);
+    io.println("Olá, {}! O número é {}.", name, n);
+}
