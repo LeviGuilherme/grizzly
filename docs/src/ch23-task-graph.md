@@ -243,7 +243,7 @@ ligar a fonte
 trap: handle at task-graph.grz:19
 ```
 
-O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 19, a que lê `Tasks[need]`, e o tipo do trap, `handle`, diz o que houve: "medir a tensão" ainda guarda o handle de uma tarefa que saiu do pool.
+O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou ao ler `Tasks[need]`, e o tipo do trap, `handle`, diz o que houve: "medir a tensão" ainda guarda o handle de uma tarefa que saiu do pool.
 
 Um handle guarda, além da casa, o número da ocupação daquela casa. Quando um valor é removido, a casa muda de ocupação, e todo handle antigo deixa de combinar. Isso vale mesmo que outra tarefa venha a ocupar o lugar: o handle antigo nunca indica a tarefa nova.
 
