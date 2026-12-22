@@ -656,13 +656,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030.
 
-### IMP-059: The VS Code extension formats .grz files on save
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-22, request of the owner
-- **Plan**: -
-- **Description**: The extension formats a .grz file only when the person asks. Its manifest makes the extension the formatter of the language and turns editor.formatOnSave on for it, so saving runs grizzly fmt; a file with a syntax error is saved as it is, and the person's own settings for [grizzly] win.
-
 ## Adjustments
 
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
@@ -1596,3 +1589,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-21, PR #121
 - **Description**: Found by the v0.5.0 integration round: a test in the tests folder of a package that depends on another (the inventory on stock) could not import that dependency (E0301), so a public function that takes a type of a dependency could not be called from an integration test. A file of tests/ now imports the package's own dependencies, as its grizzly.toml lists them, and not theirs (Chapter 20, ADR-0036). Cases: tests/etapa-5/test/t11 and t12.
+
+### IMP-059: The VS Code extension formats .grz files on save
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, request of the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #124
+- **Description**: The extension formats a .grz file only when the person asks. Its manifest makes the extension the formatter of the language and turns editor.formatOnSave on for it, so saving runs grizzly fmt; a file with a syntax error is saved as it is, and the person's own settings for [grizzly] win.
