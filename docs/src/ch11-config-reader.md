@@ -81,7 +81,7 @@ $ grizzly run config-reader.grz
 trap: overflow at config-reader.grz:16
 ```
 
-O programa parou com um trap. A linha 16 é `value = value * 10 + (ch - '0');`, e a conta passou do maior valor de um `u32`.
+O programa parou com um trap na conta `value = value * 10 + (ch - '0')`, que passou do maior valor de um `u32`.
 
 Compare as duas falhas. Em `"96oo"`, a função percebeu o problema, devolveu um erro e o programa seguiu em frente. Em `"99999999999"`, a função não previu o caso, e a conta estourou. A primeira é uma falha esperada, tratada pelo programa. A segunda é um defeito do programa: quem escreveu `parse_number` esqueceu que um texto pode ter dígitos demais.
 
@@ -285,11 +285,11 @@ linha 6: falta o sinal de igual
 baud=115200 bits=8 echo=true
 ```
 
-Acompanhe a linha 5. O texto `96oo` chega a `parse_number`, que devolve `ConfigError.BadNumber`. O `try` em `apply_line` devolve esse erro à `main`. A `main` não usa `try`: ela é o lugar em que o erro para de subir e é tratado. O `is err e` funciona como o `is some` dos opcionais. Se o resultado é um erro, a condição é verdadeira e `e` recebe o erro.
+Acompanhe a linha `baud=96oo`. O texto `96oo` chega a `parse_number`, que devolve `ConfigError.BadNumber`. O `try` em `apply_line` devolve esse erro à `main`. A `main` não usa `try`: ela é o lugar em que o erro para de subir e é tratado. O `is err e` funciona como o `is some` dos opcionais. Se o resultado é um erro, a condição é verdadeira e `e` recebe o erro.
 
 A função `report` usa um `switch` sobre o `enum` de erros. Como todo `switch`, ele precisa tratar todas as variantes. No dia em que alguém criar um erro novo, o compilador vai apontar `report` e lembrar que falta uma mensagem para ele.
 
-Repare também no que acontece com a configuração. A linha 2 pedia 9 bits e foi recusada, e `bits` continuou com 8, o valor inicial. Nenhuma linha com erro alterou `settings`, porque em cada caso o `try` saiu da função antes da atribuição.
+Repare também no que acontece com a configuração. A linha `bits=9` foi recusada, e `bits` continuou com 8, o valor inicial. Nenhuma linha com erro alterou `settings`, porque em cada caso o `try` saiu da função antes da atribuição.
 
 ## E se eu esquecer o `try`?
 

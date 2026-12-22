@@ -430,7 +430,7 @@ error[E0510]: `transfer` must be consumed, and this `try` can leave the function
   help: handle the error and call `transfer.cancel()` before leaving
 ```
 
-O `try` da linha 3 pode sair da função com a transferência aberta. O compilador exige uma decisão para esse caminho:
+O `try` de `check_balance` pode sair da função com a transferência aberta. O compilador exige uma decisão para esse caminho:
 
 ```c,grizzly
     try check_balance(amount) else {

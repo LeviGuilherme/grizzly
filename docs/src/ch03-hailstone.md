@@ -119,7 +119,7 @@ trap: overflow at hailstone.grz:9
 
 O programa compilou, começou a rodar e parou no meio com uma mensagem. Isso é um **trap**: o programa detectou, enquanto rodava, que ia fazer algo errado, e parou antes de fazer.
 
-A mensagem diz o que houve e onde. Um _overflow_ é uma conta cujo resultado não cabe no lugar reservado para ele, e a linha 9 é `n = 3 * n + 1;`. O último número escrito foi 107. O próximo seria 3 × 107 + 1 = 322.
+A mensagem diz o que houve e onde. Um _overflow_ é uma conta cujo resultado não cabe no lugar reservado para ele. O número depois do nome do arquivo é a linha em que a conta está: aqui, `n = 3 * n + 1;`. O último número escrito foi 107. O próximo seria 3 × 107 + 1 = 322.
 
 O problema está no `u8`. Esse é o **tipo** da variável, e ele diz quanto espaço ela ocupa: 8 bits, o suficiente para os números de 0 a 255. O 322 não cabe.
 
