@@ -1,0 +1,54 @@
+//! The input and output of the console (`import std.io;`, Chapters 3 to 5).
+//!
+//! The compiler gives these functions itself: this file only says what they
+//! are, for the editor.
+
+/// Writes the text. `{}` stands for the next value after it, and `{name}`
+/// for a variable or a field.
+void print(str format, ...);
+
+/// `print`, and then the end of the line.
+void println(str format, ...);
+
+/// Reads a line into `buffer`, without the end of the line, and returns the
+/// part of it with the text.
+str read_line(ref u8[] buffer);
+
+/// Writes the question and reads the answer into `buffer`.
+str ask_str(str prompt, ref u8[] buffer);
+
+/// Writes the question and reads a `u8`, asking again while the answer is not one.
+u8 ask_u8(str prompt);
+
+/// Writes the question and reads a `u16`, asking again while the answer is not one.
+u16 ask_u16(str prompt);
+
+/// Writes the question and reads a `u32`, asking again while the answer is not one.
+u32 ask_u32(str prompt);
+
+/// Writes the question and reads a `u64`, asking again while the answer is not one.
+u64 ask_u64(str prompt);
+
+/// Writes the question and reads a `usize`, asking again while the answer is not one.
+usize ask_usize(str prompt);
+
+/// Writes the question and reads an `i8`, asking again while the answer is not one.
+i8 ask_i8(str prompt);
+
+/// Writes the question and reads an `i16`, asking again while the answer is not one.
+i16 ask_i16(str prompt);
+
+/// Writes the question and reads an `i32`, asking again while the answer is not one.
+i32 ask_i32(str prompt);
+
+/// Writes the question and reads an `i64`, asking again while the answer is not one.
+i64 ask_i64(str prompt);
+
+/// Where the `show` of a type writes (Chapter 18).
+struct Writer {
+    /// Writes the text, as `io.print`.
+    void print(str format, ...);
+
+    /// Writes the text and the end of the line, as `io.println`.
+    void println(str format, ...);
+}

@@ -79,6 +79,16 @@ thread_local! {
     /// the editor of `grizzly lsp`, with what is not saved yet.
     static OPEN: std::cell::RefCell<HashMap<std::path::PathBuf, String>> =
         std::cell::RefCell::new(HashMap::new());
+
+    /// Files that are part of the program although nothing imports them: the
+    /// ones of the package that the person has open in the editor.
+    static ALSO: std::cell::RefCell<Vec<PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Gives the files, by their full path, that the next programs have even
+/// when nothing imports them (BUG-036).
+pub fn set_also(files: Vec<PathBuf>) {
+    ALSO.with(|a| *a.borrow_mut() = files);
 }
 
 /// Gives the texts that stand for files (see [`read_source`]).
@@ -201,6 +211,9 @@ pub fn load_package(
         while next < loader.modules.len() {
             loader.resolve_imports(next);
             next += 1;
+        }
+        if loader.add_also() {
+            continue;
         }
         if loader.by_key.contains_key(&(STD, "text".into())) || !loader.wants_text() {
             break;
@@ -399,6 +412,37 @@ impl Loader<'_> {
             }
             self.add(TESTS, name.clone(), name.clone(), name, display, text);
         }
+    }
+
+    /// Adds one file of [`set_also`] that the program does not have yet, as
+    /// the module an import of it would add. Says whether it added one.
+    fn add_also(&mut self) -> bool {
+        let root = self.graph.root();
+        for file in ALSO.with(|a| a.borrow().clone()) {
+            let Ok(rel) = file.strip_prefix(&root.src) else {
+                continue;
+            };
+            let mut path: Vec<String> = rel
+                .with_extension("")
+                .iter()
+                .map(|c| module_name(&c.to_string_lossy()))
+                .collect();
+            if path == ["lib"] && !root.name.is_empty() {
+                path = vec![root.name.clone()];
+            }
+            let key = path.join(".");
+            let main = path == ["main"];
+            if path.is_empty() || main || self.by_key.contains_key(&(0, key.clone())) {
+                continue;
+            }
+            let Ok(text) = read_source(&file) else {
+                continue;
+            };
+            let display = file.display().to_string();
+            self.add(0, key.clone(), key, path.join("_"), display, text);
+            return true;
+        }
+        false
     }
 
     /// Whether a module calls `parse` on a number type, primitive or with a

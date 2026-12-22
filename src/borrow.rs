@@ -27,6 +27,7 @@ use crate::types::Ty;
 pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     let mut diags = Diags::default();
     for f in fns {
+        sigs.enter(f.id);
         diags.extend(check_fn(sigs, f, sources));
     }
     diags

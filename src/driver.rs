@@ -1092,7 +1092,8 @@ fn compile_saving(
         known.extend(new.into_iter().map(|(k, _)| k));
     };
     if crate::names::is_on() {
-        crate::lsp::keep(&table, sources, crate::names::take());
+        crate::uses::note(&table, &program, sources);
+        crate::lsp::keep(&table, &program, sources, crate::names::take());
     }
     let mut all = load_diags;
     all.extend(diags);

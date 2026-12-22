@@ -6,7 +6,7 @@
 use std::cell::{Cell, RefCell};
 
 use crate::span::Span;
-use crate::types::{EnumId, StructId, Ty};
+use crate::types::{EnumId, RangeId, StructId, Ty};
 
 /// What a name refers to.
 #[derive(Debug, Clone, PartialEq)]
@@ -26,6 +26,27 @@ pub enum Def {
     Variant(EnumId, usize),
     /// A constant of a module.
     Const(usize),
+    /// A type with a range, `type Percent = u8 in 0..101`.
+    Range(RangeId),
+    /// A generic struct or function.
+    Template(usize),
+    /// A parameter of a template, by where it is declared.
+    Generic(Span),
+    Iface(usize),
+    /// A function an interface requires.
+    IfaceFn(usize, usize),
+    /// A module, by the module that imports it and its name there.
+    Module(usize, String),
+    /// A name of a module the compiler has no text of, as `io.println`: the
+    /// module that imports it, its name there, and the name.
+    InModule(usize, String, String),
+    /// What the language gives a value of this type (`true`) or the type
+    /// itself, as `len` of a slice and `parse` of `u32`.
+    Member(Ty, bool, String),
+    /// The kind of a trap, as `bounds` in `@trap(bounds)`.
+    Trap(String),
+    /// A function or an attribute of the language, as `panic` and `test`.
+    Language(String),
 }
 
 /// The name that stands for the word being written when the editor asks what
