@@ -32,7 +32,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-22, v0.5.0, while fixing BUG-026
 - **Plan**: -
-- **Description**: struct S { S s; } and enum E { A(E e), B } are refused with E0201 (contains itself, so it has no size), but when a function declares a variable of the type (S s = {}; or E e = E.B;) the compiler ends with a stack overflow instead of the error, because the later checks follow the type without an end.
+- **Description**: struct S { S s; } and enum E { A(E e), B } are refused with E0201 (contains itself, so it has no size), but when a function declares a variable of the type (S s = {}; or E e = E.B;) the compiler ends with a stack overflow instead of the error, because the later checks followed the type without an end. Fix: the field that closes the circle loses its type once the error is given. Case: tests/etapa-5/fail/f52.
 
 ### BUG-028: An empty literal is accepted for a struct or an array that holds a file
 - **Severity**: low

@@ -1,0 +1,27 @@
+// expect-error: E0201 @ 4
+// expect-error: E0201 @ 9
+// expect-errors: 3
+struct Node<T> {
+    T value;
+    Node<T>? next;
+}
+
+enum Tree {
+    Leaf,
+    Fork(Tree left, Tree right),
+}
+
+struct Pair {
+    Pair first;
+    Pair second;
+}
+
+void main() {
+    Node<u32> node = { .value = 1 };
+    Tree tree = {};
+    Pair pair = {};
+    Pair other = pair;
+    _ = node;
+    _ = tree;
+    _ = other;
+}
