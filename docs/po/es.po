@@ -1321,10 +1321,6 @@ msgid "Um tipo sem sinal de _n_ bits guarda de 0 a 2ⁿ − 1. É por isso que `
 msgstr "Un tipo sin signo de _n_ bits contiene de 0 a 2ⁿ − 1. Es por eso que `u8` va de 0 a 255 y por qué 322 del Capítulo 3 no encajaba. Un tipo con signo divide el rango por la mitad: `i8` va de −128 a 127."
 
 #: src/ch04-conceitos-comuns.md
-msgid "Existe ainda o `usize`, um inteiro sem sinal do tamanho de um endereço de memória: 64 bits num computador de mesa, 32 ou menos num microcontrolador. Ele é o tipo das posições e dos tamanhos, como você vai ver nos arrays."
-msgstr "También existe `usize`, un entero sin signo del tamaño de una dirección de memoria: 64 bits en una computadora de escritorio, 32 o menos en un microcontrolador. Es el tipo de posiciones y tamaños, como verás en los arrays."
-
-#: src/ch04-conceitos-comuns.md
 msgid "Em C, o tamanho de `int` e de `long` depende do computador. Em Grizzly, `i32` tem 32 bits em qualquer lugar, e um programa se comporta do mesmo jeito no seu computador e num chip de dois dólares."
 msgstr "En C, el tamaño de `int` y `long` depende de la computadora. En Grizzly, `i32` tiene 32 bits en todas partes y un programa se comporta de la misma manera en su computadora que en un chip de dos dólares."
 
@@ -4990,7 +4986,7 @@ msgstr "Vacío"
 msgid "Quantos elementos há"
 msgstr "Cuantos elementos hay"
 
-#: src/ch16-colecoes.md src/ap-a-palavras.md
+#: src/ch04-conceitos-comuns.md src/ch16-colecoes.md src/ap-a-palavras.md
 msgid "`usize`"
 msgstr "`usize`"
 
@@ -13668,7 +13664,7 @@ msgstr "Tipos básicos"
 msgid "`true` ou `false`"
 msgstr "`true` o `false`"
 
-#: src/ap-a-palavras.md
+#: src/ch04-conceitos-comuns.md src/ap-a-palavras.md
 msgid "`i8`, `i16`, `i32`, `i64`"
 msgstr "`i8`, `i16`, `i32`, `i64`"
 
@@ -21163,3 +21159,151 @@ msgstr "Tanto aquí como en una variable sin valor inicial, el compilador muestr
 #: src/ch12-erros.md
 msgid "O mesmo vale para um enum cuja primeira variante carrega um tipo assim, porque as chaves vazias dariam a ele essa variante, com um zero dentro. Ponha primeiro uma variante sem dados, e o enum volta a ter valor zero."
 msgstr "Lo mismo ocurre con un enum cuya primera variante lleva un tipo así, porque las llaves vacías le darían esa variante, con un cero dentro. Ponga primero una variante sin datos, y el enum vuelve a tener valor cero."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Existe ainda o `usize`, um inteiro sem sinal do tamanho de um endereço de memória: 64 bits num computador de mesa, 32 ou menos num microcontrolador. Ele é o tipo das posições e dos tamanhos, como você vai ver nos arrays, e tem uma seção própria mais adiante, depois das contas e das conversões."
+msgstr "También existe `usize`, un entero sin signo del tamaño de una dirección de memoria: 64 bits en una computadora de escritorio, 32 o menos en un microcontrolador. Es el tipo de las posiciones y los tamaños, como verás en las matrices, y tiene su propia sección más adelante, después de las cuentas y las conversiones."
+
+#: src/ch04-conceitos-comuns.md
+msgid "`usize`, o tipo das posições e dos tamanhos"
+msgstr "`usize`, el tipo de las posiciones y los tamaños"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O `usize` apareceu nos arrays, e daqui em diante ele está em quase todo programa. Ele responde a duas perguntas: em que posição está, e quantos são. Agora que você conhece as contas e as conversões, dá para ver por que ele existe e como ele convive com os outros inteiros."
+msgstr "`usize` apareció con las matrices, y de aquí en adelante está en casi todos los programas. Responde a dos preguntas: en qué posición está y cuántos hay. Ahora que conoces las cuentas y las conversiones, puedes ver por qué existe y cómo convive con los demás enteros."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma posição precisa alcançar qualquer ponto da memória, e o tamanho da memória muda de uma máquina para outra. Num computador, um `u32` não alcança tudo. Num chip pequeno, um `u64` gasta memória e instruções à toa. O `usize` acompanha a máquina para a qual o programa é compilado:"
+msgstr "Una posición debe poder alcanzar cualquier punto de la memoria, y el tamaño de la memoria cambia de una máquina a otra. En una computadora, un `u32` no lo alcanza todo. En un chip pequeño, un `u64` gasta memoria e instrucciones para nada. `usize` sigue a la máquina para la que se compila el programa:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Máquina"
+msgstr "Máquina"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Tamanho do `usize`"
+msgstr "Tamaño de `usize`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`usize.max`"
+msgstr "`usize.max`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um computador de mesa"
+msgstr "Una computadora de escritorio"
+
+#: src/ch04-conceitos-comuns.md
+msgid "18446744073709551615"
+msgstr "18446744073709551615"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma placa com o ESP32-S3"
+msgstr "Una placa con el ESP32-S3"
+
+#: src/ch04-conceitos-comuns.md
+msgid "4294967295"
+msgstr "4294967295"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um Arduino Uno"
+msgstr "Un Arduino Uno"
+
+#: src/ch04-conceitos-comuns.md
+msgid "65535"
+msgstr "65535"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Ele é o único tipo inteiro que muda de tamanho. Todos os outros têm o tamanho no nome."
+msgstr "Es el único tipo entero que cambia de tamaño. Todos los demás llevan el tamaño en el nombre."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Use `usize` para o que conta ou localiza coisas na memória: a posição num array, o tamanho de um texto, quantos elementos já foram preenchidos. É o tipo que `.len()` devolve, e a variável de um `for` que vai até `.len()` também é `usize`."
+msgstr "Usa `usize` para lo que cuenta o ubica cosas en la memoria: la posición en una matriz, el tamaño de un texto, cuántos elementos ya se han llenado. Es el tipo que devuelve `.len()`, y la variable de un `for` que llega hasta `.len()` también es `usize`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Para o resto, escolha um tipo de tamanho fixo. Uma temperatura, um preço ou a contagem de passos do `hailstone` não dependem da memória da máquina, e o programa deve dar o mesmo resultado em todas. O mesmo vale para um número gravado num arquivo ou enviado pela rede: quem vai ler pode estar numa máquina em que o `usize` tem outro tamanho."
+msgstr "Para lo demás, elige un tipo de tamaño fijo. Una temperatura, un precio o el número de pasos de `hailstone` no dependen de la memoria de la máquina, y el programa debe dar el mismo resultado en todas. Lo mismo vale para un número guardado en un archivo o enviado por la red: quien lo lea puede estar en una máquina en la que `usize` tiene otro tamaño."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Convertendo de e para `usize`"
+msgstr "Convertir desde y hacia `usize`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Como o tamanho do `usize` muda, o compilador não o trata como igual a nenhum outro tipo, nem ao `u64` num computador de 64 bits. Assim, um programa que compila numa máquina compila também nas outras."
+msgstr "Como el tamaño de `usize` cambia, el compilador no lo trata como igual a ningún otro tipo, ni siquiera a `u64` en una computadora de 64 bits. Así, un programa que compila en una máquina compila también en las demás."
+
+#: src/ch04-conceitos-comuns.md
+msgid "De"
+msgstr "De"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Para"
+msgstr "A"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Conversão"
+msgstr "Conversión"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u8`, `u16`, `u32`"
+msgstr "`u8`, `u16`, `u32`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Automática"
+msgstr "Automática"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Escrita: `usize(big)`"
+msgstr "Escrita: `usize(big)`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Escrita: `usize(delta)`. Um valor negativo é um trap"
+msgstr "Escrita: `usize(delta)`. Un valor negativo es un trap"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Qualquer outro"
+msgstr "Cualquier otro"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Escrita: `u32(count)`, `u64(count)`"
+msgstr "Escrita: `u32(count)`, `u64(count)`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A última linha é a que mais aparece na prática. Aqui, a média de uma lista de números:"
+msgstr "La última fila es la que más aparece en la práctica. Aquí, el promedio de una lista de números:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"{mean}\""
+msgstr "\"{mean}\""
+
+#: src/ch04-conceitos-comuns.md
+msgid "O `total` é `u32` e `primes.len()` é `usize`. O `u32` vira `usize` sozinho, a divisão é feita em `usize`, e o resultado não volta a ser `u32` sem que você peça. Converta o tamanho, e a conta inteira fica em `u32`:"
+msgstr "`total` es `u32` y `primes.len()` es `usize`. El `u32` se convierte solo en `usize`, la división se hace en `usize`, y el resultado no vuelve a ser `u32` si no lo pides. Convierte el tamaño, y toda la cuenta queda en `u32`:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Entre os colchetes de um array a regra é mais simples: qualquer tipo inteiro serve, sem conversão, porque a posição é conferida de todo jeito. Uma posição negativa é um trap, como qualquer outra que não existe."
+msgstr "Entre los corchetes de una matriz la regla es más simple: sirve cualquier tipo entero, sin conversión, porque la posición se comprueba de todos modos. Una posición negativa es un trap, como cualquier otra que no existe."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Subtraindo posições e tamanhos"
+msgstr "Restar posiciones y tamaños"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O `usize` não tem sinal, e por isso não existe posição −1. O descuido mais comum é tirar 1 de um tamanho que pode ser zero:"
+msgstr "`usize` no tiene signo, y por eso no existe la posición −1. El descuido más común es restar 1 a un tamaño que puede ser cero:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"{last}\""
+msgstr "\"{last}\""
+
+#: src/ch04-conceitos-comuns.md
+msgid "Em C, essa conta dá a volta e `last` vira o maior número que o tipo guarda. Aqui o programa para na linha do defeito. Há duas formas de evitar o trap: teste antes se `count` é zero, ou troque a subtração por uma soma do outro lado da comparação. `i + 1 < count` diz o mesmo que `i < count - 1`, e funciona também quando `count` é zero."
+msgstr "En C, esta cuenta da la vuelta y `last` se convierte en el mayor número que guarda el tipo. Aquí el programa se detiene en la línea del defecto. Hay dos formas de evitar el trap: comprobar antes si `count` es cero, o cambiar la resta por una suma al otro lado de la comparación. `i + 1 < count` dice lo mismo que `i < count - 1`, y funciona también cuando `count` es cero."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Para percorrer um array de trás para a frente, não faça a conta à mão: o `for` com `rev`, no fim deste capítulo, cuida disso."
+msgstr "Para recorrer una matriz de atrás hacia adelante, no hagas la cuenta a mano: el `for` con `rev`, al final de este capítulo, se encarga de eso."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Posições e tamanhos são `usize`, que acompanha o tamanho da memória da máquina. Para os outros números, use um tipo de tamanho fixo."
+msgstr "Las posiciones y los tamaños son `usize`, que sigue el tamaño de la memoria de la máquina. Para los demás números, usa un tipo de tamaño fijo."

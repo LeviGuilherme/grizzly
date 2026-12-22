@@ -703,6 +703,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: An open question for the plan of stage 9. TLS and the primitives that must run in constant time are not written by hand in this project, where a mistake is a security defect that no test shows. To decide then, with research: which audited C library they wrap, built by the Clang of the installation or taken from the system; what stays written in Grizzly, such as hashes checked against published vectors; what this means for ADR-0026 and for one small executable; and whether a trap or a checked choice can leak a secret through time.
 
+### ADJ-015: Decide how u32 converts to usize where usize has 16 bits
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-22, while writing the section on usize
+- **Plan**: -
+- **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -1652,3 +1660,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #130
 - **Description**: Found by MT-PERF-001 on v0.5.0-rc.3: generic_queue went from 0.98 to 1.27-1.34 times C and map_lookup from 1.10 to 1.44-1.48; the same programs built by the rc.2 compiler, timed side by side, kept their old times. The fix of BUG-024 made io.ask_<T> read its line with a loop of getc_unlocked instead of fgets; inlined into main, the loop made its hot loop slower, though it runs once. io.ask_<T> reads with fgets again, and only a Windows console goes through the reader of BUG-024. The best of 7 runs: generic_queue 0.214 s (C 0.217, rc.3 0.304), map_lookup 0.257 s (C 0.245, rc.3 0.333).
+
+### IMP-060: Explain usize in Chapter 4 of the book
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, request of the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #131
+- **Description**: The book introduced usize in one paragraph of Chapter 4 and never said when to use it or how it converts. Chapter 4 now has a section on it, after the conversions: why its size follows the machine, when to use it and when a type of fixed size fits better, which conversions to and from it are automatic, and the subtraction that goes below zero.
