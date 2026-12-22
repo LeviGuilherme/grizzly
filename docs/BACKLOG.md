@@ -20,13 +20,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: With type Month = u8 in 1..13; and enum When { In(Month m), Never }, When w = {}; is accepted and w is In with the month 0, a value the type does not hold. A struct or an array with a Month inside is refused with E0212 (Chapter 12); the check (zero_less in src/check.rs) does not look inside the first variant of an enum. In the same way, {} is accepted for a struct or an array that holds an fs.File, while fs.File f = {}; is refused with E0212.
 
-### BUG-023: The language server completes nothing after io. or fs.
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-21, v0.5.0-rc.1, MT-EDIT-002
-- **Plan**: -
-- **Description**: Found by MT-EDIT-002 on v0.5.0-rc.1: in VS Code, typing io. inside main listed only the words of the file. std.io and std.fs are part of the language and have no module of their own, so the completion found no module for them. The language server now lists the functions of std.io (print, println, read_line, ask_str and ask_<integer>) and of std.fs. Case: tests/lsp.rs, completion_after_a_module_of_the_language.
-
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -1603,3 +1596,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-21, PR #121
 - **Description**: Found by the v0.5.0 integration round: a test in the tests folder of a package that depends on another (the inventory on stock) could not import that dependency (E0301), so a public function that takes a type of a dependency could not be called from an integration test. A file of tests/ now imports the package's own dependencies, as its grizzly.toml lists them, and not theirs (Chapter 20, ADR-0036). Cases: tests/etapa-5/test/t11 and t12.
+
+### BUG-023: The language server completes nothing after io. or fs.
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-21, v0.5.0-rc.1, MT-EDIT-002
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #123
+- **Description**: Found by MT-EDIT-002 on v0.5.0-rc.1: in VS Code, typing io. inside main listed only the words of the file. std.io and std.fs are part of the language and have no module of their own, so the completion found no module for them. The language server now lists the functions of std.io (print, println, read_line, ask_str and ask_<integer>) and of std.fs. Case: tests/lsp.rs, completion_after_a_module_of_the_language.
