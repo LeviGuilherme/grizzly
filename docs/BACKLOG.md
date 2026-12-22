@@ -6,6 +6,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-025: The error of a variable with no initial value suggests 0 for every type
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0-rc.2, reported by the owner
+- **Plan**: -
+- **Description**: E0209 on str teste; said "give it a value, as in str teste = 0;", and that line is refused with E0201. The suggestion now fits the type (0, 0.0, false, "", none, {} or the first value of a range without zero), keeps the type as it was written, and is left out when the type has no simple starting value (a file, a reference, auto, a type only its own module creates). E0201 and E0205 on a value of another type (str teste = 0;) said only the two types; they now also ask for a value of the right type, with an example, or for the conversion between numbers. Cases: tests/initial_value.rs, which compiles every suggestion.
+
+### BUG-026: An empty literal gives an enum a value outside the range of its first variant
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
+- **Plan**: -
+- **Description**: With type Month = u8 in 1..13; and enum When { In(Month m), Never }, When w = {}; is accepted and w is In with the month 0, a value the type does not hold. A struct or an array with a Month inside is refused with E0212 (Chapter 12); the check (zero_less in src/check.rs) does not look inside the first variant of an enum. In the same way, {} is accepted for a struct or an array that holds an fs.File, while fs.File f = {}; is refused with E0212.
+
 ### BUG-023: The language server completes nothing after io. or fs.
 - **Severity**: medium
 - **Status**: open

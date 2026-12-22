@@ -32,7 +32,7 @@ msgstr "En C"
 msgid "Em Grizzly"
 msgstr "Dans Grizzly"
 
-#: src/ch12-erros.md src/ch30-baixo-nivel.md src/ch34-comando.md
+#: src/ch04-conceitos-comuns.md src/ch12-erros.md src/ch30-baixo-nivel.md src/ch34-comando.md
 msgid "Exemplo"
 msgstr "Exemple"
 
@@ -2224,7 +2224,7 @@ msgstr "Pour parcourir les éléments sans gérer les positions, `for` accepte u
 msgid "As posições de um slice são conferidas como as de um array. Uma faixa que passa do fim, como `primes[3..9]`, é um erro de compilação quando o compilador conhece os números, e um trap quando só os conhece ao rodar."
 msgstr "Les positions d'un slice sont vérifiées comme celles d'un tableau. Une plage qui dépasse la fin, comme `primes[3..9]`, est une erreur de compilation lorsque le compilateur connaît les nombres, et un trap lorsqu'il ne les connaît qu'à l'exécution."
 
-#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`str`"
 msgstr "`str`"
 
@@ -5178,7 +5178,7 @@ msgstr "`m.has(k)`"
 msgid "Diz se a chave existe"
 msgstr "Indique si la clé existe"
 
-#: src/ch16-colecoes.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch16-colecoes.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`bool`"
 msgstr "`bool`"
 
@@ -7530,7 +7530,7 @@ msgstr "Les deux idées proviennent de langages fonctionnels, où elles coûtent
 msgid "Funções como valores"
 msgstr "Fonctions comme valeurs"
 
-#: src/ch22-closures-iteradores.md src/ap-a-palavras.md
+#: src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md src/ap-a-palavras.md
 msgid "Tipo"
 msgstr "Taper"
 
@@ -21069,3 +21069,93 @@ msgstr "Le nom d'un test d'intégration commence par le nom du fichier : celui c
 #: src/ch20-testes.md
 msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/`, importam o pacote pelo nome, e as dependências dele, e só enxergam o que é público."
 msgstr "Les tests unitaires sont dans le module et voient ce qui est privé. Les tests d'intégration sont dans `tests/`, importent le paquet par son nom, et ses dépendances, et ne voient que ce qui est public."
+
+#: src/ch04-conceitos-comuns.md
+msgid "O zero vale para os números. O valor inicial de cada um dos outros tipos está numa tabela no fim da seção sobre tipos de dados."
+msgstr "Le zéro vaut pour les nombres. La valeur initiale de chacun des autres types se trouve dans un tableau à la fin de la section sur les types de données."
+
+#: src/ch04-conceitos-comuns.md
+msgid "O valor inicial de cada tipo"
+msgstr "La valeur initiale de chaque type"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Toda variável nasce com um valor, e esse valor precisa ser do tipo dela. Quando ainda não há um valor de verdade para dar, use o mais simples do tipo:"
+msgstr "Chaque variable naît avec une valeur, et cette valeur doit être de son type. Lorsqu’il n’y a pas encore de vraie valeur à donner, utilisez la plus simple du type :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Valor inicial"
+msgstr "Valeur initiale"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`0`"
+msgstr "`0`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u32 n = 0;`"
+msgstr "`u32 n = 0;`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`f32` e `f64`"
+msgstr "`f32` et `f64`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`0.0`"
+msgstr "`0.0`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`f64 ratio = 0.0;`"
+msgstr "`f64 ratio = 0.0;`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`false`"
+msgstr "`false`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`bool found = false;`"
+msgstr "`bool found = false;`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`\"\"`, o texto vazio"
+msgstr "`\"\"`, le texte vide"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`str name = \"\";`"
+msgstr "`str name = \"\";`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`{}`, todos os elementos zerados"
+msgstr "`{}`, tous les éléments mis à zéro"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u8[64] buffer = {};`"
+msgstr "`u8[64] buffer = {};`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Os tipos dos próximos capítulos seguem a mesma ideia: `{}` para uma struct (Capítulo 8) ou um enum (Capítulo 10), e `none` para um opcional (Capítulo 10). Alguns tipos não têm um valor assim, como um arquivo aberto, e a variável só pode nascer com o valor definitivo."
+msgstr "Les types des chapitres suivants suivent la même idée : `{}` pour une structure (Chapitre 8) ou une énumération (Chapitre 10), et `none` pour une option (Chapitre 10). Certains types n'ont pas une telle valeur, comme un fichier ouvert, et la variable ne peut être créée qu'avec la valeur définitive."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um valor de outro tipo é recusado. O zero não serve para um texto:"
+msgstr "Une valeur d'un autre type est rejetée. Le zéro ne convient pas à un texte :"
+
+#: src/ch04-conceitos-comuns.md
+msgid ""
+"```console\n"
+"error[E0201]: expected `str`, found `i32`\n"
+" --> exemplo.grz:2:16\n"
+"  |\n"
+"2 |     str name = 0;\n"
+"  |                ^ change it to a `str` value, as in `\"\"`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0201]: expected `str`, found `i32`\n"
+" --> exemplo.grz:2:16\n"
+"  |\n"
+"2 |     str name = 0;\n"
+"  |                ^ change it to a `str` value, as in `\"\"`\n"
+"```"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Tanto aqui quanto na variável sem valor inicial, o compilador mostra um valor que serve para aquele tipo."
+msgstr "Ici comme pour une variable sans valeur initiale, le compilateur affiche une valeur qui convient à ce type."
