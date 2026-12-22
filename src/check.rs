@@ -2504,18 +2504,28 @@ impl<'a> Checker<'a> {
         t
     }
 
-    /// A type with a range that does not hold zero, inside `ty`: a value of
-    /// `ty` cannot be all zeros (Chapter 12).
+    /// A type with a range that does not hold zero, inside the zero value of
+    /// `ty`, which is then no value of the type (Chapter 12). The zero value
+    /// of an enum is its first variant, with zeros in what it carries
+    /// (Chapter 10).
     fn zero_less(&self, ty: &Ty) -> Option<RangeId> {
-        match ty {
-            Ty::Ranged(r) => (!self.sigs.ranges[r.0].holds(0)).then_some(*r),
-            Ty::Array(t, n) if *n > 0 => self.zero_less(t),
-            Ty::Struct(s) => self.sigs.structs[s.0]
-                .fields
-                .iter()
-                .find_map(|f| self.zero_less(&f.ty)),
-            _ => None,
+        // `seen` holds the types already looked at: one that holds itself is
+        // refused on its own (E0201).
+        fn inside(sigs: &Sigs, ty: &Ty, seen: &mut Vec<Ty>) -> Option<RangeId> {
+            let fields = match ty {
+                Ty::Ranged(r) => return (!sigs.ranges[r.0].holds(0)).then_some(*r),
+                Ty::Array(t, n) if *n > 0 => return inside(sigs, t, seen),
+                Ty::Struct(s) => &sigs.structs[s.0].fields,
+                Ty::Enum(e) => &sigs.enums[e.0].variants.first()?.fields,
+                _ => return None,
+            };
+            if seen.contains(ty) {
+                return None;
+            }
+            seen.push(ty.clone());
+            fields.iter().find_map(|f| inside(sigs, &f.ty, seen))
         }
+        inside(self.sigs, ty, &mut Vec::new())
     }
 
     /// The simplest value a variable of the type can start with, as it is
@@ -6423,21 +6433,28 @@ impl<'a> Checker<'a> {
         if items.is_empty() {
             if let Some(r) = self.zero_less(&target) {
                 let info = &self.sigs.ranges[r.0];
-                self.diags.push(
-                    Diagnostic::new(
-                        "E0212",
-                        span,
-                        format!(
-                            "`{}` has no zero value: `{}` holds {} to {}",
-                            self.tyname(&target),
-                            info.name,
-                            info.lo,
-                            info.max
-                        ),
-                    )
-                    .label("`{}` would make it zero")
-                    .help("give it a value"),
-                );
+                let mut d = Diagnostic::new(
+                    "E0212",
+                    span,
+                    format!(
+                        "`{}` has no zero value: `{}` holds {} to {}",
+                        self.tyname(&target),
+                        info.name,
+                        info.lo,
+                        info.max
+                    ),
+                )
+                .label("`{}` would make it zero")
+                .help("give it a value");
+                if let Ty::Enum(e) = &target {
+                    if let Some(v) = self.sigs.enums[e.0].variants.first() {
+                        d = d.note(format!(
+                            "`{{}}` gives an enum its first variant, `{}`",
+                            v.name
+                        ));
+                    }
+                }
+                self.diags.push(d);
                 return error_expr(span);
             }
             if let Some(sid) = self.zero_private(&target) {

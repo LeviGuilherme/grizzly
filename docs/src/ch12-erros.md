@@ -370,6 +370,8 @@ u32 read(const ref u32[8] table, Slot slot) {
 
 Um tipo cuja faixa não inclui o zero não tem valor zero, e segue a regra do Capítulo 8: precisa sempre receber um valor, e as chaves vazias são recusadas.
 
+O mesmo vale para um enum cuja primeira variante carrega um tipo assim, porque as chaves vazias dariam a ele essa variante, com um zero dentro. Ponha primeiro uma variante sem dados, e o enum volta a ter valor zero.
+
 ## Opcional, erro ou trap?
 
 | Situação | Ferramenta | Exemplo |

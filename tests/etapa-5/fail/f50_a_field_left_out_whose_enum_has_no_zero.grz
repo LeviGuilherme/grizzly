@@ -1,0 +1,18 @@
+// expect-error: E0212 @ 16
+// expect-errors: 1
+type Month = u8 in 1..13;
+
+enum When {
+    In(Month month),
+    Never,
+}
+
+struct Trip {
+    When when;
+    u32 days;
+}
+
+void main() {
+    Trip t = { .days = 3 };
+    _ = t;
+}
