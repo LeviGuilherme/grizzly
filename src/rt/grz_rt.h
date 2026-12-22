@@ -837,20 +837,35 @@ static inline void grz_drop_grz_file(grz_file *file) {
  * line is a decimal number within [min, max]. The end of the input is trap
  * `input`. */
 static int grz_read_line(char *buf, size_t size) {
-    /* The same reader as `io.read_line`, so both take their bytes from one
-     * place; a line longer than the buffer is read as an empty one. */
-    size_t n = 0;
-    int c, any = 0, over = 0;
-    GRZ_LOCK(stdin);
-    while ((c = GRZ_GETC(stdin)) != EOF) {
-        any = 1;
-        if (c == '\n') break;
-        if (n < size - 1) buf[n++] = (char)c;
-        else over = 1;
+#if defined(GRZ_CONSOLE)
+    /* A console is read through the same reader as `io.read_line`, so both
+     * take their bytes from one place; a line longer than the buffer is read
+     * as an empty one, as below. */
+    if (grz_console.in != NULL) {
+        size_t n = 0;
+        int c, any = 0, over = 0;
+        while ((c = grz_console_getc()) != EOF) {
+            any = 1;
+            if (c == '\n') break;
+            if (n < size - 1) buf[n++] = (char)c;
+            else over = 1;
+        }
+        buf[over ? 0 : n] = '\0';
+        return any;
     }
-    GRZ_UNLOCK(stdin);
-    buf[over ? 0 : n] = '\0';
-    return any;
+#endif
+    /* `fgets`, and not a loop of `getc`: the loop, inlined into the caller,
+     * made the hot loops of `generic_queue` and `map_lookup` a third slower
+     * (BUG-029). */
+    if (!fgets(buf, (int)size, stdin)) return 0;
+    size_t n = strlen(buf);
+    if (n > 0 && buf[n - 1] != '\n' && !feof(stdin)) {
+        int c;
+        while ((c = getchar()) != EOF && c != '\n') {
+        }
+        buf[0] = '\0';
+    }
+    return 1;
 }
 static int grz_parse_int(const char *s, int *negative, uint64_t *out) {
     while (*s == ' ' || *s == '\t') s++;
