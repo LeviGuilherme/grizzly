@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-024: Accented text is garbled in the Windows console
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0-rc.2, by the owner
+- **Plan**: -
+- **Description**: Found by the owner on v0.5.0-rc.2: in a Windows console (a UCRT64 bash of MSYS2), io.ask_u32("Digite um número: ") showed n├║mero. The runtime writes UTF-8 and the console shows bytes in its own code page, 850 or 437 by default; a letter typed into the console comes in that code page too. The runtime now sets the console's output code page to UTF-8 while the program runs and puts the old one back at exit and at Ctrl+C, and reads what is typed into a console in UTF-16 and turns it into UTF-8. Pipes and files are unchanged. Case: tests/console.rs, which runs tests/console/ask.grz in a real console on Windows.
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>

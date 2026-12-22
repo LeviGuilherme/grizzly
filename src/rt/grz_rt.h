@@ -629,6 +629,104 @@ static inline void grz_err_report(void) {
 #define GRZ_ERR_STEP(file, line, fn) ((void)0)
 static inline void grz_err_report(void) {}
 #endif
+/* The Windows console (BUG-024). A console shows bytes in its own code page,
+ * an old one such as 850 by default, so the UTF-8 of every Grizzly text came
+ * out as other letters: the output code page is set to UTF-8 while the
+ * program runs, and the one the console had is put back when it ends, at
+ * `exit` or at Ctrl+C. A console also hands typed text over in its code page,
+ * where a letter such as `ú` can come as a zero, so a line typed into the
+ * console is read in UTF-16 and turned into UTF-8 here. A pipe or a file is
+ * read and written as bytes, as on every other system. The few functions of
+ * the system are declared here, without <windows.h> and its macros, which
+ * the search of `grizzly test --fuzz` brings in (grz_fuzz.h); that search
+ * reads no console and keeps none of this. */
+#if defined(_WIN32) && !defined(GRZ_FUZZ)
+#define GRZ_CONSOLE 1
+#if defined(_M_IX86) || defined(__i386__)
+#define GRZ_WINAPI __stdcall
+#else
+#define GRZ_WINAPI
+#endif
+__declspec(dllimport) void *GRZ_WINAPI GetStdHandle(unsigned long which);
+__declspec(dllimport) int GRZ_WINAPI GetConsoleMode(void *console, unsigned long *mode);
+__declspec(dllimport) unsigned GRZ_WINAPI GetConsoleOutputCP(void);
+__declspec(dllimport) int GRZ_WINAPI SetConsoleOutputCP(unsigned page);
+__declspec(dllimport) int GRZ_WINAPI SetConsoleCtrlHandler(int(GRZ_WINAPI *handler)(unsigned long),
+                                                           int add);
+__declspec(dllimport) int GRZ_WINAPI ReadConsoleW(void *console, void *buf, unsigned long n,
+                                                  unsigned long *read, void *control);
+__declspec(dllimport) int GRZ_WINAPI WideCharToMultiByte(unsigned page, unsigned long flags,
+                                                         const wchar_t *wide, int wide_n,
+                                                         char *out, int out_n,
+                                                         const char *fallback, int *used);
+/* The state of the console, defined once, next to the C `main`: the code
+ * page to put back (0 when nothing was changed), and the console's standard
+ * input with the UTF-8 of the text read from it and not yet used. */
+typedef struct grz_console {
+    unsigned page;
+    void *in;
+    int end;
+    size_t pos, len;
+    wchar_t high;
+    unsigned char bytes[4096];
+} grz_console_t;
+extern grz_console_t grz_console;
+#define GRZ_CP_UTF8 65001u
+static void grz_console_restore(void) {
+    if (grz_console.page != 0) SetConsoleOutputCP(grz_console.page);
+}
+static int GRZ_WINAPI grz_console_ctrl(unsigned long event) {
+    (void)event;
+    grz_console_restore();
+    return 0; /* the system's own handler ends the program */
+}
+static void grz_console_start(void) {
+    unsigned long mode;
+    void *out = GetStdHandle((unsigned long)-11);
+    void *err = GetStdHandle((unsigned long)-12);
+    if (GetConsoleMode(out, &mode) || GetConsoleMode(err, &mode)) {
+        unsigned page = GetConsoleOutputCP();
+        if (page != 0 && page != GRZ_CP_UTF8 && SetConsoleOutputCP(GRZ_CP_UTF8)) {
+            grz_console.page = page;
+            atexit(grz_console_restore);
+            SetConsoleCtrlHandler(grz_console_ctrl, 1);
+        }
+    }
+    void *in = GetStdHandle((unsigned long)-10);
+    if (GetConsoleMode(in, &mode)) grz_console.in = in;
+}
+/* The next byte typed into the console, or EOF at its end (Ctrl+Z at the
+ * start of a line, as the C library reads it). */
+static int grz_console_getc(void) {
+    while (grz_console.pos == grz_console.len) {
+        wchar_t wide[1024];
+        unsigned long n = 0;
+        if (grz_console.end) return EOF;
+        size_t have = 0;
+        if (grz_console.high) {
+            wide[have++] = grz_console.high;
+            grz_console.high = 0;
+        }
+        if (!ReadConsoleW(grz_console.in, wide + have, (unsigned long)(1024 - have), &n, NULL) ||
+            n == 0 || (have == 0 && wide[0] == 0x1A)) {
+            grz_console.end = 1;
+            return EOF;
+        }
+        have += n;
+        /* Half of a pair that the next read completes. */
+        if (wide[have - 1] >= 0xD800 && wide[have - 1] <= 0xDBFF) grz_console.high = wide[--have];
+        grz_console.pos = 0;
+        grz_console.len = have == 0 ? 0
+                                    : (size_t)WideCharToMultiByte(
+                                          GRZ_CP_UTF8, 0, wide, (int)have,
+                                          (char *)grz_console.bytes, (int)sizeof grz_console.bytes,
+                                          NULL, NULL);
+    }
+    return grz_console.bytes[grz_console.pos++];
+}
+#define GRZ_CONSOLE_IN(f) ((f) == stdin && grz_console.in != NULL)
+#endif
+
 /* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
  * of the C library's few KiB, so a program that reads a lot makes few read
  * calls; a read from a terminal or a pipe still returns what is there, so an
@@ -636,6 +734,9 @@ static inline void grz_err_report(void) {}
 static void grz_start(void) {
     static char in[1 << 16];
     setvbuf(stdin, in, _IOFBF, sizeof in);
+#if defined(GRZ_CONSOLE)
+    grz_console_start();
+#endif
 }
 static inline void grz_flush_pending(void) {
     if (grz_out_pending) {
@@ -652,7 +753,11 @@ static inline void grz_flush_pending(void) {
 #if defined(_WIN32)
 #define GRZ_LOCK(in) ((void)0)
 #define GRZ_UNLOCK(in) ((void)0)
+#if defined(GRZ_CONSOLE)
+#define GRZ_GETC(in) (GRZ_CONSOLE_IN(in) ? grz_console_getc() : getc(in))
+#else
 #define GRZ_GETC(in) getc(in)
+#endif
 #else
 #define GRZ_LOCK(in) flockfile(in)
 #define GRZ_UNLOCK(in) funlockfile(in)
@@ -732,15 +837,20 @@ static inline void grz_drop_grz_file(grz_file *file) {
  * line is a decimal number within [min, max]. The end of the input is trap
  * `input`. */
 static int grz_read_line(char *buf, size_t size) {
-    if (!fgets(buf, (int)size, stdin)) return 0;
-    size_t n = strlen(buf);
-    if (n > 0 && buf[n - 1] != '\n' && !feof(stdin)) {
-        int c;
-        while ((c = getchar()) != EOF && c != '\n') {
-        }
-        buf[0] = '\0';
+    /* The same reader as `io.read_line`, so both take their bytes from one
+     * place; a line longer than the buffer is read as an empty one. */
+    size_t n = 0;
+    int c, any = 0, over = 0;
+    GRZ_LOCK(stdin);
+    while ((c = GRZ_GETC(stdin)) != EOF) {
+        any = 1;
+        if (c == '\n') break;
+        if (n < size - 1) buf[n++] = (char)c;
+        else over = 1;
     }
-    return 1;
+    GRZ_UNLOCK(stdin);
+    buf[over ? 0 : n] = '\0';
+    return any;
 }
 static int grz_parse_int(const char *s, int *negative, uint64_t *out) {
     while (*s == ' ' || *s == '\t') s++;
