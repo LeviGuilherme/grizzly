@@ -1,0 +1,42 @@
+// expect-stdout:
+// never
+// never
+// day 0
+import std.io;
+
+type Month = u8 in 1..13;
+type Day = u8 in 0..7;
+
+enum When {
+    Never,
+    In(Month month),
+}
+
+enum Turn {
+    On(Day day),
+    Off,
+}
+
+struct Trip {
+    When when;
+    u32 days;
+}
+
+void show(When w) {
+    if (w is When.In(m)) {
+        io.println("month {m}");
+    } else {
+        io.println("never");
+    }
+}
+
+void main() {
+    When w = {};
+    show(w);
+    Trip t = { .days = 3 };
+    show(t.when);
+    Turn turn = {};
+    if (turn is Turn.On(d)) {
+        io.println("day {d}");
+    }
+}

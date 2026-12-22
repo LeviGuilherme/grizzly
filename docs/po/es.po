@@ -21159,3 +21159,7 @@ msgstr ""
 #: src/ch04-conceitos-comuns.md
 msgid "Tanto aqui quanto na variável sem valor inicial, o compilador mostra um valor que serve para aquele tipo."
 msgstr "Tanto aquí como en una variable sin valor inicial, el compilador muestra un valor que sirve para ese tipo."
+
+#: src/ch12-erros.md
+msgid "O mesmo vale para um enum cuja primeira variante carrega um tipo assim, porque as chaves vazias dariam a ele essa variante, com um zero dentro. Ponha primeiro uma variante sem dados, e o enum volta a ter valor zero."
+msgstr "Lo mismo ocurre con un enum cuya primera variante lleva un tipo así, porque las llaves vacías le darían esa variante, con un cero dentro. Ponga primero una variante sin datos, y el enum vuelve a tener valor cero."

@@ -25,7 +25,21 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
 - **Plan**: -
-- **Description**: With type Month = u8 in 1..13; and enum When { In(Month m), Never }, When w = {}; is accepted and w is In with the month 0, a value the type does not hold. A struct or an array with a Month inside is refused with E0212 (Chapter 12); the check (zero_less in src/check.rs) does not look inside the first variant of an enum. In the same way, {} is accepted for a struct or an array that holds an fs.File, while fs.File f = {}; is refused with E0212.
+- **Description**: With type Month = u8 in 1..13; and enum When { In(Month m), Never }, When w = {}; is accepted and w is In with the month 0, a value the type does not hold. A struct or an array with a Month inside is refused with E0212 (Chapter 12); the check (zero_less in src/check.rs) did not look inside the first variant of an enum. Fix: an enum has no zero value when its first variant carries a type without one, so {}, a field left out and take are refused with E0212 (Chapter 12), as for a struct. Cases: tests/etapa-5/fail/f49 to f51 and pass/p27.
+
+### BUG-027: The compiler overflows its stack on a variable of a type that contains itself
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-026
+- **Plan**: -
+- **Description**: struct S { S s; } and enum E { A(E e), B } are refused with E0201 (contains itself, so it has no size), but when a function declares a variable of the type (S s = {}; or E e = E.B;) the compiler ends with a stack overflow instead of the error, because the later checks follow the type without an end.
+
+### BUG-028: An empty literal is accepted for a struct or an array that holds a file
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
+- **Plan**: -
+- **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
 
 ## Features
 
