@@ -50,8 +50,12 @@ class Report(unittest.TestCase):
         self.assertEqual(len(kept), round_.EVIDENCE_LINES)
         self.assertEqual(kept[-1], "99")
 
+    def test_answers_leave_out_the_command_and_the_warnings(self):
+        out = "$ grizzly run\nwarning: CC is set; only the C compiler of the installation is supported\nparafuso x120 a 25\n3 linhas\n"
+        self.assertEqual(round_.answers(out), ["parafuso x120 a 25", "3 linhas", ""])
+
     def test_the_trap_marker_is_in_the_program(self):
-        line = round_.marked_line(os.path.join(round_.PROGRAM, "main.grz"), round_.TRAP_MARKER)
+        line = round_.marked_line(round_.MAIN, round_.TRAP_MARKER)
         self.assertIsNotNone(line)
 
     def test_the_report_is_read_from_the_log_of_the_report_job(self):
@@ -68,6 +72,27 @@ class Report(unittest.TestCase):
     def test_a_saved_round_cannot_skip_a_front(self):
         with self.assertRaises(SystemExit):
             round_.main(["--save", "v9.9.9", "--skip", "tools"])
+
+    def test_the_fuzzing_front_writes_its_budget_and_seed_and_each_finding(self):
+        import sys
+        import types
+
+        fake = types.ModuleType("fuzz")
+        fake.fuzz = lambda seconds, seed, grizzly: {
+            "seconds": seconds, "elapsed": seconds, "seed": seed, "generated": 10, "mutated": 4, "accepted": 6, "refused": 8,
+            "findings": [{"oracle": "c", "origin": "generated", "seed": 77, "program": "void main() {}", "detail": "x.c: error: [-Werror,-Wself-assign]"}],
+        }
+        fake.kind_of = lambda oracle, detail: "[-Werror,-Wself-assign]"
+        sys.modules["fuzz"] = fake
+        try:
+            rows = round_.front_fuzzing(30, seed=5)
+        finally:
+            del sys.modules["fuzz"]
+        self.assertEqual(rows[0]["result"], "fail")
+        self.assertIn("budget 30 s, seed 5", rows[0]["evidence"])
+        self.assertEqual(rows[1]["result"], "fail")
+        self.assertIn("seed 77", rows[1]["evidence"])
+        self.assertIn("-Wself-assign", rows[1]["check"])
 
 
 if __name__ == "__main__":

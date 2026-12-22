@@ -1,32 +1,37 @@
 ---
 title: Editor Support
-summary: The TextMate grammar, the VS Code extension and the book's highlighter that color Grizzly code.
-code: [editors, docs/theme/grizzly-highlight.js, docs/tools/check_highlighting.py]
+summary: The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly.
+code: [editors, docs/theme/grizzly-highlight.js, docs/tools/check_highlighting.py, docs/tools/check_tree_sitter.py, docs/tools/skill.py]
 ---
 
 # Editor Support
 
-The TextMate grammar, the VS Code extension and the book's highlighter that color Grizzly code.
+The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly.
 
 ## Responsibilities
 
-Coloring Grizzly the same way wherever people read or write it: in editors and in the book. Semantic colors (whether a name is a variable or a type) are not here: they will come from `grizzly lsp`.
+Coloring Grizzly the same way wherever people read or write it, in editors and in the book; connecting VS Code to `grizzly lsp` and the debuggers ([tools](tools.md)); and describing the language, from the book, in a skill. The language server itself is the compiler ([ADR-0034](../adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md)).
 
 ## Structure
 
 | Path | What lives there |
 | --- | --- |
 | `editors/grizzly.tmLanguage.json` | The TextMate grammar (scope `source.grizzly`): the single source of the editor colors |
-| `editors/vscode/` | The VS Code extension: manifest, language configuration, icon; it copies the grammar at packaging time |
-| `editors/test/` | Samples and the scope snapshots they must produce |
+| `editors/vscode/` | The VS Code extension: manifest, language configuration, icon; it copies the grammar at packaging time; `extension.js` starts `grizzly lsp` through `vscode-languageclient` (setting `grizzly.path`) and adds the debugger scripts to the CodeLLDB and C/C++ debug configurations; the manifest's `configurationDefaults` make the extension the formatter of `.grz` files and format them on save |
+| `editors/tree-sitter/` | The Tree-sitter grammar, written from `docs/grammar/grizzly.lark`, its highlight queries, tests and the generated parser, committed |
+| `editors/skill/grizzly/` | The skill for writing Grizzly (`SKILL.md` and `references/`), written by `docs/tools/skill.py` from the book in English |
+| `editors/test/` | Samples and the scope snapshots they must produce; `lsp.mjs` drives the server with the extension's client library |
 | `docs/theme/grizzly-highlight.js` | The book's highlight.js definition, a smaller copy of the same word lists |
 | `docs/theme/grizzly-code.css` | The book's code colors, matching the extension in VS Code's Light+ and Dark+ themes |
-| `docs/tools/check_highlighting.py` | Checks that both highlighters know exactly the words of the language |
+| `docs/tools/check_highlighting.py` | Checks that the highlighters (TextMate, Tree-sitter, the book) know exactly the words of the language |
+| `docs/tools/check_tree_sitter.py` | Parses every code block of the book with the Tree-sitter grammar |
 
 ## Behavior
 
 - The words of the language come from `docs/grammar/grizzly.lark` (keywords) and Appendix A (basic types, built-in functions); `check_highlighting.py` fails when a highlighter misses one or has one more.
-- `npm test` in `editors/vscode` tokenizes the samples with `vscode-textmate` and Oniguruma, the engine of VS Code, and compares every token's scopes with `editors/test/snapshots/`.
+- The Tree-sitter grammar reads the book's pieces as well as whole files: a file is a list of items, statements and `case` arms. CI (job `tree-sitter`) installs the pinned `tree-sitter-cli`, generates the parser again and fails on a difference with `src/`, runs `tree-sitter test` and parses every code block of the book; a tree with an `ERROR` or `MISSING` node fails, except in a block the book marks as not compiling.
+- `docs/tools/skill.py` writes `SKILL.md` (the loop of `check --format json`, `help`, `fix` and `test`, and the subcommands of Chapter 34) and `references/` (the summary of each chapter, Chapter 34 and the appendices), all from the English catalog `docs/po/en.po`; `--check` runs in CI, and `package.yml` zips the folder as `grizzly-skill-<tag>.zip` for the release.
+- `npm test` in `editors/vscode` tokenizes the samples with `vscode-textmate` and Oniguruma, the engine of VS Code, and compares every token's scopes with `editors/test/snapshots/`; then `editors/test/lsp.mjs` starts the compiler named by `GRIZZLY_BIN` as the server and checks its answers.
 - The extension's version is the product version: `editors/vscode/package.json` is in `devops.version_files`, and the release refuses a tag that does not match it.
 - CI (`ci.yml`, job `editors`) runs both checks and packages the extension; `release.yml` attaches `grizzly-<tag>.vsix` to every release. Publishing to the extension stores is manual (`editors/vscode/PUBLISHING.md`).
 
@@ -36,4 +41,6 @@ The grammar's scope names follow TextMate conventions so every color theme color
 
 ## Decisions
 
-No ADR: the plan is `docs/plans/editor-highlighting.md`, with the decisions in `specs/005-editor-highlighting/spec.md`.
+- The highlighting: no ADR; the plan is `docs/plans/editor-highlighting.md`, with the decisions in `specs/005-editor-highlighting/spec.md`.
+- [ADR-0034](../adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md): the extension's client starts the language server, which is the compiler.
+- The Tree-sitter grammar and the skill: R7 and R8 of `specs/020-diagnostics-and-tools/research.md`.

@@ -1,0 +1,29 @@
+// expect-stdout:
+// 4 4 2
+
+import std.io;
+
+const usize MAX = 4;
+const usize HALF = MAX / 2;
+
+struct Frame {
+    u8[MAX] bytes;
+}
+
+struct Shelf<T, usize N> {
+    T[N] items;
+}
+
+usize first_half(const ref Shelf<u8, HALF> shelf) {
+    return shelf.items.len();
+}
+
+usize size(u8[MAX] bytes) {
+    return bytes.len();
+}
+
+void main() {
+    Frame frame = {};
+    Shelf<u8, HALF> shelf = {};
+    io.println("{} {} {}", frame.bytes.len(), size(frame.bytes), first_half(shelf));
+}

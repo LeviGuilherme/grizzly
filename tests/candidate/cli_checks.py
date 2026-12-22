@@ -1,14 +1,18 @@
 """Command-line checks of an installed Grizzly that the acceptance suite does
 not make: the trap's exit code from a fresh file, `grizzly fmt` and `--check`,
-and the C that `grizzly emit-c` writes for the queue of Chapter 17.
+the C that `grizzly emit-c` writes for the queue of Chapter 17, a package
+made with `grizzly new` that depends on a library made the same way, and the
+tools of Chapter 34 as installed: JSON, help, fix, doc and the debugger's
+scripts next to the program.
 
-    python tests/candidate/cli_checks.py <trap|fmt|emit-c> [--grizzly <path>]
+    python tests/candidate/cli_checks.py <trap|fmt|emit-c|package|tools> [--grizzly <path>]
 
 Exits 0 when the check holds and 1 with what differed. The compiler is
 $GRIZZLY_BIN, or `grizzly` on the PATH.
 """
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -123,7 +127,76 @@ def check_emit_c(grizzly, work):
         expect("grz_add_usize" not in body, f"`{name}` still checks an addition")
 
 
-CHECKS = {"trap": check_trap, "fmt": check_fmt, "emit-c": check_emit_c}
+def check_package(grizzly, work):
+    p = run([grizzly, "new", "hello"], cwd=work)
+    expect(p.returncode == 0, f"grizzly new exited with {p.returncode}")
+    hello = os.path.join(work, "hello")
+    for name in ("grizzly.toml", "grizzly.lock", ".gitignore", os.path.join("src", "main.grz")):
+        expect(os.path.isfile(os.path.join(hello, name)), f"grizzly new wrote no {name}")
+    p = run([grizzly, "run"], cwd=hello)
+    expect(p.returncode == 0, f"grizzly run exited with {p.returncode}")
+    expect(p.stdout.strip() == "Hello from hello!", "the new program did not print `Hello from hello!`")
+    p = run([grizzly, "test"], cwd=hello)
+    expect(p.returncode == 0, f"grizzly test exited with {p.returncode}")
+    p = run([grizzly, "build"], cwd=hello)
+    expect(p.returncode == 0, f"grizzly build exited with {p.returncode}")
+    exe = os.path.join(hello, "build", "hello" + (".exe" if os.name == "nt" else ""))
+    expect(os.path.isfile(exe), "grizzly build wrote no build/hello")
+    before = os.stat(exe).st_mtime_ns
+    p = run([grizzly, "build"], cwd=hello)
+    expect(p.returncode == 0 and os.stat(exe).st_mtime_ns == before, "a build with nothing changed wrote the program again")
+    p = run([grizzly, "new", "tools", "--lib"], cwd=work)
+    expect(p.returncode == 0, f"grizzly new --lib exited with {p.returncode}")
+    p = run([grizzly, "add", "tools", "--path", "../tools"], cwd=hello)
+    expect(p.returncode == 0, f"grizzly add exited with {p.returncode}")
+    with open(os.path.join(hello, "src", "main.grz"), "w", encoding="utf-8", newline="\n") as f:
+        f.write('import std.io;\nimport tools;\n\nvoid main() {\n    u32 n = tools.add(2, 3);\n    io.println("{n}");\n}\n')
+    p = run([grizzly, "run"], cwd=hello)
+    expect(p.returncode == 0 and p.stdout.strip() == "5", "the program that uses tools did not print 5")
+    with open(os.path.join(hello, "grizzly.lock"), encoding="utf-8") as f:
+        expect("[lock.tools]" in f.read(), "grizzly.lock has no entry for tools")
+
+
+MISSING_SEMICOLON = """import std.io;
+
+/// Greets.
+pub void main() {
+    io.println("ok")
+}
+"""
+
+
+def check_tools(grizzly, work):
+    src = os.path.join(work, "fixme.grz")
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
+        f.write(MISSING_SEMICOLON)
+    p = run([grizzly, "check", "--format", "json", "fixme.grz"], cwd=work)
+    rows = [json.loads(line) for line in p.stderr.splitlines() if line.startswith("{")]
+    expect(rows and rows[0] == {"kind": "start", "version": 1}, "the JSON does not start with its version")
+    found = [r for r in rows if r.get("kind") == "diagnostic"]
+    expect(len(found) == 1 and found[0]["code"] == "E0002" and found[0]["line"] == 5, "no E0002 at line 5 in the JSON")
+    expect(found[0]["fixes"], "the E0002 carries no fix")
+    p = run([grizzly, "help", "E0002"], cwd=work)
+    expect(p.returncode == 0 and "E0002" in p.stdout, "grizzly help E0002 explained nothing")
+    p = run([grizzly, "fix", "fixme.grz"], cwd=work)
+    expect(p.returncode == 0, f"grizzly fix exited with {p.returncode}")
+    p = run([grizzly, "run", "fixme.grz"], cwd=work)
+    expect(p.returncode == 0 and p.stdout.strip() == "ok", "the fixed program did not print ok")
+    p = run([grizzly, "check", "--traps", "fixme.grz"], cwd=work)
+    expect(p.returncode == 0, f"grizzly check --traps exited with {p.returncode}")
+    p = run([grizzly, "new", "pages", "--lib"], cwd=work)
+    expect(p.returncode == 0, f"grizzly new --lib exited with {p.returncode}")
+    pages = os.path.join(work, "pages")
+    p = run([grizzly, "doc"], cwd=pages)
+    expect(p.returncode == 0, f"grizzly doc exited with {p.returncode}")
+    expect(os.path.isfile(os.path.join(pages, "build", "doc", "index.html")), "grizzly doc wrote no build/doc/index.html")
+    real = shutil.which(grizzly) or grizzly
+    share = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(real))), "share", "grizzly", "debug")
+    for name in ("grizzly_gdb.py", "grizzly_lldb.py"):
+        expect(os.path.isfile(os.path.join(share, name)), f"the installation has no share/grizzly/debug/{name}")
+
+
+CHECKS = {"trap": check_trap, "fmt": check_fmt, "emit-c": check_emit_c, "package": check_package, "tools": check_tools}
 
 
 def main(argv=None):

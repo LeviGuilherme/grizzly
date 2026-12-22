@@ -1,0 +1,29 @@
+E0509: A field that points to another field in the same struct
+
+The Grizzly Language, Chapter 8, and Appendix C.
+
+An example of the error:
+
+    struct Parser {
+        u8[64] buffer;
+        str current;
+    }
+
+    void main() {
+        Parser p = {};
+        p.current = p.buffer[0..4];
+    }
+
+The same program, fixed:
+
+    struct Parser {
+        u8[64] buffer;
+        usize start;
+        usize len;
+    }
+
+    void main() {
+        Parser p = {};
+        p.start = 0;
+        p.len = 4;
+    }

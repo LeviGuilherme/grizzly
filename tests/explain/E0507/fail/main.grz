@@ -1,0 +1,6 @@
+pub struct Entry {
+    pub str key;
+}
+
+void main() {
+}

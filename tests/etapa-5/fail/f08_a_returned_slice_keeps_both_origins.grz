@@ -1,0 +1,18 @@
+// expect-error: E0501 @ 16
+
+import std.io;
+
+const u32[] longest(const u32[] a, const u32[] b) {
+    if (a.len() >= b.len()) {
+        return a;
+    }
+    return b;
+}
+
+void main() {
+    u32[3] x = { 1, 2, 3 };
+    u32[2] y = { 4, 5 };
+    const u32[] r = longest(x[0..3], y[0..2]);
+    y[0] = 9;
+    io.println("{}", r[0]);
+}

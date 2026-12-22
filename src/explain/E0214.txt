@@ -1,0 +1,17 @@
+E0214: A value that does not meet a contract or range
+
+The Grizzly Language, Chapter 12, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        u8 s = 250 + 10;
+        _ = s;
+    }
+
+The same program, fixed:
+
+    void main() {
+        u8 s = wrap(250 + 10);
+        _ = s;
+    }

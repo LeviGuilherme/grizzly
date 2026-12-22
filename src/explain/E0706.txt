@@ -1,0 +1,60 @@
+E0706: A `extend` outside the interface module and the type module
+
+The Grizzly Language, Chapter 18, and Appendix C.
+
+An example of the error:
+
+  main.grz:
+
+    import shapes;
+    import sensors;
+
+    extend shapes.Square : sensors.Sensor {
+        i32 read(ref Self s) {
+            return 4;
+        }
+    }
+
+    void main() {
+    }
+
+  sensors.grz:
+
+    pub interface Sensor {
+        i32 read(ref Self sensor);
+    }
+
+  shapes.grz:
+
+    pub struct Square {
+        pub u8 side;
+    }
+
+The same program, fixed:
+
+  main.grz:
+
+    import shapes;
+
+    void main() {
+    }
+
+  sensors.grz:
+
+    pub interface Sensor {
+        i32 read(ref Self sensor);
+    }
+
+  shapes.grz:
+
+    import sensors;
+
+    pub struct Square {
+        pub u8 side;
+    }
+
+    extend Square : sensors.Sensor {
+        i32 read(ref Self s) {
+            return 4;
+        }
+    }

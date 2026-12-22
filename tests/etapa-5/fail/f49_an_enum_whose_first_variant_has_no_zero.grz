@@ -1,0 +1,13 @@
+// expect-error: E0212 @ 11
+// expect-errors: 1
+type Month = u8 in 1..13;
+
+enum When {
+    In(Month month),
+    Never,
+}
+
+void main() {
+    When w = {};
+    _ = w;
+}

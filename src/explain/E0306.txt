@@ -1,0 +1,29 @@
+E0306: A field or a value of `grizzly.toml` or of `grizzly.lock` that is not valid
+
+The Grizzly Language, Chapters 14 and 34, and Appendix C.
+
+An example of the error:
+
+  app/grizzly.toml:
+
+    [package]
+    name = "probe"
+    version = "0.1"
+
+  app/src/main.grz:
+
+    void main() {
+    }
+
+The same program, fixed:
+
+  app/grizzly.toml:
+
+    [package]
+    name = "probe"
+    version = "0.1.0"
+
+  app/src/main.grz:
+
+    void main() {
+    }

@@ -1,0 +1,31 @@
+E0102: A name that is already in use
+
+The Grizzly Language, Chapters 14 and 20, and Appendix C.
+
+An example of the error:
+
+    i32 f() {
+        return 1;
+    }
+
+    i32 f() {
+        return 2;
+    }
+
+    void main() {
+        _ = f();
+    }
+
+The same program, fixed:
+
+    i32 f() {
+        return 1;
+    }
+
+    i32 g() {
+        return 2;
+    }
+
+    void main() {
+        _ = f() + g();
+    }

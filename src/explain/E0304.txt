@@ -1,0 +1,25 @@
+E0304: A private fields struct created outside the module, without `Zero`
+
+The Grizzly Language, Chapter 14, and Appendix C.
+
+An example of the error:
+
+    import std.mem;
+    import std.list: List;
+
+    void main() {
+        List<u32> xs = list.new(mem.heap);
+        List<u32> ys = take(xs);
+        _ = ys;
+    }
+
+The same program, fixed:
+
+    import std.mem;
+    import std.list: List;
+
+    void main() {
+        List<u32> xs = list.new(mem.heap);
+        List<u32> ys = xs;
+        _ = ys;
+    }

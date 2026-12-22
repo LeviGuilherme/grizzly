@@ -1,0 +1,6 @@
+const u32[] first(const u32[] xs, const u32[] ys) from(xs) {
+    return ys;
+}
+
+void main() {
+}

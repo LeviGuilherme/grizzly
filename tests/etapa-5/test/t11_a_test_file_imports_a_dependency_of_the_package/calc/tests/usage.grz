@@ -1,0 +1,8 @@
+import calc;
+import numbers: Pair;
+
+@test
+void sums_a_pair() {
+    Pair p = { .a = 1, .b = numbers.three() };
+    assert(calc.sum(p) == 4);
+}

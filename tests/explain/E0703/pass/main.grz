@@ -1,0 +1,8 @@
+struct S<usize N> {
+    u8[N - 5] data;
+}
+
+void main() {
+    S<8> s = {};
+    _ = s;
+}

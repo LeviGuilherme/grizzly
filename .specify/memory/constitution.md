@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: ac12b86f8efbae6e889557d94bce7a60d5e9a9e5b86e103320ed74ca8d861fb9
-content-sha256: 42e341eb45aa1e0d6a3e343a2c0ab42869a977dcd0b949f360cc9702b888485d
+sources-sha256: e8985f61bd9e6d588c834cca15533d67cc643fe809a0ad5860ba59c71b00ba31
+content-sha256: 5cfc3f40d1a2d2cf960b1b5a8acf072ef7409502f12287b26e1b6a5eb062b1aa
 -->
 # grizzly Constitution
 
@@ -200,6 +200,12 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0028: The ranges of private fields are inferred over their module (`docs/adr/0028-the-ranges-of-private-fields-are-inferred-over-their-module.md`)
 - ADR-0029: Proven facts are given to Clang only where they make no program slower (`docs/adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md`)
 - ADR-0030: The session runs every acceptance test and every stage ends with a cumulative integration round (`docs/adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md`)
+- ADR-0031: Packages are folders with a project file, Git dependencies are fetched by the installed git and pinned by a lock with hashes (`docs/adr/0031-packages-are-folders-with-a-project-file-git-dependencies-ar.md`)
+- ADR-0032: A package is built incrementally from a fingerprint, one object per module and interface summaries (`docs/adr/0032-a-package-is-built-incrementally-from-a-fingerprint-one-obje.md`)
+- ADR-0033: Diagnostics and traps are JSON Lines on standard error, with the edits that fix them (`docs/adr/0033-diagnostics-and-traps-are-json-lines-on-standard-error-with.md`)
+- ADR-0034: The language server is the compiler, and the debuggers show Grizzly through Python formatters (`docs/adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md`)
+- ADR-0035: A reference to one value is a result or a local, and a map removes without rehashing (`docs/adr/0035-a-reference-to-one-value-is-a-result-or-a-local-and-a-map-re.md`)
+- ADR-0036: Integration tests are dependents of the package, and the fuzzing search is our own engine on Clang's coverage (`docs/adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md`)
 
 ## Governance
 
@@ -207,4 +213,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.16.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-19
+**Version**: 1.20.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-20

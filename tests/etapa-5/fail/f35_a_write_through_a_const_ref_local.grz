@@ -1,0 +1,7 @@
+// expect-error: E0505 @ 6
+
+void main() {
+    u32 a = 1;
+    const ref u32 r = a;
+    r = 2;
+}

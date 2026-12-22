@@ -1,0 +1,109 @@
+// The stock, a library package the inventory depends on (v0.5.0): a generic
+// shelf over a list with a fixed capacity, items that know their value
+// through an interface, and a contract on what is taken.
+
+import std.io;
+import std.list: List;
+import std.text: Text;
+
+/// How many of one item a shelf holds: never more than 1000.
+pub type Count = u32 in 0..1001;
+
+/// What has a value in cents.
+pub interface Priced {
+    /// The value in cents.
+    u64 value(const ref Self item);
+}
+
+/// One kind of item on a shelf: its name, how many there are and the price
+/// of one in cents.
+///
+///     Item item = { .count = 3, .cents = 10 };
+///     assert(item.value() == 30);
+pub struct Item : Priced, Show {
+    /// What the item is called.
+    pub Text<16> name;
+    /// How many there are.
+    pub Count count;
+    /// The price of one, in cents.
+    pub u32 cents;
+
+    u64 value(const ref Self item) {
+        return u64(item.cents) * u64(item.count);
+    }
+
+    void show(const ref Self item, ref io.Writer out) {
+        out.print("{item.name} x{item.count} a {item.cents}");
+    }
+}
+
+/// Why a shelf refused a change.
+pub enum Error {
+    Full,
+    Unknown,
+    NotEnough(u32 have),
+}
+
+/// At most `N` items, kept in the order they were put.
+pub struct Shelf<T, usize N> : Zero where N > 0 {
+    /// The items, in the order they were put.
+    pub List<T, N> items;
+
+    /// Puts an item after the others, or returns `Error.Full`.
+    pub void!Error put(ref Self shelf, T item) {
+        try shelf.items.push(item) else {
+            return Error.Full;
+        }
+    }
+
+    /// How many items the shelf holds.
+    pub usize len(const ref Self shelf) {
+        return shelf.items.len();
+    }
+}
+
+/// The position of the item called `name`, or `none`.
+pub usize? find<usize N>(const ref Shelf<Item, N> shelf, str name) {
+    for (i in 0..shelf.items.len()) {
+        if (shelf.items[i].name == name) {
+            return i;
+        }
+    }
+    return none;
+}
+
+/// What is left after taking `count` of `have`; the caller has checked
+/// there is enough, and the contract says so.
+pub Count left(Count have, Count count) where count <= have {
+    return Count(have - count);
+}
+
+/// The value of every item, in cents.
+pub u64 worth<T: Priced>(const T[] items) {
+    u64 sum = 0;
+    for (i in 0..items.len()) {
+        sum += items[i].value();
+    }
+    return sum;
+}
+
+@test
+void worth_adds_every_item() {
+    Shelf<Item, 2> shelf = {};
+    Item a = { .count = 2, .cents = 50 };
+    Item b = { .count = 3, .cents = 10 };
+    try shelf.put(a) else {
+        assert(false);
+    }
+    try shelf.put(b) else {
+        assert(false);
+    }
+    assert(worth(shelf.items) == 130);
+    Item c = {};
+    assert(shelf.put(c) is err _);
+}
+
+@test
+void left_takes_away() {
+    assert(left(10, 4) == 6);
+}

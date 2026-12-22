@@ -1,0 +1,10 @@
+// expect-error: E0102 @ 5
+// expect-errors: 1
+
+import util.text as words;
+import screen.words;
+
+void main() {
+    u32 a = words.n();
+    a = a;
+}

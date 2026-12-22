@@ -153,6 +153,8 @@ pub struct ParamInfo {
     pub ty: Ty,
     pub mode: ParamMode,
     pub span: Span,
+    /// Where `const ref` is written, when it is.
+    pub mode_span: Option<Span>,
 }
 
 impl ParamInfo {
@@ -175,6 +177,8 @@ pub struct FnInfo {
     pub name: String,
     pub is_pub: bool,
     pub span: Span,
+    /// Where the declaration starts, where `pub` goes (the fix of `E0302`).
+    pub decl: Span,
     pub params: Vec<ParamInfo>,
     pub ret: Ty,
     pub c_name: String,
@@ -214,6 +218,8 @@ pub struct FromInfo {
 #[derive(Debug, Clone, PartialEq)]
 pub struct TestInfo {
     pub trap: Option<String>,
+    /// A test that receives bytes, `(const u8[] data)` (Chapter 20).
+    pub bytes: bool,
 }
 
 /// The traps a test of this stage can expect with `@trap` (Appendix C).
@@ -375,6 +381,9 @@ pub struct InstFn {
 pub struct ModSigs {
     pub key: String,
     pub file: FileId,
+    /// The package of the module; `grizzly test` runs the tests of the
+    /// package being built, not those of its dependencies.
+    pub package: usize,
     pub c_prefix: String,
     pub items: HashMap<String, ItemRef>,
     pub imports: HashMap<String, Target>,
@@ -627,7 +636,13 @@ impl Sigs {
                 }
             }
             Ty::Ranged(r) => self.ranges[r.0].name.clone(),
-            Ty::Opt(t) => format!("{}?", self.type_name(t)),
+            Ty::Opt(t) => match &**t {
+                Ty::Ref(x, true) => format!("ref? {}", self.type_name(x)),
+                Ty::Ref(x, false) => format!("const ref? {}", self.type_name(x)),
+                _ => format!("{}?", self.type_name(t)),
+            },
+            Ty::Ref(t, true) => format!("ref {}", self.type_name(t)),
+            Ty::Ref(t, false) => format!("const ref {}", self.type_name(t)),
             Ty::Res(t, e) => format!("{}!{}", self.type_name(t), self.type_name(e)),
             Ty::Dyn(i, true) => format!("dyn {}", self.ifaces[*i].name),
             Ty::Dyn(i, false) => format!("const dyn {}", self.ifaces[*i].name),
@@ -639,7 +654,7 @@ impl Sigs {
     /// array with one inside (Chapter 8).
     pub fn holds_refs(&self, ty: &Ty) -> bool {
         match ty {
-            Ty::Slice(..) | Ty::Dyn(..) => true,
+            Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) => true,
             Ty::Array(t, _) => self.holds_refs(t),
             Ty::Struct(s) => self.structs[s.0]
                 .fields
@@ -664,7 +679,7 @@ impl Sigs {
         }
         seen.push(ty.clone());
         match ty {
-            Ty::Slice(e, _) => {
+            Ty::Slice(e, _) | Ty::Ref(e, _) => {
                 out.push(ty.clone());
                 self.ref_atoms(e, out, seen);
             }
@@ -738,7 +753,7 @@ impl Sigs {
         }
         seen.push(ty.clone());
         match ty {
-            Ty::Slice(e, _) => {
+            Ty::Slice(e, _) | Ty::Ref(e, _) => {
                 out.push(ty.clone());
                 self.outward_refs(e, out, seen);
             }
@@ -789,7 +804,7 @@ impl Sigs {
         let env = Env::default();
         refs.iter().any(|r| match r {
             Ty::Error => true,
-            Ty::Slice(e, _) => places
+            Ty::Slice(e, _) | Ty::Ref(e, _) => places
                 .iter()
                 .any(|p| p == e.as_ref() || p.is_error() || matches!(p, Ty::Param(..))),
             Ty::Dyn(i, _) => places.iter().any(|p| match p {
@@ -935,8 +950,13 @@ impl Sigs {
         self.fns
             .iter()
             .enumerate()
-            .filter(|(_, f)| f.test.is_some())
-            .map(|(id, f)| (id, format!("{}.{}", self.modules[f.module].key, f.name)))
+            .filter(|(_, f)| {
+                f.test.is_some() && crate::modules::is_own(self.modules[f.module].package)
+            })
+            .map(|(id, f)| {
+                let name = crate::docs::test_name(&f.name).unwrap_or_else(|| f.name.clone());
+                (id, format!("{}.{name}", self.modules[f.module].key))
+            })
             .collect()
     }
 }
@@ -1032,6 +1052,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         name: f.name.clone(),
                         is_pub: f.is_pub,
                         span: f.name_span,
+                        decl: f.ret.span,
                         params: Vec::new(),
                         ret: Ty::Void,
                         c_name,
@@ -1067,6 +1088,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             name: f.name.clone(),
                             is_pub: f.is_pub,
                             span: f.name_span,
+                            decl: f.ret.span,
                             params: Vec::new(),
                             ret: Ty::Void,
                             c_name: format!("{struct_c}_{}", f.name),
@@ -1124,6 +1146,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             name: f.name.clone(),
                             is_pub: f.is_pub,
                             span: f.name_span,
+                            decl: f.ret.span,
                             params: Vec::new(),
                             ret: Ty::Void,
                             c_name: format!("{enum_c}_{}", f.name),
@@ -1191,6 +1214,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         sigs.modules.push(ModSigs {
             key: m.key.clone(),
             file: m.file,
+            package: m.package,
             c_prefix: m.c_prefix.clone(),
             items,
             imports: m.imports.iter().map(|(a, t, _)| (a.clone(), *t)).collect(),
@@ -1199,7 +1223,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 .imports
                 .iter()
                 .filter_map(|imp| {
-                    let alias = imp.path.last()?;
+                    let alias = imp.name();
                     match m.imports.iter().find(|(a, _, _)| a == alias)?.1 {
                         Target::Module(other) => Some((imp, other)),
                         _ => None,
@@ -1275,6 +1299,44 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     );
                 }
                 sigs.templates[t].params[pi].val_ty = Some(ty);
+            }
+        }
+    }
+    // Constant values, in an order that follows their dependencies. The
+    // constants of an integer, `bool` or ranged type come first, before any field or
+    // signature, because a length or a value argument may name them
+    // (`u8[MAX]`, `Shelf<u8, lim.CAP>`); the others follow the types.
+    let decls: Vec<(usize, &ast::ConstDecl)> = prog
+        .modules
+        .iter()
+        .enumerate()
+        .flat_map(|(mi, m)| {
+            m.ast.items.iter().filter_map(move |it| match it {
+                ast::Item::Const(c) => Some((mi, c)),
+                _ => None,
+            })
+        })
+        .collect();
+    let mut state = vec![0u8; sigs.consts.len()];
+    for (mi, c) in &decls {
+        if !matches!(c.ty.kind, ast::TypeKind::Named(..)) {
+            continue;
+        }
+        if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
+            if sigs.consts[id].span == c.name_span {
+                // Errors in the type are reported once, by the later pass.
+                let mut quiet = Diags::default();
+                let ty = resolve_type(&sigs, *mi, None, &Env::default(), &c.ty, false, &mut quiet);
+                if matches!(ty, Ty::Int(_) | Ty::Bool | Ty::Ranged(_)) {
+                    sigs.consts[id].ty = ty;
+                }
+            }
+        }
+    }
+    for (mi, c) in &decls {
+        if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
+            if sigs.consts[id].span == c.name_span && !sigs.consts[id].ty.is_error() {
+                eval_const(&mut sigs, &decls, id, &mut state, diags);
             }
         }
     }
@@ -1426,7 +1488,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {
                         continue;
                     };
-                    if sigs.consts[id].span != c.name_span {
+                    if sigs.consts[id].span != c.name_span || state[id] == 2 {
                         continue;
                     }
                     sigs.consts[id].ty =
@@ -1485,21 +1547,9 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
     resolve_froms(&mut sigs, diags);
     check_decl_ifaces(&sigs, diags);
     check_extends(&sigs, diags);
-    check_recursive_structs(&sigs, diags);
+    check_recursive_structs(&mut sigs, diags);
     check_ref_structs(&sigs, prog, diags);
-    // Constant values, in an order that follows their dependencies.
-    let decls: Vec<(usize, &ast::ConstDecl)> = prog
-        .modules
-        .iter()
-        .enumerate()
-        .flat_map(|(mi, m)| {
-            m.ast.items.iter().filter_map(move |it| match it {
-                ast::Item::Const(c) => Some((mi, c)),
-                _ => None,
-            })
-        })
-        .collect();
-    let mut state = vec![0u8; sigs.consts.len()];
+    // The other constant values, now that every type is known.
     for (mi, c) in &decls {
         if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
             if sigs.consts[id].span == c.name_span {
@@ -1642,15 +1692,30 @@ fn test_info(
         );
         return None;
     }
-    if !params.is_empty() || !void {
+    // The only parameter a test takes is the bytes of its input.
+    let bytes = matches!(params, [p] if p.ty == Ty::str() && p.mode == ParamMode::Value);
+    if !(params.is_empty() || bytes) || !void {
         diags.push(
             Diagnostic::new("E0217", t.span, format!("`{}` cannot be a test", f.name))
-                .label("a test takes no parameters and returns `void` or `void!E`"),
+                .label("a test takes no parameters, or only `const u8[] data`, and returns `void` or `void!E`"),
+        );
+        return None;
+    }
+    if let (true, Some(a)) = (bytes, trap) {
+        diags.push(
+            Diagnostic::new(
+                "E0217",
+                a.span,
+                "a test that receives bytes cannot expect a trap",
+            )
+            .label("it asserts that no input stops it with a trap")
+            .help("remove `@trap`, or the parameter"),
         );
         return None;
     }
     Some(TestInfo {
         trap: trap.and_then(|a| a.arg.as_ref()).map(|(k, _)| k.clone()),
+        bytes,
     })
 }
 
@@ -1911,7 +1976,9 @@ fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
     }
 }
 
-fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
+/// E0201 for a struct or an enum that holds itself. The field that closes the
+/// circle loses its type, so what reads the types later comes to an end.
+fn check_recursive_structs(sigs: &mut Sigs, diags: &mut Diags) {
     fn fields_of(sigs: &Sigs, ty: &Ty) -> Vec<Ty> {
         match ty {
             Ty::Struct(s) => sigs.structs[s.0]
@@ -1963,6 +2030,7 @@ fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
                 sigs.enums[i].span,
             )
         }));
+    let mut circular = Vec::new();
     for (ty, what, name, span) in all {
         if fields_of(sigs, &ty)
             .iter()
@@ -1973,6 +2041,29 @@ fn check_recursive_structs(sigs: &Sigs, diags: &mut Diags) {
                 span,
                 format!("{what} `{name}` contains itself, so it has no size"),
             );
+            circular.push(ty);
+        }
+    }
+    let closes = |sigs: &Sigs, f: &FieldInfo, ty: &Ty| contains(sigs, &f.ty, ty, &mut Vec::new());
+    for ty in &circular {
+        match ty {
+            Ty::Struct(s) => {
+                for k in 0..sigs.structs[s.0].fields.len() {
+                    if closes(sigs, &sigs.structs[s.0].fields[k], ty) {
+                        sigs.structs[s.0].fields[k].ty = Ty::Error;
+                    }
+                }
+            }
+            Ty::Enum(e) => {
+                for v in 0..sigs.enums[e.0].variants.len() {
+                    for k in 0..sigs.enums[e.0].variants[v].fields.len() {
+                        if closes(sigs, &sigs.enums[e.0].variants[v].fields[k], ty) {
+                            sigs.enums[e.0].variants[v].fields[k].ty = Ty::Error;
+                        }
+                    }
+                }
+            }
+            _ => {}
         }
     }
 }
@@ -2120,7 +2211,7 @@ fn fn_signature(
     f: &ast::FnDecl,
     diags: &mut Diags,
 ) -> (Vec<ParamInfo>, Ty) {
-    let ret = resolve_type(sigs, module, owner, env, &f.ret, true, diags);
+    let ret = resolve_held_type(sigs, module, owner, env, &f.ret, true, diags);
     let mut params: Vec<ParamInfo> = Vec::new();
     for p in &f.params {
         let ty = match &p.ty.kind {
@@ -2140,6 +2231,7 @@ fn fn_signature(
             ty,
             mode,
             span: p.span,
+            mode_span: p.mode_span,
         });
     }
     (params, ret)
@@ -2207,9 +2299,80 @@ fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, Pa
     }
 }
 
+/// Resolves the type of a result or a local, the two places where a
+/// reference to one value may be written (Chapter 6): `ref T` is
+/// `Ty::Ref`, and `ref? T` is `Ty::Opt(Ty::Ref)`.
+pub fn resolve_held_type(
+    sigs: &Sigs,
+    module: usize,
+    self_ty: Option<&Ty>,
+    env: &Env,
+    te: &TypeExpr,
+    allow_void: bool,
+    diags: &mut Diags,
+) -> Ty {
+    let TypeKind::Ref(inner, write, optional) = &te.kind else {
+        return resolve_type(sigs, module, self_ty, env, te, allow_void, diags);
+    };
+    let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
+    if t.is_error() {
+        return Ty::Error;
+    }
+    if matches!(t, Ty::Dyn(..)) {
+        diags.push(
+            Diagnostic::new(
+                "E0201",
+                te.span,
+                "a `dyn` is not held by a reference to one value",
+            )
+            .label("not a reference here"),
+        );
+        return Ty::Error;
+    }
+    let r = Ty::Ref(Box::new(t), *write);
+    if *optional {
+        Ty::Opt(Box::new(r))
+    } else {
+        r
+    }
+}
+
 /// Resolves a written type in the context of a module. `self_ty` is the
 /// struct whose body the type is written in, which `Self` names.
 pub fn resolve_type(
+    sigs: &Sigs,
+    module: usize,
+    self_ty: Option<&Ty>,
+    env: &Env,
+    te: &TypeExpr,
+    allow_void: bool,
+    diags: &mut Diags,
+) -> Ty {
+    let ty = resolve_type_of(sigs, module, self_ty, env, te, allow_void, diags);
+    // The name of a struct or enum, for the language server.
+    let name = match &te.kind {
+        TypeKind::Named(m, n) | TypeKind::Generic(m, n, _) => {
+            let skip = m.as_ref().map_or(0, |m| m.len() + 1);
+            let lo = te.span.lo + skip as u32;
+            Some(Span {
+                lo,
+                hi: lo + n.len() as u32,
+                ..te.span
+            })
+        }
+        _ => None,
+    };
+    if let Some(at) = name {
+        match &ty {
+            Ty::Struct(s) => crate::names::record(at, crate::names::Def::Struct(*s)),
+            Ty::Enum(e) => crate::names::record(at, crate::names::Def::Enum(*e)),
+            _ => {}
+        }
+    }
+    ty
+}
+
+fn resolve_type_of(
     sigs: &Sigs,
     module: usize,
     self_ty: Option<&Ty>,
@@ -2259,12 +2422,37 @@ pub fn resolve_type(
             );
             Ty::Error
         }
+        TypeKind::Ref(..) => {
+            diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    te.span,
+                    "a reference to one value is only a result or a local",
+                )
+                .label("not a reference here")
+                .help("hold a slice, or the value itself"),
+            );
+            Ty::Error
+        }
         TypeKind::Slice(inner) => {
             let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
             if t.is_error() {
                 return Ty::Error;
             }
             Ty::Slice(Box::new(t), true)
+        }
+        TypeKind::Const(inner) => {
+            fn read_only(t: Ty) -> Ty {
+                match t {
+                    Ty::Slice(e, _) => Ty::Slice(e, false),
+                    Ty::Opt(x) => Ty::Opt(Box::new(read_only(*x))),
+                    Ty::Res(x, e) => Ty::Res(Box::new(read_only(*x)), e),
+                    other => other,
+                }
+            }
+            read_only(resolve_type(
+                sigs, module, self_ty, env, inner, allow_void, diags,
+            ))
         }
         TypeKind::Opt(inner) => {
             let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
@@ -2570,7 +2758,13 @@ fn eval_const(
             ev.eval(sigs, &c.value, &info.ty, ArithMode::Checked)
                 .unwrap_or(ConstVal::Error)
         }
-        _ => ConstVal::Error,
+        _ => {
+            // The type is not known yet (a constant of a struct type asked
+            // for by an early one) or is wrong: nothing is kept, so a later
+            // pass computes it again once the types are known.
+            state[id] = 0;
+            return ConstVal::Error;
+        }
     };
     sigs.consts[id].value = value.clone();
     state[id] = 2;
@@ -2912,7 +3106,7 @@ fn depends(sigs: &Sigs, ty: &Ty) -> bool {
     match ty {
         Ty::Param(..) => true,
         Ty::Array(t, n) => crate::types::is_unknown_len(*n) || depends(sigs, t),
-        Ty::Slice(t, _) | Ty::Opt(t) => depends(sigs, t),
+        Ty::Slice(t, _) | Ty::Opt(t) | Ty::Ref(t, _) => depends(sigs, t),
         Ty::Res(a, b) => depends(sigs, a) || depends(sigs, b),
         Ty::Struct(s) => sigs.structs[s.0]
             .inst
@@ -2982,7 +3176,7 @@ fn resolve_dyn(
 fn mentions_self(ty: &Ty) -> bool {
     match ty {
         Ty::Param(t, _) => *t == crate::ifaces::SELF_T,
-        Ty::Array(t, _) | Ty::Slice(t, _) | Ty::Opt(t) => mentions_self(t),
+        Ty::Array(t, _) | Ty::Slice(t, _) | Ty::Opt(t) | Ty::Ref(t, _) => mentions_self(t),
         Ty::Res(t, e) => mentions_self(t) || mentions_self(e),
         _ => false,
     }
@@ -3190,6 +3384,7 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                     name: f.name.clone(),
                     is_pub: true,
                     span: sigs.templates[t].params[p].span,
+                    decl: Span::default(),
                     params: f
                         .params
                         .iter()
@@ -3296,6 +3491,7 @@ fn collect_extends(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                     name: f.name.clone(),
                     is_pub: true,
                     span: f.name_span,
+                    decl: f.ret.span,
                     params: Vec::new(),
                     ret: Ty::Void,
                     c_name: format!(
@@ -3558,6 +3754,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                     name: f.name.clone(),
                     is_pub: f.is_pub,
                     span: f.name_span,
+                    decl: f.ret.span,
                     params: Vec::new(),
                     ret: Ty::Void,
                     c_name: format!("{c_name}_{}", f.name),
@@ -3609,6 +3806,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 name: f.name.clone(),
                 is_pub: f.is_pub,
                 span: f.name_span,
+                decl: f.ret.span,
                 params: Vec::new(),
                 ret: Ty::Void,
                 c_name,
@@ -3751,6 +3949,7 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
             Ty::Array(t, n) => format!("A{n}{}", ty(sigs, t)),
             Ty::Slice(t, m) => format!("S{}{}", if *m { "m" } else { "" }, ty(sigs, t)),
             Ty::Opt(t) => format!("O{}", ty(sigs, t)),
+            Ty::Ref(t, m) => format!("F{}{}", if *m { "m" } else { "" }, ty(sigs, t)),
             Ty::Res(t, e) => format!("R{}E{}", ty(sigs, t), ty(sigs, e)),
             Ty::Param(_, i) => format!("P{i}"),
             Ty::Dyn(i, m) => format!("D{}{}", if *m { "m" } else { "" }, sigs.iface_c(*i)),
@@ -3766,6 +3965,44 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
         })
         .collect::<Vec<_>>()
         .join("_")
+}
+
+/// The value of the constant `c`, named `n`, where a value known at compile
+/// time is expected.
+fn const_value(
+    sigs: &Sigs,
+    c: usize,
+    n: &str,
+    span: Span,
+    diags: &mut Diags,
+) -> Option<Option<i128>> {
+    match &sigs.consts[c].value {
+        ConstVal::Int(v) => Some(Some(*v)),
+        ConstVal::Bool(b) => Some(Some(*b as i128)),
+        // Its own error was reported at the constant.
+        ConstVal::Error => None,
+        _ => {
+            diags.error("E0205", span, format!("`{n}` is not a number"));
+            None
+        }
+    }
+}
+
+/// `CAP` or `lim.CAP` written where a type could be, read as a value.
+pub fn named_value(module: Option<&str>, name: &str, span: Span) -> ast::Expr {
+    let name_expr = |n: &str| ast::Expr {
+        kind: ExprKind::Name(n.to_string()),
+        span,
+        paren: false,
+    };
+    match module {
+        None => name_expr(name),
+        Some(m) => ast::Expr {
+            kind: ExprKind::Field(Box::new(name_expr(m)), name.to_string(), span),
+            span,
+            paren: false,
+        },
+    }
 }
 
 /// The value of an argument or a length written in a type: `4`, `N`, `N * 2`
@@ -3796,20 +4033,42 @@ pub fn value_arg(
                 };
             }
             if let Some(ItemRef::Const(c)) = sigs.lookup(module, n) {
-                return match &sigs.consts[c].value {
-                    ConstVal::Int(v) => Some(Some(*v)),
-                    ConstVal::Bool(b) => Some(Some(*b as i128)),
-                    _ => {
-                        diags.error("E0205", e.span, format!("`{n}` is not a number"));
-                        None
-                    }
-                };
+                return const_value(sigs, c, n, e.span, diags);
             }
             diags.push(
                 Diagnostic::new("E0101", e.span, format!("unknown name `{n}`"))
                     .label("not a value known at compile time"),
             );
             None
+        }
+        // `lim.CAP`: a constant of another module.
+        ExprKind::Field(base, n, _) if matches!(&base.kind, ExprKind::Name(_)) => {
+            let ExprKind::Name(m) = &base.kind else {
+                unreachable!()
+            };
+            let Some(Target::Module(other)) = sigs.modules[module].imports.get(m).copied() else {
+                diags.push(
+                    Diagnostic::new("E0201", e.span, "this is not a value known at compile time")
+                        .label("a number, a value parameter or a constant"),
+                );
+                return None;
+            };
+            let Some(ItemRef::Const(c)) = sigs.lookup(other, n) else {
+                diags.push(
+                    Diagnostic::new("E0201", e.span, "this is not a value known at compile time")
+                        .label("a number, a value parameter or a constant"),
+                );
+                return None;
+            };
+            if !sigs.consts[c].is_pub {
+                diags.error(
+                    "E0302",
+                    e.span,
+                    format!("constant `{n}` is private to module `{m}`"),
+                );
+                return None;
+            }
+            const_value(sigs, c, n, e.span, diags)
         }
         ExprKind::Unary(UnOp::Neg, x) => Some(value_arg(sigs, module, env, x, diags)?.map(|v| -v)),
         ExprKind::Unary(UnOp::Not, x) => {
@@ -3947,15 +4206,11 @@ fn resolve_generic(
                         );
                         None
                     }
-                    TypeKind::Named(None, n) => value_arg(
+                    TypeKind::Named(m, n) => value_arg(
                         sigs,
                         module,
                         env,
-                        &ast::Expr {
-                            kind: ExprKind::Name(n.clone()),
-                            span: a.span,
-                            paren: false,
-                        },
+                        &named_value(m.as_deref(), n, a.span),
                         diags,
                     ),
                     _ => {

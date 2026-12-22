@@ -1,0 +1,16 @@
+// expect-error: E0501 @ 14
+
+import std.list: List;
+
+ref u32 at(ref List<u32, 4> xs, usize i) {
+    return &xs[i];
+}
+
+void main() {
+    List<u32, 4> xs = {};
+    try xs.push(1) else { return; }
+    try xs.push(2) else { return; }
+    ref u32 second = at(&xs, 1);
+    _ = xs.remove(0);
+    second = 5;
+}

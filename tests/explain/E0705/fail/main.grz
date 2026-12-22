@@ -1,0 +1,18 @@
+interface Sensor {
+    i32 read(ref Self sensor);
+}
+
+interface Reader {
+    i32 read(ref Self r);
+}
+
+struct Probe : Sensor, Reader {
+    u8 pin;
+
+    i32 read(ref Self p) {
+        return 1;
+    }
+}
+
+void main() {
+}

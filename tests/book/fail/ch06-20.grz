@@ -1,0 +1,20 @@
+// Extracted from docs/src/ch06-dono-unico.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0501 @ 18
+
+import std.io;
+
+struct Sensor {
+    u32 count;
+    u32 errors;
+}
+
+ref Sensor busiest(ref Sensor[] all) {
+    return &all[0];
+}
+
+void main() {
+    Sensor[3] sensors = { { .count = 4 }, { .count = 9 }, { .count = 2 } };
+    ref Sensor top = busiest(&sensors);
+    io.println("{}", sensors[0].count);
+    top.count = 0;
+}

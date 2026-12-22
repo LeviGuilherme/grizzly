@@ -1,0 +1,27 @@
+E0207: A field that doesn't exist
+
+The Grizzly Language, Chapter 8, and Appendix C.
+
+An example of the error:
+
+    struct Point {
+        i32 x;
+        i32 y;
+    }
+
+    void main() {
+        Point p = {};
+        _ = p.z;
+    }
+
+The same program, fixed:
+
+    struct Point {
+        i32 x;
+        i32 y;
+    }
+
+    void main() {
+        Point p = {};
+        _ = p.y;
+    }

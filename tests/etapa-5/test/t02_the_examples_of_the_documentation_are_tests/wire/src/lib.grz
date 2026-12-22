@@ -1,0 +1,66 @@
+// expect-exit: 0
+// expect-stdout:
+// running 2 tests
+//   wire.Queue (doc) ... ok
+//   wire.Queue.len (doc) ... ok
+// 2 passed, 0 failed
+
+pub enum Error {
+    Full,
+}
+
+/// A queue of fixed capacity, where the first value in is the first out.
+///
+/// The queue uses no allocator: its `N` places are part of the value.
+///
+///     Queue<u8, 4> bytes = {};
+///     try bytes.push(7);
+///     assert(bytes.pop() is some 7);
+///     assert(bytes.pop() is none);
+pub struct Queue<T, usize N> : Zero where N > 0 {
+    T[N] data;
+    usize head;
+    usize count;
+
+    /// Puts a value at the end of the queue.
+    ///
+    /// Returns `Error.Full` when the `N` places are taken. The queue does not
+    /// change then.
+    pub void!Error push(ref Self queue, T value) {
+        if (queue.count == N) {
+            return Error.Full;
+        }
+        usize tail = (queue.head + queue.count) % N;
+        queue.data[tail] = value;
+        queue.count += 1;
+    }
+
+    /// Takes the oldest value out, or returns `none` when the queue is empty.
+    pub T? pop(ref Self queue) {
+        if (queue.count == 0) {
+            return none;
+        }
+        T value = take(queue.data[queue.head]);
+        queue.head = (queue.head + 1) % N;
+        queue.count -= 1;
+        return value;
+    }
+
+    /// How many values the queue holds.
+    ///
+    ///     Queue<u32, 2> q = {};
+    ///     assert(q.len() == 0);
+    pub usize len(const ref Self queue) {
+        return queue.count;
+    }
+
+    pub bool contains(const ref Self queue, T value) where T: Eq {
+        for (i in 0..queue.count) {
+            usize at = (queue.head + i) % N;
+            if (queue.data[at] == value) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

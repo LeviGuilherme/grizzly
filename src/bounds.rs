@@ -309,6 +309,7 @@ impl Changes {
                 self.place(b);
                 self.expr(b);
             }
+            K::Deref(b) => self.expr(b),
             K::Call(_, a) | K::CallSwap(_, a) | K::Builtin(_, a) => self.args(a),
             K::DynCall(_, _, r, a) | K::BitMethod(_, r, a) => {
                 self.args(std::slice::from_ref(r));
@@ -939,6 +940,7 @@ impl Prover<'_> {
             | K::Checked(b)
             | K::Panic(b)
             | K::Take(b)
+            | K::Deref(b)
             | K::Is(b, _) => self.expr(b, facts),
             K::ParseNum(a, Some(b))
             | K::ParseRange(_, a, b)

@@ -1,0 +1,8 @@
+@test
+void adds() {
+    u32 a = 1;
+    assert(a + 1 > a);
+}
+
+void main() {
+}

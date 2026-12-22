@@ -8,24 +8,28 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
+| `E0001` | Um caractere que não faz parte da linguagem, ou um comentário que não termina | 1 |
 | `E0002` | Um símbolo que falta ou que não era esperado | 1 |
+| `E0003` | O corpo de um `if`, `while` ou `for` fora de chaves | 2 |
 | `E0004` | Uma mistura de operadores que pede parênteses | 4 |
 
 ### E01: nomes
 
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
-| `E0102` | Um nome que já está em uso | 14 |
+| `E0101` | Um nome que não foi declarado | 4 |
+| `E0102` | Um nome que já está em uso | 14 e 20 |
 | `E0103` | Um tipo que não existe | 13 |
 
 ### E02: tipos e valores
 
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
+| `E0201` | Uma forma que a linguagem não aceita naquele lugar | 4 |
 | `E0202` | Uma conversão que precisa ser escrita | 4 |
 | `E0203` | Tipos com e sem sinal na mesma conta | 4 |
 | `E0204` | Uma condição que não é `bool` | 4 |
-| `E0205` | Um valor de um tipo onde se espera outro | 17 |
+| `E0205` | Um valor de um tipo onde se espera outro | 4 |
 | `E0206` | Uma função que não devolve valor em todos os caminhos | 4 |
 | `E0207` | Um campo que não existe | 8 |
 | `E0208` | Uma atribuição a uma constante | 4 |
@@ -48,6 +52,10 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0303` | Um campo privado de outro módulo | 14 |
 | `E0304` | Uma struct de campos privados criada fora do módulo, sem `Zero` | 14 |
 | `E0305` | Um módulo que não existe para o alvo | 31 |
+| `E0306` | Um campo ou um valor do `grizzly.toml` ou do `grizzly.lock` que não vale | 14 e 34 |
+| `E0307` | Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, os pacotes dependem um do outro, ou não há como baixá-la | 14 |
+| `E0308` | Pedidos de versão que nenhuma tag atende | 14 |
+| `E0309` | Arquivos de uma dependência que não batem com o `grizzly.lock` | 14 |
 
 ### E04: posições conhecidas na compilação
 
@@ -112,6 +120,14 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0903` | Um `assert` de módulo que é falso | 32 |
 | `E0904` | Uma opção de pacote que não existe | 32 |
 | `E0905` | Algo que o pacote proibiu a si mesmo com `forbid` | 30 |
+
+## Avisos do compilador
+
+Um código que começa com `W` é um aviso: ele aponta algo que vale corrigir, mas não impede a compilação. Com `--deny-warnings`, um aviso faz o comando terminar com erro, o que serve à integração contínua.
+
+| Código | O que aponta | Capítulo |
+| --- | --- | --- |
+| `W0001` | Um item público sem documentação, com `grizzly check --docs` | 33 |
 
 ## Traps
 

@@ -1,0 +1,10 @@
+// expect-exit: 1
+// expect-error: E0301 @ tests/usage.grz:2
+// expect-error: E0101 @ tests/usage.grz:6
+// expect-errors: 2
+
+import numbers;
+
+pub u32 four() {
+    return numbers.three() + 1;
+}

@@ -1,0 +1,9 @@
+// expect-error: E0501 @ 7
+
+void main() {
+    u32? maybe = 4;
+    ref u32? r = &maybe;
+    r = 5;
+    maybe = none;
+    r = 6;
+}

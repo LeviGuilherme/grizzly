@@ -1,0 +1,6 @@
+import calc;
+
+@test
+void adds_from_outside() {
+    assert(calc.add(2, 2) == 4);
+}

@@ -1,0 +1,20 @@
+E0212: A `{}` for a zero-valued type
+
+The Grizzly Language, Chapter 22, and Appendix C.
+
+An example of the error:
+
+    import std.fs;
+
+    void main() {
+        fs.File f = {};
+    }
+
+The same program, fixed:
+
+    import std.fs;
+
+    void main() {
+        fs.File? f = none;
+        _ = f is none;
+    }

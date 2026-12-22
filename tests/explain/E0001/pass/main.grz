@@ -1,0 +1,4 @@
+void main() {
+    u32 price = 12;
+    _ = price;
+}

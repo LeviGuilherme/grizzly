@@ -1,0 +1,19 @@
+// expect-stdout:
+// 7 3
+
+import std.io;
+
+struct Point {
+    u32 x;
+    u32 y;
+}
+
+// BUG-021: the C of `x = x;` builds with the C compiler's warnings as errors.
+void main() {
+    u32 n = 7;
+    n = n;
+    Point p = { .x = 3, .y = 4 };
+    p.x = p.x;
+    p = p;
+    io.println("{} {}", n, p.x);
+}

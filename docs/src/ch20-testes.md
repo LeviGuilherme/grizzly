@@ -133,10 +133,10 @@ Use o acesso ao que é privado com parcimônia. Um teste que confere `queue.head
 
 ### Testes de integração
 
-Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:
+Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote pelo nome dele, como faria um pacote que dependesse do `wire`, e só enxerga o que é `pub`:
 
 ```c,grizzly
-import queue: Queue;
+import wire.queue: Queue;
 
 @test
 void!queue.Error works_from_outside() {
@@ -147,6 +147,8 @@ void!queue.Error works_from_outside() {
 ```
 
 Esses testes conferem a interface. Se um deles não compila porque uma função deixou de ser pública, você descobriu, antes dos seus usuários, que quebrou uma promessa.
+
+O nome de um teste de integração começa pelo nome do arquivo: o de cima é `usage.works_from_outside`. Por isso um arquivo de `tests` não pode ter o nome de um módulo do pacote, nem o do próprio pacote; o compilador recusa o arquivo com o erro `E0102`. Um programa, e não só uma biblioteca, também tem testes de integração: eles importam os módulos dele do mesmo jeito, como `import tool.parser;`, e a `main` nunca roda. Um arquivo de `tests` também importa as dependências do pacote, as que o `grizzly.toml` dele lista, para montar os valores que a interface pede; as dependências delas continuam fora do alcance, como em qualquer pacote. Só `grizzly test` lê a pasta `tests`; `build`, `run` e `check` cuidam do programa.
 
 ### Código de apoio
 
@@ -201,27 +203,74 @@ Vale fazer uma segunda tabela para as entradas que devem ser recusadas, com o er
 
 ## Entradas que ninguém pensou
 
-Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. Um teste que recebe um slice de bytes deixa o comando procurar por elas:
+Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. O `wire` também lê pacotes que chegam pela rede: duas letras, `GZ`, um byte com o tamanho do conteúdo, e o conteúdo. Esta função soma o conteúdo de um pacote:
+
+```c,grizzly
+pub enum PacketError {
+    BadHeader,
+}
+
+pub u32!PacketError sum(const u8[] packet) {
+    if (packet.len() < 3 || packet[0] != 'G' || packet[1] != 'Z') {
+        return PacketError.BadHeader;
+    }
+    usize size = packet[2];
+    u32 total = 0;
+    for (b in packet[3..3 + size]) {
+        total += b;
+    }
+    return total;
+}
+```
+
+Os testes com pacotes bem formados passam. Um teste que recebe um slice de bytes deixa o comando procurar pelas entradas que ninguém escreveu:
 
 ```c,grizzly
 @test
-void parse_survives_anything(const u8[] data) {
-    _ = config.parse_number(data);
+void sum_survives_anything(const u8[] data) {
+    _ = sum(data);
 }
 ```
 
 O teste não diz qual é a resposta certa. Ele afirma algo mais simples e mais forte: para qualquer entrada, a função devolve um valor ou um erro, e nunca para com um trap.
 
 ```console
-$ grizzly test config-reader --fuzz parse_survives_anything
-fuzzing config.parse_survives_anything ... 184302 inputs
-trap: overflow at config.grz:31
-  input saved to tests/inputs/parse_survives_anything/001
+$ grizzly test wire --fuzz sum_survives_anything
+fuzzing packet.sum_survives_anything
+trap: bounds at packet.grz:11
+  found after 2731 inputs, reduced to 3 bytes
+  input saved to tests/inputs/sum_survives_anything/001
 ```
 
-O comando gera entradas sem parar, e observa quais caminhos do código cada uma percorre para escolher as próximas. Quando uma derruba o teste, ele a reduz à menor entrada que ainda falha e a guarda numa pasta. Dali em diante, todo `grizzly test` roda o teste com as entradas guardadas, e o defeito encontrado uma vez não volta sem ser visto. Guarde a pasta junto com o código.
+O comando gera entradas sem parar, e observa quais caminhos do código cada uma percorre para escolher as próximas. Quando uma derruba o teste, ele a reduz à menor entrada que ainda falha e a guarda numa pasta. Aqui, três bytes bastaram: `G`, `Z` e um tamanho maior que o conteúdo que vem depois. A função acreditou no tamanho que o pacote declarou, e o conserto é conferi-lo antes de usá-lo:
 
-Sem `--fuzz`, um teste desses roda só com as entradas guardadas e com a entrada vazia, e leva o tempo de um teste comum. Com `--seconds`, a procura tem hora para acabar, o que serve à integração contínua.
+```c,grizzly
+    usize size = packet[2];
+    if (packet.len() - 3 < size) {
+        return PacketError.BadHeader;
+    }
+```
+
+Dali em diante, todo `grizzly test` roda o teste com as entradas guardadas, cada uma como uma execução à parte, e o defeito encontrado uma vez não volta sem ser visto:
+
+```console
+$ grizzly test wire
+running 9 tests
+  ...
+  packet.sum_survives_anything ... FAILED
+    input tests/inputs/sum_survives_anything/001
+    trap: bounds at packet.grz:11
+```
+
+Guarde a pasta junto com o código. Sem `--fuzz`, um teste desses roda só com as entradas guardadas e com a entrada vazia, e leva o tempo de um teste comum.
+
+Algumas regras completam o quadro:
+
+- Um teste que recebe bytes tem exatamente o parâmetro `const u8[] data`, com o nome que você quiser, e devolve `void` ou `void!E`. Ele não pode ter `@trap`, porque o que ele afirma é que nada para com um trap; os dois juntos são o erro `E0217`.
+- A procura gera entradas de até 4096 bytes, e `--max-len n` muda o limite. Uma entrada guardada maior que isso continua rodando.
+- Cada execução tem um segundo. Uma entrada que passa disso conta como falha, com a palavra `hang` no lugar do trap, e é guardada como as outras.
+- Com `--seconds n`, a procura tem hora para acabar, o que serve à integração contínua. O comando termina com 1 quando acha uma entrada que falha, e com 0 quando o tempo acaba sem achar.
+- Para seguir os caminhos do código, a procura usa uma instrumentação que o Clang oferece, e o GCC não. Com outro compilador C, `--fuzz` avisa que precisa do Clang e para; as entradas guardadas rodam com qualquer um.
 
 Todo código que lê o que vem de fora merece um teste assim: analisadores de texto, leitores de formatos, protocolos.
 
@@ -285,6 +334,7 @@ A porcentagem compara com a última medição guardada por `grizzly bench config
 | `grizzly test pacote --list` | Mostra os nomes dos testes, sem rodar |
 | `grizzly test pacote --schedules 1000` | Roda cada teste com tarefas em mil ordens diferentes, como você verá no Capítulo 26 |
 | `grizzly test pacote --fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
+| `grizzly test pacote --fuzz nome --seconds 60` | Procura por um minuto, e para |
 | `grizzly test pacote --watch` | Roda de novo a cada vez que um arquivo é gravado |
 
 O nome completo de um teste é o do módulo seguido do nome da função, como `queue.wraps_around`.
@@ -308,9 +358,10 @@ Por isso não há motivo para economizar. Escreva o teste ao lado da função, n
 - O compilador confere a integridade do programa. Os testes conferem se ele faz o que deveria.
 - Um teste é uma função `@test`. Ele falha com um `assert` falso, com um erro devolvido ou com um trap.
 - `assert` aceita um texto para explicar a falha. `@trap(tipo)` antes de um teste espera um trap.
-- Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público.
+- Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/`, importam o pacote pelo nome, e as dependências dele, e só enxergam o que é público.
 - O código de apoio são funções comuns, e o que só os testes usam fica fora do programa.
 - Uma tabela de casos e um laço substituem muitos testes parecidos.
+- Um teste que recebe bytes afirma que nenhuma entrada provoca um trap. `--fuzz` procura uma que provoque, reduz e guarda; as entradas guardadas rodam em todo `grizzly test`.
 - Com o alocador e as dependências entregues como argumentos, os caminhos de falha se testam sem artifícios.
 - `grizzly test` roda os testes isolados e em paralelo, e termina com 1 se algum falha.
 - Uma função `@bench` mede o tempo de um trecho, e `grizzly bench` compara com a medição guardada.

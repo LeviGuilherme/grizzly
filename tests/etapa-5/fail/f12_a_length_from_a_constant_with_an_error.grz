@@ -1,0 +1,11 @@
+// expect-error: E0201 @ 7
+// expect-errors: 1
+
+type Percent = u8 in 0..100;
+
+const Percent P = 4;
+const u8 Q = P;
+
+void main() {
+    u8[Q] buffer = {};
+}

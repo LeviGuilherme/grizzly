@@ -1,0 +1,14 @@
+// expect-error: E0212 @ 12
+// expect-errors: 1
+type Month = u8 in 1..13;
+
+enum When {
+    In(Month month),
+    Never,
+}
+
+void main() {
+    When[2] plan = { When.Never, When.Never };
+    When first = take(plan[0]);
+    _ = first;
+}

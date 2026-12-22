@@ -1,7 +1,16 @@
 //! Diagnostics: an error code, a position in the source and a message,
 //! rendered in the format the book shows.
 
+use crate::json::Json;
 use crate::span::{SourceMap, Span};
+
+/// A change a tool can apply to fix a diagnostic: the text of `span`
+/// becomes `text` (an empty span inserts it).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Edit {
+    pub span: Span,
+    pub text: String,
+}
 
 #[derive(Debug, Clone)]
 pub struct Diagnostic {
@@ -12,6 +21,8 @@ pub struct Diagnostic {
     pub label: Option<String>,
     pub notes: Vec<String>,
     pub helps: Vec<String>,
+    /// The one fix that keeps what the program does, when there is one.
+    pub edits: Vec<Edit>,
 }
 
 impl Diagnostic {
@@ -23,7 +34,73 @@ impl Diagnostic {
             label: None,
             notes: Vec::new(),
             helps: Vec::new(),
+            edits: Vec::new(),
         }
+    }
+
+    /// The fix: the text of `span` becomes `text`.
+    pub fn edit(mut self, span: Span, text: impl Into<String>) -> Diagnostic {
+        self.edits.push(Edit {
+            span,
+            text: text.into(),
+        });
+        self
+    }
+
+    /// Whether this is a warning, which does not stop a build.
+    pub fn is_warning(&self) -> bool {
+        self.code.starts_with('W')
+    }
+
+    /// The diagnostic as JSON (`specs/020-diagnostics-and-tools/contracts/json.md`).
+    pub fn json(&self, sources: &SourceMap) -> Json {
+        let place = |span: Span| {
+            let (line, column) = sources.line_col(span.file, span.lo);
+            let (end_line, end_column) = sources.line_col(span.file, span.hi);
+            [
+                (
+                    "file",
+                    Json::str(sources.file(span.file).display.to_string()),
+                ),
+                ("line", Json::int(line)),
+                ("column", Json::int(column)),
+                ("end_line", Json::int(end_line)),
+                ("end_column", Json::int(end_column)),
+            ]
+        };
+        let texts = |v: &[String]| Json::Arr(v.iter().map(|s| Json::str(s.clone())).collect());
+        let mut members = vec![
+            ("kind".to_string(), Json::str("diagnostic")),
+            (
+                "severity".to_string(),
+                Json::str(if self.is_warning() {
+                    "warning"
+                } else {
+                    "error"
+                }),
+            ),
+            ("code".to_string(), Json::str(self.code)),
+        ];
+        members.extend(place(self.span).map(|(k, v)| (k.to_string(), v)));
+        members.push(("message".to_string(), Json::str(self.message.clone())));
+        members.push((
+            "label".to_string(),
+            self.label.clone().map_or(Json::Null, Json::Str),
+        ));
+        members.push(("notes".to_string(), texts(&self.notes)));
+        members.push(("helps".to_string(), texts(&self.helps)));
+        let fixes = self
+            .edits
+            .iter()
+            .map(|e| {
+                let mut m: Vec<(String, Json)> =
+                    place(e.span).map(|(k, v)| (k.to_string(), v)).into();
+                m.push(("text".to_string(), Json::str(e.text.clone())));
+                Json::Obj(m)
+            })
+            .collect();
+        members.push(("fixes".to_string(), Json::Arr(fixes)));
+        Json::Obj(members)
     }
 
     pub fn label(mut self, text: impl Into<String>) -> Diagnostic {
@@ -53,7 +130,12 @@ impl Diagnostic {
         } else {
             1
         };
-        let mut out = format!("error[{}]: {}\n", self.code, self.message);
+        let kind = if self.is_warning() {
+            "warning"
+        } else {
+            "error"
+        };
+        let mut out = format!("{kind}[{}]: {}\n", self.code, self.message);
         out += &format!(
             " --> {}:{line}:{col}\n",
             sources.file(self.span.file).display
@@ -116,6 +198,13 @@ impl Diags {
 
     pub fn extend(&mut self, other: Diags) {
         self.list.extend(other.list);
+    }
+
+    /// The diagnostics in source order.
+    pub fn sorted(&self) -> Vec<&Diagnostic> {
+        let mut list: Vec<&Diagnostic> = self.list.iter().collect();
+        list.sort_by_key(|d| (d.span.file.0, d.span.lo));
+        list
     }
 
     /// Diagnostics in source order, rendered one after the other.

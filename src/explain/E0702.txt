@@ -1,0 +1,21 @@
+E0702: A type that doesn't fit the mold
+
+The Grizzly Language, Chapter 18, and Appendix C.
+
+An example of the error:
+
+    import std.map: Map;
+
+    void main() {
+        Map<f64, u32, 4> m = {};
+        _ = m;
+    }
+
+The same program, fixed:
+
+    import std.map: Map;
+
+    void main() {
+        Map<u32, u32, 4> m = {};
+        _ = m;
+    }

@@ -1,0 +1,35 @@
+E0308: Version requests that no tag meets
+
+The Grizzly Language, Chapter 14, and Appendix C.
+
+An example of the error:
+
+  app/grizzly.toml:
+
+    [package]
+    name = "probe"
+    version = "0.1.0"
+
+    [dependencies]
+    crc = { git = "https://example.com/crc.git", version = "2.0" }
+
+  app/src/main.grz:
+
+    void main() {
+    }
+
+The same program, fixed:
+
+  app/grizzly.toml:
+
+    [package]
+    name = "probe"
+    version = "0.1.0"
+
+    [dependencies]
+    crc = { git = "https://example.com/crc.git", version = "1.4" }
+
+  app/src/main.grz:
+
+    void main() {
+    }

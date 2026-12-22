@@ -6,63 +6,21 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-028: An empty literal is accepted for a struct or an array that holds a file
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
+- **Plan**: -
+- **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
+
+### BUG-030: grizzly panics when the reader of its output closes the pipe
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
+- **Plan**: -
+- **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
+
 ## Features
-
-### FEAT-024: grizzly.toml, dependencies and grizzly.lock
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: grizzly.toml, dependencies and grizzly.lock.
-
-### FEAT-025: grizzly vendor
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: grizzly vendor.
-
-### FEAT-026: Integration tests and fuzzing
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Integration tests and fuzzing.
-
-### FEAT-027: grizzly doc
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: grizzly doc.
-
-### FEAT-028: grizzly lsp
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: grizzly lsp.
-
-### FEAT-029: grizzly fix and --watch
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: grizzly fix and --watch.
-
-### FEAT-030: Incremental builds from module interfaces
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Incremental builds from module interfaces.
 
 ### FEAT-031: fn types, closures and Closure<F, N>
 - **Priority**: medium
@@ -70,7 +28,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: fn types, closures and Closure<F, N>.
+- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
 
 ### FEAT-032: Iterators
 - **Priority**: medium
@@ -126,7 +84,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: Stack analysis and the deadlock trap.
+- **Description**: Stack analysis and the deadlock trap. To design in Chapter 26: a ceiling a task declares for its stack, so the build fails when the computed stack passes it.
 
 ### FEAT-039: Supervised groups and --schedules
 - **Priority**: medium
@@ -166,7 +124,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: Compile-time functions and type reflection.
+- **Description**: Compile-time functions and type reflection. To design in Chapter 32: attributes on fields that reflection can read, such as the name a field takes in JSON or a field to leave out.
 
 ### FEAT-044: Build options, forbid and check --traps
 - **Priority**: medium
@@ -174,7 +132,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: Build options, forbid and check --traps.
+- **Description**: Build options, forbid and check --traps. The listing of check --traps is brought forward by FEAT-091 (v0.5.0), and FEAT-090 is forbid for one function.
 
 ### FEAT-045: grizzly publish and @deprecated
 - **Priority**: medium
@@ -198,7 +156,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: std.net, std.tls and std.http.
+- **Description**: std.net, std.tls and std.http. For many idle connections: a buffer declared in run() is part of the computed stack of every task, asleep or not (a million tasks with a 1 KB buffer pass 1 GB). std.net needs a way to wait until a connection can be read (wait_readable) and the idiom of a buffer borrowed from a pool or from an arena per thread only between that wait and the write; measured with IMP-023.
 
 ### FEAT-048: std.process, std.serial and std.json
 - **Priority**: medium
@@ -236,29 +194,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it.
-
-### FEAT-057: Tree-sitter grammar
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-10, 2026-12-10
-- **Plan**: -
-- **Description**: A Tree-sitter grammar for Grizzly, for Neovim, Zed, Helix and GitHub.
-
-### FEAT-058: The debugger shows Grizzly, not C
-- **Priority**: high
-- **Status**: open
-- **Found**: 2026-12-10, 2026-12-10, manual test of v0.1.0-rc.2 in VS Code
-- **Plan**: -
-- **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then.
 
 ### FEAT-060: Trap handler: on_trap and std.trap
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
 - **Plan**: -
-- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on
+- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
 
 ### FEAT-061: Compiler modules translated to Grizzly in phase order
 - **Priority**: medium
@@ -354,7 +297,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
-- **Description**: A second emitter writes LLVM IR as text from the representation, one module for the whole program in release builds; Clang compiles it with the runtime, the same C header, optimized together with the program. The option's name and the default path are decided by the owner with the performance table. specs/performance-path.md, stage 13; ADR-0018.
+- **Description**: A second emitter writes LLVM IR as text from the representation, one module for the whole program in release builds; Clang compiles it with the runtime, the same C header, optimized together with the program. The option's name and the default path are decided by the owner with the performance table. specs/performance-path.md, stage 13; ADR-0018. Whether the path is built is decided by the owner with the report of stage 12 (specs/performance-path.md, stage 13).
 
 ### FEAT-073: What the compiler proved, told to the optimizer
 - **Priority**: medium
@@ -425,27 +368,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A contract may use functions that can run at compile time (Chapter 12). None exist before Chapter 32, so a call inside a contract is E0201 today; allow those functions when they arrive.
 
-### FEAT-082: A named constant as the length of an array and as a value argument of a generic
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-19, v0.4.0, integration round
-- **Plan**: -
-- **Description**: u8[MAX] and Shelf<Item, MAX> stop with 'MAX is not a number', although the grammar of Appendix E takes an expression there. Rule to write in the book first: an integer const known at compile time that fits in usize is accepted wherever a length or a value argument is; a const of another type, or one out of range, is refused. Cases in pass/ and fail/. The owner agreed to it.
-
-### FEAT-083: const T[] as the type a function returns
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-19, v0.4.0, integration round
-- **Plan**: -
-- **Description**: The parser refuses const T[] as a return type, although the grammar of Appendix E takes it and str, which is const u8[], is returned with from(param) already. Rule to write in the book first: a function returns a const slice of any element type under the same from(...) origin rules as str. Cases in pass/ and fail/. The owner agreed to it.
-
-### FEAT-084: grizzly explain for every error code
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
-- **Description**: grizzly explain E0214 prints the book's explanation of the code (Appendix C) with a short failing and passing example, so whoever wrote the code learns the rule where the error appears.
-
 ### FEAT-085: SIMD vectors in the standard library
 - **Priority**: medium
 - **Status**: open
@@ -472,7 +394,21 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
-- **Description**: ensures on a function next to where, and where on a struct, written like C conditions (no ghost fields, models or proof language), checked at run time with a contract trap where not proven and removed when range analysis proves them. Starts in the book, chapter 12; must land before v1.0.0, since stages 10 to 14 do not change the language.
+- **Description**: ensures on a function next to where, and where on a struct, written like C conditions (no ghost fields, models or proof language), checked at run time with a contract trap where not proven and removed when range analysis proves them. Starts in the book, chapter 12; must land before v1.0.0, since stages 10 to 14 do not change the language. An invariant may relate two fields, as count <= N and head < N in a ring buffer, which the field ranges of ADR-0028 do not express.
+
+### FEAT-090: @no_traps on a function
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: The form for one function of forbid = [trap] of Chapter 30 (FEAT-044): a function marked @no_traps compiles only if no check is left in it after the proofs, so an edit that brings a check back into a hot loop is a compile error and not a silent cost. Starts in the book, Chapter 30 and Appendix D.
+
+### FEAT-092: Splitting a slice into two parts that two tasks change at once
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
 ## Improvements
 
@@ -490,14 +426,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10, v0.1.0-rc.2
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
-
-### IMP-006: Module interfaces carry pool sets and stored fn types
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes and the fn types the module stores values into; a change to either recompiles its dependents (with FEAT-030).
 
 ### IMP-007: Frame sizes from the C compiler's -fstack-usage report
 - **Priority**: medium
@@ -528,7 +456,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
-- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017.
+- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017. Its numbers for the memory of an idle task decide whether compiling a task as a state machine, as an optional attribute, is ever reopened (dropped in ADR-0017).
 
 ### IMP-023: A network server under load, with latency and memory in the runner
 - **Priority**: medium
@@ -612,7 +540,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (over the target): map_lookup runs at 1.58 times C. std.map finds a slot with % by the number of slots (std/map.grz lines 28, 37, 111, 120), a division per lookup and per probe step, where the C version keeps a power of two and masks with & (cap - 1). Proposal: keep the slot count a power of two and probe with & (n - 1); extend the bounds proof of i & (N - 1) to a block whose length is a power of two by an invariant of its module, as the field ranges of IMP-013 do. No check is dropped.
+- **Description**: Weak point of the v0.4.0 evaluation (over the target): map_lookup runs at 1.58 times C. std.map finds a slot with % by the number of slots (std/map.grz lines 28, 37, 111, 120), a division per lookup and per probe step, where the C version keeps a power of two and masks with & (cap - 1). Proposal: keep the slot count a power of two and probe with & (n - 1); extend the bounds proof of i & (N - 1) to a block whose length is a power of two by an invariant of its module, as the field ranges of IMP-013 do. No check is dropped. Measured on 2026-12-20: on this program remove, which builds the table again, costs more than the % (IMP-052).
 
 ### IMP-036: A for over a collection's len proves the position
 - **Priority**: high
@@ -626,7 +554,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change.
+- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change. A candidate found on 2026-12-20: the byte-by-byte copies of set and append (IMP-053).
 
 ### IMP-038: One write for the constant parts of a println
 - **Priority**: low
@@ -656,33 +584,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (peak memory): probe peaks at 1616 KB against 1488 KB for C, because grz_start gives standard input a 64 KiB buffer at start even in a program that reads little. Proposal: create the buffer on the first read, or a smaller one when the input is a terminal.
 
-### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-19, ADR-0030
-- **Plan**: -
-- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030.
-
 ### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-19, ADR-0030
 - **Plan**: -
 - **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
-
-### IMP-046: Diagnostics and traps as JSON with machine-applicable fixes
-- **Priority**: high
-- **Status**: open
-- **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
-- **Description**: grizzly check --format json (and the same for build, run and test) prints every diagnostic and trap with its code, file, line, column, notes and a help that a tool can apply without guessing; the codes stay stable, so agents and editors can act on them.
-
-### IMP-047: An official skill for writing Grizzly, generated from the book
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
-- **Description**: A skill in the open Agent Skills format, generated from the book and kept in step by CI, that teaches agents the language, the commands and the loop of check, fix and test.
 
 ### IMP-048: Public study of agent-written programs in Grizzly, C and Rust
 - **Priority**: medium
@@ -712,15 +619,59 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
 
+### IMP-053: A block copy with one check in std.mem, used by Text and the arena
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
+
+### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
+
+### IMP-056: A struct with two reference fields keeps their origins apart
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Description**: Checked on 2026-12-20: with Parser p = { .source = text, .delimiters = seps }, changing seps while only p.source is used again is refused (E0501), because the variable counts as one reference to both origins; a function with from(p.source) gives the precision back. It is safe and only cautious. Proposal: the origins of a local struct are kept per field, so a use of one field freezes only what that field refers to. The same inside a generic collection (a List of such structs) waits for a real program that needs it, such as the compiler written in Grizzly of stage 10.
+
+### IMP-057: Check modules in parallel and skip the check of unchanged modules
+- **Priority**: low
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-20, specs/019-packages, research R7
+- **Plan**: -
+- **Description**: Chapter 14 says the compiler checks each function on its own, on every core, and that a module whose summary is current is not checked again. The packages plan saves the build's time in the C compiler, which is 99% of it (research R7): the front end still checks the whole program, in one thread, on every build that is not up to date. Start from the interface summaries of build/cache, when large programs or the language server make the check matter.
+
+### IMP-006: Module interfaces carry pool sets
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: open
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: -
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone. Stage 5 (FEAT-030) left the place for it: every module summary has a `changes` set, empty until stage 6 fills it.
+
+### IMP-058: A precompiled runtime header in the build cache
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-21, v0.5.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030.
+
 ## Adjustments
 
-### ADJ-002: Chapter 24: indirect calls count every candidate's pools
+### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
 - **Priority**: medium
 - **Epic**: EPIC-006
 - **Status**: open
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: -
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 4: a call through a fn value or an interface method counts the pools of every function the program stores there, and @pure on the type is the way to say none.
+- **Description**: Replaces change 4 of the risk prototype report (specs/008-risk-prototype/report.md), which counted the pools of every function the program stores in a fn type or implements for an interface: a library would compile or not depending on what the whole program stores there, and the error would appear in code its user cannot change. The rule stays local, as Chapter 26 already says: a call through a stored fn value or a dyn is taken to change any pool; @pure on the fn type or on the function of the interface promises none; and the new attribute @changes(Jobs, Stats), written in the same two places, promises only those pools. The compiler asks the promise of every function stored there or written for the interface, and a caller counts only the pools named. @changes speaks of pools only; locks and waiting stay with @pure. There is no inference for private fn types for now; it can be added later, since it only accepts more programs. The stack rule of ADJ-003 still looks at the whole program, because it runs at the final build. Chapter 33 says that @pure and @changes are part of a public interface (adding @pure breaks who implements it, removing it breaks who calls it) and advises a library to choose on purpose for its public interfaces and fn parameters; Appendix D lists @changes. Decided by the owner on 2026-12-20; the decision record is written with the plan.
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
 - **Priority**: medium
@@ -745,12 +696,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: E0001 (invalid character or literal), E0003 (a body without braces), E0101 (a name that is not declared) and E0201 (mismatched types) are reported since stage 1 but are not listed in Appendix C of the book.
 
-### ADJ-012: Name AI systems in the vision
+### ADJ-013: Decide how std.tls and the constant-time parts of std.crypto are built
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-20, Rattle comparison
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
-- **Description**: Add to docs/product/VISION.md the direction the owner approved: Grizzly as a reference for people who build AI systems, on two fronts (code written by agents is safe to run without writing proofs; the language for AI infrastructure), and the comparison with Rattle in the problem statement.
+- **Description**: An open question for the plan of stage 9. TLS and the primitives that must run in constant time are not written by hand in this project, where a mistake is a security defect that no test shows. To decide then, with research: which audited C library they wrap, built by the Clang of the installation or taken from the system; what stays written in Grizzly, such as hashes checked against published vectors; what this means for ADR-0026 and for one small executable; and whether a trap or a checked choice can leak a secret through time.
 
 ## Epics
 
@@ -1445,3 +1396,259 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-20, #104
 - **Description**: AGENTS.md forbade any mention of AI anywhere in repository content, which kept the product from discussing AI systems as a field where Grizzly is used. The rule now forbids only crediting an AI, agent, model or assistant as author, co-author, reviewer or source.
+
+### FEAT-082: A named constant as the length of an array and as a value argument of a generic
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: grizzly_named_constant_lengths_and_const_slice_returns
+- **Closed**: 2026-12-20, plan grizzly_named_constant_lengths_and_const_slice_returns
+- **Description**: u8[MAX] and Shelf<Item, MAX> stop with 'MAX is not a number', although the grammar of Appendix E takes an expression there. Rule to write in the book first: an integer const known at compile time that fits in usize is accepted wherever a length or a value argument is; a const of another type, or one out of range, is refused. Cases in pass/ and fail/. The owner agreed to it.
+
+### FEAT-083: const T[] as the type a function returns
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-19, v0.4.0, integration round
+- **Plan**: grizzly_named_constant_lengths_and_const_slice_returns
+- **Closed**: 2026-12-20, plan grizzly_named_constant_lengths_and_const_slice_returns
+- **Description**: The parser refuses const T[] as a return type, although the grammar of Appendix E takes it and str, which is const u8[], is returned with from(param) already. Rule to write in the book first: a function returns a const slice of any element type under the same from(...) origin rules as str. Cases in pass/ and fail/. The owner agreed to it.
+
+### ADJ-012: Name AI systems in the vision
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: grizzly_named_constant_lengths_and_const_slice_returns
+- **Closed**: 2026-12-20, plan grizzly_named_constant_lengths_and_const_slice_returns
+- **Description**: Add to docs/product/VISION.md the direction the owner approved: Grizzly as a reference for people who build AI systems, on two fronts (code written by agents is safe to run without writing proofs; the language for AI infrastructure), and the comparison with Rattle in the problem statement.
+
+### ADJ-014: Record the decisions on an external analysis of v0.4.0
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Closed**: 2026-12-20, PR #111
+- **Description**: An external analysis of v0.4.0 proposed fourteen changes to the language, the library, the compiler and the roadmap. Each was checked against the code, the book and the decision records, and the owner decided on 2026-12-20 which become backlog items, which are notes on items that already exist and which are declined. This item is the pull request that records them in the backlog, the roadmap, specs/performance-path.md and .agents/memory/product.md.
+
+### IMP-054: A CI job that only compiles the generated C with GCC
+- **Priority**: medium
+- **Status**: dropped
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: -
+- **Closed**: 2026-12-20, CI already runs the whole suite with GCC on Linux (job test-gcc, added with the fix of BUG-019), which is more than this item asked
+- **Description**: Stage 8 reaches chips whose usual compilers are vendor GCCs (avr-gcc, xtensa-esp-elf-gcc), and the Uno sizes of the risk prototype were measured with avr-gcc 7.3.0. Since ADR-0021 only Clang builds the suite, so forms that only Clang accepts can pile up for four stages; BUG-019 was one, seen only by the release workflow. Proposal: one job on Linux that compiles the C the suite generates with GCC, warnings as errors, without running or timing it and without promising support. It amends ADR-0021 when planned. IMP-026 stays the way GCC becomes a supported compiler.
+
+### FEAT-024: grizzly.toml, dependencies and grizzly.lock
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_packages
+- **Closed**: 2026-12-20, plan grizzly_packages
+- **Description**: grizzly.toml, dependencies and grizzly.lock.
+
+### FEAT-025: grizzly vendor
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_packages
+- **Closed**: 2026-12-20, plan grizzly_packages
+- **Description**: grizzly vendor.
+
+### FEAT-030: Incremental builds from module interfaces
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_packages
+- **Closed**: 2026-12-20, plan grizzly_packages
+- **Description**: Incremental builds from module interfaces.
+
+### IMP-046: Diagnostics and traps as JSON with machine-applicable fixes
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly check --format json (and the same for build, run and test) prints every diagnostic and trap with its code, file, line, column, notes and a help that a tool can apply without guessing; the codes stay stable, so agents and editors can act on them.
+
+### FEAT-084: grizzly explain for every error code
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly explain E0214 prints the book's explanation of the code (Appendix C) with a short failing and passing example, so whoever wrote the code learns the rule where the error appears.
+
+### FEAT-091: grizzly check --traps lists the checks a program keeps
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: The listing of FEAT-060 and FEAT-044 brought forward to the stage of the tools: grizzly check --traps lists each place where the program can still trap, with its kind, as Chapter 12 shows. bench/evaluate.py counts the same today from the generated C. The reason each check stays is FEAT-071; the trap handler stays in FEAT-060 and forbid in FEAT-044.
+
+### FEAT-029: grizzly fix and --watch
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly fix and --watch.
+
+### FEAT-027: grizzly doc
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly doc.
+
+### FEAT-028: grizzly lsp
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: grizzly lsp.
+
+### FEAT-058: The debugger shows Grizzly, not C
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-10, 2026-12-10, manual test of v0.1.0-rc.2 in VS Code
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: In a debugger (VS Code, gdb, lldb, Visual Studio) a program should look like Grizzly: u8 and i8 shown as numbers instead of characters, slices, optionals, str and structs shown with their Grizzly values, the Grizzly names and types instead of the C ones, and the compiler's temporaries (grz_t1, grz_t2) hidden. Found while debugging the book's hailstone in VS Code with CodeLLDB.
+
+### FEAT-057: Tree-sitter grammar
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10, 2026-12-10
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: A Tree-sitter grammar for Grizzly, for Neovim, Zed, Helix and GitHub.
+
+### IMP-047: An official skill for writing Grizzly, generated from the book
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: grizzly_diagnostics_and_tools
+- **Closed**: 2026-12-20, plan grizzly_diagnostics_and_tools
+- **Description**: A skill in the open Agent Skills format, generated from the book and kept in step by CI, that teaches agents the language, the commands and the loop of check, fix and test.
+
+### FEAT-089: References to one value as results, locals and optionals (ref? T)
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_references_to_values
+- **Closed**: 2026-12-20, plan grizzly_references_to_values
+- **Description**: A reference to one value exists today only as a parameter and as a dyn field: a function cannot return const ref T or ref T and a local cannot hold one (E0002, E0103, E0502), so Map.get asks V: Copy and a value that is not copied cannot be reached in a collection. A function may return const ref T or ref T, with the origin rule of Chapter 6 and from(...) as for slices; & is written only for ref, as in arguments (return map.entries[i].value; to read, return &map.entries[i].value; to change). A local holds one, bound by is some, by else or declared, and reads and writes go through it as through a ref parameter; there is no new operator. The optional reference is written const ref? T and ref? T, with the ? right after what may be missing, because const ref T? already means a reference to an optional (Chapter 24, ref Timers.Id? head); it costs one pointer, as Chapter 10 says. Struct fields stay as they are (slices and dyn). Map keeps get, which copies, and gains find (const ref? V) and edit (ref? V), names to confirm in the specification; pools get the same pair in Chapter 24, next to Tasks[id] and has. Starts in the book: Chapters 6, 10, 16 and 24 and the grammar of Appendix E. It comes before stage 6, whose chapters use it. Decided by the owner on 2026-12-20. Its specification writes the rules of a returned, a local and an optional reference as a numbered list before any code, and its acceptance cases include adversarial ones that try to reach memory already given back or changed through such a reference, run under the sanitizers: in memory safety a simple rule that holds is worth more than a clever one with a gap.
+
+### IMP-052: Map.remove without rebuilding the table, one hash per put and a one-step hash for integers
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_references_to_values
+- **Closed**: 2026-12-20, plan grizzly_references_to_values
+- **Description**: Measured on 2026-12-20 on map_lookup (Linux x86_64, Clang 18, 1000 rounds): 0.40 s as it is and 0.145 s without its ten removes per round, against 0.225 s for C. So remove is the main cause of the 1.79 times C of the v0.4.0 evaluation, ahead of the % of IMP-035. In std/map.grz, remove slides every later pair down and builds the whole table of slots again, hashing every key; put in the form with an allocator hashes the key twice (find, then slot); and the hash of an integer key runs FNV-1a byte by byte. Proposal: a remove that keeps the order of the pairs without building the table again, one hash in put, and a one-step mix for integer keys. No check is dropped.
+
+### FEAT-026: Integration tests and fuzzing
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_integration_tests_and_fuzzing
+- **Closed**: 2026-12-20, plan grizzly_integration_tests_and_fuzzing
+- **Description**: Integration tests and fuzzing.
+
+### IMP-044: Fuzzing of the compiler and of the generated programs in the integration round
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: grizzly_integration_tests_and_fuzzing
+- **Closed**: 2026-12-20, plan grizzly_integration_tests_and_fuzzing
+- **Description**: A generator of programs and a mutator of the book's programs: the compiler never crashes and never emits C that Clang refuses, and a generated program under the sanitizers never shows undefined behaviour that a check should have stopped. Runs for a time budget written in the round's report. Weighed with FEAT-026 (fuzzing for the user's programs). ADR-0030. The generator also aims at the rules of ownership and references: every program the compiler accepts runs clean under the address sanitizer, and any report there is a soundness defect, recorded as a bug before anything else.
+
+### BUG-020: A value read through a reference local and written into its origin is refused with E0509
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-20, v0.5.0, compiler fuzzing (IMP-044)
+- **Plan**: -
+- **Closed**: 2026-12-20, PR #118
+- **Description**: Found by the compiler fuzzer of IMP-044 while it was being written: with ref u32 r = &arr[1].b; the statement arr[0].a = r; is refused with E0509 (a field of a struct refers to the same struct), although r is read as a u32, which is a copy and refers to nothing. u32 v = r; arr[0].a = v; is accepted. The check of E0509 counts the loans a reference local holds as loans of the value read through it; a value whose type holds no reference carries no loan. Fix: an assignment of a value that holds no references carries none.
+
+### BUG-021: An assignment of a variable to itself fails in the C compiler with warnings as errors
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-20, v0.5.0, compiler fuzzing (IMP-044)
+- **Plan**: -
+- **Closed**: 2026-12-20, PR #118
+- **Description**: Found by the compiler fuzzer of IMP-044: x = x; is accepted, and its C is the same assignment, which Clang reports with -Wself-assign, part of -Wall; with warnings as errors the build stops with the defect message of the C compiler. Fix: the C of an assignment of a local to itself does nothing and keeps the local used.
+
+### BUG-022: A file of tests/ cannot import the package's dependencies
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-20, v0.5.0 integration round
+- **Plan**: -
+- **Closed**: 2026-12-21, PR #121
+- **Description**: Found by the v0.5.0 integration round: a test in the tests folder of a package that depends on another (the inventory on stock) could not import that dependency (E0301), so a public function that takes a type of a dependency could not be called from an integration test. A file of tests/ now imports the package's own dependencies, as its grizzly.toml lists them, and not theirs (Chapter 20, ADR-0036). Cases: tests/etapa-5/test/t11 and t12.
+
+### BUG-023: The language server completes nothing after io. or fs.
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-21, v0.5.0-rc.1, MT-EDIT-002
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #123
+- **Description**: Found by MT-EDIT-002 on v0.5.0-rc.1: in VS Code, typing io. inside main listed only the words of the file. std.io and std.fs are part of the language and have no module of their own, so the completion found no module for them. The language server now lists the functions of std.io (print, println, read_line, ask_str and ask_<integer>) and of std.fs. Case: tests/lsp.rs, completion_after_a_module_of_the_language.
+
+### IMP-059: The VS Code extension formats .grz files on save
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, request of the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #124
+- **Description**: The extension formats a .grz file only when the person asks. Its manifest makes the extension the formatter of the language and turns editor.formatOnSave on for it, so saving runs grizzly fmt; a file with a syntax error is saved as it is, and the person's own settings for [grizzly] win.
+
+### BUG-024: Accented text is garbled in the Windows console
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.2, by the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #126
+- **Description**: Found by the owner on v0.5.0-rc.2: in a Windows console (a UCRT64 bash of MSYS2), io.ask_u32("Digite um número: ") showed n├║mero. The runtime writes UTF-8 and the console shows bytes in its own code page, 850 or 437 by default; a letter typed into the console comes in that code page too. The runtime now sets the console's output code page to UTF-8 while the program runs and puts the old one back at exit and at Ctrl+C, and reads what is typed into a console in UTF-16 and turns it into UTF-8. Pipes and files are unchanged. Case: tests/console.rs, which runs tests/console/ask.grz in a real console on Windows.
+
+### BUG-025: The error of a variable with no initial value suggests 0 for every type
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.2, reported by the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #127
+- **Description**: E0209 on str teste; said "give it a value, as in str teste = 0;", and that line is refused with E0201. The suggestion now fits the type (0, 0.0, false, "", none, {} or the first value of a range without zero), keeps the type as it was written, and is left out when the type has no simple starting value (a file, a reference, auto, a type only its own module creates). E0201 and E0205 on a value of another type (str teste = 0;) said only the two types; they now also ask for a value of the right type, with an example, or for the conversion between numbers. Cases: tests/initial_value.rs, which compiles every suggestion.
+
+### BUG-026: An empty literal gives an enum a value outside the range of its first variant
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #128
+- **Description**: With type Month = u8 in 1..13; and enum When { In(Month m), Never }, When w = {}; is accepted and w is In with the month 0, a value the type does not hold. A struct or an array with a Month inside is refused with E0212 (Chapter 12); the check (zero_less in src/check.rs) did not look inside the first variant of an enum. Fix: an enum has no zero value when its first variant carries a type without one, so {}, a field left out and take are refused with E0212 (Chapter 12), as for a struct. Cases: tests/etapa-5/fail/f49 to f51 and pass/p27.
+
+### BUG-027: The compiler overflows its stack on a variable of a type that contains itself
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-026
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #129
+- **Description**: struct S { S s; } and enum E { A(E e), B } are refused with E0201 (contains itself, so it has no size), but when a function declares a variable of the type (S s = {}; or E e = E.B;) the compiler ends with a stack overflow instead of the error, because the later checks followed the type without an end. Fix: the field that closes the circle loses its type once the error is given. Case: tests/etapa-5/fail/f52.
+
+### BUG-029: Programs that ask a number run a third slower since the console fix
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.3, MT-PERF-001
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #130
+- **Description**: Found by MT-PERF-001 on v0.5.0-rc.3: generic_queue went from 0.98 to 1.27-1.34 times C and map_lookup from 1.10 to 1.44-1.48; the same programs built by the rc.2 compiler, timed side by side, kept their old times. The fix of BUG-024 made io.ask_<T> read its line with a loop of getc_unlocked instead of fgets; inlined into main, the loop made its hot loop slower, though it runs once. io.ask_<T> reads with fgets again, and only a Windows console goes through the reader of BUG-024. The best of 7 runs: generic_queue 0.214 s (C 0.217, rc.3 0.304), map_lookup 0.257 s (C 0.245, rc.3 0.333).

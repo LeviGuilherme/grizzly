@@ -1,0 +1,21 @@
+E0507: A public struct with references without `ref struct`
+
+The Grizzly Language, Chapter 14, and Appendix C.
+
+An example of the error:
+
+    pub struct Entry {
+        pub str key;
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    pub ref struct Entry {
+        pub str key;
+    }
+
+    void main() {
+    }

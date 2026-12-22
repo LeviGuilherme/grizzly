@@ -8,7 +8,7 @@ A gramática de Grizzly pode ser lida sem saber quais nomes são tipos. Em C iss
 
 1. **As palavras do Apêndice A nunca são nomes.** Um atributo é uma palavra só, junto com o `@`, e por isso `@as` não se confunde com `as`.
 2. **Um tipo seguido de um nome é uma declaração.** Nenhuma expressão tem dois nomes seguidos, e é isso que separa `List<u32, 4> xs = {};` de uma conta.
-3. **`const` e `ref` vêm na frente e valem para o tipo inteiro.** `ref u8[8]` é uma referência para um array, e nunca um array de referências.
+3. **`const` e `ref` vêm na frente e valem para o tipo inteiro.** `ref u8[8]` é uma referência para um array, e nunca um array de referências. O `?` logo depois de `ref` torna a referência opcional: `ref? Sensor` pode ser `none`, e `ref Sensor?` aponta para um opcional.
 4. **Uma closure e um valor entre chaves são valores inteiros.** Eles aparecem numa declaração, num `return`, num argumento ou num campo, e nunca como parte de uma conta. O corpo de uma closure vai até onde puder: `b => b == 10` é uma closure que compara, e não uma closure comparada com 10.
 5. **As comparações não se encadeiam.** `a < b < c` não é uma expressão. Com parênteses, `(a < b) == c` é.
 6. **`nome<...>(` é uma chamada com tipos.** Quando um nome é seguido de `<`, de uma lista de tipos, de `>` e de `(` ou `.`, o trecho é lido como `pick<u32>(...)`. Só um caso raro esbarra nisso: dois argumentos seguidos que são comparações, a segunda com parênteses, como em `f(a < b, c > (d))`. Ele pede parênteses em volta de uma das comparações.
@@ -70,8 +70,9 @@ constraint: NAME ":" bounds | expr
 bounds: type ("+" type)*
 
 // ---- types
-// `const` and `ref` are written once, at the front, and apply to the whole type.
-type: CONST? (REF DYN?)? plain_type
+// `const` and `ref` are written once, at the front, and apply to the whole type;
+// `ref?` is a reference that may be missing (`const ref? T`).
+type: CONST? (REF "?"? DYN?)? plain_type
 plain_type: plain_type "[" expr? "]"
     | plain_type "?"
     | plain_type "!" type_name

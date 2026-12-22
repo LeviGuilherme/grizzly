@@ -1,0 +1,11 @@
+// expect-stdout:
+// 7
+
+import std.io;
+import lim;
+
+void main() {
+    u8[3] bytes = {};
+    bytes[lim.LAST] = 7;
+    io.println("{}", bytes[lim.LAST]);
+}

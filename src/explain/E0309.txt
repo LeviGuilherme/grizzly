@@ -1,0 +1,19 @@
+E0309: Files of a dependency that do not match `grizzly.lock`
+
+The Grizzly Language, Chapter 14, and Appendix C.
+
+An example of the error:
+
+    # Written by grizzly. Do not edit.
+    version = 1
+
+    [lock.crc]
+    source = "git:https://example.com/crc.git"
+    version = "1.4.2"
+    commit = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+    hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+The same program, fixed:
+
+    # Run `grizzly vendor` again, or `grizzly update crc`,
+    # so the lock and the files agree.

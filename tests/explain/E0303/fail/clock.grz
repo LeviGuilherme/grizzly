@@ -1,0 +1,7 @@
+pub struct Time {
+    u8 hour;
+}
+
+pub Time wake() {
+    return { .hour = 7 };
+}

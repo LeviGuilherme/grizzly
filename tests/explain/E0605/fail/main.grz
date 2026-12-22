@@ -1,0 +1,12 @@
+enum ConfigError {
+    BadNumber,
+}
+
+u32!ConfigError parse_number(str text) {
+    return 1;
+}
+
+void main() {
+    u32 baud = try parse_number("9600");
+    _ = baud;
+}

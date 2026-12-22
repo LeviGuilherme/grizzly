@@ -1,0 +1,16 @@
+// expect-exit: 0
+// expect-stdout:
+// running 1 test
+//   main.adds ... ok
+// 1 passed, 0 failed
+
+import calc;
+
+void main() {
+    _ = calc.add(1, 2);
+}
+
+@test
+void adds() {
+    assert(calc.add(2, 2) == 4);
+}

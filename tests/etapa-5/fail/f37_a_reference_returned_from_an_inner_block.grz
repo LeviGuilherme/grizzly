@@ -1,0 +1,11 @@
+// expect-error: E0504 @ 7
+
+ref u32 pick(ref u32 a) {
+    u32 x = a;
+    {
+        ref u32 r = &x;
+        return &r;
+    }
+}
+
+void main() {}

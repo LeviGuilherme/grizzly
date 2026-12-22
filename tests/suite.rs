@@ -19,7 +19,10 @@ struct Expect {
     stderr: Option<Vec<String>>,
     stdin: Vec<String>,
     trap: Option<String>,
-    errors: Vec<(String, usize)>,
+    /// `expect-error`: a code, a file (empty for the entry file) and a line.
+    errors: Vec<(String, String, usize)>,
+    /// `expect-errors: N`: the compiler reports exactly N errors in all.
+    error_count: Option<usize>,
     only_on: Option<String>,
     args: Vec<String>,
     /// `expect-no-check` and `expect-check`: a kind of check, a file (empty
@@ -59,11 +62,16 @@ fn parse_directives(src: &str) -> Expect {
             // A directive the runner cannot read fails the case, rather
             // than checking nothing.
             e.checks.push((kind, file.trim().to_string(), line, kept));
+        } else if let Some(v) = rest.strip_prefix("expect-errors:") {
+            // An unreadable count fails the case rather than checking nothing.
+            e.error_count = Some(v.trim().parse().unwrap_or(usize::MAX));
         } else if let Some(v) = rest.strip_prefix("expect-error:") {
             let mut it = v.split('@');
             let code = it.next().unwrap_or("").trim().to_string();
-            let line: usize = it.next().unwrap_or("0").trim().parse().unwrap_or(0);
-            e.errors.push((code, line));
+            let place = it.next().unwrap_or("0").trim();
+            let (file, line) = place.rsplit_once(':').unwrap_or(("", place));
+            let line: usize = line.trim().parse().unwrap_or(0);
+            e.errors.push((code, file.trim().to_string(), line));
         } else if rest == "expect-stdout:" || rest == "expect-stderr:" || rest == "stdin:" {
             let mut block = Vec::new();
             while let Some(next) = lines.peek() {
@@ -113,7 +121,7 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
         {
             continue;
         }
-        for kind in ["pass", "trap", "fail", "build", "test"] {
+        for kind in ["pass", "trap", "fail", "build", "test", "fix"] {
             let Ok(entries) = std::fs::read_dir(stage.join(kind)) else {
                 continue;
             };
@@ -121,21 +129,60 @@ fn collect(root: &Path, out: &mut Vec<Case>) {
                 entries.filter_map(|d| d.ok()).map(|d| d.path()).collect();
             paths.sort();
             for p in paths {
-                let entry = if p.is_dir() {
-                    p.join("main.grz")
-                } else if p.extension().is_some_and(|x| x == "grz") {
-                    p.clone()
-                } else {
+                // The result a `fix/` case must reach is not a case.
+                if p.extension().is_some_and(|x| x == "fixed") {
+                    continue;
+                }
+                let Some((path, entry)) = case_at(&p) else {
                     continue;
                 };
                 out.push(Case {
-                    path: p,
+                    path,
                     entry,
                     kind: kind.to_string(),
                 });
             }
         }
     }
+}
+
+/// What a case builds and the file with its directives: a `.grz` file; a
+/// folder with `main.grz`; a package, a folder with `grizzly.toml`, whose
+/// entry is `src/main.grz` or `src/lib.grz`; or a folder of packages, where
+/// the one built is the one whose entry starts with the directives, and the
+/// others are its dependencies.
+fn case_at(p: &Path) -> Option<(PathBuf, PathBuf)> {
+    if !p.is_dir() {
+        return p
+            .extension()
+            .is_some_and(|x| x == "grz")
+            .then(|| (p.to_path_buf(), p.to_path_buf()));
+    }
+    let package_entry = |dir: &Path| {
+        ["main.grz", "lib.grz"]
+            .iter()
+            .map(|f| dir.join("src").join(f))
+            .find(|f| f.is_file())
+    };
+    if p.join("grizzly.toml").is_file() {
+        return package_entry(p).map(|e| (p.to_path_buf(), e));
+    }
+    if p.join("main.grz").is_file() {
+        return Some((p.to_path_buf(), p.join("main.grz")));
+    }
+    let mut dirs: Vec<PathBuf> = std::fs::read_dir(p)
+        .ok()?
+        .filter_map(|d| d.ok())
+        .map(|d| d.path())
+        .collect();
+    dirs.sort();
+    dirs.into_iter().find_map(|d| {
+        let e = package_entry(&d)?;
+        let text = std::fs::read_to_string(&e).ok()?;
+        text.trim_start()
+            .starts_with("// expect-")
+            .then_some((d, e))
+    })
 }
 
 fn sanitizers_on() -> bool {
@@ -192,6 +239,9 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
     }
     if case.kind == "test" {
         return run_test(bin, case, &exp);
+    }
+    if case.kind == "fix" {
+        return run_fix(bin, case, root, scratch, &exp);
     }
     if !exp.checks.is_empty() {
         check_generated_c(bin, case, &exp.checks)?;
@@ -298,10 +348,7 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             // Places are written with the path the compiler was given:
             // the folder of the case does not count.
             let mut got = stderr.replace("\r\n", "\n");
-            if let Some(dir) = case.path.parent() {
-                let sep = std::path::MAIN_SEPARATOR;
-                got = got.replace(&format!("{}{sep}", dir.display()), "");
-            }
+            got = without_case_folder(&got, &case.path);
             if got.trim_end() != want.join("\n").trim_end() {
                 return Err(format!(
                     "[{label}] standard error differs\n--- expected\n{}\n--- got\n{got}",
@@ -312,6 +359,100 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
         let _ = std::fs::remove_file(&exe);
     }
     Ok(())
+}
+
+/// A `fix/` case: `grizzly fix` on a copy of the program must turn every
+/// file into the one of the same name in `<case>.fixed` (a file for a
+/// program of one file, a folder otherwise); without it, nothing changes.
+/// The exit code is 0 unless `expect-exit` says otherwise.
+fn run_fix(
+    bin: &Path,
+    case: &Case,
+    root: &Path,
+    scratch: &Path,
+    exp: &Expect,
+) -> Result<(), String> {
+    let copy = scratch.join(executable_stem(case, root));
+    let _ = std::fs::remove_dir_all(&copy);
+    let file_name = case.path.file_name().unwrap();
+    let target = copy.join(file_name);
+    copy_all(&case.path, &target).map_err(|e| e.to_string())?;
+    let out = Command::new(bin)
+        .arg("fix")
+        .arg(&target)
+        .output()
+        .map_err(|e| e.to_string())?;
+    let code = out.status.code().unwrap_or(-1);
+    let want = exp.exit.unwrap_or(0);
+    if code != want {
+        return Err(format!(
+            "expected exit {want}, got {code}\nstdout: {}\nstderr: {}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        ));
+    }
+    let fixed = case.path.with_extension("fixed");
+    let expected = if fixed.exists() {
+        fixed
+    } else {
+        case.path.clone()
+    };
+    let mut files = Vec::new();
+    grz_files(&target, Path::new(""), &mut files);
+    for rel in files {
+        let got = std::fs::read_to_string(under(&target, &rel)).unwrap_or_default();
+        let want = std::fs::read_to_string(under(&expected, &rel)).unwrap_or_default();
+        if got.replace("\r\n", "\n") != want.replace("\r\n", "\n") {
+            return Err(format!(
+                "`{}` differs after `grizzly fix`\n--- expected\n{want}--- got\n{got}",
+                rel.display()
+            ));
+        }
+    }
+    let _ = std::fs::remove_dir_all(&copy);
+    Ok(())
+}
+
+/// `base/rel`, or `base` itself when `rel` is empty.
+fn under(base: &Path, rel: &Path) -> PathBuf {
+    if rel.as_os_str().is_empty() {
+        base.to_path_buf()
+    } else {
+        base.join(rel)
+    }
+}
+
+fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {
+    if from.is_file() {
+        std::fs::create_dir_all(to.parent().unwrap())?;
+        std::fs::copy(from, to)?;
+        return Ok(());
+    }
+    std::fs::create_dir_all(to)?;
+    for e in std::fs::read_dir(from)? {
+        let e = e?;
+        copy_all(&e.path(), &to.join(e.file_name()))?;
+    }
+    Ok(())
+}
+
+/// The `.grz` files under `base` (itself, when it is a file), relative to it.
+fn grz_files(base: &Path, rel: &Path, out: &mut Vec<PathBuf>) {
+    let here = under(base, rel);
+    if here.is_file() {
+        out.push(rel.to_path_buf());
+        return;
+    }
+    let Ok(entries) = std::fs::read_dir(&here) else {
+        return;
+    };
+    let mut names: Vec<PathBuf> = entries.flatten().map(|e| rel.join(e.file_name())).collect();
+    names.sort();
+    for n in names {
+        if under(base, &n).is_dir() || n.extension().is_some_and(|x| x == "grz") {
+            grz_files(base, &n, out);
+        }
+    }
 }
 
 /// The runtime functions that make each kind of check, as the evaluation
@@ -422,6 +563,21 @@ fn check_generated_c(
 /// A `test/` case: `grizzly test` on it, in the development build and with
 /// `--release`, its own output checked like a program's. A text after
 /// `// test-args:` is passed to the command, as a filter or `--list`.
+/// Output with the places as the cases write them: the folder that holds
+/// the case does not count, and a case that is a folder names its files
+/// with `/` on every system.
+fn without_case_folder(text: &str, case: &Path) -> String {
+    let sep = std::path::MAIN_SEPARATOR;
+    let mut got = text.to_string();
+    if let Some(dir) = case.parent() {
+        got = got.replace(&format!("{}{sep}", dir.display()), "");
+    }
+    if let Some(name) = case.file_name().and_then(|n| n.to_str()) {
+        got = got.replace(&format!("{name}{sep}"), &format!("{name}/"));
+    }
+    got
+}
+
 fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
     for release in [false, true] {
         let label = if release { "release" } else { "development" };
@@ -456,9 +612,11 @@ fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
                 })
                 .collect();
             let mut got = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
-            if let Some(dir) = case.path.parent() {
-                let sep = std::path::MAIN_SEPARATOR;
-                got = got.replace(&format!("{}{sep}", dir.display()), "");
+            got = without_case_folder(&got, &case.path);
+            // The runner's report names the files of a package by their
+            // path, which Windows writes with a backslash.
+            if cfg!(windows) {
+                got = got.replace('\\', "/");
             }
             if got.trim_end() != want.join("\n").trim_end() {
                 return Err(format!(
@@ -466,6 +624,9 @@ fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
                     want.join("\n")
                 ));
             }
+        }
+        if !exp.errors.is_empty() {
+            check_errors(&stderr, case, exp).map_err(|e| format!("[{label}] {e}"))?;
         }
     }
     Ok(())
@@ -492,16 +653,24 @@ fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
             out.status.code()
         ));
     }
+    check_errors(&stderr, case, exp)
+}
+
+/// The errors of `expect-error` and the count of `expect-errors`, read from
+/// the compiler's standard error.
+fn check_errors(stderr: &str, case: &Case, exp: &Expect) -> Result<(), String> {
     let entry_name = case
         .entry
         .file_name()
         .unwrap()
         .to_string_lossy()
         .to_string();
-    let mut found = Vec::new();
+    let mut found: Vec<(String, String, usize)> = Vec::new();
     let mut code = None;
+    let mut total = 0;
     for line in stderr.lines() {
         if let Some(rest) = line.strip_prefix("error[") {
+            total += 1;
             code = rest.split(']').next().map(String::from);
         } else if let Some(loc) = line.trim_start().strip_prefix("--> ") {
             let mut parts = loc.rsplitn(3, ':');
@@ -509,22 +678,38 @@ fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
             let line_no: usize = parts.next().and_then(|l| l.parse().ok()).unwrap_or(0);
             let file = parts.next().unwrap_or("");
             if let Some(c) = code.take() {
-                let same_file = Path::new(file)
-                    .file_name()
-                    .is_some_and(|f| f.to_string_lossy() == entry_name);
-                if same_file {
-                    found.push((c, line_no));
-                }
+                found.push((c, file.replace('\\', "/"), line_no));
             }
         }
     }
-    for (c, l) in &exp.errors {
-        if !found.iter().any(|(fc, fl)| fc == c && fl == l) {
-            return Err(format!("expected {c} on line {l}, got {found:?}\n{stderr}"));
+    // A place without a file is in the entry file; one with a file is in
+    // the file whose path ends with it.
+    let at = |want: &str, got: &str| {
+        if want.is_empty() {
+            Path::new(got)
+                .file_name()
+                .is_some_and(|f| f.to_string_lossy() == entry_name)
+        } else {
+            got == want || got.ends_with(&format!("/{want}"))
+        }
+    };
+    for (c, f, l) in &exp.errors {
+        if !found
+            .iter()
+            .any(|(fc, ff, fl)| fc == c && fl == l && at(f, ff))
+        {
+            return Err(format!(
+                "expected {c} on line {l} of `{f}`, got {found:?}\n{stderr}"
+            ));
         }
     }
     if exp.errors.is_empty() {
         return Err("a `fail` case needs an `expect-error` directive".into());
+    }
+    if let Some(n) = exp.error_count {
+        if total != n {
+            return Err(format!("expected {n} errors in all, got {total}\n{stderr}"));
+        }
     }
     Ok(())
 }

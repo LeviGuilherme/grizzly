@@ -1,0 +1,6 @@
+import tool.parser;
+
+@test
+void counts_words() {
+    assert(parser.words("one two three") == 3);
+}

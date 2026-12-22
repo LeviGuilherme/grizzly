@@ -233,7 +233,8 @@ impl Parser<'_> {
             };
             self.diags.push(
                 Diagnostic::new("E0002", at, "expected `;` after this statement")
-                    .label("add `;` here"),
+                    .label("add `;` here")
+                    .edit(Span { hi: prev.hi, ..at }, ";"),
             );
             Err(Bail)
         } else {
@@ -329,6 +330,12 @@ impl Parser<'_> {
         while self.eat(&Tok::Dot) {
             path.push(self.ident("a module name")?.0);
         }
+        let alias = if matches!(self.peek(), Tok::Ident(a) if a == "as") {
+            self.bump();
+            Some(self.ident("the name of the module")?)
+        } else {
+            None
+        };
         let mut names = Vec::new();
         if self.eat(&Tok::Colon) {
             loop {
@@ -341,6 +348,7 @@ impl Parser<'_> {
         let end = self.expect(Tok::Semi)?;
         Ok(Import {
             path,
+            alias,
             names,
             span: start.to(end),
         })
@@ -353,7 +361,12 @@ impl Parser<'_> {
         if is_ref {
             self.bump();
         }
-        if !attrs.is_empty() && !matches!(self.peek(), Tok::Void | Tok::Ident(_) | Tok::Struct) {
+        if !attrs.is_empty()
+            && !matches!(
+                self.peek(),
+                Tok::Void | Tok::Ident(_) | Tok::Struct | Tok::Ref
+            )
+        {
             for a in &attrs {
                 self.diags.push(
                     Diagnostic::new(
@@ -402,8 +415,32 @@ impl Parser<'_> {
                     if mode == ParamMode::Ref && !is_const {
                         self.bump();
                     }
+                    let mstart = self.span();
+                    let optional = mode != ParamMode::Value && self.eat(&Tok::Question);
                     let ty = self.type_expr()?;
                     let (fname, span) = self.ident("a field name")?;
+                    // `ref T name(...)`: a function that returns a reference.
+                    if self.peek() == &Tok::LParen && (mode != ParamMode::Value) {
+                        let rspan = mstart.to(ty.span);
+                        let ret = TypeExpr {
+                            kind: TypeKind::Ref(Box::new(ty), mode == ParamMode::Ref, optional),
+                            span: rspan,
+                        };
+                        let mut f = self.fn_rest(fpub, ret, fname, span)?;
+                        f.attrs = fattrs;
+                        fns.push(f);
+                        continue;
+                    }
+                    if optional {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0201",
+                                span,
+                                "a field is not a reference that may be missing",
+                            )
+                            .label("`ref?` is only a result or a local"),
+                        );
+                    }
                     if self.peek() == &Tok::LParen && mode == ParamMode::Value {
                         let mut f = self.fn_rest(fpub, ty, fname, span)?;
                         f.attrs = fattrs;
@@ -505,10 +542,32 @@ impl Parser<'_> {
                     hi,
                 }))
             }
+            Tok::Ref | Tok::Const if self.peek_at(1) == &Tok::Ref || self.peek() == &Tok::Ref => {
+                let ret = self.type_expr()?;
+                let (name, name_span) = self.ident("a function name")?;
+                if self.peek() != &Tok::LParen {
+                    self.diags.push(
+                        Diagnostic::new("E0201", ret.span, "a constant is not a reference")
+                            .label("a reference to one value is only a result or a local"),
+                    );
+                    return Err(Bail);
+                }
+                let mut f = self.fn_rest(is_pub, ret, name, name_span)?;
+                f.attrs = attrs;
+                Ok(Item::Fn(f))
+            }
             Tok::Const => {
-                self.bump();
+                let start = self.bump().span;
                 let ty = self.type_expr()?;
                 let (name, name_span) = self.ident("a constant name")?;
+                // `const T[] name(...)`: a function that returns a read-only
+                // slice, not a constant.
+                if self.peek() == &Tok::LParen {
+                    let ret = self.read_only(start, ty)?;
+                    let mut f = self.fn_rest(is_pub, ret, name, name_span)?;
+                    f.attrs = attrs;
+                    return Ok(Item::Fn(f));
+                }
                 self.expect(Tok::Eq)?;
                 let value = self.expr()?;
                 self.expect(Tok::Semi)?;
@@ -1032,8 +1091,22 @@ impl Parser<'_> {
 
     /// `T x`, `ref T x`, `const ref T x` or `const T[] x`.
     fn param(&mut self) -> PResult<Param> {
+        let start = self.span();
         let is_const = self.eat(&Tok::Const);
         let is_ref = self.eat(&Tok::Ref);
+        if is_ref && self.peek() == &Tok::Question {
+            let at = start.to(self.bump().span);
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    at,
+                    "a parameter is not a reference that may be missing",
+                )
+                .label("`ref?` is only a result or a local")
+                .help("take a `ref` and let the caller decide, or take a `T?`"),
+            );
+        }
+        let mode_span = (is_const && is_ref).then(|| start.to(self.prev_span()));
         let mode = match (is_const, is_ref) {
             (_, false) => ParamMode::Value,
             (false, true) => ParamMode::Ref,
@@ -1047,11 +1120,32 @@ impl Parser<'_> {
             ty,
             name,
             span,
+            mode_span,
         })
     }
 
     fn type_expr(&mut self) -> PResult<TypeExpr> {
         let start = self.span();
+        // `ref T`, `const ref T`, `ref? T` and `const ref? T`: the `?` comes
+        // right after `ref`, since `ref T?` is a reference to an optional.
+        let konst = self.peek() == &Tok::Const && self.peek_at(1) == &Tok::Ref;
+        if konst || self.peek() == &Tok::Ref {
+            if konst {
+                self.bump();
+            }
+            self.bump();
+            let optional = self.eat(&Tok::Question);
+            let inner = self.type_expr()?;
+            let span = start.to(inner.span);
+            return Ok(TypeExpr {
+                kind: TypeKind::Ref(Box::new(inner), !konst, optional),
+                span,
+            });
+        }
+        if self.eat(&Tok::Const) {
+            let inner = self.type_expr()?;
+            return self.read_only(start, inner);
+        }
         let mut ty = if self.eat(&Tok::Void) {
             TypeExpr {
                 kind: TypeKind::Void,
@@ -1141,11 +1235,60 @@ impl Parser<'_> {
         Ok(ty)
     }
 
+    /// `const` written at `start` before `inner`: only a slice, alone or
+    /// under `?` or `!E`, can be read only.
+    fn read_only(&mut self, start: Span, inner: TypeExpr) -> PResult<TypeExpr> {
+        fn slice_at_top(t: &TypeExpr) -> bool {
+            match &t.kind {
+                TypeKind::Slice(_) => true,
+                TypeKind::Opt(x) | TypeKind::Res(x, _) => slice_at_top(x),
+                _ => false,
+            }
+        }
+        if !slice_at_top(&inner) {
+            self.diags.push(
+                Diagnostic::new("E0002", start, "`const` before a type that is not a slice")
+                    .label("only a slice is read only by its type, as in `const u8[]`"),
+            );
+            return Err(Bail);
+        }
+        let span = start.to(inner.span);
+        Ok(TypeExpr {
+            kind: TypeKind::Const(Box::new(inner)),
+            span,
+        })
+    }
+
+    /// The position after `[ length ]` when the tokens from `i` are a length
+    /// that can be written in a type: a number, a name, a name of a module
+    /// (`lim.CAP`), and arithmetic of those in parentheses or not. `None`
+    /// for anything else, such as `[]` or an index with a call.
+    fn length_end(&self, i: usize) -> Option<usize> {
+        if self.peek_at(i) != &Tok::LBracket {
+            return None;
+        }
+        let mut j = i + 1;
+        let mut depth = 0usize;
+        let mut operand = false;
+        loop {
+            match self.peek_at(j) {
+                Tok::Int(_) | Tok::Ident(_) => operand = true,
+                Tok::Dot if operand && matches!(self.peek_at(j + 1), Tok::Ident(_)) => {}
+                Tok::Plus | Tok::Minus | Tok::Star | Tok::Slash | Tok::Percent => operand = false,
+                Tok::LParen => depth += 1,
+                Tok::RParen if depth > 0 => depth -= 1,
+                Tok::RBracket if depth == 0 && operand => return Some(j + 1),
+                _ => return None,
+            }
+            j += 1;
+        }
+    }
+
     /// `T x`, `a.T x` or `T[N] x` at the start of a statement.
     fn looks_like_decl(&self) -> bool {
         let mut i = 0;
         match self.peek_at(i) {
-            Tok::Auto | Tok::Const => return true,
+            Tok::Auto | Tok::Const | Tok::Ref => return true,
             Tok::Ident(_) => i += 1,
             _ => return false,
         }
@@ -1156,11 +1299,8 @@ impl Parser<'_> {
             i = end;
         }
         loop {
-            if self.peek_at(i) == &Tok::LBracket
-                && matches!(self.peek_at(i + 1), Tok::Int(_) | Tok::Ident(_))
-                && self.peek_at(i + 2) == &Tok::RBracket
-            {
-                i += 3;
+            if let Some(end) = self.length_end(i) {
+                i = end;
             } else if self.peek_at(i) == &Tok::LBracket && self.peek_at(i + 1) == &Tok::RBracket {
                 i += 2;
             } else if self.peek_at(i) == &Tok::Question {
@@ -1354,7 +1494,7 @@ impl Parser<'_> {
 
     fn decl(&mut self) -> PResult<Stmt> {
         let start = self.span();
-        let is_const = self.eat(&Tok::Const);
+        let is_const = self.peek_at(1) != &Tok::Ref && self.eat(&Tok::Const);
         let ty = if self.eat(&Tok::Auto) {
             None
         } else {
@@ -2005,6 +2145,29 @@ mod tests {
         // library has `@sequence` (R9 of specs/015-generics-and-collections).
         assert!(errors("@test\nstruct S { u32 n; }").is_empty());
         assert_eq!(errors("@trap(div"), ["E0002"]);
+    }
+
+    #[test]
+    fn const_at_the_top_starts_a_constant_or_a_function() {
+        let src = "const u32 LAST = 10;\nconst u32[] first(const u32[] xs) from(xs) { return xs; }";
+        let mut d = Diags::default();
+        let prog = parse(lex(FileId(0), src, &mut d), &mut d);
+        assert!(d.list.is_empty());
+        assert!(matches!(prog.items[0], Item::Const(_)));
+        let Item::Fn(f) = &prog.items[1] else {
+            panic!("a function")
+        };
+        assert!(matches!(f.ret.kind, TypeKind::Const(_)));
+        assert_eq!(errors("const u32 count() { return 0; }"), ["E0002"]);
+    }
+
+    #[test]
+    fn a_length_with_a_module_starts_a_declaration() {
+        assert!(errors("void main() { u8[lim.CAP] b = {}; }").is_empty());
+        assert!(errors("void main() { u8[(lim.CAP + 1) * 2] b = {}; }").is_empty());
+        // An element indexed by a constant stays an assignment.
+        assert!(errors("void main() { b[lim.CAP] = 1; }").is_empty());
+        assert!(errors("void main() { b[f(1)] = 1; }").is_empty());
     }
 
     #[test]

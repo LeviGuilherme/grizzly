@@ -1,0 +1,33 @@
+E0605: A `try` in a function that cannot return that error
+
+The Grizzly Language, Chapter 12, and Appendix C.
+
+An example of the error:
+
+    enum ConfigError {
+        BadNumber,
+    }
+
+    u32!ConfigError parse_number(str text) {
+        return 1;
+    }
+
+    void main() {
+        u32 baud = try parse_number("9600");
+        _ = baud;
+    }
+
+The same program, fixed:
+
+    enum ConfigError {
+        BadNumber,
+    }
+
+    u32!ConfigError parse_number(str text) {
+        return 1;
+    }
+
+    void!ConfigError main() {
+        u32 baud = try parse_number("9600");
+        _ = baud;
+    }

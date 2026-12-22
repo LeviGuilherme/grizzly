@@ -1,0 +1,76 @@
+E0307: A dependency that cannot be used: its folder does not exist, it is not a library, it has another name, the packages depend on each other, or there is no way to download it
+
+The Grizzly Language, Chapter 14, and Appendix C.
+
+An example of the error:
+
+  ansi/grizzly.toml:
+
+    [package]
+    name = "ansi"
+    version = "0.1.0"
+
+  app/grizzly.toml:
+
+    [package]
+    name = "probe"
+    version = "0.1.0"
+
+    [dependencies]
+    ansi = { path = "../colors" }
+
+  app/src/main.grz:
+
+    import ansi;
+    import std.io;
+
+    void main() {
+        io.println("{}", ansi.red("hot"));
+    }
+
+  ansi/src/lib.grz:
+
+    pub str red(str text) {
+        return text;
+    }
+
+The same program, fixed:
+
+  ansi/grizzly.toml:
+
+    [package]
+    name = "ansi"
+    version = "0.1.0"
+
+  app/grizzly.toml:
+
+    [package]
+    name = "probe"
+    version = "0.1.0"
+
+    [dependencies]
+    ansi = { path = "../ansi" }
+
+  app/grizzly.lock:
+
+    # Written by grizzly. Do not edit.
+    version = 1
+
+    [lock.ansi]
+    source = "path:../ansi"
+    version = "0.1.0"
+
+  app/src/main.grz:
+
+    import ansi;
+    import std.io;
+
+    void main() {
+        io.println("{}", ansi.red("hot"));
+    }
+
+  ansi/src/lib.grz:
+
+    pub str red(str text) {
+        return text;
+    }

@@ -1,0 +1,19 @@
+// expect-error: E0501 @ 17
+
+import std.mem;
+import std.list: List;
+
+ref u32 first(ref List<u32> xs) {
+    return &xs[0];
+}
+
+void main() {
+    u8[256] memory = {};
+    mem.Arena arena = mem.arena(&memory);
+    List<u32> xs = list.new(arena);
+    try xs.push(1) else { return; }
+    ref u32 r = first(&xs);
+    r = 2;
+    arena.reset();
+    r = 3;
+}

@@ -1,0 +1,36 @@
+// expect-stdout:
+// 0 1
+// 7 0
+// 5 5
+
+import std.io;
+
+struct Sensor {
+    u32 count;
+    u32 errors;
+}
+
+// Rules 1, 3 and 4: a `ref` result and a `ref` local, bound once.
+ref Sensor busiest(ref Sensor[] all) {
+    usize best = 0;
+    for (i in 0..all.len()) {
+        if (all[i].count > all[best].count) {
+            best = i;
+        }
+    }
+    return &all[best];
+}
+
+void main() {
+    Sensor[3] sensors = { { .count = 4 }, { .count = 9 }, { .count = 2 } };
+    ref Sensor top = busiest(&sensors);
+    top.errors += 1;
+    top.count = 0;
+    io.println("{} {}", sensors[1].count, sensors[1].errors);
+    busiest(&sensors).count = 7;
+    io.println("{} {}", sensors[0].count, sensors[0].errors);
+    ref Sensor last = &sensors[2];
+    Sensor other = { .count = 5, .errors = 5 };
+    last = other;
+    io.println("{} {}", sensors[2].count, sensors[2].errors);
+}

@@ -4,7 +4,9 @@
 // The pairs are kept in an array in the order they were stored, and a table
 // of twice as many slots finds them by the hash of the key, with linear
 // probing: slot 0 is empty, and slot `i + 1` is the pair at position `i`.
-// `remove` keeps the order of the others and builds the table again.
+// `remove` keeps the order of the others: its slot leaves the table by
+// backward-shift deletion, and the slots of the pairs after it are lowered
+// by one (IMP-052).
 
 import std.mem;
 
@@ -61,15 +63,35 @@ pub struct Map<K, V, usize N> : Zero where N > 0, K: Eq + Hash {
         return map.entries[usize(s) - 1].value;
     }
 
+    // The value of `key`, read where it is (Chapter 16).
+    pub const ref? V find(const ref Self map, const ref K key) from(map) {
+        u32 s = map.slots[map.slot(key)];
+        if (s == 0) {
+            return none;
+        }
+        return map.entries[usize(s) - 1].value;
+    }
+
+    // The value of `key`, changed where it is.
+    pub ref? V edit(ref Self map, const ref K key) from(map) {
+        u32 s = map.slots[map.slot(key)];
+        if (s == 0) {
+            return none;
+        }
+        return &map.entries[usize(s) - 1].value;
+    }
+
     pub bool has(const ref Self map, const ref K key) {
         return map.slots[map.slot(key)] != 0;
     }
 
     pub V? remove(ref Self map, const ref K key) {
-        u32 s = map.slots[map.slot(key)];
+        usize hole = map.slot(key);
+        u32 s = map.slots[hole];
         if (s == 0) {
             return none;
         }
+        map.unslot(hole);
         usize i = usize(s) - 1;
         _ = take(map.entries[i].key);
         V value = take(map.entries[i].value);
@@ -78,13 +100,31 @@ pub struct Map<K, V, usize N> : Zero where N > 0, K: Eq + Hash {
         }
         map.count -= 1;
         for (j in 0..N * 2) {
-            map.slots[j] = 0;
-        }
-        for (j in 0..map.count) {
-            usize at = map.slot(map.entries[j].key);
-            map.slots[at] = u32(j + 1);
+            if (map.slots[j] > s) {
+                map.slots[j] -= 1;
+            }
         }
         return value;
+    }
+
+    // Empties slot `hole`. Each later slot of its cluster moves back into
+    // the hole unless the home of its key lies between the hole and it, so
+    // every key stays reachable from its home.
+    void unslot(ref Self map, usize hole) {
+        usize n = N * 2;
+        usize at = (hole + 1) % n;
+        while (map.slots[at] != 0) {
+            u32 t = map.slots[at];
+            usize home = usize(map.entries[usize(t) - 1].key.hash() % u64(n));
+            bool stays = (hole < home && home <= at)
+                || (at < hole && (hole < home || home <= at));
+            if (!stays) {
+                map.slots[hole] = t;
+                hole = at;
+            }
+            at = (at + 1) % n;
+        }
+        map.slots[hole] = 0;
     }
 
     pub usize len(const ref Self map) {
@@ -122,7 +162,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
     }
 
     // The position of the pair of `key`, if there is one.
-    usize? find(const ref Self map, const ref K key) {
+    usize? position(const ref Self map, const ref K key) {
         if (map.count == 0) {
             return none;
         }
@@ -133,10 +173,16 @@ pub ref struct Map<K, V> where K: Eq + Hash {
         return usize(s) - 1;
     }
 
+    // The key is hashed once, and again only when the table grows.
     pub void!mem.Error put(ref Self map, K key, V value) {
-        if (map.find(key) is some i) {
-            map.entries[i].value = value;
-            return;
+        usize at = 0;
+        if (map.slots.len() > 0) {
+            at = map.slot(key);
+            u32 s = map.slots[at];
+            if (s != 0) {
+                map.entries[usize(s) - 1].value = value;
+                return;
+            }
         }
         if (map.count == map.entries.len()) {
             usize cap = map.entries.len() * 2;
@@ -144,36 +190,83 @@ pub ref struct Map<K, V> where K: Eq + Hash {
                 cap = 4;
             }
             try map.resize(cap);
+            at = map.slot(key);
         }
         map.entries[map.count] = { .key = key, .value = value };
         map.count += 1;
-        usize at = map.slot(map.entries[map.count - 1].key);
         map.slots[at] = u32(map.count);
     }
 
     pub V? get(const ref Self map, const ref K key) where V: Copy {
-        if (map.find(key) is some i) {
+        if (map.position(key) is some i) {
             return map.entries[i].value;
         }
         return none;
     }
 
+    // The value of `key`, read where it is (Chapter 16).
+    pub const ref? V find(const ref Self map, const ref K key) from(map) {
+        if (map.position(key) is some i) {
+            return map.entries[i].value;
+        }
+        return none;
+    }
+
+    // The value of `key`, changed where it is.
+    pub ref? V edit(ref Self map, const ref K key) from(map) {
+        if (map.position(key) is some i) {
+            return &map.entries[i].value;
+        }
+        return none;
+    }
+
     pub bool has(const ref Self map, const ref K key) {
-        return map.find(key) != none;
+        return map.position(key) != none;
     }
 
     pub V? remove(ref Self map, const ref K key) {
-        usize i = map.find(key) else {
+        if (map.count == 0) {
             return none;
         }
+        usize hole = map.slot(key);
+        u32 s = map.slots[hole];
+        if (s == 0) {
+            return none;
+        }
+        map.unslot(hole);
+        usize i = usize(s) - 1;
         _ = take(map.entries[i].key);
         V value = take(map.entries[i].value);
         for (j in i + 1..map.count) {
             map.entries[j - 1] = take(map.entries[j]);
         }
         map.count -= 1;
-        map.rebuild();
+        for (j in 0..map.slots.len()) {
+            if (map.slots[j] > s) {
+                map.slots[j] -= 1;
+            }
+        }
         return value;
+    }
+
+    // Empties slot `hole`. Each later slot of its cluster moves back into
+    // the hole unless the home of its key lies between the hole and it, so
+    // every key stays reachable from its home.
+    void unslot(ref Self map, usize hole) {
+        usize n = map.slots.len();
+        usize at = (hole + 1) % n;
+        while (map.slots[at] != 0) {
+            u32 t = map.slots[at];
+            usize home = usize(map.entries[usize(t) - 1].key.hash() % u64(n));
+            bool stays = (hole < home && home <= at)
+                || (at < hole && (hole < home || home <= at));
+            if (!stays) {
+                map.slots[hole] = t;
+                hole = at;
+            }
+            at = (at + 1) % n;
+        }
+        map.slots[hole] = 0;
     }
 
     pub usize len(const ref Self map) {

@@ -10,7 +10,8 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 - `trap/`: the program compiles and ends with a run-time trap.
 - `fail/`: the compiler refuses the program with the given error.
 - `build/`: the program only has to compile (with warnings as errors and the sanitizers); it is not run. Used for book programs that wait for input or never end.
-- `test/`: `grizzly test` runs the program's tests, once in the development build and once with `--release`, with warnings as errors; the runner turns the sanitizers on by itself on Linux and macOS. Checks the exit code and the runner's standard output, where the folder of the case does not count and, in the release build, the lines of an error path do not either.
+- `test/`: `grizzly test` runs the program's tests, once in the development build and once with `--release`, with warnings as errors; the runner turns the sanitizers on by itself on Linux and macOS. Checks the exit code and the runner's standard output, where the folder of the case does not count and, in the release build, the lines of an error path do not either. An `expect-error` checks the compiler's errors as in `fail/`, for what only `grizzly test` reads, such as the files of a package's `tests/` folder (`tests/inputs/` of a case holds the saved inputs of its tests that receive bytes).
+- `fix/`: `grizzly fix` runs on a copy of the program, which must then equal `<case>.fixed` (a file for a program of one file, a folder of the same files otherwise); without a `.fixed`, no file may change. The exit code is 0 unless `expect-exit` says otherwise. One case per code `fix` knows (Chapter 34) and one where nothing is fixed.
 
 ## Cases from the book
 
@@ -28,15 +29,21 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | `// test-args: ...` | In a `test/` case, the arguments after the file: a filter, `--list` |
 | `// only-on: os` | The case runs only on that system (`linux`, `macos`, `windows`), for behavior that needs something of that system, such as `/dev/full` |
 | `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |
+| `// expect-errors: N` | In a `fail/` case, the compiler reports exactly `N` errors in all, so a refusal does not bring other errors in cascade |
 | `// expect-no-check: kind @ L` | The C of the case (`grizzly emit-c`) has no check of that kind for line `L`: `bounds` (an index or a slice) or `overflow` (`+`, `-`, `*`, negation). `L` may be `file.grz:L` for another module of a folder case. Checked before the case is built |
 | `// expect-check: kind @ L` | The same check is in the C: the near miss that shows a proof needs its facts |
 
-In a `fail/` case, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called.
+In a `fail/` case without `expect-errors`, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called.
 
 ## Other runs
 
 - `GRIZZLY_BIN=<path>` makes the suite and `tests/debugger.rs` use that `grizzly` instead of the one Cargo builds (the Candidate workflow runs them with the installed candidate). `GRIZZLY_DEBUGGER_REQUIRED=1` makes a missing debugger a failure.
-- `tests/integration/pass/` holds the integration program, a case like any other; `python3 tests/integration/round.py --save <version>` runs the integration round of a stage and writes `tests/integration/results/<version>-round-<N>.md` and `.json`.
+- `tests/explain/<code>/` holds, for every error code, a program that gives it (`fail/`) and the same program fixed (`pass/`); a project file stands in for the program in the codes of packages. `tests/help.rs` checks them, and `python3 docs/tools/explain.py` turns them, with the line of Appendix C, into the text of `grizzly help <code>`. A `NOT_RUN` file names why an example is only shown (it needs a Git repository).
+- `tests/json.rs` runs every `fail/` case with `--format json` and holds it to the codes and lines of the text form; `tests/traps.rs` holds `grizzly check --traps` to the counts of `bench/evaluate.py`. `tests/watch.rs` edits a file under `grizzly check --watch` and waits for the second check. `tests/lsp.rs` talks to `grizzly lsp` through the protocol and checks each request the book names. `tests/doc.rs` holds `grizzly doc --list` to the listing of Chapter 33, reads the pages it writes and the places of `W0001`.
+- `tests/integration/pass/` holds the integration program, a case like any other: `inventory/app`, a program package, and `inventory/stock`, the library package it depends on, each with its `tests/` folder; `python3 tests/integration/round.py --save <version>` runs the integration round of a stage and writes `tests/integration/results/<version>-round-<N>.md` and `.json`.
+- `tests/initial_value.rs` writes the line `E0209` suggests in the place of the one with the error, for each kind of type, and compiles it; it does the same with the value `E0201` and `E0205` suggest for one of another type.
+- `tests/fuzz.rs` holds `grizzly test --fuzz` to the book's example of Chapter 20, a hang and `--seconds`; its searches run only when the C compiler is Clang. `tests/fuzz/fuzz.py` is the compiler fuzzer of the integration round (IMP-044), and `python -m unittest discover -s tests/fuzz -p 'test_*.py'` tests its oracles.
+- `tests/console.rs` runs `tests/console/ask.grz` in a real Windows console through `tests/console/console.ps1`, which types accented answers into it and reads the screen: the text shows as written and the console gets its code page back (BUG-024). It runs only on Windows, and uses `GRIZZLY_BIN` as the suite does.
 - `tests/candidate/` holds the checks of the Candidate workflow (`.github/workflows/candidate.yml`), started on demand for a release candidate; `python -m unittest discover -s tests/candidate -p 'test_*.py'` tests them.
 
 ## Rules

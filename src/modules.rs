@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use crate::ast;
+use crate::deps::Graph;
 use crate::diag::{Diagnostic, Diags};
 use crate::lexer::{lex, Tok};
 use crate::parser::parse;
@@ -24,6 +25,9 @@ pub struct LoadedModule {
     /// The prefix of the C names of its items, such as `geom_vec`.
     pub c_prefix: String,
     pub file: FileId,
+    /// The package it belongs to, in the build's [`Graph`]; [`STD`] for the
+    /// standard library.
+    pub package: usize,
     pub ast: ast::Module,
     /// The name each import is reachable by (its last segment), and its target.
     pub imports: Vec<(String, Target, Span)>,
@@ -70,6 +74,73 @@ fn second_forms(ast: &mut ast::Module) {
     }
 }
 
+thread_local! {
+    /// Texts that stand for files, by their full path: the files open in
+    /// the editor of `grizzly lsp`, with what is not saved yet.
+    static OPEN: std::cell::RefCell<HashMap<std::path::PathBuf, String>> =
+        std::cell::RefCell::new(HashMap::new());
+}
+
+/// Gives the texts that stand for files (see [`read_source`]).
+pub fn set_open_files(files: HashMap<std::path::PathBuf, String>) {
+    OPEN.with(|o| *o.borrow_mut() = files);
+}
+
+/// The text of a source file: the one open in the editor, if any.
+pub fn read_source(path: &Path) -> std::io::Result<String> {
+    let full = std::fs::canonicalize(path)
+        .or_else(|_| std::path::absolute(path))
+        .unwrap_or_else(|_| path.to_path_buf());
+    if let Some(text) = OPEN.with(|o| o.borrow().get(&full).cloned()) {
+        return Ok(text);
+    }
+    std::fs::read_to_string(path)
+}
+
+/// Set for `grizzly test`: the examples of the documentation are tests.
+pub static DOC_TESTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The text of a module with a test for each example of its documentation
+/// after it, and the lines its messages name (see [`SourceMap::add_mapped`]).
+fn with_doc_tests(text: String) -> (String, Option<crate::span::Added>) {
+    let mut scratch = Diags::default();
+    let toks = lex(crate::span::FileId(0), &text, &mut scratch);
+    let ast = parse(toks, &mut scratch);
+    if !scratch.is_empty() {
+        return (text, None);
+    }
+    let (tests, map) = crate::docs::tests(&crate::docs::items(&text, &ast), &ast, &text);
+    if tests.is_empty() {
+        return (text, None);
+    }
+    let mut out = text;
+    if !out.ends_with('\n') {
+        out.push('\n');
+    }
+    let from = out.matches('\n').count();
+    out.push_str(&tests);
+    (out, Some((from, map)))
+}
+
+/// The package of the modules of the standard library.
+pub const STD: usize = usize::MAX;
+
+/// The package of the files of `tests/`, the integration tests of the
+/// package being built: each imports it by its name, as a dependent would
+/// (Chapter 20, `specs/022-integration-tests-and-fuzzing` R1).
+pub const TESTS: usize = usize::MAX - 1;
+
+/// Set for `grizzly test`: the files of the package's `tests/` folder are
+/// modules of the test program.
+pub static INTEGRATION_TESTS: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// Whether a package's tests are the ones `grizzly test` runs: the package
+/// being built and its `tests/` folder.
+pub fn is_own(package: usize) -> bool {
+    package == 0 || package == TESTS
+}
+
 /// Whether a module key names a module of the standard library.
 pub fn is_std(key: &str) -> bool {
     key.strip_prefix("std.")
@@ -81,35 +152,57 @@ pub fn module_name(stem: &str) -> String {
     stem.replace('-', "_")
 }
 
-/// Loads the program whose entry point is `entry` (a `.grz` file). Imports are
-/// relative to the entry file's folder; circular imports are allowed.
+/// Loads the program whose entry point is `entry` (a `.grz` file) without a
+/// package around it: imports are relative to the entry file's folder.
 pub fn load(entry: &Path, sources: &mut SourceMap, diags: &mut Diags) -> Result<Program, String> {
-    let text = std::fs::read_to_string(entry)
-        .map_err(|e| format!("cannot read `{}`: {e}", entry.display()))?;
     let root = entry.parent().map(Path::to_path_buf).unwrap_or_default();
+    load_package(entry, &Graph::plain(&root), sources, diags)
+}
+
+/// Loads the program whose entry point is `entry`, a file of the first
+/// package of `graph`. A path is looked up in the package of the module that
+/// imports it, then in that package's dependencies, then in `std` (Chapter
+/// 14); circular imports are allowed.
+pub fn load_package(
+    entry: &Path,
+    graph: &Graph,
+    sources: &mut SourceMap,
+    diags: &mut Diags,
+) -> Result<Program, String> {
+    let text = read_source(entry).map_err(|e| format!("cannot read `{}`: {e}", entry.display()))?;
     let stem = entry
         .file_stem()
         .and_then(|s| s.to_str())
         .unwrap_or("main")
         .to_string();
-    let name = module_name(&stem);
+    // A library's `lib.grz` is the module of the package's name, as its
+    // dependents import it.
+    let name = if stem == "lib" && !graph.root().name.is_empty() {
+        graph.root().name.clone()
+    } else {
+        module_name(&stem)
+    };
     let mut loader = Loader {
-        root,
+        graph,
         sources,
         diags,
         modules: Vec::new(),
         by_key: HashMap::new(),
+        prefixes: Default::default(),
         parse_on: Default::default(),
     };
     let display = entry.display().to_string();
-    let first = loader.add(name.clone(), name, display, text);
+    let first = loader.add(0, name.clone(), name.clone(), name, display, text);
+    if INTEGRATION_TESTS.load(std::sync::atomic::Ordering::Relaxed) {
+        loader.add_integration_tests();
+    }
     let mut next = 0;
     loop {
         while next < loader.modules.len() {
             loader.resolve_imports(next);
             next += 1;
         }
-        if loader.by_key.contains_key("std.text") || !loader.wants_text() {
+        if loader.by_key.contains_key(&(STD, "text".into())) || !loader.wants_text() {
             break;
         }
         let (_, text) = STD_MODULES
@@ -117,32 +210,111 @@ pub fn load(entry: &Path, sources: &mut SourceMap, diags: &mut Diags) -> Result<
             .find(|(m, _)| *m == "text")
             .expect("std.text is embedded");
         loader.add(
+            STD,
+            "text".into(),
             "std.text".into(),
             "grz_text".into(),
             "std/text.grz".into(),
             text.to_string(),
         );
     }
+    distinct_c_names(&mut loader.modules);
     Ok(Program {
         modules: loader.modules,
         entry: first,
     })
 }
 
+/// The C name of an item is its module's prefix, `_` and its name, so the
+/// function `extra_who` of `tools` and the function `who` of `tools.extra`
+/// would both be `tools_extra_who`. When two items meet, the module with the
+/// longer prefix takes another, until every name is its own.
+fn distinct_c_names(modules: &mut [LoadedModule]) {
+    for _ in 0..modules.len() {
+        let mut seen: HashMap<String, usize> = HashMap::new();
+        let mut clash = None;
+        'all: for (i, m) in modules.iter().enumerate() {
+            for item in &m.ast.items {
+                let name = match item {
+                    ast::Item::Fn(f) => &f.name,
+                    ast::Item::Struct(s) => &s.name,
+                    ast::Item::Enum(e) => &e.name,
+                    ast::Item::Const(c) => &c.name,
+                    ast::Item::Range(r) => &r.name,
+                    ast::Item::Interface(f) => &f.name,
+                    ast::Item::Extend(_) => continue,
+                };
+                let c = format!("{}_{name}", m.c_prefix);
+                match seen.get(&c) {
+                    Some(&j) if j != i => {
+                        let longer = if modules[j].c_prefix.len() > m.c_prefix.len() {
+                            j
+                        } else {
+                            i
+                        };
+                        clash = Some(longer);
+                        break 'all;
+                    }
+                    _ => {
+                        seen.insert(c, i);
+                    }
+                }
+            }
+        }
+        let Some(m) = clash else { return };
+        modules[m].c_prefix.push_str("_m");
+    }
+}
+
 struct Loader<'a> {
-    root: PathBuf,
+    graph: &'a Graph,
     sources: &'a mut SourceMap,
     diags: &'a mut Diags,
     modules: Vec<LoadedModule>,
-    by_key: HashMap<String, usize>,
+    /// A module by its package and its path inside the package (`""` for a
+    /// library's `lib.grz`).
+    by_key: HashMap<(usize, String), usize>,
+    /// The prefixes of C names already given.
+    prefixes: std::collections::HashSet<String>,
     /// The names `parse` or `parse_base` is called on, as `u32` in
     /// `u32.parse(...)`.
     parse_on: std::collections::HashSet<String>,
 }
 
 impl Loader<'_> {
-    fn add(&mut self, key: String, c_prefix: String, display: String, text: String) -> usize {
-        let file = self.sources.add(display, text);
+    fn add(
+        &mut self,
+        package: usize,
+        path: String,
+        key: String,
+        c_prefix: String,
+        display: String,
+        text: String,
+    ) -> usize {
+        // Two packages may have modules with the same C name: the second
+        // takes the number of its package.
+        let c_prefix = if self.prefixes.contains(&c_prefix) && package == TESTS {
+            format!("{c_prefix}_t")
+        } else if self.prefixes.contains(&c_prefix) {
+            format!("{c_prefix}_p{package}")
+        } else {
+            c_prefix
+        };
+        self.prefixes.insert(c_prefix.clone());
+        // `grizzly test` runs the examples of the package's documentation
+        // as tests of their modules (Chapter 33).
+        let (text, map) = if package == 0
+            && !key.starts_with("std.")
+            && DOC_TESTS.load(std::sync::atomic::Ordering::Relaxed)
+        {
+            with_doc_tests(text)
+        } else {
+            (text, None)
+        };
+        let file = match map {
+            Some((from, map)) => self.sources.add_mapped(display, text, from, map),
+            None => self.sources.add(display, text),
+        };
         let src = self.sources.file(file).text.clone();
         let toks = lex(file, &src, self.diags);
         // `u32.parse(...)` needs `std.text`, imported or not (Chapter 16).
@@ -160,15 +332,73 @@ impl Loader<'_> {
             second_forms(&mut ast);
         }
         self.modules.push(LoadedModule {
-            key: key.clone(),
+            key,
             c_prefix,
             file,
+            package,
             ast,
             imports: Vec::new(),
         });
         let id = self.modules.len() - 1;
-        self.by_key.insert(key, id);
+        self.by_key.insert((package, path), id);
         id
+    }
+
+    /// Adds every `.grz` file of the package's `tests/` folder, in the order
+    /// of their names, as a module of [`TESTS`] named after its file. A file
+    /// named as a module of the package, or as the package, is refused with
+    /// `E0102`: the names of their tests would be the same.
+    fn add_integration_tests(&mut self) {
+        let root = self.graph.root();
+        if root.project.is_none() || root.name.is_empty() {
+            return;
+        }
+        let Ok(dir) = std::fs::read_dir(root.root.join("tests")) else {
+            return;
+        };
+        let mut files: Vec<PathBuf> = dir
+            .filter_map(|e| e.ok().map(|e| e.path()))
+            .filter(|p| p.is_file() && p.extension().is_some_and(|x| x == "grz"))
+            .collect();
+        files.sort();
+        let package = root.name.clone();
+        let src = root.src.clone();
+        for file in files {
+            let Some(stem) = file.file_stem().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            let name = module_name(stem);
+            let text = match read_source(&file) {
+                Ok(t) => t,
+                Err(e) => {
+                    return self.diags.push(Diagnostic::new(
+                        "E0301",
+                        Span::default(),
+                        format!("cannot read `{}`: {e}", file.display()),
+                    ));
+                }
+            };
+            let display = file.display().to_string();
+            let clash =
+                name == package || self.find_file(&src, std::slice::from_ref(&name)).is_some();
+            if clash {
+                let id = self.sources.add(display, text);
+                let end = self.sources.file(id).text.find('\n').unwrap_or(0);
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0102",
+                        Span::new(id, 0, end),
+                        format!(
+                            "the test file `{stem}.grz` has the name of a module of `{package}`"
+                        ),
+                    )
+                    .label("its tests would be named as that module's")
+                    .help("give the file of `tests` another name"),
+                );
+                continue;
+            }
+            self.add(TESTS, name.clone(), name.clone(), name, display, text);
+        }
     }
 
     /// Whether a module calls `parse` on a number type, primitive or with a
@@ -189,7 +419,7 @@ impl Loader<'_> {
         let imports = self.modules[id].ast.imports.clone();
         let mut resolved = Vec::new();
         for imp in imports {
-            let alias = imp.path.last().cloned().unwrap_or_default();
+            let alias = imp.name().to_string();
             if resolved
                 .iter()
                 .any(|(a, _, _): &(String, Target, Span)| *a == alias)
@@ -209,27 +439,95 @@ impl Loader<'_> {
                 resolved.push((alias, Target::StdFs, imp.span));
                 continue;
             }
+            let package = self.modules[id].package;
             let key = imp.path.join(".");
-            if let Some(&m) = self.by_key.get(&key) {
-                resolved.push((alias, Target::Module(m), imp.span));
-                continue;
-            }
             if let [first, name] = imp.path.as_slice() {
                 if let Some((_, text)) = STD_MODULES
                     .iter()
                     .find(|(m, _)| first == "std" && m == name)
                 {
+                    if let Some(&m) = self.by_key.get(&(STD, name.clone())) {
+                        resolved.push((alias, Target::Module(m), imp.span));
+                        continue;
+                    }
                     let display = format!("std/{name}.grz");
-                    let m = self.add(key, format!("grz_{name}"), display, text.to_string());
+                    let m = self.add(
+                        STD,
+                        name.clone(),
+                        key,
+                        format!("grz_{name}"),
+                        display,
+                        text.to_string(),
+                    );
                     resolved.push((alias, Target::Module(m), imp.span));
                     continue;
                 }
             }
-            match self.find_file(&imp.path) {
-                Some(path) => match std::fs::read_to_string(&path) {
+            // A dependency of `package` named by the import's first part.
+            let dependency = |package: usize| {
+                let deps = &self.graph.packages.get(package)?.deps;
+                let (_, dep) = deps.iter().find(|(n, _)| *n == imp.path[0])?;
+                let src = &self.graph.packages[*dep].src;
+                let rest = &imp.path[1..];
+                let file = if rest.is_empty() {
+                    Some(src.join("lib.grz")).filter(|f| f.is_file())
+                } else {
+                    self.find_file(src, rest)
+                }?;
+                Some((*dep, rest.join("."), file))
+            };
+            // The package's own module, then a dependency's (Chapter 14).
+            // A file of `tests/` has no modules of its own: it imports the
+            // package by its name, and the package's dependencies.
+            let found = if package == TESTS {
+                let root = self.graph.root();
+                let rest = &imp.path[1..];
+                if imp.path[0] != root.name {
+                    dependency(0)
+                } else {
+                    let file = if rest.is_empty() {
+                        Some(root.src.join("lib.grz")).filter(|f| f.is_file())
+                    } else {
+                        self.find_file(&root.src, rest)
+                    };
+                    // A library's `lib.grz` is the entry, kept under the
+                    // package's name.
+                    let path = if rest.is_empty() {
+                        root.name.clone()
+                    } else {
+                        rest.join(".")
+                    };
+                    file.map(|f| (0, path, f))
+                }
+            } else {
+                let own = (package != STD)
+                    .then(|| self.find_file(&self.graph.packages[package].src, &imp.path))
+                    .flatten()
+                    .map(|f| (package, imp.path.join("."), f));
+                own.or_else(|| dependency(package))
+            };
+            if let Some((pkg, path, _)) = &found {
+                if let Some(&m) = self.by_key.get(&(*pkg, path.clone())) {
+                    resolved.push((alias, Target::Module(m), imp.span));
+                    continue;
+                }
+            }
+            match found {
+                Some((pkg, path, file)) => match read_source(&file) {
                     Ok(text) => {
-                        let display = path.display().to_string();
-                        let m = self.add(key, imp.path.join("_"), display, text);
+                        let display = file.display().to_string();
+                        let key = if pkg == 0 {
+                            path.clone()
+                        } else {
+                            let name = &self.graph.packages[pkg].name;
+                            if path.is_empty() {
+                                name.clone()
+                            } else {
+                                format!("{name}.{path}")
+                            }
+                        };
+                        let prefix = key.replace('.', "_");
+                        let m = self.add(pkg, path, key, prefix, display, text);
                         resolved.push((alias, Target::Module(m), imp.span));
                     }
                     Err(e) => self.diags.push(Diagnostic::new(
@@ -244,10 +542,18 @@ impl Loader<'_> {
                         imp.span,
                         format!("module `{}` not found", imp.path.join(".")),
                     )
-                    .label(format!(
-                        "looked for `{}.grz` next to the entry file",
-                        imp.path.join("/")
-                    )),
+                    .label(if self.graph.root().project.is_some() {
+                        format!(
+                            "looked for `{}.grz` in `src`, and for a dependency `{}`",
+                            imp.path.join("/"),
+                            imp.path[0]
+                        )
+                    } else {
+                        format!(
+                            "looked for `{}.grz` next to the entry file",
+                            imp.path.join("/")
+                        )
+                    }),
                 ),
             }
         }
@@ -256,8 +562,8 @@ impl Loader<'_> {
 
     /// `a.b` is `a/b.grz`; a module name with underscores may be a file name
     /// with hyphens (`unit_square` is `unit-square.grz`).
-    fn find_file(&self, path: &[String]) -> Option<PathBuf> {
-        let mut dir = self.root.clone();
+    fn find_file(&self, root: &Path, path: &[String]) -> Option<PathBuf> {
+        let mut dir = root.to_path_buf();
         for seg in &path[..path.len() - 1] {
             dir.push(seg);
         }

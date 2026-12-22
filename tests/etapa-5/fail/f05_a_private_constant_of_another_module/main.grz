@@ -1,0 +1,8 @@
+// expect-error: E0302 @ 7
+// expect-errors: 1
+
+import lim;
+
+void main() {
+    u8[lim.HIDDEN] buffer = {};
+}

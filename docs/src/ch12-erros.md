@@ -91,12 +91,14 @@ O compilador prova que muitas conferências nunca vão falhar, e as tira do prog
 
 ```console
 $ grizzly check --traps config-reader
-config.grz:31   overflow   value * 10 + digit
-config.grz:58   bounds     line[i]
-main.grz:12     panic      the built-in limit is not a number
+config-reader/config.grz:31   overflow   value = value * 10 + digit;
+config-reader/config.grz:58   bounds     u8 ch = line[i];
+config-reader/main.grz:12     panic      panic("the built-in limit is not a number");
 
 3 places can trap, 41 were proven safe
 ```
+
+Cada linha traz o arquivo, a linha, o tipo de trap e o texto daquela linha do programa. A conta final diz quantas conferências o compilador provou que nunca falham e tirou do programa.
 
 Cada linha é uma pergunta: este caso pode acontecer? Se pode, ele merece um erro, ou um teste. Se não pode, o compilador só precisa de ajuda para enxergar, com uma faixa mais precisa ou com um dos contratos do fim deste capítulo. Num programa que não pode parar, o objetivo é uma lista vazia.
 
@@ -367,6 +369,8 @@ u32 read(const ref u32[8] table, Slot slot) {
 ```
 
 Um tipo cuja faixa não inclui o zero não tem valor zero, e segue a regra do Capítulo 8: precisa sempre receber um valor, e as chaves vazias são recusadas.
+
+O mesmo vale para um enum cuja primeira variante carrega um tipo assim, porque as chaves vazias dariam a ele essa variante, com um zero dentro. Ponha primeiro uma variante sem dados, e o enum volta a ter valor zero.
 
 ## Opcional, erro ou trap?
 

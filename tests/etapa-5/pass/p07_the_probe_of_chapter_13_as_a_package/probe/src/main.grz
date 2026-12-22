@@ -1,0 +1,34 @@
+// expect-exit: 0
+// stdin:
+// on
+// level 40
+// status
+// level 400
+// 
+// expect-stdout:
+// > > > ligada em 40%
+// > não entendi: [31mlevel 400[0m
+// >
+
+import std.io;
+import ansi.color;
+import command;
+import wave: Wave;
+
+void main() {
+    Wave output = { .level = 100 };
+    u8[64] buffer = {};
+
+    while (true) {
+        str line = io.ask_str("> ", &buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        if (command.parse(line) is some cmd) {
+            output.apply(cmd);
+        } else {
+            io.print("não entendi: ");
+            color.red(line);
+        }
+    }
+}

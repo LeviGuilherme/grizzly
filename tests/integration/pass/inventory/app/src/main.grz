@@ -1,0 +1,135 @@
+// expect-exit: 0
+// stdin:
+// add parafuso 120 25
+// add porca 300 10
+// add arruela 50 5
+// list
+// take porca 30
+// take porca 400
+// take prego 1
+// price parafuso 30
+// total
+// sell porca 1
+// add parafuso 10
+// add bucha dez 3
+// add bucha 1001 3
+// add um_nome_comprido_demais 1 1
+// add porca 1 1 extra
+// expect-stdout:
+// parafuso x120 a 25
+// porca x300 a 10
+// arruela x50 a 5
+//   parafuso x120 a 25
+//   porca x300 a 10
+//   arruela x50 a 5
+// letras: p=2 a=1
+// porca: sobram 270
+// só há 270 de porca
+// não há prego
+// parafuso: 30 centavos, antes 25
+// total: 65,50 em 3 tipos
+// linha 10: comando desconhecido
+// linha 11: falta um campo
+// linha 12: número inválido
+// linha 13: mais de 1000
+// linha 14: nome longo demais
+// linha 15: campos demais
+// 15 linhas
+
+// The integration program (ADR-0030): one program that uses what every stage
+// delivered, together, and grows with each stage. At v0.5.0, an inventory
+// read from standard input: this program package in three modules, and the
+// library package `stock` it depends on, with its documentation and the tests
+// of its tests folder. tests/integration/round.py runs it with its tests, the
+// formatter, the scenario that traps and the tools of packages.
+
+import std.io;
+import std.text: Text;
+import command: Command;
+import stock: Count, Item, Shelf;
+import report;
+
+void main() {
+    Shelf<Item, 8> shelf = {};
+    u8[80] buffer = {};
+    u32 lines = 0;
+
+    while (true) {
+        str line = io.read_line(&buffer);
+        if (line.len() == 0) {
+            break;
+        }
+        lines += 1;
+        switch (command.parse(line)) {
+            case ok c: run(&shelf, c);
+            case err e: explain(lines, e);
+        }
+    }
+    io.println("{lines} linhas");
+}
+
+void run(ref Shelf<Item, 8> shelf, Command c) {
+    switch (c) {
+        case Command.Add(name, count, cents) {
+            if (stock.find(shelf, name) is some at) {
+                // More of what is there: past 1000 the conversion traps.
+                shelf.items[at].count = Count(shelf.items[at].count + count); // trap: convert
+                io.println("{}", shelf.items[at]);
+                return;
+            }
+            Item item = { .name = name, .count = count, .cents = cents };
+            try shelf.put(item) else {
+                io.println("prateleira cheia: {name} ficou de fora");
+                return;
+            }
+            io.println("{item}");
+        }
+        case Command.Take(name, count) {
+            usize at = stock.find(shelf, name) else {
+                io.println("não há {name}");
+                return;
+            }
+            Item item = shelf.items[at];
+            if (count > item.count) {
+                io.println("só há {} de {name}", item.count);
+                return;
+            }
+            shelf.items[at].count = stock.left(item.count, count);
+            io.println("{name}: sobram {}", shelf.items[at].count);
+        }
+        case Command.Price(name, cents) {
+            usize at = stock.find(shelf, name) else {
+                io.println("não há {name}");
+                return;
+            }
+            io.println("{name}: {} centavos, antes {}", cents, shelf.items[at].cents);
+            shelf.items[at].cents = cents;
+        }
+        case Command.List {
+            for (item in shelf.items) {
+                io.println("  {item}");
+            }
+            report.letters(shelf.items);
+        }
+        case Command.Total {
+            u64 total = stock.worth(shelf.items);
+            Text<24> text = try report.money(total) else {
+                io.println("total grande demais");
+                return;
+            }
+            io.println("total: {text} em {} tipos", shelf.len());
+        }
+    }
+}
+
+void explain(u32 line, command.Error e) {
+    io.print("linha {line}: ");
+    switch (e) {
+        case command.Error.UnknownVerb: io.println("comando desconhecido");
+        case command.Error.MissingField: io.println("falta um campo");
+        case command.Error.ExtraField: io.println("campos demais");
+        case command.Error.NameTooLong: io.println("nome longo demais");
+        case command.Error.BadNumber: io.println("número inválido");
+        case command.Error.TooMany(limit): io.println("mais de {limit}");
+    }
+}

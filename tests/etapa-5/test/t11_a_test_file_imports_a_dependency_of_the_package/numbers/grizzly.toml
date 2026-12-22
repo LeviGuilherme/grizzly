@@ -1,0 +1,6 @@
+[package]
+name = "numbers"
+version = "0.2.0"
+
+[dependencies]
+digits = { path = "../digits" }

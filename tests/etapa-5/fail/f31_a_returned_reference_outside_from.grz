@@ -1,0 +1,7 @@
+// expect-error: E0506 @ 4
+
+const ref u32 first(const ref u32 a, const ref u32 b) from(a) {
+    return b;
+}
+
+void main() {}

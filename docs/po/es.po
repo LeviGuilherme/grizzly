@@ -32,7 +32,7 @@ msgstr "Cª"
 msgid "Em Grizzly"
 msgstr "En Grizzly"
 
-#: src/ch12-erros.md src/ch30-baixo-nivel.md src/ch34-comando.md
+#: src/ch04-conceitos-comuns.md src/ch12-erros.md src/ch30-baixo-nivel.md src/ch34-comando.md
 msgid "Exemplo"
 msgstr "Ejemplo"
 
@@ -72,7 +72,7 @@ msgstr "1"
 msgid "`grizzly test`"
 msgstr "`grizzly test`"
 
-#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "2"
 msgstr "2"
 
@@ -2032,7 +2032,7 @@ msgstr "Se copian datos simples."
 msgid "Números, booleanos e os arrays feitos deles são **dados simples**: o valor é só o conjunto dos seus bytes. Atribuir um dado simples faz uma cópia, e as duas variáveis seguem independentes, cada uma dona da sua."
 msgstr "Los números, los valores booleanos y las matrices creadas a partir de ellos son **datos simples**: el valor es solo el conjunto de sus bytes. Asignar un simple dato hace una copia, y las dos variables siguen siendo independientes, cada una es dueña de lo suyo."
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch10-enums.md
 msgid "\"{} {}\""
 msgstr "\"{} {}\""
 
@@ -2224,7 +2224,7 @@ msgstr "Para recorrer elementos sin tener que lidiar con posiciones, `for` acept
 msgid "As posições de um slice são conferidas como as de um array. Uma faixa que passa do fim, como `primes[3..9]`, é um erro de compilação quando o compilador conhece os números, e um trap quando só os conhece ao rodar."
 msgstr "Las posiciones de un slice se verifican como las de una matriz. Un rango que va más allá del final, como `primes[3..9]`, es un error de compilación cuando el compilador conoce los números, y un trap cuando solo los conoce cuando se ejecuta."
 
-#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`str`"
 msgstr "`str`"
 
@@ -3361,10 +3361,6 @@ msgid "Um `Event` ocupa seis bytes: a etiqueta, um byte de alinhamento e os quat
 msgstr "Un `Event` ocupa seis bytes: la etiqueta, un byte de alineación y los cuatro bytes de un `Move`, que es la variante más grande. El `switch` se convierte en un `switch` de C en la etiqueta."
 
 #: src/ch10-enums.md
-msgid "Um opcional vira o valor acompanhado de um `bool` que diz se ele existe. Quando o tipo é uma referência, nem isso: o endereço zero, que nenhuma referência válida usa, representa o `none`, e um `str?` ocupa o mesmo espaço que um `str`."
-msgstr "Un opcional se convierte en el valor acompañado de un `bool` que indica si existe. Cuando el tipo es una referencia, ni siquiera eso: la dirección cero, que no utiliza ninguna referencia válida, representa `none`, y un `str?` ocupa el mismo espacio que un `str`."
-
-#: src/ch10-enums.md
 msgid "A diferença para o C escrito à mão não está no resultado, e sim em quem confere. A regra de olhar a etiqueta antes de ler a `union`, e o `bool` antes de ler o valor, deixou de ser um cuidado seu e passou a ser uma verificação do compilador."
 msgstr "La diferencia con la C escrita a mano no está en el resultado, sino en quién la verifica. La regla de mirar la etiqueta antes de leer `union` y `bool` antes de leer el valor ya no es de su incumbencia y se ha convertido en una verificación del compilador."
 
@@ -3407,10 +3403,6 @@ msgstr "Un slice también se usa para cambiar los elementos, y las reglas que ya
 #: src/ch06-dono-unico.md
 msgid "Num parâmetro, o slice segue a regra de todos os outros tipos. A função que só lê recebe `const u32[]`. A que altera recebe `ref u32[]`, com o `&` na chamada. Um parâmetro escrito só como `u32[]` não compila: o compilador pede que você escolha uma das duas formas."
 msgstr "En un parámetro, slice sigue la regla de todos los demás tipos. La función que solo lee recibe `const u32[]`. El que cambia recibe `ref u32[]`, con `&` en la llamada. Un parámetro escrito sólo como `u32[]` no se compila: el compilador le pide que elija una de dos formas."
-
-#: src/ch06-dono-unico.md
-msgid "Nada disso exigiu um coletor de lixo. No C gerado, um `const ref` e um `ref` são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado."
-msgstr "Nada de esto requirió un recolector de basura. En C generado, un `const ref` y un `ref` son ​​punteros ordinarios, y un slice es un puntero con un tamaño al lado."
 
 #: src/ch06-dono-unico.md
 msgid "O que custa e o que não custa"
@@ -4663,10 +4655,6 @@ msgid "Com essa pasta, qualquer pessoa abre o projeto num ambiente idêntico ao 
 msgstr "Con esta carpeta, cualquiera puede abrir el proyecto en un entorno idéntico al suyo, sin instalar nada más que un programa contenedor, y los editores que conocen el formato lo hacen ellos mismos. Vale la pena en proyectos en equipo y en proyectos para microcontroladores, que dependen de herramientas difíciles de instalar."
 
 #: src/ch14-modulos.md
-msgid "Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código."
-msgstr "Cuando una dependencia ingresa al proyecto, el comando `grizzly` la descarga y escribe la versión exacta que usó en `grizzly.lock`, el archivo que `grizzly new` dejó al lado del archivo del proyecto. Mientras exista este archivo, cada compilación utilizará las mismas versiones, en su máquina y en la de todos los demás. Guárdelo junto con el código."
-
-#: src/ch14-modulos.md
 msgid "`README.md`"
 msgstr "`README.md`"
 
@@ -5179,10 +5167,6 @@ msgid "`m.get(k)`"
 msgstr "`m.get(k)`"
 
 #: src/ch16-colecoes.md
-msgid "Procura a chave"
-msgstr "Busca la llave"
-
-#: src/ch16-colecoes.md
 msgid "`V?`"
 msgstr "`V?`"
 
@@ -5194,7 +5178,7 @@ msgstr "`m.has(k)`"
 msgid "Diz se a chave existe"
 msgstr "Indica si la clave existe."
 
-#: src/ch16-colecoes.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch16-colecoes.md src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`bool`"
 msgstr "`bool`"
 
@@ -5501,10 +5485,6 @@ msgstr "Cada uno tiene dos formas: con capacidad en el tipo, que es un valor com
 #: src/ch16-colecoes.md
 msgid "Toda operação que pode não ter espaço devolve um erro, e toda busca que pode não achar devolve um opcional."
 msgstr "Cada operación que no tenga espacio devuelve un error y cada búsqueda que no encuentre devuelve uno opcional."
-
-#: src/ch16-colecoes.md
-msgid "Uma coleção fica congelada enquanto é percorrida ou enquanto um slice dela está em uso."
-msgstr "Una colección se congela mientras se explora o mientras un slice de ella está en uso."
 
 #: src/ch16-colecoes.md
 msgid "`str` é uma referência para um texto, e `Text` é o lugar onde o texto mora. Funções recebem `str`."
@@ -6647,10 +6627,6 @@ msgid "O compilador confere a integridade do programa. Os testes conferem se ele
 msgstr "El compilador verifica la integridad del programa. Las pruebas comprueban si hace lo que debería."
 
 #: src/ch20-testes.md
-msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/` e só enxergam o que é público."
-msgstr "Las pruebas unitarias permanecen en el módulo y ven qué es privado. Las pruebas de integración permanecen en `tests/` y solo ven lo que es público."
-
-#: src/ch20-testes.md
 msgid "O código de apoio são funções comuns, e o que só os testes usam fica fora do programa."
 msgstr "El código de soporte son funciones comunes, y lo que solo usan las pruebas se deja fuera del programa."
 
@@ -6681,10 +6657,6 @@ msgstr "`tests/`"
 #: src/ch14-modulos.md
 msgid "A pasta dos testes, com um primeiro teste que já passa. Os testes são o assunto dos Capítulos 19 e 20"
 msgstr "La carpeta de pruebas, con una primera prueba ya superada. Las pruebas son el tema de los Capítulos 19 y 20."
-
-#: src/ch20-testes.md
-msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote como qualquer usuário faria e só enxerga o que é `pub`:"
-msgstr "Se encuentran en la carpeta `tests`, en la raíz del paquete, que `grizzly new` ya crea con una primera prueba. Cada archivo tiene un módulo separado, que importa el paquete como lo haría cualquier usuario y solo ve lo que es `pub`:"
 
 #: src/ch15-registry.md
 msgid "Escreva uma função que devolve uma `List<u32, 8>` com os oito primeiros números pares. Por que ela compila, e `make` não?"
@@ -7558,7 +7530,7 @@ msgstr "Ambas ideas provienen de lenguajes funcionales, donde normalmente se les
 msgid "Funções como valores"
 msgstr "Funciones como valores"
 
-#: src/ch22-closures-iteradores.md src/ap-a-palavras.md
+#: src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md src/ap-a-palavras.md
 msgid "Tipo"
 msgstr "Tipo"
 
@@ -12353,10 +12325,6 @@ msgid "Documentação desatualizada é pior do que nenhuma, e exemplos são a pr
 msgstr "La documentación desactualizada es peor que ninguna, y los ejemplos son la primera parte que se queda atrás. Un ejemplo que deja de compilarse o falla hace que las pruebas fallen y lo descubres el mismo día."
 
 #: src/ch33-biblioteca.md
-msgid "Um item público sem documentação é apontado por `grizzly check --docs`."
-msgstr "`grizzly check --docs` señala un elemento público no documentado."
-
-#: src/ch33-biblioteca.md
 msgid "O arquivo de projeto de uma biblioteca"
 msgstr "Un archivo de proyecto de biblioteca"
 
@@ -12569,10 +12537,6 @@ msgid "Forma"
 msgstr "Forma"
 
 #: src/ch34-comando.md
-msgid "O pacote da pasta em que você está"
-msgstr "El paquete de la carpeta en la que te encuentras."
-
-#: src/ch34-comando.md
 msgid "Uma pasta"
 msgstr "Una carpeta"
 
@@ -12664,7 +12628,7 @@ msgstr "`doc`"
 msgid "Gera a documentação"
 msgstr "Generar documentación"
 
-#: src/ch34-comando.md src/ap-b-operadores.md src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-d-atributos.md
 msgid "33"
 msgstr "33"
 
@@ -12877,10 +12841,6 @@ msgid "`grizzly doc`"
 msgstr "`grizzly doc`"
 
 #: src/ch34-comando.md
-msgid "Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`."
-msgstr "Genera páginas de documentación del paquete en la carpeta `build/doc`, a partir de los comentarios `///`."
-
-#: src/ch34-comando.md
 msgid "Escreve a interface pública no terminal, sem gerar páginas"
 msgstr "Escribe la interfaz pública en la terminal, sin generar páginas."
 
@@ -12927,10 +12887,6 @@ msgstr "Muestra el C que genera el compilador. C es legible a propósito: las fu
 #: src/ch34-comando.md
 msgid "Com o nome de um subcomando, mostra as opções dele. Com um código de erro, mostra uma explicação mais longa do que a mensagem, com um exemplo do erro e do conserto."
 msgstr "Con el nombre de un subcomando, muestra sus opciones. Con un código de error, muestra una explicación más larga que el mensaje, con un ejemplo del error y la solución."
-
-#: src/ch34-comando.md
-msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado."
-msgstr "El `grizzly.toml` está en la raíz del paquete. Un nombre de campo que el comando no conoce es un error y no se ignora."
 
 #: src/ch34-comando.md
 msgid "`[package]`"
@@ -13123,10 +13079,6 @@ msgstr "los puntos de interrupción están marcados por el archivo `.grz` y la l
 #: src/ch34-comando.md
 msgid "as variáveis têm o nome que você deu a elas;"
 msgstr "las variables tienen el nombre que les diste;"
-
-#: src/ch34-comando.md
-msgid "slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam."
-msgstr "slices, opcionales, enumeraciones y handles aparecen como aparecen en el código, no como las estructuras C que los representan."
 
 #: src/ch34-comando.md
 msgid "Uma mensagem do compilador C nunca deveria aparecer. Todo erro do seu programa é encontrado antes de o C ser gerado, e uma reclamação do compilador C é um defeito do compilador Grizzly, a ser relatado."
@@ -14080,7 +14032,7 @@ msgstr "Cada mensaje de error tiene un código. Los dos primeros dígitos se lo 
 msgid "E00: escrita"
 msgstr "E00: escritura"
 
-#: src/ap-c-erros.md
+#: src/ch34-comando.md src/ap-c-erros.md
 msgid "Código"
 msgstr "Código"
 
@@ -14088,7 +14040,7 @@ msgstr "Código"
 msgid "O que aponta"
 msgstr "Que puntos"
 
-#: src/ap-c-erros.md
+#: src/ch34-comando.md src/ap-c-erros.md
 msgid "`E0002`"
 msgstr "`E0002`"
 
@@ -14148,7 +14100,7 @@ msgstr "`E0204`"
 msgid "Uma condição que não é `bool`"
 msgstr "Una condición que no es `bool`"
 
-#: src/ap-c-erros.md
+#: src/ch34-comando.md src/ap-c-erros.md
 msgid "`E0205`"
 msgstr "`E0205`"
 
@@ -14188,7 +14140,7 @@ msgstr "`E0209`"
 msgid "Uma variável sem valor inicial"
 msgstr "Una variable sin valor inicial."
 
-#: src/ap-c-erros.md
+#: src/ch34-comando.md src/ap-c-erros.md
 msgid "`E0210`"
 msgstr "`E0210`"
 
@@ -14236,7 +14188,7 @@ msgstr "`E0301`"
 msgid "Um módulo que não foi encontrado"
 msgstr "Un módulo que no fue encontrado"
 
-#: src/ap-c-erros.md
+#: src/ch34-comando.md src/ap-c-erros.md
 msgid "`E0302`"
 msgstr "`E0302`"
 
@@ -14324,7 +14276,7 @@ msgstr "`E0504`"
 msgid "Uma referência que viveria mais do que o valor"
 msgstr "Una referencia que sobreviviría a su valor."
 
-#: src/ap-c-erros.md
+#: src/ch34-comando.md src/ap-c-erros.md
 msgid "`E0505`"
 msgstr "`E0505`"
 
@@ -14408,7 +14360,7 @@ msgstr "`E0602`"
 msgid "Um opcional usado sem conferir"
 msgstr "Una opción utilizada sin marcar."
 
-#: src/ap-c-erros.md
+#: src/ch34-comando.md src/ap-c-erros.md
 msgid "`E0603`"
 msgstr "`E0603`"
 
@@ -14989,20 +14941,8 @@ msgid "Entradas que ninguém pensou"
 msgstr "Entradas en las que nadie pensó"
 
 #: src/ch20-testes.md
-msgid "Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. Um teste que recebe um slice de bytes deixa o comando procurar por elas:"
-msgstr "Una tabla de casos verifica las entradas en las que pensó. Los defectos suelen vivir en los demás. Una prueba que recibe un slice de bytes permite que el comando los busque:"
-
-#: src/ch20-testes.md
 msgid "O teste não diz qual é a resposta certa. Ele afirma algo mais simples e mais forte: para qualquer entrada, a função devolve um valor ou um erro, e nunca para com um trap."
 msgstr "La prueba no le dice cuál es la respuesta correcta. Dice algo más simple y contundente: para cualquier entrada, la función devuelve un valor o un error, y nunca se detiene en trap."
-
-#: src/ch20-testes.md
-msgid "O comando gera entradas sem parar, e observa quais caminhos do código cada uma percorre para escolher as próximas. Quando uma derruba o teste, ele a reduz à menor entrada que ainda falha e a guarda numa pasta. Dali em diante, todo `grizzly test` roda o teste com as entradas guardadas, e o defeito encontrado uma vez não volta sem ser visto. Guarde a pasta junto com o código."
-msgstr "El comando genera entradas sin parar y observa qué rutas de código toma cada una para elegir las siguientes. Cuando uno descarta la prueba, la reduce a la entrada más pequeña que aún falla y la almacena en una carpeta. A partir de ese momento, cada `grizzly test` ejecuta la prueba con las entradas guardadas y el defecto encontrado una vez no regresa sin ser visto. Guarde la carpeta junto con el código."
-
-#: src/ch20-testes.md
-msgid "Sem `--fuzz`, um teste desses roda só com as entradas guardadas e com a entrada vazia, e leva o tempo de um teste comum. Com `--seconds`, a procura tem hora para acabar, o que serve à integração contínua."
-msgstr "Sin `--fuzz`, dicha prueba se ejecuta solo con las entradas guardadas y con la entrada vacía, y toma el tiempo de una prueba común. Con `--seconds`, la búsqueda tiene un tiempo para finalizar, lo que sirve para una integración continua."
 
 #: src/ch20-testes.md
 msgid "Todo código que lê o que vem de fora merece um teste assim: analisadores de texto, leitores de formatos, protocolos."
@@ -15489,10 +15429,6 @@ msgid "`@trap(tipo)`"
 msgstr "`@trap(tipo)`"
 
 #: src/ap-d-atributos.md
-msgid "Num teste"
-msgstr "En una prueba"
-
-#: src/ap-d-atributos.md
 msgid "O teste passa se parar com aquele trap"
 msgstr "La prueba pasa si se detiene con eso trap"
 
@@ -15519,10 +15455,6 @@ msgstr ""
 "[mirror]\n"
 "url = \"https://mirror.example.com\"\n"
 "```"
-
-#: src/ch14-modulos.md
-msgid "O conteúdo vindo de um espelho é conferido contra o `grizzly.lock`, e por isso um espelho não precisa ser de confiança."
-msgstr "El contenido procedente de un espejo se compara con `grizzly.lock` y, por lo tanto, no es necesario confiar en un espejo."
 
 #: src/ch22-closures-iteradores.md
 msgid "Closures que são guardadas"
@@ -15825,16 +15757,8 @@ msgid "`grizzly add`, `remove`, `update` e `vendor`"
 msgstr "`grizzly add`, `remove`, `update` y `vendor`"
 
 #: src/ch34-comando.md
-msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede."
-msgstr "`add` y `remove` editan la sección `[dependencies]` del archivo del proyecto. `update` busca versiones más nuevas dentro de lo que admite el archivo del proyecto y reescribe `grizzly.lock`. Sin `update`, las versiones nunca cambian por sí solas. `vendor` copia las dependencias a la carpeta `vendor` del proyecto y la compilación se vuelve independiente de la red."
-
-#: src/ch34-comando.md
 msgid "`[mirror]`"
 msgstr "`[mirror]`"
-
-#: src/ch34-comando.md
-msgid "O campo `url` dá um segundo lugar de onde baixar as dependências. O conteúdo é conferido contra o `grizzly.lock`."
-msgstr "El campo `url` proporciona un segundo lugar desde el que descargar dependencias. El contenido se compara con `grizzly.lock`."
 
 #: src/ap-a-palavras.md
 msgid "Declarar um pool, num módulo ou numa struct"
@@ -15925,10 +15849,6 @@ msgid "Aplica as correções que o compilador sabe fazer"
 msgstr "Aplicar las correcciones que el compilador sepa hacer."
 
 #: src/ch34-comando.md
-msgid "Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`."
-msgstr "Con `--watch`, el comando se ejecuta, se compila y se ejecuta nuevamente cada vez que se escribe un archivo de paquete. Sólo se rehace lo que ha cambiado. La opción también es válida en `check` y `test`."
-
-#: src/ch34-comando.md
 msgid "`--watch`"
 msgstr "`--watch`"
 
@@ -15943,10 +15863,6 @@ msgstr "`grizzly fix`"
 #: src/ch34-comando.md
 msgid "Muitas mensagens do compilador terminam com um `help:` que diz exatamente o que escrever. `grizzly fix` aplica essas correções ao código:"
 msgstr "Muchos mensajes del compilador terminan con un `help:` que le indica exactamente qué escribir. `grizzly fix` aplica estas correcciones al código:"
-
-#: src/ch34-comando.md
-msgid "Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa. As outras continuam com você, e o comando as lista no fim. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro."
-msgstr "Sólo se incluyen correcciones que no cambian lo que hace el programa y que tienen una única forma correcta. Los demás permanecen contigo y el comando los enumera al final. `--dry-run` muestra lo que se cambiaría, sin cambiar. En el editor, aparecen las mismas correcciones junto a cada error."
 
 #: src/ap-a-palavras.md
 msgid "Pedir ao compilador um tipo ou um tamanho que ele sabe deduzir"
@@ -16177,10 +16093,6 @@ msgid "**Um tipo seguido de um nome é uma declaração.** Nenhuma expressão te
 msgstr "**Un tipo seguido de un nombre es una declaración.** Ninguna expresión tiene dos nombres seguidos y esto es lo que separa `List<u32, 4> xs = {};` de un recuento."
 
 #: src/ap-e-gramatica.md
-msgid "**`const` e `ref` vêm na frente e valem para o tipo inteiro.** `ref u8[8]` é uma referência para um array, e nunca um array de referências."
-msgstr "**`const` y `ref` van delante y son válidos para el tipo entero.** `ref u8[8]` es una referencia a una matriz, y nunca a una matriz de referencias."
-
-#: src/ap-e-gramatica.md
 msgid "**Uma closure e um valor entre chaves são valores inteiros.** Eles aparecem numa declaração, num `return`, num argumento ou num campo, e nunca como parte de uma conta. O corpo de uma closure vai até onde puder: `b => b == 10` é uma closure que compara, e não uma closure comparada com 10."
 msgstr "**Un closure y un valor entre llaves son valores enteros.** Aparecen en una declaración, en un `return`, en un argumento o en un campo, y nunca como parte de una cuenta. El cuerpo de un closure llega hasta donde puede: `b => b == 10` es un closure que compara, y no un closure comparado con 10."
 
@@ -16367,10 +16279,6 @@ msgstr "Ejecuta las funciones `@bench` del paquete, compiladas como en `--releas
 #: src/ap-d-atributos.md
 msgid "`@test`"
 msgstr "`@test`"
-
-#: src/ap-d-atributos.md
-msgid "A função é um teste, e não entra no programa"
-msgstr "La función es una prueba y no entra al programa."
 
 #: src/ap-d-atributos.md
 msgid "`@bench`"
@@ -19856,7 +19764,7 @@ msgstr "`main` justo después de los `import` y las constantes"
 msgid "A ordem é livre, e a convenção é ler do geral para o detalhe. Capítulo 2"
 msgstr "El orden es libre, y la convención es leer de lo general al detalle. Capítulo 2"
 
-#: src/ch03-hailstone.md
+#: src/ch03-hailstone.md src/ch16-colecoes.md
 msgid "\"{n}\""
 msgstr "\"{n}\""
 
@@ -20216,6 +20124,564 @@ msgstr "`sort` existe en listas cuyo tipo de elemento se puede ordenar: números
 msgid "Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada com `sort`, do Capítulo 16. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`."
 msgstr "Ahora `first < second` compila para dos tareas y se puede ordenar una lista de tareas con `sort` del Capítulo 16. No existe una sintaxis especial para definir un operador: `a < b` es una llamada a `a.less(b)`."
 
+#: src/ch18-generics.md
+msgid "Uma função genérica pode chamar a si mesma com outro tipo, como uma `grow<T>` que embrulha o valor numa `Node<T>` e chama `grow` de novo com ela. Cada chamada pede uma versão nova, `grow<Node<T>>`, depois `grow<Node<Node<T>>>`, e a cadeia nunca terminaria. Por isso o compilador para em 64 níveis e aponta o uso que passou do limite com `E0707`."
+msgstr "Una función genérica puede llamarse a sí misma con otro tipo, como un `grow<T>` que envuelve el valor en un `Node<T>` y llama a `grow` nuevamente con él. Cada llamada pide una nueva versión, `grow<Node<T>>`, luego `grow<Node<Node<T>>>`, y la cadena nunca terminaría. Es por eso que el compilador se detiene en 64 niveles y señala el uso que excedió el límite con `E0707`."
+
+#: src/ch18-generics.md
+msgid "Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interface: junto do tipo, ou junto da interface. Um terceiro módulo, que não é dono de nenhum dos dois, não pode: o compilador recusa o `extend` com `E0706`. Assim, para saber se um tipo é um `Sensor`, basta olhar dois arquivos."
+msgstr "Por lo tanto, hay dos lugares en los que se puede decir que un tipo satisface una interfaz: al lado del tipo o al lado de la interfaz. Un tercer módulo, que no posee ninguno de los dos, no puede: el compilador rechaza `extend` con `E0706`. Entonces, para saber si un tipo es `Sensor`, basta con mirar dos archivos."
+
+#: src/ap-c-erros.md
+msgid "`E0706`"
+msgstr "`E0706`"
+
+#: src/ap-c-erros.md
+msgid "Um `extend` fora do módulo da interface e do módulo do tipo"
+msgstr "Un `extend` fuera del módulo de interfaz y del módulo de tipo"
+
+#: src/ap-c-erros.md
+msgid "`E0707`"
+msgstr "`E0707`"
+
+#: src/ap-c-erros.md
+msgid "Um molde que pede versões de si mesmo em mais de 64 níveis"
+msgstr "Un molde que pide versiones de ti mismo en más de 64 niveles"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O tamanho é conhecido na compilação. Além de um número, ele pode ser uma constante inteira, e assim o tamanho fica escrito num lugar só:"
+msgstr "El tamaño se conoce en la compilación. Además de un número, puede ser una constante entera, y así el tamaño queda escrito en un solo lugar:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "A constante pode ser de qualquer tipo inteiro, desde que o valor seja maior que zero e caiba num `usize`. Uma constante de outro módulo também serve, escrita com o nome do módulo, como `limits.LINE`, desde que seja `pub`. Uma constante que não é um número não serve:"
+msgstr "La constante puede ser de cualquier tipo entero, siempre que su valor sea mayor que cero y quepa en un `usize`. Una constante de otro módulo también sirve, escrita con el nombre del módulo, como `limits.LINE`, siempre que sea `pub`. Una constante que no es un número no sirve:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "\"probe\""
+msgstr "\"probe\""
+
+#: src/ch06-dono-unico.md
+msgid "Fora dos parâmetros, `const u32[]` é um tipo como outro qualquer. Ele pode ser o tipo de um campo, o argumento de um generic e o resultado de uma função, que devolve então um pedaço do que recebeu:"
+msgstr "Fuera de los parámetros, `const u32[]` es un tipo como cualquier otro. Puede ser el tipo de un campo, el argumento de un genérico y el resultado de una función, que entonces devuelve un trozo de lo que recibió:"
+
+#: src/ch06-dono-unico.md
+msgid "O resultado aponta para `primes`, e por isso `primes` não pode ser alterado enquanto `rest` for usado. É a mesma regra de toda referência, e o Capítulo 18 mostra como uma função diz de qual parâmetro vem o slice que ela devolve."
+msgstr "El resultado apunta a `primes`, y por eso `primes` no puede modificarse mientras se use `rest`. Es la misma regla de toda referencia, y el Capítulo 18 muestra cómo una función dice de qué parámetro viene el slice que devuelve."
+
+#: src/ch18-generics.md
+msgid "O argumento de um parâmetro de valor segue a regra do tamanho de um array, do Capítulo 4: um número, um parâmetro de valor ou uma constante inteira, também de outro módulo. Com `const usize SLOTS = 8;`, `Queue<u8, SLOTS>` e `Queue<u8, 8>` são o mesmo tipo, e `Queue<u8, limits.SLOTS>` usa a constante `pub` do módulo `limits`."
+msgstr "El argumento de un parámetro de valor sigue la regla del tamaño de un array, del Capítulo 4: un número, un parámetro de valor o una constante entera, también de otro módulo. Con `const usize SLOTS = 8;`, `Queue<u8, SLOTS>` y `Queue<u8, 8>` son el mismo tipo, y `Queue<u8, limits.SLOTS>` usa la constante `pub` del módulo `limits`."
+
+#: src/ch18-generics.md
+msgid "As mesmas anotações valem para qualquer slice só para leitura que uma função devolve, seja um `str` ou um `const T[]` de qualquer tipo de elemento: `const u32[] first(const u32[] values, str label) from(values)` declara que o resultado vem só de `values`."
+msgstr "Las mismas anotaciones valen para cualquier slice de solo lectura que una función devuelve, sea un `str` o un `const T[]` de cualquier tipo de elemento: `const u32[] first(const u32[] values, str label) from(values)` declara que el resultado viene solo de `values`."
+
+#: src/ch14-modulos.md
+msgid "Um campo que o comando não conhece, ou escrito de um jeito que ele não entende, é um erro que aponta a linha do arquivo de projeto, e nunca é ignorado:"
+msgstr "Un campo que el comando no conoce, o escrito de una forma que no entiende, es un error que señala la línea del archivo del proyecto, y nunca se ignora:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1\"\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0306]: `0.1` is not a version of three numbers, as `0.1.0`\n"
+" --> probe/grizzly.toml:3:11\n"
+"  |\n"
+"3 | version = \"0.1\"\n"
+"  |           ^^^^^\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0306]: `0.1` is not a version of three numbers, as `0.1.0`\n"
+" --> probe/grizzly.toml:3:11\n"
+"  |\n"
+"3 | version = \"0.1\"\n"
+"  |           ^^^^^\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
+msgstr "Una dependencia es una biblioteca: una carpeta con su propio `grizzly.toml` y un `src/lib.grz`. El nombre con que la declaras es el nombre que ella se da en `[package]`. `import ansi;` trae su `lib.grz`, e `import ansi.color;` trae su `src/color.grz`. Dentro de la dependencia, las rutas de `import` se cuentan desde su `src`, y no desde el tuyo: cada paquete solo conoce sus propios módulos y sus propias dependencias. Las dependencias de una dependencia entran en el programa sin que las declares, pero solo ella las ve."
+
+#: src/ch14-modulos.md
+msgid "Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:"
+msgstr "Un programa tiene un paquete de cada nombre, y dos paquetes no pueden depender uno del otro, ni siquiera por un camino más largo. Estos errores, y una dependencia que no es una biblioteca o cuya carpeta no existe, señalan la línea del archivo del proyecto que la declara:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0307]: `tool` is a program; a dependency is a library, with `src/lib.grz`\n"
+" --> probe/grizzly.toml:6:1\n"
+"  |\n"
+"6 | tool = { path = \"../tool\" }\n"
+"  | ^^^^\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0307]: `tool` is a program; a dependency is a library, with `src/lib.grz`\n"
+" --> probe/grizzly.toml:6:1\n"
+"  |\n"
+"6 | tool = { path = \"../tool\" }\n"
+"  | ^^^^\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "Os testes de uma dependência são dela. `grizzly test` roda os testes do seu pacote, e não os das bibliotecas que ele usa."
+msgstr "Las pruebas de una dependencia son suyas. `grizzly test` ejecuta las pruebas de tu paquete, y no las de las bibliotecas que usa."
+
+#: src/ch14-modulos.md
+msgid "Quando uma dependência entra no projeto, o comando `grizzly` a baixa e grava a versão exata que usou no `grizzly.lock`, o arquivo que `grizzly new` deixou ao lado do arquivo de projeto. Enquanto esse arquivo existir, toda compilação usa as mesmas versões, na sua máquina e na de qualquer outra pessoa. Guarde-o junto com o código. Uma dependência de pasta é usada como está na pasta: o `grizzly.lock` só anota a versão dela, porque é código que você mesmo está mudando."
+msgstr "Cuando una dependencia ingresa al proyecto, el comando `grizzly` la descarga y escribe la versión exacta que usó en `grizzly.lock`, el archivo que `grizzly new` dejó al lado del archivo del proyecto. Mientras exista este archivo, cada compilación utilizará las mismas versiones, en su máquina y en la de todos los demás. Guárdelo junto con el código. Una dependencia de carpeta se usa tal como está en la carpeta: `grizzly.lock` solo anota su versión, porque es código que tú mismo estás cambiando."
+
+#: src/ch34-comando.md
+msgid "O pacote da pasta em que você está, ou da primeira pasta acima dela que tem um `grizzly.toml`"
+msgstr "El paquete de la carpeta en la que te encuentras, o de la primera carpeta encima de ella que tiene un `grizzly.toml`"
+
+#: src/ch34-comando.md
+msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão."
+msgstr "El `grizzly.toml` está en la raíz del paquete. Un nombre de campo que el comando no conoce es un error y no se ignora. Los errores del archivo del proyecto y de `grizzly.lock` tienen el código `E0306` y señalan la línea en la que están."
+
+#: src/ap-c-erros.md
+msgid "`E0306`"
+msgstr "`E0306`"
+
+#: src/ap-c-erros.md
+msgid "Um campo ou um valor do `grizzly.toml` ou do `grizzly.lock` que não vale"
+msgstr "Un campo o un valor de `grizzly.toml` o de `grizzly.lock` que no es válido"
+
+#: src/ap-c-erros.md
+msgid "14 e 34"
+msgstr "14 y 34"
+
+#: src/ap-c-erros.md
+msgid "`E0307`"
+msgstr "`E0307`"
+
+#: src/ch14-modulos.md
+msgid "Uma dependência do Git é escolhida pelas tags do repositório que têm a forma `vX.Y.Z`. `version = \"2.1\"` aceita a `2.1.0` e qualquer versão mais nova com o mesmo primeiro número, até a `3.0.0`, que não entra: uma versão nova no primeiro número é a que pode quebrar quem a usa. Antes da `1.0`, é o segundo número que marca essa fronteira, e `\"0.3\"` aceita só as `0.3.x`. Entre as tags aceitas, o comando escolhe a mais nova, e o `grizzly.lock` grava a versão, o commit da tag e um resumo do conteúdo dos arquivos, um hash. Daí em diante, a compilação usa esse commit, e só `grizzly update` escolhe de novo."
+msgstr "Una dependencia de Git se elige por las etiquetas del repositorio que tienen la forma `vX.Y.Z`. `version = \"2.1\"` acepta la `2.1.0` y cualquier versión más nueva con el mismo primer número, hasta la `3.0.0`, que no entra: una versión nueva en el primer número es la que puede romper a quien la usa. Antes de la `1.0`, es el segundo número el que marca esa frontera, y `\"0.3\"` acepta solo las `0.3.x`. Entre las etiquetas aceptadas, el comando elige la más nueva, y `grizzly.lock` graba la versión, el commit de la etiqueta y un resumen del contenido de los archivos, un hash. A partir de ahí, la compilación usa ese commit, y solo `grizzly update` vuelve a elegir."
+
+#: src/ch14-modulos.md
+msgid "Um programa tem uma versão de cada pacote. Se duas partes dele pedem versões que nenhuma tag atende ao mesmo tempo, como `\"1.4\"` e `\"2.0\"`, o erro mostra os dois pedidos, e a saída é atualizar uma das partes:"
+msgstr "Un programa tiene una versión de cada paquete. Si dos partes de él piden versiones que ninguna etiqueta cumple a la vez, como `\"1.4\"` y `\"2.0\"`, el error muestra los dos pedidos, y la salida es actualizar una de las partes:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0308]: `crc` 2.0 cannot be used: the build already has `crc` 1.4.2\n"
+" --> wire/grizzly.toml:6:1\n"
+"  |\n"
+"6 | crc = { git = \"https://example.com/crc.git\", version = \"2.0\" }\n"
+"  | ^^^\n"
+"  note: probe/grizzly.toml:6 asks for `crc` 1.4\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0308]: `crc` 2.0 cannot be used: the build already has `crc` 1.4.2\n"
+" --> wire/grizzly.toml:6:1\n"
+"  |\n"
+"6 | crc = { git = \"https://example.com/crc.git\", version = \"2.0\" }\n"
+"  | ^^^\n"
+"  note: probe/grizzly.toml:6 asks for `crc` 1.4\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "O comando baixa as dependências do Git com o próprio `git` da sua máquina, e por isso elas vêm do mesmo jeito que um `git clone` traria, com o seu acesso aos repositórios. Ele guarda uma cópia de cada uma numa pasta do seu usuário, `~/.grizzly/cache`, e não baixa de novo o que já tem. Os arquivos de uma cópia que não batem com o hash do `grizzly.lock` param a compilação:"
+msgstr "El comando descarga las dependencias de Git con el propio `git` de tu máquina, y por eso llegan igual que las traería un `git clone`, con tu acceso a los repositorios. Guarda una copia de cada una en una carpeta de tu usuario, `~/.grizzly/cache`, y no descarga de nuevo lo que ya tiene. Los archivos de una copia que no coinciden con el hash de `grizzly.lock` detienen la compilación:"
+
+#: src/ch14-modulos.md
+msgid "O espelho guarda cada dependência como `crc.git`, com o nome dela, e o comando só o procura quando o repositório original não responde. O conteúdo vindo de um espelho é conferido contra o `grizzly.lock`, e por isso um espelho não precisa ser de confiança. Pela mesma razão, um espelho só serve versões que o `grizzly.lock` já tem: a escolha de uma versão nova é feita sempre no repositório original."
+msgstr "El espejo guarda cada dependencia como `crc.git`, con su nombre, y el comando solo lo busca cuando el repositorio original no responde. El contenido que viene de un espejo se comprueba contra `grizzly.lock`, y por eso un espejo no necesita ser de confianza. Por la misma razón, un espejo solo sirve versiones que `grizzly.lock` ya tiene: la elección de una versión nueva se hace siempre en el repositorio original."
+
+#: src/ch14-modulos.md
+msgid "A pasta `vendor` recebe as dependências do Git, e a compilação as procura ali antes de tudo, conferidas contra o `grizzly.lock` como as do espelho. As dependências de pasta não são copiadas, porque já estão na sua máquina."
+msgstr "La carpeta `vendor` recibe las dependencias de Git, y la compilación las busca allí antes que nada, comprobadas contra `grizzly.lock` como las del espejo. Las dependencias de carpeta no se copian, porque ya están en tu máquina."
+
+#: src/ch34-comando.md
+msgid "`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto e mudam só a linha da dependência: os comentários e a ordem do resto do arquivo ficam como você escreveu. Se a dependência nova não pode ser usada, o arquivo volta a ser o que era. Sem `--version`, `add --git` escolhe a tag mais nova e grava no arquivo de projeto os dois primeiros números dela. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`; com nomes, só para essas dependências. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências do Git para a pasta `vendor` do projeto, e a compilação passa a não depender da rede nem do `git`."
+msgstr "`add` y `remove` editan la sección `[dependencies]` del archivo del proyecto y cambian solo la línea de la dependencia: los comentarios y el orden del resto del archivo quedan como los escribiste. Si la nueva dependencia no se puede usar, el archivo vuelve a ser lo que era. Sin `--version`, `add --git` elige la etiqueta más nueva y graba en el archivo del proyecto sus dos primeros números. `update` busca versiones más nuevas dentro de lo que admite el archivo del proyecto y reescribe `grizzly.lock`; con nombres, solo para esas dependencias. Sin `update`, las versiones nunca cambian por sí solas. `vendor` copia las dependencias de Git a la carpeta `vendor` del proyecto, y la compilación deja de depender de la red y de `git`."
+
+#: src/ch34-comando.md
+msgid "As dependências do Git são baixadas com o `git` instalado na máquina, para a pasta `cache` dentro de `GRIZZLY_HOME`, que é `~/.grizzly` quando a variável não está definida."
+msgstr "Las dependencias de Git se descargan con el `git` instalado en la máquina, en la carpeta `cache` dentro de `GRIZZLY_HOME`, que es `~/.grizzly` cuando la variable no está definida."
+
+#: src/ch34-comando.md
+msgid "O campo `url` dá um segundo lugar de onde baixar as dependências: a dependência `crc` fica em `url/crc.git`. O conteúdo é conferido contra o `grizzly.lock`, e o espelho só serve as versões que ele já grava."
+msgstr "El campo `url` da un segundo lugar desde donde descargar las dependencias: la dependencia `crc` está en `url/crc.git`. El contenido se comprueba contra `grizzly.lock`, y el espejo solo sirve las versiones que este ya graba."
+
+#: src/ap-c-erros.md
+msgid "Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, os pacotes dependem um do outro, ou não há como baixá-la"
+msgstr "Una dependencia que no se puede usar: su carpeta no existe, no es una biblioteca, tiene otro nombre, los paquetes dependen unos de otros, o no hay forma de descargarla"
+
+#: src/ap-c-erros.md
+msgid "`E0308`"
+msgstr "`E0308`"
+
+#: src/ap-c-erros.md
+msgid "Pedidos de versão que nenhuma tag atende"
+msgstr "Pedidos de versión que ninguna etiqueta cumple"
+
+#: src/ap-c-erros.md
+msgid "`E0309`"
+msgstr "`E0309`"
+
+#: src/ap-c-erros.md
+msgid "Arquivos de uma dependência que não batem com o `grizzly.lock`"
+msgstr "Archivos de una dependencia que no coinciden con `grizzly.lock`"
+
+#: src/ap-c-erros.md
+msgid "`E0001`"
+msgstr "`E0001`"
+
+#: src/ap-c-erros.md
+msgid "Um caractere que não faz parte da linguagem, ou um comentário que não termina"
+msgstr "Un carácter que no forma parte del lenguaje, o un comentario que no termina"
+
+#: src/ap-c-erros.md
+msgid "`E0003`"
+msgstr "`E0003`"
+
+#: src/ap-c-erros.md
+msgid "O corpo de um `if`, `while` ou `for` fora de chaves"
+msgstr "El cuerpo de un `if`, `while` o `for` fuera de llaves"
+
+#: src/ap-c-erros.md
+msgid "`E0101`"
+msgstr "`E0101`"
+
+#: src/ap-c-erros.md
+msgid "Um nome que não foi declarado"
+msgstr "Un nombre que no fue declarado"
+
+#: src/ap-c-erros.md
+msgid "`E0201`"
+msgstr "`E0201`"
+
+#: src/ap-c-erros.md
+msgid "Uma forma que a linguagem não aceita naquele lugar"
+msgstr "Una forma que el lenguaje no acepta en ese lugar"
+
+#: src/ch12-erros.md
+msgid ""
+"```console\n"
+"$ grizzly check --traps config-reader\n"
+"config-reader/config.grz:31   overflow   value = value * 10 + digit;\n"
+"config-reader/config.grz:58   bounds     u8 ch = line[i];\n"
+"config-reader/main.grz:12     panic      panic(\"the built-in limit is not a number\");\n"
+"\n"
+"3 places can trap, 41 were proven safe\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly check --traps config-reader\n"
+"config-reader/config.grz:31   overflow   value = value * 10 + digit;\n"
+"config-reader/config.grz:58   bounds     u8 ch = line[i];\n"
+"config-reader/main.grz:12     panic      panic(\"the built-in limit is not a number\");\n"
+"\n"
+"3 places can trap, 41 were proven safe\n"
+"```"
+
+#: src/ch12-erros.md
+msgid "Cada linha traz o arquivo, a linha, o tipo de trap e o texto daquela linha do programa. A conta final diz quantas conferências o compilador provou que nunca falham e tirou do programa."
+msgstr "Cada línea muestra el archivo, la línea, el tipo de trap y el texto de esa línea del programa. La cuenta final dice cuántas comprobaciones el compilador probó que nunca fallan y quitó del programa."
+
+#: src/ch34-comando.md
+msgid "Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote, ou de uma dependência que está numa pasta, é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`."
+msgstr "Con `--watch`, el comando sigue en marcha, y compila y ejecuta de nuevo cada vez que se guarda un archivo del paquete, o de una dependencia que está en una carpeta. Solo se rehace lo que cambió. La opción vale también para `check` y `test`."
+
+#: src/ch34-comando.md
+msgid "Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa:"
+msgstr "Solo entran las correcciones que no cambian lo que hace el programa y que tienen una única forma correcta:"
+
+#: src/ch34-comando.md
+msgid "A correção"
+msgstr "La corrección"
+
+#: src/ch34-comando.md
+msgid "Acrescenta o `;` que falta no fim da instrução"
+msgstr "Añade el `;` que falta al final de la instrucción"
+
+#: src/ch34-comando.md
+msgid "Troca o nome de parâmetro escrito errado pelo nome que existe"
+msgstr "Cambia el nombre de parámetro mal escrito por el nombre que existe"
+
+#: src/ch34-comando.md
+msgid "Entrega a `_` o resultado que não é usado"
+msgstr "Entrega a `_` el resultado que no se usa"
+
+#: src/ch34-comando.md
+msgid "Marca `pub` a função de outro módulo do pacote"
+msgstr "Marca `pub` la función de otro módulo del paquete"
+
+#: src/ch34-comando.md
+msgid "Troca `const ref` por `ref` no parâmetro que é alterado"
+msgstr "Cambia `const ref` por `ref` en el parámetro que se modifica"
+
+#: src/ch34-comando.md
+msgid "Remove o `case` que nunca é alcançado, com o seu corpo"
+msgstr "Quita el `case` que nunca se alcanza, con su cuerpo"
+
+#: src/ch34-comando.md
+msgid "Depois de cada rodada de correções, o comando confere o programa de novo, porque uma correção pode revelar outra, e para quando não há mais nada a corrigir. Uma correção que deixaria o arquivo sem compilar não é aplicada. As outras correções continuam com você: os erros que ficam aparecem depois da contagem, como em `check`. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro."
+msgstr "Después de cada ronda de correcciones, el comando revisa de nuevo el programa, porque una corrección puede revelar otra, y se detiene cuando no queda nada por corregir. Una corrección que dejaría el archivo sin compilar no se aplica. Las demás correcciones quedan en tus manos: los errores que quedan aparecen después del recuento, como en `check`. `--dry-run` muestra lo que se cambiaría, sin cambiarlo. En el editor, las mismas correcciones aparecen junto a cada error."
+
+#: src/ch33-biblioteca.md
+msgid "O teste leva o nome do módulo e do item, seguido de `(doc)`; um segundo exemplo do mesmo item é `(doc 2)`. Um exemplo que usa `try` roda num teste que devolve `void!Error`, com o `Error` do módulo. Um erro no exemplo aponta a linha dele no comentário."
+msgstr "La prueba lleva el nombre del módulo y del elemento, seguido de `(doc)`; un segundo ejemplo del mismo elemento es `(doc 2)`. Un ejemplo que usa `try` se ejecuta en una prueba que devuelve `void!Error`, con el `Error` del módulo. Un error en el ejemplo señala su línea en el comentario."
+
+#: src/ch33-biblioteca.md
+msgid "Um item público sem documentação é apontado por `grizzly check --docs`, com o aviso `W0001`. O aviso não impede a compilação, a não ser com `--deny-warnings`."
+msgstr "Un elemento público sin documentación lo señala `grizzly check --docs`, con el aviso `W0001`. El aviso no impide la compilación, salvo con `--deny-warnings`."
+
+#: src/ch34-comando.md
+msgid "`--deny-warnings`"
+msgstr "`--deny-warnings`"
+
+#: src/ch34-comando.md
+msgid "Termina com erro se houver algum aviso, como os de `--docs`"
+msgstr "Termina con error si hay algún aviso, como los de `--docs`"
+
+#: src/ch34-comando.md
+msgid "Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`: um `index.html` com os módulos e o resumo de cada um, e uma página por módulo, com cada item público, a sua assinatura e o seu texto. As páginas não precisam de servidor nem de JavaScript. As primeiras linhas de um arquivo que começam com `//!` são a documentação do próprio módulo."
+msgstr "Genera las páginas de documentación del paquete en la carpeta `build/doc`, a partir de los comentarios `///`: un `index.html` con los módulos y el resumen de cada uno, y una página por módulo, con cada elemento público, su firma y su texto. Las páginas no necesitan servidor ni JavaScript. Las primeras líneas de un archivo que empiezan con `//!` son la documentación del propio módulo."
+
+#: src/ap-c-erros.md
+msgid "Avisos do compilador"
+msgstr "Avisos del compilador"
+
+#: src/ap-c-erros.md
+msgid "Um código que começa com `W` é um aviso: ele aponta algo que vale corrigir, mas não impede a compilação. Com `--deny-warnings`, um aviso faz o comando terminar com erro, o que serve à integração contínua."
+msgstr "Un código que empieza con `W` es un aviso: señala algo que vale la pena corregir, pero no impide la compilación. Con `--deny-warnings`, un aviso hace que el comando termine con error, lo que sirve a la integración continua."
+
+#: src/ap-c-erros.md
+msgid "`W0001`"
+msgstr "`W0001`"
+
+#: src/ap-c-erros.md
+msgid "Um item público sem documentação, com `grizzly check --docs`"
+msgstr "Un elemento público sin documentación, con `grizzly check --docs`"
+
+#: src/ch02-primeiros-passos.md
+msgid "No VS Code, a extensão procura o `grizzly` no `PATH`, ou onde a opção `grizzly.path` disser. Se ela não consegue iniciar o servidor, avisa uma vez e continua colorindo o código."
+msgstr "En VS Code, la extensión busca `grizzly` en el `PATH`, o donde diga el ajuste `grizzly.path`. Si no logra iniciar el servidor, avisa una vez y sigue coloreando el código."
+
+#: src/ch34-comando.md
+msgid "slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam: um `u8` é um número, um `str` é um texto entre aspas, um slice é `[1, 2, 3]`, um opcional vazio é `none`, um erro é `error(Err.Bad)` e um enum é `Shape.Circle(3)`."
+msgstr "los slices, los opcionales, los enums y los handles aparecen como en el código, y no como las structs C que los representan: un `u8` es un número, un `str` es un texto entre comillas, un slice es `[1, 2, 3]`, un opcional vacío es `none`, un error es `error(Err.Bad)` y un enum es `Shape.Circle(3)`."
+
+#: src/ch34-comando.md
+msgid "Quem mostra os valores assim são dois scripts que vêm com o Grizzly, na pasta `share/grizzly/debug` da instalação. O GDB acha o seu sozinho, porque a compilação de desenvolvimento o leva dentro do executável; ele só pede, uma vez, que a pasta do programa seja de confiança, com `add-auto-load-safe-path` no arquivo `~/.gdbinit`. O LLDB carrega o seu com `command script import`, numa linha do `~/.lldbinit`. No VS Code, a extensão de Grizzly faz isso nas configurações de depuração do CodeLLDB e da extensão de C/C++. A compilação com `--release` não leva nada disso."
+msgstr "Dos scripts que vienen con Grizzly, en la carpeta `share/grizzly/debug` de la instalación, muestran los valores así. GDB encuentra el suyo solo, porque la compilación de desarrollo lo lleva dentro del ejecutable; solo pide, una vez, que la carpeta del programa sea de confianza, con `add-auto-load-safe-path` en el archivo `~/.gdbinit`. LLDB carga el suyo con `command script import`, en una línea de `~/.lldbinit`. En VS Code, la extensión de Grizzly lo hace en las configuraciones de depuración de CodeLLDB y de la extensión de C/C++. Una compilación con `--release` no lleva nada de esto."
+
+#: src/ch06-dono-unico.md
+msgid "Uma referência a um valor, fora dos parâmetros"
+msgstr "Una referencia a un valor, fuera de los parámetros."
+
+#: src/ch06-dono-unico.md
+msgid "Um slice pode ser devolvido por uma função e guardado numa variável. Um `const ref` e um `ref` também podem, e servem quando o que interessa é um valor só, e não um pedaço de array:"
+msgstr "Una función puede devolver un slice y almacenarlo en una variable. Un `const ref` y un `ref` también pueden ser útiles cuando lo que importa es un valor único y no una parte de la matriz:"
+
+#: src/ch06-dono-unico.md
+msgid "`busiest` não devolve uma cópia do sensor. Devolve o lugar onde ele está, dentro do array de quem chamou, e `top` passa a ser esse lugar. Escrever em `top.count` é escrever em `sensors[1].count`, como acontece com um parâmetro `ref`."
+msgstr "`busiest` no devuelve una copia del sensor. Devuelve el lugar donde está, dentro del array del llamante, y `top` se convierte en ese lugar. Escribir en `top.count` es escribir en `sensors[1].count`, como con un parámetro `ref`."
+
+#: src/ch06-dono-unico.md
+msgid "As regras são as que você já conhece, aplicadas a mais dois lugares:"
+msgstr "Las reglas son las que ya conoces, aplicadas a dos lugares más:"
+
+#: src/ch06-dono-unico.md
+msgid "`const ref T` e `ref T` podem ser o resultado de uma função e o tipo de uma variável local. Num campo de struct, num elemento de array ou numa constante, não: ali continuam valendo os slices."
+msgstr "`const ref T` y `ref T` pueden ser el resultado de una función y el tipo de una variable local. En un campo de estructura, en un elemento de matriz o en una constante, no: el slices todavía se aplica allí."
+
+#: src/ch06-dono-unico.md
+msgid "A origem de uma referência devolvida segue a regra da seção anterior: são as referências e os empréstimos que a função recebeu. Devolver uma referência a uma variável da própria função é o erro `E0504`, como para um slice."
+msgstr "El origen de una referencia devuelta sigue la regla del apartado anterior: son las referencias y préstamos que recibió la función. Devolver una referencia a una variable desde la función misma es el error `E0504`, como para un slice."
+
+#: src/ch06-dono-unico.md
+msgid "O `&` marca quem escreve, como nos argumentos. `return &all[best];` devolve um `ref`, e `return all[best];` devolveria um `const ref`. Uma variável `ref Sensor s = &sensors[0];` também leva o `&`, e uma `const ref Sensor s = sensors[0];` não leva."
+msgstr "El `&` marca al escritor, como en los argumentos. `return &all[best];` devuelve un `ref` y `return all[best];` devolvería un `const ref`. Una variable `ref Sensor s = &sensors[0];` también toma `&`, y una `const ref Sensor s = sensors[0];` no."
+
+#: src/ch06-dono-unico.md
+msgid "Uma variável referência aponta para um lugar só, a vida inteira. `top = other;` não faz `top` apontar para outro sensor: copia `other` para dentro do lugar, como faria com um parâmetro `ref`."
+msgstr "Una variable de referencia apunta a un único lugar, a lo largo de la vida. `top = other;` no hace que `top` apunte a otro sensor: copia `other` en su lugar, como lo haría con un parámetro `ref`."
+
+#: src/ch06-dono-unico.md
+msgid "Enquanto a referência ainda vai ser usada, a origem fica congelada, se a referência é `const ref`, ou travada, se é `ref`. E a referência não vive mais que a origem."
+msgstr "Mientras se seguirá utilizando la referencia, el origen se congela, si la referencia es `const ref`, o se bloquea, si es `ref`. Y la referencia no vive más que el origen."
+
+#: src/ch06-dono-unico.md
+msgid "Nada sai de dentro de uma referência. `Sensor copy = top;` copia, porque um `Sensor` é feito de dados simples. Se ele guardasse um recurso, seria o erro `E0503`, como num parâmetro."
+msgstr "Nada surge de una referencia. `Sensor copy = top;` copias, porque un `Sensor` está hecho de datos simples. Si guardara un recurso sería el error `E0503`, como en un parámetro."
+
+#: src/ch06-dono-unico.md
+msgid "A regra 5 é a que pede atenção. Troque a ordem das linhas da `main`, para ler o array enquanto `top` ainda vai escrever nele:"
+msgstr "La regla 5 es la que exige atención. Cambie el orden de las líneas de `main`, para leer la matriz mientras `top` seguirá escribiendo en ella:"
+
+#: src/ch06-dono-unico.md
+msgid ""
+"```console\n"
+"$ grizzly run exemplo.grz\n"
+"error[E0501]: `sensors` is read while a reference that changes it is still in use\n"
+" --> exemplo.grz:15:22\n"
+"   |\n"
+"15 |     io.println(\"{}\", sensors[0].count);\n"
+"   |                      ^^^^^^^^^^^^^^^^ `sensors` is read here\n"
+"  note: `top` has been a reference to `sensors` since line 14\n"
+"  note: `top` is used again on line 16\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run exemplo.grz\n"
+"error[E0501]: `sensors` is read while a reference that changes it is still in use\n"
+" --> exemplo.grz:15:22\n"
+"   |\n"
+"15 |     io.println(\"{}\", sensors[0].count);\n"
+"   |                      ^^^^^^^^^^^^^^^^ `sensors` is read here\n"
+"  note: `top` has been a reference to `sensors` since line 14\n"
+"  note: `top` is used again on line 16\n"
+"```"
+
+#: src/ch06-dono-unico.md
+msgid "É o mesmo erro do `probe`, pelo mesmo motivo: quem escreve fica sozinho, até o último uso. Depois da última linha que usa `top`, o array volta a ser livre."
+msgstr "Es el mismo error que `probe`, por la misma razón: quien escribe está solo, hasta el último uso. Después de la última línea que usa `top`, la matriz vuelve a estar libre."
+
+#: src/ch06-dono-unico.md
+msgid "Uma referência a um valor que pode faltar, como o resultado de uma busca, é escrita `const ref? T` ou `ref? T`. O Capítulo 10 mostra como usá-la, e o Capítulo 16 mostra a busca num `Map` que devolve uma."
+msgstr "Una referencia a un valor que puede faltar, como el resultado de una búsqueda, se escribe `const ref? T` o `ref? T`. El Capítulo 10 muestra cómo usarlo y el Capítulo 16 muestra la búsqueda de un `Map` que devuelve uno."
+
+#: src/ch06-dono-unico.md
+msgid "Nada disso exigiu um coletor de lixo. No C gerado, um `const ref` e um `ref`, parâmetros, resultados ou variáveis, são ponteiros comuns, e um slice é um ponteiro com um tamanho ao lado."
+msgstr "Nada de esto requirió un recolector de basura. En C generado, un `const ref` y un `ref`, parámetros, resultados o variables, son punteros ordinarios, y un slice es un puntero con un tamaño al lado."
+
+#: src/ch06-dono-unico.md
+msgid "Uma função pode devolver um `const ref` ou um `ref`, e uma variável pode guardar um. O `&` marca quem escreve, e a variável aponta para o mesmo lugar a vida inteira."
+msgstr "Una función puede devolver un `const ref` o un `ref`, y una variable puede almacenar uno. El `&` marca a quien escribe, y la variable apunta al mismo lugar durante toda la vida."
+
+#: src/ch10-enums.md
+msgid "Uma referência que pode faltar"
+msgstr "Una referencia que puede faltar"
+
+#: src/ch10-enums.md
+msgid "O Capítulo 6 mostrou que uma função pode devolver uma referência a um valor, um `const ref T` ou um `ref T`. Quando o valor pode não existir, como numa busca, o resultado é uma referência opcional, escrita `const ref? T` ou `ref? T`:"
+msgstr "El Capítulo 6 mostró que una función puede devolver una referencia a un valor, un `const ref T` o un `ref T`. Cuando el valor puede no existir, como en una búsqueda, el resultado es una referencia opcional, escrita `const ref? T` o `ref? T`:"
+
+#: src/ch10-enums.md
+msgid "O `?` fica logo depois do `ref`, e não no fim, porque `const ref T?` já tem outro sentido: uma referência a um opcional, como o `ref Timers.Id? head` do Capítulo 24. Em `ref? Sensor`, o que pode faltar é a referência. Em `ref Sensor?`, é o sensor."
+msgstr "`?` está justo después de `ref`, y no al final, porque `const ref T?` ya tiene otro significado: una referencia a un opcional, como `ref Timers.Id? head` en el Capítulo 24. En `ref? Sensor`, lo que puede faltar es la referencia. En `ref Sensor?`, es el sensor."
+
+#: src/ch10-enums.md
+msgid "As três portas são as mesmas de qualquer opcional. `is some s` entrega `s` como um `ref Sensor`. O `else` entrega a referência ou sai do bloco. E o `switch` tem os casos `some` e `none`. Enquanto a referência estiver em uso, valem as regras do Capítulo 6: o array fica travado até a última linha que usa `s` ou `first`."
+msgstr "Los tres puertos son iguales que cualquier opción. `is some s` entrega `s` como `ref Sensor`. El `else` entrega la referencia o sale del bloque. Y `switch` tiene los casos `some` y `none`. Mientras la referencia está en uso, se aplican las reglas del Capítulo 6: la matriz está bloqueada hasta la última línea que usa `s` o `first`."
+
+#: src/ch10-enums.md
+msgid "Um opcional vira o valor acompanhado de um `bool` que diz se ele existe. Quando o tipo é uma referência, nem isso: o endereço zero, que nenhuma referência válida usa, representa o `none`. Um `str?` ocupa o mesmo espaço que um `str`, e um `ref? Sensor` é um ponteiro só."
+msgstr "Un opcional se convierte en el valor acompañado de un `bool` que indica si existe. Cuando el tipo es una referencia, ni siquiera eso: la dirección cero, que ninguna referencia válida usa, representa `none`. Un `str?` ocupa el mismo espacio que un `str`, y un `ref? Sensor` es solo un puntero."
+
+#: src/ch10-enums.md
+msgid "`const ref? T` e `ref? T` são referências que podem faltar, do tamanho de um ponteiro."
+msgstr "`const ref? T` y `ref? T` son referencias que pueden faltar, del tamaño de un puntero."
+
+#: src/ch16-colecoes.md
+msgid "Procura a chave e copia o valor"
+msgstr "Busca la clave y copia el valor"
+
+#: src/ch16-colecoes.md
+msgid "`m.find(k)`"
+msgstr "`m.find(k)`"
+
+#: src/ch16-colecoes.md
+msgid "Procura a chave, para ler o valor no lugar"
+msgstr "Busca la clave, para leer el valor en su lugar"
+
+#: src/ch16-colecoes.md
+msgid "`const ref? V`"
+msgstr "`const ref? V`"
+
+#: src/ch16-colecoes.md
+msgid "`m.edit(k)`"
+msgstr "`m.edit(k)`"
+
+#: src/ch16-colecoes.md
+msgid "Procura a chave, para alterar o valor no lugar"
+msgstr "Busca la clave, para cambiar el valor en su lugar"
+
+#: src/ch16-colecoes.md
+msgid "`ref? V`"
+msgstr "`ref? V`"
+
+#: src/ch16-colecoes.md
+msgid "`get` devolve uma cópia do valor, e por isso só existe quando o valor se copia, como os números. Para chegar a um valor sem copiá-lo, há `find` e `edit`. Eles devolvem uma referência opcional, como as do Capítulo 10, que aponta para o valor dentro do mapa:"
+msgstr "`get` devuelve una copia del valor y por eso solo existe cuando el valor se copia, como los números. Para llegar a un valor sin copiarlo existen `find` y `edit`. Devuelven una referencia opcional, como las del capítulo 10, que apunta al valor dentro del mapa:"
+
+#: src/ch16-colecoes.md
+msgid "\"read: {} chamadas, {} tempos\""
+msgstr "\"read: {} llamadas, {} tiempos\""
+
+#: src/ch16-colecoes.md
+msgid "Enquanto a referência de `find` ou de `edit` ainda vai ser usada, o mapa fica congelado ou travado, como qualquer origem do Capítulo 6. É isso que impede o defeito clássico de guardar um ponteiro para dentro de uma tabela e depois acrescentar um par, que em C pode mudar a tabela de lugar:"
+msgstr "Mientras la referencia de `find` o de `edit` sigue en uso, el mapa queda congelado o bloqueado, como cualquier origen del capítulo 6. Es lo que evita el defecto clásico de guardar un puntero a una tabla y luego añadirle un par, lo que en C puede cambiar la tabla de lugar:"
+
+#: src/ch16-colecoes.md
+msgid ""
+"```console\n"
+"$ grizzly run exemplo.grz\n"
+"error[E0501]: `limits` is changed while a reference to it is still in use\n"
+" --> exemplo.grz:9:9\n"
+"  |\n"
+"9 |     try limits.put(\"write\", 250) else { return; }\n"
+"  |         ^^^^^^ `limits` is changed here\n"
+"  note: `read` has been a reference to `limits` since line 8\n"
+"  note: `read` is used again on line 10\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run exemplo.grz\n"
+"error[E0501]: `limits` is changed while a reference to it is still in use\n"
+" --> exemplo.grz:9:9\n"
+"  |\n"
+"9 |     try limits.put(\"write\", 250) else { return; }\n"
+"  |         ^^^^^^ `limits` is changed here\n"
+"  note: `read` has been a reference to `limits` since line 8\n"
+"  note: `read` is used again on line 10\n"
+"```"
+
+#: src/ch16-colecoes.md
+msgid "Uma coleção fica congelada enquanto é percorrida ou enquanto um slice ou uma referência para dentro dela está em uso."
+msgstr "Una colección queda congelada mientras se recorre o mientras un slice o una referencia a ella sigue en uso."
+
+#: src/ch16-colecoes.md
+msgid "`Map.get` copia o valor. `find` e `edit` devolvem uma referência para ele, que trava o mapa enquanto está em uso."
+msgstr "`Map.get` copia el valor. `find` y `edit` devuelven una referencia a él, que bloquea el mapa mientras está en uso."
+
+#: src/ch24-pools.md
+msgid "`Tasks.find(id)` e `Tasks.edit(id)`"
+msgstr "`Tasks.find(id)` y `Tasks.edit(id)`"
+
+#: src/ch24-pools.md
+msgid "Uma referência ao valor, `const ref? Task` ou `ref? Task`, que é `none` se o handle venceu, em vez de um trap"
+msgstr "Una referencia al valor, `const ref? Task` o `ref? Task`, que es `none` si el handle caducó, en lugar de un trap"
+
+#: src/ch24-pools.md
+msgid "`Tasks[id]` para o programa com um trap quando o handle venceu. Quando um handle vencido é um caso esperado, e não um defeito, `find` e `edit` devolvem uma referência opcional, como a busca de um `Map` no Capítulo 16. Valem as mesmas regras: enquanto a referência está em uso, o pool não muda por outro caminho."
+msgstr "`Tasks[id]` detiene el programa con un trap cuando el handle caducó. Cuando un handle caducado es un caso esperado, y no un defecto, `find` y `edit` devuelven una referencia opcional, como la búsqueda en un `Map` del capítulo 16. Valen las mismas reglas: mientras la referencia está en uso, el pool no cambia de ninguna otra forma."
+
+#: src/ap-e-gramatica.md
+msgid "**`const` e `ref` vêm na frente e valem para o tipo inteiro.** `ref u8[8]` é uma referência para um array, e nunca um array de referências. O `?` logo depois de `ref` torna a referência opcional: `ref? Sensor` pode ser `none`, e `ref Sensor?` aponta para um opcional."
+msgstr "**`const` y `ref` van delante y valen para todo el tipo.** `ref u8[8]` es una referencia a un arreglo, nunca un arreglo de referencias. El `?` justo después de `ref` hace opcional la referencia: `ref? Sensor` puede ser `none` y `ref Sensor?` apunta a un opcional."
+
 #: src/ap-e-gramatica.md
 msgid ""
 "```text\n"
@@ -20258,8 +20724,9 @@ msgid ""
 "bounds: type (\"+\" type)*\n"
 "\n"
 "// ---- types\n"
-"// `const` and `ref` are written once, at the front, and apply to the whole type.\n"
-"type: CONST? (REF DYN?)? plain_type\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
+"// `ref?` is a reference that may be missing (`const ref? T`).\n"
+"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
 "plain_type: plain_type \"[\" expr? \"]\"\n"
 "    | plain_type \"?\"\n"
 "    | plain_type \"!\" type_name\n"
@@ -20400,8 +20867,9 @@ msgstr ""
 "bounds: type (\"+\" type)*\n"
 "\n"
 "// ---- types\n"
-"// `const` and `ref` are written once, at the front, and apply to the whole type.\n"
-"type: CONST? (REF DYN?)? plain_type\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
+"// `ref?` is a reference that may be missing (`const ref? T`).\n"
+"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
 "plain_type: plain_type \"[\" expr? \"]\"\n"
 "    | plain_type \"?\"\n"
 "    | plain_type \"!\" type_name\n"
@@ -20502,26 +20970,196 @@ msgstr ""
 "%ignore COMMENT\n"
 "```"
 
-#: src/ch18-generics.md
-msgid "Uma função genérica pode chamar a si mesma com outro tipo, como uma `grow<T>` que embrulha o valor numa `Node<T>` e chama `grow` de novo com ela. Cada chamada pede uma versão nova, `grow<Node<T>>`, depois `grow<Node<Node<T>>>`, e a cadeia nunca terminaria. Por isso o compilador para em 64 níveis e aponta o uso que passou do limite com `E0707`."
-msgstr "Una función genérica puede llamarse a sí misma con otro tipo, como un `grow<T>` que envuelve el valor en un `Node<T>` y llama a `grow` nuevamente con él. Cada llamada pide una nueva versión, `grow<Node<T>>`, luego `grow<Node<Node<T>>>`, y la cadena nunca terminaría. Es por eso que el compilador se detiene en 64 niveles y señala el uso que excedió el límite con `E0707`."
+#: src/ch20-testes.md
+msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote pelo nome dele, como faria um pacote que dependesse do `wire`, e só enxerga o que é `pub`:"
+msgstr "Están en la carpeta `tests`, en la raíz del paquete, que `grizzly new` ya crea con una primera prueba. Cada archivo de ahí es un módulo aparte, que importa el paquete por su nombre, como lo haría un paquete que dependiera de `wire`, y solo ve lo que es `pub`:"
 
-#: src/ch18-generics.md
-msgid "Há, portanto, dois lugares em que se pode dizer que um tipo satisfaz uma interface: junto do tipo, ou junto da interface. Um terceiro módulo, que não é dono de nenhum dos dois, não pode: o compilador recusa o `extend` com `E0706`. Assim, para saber se um tipo é um `Sensor`, basta olhar dois arquivos."
-msgstr "Por lo tanto, hay dos lugares en los que se puede decir que un tipo satisface una interfaz: al lado del tipo o al lado de la interfaz. Un tercer módulo, que no posee ninguno de los dos, no puede: el compilador rechaza `extend` con `E0706`. Entonces, para saber si un tipo es `Sensor`, basta con mirar dos archivos."
+#: src/ch20-testes.md
+msgid "Uma tabela de casos confere as entradas em que você pensou. Os defeitos costumam morar nas outras. O `wire` também lê pacotes que chegam pela rede: duas letras, `GZ`, um byte com o tamanho do conteúdo, e o conteúdo. Esta função soma o conteúdo de um pacote:"
+msgstr "Una tabla de casos comprueba las entradas en las que usted pensó. Los defectos suelen vivir en las otras. `wire` también lee paquetes que llegan por la red: dos letras, `GZ`, un byte con el tamaño del contenido, y el contenido. Esta función suma el contenido de un paquete:"
+
+#: src/ch20-testes.md
+msgid "'G'"
+msgstr "'G'"
+
+#: src/ch20-testes.md
+msgid "'Z'"
+msgstr "'Z'"
+
+#: src/ch20-testes.md
+msgid "Os testes com pacotes bem formados passam. Um teste que recebe um slice de bytes deixa o comando procurar pelas entradas que ninguém escreveu:"
+msgstr "Las pruebas con paquetes bien formados pasan. Una prueba que recibe un slice de bytes deja que el comando busque las entradas que nadie escribió:"
+
+#: src/ch20-testes.md
+msgid "O comando gera entradas sem parar, e observa quais caminhos do código cada uma percorre para escolher as próximas. Quando uma derruba o teste, ele a reduz à menor entrada que ainda falha e a guarda numa pasta. Aqui, três bytes bastaram: `G`, `Z` e um tamanho maior que o conteúdo que vem depois. A função acreditou no tamanho que o pacote declarou, e o conserto é conferi-lo antes de usá-lo:"
+msgstr "El comando genera entradas sin parar, y observa qué caminos del código recorre cada una para elegir las siguientes. Cuando una derriba la prueba, la reduce a la menor entrada que aún falla y la guarda en una carpeta. Aquí bastaron tres bytes: `G`, `Z` y un tamaño mayor que el contenido que viene después. La función creyó el tamaño que el paquete declaró, y el arreglo es comprobarlo antes de usarlo:"
+
+#: src/ch20-testes.md
+msgid "Dali em diante, todo `grizzly test` roda o teste com as entradas guardadas, cada uma como uma execução à parte, e o defeito encontrado uma vez não volta sem ser visto:"
+msgstr "A partir de ahí, cada `grizzly test` ejecuta la prueba con las entradas guardadas, cada una como una ejecución aparte, y el defecto encontrado una vez no vuelve sin ser visto:"
+
+#: src/ch20-testes.md
+msgid "Guarde a pasta junto com o código. Sem `--fuzz`, um teste desses roda só com as entradas guardadas e com a entrada vazia, e leva o tempo de um teste comum."
+msgstr "Guarde la carpeta junto con el código. Sin `--fuzz`, una prueba así solo se ejecuta con las entradas guardadas y con la entrada vacía, y tarda lo que una prueba común."
+
+#: src/ch20-testes.md
+msgid "Algumas regras completam o quadro:"
+msgstr "Algunas reglas completan el cuadro:"
+
+#: src/ch20-testes.md
+msgid "Um teste que recebe bytes tem exatamente o parâmetro `const u8[] data`, com o nome que você quiser, e devolve `void` ou `void!E`. Ele não pode ter `@trap`, porque o que ele afirma é que nada para com um trap; os dois juntos são o erro `E0217`."
+msgstr "Una prueba que recibe bytes tiene exactamente el parámetro `const u8[] data`, con el nombre que usted quiera, y devuelve `void` o `void!E`. No puede tener `@trap`, porque lo que afirma es que nada se detiene con un trap; los dos juntos son el error `E0217`."
+
+#: src/ch20-testes.md
+msgid "A procura gera entradas de até 4096 bytes, e `--max-len n` muda o limite. Uma entrada guardada maior que isso continua rodando."
+msgstr "La búsqueda genera entradas de hasta 4096 bytes, y `--max-len n` cambia el límite. Una entrada guardada mayor que eso se sigue ejecutando."
+
+#: src/ch20-testes.md
+msgid "Cada execução tem um segundo. Uma entrada que passa disso conta como falha, com a palavra `hang` no lugar do trap, e é guardada como as outras."
+msgstr "Cada ejecución tiene un segundo. Una entrada que lo supera cuenta como fallo, con la palabra `hang` en lugar del trap, y se guarda como las demás."
+
+#: src/ch20-testes.md
+msgid "Com `--seconds n`, a procura tem hora para acabar, o que serve à integração contínua. O comando termina com 1 quando acha uma entrada que falha, e com 0 quando o tempo acaba sem achar."
+msgstr "Con `--seconds n`, la búsqueda tiene hora de terminar, lo que sirve a la integración continua. El comando termina con 1 cuando encuentra una entrada que falla, y con 0 cuando el tiempo se acaba sin encontrarla."
+
+#: src/ch20-testes.md
+msgid "Para seguir os caminhos do código, a procura usa uma instrumentação que o Clang oferece, e o GCC não. Com outro compilador C, `--fuzz` avisa que precisa do Clang e para; as entradas guardadas rodam com qualquer um."
+msgstr "Para seguir los caminos del código, la búsqueda usa una instrumentación que Clang ofrece y GCC no. Con otro compilador de C, `--fuzz` avisa que necesita Clang y se detiene; las entradas guardadas se ejecutan con cualquiera."
+
+#: src/ch20-testes.md
+msgid "`grizzly test pacote --fuzz nome --seconds 60`"
+msgstr "`grizzly test pacote --fuzz nome --seconds 60`"
+
+#: src/ch20-testes.md
+msgid "Procura por um minuto, e para"
+msgstr "Busca durante un minuto, y se detiene"
+
+#: src/ch20-testes.md
+msgid "Um teste que recebe bytes afirma que nenhuma entrada provoca um trap. `--fuzz` procura uma que provoque, reduz e guarda; as entradas guardadas rodam em todo `grizzly test`."
+msgstr "Una prueba que recibe bytes afirma que ninguna entrada provoca un trap. `--fuzz` busca una que lo provoque, la reduce y la guarda; las entradas guardadas se ejecutan en cada `grizzly test`."
+
+#: src/ch34-comando.md
+msgid "`--max-len n`"
+msgstr "`--max-len n`"
+
+#: src/ch34-comando.md
+msgid "Limita o tamanho das entradas que `--fuzz` gera, 4096 bytes se não for dado"
+msgstr "Limita el tamaño de las entradas que genera `--fuzz`, 4096 bytes si no se indica"
 
 #: src/ap-c-erros.md
-msgid "`E0706`"
-msgstr "`E0706`"
+msgid "14 e 20"
+msgstr "14 y 20"
 
-#: src/ap-c-erros.md
-msgid "Um `extend` fora do módulo da interface e do módulo do tipo"
-msgstr "Un `extend` fuera del módulo de interfaz y del módulo de tipo"
+#: src/ap-d-atributos.md
+msgid "Numa função sem parâmetros, ou só com `const u8[]`"
+msgstr "En una función sin parámetros, o solo con `const u8[]`"
 
-#: src/ap-c-erros.md
-msgid "`E0707`"
-msgstr "`E0707`"
+#: src/ap-d-atributos.md
+msgid "A função é um teste, e não entra no programa; com os bytes, ela recebe as entradas guardadas e as de `--fuzz`"
+msgstr "La función es una prueba, y no entra en el programa; con los bytes, recibe las entradas guardadas y las de `--fuzz`"
 
-#: src/ap-c-erros.md
-msgid "Um molde que pede versões de si mesmo em mais de 64 níveis"
-msgstr "Un molde que pide versiones de ti mismo en más de 64 niveles"
+#: src/ap-d-atributos.md
+msgid "Num teste que não recebe bytes"
+msgstr "En una prueba que no recibe bytes"
+
+#: src/ch20-testes.md
+msgid "O nome de um teste de integração começa pelo nome do arquivo: o de cima é `usage.works_from_outside`. Por isso um arquivo de `tests` não pode ter o nome de um módulo do pacote, nem o do próprio pacote; o compilador recusa o arquivo com o erro `E0102`. Um programa, e não só uma biblioteca, também tem testes de integração: eles importam os módulos dele do mesmo jeito, como `import tool.parser;`, e a `main` nunca roda. Um arquivo de `tests` também importa as dependências do pacote, as que o `grizzly.toml` dele lista, para montar os valores que a interface pede; as dependências delas continuam fora do alcance, como em qualquer pacote. Só `grizzly test` lê a pasta `tests`; `build`, `run` e `check` cuidam do programa."
+msgstr "El nombre de una prueba de integración empieza por el nombre del archivo: la de arriba es `usage.works_from_outside`. Por eso un archivo de `tests` no puede tener el nombre de un módulo del paquete, ni el del propio paquete; el compilador rechaza el archivo con el error `E0102`. Un programa, y no solo una biblioteca, también tiene pruebas de integración: importan sus módulos del mismo modo, como `import tool.parser;`, y `main` nunca se ejecuta. Un archivo de `tests` también importa las dependencias del paquete, las que lista su `grizzly.toml`, para construir los valores que pide la interfaz; las dependencias de ellas quedan fuera de alcance, como en cualquier paquete. Solo `grizzly test` lee la carpeta `tests`; `build`, `run` y `check` se ocupan del programa."
+
+#: src/ch20-testes.md
+msgid "Testes de unidade ficam no módulo e enxergam o que é privado. Testes de integração ficam em `tests/`, importam o pacote pelo nome, e as dependências dele, e só enxergam o que é público."
+msgstr "Las pruebas unitarias están en el módulo y ven lo que es privado. Las pruebas de integración están en `tests/`, importan el paquete por su nombre, y sus dependencias, y solo ven lo que es público."
+
+#: src/ch04-conceitos-comuns.md
+msgid "O zero vale para os números. O valor inicial de cada um dos outros tipos está numa tabela no fim da seção sobre tipos de dados."
+msgstr "El cero se aplica a los números. El valor inicial de cada uno de los otros tipos se encuentra en una tabla al final de la sección sobre tipos de datos."
+
+#: src/ch04-conceitos-comuns.md
+msgid "O valor inicial de cada tipo"
+msgstr "El valor inicial de cada tipo"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Toda variável nasce com um valor, e esse valor precisa ser do tipo dela. Quando ainda não há um valor de verdade para dar, use o mais simples do tipo:"
+msgstr "Toda variable nace con un valor y este valor debe ser de su tipo. Cuando todavía no haya un valor real que dar, use el más simple del tipo:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Valor inicial"
+msgstr "Valor inicial"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`0`"
+msgstr "`0`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u32 n = 0;`"
+msgstr "`u32 n = 0;`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`f32` e `f64`"
+msgstr "`f32` y `f64`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`0.0`"
+msgstr "`0.0`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`f64 ratio = 0.0;`"
+msgstr "`f64 ratio = 0.0;`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`false`"
+msgstr "`false`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`bool found = false;`"
+msgstr "`bool found = false;`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`\"\"`, o texto vazio"
+msgstr "`\"\"`, el texto vacío"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`str name = \"\";`"
+msgstr "`str name = \"\";`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`{}`, todos os elementos zerados"
+msgstr "`{}`, todos los elementos puestos a cero"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u8[64] buffer = {};`"
+msgstr "`u8[64] buffer = {};`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Os tipos dos próximos capítulos seguem a mesma ideia: `{}` para uma struct (Capítulo 8) ou um enum (Capítulo 10), e `none` para um opcional (Capítulo 10). Alguns tipos não têm um valor assim, como um arquivo aberto, e a variável só pode nascer com o valor definitivo."
+msgstr "Los tipos en los próximos capítulos siguen la misma idea: `{}` para una estructura (Capítulo 8) o una enumeración (Capítulo 10), y `none` para un opcional (Capítulo 10). Algunos tipos no tienen ese valor, como un archivo abierto, y la variable sólo se puede crear con el valor definitivo."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um valor de outro tipo é recusado. O zero não serve para um texto:"
+msgstr "Se rechaza un valor de otro tipo. El cero no sirve para un texto:"
+
+#: src/ch04-conceitos-comuns.md
+msgid ""
+"```console\n"
+"error[E0201]: expected `str`, found `i32`\n"
+" --> exemplo.grz:2:16\n"
+"  |\n"
+"2 |     str name = 0;\n"
+"  |                ^ change it to a `str` value, as in `\"\"`\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0201]: expected `str`, found `i32`\n"
+" --> exemplo.grz:2:16\n"
+"  |\n"
+"2 |     str name = 0;\n"
+"  |                ^ change it to a `str` value, as in `\"\"`\n"
+"```"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Tanto aqui quanto na variável sem valor inicial, o compilador mostra um valor que serve para aquele tipo."
+msgstr "Tanto aquí como en una variable sin valor inicial, el compilador muestra un valor que sirve para ese tipo."
+
+#: src/ch12-erros.md
+msgid "O mesmo vale para um enum cuja primeira variante carrega um tipo assim, porque as chaves vazias dariam a ele essa variante, com um zero dentro. Ponha primeiro uma variante sem dados, e o enum volta a ter valor zero."
+msgstr "Lo mismo ocurre con un enum cuya primera variante lleva un tipo así, porque las llaves vacías le darían esa variante, con un cero dentro. Ponga primero una variante sin datos, y el enum vuelve a tener valor cero."

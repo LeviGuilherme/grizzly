@@ -1,0 +1,24 @@
+W0001: A public item without documentation, with `grizzly check --docs`
+
+The Grizzly Language, Chapter 33, and Appendix C.
+
+An example of the warning:
+
+    pub u32 twice(u32 x) {
+        return x * 2;
+    }
+
+    void main() {
+        _ = twice(1);
+    }
+
+The same program, fixed:
+
+    /// Twice the value.
+    pub u32 twice(u32 x) {
+        return x * 2;
+    }
+
+    void main() {
+        _ = twice(1);
+    }

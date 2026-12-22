@@ -10,9 +10,10 @@ tests/integration/results/<version>-round-<N>.md and .json, N being the next
 free number; without it, only printed. Exits 1 when the round found a defect.
 
 The fronts:
-  program       the integration program (tests/integration/pass/inventory):
-                the suite case, its tests, the formatter and the scenario
-                that traps;
+  program       the integration program (tests/integration/pass/inventory),
+                the package `app` and the library `stock` it depends on:
+                the suite case, the tests of both with their tests folders,
+                the formatter and the scenario that traps;
   installation  a clean installation from the public installers on Linux,
                 macOS and Windows and the book's programs run with what was
                 installed: the Candidate workflow (.github/workflows/
@@ -21,6 +22,16 @@ The fronts:
                 with --installation-run;
   tools         the formatter over every program of the book, the debugger,
                 the editor grammar and the book's cases;
+  packages      the integration program through the tools of packages, end
+                to end: its build and the incremental build, `stock` as a Git
+                dependency, `vendor` and a build without the network or git,
+                `doc` and `check --docs`, `fix` on a mistake, the language
+                server on a file of the program, and `test --fuzz` on its
+                bytes test;
+  fuzzing       the attack on the guarantees (IMP-044): programs generated
+                and mutated from the book's, held to the oracles of
+                tests/fuzz/fuzz.py for the budget of --fuzz-seconds, which
+                the report writes with the seed;
 and the fronts a later stage brings, listed as not covered yet.
 """
 
@@ -31,15 +42,21 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(ROOT, "tests", "integration")
 RESULTS = os.path.join(HERE, "results")
-PROGRAM = os.path.join(HERE, "pass", "inventory")
+INVENTORY = os.path.join(HERE, "pass", "inventory")
+PROGRAM = os.path.join(INVENTORY, "app")
+LIBRARY = os.path.join(INVENTORY, "stock")
+MAIN = os.path.join(PROGRAM, "src", "main.grz")
 BOOK = os.path.join(ROOT, "tests", "book")
 REPO = "LeviGuilherme/grizzly"
 WORKFLOW = "candidate.yml"
@@ -47,15 +64,14 @@ EVIDENCE_LINES = 40
 POLL_SECONDS = 60
 WAIT_MINUTES = 120
 
-FRONTS = ("program", "installation", "tools")
+FRONTS = ("program", "installation", "tools", "packages", "fuzzing")
+FUZZ_SECONDS = 600
 
 # The fronts of ADR-0030 that come with later stages, and the release that
 # brings each. A stage that brings one moves it into FRONTS.
 NOT_COVERED = [
-    ("Attack on the guarantees: fuzzing of the compiler and of the generated programs", "IMP-044, v0.5.0"),
     ("A long-running service under load", "the stage of tasks, v0.7.0"),
     ("The boards in QEMU", "IMP-045, v0.8.0"),
-    ("Packages, language server, `doc` and `fix` end to end", "the stage of packages and tools, v0.5.0"),
     ("The book in its three translations", "v1.0.0"),
 ]
 
@@ -64,6 +80,13 @@ NOT_COVERED = [
 TRAP_INPUT = "add parafuso 120 25\nadd parafuso 900 25\n"
 TRAP_KIND = "convert"
 TRAP_MARKER = "// trap: convert"
+
+# The bytes test of the library that the packages front fuzzes, and for how
+# long; Clang only (ADR-0036).
+BYTES_TEST = "worth_is_the_sum_of_what_was_put"
+BYTES_SECONDS = 30
+# The scenario every build of the program must answer the same way.
+SESSION_INPUT = "add parafuso 120 25\nadd porca 300 10\ntotal\n"
 
 
 def tail(text, lines=EVIDENCE_LINES):
@@ -101,16 +124,33 @@ def grizzly():
 # ---------------------------------------------------------------- fronts
 
 
+def workspace():
+    """A copy of the integration program in a new temporary folder, so that
+    its builds never write into the repository."""
+    folder = tempfile.mkdtemp(prefix="grz-round-")
+    target = os.path.join(folder, "inventory")
+    shutil.copytree(INVENTORY, target, ignore=shutil.ignore_patterns("build"))
+    return target
+
+
+def program_files(root=INVENTORY):
+    return sorted(glob.glob(os.path.join(root, "*", "src", "*.grz")) + glob.glob(os.path.join(root, "*", "tests", "*.grz")))
+
+
 def front_program():
     rows = []
-    code, out = sh(["cargo", "test", "--test", "suite", "--", "integration"])
+    code, out = sh(["cargo", "test", "--test", "suite", "--", "integration/pass"])
     rows.append(row("program", "the suite case, development and release builds, with the sanitizers", code == 0, out))
-    code, out = sh([grizzly(), "test", PROGRAM])
-    rows.append(row("program", "`grizzly test` runs its tests", code == 0 and "0 failed" in out, out))
-    files = sorted(glob.glob(os.path.join(PROGRAM, "*.grz")))
-    code, out = sh([grizzly(), "fmt", "--check"] + files)
-    rows.append(row("program", "`grizzly fmt --check` leaves it as it is", code == 0, out))
-    rows.append(trap_scenario())
+    ws = workspace()
+    try:
+        for name in ("app", "stock"):
+            code, out = sh([grizzly(), "test"], cwd=os.path.join(ws, name))
+            rows.append(row("program", f"`grizzly test` runs the tests of `{name}`, its tests folder included", code == 0 and "0 failed" in out, out))
+        code, out = sh([grizzly(), "fmt", "--check"] + program_files())
+        rows.append(row("program", "`grizzly fmt --check` leaves it as it is", code == 0, out))
+        rows.append(trap_scenario(os.path.join(ws, "app")))
+    finally:
+        shutil.rmtree(os.path.dirname(ws), ignore_errors=True)
     return rows
 
 
@@ -122,9 +162,9 @@ def marked_line(path, marker):
     return None
 
 
-def trap_scenario():
-    line = marked_line(os.path.join(PROGRAM, "main.grz"), TRAP_MARKER)
-    code, out = sh([grizzly(), "run", PROGRAM], stdin=TRAP_INPUT)
+def trap_scenario(app):
+    line = marked_line(MAIN, TRAP_MARKER)
+    code, out = sh([grizzly(), "run"], stdin=TRAP_INPUT, cwd=app)
     want = f"trap: {TRAP_KIND} at "
     found = re.search(re.escape(want) + r"\S*main\.grz:(\d+)", out)
     ok = code == 101 and found is not None and line is not None and int(found.group(1)) == line
@@ -260,6 +300,275 @@ def front_tools():
     return rows
 
 
+def git_in(folder, *args):
+    return sh(["git", "-c", "user.name=Round", "-c", "user.email=round@example.com", "-c", "init.defaultBranch=main",
+               "-c", "core.autocrlf=false", *args], cwd=folder)
+
+
+def file_url(path):
+    path = path.replace("\\", "/")
+    return f"file://{path}" if path.startswith("/") else f"file:///{path}"
+
+
+def path_without_git():
+    """The PATH with no folder that holds git, or None when git sits next to
+    something the build needs (then the vendor check runs with git present)."""
+    exe = shutil.which("git")
+    if exe is None:
+        return os.environ.get("PATH", "")
+    holder = os.path.dirname(os.path.realpath(exe))
+    kept = [d for d in os.environ.get("PATH", "").split(os.pathsep) if d and os.path.realpath(d) != holder]
+    cc = os.environ.get("CC", "clang")
+    if shutil.which(cc, path=os.pathsep.join(kept)) is None:
+        return None
+    return os.pathsep.join(kept)
+
+
+def answers(out):
+    """What a run of the program printed: the output without the command
+    line that `sh` writes first and without the compiler's warnings (such as
+    the one for a CC that is set)."""
+    return [l for l in out.split("\n")[1:] if not l.startswith("warning:")]
+
+
+def check_packages(ws):
+    """The build, the incremental build, a Git dependency, `vendor` and a
+    build that needs neither the network nor git."""
+    rows = []
+    app = os.path.join(ws, "app")
+    exe = os.path.join(app, "build", "inventory" + (".exe" if os.name == "nt" else ""))
+    code, out = sh([grizzly(), "build"], cwd=app)
+    built = code == 0 and os.path.isfile(exe)
+    rows.append(row("packages", "`grizzly build` builds the program and its path dependency into `build/`", built, out))
+    expected = answers(sh([exe], stdin=SESSION_INPUT)[1]) if built else None
+    before = os.path.getmtime(exe) if built else None
+    code, out = sh([grizzly(), "build"], cwd=app)
+    rows.append(row("packages", "a second `grizzly build` with nothing changed leaves the program as it is", code == 0 and built and os.path.getmtime(exe) == before, out))
+    lib = os.path.join(ws, "stock", "src", "lib.grz")
+    with open(lib, "a", encoding="utf-8") as f:
+        f.write("\npub u32 round_mark() {\n    return 1;\n}\n")
+    code, out = sh([grizzly(), "build"], cwd=app)
+    again = code == 0 and os.path.getmtime(exe) != before
+    rows.append(row("packages", "a change in the dependency builds the program again", again, out))
+
+    # `stock` published as a Git repository with a tag, replacing the path.
+    home = os.path.join(os.path.dirname(ws), "home")
+    repo = os.path.join(os.path.dirname(ws), "stock-repo")
+    shutil.copytree(os.path.join(ws, "stock"), repo, ignore=shutil.ignore_patterns("build"))
+    log = ""
+    for args in (["init", "--quiet"], ["add", "-A"], ["commit", "--quiet", "-m", "stock 0.1.0"], ["tag", "v0.1.0"]):
+        code, out = git_in(repo, *args)
+        log += out
+        if code != 0:
+            break
+    env = {"GRIZZLY_HOME": home, "GIT_CEILING_DIRECTORIES": os.path.dirname(ws)}
+    if code == 0:
+        code, out = sh([grizzly(), "add", "stock", "--git", file_url(repo), "--version", "0.1"], cwd=app, env=env)
+        log += out
+    if code == 0:
+        code, out = sh([grizzly(), "run"], stdin=SESSION_INPUT, cwd=app, env=env)
+        log += out
+    with open(os.path.join(app, "grizzly.lock"), encoding="utf-8") as f:
+        lock = f.read()
+    git_ok = code == 0 and expected is not None and answers(out) == expected and 'version = "0.1.0"' in lock and "commit = " in lock
+    rows.append(row("packages", "`stock` as a Git dependency with a version: `add`, the lock and the same answers", git_ok, log + "\n" + lock))
+
+    code, out = sh([grizzly(), "vendor"], cwd=app, env=env)
+    log = out
+    shutil.rmtree(repo, ignore_errors=True)
+    shutil.rmtree(home, ignore_errors=True)
+    shutil.rmtree(os.path.join(app, "build"), ignore_errors=True)
+    no_git = path_without_git()
+    offline = dict(env, **({"PATH": no_git} if no_git is not None else {}))
+    if code == 0:
+        code, out = sh([grizzly(), "run"], stdin=SESSION_INPUT, cwd=app, env=offline)
+        log += out
+    vendored = code == 0 and expected is not None and answers(out) == expected
+    what = "without the repository, the cache" + (" or git" if no_git is not None else "")
+    rows.append(row("packages", f"`grizzly vendor`, then the program builds and runs {what}", vendored, log))
+    return rows
+
+
+def check_doc(ws):
+    rows = []
+    stock = os.path.join(ws, "stock")
+    code, out = sh([grizzly(), "check", "--docs", "--deny-warnings"], cwd=stock)
+    rows.append(row("packages", "`grizzly check --docs --deny-warnings`: every public item of `stock` is documented", code == 0, out))
+    code, out = sh([grizzly(), "doc"], cwd=stock)
+    page = os.path.join(stock, "build", "doc", "stock.html")
+    text = ""
+    if os.path.isfile(page):
+        with open(page, encoding="utf-8") as f:
+            text = f.read()
+    ok = code == 0 and os.path.isfile(os.path.join(stock, "build", "doc", "index.html")) and all(
+        name in text for name in ("Shelf", "Item", "worth", "How many there are"))
+    rows.append(row("packages", "`grizzly doc` writes the pages of `stock` with its public items", ok, out + "\n" + tail(text, 10)))
+    code, out = sh([grizzly(), "doc", "--list"], cwd=stock)
+    rows.append(row("packages", "`grizzly doc --list` prints the public interface", code == 0 and "Shelf" in out and "worth" in out, out))
+    return rows
+
+
+def check_fix(ws):
+    """A semicolon taken away from the program, then `grizzly fix`."""
+    main = os.path.join(ws, "app", "src", "main.grz")
+    with open(main, encoding="utf-8") as f:
+        original = f.read()
+    broken = original.replace("    io.println(\"{lines} linhas\");", "    io.println(\"{lines} linhas\")", 1)
+    with open(main, "w", encoding="utf-8", newline="") as f:
+        f.write(broken)
+    code, out = sh([grizzly(), "fix"], cwd=os.path.join(ws, "app"))
+    with open(main, encoding="utf-8") as f:
+        fixed = f.read()
+    ok = broken != original and code == 0 and fixed == original
+    return [row("packages", "`grizzly fix` puts back a semicolon taken from the program, and it checks again", ok, out)]
+
+
+class Lsp:
+    """A client of `grizzly lsp` on standard input and output."""
+
+    def __init__(self, cwd):
+        self.proc = subprocess.Popen([grizzly(), "lsp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, cwd=cwd)
+        self.messages = []
+        self.cond = threading.Condition()
+        self.next = 0
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self):
+        out = self.proc.stdout
+        while True:
+            length = None
+            while True:
+                line = out.readline()
+                if not line:
+                    return
+                line = line.strip()
+                if not line:
+                    break
+                if line.lower().startswith(b"content-length:"):
+                    length = int(line.split(b":")[1])
+            body = out.read(length or 0)
+            with self.cond:
+                self.messages.append(json.loads(body))
+                self.cond.notify_all()
+
+    def send(self, message):
+        body = json.dumps(dict(message, jsonrpc="2.0")).encode("utf-8")
+        self.proc.stdin.write(b"Content-Length: %d\r\n\r\n" % len(body) + body)
+        self.proc.stdin.flush()
+
+    def wait(self, test, seconds=30):
+        with self.cond:
+            end = time.monotonic() + seconds
+            while True:
+                for i, m in enumerate(self.messages):
+                    if test(m):
+                        return self.messages.pop(i)
+                left = end - time.monotonic()
+                if left <= 0:
+                    return None
+                self.cond.wait(left)
+
+    def request(self, method, params):
+        self.next += 1
+        n = self.next
+        self.send({"id": n, "method": method, "params": params})
+        return self.wait(lambda m: m.get("id") == n)
+
+    def diagnostics(self, uri):
+        m = self.wait(lambda m: m.get("method") == "textDocument/publishDiagnostics" and m["params"]["uri"] == uri)
+        return None if m is None else [(d.get("code"), d["range"]["start"]["line"]) for d in m["params"]["diagnostics"]]
+
+    def stop(self):
+        try:
+            self.request("shutdown", None)
+            self.send({"method": "exit"})
+            self.proc.wait(timeout=10)
+        except Exception:
+            self.proc.kill()
+
+
+def check_lsp(ws):
+    """The language server on the program's main file: clean as it is, the
+    error and its line after a change, clean again after the change back,
+    and the definition of a function of the dependency."""
+    app = os.path.join(ws, "app")
+    main = os.path.join(app, "src", "main.grz")
+    with open(main, encoding="utf-8") as f:
+        text = f.read()
+    uri = file_url(main)
+    lines = text.split("\n")
+    at = next(i for i, l in enumerate(lines) if "u32 lines = 0;" in l)
+    broken = "\n".join(lines[:at] + [lines[at].replace("u32 lines = 0;", "u32 lines = nothing;")] + lines[at + 1:])
+    call = next(i for i, l in enumerate(lines) if "stock.find(shelf, name)" in l)
+    column = lines[call].index("stock.find(") + len("stock.")
+    log = []
+    client = Lsp(app)
+    try:
+        init = client.request("initialize", {"processId": None, "rootUri": file_url(app), "capabilities": {}})
+        log.append(f"initialize: {'answered' if init else 'no answer'}")
+        client.send({"method": "initialized", "params": {}})
+        client.send({"method": "textDocument/didOpen", "params": {"textDocument": {"uri": uri, "languageId": "grizzly", "version": 1, "text": text}}})
+        clean = client.diagnostics(uri)
+        log.append(f"open: {clean}")
+        client.send({"method": "textDocument/didChange", "params": {"textDocument": {"uri": uri, "version": 2}, "contentChanges": [{"text": broken}]}})
+        wrong = client.diagnostics(uri)
+        log.append(f"change: {wrong}")
+        client.send({"method": "textDocument/didChange", "params": {"textDocument": {"uri": uri, "version": 3}, "contentChanges": [{"text": text}]}})
+        back = client.diagnostics(uri)
+        log.append(f"change back: {back}")
+        found = client.request("textDocument/definition", {"textDocument": {"uri": uri}, "position": {"line": call, "character": column}})
+        log.append(f"definition: {found and found.get('result')}")
+    finally:
+        client.stop()
+    result = (found or {}).get("result") or []
+    target = result[0] if isinstance(result, list) and result else result if isinstance(result, dict) else {}
+    rows = [
+        row("packages", "the language server: the program as it is has no diagnostic, a mistake gets its code at its line, and fixing it clears it",
+            clean == [] and wrong is not None and ("E0101", at) in wrong and back == [], "\n".join(log)),
+        row("packages", "the language server: the definition of a function of the dependency is in `stock`",
+            str(target.get("uri", "")).replace("\\", "/").endswith("stock/src/lib.grz"), "\n".join(log)),
+    ]
+    return rows
+
+
+def check_bytes_test(ws):
+    cc = os.environ.get("CC", "clang")
+    if "clang" not in os.path.basename(cc):
+        return [row("packages", f"`grizzly test --fuzz` on the bytes test of `stock`", False, f"CC is {cc}; the search needs Clang")]
+    code, out = sh([grizzly(), "test", "--fuzz", BYTES_TEST, "--seconds", str(BYTES_SECONDS)], cwd=os.path.join(ws, "stock"))
+    return [row("packages", f"`grizzly test --fuzz` on the bytes test of `stock` for {BYTES_SECONDS} s finds nothing", code == 0, out)]
+
+
+def front_packages():
+    rows = []
+    for check in (check_packages, check_doc, check_fix, check_lsp, check_bytes_test):
+        ws = workspace()
+        try:
+            rows += check(ws)
+        except Exception as e:  # a check that breaks is a defect of the round's run, shown with its cause
+            rows.append(row("packages", f"{check.__name__} ran to the end", False, f"{type(e).__name__}: {e}"))
+        finally:
+            shutil.rmtree(os.path.dirname(ws), ignore_errors=True)
+    return rows
+
+
+def front_fuzzing(seconds, seed=None):
+    sys.path.insert(0, os.path.join(ROOT, "tests", "fuzz"))
+    import fuzz
+
+    seed = seed if seed is not None else int(time.time())
+    result = fuzz.fuzz(seconds, seed, grizzly())
+    summary = (
+        f"{result['generated']} programs generated and {result['mutated']} mutated from the book's in "
+        f"{result['elapsed']} s (budget {seconds} s, seed {seed}); {result['accepted']} accepted by the compiler"
+    )
+    rows = [row("fuzzing", f"the compiler fuzzer for {seconds} s: no crash, no C warning, no sanitizer report, the same output in both builds", not result["findings"], summary)]
+    for f in result["findings"]:
+        evidence = f"seed {f['seed']} ({f['origin']})\n{f['program']}\n--- what went wrong\n{f['detail']}"
+        rows.append(row("fuzzing", f"finding of the `{f['oracle']}` oracle: {fuzz.kind_of(f['oracle'], f['detail'])}", False, evidence))
+    return rows
+
+
 # ---------------------------------------------------------------- report
 
 
@@ -292,7 +601,13 @@ def markdown(result):
         lines += [f"Fixed since the previous round: {', '.join(result['fixed'])}.", ""]
     if result.get("skipped"):
         lines += [f"Not run in this round (`--skip`): {', '.join(result['skipped'])}.", ""]
-    titles = {"program": "The integration program", "installation": "Clean installation and the book as a reader", "tools": "The tools end to end"}
+    titles = {
+        "program": "The integration program",
+        "installation": "Clean installation and the book as a reader",
+        "tools": "The tools end to end",
+        "packages": "Packages, the language server, `doc` and `fix` end to end",
+        "fuzzing": "Attack on the guarantees: fuzzing of the compiler and of the generated programs",
+    }
     for front in FRONTS:
         mine = [r for r in rows if r["front"] == front]
         if not mine:
@@ -310,8 +625,8 @@ def markdown(result):
     return "\n".join(lines)
 
 
-def run_round(version, skip=(), installation_run=None, fixed=()):
-    if "program" not in skip or "tools" not in skip:
+def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FUZZ_SECONDS, fuzz_seed=None):
+    if any(f not in skip for f in ("program", "tools", "packages", "fuzzing")):
         code, out = sh(["cargo", "build"])
         if code != 0:
             raise RuntimeError("cargo build failed:\n" + tail(out))
@@ -322,6 +637,10 @@ def run_round(version, skip=(), installation_run=None, fixed=()):
         rows += front_installation(installation_run)
     if "tools" not in skip:
         rows += front_tools()
+    if "packages" not in skip:
+        rows += front_packages()
+    if "fuzzing" not in skip:
+        rows += front_fuzzing(fuzz_seconds, fuzz_seed)
     return {
         "version": version,
         "commit": git("rev-parse", "HEAD"),
@@ -353,12 +672,14 @@ def main(argv=None):
     parser.add_argument("--skip", action="append", default=[], choices=FRONTS, help="leave a front out (not with --save)")
     parser.add_argument("--installation-run", type=int, help="a Candidate run of this commit, instead of starting one")
     parser.add_argument("--fixed", default="", help="bugs fixed since the previous round, as BUG-001,BUG-002")
+    parser.add_argument("--fuzz-seconds", type=int, default=FUZZ_SECONDS, help="the budget of the fuzzing front")
+    parser.add_argument("--fuzz-seed", type=int, help="the seed of the fuzzing front, to repeat a round")
     args = parser.parse_args(argv)
     if args.save and args.skip:
         parser.error("a saved round runs every front")
     version = args.save or args.version
     fixed = [b for b in args.fixed.split(",") if b]
-    result = run_round(version, set(args.skip), args.installation_run, fixed)
+    result = run_round(version, set(args.skip), args.installation_run, fixed, args.fuzz_seconds, args.fuzz_seed)
     if args.save:
         base = save(result)
         print(markdown(result))

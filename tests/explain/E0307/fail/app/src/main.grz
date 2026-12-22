@@ -1,0 +1,6 @@
+import ansi;
+import std.io;
+
+void main() {
+    io.println("{}", ansi.red("hot"));
+}

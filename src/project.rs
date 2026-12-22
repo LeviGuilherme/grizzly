@@ -1,0 +1,629 @@
+//! The project file, `grizzly.toml` (Chapters 14 and 34): what a package is
+//! called, its version, its dependencies and its mirror. The fields of later
+//! releases are known and refused with the release that brings them
+//! (`specs/019-packages/spec.md`, FR-001).
+
+use std::path::{Path, PathBuf};
+
+use crate::diag::{Diagnostic, Diags};
+use crate::span::{FileId, SourceMap, Span};
+use crate::toml::{self, Doc, Entry, Kind, Value};
+
+pub const PROJECT_FILE: &str = "grizzly.toml";
+pub const LOCK_FILE: &str = "grizzly.lock";
+
+/// The release that brings the fields of the book this one does not read.
+const LATER: &str = "v0.8.0";
+
+/// `X.Y.Z`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Version {
+    pub major: u64,
+    pub minor: u64,
+    pub patch: u64,
+}
+
+impl std::fmt::Display for Version {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}.{}.{}", self.major, self.minor, self.patch)
+    }
+}
+
+impl Version {
+    /// `X.Y.Z`, three numbers and nothing else.
+    pub fn parse(s: &str) -> Option<Version> {
+        let parts: Vec<&str> = s.split('.').collect();
+        let [a, b, c] = parts.as_slice() else {
+            return None;
+        };
+        Some(Version {
+            major: number(a)?,
+            minor: number(b)?,
+            patch: number(c)?,
+        })
+    }
+}
+
+fn number(s: &str) -> Option<u64> {
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) || (s.len() > 1 && s.starts_with('0'))
+    {
+        return None;
+    }
+    s.parse().ok()
+}
+
+/// A version requirement, `"X"`, `"X.Y"` or `"X.Y.Z"`: the versions from it
+/// up to the next breaking one (`specs/019-packages/research.md` R4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Req {
+    pub least: Version,
+}
+
+impl Req {
+    pub fn parse(s: &str) -> Option<Req> {
+        let parts: Vec<&str> = s.split('.').collect();
+        if parts.is_empty() || parts.len() > 3 {
+            return None;
+        }
+        let mut n = [0u64; 3];
+        for (i, p) in parts.iter().enumerate() {
+            n[i] = number(p)?;
+        }
+        Some(Req {
+            least: Version {
+                major: n[0],
+                minor: n[1],
+                patch: n[2],
+            },
+        })
+    }
+
+    /// Whether `v` meets the requirement: the same major version and not
+    /// older; before 1.0, the same minor version too.
+    pub fn accepts(&self, v: Version) -> bool {
+        v >= self.least
+            && v.major == self.least.major
+            && (self.least.major != 0 || v.minor == self.least.minor)
+    }
+}
+
+impl std::fmt::Display for Req {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let v = self.least;
+        if v.patch == 0 {
+            write!(f, "{}.{}", v.major, v.minor)
+        } else {
+            write!(f, "{v}")
+        }
+    }
+}
+
+/// Where a dependency comes from, as the project file writes it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Source {
+    /// A folder, relative to the package that declares it.
+    Path(String),
+    /// A Git repository and the versions accepted.
+    Git { url: String, req: Option<Req> },
+}
+
+#[derive(Debug, Clone)]
+pub struct Dep {
+    /// The name `import` uses.
+    pub name: String,
+    /// The key in `[dependencies]`.
+    pub span: Span,
+    pub source: Source,
+}
+
+/// A project file, read and checked.
+#[derive(Debug)]
+pub struct Project {
+    /// The folder of the project file.
+    pub root: PathBuf,
+    pub file: FileId,
+    pub name: String,
+    pub version: Version,
+    pub deps: Vec<Dep>,
+    pub mirror: Option<String>,
+}
+
+/// Whether a name can be written after `import`: letters, digits and `_`,
+/// not starting with a digit.
+pub fn valid_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars
+        .next()
+        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// Reads the project file of the folder `root`, when it has one. `display`
+/// is how messages name the file. Errors go to `diags`; a project is still
+/// returned when its name and version could be read.
+pub fn read(
+    root: &Path,
+    display: String,
+    sources: &mut SourceMap,
+    diags: &mut Diags,
+) -> Result<Option<Project>, String> {
+    let path = root.join(PROJECT_FILE);
+    if !path.is_file() {
+        return Ok(None);
+    }
+    let text = std::fs::read_to_string(&path)
+        .map_err(|e| format!("cannot read `{}`: {e}", path.display()))?;
+    let file = sources.add(display, text.clone());
+    let doc = toml::parse(file, &text, diags);
+    Ok(Some(check(root, file, &doc, diags)))
+}
+
+fn err(diags: &mut Diags, span: Span, msg: impl Into<String>) {
+    diags.push(Diagnostic::new("E0306", span, msg));
+}
+
+fn string<'a>(diags: &mut Diags, e: &'a Entry) -> Option<&'a str> {
+    match &e.value.kind {
+        Kind::Str(s) => Some(s),
+        k => {
+            err(
+                diags,
+                e.value.span,
+                format!("`{}` is a string, not {}", e.key, k.what()),
+            );
+            None
+        }
+    }
+}
+
+fn later(diags: &mut Diags, span: Span, what: &str) {
+    diags.push(
+        Diagnostic::new("E0306", span, format!("{what} comes in Grizzly {LATER}"))
+            .label("not in this release"),
+    );
+}
+
+fn check(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Project {
+    let base = diags.list.len();
+    let p = check_tables(root, file, doc, diags);
+    // In the order of the file.
+    diags.list[base..].sort_by_key(|d| d.span.lo);
+    p
+}
+
+fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Project {
+    let start = Span::new(file, 0, 1);
+    let mut p = Project {
+        root: root.to_path_buf(),
+        file,
+        name: String::new(),
+        version: Version {
+            major: 0,
+            minor: 0,
+            patch: 0,
+        },
+        deps: Vec::new(),
+        mirror: None,
+    };
+    for e in &doc.root {
+        err(
+            diags,
+            e.key_span,
+            format!("`{}` is outside a table; it belongs under one", e.key),
+        );
+    }
+    let mut package = None;
+    for t in &doc.tables {
+        match t.name.join(".").as_str() {
+            "package" => package = Some(t),
+            "dependencies" => dependencies(&mut p, &t.entries, diags),
+            "mirror" => {
+                let mut url = None;
+                for e in &t.entries {
+                    match e.key.as_str() {
+                        "url" => url = string(diags, e).map(str::to_string),
+                        k => err(
+                            diags,
+                            e.key_span,
+                            format!("`{k}` is not a field of `[mirror]`"),
+                        ),
+                    }
+                }
+                if url.is_none() && !t.entries.iter().any(|e| e.key == "url") {
+                    err(diags, t.span, "`[mirror]` needs a `url`");
+                }
+                p.mirror = url;
+            }
+            "build" => later(diags, t.span, "`[build]`"),
+            "options" => later(diags, t.span, "`[options]`"),
+            name => err(
+                diags,
+                t.span,
+                format!("`[{name}]` is not a table of the project file"),
+            ),
+        }
+    }
+    let Some(t) = package else {
+        err(diags, start, "the project file has no `[package]`");
+        return p;
+    };
+    let (mut name, mut version) = (false, false);
+    for e in &t.entries {
+        match e.key.as_str() {
+            "name" => {
+                name = true;
+                if let Some(s) = string(diags, e) {
+                    if !valid_name(s) || s == "std" {
+                        err(
+                            diags,
+                            e.value.span,
+                            format!("`{s}` cannot be a package name: it is written after `import`"),
+                        );
+                    }
+                    p.name = s.to_string();
+                }
+            }
+            "version" => {
+                version = true;
+                if let Some(s) = string(diags, e) {
+                    match Version::parse(s) {
+                        Some(v) => p.version = v,
+                        None => err(
+                            diags,
+                            e.value.span,
+                            format!("`{s}` is not a version of three numbers, as `0.1.0`"),
+                        ),
+                    }
+                }
+            }
+            "description" | "license" | "repository" => {
+                string(diags, e);
+            }
+            "unsafe" | "forbid" => later(diags, e.key_span, &format!("`{}`", e.key)),
+            k => err(
+                diags,
+                e.key_span,
+                format!("`{k}` is not a field of `[package]`"),
+            ),
+        }
+    }
+    if !name {
+        err(diags, t.span, "`[package]` needs a `name`");
+    }
+    if !version {
+        err(diags, t.span, "`[package]` needs a `version`");
+    }
+    p
+}
+
+fn dependencies(p: &mut Project, entries: &[Entry], diags: &mut Diags) {
+    for e in entries {
+        if !valid_name(&e.key) || e.key == "std" {
+            err(
+                diags,
+                e.key_span,
+                format!(
+                    "`{}` cannot be the name of a dependency: it is written after `import`",
+                    e.key
+                ),
+            );
+            continue;
+        }
+        let Kind::Table(fields) = &e.value.kind else {
+            err(
+                diags,
+                e.value.span,
+                "a dependency is written `{ path = \"...\" }` or `{ git = \"...\", version = \"...\" }`",
+            );
+            continue;
+        };
+        let (mut path, mut git, mut req): (Option<&Value>, Option<&Value>, Option<&Value>) =
+            (None, None, None);
+        let mut ok = true;
+        for f in fields {
+            match f.key.as_str() {
+                "path" => path = Some(&f.value),
+                "git" => git = Some(&f.value),
+                "version" => req = Some(&f.value),
+                "options" => {
+                    later(diags, f.key_span, "`options` of a dependency");
+                    ok = false;
+                }
+                k => {
+                    err(
+                        diags,
+                        f.key_span,
+                        format!("`{k}` is not a field of a dependency"),
+                    );
+                    ok = false;
+                }
+            }
+            if matches!(f.key.as_str(), "path" | "git" | "version")
+                && !matches!(f.value.kind, Kind::Str(_))
+            {
+                err(
+                    diags,
+                    f.value.span,
+                    format!("`{}` is a string, not {}", f.key, f.value.kind.what()),
+                );
+                ok = false;
+            }
+        }
+        let text = |v: Option<&Value>| match v.map(|v| &v.kind) {
+            Some(Kind::Str(s)) => Some(s.clone()),
+            _ => None,
+        };
+        let source = match (path, git) {
+            (Some(_), Some(g)) => {
+                err(
+                    diags,
+                    g.span,
+                    "a dependency comes from a `path` or from `git`, not both",
+                );
+                None
+            }
+            (Some(_), None) => {
+                if let Some(v) = req {
+                    err(
+                        diags,
+                        v.span,
+                        "`version` goes with `git`; a folder is used as it is",
+                    );
+                    ok = false;
+                }
+                text(path).map(Source::Path)
+            }
+            (None, Some(_)) => {
+                let parsed = match req {
+                    Some(v) => match text(Some(v)).as_deref().and_then(Req::parse) {
+                        Some(r) => Some(r),
+                        None => {
+                            if matches!(v.kind, Kind::Str(_)) {
+                                err(
+                                    diags,
+                                    v.span,
+                                    "a version is written `\"1.2\"`: numbers and dots",
+                                );
+                            }
+                            ok = false;
+                            None
+                        }
+                    },
+                    None => None,
+                };
+                text(git).map(|url| Source::Git { url, req: parsed })
+            }
+            (None, None) => {
+                err(
+                    diags,
+                    e.value.span,
+                    "a dependency needs a `path` or a `git`",
+                );
+                None
+            }
+        };
+        if let (Some(source), true) = (source, ok) {
+            p.deps.push(Dep {
+                name: e.key.clone(),
+                span: e.key_span,
+                source,
+            });
+        }
+    }
+}
+
+/// The text of the project file with the dependency `name` written as
+/// `value` (an inline table): the entry replaced where it is, or added at the
+/// end of `[dependencies]`, which is created when missing. The rest of the
+/// file stays as written (FR-005).
+pub fn with_dependency(text: &str, name: &str, value: &str) -> Result<String, String> {
+    let (doc, ok) = parse_quietly(text);
+    if !ok {
+        return Err(format!("`{PROJECT_FILE}` has errors; fix them first"));
+    }
+    let line = format!("{} = {value}", key_text(name));
+    let Some(deps) = doc.table("dependencies") else {
+        let mut out = text.to_string();
+        if !out.is_empty() && !out.ends_with('\n') {
+            out.push('\n');
+        }
+        if !out.is_empty() {
+            out.push('\n');
+        }
+        out += &format!("[dependencies]\n{line}\n");
+        return Ok(out);
+    };
+    if let Some(e) = deps.entries.iter().find(|e| e.key == name) {
+        let (lo, hi) = (e.key_span.lo as usize, e.value.span.hi as usize);
+        return Ok(format!("{}{line}{}", &text[..lo], &text[hi..]));
+    }
+    // After the last entry of the table, or after its header.
+    let after = deps
+        .entries
+        .last()
+        .map(|e| e.value.span.hi as usize)
+        .unwrap_or(deps.span.hi as usize);
+    let at = text[after..]
+        .find('\n')
+        .map_or(text.len(), |i| after + i + 1);
+    let mut out = text[..at].to_string();
+    if !out.ends_with('\n') {
+        out.push('\n');
+    }
+    out += &line;
+    out.push('\n');
+    out += &text[at..];
+    Ok(out)
+}
+
+/// The text of the project file without the dependency `name`, or `None`
+/// when it has none by that name.
+pub fn without_dependency(text: &str, name: &str) -> Result<Option<String>, String> {
+    let (doc, ok) = parse_quietly(text);
+    if !ok {
+        return Err(format!("`{PROJECT_FILE}` has errors; fix them first"));
+    }
+    let Some(e) = doc
+        .table("dependencies")
+        .and_then(|t| t.entries.iter().find(|e| e.key == name))
+    else {
+        return Ok(None);
+    };
+    // The whole line, with its comment and its line end.
+    let lo = text[..e.key_span.lo as usize]
+        .rfind('\n')
+        .map_or(0, |i| i + 1);
+    let hi = e.value.span.hi as usize;
+    let hi = text[hi..].find('\n').map_or(text.len(), |i| hi + i + 1);
+    Ok(Some(format!("{}{}", &text[..lo], &text[hi..])))
+}
+
+fn parse_quietly(text: &str) -> (Doc, bool) {
+    let mut sources = SourceMap::default();
+    let file = sources.add(PROJECT_FILE.into(), text.into());
+    let mut diags = Diags::default();
+    let doc = toml::parse(file, text, &mut diags);
+    (doc, diags.list.is_empty())
+}
+
+fn key_text(name: &str) -> String {
+    if valid_name(name) {
+        name.to_string()
+    } else {
+        toml::quote(name)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn checked(text: &str) -> (Project, Vec<usize>) {
+        let mut sources = SourceMap::default();
+        let file = sources.add(PROJECT_FILE.into(), text.into());
+        let mut diags = Diags::default();
+        let doc = toml::parse(file, text, &mut diags);
+        let p = check(Path::new("."), file, &doc, &mut diags);
+        let lines = diags
+            .list
+            .iter()
+            .map(|d| sources.line_col(d.span.file, d.span.lo).0)
+            .collect();
+        (p, lines)
+    }
+
+    #[test]
+    fn the_project_file_of_the_book() {
+        let (p, errs) = checked(
+            "[package]\nname = \"probe\"\nversion = \"0.1.0\"\n\n[dependencies]\nansi = { path = \"../ansi\" }\ncrc = { git = \"https://example.com/crc.git\", version = \"2.1\" }\n\n[mirror]\nurl = \"https://mirror.example.com\"\n",
+        );
+        assert_eq!(errs, Vec::<usize>::new());
+        assert_eq!(p.name, "probe");
+        assert_eq!(p.version.to_string(), "0.1.0");
+        assert_eq!(p.deps[0].source, Source::Path("../ansi".into()));
+        assert_eq!(
+            p.deps[1].source,
+            Source::Git {
+                url: "https://example.com/crc.git".into(),
+                req: Req::parse("2.1"),
+            }
+        );
+        assert_eq!(p.mirror.as_deref(), Some("https://mirror.example.com"));
+    }
+
+    #[test]
+    fn every_field_that_is_not_known_is_an_error_at_its_line() {
+        let (_, errs) = checked(concat!(
+            "top = 1\n", // 1
+            "[package]\n",
+            "name = \"x\"\n",
+            "version = \"1.0\"\n",  // 4
+            "unsafe = true\n",      // 5: later
+            "authors = [\"me\"]\n", // 6
+            "[build]\n",            // 7: later
+            "targets = [\"host\"]\n",
+            "[dependencies]\n",
+            "a = { path = \"../a\", git = \"g\" }\n",   // 10
+            "b = \"1.2\"\n",                            // 11
+            "c = { git = \"g\", version = \"two\" }\n", // 12
+            "d = { path = \"../d\", options = { x = 1 } }\n", // 13: later
+            "std = { path = \"../std\" }\n",            // 14
+            "e = { path = \"../e\", version = \"1.0\" }\n", // 15
+            "f = { }\n",                                // 16
+            "[profile]\n",                              // 17
+        ));
+        assert_eq!(errs, vec![1, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17]);
+    }
+
+    #[test]
+    fn a_package_needs_a_name_and_a_version() {
+        assert_eq!(checked("[package]\nname = \"x\"\n").1, vec![1]);
+        assert_eq!(checked("[package]\nversion = \"0.1.0\"\n").1, vec![1]);
+        assert_eq!(checked("[dependencies]\n").1, vec![1]);
+        assert_eq!(
+            checked("[package]\nname = \"my-app\"\nversion = \"0.1.0\"\n").1,
+            vec![2]
+        );
+    }
+
+    #[test]
+    fn versions_and_requirements() {
+        assert_eq!(
+            Version::parse("1.2.3").map(|v| v.to_string()),
+            Some("1.2.3".into())
+        );
+        for bad in ["1.2", "1.2.3.4", "01.2.3", "1.x.3", "", "1..3"] {
+            assert_eq!(Version::parse(bad), None, "{bad}");
+        }
+        let v = |s| Version::parse(s).unwrap();
+        let r = Req::parse("1.2").unwrap();
+        assert!(r.accepts(v("1.2.0")) && r.accepts(v("1.9.4")));
+        assert!(!r.accepts(v("1.1.9")) && !r.accepts(v("2.0.0")));
+        let r = Req::parse("2.1.3").unwrap();
+        assert!(!r.accepts(v("2.1.2")) && r.accepts(v("2.1.3")) && r.accepts(v("2.5.0")));
+        let r = Req::parse("0.3").unwrap();
+        assert!(r.accepts(v("0.3.7")) && !r.accepts(v("0.4.0")));
+        let r = Req::parse("1").unwrap();
+        assert!(r.accepts(v("1.0.0")) && r.accepts(v("1.8.0")) && !r.accepts(v("2.0.0")));
+        assert_eq!(Req::parse("2.1").unwrap().to_string(), "2.1");
+        assert_eq!(Req::parse("1.2.a"), None);
+    }
+
+    #[test]
+    fn adding_and_removing_keeps_the_rest_as_written() {
+        let text = "[package]\nname = \"probe\" # mine\nversion = \"0.1.0\"\n\n[dependencies]\n# colors\nansi = { path = \"../ansi\" } # local\n\n[mirror]\nurl = \"m\"\n";
+        let added = with_dependency(text, "crc", "{ path = \"../crc\" }").unwrap();
+        assert_eq!(
+            added,
+            "[package]\nname = \"probe\" # mine\nversion = \"0.1.0\"\n\n[dependencies]\n# colors\nansi = { path = \"../ansi\" } # local\ncrc = { path = \"../crc\" }\n\n[mirror]\nurl = \"m\"\n"
+        );
+        let replaced = with_dependency(text, "ansi", "{ path = \"../colors\" }").unwrap();
+        assert!(replaced.contains("ansi = { path = \"../colors\" } # local\n"));
+        let removed = without_dependency(&added, "ansi").unwrap().unwrap();
+        assert_eq!(
+            removed,
+            "[package]\nname = \"probe\" # mine\nversion = \"0.1.0\"\n\n[dependencies]\n# colors\ncrc = { path = \"../crc\" }\n\n[mirror]\nurl = \"m\"\n"
+        );
+        assert_eq!(without_dependency(text, "zzz").unwrap(), None);
+        let fresh = with_dependency(
+            "[package]\nname = \"a\"\nversion = \"0.1.0\"\n",
+            "b",
+            "{ path = \"../b\" }",
+        )
+        .unwrap();
+        assert_eq!(
+            fresh,
+            "[package]\nname = \"a\"\nversion = \"0.1.0\"\n\n[dependencies]\nb = { path = \"../b\" }\n"
+        );
+        let empty = with_dependency(
+            "[dependencies]\n\n[mirror]\nurl = \"m\"\n",
+            "b",
+            "{ path = \"../b\" }",
+        )
+        .unwrap();
+        assert_eq!(
+            empty,
+            "[dependencies]\nb = { path = \"../b\" }\n\n[mirror]\nurl = \"m\"\n"
+        );
+    }
+}

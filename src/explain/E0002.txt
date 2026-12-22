@@ -1,0 +1,16 @@
+E0002: A missing or unexpected symbol
+
+The Grizzly Language, Chapter 1, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        u32 primes[5] = { 2, 3, 5, 7, 11 };
+    }
+
+The same program, fixed:
+
+    void main() {
+        u32[5] primes = { 2, 3, 5, 7, 11 };
+        _ = primes;
+    }

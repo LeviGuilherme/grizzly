@@ -1,0 +1,8 @@
+// expect-error: E0205 @ 7
+// expect-errors: 1
+
+const str NAME = "probe";
+
+void main() {
+    u8[NAME] buffer = {};
+}

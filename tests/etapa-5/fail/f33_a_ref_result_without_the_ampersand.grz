@@ -1,0 +1,7 @@
+// expect-error: E0502 @ 4
+
+ref u32 first(ref u32[] xs) {
+    return xs[0];
+}
+
+void main() {}

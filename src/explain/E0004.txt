@@ -1,0 +1,17 @@
+E0004: A mixture of operators that calls for parentheses
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        u32 bit = 3;
+        _ = 1 << bit + 1;
+    }
+
+The same program, fixed:
+
+    void main() {
+        u32 bit = 3;
+        _ = 1 << (bit + 1);
+    }

@@ -1,0 +1,25 @@
+E0703: A value that does not meet `where`
+
+The Grizzly Language, Chapter 18, and Appendix C.
+
+An example of the error:
+
+    struct S<usize N> {
+        u8[N - 5] data;
+    }
+
+    void main() {
+        S<4> s = {};
+        _ = s;
+    }
+
+The same program, fixed:
+
+    struct S<usize N> {
+        u8[N - 5] data;
+    }
+
+    void main() {
+        S<8> s = {};
+        _ = s;
+    }

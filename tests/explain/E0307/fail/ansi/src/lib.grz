@@ -1,0 +1,3 @@
+pub str red(str text) {
+    return text;
+}

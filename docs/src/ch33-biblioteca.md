@@ -99,14 +99,16 @@ As linhas recuadas com quatro espaços dentro de um comentário de documentaçã
 ```console
 $ grizzly test
 running 8 tests
-test lib.Queue (doc) ... ok
+test wire.Queue (doc) ... ok
 ...
 8 passed, 0 failed
 ```
 
 Documentação desatualizada é pior do que nenhuma, e exemplos são a primeira parte a ficar para trás. Um exemplo que deixa de compilar ou de valer faz os testes falharem, e você fica sabendo no mesmo dia.
 
-Um item público sem documentação é apontado por `grizzly check --docs`.
+O teste leva o nome do módulo e do item, seguido de `(doc)`; um segundo exemplo do mesmo item é `(doc 2)`. Um exemplo que usa `try` roda num teste que devolve `void!Error`, com o `Error` do módulo. Um erro no exemplo aponta a linha dele no comentário.
+
+Um item público sem documentação é apontado por `grizzly check --docs`, com o aviso `W0001`. O aviso não impede a compilação, a não ser com `--deny-warnings`.
 
 ## O arquivo de projeto de uma biblioteca
 

@@ -1,0 +1,6 @@
+import calc;
+
+@test
+void adds_wrong() {
+    assert(calc.add(2, 2) == 5);
+}

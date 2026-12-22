@@ -1,0 +1,8 @@
+/// Twice the value.
+pub u32 twice(u32 x) {
+    return x * 2;
+}
+
+void main() {
+    _ = twice(1);
+}

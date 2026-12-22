@@ -1,0 +1,11 @@
+// Extracted from the en book, docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/book.py cases.
+// expect-build
+
+import std.io;
+
+const usize LINE = 64;
+
+void main() {
+    u8[LINE] line = {};
+    io.println("{}", line.len());
+}

@@ -1,0 +1,45 @@
+E0303: A private field from another module
+
+The Grizzly Language, Chapter 14, and Appendix C.
+
+An example of the error:
+
+  main.grz:
+
+    import clock;
+
+    void main() {
+        clock.Time t = clock.wake();
+        _ = t.hour;
+    }
+
+  clock.grz:
+
+    pub struct Time {
+        u8 hour;
+    }
+
+    pub Time wake() {
+        return { .hour = 7 };
+    }
+
+The same program, fixed:
+
+  main.grz:
+
+    import clock;
+
+    void main() {
+        clock.Time t = clock.wake();
+        _ = t.hour;
+    }
+
+  clock.grz:
+
+    pub struct Time {
+        pub u8 hour;
+    }
+
+    pub Time wake() {
+        return { .hour = 7 };
+    }

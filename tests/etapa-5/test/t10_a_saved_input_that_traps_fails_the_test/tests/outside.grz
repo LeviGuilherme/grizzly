@@ -1,0 +1,6 @@
+import wire;
+
+@test
+void sum_survives_anything(const u8[] data) {
+    _ = wire.sum(data);
+}

@@ -1,0 +1,6 @@
+void main() {
+    i32 a = 1;
+    u32 b = 2;
+    bool less = a < i32(b);
+    _ = less;
+}

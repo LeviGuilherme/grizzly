@@ -1,0 +1,30 @@
+// expect-stdout:
+// 9 9
+// 10 2
+
+import std.io;
+
+struct Item {
+    u32 a;
+    u32 b;
+}
+
+ref u32 larger(ref Item it) {
+    if (it.a >= it.b) {
+        return &it.a;
+    }
+    return &it.b;
+}
+
+// BUG-020: what is read through a reference to a copied type is a copy, so
+// writing it into the reference's origin refers to nothing.
+void main() {
+    Item[2] arr = { { .a = 1, .b = 2 }, { .a = 3, .b = 4 } };
+    ref u32 r = &arr[1].b;
+    r = 9;
+    arr[0].a = r;
+    io.println("{} {}", arr[0].a, arr[1].b);
+    ref u32 big = larger(&arr[1]);
+    arr[1].a = big + 1;
+    io.println("{} {}", arr[1].a, arr[0].b);
+}

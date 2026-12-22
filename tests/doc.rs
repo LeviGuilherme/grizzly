@@ -1,0 +1,106 @@
+//! `grizzly doc` and `grizzly check --docs` (FEAT-027, research.md R4): the
+//! listing of Chapter 33, the pages in `build/doc` and the warning `W0001`.
+//! The examples of the documentation run as tests in the suite
+//! (`tests/etapa-5/test/`).
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn bin() -> PathBuf {
+    std::env::var_os("GRIZZLY_BIN")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_grizzly")))
+}
+
+fn wire() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/etapa-5/test/t02_the_examples_of_the_documentation_are_tests/wire")
+}
+
+fn copy(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            copy(&p, &to.join(e.file_name()));
+        } else {
+            std::fs::copy(&p, to.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+#[test]
+fn the_list_is_the_book_s() {
+    let out = Command::new(bin())
+        .arg("doc")
+        .arg(wire())
+        .arg("--list")
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    // Chapter 33, "A interface pública".
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n"),
+        "wire
+  enum Error { Full }
+  struct Queue<T, usize N> : Zero where N > 0
+    void!Error push(ref Self, T)
+    T? pop(ref Self)
+    usize len(const ref Self)
+    bool contains(const ref Self, T) where T: Eq
+"
+    );
+}
+
+#[test]
+fn the_pages_are_written_in_build_doc() {
+    let dir = std::env::temp_dir().join(format!("grizzly-doc-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    copy(&wire(), &dir);
+    let out = Command::new(bin()).arg("doc").arg(&dir).output().unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let index = std::fs::read_to_string(dir.join("build/doc/index.html")).unwrap();
+    let page = std::fs::read_to_string(dir.join("build/doc/wire.html")).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(index.contains("<a href=\"wire.html\">"));
+    // Each public item, its signature and its text; no script.
+    assert!(page.contains("<h3 id=\"Queue.push\"><code>void!Error push(ref Self, T)</code></h3>"));
+    assert!(page.contains("<p>Puts a value at the end of the queue.</p>"));
+    assert!(page.contains("<pre><code>Queue&lt;u8, 4&gt; bytes = {};"));
+    assert!(!page.contains("<script"));
+}
+
+/// The places of the warnings of `check --docs`, by code and line.
+fn warnings(extra: &[&str]) -> (Option<i32>, Vec<(String, usize)>) {
+    let out = Command::new(bin())
+        .arg("check")
+        .arg(wire())
+        .arg("--docs")
+        .args(extra)
+        .args(["--format", "json"])
+        .output()
+        .unwrap();
+    let mut found = Vec::new();
+    for line in String::from_utf8_lossy(&out.stderr).lines() {
+        let v = grizzly::json::Json::parse(line).unwrap();
+        if v.get("kind").and_then(|k| k.as_str()) == Some("diagnostic") {
+            assert_eq!(v.get("severity").and_then(|s| s.as_str()), Some("warning"));
+            found.push((
+                v.get("code").and_then(|c| c.as_str()).unwrap().to_string(),
+                v.get("line").and_then(|l| l.as_usize()).unwrap(),
+            ));
+        }
+    }
+    (out.status.code(), found)
+}
+
+#[test]
+fn a_public_item_without_documentation_is_a_warning() {
+    let want = vec![("W0001".to_string(), 8), ("W0001".to_string(), 57)];
+    assert_eq!(warnings(&[]), (Some(0), want.clone()));
+    assert_eq!(warnings(&["--deny-warnings"]), (Some(1), want));
+}

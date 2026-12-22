@@ -1,9 +1,9 @@
 {
   "name": "grizzly",
   "displayName": "Grizzly",
-  "description": "Syntax highlighting for the Grizzly programming language.",
+  "description": "Highlighting and the language server of the Grizzly programming language.",
   "icon": "icon.png",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "leviguilherme",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
@@ -12,7 +12,7 @@
   },
   "homepage": "https://leviguilherme.github.io/grizzly/",
   "engines": {
-    "vscode": "^1.80.0"
+    "vscode": "^1.91.0"
   },
   "categories": [
     "Programming Languages"
@@ -22,6 +22,10 @@
     "grz",
     "embedded",
     "systems"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:grizzly"
   ],
   "contributes": {
     "languages": [
@@ -52,10 +56,26 @@
       {
         "language": "grizzly"
       }
-    ]
+    ],
+    "configurationDefaults": {
+      "[grizzly]": {
+        "editor.defaultFormatter": "leviguilherme.grizzly",
+        "editor.formatOnSave": true
+      }
+    },
+    "configuration": {
+      "title": "Grizzly",
+      "properties": {
+        "grizzly.path": {
+          "type": "string",
+          "default": "",
+          "description": "The grizzly command that the editor starts as its language server. Empty: grizzly from the PATH."
+        }
+      }
+    }
   },
   "scripts": {
-    "test": "node ../test/run.mjs",
+    "test": "node ../test/run.mjs && node ../test/lsp.mjs",
     "vscode:prepublish": "node -e \"const fs=require('fs');fs.mkdirSync('syntaxes',{recursive:true});fs.copyFileSync('../grizzly.tmLanguage.json','syntaxes/grizzly.tmLanguage.json');fs.copyFileSync('../../LICENSE','LICENSE')\"",
     "package": "vsce package --out grizzly.vsix"
   },
@@ -67,5 +87,8 @@
   "galleryBanner": {
     "color": "#0D1117",
     "theme": "dark"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
   }
 }

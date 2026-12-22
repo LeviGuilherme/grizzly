@@ -145,6 +145,7 @@ jobs:
           grizzly --version | grep -F "$HOME/.grizzly/toolchain/bin/clang"
           printf 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}\n' > "$RUNNER_TEMP/hello.grz"
           test "$(grizzly run "$RUNNER_TEMP/hello.grz")" = ok
+          (cd "$RUNNER_TEMP" && grizzly new pkg && cd pkg && test "$(grizzly run)" = "Hello from pkg!" && grizzly build && test -x build/pkg)
           echo "TOOLCHAIN_BIN=$HOME/.grizzly/toolchain/bin" >> "$GITHUB_ENV"
       - name: Acceptance suite with the installed toolchain
         if: matrix.target == 'x86_64-linux'
@@ -160,7 +161,8 @@ jobs:
             GRIZZLY_DOWNLOAD_URL=/w/releases sh /w/releases/install.sh --version "$TAG" --no-modify-path --with-c-compiler
             test -e /usr/include/stdio.h
             /root/.grizzly/bin/grizzly run /w/hello.grz | grep -qx ok
-            echo "built and ran hello.grz with only the bundled Clang"'
+            cd /tmp && /root/.grizzly/bin/grizzly new pkg && cd pkg && /root/.grizzly/bin/grizzly run | grep -qx "Hello from pkg!"
+            echo "built and ran hello.grz and a new package, without git, with only the bundled Clang"'
 
   setup-exe:
     name: setup.exe (x86_64-windows)
@@ -178,6 +180,9 @@ jobs:
           $stage = Join-Path $env:RUNNER_TEMP 'stage'
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item README.md, LICENSE, LICENSE-RUNTIME, NOTICE, target\release\grizzly.exe, target\release\grz.exe $stage
+          $debug = Join-Path $stage 'share\grizzly\debug'
+          New-Item -ItemType Directory -Force -Path $debug | Out-Null
+          Copy-Item src\rt\debug\grizzly_gdb.py, src\rt\debug\grizzly_lldb.py $debug
           installer\windows\build.ps1 -Tag "v$version" -SourceDir $stage -OutDir (Join-Path $env:RUNNER_TEMP 'dist')
       - name: Build with a candidate tag
         shell: pwsh

@@ -227,13 +227,79 @@ write: 250
 | Operação | O que faz | Devolve |
 | --- | --- | --- |
 | `m.put(k, v)` | Guarda `v` na chave `k`, e substitui o valor se a chave já existe | `void!map.Error` |
-| `m.get(k)` | Procura a chave | `V?` |
+| `m.get(k)` | Procura a chave e copia o valor | `V?` |
+| `m.find(k)` | Procura a chave, para ler o valor no lugar | `const ref? V` |
+| `m.edit(k)` | Procura a chave, para alterar o valor no lugar | `ref? V` |
 | `m.has(k)` | Diz se a chave existe | `bool` |
 | `m.remove(k)` | Tira a chave | `V?` |
 | `m.len()` | Quantos pares há | `usize` |
 | `for (entry in m)` | Percorre os pares, com `entry.key` e `entry.value` | |
 
 `get` devolve um opcional, porque a chave pode não existir. Não há como ler um valor que não está lá: o `else` e o `is some` do Capítulo 10 são as únicas portas.
+
+`get` devolve uma cópia do valor, e por isso só existe quando o valor se copia, como os números. Para chegar a um valor sem copiá-lo, há `find` e `edit`. Eles devolvem uma referência opcional, como as do Capítulo 10, que aponta para o valor dentro do mapa:
+
+```c,grizzly
+import std.io;
+import std.list: List;
+import std.map: Map;
+import std.text: Text;
+
+struct Stats {
+    u32 calls;
+    List<u32, 8> times;
+}
+
+void main() {
+    Map<Text<16>, Stats, 8> tools = {};
+    try tools.put("read", {}) else { return; }
+
+    if (tools.edit("read") is some stats) {
+        stats.calls += 1;
+        try stats.times.push(12) else { return; }
+    }
+
+    if (tools.find("read") is some stats) {
+        io.println("read: {} chamadas, {} tempos", stats.calls, stats.times.len());
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+read: 1 chamadas, 1 tempos
+```
+
+Enquanto a referência de `find` ou de `edit` ainda vai ser usada, o mapa fica congelado ou travado, como qualquer origem do Capítulo 6. É isso que impede o defeito clássico de guardar um ponteiro para dentro de uma tabela e depois acrescentar um par, que em C pode mudar a tabela de lugar:
+
+**Não compila**
+
+```c,grizzly
+import std.io;
+import std.map: Map;
+import std.text: Text;
+
+void main() {
+    Map<Text<16>, u32, 8> limits = {};
+    try limits.put("read", 100) else { return; }
+    const ref? u32 read = limits.find("read");
+    try limits.put("write", 250) else { return; }
+    if (read is some n) {
+        io.println("{n}");
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+error[E0501]: `limits` is changed while a reference to it is still in use
+ --> exemplo.grz:9:9
+  |
+9 |     try limits.put("write", 250) else { return; }
+  |         ^^^^^^ `limits` is changed here
+  note: `read` has been a reference to `limits` since line 8
+  note: `read` is used again on line 10
+```
 
 O `for` percorre os pares na ordem em que foram guardados. O resultado é o mesmo em toda execução, o que facilita testar o programa.
 
@@ -416,7 +482,8 @@ A verificação de que uma coleção não vive mais que o seu alocador, e de que
 - As coleções mais usadas são `List`, `Text` e `Map`.
 - Cada uma tem duas formas: com a capacidade no tipo, que é um valor comum, e com alocador, que é uma referência para o alocador.
 - Toda operação que pode não ter espaço devolve um erro, e toda busca que pode não achar devolve um opcional.
-- Uma coleção fica congelada enquanto é percorrida ou enquanto um slice dela está em uso.
+- Uma coleção fica congelada enquanto é percorrida ou enquanto um slice ou uma referência para dentro dela está em uso.
+- `Map.get` copia o valor. `find` e `edit` devolvem uma referência para ele, que trava o mapa enquanto está em uso.
 - `str` é uma referência para um texto, e `Text` é o lugar onde o texto mora. Funções recebem `str`.
 - `T.parse(text)` converte um texto em número, e devolve um erro quando o texto não é um número ou não cabe no tipo.
 - Um alocador é um valor entregue como argumento. Nenhuma memória é alocada às escondidas.

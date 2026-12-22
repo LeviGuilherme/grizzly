@@ -1,0 +1,8 @@
+// Extracted from the en book, docs/src/ch04-conceitos-comuns.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0205 @ 7
+
+const str NAME = "probe";
+
+void main() {
+    u8[NAME] buffer = {};
+}

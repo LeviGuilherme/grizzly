@@ -1,0 +1,55 @@
+// expect-stdout:
+// 10 1 2
+// none
+// 3
+
+import std.io;
+
+struct Sensor {
+    u8 id;
+    u32 count;
+}
+
+ref? Sensor by_id(ref Sensor[] all, u8 id) {
+    for (i in 0..all.len()) {
+        if (all[i].id == id) {
+            return &all[i];
+        }
+    }
+    return none;
+}
+
+const ref? Sensor seen(const Sensor[] all, u8 id) {
+    for (i in 0..all.len()) {
+        if (all[i].id == id) {
+            return all[i];
+        }
+    }
+    return none;
+}
+
+// Rule 7: `is some`, `else`, and a declared local read through `switch`.
+void main() {
+    Sensor[3] sensors = { { .id = 3 }, { .id = 7 }, { .id = 8 } };
+    if (by_id(&sensors, 7) is some s) {
+        s.count += 1;
+    }
+    ref Sensor first = by_id(&sensors, 3) else {
+        return;
+    }
+    first.count = 10;
+    ref? Sensor third = by_id(&sensors, 8);
+    switch (third) {
+        case some t: t.count = 2;
+        case none: io.println("none");
+    }
+    io.println("{} {} {}", sensors[0].count, sensors[1].count, sensors[2].count);
+    const ref? Sensor missing = seen(sensors, 1);
+    if (missing is none) {
+        io.println("none");
+    }
+    const ref? Sensor found = seen(sensors, 3);
+    if (found is some f) {
+        io.println("{}", f.id);
+    }
+}

@@ -11,10 +11,24 @@ pub struct Module {
 #[derive(Debug, Clone)]
 pub struct Import {
     pub path: Vec<String>,
+    /// The name given after `as`, as `words` in `import util.text as words;`
+    /// (Chapter 14).
+    pub alias: Option<(String, Span)>,
     /// The items brought by name, as `Queue` in `import queue: Queue;`
     /// (Chapter 13).
     pub names: Vec<(String, Span)>,
     pub span: Span,
+}
+
+impl Import {
+    /// The name the module is reached by: the one after `as`, or the last
+    /// name of the path.
+    pub fn name(&self) -> &str {
+        match &self.alias {
+            Some((a, _)) => a,
+            None => self.path.last().map_or("", String::as_str),
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -149,6 +163,8 @@ pub struct Param {
     pub ty: TypeExpr,
     pub name: String,
     pub span: Span,
+    /// Where `const ref` is written, for the fix of `E0505`.
+    pub mode_span: Option<Span>,
 }
 
 /// How a parameter receives its argument (Chapter 6).
@@ -248,6 +264,9 @@ pub enum TypeKind {
     Array(Box<TypeExpr>, ArrayLen),
     /// `T[]`: a slice.
     Slice(Box<TypeExpr>),
+    /// `const T[]`, also `const T[]?` and `const T[]!E`: the slice is read
+    /// only, as `str` is (Chapter 6).
+    Const(Box<TypeExpr>),
     /// `T?`: a `T` or `none`.
     Opt(Box<TypeExpr>),
     /// `T!E`: a `T`, or an error `E`.
@@ -255,6 +274,10 @@ pub enum TypeKind {
     /// `dyn Sensor`: a value of any type that is a `Sensor`, behind a
     /// reference (Chapter 18).
     Dyn(Option<String>, String),
+    /// `ref T` (`true`: it writes) or `const ref T`, and `ref? T` and
+    /// `const ref? T` (`true`: it may be `none`): a reference to one value,
+    /// as a result or a local (Chapters 6 and 10).
+    Ref(Box<TypeExpr>, bool, bool),
 }
 
 /// The length of an array type: a number, or a constant expression over the

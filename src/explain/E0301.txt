@@ -1,0 +1,25 @@
+E0301: A module that was not found
+
+The Grizzly Language, Chapter 14, and Appendix C.
+
+An example of the error:
+
+    import tools;
+
+    void main() {
+    }
+
+The same program, fixed:
+
+  main.grz:
+
+    import tools;
+
+    void main() {
+        tools.hello();
+    }
+
+  tools.grz:
+
+    pub void hello() {
+    }

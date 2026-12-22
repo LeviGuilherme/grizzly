@@ -1,0 +1,290 @@
+# The `grizzly` command
+
+Throughout the book, a single command compiled, ran, tested, formatted, documented and published its programs. This chapter brings it together in one place. It is a chapter to consult, not to read in one sitting.
+
+Two ideas apply to the entire command.
+
+**One command, and no other tool to install.** Formatter, tests, documentation and dependencies are part of it, in the same compiler version. A Grizzly project is built the same way on any machine.
+
+**Silence means it worked.** A command that has nothing to say doesn't write anything, and ends with code 0. Any error ends with a code other than 0, and that's what continuous integration checks.
+
+## What the command acts on
+
+Almost every subcommand accepts a job target, which can take three forms:
+
+| Shape | Example | What is it |
+| --- | --- | --- |
+| Nothing | `grizzly test` | The package of the folder you are in, or of the first folder above it that has a `grizzly.toml` |
+| A folder | `grizzly test wire` | The package in that folder |
+| A file | `grizzly run hello-world.grz` | A single-file program, without a project file |
+
+## The subcommands
+
+| Subcommand | What it does | Chapter |
+| --- | --- | --- |
+| `new` | Create a package | 14 |
+| `check` | Check the program, without generating anything | 2 |
+| `build` | Compiles | 1 |
+| `run` | Compile and run | 1 |
+| `test` | Run the tests | 19 and 20 |
+| `bench` | Run time measurements | 20 |
+| `fmt` | Fix the formatting | 2 |
+| `fix` | Apply the corrections that the compiler knows how to make |  |
+| `doc` | Generate documentation | 33 |
+| `add`, `remove`, `update`, `vendor` | Take care of dependencies | 14 |
+| `publish` | Publish a version of a library | 33 |
+| `emit-c` | Shows the generated C | 1 |
+| `clean` | Deletes what the compilation generated |  |
+| `lsp` | Serves the editor: errors when typing, completing, going to definition | 2 |
+| `help` | Explains a subcommand or error code |  |
+
+### Common options
+
+These options apply to `check`, `build`, `run` and `test`:
+
+| Option | What it does |
+| --- | --- |
+| `--target nome` | Choose the target, instead of the first one in the project file list |
+| `--release` | Compiles with optimization. Conferences remain on |
+| `--option nome=valor` | Gives value to a package option |
+
+### `grizzly new`
+
+```console
+$ grizzly new ranger
+```
+
+| Option | What it does |
+| --- | --- |
+| `--lib` | Creates a library, with `src/lib.grz` |
+| `--container` | Adds the `.devcontainer` folder, with a ready Linux environment |
+
+### `grizzly check`
+
+Check the program and stop. It's the fastest command, because it doesn't call the C compiler, and the one you'll run the most.
+
+| Option | What it does |
+| --- | --- |
+| `--all-targets` | Check once for each target in the project file |
+| `--all-options` | Checks each Boolean option on and off |
+| `--traps` | Lists places where the program can still stop with a trap |
+| `--unsafe` | Lists each `unsafe` of the program and dependencies, and each line of the `.bind.toml` files |
+| `--docs` | Points out public items without documentation |
+| `--deny-warnings` | Ends with an error if there is any warning, such as those of `--docs` |
+
+### `grizzly build`
+
+Compiles the package. The result goes to the `build` folder, in the root of the package, which `.gitignore` created by `grizzly new` already ignores. For a single-file program, the executable is next to the file.
+
+| Option | What it does |
+| --- | --- |
+| `--stacks` | Shows the calculated stack for each task |
+| `--lib` | Generates a library and a C header with functions marked with `@export` |
+
+The C compiler comes with the command, and it is what allows you to compile for any target without installing anything else. The environment variable `CC` chooses another.
+
+Development compilation does not optimize C, so it is fast. With `--release`, C is optimized, and compilation takes longer. The conferences are the same in both.
+
+The compiler keeps a summary of each module's public interface. A change within a function recompiles only its module, and the modules are compiled at the same time, one per processor core.
+
+### `grizzly run`
+
+Compile and run. Whatever comes after `--` is delivered to the program:
+
+```console
+$ grizzly run counter-server -- --port 8080
+```
+
+With a target that is not the computer, `run` uses what the target package offers: an emulator, or writing to the board.
+
+With `--watch`, the command keeps running, and compiles and runs again each time a file of the package, or of a dependency that is in a folder, is saved. Only what changed is redone. The option also works with `check` and `test`.
+
+### `grizzly test`
+
+```console
+$ grizzly test wire wraps
+```
+
+A text after the package chooses the tests whose name contains it.
+
+| Option | What it does |
+| --- | --- |
+| `--list` | Shows the names of the tests, without running |
+| `--schedules n` | Run each test with the tasks in `n` different orders |
+| `--seed n` | Repeat the order of tasks that caused a test to fail |
+| `--fuzz nome` | Looks for inputs that crash a test that receives bytes |
+| `--seconds n` | Limits the time of `--fuzz` |
+| `--max-len n` | Limits the size of the inputs `--fuzz` generates, 4096 bytes if not given |
+| `--checked` | Monitors each raw pointer and reports incorrect use |
+| `--watch` | Runs again each time a file is written |
+
+The documentation examples run alongside the tests. The generated C is compiled with the C compiler's memory error detectors.
+
+### `grizzly bench`
+
+```console
+$ grizzly bench stock finds
+```
+
+Runs the functions `@bench` from the package, compiled as in `--release`. A text after the package chooses the measurements whose name contains it. `--save` stores the results in `build/`, and subsequent runs show the difference for them.
+
+### `grizzly fmt`
+
+Rewrites files in the language's unique style, which has no options. With `--check`, it doesn't change anything and ends with an error if any file is out of style, which serves continuous integration.
+
+### `grizzly fix`
+
+Many compiler messages end with a `help:` which tells you exactly what to write. `grizzly fix` applies these fixes to the code:
+
+```console
+$ grizzly fix stock
+stock/src/main.grz:14  E0603  removed a `case` that is never reached
+stock/src/items.grz:31  E0505  `const ref` became `ref`
+2 fixes applied, 1 error left
+```
+
+Only fixes that do not change what the program does and that have a single right form are applied:
+
+| Code | The fix |
+| --- | --- |
+| `E0002` | Adds the missing `;` at the end of the statement |
+| `E0205` | Replaces the misspelt parameter name with the name that exists |
+| `E0210` | Gives the unused result to `_` |
+| `E0302` | Marks `pub` the function of another module of the package |
+| `E0505` | Replaces `const ref` with `ref` on the parameter that is changed |
+| `E0603` | Removes the `case` that is never reached, with its body |
+
+After each round of fixes, the command checks the program again, because one fix can reveal another, and stops when there is nothing left to fix. A fix that would leave the file unable to compile is not applied. The other fixes stay with you: the errors that remain appear after the count, as in `check`. `--dry-run` shows what would be changed, without changing it. In the editor, the same fixes appear next to each error.
+
+### `grizzly doc`
+
+Writes the package's documentation pages into the `build/doc` folder, from the `///` comments: an `index.html` with the modules and the summary of each, and one page per module, with each public item, its signature and its text. The pages need neither a server nor JavaScript. The first lines of a file that start with `//!` are the documentation of the module itself.
+
+| Option | What it does |
+| --- | --- |
+| `--list` | Write the public interface in the terminal, without generating pages |
+| `--open` | Open the result in the browser |
+
+### `grizzly add`, `remove`, `update` and `vendor`
+
+```console
+$ grizzly add queue --git https://example.com/voce/queue.git
+$ grizzly add ansi --path ../ansi
+$ grizzly remove ansi
+$ grizzly update
+```
+
+`add` and `remove` edit section `[dependencies]` of the project file and change only the dependency's line: the comments and the order of the rest of the file stay as you wrote them. If the new dependency cannot be used, the file goes back to what it was. Without `--version`, `add --git` chooses the newest tag and writes its first two numbers to the project file. `update` looks for newer versions within what the project file supports, and rewrites `grizzly.lock`; with names, only for those dependencies. Without `update`, versions never change on their own. `vendor` copies the Git dependencies to the project's `vendor` folder, and the build no longer depends on the network or on `git`.
+
+Git dependencies are downloaded with the `git` installed on the machine, into the `cache` folder inside `GRIZZLY_HOME`, which is `~/.grizzly` when the variable is not set.
+
+### `grizzly publish`
+
+Run all conferences, compare the public interface with the previous version, and mark the version in the Git repository. With `--dry-run`, it does everything except publish.
+
+### `grizzly emit-c`
+
+Shows the C that the compiler generates. C is readable on purpose: functions come out as `modulo_funcao`, and variables keep their name.
+
+### `grizzly help`
+
+```console
+$ grizzly help test
+$ grizzly help E0501
+```
+
+With the name of a subcommand, shows its options. With an error code, it shows a longer explanation than the message, with an example of the error and the fix.
+
+## The project file
+
+The `grizzly.toml` is at the root of the package. A field name that the command does not know is an error, and is not ignored. The errors of the project file and of `grizzly.lock` have the code `E0306` and point at the line they are on.
+
+### `[package]`
+
+| Field | What is it for | Mandatory |
+| --- | --- | --- |
+| `name` | The name of the package, by which it is imported | Yes |
+| `version` | The version, with three parts | Yes |
+| `description` | A line about what the package is | To publish |
+| `license` | The license | To publish |
+| `repository` | The repository address | To publish |
+| `unsafe` | `true` if the package contains `unsafe`. The default is `false` | No |
+| `forbid` | What the package prohibits itself: `recursion`, `allocator`, `float`, `panic`, `trap` | No |
+
+### `[build]`
+
+| Field | What is it for |
+| --- | --- |
+| `target` | The target of the package, when it is just one |
+| `targets` | The hit list. The first is the default |
+| `c_sources` | C files compiled along with the package |
+| `const_steps` | The working limit for calculating each constant |
+
+Without `target` nor `targets`, the target is `host`, the computer on which the command runs.
+
+### `[dependencies]`
+
+```toml
+[dependencies]
+ansi = { path = "../ansi" }
+wire = { git = "https://example.com/voce/wire.git", version = "1.2", options = { stats = true } }
+```
+
+| Field | What is it for |
+| --- | --- |
+| `path` | A folder on your computer |
+| `git` | The address of a repository |
+| `version` | The accepted version. `"1.2"` accepts any `1.x` from `1.2` |
+| `options` | Values ​​for dependency options |
+
+### `[mirror]`
+
+The `url` field gives a second place to download the dependencies from: the dependency `crc` is at `url/crc.git`. The content is checked against `grizzly.lock`, and the mirror only serves the versions it already records.
+
+### `[options]`
+
+The options in the package itself, each with the default value, which also defines the type. Accepted types are `bool`, integer and text.
+
+### The other files
+
+| File | Who writes | Save to repository |
+| --- | --- | --- |
+| `grizzly.toml` | You | Yes |
+| `grizzly.lock` | The command | Yes |
+| `nome.bind.toml` | You, next to a C header | Yes |
+| `build/` | The command | No |
+
+## Debugging
+
+The executable points to the code Grizzly, not the generated C. Use the debugger you already use, such as GDB or LLDB:
+
+- breakpoints are marked by file `.grz` and line;
+- variables have the name you gave them;
+- slices, optionals, enums and handles appear as in the code, and not as the C structs that represent them: a `u8` is a number, a `str` is quoted text, a slice is `[1, 2, 3]`, an empty optional is `none`, an error is `error(Err.Bad)` and an enum is `Shape.Circle(3)`.
+
+Two scripts that come with Grizzly, in the `share/grizzly/debug` folder of the installation, show the values this way. GDB finds its own, because the development build carries it inside the executable; it only asks, once, that the program's folder be trusted, with `add-auto-load-safe-path` in the `~/.gdbinit` file. LLDB loads its own with `command script import`, in a line of `~/.lldbinit`. In VS Code, the Grizzly extension does this in the debug configurations of CodeLLDB and of the C/C++ extension. A build with `--release` carries none of this.
+
+A C compiler message should never appear. Every bug in your program is found before the C is generated, and a C compiler complaint is a compiler defect Grizzly, to be reported.
+
+## In continuous integration
+
+Four lines give an entire project:
+
+```console
+$ grizzly fmt --check
+$ grizzly check --all-targets --all-options --docs
+$ grizzly test --schedules 100
+$ grizzly publish --dry-run
+```
+
+The latter only applies to libraries, and warns of a change breaking before the day of publishing.
+
+## Summary
+
+- One command does it all, with one project file and one exact versions file.
+- `check` checks, `build` compiles, `run` runs, `test` tests, `fmt` formats, `doc` documents and `publish` publishes.
+- `--target`, `--release` and `--option` are valid for the first four.
+- No option turns off conferences.
+- `grizzly help` explains any subcommands and any error codes.
+
+Chapter 35 closes the book, with a map of the path taken and suggestions on where to follow.

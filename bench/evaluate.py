@@ -6,7 +6,8 @@ measure the stage can support, ending with the weak points it found.
 
 It runs the performance suite (bench/run.py) with its time, memory, size,
 build time, spread and lines of code; the safety set and the diagnostics case
-(bench/safety.py); counts the checks left in the C that Grizzly generates for
+(bench/safety.py); the time to build the modules program again after a
+change to its second module; counts the checks left in the C that Grizzly generates for
 each program; and compares each program's ratio to C with the target of
 docs/product/TECH_SPEC.md. `--save VERSION` writes
 bench/results/VERSION-evaluation.md and .json. `--quick` builds everything,
@@ -21,8 +22,13 @@ import datetime
 import json
 import platform
 import re
+import os
+import shutil
+import statistics
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 import run
@@ -51,7 +57,6 @@ STARTUP_MEASURES = {"time", "peak memory", "executable size", "build time"}
 NOT_MEASURED = [
     ("Data races in the safety set", "stage 7, with tasks"),
     ("Tasks against Go (IMP-022)", "stage 7"),
-    ("Incremental compile time", "stage 5, when an unchanged module is not compiled again"),
     ("Checks proven and removed, from `grizzly check --traps`", "stage 8"),
     ("Latency percentiles and requests per second under load (IMP-023)", "stage 9, with the network server"),
 ]
@@ -69,6 +74,91 @@ CHECK_CALLS = [
 TRAP_KINDS = {"overflow": "overflow", "bounds": "bounds", "convert": "convert", "div": "division",
               "shift": "shift", "contract": "contract"}
 KINDS = ["overflow", "bounds", "convert", "division", "shift", "contract"]
+
+
+# The incremental build: the program built again after a change to its second
+# module, the step, in each language's development build and its usual way to
+# build only what changed. Grizzly's release build stays one unit so that Clang
+# inlines across modules (ADR-0032); the development build is the edit and
+# build loop that compiles only the changed module.
+INCREMENTAL = "modules"
+REBUILDS = 3
+# The step file of each language, and an unused function of number n added to it.
+STEP = {
+    "grz": ("collatz.grz", "u64 unused_{n}() {{ return {n}; }}\n"),
+    "c": ("step.c", "unsigned long long unused_{n}(void) {{ return {n}; }}\n"),
+    "cpp": ("step.cpp", "unsigned long long unused_{n}() {{ return {n}; }}\n"),
+    "rs": ("collatz.rs", "pub fn unused_{n}() -> u64 {{ {n} }}\n"),
+    "go": ("step.go", "func unused_{n}() uint64 {{ return {n} }}\n"),
+}
+
+
+def rebuild_commands(lang: str, tools: dict[str, list[str]], folder: Path) -> list[list[str]]:
+    """The development build of the program again in `folder` after its step
+    changed: Grizzly's package build, which compiles only the modules whose
+    object changed (ADR-0032); the step's object at -O0 -g and the link for C
+    and C++, as make would; rustc at opt-level 0 with debug information and its
+    incremental cache, as cargo's dev profile; go build with its cache."""
+    exe = str(folder / ("prog.exe" if os.name == "nt" else "prog"))
+    if lang == "grizzly":
+        return [tools["grizzly"] + ["build"]]
+    if lang in ("c", "cpp"):
+        cc, std, src = (tools["cc"], "-std=c11", "step.c") if lang == "c" else (tools["cxx"], "-std=c++20", "step.cpp")
+        return [cc + [std, "-O0", "-g", "-c", src, "-o", "step.o"], cc + ["main.o", "step.o", "-o", exe]]
+    if lang.startswith("rust"):
+        checks = "on" if lang == "rust-checked" else "off"
+        return [tools["rustc"] + ["-C", "opt-level=0", "-g", "-C", f"overflow-checks={checks}", "-C",
+                                  f"incremental={folder / 'incr'}", "--edition", "2021", "modules.rs", "-o", exe]]
+    return [tools["go"] + ["build", "-o", exe, "modules.go", "step.go"]]
+
+
+def incremental(tools: dict[str, list[str]], versions: list[run.Version]) -> dict[str, float]:
+    """Seconds to build `modules` again after a change to its step, the median
+    of three changes, per language. Each change adds an unused function to the
+    step, so the build has new code in that module and nothing else; the first
+    build, which fills the caches, is not counted."""
+    program = run.PROGRAMS / INCREMENTAL
+    found: dict[str, float] = {}
+    for v in versions:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            env = dict(os.environ)
+            if v.lang == "grizzly":
+                (folder / "src").mkdir()
+                for f in program.glob("*.grz"):
+                    shutil.copy(f, folder / "src" / f.name)
+                (folder / "grizzly.toml").write_text('[package]\nname = "modules"\nversion = "0.1.0"\n',
+                                                     encoding="utf-8")
+                env["CC"] = tools["cc"][0]
+                step = folder / "src" / STEP["grz"][0]
+            else:
+                for f in program.iterdir():
+                    if f.is_file():
+                        shutil.copy(f, folder / f.name)
+                step = folder / STEP[v.source][0]
+            if v.lang == "go":
+                env["GOCACHE"] = str(folder / "gocache")
+                env["GO111MODULE"] = "off"
+            first = rebuild_commands(v.lang, tools, folder)
+            if v.lang in ("c", "cpp"):
+                cc, std, main = ((tools["cc"], "-std=c11", "modules.c") if v.lang == "c"
+                                 else (tools["cxx"], "-std=c++20", "modules.cpp"))
+                first = [cc + [std, "-O0", "-g", "-c", main, "-o", "main.o"]] + first
+            times = []
+            for n in range(REBUILDS + 1):
+                if n:
+                    with step.open("a", encoding="utf-8") as f:
+                        f.write(STEP[v.source][1].format(n=n))
+                start = time.perf_counter()
+                for cmd in (first if n == 0 else rebuild_commands(v.lang, tools, folder)):
+                    result = subprocess.run(cmd, cwd=folder, env=env, capture_output=True, text=True)
+                    if result.returncode != 0:
+                        raise RuntimeError(f"{INCREMENTAL} ({v.lang}) did not build again:\n"
+                                           f"{result.stdout}{result.stderr}")
+                if n:
+                    times.append(time.perf_counter() - start)
+            found[v.lang] = statistics.median(times)
+    return found
 
 
 def read_targets(text: str) -> tuple[float, float]:
@@ -95,20 +185,20 @@ CONSTANT_DIVISOR = re.compile(r",\s*\(\(\w+\)(?:\w+\()?([0-9]+)\)?\)\s*,\s*\"[^\
 
 def count_checks(code: str) -> dict[str, int]:
     """The checks left in a program's C, per kind, as the number of source
-    lines that keep one: the compiler may emit a function twice (a version
+    lines (of each file) that keep one: the compiler may emit a function twice (a version
     without jumps beside the plain one), and a line is what a reader fixes.
     A division by a constant other than zero is left out: its check is
     written, but the C compiler removes it."""
-    lines: dict[str, set[int]] = {k: set() for k in KINDS}
+    lines: dict[str, set[tuple[str, int]]] = {k: set() for k in KINDS}
     for text in code.splitlines():
         for kind, pattern in CHECK_CALLS:
-            for m in re.finditer(rf"\b{pattern}\w*\((.*?\"[^\"]*\",\s*(\d+))\)", text):
+            for m in re.finditer(rf"\b{pattern}\w*\((.*?\"([^\"]*)\",\s*(\d+))\)", text):
                 if kind == "division" and (c := CONSTANT_DIVISOR.search(m.group(0))) and int(c.group(1)) != 0:
                     continue
-                lines[kind].add(int(m.group(2)))
-        for m in re.finditer(r'\bgrz_trap\("(\w+)",\s*"[^"]*",\s*(\d+)\)', text):
+                lines[kind].add((m.group(2), int(m.group(3))))
+        for m in re.finditer(r'\bgrz_trap\("(\w+)",\s*"([^"]*)",\s*(\d+)\)', text):
             if m.group(1) in TRAP_KINDS:
-                lines[TRAP_KINDS[m.group(1)]].add(int(m.group(2)))
+                lines[TRAP_KINDS[m.group(1)]].add((m.group(2), int(m.group(3))))
     return {k: len(v) for k, v in lines.items()}
 
 
@@ -133,10 +223,11 @@ def noise_of(row: dict) -> float:
     return row["iqr_s"] / row["median_s"] if row.get("median_s") else 0.0
 
 
-def weak_points(results: list[dict], safety_result: dict, checks: dict, targets: tuple[float, float]) -> list[dict]:
+def weak_points(results: list[dict], safety_result: dict, checks: dict, targets: tuple[float, float],
+                incremental_s: dict[str, float] | None = None) -> list[dict]:
     """The weak points by the rule of the evaluation: on each measure, Grizzly
     worse than C, or worse than the best of the other languages, by more than
-    5% and the noise; a defect Grizzly does not stop at compile time or at its
+    5% and the noise (the incremental build included); a defect Grizzly does not stop at compile time or at its
     line; a mistake of the diagnostics case it does not name; a program over
     its target."""
     found: list[dict] = []
@@ -166,6 +257,14 @@ def weak_points(results: list[dict], safety_result: dict, checks: dict, targets:
         if p["name"] not in run.MEANT_SHORT and g["ratio_c"] > target:
             found.append({"kind": "target", "program": p["name"], "ratio_c": g["ratio_c"], "target": target,
                           "checks": checks.get(p["name"], {})})
+    if incremental_s and "grizzly" in incremental_s:
+        others = {lang: t for lang, t in incremental_s.items() if lang != "grizzly"}
+        if others:
+            best_lang = min(others, key=others.get)
+            for lang in dict.fromkeys(["c", best_lang]):
+                if lang in others and worse(incremental_s["grizzly"], others[lang], 0.0):
+                    found.append({"kind": "measure", "measure": "incremental build time", "program": INCREMENTAL,
+                                  "against": lang, "grizzly": incremental_s["grizzly"], "other": others[lang]})
     for defect, cells in safety_result["defects"].items():
         cell = cells.get("grizzly")
         if cell and cell["kind"] not in GOOD_SAFETY:
@@ -198,7 +297,7 @@ def fmt(measure: str, value: float) -> str:
         return f"{value:.0f} KB"
     if measure == "executable size":
         return f"{value / 1024:.1f} KB"
-    if measure == "build time":
+    if measure in ("build time", "incremental build time"):
         return f"{value:.2f} s"
     if measure == "spread":
         return f"{value:.2f}"
@@ -300,6 +399,20 @@ def report_text(report: dict) -> str:
         "",
         grid(results, lambda r: f"{r['build_s']:.2f}" if r.get("build_s") is not None else "-"),
         "",
+    ]
+    inc = report.get("incremental")
+    if inc:
+        out += [
+            f"The development build of `{INCREMENTAL}` again after a change to its second module, median of "
+            f"{REBUILDS} changes, in seconds: Grizzly's package build, the step's object at `-O0 -g` and the link "
+            "for C and C++, `rustc -C opt-level=0 -g -C incremental`, `go build` with its cache.",
+            "",
+            "| Program | " + " | ".join(inc) + " |",
+            "|" + " --- |" * (len(inc) + 1),
+            f"| {INCREMENTAL} | " + " | ".join(f"{t:.2f}" for t in inc.values()) + " |",
+            "",
+        ]
+    out += [
         "## Predictability",
         "",
         "The slowest run divided by the median.",
@@ -379,7 +492,16 @@ def main(argv: list[str]) -> int:
         "targets": {"program": program_target, "proven_loop": loop_target},
         "not_measured": [{"measure": m, "when": when} for m, when in NOT_MEASURED],
     }
-    report["weak_points"] = weak_points(results, safety_result, checks, (program_target, loop_target))
+    if any(p.name == INCREMENTAL for p in programs):
+        try:
+            report["incremental"] = incremental(tools, run.versions_for(tools))
+        except RuntimeError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+    else:
+        report["incremental"] = {}
+    report["weak_points"] = weak_points(results, safety_result, checks, (program_target, loop_target),
+                                        report["incremental"])
     text = report_text(report)
     print(text)
     if args.save:

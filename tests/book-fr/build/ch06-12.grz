@@ -1,0 +1,14 @@
+// Extracted from the fr book, docs/src/ch06-dono-unico.md. Do not edit: run docs/tools/book.py cases.
+// expect-build
+
+import std.io;
+
+const u32[] tail(const u32[] values) {
+    return values[1..values.len()];
+}
+
+void main() {
+    u32[5] primes = { 2, 3, 5, 7, 11 };
+    const u32[] rest = tail(primes);
+    io.println("{}", rest.len());
+}

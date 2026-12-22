@@ -1,0 +1,7 @@
+// expect-error: E0002 @ 3
+
+const u32 count(const u32[] xs) {
+    return 0;
+}
+
+void main() {}

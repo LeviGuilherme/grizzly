@@ -1,0 +1,17 @@
+E0003: The body of an `if`, `while` or `for` outside braces
+
+The Grizzly Language, Chapter 2, and Appendix C.
+
+An example of the error:
+
+    void main() {
+        if (true) return;
+    }
+
+The same program, fixed:
+
+    void main() {
+        if (true) {
+            return;
+        }
+    }

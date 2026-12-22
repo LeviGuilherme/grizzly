@@ -1,0 +1,18 @@
+// expect-error: E0503 @ 15
+
+import std.fs;
+
+struct Log {
+    fs.File file;
+}
+
+ref Log only(ref Log[] all) {
+    return &all[0];
+}
+
+void keep(ref Log[] all) {
+    ref Log l = only(&all);
+    Log moved = l;
+}
+
+void main() {}

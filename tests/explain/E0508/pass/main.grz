@@ -1,0 +1,6 @@
+void fill(ref str[] dst, str s) from(dst: s) {
+    dst[0] = s;
+}
+
+void main() {
+}

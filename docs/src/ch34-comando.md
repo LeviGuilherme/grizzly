@@ -14,7 +14,7 @@ Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:
 
 | Forma | Exemplo | O que é |
 | --- | --- | --- |
-| Nada | `grizzly test` | O pacote da pasta em que você está |
+| Nada | `grizzly test` | O pacote da pasta em que você está, ou da primeira pasta acima dela que tem um `grizzly.toml` |
 | Uma pasta | `grizzly test wire` | O pacote daquela pasta |
 | Um arquivo | `grizzly run hello-world.grz` | Um programa de um arquivo só, sem arquivo de projeto |
 
@@ -70,6 +70,7 @@ Confere o programa e para. É o comando mais rápido, porque não chama o compil
 | `--traps` | Lista os lugares em que o programa ainda pode parar com um trap |
 | `--unsafe` | Lista cada `unsafe` do programa e das dependências, e cada linha dos arquivos `.bind.toml` |
 | `--docs` | Aponta os itens públicos sem documentação |
+| `--deny-warnings` | Termina com erro se houver algum aviso, como os de `--docs` |
 
 ### `grizzly build`
 
@@ -96,7 +97,7 @@ $ grizzly run counter-server -- --port 8080
 
 Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa.
 
-Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`.
+Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote, ou de uma dependência que está numa pasta, é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`.
 
 ### `grizzly test`
 
@@ -113,6 +114,7 @@ Um texto depois do pacote escolhe os testes cujo nome o contém.
 | `--seed n` | Repete a ordem de tarefas que fez um teste falhar |
 | `--fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
 | `--seconds n` | Limita o tempo de `--fuzz` |
+| `--max-len n` | Limita o tamanho das entradas que `--fuzz` gera, 4096 bytes se não for dado |
 | `--checked` | Acompanha cada ponteiro cru e acusa o uso errado |
 | `--watch` | Roda de novo a cada vez que um arquivo é gravado |
 
@@ -137,15 +139,26 @@ Muitas mensagens do compilador terminam com um `help:` que diz exatamente o que 
 ```console
 $ grizzly fix stock
 stock/src/main.grz:14  E0603  removed a `case` that is never reached
-stock/src/items.grz:31  E0215  `Closure<u32 fn(u32), 4>` became `Closure<u32 fn(u32), 8>`
+stock/src/items.grz:31  E0505  `const ref` became `ref`
 2 fixes applied, 1 error left
 ```
 
-Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa. As outras continuam com você, e o comando as lista no fim. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro.
+Só entram as correções que não mudam o que o programa faz e que têm uma única forma certa:
+
+| Código | A correção |
+| --- | --- |
+| `E0002` | Acrescenta o `;` que falta no fim da instrução |
+| `E0205` | Troca o nome de parâmetro escrito errado pelo nome que existe |
+| `E0210` | Entrega a `_` o resultado que não é usado |
+| `E0302` | Marca `pub` a função de outro módulo do pacote |
+| `E0505` | Troca `const ref` por `ref` no parâmetro que é alterado |
+| `E0603` | Remove o `case` que nunca é alcançado, com o seu corpo |
+
+Depois de cada rodada de correções, o comando confere o programa de novo, porque uma correção pode revelar outra, e para quando não há mais nada a corrigir. Uma correção que deixaria o arquivo sem compilar não é aplicada. As outras correções continuam com você: os erros que ficam aparecem depois da contagem, como em `check`. `--dry-run` mostra o que seria alterado, sem alterar. No editor, as mesmas correções aparecem ao lado de cada erro.
 
 ### `grizzly doc`
 
-Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`.
+Gera as páginas de documentação do pacote na pasta `build/doc`, a partir dos comentários `///`: um `index.html` com os módulos e o resumo de cada um, e uma página por módulo, com cada item público, a sua assinatura e o seu texto. As páginas não precisam de servidor nem de JavaScript. As primeiras linhas de um arquivo que começam com `//!` são a documentação do próprio módulo.
 
 | Opção | O que faz |
 | --- | --- |
@@ -161,7 +174,9 @@ $ grizzly remove ansi
 $ grizzly update
 ```
 
-`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências para a pasta `vendor` do projeto, e a compilação passa a não depender da rede.
+`add` e `remove` editam a seção `[dependencies]` do arquivo de projeto e mudam só a linha da dependência: os comentários e a ordem do resto do arquivo ficam como você escreveu. Se a dependência nova não pode ser usada, o arquivo volta a ser o que era. Sem `--version`, `add --git` escolhe a tag mais nova e grava no arquivo de projeto os dois primeiros números dela. `update` procura versões mais novas dentro do que o arquivo de projeto aceita, e regrava o `grizzly.lock`; com nomes, só para essas dependências. Sem `update`, as versões nunca mudam sozinhas. `vendor` copia as dependências do Git para a pasta `vendor` do projeto, e a compilação passa a não depender da rede nem do `git`.
+
+As dependências do Git são baixadas com o `git` instalado na máquina, para a pasta `cache` dentro de `GRIZZLY_HOME`, que é `~/.grizzly` quando a variável não está definida.
 
 ### `grizzly publish`
 
@@ -182,7 +197,7 @@ Com o nome de um subcomando, mostra as opções dele. Com um código de erro, mo
 
 ## O arquivo de projeto
 
-O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado.
+O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão.
 
 ### `[package]`
 
@@ -224,7 +239,7 @@ wire = { git = "https://example.com/voce/wire.git", version = "1.2", options = {
 
 ### `[mirror]`
 
-O campo `url` dá um segundo lugar de onde baixar as dependências. O conteúdo é conferido contra o `grizzly.lock`.
+O campo `url` dá um segundo lugar de onde baixar as dependências: a dependência `crc` fica em `url/crc.git`. O conteúdo é conferido contra o `grizzly.lock`, e o espelho só serve as versões que ele já grava.
 
 ### `[options]`
 
@@ -245,7 +260,9 @@ O executável aponta para o código Grizzly, e não para o C gerado. Use o depur
 
 - os pontos de parada são marcados por arquivo `.grz` e linha;
 - as variáveis têm o nome que você deu a elas;
-- slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam.
+- slices, opcionais, enums e handles aparecem como no código, e não como as structs C que os representam: um `u8` é um número, um `str` é um texto entre aspas, um slice é `[1, 2, 3]`, um opcional vazio é `none`, um erro é `error(Err.Bad)` e um enum é `Shape.Circle(3)`.
+
+Quem mostra os valores assim são dois scripts que vêm com o Grizzly, na pasta `share/grizzly/debug` da instalação. O GDB acha o seu sozinho, porque a compilação de desenvolvimento o leva dentro do executável; ele só pede, uma vez, que a pasta do programa seja de confiança, com `add-auto-load-safe-path` no arquivo `~/.gdbinit`. O LLDB carrega o seu com `command script import`, numa linha do `~/.lldbinit`. No VS Code, a extensão de Grizzly faz isso nas configurações de depuração do CodeLLDB e da extensão de C/C++. A compilação com `--release` não leva nada disso.
 
 Uma mensagem do compilador C nunca deveria aparecer. Todo erro do seu programa é encontrado antes de o C ser gerado, e uma reclamação do compilador C é um defeito do compilador Grizzly, a ser relatado.
 

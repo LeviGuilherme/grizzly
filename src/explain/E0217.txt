@@ -1,0 +1,24 @@
+E0217: An attribute out of place, or a test with parameters or a result a test cannot have
+
+The Grizzly Language, Chapter 20, and Appendix C.
+
+An example of the error:
+
+    @test
+    void adds(u32 a) {
+        assert(a + 1 > a);
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    @test
+    void adds() {
+        u32 a = 1;
+        assert(a + 1 > a);
+    }
+
+    void main() {
+    }

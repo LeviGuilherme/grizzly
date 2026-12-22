@@ -1,0 +1,12 @@
+// expect-error: E0501 @ 10
+
+import std.map: Map;
+
+void main() {
+    Map<u32, u32, 4> m = {};
+    try m.put(1, 10) else { return; }
+    try m.put(2, 20) else { return; }
+    ref u32 a = m.edit(1) else { return; }
+    ref u32 b = m.edit(2) else { return; }
+    a = b;
+}
