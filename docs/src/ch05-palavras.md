@@ -244,9 +244,9 @@ error[E0501]: `buffer` is changed while a reference to it is still in use
 O compilador recusou o programa, e a mensagem conta a história em três partes. Siga o caminho do comando:
 
 1. `line` é uma janela para o `buffer`.
-2. Na linha 46, `last = line` faz `last` apontar para esse mesmo lugar.
-3. Na volta seguinte do laço, a linha 39 manda `io.read_line` escrever uma linha nova no `buffer`, por cima da antiga.
-4. Se a linha nova for `!`, a linha 44 usa `last` para recuperar o comando anterior.
+2. `last = line` faz `last` apontar para esse mesmo lugar.
+3. Na volta seguinte do laço, `io.read_line(&buffer)` escreve uma linha nova no `buffer`, por cima da antiga.
+4. Se a linha nova for `!`, `line = last` usa `last` para recuperar o comando anterior.
 
 Nesse momento `last` estaria apontando para um trecho do `buffer` que já foi sobrescrito. O "comando anterior" seria o próprio `!`, ou um resto qualquer do que foi digitado por último.
 
@@ -322,7 +322,7 @@ A cópia custou um array a mais e uma função. Em troca, o programa diz com cla
 ## Para experimentar
 
 - Digite um comando com mais de 64 letras, e depois `!`. O que é repetido? Por quê?
-- Na versão que não compila, a mensagem aponta a linha 44, que só copia `last` para `line`. Por que copiar a janela também conta como usá-la?
+- Na versão que não compila, o uso de `last` que a mensagem aponta é `line = last`, que só copia uma janela para a outra. Por que copiar a janela também conta como usá-la?
 - Ponha um `&` em `count_words(line)`, onde ele não deveria estar, e leia o que o compilador diz.
 - Um comando digitado com espaços no começo tem um verbo vazio. Faça `first_word` pular esses espaços.
 

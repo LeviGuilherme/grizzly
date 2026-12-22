@@ -977,8 +977,8 @@ msgid "O programa compilou, começou a rodar e parou no meio com uma mensagem. I
 msgstr "Le programme s'est compilé, a commencé à s'exécuter et s'est arrêté au milieu avec un message. Il s'agit d'un **trap** : le programme a détecté, lors de son exécution, qu'il allait faire quelque chose de mal et s'est arrêté avant de le faire."
 
 #: src/ch03-hailstone.md
-msgid "A mensagem diz o que houve e onde. Um _overflow_ é uma conta cujo resultado não cabe no lugar reservado para ele, e a linha 9 é `n = 3 * n + 1;`. O último número escrito foi 107. O próximo seria 3 × 107 + 1 = 322."
-msgstr "Le message dit ce qui s'est passé et où. Un _overflow_ est un compte dont le résultat ne rentre pas à la place qui lui est réservée, et la ligne 9 est `n = 3 * n + 1;`. Le dernier nombre écrit était 107. Le suivant serait 3 × 107 + 1 = 322."
+msgid "A mensagem diz o que houve e onde. Um _overflow_ é uma conta cujo resultado não cabe no lugar reservado para ele. O número depois do nome do arquivo é a linha em que a conta está: aqui, `n = 3 * n + 1;`. O último número escrito foi 107. O próximo seria 3 × 107 + 1 = 322."
+msgstr "Le message dit ce qui s'est passé et où. Un _overflow_ est un calcul dont le résultat ne tient pas dans la place qui lui est réservée. Le nombre après le nom du fichier est la ligne où se trouve le calcul : ici, `n = 3 * n + 1;`. Le dernier nombre écrit était 107. Le suivant serait 3 × 107 + 1 = 322."
 
 #: src/ch03-hailstone.md
 msgid "O problema está no `u8`. Esse é o **tipo** da variável, e ele diz quanto espaço ela ocupa: 8 bits, o suficiente para os números de 0 a 255. O 322 não cabe."
@@ -2081,16 +2081,16 @@ msgid "A função `report` recebe o arquivo no parâmetro `log`, que é o dono."
 msgstr "La fonction `report` reçoit le fichier dans le paramètre `log`, qui en est le propriétaire."
 
 #: src/ch06-dono-unico.md
-msgid "Na linha 9, `finish(log)` entrega o arquivo à função `finish`. O dono agora é o parâmetro `file`."
-msgstr "À la ligne 9, `finish(log)` remet le fichier à la fonction `finish`. Le propriétaire est désormais le paramètre `file`."
+msgid "`finish(log)` entrega o arquivo à função `finish`. O dono agora é o parâmetro `file`."
+msgstr "`finish(log)` remet le fichier à la fonction `finish`. Le propriétaire est désormais le paramètre `file`."
 
 #: src/ch06-dono-unico.md
 msgid "Quando `finish` termina, `file` deixa de existir. Pela segunda regra, o arquivo acaba junto: ele é fechado ali, automaticamente."
 msgstr "Lorsque `finish` se termine, `file` cesse d'exister. Selon la deuxième règle, le dossier finit ensemble : il y est fermé, automatiquement."
 
 #: src/ch06-dono-unico.md
-msgid "Na linha 10, `report` tenta escrever num arquivo que já foi fechado."
-msgstr "À la ligne 10, `report` tente d'écrire dans un fichier déjà fermé."
+msgid "De volta a `report`, o segundo `fs.write` tenta escrever num arquivo que já foi fechado."
+msgstr "De retour dans `report`, le second `fs.write` tente d'écrire dans un fichier déjà fermé."
 
 #: src/ch06-dono-unico.md
 msgid "Em C, o passo 4 escreveria num arquivo fechado, com resultado imprevisível. Em Grizzly ele não compila."
@@ -3545,8 +3545,8 @@ msgid "\"99999999999\""
 msgstr "\"99999999999\""
 
 #: src/ch11-config-reader.md
-msgid "O programa parou com um trap. A linha 16 é `value = value * 10 + (ch - '0');`, e a conta passou do maior valor de um `u32`."
-msgstr "Le programme s'est arrêté avec un trap. La ligne 16 est `value = value * 10 + (ch - '0');` et le compte a dépassé la valeur la plus élevée de un `u32`."
+msgid "O programa parou com um trap na conta `value = value * 10 + (ch - '0')`, que passou do maior valor de um `u32`."
+msgstr "Le programme s'est arrêté avec un trap dans le calcul `value = value * 10 + (ch - '0')`, qui a dépassé la plus grande valeur d'un `u32`."
 
 #: src/ch11-config-reader.md
 msgid "Compare as duas falhas. Em `\"96oo\"`, a função percebeu o problema, devolveu um erro e o programa seguiu em frente. Em `\"99999999999\"`, a função não previu o caso, e a conta estourou. A primeira é uma falha esperada, tratada pelo programa. A segunda é um defeito do programa: quem escreveu `parse_number` esqueceu que um texto pode ter dígitos demais."
@@ -3637,16 +3637,16 @@ msgid "\"chave desconhecida\""
 msgstr "\"clé inconnue\""
 
 #: src/ch11-config-reader.md
-msgid "Acompanhe a linha 5. O texto `96oo` chega a `parse_number`, que devolve `ConfigError.BadNumber`. O `try` em `apply_line` devolve esse erro à `main`. A `main` não usa `try`: ela é o lugar em que o erro para de subir e é tratado. O `is err e` funciona como o `is some` dos opcionais. Se o resultado é um erro, a condição é verdadeira e `e` recebe o erro."
-msgstr "Suivez la ligne 5. Le texte `96oo` arrive à `parse_number`, qui renvoie `ConfigError.BadNumber`. Le `try` dans `apply_line` renvoie cette erreur à `main`. `main` n'utilise pas `try` : c'est l'endroit où l'erreur cesse d'augmenter et est traitée. Le `is err e` fonctionne comme le `is some` des options. Si le résultat est une erreur, la condition est vraie et `e` reçoit l'erreur."
+msgid "Acompanhe a linha `baud=96oo`. O texto `96oo` chega a `parse_number`, que devolve `ConfigError.BadNumber`. O `try` em `apply_line` devolve esse erro à `main`. A `main` não usa `try`: ela é o lugar em que o erro para de subir e é tratado. O `is err e` funciona como o `is some` dos opcionais. Se o resultado é um erro, a condição é verdadeira e `e` recebe o erro."
+msgstr "Suivez la ligne `baud=96oo`. Le texte `96oo` arrive à `parse_number`, qui renvoie `ConfigError.BadNumber`. Le `try` dans `apply_line` renvoie cette erreur à `main`. `main` n'utilise pas `try` : c'est l'endroit où l'erreur cesse d'augmenter et est traitée. Le `is err e` fonctionne comme le `is some` des options. Si le résultat est une erreur, la condition est vraie et `e` reçoit l'erreur."
 
 #: src/ch11-config-reader.md
 msgid "A função `report` usa um `switch` sobre o `enum` de erros. Como todo `switch`, ele precisa tratar todas as variantes. No dia em que alguém criar um erro novo, o compilador vai apontar `report` e lembrar que falta uma mensagem para ele."
 msgstr "La fonction `report` utilise un `switch` sur les `enum` des erreurs. Comme tous les `switch`, il doit gérer toutes les variantes. Le jour où quelqu'un crée une nouvelle erreur, le compilateur signalera `report` et se souviendra qu'il manque un message pour celle-ci."
 
 #: src/ch11-config-reader.md
-msgid "Repare também no que acontece com a configuração. A linha 2 pedia 9 bits e foi recusada, e `bits` continuou com 8, o valor inicial. Nenhuma linha com erro alterou `settings`, porque em cada caso o `try` saiu da função antes da atribuição."
-msgstr "Notez également ce qui se passe avec la configuration. La ligne 2 a demandé 9 bits et a été rejetée, et `bits` a continué avec 8, la valeur initiale. Aucune ligne d'erreur n'a changé `settings`, car dans chaque cas, `try` a quitté la fonction avant l'affectation."
+msgid "Repare também no que acontece com a configuração. A linha `bits=9` foi recusada, e `bits` continuou com 8, o valor inicial. Nenhuma linha com erro alterou `settings`, porque em cada caso o `try` saiu da função antes da atribuição."
+msgstr "Notez également ce qui se passe avec la configuration. La ligne `bits=9` a été rejetée, et `bits` a continué avec 8, la valeur initiale. Aucune ligne avec une erreur n'a changé `settings`, car dans chaque cas, `try` a quitté la fonction avant l'affectation."
 
 #: src/ch11-config-reader.md
 msgid "E se eu esquecer o `try`?"
@@ -8619,8 +8619,8 @@ msgid "`commit` e `cancel` recebem a `Transfer` por valor, e é dentro deles que
 msgstr "`commit` et `cancel` reçoivent le `Transfer` pour valeur, et c'est en eux qu'il aboutit. Partout ailleurs, laisser un `Transfer` derrière est une erreur de compilation, y compris dans un chemin que vous n'avez peut-être pas vu :"
 
 #: src/ch24-pools.md
-msgid "O `try` da linha 3 pode sair da função com a transferência aberta. O compilador exige uma decisão para esse caminho:"
-msgstr "Le `try` sur la ligne 3 peut quitter la fonction avec le transfert ouvert. Le compilateur nécessite une décision pour ce chemin :"
+msgid "O `try` de `check_balance` pode sair da função com a transferência aberta. O compilador exige uma decisão para esse caminho:"
+msgstr "Le `try` de `check_balance` peut quitter la fonction avec le transfert ouvert. Le compilateur exige une décision pour ce chemin :"
 
 #: src/ch24-pools.md
 msgid "Tipo comum"
@@ -18291,16 +18291,16 @@ msgid "O compilador recusou o programa, e a mensagem conta a história em três 
 msgstr "Le compilateur a rejeté le programme et le message raconte l'histoire en trois parties. Suivez le chemin de commande :"
 
 #: src/ch05-palavras.md
-msgid "Na linha 46, `last = line` faz `last` apontar para esse mesmo lugar."
-msgstr "À la ligne 46, `last = line` fait pointer `last` vers ce même endroit."
+msgid "`last = line` faz `last` apontar para esse mesmo lugar."
+msgstr "`last = line` fait pointer `last` vers ce même endroit."
 
 #: src/ch05-palavras.md
-msgid "Na volta seguinte do laço, a linha 39 manda `io.read_line` escrever uma linha nova no `buffer`, por cima da antiga."
-msgstr "Au prochain tour de la boucle, la ligne 39 indique à `io.read_line` d'écrire une nouvelle ligne dans `buffer`, au-dessus de l'ancienne."
+msgid "Na volta seguinte do laço, `io.read_line(&buffer)` escreve uma linha nova no `buffer`, por cima da antiga."
+msgstr "Au tour suivant de la boucle, `io.read_line(&buffer)` écrit une nouvelle ligne dans `buffer`, par-dessus l'ancienne."
 
 #: src/ch05-palavras.md
-msgid "Se a linha nova for `!`, a linha 44 usa `last` para recuperar o comando anterior."
-msgstr "Si la nouvelle ligne est `!`, la ligne 44 utilise `last` pour récupérer la commande précédente."
+msgid "Se a linha nova for `!`, `line = last` usa `last` para recuperar o comando anterior."
+msgstr "Si la nouvelle ligne est `!`, `line = last` utilise `last` pour récupérer la commande précédente."
 
 #: src/ch05-palavras.md
 msgid "Nesse momento `last` estaria apontando para um trecho do `buffer` que já foi sobrescrito. O \"comando anterior\" seria o próprio `!`, ou um resto qualquer do que foi digitado por último."
@@ -18327,8 +18327,8 @@ msgid "Digite um comando com mais de 64 letras, e depois `!`. O que é repetido?
 msgstr "Entrez une commande de plus de 64 lettres, puis `!`. Qu'est-ce qui est répété ? Pourquoi?"
 
 #: src/ch05-palavras.md
-msgid "Na versão que não compila, a mensagem aponta a linha 44, que só copia `last` para `line`. Por que copiar a janela também conta como usá-la?"
-msgstr "Dans la version qui ne compile pas, le message pointe vers la ligne 44, qui copie uniquement `last` vers `line`. Pourquoi copier la fenêtre compte-t-il également comme utilisation ?"
+msgid "Na versão que não compila, o uso de `last` que a mensagem aponta é `line = last`, que só copia uma janela para a outra. Por que copiar a janela também conta como usá-la?"
+msgstr "Dans la version qui ne compile pas, l'utilisation de `last` que le message indique est `line = last`, qui ne fait que copier une fenêtre dans l'autre. Pourquoi copier la fenêtre compte-t-il aussi comme l'utiliser ?"
 
 #: src/ch05-palavras.md
 msgid "Um comando digitado com espaços no começo tem um verbo vazio. Faça `first_word` pular esses espaços."
@@ -18675,8 +18675,8 @@ msgid "Em C, o código equivalente escreve o item 33 depois do fim do array, por
 msgstr "En C, le code équivalent écrit l'élément 33 après la fin du tableau, au-dessus de tout ce qui s'y trouve. C’est le défaut le plus exploité de l’histoire du langage. Ici, la position hors limites n'existe pas, et oublier le cas où la liste est pleine ne compile pas. Pour `registry`, la meilleure solution est d'avertir et d'arrêter la lecture :"
 
 #: src/ch15-registry.md
-msgid "`name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Entry` da linha 20 guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado."
-msgstr "`name` n'est pas du texte. C'est une référence aux octets qui se trouvent dans `buffer`. Le `Entry` à la ligne 20 stocke cette référence et la liste stocke l'élément. Au tour suivant de la boucle, `io.ask_str` écrit le nouveau nom sur l'ancien, dans le même `buffer`. Si le programme était compilé, tous les éléments de la liste pointeraient vers le même endroit et porteraient tous le nom du dernier élément saisi."
+msgid "`name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Entry` criado com `.name = name` guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado."
+msgstr "`name` n'est pas du texte. C'est une référence aux octets qui se trouvent dans `buffer`. Le `Entry` créé avec `.name = name` stocke cette référence et la liste stocke l'élément. Au tour suivant de la boucle, `io.ask_str` écrit le nouveau nom sur l'ancien, dans le même `buffer`. Si le programme était compilé, tous les éléments de la liste pointeraient vers le même endroit et porteraient tous le nom du dernier élément saisi."
 
 #: src/ch15-registry.md
 msgid "Em C, este programa compila, roda, e mostra um registro em que todas as ferramentas têm o mesmo nome. Aqui o compilador acompanhou a referência de `name` até dentro da lista e recusou."
@@ -18851,8 +18851,8 @@ msgid "Repita a experiência da primeira tentativa. Remova a tarefa de soldar an
 msgstr "Répétez l'expérience dès la première tentative. Supprimez la tâche de soudure avant `run` :"
 
 #: src/ch23-task-graph.md
-msgid "O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou na linha 19, a que lê `Tasks[need]`, e o tipo do trap, `handle`, diz o que houve: \"medir a tensão\" ainda guarda o handle de uma tarefa que saiu do pool."
-msgstr "Le défaut est le même, et cette fois le programme n'a pas répondu de manière incorrecte. Il s'est arrêté à la ligne 19, celle qui lit `Tasks[need]`, et le type de trap, `handle`, dit ce qui s'est passé : \"mesurer la tension\" stocke toujours le handle d'une tâche provenant de pool."
+msgid "O defeito é o mesmo, e desta vez o programa não respondeu errado. Ele parou ao ler `Tasks[need]`, e o tipo do trap, `handle`, diz o que houve: \"medir a tensão\" ainda guarda o handle de uma tarefa que saiu do pool."
+msgstr "Le défaut est le même, et cette fois le programme n'a pas répondu de manière incorrecte. Il s'est arrêté en lisant `Tasks[need]`, et le type de trap, `handle`, dit ce qui s'est passé : \"mesurer la tension\" stocke toujours le handle d'une tâche sortie du pool."
 
 #: src/ch23-task-graph.md
 msgid "Handles permitem o que as referências não permitiam: duas tarefas que se apontam. Basta registrar a ligação depois que as duas existem. Diga que ligar a fonte depende de anotar o resultado:"
@@ -20101,12 +20101,12 @@ msgstr ""
 "```"
 
 #: src/ch15-registry.md
-msgid "O erro da linha 16 é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`."
-msgstr "L'erreur à la ligne 16 est celle du chapitre 11. La liste comporte 32 places et ce qui arrive à l'élément numéro 33 doit être décidé par quelqu'un. Par conséquent, `push` renvoie un `void!list.Error`."
+msgid "O segundo erro, o do `push`, é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`."
+msgstr "La seconde erreur, celle de `push`, est celle du chapitre 11. La liste comporte 32 places et ce qui arrive à l'élément numéro 33 doit être décidé par quelqu'un. Par conséquent, `push` renvoie un `void!list.Error`."
 
 #: src/ch15-registry.md
-msgid "O erro da linha 9 é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5."
-msgstr "L'erreur de la ligne 9 est plus subtile et est la même que celle que le compilateur a bloquée au chapitre 5."
+msgid "O primeiro erro, o do `buffer`, é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5."
+msgstr "La première erreur, celle de `buffer`, est plus subtile, et c'est la même que celle que le compilateur a bloquée au chapitre 5."
 
 #: src/ch16-colecoes.md
 msgid "`xs.sort()`"
