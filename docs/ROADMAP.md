@@ -31,12 +31,12 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.5.0: Packages and tools
 - **Status**: in_progress
 - **Goal**: Build packages with dependencies and use the language server, doc, fix and fuzzing.
-- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-044, FEAT-082, FEAT-083, ADJ-012, IMP-046, FEAT-084, IMP-047, FEAT-089, IMP-052, FEAT-091, ADJ-014, BUG-020, BUG-021, BUG-022, BUG-023, IMP-059
+- **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-044, FEAT-082, FEAT-083, ADJ-012, IMP-046, FEAT-084, IMP-047, FEAT-089, IMP-052, FEAT-091, ADJ-014, BUG-020, BUG-021, BUG-022, BUG-023, IMP-059, BUG-024, BUG-025, BUG-026, BUG-027, BUG-029
 
 ## v0.6.0: Closures and pools
 - **Status**: planned
 - **Goal**: Use closures, iterators and pools with handles; hex-dump and task-graph run.
-- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002, IMP-006, BUG-028, IMP-061
+- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002, IMP-006, BUG-028, BUG-030, IMP-060, IMP-061
 
 ## v0.7.0: Tasks
 - **Status**: planned
@@ -46,7 +46,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.8.0: Hardware and C
 - **Status**: planned
 - **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
-- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051, FEAT-090
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051, FEAT-090, ADJ-015
 
 ## v0.9.0: Library and publishing
 - **Status**: planned

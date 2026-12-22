@@ -16,6 +16,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - Integers have a fixed and declared size. A literal assumes the type that the place calls for.
 - An account that doesn't fit the type is a trap, unless you request other behavior with `wrap` or `sat`. If the compiler already knows the result, it is a compilation error.
 - Conversions that may lose information are always written by you.
+- Positions and sizes are `usize`, which follows the size of the machine's memory. For other numbers, use a type of fixed size.
 - Bits are read and changed by name, with `bit`, `field`, `with_bit` and `with_field`, and the position is checked.
 - An array knows its size, and an invalid position is never read.
 - A function declares what it receives and returns, and receives copies.

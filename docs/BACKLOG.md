@@ -6,34 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-024: Accented text is garbled in the Windows console
-- **Severity**: high
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0-rc.2, by the owner
-- **Plan**: -
-- **Description**: Found by the owner on v0.5.0-rc.2: in a Windows console (a UCRT64 bash of MSYS2), io.ask_u32("Digite um número: ") showed n├║mero. The runtime writes UTF-8 and the console shows bytes in its own code page, 850 or 437 by default; a letter typed into the console comes in that code page too. The runtime now sets the console's output code page to UTF-8 while the program runs and puts the old one back at exit and at Ctrl+C, and reads what is typed into a console in UTF-16 and turns it into UTF-8. Pipes and files are unchanged. Case: tests/console.rs, which runs tests/console/ask.grz in a real console on Windows.
-
-### BUG-025: The error of a variable with no initial value suggests 0 for every type
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0-rc.2, reported by the owner
-- **Plan**: -
-- **Description**: E0209 on str teste; said "give it a value, as in str teste = 0;", and that line is refused with E0201. The suggestion now fits the type (0, 0.0, false, "", none, {} or the first value of a range without zero), keeps the type as it was written, and is left out when the type has no simple starting value (a file, a reference, auto, a type only its own module creates). E0201 and E0205 on a value of another type (str teste = 0;) said only the two types; they now also ask for a value of the right type, with an example, or for the conversion between numbers. Cases: tests/initial_value.rs, which compiles every suggestion.
-
-### BUG-026: An empty literal gives an enum a value outside the range of its first variant
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
-- **Plan**: -
-- **Description**: With type Month = u8 in 1..13; and enum When { In(Month m), Never }, When w = {}; is accepted and w is In with the month 0, a value the type does not hold. A struct or an array with a Month inside is refused with E0212 (Chapter 12); the check (zero_less in src/check.rs) did not look inside the first variant of an enum. Fix: an enum has no zero value when its first variant carries a type without one, so {}, a field left out and take are refused with E0212 (Chapter 12), as for a struct. Cases: tests/etapa-5/fail/f49 to f51 and pass/p27.
-
-### BUG-027: The compiler overflows its stack on a variable of a type that contains itself
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0, while fixing BUG-026
-- **Plan**: -
-- **Description**: struct S { S s; } and enum E { A(E e), B } are refused with E0201 (contains itself, so it has no size), but when a function declares a variable of the type (S s = {}; or E e = E.B;) the compiler ends with a stack overflow instead of the error, because the later checks followed the type without an end. Fix: the field that closes the circle loses its type once the error is given. Case: tests/etapa-5/fail/f52.
-
 ### BUG-028: An empty literal is accepted for a struct or an array that holds a file
 - **Severity**: low
 - **Status**: open
@@ -41,12 +13,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
 
-### BUG-029: Programs that ask a number run a third slower since the console fix
-- **Severity**: high
+### BUG-030: grizzly panics when the reader of its output closes the pipe
+- **Severity**: low
 - **Status**: open
-- **Found**: 2026-12-22, v0.5.0-rc.3, MT-PERF-001
+- **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
 - **Plan**: -
-- **Description**: Found by MT-PERF-001 on v0.5.0-rc.3: generic_queue went from 0.98 to 1.27-1.34 times C and map_lookup from 1.10 to 1.44-1.48; the same programs built by the rc.2 compiler, timed side by side, kept their old times. The fix of BUG-024 made io.ask_<T> read its line with a loop of getc_unlocked instead of fgets; inlined into main, the loop made its hot loop slower, though it runs once. io.ask_<T> reads with fgets again, and only a Windows console goes through the reader of BUG-024. The best of 7 runs: generic_queue 0.214 s (C 0.217, rc.3 0.304), map_lookup 0.257 s (C 0.245, rc.3 0.333).
+- **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
 
 ## Features
 
@@ -730,6 +702,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: An open question for the plan of stage 9. TLS and the primitives that must run in constant time are not written by hand in this project, where a mistake is a security defect that no test shows. To decide then, with research: which audited C library they wrap, built by the Clang of the installation or taken from the system; what stays written in Grizzly, such as hashes checked against published vectors; what this means for ADR-0026 and for one small executable; and whether a trap or a checked choice can leak a secret through time.
+
+### ADJ-015: Decide how u32 converts to usize where usize has 16 bits
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-22, while writing the section on usize
+- **Plan**: -
+- **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
 
 ## Epics
 
@@ -1640,6 +1620,54 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #124
 - **Description**: The extension formats a .grz file only when the person asks. Its manifest makes the extension the formatter of the language and turns editor.formatOnSave on for it, so saving runs grizzly fmt; a file with a syntax error is saved as it is, and the person's own settings for [grizzly] win.
+
+### BUG-024: Accented text is garbled in the Windows console
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.2, by the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #126
+- **Description**: Found by the owner on v0.5.0-rc.2: in a Windows console (a UCRT64 bash of MSYS2), io.ask_u32("Digite um número: ") showed n├║mero. The runtime writes UTF-8 and the console shows bytes in its own code page, 850 or 437 by default; a letter typed into the console comes in that code page too. The runtime now sets the console's output code page to UTF-8 while the program runs and puts the old one back at exit and at Ctrl+C, and reads what is typed into a console in UTF-16 and turns it into UTF-8. Pipes and files are unchanged. Case: tests/console.rs, which runs tests/console/ask.grz in a real console on Windows.
+
+### BUG-025: The error of a variable with no initial value suggests 0 for every type
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.2, reported by the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #127
+- **Description**: E0209 on str teste; said "give it a value, as in str teste = 0;", and that line is refused with E0201. The suggestion now fits the type (0, 0.0, false, "", none, {} or the first value of a range without zero), keeps the type as it was written, and is left out when the type has no simple starting value (a file, a reference, auto, a type only its own module creates). E0201 and E0205 on a value of another type (str teste = 0;) said only the two types; they now also ask for a value of the right type, with an example, or for the conversion between numbers. Cases: tests/initial_value.rs, which compiles every suggestion.
+
+### BUG-026: An empty literal gives an enum a value outside the range of its first variant
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #128
+- **Description**: With type Month = u8 in 1..13; and enum When { In(Month m), Never }, When w = {}; is accepted and w is In with the month 0, a value the type does not hold. A struct or an array with a Month inside is refused with E0212 (Chapter 12); the check (zero_less in src/check.rs) did not look inside the first variant of an enum. Fix: an enum has no zero value when its first variant carries a type without one, so {}, a field left out and take are refused with E0212 (Chapter 12), as for a struct. Cases: tests/etapa-5/fail/f49 to f51 and pass/p27.
+
+### BUG-027: The compiler overflows its stack on a variable of a type that contains itself
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-026
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #129
+- **Description**: struct S { S s; } and enum E { A(E e), B } are refused with E0201 (contains itself, so it has no size), but when a function declares a variable of the type (S s = {}; or E e = E.B;) the compiler ends with a stack overflow instead of the error, because the later checks followed the type without an end. Fix: the field that closes the circle loses its type once the error is given. Case: tests/etapa-5/fail/f52.
+
+### BUG-029: Programs that ask a number run a third slower since the console fix
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.3, MT-PERF-001
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #130
+- **Description**: Found by MT-PERF-001 on v0.5.0-rc.3: generic_queue went from 0.98 to 1.27-1.34 times C and map_lookup from 1.10 to 1.44-1.48; the same programs built by the rc.2 compiler, timed side by side, kept their old times. The fix of BUG-024 made io.ask_<T> read its line with a loop of getc_unlocked instead of fgets; inlined into main, the loop made its hot loop slower, though it runs once. io.ask_<T> reads with fgets again, and only a Windows console goes through the reader of BUG-024. The best of 7 runs: generic_queue 0.214 s (C 0.217, rc.3 0.304), map_lookup 0.257 s (C 0.245, rc.3 0.333).
+
+### IMP-060: Explain usize in Chapter 4 of the book
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, request of the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #131
+- **Description**: The book introduced usize in one paragraph of Chapter 4 and never said when to use it or how it converts. Chapter 4 now has a section on it, after the conversions: why its size follows the machine, when to use it and when a type of fixed size fits better, which conversions to and from it are automatic, and the subtraction that goes below zero.
 
 ### IMP-061: Point to code in the book without line numbers
 - **Priority**: medium
