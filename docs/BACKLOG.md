@@ -1640,3 +1640,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #124
 - **Description**: The extension formats a .grz file only when the person asks. Its manifest makes the extension the formatter of the language and turns editor.formatOnSave on for it, so saving runs grizzly fmt; a file with a syntax error is saved as it is, and the person's own settings for [grizzly] win.
+
+### IMP-061: Point to code in the book without line numbers
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, request of the owner
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #132
+- **Description**: The prose of some chapters named code by its line number, while the page shows only part of the file, so the reader could not find the line (lines 39, 44 and 46 in Chapter 5). The prose now quotes the code or names what it does, in the four languages; numbers stay only in the output of the compiler and of the programs and where a sentence explains how to read it.
