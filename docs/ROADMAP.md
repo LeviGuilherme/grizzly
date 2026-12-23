@@ -37,7 +37,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.5.1: The editor
 - **Status**: in_progress
 - **Goal**: The language server answers for every name of every program: completion, hover, definition and rename without a failure.
-- **Items**: BUG-031, BUG-032, BUG-033, BUG-034, BUG-035, BUG-036, BUG-037
+- **Items**: BUG-031, BUG-032, BUG-033, BUG-034, BUG-035, BUG-036, BUG-037, BUG-038, BUG-039
 
 ## v0.6.0: Closures and pools
 - **Status**: planned

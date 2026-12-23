@@ -1802,3 +1802,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #138
 - **Description**: The body of bool contains(...) where T: Eq was checked only when a program called it with a type that is an Eq: an error in it stayed hidden in the library, against Chapter 17, which says that a template is checked once, on its own. The template now checks it with what its where gives. Cases: tests/etapa-4, f112, f113 and p67.
+
+### BUG-038: Go to definition fails when two language servers write the same library file
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.1-rc.1, CI of a pull request on Windows
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #141
+- **Description**: The text of a library module, which go to definition opens, was removed and written again in place. Two servers that wrote it at the same time, as with two editor windows, met half a file, no file or, on Windows, a refused access, and the definition answered nothing. Each server now prepares a file of its own and puts it in place whole. Case: src/library.rs, a_file_written_by_many_at_once_is_whole.
+
+### BUG-039: The time test of the language server measures the other tests
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.1-rc.1, CI of a pull request on Linux
+- **Plan**: -
+- **Closed**: 2026-12-22, PR #141
+- **Description**: a_long_file_is_answered_in_time ran beside the tests that start a server on every core, and its median went over two seconds twice on a runner of two or four cores, while alone it takes about a third of a second for each answer. It is now in tests/editor_time.rs, which cargo test runs alone, with the same limit.

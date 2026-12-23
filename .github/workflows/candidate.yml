@@ -444,7 +444,7 @@ jobs:
       - name: The installed compiler
         run: '"$GRIZZLY_BIN" --version'
       - name: Build the tests
-        run: cargo test --no-run --test suite --test debugger --test packages --test json --test help --test traps --test doc --test lsp --test editor --test watch --test fuzz --test console
+        run: cargo test --no-run --test suite --test debugger --test packages --test json --test help --test traps --test doc --test lsp --test editor --test editor_time --test watch --test fuzz --test console
       - name: Checks
         run: |
           mkdir -p rows
@@ -454,7 +454,7 @@ jobs:
           python tests/candidate/check.py run --id MT-RUN-010 --system ${{ matrix.system }} -- python tests/candidate/cli_checks.py emit-c
           python tests/candidate/check.py run --id MT-RUN-011 --system ${{ matrix.system }} -- python tests/candidate/cli_checks.py package
           python tests/candidate/check.py run --id MT-RUN-012 --system ${{ matrix.system }} -- cargo test --test packages
-          python tests/candidate/check.py run --id MT-RUN-013 --system ${{ matrix.system }} -- cargo test --test json --test help --test traps --test doc --test lsp --test editor --test watch
+          python tests/candidate/check.py run --id MT-RUN-013 --system ${{ matrix.system }} -- cargo test --test json --test help --test traps --test doc --test lsp --test editor --test editor_time --test watch
           python tests/candidate/check.py run --id MT-RUN-014 --system ${{ matrix.system }} -- python tests/candidate/cli_checks.py tools
           python tests/candidate/check.py run --id MT-RUN-015 --system ${{ matrix.system }} -- cargo test --test fuzz
           if [ "${{ matrix.system }}" = windows ]; then python tests/candidate/check.py run --id MT-RUN-016 --system windows -- cargo test --test console -- --nocapture; fi
