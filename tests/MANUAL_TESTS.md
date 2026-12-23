@@ -43,8 +43,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Expected**:
   - The index lists the module with its summary; the module's page shows each public item with its signature in code, its text in paragraphs and its examples as code blocks.
   - No text overflows the page at 390 pixels, and the pages need no script and no file outside `build/doc`.
-- **Result** (v0.5.1-rc.2): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.5.1-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: The published Linux archive wrote `wrote 2 pages in build/doc`. In Chromium at 1280 and 390 pixels, `index` and `wire` are as wide as the window, have no script and ask nothing of another host. The two files are byte-identical to the ones v0.5.1-rc.1 wrote, whose screenshots at both widths were looked at: signatures, comments and the two examples as code.
 
 ### MT-EDIT-002: VS Code checks, completes and fixes while you type
 
@@ -60,8 +60,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`, and after the `str`, `len`.
   - Hover shows the signature, definition jumps to the declaration (for `println`, in a read-only file of the standard library), rename changes every use, and the quick fix inserts the `;` and clears the error.
   - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
-- **Result** (v0.5.1-rc.2): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.5.1-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: code-server 4.151.0 (the VS Code editor in a browser) with the published `.vsix` and Linux archive: the lists after `io.`, a `str` and a `for` variable; a missing `;` underlined after 293 ms with E0002 at line 13, column 26; the quick fix Fix/Explain; the hover `u32 twice(u32 n)`; the definition at line 3 and the read-only `io.grz` for `println`; the rename of `count` to `total`; the format on save. For BUG-038, twelve servers started 150 times with an empty `GRIZZLY_HOME` and asked at once for the definition of `println`: v0.5.1-rc.1 left 7 of 1,800 requests with no answer, and this candidate none.
 
 ## Performance
 
