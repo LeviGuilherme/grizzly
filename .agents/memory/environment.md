@@ -1,7 +1,7 @@
 ---
 name: environment
 description: Machines, cloud and CI: versions, blocked hosts, setup quirks. Read when a command, install or network call fails or behaves differently between machines.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 - 2026-12-13: The GitHub GraphQL API is blocked in cloud sessions; use the REST API. Actions logs download from blob hosts that are blocked; read job logs through the API's job log call.
@@ -10,3 +10,4 @@ updated: 2026-12-22
 - 2026-12-22: In cloud sessions `docs/tools/book.py sync` may or may not machine-translate (its endpoint sometimes redirects to a blocked host); it always updates the catalogs. Read the new entries in `docs/po/<lang>.po` and correct or translate them by hand. mdbook 0.5.4 and mdbook-i18n-helpers 0.4.0 install with `cargo install --locked`.
 - 2026-12-20: CI's stable Rust can be newer than the cloud session's (clippy 1.100 against 1.97), so a new clippy lint can fail `lint` on a pull request that passed locally; `rustup update stable` first when the network allows it.
 - 2026-12-20: On CI's Linux, Clang finds its linker through the `PATH`: a test that hides a program (`git`) must keep the rest of the `PATH`, never replace it with an empty folder (`tests/packages.rs`, `path_without_git`).
+- 2026-12-23: GitHub cancels a macOS job that finds no hosted runner in about 15 minutes ("was not acquired by Runner"): run it again with `rerun-failed-jobs` until one is free. A release pull request from `dev` also shows the checks of the last push to `dev`, so run that workflow's cancelled job again too.
