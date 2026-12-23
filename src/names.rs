@@ -6,7 +6,7 @@
 use std::cell::{Cell, RefCell};
 
 use crate::span::Span;
-use crate::types::{EnumId, StructId, Ty};
+use crate::types::{EnumId, RangeId, StructId, Ty};
 
 /// What a name refers to.
 #[derive(Debug, Clone, PartialEq)]
@@ -26,9 +26,36 @@ pub enum Def {
     Variant(EnumId, usize),
     /// A constant of a module.
     Const(usize),
+    /// A type with a range, `type Percent = u8 in 0..101`.
+    Range(RangeId),
+    /// A generic struct or function.
+    Template(usize),
+    /// A parameter of a template, by where it is declared.
+    Generic(Span),
+    Iface(usize),
+    /// A function an interface requires.
+    IfaceFn(usize, usize),
+    /// A module, by the module that imports it and its name there.
+    Module(usize, String),
+    /// A name of a module the compiler has no text of, as `io.println`: the
+    /// module that imports it, its name there, and the name.
+    InModule(usize, String, String),
+    /// What the language gives a value of this type (`true`) or the type
+    /// itself, as `len` of a slice and `parse` of `u32`.
+    Member(Ty, bool, String),
+    /// The kind of a trap, as `bounds` in `@trap(bounds)`.
+    Trap(String),
+    /// A function or an attribute of the language, as `panic` and `test`.
+    Language(String),
 }
 
+/// The name that stands for the word being written when the editor asks what
+/// goes there: the parser forgives what is missing after it, and the checks
+/// note what they know when they reach it.
+pub const CURSOR: &str = "grz_cursor__";
+
 thread_local! {
+    static CURSOR_ON: Cell<bool> = const { Cell::new(false) };
     static ON: Cell<bool> = const { Cell::new(false) };
     static LIST: RefCell<Vec<(Span, Def)>> = const { RefCell::new(Vec::new()) };
 }
@@ -36,7 +63,24 @@ thread_local! {
 /// Starts recording, with an empty list.
 pub fn start() {
     ON.with(|o| o.set(true));
+    CURSOR_ON.with(|o| o.set(false));
     clear();
+}
+
+/// Starts recording with [`CURSOR`] in the text of one of the files.
+pub fn start_at_cursor() {
+    start();
+    CURSOR_ON.with(|o| o.set(true));
+}
+
+/// Whether the text of one of the files has [`CURSOR`].
+pub fn has_cursor() -> bool {
+    CURSOR_ON.with(Cell::get)
+}
+
+/// Whether `name` is the word being written.
+pub fn is_cursor(name: &str) -> bool {
+    name == CURSOR && has_cursor()
 }
 
 /// Whether names are being recorded.
@@ -60,6 +104,7 @@ pub fn record(span: Span, def: Def) {
 /// first when a template's body is checked more than once).
 pub fn take() -> Vec<(Span, Def)> {
     ON.with(|o| o.set(false));
+    CURSOR_ON.with(|o| o.set(false));
     let list = LIST.with(|l| std::mem::take(&mut *l.borrow_mut()));
     let mut seen = std::collections::HashSet::new();
     list.into_iter().filter(|(s, _)| seen.insert(*s)).collect()

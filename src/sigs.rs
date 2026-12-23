@@ -468,6 +468,9 @@ pub struct Sigs {
     /// Uses of templates whose instance does not exist yet, in the order
     /// they were met (research.md R1).
     pub requests: std::cell::RefCell<Vec<(InstKey, Span)>>,
+    /// The parameters of templates that are `Copy` in the function being
+    /// checked, by its own `where` (see [`Sigs::enter`]).
+    pub copies: std::cell::RefCell<Vec<(usize, usize)>>,
     pub modules: Vec<ModSigs>,
     pub structs: Vec<StructInfo>,
     pub enums: Vec<EnumInfo>,
@@ -558,6 +561,43 @@ impl Sigs {
             .is_some_and(|i| !self.instances[i].emitted())
     }
 
+    /// Says which function the next checks are of. A method of a template may
+    /// have a `where` of its own, as `T? get(...) where T: Copy`, and there
+    /// the parameter is what it says (Chapter 18).
+    pub fn enter(&self, f: usize) {
+        let mut copies = self.copies.borrow_mut();
+        copies.clear();
+        if self.fns[f].unmet.is_none() || !self.abstract_inst(f) {
+            return;
+        }
+        let Some(me) = self.inst_fns.iter().find(|x| x.fn_id == f) else {
+            return;
+        };
+        let (Some(i), Some(m)) = (self.fns[f].inst, me.method) else {
+            return;
+        };
+        let t = self.instances[i].template;
+        let copy = crate::ifaces::core_id(crate::ifaces::Core::Copy);
+        if let Some(needs) = self.templates[t].method_bounds.get(m) {
+            copies.extend(needs.iter().filter(|b| b.1 == copy).map(|b| (t, b.0)));
+        }
+    }
+
+    /// What the `where` of a method of a template needs and its type does not
+    /// have, for a body with the bounds of `env`: a type and an interface.
+    pub fn unmet_in(&self, f: usize, env: &Env) -> Option<(Ty, usize)> {
+        self.fns[f].unmet.as_ref()?;
+        let me = self.inst_fns.iter().find(|x| x.fn_id == f)?;
+        let inst = &self.instances[self.fns[f].inst?];
+        let needs = self.templates[inst.template]
+            .method_bounds
+            .get(me.method?)?;
+        needs.iter().find_map(|(p, need)| match inst.args.get(*p) {
+            Some(GenArg::Ty(a)) if !self.implements(a, *need, env) => Some((a.clone(), *need)),
+            _ => None,
+        })
+    }
+
     /// The functions declared inside a struct or an enum.
     pub fn fns_of(&self, ty: &Ty) -> Option<&HashMap<String, usize>> {
         match ty {
@@ -613,6 +653,8 @@ impl Sigs {
                 }
             }
             Ty::Array(t, n) => format!("{}[{n}]", self.type_name(t)),
+            // `Self` in the functions an interface requires.
+            Ty::Param(crate::ifaces::SELF_T, _) => "Self".into(),
             Ty::Param(t, i) => self.templates[*t].params[*i].name.clone(),
             Ty::Slice(t, mutable) => {
                 if !mutable && **t == Ty::Int(IntTy::U8) {
@@ -921,7 +963,7 @@ impl Sigs {
                 tp.params.get(*i).is_some_and(|p| {
                     p.bounds
                         .contains(&crate::ifaces::core_id(crate::ifaces::Core::Copy))
-                })
+                }) || self.copies.borrow().contains(&(*t, *i))
             }),
             Ty::File => true,
             Ty::Array(t, _) => self.is_resource(t),
@@ -973,6 +1015,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         inst_index: HashMap::new(),
         inst_fns: Vec::new(),
         requests: std::cell::RefCell::new(Vec::new()),
+        copies: std::cell::RefCell::new(Vec::new()),
         modules: Vec::new(),
         structs: vec![io_writer()],
         enums: vec![fs_error()],
@@ -1240,6 +1283,17 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 let Some(&other) = sigs.modules[mi].named.get(n) else {
                     continue;
                 };
+                if crate::names::is_cursor(n) {
+                    crate::cursor::found(
+                        true,
+                        crate::cursor::Cursor {
+                            module: mi,
+                            owner: None,
+                            env: Env::default(),
+                            place: crate::cursor::Place::Module(Target::Module(other)),
+                        },
+                    );
+                }
                 match sigs.modules[other].items.get(n).copied() {
                     None => diags.push(
                         Diagnostic::new(
@@ -2340,39 +2394,6 @@ pub fn resolve_held_type(
 /// Resolves a written type in the context of a module. `self_ty` is the
 /// struct whose body the type is written in, which `Self` names.
 pub fn resolve_type(
-    sigs: &Sigs,
-    module: usize,
-    self_ty: Option<&Ty>,
-    env: &Env,
-    te: &TypeExpr,
-    allow_void: bool,
-    diags: &mut Diags,
-) -> Ty {
-    let ty = resolve_type_of(sigs, module, self_ty, env, te, allow_void, diags);
-    // The name of a struct or enum, for the language server.
-    let name = match &te.kind {
-        TypeKind::Named(m, n) | TypeKind::Generic(m, n, _) => {
-            let skip = m.as_ref().map_or(0, |m| m.len() + 1);
-            let lo = te.span.lo + skip as u32;
-            Some(Span {
-                lo,
-                hi: lo + n.len() as u32,
-                ..te.span
-            })
-        }
-        _ => None,
-    };
-    if let Some(at) = name {
-        match &ty {
-            Ty::Struct(s) => crate::names::record(at, crate::names::Def::Struct(*s)),
-            Ty::Enum(e) => crate::names::record(at, crate::names::Def::Enum(*e)),
-            _ => {}
-        }
-    }
-    ty
-}
-
-fn resolve_type_of(
     sigs: &Sigs,
     module: usize,
     self_ty: Option<&Ty>,

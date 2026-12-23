@@ -104,7 +104,7 @@ São dois erros, e os dois apontam defeitos de verdade.
 
 ## A lista pode encher
 
-O erro da linha 16 é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`.
+O segundo erro, o do `push`, é o do Capítulo 11. A lista tem 32 lugares, e o que acontece com o item de número 33 precisa ser decidido por alguém. Por isso `push` devolve um `void!list.Error`.
 
 Em C, o código equivalente escreve o item 33 depois do fim do array, por cima do que estiver ali. É o defeito mais explorado da história da linguagem. Aqui, a posição fora do limite não existe, e esquecer do caso em que a lista está cheia não compila. Para o `registry`, a melhor saída é avisar e parar de ler:
 
@@ -117,9 +117,9 @@ Em C, o código equivalente escreve o item 33 depois do fim do array, por cima d
 
 ## O nome precisa de um lugar
 
-O erro da linha 9 é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5.
+O primeiro erro, o do `buffer`, é mais sutil, e é o mesmo que o compilador barrou no Capítulo 5.
 
-`name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Entry` da linha 20 guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado.
+`name` não é um texto. É uma referência para os bytes que estão em `buffer`. O `Entry` criado com `.name = name` guarda essa referência, e a lista guarda o item. Na volta seguinte do laço, `io.ask_str` escreve o novo nome por cima do antigo, no mesmo `buffer`. Se o programa compilasse, todos os itens da lista apontariam para o mesmo lugar, e todos teriam o nome do último item digitado.
 
 Em C, este programa compila, roda, e mostra um registro em que todas as ferramentas têm o mesmo nome. Aqui o compilador acompanhou a referência de `name` até dentro da lista e recusou.
 

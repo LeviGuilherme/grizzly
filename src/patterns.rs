@@ -286,6 +286,7 @@ mod tests {
             inst_index: HashMap::new(),
             inst_fns: Vec::new(),
             requests: Default::default(),
+            copies: Default::default(),
             modules: Vec::new(),
             ranges: Vec::new(),
             structs: Vec::new(),

@@ -19,6 +19,9 @@ pub fn parse_with_angles(tokens: Vec<Token>, diags: &mut Diags) -> (Module, Vec<
         pos: 0,
         diags,
         angles: Vec::new(),
+        has_cursor: crate::names::has_cursor(),
+        forgive: false,
+        passed: false,
     };
     let m = p.module();
     (m, p.angles)
@@ -29,6 +32,16 @@ struct Parser<'d> {
     pos: usize,
     diags: &'d mut Diags,
     angles: Vec<u32>,
+    /// The language server asks what goes at the cursor, which one of the
+    /// files has as a name.
+    has_cursor: bool,
+    /// The cursor was read in this statement: what is missing to close it is
+    /// not an error, so the checks reach the cursor with all that is around
+    /// it (BUG-031).
+    forgive: bool,
+    /// The cursor was read: a brace that is still missing after it may leave
+    /// the rest of the file inside the item that has it.
+    passed: bool,
 }
 
 /// A syntax error already reported; the caller recovers.
@@ -192,6 +205,16 @@ impl Parser<'_> {
 
     fn bump(&mut self) -> Token {
         let t = self.toks[self.pos].clone();
+        if self.has_cursor {
+            let cursor = crate::names::CURSOR;
+            self.forgive |= match &t.tok {
+                Tok::Ident(n) => n == cursor,
+                // Inside the braces of a format.
+                Tok::Str(s) => s.windows(cursor.len()).any(|w| w == cursor.as_bytes()),
+                _ => false,
+            };
+            self.passed |= self.forgive;
+        }
         if self.pos < self.toks.len() - 1 {
             self.pos += 1;
         }
@@ -223,6 +246,13 @@ impl Parser<'_> {
     fn expect(&mut self, t: Tok) -> PResult<Span> {
         if self.peek() == &t {
             Ok(self.bump().span)
+        } else if self.forgive
+            && matches!(
+                t,
+                Tok::Semi | Tok::RParen | Tok::RBracket | Tok::RBrace | Tok::Colon
+            )
+        {
+            Ok(self.prev_span())
         } else if t == Tok::Semi && self.pos > 0 {
             // Point just after the statement, where the `;` is missing.
             let prev = self.prev_span();
@@ -320,6 +350,7 @@ impl Parser<'_> {
                 Ok(it) => m.items.push(it),
                 Err(Bail) => self.recover_item(),
             }
+            self.forgive = false;
         }
         m
     }
@@ -397,67 +428,13 @@ impl Parser<'_> {
                 let mut fields = Vec::new();
                 let mut fns = Vec::new();
                 while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
-                    let fattrs = self.attrs()?;
-                    let fpub = self.eat(&Tok::Pub);
-                    // `const ref dyn I name;` or `ref dyn I name;`: a field
-                    // that is a reference to a value of any type that is an
-                    // `I` (Chapter 16).
-                    let is_const = self.peek() == &Tok::Const && self.peek_at(1) == &Tok::Ref;
-                    if is_const {
-                        self.bump();
-                        self.bump();
+                    match self.struct_member(&mut fields, &mut fns) {
+                        Ok(()) => {}
+                        Err(Bail) if self.passed => break,
+                        Err(Bail) => return Err(Bail),
                     }
-                    let mode = match (is_const, self.peek() == &Tok::Ref) {
-                        (true, _) => ParamMode::ConstRef,
-                        (false, true) => ParamMode::Ref,
-                        _ => ParamMode::Value,
-                    };
-                    if mode == ParamMode::Ref && !is_const {
-                        self.bump();
-                    }
-                    let mstart = self.span();
-                    let optional = mode != ParamMode::Value && self.eat(&Tok::Question);
-                    let ty = self.type_expr()?;
-                    let (fname, span) = self.ident("a field name")?;
-                    // `ref T name(...)`: a function that returns a reference.
-                    if self.peek() == &Tok::LParen && (mode != ParamMode::Value) {
-                        let rspan = mstart.to(ty.span);
-                        let ret = TypeExpr {
-                            kind: TypeKind::Ref(Box::new(ty), mode == ParamMode::Ref, optional),
-                            span: rspan,
-                        };
-                        let mut f = self.fn_rest(fpub, ret, fname, span)?;
-                        f.attrs = fattrs;
-                        fns.push(f);
-                        continue;
-                    }
-                    if optional {
-                        self.diags.push(
-                            Diagnostic::new(
-                                "E0201",
-                                span,
-                                "a field is not a reference that may be missing",
-                            )
-                            .label("`ref?` is only a result or a local"),
-                        );
-                    }
-                    if self.peek() == &Tok::LParen && mode == ParamMode::Value {
-                        let mut f = self.fn_rest(fpub, ty, fname, span)?;
-                        f.attrs = fattrs;
-                        fns.push(f);
-                        continue;
-                    }
-                    self.expect(Tok::Semi)?;
-                    fields.push(FieldDecl {
-                        is_pub: fpub,
-                        ty,
-                        name: fname,
-                        span,
-                        mode,
-                        attrs: fattrs,
-                    });
                 }
-                self.expect(Tok::RBrace)?;
+                self.end_of_members()?;
                 Ok(Item::Struct(StructDecl {
                     is_pub,
                     is_ref,
@@ -510,12 +487,13 @@ impl Parser<'_> {
                 self.expect(Tok::LBrace)?;
                 let mut fns = Vec::new();
                 while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
-                    let fpub = self.eat(&Tok::Pub);
-                    let ret = self.type_expr()?;
-                    let (fname, span) = self.ident("a function name")?;
-                    fns.push(self.fn_rest(fpub, ret, fname, span)?);
+                    match self.member_fn() {
+                        Ok(f) => fns.push(f),
+                        Err(Bail) if self.passed => break,
+                        Err(Bail) => return Err(Bail),
+                    }
                 }
-                let end = self.expect(Tok::RBrace)?;
+                let end = self.end_of_members()?;
                 Ok(Item::Extend(ExtendDecl {
                     ty,
                     iface,
@@ -593,6 +571,86 @@ impl Parser<'_> {
     }
 
     /// `enum Name : repr { variants, functions }`, after `pub`.
+    /// A field of a struct, or a function written inside it.
+    fn struct_member(&mut self, fields: &mut Vec<FieldDecl>, fns: &mut Vec<FnDecl>) -> PResult<()> {
+        let fattrs = self.attrs()?;
+        let fpub = self.eat(&Tok::Pub);
+        // `const ref dyn I name;` or `ref dyn I name;`: a field
+        // that is a reference to a value of any type that is an
+        // `I` (Chapter 16).
+        let is_const = self.peek() == &Tok::Const && self.peek_at(1) == &Tok::Ref;
+        if is_const {
+            self.bump();
+            self.bump();
+        }
+        let mode = match (is_const, self.peek() == &Tok::Ref) {
+            (true, _) => ParamMode::ConstRef,
+            (false, true) => ParamMode::Ref,
+            _ => ParamMode::Value,
+        };
+        if mode == ParamMode::Ref && !is_const {
+            self.bump();
+        }
+        let mstart = self.span();
+        let optional = mode != ParamMode::Value && self.eat(&Tok::Question);
+        let ty = self.type_expr()?;
+        let (fname, span) = self.ident("a field name")?;
+        // `ref T name(...)`: a function that returns a reference.
+        if self.peek() == &Tok::LParen && (mode != ParamMode::Value) {
+            let rspan = mstart.to(ty.span);
+            let ret = TypeExpr {
+                kind: TypeKind::Ref(Box::new(ty), mode == ParamMode::Ref, optional),
+                span: rspan,
+            };
+            let mut f = self.fn_rest(fpub, ret, fname, span)?;
+            f.attrs = fattrs;
+            fns.push(f);
+            return Ok(());
+        }
+        if optional {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    span,
+                    "a field is not a reference that may be missing",
+                )
+                .label("`ref?` is only a result or a local"),
+            );
+        }
+        if self.peek() == &Tok::LParen && mode == ParamMode::Value {
+            let mut f = self.fn_rest(fpub, ty, fname, span)?;
+            f.attrs = fattrs;
+            fns.push(f);
+            return Ok(());
+        }
+        self.expect(Tok::Semi)?;
+        fields.push(FieldDecl {
+            is_pub: fpub,
+            ty,
+            name: fname,
+            span,
+            mode,
+            attrs: fattrs,
+        });
+        Ok(())
+    }
+
+    /// A function written inside an enum or an `extend`.
+    fn member_fn(&mut self) -> PResult<FnDecl> {
+        let is_pub = self.eat(&Tok::Pub);
+        let ret = self.type_expr()?;
+        let (name, span) = self.ident("a function name")?;
+        self.fn_rest(is_pub, ret, name, span)
+    }
+
+    /// The `}` of a struct, an enum, an `extend` or a `switch`.
+    fn end_of_members(&mut self) -> PResult<Span> {
+        if self.passed && self.peek() != &Tok::RBrace {
+            return Ok(self.prev_span());
+        }
+        self.expect(Tok::RBrace)
+    }
+
     fn enum_decl(&mut self, is_pub: bool) -> PResult<Item> {
         self.bump();
         let (name, name_span) = self.ident("an enum name")?;
@@ -647,12 +705,13 @@ impl Parser<'_> {
             }
         }
         while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
-            let fpub = self.eat(&Tok::Pub);
-            let ty = self.type_expr()?;
-            let (fname, span) = self.ident("a function name")?;
-            fns.push(self.fn_rest(fpub, ty, fname, span)?);
+            match self.member_fn() {
+                Ok(f) => fns.push(f),
+                Err(Bail) if self.passed => break,
+                Err(Bail) => return Err(Bail),
+            }
         }
-        self.expect(Tok::RBrace)?;
+        self.end_of_members()?;
         Ok(Item::Enum(EnumDecl {
             is_pub,
             name,
@@ -1287,6 +1346,13 @@ impl Parser<'_> {
     /// `T x`, `a.T x` or `T[N] x` at the start of a statement.
     fn looks_like_decl(&self) -> bool {
         let mut i = 0;
+        // `ring.` before a line that starts with a name is not a type.
+        if self.has_cursor {
+            let end = if self.peek_at(1) == &Tok::Dot { 2 } else { 0 };
+            if matches!(self.peek_at(end), Tok::Ident(n) if n == crate::names::CURSOR) {
+                return false;
+            }
+        }
         match self.peek_at(i) {
             Tok::Auto | Tok::Const | Tok::Ref => return true,
             Tok::Ident(_) => i += 1,
@@ -1352,6 +1418,7 @@ impl Parser<'_> {
                     }
                 }
             }
+            self.forgive = false;
         }
         let end = self.span();
         let _ = self.expect(Tok::RBrace);
@@ -1361,9 +1428,20 @@ impl Parser<'_> {
         }
     }
 
+    /// The body a statement with the cursor does not have yet.
+    fn no_block(&self) -> Block {
+        Block {
+            stmts: Vec::new(),
+            span: self.prev_span(),
+        }
+    }
+
     /// The body of `if`, `else`, `while` and `for` must be a block (FR-031).
     fn body(&mut self, after: &str) -> PResult<Block> {
         if self.peek() != &Tok::LBrace {
+            if self.forgive {
+                return Ok(self.no_block());
+            }
             self.diags.push(
                 Diagnostic::new(
                     "E0003",
@@ -1401,8 +1479,10 @@ impl Parser<'_> {
                 self.expect(Tok::In)?;
                 let rev = self.eat(&Tok::Rev);
                 let start_e = self.binary(4)?;
-                if !rev && self.peek() == &Tok::RParen {
-                    self.bump();
+                if !rev
+                    && (self.peek() == &Tok::RParen || self.forgive && self.peek() != &Tok::DotDot)
+                {
+                    self.expect(Tok::RParen)?;
                     let body = self.body("for")?;
                     return Ok(Stmt::ForEach {
                         var,
@@ -1590,8 +1670,15 @@ impl Parser<'_> {
         self.expect(Tok::LParen)?;
         let scrutinee = self.expr()?;
         self.expect(Tok::RParen)?;
-        self.expect(Tok::LBrace)?;
         let mut cases = Vec::new();
+        if self.forgive && self.peek() != &Tok::LBrace {
+            return Ok(Stmt::Switch {
+                scrutinee,
+                cases,
+                span: start.to(self.prev_span()),
+            });
+        }
+        self.expect(Tok::LBrace)?;
         while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
             let cstart = self.span();
             let mut patterns = Vec::new();
@@ -1603,11 +1690,18 @@ impl Parser<'_> {
                         break;
                     }
                 }
+            } else if self.passed {
+                // A brace missing before the cursor ended a case too soon.
+                break;
             } else {
                 return Err(self.syntax_error("`case`, `default` or `}`"));
             }
             let body = if self.eat(&Tok::Colon) {
-                let s = self.stmt()?;
+                let s = match self.stmt() {
+                    Ok(s) => s,
+                    Err(Bail) if self.passed => break,
+                    Err(Bail) => return Err(Bail),
+                };
                 let span = cstart.to(self.prev_span());
                 Block {
                     stmts: vec![s],
@@ -1615,6 +1709,20 @@ impl Parser<'_> {
                 }
             } else if self.peek() == &Tok::LBrace {
                 self.block()
+            } else if self.forgive {
+                // What follows was between the braces of this case.
+                self.forgive = false;
+                let mut body = self.no_block();
+                while !matches!(
+                    self.peek(),
+                    Tok::Case | Tok::Default | Tok::RBrace | Tok::Eof
+                ) {
+                    match self.stmt() {
+                        Ok(s) => body.stmts.push(s),
+                        Err(Bail) => break,
+                    }
+                }
+                body
             } else {
                 return Err(self.syntax_error("`:` or `{`"));
             };
@@ -1625,7 +1733,7 @@ impl Parser<'_> {
                 span,
             });
         }
-        let end = self.expect(Tok::RBrace)?;
+        let end = self.end_of_members()?;
         Ok(Stmt::Switch {
             scrutinee,
             cases,
@@ -1995,14 +2103,26 @@ impl Parser<'_> {
         }
         let start = self.bump().span;
         let (name, nsp) = self.ident("a parameter name")?;
-        self.expect(Tok::Eq)?;
-        let value = self.expr()?;
+        let value = self.named_value(&name, nsp)?;
         let span = start.to(value.span);
         Ok(Expr {
             kind: ExprKind::NamedArg(name, start.to(nsp), Box::new(value)),
             span,
             paren: false,
         })
+    }
+
+    /// `= e` after `.name`, which the cursor may not have yet.
+    fn named_value(&mut self, name: &str, span: Span) -> PResult<Expr> {
+        if self.peek() != &Tok::Eq && crate::names::is_cursor(name) {
+            return Ok(Expr {
+                kind: ExprKind::Error,
+                span,
+                paren: false,
+            });
+        }
+        self.expect(Tok::Eq)?;
+        self.expr()
     }
 
     fn primary(&mut self) -> PResult<Expr> {
@@ -2082,13 +2202,13 @@ impl Parser<'_> {
             if self.peek() == &Tok::Dot {
                 self.bump();
                 let (name, nsp) = self.ident("a field name")?;
-                self.expect(Tok::Eq)?;
-                let v = self.expr()?;
+                let v = self.named_value(&name, nsp)?;
                 items.push(InitItem::Named(name, nsp, v));
             } else {
                 items.push(InitItem::Positional(self.expr()?));
             }
-            if !self.eat(&Tok::Comma) {
+            let missing = self.forgive && self.peek() == &Tok::Dot;
+            if !self.eat(&Tok::Comma) && !missing {
                 break;
             }
         }

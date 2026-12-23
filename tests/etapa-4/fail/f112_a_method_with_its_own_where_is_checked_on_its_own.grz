@@ -1,0 +1,25 @@
+// expect-error: E0207 @ 15
+// expect-error: E0702 @ 20
+// expect-errors: 2
+// A template is checked once, on its own, and the methods with a `where` of
+// their own too: these are wrong, and nobody calls them (Chapters 17 and 18).
+struct Box<T> {
+    T item;
+    usize count;
+
+    bool has(const ref Self box, const ref T other) where T: Eq {
+        return box.item == other;
+    }
+
+    bool holds(const ref Self box, const ref T other) where T: Eq {
+        usize n = box.cuont;
+        return n > 0 && box.item == other;
+    }
+
+    bool same(const ref Self box, const ref Self other) where T: Copy {
+        return box.has(other.item);
+    }
+}
+
+void main() {
+}

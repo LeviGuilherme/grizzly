@@ -94,6 +94,19 @@ jobs:
           name: vscode-extension
           path: editors/vscode/grizzly.vsix
 
+  language-server:
+    # The language server asked about every name of every program of the
+    # repository, where the tests of the other jobs ask about a part: a
+    # single name without an answer fails it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Every name of every program has its answer
+        run: cargo test --release --test editor --test editor_time
+        env:
+          GRIZZLY_EDITOR_ALL: "1"
+
   tree-sitter:
     # The Tree-sitter grammar: the committed parser is the one grammar.js
     # generates, its tests pass and every code block of the book parses.

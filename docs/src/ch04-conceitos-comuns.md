@@ -126,7 +126,7 @@ i32 largest = i32.max;    // 2147483647
 
 Elas existem também em `usize` e nos tipos com vírgula da próxima seção. Em todos, `min` é o menor valor que o tipo guarda. Quem vem do C precisa de atenção num ponto: lá, `FLT_MIN` é o menor número positivo, e não o mais negativo. Aqui, `f32.min` é o mais negativo.
 
-Existe ainda o `usize`, um inteiro sem sinal do tamanho de um endereço de memória: 64 bits num computador de mesa, 32 ou menos num microcontrolador. Ele é o tipo das posições e dos tamanhos, como você vai ver nos arrays.
+Existe ainda o `usize`, um inteiro sem sinal do tamanho de um endereço de memória: 64 bits num computador de mesa, 32 ou menos num microcontrolador. Ele é o tipo das posições e dos tamanhos, como você vai ver nos arrays, e tem uma seção própria mais adiante, depois das contas e das conversões.
 
 Em C, o tamanho de `int` e de `long` depende do computador. Em Grizzly, `i32` tem 32 bits em qualquer lugar, e um programa se comporta do mesmo jeito no seu computador e num chip de dois dólares.
 
@@ -482,6 +482,110 @@ error[E0203]: cannot mix `u32` and `i32` in the same operation
 
 Em C essa conta compila, converte o −5 num número enorme e devolve um resultado que parece certo por acidente. Aqui você decide para que tipo converter, e a conversão aparece escrita.
 
+### `usize`, o tipo das posições e dos tamanhos
+
+O `usize` apareceu nos arrays, e daqui em diante ele está em quase todo programa. Ele responde a duas perguntas: em que posição está, e quantos são. Agora que você conhece as contas e as conversões, dá para ver por que ele existe e como ele convive com os outros inteiros.
+
+Uma posição precisa alcançar qualquer ponto da memória, e o tamanho da memória muda de uma máquina para outra. Num computador, um `u32` não alcança tudo. Num chip pequeno, um `u64` gasta memória e instruções à toa. O `usize` acompanha a máquina para a qual o programa é compilado:
+
+| Máquina | Tamanho do `usize` | `usize.max` |
+| --- | --- | --- |
+| Um computador de mesa | 64 bits | 18446744073709551615 |
+| Uma placa com o ESP32-S3 | 32 bits | 4294967295 |
+| Um Arduino Uno | 16 bits | 65535 |
+
+Ele é o único tipo inteiro que muda de tamanho. Todos os outros têm o tamanho no nome.
+
+Use `usize` para o que conta ou localiza coisas na memória: a posição num array, o tamanho de um texto, quantos elementos já foram preenchidos. É o tipo que `.len()` devolve, e a variável de um `for` que vai até `.len()` também é `usize`.
+
+Para o resto, escolha um tipo de tamanho fixo. Uma temperatura, um preço ou a contagem de passos do `hailstone` não dependem da memória da máquina, e o programa deve dar o mesmo resultado em todas. O mesmo vale para um número gravado num arquivo ou enviado pela rede: quem vai ler pode estar numa máquina em que o `usize` tem outro tamanho.
+
+### Convertendo de e para `usize`
+
+Como o tamanho do `usize` muda, o compilador não o trata como igual a nenhum outro tipo, nem ao `u64` num computador de 64 bits. Assim, um programa que compila numa máquina compila também nas outras.
+
+| De | Para | Conversão |
+| --- | --- | --- |
+| `u8`, `u16`, `u32` | `usize` | Automática |
+| `u64` | `usize` | Escrita: `usize(big)` |
+| `i8`, `i16`, `i32`, `i64` | `usize` | Escrita: `usize(delta)`. Um valor negativo é um trap |
+| `usize` | Qualquer outro | Escrita: `u32(count)`, `u64(count)` |
+
+A última linha é a que mais aparece na prática. Aqui, a média de uma lista de números:
+
+**Não compila**
+
+```c,grizzly
+import std.io;
+
+void main() {
+    u32[5] primes = { 2, 3, 5, 7, 11 };
+    u32 total = 0;
+    for (prime in primes) {
+        total += prime;
+    }
+    u32 mean = total / primes.len();
+    io.println("{mean}");
+}
+```
+
+```console
+error[E0202]: expected `u32`, found `usize`: narrowing is never implicit
+ --> exemplo.grz:9:16
+  |
+9 |     u32 mean = total / primes.len();
+  |                ^^^^^^^^^^^^^^^^^^^^
+  help: convert with `u32(...)`, which traps if the value does not fit
+```
+
+O `total` é `u32` e `primes.len()` é `usize`. O `u32` vira `usize` sozinho, a divisão é feita em `usize`, e o resultado não volta a ser `u32` sem que você peça. Converta o tamanho, e a conta inteira fica em `u32`:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    u32[5] primes = { 2, 3, 5, 7, 11 };
+    u32 total = 0;
+    for (prime in primes) {
+        total += prime;
+    }
+    u32 mean = total / u32(primes.len());
+    io.println("{mean}");
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+5
+```
+
+Entre os colchetes de um array a regra é mais simples: qualquer tipo inteiro serve, sem conversão, porque a posição é conferida de todo jeito. Uma posição negativa é um trap, como qualquer outra que não existe.
+
+### Subtraindo posições e tamanhos
+
+O `usize` não tem sinal, e por isso não existe posição −1. O descuido mais comum é tirar 1 de um tamanho que pode ser zero:
+
+**Gera trap**
+
+```c,grizzly
+import std.io;
+
+void main() {
+    usize count = 0;
+    usize last = count - 1;
+    io.println("{last}");
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+trap: overflow at exemplo.grz:5
+```
+
+Em C, essa conta dá a volta e `last` vira o maior número que o tipo guarda. Aqui o programa para na linha do defeito. Há duas formas de evitar o trap: teste antes se `count` é zero, ou troque a subtração por uma soma do outro lado da comparação. `i + 1 < count` diz o mesmo que `i < count - 1`, e funciona também quando `count` é zero.
+
+Para percorrer um array de trás para a frente, não faça a conta à mão: o `for` com `rev`, no fim deste capítulo, cuida disso.
+
 ### Atribuir não é comparar
 
 `=` guarda um valor. `==` compara dois valores. Em C, trocar um pelo outro dentro de um `if` compila e cria um defeito clássico. Em Grizzly a atribuição é uma instrução, e não um valor, então ela não pode aparecer onde se espera uma condição.
@@ -740,6 +844,7 @@ Você agora conhece a base sobre a qual o resto da linguagem se apoia:
 - Os inteiros têm tamanho fixo e declarado. Um literal assume o tipo que o lugar pede.
 - Uma conta que não cabe no tipo é um trap, a não ser que você peça outro comportamento com `wrap` ou `sat`. Se o compilador já conhece o resultado, é um erro de compilação.
 - Conversões que podem perder informação são sempre escritas por você.
+- Posições e tamanhos são `usize`, que acompanha o tamanho da memória da máquina. Para os outros números, use um tipo de tamanho fixo.
 - Bits são lidos e alterados pelo nome, com `bit`, `field`, `with_bit` e `with_field`, e a posição é conferida.
 - Um array conhece o próprio tamanho, e uma posição inválida nunca é lida.
 - Uma função declara o que recebe e o que devolve, e recebe cópias.

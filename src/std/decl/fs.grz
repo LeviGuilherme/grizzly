@@ -1,0 +1,30 @@
+//! The files of the system (`import std.fs;`, Chapters 6 and 12).
+//!
+//! The compiler gives these functions itself: this file only says what they
+//! are, for the editor.
+
+/// Why a file could not be opened or read.
+enum Error {
+    /// There is no file with this path.
+    NotFound,
+    /// The system does not allow it.
+    Denied,
+    /// Any other reason.
+    Other,
+}
+
+/// An open file, which closes when its owner ends.
+struct File;
+
+/// Opens a file that exists, to read it.
+File!fs.Error open(str path);
+
+/// Creates a file to write to, or empties the one that has this path.
+File!fs.Error create(str path);
+
+/// Writes the text at the end of the file.
+void write(ref File file, str text);
+
+/// Reads a line of the file into `buffer`, without the end of the line, and
+/// returns the part of it with the text.
+str!fs.Error read_line(ref File file, ref u8[] buffer);

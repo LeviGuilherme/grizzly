@@ -92,9 +92,9 @@ error[E0503]: `log` was moved and can no longer be used
 Acompanhe o arquivo:
 
 1. A função `report` recebe o arquivo no parâmetro `log`, que é o dono.
-2. Na linha 9, `finish(log)` entrega o arquivo à função `finish`. O dono agora é o parâmetro `file`.
+2. `finish(log)` entrega o arquivo à função `finish`. O dono agora é o parâmetro `file`.
 3. Quando `finish` termina, `file` deixa de existir. Pela segunda regra, o arquivo acaba junto: ele é fechado ali, automaticamente.
-4. Na linha 10, `report` tenta escrever num arquivo que já foi fechado.
+4. De volta a `report`, o segundo `fs.write` tenta escrever num arquivo que já foi fechado.
 
 Em C, o passo 4 escreveria num arquivo fechado, com resultado imprevisível. Em Grizzly ele não compila.
 

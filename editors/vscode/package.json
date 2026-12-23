@@ -3,7 +3,7 @@
   "displayName": "Grizzly",
   "description": "Highlighting and the language server of the Grizzly programming language.",
   "icon": "icon.png",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publisher": "leviguilherme",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
