@@ -7272,7 +7272,7 @@ msgstr "Lecture du fichier"
 
 #: src/ch21-hex-dump.md
 msgid "O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa. A `main` só lê esses textos, e por isso o slice é `const`, como no Capítulo 6:"
-msgstr "Le programme reçoit le nom du fichier sur la ligne de commande. Pour ce faire, `main` déclare un paramètre, un slice de textes avec ce qui a été tapé après le nom du programme. `main` ne fait que lire ces textes, c'est pourquoi le slice est `const`, comme au Chapitre 6 :"
+msgstr "Le programme reçoit le nom du fichier sur la ligne de commande. Pour ce faire, `main` déclare un paramètre, un slice de textes avec ce qui a été tapé après le nom du programme. `main` ne fait que lire ces textes, c'est pourquoi le slice est `const`, comme au chapitre 6 :"
 
 #: src/ch21-hex-dump.md
 msgid "\"uso: hex-dump <arquivo>\""
