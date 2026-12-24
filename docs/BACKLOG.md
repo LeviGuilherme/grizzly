@@ -795,6 +795,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_performance_against_rust
 - **Description**: The for asks next through each step of the chain, and tests at each item whether skip is over and whether limit asks again. Written as one loop, iter_chain goes from 1.35 to 0.91 times the time of Rust. It answers IMP-066.
 
+### IMP-074: Keys chosen by an attacker do not make a Map slow
+- **Priority**: high
+- **Status**: planned
+- **Found**: 2026-12-24, 2026-12-24, asked by the owner
+- **Plan**: grizzly_performance_against_rust
+- **Description**: The hash of a key is the same in every run, so whoever chooses the keys a program receives can make all of them fall in the same slot, and each lookup walks all the others. A secret number drawn when the program starts enters every hash, as in Rust. The walk of a Map stays in the order of insertion, so the output of a program does not change.
+
 ## Adjustments
 
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes

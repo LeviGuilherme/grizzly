@@ -36,7 +36,15 @@ Every number is from 2026-12-24, on one x86_64 machine with Clang 18 and Rust wi
 - **Observed**: the same machine code moved by a few bytes changes `letters` by 20% and `iter_chain` by 15%. Aligned at 32 bytes, `letters` goes from 371 to 253, `probe` from 139 to 132 and `ring_buffer` from 137 to 148; at 64, `iter_chain` from 308 to 401.
 - **Decision**: open. It is measured last, after the changes above, because they change every loop: none, 32 and 64 bytes, on Linux, macOS and Windows, with the size of each executable. Only a gain in the whole suite makes it the default.
 
-## R7. What is not in the plan
+## R7. Keys chosen by an attacker (IMP-074)
+
+- **Decision**: 128 secret bits, drawn once by the runtime (`getrandom`, `getentropy`, `BCryptGenRandom`). An integer goes through one multiplication of 128 bits with them, folded in half; a text or any other bytes, through SipHash-1-3, the function `HashMap` of Rust uses.
+- **Evidence**: `map_lookup` with the changes of R4: 55 with the hash of today, 92 with the multiplication, 177 with SipHash, Rust 145.
+- **Rationale**: SipHash is the stronger one, and texts are what comes from outside most. For an integer, whoever attacks has to learn the secret, and the map does not show it: the walk is in the order of insertion, not in the order of the slots.
+- **Alternatives**: SipHash for integers too: 1.2 times the time of Rust, over SC-001. The multiplication for texts: faster, with a weaker promise. A secret for each map: a call or a counter more for each one, with nothing gained while the order of the slots does not show.
+- **Not measured yet**: maps with texts as keys, and the 128-bit multiplication on compilers and boards that do not have it, which need a form in 64 bits.
+
+## R8. What is not in the plan
 
 - `ring_buffer` is tied with Rust in processor time (137 and 138) once the machine is quiet, and `probe` is ahead (139 and 187). They are only watched.
 - Newer Clang in the installation: it is another decision, and the measures here do not depend on it.

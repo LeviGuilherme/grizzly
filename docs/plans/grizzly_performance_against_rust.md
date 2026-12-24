@@ -26,6 +26,7 @@ backlog_items:
 - IMP-071
 - IMP-072
 - IMP-073
+- IMP-074
 spec_dir: specs/026-performance
 milestones:
 - name: Numbers and texts
@@ -55,7 +56,7 @@ The complete detail lives in `specs/026-performance/`: the rules in `spec.md`, t
 
 The third of the five plans of stage 6 (v0.6.0), brought forward by the owner on 2026-12-24: no program of `bench/` takes more than 1.05 times the version in Rust in its release mode, and no check is lost. The text functions come next.
 
-The language does not change. A check may wait for the end of a loop only when the program cannot tell the difference. A map keeps the order of insertion after a key is taken out, in constant time on average.
+The language does not change. A check may wait for the end of a loop only when the program cannot tell the difference. A map keeps the order of insertion after a key is taken out, in constant time on average, and resists keys chosen by an attacker, as the owner asked on 2026-12-24.
 
 ## Detail
 

@@ -6,7 +6,7 @@
 
 ## Summary
 
-Six causes explain the eight programs in which Rust is ahead, and each one was tried by hand before this plan (research.md). The compiler passes the line of a library trap as a parameter (R1), checks a sum once (R2) and writes a chain of iterators as one loop (R3). The library takes a key out of a map without moving the others (R4) and writes numbers and copies texts by blocks (R5). The alignment of loops is decided at the end (R6).
+Six causes explain the eight programs in which Rust is ahead, and each one was tried by hand before this plan (research.md). The compiler passes the line of a library trap as a parameter (R1), checks a sum once (R2) and writes a chain of iterators as one loop (R3). The library takes a key out of a map without moving the others (R4), protects it from keys chosen by an attacker (R7) and writes numbers and copies texts by blocks (R5). The alignment of loops is decided at the end (R6).
 
 ## Technical Context
 
@@ -62,7 +62,7 @@ No violation to justify.
 
 ### Backlog items and release
 
-BUG-049, BUG-057, IMP-036, IMP-037, IMP-053, IMP-063, IMP-066, IMP-068, IMP-069, IMP-070, IMP-071, IMP-072 and IMP-073, in release v0.6.0, "Closures and pools". IMP-053 leaves the plan of the text functions, which comes next.
+BUG-049, BUG-057, IMP-036, IMP-037, IMP-053, IMP-063, IMP-066, IMP-068, IMP-069, IMP-070, IMP-071, IMP-072, IMP-073 and IMP-074, in release v0.6.0, "Closures and pools". IMP-053 leaves the plan of the text functions, which comes next.
 
 ### Tests (quality-assurance)
 
@@ -74,7 +74,7 @@ BUG-049, BUG-057, IMP-036, IMP-037, IMP-053, IMP-063, IMP-066, IMP-068, IMP-069,
 ### Documentation (architecture-docs, user-docs)
 
 - ADR-0043 and ADR-0044; `docs/architecture/compiler.md`, `runtime.md` and `benchmarks.md`.
-- The book does not change: the language is the same.
+- The book: `hash()` in Chapter 18 and the keys from outside in Chapter 16, with their translations.
 
 ### CI, release and observability (devops-release)
 
@@ -82,13 +82,13 @@ BUG-049, BUG-057, IMP-036, IMP-037, IMP-053, IMP-063, IMP-066, IMP-068, IMP-069,
 
 ### Security, migration and rollback
 
-- No check is lost. Migration: none. Rollback: each milestone is its own commit and can be reverted alone.
+- No check is lost, and a map resists chosen keys. Migration: a program that kept the number of `hash()` from one run to another has to stop; the release notes say so. Rollback: each milestone is its own commit and can be reverted alone.
 
 ## Milestones
 
 1. **Numbers and texts**: R5.
 2. **Library traps**: R1.
-3. **Map**: R4, SC-003.
+3. **Map**: R4 and R7, SC-003.
 4. **Sums and positions**: R2.
 5. **Chains**: R3.
 6. **Alignment**: R6, and BUG-049.
