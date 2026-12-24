@@ -432,6 +432,8 @@ impl<'a> Printer<'a> {
             return false;
         }
         match t {
+            // A piece of a constant text: `"ação"[0..2]`.
+            Tok::LBracket if matches!(prev, Tok::Str(_)) => false,
             Tok::LParen | Tok::LBracket => !matches!(
                 prev,
                 Tok::Ident(_) | Tok::RParen | Tok::RBracket | Tok::Void
@@ -457,6 +459,12 @@ mod tests {
         let again = format(FileId(0), &out).expect("its own output parses");
         assert_eq!(out, again, "not idempotent");
         out
+    }
+
+    #[test]
+    fn a_piece_of_a_constant_text_has_no_space() {
+        let src = "void main() {\n    str s = \"one\"[0..2];\n}\n";
+        assert_eq!(fmt(src), src);
     }
 
     #[test]
