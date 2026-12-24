@@ -1000,6 +1000,21 @@ impl<'a> Checker<'a> {
                     (Ty::Array(..), _) => in_slice_element(&it),
                     _ => false,
                 };
+                // A map that is not a place, such as a call, is computed once
+                // for its pairs and for the places to go over.
+                let has_holes = matches!(&it.ty,
+                    Ty::Struct(s) if self.sigs.structs[s.0].holes.is_some());
+                let (it, again) = if has_holes && !is_place_expr(&it) {
+                    let n = self.shared.get();
+                    self.shared.set(n + 1);
+                    let (ty, at) = (it.ty.clone(), it.span);
+                    (
+                        texpr(TExprKind::Shared(n, Box::new(it)), ty.clone(), at),
+                        texpr(TExprKind::SharedAgain(n), ty, at),
+                    )
+                } else {
+                    (it.clone(), it)
+                };
                 let view = if self.walk_elem(&it.ty).is_some() {
                     Some(self.seq_view(it.clone(), false))
                 } else if held {
@@ -1019,9 +1034,16 @@ impl<'a> Checker<'a> {
                 } else {
                     None
                 };
+                let gone = self.holes_view(&again);
+                let mut holes = None;
                 let it = match view {
                     Some(view) => {
                         self.scopes.push(Vec::new());
+                        if let Some(view) = gone {
+                            let id = self.declare("#holes", view.ty.clone(), false, *span);
+                            self.locals[id].c_name = format!("grz_holes{id}");
+                            holes = Some((id, view));
+                        }
                         let id = self.declare("#for", view.ty.clone(), false, *span);
                         self.locals[id].c_name = format!("grz_for{id}");
                         let (ty, vspan) = (view.ty.clone(), view.span);
@@ -1064,13 +1086,17 @@ impl<'a> Checker<'a> {
                 let each = TStmt::ForEach {
                     var: id,
                     iter: it,
+                    holes: holes.as_ref().map(|(id, _)| *id),
                     body: b,
                     span: *span,
                 };
                 match hidden {
                     Some((h, view)) => {
                         self.scopes.pop();
-                        TStmt::Block(vec![TStmt::Let(h, view, *span), each], *span)
+                        let mut all = vec![TStmt::Let(h, view, *span)];
+                        all.extend(holes.map(|(id, view)| TStmt::Let(id, view, *span)));
+                        all.push(each);
+                        TStmt::Block(all, *span)
                     }
                     None => each,
                 }
@@ -4577,7 +4603,24 @@ impl<'a> Checker<'a> {
             unreachable!("a sequence is a struct")
         };
         let info = &self.sigs.structs[s.0];
-        let (d, c) = info.sequence.expect("a struct with `@sequence`");
+        self.field_pair(b, info.sequence.expect("a struct with `@sequence`"))
+    }
+
+    /// The bits of the elements a `for` goes over, for a struct whose
+    /// `@walk` names them.
+    fn holes_view(&self, b: &TExpr) -> Option<TExpr> {
+        let Ty::Struct(s) = &b.ty else { return None };
+        let (table, homes) = self.field_pair(b, self.sigs.structs[s.0].holes?);
+        let ty = Ty::Slice(Box::new(Ty::Int(IntTy::U32)), View::Const);
+        Some(self.from_start(table, homes, ty, false, b.span))
+    }
+
+    /// An array field of a struct, and the field that counts its elements.
+    fn field_pair(&self, b: &TExpr, (d, c): (usize, usize)) -> (TExpr, TExpr) {
+        let Ty::Struct(s) = &b.ty else {
+            unreachable!("only a struct has fields")
+        };
+        let info = &self.sigs.structs[s.0];
         // A value that is not a place, such as a call, is computed once.
         let (first, again) = if is_place_expr(b) {
             (b.clone(), b.clone())
@@ -4618,8 +4661,12 @@ impl<'a> Checker<'a> {
         } else {
             Ty::Slice(Box::new(elem), View::of(mutable))
         };
-        let span = b.span;
         let (data, count) = self.seq_parts(&b);
+        self.from_start(data, count, view, mutable, b.span)
+    }
+
+    /// `data[0..count]`.
+    fn from_start(&self, data: TExpr, count: TExpr, ty: Ty, mutable: bool, span: Span) -> TExpr {
         let mut zero = texpr(TExprKind::Int(0), Ty::Int(IntTy::Usize), span);
         zero.cval = Some(0);
         texpr(
@@ -4629,7 +4676,7 @@ impl<'a> Checker<'a> {
                 mutable,
                 cut: false,
             },
-            view,
+            ty,
             span,
         )
     }

@@ -1,0 +1,52 @@
+// A map that cannot grow says so and stays what it was: the keys are found,
+// others leave, and their places serve the next ones (specs/026-performance).
+// expect-exit: 0
+// expect-stdout:
+// full at 8
+// 8 found
+// 8 after a turn of every key
+
+import std.io;
+import std.map: Map;
+import std.mem;
+
+void main() {
+    u8[350] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Map<u32, u32> map = map.new(arena);
+    u32 n = 0;
+    while (true) {
+        try map.put(n, n * 10) else {
+            break;
+        }
+        n += 1;
+    }
+    io.println("full at {n}");
+
+    usize found = 0;
+    for (i in 0..n) {
+        if (map.get(i) is some v) {
+            assert(v == i * 10);
+            found += 1;
+        }
+    }
+    io.println("{found} found");
+
+    // Half of the places empty: the map packs, and asks for nothing.
+    for (i in 0..n) {
+        _ = map.remove(i);
+        if (i >= n / 2 - 1) {
+            try map.put(100 + i, 0) else {
+                io.println("no memory");
+                return;
+            }
+        }
+    }
+    for (i in 0..n / 2 - 1) {
+        try map.put(200 + i, 0) else {
+            io.println("no memory");
+            return;
+        }
+    }
+    io.println("{} after a turn of every key", map.len());
+}

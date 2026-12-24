@@ -334,6 +334,7 @@ impl<'a> Graph<'a> {
                 iter,
                 body,
                 span,
+                ..
             } => {
                 let head = self.add(Step::Bind(*var, iter, *span), vec![]);
                 self.loops.push((cont, head));

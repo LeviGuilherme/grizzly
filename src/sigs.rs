@@ -57,6 +57,10 @@ pub struct StructInfo {
     /// `@walk(data, count)` instead of `@sequence`: only `for` goes through
     /// the elements, as the pairs of a `Map`.
     pub walk_only: bool,
+    /// `@walk(data, count, table, homes)`: the field whose first `homes`
+    /// numbers have a bit for each element that is not there, and the one
+    /// that says how many they are.
+    pub holes: Option<(usize, usize)>,
     /// `@release(f)`, only in the standard library: the struct is a resource,
     /// and its function `f` runs when its owner ends (R11).
     pub release: Option<String>,
@@ -110,6 +114,7 @@ pub fn closure_struct(
         sequence: None,
         text: false,
         walk_only: false,
+        holes: None,
         release: None,
         closure: Some(of),
         kept: None,
@@ -622,6 +627,7 @@ fn io_writer() -> StructInfo {
         sequence: None,
         text: false,
         walk_only: false,
+        holes: None,
         release: None,
         closure: None,
         kept: None,
@@ -1655,6 +1661,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         sequence: None,
                         text: false,
                         walk_only: false,
+                        holes: None,
                         release: None,
                         closure: None,
                         kept: None,
@@ -2016,10 +2023,12 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             );
                         }
                     }
-                    let (seq, text, walk, release) = struct_attrs(&sigs, mi, s, &fields, diags);
+                    let (seq, text, walk, holes, release) =
+                        struct_attrs(&sigs, mi, s, &fields, diags);
                     sigs.structs[id.0].sequence = seq;
                     sigs.structs[id.0].text = text;
                     sigs.structs[id.0].walk_only = walk;
+                    sigs.structs[id.0].holes = holes;
                     sigs.structs[id.0].release = release;
                     sigs.structs[id.0].fields = fields;
                     for f in &s.fns {
@@ -4435,10 +4444,17 @@ fn struct_attrs(
     sd: &ast::StructDecl,
     fields: &[FieldInfo],
     diags: &mut Diags,
-) -> (Option<(usize, usize)>, bool, bool, Option<String>) {
+) -> (
+    Option<(usize, usize)>,
+    bool,
+    bool,
+    Option<(usize, usize)>,
+    Option<String>,
+) {
     let mut sequence = None;
     let mut text = false;
     let mut walk = false;
+    let mut holes = None;
     let mut release = None;
     let std = crate::modules::is_std(&sigs.modules[module].key);
     for a in &sd.attrs {
@@ -4456,18 +4472,26 @@ fn struct_attrs(
                 continue;
             }
         }
+        if let ("walk", [_, _, (t, _), (h, _)]) = (a.name.as_str(), a.names.as_slice()) {
+            holes = found(t).zip(found(h));
+        }
         let got = match (a.name.as_str(), a.names.as_slice()) {
-            ("sequence" | "walk", [(d, _), (c, _)]) if std => match (found(d), found(c)) {
-                (Some(d), Some(c))
-                    if matches!(
-                        fields[d].ty,
-                        Ty::Array(..) | Ty::Slice(_, View::Mut) | Ty::Error
-                    ) && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
-                {
-                    Some((d, c))
+            ("sequence", [(d, _), (c, _)])
+            | ("walk", [(d, _), (c, _)] | [(d, _), (c, _), _, _])
+                if std =>
+            {
+                match (found(d), found(c)) {
+                    (Some(d), Some(c))
+                        if matches!(
+                            fields[d].ty,
+                            Ty::Array(..) | Ty::Slice(_, View::Mut) | Ty::Error
+                        ) && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
+                    {
+                        Some((d, c))
+                    }
+                    _ => None,
                 }
-                _ => None,
-            },
+            }
             _ => None,
         };
         match got {
@@ -4485,7 +4509,7 @@ fn struct_attrs(
             ),
         }
     }
-    (sequence, text, walk, release)
+    (sequence, text, walk, holes, release)
 }
 
 /// The interfaces a struct declares after `:`, with their conditions.
@@ -4635,6 +4659,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 sequence: None,
                 text: false,
                 walk_only: false,
+                holes: None,
                 release: None,
                 closure: None,
                 kept: sigs.kept_args(t, &args),
@@ -4738,10 +4763,11 @@ fn instance_signature(
                     }
                     fields.push(info);
                 }
-                let (seq, text, walk, release) = struct_attrs(sigs, mi, sd, &fields, d);
+                let (seq, text, walk, holes, release) = struct_attrs(sigs, mi, sd, &fields, d);
                 sigs.structs[sid.0].sequence = seq;
                 sigs.structs[sid.0].text = text;
                 sigs.structs[sid.0].walk_only = walk;
+                sigs.structs[sid.0].holes = holes;
                 sigs.structs[sid.0].release = release;
                 sigs.structs[sid.0].fields = fields;
                 for f in &sd.fns {

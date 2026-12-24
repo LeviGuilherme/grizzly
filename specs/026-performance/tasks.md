@@ -12,10 +12,10 @@
 - [x] T005 `src/emit.rs`: the place as a parameter (R1)
 
 ## Phase 3: Map (M3)
-- [ ] T006 Cases of story 2, and the comparison with a list of pairs
-- [ ] T007 `src/std/map.grz`: the empty places and the mask; the walk in `src/check.rs` and `src/emit.rs` (R4)
+- [x] T006 Cases of story 2, and the comparison with a list of pairs
+- [x] T007 `src/std/map.grz`: the empty places and the mask; the walk in `src/check.rs` and `src/emit.rs` (R4)
 - [ ] T018 Chapters 16 and 18, with translations (FR-005); cases of story 4
-- [ ] T019 `src/rt/grz_rt.h`, `src/emit.rs`: the secret and the two hashes (R7)
+- [x] T019 `src/rt/grz_rt.h`, `src/emit.rs`: the secret and the two hashes (R7)
 
 ## Phase 4: Sums and positions (M4)
 - [ ] T008 Cases of story 3, with every way out of the loop

@@ -77,7 +77,7 @@ pub fn emit_program(
         if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
             let _ = write!(
                 text,
-                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
+                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\nuint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
             );
             text += &gdb_script();
         }
@@ -721,14 +721,14 @@ fn param_c(sigs: &Sigs, p: &ParamInfo, name: &str) -> String {
     }
 }
 
-/// The hash of the value `v` of type `ty`, as a C expression (FNV-1a).
+/// The hash of the value `v` of type `ty`, as a C expression.
 fn hash_expr(sigs: &Sigs, ty: &Ty, v: &str) -> String {
     if let Some(f) = sigs.method_of(ty, "hash") {
         let ct = c_type(sigs, ty);
         return format!("{}(&(({ct}[1]){{{v}}})[0])", sigs.fns[f].c_name);
     }
     match ty {
-        Ty::Slice(..) => format!("grz_fnv(GRZ_FNV0, {v}.ptr, {v}.len * sizeof *{v}.ptr)"),
+        Ty::Slice(..) => format!("grz_hash_bytes({v}.ptr, {v}.len * sizeof *{v}.ptr)"),
         Ty::Struct(_) | Ty::Array(..) | Ty::Opt(_) => {
             format!("grz_hash_{}({v})", c_type(sigs, ty))
         }
@@ -738,7 +738,7 @@ fn hash_expr(sigs: &Sigs, ty: &Ty, v: &str) -> String {
         }
         _ => {
             let ct = c_type(sigs, ty);
-            format!("grz_fnv(GRZ_FNV0, &(({ct}[1]){{{v}}})[0], sizeof({ct}))")
+            format!("grz_hash_bytes(&(({ct}[1]){{{v}}})[0], sizeof({ct}))")
         }
     }
 }
@@ -824,7 +824,7 @@ fn hash_fns(sigs: &Sigs, fns: &[TFn]) -> String {
         };
         let _ = writeln!(
             out,
-            "static inline uint64_t grz_hash_{name}({name} v) {{ uint64_t h = GRZ_FNV0; (void)v; {body} return h; }}"
+            "static inline uint64_t grz_hash_{name}({name} v) {{ uint64_t h = GRZ_HASH0; (void)v; {body} return h; }}"
         );
     }
     let mut done = HashSet::new();
@@ -2623,6 +2623,7 @@ impl FnEmitter<'_> {
             TStmt::ForEach {
                 var,
                 iter,
+                holes,
                 body,
                 span,
             } => {
@@ -2645,6 +2646,12 @@ impl FnEmitter<'_> {
                 self.indent += 1;
                 let l = self.local(*var).clone();
                 let t = c_type(self.sigs, &l.ty);
+                if let Some(h) = holes {
+                    let h = self.local_name(*h);
+                    self.line(&format!(
+                        "if ({h}.ptr[{k} / 32] >> ({k} % 32) & 1) continue;"
+                    ));
+                }
                 self.line(&format!("const {t} {} = {ptr}[{k}];", l.c_name));
                 self.line(&format!("(void){};", l.c_name));
                 self.body(body, true);

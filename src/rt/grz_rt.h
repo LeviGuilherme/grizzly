@@ -55,28 +55,75 @@ typedef uint8_t grz_u8;
 /* A letter of Unicode. */
 typedef uint32_t grz_rune;
 typedef int8_t grz_i8;
+/* `rand_s`, the random numbers of Windows. */
+#if defined(_WIN32) && !defined(_CRT_RAND_S)
+#define _CRT_RAND_S
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-/* FNV-1a, the hash of `Hash` (Chapter 18): over the bytes of a value, and
-   over the hashes of the parts of a struct, one after another. */
-#define GRZ_FNV0 UINT64_C(14695981039346656037)
-static inline uint64_t grz_fnv(uint64_t h, const void *p, size_t n) {
-    const unsigned char *b = (const unsigned char *)p;
-    for (size_t i = 0; i < n; i++) {
-        h ^= b[i];
-        h *= UINT64_C(1099511628211);
-    }
-    return h;
+/* The hash of `Hash` (Chapter 18). Two secret numbers, drawn from the system
+ * when the program starts, enter every hash: whoever chooses the keys that a
+ * program receives cannot tell which ones fall in the same slot of a `Map`
+ * (ADR-0044). Without a system, as on a board, they stay the ones written in
+ * the program. */
+extern uint64_t grz_key[2];
+#define GRZ_KEY { UINT64_C(0x243F6A8885A308D3), UINT64_C(0x13198A2E03707345) }
+
+/* The product of two numbers, its high half folded into the low one. */
+static inline uint64_t grz_fold(uint64_t a, uint64_t b) {
+#if defined(__SIZEOF_INT128__)
+    __extension__ typedef unsigned __int128 grz_u128;
+    grz_u128 p = (grz_u128)a * b;
+    return (uint64_t)p ^ (uint64_t)(p >> 64);
+#else
+    uint64_t al = (uint32_t)a, ah = a >> 32, bl = (uint32_t)b, bh = b >> 32;
+    uint64_t ll = al * bl, lh = al * bh, hl = ah * bl;
+    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
+    uint64_t high = ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+    return (mid << 32 | (uint32_t)ll) ^ high;
+#endif
 }
-static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) { return grz_fnv(h, &x, sizeof x); }
-/* The hash of an integer, a `bool` or an enum without data: one multiply by
-   the golden ratio of SplitMix64, and the high half folded into the low one,
-   which the slot of a map keeps (IMP-052). */
-static inline uint64_t grz_hash_int(uint64_t x) {
-    x *= UINT64_C(0x9E3779B97F4A7C15);
-    return x ^ (x >> 32);
+/* The hash of an integer, a `bool`, a letter or an enum without data. */
+static inline uint64_t grz_hash_int(uint64_t x) { return grz_fold(x ^ grz_key[0], grz_key[1]); }
+/* The hash of the parts of a value: `h` has the ones before `x`. */
+#define GRZ_HASH0 UINT64_C(0xA4093822299F31D0)
+static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) {
+    return grz_hash_int((h << 23 | h >> 41) ^ x);
+}
+/* The hash of bytes: SipHash-1-3, made for keys that come from outside. */
+static uint64_t grz_hash_bytes(const void *p, size_t n) {
+#define GRZ_ROTL(x, b) ((x) << (b) | (x) >> (64 - (b)))
+#define GRZ_SIP_ROUND                                                         \
+    a += b; b = GRZ_ROTL(b, 13); b ^= a; a = GRZ_ROTL(a, 32);                 \
+    c += d; d = GRZ_ROTL(d, 16); d ^= c;                                      \
+    a += d; d = GRZ_ROTL(d, 21); d ^= a;                                      \
+    c += b; b = GRZ_ROTL(b, 17); b ^= c; c = GRZ_ROTL(c, 32)
+    const unsigned char *s = (const unsigned char *)p;
+    uint64_t a = grz_key[0] ^ UINT64_C(0x736F6D6570736575);
+    uint64_t b = grz_key[1] ^ UINT64_C(0x646F72616E646F6D);
+    uint64_t c = grz_key[0] ^ UINT64_C(0x6C7967656E657261);
+    uint64_t d = grz_key[1] ^ UINT64_C(0x7465646279746573);
+    uint64_t last = (uint64_t)n << 56;
+    for (; n >= 8; s += 8, n -= 8) {
+        uint64_t m;
+        memcpy(&m, s, 8);
+        d ^= m;
+        GRZ_SIP_ROUND;
+        a ^= m;
+    }
+    for (size_t i = 0; i < n; i++) last |= (uint64_t)s[i] << (8 * i);
+    d ^= last;
+    GRZ_SIP_ROUND;
+    a ^= last;
+    c ^= 0xFF;
+    GRZ_SIP_ROUND;
+    GRZ_SIP_ROUND;
+    GRZ_SIP_ROUND;
+    return a ^ b ^ c ^ d;
+#undef GRZ_SIP_ROUND
+#undef GRZ_ROTL
 }
 
 /* A trap ends the program: `noreturn` lets the C compiler drop everything
@@ -921,11 +968,41 @@ static int grz_console_getc(void) {
 #define GRZ_CONSOLE_IN(f) ((f) == stdin && grz_console.in != NULL)
 #endif
 
+/* Draws the secret of the hashes (`grz_key`). The fuzzer keeps the ones of the
+ * program, so that an input always takes the same path. */
+#if defined(_WIN32)
+static bool grz_random(void *p, size_t n) {
+    unsigned char *b = (unsigned char *)p;
+    for (size_t i = 0; i < n; i += sizeof(unsigned)) {
+        unsigned v;
+        if (rand_s(&v) != 0) return false;
+        memcpy(b + i, &v, sizeof v);
+    }
+    return true;
+}
+#elif defined(__unix__) || defined(__APPLE__)
+/* In every C library of today, and hidden by strict POSIX. */
+extern int getentropy(void *, size_t);
+static bool grz_random(void *p, size_t n) { return getentropy(p, n) == 0; }
+#else
+static bool grz_random(void *p, size_t n) { return (void)p, (void)n, false; }
+#endif
+static void grz_draw_key(void) {
+#if !defined(GRZ_FUZZ)
+    uint64_t key[2];
+    if (!grz_random(key, sizeof key)) return;
+    grz_key[0] = key[0];
+    /* Odd, so that no product loses the low bits. */
+    grz_key[1] = key[1] | 1;
+#endif
+}
+
 /* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
  * of the C library's few KiB, so a program that reads a lot makes few read
  * calls; a read from a terminal or a pipe still returns what is there, so an
  * interactive program does not wait for the buffer to fill (IMP-017). */
 static void grz_start(void) {
+    grz_draw_key();
     static char in[1 << 16];
     setvbuf(stdin, in, _IOFBF, sizeof in);
 #if defined(GRZ_CONSOLE)

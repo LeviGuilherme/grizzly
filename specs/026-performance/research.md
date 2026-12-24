@@ -22,8 +22,9 @@ Every number is from 2026-12-24, on one x86_64 machine with Clang 18 and Rust wi
 
 ## R4. The map (BUG-057, IMP-069)
 
-- **Decision**: the place of a key that leaves stays empty, marked in a set of bits that exists only after the first removal, and the walk goes over it. When the pairs fill the block and at least half of them are empty places, the map packs them instead of growing. `Map<N, K, V>` packs when it is out of places. The slot is a mask in the form with an allocator.
+- **Decision**: the place of a key that leaves stays empty, marked in a set of bits that exists only after the first removal, and the walk goes over it. When the pairs fill the block and at least half of them are empty places, the map packs them instead of growing. `Map<K, V, N>` keeps moving the pairs after the one that leaves, with one block copy: `N` limits the work, `==` between two maps stays right, and it needs no more memory. The slot is a mask in the form with an allocator.
 - **Evidence**: `map_lookup`: 360 before, 251 with the mask, and in another series 166 with the mask, 64 with the removal that moves nothing, Rust 170. In valgrind, ten removals in a map of 5,000 keys are 64% of the instructions of the program.
+- **Measured after** (2026-12-24): `map_lookup` 0.78 of Rust with R7. Taking out every key: 100,000 in 4.5 ms and 200,000 in 11.3 ms, Rust 5.1 and 10.4.
 - **Alternatives**: put the last pair in the empty place, as `swap_remove` of other libraries: it breaks the order the book promises.
 
 ## R5. Numbers and texts (IMP-070, IMP-037, IMP-053)
@@ -42,6 +43,7 @@ Every number is from 2026-12-24, on one x86_64 machine with Clang 18 and Rust wi
 - **Evidence**: `map_lookup` with the changes of R4: 55 with the hash of today, 92 with the multiplication, 177 with SipHash, Rust 145.
 - **Rationale**: SipHash is the stronger one, and texts are what comes from outside most. For an integer, whoever attacks has to learn the secret, and the map does not show it: the walk is in the order of insertion, not in the order of the slots.
 - **Alternatives**: SipHash for integers too: 1.2 times the time of Rust, over SC-001. The multiplication for texts: faster, with a weaker promise. A secret for each map: a call or a counter more for each one, with nothing gained while the order of the slots does not show.
+- **Measured after**: 50,000 `u64` keys chosen against the old hash took 1.96 s, and take 5 ms, as any others.
 - **Not measured yet**: maps with texts as keys, and the 128-bit multiplication on compilers and boards that do not have it, which need a form in 64 bits.
 
 ## R8. What is not in the plan

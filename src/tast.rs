@@ -407,10 +407,12 @@ pub enum TStmt {
         body: Vec<TStmt>,
         span: Span,
     },
-    /// `for (var in iter)`: `iter` is an array or a slice.
+    /// `for (var in iter)`: `iter` is an array or a slice. `holes` is the
+    /// variable with a bit for each element the walk goes over.
     ForEach {
         var: LocalId,
         iter: TExpr,
+        holes: Option<LocalId>,
         body: Vec<TStmt>,
         span: Span,
     },
