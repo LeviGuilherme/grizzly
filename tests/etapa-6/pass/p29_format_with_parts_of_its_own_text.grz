@@ -16,10 +16,12 @@ Text made(str s) {
     try t.append(s) else { return t; }
     return t;
 }
+
 usize grow(ref Text t) {
     for (_ in 0..40) { try t.append("xyz") else { return 0; } }
     return 1;
 }
+
 void main() {
     // The text grows while a part of it is still to be written.
     Text v = made("abc");

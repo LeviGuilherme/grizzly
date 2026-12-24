@@ -3,10 +3,10 @@ plan_id: grizzly_closures_iterators_and_runes
 project: grizzly
 title: Closures, iterators and runes
 version: v0.6.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-24T03:41:58'
-updated_at: '2026-12-24T06:42:10'
+updated_at: '2026-12-24T06:51:12'
 session_id: null
 tags: []
 supersedes: null
@@ -61,7 +61,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-24T03:41:58'
   by: LeviGuilherme
@@ -97,6 +99,13 @@ status_log:
 - at: '2026-12-24T06:42:10'
   by: LeviGuilherme
   note: 'Backlog items added: BUG-050, BUG-051, BUG-052, BUG-053, BUG-054, BUG-055'
+- at: '2026-12-24T06:51:12'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: 908 cases with Clang and with GCC; the machine code of 9 of 12 programs of the performance suite is the one of dev, and smaller in the other 3; the defects BUG-050 to BUG-055 of v0.5.1 found and fixed on the way'
+- at: '2026-12-24T06:51:12'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Closures, iterators and runes

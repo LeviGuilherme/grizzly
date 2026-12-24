@@ -6,34 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-045: grizzly panics on a Text with no room, as Text<0>
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: A collection of the library whose instance is refused (u8[0] is E0201) is used as a sequence by the check that follows, which panics. The error also named a line of the library instead of the line that writes the type.
-
-### BUG-046: A Text literal takes memory for its whole capacity while compiling
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: Text<N> t = "..." made one node per byte of N, so a large N ended the compiler for lack of memory and a common one wrote N assignments of zero in the C.
-
-### BUG-047: grizzly panics when {} receives a call that gives no value
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: io.println("{}", f()) with a void f was accepted by the checks and panicked in the emission; it is E0201, as for the other uses of a void value.
-
-### BUG-048: A template that uses itself twice with new types never ends
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: The limit of 64 levels of E0707 is reached only after 2^64 instances when each level asks for two. Seen with two closures in a recursive template.
-
 ### BUG-049: A type that holds itself nested twice takes exponential time to refuse
 - **Severity**: low
 - **Status**: open
@@ -41,65 +13,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: struct Node<T> { T a; T b; } used inside itself by a recursive template reaches the limit of E0707, but each level doubles the time of every walk over the type (copy, drop, zero, size). Remember the answer of each type, instead of walking it again.
 
-### BUG-050: A value changes or moves while the same line still uses a reference to it
-- **Severity**: critical
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: The checker looked at the references used on later lines only. A value moved to another owner while a reference to it was in use, and a change made by a later part of the same expression ('{}, {}' with v[0..1] and grow(&v), or xs[f(&xs)]), were accepted, and the program read freed memory. Every part of an expression now waits for the next ones with its references held (E0501).
-
-### BUG-051: A reference to a value with no name reads memory that was released, or the value is never released
-- **Severity**: critical
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: A slice or a reference taken from the result of a call, as mk()[0..2] or word().runes(), pointed to a copy that ended before it, or to a resource nobody released. The value is now kept until the end of its block and released there, and a reference that would live longer is E0504. A switch over a call or over a moved variable also lost where its parts come from.
-
-### BUG-052: The new value of a variable refers to the value it replaces
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: w = { .l = {}, .s = w.l[0..1] } was accepted and left w.s pointing to the old field. It is E0509 now.
-
-### BUG-053: The order in which the parts of an expression are computed depends on the C compiler
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: Chapter 4 promises left to right. A plain variable was read after the calls that come later in the same line, so f(x, change(&x)) could give the new x. Every part is now stored before the next one is computed.
-
-### BUG-054: Formatting a text into itself reads memory that was released
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: t.format('{} {}', t[0..1], n) on a text with an allocator read the old block after the text grew. The old block now stays until everything is written, and the text's end is read after the values are computed.
-
-### BUG-055: A cut at the end of a text stops the program with the utf8 trap
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: The check looked at the byte after the last one of the text, which the text never wrote, so t[0..t.len()] of a text with an allocator could stop with 'trap: utf8' depending on what was in memory.
-
 ## Features
-
-### FEAT-031: fn types, closures and Closure<F, N>
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
-
-### FEAT-032: Iterators
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: Iterators. From plan 023, for the plan of this item: {b:c} of Chapter 21 must write only valid text for a byte from 128 up, so that Text.format keeps the promise of str (ADR-0037), and the first program of Chapter 21 that needs only the arguments becomes a case of the suite once files are read in blocks (FR-009 of the spec).
 
 ### FEAT-033: Module, growing and struct pools with handles
 - **Priority**: medium
@@ -493,13 +407,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
 - **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033. Names decided with the owner on 2026-12-22: s.find(x) gives usize?, and s.contains(x), s.starts_with(x) and s.ends_with(x) give bool. In the book: Chapter 16; the starts written by hand in Chapter 33 becomes starts_with, and the count_words of Chapter 5 stays, since it teaches how to walk a text.
-
-### FEAT-096: Walk a text letter by letter
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-22, owner's request
-- **Plan**: grizzly_closures_iterators_and_runes
-- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune. Plan 023 (ADR-0037) settled the promise it depends on: a str is always valid UTF-8, so walking its letters needs no error.
 
 ### FEAT-097: Replace a text inside a text
 - **Priority**: medium
@@ -1982,3 +1889,109 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_text_promise_and_program_arguments
 - **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
 - **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.
+
+### FEAT-031: fn types, closures and Closure<F, N>
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
+
+### FEAT-032: Iterators
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Iterators. From plan 023, for the plan of this item: {b:c} of Chapter 21 must write only valid text for a byte from 128 up, so that Text.format keeps the promise of str (ADR-0037), and the first program of Chapter 21 that needs only the arguments becomes a case of the suite once files are read in blocks (FR-009 of the spec).
+
+### FEAT-096: Walk a text letter by letter
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune. Plan 023 (ADR-0037) settled the promise it depends on: a str is always valid UTF-8, so walking its letters needs no error.
+
+### BUG-045: grizzly panics on a Text with no room, as Text<0>
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A collection of the library whose instance is refused (u8[0] is E0201) is used as a sequence by the check that follows, which panics. The error also named a line of the library instead of the line that writes the type.
+
+### BUG-046: A Text literal takes memory for its whole capacity while compiling
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Text<N> t = "..." made one node per byte of N, so a large N ended the compiler for lack of memory and a common one wrote N assignments of zero in the C.
+
+### BUG-047: grizzly panics when {} receives a call that gives no value
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: io.println("{}", f()) with a void f was accepted by the checks and panicked in the emission; it is E0201, as for the other uses of a void value.
+
+### BUG-048: A template that uses itself twice with new types never ends
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The limit of 64 levels of E0707 is reached only after 2^64 instances when each level asks for two. Seen with two closures in a recursive template.
+
+### BUG-050: A value changes or moves while the same line still uses a reference to it
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The checker looked at the references used on later lines only. A value moved to another owner while a reference to it was in use, and a change made by a later part of the same expression ('{}, {}' with v[0..1] and grow(&v), or xs[f(&xs)]), were accepted, and the program read freed memory. Every part of an expression now waits for the next ones with its references held (E0501).
+
+### BUG-051: A reference to a value with no name reads memory that was released, or the value is never released
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A slice or a reference taken from the result of a call, as mk()[0..2] or word().runes(), pointed to a copy that ended before it, or to a resource nobody released. The value is now kept until the end of its block and released there, and a reference that would live longer is E0504. A switch over a call or over a moved variable also lost where its parts come from.
+
+### BUG-052: The new value of a variable refers to the value it replaces
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: w = { .l = {}, .s = w.l[0..1] } was accepted and left w.s pointing to the old field. It is E0509 now.
+
+### BUG-053: The order in which the parts of an expression are computed depends on the C compiler
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Chapter 4 promises left to right. A plain variable was read after the calls that come later in the same line, so f(x, change(&x)) could give the new x. Every part is now stored before the next one is computed.
+
+### BUG-054: Formatting a text into itself reads memory that was released
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: t.format('{} {}', t[0..1], n) on a text with an allocator read the old block after the text grew. The old block now stays until everything is written, and the text's end is read after the values are computed.
+
+### BUG-055: A cut at the end of a text stops the program with the utf8 trap
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The check looked at the byte after the last one of the text, which the text never wrote, so t[0..t.len()] of a text with an allocator could stop with 'trap: utf8' depending on what was in memory.

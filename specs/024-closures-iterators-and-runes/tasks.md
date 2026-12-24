@@ -44,4 +44,4 @@
 - [x] T023 `src/fmt.rs`, `src/uses.rs`, `src/complete.rs`, `src/docs.rs`, `src/std/decl/`, the debugger's scripts, `editors/` (FR-008)
 - [x] T024 Translations; `tests/book-*/`; `src/explain/`
 - [x] T025 ADR-0039 to ADR-0041, the constitution, architecture pages, README, `tests/fuzz/`
-- [ ] T026 `bench/` against `dev` (SC-003), `cargo test`, protocol checks, pull request into `dev`
+- [x] T026 `bench/` against `dev` (SC-003), `cargo test`, protocol checks, pull request into `dev`
