@@ -7271,8 +7271,8 @@ msgid "Lendo o arquivo"
 msgstr "Lecture du fichier"
 
 #: src/ch21-hex-dump.md
-msgid "O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa:"
-msgstr "Le programme reçoit le nom du fichier sur la ligne de commande. Pour ce faire, `main` déclare un paramètre, un slice de textes avec ce qui a été tapé après le nom du programme :"
+msgid "O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa. A `main` só lê esses textos, e por isso o slice é `const`, como no Capítulo 6:"
+msgstr "Le programme reçoit le nom du fichier sur la ligne de commande. Pour ce faire, `main` déclare un paramètre, un slice de textes avec ce qui a été tapé après le nom du programme. `main` ne fait que lire ces textes, c'est pourquoi le slice est `const`, comme au Chapitre 6 :"
 
 #: src/ch21-hex-dump.md
 msgid "\"uso: hex-dump <arquivo>\""
@@ -7283,8 +7283,8 @@ msgid "\"{offset} bytes\""
 msgstr "\"{offset} octets\""
 
 #: src/ch21-hex-dump.md
-msgid "O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `\"sample.txt\"`."
-msgstr "Ce qui vient après le nom de fichier `.grz` est transmis au programme. Ici, `args` a un élément, `\"sample.txt\"`."
+msgid "O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `\"sample.txt\"`. O nome do próprio programa não faz parte da lista: `args[0]` é o primeiro argumento."
+msgstr "Ce qui vient après le nom de fichier `.grz` est transmis au programme. Ici, `args` a un élément, `\"sample.txt\"`. Le nom du programme lui-même ne fait pas partie de la liste : `args[0]` est le premier argument."
 
 #: src/ch21-hex-dump.md
 msgid "O método `read` enche o array com os próximos bytes do arquivo e devolve quantos leu. Quando devolve zero, o arquivo acabou. Um arquivo grande é lido em vários blocos de 4096 bytes, e o programa nunca precisa de mais memória do que isso."

@@ -7271,8 +7271,8 @@ msgid "Lendo o arquivo"
 msgstr "Reading the file"
 
 #: src/ch21-hex-dump.md
-msgid "O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa:"
-msgstr "The program receives the file name on the command line. To do this, `main` declares a parameter, a slice of texts with what was typed after the program name:"
+msgid "O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa. A `main` só lê esses textos, e por isso o slice é `const`, como no Capítulo 6:"
+msgstr "The program receives the file name on the command line. To do this, `main` declares a parameter, a slice of texts with what was typed after the program name. `main` only reads these texts, so the slice is `const`, as in Chapter 6:"
 
 #: src/ch21-hex-dump.md
 msgid "\"uso: hex-dump <arquivo>\""
@@ -7283,8 +7283,8 @@ msgid "\"{offset} bytes\""
 msgstr "\"{offset} bytes\""
 
 #: src/ch21-hex-dump.md
-msgid "O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `\"sample.txt\"`."
-msgstr "What comes after the file name `.grz` is delivered to the program. Here `args` has an element, `\"sample.txt\"`."
+msgid "O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `\"sample.txt\"`. O nome do próprio programa não faz parte da lista: `args[0]` é o primeiro argumento."
+msgstr "What comes after the file name `.grz` is delivered to the program. Here `args` has an element, `\"sample.txt\"`. The name of the program itself is not in the list: `args[0]` is the first argument."
 
 #: src/ch21-hex-dump.md
 msgid "O método `read` enche o array com os próximos bytes do arquivo e devolve quantos leu. Quando devolve zero, o arquivo acabou. Um arquivo grande é lido em vários blocos de 4096 bytes, e o programa nunca precisa de mais memória do que isso."
