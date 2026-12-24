@@ -43,7 +43,7 @@ Every number is from 2026-12-24, on one x86_64 machine with Clang 18 and Rust wi
 - **Evidence**: `map_lookup` with the changes of R4: 55 with the hash of today, 92 with the multiplication, 177 with SipHash, Rust 145.
 - **Rationale**: SipHash is the stronger one, and texts are what comes from outside most. For an integer, whoever attacks has to learn the secret, and the map does not show it: the walk is in the order of insertion, not in the order of the slots.
 - **Alternatives**: SipHash for integers too: 1.2 times the time of Rust, over SC-001. The multiplication for texts: faster, with a weaker promise. A secret for each map: a call or a counter more for each one, with nothing gained while the order of the slots does not show.
-- **Measured after**: 50,000 `u64` keys chosen against the old hash took 1.96 s, and take 5 ms, as any others.
+- **Measured after**: 50,000 `u64` keys chosen against the old hash took 1.96 s, and take 5 ms, as any other keys.
 - **Not measured yet**: maps with texts as keys, and the 128-bit multiplication on compilers and boards that do not have it, which need a form in 64 bits.
 
 ## R8. What is not in the plan

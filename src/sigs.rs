@@ -2023,13 +2023,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             );
                         }
                     }
-                    let (seq, text, walk, holes, release) =
-                        struct_attrs(&sigs, mi, s, &fields, diags);
-                    sigs.structs[id.0].sequence = seq;
-                    sigs.structs[id.0].text = text;
-                    sigs.structs[id.0].walk_only = walk;
-                    sigs.structs[id.0].holes = holes;
-                    sigs.structs[id.0].release = release;
+                    let attrs = struct_attrs(&sigs, mi, s, &fields, diags);
+                    attrs.keep_in(&mut sigs.structs[id.0]);
                     sigs.structs[id.0].fields = fields;
                     for f in &s.fns {
                         let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
@@ -4435,6 +4430,26 @@ fn field_info(
     }
 }
 
+/// What the attributes of a struct say, as the fields of `StructInfo`.
+#[derive(Default)]
+struct StructAttrs {
+    sequence: Option<(usize, usize)>,
+    text: bool,
+    walk_only: bool,
+    holes: Option<(usize, usize)>,
+    release: Option<String>,
+}
+
+impl StructAttrs {
+    fn keep_in(self, info: &mut StructInfo) {
+        info.sequence = self.sequence;
+        info.text = self.text;
+        info.walk_only = self.walk_only;
+        info.holes = self.holes;
+        info.release = self.release;
+    }
+}
+
 /// The attributes of a struct: `@sequence(data, count)`, `@walk`, `@text`
 /// and `@release(f)` in the standard library, and `E0217` for any other, or
 /// anywhere else.
@@ -4444,23 +4459,13 @@ fn struct_attrs(
     sd: &ast::StructDecl,
     fields: &[FieldInfo],
     diags: &mut Diags,
-) -> (
-    Option<(usize, usize)>,
-    bool,
-    bool,
-    Option<(usize, usize)>,
-    Option<String>,
-) {
-    let mut sequence = None;
-    let mut text = false;
-    let mut walk = false;
-    let mut holes = None;
-    let mut release = None;
+) -> StructAttrs {
+    let mut out = StructAttrs::default();
     let std = crate::modules::is_std(&sigs.modules[module].key);
     for a in &sd.attrs {
         let found = |n: &str| fields.iter().position(|f| f.name == n);
         if a.name == "text" && std && !a.has_args {
-            text = true;
+            out.text = true;
             continue;
         }
         if a.name == "closure" && std && !a.has_args {
@@ -4468,12 +4473,12 @@ fn struct_attrs(
         }
         if let ("release", Some((f, _)), true) = (a.name.as_str(), &a.arg, std) {
             if sd.fns.iter().any(|x| &x.name == f) {
-                release = Some(f.clone());
+                out.release = Some(f.clone());
                 continue;
             }
         }
         if let ("walk", [_, _, (t, _), (h, _)]) = (a.name.as_str(), a.names.as_slice()) {
-            holes = found(t).zip(found(h));
+            out.holes = found(t).zip(found(h));
         }
         let got = match (a.name.as_str(), a.names.as_slice()) {
             ("sequence", [(d, _), (c, _)])
@@ -4496,8 +4501,8 @@ fn struct_attrs(
         };
         match got {
             Some(s) => {
-                sequence = Some(s);
-                walk = a.name == "walk";
+                out.sequence = Some(s);
+                out.walk_only = a.name == "walk";
             }
             None => diags.push(
                 Diagnostic::new(
@@ -4509,7 +4514,7 @@ fn struct_attrs(
             ),
         }
     }
-    (sequence, text, walk, holes, release)
+    out
 }
 
 /// The interfaces a struct declares after `:`, with their conditions.
@@ -4763,12 +4768,8 @@ fn instance_signature(
                     }
                     fields.push(info);
                 }
-                let (seq, text, walk, holes, release) = struct_attrs(sigs, mi, sd, &fields, d);
-                sigs.structs[sid.0].sequence = seq;
-                sigs.structs[sid.0].text = text;
-                sigs.structs[sid.0].walk_only = walk;
-                sigs.structs[sid.0].holes = holes;
-                sigs.structs[sid.0].release = release;
+                let attrs = struct_attrs(sigs, mi, sd, &fields, d);
+                attrs.keep_in(&mut sigs.structs[sid.0]);
                 sigs.structs[sid.0].fields = fields;
                 for f in &sd.fns {
                     let Some(&fid) = sigs.structs[sid.0].fns.get(&f.name) else {

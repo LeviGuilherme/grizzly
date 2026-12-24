@@ -1965,6 +1965,7 @@ fn function(
         tries: Vec::new(),
         report: Vec::new(),
         spec: None,
+        roomy: HashSet::new(),
         shared: HashMap::new(),
         sink_on: None,
         sink_own: None,
@@ -2054,6 +2055,7 @@ fn contract_fn(
         tries: Vec::new(),
         report: Vec::new(),
         spec: None,
+        roomy: HashSet::new(),
         shared: HashMap::new(),
         sink_on: None,
         sink_own: None,
@@ -2118,6 +2120,9 @@ struct FnEmitter<'a> {
     /// While a side of a choice without a jump is written: the flag of each
     /// checked operation and the place it traps at, in evaluation order.
     spec: Option<Vec<(String, String)>>,
+    /// The sums with room for every turn of the loop being written, which
+    /// need no overflow check (`bounds::sums`).
+    roomy: HashSet<LocalId>,
     /// The C temporaries of the `Shared` values computed so far.
     shared: HashMap<u32, String>,
     /// For `Text.format`: the line that points the output at the text's
@@ -2185,6 +2190,31 @@ fn side_value<'t>(side: &'t [TStmt], target: Option<&TExpr>) -> Option<&'t TExpr
         },
         [TStmt::Return(Some(v), _)] if target.is_none() => Some(v),
         _ => None,
+    }
+}
+
+/// How a `for` goes from one turn to the next.
+struct Walk<'a> {
+    /// The C type of the position.
+    ty: &'a str,
+    first: &'a str,
+    end: &'a str,
+    /// The variable with the position of the next turn, when it is not the
+    /// one after this.
+    next: Option<&'a str>,
+    /// Known to have only a few turns.
+    few: bool,
+}
+
+impl<'a> Walk<'a> {
+    fn from_zero(ty: &'a str, end: &'a str, few: bool) -> Walk<'a> {
+        Walk {
+            ty,
+            first: "0",
+            end,
+            next: None,
+            few,
+        }
     }
 }
 
@@ -2503,6 +2533,80 @@ impl FnEmitter<'_> {
         self.scopes.pop();
     }
 
+    /// The turns of a `for`: `item` writes the start of the body, given the
+    /// position of the turn.
+    ///
+    /// A loop with sums runs in blocks of turns. A block in which no sum can
+    /// overflow has no check on them, so the C compiler sees plain additions;
+    /// the others, and the development build, check each one.
+    fn turns(&mut self, walk: &Walk, body: &[TStmt], item: impl Fn(&mut Self, &str)) {
+        let Walk {
+            ty,
+            first,
+            end,
+            few,
+            ..
+        } = *walk;
+        let k = self.fresh("k");
+        let step = match walk.next {
+            Some(next) => format!("{k} = {next}"),
+            None => format!("{k}++"),
+        };
+        let sums = crate::bounds::sums(self.sigs, body);
+        let turn = |me: &mut Self, head: String| {
+            me.line(&head);
+            me.indent += 1;
+            item(me, &k);
+            me.body(body, true);
+            me.indent -= 1;
+            me.line("}");
+        };
+        if few || sums.is_empty() {
+            let head = format!("for ({ty} {k} = {first}; {k} < {end}; {step}) {{");
+            return turn(self, head);
+        }
+        let stop = self.fresh("stop");
+        let turns = crate::bounds::TURNS;
+        self.line(&format!("for ({ty} {k} = {first}; {k} < {end}; ) {{"));
+        self.indent += 1;
+        self.line(&format!(
+            "{ty} {stop} = {end} - {k} > {turns}u ? {k} + {turns}u : {end};"
+        ));
+        let room: Vec<String> = sums
+            .iter()
+            .map(|s| {
+                let Ty::Int(it) = self.local(s.var).ty else {
+                    unreachable!("a sum is an integer")
+                };
+                let name = self.local_name(s.var);
+                format!("grz_room_{}({name}, {})", it.name(), s.most * turns)
+            })
+            .collect();
+        let few = crate::bounds::FEW;
+        self.out += "#if defined(GRZ_SINGLE_UNIT)\n";
+        self.line(&format!(
+            "if ({stop} - {k} > {few}u && {}) {{",
+            room.join(" && ")
+        ));
+        self.indent += 1;
+        let outer = self.roomy.clone();
+        self.roomy.extend(sums.iter().map(|s| s.var));
+        turn(self, format!("for (; {k} < {stop}; {step}) {{"));
+        self.roomy = outer;
+        self.indent -= 1;
+        self.line("} else");
+        self.out += "#endif\n";
+        self.line("{");
+        self.indent += 1;
+        turn(self, format!("for (; {k} < {stop}; {step}) {{"));
+        self.indent -= 1;
+        self.line("}");
+        // The body left the loop.
+        self.line(&format!("if ({k} < {stop}) break;"));
+        self.indent -= 1;
+        self.line("}");
+    }
+
     /// Cleans up the resources of one open block, newest first. A resource
     /// that was moved out is zero, and cleaning it up does nothing.
     fn drop_scope(&mut self, i: usize) {
@@ -2594,6 +2698,9 @@ impl FnEmitter<'_> {
                 match op {
                     None => self.line(&format!("{p} = {v};")),
                     Some((op, mode)) => {
+                        let roomy = matches!(&place.kind,
+                            TExprKind::Local(id) if self.roomy.contains(id));
+                        let mode = if roomy { &ArithMode::Wrap } else { mode };
                         let r = self.arith(*op, *mode, &place.ty, &p, &value.ty, &v, *span);
                         self.line(&format!("{p} = {r};"));
                     }
@@ -2630,6 +2737,34 @@ impl FnEmitter<'_> {
                 self.directive(*span);
                 self.line("{");
                 self.indent += 1;
+                let l = self.local(*var).clone();
+                let t = c_type(self.sigs, &l.ty);
+                if let Ty::Struct(_) = &iter.ty {
+                    // The letters of a text: a turn starts at the byte where
+                    // the letter before it ended.
+                    let v = self.expr(iter);
+                    let v = self.temp(&iter.ty, &v);
+                    let next = self.fresh("next");
+                    self.line(&format!("size_t {next} = {v}.at;"));
+                    let walk = Walk {
+                        ty: "size_t",
+                        first: &format!("{v}.at"),
+                        end: &format!("{v}.text.len"),
+                        next: Some(&next),
+                        few: false,
+                    };
+                    self.turns(&walk, body, |me, k| {
+                        me.line(&format!("{next} = {k};"));
+                        me.line(&format!(
+                            "const {t} {} = grz_next_rune({v}.text.ptr, &{next});",
+                            l.c_name
+                        ));
+                        me.line(&format!("(void){};", l.c_name));
+                    });
+                    self.indent -= 1;
+                    self.line("}");
+                    return;
+                }
                 let (ptr, len) = match &iter.ty {
                     Ty::Array(_, n) => {
                         let b = self.lvalue(iter);
@@ -2641,22 +2776,17 @@ impl FnEmitter<'_> {
                         (format!("{b}.ptr"), format!("{b}.len"))
                     }
                 };
-                let k = self.fresh("k");
-                self.line(&format!("for (size_t {k} = 0; {k} < {len}; {k}++) {{"));
-                self.indent += 1;
-                let l = self.local(*var).clone();
-                let t = c_type(self.sigs, &l.ty);
-                if let Some(h) = holes {
-                    let h = self.local_name(*h);
-                    self.line(&format!(
-                        "if ({h}.ptr[{k} / 32] >> ({k} % 32) & 1) continue;"
-                    ));
-                }
-                self.line(&format!("const {t} {} = {ptr}[{k}];", l.c_name));
-                self.line(&format!("(void){};", l.c_name));
-                self.body(body, true);
-                self.indent -= 1;
-                self.line("}");
+                let holes = holes.map(|h| self.local_name(h));
+                let few =
+                    matches!(&iter.ty, Ty::Array(_, n) if i128::from(*n) <= crate::bounds::FEW);
+                self.turns(&Walk::from_zero("size_t", &len, few), body, |me, k| {
+                    if let Some(h) = &holes {
+                        let gone = format!("{h}.ptr[{k} / 32] >> ({k} % 32) & 1");
+                        me.line(&format!("if ({gone}) continue;"));
+                    }
+                    me.line(&format!("const {t} {} = {ptr}[{k}];", l.c_name));
+                    me.line(&format!("(void){};", l.c_name));
+                });
                 self.indent -= 1;
                 self.line("}");
             }
@@ -2713,29 +2843,27 @@ impl FnEmitter<'_> {
                 let s = self.fresh("s");
                 let e = self.fresh("e");
                 let c = self.fresh("c");
-                let k = self.fresh("k");
                 self.line(&format!("{t} {s} = {sv};"));
                 self.line(&format!("{t} {e} = {ev};"));
                 self.line(&format!("uint64_t {c} = 0;"));
                 self.line(&format!(
                     "if (grz_lt_{n}({s}, {e})) {c} = ((uint64_t)({u})(({u}){e} - ({u}){s}) - 1u) / UINT64_C({step}) + 1u;"
                 ));
-                if *rev {
-                    self.line(&format!("for (uint64_t {k} = {c}; {k} > 0; ) {{"));
-                    self.indent += 1;
-                    self.line(&format!("{k}--;"));
-                } else {
-                    self.line(&format!("for (uint64_t {k} = 0; {k} < {c}; {k}++) {{"));
-                    self.indent += 1;
-                }
                 let name = self.local(*var).c_name.clone();
-                self.line(&format!(
-                    "const {t} {name} = ({t})({u})(({u}){s} + ({u})({k} * UINT64_C({step})));"
-                ));
-                self.line(&format!("(void){name};"));
-                self.body(body, true);
-                self.indent -= 1;
-                self.line("}");
+                // A loop known to be short stays whole.
+                let few = matches!((start.cval, end.cval), (Some(a), Some(b))
+                    if b - a <= crate::bounds::FEW * i128::from(*step));
+                self.turns(&Walk::from_zero("uint64_t", &c, few), body, |me, k| {
+                    let k = if *rev {
+                        format!("({c} - 1u - {k})")
+                    } else {
+                        k.to_string()
+                    };
+                    me.line(&format!(
+                        "const {t} {name} = ({t})({u})(({u}){s} + ({u})({k} * UINT64_C({step})));"
+                    ));
+                    me.line(&format!("(void){name};"));
+                });
                 self.indent -= 1;
                 self.line("}");
             }

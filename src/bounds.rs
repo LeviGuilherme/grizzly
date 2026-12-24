@@ -500,6 +500,85 @@ fn locals_in(e: &TExpr, f: &mut dyn FnMut(LocalId)) {
     }
 }
 
+/// How many turns of a loop run with no overflow check on its sums, once
+/// there is room for all of them.
+pub const TURNS: i128 = 4096;
+
+/// The turns up to which the check of the room costs more than it saves.
+pub const FEW: i128 = 16;
+
+/// A variable that a loop only adds to, and the most that one turn adds.
+pub struct Sum {
+    pub var: LocalId,
+    pub most: i128,
+}
+
+/// The sums of the body of a loop (specs/026-performance, R2): integer
+/// variables that it changes only by adding a value, at most once per turn
+/// at each place, whose type leaves room for `TURNS` turns. None when the
+/// body has a loop or is long, as it is written twice.
+pub fn sums(sigs: &Sigs, body: &[TStmt]) -> Vec<Sum> {
+    let mut adds = Vec::new();
+    let mut size = 0;
+    if !find_adds(sigs, body, &mut adds, &mut size) || size > LONGEST {
+        return Vec::new();
+    }
+    let places = Changes::of(sigs, body).places;
+    let mut out: Vec<Sum> = Vec::new();
+    for (var, _, ty) in &adds {
+        if out.iter().any(|s| s.var == *var) {
+            continue;
+        }
+        let of_var = |id: LocalId| id == *var;
+        let most = adds.iter().filter(|a| of_var(a.0)).map(|a| a.1).sum();
+        let once = adds.iter().filter(|a| of_var(a.0)).count();
+        // Every change is one of the sums.
+        let changes = places.iter().filter(|p| of_var(p.root)).count();
+        if changes == once && most * TURNS <= ty.max() / 2 {
+            out.push(Sum { var: *var, most });
+        }
+    }
+    out
+}
+
+/// The most statements of a body that `sums` looks at.
+const LONGEST: usize = 12;
+
+/// The checked additions of a body with no loop, and how many statements it
+/// has. False when there is a loop.
+fn find_adds(
+    sigs: &Sigs,
+    body: &[TStmt],
+    adds: &mut Vec<(LocalId, i128, IntTy)>,
+    size: &mut usize,
+) -> bool {
+    body.iter().all(|s| {
+        *size += 1;
+        match s {
+            TStmt::For { .. } | TStmt::ForEach { .. } | TStmt::While(..) => false,
+            TStmt::If(_, t, e, _) => {
+                find_adds(sigs, t, adds, size) && find_adds(sigs, e, adds, size)
+            }
+            TStmt::Block(b, _) => find_adds(sigs, b, adds, size),
+            TStmt::Switch { cases, .. } => {
+                cases.iter().all(|c| find_adds(sigs, &c.body, adds, size))
+            }
+            TStmt::Assign(p, Some((op, ArithMode::Checked)), v, _) => {
+                if let (TExprKind::Local(id), Ty::Int(ty)) = (&p.kind, &p.ty) {
+                    let adds_up = *op == BinOp::Add || (*op == BinOp::Sub && ty.signed());
+                    let v = strip(v);
+                    let range = v.cval.map(|n| (n, n)).or_else(|| type_range(sigs, &v.ty));
+                    if let (true, Some((lo, hi))) = (adds_up, range) {
+                        adds.push((*id, lo.abs().max(hi.abs()), *ty));
+                    }
+                }
+                true
+            }
+            _ => true,
+        }
+    })
+}
+
 /// The variable a fact is about.
 fn fact_root(f: &Fact) -> LocalId {
     match f {
@@ -852,9 +931,7 @@ impl Prover<'_> {
         // The comparison that holds, with the subject on the left.
         let op = if holds { *op } else { negate(*op) };
         let (x, op, other) = match (self.subject(a), self.subject(b)) {
-            (Some(x), _) if self.is_int(a) && self.is_limit(b) => {
-                (x, op, b)
-            }
+            (Some(x), _) if self.is_int(a) && self.is_limit(b) => (x, op, b),
             (_, Some(x)) if self.is_int(b) && a.cval.is_some() => (x, flip(op), a),
             _ => return,
         };

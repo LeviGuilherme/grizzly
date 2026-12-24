@@ -252,6 +252,22 @@ const C_RESERVED_PREFIXES: &[&str] = &[
     "grz", "INT", "UINT", "SIZE", "PTRDIFF", "SIG_ATOMIC", "WCHAR", "WINT",
 ];
 
+/// `data[0..count]`.
+fn first_of(data: TExpr, count: TExpr, ty: Ty, mutable: bool, span: Span) -> TExpr {
+    let mut zero = texpr(TExprKind::Int(0), Ty::Int(IntTy::Usize), span);
+    zero.cval = Some(0);
+    texpr(
+        TExprKind::SliceOf {
+            base: Box::new(data),
+            range: Some((Box::new(zero), Box::new(count))),
+            mutable,
+            cut: false,
+        },
+        ty,
+        span,
+    )
+}
+
 pub fn c_ident(name: &str) -> String {
     // C reserves every name that starts with `_` and a capital letter or a
     // second `_`: the suffix would not help, so these get a prefix.
@@ -645,7 +661,10 @@ impl<'a> Checker<'a> {
     }
 
     fn declare(&mut self, name: &str, ty: Ty, mutable: bool, span: Span) -> LocalId {
-        let base = c_ident(name);
+        let base = match name.strip_prefix('#') {
+            Some(made) => format!("grz_{made}"),
+            None => c_ident(name),
+        };
         let n = self.c_names.entry(base.clone()).or_insert(0);
         let c_name = if *n == 0 {
             base.clone()
@@ -3985,7 +4004,7 @@ impl<'a> Checker<'a> {
             return error_expr(span);
         };
         let f = &info.fields[idx];
-        if info.module != self.module && !f.is_pub {
+        if info.module != self.module && !f.is_pub && !crate::chain::is_made(base) {
             self.diags.push(
                 Diagnostic::new(
                     "E0303",
@@ -4509,7 +4528,7 @@ impl<'a> Checker<'a> {
     /// `for (x in it)` over an iterator, as the book writes it: a variable
     /// that keeps the iterator, and `while (it.next() is some x) { ... }`.
     /// An item that may be a resource is taken by a `switch`, which keeps
-    /// it.
+    /// it. A chain of the library is one loop instead (`chain`).
     fn for_items(
         &mut self,
         (var, var_span): (&str, Span),
@@ -4519,6 +4538,10 @@ impl<'a> Checker<'a> {
         span: Span,
     ) -> Option<TStmt> {
         let at = it.span;
+        let chain = self.chain_of(&it.ty);
+        if let (Some((_, crate::chain::Source::Runes)), TExprKind::Local(_)) = (&chain, &it.kind) {
+            return Some(self.for_runes((var, var_span), it, elem, body, span));
+        }
         let node = |kind: ExprKind| Expr {
             kind,
             span: at,
@@ -4529,6 +4552,13 @@ impl<'a> Checker<'a> {
         let it = self.consume(it);
         let id = self.declare("#for", ty, true, span);
         self.locals[id].c_name = format!("grz_for{id}");
+        if let Some((steps, source)) = chain {
+            let made = crate::chain::as_loop(&steps, source, (var, var_span), body, (at, span));
+            let mut all = vec![TStmt::Let(id, it, span)];
+            all.extend(made.iter().filter_map(|s| self.stmt(s)));
+            self.scopes.pop();
+            return Some(TStmt::Block(all, span));
+        }
         let name = node(ExprKind::Name("#for".into()));
         let next = node(ExprKind::Field(Box::new(name), "next".into(), at));
         let next = node(ExprKind::Call(Box::new(next), Vec::new()));
@@ -4577,6 +4607,71 @@ impl<'a> Checker<'a> {
         Some(TStmt::Block(all, span))
     }
 
+    /// The steps of a chain of the library, from the outside in, and its
+    /// source, when a `for` over it is written as one loop. None for an
+    /// iterator that is not of the library, and when a value on the way is a
+    /// resource or a reference.
+    fn chain_of(&self, ty: &Ty) -> Option<(Vec<crate::chain::Step>, crate::chain::Source)> {
+        use crate::chain::{Source, Step};
+        if self.sigs.abstract_inst(self.fn_id) {
+            return None;
+        }
+        let mut steps = Vec::new();
+        let mut ty = ty;
+        loop {
+            let elem = self.item_of(ty)?;
+            if self.sigs.is_resource(&elem) || matches!(elem, Ty::Ref(..)) {
+                return None;
+            }
+            let of_library = match ty {
+                Ty::Struct(s) => {
+                    let info = &self.sigs.structs[s.0];
+                    let name = match info.inst {
+                        Some(i) => &self.sigs.templates[self.sigs.instances[i].template].name,
+                        None => &info.name,
+                    };
+                    match (self.sigs.modules[info.module].key.as_str(), name.as_str()) {
+                        ("std.iter", "Items") => return Some((steps, Source::Items)),
+                        ("std.rune", "Runes") => return Some((steps, Source::Runes)),
+                        ("std.iter", name) => Step::named(name).map(|step| (step, info)),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            };
+            let Some((step, info)) = of_library else {
+                return (!steps.is_empty()).then_some((steps, Source::Asked));
+            };
+            steps.push(step);
+            let inner = info.fields.iter().find(|f| f.name == "source");
+            ty = &inner.expect("a step keeps its source").ty;
+        }
+    }
+
+    /// `for` over the letters of a text that a variable keeps.
+    fn for_runes(
+        &mut self,
+        (var, var_span): (&str, Span),
+        it: TExpr,
+        elem: Ty,
+        body: &ast::Block,
+        span: Span,
+    ) -> TStmt {
+        self.scopes.push(Vec::new());
+        let var = self.declare(var, elem, false, var_span);
+        self.loops += 1;
+        let body = self.scoped_block(body);
+        self.loops -= 1;
+        self.scopes.pop();
+        TStmt::ForEach {
+            var,
+            iter: it,
+            holes: None,
+            body,
+            span,
+        }
+    }
+
     /// The element type of a struct with `@sequence`.
     fn seq_elem(&self, ty: &Ty) -> Option<Ty> {
         let Ty::Struct(s) = ty else { return None };
@@ -4612,7 +4707,7 @@ impl<'a> Checker<'a> {
         let Ty::Struct(s) = &b.ty else { return None };
         let (table, homes) = self.field_pair(b, self.sigs.structs[s.0].holes?);
         let ty = Ty::Slice(Box::new(Ty::Int(IntTy::U32)), View::Const);
-        Some(self.from_start(table, homes, ty, false, b.span))
+        Some(first_of(table, homes, ty, false, b.span))
     }
 
     /// An array field of a struct, and the field that counts its elements.
@@ -4662,23 +4757,7 @@ impl<'a> Checker<'a> {
             Ty::Slice(Box::new(elem), View::of(mutable))
         };
         let (data, count) = self.seq_parts(&b);
-        self.from_start(data, count, view, mutable, b.span)
-    }
-
-    /// `data[0..count]`.
-    fn from_start(&self, data: TExpr, count: TExpr, ty: Ty, mutable: bool, span: Span) -> TExpr {
-        let mut zero = texpr(TExprKind::Int(0), Ty::Int(IntTy::Usize), span);
-        zero.cval = Some(0);
-        texpr(
-            TExprKind::SliceOf {
-                base: Box::new(data),
-                range: Some((Box::new(zero), Box::new(count))),
-                mutable,
-                cut: false,
-            },
-            ty,
-            span,
-        )
+        first_of(data, count, view, mutable, b.span)
     }
 
     /// `base[lo..hi]`, or `&base[lo..hi]` when `mutable`.

@@ -146,6 +146,11 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
  * saturating variants of +, -, * and unary -, plus division, remainder and
  * shifts, which trap the same way in every variant. */
 #define GRZ_INT_OPS(N, T, U, MIN, MAX, SIGNED, WIDTH)                                  \
+    /* Whether adding or taking `n` in all cannot overflow. */                         \
+    static inline bool grz_room_##N(T a, uint64_t n) {                                 \
+        return n <= (uint64_t)(MAX) / 2 && a <= (T)((MAX) - (T)n) &&                   \
+               (!(SIGNED) || a >= (T)((MIN) + (T)n));                                  \
+    }                                                                                  \
     static inline T grz_add_##N(T a, T b, const char *f, int l) {                      \
         T r;                                                                           \
         if (__builtin_add_overflow(a, b, &r)) grz_trap("overflow", f, l);              \

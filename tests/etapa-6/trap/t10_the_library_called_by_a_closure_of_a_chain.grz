@@ -12,8 +12,8 @@ void main() {
     List<u32, 4> kept = { 1, 2 };
     u32[3] data = { 1, 0, 0 };
     auto taken = data.iter()
-        .filter(x => x < 9)
-        .map<u32>(x => {
+    .filter(x => x < 9)
+    .map<u32>(x => {
             return kept.remove(x);
         });
     for (v in taken) {
