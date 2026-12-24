@@ -1,0 +1,22 @@
+// The trap of the library names the line of the call that failed, inside the
+// closure, and not the one of the chain that runs it (rule 4 of
+// specs/026-performance).
+// expect-trap: bounds
+// expect-stderr:
+// trap: bounds at t10_the_library_called_by_a_closure_of_a_chain.grz:17
+
+import std.io;
+import std.list: List;
+
+void main() {
+    List<u32, 4> kept = { 1, 2 };
+    u32[3] data = { 1, 0, 0 };
+    auto taken = data.iter()
+        .filter(x => x < 9)
+        .map<u32>(x => {
+            return kept.remove(x);
+        });
+    for (v in taken) {
+        io.println("{v}");
+    }
+}

@@ -8,8 +8,8 @@
 - [x] T003 `mem.copy` in `src/std/mem.grz`, `text.grz` and the arena (R5)
 
 ## Phase 2: Library traps (M2)
-- [ ] T004 Cases of the line of a trap from the program, a closure, an interface, a drop and a derived `==` (rule 4)
-- [ ] T005 `src/emit.rs`: the place as a parameter (R1)
+- [x] T004 Cases of the line of a trap from the program, a closure, an interface, a drop and a derived `==` (rule 4)
+- [x] T005 `src/emit.rs`: the place as a parameter (R1)
 
 ## Phase 3: Map (M3)
 - [ ] T006 Cases of story 2, and the comparison with a list of pairs

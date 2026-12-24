@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T10:01:09'
-updated_at: '2026-12-24T10:17:42'
+updated_at: '2026-12-24T10:22:54'
 session_id: null
 tags: []
 supersedes: null
@@ -34,7 +34,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Library traps
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Map
   done: false
 - name: Sums and positions
@@ -53,6 +55,9 @@ status_log:
 - at: '2026-12-24T10:17:42'
   by: LeviGuilherme
   note: 'Milestone ''Numbers and texts'' completed: text_build from 2.19 to at most 1.1 times Rust, print_heavy tied.'
+- at: '2026-12-24T10:22:54'
+  by: LeviGuilherme
+  note: Milestone 'Library traps' completed
 ---
 
 The complete detail lives in `specs/026-performance/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

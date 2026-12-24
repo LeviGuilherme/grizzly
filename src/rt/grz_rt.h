@@ -655,9 +655,11 @@ static inline bool grz_parse_f32(grz_sl_u8 s, float *out) {
     *out = v;
     return (v - v) == (v - v);
 }
-/* The place in the program of the last call into the standard library: a
- * check that fails inside `std.list`, `std.text` or `std.map` reports the
- * line that called it, which is where the defect is (Chapter 16). */
+/* The place in the program of a call into the standard library: a check that
+ * fails inside `std.list`, `std.text` or `std.map` reports the line that called
+ * it, which is where the defect is (Chapter 16). A call that names its function
+ * gives the place as a parameter. The variable holds it for the others: a call
+ * through an address, a drop, and a derived `==` or hash. */
 typedef struct grz_site {
     const char *file;
     int line;

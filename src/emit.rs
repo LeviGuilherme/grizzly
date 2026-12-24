@@ -54,11 +54,16 @@ pub fn emit_program(
             text: FUZZ.to_string(),
         });
     }
+    let mut head = header(sigs, fns);
+    let sites = sites(sigs, fns, fields, sources, &head);
+    for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
+        let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
+    }
+    head += "\n#endif\n";
     files.push(CFile {
         name: PROGRAM_HEADER.into(),
-        text: header(sigs, fns),
+        text: head,
     });
-    let (library, silent) = library_fns(sigs, fns, fields, sources);
     for (mi, m) in sigs.modules.iter().enumerate() {
         let mut text = String::new();
         let _ = writeln!(
@@ -129,13 +134,10 @@ pub fn emit_program(
         }
         for f in fns.iter().filter(|f| sigs.fns[f.id].module == mi) {
             text.push('\n');
-            match library.get(&f.id) {
-                Some(t) => text += t,
-                None => text += &function(sigs, f, fields, sources, &silent),
-            }
+            text += &function(sigs, f, fields, sources, &sites);
             if let Some(c) = &f.contract {
                 text.push('\n');
-                text += &contract_fn(sigs, f, c, sources, &silent);
+                text += &contract_fn(sigs, f, c, sources, &sites);
             }
         }
         files.push(CFile {
@@ -146,60 +148,124 @@ pub fn emit_program(
     files
 }
 
-/// The functions of the library in C, and the ones that never read
-/// `grz_site`, themselves or through the ones they call: the program does not
-/// write it before calling them, which is two writes less in each turn of a
-/// loop over an iterator.
-fn library_fns(
+/// Which functions of the library receive the line of the program that calls
+/// them, and what reaches them with no parameter to carry it.
+#[derive(Default)]
+struct Sites {
+    /// The functions of the library that report a trap at that line,
+    /// themselves or through the ones they call. Each has a form that takes
+    /// the line as a parameter, `<name>_at`, and one that reads it from
+    /// `grz_site`, for a call through an address, a drop or a derived `==`
+    /// or hash.
+    placed: HashSet<usize>,
+    /// The functions of the header that reach one of them.
+    helpers: HashSet<String>,
+    /// Whether a call through an address may reach one of them.
+    indirect: bool,
+}
+
+impl Sites {
+    /// Whether a line of C needs `grz_site` written before it.
+    fn reads(&self, line: &str) -> bool {
+        (self.indirect && [".call(", ".vt->"].iter().any(|w| line.contains(w)))
+            || (!self.helpers.is_empty() && c_words(line).any(|w| self.helpers.contains(w)))
+    }
+}
+
+/// The identifiers and the numbers of a piece of C.
+fn c_words(text: &str) -> impl Iterator<Item = &str> {
+    text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+        .filter(|w| !w.is_empty())
+}
+
+/// Looks for the functions of `Sites` in the C of the library, written once
+/// as if every function took the line, and of the header.
+fn sites(
     sigs: &Sigs,
     fns: &[TFn],
     fields: &FieldRanges,
     sources: &SourceMap,
-) -> (HashMap<usize, String>, HashSet<usize>) {
-    let none = HashSet::new();
-    let is_std = |f: usize| crate::modules::is_std(&sigs.modules[sigs.fns[f].module].key);
-    let texts: HashMap<usize, String> = fns
-        .iter()
-        .filter(|f| is_std(f.id))
-        .map(|f| (f.id, function(sigs, f, fields, sources, &none)))
-        .collect();
-    let by_name: HashMap<&str, usize> = texts
-        .keys()
-        .map(|&f| (sigs.fns[f].c_name.as_str(), f))
-        .collect();
-    let mut silent = HashSet::new();
-    let mut calls: HashMap<usize, Vec<usize>> = HashMap::new();
-    for f in fns.iter().filter(|f| is_std(f.id) && f.contract.is_none()) {
-        // What a call through an address, a drop or a derived function
-        // reaches is not looked for.
-        let mut reads = false;
-        let mut called = Vec::new();
-        for line in texts[&f.id].lines() {
-            // Kept around a call of the program's code, and put back.
-            let l = line.trim_start();
-            if l.starts_with("grz_site_t ") || l.starts_with("grz_site = ") {
-                continue;
+    header: &str,
+) -> Sites {
+    const ADDRESS: &str = ".call";
+    let all = Sites {
+        placed: fns
+            .iter()
+            .filter(|f| in_std(sigs, f.id))
+            .map(|f| f.id)
+            .collect(),
+        ..Sites::default()
+    };
+    // Each function, what its C names and whether it reports a line.
+    let mut names: Vec<(String, String)> = Vec::new();
+    let mut ids: HashMap<String, usize> = HashMap::new();
+    for f in fns.iter().filter(|f| all.placed.contains(&f.id)) {
+        let name = sigs.fns[f.id].c_name.clone();
+        ids.insert(name.clone(), f.id);
+        names.push((name, function(sigs, f, fields, sources, &all)));
+    }
+    let mut thunks = Vec::new();
+    for line in header.lines().filter(|l| l.starts_with("static inline ")) {
+        let Some((head, body)) = line.split_once('(') else {
+            continue;
+        };
+        let Some(name) = c_words(head).last() else {
+            continue;
+        };
+        if name.starts_with("grz_th_") || name.ends_with("_call") {
+            thunks.push(name.to_string());
+        }
+        names.push((name.to_string(), body.to_string()));
+    }
+    let known: HashSet<&str> = names.iter().map(|(n, _)| n.as_str()).collect();
+    let mut callers: HashMap<&str, Vec<&str>> = HashMap::new();
+    let mut reached: Vec<&str> = Vec::new();
+    for (name, text) in &names {
+        if text.contains("grz_here.") {
+            reached.push(name);
+        }
+        if text.contains(".call(") || text.contains("->call(") || text.contains(".vt->") {
+            callers.entry(ADDRESS).or_default().push(name);
+        }
+        for w in c_words(text) {
+            let w = w
+                .strip_suffix("_at")
+                .filter(|w| known.contains(w))
+                .unwrap_or(w);
+            if known.contains(w) && w != name {
+                callers.entry(w).or_default().push(name);
             }
-            reads |= ["grz_site", ".call(", "->", "grz_drop_", "grz_hash_grz_"]
-                .iter()
-                .any(|w| l.contains(w))
-                || l.replace("grz_eq_grz_sl_u8", "").contains("grz_eq_grz_");
-            let words = l.split(|c: char| !c.is_ascii_alphanumeric() && c != '_');
-            called.extend(words.filter_map(|w| by_name.get(w)).filter(|c| **c != f.id));
-        }
-        if !reads {
-            silent.insert(f.id);
-            calls.insert(f.id, called);
         }
     }
-    loop {
-        let before = silent.len();
-        let kept = silent.clone();
-        silent.retain(|f| calls[f].iter().all(|c| kept.contains(c)));
-        if silent.len() == before {
-            return (texts, silent);
+    for t in &thunks {
+        callers.entry(t.as_str()).or_default().push(ADDRESS);
+    }
+    let mut found: HashSet<&str> = HashSet::new();
+    while let Some(name) = reached.pop() {
+        if found.insert(name) {
+            reached.extend(callers.get(name).into_iter().flatten());
         }
     }
+    let mut out = Sites {
+        indirect: found.remove(ADDRESS),
+        ..Sites::default()
+    };
+    for name in found {
+        match ids.get(name) {
+            Some(&f) => {
+                out.placed.insert(f);
+            }
+            None => {
+                out.helpers.insert(name.to_string());
+            }
+        }
+    }
+    out
+}
+
+/// Whether a function belongs to the standard library written in Grizzly.
+fn in_std(sigs: &Sigs, f: usize) -> bool {
+    crate::modules::is_std(&sigs.modules[sigs.fns[f].module].key)
 }
 
 /// The script of `src/rt/debug/grizzly_gdb.py` in the program's
@@ -1046,7 +1112,6 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
     out += &hash_fns(sigs, fns);
     out += &vtables(sigs, fns);
     out += &fn_thunks(sigs, fns);
-    out += "\n#endif\n";
     out
 }
 
@@ -1786,6 +1851,21 @@ fn prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
     format!("GRZ_FN {} {}({params})", c_type(sigs, &f.ret), f.c_name)
 }
 
+/// The form of a function of the library that takes the line of the program
+/// that calls it (`Sites`).
+fn placed_prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
+    let params: String = f
+        .params
+        .iter()
+        .map(|p| format!(", {}", param_c(sigs, p, &c_ident(&p.name))))
+        .collect();
+    format!(
+        "GRZ_FN {} {}_at(grz_site_t grz_here{params})",
+        c_type(sigs, &f.ret),
+        f.c_name
+    )
+}
+
 /// The C function that tests the contract of `f`: it takes the same
 /// parameters and is called before every call of `f` (Chapter 12).
 fn where_prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
@@ -1863,7 +1943,7 @@ fn function(
     f: &TFn,
     fields: &FieldRanges,
     sources: &SourceMap,
-    silent: &HashSet<usize>,
+    sites: &Sites,
 ) -> String {
     let info = &sigs.fns[f.id];
     let head = format!(
@@ -1875,7 +1955,7 @@ fn function(
         sigs,
         f,
         sources,
-        silent,
+        sites,
         out: String::new(),
         indent: 1,
         tmp: 0,
@@ -1888,7 +1968,11 @@ fn function(
         shared: HashMap::new(),
         sink_on: None,
         sink_own: None,
+        here: sites.placed.contains(&f.id),
     };
+    if e.here {
+        e.line("(void)grz_here;");
+    }
     for (&p, info) in f.params.iter().zip(&info.params) {
         let l = &f.locals[p];
         let name = l.c_name.clone();
@@ -1919,10 +2003,26 @@ fn function(
             .collect::<Vec<_>>()
             .join(", ")
     };
+    let ret = c_type(sigs, &info.ret);
+    let name = &info.c_name;
+    if !sites.placed.contains(&f.id) {
+        return format!("{head}\nGRZ_FN {ret} {name}({params}) {{\n{}}}\n", e.out);
+    }
+    // Two forms: with the line of the call, and with the one `grz_site` has.
+    let names: String = f
+        .params
+        .iter()
+        .map(|&p| format!(", {}", f.locals[p].c_name))
+        .collect();
+    let rest = if f.params.is_empty() {
+        String::new()
+    } else {
+        format!(", {params}")
+    };
+    let back = if info.ret == Ty::Void { "" } else { "return " };
     format!(
-        "{head}\nGRZ_FN {} {}({params}) {{\n{}}}\n",
-        c_type(sigs, &info.ret),
-        info.c_name,
+        "{head}\nGRZ_FN {ret} {name}_at(grz_site_t grz_here{rest}) {{\n{}}}\n\
+         GRZ_FN {ret} {name}({params}) {{ {back}{name}_at(grz_site{names}); }}\n",
         e.out
     )
 }
@@ -1932,7 +2032,7 @@ fn contract_fn(
     f: &TFn,
     contract: &TExpr,
     sources: &SourceMap,
-    silent: &HashSet<usize>,
+    sites: &Sites,
 ) -> String {
     let info = &sigs.fns[f.id];
     let head = format!(
@@ -1944,7 +2044,7 @@ fn contract_fn(
         sigs,
         f,
         sources,
-        silent,
+        sites,
         out: String::new(),
         indent: 1,
         tmp: 0,
@@ -1957,6 +2057,7 @@ fn contract_fn(
         shared: HashMap::new(),
         sink_on: None,
         sink_own: None,
+        here: false,
     };
     for &p in &f.params {
         let name = f.locals[p].c_name.clone();
@@ -1992,8 +2093,10 @@ struct FnEmitter<'a> {
     sigs: &'a Sigs,
     f: &'a TFn,
     sources: &'a SourceMap,
-    /// The functions of the library that never read `grz_site`.
-    silent: &'a HashSet<usize>,
+    sites: &'a Sites,
+    /// The parameter `grz_here` is in reach: a function of the library that
+    /// receives the line of the program that called it.
+    here: bool,
     out: String,
     indent: usize,
     tmp: usize,
@@ -2095,6 +2198,9 @@ impl FnEmitter<'_> {
         for _ in 0..self.indent {
             self.out += "    ";
         }
+        if self.sites.reads(s) {
+            self.out += &self.write_site();
+        }
         self.out += s;
         self.out.push('\n');
     }
@@ -2110,41 +2216,52 @@ impl FnEmitter<'_> {
     /// The location a trap reports. Inside the standard library it is the
     /// call from the program that led there.
     fn loc(&self, span: Span) -> String {
-        if self.in_std(self.f.id) {
+        if self.here {
+            return "grz_here.file, grz_here.line".into();
+        }
+        if in_std(self.sigs, self.f.id) {
             return "grz_site.file, grz_site.line".into();
         }
         format!("{}, {}", self.file_lit(span), self.line_no(span))
     }
 
-    /// The place of a trap after a call that may run the program's code,
-    /// which moves `grz_site`: taken before the call.
-    fn site_before(&mut self, span: Span) -> String {
-        if !self.in_std(self.f.id) {
-            return self.loc(span);
+    /// The name and the first argument of a call to a function: one of the
+    /// library that reports a trap receives the line of the program.
+    fn callee(&self, f: usize, span: Span) -> (String, Option<String>) {
+        let name = &self.sigs.fns[f].c_name;
+        if !self.sites.placed.contains(&f) {
+            return (name.clone(), None);
         }
-        let v = self.fresh("grz_at");
-        self.line(&format!("grz_site_t {v} = grz_site;"));
-        format!("{v}.file, {v}.line")
+        let place = if self.here {
+            "grz_here".to_string()
+        } else {
+            format!("(grz_site_t){{ {} }}", self.loc(span))
+        };
+        (format!("{name}_at"), Some(place))
     }
 
-    /// Whether a function belongs to the standard library written in
-    /// Grizzly.
-    fn in_std(&self, f: usize) -> bool {
-        let m = self.sigs.fns[f].module;
-        crate::modules::is_std(&self.sigs.modules[m].key)
+    /// The call of a function with the values of its arguments.
+    fn call_c(&self, f: usize, vals: &[String], span: Span) -> String {
+        let (name, place) = self.callee(f, span);
+        let all: Vec<&str> = place.iter().chain(vals).map(String::as_str).collect();
+        format!("{name}({})", all.join(", "))
     }
 
-    /// Before a call from the program into the standard library: the place
-    /// its checks report.
-    fn site(&mut self, callee: usize, span: Span) {
-        if self.in_std(callee) && !self.in_std(self.f.id) && !self.silent.contains(&callee) {
-            self.set_site(span);
+    /// The statement that writes `grz_site`, before a line of C that reads
+    /// it.
+    fn write_site(&self) -> String {
+        if self.here {
+            return "grz_site = grz_here; ".into();
         }
-    }
-
-    fn set_site(&mut self, span: Span) {
-        let (file, line) = (self.file_lit(span), self.line_no(span));
-        self.line(&format!("grz_site.file = {file}; grz_site.line = {line};"));
+        if in_std(self.sigs, self.f.id) {
+            return String::new();
+        }
+        // `#line <n> <file>`, the place in force.
+        let mut at = self.at.splitn(3, ' ').skip(1);
+        match (at.next(), at.next()) {
+            (Some(line), Some(file)) => format!("grz_site = (grz_site_t){{ {file}, {line} }}; "),
+            _ => String::new(),
+        }
     }
 
     fn directive(&mut self, span: Span) {
@@ -2730,13 +2847,12 @@ impl FnEmitter<'_> {
             Ty::Struct(s) => {
                 let info = &self.sigs.structs[s.0];
                 let c = info.closure.as_ref().expect("a closure");
-                let name = self.sigs.fns[c.f].c_name.clone();
-                let first = if info.fields.is_empty() {
-                    Vec::new()
-                } else {
+                let (name, place) = self.callee(c.f, e.span);
+                let mut first: Vec<String> = place.into_iter().collect();
+                if !info.fields.is_empty() {
                     let me = self.lvalue(f);
-                    captures(self.sigs, s.0, &me)
-                };
+                    first.extend(captures(self.sigs, s.0, &me));
+                }
                 (name, first)
             }
             _ => {
@@ -2746,35 +2862,12 @@ impl FnEmitter<'_> {
             }
         };
         vals.extend(self.in_order(&args.iter().collect::<Vec<_>>()));
-        // It may be a function of the library.
-        let std = match &f.ty {
-            Ty::Struct(s) if !kept => self.sigs.structs[s.0]
-                .closure
-                .as_ref()
-                .is_some_and(|c| self.in_std(c.f) && !self.silent.contains(&c.f)),
-            _ => true,
-        };
-        if std && !self.in_std(self.f.id) {
-            self.set_site(e.span);
-        }
-        // What the function does may call the library too: the place its
-        // traps report is the one of the call that is running.
-        let back = self.in_std(self.f.id).then(|| {
-            let v = self.fresh("grz_at");
-            self.line(&format!("grz_site_t {v} = grz_site;"));
-            v
-        });
         let call = format!("{name}({})", vals.join(", "));
-        let out = if e.ty == Ty::Void {
+        if e.ty == Ty::Void {
             self.line(&format!("{call};"));
-            String::new()
-        } else {
-            self.temp(&e.ty, &call)
-        };
-        if let Some(v) = back {
-            self.line(&format!("grz_site = {v};"));
+            return String::new();
         }
-        out
+        self.temp(&e.ty, &call)
     }
 
     /// The C type of a variable: a pointer for a reference to one value.
@@ -3348,13 +3441,11 @@ impl FnEmitter<'_> {
             TExprKind::CallSwap(f, args) => {
                 let mut vals = self.in_order(&args.iter().collect::<Vec<_>>());
                 vals.reverse();
-                self.site(*f, e.span);
-                let call = format!("{}({})", self.sigs.fns[*f].c_name, vals.join(", "));
+                let call = self.call_c(*f, &vals, e.span);
                 self.temp(&e.ty, &call)
             }
             TExprKind::Call(f, args) => {
                 let vals = self.in_order(&args.iter().collect::<Vec<_>>());
-                self.site(*f, e.span);
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
                 if !self.sigs.fns[*f].contract.is_empty() {
@@ -3364,7 +3455,7 @@ impl FnEmitter<'_> {
                         "if (__builtin_expect(!{test}, 0)) grz_trap(\"contract\", {loc});"
                     ));
                 }
-                let call = format!("{}({})", self.sigs.fns[*f].c_name, vals.join(", "));
+                let call = self.call_c(*f, &vals, e.span);
                 if e.ty == Ty::Void {
                     self.line(&format!("{call};"));
                     String::new()
@@ -3887,7 +3978,7 @@ impl FnEmitter<'_> {
             self.field_name(&place.ty, a),
         );
         let p = self.lvalue(place);
-        let loc = self.site_before(place.span);
+        let loc = self.loc(place.span);
         let start = self.fresh("grz_fc");
         let sink = self.fresh("grz_fs");
         let prev = self.fresh("grz_fp");
@@ -4012,7 +4103,7 @@ impl FnEmitter<'_> {
             "size_t {size} = {n} > SIZE_MAX / sizeof({t}) ? SIZE_MAX : {n} * sizeof({t});"
         ));
         let resource = self.sigs.is_resource(elem);
-        let loc = self.site_before(args[1].span);
+        let loc = self.loc(args[1].span);
         // An allocator the program writes is asked only for new blocks: the
         // elements are copied here, so a block it gives is never read before
         // it is written, and a resource is never held in its memory, which
