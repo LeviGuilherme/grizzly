@@ -1,7 +1,8 @@
 # Shows the values of a Grizzly program in GDB as Grizzly writes them
 # (Chapter 34 of the book): u8 and i8 as numbers, str as text, slices and
 # arrays as [a, b, c], optionals as `none` or their value, error unions as
-# their value or `error(Variant)`, enums by their variant. The temporaries
+# their value or `error(Variant)`, enums by their variant, a rune as the
+# letter, a function by its name and a closure by where it is. The temporaries
 # of the generated C, `grz_t1` and the like, are left out of the locals.
 #
 # The development build carries this script in its `.debug_gdb_scripts`
@@ -9,9 +10,12 @@
 # path (`set auto-load safe-path`). It can also be loaded by hand with
 # `source grizzly_gdb.py`.
 
+import re
+
 import gdb
 
 MAX_ELEMENTS = 100
+OWN = ("grz_sl_", "grz_arr_", "grz_opt_", "grz_res_", "grz_fn", "grz_closure_")
 
 
 def _table(name):
@@ -29,6 +33,31 @@ def _table(name):
     return enum_name, table
 
 
+def _shown(text):
+    """Whether the terminal of GDB can write the text."""
+    charset = getattr(gdb, "host_charset", lambda: "utf-8")()
+    try:
+        text.encode(charset)
+        return all(c.isprintable() or c in "\t\n" for c in text)
+    except (LookupError, UnicodeEncodeError):
+        return False
+
+
+def _letter(n):
+    """A `rune` as it is written: `'a'`, or `rune 7` for one with no shape."""
+    c = chr(n) if n <= 0x10FFFF else ""
+    return f"'{c}'" if c.isprintable() and c and _shown(c) else f"rune {n}"
+
+
+def _function(symbol):
+    """A function held as a value, by the name of its entry in the C."""
+    name = symbol.removesuffix("_env_call")
+    if name.endswith("_value"):
+        return "fn " + name.removesuffix("_value")
+    owner = re.sub(r"_fn\d+$", "", name)
+    return "closure of " + ("main" if owner == "grz_main" else owner)
+
+
 def _type_name(val):
     t = val.type
     return t.name or t.strip_typedefs().name or t.strip_typedefs().tag or ""
@@ -39,13 +68,18 @@ def show(val):
     name = _type_name(val)
     if name in ("grz_u8", "grz_i8"):
         return str(int(val))
+    if name == "grz_rune":
+        return _letter(int(val))
+    if name.startswith(("grz_fn", "grz_closure_")):
+        at = gdb.block_for_pc(int(val["call"]))
+        return _function(at.function.name) if at and at.function else "fn"
     if name.startswith("grz_sl_"):
         ptr, n = val["ptr"], int(val["len"])
         if name == "grz_sl_u8" and n <= 4096:
             try:
                 data = bytes(int(ptr[i]) & 0xFF for i in range(n))
                 text = data.decode("utf-8")
-                if all(c.isprintable() or c in "\t\n" for c in text):
+                if _shown(text):
                     return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
             except (UnicodeDecodeError, gdb.MemoryError):
                 pass
@@ -102,7 +136,7 @@ class Printer:
 
 def lookup(val):
     name = _type_name(val)
-    if name in ("grz_u8", "grz_i8") or name.startswith(("grz_sl_", "grz_arr_", "grz_opt_", "grz_res_")):
+    if name in ("grz_u8", "grz_i8", "grz_rune") or name.startswith(OWN):
         return Printer(val)
     if name and not name.startswith("grz_") and _table(name) is not None:
         return Printer(val)
@@ -117,7 +151,7 @@ try:
             locals_ = super().frame_locals()
             if locals_ is None:
                 return None
-            return [v for v in locals_ if not str(v.sym).startswith("grz_t")]
+            return [v for v in locals_ if not str(v.sym).startswith(("grz_t", "grz_env"))]
 
     class _HideTemporaries:
         name = "grizzly-temporaries"

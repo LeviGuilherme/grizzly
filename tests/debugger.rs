@@ -238,6 +238,39 @@ fn values_are_shown_as_grizzly() {
     }
 }
 
+const LINE_OF_CALLS: u32 = 13;
+
+/// Letters, functions and closures (Chapter 22). GDB in the `C` locale does
+/// not write the letters outside ASCII, and shows the number.
+#[test]
+fn functions_and_letters_are_shown_as_grizzly() {
+    let Some((debugger, text)) = debug("functions", |d| {
+        match d {
+        Debugger::Gdb => format!("break functions.grz:{LINE_OF_CALLS}\nrun\nbt full\n"),
+        Debugger::Lldb => format!(
+            "breakpoint set --file functions.grz --line {LINE_OF_CALLS}\nrun\nframe variable\nkill\nquit\n"
+        ),
+    }
+    }) else {
+        return;
+    };
+    assert!(
+        text.contains("letter = 'ã'") || text.contains("letter = rune 227"),
+        "{text}"
+    );
+    for want in [
+        "next = 'b'",
+        "named = fn functions_twice",
+        "lent = closure of main",
+        "kept = closure of main",
+    ] {
+        assert!(text.contains(want), "no `{want}`:\n{text}");
+    }
+    if debugger == Debugger::Gdb {
+        assert!(!text.contains("grz_env"), "a temporary is shown:\n{text}");
+    }
+}
+
 const LINE_OF_REFERENCE: u32 = 11;
 
 /// FEAT-089: a reference to one value is a C pointer, and the debugger

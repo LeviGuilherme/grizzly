@@ -102,7 +102,8 @@ T!text.ParseError parse(str text);
 /// Reads an integer written in a base from 2 to 36 (Chapter 16).
 T!text.ParseError parse_base(str text, u32 base);
 
-/// The value of an enum with this number, or `none` (Chapter 10).
+/// The value of an enum with this number, or `none` (Chapter 10). For a
+/// `rune`, the letter with this number (Chapter 22).
 T? from(number);
 
 /// The bytes as a text, or `Invalid` when they are not valid UTF-8, as
@@ -117,7 +118,8 @@ str utf8_prefix(const u8[] bytes);
 /// cut a letter (Chapter 16).
 str fit(usize max);
 
-/// The count of elements of an array or a slice, or of bytes of a text.
+/// The count of elements of an array or a slice, of bytes of a text, or of
+/// the bytes a `rune` takes in a text.
 usize len();
 
 /// Whether the bit is on; bit 0 is the lowest (Chapter 4).

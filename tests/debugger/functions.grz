@@ -1,0 +1,14 @@
+import std.closure: Closure;
+import std.io;
+
+u32 twice(u32 x) { return x * 2; }
+
+void main() {
+    u32 k = 3;
+    rune letter = 'ã';
+    rune? next = 'b';
+    u32 fn(u32) named = twice;
+    u32 fn(u32) lent = x => x + k;
+    Closure<u32 fn(u32), auto> kept = [k] x => x * k;
+    io.println("{letter} {} {} {} {}", named(1), lent(1), kept(1), next == none);
+}
