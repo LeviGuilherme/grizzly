@@ -1115,19 +1115,33 @@ impl Sigs {
     /// Whether a value of the type holds a reference: a slice, or a struct or
     /// array with one inside (Chapter 8).
     pub fn holds_refs(&self, ty: &Ty) -> bool {
+        self.any_part(ty, &mut Vec::new(), &|t| {
+            matches!(t, Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_))
+        })
+    }
+
+    /// Whether some type a value of type `ty` holds in its own storage, or
+    /// `ty` itself, passes the test. `seen` has the structs and enums already
+    /// walked: a type nested in itself many times has each of them in many
+    /// places (BUG-049).
+    fn any_part(&self, ty: &Ty, seen: &mut Vec<Ty>, test: &dyn Fn(&Ty) -> bool) -> bool {
+        if test(ty) {
+            return true;
+        }
         match ty {
-            Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_) => true,
-            Ty::Array(t, _) => self.holds_refs(t),
-            Ty::Struct(s) => self.structs[s.0]
-                .fields
-                .iter()
-                .any(|f| self.holds_refs(&f.ty)),
-            Ty::Enum(e) => self.enums[e.0]
-                .variants
-                .iter()
-                .any(|v| v.fields.iter().any(|f| self.holds_refs(&f.ty))),
-            Ty::Opt(t) => self.holds_refs(t),
-            Ty::Res(t, e) => self.holds_refs(t) || self.holds_refs(e),
+            Ty::Array(t, _) | Ty::Opt(t) => self.any_part(t, seen, test),
+            Ty::Res(t, e) => self.any_part(t, seen, test) || self.any_part(e, seen, test),
+            Ty::Struct(_) | Ty::Enum(_) if seen.contains(ty) => false,
+            Ty::Struct(s) => {
+                seen.push(ty.clone());
+                let mut fields = self.structs[s.0].fields.iter();
+                fields.any(|f| self.any_part(&f.ty, seen, test))
+            }
+            Ty::Enum(e) => {
+                seen.push(ty.clone());
+                let mut fields = self.enums[e.0].variants.iter().flat_map(|v| &v.fields);
+                fields.any(|f| self.any_part(&f.ty, seen, test))
+            }
             _ => false,
         }
     }
@@ -1408,7 +1422,7 @@ impl Sigs {
 
     /// Whether the type is a resource, moved and never copied (Chapter 6).
     pub fn is_resource(&self, ty: &Ty) -> bool {
-        match ty {
+        self.any_part(ty, &mut Vec::new(), &|t| match t {
             // Inside a template, a `T` may be a resource (Chapter 18),
             // unless it is bound by `Copy`.
             Ty::Param(t, i) => !self.templates.get(*t).is_some_and(|tp| {
@@ -1418,23 +1432,11 @@ impl Sigs {
                 }) || self.copies.borrow().contains(&(*t, *i))
             }),
             Ty::File => true,
-            Ty::Array(t, _) => self.is_resource(t),
             Ty::Struct(s) => {
-                self.structs[s.0].release.is_some()
-                    || self.structs[s.0].kept.is_some()
-                    || self.structs[s.0]
-                        .fields
-                        .iter()
-                        .any(|f| self.is_resource(&f.ty))
+                self.structs[s.0].release.is_some() || self.structs[s.0].kept.is_some()
             }
-            Ty::Enum(e) => self.enums[e.0]
-                .variants
-                .iter()
-                .any(|v| v.fields.iter().any(|f| self.is_resource(&f.ty))),
-            Ty::Opt(t) => self.is_resource(t),
-            Ty::Res(t, e) => self.is_resource(t) || self.is_resource(e),
             _ => false,
-        }
+        })
     }
 }
 

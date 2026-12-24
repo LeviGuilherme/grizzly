@@ -1,0 +1,19 @@
+// expect-error: E0707 @ 14
+
+/// Two values of `T`: each time around, `deep` asks for a pair of pairs. The
+/// limit is found in the time of a small program, and not after looking at
+/// 2 to the 64 fields (BUG-049).
+struct Pair<T: Copy + Eq> : Copy, Eq {
+    T a;
+    T b;
+}
+
+bool deep<T: Copy + Eq>(T x) {
+    Pair<T> two = { .a = x, .b = x };
+    Pair<T> same = two;
+    return two == same && deep(two);
+}
+
+void main() {
+    _ = deep(u8(1));
+}

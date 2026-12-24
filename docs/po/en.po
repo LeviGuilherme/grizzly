@@ -21901,3 +21901,11 @@ msgstr "\"{}: {value}\""
 #: src/ch18-generics.md
 msgid "A leitura tem uma linha só dela. O texto que `name` devolve pode ser uma parte do próprio sensor, e `read` altera o sensor. Com as duas chamadas no mesmo `println`, o texto ainda estaria esperando para ser escrito quando o sensor mudasse, e o compilador recusa isso (Capítulo 6)."
 msgstr "The reading has a line of its own. The text that `name` returns may be a part of the sensor itself, and `read` changes the sensor. With both calls in the same `println`, the text would still be waiting to be written when the sensor changed, and the compiler refuses that (Chapter 6)."
+
+#: src/ch16-colecoes.md
+msgid "As chaves podem vir de fora do programa, como os nomes dos campos de um pedido que chega pela rede. Quem as escolhe não consegue deixar o mapa lento: o lugar de cada chave depende de um número secreto, que o programa sorteia ao começar. A ordem do `for` não depende dele. Numa placa sem uma fonte de números aleatórios, o número é sempre o mesmo, e essa proteção não existe."
+msgstr "Keys can come from outside the program, such as the field names of a request that arrives over the network. Whoever chooses them cannot make the map slow: the place of each key depends on a secret number, which the program draws when it starts. The order of the `for` does not depend on it. On a board with no source of random numbers, the number is always the same, and this protection does not exist."
+
+#: src/ch18-generics.md
+msgid "Durante uma execução, dois valores iguais dão sempre o mesmo `hash()`. De uma execução para outra o número muda, porque depende do número secreto do Capítulo 16. Por isso, não guarde um `hash()` num arquivo nem o mande para outro programa."
+msgstr "During one run, two equal values always give the same `hash()`. From one run to another the number changes, because it depends on the secret number of Chapter 16. So do not keep a `hash()` in a file or send it to another program."

@@ -674,25 +674,29 @@ fn eq_expr(sigs: &Sigs, ty: &Ty, a: &str, b: &str) -> String {
 /// nor for a value that holds a view of resources, which no program can
 /// compare either.
 fn has_c_eq(sigs: &Sigs, ty: &Ty) -> bool {
-    if sigs.is_resource(ty) {
-        return false;
-    }
-    match ty {
-        Ty::Fn(_) => false,
-        Ty::Slice(t, _) | Ty::Array(t, _) | Ty::Opt(t) => has_c_eq(sigs, t),
-        Ty::Struct(s) => {
-            own_eq(sigs, ty).is_some()
-                || sigs.structs[s.0]
-                    .fields
-                    .iter()
-                    .all(|f| has_c_eq(sigs, &f.ty))
+    fn walk(sigs: &Sigs, ty: &Ty, seen: &mut Vec<Ty>) -> bool {
+        if sigs.is_resource(ty) {
+            return false;
         }
-        Ty::Enum(e) => sigs.enums[e.0]
-            .variants
-            .iter()
-            .all(|v| v.fields.iter().all(|f| has_c_eq(sigs, &f.ty))),
-        _ => true,
+        match ty {
+            Ty::Fn(_) => false,
+            Ty::Slice(t, _) | Ty::Array(t, _) | Ty::Opt(t) => walk(sigs, t, seen),
+            // A type inside itself, through a slice, is looked at once.
+            Ty::Struct(_) | Ty::Enum(_) if seen.contains(ty) => true,
+            Ty::Struct(s) => {
+                seen.push(ty.clone());
+                let mut fields = sigs.structs[s.0].fields.iter();
+                own_eq(sigs, ty).is_some() || fields.all(|f| walk(sigs, &f.ty, seen))
+            }
+            Ty::Enum(e) => {
+                seen.push(ty.clone());
+                let mut fields = sigs.enums[e.0].variants.iter().flat_map(|v| &v.fields);
+                fields.all(|f| walk(sigs, &f.ty, seen))
+            }
+            _ => true,
+        }
     }
+    walk(sigs, ty, &mut Vec::new())
 }
 
 /// The `eq` a struct declares, or an `extend` gives it, for `Eq`.

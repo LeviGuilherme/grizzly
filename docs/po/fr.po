@@ -21901,3 +21901,11 @@ msgstr "\"{}: {value}\""
 #: src/ch18-generics.md
 msgid "A leitura tem uma linha só dela. O texto que `name` devolve pode ser uma parte do próprio sensor, e `read` altera o sensor. Com as duas chamadas no mesmo `println`, o texto ainda estaria esperando para ser escrito quando o sensor mudasse, e o compilador recusa isso (Capítulo 6)."
 msgstr "La lecture a sa propre ligne. Le texte que `name` renvoie peut être une partie du capteur lui-même, et `read` modifie le capteur. Avec les deux appels dans le même `println`, le texte attendrait encore d'être écrit quand le capteur changerait, et le compilateur refuse cela (Chapitre 6)."
+
+#: src/ch16-colecoes.md
+msgid "As chaves podem vir de fora do programa, como os nomes dos campos de um pedido que chega pela rede. Quem as escolhe não consegue deixar o mapa lento: o lugar de cada chave depende de um número secreto, que o programa sorteia ao começar. A ordem do `for` não depende dele. Numa placa sem uma fonte de números aleatórios, o número é sempre o mesmo, e essa proteção não existe."
+msgstr "Les clés peuvent venir de l'extérieur du programme, comme les noms des champs d'une requête qui arrive par le réseau. Celui qui les choisit ne peut pas rendre la map lente : la place de chaque clé dépend d'un nombre secret, que le programme tire au sort en démarrant. L'ordre du `for` n'en dépend pas. Sur une carte sans source de nombres aléatoires, le nombre est toujours le même, et cette protection n'existe pas."
+
+#: src/ch18-generics.md
+msgid "Durante uma execução, dois valores iguais dão sempre o mesmo `hash()`. De uma execução para outra o número muda, porque depende do número secreto do Capítulo 16. Por isso, não guarde um `hash()` num arquivo nem o mande para outro programa."
+msgstr "Pendant une exécution, deux valeurs égales donnent toujours le même `hash()`. D'une exécution à l'autre, le nombre change, car il dépend du nombre secret du Chapitre 16. N'enregistrez donc pas un `hash()` dans un fichier et ne l'envoyez pas à un autre programme."

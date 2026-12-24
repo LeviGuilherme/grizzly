@@ -4173,17 +4173,27 @@ impl<'a> Checker<'a> {
     }
 
     fn comparable(&self, ty: &Ty) -> bool {
+        self.compares(ty, &mut Vec::new())
+    }
+
+    /// `comparable`, with the structs and enums already walked: each is
+    /// looked at once, however many times it is inside (BUG-049).
+    fn compares(&self, ty: &Ty, seen: &mut Vec<Ty>) -> bool {
         match ty {
             Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Rune => true,
-            Ty::Slice(t, _) | Ty::Array(t, _) => self.comparable(t),
-            Ty::Struct(s) => self.sigs.structs[s.0]
-                .fields
-                .iter()
-                .all(|f| self.comparable(&f.ty)),
-            Ty::Enum(e) => self.sigs.enums[e.0]
-                .variants
-                .iter()
-                .all(|v| v.fields.iter().all(|f| self.comparable(&f.ty))),
+            Ty::Slice(t, _) | Ty::Array(t, _) => self.compares(t, seen),
+            Ty::Struct(_) | Ty::Enum(_) if seen.contains(ty) => true,
+            Ty::Struct(s) => {
+                seen.push(ty.clone());
+                let mut fields = self.sigs.structs[s.0].fields.iter();
+                fields.all(|f| self.compares(&f.ty, seen))
+            }
+            Ty::Enum(e) => {
+                seen.push(ty.clone());
+                let variants = &self.sigs.enums[e.0].variants;
+                let mut fields = variants.iter().flat_map(|v| &v.fields);
+                fields.all(|f| self.compares(&f.ty, seen))
+            }
             _ => false,
         }
     }

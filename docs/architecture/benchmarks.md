@@ -17,11 +17,12 @@ Measures the programs Grizzly builds against the same programs written in C, C++
 - `bench/programs/<name>/`: one folder per program, with `<name>.grz`, `<name>.c`, `<name>.cpp`, `<name>.rs`, `<name>.go` and `input.py`, which prints the standard input every version reads. hailstone, probe, ring_buffer, loop_proven and loop_runtime come from the risk prototype; `modules` keeps the step of hailstone in a second module or file of each language (a Grizzly folder built from `main.grz`, two C and C++ translation units, a Rust module, a second Go file); `print_heavy` prints a line per start; `startup` does nothing. The programs of the collections (Chapters 15 to 18) put the standard library against each language's own: `generic_queue` instantiates one queue template with two element types and capacities, `list_ops` pushes, indexes and removes in the middle of a list on the heap, `text_build` fills a growing text and a fixed one with `format`, `map_lookup` stores, finds and removes keys in a map on the heap, and `registry` is the name counter of Chapter 15. `iter_chain` puts a chain of iterators (Chapter 22) against the iterators of Rust, the views of C++ and a loop by hand in C and Go, and `letters` puts `runes()` against `chars()` of Rust, the `range` of Go and a decoder by hand in C and C++.
 - `bench/safety/<defect>/`: one folder per classic defect (overflow, index, use_after_free, null, uninitialized, div_zero, narrowing), a program per language with `// defect` at the end of each line that holds it, and `input.py`; `bench/safety/many_errors/` holds three mistakes a compiler can see.
 - `bench/run.py`: the suite's runner, standard-library Python. `bench/measure.c`: the launcher that times each run and reads its peak memory on Linux and macOS.
+- `bench/flags.py`: the programs of the suite with other flags of the C compiler, against the same build without them.
 - `bench/safety.py`: builds, runs and classifies the safety set.
 - `bench/evaluate.py`: the evaluation of a stage, on top of both.
 - `bench/test_*.py`: unit tests of the statistics, the regression rule, the sources of each language, the line counter, the launcher, the safety classification, the count of checks, the weak point rule and the report.
 - `bench/results/<version>.{md,json}` and `<version>-evaluation.{md,json}`: saved reports.
-- `.github/workflows/bench.yml`: the measurement in CI, run by hand (with `evaluate` for the whole evaluation) and called by `release.yml`.
+- `.github/workflows/bench.yml`: the measurement in CI, run by hand (with `evaluate` for the whole evaluation, and with `flags` for `bench/flags.py` on Linux, macOS and Windows) and called by `release.yml`.
 
 ## Behavior
 

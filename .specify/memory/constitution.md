@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: efba51d5270472f5493ce9cd045eabce846da573ca06e0e7fc254f28298d6a92
-content-sha256: 43e47a3547458f10fc87b9d600931af64465e2ff21f51094112dcfa5b91e926d
+sources-sha256: 511d0dca120ef31612e60966fc77b1241b53d7fe2c9fd56e706a9e70b06abce4
+content-sha256: 9de21d0631352a006b5b6954858e35004bbf2c3562e23965f60cb42bd07e926e
 -->
 # grizzly Constitution
 
@@ -212,6 +212,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0040: Interfaces take parameters, their methods with a body are templates, and iterators are written in Grizzly (`docs/adr/0040-interfaces-take-parameters-their-methods-with-a-body-are-tem.md`)
 - ADR-0041: A letter is a rune, a basic type that is always a valid code point (`docs/adr/0041-a-letter-is-a-rune-a-basic-type-that-is-always-a-valid-code.md`)
 - ADR-0042: A reference holds inside one expression, and a value with no name lives until its block ends (`docs/adr/0042-a-reference-holds-inside-one-expression-and-a-value-with-no.md`)
+- ADR-0043: The sums of a loop check their room once for a block of turns (`docs/adr/0043-the-sums-of-a-loop-check-their-room-once-for-a-block-of-turn.md`)
+- ADR-0044: A map keeps the place of a key that left, and its hash has a secret (`docs/adr/0044-a-map-keeps-the-place-of-a-key-that-left-and-its-hash-has-a.md`)
 
 ## Governance
 
@@ -219,4 +221,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.23.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
+**Version**: 1.24.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24

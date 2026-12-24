@@ -27,6 +27,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_performance_against_rust
 - **Description**: remove moves every pair after the key and walks every slot, in both forms of Map. Taking the keys out one by one, 5,000 keys take 0.05 s, 10,000 take 0.28 s and 20,000 take 1.80 s in a release build: twice the keys, more than six times the time. The book promises the order of insertion, which must stay.
 
+### BUG-058: A struct with a slice of itself does not compile
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-24, v0.5.1, while testing BUG-049
+- **Plan**: -
+- **Description**: ref struct Tree { u32 value; const Tree[] kids; } is accepted by the checks. Until the performance plan of v0.6.0 the compiler ended with a stack overflow; now it gets to the C compiler, which refuses the header: the struct of the slice is written after the struct that has it, and its comparison is not declared. Trees and lists of nodes that borrow each other need it. To do: write the struct of a slice, which has only a pointer and a length, before what it points to, declare the comparisons before their bodies, and add cases that build, walk and compare a tree, in optionals and enums too.
+
 ## Features
 
 ### FEAT-033: Module, growing and struct pools with handles

@@ -10,6 +10,7 @@ Every number is from 2026-12-24, on one x86_64 machine with Clang 18 and Rust wi
 
 ## R2. One check for a whole sum (IMP-072, IMP-036)
 
+- **Changed while implementing** (2026-12-24): instead of one check at the end, one test before each block of 4,096 turns, which proves that there is room for all of them. It is as fast, the trap never moves, and it serves signed sums and loops that print or trap (ADR-0043).
 - **Decision**: in the loops of rule 2, the sum goes into a local variable of 64 bits with no check, in blocks of at most 2^32 turns, and one checked sum at the end of each block. A `for` over `0..xs.len()` of a collection that does not change in the loop proves `i < xs.len()`, so `xs[i]` needs no check, and the loop becomes one of rule 2.
 - **Evidence**: `list_ops` with R1 and this: 164 to 168, Rust 153 to 181 in the same series. `letters`: 241 with the check at each turn, 152 with it at the end, Rust 194.
 - **Rationale**: an unsigned sum only grows. If it passes the limit once, the end finds it. Terms of at most 32 bits cannot overflow 64 bits in 2^32 turns.
@@ -35,7 +36,8 @@ Every number is from 2026-12-24, on one x86_64 machine with Clang 18 and Rust wi
 ## R6. The alignment of loops (IMP-063)
 
 - **Observed**: the same machine code moved by a few bytes changes `letters` by 20% and `iter_chain` by 15%. Aligned at 32 bytes, `letters` goes from 371 to 253, `probe` from 139 to 132 and `ring_buffer` from 137 to 148; at 64, `iter_chain` from 308 to 401.
-- **Decision**: open. It is measured last, after the changes above, because they change every loop: none, 32 and 64 bytes, on Linux, macOS and Windows, with the size of each executable. Only a gain in the whole suite makes it the default.
+- **Measured** (2026-12-24, `bench/flags.py`, geometric mean of 14 programs, 32 and 64 bytes): 0.96 and 0.90 on the first x86_64 machine, 1.02 and 1.00 on a GitHub runner of the same architecture, 1.00 and 1.00 on Linux arm64. `generic_queue` loses 22% on the runner with either.
+- **Decision**: no alignment by default. Where a loop falls is luck, and a flag moves it without making it better. `GRIZZLY_CFLAGS` is there for who measured the machine the program runs on.
 
 ## R7. Keys chosen by an attacker (IMP-074)
 

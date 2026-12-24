@@ -6,7 +6,7 @@
 
 ## Summary
 
-Six causes explain the eight programs in which Rust is ahead, and each one was tried by hand before this plan (research.md). The compiler passes the line of a library trap as a parameter (R1), checks a sum once (R2) and writes a chain of iterators as one loop (R3). The library takes a key out of a map without moving the others (R4), protects it from keys chosen by an attacker (R7) and writes numbers and copies texts by blocks (R5). The alignment of loops is decided at the end (R6).
+Six causes explain the eight programs in which Rust is ahead, and each one was tried by hand before this plan (research.md). The compiler passes the line of a library trap as a parameter (R1), checks the sums of a loop once for each block of turns (R2) and writes a chain of iterators as one loop (R3). The library takes a key out of a map without moving the others (R4), protects it from keys chosen by an attacker (R7) and writes numbers and copies texts by blocks (R5). The alignment of loops is decided at the end (R6).
 
 ## Technical Context
 
@@ -37,7 +37,7 @@ Six causes explain the eight programs in which Rust is ahead, and each one was t
 | III. Architecture Style: pipeline | The proofs stay in `bounds`, the shapes of the C in `emit`. |
 | IV. Development Cycle | Cases of the edges first, then code, by milestone. |
 | Product requirements (TECH_SPEC) | The same behaviour on the three systems, checks always on. |
-| Architecture decisions | Follows ADR-0001 to ADR-0042. Adds ADR-0043 (a check may wait when nobody can see it) and ADR-0044 (a map keeps the place of a key that left). |
+| Architecture decisions | Follows ADR-0001 to ADR-0042. Adds ADR-0043 (the sums of a loop check their room once for a block of turns) and ADR-0044 (a map keeps the place of a key that left). |
 
 ## Project Structure
 

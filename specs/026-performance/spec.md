@@ -34,7 +34,7 @@ Median of 7 runs of `bench/run.py`, `dev` after the second plan, Grizzly over Ru
 The language does not change: every program gives the same output, the same errors and the same traps, at the same line. The one exception is the number that `hash()` gives, by rule 5.
 
 1. No check is removed unless the compiler proves that it cannot fail. A check may move, or be joined with others, only when the program cannot tell the difference.
-2. An overflow check of a sum may wait for the end of its loop only when all of these hold: the variable is an unsigned local integer; the loop does nothing to it but add, and does not read it; and nothing else in the loop can trap, print, call code the compiler does not see, or go on without end. The trap is then the same, at the same line.
+2. The overflow checks of a sum in a loop may be replaced by one test before a block of turns, only when that test proves that none of them can fail. When it does not, every turn is checked, and the trap comes at the same turn, at the same line.
 3. Taking a key out of a `Map` keeps the order of insertion of the other keys, as Chapter 16 says, and in the form with an allocator takes the same time in a small and in a large map, on average.
 4. A trap inside the library still names the line of the program that called it, also from a closure, an interface and a value whose life ends.
 5. The hash of every key depends on a secret number drawn from the system when the program starts, and nobody turns it on. In one run, equal values have equal hashes; from one run to another the number changes. The walk of a `Map` does not depend on it. A board with no source of random numbers uses a fixed one, and the book says so.
@@ -69,7 +69,7 @@ A person builds an existing program with `grizzly build --release` and changes n
 ### Edge Cases
 
 - A sum that overflows at the first item, at the last one, and when `break`, `continue` or `return` leaves the loop.
-- The sum of a signed integer, which can pass the limit and come back: it keeps its check at each turn.
+- The sum of a signed integer, which can pass the limit and come back.
 - `skip` with more items than there are; `limit(0)`; a chain kept in a variable and used twice; a closure that traps in the middle of a chain.
 - A map whose first keys are always the ones that leave, as a queue; a map with an owner as the key or the value.
 - The smallest `i64`; zero; each power of ten and the number before it.
