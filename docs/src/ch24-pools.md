@@ -179,7 +179,7 @@ error[E0212]: `Tasks.Id` has no zero value
 
 Esse último ponto é o que separa um handle de uma referência, e o que permite os ciclos. O preço é que a validade deixa de ser provada na compilação e passa a ser conferida ao rodar.
 
-O zero que nenhum handle usa tem uma serventia: ele é o `none`. `Tasks.Id?` ocupa os mesmos oito bytes de `Tasks.Id`, e um nó que aponta para dois vizinhos gasta dezesseis bytes com eles, haja vizinho ou não. Pelo mesmo motivo `take`, que deixa o valor zerado no lugar do que tirou, não aceita um handle.
+O zero que nenhum handle usa tem uma serventia: ele é o `none`. `Tasks.Id?` ocupa os mesmos oito bytes de `Tasks.Id`, e um nó que aponta para dois vizinhos gasta dezesseis bytes com eles, haja vizinho ou não. Quando um `take` deixa um handle zerado, ele também é o `none`, se virar um `Tasks.Id?`.
 
 ### Quanto custa conferir
 
@@ -411,7 +411,7 @@ Cada valor de um tipo com `Drop` carrega um byte a mais, que diz se ele está vi
 
 A conferência antes de cada uso só existe nos programas que deixam algum lugar vazio. Nos outros, o compilador sabe que todo lugar tem um valor, e não gera nada.
 
-Os handles e os valores `fn` têm o mesmo comportamento sem precisar do byte. Um handle zerado nunca combina com casa nenhuma, e chamar um `fn` zerado é o trap `empty`. Por isso `take` serve para qualquer tipo, e a `Queue<T, N>` do Capítulo 17 pode guardar arquivos, handles e funções.
+Um handle não precisa do byte: zerado, ele nunca combina com casa nenhuma, e usá-lo é o trap `handle`. Já um valor `fn` nunca é nulo, como você viu no Capítulo 22, e por isso o `take` de um deles não compila. Com qualquer outro tipo o `take` serve, e a `Queue<T, N>` do Capítulo 17 pode guardar valores com `Drop`.
 
 ### Um handle com dono
 

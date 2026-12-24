@@ -8167,10 +8167,6 @@ msgid "Pools"
 msgstr "Pools"
 
 #: src/ch24-pools.md
-msgid "A declaração cria três coisas de uma vez: o pool `Tasks`, o tipo de handle `Tasks.Id` e o tipo de erro `Tasks.Error`. O pool existe uma vez só, do começo ao fim do programa, e começa vazio. A memória dele é reservada na compilação, fora da pilha, e nunca é pedida a um alocador."
-msgstr "The declaration creates three things at once: the pool `Tasks`, the handle `Tasks.Id` type, and the `Tasks.Error` error type. pool exists only once, from the beginning to the end of the program, and starts empty. Its memory is reserved at compilation, outside the stack, and is never requested from an allocator."
-
-#: src/ch24-pools.md
 msgid "`Tasks.add(value)`"
 msgstr "`Tasks.add(value)`"
 
@@ -8265,10 +8261,6 @@ msgstr "The position of the value in pool"
 #: src/ch24-pools.md
 msgid "Ocupação"
 msgstr "Occupation"
-
-#: src/ch24-pools.md
-msgid "Quantas vezes aquela casa já foi ocupada, contando a atual"
-msgstr "How many times has that house been occupied, counting the current"
 
 #: src/ch24-pools.md
 msgid "O pool guarda, para cada casa, o número da ocupação atual. `Tasks[id]` compara os dois números. Se forem iguais, o handle indica o valor que está lá. Se forem diferentes, o valor que o handle indicava já saiu, e o acesso é um trap do tipo `handle`."
@@ -8491,20 +8483,8 @@ msgid "quando a variável recebe outro valor, para o valor antigo;"
 msgstr "when the variable receives another value, to the old value;"
 
 #: src/ch24-pools.md
-msgid "quando o valor é removido de uma lista ou de um pool, ou quando a coleção inteira acaba;"
-msgstr "when the value is removed from a list or a pool, or when the entire collection runs out;"
-
-#: src/ch24-pools.md
-msgid "para cada campo de uma struct, depois do `drop` da própria struct."
-msgstr "for each field of a struct, after the `drop` of the struct itself."
-
-#: src/ch24-pools.md
 msgid "Um valor que mudou de dono não acaba ali. Quem o recebeu é que passa a responder por ele, e o `drop` roda uma vez só, no fim do último dono."
 msgstr "A value that has changed ownership does not end there. Whoever received it is responsible for it, and the `drop` runs only once, at the end of the last owner."
-
-#: src/ch24-pools.md
-msgid "Um tipo com `Drop` é um **recurso**. Ele é movido, e nunca copiado, pela razão do Capítulo 6: duas cópias seriam dois `drop` para a mesma coisa."
-msgstr "A type with `Drop` is a **resource**. It is moved, and never copied, for the reason in Chapter 6: two copies would be two `drop` for the same thing."
 
 #: src/ch24-pools.md
 msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está."
@@ -8527,20 +8507,8 @@ msgid "No Capítulo 18 você viu `take`, que retira um valor de um lugar e deixa
 msgstr "In Chapter 18 you saw `take`, which removes a value from a place and leaves the place at zero. With resources a question arises: what is a zeroed file, and what happens when the array that stored it runs out?"
 
 #: src/ch24-pools.md
-msgid "Todo valor de um tipo com `Drop` carrega um byte a mais, que diz se ele está vivo. `take` desliga esse byte no lugar de onde o valor saiu. A partir daí:"
-msgstr "Every value of a type with `Drop` carries an extra byte, which tells whether it is alive. `take` turns off this byte in the place where the value came from. From there:"
-
-#: src/ch24-pools.md
 msgid "o `drop` não roda para um lugar vazio, e portanto nada é liberado duas vezes;"
 msgstr "`drop` does not rotate to an empty place, and therefore nothing is freed twice;"
-
-#: src/ch24-pools.md
-msgid "usar um lugar vazio é um trap do tipo `empty`."
-msgstr "using an empty place is a trap of type `empty`."
-
-#: src/ch24-pools.md
-msgid "Os handles e os valores `fn` têm o mesmo comportamento sem precisar do byte. Um handle zerado nunca combina com casa nenhuma, e chamar um `fn` zerado é o trap `empty`. Por isso `take` serve para qualquer tipo, e a `Queue<T, N>` do Capítulo 17 pode guardar arquivos, handles e funções."
-msgstr "The handles and `fn` values have the same behavior without needing the byte. A zeroed handle never matches any house, and calling a zeroed `fn` is the trap `empty`. That's why `take` is suitable for any type, and `Queue<T, N>` from Chapter 17 can store files, handles and functions."
 
 #: src/ch24-pools.md
 msgid "Um handle com dono"
@@ -8615,10 +8583,6 @@ msgid "Operações que exigem uma decisão"
 msgstr "Operations that require a decision"
 
 #: src/ch24-pools.md
-msgid "Os números de ocupação começam em 1, e é por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos."
-msgstr "Occupancy numbers start at 1, which is why a zero handle never matches. A call to `drop` is a common function call, placed by the compiler at the end of the block. There is no garbage collector, reference counter or live object table."
-
-#: src/ch24-pools.md
 msgid "`pool Nome : Tipo[N];` declara um pool, que existe uma vez no programa, com capacidade fixa e memória reservada na compilação."
 msgstr "`pool Nome : Tipo[N];` declares a pool, which exists once in the program, with fixed capacity and memory reserved at compilation."
 
@@ -8643,20 +8607,12 @@ msgid "Estruturas ligadas e com ciclos usam handles opcionais no lugar de pontei
 msgstr "Linked and looped structures use optional handles in place of pointers."
 
 #: src/ch24-pools.md
-msgid "`Drop` dá a um tipo um método chamado quando o valor acaba. O tipo passa a ser um recurso, que é movido."
-msgstr "`Drop` gives a type a method called when the value runs out. The type becomes a resource, which is moved."
-
-#: src/ch24-pools.md
 msgid "Um lugar esvaziado com `take` não roda `drop`, e usá-lo é o trap `empty`."
 msgstr "A place emptied with `take` does not run `drop`, and using it is the trap `empty`."
 
 #: src/ch24-pools.md
 msgid "Você tem agora todas as peças para um programa de uma tarefa só. No Capítulo 25 você vai escrever o `sensor-pipeline`, em que um trecho do programa produz leituras e outro as consome ao mesmo tempo, em threads diferentes."
 msgstr "You now have all the pieces for a one-task program. In Chapter 25 you will write `sensor-pipeline`, in which one part of the program produces readings and another consumes them at the same time, in different threads."
-
-#: src/ch24-pools.md
-msgid "Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`."
-msgstr "When there is a reference in use to within a pool, calling a function that changes that pool is the error `E0501`."
 
 #: src/SUMMARY.md src/ch25-sensor-pipeline.md
 msgid "Um produtor e um consumidor"
@@ -11019,10 +10975,6 @@ msgid "48 bits"
 msgstr "48 bits"
 
 #: src/ch24-pools.md
-msgid "Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chegasse à última ocupação possível seria aposentada, para que um handle antigo nunca voltasse a valer. Com 48 bits isso não acontece na prática: uma casa reusada um milhão de vezes por segundo levaria quase nove anos para se esgotar. Um equipamento que fica ligado por anos não perde lugares do pool com o tempo."
-msgstr "When a value is removed, the house number moves up. All the old handles stop matching at the same moment, without the pool needing to know how many there are or where they are. A house that reached its last possible occupancy would be retired, so that an old handle would never come into use again. With 48 bits this does not happen in practice: a house reused one million times per second would take almost nine years to be exhausted. Equipment that is turned on for years does not lose pool places over time."
-
-#: src/ch24-pools.md
 msgid "Uma comparação entre dois números, a cada acesso. Em três situações nem isso:"
 msgstr "A comparison between two numbers, with each access. In three situations, not even that:"
 
@@ -11163,10 +11115,6 @@ msgid "\"{rule.name}: {Tasks[id].name}\""
 msgstr "\"{rule.name}: {Tasks[id].name}\""
 
 #: src/ch26-concorrencia.md
-msgid "O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço."
-msgstr "The attribute `@pure` on a type `fn`, or on an interface function, is a checked promise: the function does not change pools, does not take locks and does not wait. The compiler requires it from every function stored there, and starts to rely on it in calls. Most of the small functions, like testing and comparing, deliver on their promise effortlessly."
-
-#: src/ch26-concorrencia.md
 msgid "Quando uma tarefa falha"
 msgstr "When a task fails"
 
@@ -11233,10 +11181,6 @@ msgstr "For the program, or just the task, of your choice"
 #: src/ch26-concorrencia.md
 msgid "O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade."
 msgstr "The scheduler swaps tasks by time, and one task can take priority."
-
-#: src/ch26-concorrencia.md
-msgid "O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure`."
-msgstr "The compiler notes what each function does with pools, latches, waits, and the stack. In a call for `fn` guarded or for `dyn` he assumes the worst, unless the guy promises `@pure`."
 
 #: src/ch26-concorrencia.md
 msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer."
@@ -12381,10 +12325,6 @@ msgid "Semanas depois, você decide que `len` deveria se chamar `count`. Troque 
 msgstr "Weeks later, you decide that `len` should be called `count`. Change the name, upload the correction to `1.0.1` and try publishing:"
 
 #: src/ch33-biblioteca.md
-msgid "O comando comparou a interface pública com a da versão anterior. Tirar uma função quebra quem a chama, e isso pede uma versão principal nova. A comparação olha tudo o que faz parte da promessa: nomes, tipos, exigências dos moldes, e também as anotações do Capítulo 26. Uma função que não esperava e passou a esperar é uma mudança que quebra, mesmo com a assinatura igual, porque um tratador de interrupção que a chamava deixa de compilar."
-msgstr "The command compared the public interface with that of the previous version. Removing a function breaks whoever calls it, and that calls for a new major version. The comparison looks at everything that is part of the promise: names, types, template requirements, and also the annotations from Chapter 26. A function that was not expected and started to expect is a change that breaks, even with the same signature, because an interrupt handler that called it stops compiling."
-
-#: src/ch33-biblioteca.md
 msgid "Há uma saída melhor do que quebrar. Mantenha a função antiga, avisando que ela vai sair:"
 msgstr "There is a better way out than going broke. Keep the old function, warning that it will exit:"
 
@@ -13368,7 +13308,7 @@ msgstr "Declare what a type needs to offer"
 msgid "18"
 msgstr "18"
 
-#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
+#: src/ch28-desenho.md src/ap-a-palavras.md src/ap-c-erros.md src/ap-d-atributos.md src/ap-f-vindo-do-c.md
 msgid "24"
 msgstr "24"
 
@@ -13472,7 +13412,7 @@ msgstr "Choose between cases"
 msgid "Esperar por várias coisas ao mesmo tempo"
 msgstr "Waiting for several things at the same time"
 
-#: src/ch28-desenho.md src/ch35-encerramento.md src/ap-a-palavras.md src/ap-c-erros.md src/ap-d-atributos.md src/ap-f-vindo-do-c.md
+#: src/ch28-desenho.md src/ch35-encerramento.md src/ap-a-palavras.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "26"
 msgstr "26"
 
@@ -14525,10 +14465,6 @@ msgid "`@pure`"
 msgstr "`@pure`"
 
 #: src/ap-d-atributos.md
-msgid "Num tipo `fn` ou numa função de interface"
-msgstr "In a type `fn` or in an interface function"
-
-#: src/ap-d-atributos.md
 msgid "Promete que a função não altera pools, não pega travas e não espera"
 msgstr "Promises that the function does not change pools, does not take locks and does not wait"
 
@@ -15459,10 +15395,6 @@ msgstr "Pools that grow"
 #: src/ch24-pools.md
 msgid "A árvore de um documento, o grafo lido de um arquivo, os nós que um compilador cria: nesses casos o tamanho só se conhece com o programa rodando. Um pool sem número entre os colchetes cresce conforme a necessidade, e diz de onde vem a memória:"
 msgstr "The tree of a document, the graph read from a file, the nodes that a compiler creates: in these cases the size is only known when the program is running. A pool without a number between the brackets grows as needed, and says where the memory comes from:"
-
-#: src/ch24-pools.md
-msgid "Tudo o mais é igual: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. O `add` só falha quando a memória acaba."
-msgstr "Everything else is the same: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. `add` only fails when memory runs out."
 
 #: src/ch24-pools.md
 msgid "Aqui aparece uma vantagem dos handles sobre os ponteiros. Quando o pool cresce, os valores mudam de lugar na memória, e os handles continuam valendo, porque guardam a casa e não o endereço. Em C e em C++, crescer um vetor invalida todo ponteiro para dentro dele, e esse é um defeito clássico. Uma referência obtida com `Nodes[id]` não sobrevive a um `add`, e isso o compilador já recusa, pela regra do Capítulo 6."
@@ -17906,7 +17838,7 @@ msgstr "A program that coordinates network tools and services, such as that whic
 msgid "Tarefas com limite de tempo e cancelamento, processos que não ficam para trás, respostas lidas aos poucos e memória com teto por pedido"
 msgstr "Tasks with time limits and cancellation, processes that do not fall behind, responses read gradually and memory with a ceiling per request"
 
-#: src/ch35-encerramento.md
+#: src/ch35-encerramento.md src/ap-d-atributos.md
 msgid "24 e 26"
 msgstr "24 and 26"
 
@@ -20586,294 +20518,6 @@ msgstr "`Tasks[id]` stops the program with a trap when the handle expired. When 
 msgid "**`const` e `ref` vêm na frente e valem para o tipo inteiro.** `ref u8[8]` é uma referência para um array, e nunca um array de referências. O `?` logo depois de `ref` torna a referência opcional: `ref? Sensor` pode ser `none`, e `ref Sensor?` aponta para um opcional."
 msgstr "**`const` and `ref` come in front and apply to the whole type.** `ref u8[8]` is a reference to an array, and never an array of references. The `?` right after `ref` makes the reference optional: `ref? Sensor` can be `none`, and `ref Sensor?` points to an optional."
 
-#: src/ap-e-gramatica.md
-msgid ""
-"```text\n"
-"// ---- a file\n"
-"module: item*\n"
-"item: attr* PUB? (decl | var_decl)\n"
-"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
-"    | type_decl | pool_decl | func_decl\n"
-"\n"
-"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
-"\n"
-"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
-"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
-"pool_decl: \"pool\" NAME \":\" type_name \"[\" expr? \"]\" (\"in\" expr)? \";\"\n"
-"\n"
-"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
-"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
-"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
-"\n"
-"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
-"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
-"variant_field: type NAME?\n"
-"enum_member: attr* PUB? func_decl\n"
-"\n"
-"interface_decl: \"interface\" NAME generic_params? \"{\" (signature \";\" | func_decl)* \"}\"\n"
-"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
-"\n"
-"func_decl: signature block\n"
-"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
-"\n"
-"params: param (\",\" param)*\n"
-"param: attr* type NAME\n"
-"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
-"generic_param: NAME (\":\" bounds)? | type NAME\n"
-"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
-"from_item: from_path (\":\" from_path)?\n"
-"from_path: NAME (\".\" NAME)*\n"
-"where: \"where\" constraint (\",\" constraint)*\n"
-"constraint: NAME \":\" bounds | expr\n"
-"bounds: type (\"+\" type)*\n"
-"\n"
-"// ---- types\n"
-"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
-"// `ref?` is a reference that may be missing (`const ref? T`).\n"
-"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
-"plain_type: plain_type \"[\" expr? \"]\"\n"
-"    | plain_type \"?\"\n"
-"    | plain_type \"!\" type_name\n"
-"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
-"    | type_name\n"
-"type_name: path generic_args?\n"
-"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
-"generic_arg: type | NUMBER | AUTO\n"
-"\n"
-"// ---- statements\n"
-"block: \"{\" stmt* \"}\"\n"
-"stmt: var_decl | simple_stmt\n"
-"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
-"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
-"\n"
-"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
-"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
-"assign: target ASSIGN_OP value or_else? \";\"\n"
-"    | target ASSIGN_OP value \"else\" block\n"
-"target: postfix | \"_\"\n"
-"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
-"or_else: \"else\" value\n"
-"\n"
-"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
-"while_stmt: \"while\" \"(\" expr \")\" block\n"
-"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
-"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
-"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
-"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)?\n"
-"return_stmt: \"return\" value? \";\"\n"
-"break_stmt: \"break\" \";\"\n"
-"continue_stmt: \"continue\" \";\"\n"
-"defer_stmt: \"defer\" stmt\n"
-"\n"
-"// ---- patterns\n"
-"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
-"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
-"    | NUMBER | STRING | CHAR | \"_\"\n"
-"\n"
-"// ---- values\n"
-"// A closure and a value in braces are whole values: they are never the\n"
-"// operand of an operator. A closure's body goes as far to the right as it can.\n"
-"value: expr | braces | closure\n"
-"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
-"field_init: \".\" NAME \"=\" value\n"
-"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
-"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
-"\n"
-"// ---- expressions, from the loosest to the tightest\n"
-"expr: range\n"
-"range: or_expr (\"..\" or_expr)?\n"
-"or_expr: and_expr (\"||\" and_expr)*\n"
-"and_expr: compare (\"&&\" compare)*\n"
-"// Comparisons do not chain: `a < b < c` is not an expression.\n"
-"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
-"bits: sum (BIT_OP sum)*\n"
-"sum: product (SUM_OP product)*\n"
-"product: unary (PRODUCT_OP unary)*\n"
-"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
-"postfix: primary\n"
-"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix \"[\" expr \"]\"\n"
-"    | postfix \".\" NAME\n"
-"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix generic_args \".\" NAME\n"
-"argument: \".\" NAME \"=\" value | value\n"
-"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
-"path: (NAME | SELF) (\".\" NAME)*\n"
-"\n"
-"// ---- tokens\n"
-"PUB: \"pub\"\n"
-"REF: \"ref\"\n"
-"DYN: \"dyn\"\n"
-"REV: \"rev\"\n"
-"AUTO: \"auto\"\n"
-"CONST: \"const\"\n"
-"UNSAFE: \"unsafe\"\n"
-"TRUE: \"true\"\n"
-"FALSE: \"false\"\n"
-"NONE: \"none\"\n"
-"SELF: \"Self\"\n"
-"ATTR: /@[a-z_]+/\n"
-"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
-"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
-"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
-"SUM_OP: \"+\" | \"-\"\n"
-"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
-"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
-"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
-"    | \"void\"\n"
-"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
-"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
-"CHAR: /'(\\\\.|[^'\\n])'/\n"
-"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
-"%import common.WS\n"
-"%ignore WS\n"
-"%ignore COMMENT\n"
-"```"
-msgstr ""
-"```text\n"
-"// ---- a file\n"
-"module: item*\n"
-"item: attr* PUB? (decl | var_decl)\n"
-"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
-"    | type_decl | pool_decl | func_decl\n"
-"\n"
-"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
-"\n"
-"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
-"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
-"pool_decl: \"pool\" NAME \":\" type_name \"[\" expr? \"]\" (\"in\" expr)? \";\"\n"
-"\n"
-"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
-"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
-"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
-"\n"
-"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
-"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
-"variant_field: type NAME?\n"
-"enum_member: attr* PUB? func_decl\n"
-"\n"
-"interface_decl: \"interface\" NAME generic_params? \"{\" (signature \";\" | func_decl)* \"}\"\n"
-"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
-"\n"
-"func_decl: signature block\n"
-"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
-"\n"
-"params: param (\",\" param)*\n"
-"param: attr* type NAME\n"
-"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
-"generic_param: NAME (\":\" bounds)? | type NAME\n"
-"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
-"from_item: from_path (\":\" from_path)?\n"
-"from_path: NAME (\".\" NAME)*\n"
-"where: \"where\" constraint (\",\" constraint)*\n"
-"constraint: NAME \":\" bounds | expr\n"
-"bounds: type (\"+\" type)*\n"
-"\n"
-"// ---- types\n"
-"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
-"// `ref?` is a reference that may be missing (`const ref? T`).\n"
-"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
-"plain_type: plain_type \"[\" expr? \"]\"\n"
-"    | plain_type \"?\"\n"
-"    | plain_type \"!\" type_name\n"
-"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
-"    | type_name\n"
-"type_name: path generic_args?\n"
-"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
-"generic_arg: type | NUMBER | AUTO\n"
-"\n"
-"// ---- statements\n"
-"block: \"{\" stmt* \"}\"\n"
-"stmt: var_decl | simple_stmt\n"
-"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
-"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
-"\n"
-"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
-"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
-"assign: target ASSIGN_OP value or_else? \";\"\n"
-"    | target ASSIGN_OP value \"else\" block\n"
-"target: postfix | \"_\"\n"
-"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
-"or_else: \"else\" value\n"
-"\n"
-"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
-"while_stmt: \"while\" \"(\" expr \")\" block\n"
-"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
-"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
-"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
-"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)?\n"
-"return_stmt: \"return\" value? \";\"\n"
-"break_stmt: \"break\" \";\"\n"
-"continue_stmt: \"continue\" \";\"\n"
-"defer_stmt: \"defer\" stmt\n"
-"\n"
-"// ---- patterns\n"
-"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
-"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
-"    | NUMBER | STRING | CHAR | \"_\"\n"
-"\n"
-"// ---- values\n"
-"// A closure and a value in braces are whole values: they are never the\n"
-"// operand of an operator. A closure's body goes as far to the right as it can.\n"
-"value: expr | braces | closure\n"
-"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
-"field_init: \".\" NAME \"=\" value\n"
-"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
-"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
-"\n"
-"// ---- expressions, from the loosest to the tightest\n"
-"expr: range\n"
-"range: or_expr (\"..\" or_expr)?\n"
-"or_expr: and_expr (\"||\" and_expr)*\n"
-"and_expr: compare (\"&&\" compare)*\n"
-"// Comparisons do not chain: `a < b < c` is not an expression.\n"
-"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
-"bits: sum (BIT_OP sum)*\n"
-"sum: product (SUM_OP product)*\n"
-"product: unary (PRODUCT_OP unary)*\n"
-"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
-"postfix: primary\n"
-"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix \"[\" expr \"]\"\n"
-"    | postfix \".\" NAME\n"
-"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix generic_args \".\" NAME\n"
-"argument: \".\" NAME \"=\" value | value\n"
-"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
-"path: (NAME | SELF) (\".\" NAME)*\n"
-"\n"
-"// ---- tokens\n"
-"PUB: \"pub\"\n"
-"REF: \"ref\"\n"
-"DYN: \"dyn\"\n"
-"REV: \"rev\"\n"
-"AUTO: \"auto\"\n"
-"CONST: \"const\"\n"
-"UNSAFE: \"unsafe\"\n"
-"TRUE: \"true\"\n"
-"FALSE: \"false\"\n"
-"NONE: \"none\"\n"
-"SELF: \"Self\"\n"
-"ATTR: /@[a-z_]+/\n"
-"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
-"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
-"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
-"SUM_OP: \"+\" | \"-\"\n"
-"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
-"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
-"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
-"    | \"void\"\n"
-"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
-"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
-"CHAR: /'(\\\\.|[^'\\n])'/\n"
-"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
-"%import common.WS\n"
-"%ignore WS\n"
-"%ignore COMMENT\n"
-"```"
-
 #: src/ch20-testes.md
 msgid "Ficam na pasta `tests`, na raiz do pacote, que `grizzly new` já cria com um primeiro teste. Cada arquivo dali é um módulo à parte, que importa o pacote pelo nome dele, como faria um pacote que dependesse do `wire`, e só enxerga o que é `pub`:"
 msgstr "They live in the `tests` folder, at the root of the package, which `grizzly new` already creates with a first test. Each file there is a module of its own, which imports the package by its name, as a package that depended on `wire` would, and sees only what is `pub`:"
@@ -22341,3 +21985,281 @@ msgstr "`c.is_digit_ascii()`, `c.is_letter_ascii()`"
 #: src/ap-f-vindo-do-c.md
 msgid "Sem `_ascii`, valem para qualquer idioma"
 msgstr "Without `_ascii`, they work for any language"
+
+#: src/ch24-pools.md
+msgid "A declaração cria três coisas de uma vez: o pool `Tasks`, o tipo de handle `Tasks.Id` e o tipo de erro `Tasks.Error`. O pool existe uma vez só, do começo ao fim do programa, e começa vazio. A capacidade é uma constante, de 1 a 65.536. A memória dele é reservada na compilação, fora da pilha, e nunca é pedida a um alocador."
+msgstr "The declaration creates three things at once: the pool `Tasks`, the handle `Tasks.Id` type, and the `Tasks.Error` error type. pool exists only once, from the beginning to the end of the program, and starts empty. Capacity is a constant, from 1 to 65,536. Its memory is reserved at compilation, outside the stack, and is never requested from an allocator."
+
+#: src/ch24-pools.md
+msgid "Tudo o mais é igual: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. O `add` só falha quando a memória acaba, com `Nodes.Error.OutOfMemory`."
+msgstr "Everything else is the same: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. `add` only fails when memory runs out, with `Nodes.Error.OutOfMemory`."
+
+#: src/ch24-pools.md
+msgid "O alocador depois do `in` é uma constante, como o `mem.heap`, ou um campo da própria struct. Com um campo, quem cria o valor escolhe de onde vem a memória:"
+msgstr "The allocator after `in` is a constant, like `mem.heap`, or a field in the struct itself. With a field, whoever creates the value chooses where the memory comes from:"
+
+#: src/ch24-pools.md
+msgid "Ao criar uma `Session`, dê o alocador e deixe os pools de fora: `{ .memory = arena }`. Um pool sempre nasce vazio. O pool de struct também pode ter capacidade fixa, como `Files`, e então os valores moram dentro da struct. Só uma struct com parâmetros de tipo, do Capítulo 17, não pode ter um pool."
+msgstr "When creating a `Session`, give the allocator and leave the pools out: `{ .memory = arena }`. A pool is always born empty. The pool of a struct can also have fixed capacity, like `Files`, and so the values ​​live inside the struct. Only a struct with type parameters, from Chapter 17, cannot have a pool."
+
+#: src/ch24-pools.md
+msgid "Um número que sobe cada vez que a casa é ocupada e cada vez que é esvaziada"
+msgstr "A number that rises each time the house is occupied and each time it is emptied"
+
+#: src/ch24-pools.md
+msgid "Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chegasse à última ocupação possível seria aposentada, para que um handle antigo nunca voltasse a valer. Com 48 bits isso não acontece na prática: uma casa reusada um milhão de vezes por segundo levaria quatro anos e meio para se esgotar. Um equipamento que fica ligado por anos não perde lugares do pool com o tempo."
+msgstr "When a value is removed, the house number moves up. All the old handles stop matching at the same moment, without the pool needing to know how many there are or where they are. A house that reached its last possible occupancy would be retired, so that an old handle would never come into use again. With 48 bits this does not happen in practice: a house reused one million times per second would take four and a half years to be exhausted. Equipment that is turned on for years does not lose pool places over time."
+
+#: src/ch24-pools.md
+msgid "O zero que nenhum handle usa tem uma serventia: ele é o `none`. `Tasks.Id?` ocupa os mesmos oito bytes de `Tasks.Id`, e um nó que aponta para dois vizinhos gasta dezesseis bytes com eles, haja vizinho ou não. Quando um `take` deixa um handle zerado, ele também é o `none`, se virar um `Tasks.Id?`."
+msgstr "The zero that no handle uses has a use: it is `none`. `Tasks.Id?` occupies the same eight bytes as `Tasks.Id`, and a node that points to two neighbors spends sixteen bytes on them, whether there is a neighbor or not. When a `take` leaves a handle zero, it is also the `none`, if it becomes a `Tasks.Id?`."
+
+#: src/ch24-pools.md
+msgid "O que o laço não deixa mudar é **quais** valores existem. Alterar um valor que continua no lugar não atrapalha o iterador, e por isso é permitido:"
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`. Dentro de um laço sobre `ids()`, só é erro chamar uma função que acrescenta ou remove valores, e a anotação distingue as duas coisas: `changes Tasks` para quem acrescenta ou remove, e `edits Tasks` para quem só altera os valores que já estão lá."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Há um caso em que o compilador não sabe qual função vai rodar: a chamada de um `fn` guardado num campo, ou de um `dyn`. Ele supõe então que qualquer pool pode mudar. Quem declara o campo pode prometer menos, com um atributo:"
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "`@pure` promete que a função não altera pool nenhum, e `@changes(Later)` que ela só altera os pools da lista. Os dois servem também numa função de interface. O compilador confere a promessa em cada função guardada ali."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "quando o valor é removido de uma lista ou de um pool e ninguém fica com ele, ou quando a coleção inteira acaba;"
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "para cada campo de uma struct, depois do `drop` da própria struct, do último para o primeiro;"
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "para cada elemento de um array ou de uma coleção, do primeiro para o último;"
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "quando a `main` termina, para os valores que ainda estão nos pools de módulo."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Um tipo com `Drop` é um **recurso**. Ele é movido, e nunca copiado, pela razão do Capítulo 6: duas cópias seriam dois `drop` para a mesma coisa. Também não dá para tirar um campo de dentro dele, porque o `drop` ainda vai precisar do valor inteiro. Quem chama o `drop` é só o compilador."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Como o `drop` pode ler tudo o que o valor alcança, uma referência guardada num valor com `Drop` conta como em uso até ele acabar. O que ela indica não pode mudar nem acabar antes, e por isso é declarado antes do valor."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Um valor sem nome, como o `make()` de `show(make())`, acaba com o bloco em que foi criado, depois das variáveis."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Cada valor de um tipo com `Drop` carrega um byte a mais, que diz se ele está vivo. `take` o desliga no lugar de onde o valor saiu, e um lugar em que ninguém ainda pôs um valor, como os de um `Guard[4]` criado com `{}`, já nasce com ele desligado. Num lugar vazio:"
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "usar o lugar é um trap do tipo `empty`;"
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "pôr um valor nele, com `=`, faz dele um lugar comum outra vez."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "A conferência antes de cada uso só existe nos programas que deixam algum lugar vazio. Nos outros, o compilador sabe que todo lugar tem um valor, e não gera nada."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Um handle não precisa do byte: zerado, ele nunca combina com casa nenhuma, e usá-lo é o trap `handle`. Já um valor `fn` nunca é nulo, como você viu no Capítulo 22, e por isso o `take` de um deles não compila. Com qualquer outro tipo o `take` serve, e a `Queue<T, N>` do Capítulo 17 pode guardar valores com `Drop`."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Para conferir a promessa, o compilador precisa saber sempre onde o valor está. Por isso um valor `Linear` fica numa variável, num parâmetro, no resultado de uma função ou num campo de outro tipo `Linear`. Ele não entra em arrays, listas, mapas, pools nem opcionais, e não é o `T` de um molde. Entregá-lo a outra função, ou devolvê-lo, passa a obrigação adiante."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Os números de ocupação começam em 0. Um número ímpar é uma casa com um valor, e um número par, uma casa vazia. É por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "Dentro de um laço sobre `ids()`, os valores podem mudar, e só acrescentar e remover é recusado."
+msgstr ""
+
+#: src/ch24-pools.md
+msgid "`Drop` dá a um tipo um método chamado quando o valor acaba. O tipo passa a ser um recurso, que é movido. O que ainda está nos pools acaba com a `main`."
+msgstr ""
+
+#: src/ch26-concorrencia.md
+msgid "O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço. O `@changes` do Capítulo 24 promete menos: diz quais pools a função pode alterar, e nada sobre travas e esperas."
+msgstr ""
+
+#: src/ch26-concorrencia.md
+msgid "O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure` ou `@changes`."
+msgstr ""
+
+#: src/ch33-biblioteca.md
+msgid "O comando comparou a interface pública com a da versão anterior. Tirar uma função quebra quem a chama, e isso pede uma versão principal nova. A comparação olha tudo o que faz parte da promessa: nomes, tipos, exigências dos moldes, e também as anotações do Capítulo 26. Uma função que não esperava e passou a esperar é uma mudança que quebra, mesmo com a assinatura igual, porque um tratador de interrupção que a chamava deixa de compilar. Os atributos `@pure` e `@changes` de uma interface ou de um parâmetro `fn` público também são parte dela: acrescentar um quebra quem escreve a função, e tirá-lo quebra quem a chama. Escolha-os antes de publicar."
+msgstr ""
+
+#: src/ap-d-atributos.md
+msgid "Num campo que guarda uma `fn` ou numa função de interface"
+msgstr ""
+
+#: src/ap-d-atributos.md
+msgid "`@changes(A, B)`"
+msgstr ""
+
+#: src/ap-d-atributos.md
+msgid "Promete que a função só altera os pools da lista"
+msgstr ""
+
+#: src/ap-e-gramatica.md
+msgid ""
+"```text\n"
+"// ---- a file\n"
+"module: item*\n"
+"item: attr* PUB? (decl | var_decl)\n"
+"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
+"    | type_decl | pool_decl | func_decl\n"
+"\n"
+"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
+"\n"
+"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
+"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
+"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
+"\n"
+"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
+"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
+"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
+"\n"
+"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
+"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
+"variant_field: type NAME?\n"
+"enum_member: attr* PUB? func_decl\n"
+"\n"
+"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
+"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
+"\n"
+"func_decl: signature block\n"
+"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
+"\n"
+"params: param (\",\" param)*\n"
+"param: attr* type NAME\n"
+"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
+"generic_param: NAME (\":\" bounds)? | type NAME\n"
+"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
+"from_item: from_path (\":\" from_path)?\n"
+"from_path: NAME (\".\" NAME)*\n"
+"where: \"where\" constraint (\",\" constraint)*\n"
+"constraint: NAME \":\" bounds | expr\n"
+"bounds: type (\"+\" type)*\n"
+"\n"
+"// ---- types\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
+"// `ref?` is a reference that may be missing (`const ref? T`).\n"
+"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
+"plain_type: plain_type \"[\" expr? \"]\"\n"
+"    | plain_type \"?\"\n"
+"    | plain_type \"!\" type_name\n"
+"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
+"    | type_name\n"
+"type_name: path generic_args?\n"
+"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
+"generic_arg: type | NUMBER | AUTO\n"
+"\n"
+"// ---- statements\n"
+"block: \"{\" stmt* \"}\"\n"
+"stmt: var_decl | simple_stmt\n"
+"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
+"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
+"\n"
+"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
+"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
+"assign: target ASSIGN_OP value or_else? \";\"\n"
+"    | target ASSIGN_OP value \"else\" block\n"
+"target: postfix | \"_\"\n"
+"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
+"or_else: \"else\" value\n"
+"\n"
+"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
+"while_stmt: \"while\" \"(\" expr \")\" block\n"
+"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
+"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
+"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
+"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
+"select_case: \"case\" expr block (\"else\" block)?\n"
+"return_stmt: \"return\" value? \";\"\n"
+"break_stmt: \"break\" \";\"\n"
+"continue_stmt: \"continue\" \";\"\n"
+"defer_stmt: \"defer\" stmt\n"
+"\n"
+"// ---- patterns\n"
+"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
+"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
+"    | NUMBER | STRING | CHAR | \"_\"\n"
+"\n"
+"// ---- values\n"
+"// A closure and a value in braces are whole values: they are never the\n"
+"// operand of an operator. A closure's body goes as far to the right as it can.\n"
+"value: expr | braces | closure\n"
+"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
+"field_init: \".\" NAME \"=\" value\n"
+"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
+"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
+"\n"
+"// ---- expressions, from the loosest to the tightest\n"
+"expr: range\n"
+"range: or_expr (\"..\" or_expr)?\n"
+"or_expr: and_expr (\"||\" and_expr)*\n"
+"and_expr: compare (\"&&\" compare)*\n"
+"// Comparisons do not chain: `a < b < c` is not an expression.\n"
+"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
+"bits: sum (BIT_OP sum)*\n"
+"sum: product (SUM_OP product)*\n"
+"product: unary (PRODUCT_OP unary)*\n"
+"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
+"postfix: primary\n"
+"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix \"[\" expr \"]\"\n"
+"    | postfix \".\" NAME\n"
+"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix generic_args \".\" NAME\n"
+"argument: \".\" NAME \"=\" value | value\n"
+"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
+"path: (NAME | SELF) (\".\" NAME)*\n"
+"\n"
+"// ---- tokens\n"
+"PUB: \"pub\"\n"
+"REF: \"ref\"\n"
+"DYN: \"dyn\"\n"
+"REV: \"rev\"\n"
+"AUTO: \"auto\"\n"
+"CONST: \"const\"\n"
+"UNSAFE: \"unsafe\"\n"
+"TRUE: \"true\"\n"
+"FALSE: \"false\"\n"
+"NONE: \"none\"\n"
+"SELF: \"Self\"\n"
+"ATTR: /@[a-z_]+/\n"
+"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
+"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
+"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
+"SUM_OP: \"+\" | \"-\"\n"
+"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
+"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"    | \"void\"\n"
+"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
+"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
+"CHAR: /'(\\\\.|[^'\\n])'/\n"
+"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
+"%import common.WS\n"
+"%ignore WS\n"
+"%ignore COMMENT\n"
+"```"
+msgstr ""

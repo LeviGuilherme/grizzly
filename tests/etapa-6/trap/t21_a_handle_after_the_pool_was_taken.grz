@@ -1,5 +1,5 @@
-// `take` leaves an empty pool, of which no handle is (rules 10 and 11
-// of specs/027-pools-and-drop).
+// `take` leaves an empty pool, of which no handle is, not even one of zeros
+// (rules 10 and 11 of specs/027-pools-and-drop).
 // expect-trap: handle
 // expect-stdout:
 // 7 0 false false
@@ -16,6 +16,7 @@ void!Document.Nodes.Error main() {
     Document b = take(a);
     u32 v = b.Nodes[x];
     bool old = a.Nodes.has(x);
+    _ = take(x);
     io.println("{} {} {} {}", v, a.Nodes.len(), old, a.Nodes.has(x));
     a.Nodes[x] = 1;
 }

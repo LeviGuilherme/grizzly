@@ -53,7 +53,7 @@ Not in this plan:
 1. `pool Name : T[N];`, outside functions, declares the pool, the handle `Name.Id` and the error `Name.Error`, with `Full`. `N` is a constant from 1 to 65,536. `pub pool` is seen by other modules.
 2. `add(value)` gives `Name.Id!Name.Error`. `Name[id]` is a place, to read, change and lend. A handle whose value left is the trap `handle`, at the line of the program.
 3. `has(id)`, `find(id)`, `edit(id)`, `remove(id)`, `ids()`, `len()`, `cap()` and `clear()` are the ones of the table of Chapter 24. `ids()` follows the order of the places.
-4. A `Name.Id` is copied, compared with `==` and used as a key. It has no arithmetic, is not made from a number, and has no zero: `E0212`, also in `take`. Its optional takes no more memory than itself. A handle of another pool is `E0205`.
+4. A `Name.Id` is copied, compared with `==` and used as a key. It has no arithmetic, is not made from a number, and has no zero: `E0212`. The zeros that `take` leaves are of no value. Its optional takes no more memory than itself, with zeros for `none`. A handle of another pool is `E0205`.
 5. A handle never points to a value that is not the one it came with. A place whose number of uses ends is retired.
 6. A value kept in a module pool holds only references that last the whole program: `E0504`.
 7. `Name[id]` has no check when the program never removes from the pool, when `id` comes from `ids()` in its loop, and when `has(id)` was just asked and nothing left the pool since.
