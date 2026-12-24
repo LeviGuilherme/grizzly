@@ -16,7 +16,7 @@
 - [x] T007 The empty place: `take`, the mark and the trap `empty` (rule 21)
 - [x] T008 The moves out of a type with `Drop` (rule 18), in `src/borrow.rs`
 - [x] T008a Rules 31 and 32, with cases seen failing; `src/borrow.rs` (BUG-060, BUG-061)
-- [ ] T009 The generated programs that count each `drop` (SC-006)
+- [x] T009 The generated programs that count each `drop` (SC-006)
 
 ## Phase 4: Linear (M4)
 - [ ] T010 Cases of rules 22 to 28, seen failing
