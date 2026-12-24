@@ -71,6 +71,24 @@ pub fn emit_program(
         })
         .collect();
     let used = used(sigs, fns, &head, &bodies);
+    // What is left out has no prototype either: C compilers warn about one
+    // whose function never comes.
+    let left_out: HashSet<&str> = fns
+        .iter()
+        .filter(|f| !used.contains(&f.id))
+        .map(|f| sigs.fns[f.id].c_name.as_str())
+        .collect();
+    let mut head: String = head
+        .split_inclusive('\n')
+        .filter(|l| {
+            let name = l
+                .strip_prefix("GRZ_FN ")
+                .and_then(|l| c_words(l.split('(').next()?).last());
+            name.is_none_or(|n| {
+                !left_out.contains(n) && !left_out.contains(n.strip_suffix("_at").unwrap_or(n))
+            })
+        })
+        .collect();
     head += "\n#endif\n";
     files.push(CFile {
         name: PROGRAM_HEADER.into(),
