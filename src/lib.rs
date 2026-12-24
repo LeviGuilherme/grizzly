@@ -43,6 +43,7 @@ pub mod sha256;
 pub mod sigs;
 pub mod span;
 pub mod tast;
+pub mod temps;
 pub mod toml;
 pub mod traps;
 pub mod types;

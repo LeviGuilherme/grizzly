@@ -1,0 +1,27 @@
+// expect-error: E0501 @ 16
+// expect-error: E0501 @ 25
+
+import std.io;
+import std.list: List;
+import std.mem;
+import std.text: Text;
+
+usize same(usize n) {
+    return n;
+}
+
+void main() {
+    Text<8>[2] words = { "abc", "def" };
+    str word = words[same(1)];
+    words[1] = "zzz";
+    io.println("{word}");
+
+    List<Text<8>> list3 = list.new(mem.heap);
+    try list3.push(words[0]) else {
+        return;
+    }
+    usize i = 1;
+    str other = list3[i - 1];
+    list3.clear();
+    io.println("{other}");
+}

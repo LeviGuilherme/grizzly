@@ -1850,7 +1850,7 @@ fn float_lit(ft: FloatTy, v: f64) -> String {
 /// Whether the expression names a place in memory.
 fn is_place(e: &TExpr) -> bool {
     match &e.kind {
-        TExprKind::Local(_) | TExprKind::Global(_) => true,
+        TExprKind::Local(_) | TExprKind::Global(_) | TExprKind::Stored(..) => true,
         TExprKind::Field(b, _) => is_place(b),
         TExprKind::Index { base, .. } => base.ty.is_slice() || is_place(base),
         _ => false,
@@ -2167,19 +2167,40 @@ impl FnEmitter<'_> {
         operand: &TExpr,
         later: impl IntoIterator<Item = &'e TExpr>,
     ) -> String {
-        let scalar = matches!(operand.ty, Ty::Int(_) | Ty::Bool | Ty::Rune | Ty::Float(_));
-        let constant = matches!(
-            operand.kind,
-            TExprKind::Int(_) | TExprKind::Bool(_) | TExprKind::Float(_)
-        );
+        // The address of a place, a text of the program and a call that gives
+        // nothing do not change.
+        let constant = operand.ty == Ty::Void
+            || operand.cval.is_some()
+            || matches!(
+                operand.kind,
+                TExprKind::Int(_)
+                    | TExprKind::Bool(_)
+                    | TExprKind::Float(_)
+                    | TExprKind::Str(_)
+                    | TExprKind::Global(_)
+                    | TExprKind::Zero
+                    | TExprKind::NoneValue
+                    | TExprKind::Borrow(_)
+                    | TExprKind::ToDyn(_)
+            );
         let temp = v
             .strip_prefix("grz_t")
             .is_some_and(|n| !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit()));
-        if scalar && !constant && !temp && later.into_iter().any(|e| !calm(e)) {
+        if !constant && !temp && later.into_iter().any(|e| !calm(e)) {
             self.temp(&operand.ty, &v)
         } else {
             v
         }
+    }
+
+    /// The values an expression takes one after the other, from left to right.
+    fn in_order(&mut self, values: &[&TExpr]) -> Vec<String> {
+        let mut out = Vec::new();
+        for (k, a) in values.iter().enumerate() {
+            let v = self.expr(a);
+            out.push(self.hold(v, a, values[k + 1..].iter().copied()));
+        }
+        out
     }
 
     fn fresh(&mut self, base: &str) -> String {
@@ -2597,7 +2618,8 @@ impl FnEmitter<'_> {
                         self.line(&format!("{t} {name};"));
                         continue;
                     }
-                    self.line(&format!("{t} {name} = grz_zero_{t}();"));
+                    let zero = self.zero_value(&ty);
+                    self.line(&format!("{t} {name} = {zero};"));
                     let last = self.scopes.len() - 1;
                     self.scopes[last].1.push(Exit::Drop(name, ty));
                 }
@@ -2717,10 +2739,7 @@ impl FnEmitter<'_> {
                 (format!("{v}.call"), vec![format!("{v}.env")])
             }
         };
-        for (k, a) in args.iter().enumerate() {
-            let v = self.expr(a);
-            vals.push(self.hold(v, a, &args[k + 1..]));
-        }
+        vals.extend(self.in_order(&args.iter().collect::<Vec<_>>()));
         // It may be a function of the library.
         let std = match &f.ty {
             Ty::Struct(s) if !kept => self.sigs.structs[s.0]
@@ -3118,7 +3137,7 @@ impl FnEmitter<'_> {
                 let v = self.expr(recv);
                 let r = self.temp(&recv.ty, &v);
                 let mut vals = vec![format!("{r}.self")];
-                vals.extend(args.iter().map(|a| self.expr(a)));
+                vals.extend(self.in_order(&args.iter().collect::<Vec<_>>()));
                 let name = c_ident(&self.sigs.table_fns(*i)[*k].name);
                 let call = format!("{r}.vt->{name}({})", vals.join(", "));
                 if e.ty == Ty::Void {
@@ -3163,10 +3182,7 @@ impl FnEmitter<'_> {
             }
             TExprKind::ToFn(value) if self.sigs.kept(&value.ty).is_some() => {
                 let t = c_type(self.sigs, &e.ty);
-                let v = match value.kind {
-                    TExprKind::Stored(..) => self.expr(value),
-                    _ => self.lvalue(value),
-                };
+                let v = self.lvalue(value);
                 format!("(({t}){{ {v}.call, (void *){v}.data }})")
             }
             TExprKind::ToFn(value) => {
@@ -3176,8 +3192,6 @@ impl FnEmitter<'_> {
                 };
                 let env = if self.sigs.structs[s.0].fields.is_empty() {
                     "NULL".to_string()
-                } else if let TExprKind::Stored(..) = value.kind {
-                    format!("(void *)&{}", self.expr(value))
                 } else {
                     format!("(void *)&{}", self.lvalue(value))
                 };
@@ -3191,7 +3205,7 @@ impl FnEmitter<'_> {
                 t
             }
             TExprKind::Builtin(b, args) => {
-                let vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                let vals = self.in_order(&args.iter().collect::<Vec<_>>());
                 let loc = self.loc(e.span);
                 let call = match b {
                     Builtin::ReadLine => format!("grz_read_line_sl({})", vals[0]),
@@ -3299,18 +3313,14 @@ impl FnEmitter<'_> {
                 self.temp(&e.ty, &call)
             }
             TExprKind::CallSwap(f, args) => {
-                let mut vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                let mut vals = self.in_order(&args.iter().collect::<Vec<_>>());
                 vals.reverse();
                 self.site(*f, e.span);
                 let call = format!("{}({})", self.sigs.fns[*f].c_name, vals.join(", "));
                 self.temp(&e.ty, &call)
             }
             TExprKind::Call(f, args) => {
-                let mut vals: Vec<String> = Vec::new();
-                for (k, a) in args.iter().enumerate() {
-                    let v = self.expr(a);
-                    vals.push(self.hold(v, a, &args[k + 1..]));
-                }
+                let vals = self.in_order(&args.iter().collect::<Vec<_>>());
                 self.site(*f, e.span);
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
@@ -3361,18 +3371,17 @@ impl FnEmitter<'_> {
             }
             TExprKind::Convert(kind, x) => self.convert(*kind, x, e),
             TExprKind::InitStruct(sid, fields) => {
-                let vals: Vec<(usize, String)> =
-                    fields.iter().map(|(i, v)| (*i, self.expr(v))).collect();
+                let vals = self.in_order(&fields.iter().map(|(_, v)| v).collect::<Vec<_>>());
                 let t = c_type(self.sigs, &e.ty);
                 let name = self.temp(&e.ty, &format!("grz_zero_{t}()"));
-                for (i, v) in vals {
-                    let f = c_ident(&self.sigs.structs[sid.0].fields[i].name);
+                for ((i, _), v) in fields.iter().zip(vals) {
+                    let f = c_ident(&self.sigs.structs[sid.0].fields[*i].name);
                     self.line(&format!("{name}.{f} = {v};"));
                 }
                 name
             }
             TExprKind::InitArray(items) => {
-                let vals: Vec<String> = items.iter().map(|v| self.expr(v)).collect();
+                let vals = self.in_order(&items.iter().collect::<Vec<_>>());
                 let t = c_type(self.sigs, &e.ty);
                 let name = self.temp(&e.ty, &format!("grz_zero_{t}()"));
                 for (i, v) in vals.into_iter().enumerate() {
@@ -3402,15 +3411,21 @@ impl FnEmitter<'_> {
                 // Every value is taken first, in order, before anything is
                 // written; a `show` is called on its copy at its place in the
                 // text.
-                for p in parts {
-                    if let FmtPart::Value(v, _) = p {
-                        let s = if v.ty == Ty::Void {
-                            self.show_call(v)
-                        } else {
-                            self.expr(v)
-                        };
-                        vals.push((v.ty.clone(), s));
-                    }
+                let values: Vec<&TExpr> = parts
+                    .iter()
+                    .filter_map(|p| match p {
+                        FmtPart::Value(v, _) => Some(v),
+                        _ => None,
+                    })
+                    .collect();
+                for (k, v) in values.iter().enumerate() {
+                    let s = if v.ty == Ty::Void {
+                        self.show_call(v)
+                    } else {
+                        let s = self.expr(v);
+                        self.hold(s, v, values[k + 1..].iter().copied())
+                    };
+                    vals.push((v.ty.clone(), s));
                 }
                 if let Some(on) = self.sink_on.take() {
                     self.line(&on);
@@ -3443,6 +3458,7 @@ impl FnEmitter<'_> {
                     unreachable!("bit methods are checked on integers")
                 };
                 let x = self.expr(recv);
+                let x = self.hold(x, recv, args);
                 if matches!(op, BitOp::Rotl | BitOp::Rotr) {
                     let c = self.expr(&args[0]);
                     let count = match &args[0].ty {
@@ -3460,6 +3476,7 @@ impl FnEmitter<'_> {
                 let mut vals = Vec::new();
                 for (i, a) in args.iter().enumerate() {
                     let v = self.expr(a);
+                    let v = self.hold(v, a, &args[i + 1..]);
                     vals.push(match &a.ty {
                         Ty::Int(pt) if i < positions && pt.signed() => {
                             format!("grz_count_s((int64_t){v})")
@@ -3508,7 +3525,7 @@ impl FnEmitter<'_> {
                 self.temp(&e.ty, &call)
             }
             TExprKind::EnumValue(eid, i, args) => {
-                let vals: Vec<String> = args.iter().map(|a| self.expr(a)).collect();
+                let vals = self.in_order(&args.iter().collect::<Vec<_>>());
                 let info = &self.sigs.enums[eid.0];
                 let tag = int_lit(info.tag_ty(), info.variants[*i].value);
                 let t = c_type(self.sigs, &e.ty);
@@ -4490,7 +4507,7 @@ const ASSUME_FIELDS: bool = false;
 const ASSUME_INDEXES: bool = false;
 
 /// Whether an expression changes no memory when it is computed: no call,
-/// no input or output, no early exit.
+/// no input or output, no early exit, no move, which leaves zeros behind.
 fn calm(e: &TExpr) -> bool {
     match &e.kind {
         TExprKind::Int(_)
@@ -4501,8 +4518,7 @@ fn calm(e: &TExpr) -> bool {
         | TExprKind::Global(_)
         | TExprKind::Zero
         | TExprKind::NoneValue
-        | TExprKind::OkVoid
-        | TExprKind::Move(_) => true,
+        | TExprKind::OkVoid => true,
         TExprKind::Field(x, _)
         | TExprKind::Len(x)
         | TExprKind::Borrow(x)

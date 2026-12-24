@@ -1,0 +1,33 @@
+// expect-error: E0504 @ 14
+// expect-error: E0504 @ 22
+// expect-error: E0504 @ 30
+
+import std.io;
+import std.text: Text;
+
+Text<8> make() {
+    Text<8> t = "abc";
+    return t;
+}
+
+str given() {
+    return make();
+}
+
+u32[4] numbers() {
+    return { 1, 2, 3, 4 };
+}
+
+const u32[] cut() {
+    return numbers()[0..2];
+}
+
+void main() {
+    str last = "";
+    for (i in 0..2) {
+        io.println("{last}");
+        // The text ends with the block, and `last` is used in the next turn.
+        last = make();
+    }
+    io.println("{} {}", given(), cut().len());
+}

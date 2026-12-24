@@ -1,0 +1,35 @@
+// expect-error: E0501 @ 17
+// expect-error: E0501 @ 22
+// expect-error: E0501 @ 27
+// expect-error: E0501 @ 32
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+u32 grow(ref List<u32> xs) {
+    try xs.push(1) else {}
+    return 1;
+}
+
+u32 added(List<u32> xs) {
+    const u32[] first = xs[0..1];
+    return grow(&xs) + first[0];
+}
+
+void printed(List<u32> xs) {
+    const u32[] first = xs[0..1];
+    io.println("{} {}", grow(&xs), first[0]);
+}
+
+void written(List<u32> xs) {
+    u32[] first = &xs[0..1];
+    first[0] = grow(&xs);
+}
+
+u32 at(List<u32> xs) {
+    // The block of the list is reached before the call that may free it.
+    return xs[grow(&xs)];
+}
+
+void main() {}

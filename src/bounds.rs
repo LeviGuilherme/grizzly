@@ -309,7 +309,11 @@ impl Changes {
                 self.place(b);
                 self.expr(b);
             }
-            K::Deref(b) | K::ToFn(b) | K::Keep(b) | K::Stored(_, b) => self.expr(b),
+            K::Stored(id, b) => {
+                self.places.push(Subject::local(*id));
+                self.expr(b);
+            }
+            K::Deref(b) | K::ToFn(b) | K::Keep(b) => self.expr(b),
             K::Call(_, a) | K::CallSwap(_, a) | K::Builtin(_, a) => self.args(a),
             K::DynCall(_, _, r, a) | K::BitMethod(_, r, a) | K::CallFn(r, a) => {
                 self.args(std::slice::from_ref(r));
@@ -1158,7 +1162,7 @@ fn a_or_b<'e>(a: &'e TExpr, b: &'e TExpr, x: &Subject) -> &'e TExpr {
 /// An index widened to `usize` is still the same variable.
 fn strip(e: &TExpr) -> &TExpr {
     match &e.kind {
-        TExprKind::Widen(x) => strip(x),
+        TExprKind::Widen(x) | TExprKind::Stored(_, x) => strip(x),
         _ => e,
     }
 }

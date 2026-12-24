@@ -12,14 +12,14 @@ use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
 use crate::{
-    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, watch,
+    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, temps, watch,
 };
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch]
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
-       grizzly check [file.grz | folder] --traps
+       grizzly check [file.grz | folder] --temps, traps
        grizzly check [file.grz | folder] --docs [--deny-warnings]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
@@ -1217,6 +1217,7 @@ fn compile_saving(
         return Err(Failure::Diagnostics(diags));
     }
     // The rules of ownership and references, on bodies whose types are right.
+    temps::keep(&table, &mut fns);
     let rules = borrow::check_program(&table, &fns, sources);
     // The instance that checks a template on its own is never emitted.
     fns.retain(|f| !table.abstract_inst(f.id));
