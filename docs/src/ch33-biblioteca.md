@@ -208,7 +208,7 @@ error: these changes break programs that use 1.0.0, and the version is 1.0.1
   help: set the version to 2.0.0, or keep `len` and mark it `@deprecated`
 ```
 
-O comando comparou a interface pública com a da versão anterior. Tirar uma função quebra quem a chama, e isso pede uma versão principal nova. A comparação olha tudo o que faz parte da promessa: nomes, tipos, exigências dos moldes, e também as anotações do Capítulo 26. Uma função que não esperava e passou a esperar é uma mudança que quebra, mesmo com a assinatura igual, porque um tratador de interrupção que a chamava deixa de compilar.
+O comando comparou a interface pública com a da versão anterior. Tirar uma função quebra quem a chama, e isso pede uma versão principal nova. A comparação olha tudo o que faz parte da promessa: nomes, tipos, exigências dos moldes, e também as anotações do Capítulo 26. Uma função que não esperava e passou a esperar é uma mudança que quebra, mesmo com a assinatura igual, porque um tratador de interrupção que a chamava deixa de compilar. Os atributos `@pure` e `@changes` de uma interface ou de um parâmetro `fn` público também são parte dela: acrescentar um quebra quem escreve a função, e tirá-lo quebra quem a chama. Escolha-os antes de publicar.
 
 Há uma saída melhor do que quebrar. Mantenha a função antiga, avisando que ela vai sair:
 

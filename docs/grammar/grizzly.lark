@@ -23,7 +23,7 @@ variant: NAME ("(" variant_field ("," variant_field)* ")")? ("=" expr)?
 variant_field: type NAME?
 enum_member: attr* PUB? func_decl
 
-interface_decl: "interface" NAME generic_params? "{" (signature ";" | func_decl)* "}"
+interface_decl: "interface" NAME generic_params? "{" (attr* signature ";" | attr* func_decl)* "}"
 extend_decl: "extend" type ":" type_name ("," type_name)* "{" func_decl* "}"
 
 func_decl: signature block

@@ -10,7 +10,7 @@ Um **pool** é um conjunto de valores do mesmo tipo, em que cada valor tem um lu
 pool Tasks : Task[16];
 ```
 
-A declaração cria três coisas de uma vez: o pool `Tasks`, o tipo de handle `Tasks.Id` e o tipo de erro `Tasks.Error`. O pool existe uma vez só, do começo ao fim do programa, e começa vazio. A memória dele é reservada na compilação, fora da pilha, e nunca é pedida a um alocador.
+A declaração cria três coisas de uma vez: o pool `Tasks`, o tipo de handle `Tasks.Id` e o tipo de erro `Tasks.Error`. O pool existe uma vez só, do começo ao fim do programa, e começa vazio. A capacidade é uma constante, de 1 a 65.536. A memória dele é reservada na compilação, fora da pilha, e nunca é pedida a um alocador.
 
 | Operação | O que faz |
 | --- | --- |
@@ -136,11 +136,11 @@ Um handle é um valor pequeno, de oito bytes, que se copia como um número. Por 
 | Parte | Tamanho | O que guarda |
 | --- | --- | --- |
 | Casa | 16 bits | A posição do valor no pool |
-| Ocupação | 48 bits | Quantas vezes aquela casa já foi ocupada, contando a atual |
+| Ocupação | 48 bits | Um número que sobe cada vez que a casa é ocupada e cada vez que é esvaziada |
 
 O pool guarda, para cada casa, o número da ocupação atual. `Tasks[id]` compara os dois números. Se forem iguais, o handle indica o valor que está lá. Se forem diferentes, o valor que o handle indicava já saiu, e o acesso é um trap do tipo `handle`.
 
-Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chegasse à última ocupação possível seria aposentada, para que um handle antigo nunca voltasse a valer. Com 48 bits isso não acontece na prática: uma casa reusada um milhão de vezes por segundo levaria quase nove anos para se esgotar. Um equipamento que fica ligado por anos não perde lugares do pool com o tempo.
+Quando um valor é removido, o número da casa sobe. Todos os handles antigos param de combinar no mesmo instante, sem que o pool precise saber quantos são ou onde estão. Uma casa que chegasse à última ocupação possível seria aposentada, para que um handle antigo nunca voltasse a valer. Com 48 bits isso não acontece na prática: uma casa reusada um milhão de vezes por segundo levaria quatro anos e meio para se esgotar. Um equipamento que fica ligado por anos não perde lugares do pool com o tempo.
 
 O que um handle não faz é tão importante quanto o que faz:
 
@@ -216,6 +216,16 @@ void!list.Error clear_done() {
 }
 ```
 
+O que o laço não deixa mudar é **quais** valores existem. Alterar um valor que continua no lugar não atrapalha o iterador, e por isso é permitido:
+
+```c,grizzly
+void finish_all() {
+    for (id in Tasks.ids()) {
+        Tasks[id].done = true;
+    }
+}
+```
+
 O pool não é passado como argumento, e mesmo assim a regra vale de uma função para outra. Na assinatura de cada função, o compilador anota os pools que ela altera. Você não escreve essa anotação, e nem por isso ela fica escondida. `grizzly doc` a mostra na página de cada função, e o editor a mostra quando você para sobre o nome:
 
 ```text
@@ -223,7 +233,19 @@ void!list.Error clear_done()
   changes Tasks
 ```
 
-Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`.
+Quando existe uma referência em uso para dentro de um pool, chamar uma função que altera esse pool é o erro `E0501`. Dentro de um laço sobre `ids()`, só é erro chamar uma função que acrescenta ou remove valores, e a anotação distingue as duas coisas: `changes Tasks` para quem acrescenta ou remove, e `edits Tasks` para quem só altera os valores que já estão lá.
+
+Há um caso em que o compilador não sabe qual função vai rodar: a chamada de um `fn` guardado num campo, ou de um `dyn`. Ele supõe então que qualquer pool pode mudar. Quem declara o campo pode prometer menos, com um atributo:
+
+```c,grizzly
+struct Rule {
+    str name;
+    @pure bool fn(Tasks.Id) test;
+    @changes(Later) void fn(Tasks.Id) act;
+}
+```
+
+`@pure` promete que a função não altera pool nenhum, e `@changes(Later)` que ela só altera os pools da lista. Os dois servem também numa função de interface. O compilador confere a promessa em cada função guardada ali.
 
 `Tasks[id]` para o programa com um trap quando o handle venceu. Quando um handle vencido é um caso esperado, e não um defeito, `find` e `edit` devolvem uma referência opcional, como a busca de um `Map` no Capítulo 16. Valem as mesmas regras: enquanto a referência está em uso, o pool não muda por outro caminho.
 
@@ -344,12 +366,13 @@ O `drop` roda em todo lugar em que um valor acaba:
 
 - no fim do bloco em que a variável foi declarada, inclusive quando a função sai antes, com `return` ou `try`;
 - quando a variável recebe outro valor, para o valor antigo;
-- quando o valor é removido de uma lista ou de um pool, ou quando a coleção inteira acaba;
-- para cada campo de uma struct, depois do `drop` da própria struct.
+- quando o valor é removido de uma lista ou de um pool e ninguém fica com ele, ou quando a coleção inteira acaba;
+- para cada campo de uma struct, depois do `drop` da própria struct, do último para o primeiro;
+- quando a `main` termina, para os valores que ainda estão nos pools de módulo.
 
 Um valor que mudou de dono não acaba ali. Quem o recebeu é que passa a responder por ele, e o `drop` roda uma vez só, no fim do último dono.
 
-Um tipo com `Drop` é um **recurso**. Ele é movido, e nunca copiado, pela razão do Capítulo 6: duas cópias seriam dois `drop` para a mesma coisa.
+Um tipo com `Drop` é um **recurso**. Ele é movido, e nunca copiado, pela razão do Capítulo 6: duas cópias seriam dois `drop` para a mesma coisa. Também não dá para tirar um campo de dentro dele, porque o `drop` ainda vai precisar do valor inteiro. Quem chama o `drop` é só o compilador.
 
 Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está.
 
@@ -361,7 +384,7 @@ Os dois servem para o mesmo fim, e a escolha depende de quem deve lembrar. O `de
 
 No Capítulo 18 você viu `take`, que retira um valor de um lugar e deixa o lugar zerado. Com recursos aparece uma pergunta: o que é um arquivo zerado, e o que acontece quando o array que o guardava acabar?
 
-Todo valor de um tipo com `Drop` carrega um byte a mais, que diz se ele está vivo. `take` desliga esse byte no lugar de onde o valor saiu. A partir daí:
+Quando um programa usa `take` num tipo com `Drop`, cada valor desse tipo carrega um byte a mais, que diz se ele está vivo. Um programa que nunca faz isso não paga pelo byte. `take` o desliga no lugar de onde o valor saiu. A partir daí:
 
 - o `drop` não roda para um lugar vazio, e portanto nada é liberado duas vezes;
 - usar um lugar vazio é um trap do tipo `empty`.
@@ -448,6 +471,8 @@ O `try` de `check_balance` pode sair da função com a transferência aberta. O 
 
 `Linear` não exige função nenhuma, como `Zero` e `Copy`: é uma promessa que o compilador confere. Um tipo não pode declarar `Linear` e `Drop` juntos, porque as duas coisas se contradizem.
 
+Para conferir a promessa, o compilador precisa saber sempre onde o valor está. Por isso um valor `Linear` fica numa variável, num parâmetro, no resultado de uma função ou num campo de outro tipo `Linear`. Ele não entra em arrays, listas, mapas, pools nem opcionais, e não é o `T` de um molde. Entregá-lo a outra função, ou devolvê-lo, passa a obrigação adiante.
+
 ## No C gerado
 
 Um pool vira dois arrays estáticos, um com os valores e outro com os números de ocupação. Um handle vira um número de 64 bits, com a casa nos 16 bits de baixo e a ocupação nos outros 48:
@@ -469,7 +494,7 @@ static inline app_Task *app_Tasks_at(app_Tasks_Id id) {
 }
 ```
 
-Os números de ocupação começam em 1, e é por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos.
+Os números de ocupação começam em 1. Um número ímpar é uma casa vazia, e um número par, uma casa com um valor. É por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos.
 
 ## Resumo
 
@@ -481,7 +506,8 @@ Os números de ocupação começam em 1, e é por isso que um handle zerado nunc
 - A conferência é uma comparação, dispensada quando o pool nunca perde valores ou quando o handle vem do iterador.
 - Um pool segue as regras das referências como uma variável, e os seus valores só guardam referências que duram o programa inteiro.
 - Estruturas ligadas e com ciclos usam handles opcionais no lugar de ponteiros.
-- `Drop` dá a um tipo um método chamado quando o valor acaba. O tipo passa a ser um recurso, que é movido.
+- Dentro de um laço sobre `ids()`, os valores podem mudar, e só acrescentar e remover é recusado.
+- `Drop` dá a um tipo um método chamado quando o valor acaba. O tipo passa a ser um recurso, que é movido. O que ainda está nos pools acaba com a `main`.
 - Um lugar esvaziado com `take` não roda `drop`, e usá-lo é o trap `empty`.
 - Um tipo que declara `Linear` não pode ser esquecido: precisa ser entregue a um método do tipo que o receba por valor.
 

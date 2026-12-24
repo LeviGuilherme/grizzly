@@ -1446,6 +1446,10 @@
       "required": false,
       "types": [
         {
+          "type": "attribute",
+          "named": true
+        },
+        {
           "type": "function_declaration",
           "named": true
         },
