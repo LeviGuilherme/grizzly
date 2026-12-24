@@ -37,8 +37,8 @@
 - [ ] T020 `runes()` against `chars()` of Rust in `bench/` (SC-005)
 
 ## Phase 8: hex-dump (M8)
-- [ ] T021 Cases of rules 25 to 27, seen failing; `src/check.rs`, `src/emit.rs`, `src/rt/grz_rt.h` (R8)
-- [ ] T022 `hex-dump` as a case, with the sizes of story 4, on the three systems (SC-001)
+- [x] T021 Cases of rules 25 to 27, seen failing; `src/check.rs`, `src/emit.rs`, `src/rt/grz_rt.h` (R8)
+- [x] T022 `hex-dump` as a case, with the sizes of story 4, on the three systems (SC-001)
 
 ## Phase 9: Docs and close (M9)
 - [ ] T023 `src/fmt.rs`, `src/uses.rs`, `src/complete.rs`, `src/docs.rs`, `src/std/decl/`, the debugger's scripts, `editors/` (FR-008)

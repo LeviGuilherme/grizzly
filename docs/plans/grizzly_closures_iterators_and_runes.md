@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T03:41:58'
-updated_at: '2026-12-24T05:04:12'
+updated_at: '2026-12-24T05:09:46'
 session_id: null
 tags: []
 supersedes: null
@@ -47,7 +47,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: hex-dump
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -76,6 +78,9 @@ status_log:
 - at: '2026-12-24T05:04:12'
   by: LeviGuilherme
   note: 'Milestone ''Runes'' completed: in a first measure, a walk of 100 MB takes from 8% less to 9% more than chars() of Rust, which is the noise of the machine; the library no longer writes grz_site before a call that cannot trap'
+- at: '2026-12-24T05:09:46'
+  by: LeviGuilherme
+  note: Milestone 'hex-dump' completed
 ---
 
 # Closures, iterators and runes

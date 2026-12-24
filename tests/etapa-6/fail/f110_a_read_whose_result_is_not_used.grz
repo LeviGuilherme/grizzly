@@ -1,0 +1,9 @@
+// expect-error: E0210 @ 8
+
+import std.fs;
+
+void!fs.Error main(const str[] args) {
+    fs.File file = try fs.open(args[0]);
+    u8[16] block = {};
+    file.read(&block);
+}

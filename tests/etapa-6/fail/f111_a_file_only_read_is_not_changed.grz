@@ -1,0 +1,11 @@
+// expect-error: E0505 @ 7
+
+import std.fs;
+
+usize!fs.Error first(const ref fs.File file) {
+    u8[16] block = {};
+    return try file.read(&block);
+}
+
+void main() {
+}

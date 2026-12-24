@@ -248,11 +248,11 @@ O tipo esperado é conferido, como tudo. Uma closure que devolve outra coisa nã
 ```
 
 ```console
-error[E0205]: `count` expects a `bool fn(u8)` here, and this closure returns a `u8`
+error[E0205]: this closure gives a `u8`, and a `bool` is expected
  --> hex-dump.grz:82:30
    |
 82 |         lines += count(data, b => b + 1);
-   |                              ^^^^^^^^^^ `b + 1` is a `u8`
+   |                              ^^^^^^^^^^ its value is a `u8`
 ```
 
 ## O programa completo

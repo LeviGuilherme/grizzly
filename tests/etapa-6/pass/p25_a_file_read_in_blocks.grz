@@ -1,0 +1,95 @@
+// file: notes.txt
+// primeira linha
+// segunda
+// expect-stdout:
+// 0 0 0 0
+// 1 1 1 0
+// 16 16 1 0
+// 4096 4096 1 0
+// 4097 4097 2 0
+// 4097 4097 257 0
+// 4097 4097 4097 0
+// 0 4 prim|eira linha
+// 8 segunda
+//
+// a folder is not read
+
+import std.fs;
+import std.io;
+
+// The byte that the file has at each position.
+u8 at(usize i) {
+    return u8('a') + u8(i % 26);
+}
+
+void!fs.Error write(usize size) {
+    fs.File file = try fs.create("bytes.txt");
+    for (i in 0..size) {
+        u8[1] one = { at(i) };
+        str s = str.utf8_prefix(one);
+        fs.write(&file, s);
+    }
+}
+
+// Reads the file in blocks, and says how many bytes came and how many are
+// the ones that were written.
+void!fs.Error read(usize step) {
+    fs.File file = try fs.open("bytes.txt");
+    u8[4096] block = {};
+    usize total = 0;
+    usize right = 0;
+    usize turns = 0;
+    while (true) {
+        usize n = try file.read(&block[0..step]);
+        if (n == 0) {
+            break;
+        }
+        for (b in block[0..n]) {
+            if (b == at(total)) {
+                right += 1;
+            }
+            total += 1;
+        }
+        turns += 1;
+    }
+    // The end stays the end.
+    usize more = try file.read(&block);
+    io.println("{total} {right} {turns} {more}");
+}
+
+void!fs.Error main() {
+    for (size in SIZES) {
+        try write(size);
+        try read(4096);
+    }
+    try read(16);
+    try read(1);
+
+    // An empty block reads nothing, and the file stays where it was.
+    fs.File file = try fs.open("notes.txt");
+    u8[8] small = {};
+    usize none_read = try file.read(&small[0..0]);
+    usize n = try file.read(&small[0..4]);
+    // A line after a block starts where the block ended.
+    u8[64] buffer = {};
+    str line = try fs.read_line(&file, &buffer);
+    str start = str.utf8_prefix(small[0..n]);
+    io.println("{none_read} {n} {start}|{line}");
+    // And a block after a line, at the start of the next.
+    usize m = try file.read(&small);
+    str rest = str.utf8_prefix(small[0..m]);
+    io.println("{m} {rest}");
+
+    // A folder opens on some systems, and is never read.
+    if (folder() is err _) {
+        io.println("a folder is not read");
+    }
+}
+
+usize!fs.Error folder() {
+    fs.File file = try fs.open(".");
+    u8[8] block = {};
+    return try file.read(&block);
+}
+
+const usize[5] SIZES = { 0, 1, 16, 4096, 4097 };

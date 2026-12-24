@@ -37,7 +37,19 @@ pub enum ConvKind {
 #[derive(Debug, Clone)]
 pub enum FmtPart {
     Text(Vec<u8>),
-    Value(TExpr),
+    Value(TExpr, Form),
+}
+
+/// How a value is written in a text: what goes after the `:` in the braces
+/// (Chapter 21).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Form {
+    /// `{x}`.
+    Plain,
+    /// `{x:x}` and `{x:02x}`: in hexadecimal, with at least so many digits.
+    Hex(u8),
+    /// `{x:c}`: as a letter.
+    Letter,
 }
 
 #[derive(Debug, Clone)]
@@ -259,6 +271,8 @@ pub enum Builtin {
     FsWrite,
     /// `fs.read_line(ref fs.File file, ref u8[] buffer)`.
     FsReadLine,
+    /// `file.read(&block)`: the next bytes of a file (Chapter 21).
+    FsRead,
     /// `value.hash()` of a type whose `Hash` the language gives: a number,
     /// `bool`, a simple enum, or a struct or array of such (Chapter 18).
     Hash,

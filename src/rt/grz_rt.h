@@ -688,6 +688,23 @@ static inline void grz_print_rune(grz_rune r) {
     grz_put_rune(b, r);
     grz_out(b, grz_rune_len(r));
 }
+/* A number in hexadecimal, with at least `n` digits, at the end of `b`, and
+ * where it starts. */
+static inline size_t grz_hex(uint8_t b[64], uint64_t v, size_t n) {
+    size_t at = 64;
+    while (v != 0 || 64 - at < n) {
+        b[--at] = (uint8_t)"0123456789abcdef"[v & 15];
+        v >>= 4;
+    }
+    return at;
+}
+static inline void grz_print_x(uint64_t v, size_t n) {
+    uint8_t b[64];
+    size_t at = grz_hex(b, v, n);
+    grz_out(b + at, 64 - at);
+}
+/* A byte as a letter: from 128 up it is none, and U+FFFD takes its place. */
+static inline void grz_print_c(uint8_t c) { grz_print_rune(c < 0x80 ? c : 0xFFFD); }
 static inline void grz_print_f(double v) {
     char b[64];
     int n = snprintf(b, sizeof b, "%g", v);
@@ -705,6 +722,12 @@ static inline void grz_eprint_rune(grz_rune r) {
     grz_put_rune(b, r);
     fwrite(b, 1, grz_rune_len(r), stderr);
 }
+static inline void grz_eprint_x(uint64_t v, size_t n) {
+    uint8_t b[64];
+    size_t at = grz_hex(b, v, n);
+    fwrite(b + at, 1, 64 - at, stderr);
+}
+static inline void grz_eprint_c(uint8_t c) { grz_eprint_rune(c < 0x80 ? c : 0xFFFD); }
 static inline void grz_eprint_f(double v) { fprintf(stderr, "%g", v); }
 static inline void grz_eprint_text(const char *s, size_t n) { fwrite(s, 1, n, stderr); }
 static inline void grz_eprint_str(grz_sl_u8 s) {
@@ -1051,6 +1074,14 @@ static int grz_fs_read_line(grz_file *file, grz_sl_u8 buf, grz_sl_u8 *out) {
     }
     *out = r;
     return 0;
+}
+/* The next bytes of the file, as many as fit in `buf`: 0 only at its end. */
+static int grz_fs_read(grz_file *file, grz_sl_u8 buf, size_t *out) {
+    *out = 0;
+    if (!file->f) return GRZ_FS_OTHER;
+    if (buf.len == 0) return 0;
+    *out = fread(buf.ptr, 1, buf.len, file->f);
+    return *out == 0 && ferror(file->f) ? GRZ_FS_OTHER : 0;
 }
 static inline void grz_drop_grz_file(grz_file *file) {
     if (file->f) {

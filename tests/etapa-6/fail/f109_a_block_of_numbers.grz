@@ -1,0 +1,9 @@
+// expect-error: E0205 @ 8
+
+import std.fs;
+
+void!fs.Error main(const str[] args) {
+    fs.File file = try fs.open(args[0]);
+    u32[16] block = {};
+    usize n = try file.read(&block);
+}

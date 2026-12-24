@@ -390,7 +390,7 @@ impl Changes {
 
     fn parts(&mut self, parts: &[FmtPart]) {
         for p in parts {
-            if let FmtPart::Value(v) = p {
+            if let FmtPart::Value(v, _) = p {
                 self.expr(v);
             }
         }
@@ -1009,7 +1009,7 @@ impl Prover<'_> {
 
     fn parts(&self, parts: &mut [FmtPart], facts: &[Fact]) {
         for p in parts {
-            if let FmtPart::Value(v) = p {
+            if let FmtPart::Value(v, _) = p {
                 self.expr(v, facts);
             }
         }

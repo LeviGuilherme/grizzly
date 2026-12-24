@@ -1,0 +1,8 @@
+// expect-error: E0205 @ 7
+
+import std.io;
+
+void main() {
+    u8 n = 65;
+    io.println("{n:064x} {n:065x}");
+}

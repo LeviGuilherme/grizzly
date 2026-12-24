@@ -388,7 +388,19 @@ impl Checker<'_> {
             self.diags.push(d);
             return None;
         }
+        let gives = self.tyname(&t.ty);
+        let before = self.diags.list.len();
         let t = self.coerce(t, &ret, e.span);
+        // A value of another type makes it a closure of another shape.
+        if let [d] = &mut self.diags.list[before..] {
+            if d.code == "E0201" && t.ty.is_error() {
+                let ret = self.tyname(&ret);
+                let msg = format!("this closure gives a `{gives}`, and a `{ret}` is expected");
+                self.diags.list[before] =
+                    Diagnostic::new("E0205", span, msg).label(format!("its value is a `{gives}`"));
+                return None;
+            }
+        }
         let t = self.consume(t);
         Some(TStmt::Return(Some(t), e.span))
     }

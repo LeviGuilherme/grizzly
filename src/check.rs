@@ -336,6 +336,20 @@ fn is_mem_builtin(name: &str) -> bool {
     )
 }
 
+/// What goes after the `:` in the braces of a format: `x`, `0Nx` or `c`.
+fn read_form(s: &str) -> Option<Form> {
+    match s {
+        "c" => Some(Form::Letter),
+        "x" => Some(Form::Hex(1)),
+        _ => {
+            let digits = s.strip_prefix('0')?.strip_suffix('x')?;
+            let plain = digits.bytes().all(|b| b.is_ascii_digit()) && !digits.starts_with('0');
+            let n: u8 = digits.parse().ok().filter(|_| plain)?;
+            (1..=64).contains(&n).then_some(Form::Hex(n))
+        }
+    }
+}
+
 fn builtin_name(b: Builtin) -> &'static str {
     match b {
         Builtin::ReadLine => "io.read_line",
@@ -344,6 +358,7 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::FsCreate => "fs.create",
         Builtin::FsWrite => "fs.write",
         Builtin::FsReadLine => "fs.read_line",
+        Builtin::FsRead => "read",
         Builtin::Hash => "hash",
         Builtin::MemPad => "mem.pad",
         Builtin::MemAsText => "mem.as_text",
@@ -5111,6 +5126,9 @@ impl<'a> Checker<'a> {
                 if method == "iter" && args.is_empty() && self.elem_of(&b.ty).is_some() {
                     return self.iter_of(base, &b.ty, *mspan, span);
                 }
+                if method == "read" && b.ty == Ty::File {
+                    return self.read_block(base, args, *mspan, span);
+                }
                 if method == "runes" && args.is_empty() && self.textual(&b.ty) {
                     let m = self.sigs.modules.iter().position(|m| m.key == "std.rune");
                     let Some(ItemRef::Fn(f)) = m.and_then(|m| self.sigs.lookup(m, "runes")) else {
@@ -7068,6 +7086,37 @@ impl<'a> Checker<'a> {
         self.builtin(b, &format!("fs.{name}"), &params, ret, args, span)
     }
 
+    /// `file.read(&block)`: the next bytes of the file, up to the size of the
+    /// block, and how many they are (Chapter 21).
+    fn read_block(&mut self, file: &Expr, args: &[Expr], at: Span, span: Span) -> TExpr {
+        if args.len() != 1 {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0205",
+                    at,
+                    format!("`read` takes 1 value, but {} were given", args.len()),
+                )
+                .label("the block that receives the bytes, as in `file.read(&block)`"),
+            );
+            self.args_only(args);
+            return error_expr(span);
+        }
+        let file = Expr {
+            kind: ExprKind::Borrow(Box::new(file.clone())),
+            span: file.span,
+            paren: false,
+        };
+        let bytes = Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Mut);
+        let params = [
+            param("file", Ty::File, ParamMode::Ref),
+            param("block", bytes, ParamMode::Ref),
+        ];
+        let error = Box::new(Ty::Enum(crate::sigs::FS_ERROR));
+        let ret = Ty::Res(Box::new(Ty::Int(IntTy::Usize)), error);
+        let all = [file, args[0].clone()];
+        self.builtin(Builtin::FsRead, "read", &params, ret, &all, span)
+    }
+
     /// The module `std.mem`, when the program loads it.
     fn mem_module(&self) -> Option<usize> {
         self.sigs.modules.iter().position(|m| m.key == "std.mem")
@@ -7290,26 +7339,47 @@ impl<'a> Checker<'a> {
                     break;
                 };
                 let inside = String::from_utf8_lossy(&fmt[i + 1..i + close]).to_string();
+                // The literal holds no escapes when its length matches, and then a
+                // position in the text is a position in the source.
+                let hole = if (fspan.hi - fspan.lo) as usize == fmt.len() + 2 {
+                    let lo = fspan.lo as usize + 1 + i;
+                    Span::new(fspan.file, lo, lo + close + 1)
+                } else {
+                    fspan
+                };
+                // `{b:02x}`: how the value is written comes after the `:`.
+                let (inside, form) = match inside.split_once(':') {
+                    Some((name, form)) => match read_form(form) {
+                        Some(f) => (name.to_string(), f),
+                        None => {
+                            self.diags.push(
+                                Diagnostic::new(
+                                    "E0205",
+                                    hole,
+                                    format!("`{form}` is not a format"),
+                                )
+                                .label("after the `:` in the braces")
+                                .help(
+                                    "the formats are `x`, hexadecimal; `02x`, with at least so many digits, from 1 to 64; and `c`, a letter",
+                                ),
+                            );
+                            (name.to_string(), Form::Plain)
+                        }
+                    },
+                    None => (inside, Form::Plain),
+                };
                 if !text.is_empty() {
                     parts.push(FmtPart::Text(std::mem::take(&mut text)));
                 }
                 if inside.is_empty() {
                     holes += 1;
                     match positional.pop() {
-                        Some(v) => parts.push(FmtPart::Value(v)),
+                        Some(v) => parts.push(FmtPart::Value(v, form)),
                         None => bad = true,
                     }
                 } else {
-                    // The literal holds no escapes when its length matches, and then a
-                    // position in the text is a position in the source.
-                    let hole = if (fspan.hi - fspan.lo) as usize == fmt.len() + 2 {
-                        let lo = fspan.lo as usize + 1 + i;
-                        Span::new(fspan.file, lo, lo + close + 1)
-                    } else {
-                        fspan
-                    };
                     let v = self.format_path(&inside, hole, fspan);
-                    parts.push(FmtPart::Value(v));
+                    parts.push(FmtPart::Value(v, form));
                 }
                 i += close + 1;
                 continue;
@@ -7340,7 +7410,7 @@ impl<'a> Checker<'a> {
         let parts: Vec<FmtPart> = parts
             .into_iter()
             .map(|p| match p {
-                FmtPart::Value(v) => FmtPart::Value(self.decay(v)),
+                FmtPart::Value(v, f) => FmtPart::Value(self.decay(v), f),
                 other => other,
             })
             .collect();
@@ -7348,12 +7418,16 @@ impl<'a> Checker<'a> {
         let parts: Vec<FmtPart> = parts
             .into_iter()
             .map(|p| match p {
-                FmtPart::Value(v) => FmtPart::Value(self.show_call(v)),
+                FmtPart::Value(v, Form::Plain) => FmtPart::Value(self.show_call(v), Form::Plain),
                 other => other,
             })
             .collect();
         for p in &parts {
-            if let FmtPart::Value(v) = p {
+            if let FmtPart::Value(v, form) = p {
+                if *form != Form::Plain && !matches!(v.ty, Ty::Opt(_) | Ty::Res(..)) {
+                    self.takes_form(v, *form);
+                    continue;
+                }
                 if v.ty == Ty::Void {
                     continue;
                 }
@@ -7376,6 +7450,35 @@ impl<'a> Checker<'a> {
             }
         }
         texpr(TExprKind::Print { newline, parts }, Ty::Void, span)
+    }
+
+    /// Whether the type of a value has the format: hexadecimal for a number
+    /// that is never negative and for a letter, `c` for a byte and a letter.
+    fn takes_form(&mut self, v: &TExpr, form: Form) {
+        let ok = match (form, &v.ty) {
+            (_, Ty::Rune | Ty::Error) | (Form::Letter, Ty::Int(IntTy::U8)) => true,
+            (Form::Hex(_), Ty::Int(it)) => !it.signed(),
+            _ => false,
+        };
+        if ok {
+            return;
+        }
+        let shown = self.tyname(&v.ty);
+        let (what, takes) = match form {
+            Form::Letter => ("c", "a `u8` and a `rune`"),
+            _ => ("x", "an unsigned integer and a `rune`"),
+        };
+        let mut d = Diagnostic::new(
+            "E0205",
+            v.span,
+            format!("the format `{what}` does not write a value of type `{shown}`"),
+        )
+        .label(format!("`{what}` writes {takes}"));
+        if let (Form::Hex(_), Ty::Int(it)) = (form, &v.ty) {
+            let to = it.name().replace('i', "u");
+            d = d.help(format!("convert it first, as in `{to}(...)`"));
+        }
+        self.diags.push(d);
     }
 
     /// A call to `show` for a value of a type that is a `Show` by its own

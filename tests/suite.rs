@@ -28,6 +28,9 @@ struct Expect {
     /// `args`: what the program receives, one argument per word; `""` is an
     /// empty one.
     program_args: Vec<String>,
+    /// `file: name`: a file with these lines, in the folder the program runs
+    /// in.
+    files: Vec<(String, Vec<String>)>,
     /// `expect-no-check` and `expect-check`: a kind of check, a file (empty
     /// for the case's own) and a line, and whether the check must be there.
     checks: Vec<(String, String, usize, bool)>,
@@ -80,7 +83,11 @@ fn parse_directives(src: &str) -> Expect {
             let (file, line) = place.rsplit_once(':').unwrap_or(("", place));
             let line: usize = line.trim().parse().unwrap_or(0);
             e.errors.push((code, file.trim().to_string(), line));
-        } else if rest == "expect-stdout:" || rest == "expect-stderr:" || rest == "stdin:" {
+        } else if rest == "expect-stdout:"
+            || rest == "expect-stderr:"
+            || rest == "stdin:"
+            || rest.starts_with("file:")
+        {
             let mut block = Vec::new();
             while let Some(next) = lines.peek() {
                 let t = next.trim_start();
@@ -95,7 +102,9 @@ fn parse_directives(src: &str) -> Expect {
                 block.push(body.to_string());
                 lines.next();
             }
-            if rest == "stdin:" {
+            if let Some(name) = rest.strip_prefix("file:") {
+                e.files.push((name.trim().to_string(), block));
+            } else if rest == "stdin:" {
                 e.stdin = block;
             } else if rest == "expect-stderr:" {
                 e.stderr = Some(block);
@@ -292,7 +301,18 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             let _ = std::fs::remove_file(&exe);
             continue;
         }
-        let mut child = Command::new(&exe)
+        // A program that reads files runs in a folder of its own.
+        let folder = exe.with_extension("files");
+        let mut run = Command::new(&exe);
+        if !exp.files.is_empty() {
+            std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+            for (name, lines) in &exp.files {
+                let text = lines.join("\n") + "\n";
+                std::fs::write(folder.join(name), text).map_err(|e| e.to_string())?;
+            }
+            run.current_dir(&folder);
+        }
+        let mut child = run
             .args(&exp.program_args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -341,7 +361,13 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             // A program that ends at a prompt leaves it without a newline,
             // and the book shows that last line as the prompt and the empty
             // answer: spaces and newlines at the very end do not count.
-            if got.trim_end() != want.trim_end() {
+            // Nor do the spaces at the end of a line, which the book cannot
+            // show.
+            let plain = |s: &str| -> Vec<String> {
+                let lines = s.trim_end().lines();
+                lines.map(|l| l.trim_end().to_string()).collect()
+            };
+            if plain(&got) != plain(&want) {
                 return Err(format!(
                     "[{label}] standard output differs\n--- expected\n{want}--- got\n{got}"
                 ));
@@ -366,6 +392,9 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             }
         }
         let _ = std::fs::remove_file(&exe);
+        if !exp.files.is_empty() {
+            let _ = std::fs::remove_dir_all(&folder);
+        }
     }
     Ok(())
 }

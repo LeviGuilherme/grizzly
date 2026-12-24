@@ -455,7 +455,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         }
         TExprKind::Print { parts, .. } => {
             for p in parts {
-                if let FmtPart::Value(v) = p {
+                if let FmtPart::Value(v, _) = p {
                     reads(v, out);
                 }
             }
@@ -463,7 +463,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         TExprKind::Assert { cond, msg, .. } => {
             reads(cond, out);
             for p in msg {
-                if let FmtPart::Value(v) = p {
+                if let FmtPart::Value(v, _) = p {
                     reads(v, out);
                 }
             }
@@ -1850,6 +1850,7 @@ impl Checker<'_> {
                     Builtin::FsCreate => ("create", vec![ParamMode::Value]),
                     Builtin::FsWrite => ("write", vec![ParamMode::Ref, ParamMode::Value]),
                     Builtin::FsReadLine => ("read_line", vec![ParamMode::Ref, ParamMode::Ref]),
+                    Builtin::FsRead => ("read", vec![ParamMode::Ref, ParamMode::Ref]),
                     Builtin::Hash => ("hash", vec![ParamMode::Value]),
                     Builtin::MemPad => ("pad", Vec::new()),
                     Builtin::MemAsText => ("as_text", vec![ParamMode::Value]),
@@ -1919,7 +1920,7 @@ impl Checker<'_> {
             }
             TExprKind::Print { parts, .. } => {
                 for p in parts {
-                    if let FmtPart::Value(v) = p {
+                    if let FmtPart::Value(v, _) = p {
                         self.eval(v, st, None);
                     }
                 }
@@ -1928,7 +1929,7 @@ impl Checker<'_> {
             TExprKind::Assert { cond, msg, .. } => {
                 self.eval(cond, st, None);
                 for p in msg {
-                    if let FmtPart::Value(v) = p {
+                    if let FmtPart::Value(v, _) = p {
                         self.eval(v, st, None);
                     }
                 }

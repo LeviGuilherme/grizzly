@@ -137,7 +137,7 @@ A person counts the letters of a text in Portuguese, Arabic, Chinese and with em
 1. **Given** `"ação"`, **Then** `runes().count()` is 4 and `len()` is 6.
 2. **Given** any text, **When** each letter of `runes()` is added with `push`, **Then** the result is the same text, and the sum of `r.len()` is its size.
 3. **Given** the numbers `d7ff`, `d800`, `dfff`, `e000`, `10ffff` and `110000`, **Then** `rune.from` agrees with the Unicode standard.
-4. **Given** `r == 'ã'` and `r >= '0' && r <= '9'`, **Then** both compile, and `u8 c = 'ã';` is `E0205`.
+4. **Given** `r == 'ã'` and `r >= '0' && r <= '9'`, **Then** both compile, and `u8 c = 'ã';` is `E0201`.
 
 ### User Story 4 - The hex-dump of the book (Priority: P1)
 

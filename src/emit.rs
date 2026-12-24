@@ -1539,6 +1539,16 @@ fn print_call(sigs: &Sigs, ty: &Ty, s: &str) -> String {
     print_call_to(sigs, ty, s, "print")
 }
 
+/// The same with the format after the `:` of the braces.
+fn print_form(sigs: &Sigs, ty: &Ty, s: &str, form: Form, w: &str) -> String {
+    match (form, ty) {
+        (Form::Plain, _) => print_call_to(sigs, ty, s, w),
+        (Form::Hex(n), _) => format!("grz_{w}_x((uint64_t){s}, {n});"),
+        (Form::Letter, Ty::Rune) => format!("grz_{w}_rune({s});"),
+        (Form::Letter, _) => format!("grz_{w}_c({s});"),
+    }
+}
+
 /// The call that writes a value with the writers `grz_<w>_`.
 fn print_call_to(sigs: &Sigs, ty: &Ty, s: &str, w: &str) -> String {
     match ty {
@@ -1677,7 +1687,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             TExprKind::InitStruct(_, f) => f.iter().for_each(|(_, x)| expr(x, out)),
             TExprKind::Print { parts, .. } => {
                 for p in parts {
-                    if let FmtPart::Value(v) = p {
+                    if let FmtPart::Value(v, _) = p {
                         expr(v, out);
                     }
                 }
@@ -1685,7 +1695,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             TExprKind::Assert { cond, msg, .. } => {
                 expr(cond, out);
                 for p in msg {
-                    if let FmtPart::Value(v) = p {
+                    if let FmtPart::Value(v, _) = p {
                         expr(v, out);
                     }
                 }
@@ -3195,6 +3205,10 @@ impl FnEmitter<'_> {
                         self.line(&format!("grz_fs_write({}, {}, {loc});", vals[0], vals[1]));
                         return String::new();
                     }
+                    Builtin::FsRead => {
+                        return self
+                            .fs_result(&e.ty, &format!("grz_fs_read({}, {}", vals[0], vals[1]));
+                    }
                     Builtin::Hash => hash_expr(self.sigs, &args[0].ty, &vals[0]),
                     Builtin::MemAsText => vals[0].clone(),
                     Builtin::MemTextLen => {
@@ -3389,7 +3403,7 @@ impl FnEmitter<'_> {
                 // written; a `show` is called on its copy at its place in the
                 // text.
                 for p in parts {
-                    if let FmtPart::Value(v) = p {
+                    if let FmtPart::Value(v, _) = p {
                         let s = if v.ty == Ty::Void {
                             self.show_call(v)
                         } else {
@@ -3408,13 +3422,13 @@ impl FnEmitter<'_> {
                             let lit = c_string(t);
                             self.line(&format!("grz_print_text({lit}, {});", t.len()));
                         }
-                        FmtPart::Value(_) => {
+                        FmtPart::Value(_, form) => {
                             let (ty, s) = vals.next().expect("one value per part");
                             if ty == Ty::Void {
                                 self.line(&format!("{s};"));
                                 continue;
                             }
-                            let call = print_call(self.sigs, &ty, &s);
+                            let call = print_form(self.sigs, &ty, &s, *form, "print");
                             self.line(&call);
                         }
                     }
@@ -3717,9 +3731,9 @@ impl FnEmitter<'_> {
                                 let lit = c_string(t);
                                 self.line(&format!("grz_eprint_text({lit}, {});", t.len()));
                             }
-                            FmtPart::Value(v) => {
+                            FmtPart::Value(v, form) => {
                                 let s = self.expr(v);
-                                let call = print_call_to(self.sigs, &v.ty, &s, "eprint");
+                                let call = print_form(self.sigs, &v.ty, &s, *form, "eprint");
                                 self.line(&call);
                             }
                         }

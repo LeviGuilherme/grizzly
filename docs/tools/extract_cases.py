@@ -50,6 +50,8 @@ CHAPTERS = [
     "ch16-colecoes",
     "ch17-generic-queue",
     "ch18-generics",
+    "ch21-hex-dump",
+    "ch22-closures-iteradores",
 ]
 
 # A chapter the compiler knows only in part: its cases stop before the
@@ -125,8 +127,8 @@ def fenced_blocks(text):
 
 
 BUILTIN_CALLS = {"if", "while", "for", "return", "wrap", "sat", "switch", "checked", "panic", "i8", "i16", "i32", "i64",
-                 "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main", "take"}
-BUILTIN_TYPES = {"Self", "Zero", "Eq", "Ord", "Hash", "Show", "Add", "Sub", "Mul", "Copy", "Linear"}
+                 "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main", "take", "fn"}
+BUILTIN_TYPES = {"Self", "Zero", "Eq", "Ord", "Hash", "Show", "Add", "Sub", "Mul", "Copy", "Linear", "Iterator", "Closure"}
 
 
 def top_level(body):
@@ -137,7 +139,7 @@ def top_level(body):
     while i < len(body):
         line = body[i]
         m = (re.match(r"^(?:pub (?:ref )?)?(?:struct|enum) (\w+)[^{]*\{", line)
-             or re.match(r"^(?:pub )?(?:const )?[\w!?][\w.!?\[\]<>]*\s+(\w+)(?:<[^(]*>)?\(.*\{\s*$", line))
+             or re.match(r"^(?:pub )?(?:const )?(?:Closure<.*>|[\w!?][\w.!?\[\]<>]*)\s+(\w+)(?:<[^(]*>)?\(.*\{\s*$", line))
         t = re.match(r"^type (\w+) = .*;\s*$", line)
         if t:
             found[t.group(1)] = [line]
@@ -184,7 +186,7 @@ def missing(code):
     """The functions a piece of code calls and the types it names that it
     does not define."""
     code = re.sub(r'"(?:[^"\\]|\\.)*"' + r"|'(?:[^'\\]|\\.)*'|//[^\n]*", '""', code)
-    defined = set(re.findall(r"^(?:pub )?(?:const )?(?:ref\?? )?\w[\w.!?\[\]<>]*\s+(\w+)(?:<[^(]*>)?\(", code, re.M))
+    defined = set(re.findall(r"^(?:pub )?(?:const )?(?:ref\?? )?(?:Closure<.*>|\w[\w.!?\[\]<>]*)\s+(\w+)(?:<[^(]*>)?\(", code, re.M))
     defined |= set(re.findall(r"^(?:pub (?:ref )?)?(?:struct|enum|type) (\w+)", code, re.M))
     defined |= set(re.findall(r"^    (?:pub )?(?:const )?(?:ref\?? )?\w[\w.!?\[\]<>]*\s+(\w+)\(", code, re.M))
     # `import queue: Queue;` names what another file defines.
@@ -192,6 +194,8 @@ def missing(code):
         defined |= {n.strip() for n in names.split(",")}
     for body in re.findall(r"^(?:pub )?enum \w+[^{]*\{(.*?)^\}", code, re.M | re.S):
         defined |= set(re.findall(r"^    ([A-Z]\w*)\s*[(,=\n]", body + "\n", re.M))
+    # A parameter, a variable or a field that holds a function: `bool fn(u8) test`.
+    defined |= set(re.findall(r"(?:\)|>|\b[A-Z]\w*)\s+([a-z]\w*)\s*[,;)=]", code))
     called = set(re.findall(r"(?<![\w.])(\w+)\(", code)) - BUILTIN_CALLS
     methods = set(re.findall(r"(?<=[\w\])]\.)(\w+)\(", code)) - BUILTIN_METHODS
     called |= methods - set(re.findall(r"^(?:import|const) .*?\b(\w+)\b", code, re.M))
@@ -205,7 +209,10 @@ BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "wi
                    "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from",
                    # The collections of Chapter 16.
                    "push", "pop", "insert", "remove", "clear", "cap", "sort", "set", "append",
-                   "format", "get", "has", "put", "find", "edit"} | {
+                   "format", "get", "has", "put", "find", "edit",
+                   # The files of Chapter 21 and the iterators of Chapter 22.
+                   "read", "next", "iter", "runes", "count", "any", "all", "filter", "map", "limit",
+                   "skip", "add_all"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
 
 
@@ -249,7 +256,7 @@ def as_program(body, earlier=None):
     bare = re.sub(r'"(?:[^"\\]|\\.)*"', '""', code)
     if any(mark in bare for mark in C_MARKS):
         return None
-    if re.search(r"^void(?:!\w+(?:\.\w+)?)? main\(\)", code, re.M) is None:
+    if re.search(r"^void(?:!\w+(?:\.\w+)?)? main\((?:const str\[\] args)?\)", code, re.M) is None:
         return None
     added = []
     modules = module_files(body, earlier)
@@ -329,6 +336,11 @@ def expected_run(console, code):
     return stdin, out, trap
 
 
+def run_args(console):
+    """What a `$ grizzly run file.grz` transcript gives the program."""
+    return console[0].split()[4:]
+
+
 def expected_error(console):
     """The first error a transcript shows: its code, its line, and the text
     of that line."""
@@ -356,13 +368,18 @@ def error_line(program, book_line, source):
     return book_line
 
 
-def render(source, kind, body, stdin=(), stdout=None, trap=None, error=None):
+def render(source, kind, body, stdin=(), stdout=None, trap=None, error=None, args=(), files=None):
     tool = "docs/tools/book.py cases" if SOURCE_NAME != "docs/src" else "docs/tools/extract_cases.py"
     head = [f"// Extracted from {SOURCE_NAME}/{source}. Do not edit: run {tool}."]
     if kind == "build":
         head.append("// expect-build")
     if kind == "pass":
         head.append("// expect-exit: 0")
+    if args:
+        head.append("// args: " + " ".join(args))
+    for name, lines in (files or {}).items():
+        head.append(f"// file: {name}")
+        head += [f"// {line}" for line in lines]
     if stdin:
         head.append("// stdin:")
         head += [f"// {s}" for s in stdin]
@@ -389,6 +406,9 @@ def extract():
         blocks = list(fenced_blocks(text))
         earlier = {}
         last_program = None
+        # The file a program of the chapter reads, which the text asks the
+        # reader to write first.
+        sample = next((body for lang, body, _ in blocks if lang == "text"), None)
         n = 0
         for i, (lang, body, marker) in enumerate(blocks):
             if lang not in (GRIZZLY, "c"):
@@ -416,6 +436,10 @@ def extract():
                 # way: the program with that line changed. The book numbers
                 # the error in the whole program.
                 program = replace_line(last_program, body)
+                if program is None:
+                    # A practice shows the whole program at its end.
+                    later = (as_program(b, earlier) for l, b, _ in blocks[i + 1:] if l == GRIZZLY)
+                    program = replace_line(next((p for p in later if p), None), body)
                 offset = 0
             if program is None or marker == "skip":
                 skipped.append(where)
@@ -462,7 +486,9 @@ def extract():
             if marker == "trap" or trap:
                 put("trap", render(f"{chapter}.md", "trap", body, stdin=stdin, stdout=out, trap=trap or "?"))
             else:
-                put("pass", render(f"{chapter}.md", "pass", body, stdin=stdin, stdout=out))
+                args = run_args(console)
+                reads = {a: sample for a in args if sample and a.endswith(".txt")}
+                put("pass", render(f"{chapter}.md", "pass", body, stdin=stdin, stdout=out, args=args, files=reads))
     return cases, skipped
 
 
