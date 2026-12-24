@@ -1,0 +1,17 @@
+// Extracted from docs/src/ch16-colecoes.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// praia.jpg
+// fotos/verão/praia
+
+import std.io;
+
+void main() {
+    str path = "fotos/verão/praia.jpg";
+    if (path.find_last("/") is some at) {
+        io.println("{}", path[at + 1..path.len()]);
+    }
+    if (path.strip_suffix(".jpg") is some name) {
+        io.println("{name}");
+    }
+}

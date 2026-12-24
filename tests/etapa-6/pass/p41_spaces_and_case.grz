@@ -1,0 +1,74 @@
+// The spaces of any language at the ends of a text, and the case of the
+// letters of ASCII (rules 9 to 12 of specs/025-text-functions).
+// expect-exit: 0
+// expect-stdout:
+// [a b] [a b  ] [  a b]
+// [] [] [] []
+// [José] [x] [a�]
+// [é　ã]
+// true true false false true
+// açÃo 1@[`{ az
+// AçÃO 1@[`{ AZ
+// AçÃO 1@[`{ AZ AçÃO 1@[`{ AZ açÃo 1@[`{ az
+// um DOIS um dois UM DOIS
+// 3 um DOIS 0
+// true
+
+import std.io;
+import std.mem;
+import std.text;
+
+void main() {
+    str s = "  a b  ";
+    io.println("[{}] [{}] [{}]", s.trim(), s.trim_start(), s.trim_end());
+    io.println("[{}] [{}] [{}] [{}]", "".trim(), "   ".trim(), " \t\r\n".trim_start(), "　".trim_end());
+    // U+00A0, U+3000, U+0085, U+2003 and U+1680 are spaces, and U+FFFD is not.
+    io.println("[{}] [{}] [{}]", "  　José　 ".trim(), " x".trim(), " a� ".trim());
+    io.println("[{}]", " é　ã ".trim());
+
+    bool a = "NOME".eq_nocase_ascii("nome");
+    bool b = "Ção".eq_nocase_ascii("ÇÃO");
+    bool c = "Ção".eq_nocase_ascii("ÇãO");
+    bool d = "ab".eq_nocase_ascii("abc");
+    // `@` and the grave accent, and `[` and `{`, differ by the same bit.
+    bool e = !"@[".eq_nocase_ascii("`{") && "".eq_nocase_ascii("");
+    io.println("{a} {c} {b} {d} {e}");
+
+    text.Text<32> t = "AçÃo 1@[`{ aZ";
+    t.lower_ascii();
+    io.println("{t}");
+    t.upper_ascii();
+    io.println("{t}");
+    text.Text<32> first = "AçÃo 1@[`{ aZ";
+    io.println("{} {} {}", first.to_upper_ascii(), t, first.to_lower_ascii());
+
+    u8[64] space = {};
+    mem.Arena arena = mem.arena(&space);
+    text.Text large = text.new(arena);
+    try large.set("um DOIS") else {
+        return;
+    }
+    text.Text lower = try large.to_lower_ascii() else {
+        return;
+    }
+    text.Text upper = try large.to_upper_ascii() else {
+        return;
+    }
+    io.println("{large} {lower} {upper}");
+
+    // A copy with no memory left fails, and the text is as it was.
+    u8[10] few = {};
+    mem.Arena short = mem.arena(&few);
+    text.Text whole = text.new(short);
+    try whole.set("um DOIS") else {
+        return;
+    }
+    bool full = whole.to_lower_ascii() is err _;
+    text.Text empty = text.new(short);
+    empty.lower_ascii();
+    text.Text same = try empty.to_upper_ascii() else {
+        return;
+    }
+    io.println("{} {whole} {}", space.len() / 20, same.len());
+    io.println("{full}");
+}

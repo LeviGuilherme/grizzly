@@ -1,0 +1,123 @@
+// `replace` and `replace_first` change the text itself, once from left to
+// right, and leave it as it was when the result does not fit (rules 13 to 15
+// of specs/025-text-functions).
+// expect-exit: 0
+// expect-stdout:
+// três dois três 16
+// full: um dois um
+// ba
+// a-b-c-
+// abc
+// a b
+// umm umm
+// uno dois um
+// full: aaaa
+// bbbb
+// []
+// [x]
+// [bab]
+// ããã
+// true
+// 1-2-3-4-5-6-7-8-9 17
+// 1, 2-3-4-5-6-7-8-9
+// out of memory: 1, 2-3
+// 0 0
+
+import std.io;
+import std.mem;
+import std.text;
+
+void change<usize N>(str s, str from, str to) {
+    text.Text<N> t = {};
+    try t.set(s) else {
+        return;
+    }
+    switch (t.replace(from, to)) {
+        case ok _: io.println("{t}");
+        case err _: io.println("full: {t}");
+    }
+}
+
+void main() {
+    text.Text<16> t = "um dois um";
+    try t.replace("um", "três") else {
+        return;
+    }
+    io.println("{t} {}", t.len());
+    change<14>("um dois um", "um", "três");
+    change<8>("aaa", "aa", "b");
+    change<16>("a, b, c, ", ", ", "-");
+    change<8>("a-b-c-", "-", "");
+    // An empty text is in no place to change.
+    change<8>("a b", "", "x");
+    // What was written is not looked at again.
+    change<8>("um um", "um", "umm");
+    text.Text<16> one = "um dois um";
+    try one.replace_first("um", "uno") else {
+        return;
+    }
+    io.println("{one}");
+    // Full to the last byte, and one more.
+    change<4>("aaaa", "a", "bb");
+    change<4>("aaaa", "a", "b");
+    text.Text<4> four = "aa";
+    try four.replace("a", "") else {
+        return;
+    }
+    io.println("[{four}]");
+    try four.replace("a", "b") else {
+        return;
+    }
+    try four.set("yyy") else {
+        return;
+    }
+    try four.replace("yyy", "x") else {
+        return;
+    }
+    io.println("[{four}]");
+    try four.set("aab") else {
+        return;
+    }
+    try four.replace_first("a", "b") else {
+        return;
+    }
+    io.println("[{four}]");
+    change<6>("aaa", "a", "ã");
+    // The bytes past the text are zero again, so two texts of one type with
+    // the same letters are equal and have one hash.
+    text.Text<8> long = "abcabc";
+    try long.replace("abc", "x") else {
+        return;
+    }
+    text.Text<8> short = "xx";
+    io.println("{}", long == short && long.hash() == short.hash());
+
+    u8[64] space = {};
+    mem.Arena arena = mem.arena(&space);
+    text.Text large = text.new(arena);
+    try large.set("1, 2, 3, 4, 5, 6, 7, 8, 9") else {
+        return;
+    }
+    try large.replace(", ", "-") else {
+        return;
+    }
+    io.println("{large} {}", large.len());
+    try large.replace_first("-", ", ") else {
+        return;
+    }
+    io.println("{large}");
+    u8[8] few = {};
+    mem.Arena little = mem.arena(&few);
+    text.Text last = text.new(little);
+    try last.set("1, 2-3") else {
+        return;
+    }
+    if (last.replace("-", "123456789") is err _) {
+        io.println("out of memory: {last}");
+    }
+    text.Text empty = text.new(arena);
+    try empty.replace("a", "bbb") else {
+        return;
+    }
+    io.println("{} {}", empty.len(), empty.cap());
+}

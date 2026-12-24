@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-056: == between two str is refused, and a str is not Eq
-- **Severity**: medium
-- **Status**: planned
-- **Found**: 2026-12-24, v0.5.1, while planning the text functions of v0.6.0
-- **Plan**: grizzly_text_functions
-- **Description**: Chapters 15, 17, 27 and 31 compare texts with ==, and Chapter 17 says that texts are Eq. The compiler accepts it between two Text of one type and with a literal, and refuses a == b between two str, a Text with a str, and a str where T: Eq is asked, so a str is no key of a Map. Seen in v0.5.1 and in every version since the type exists.
-
 ### BUG-058: A struct with a slice of itself does not compile
 - **Severity**: high
 - **Status**: open
@@ -401,54 +394,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
-### FEAT-093: Trim, compare and change the case of text in ASCII
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-22, owner's request, 2026-12-22
-- **Plan**: grizzly_text_functions
-- **Description**: Eight functions of the standard library, decided with the owner on 2026-12-22, starting in Chapter 16 of the book; none of them returns an error, except the copies of a Text with an allocator. On str and Text, with no copy: trim, trim_start and trim_end return a slice of the text without the spaces, tabs and line breaks at its ends, and a.eq_nocase_ascii(b) compares two texts ignoring the case of A to Z. On Text only, in place: lower_ascii and upper_ascii, which change only A to Z or a to z. On Text only, returning a new Text and leaving the original as it is: to_lower_ascii and to_upper_ascii, with the capacity of the original, where the copy always fits, or with its allocator, where the copy asks for memory and returns mem.Error. The rule of the names, shared with FEAT-094: no prefix changes the text itself and to_ returns a copy; _ascii limits the function to A to Z and no mark means Unicode. A str only reads, so it has no lower or upper: it is stored in a Text with set first. Left out: mappings of one language, such as Turkish, and UTF-16, since a str is always UTF-8. Related: IMP-033. In the book: the Text section of Chapter 16, which may become a section of its own on working with text, with the rule of the names (to_, _ascii, _full); no new chapter, since the stages count by chapter.
-
 ### FEAT-094: Compare and change the case of text in any language
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
 - **Description**: The Unicode forms of FEAT-093, decided with the owner on 2026-12-22, after it and with the size of the table in a program measured first. On str and Text: a.eq_nocase(b). On Text only: lower and upper in place, and to_lower and to_upper, which return a copy as in FEAT-093. The conversion goes letter by letter and never makes the text grow, so it returns no error and needs no trap: a letter whose other case takes more bytes in UTF-8 stays as it is (2 letters in lower, U+023A and U+023E, and 18 phonetic letters in upper, counted in Unicode 15.1), and so does a letter that would become several, such as the sharp s, as in the simple mapping of Unicode. The list of those letters goes into an appendix of the book. The table enters only the programs that call one of these five functions. To decide in the book: the rule of eq_nocase for the letters left as they are. Also, asked by the owner on 2026-12-22 so that nothing Rust converts is left out: lower_full and upper_full on Text, with the full mapping of Unicode, where a letter may become several and the text may grow; they return an error when the result does not fit a Text<N>, and grow a Text with an allocator. The final sigma of Greek keeps its size and may enter lower itself. Names decided with the owner on 2026-12-22: lower_full, upper_full, to_lower_full and to_upper_full for the full mapping; the four may return an error. In the book: Chapter 16, and a new appendix with the letters that lower and upper leave as they are.
-
-### FEAT-095: Search in text: find, contains, starts_with and ends_with
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-22, owner's request
-- **Plan**: grizzly_text_functions
-- **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033. Names decided with the owner on 2026-12-22: s.find(x) gives usize?, and s.contains(x), s.starts_with(x) and s.ends_with(x) give bool. In the book: Chapter 16; the starts written by hand in Chapter 33 becomes starts_with, and the count_words of Chapter 5 stays, since it teaches how to walk a text.
-
-### FEAT-097: Replace a text inside a text
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-22, owner's request
-- **Plan**: grizzly_text_functions
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust, which has replace: a function of Text that replaces every occurrence of a text by another. The result may be longer than the original, so a Text<N> returns an error when it does not fit and a Text with an allocator grows. To decide in the book: the form in place, the form that returns a copy with to_, as in FEAT-093, and one that replaces only the first occurrence. Names decided with the owner on 2026-12-22: t.replace(from, to) replaces every occurrence and t.replace_first(from, to) the first, both in place on Text and returning an error when the result does not fit; no form with to_. In the book: Chapter 16.
-
-### FEAT-098: Order two texts with <, <=, > and >=
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-22, owner's request
-- **Plan**: grizzly_text_functions
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and so is == (BUG-056). The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book. No new name: the four operators. In the book: the str section of Chapter 6, and Appendix B.
-
-### FEAT-099: Search from the end and take a prefix or a suffix off a text
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-22, owner's request
-- **Plan**: grizzly_text_functions
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust (rfind, strip_prefix, strip_suffix), on str and Text with no copy: the position of the last occurrence of a text inside another, or none; and the text without a given beginning or end, or none when it does not begin or end with it. The names follow FEAT-095 and are decided in the book. Names decided with the owner on 2026-12-22: s.find_last(x) gives usize?; s.strip_prefix(x) and s.strip_suffix(x) give str?, none when the text does not begin or end with x, so that if (line.strip_prefix("write ") is some rest) reads a command. In the book: Chapter 16.
-
-### FEAT-100: Say what a letter is: digit, letter, space, upper or lower case
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-22, owner's request
-- **Plan**: grizzly_text_functions
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book. Names decided with the owner on 2026-12-22: is_digit, is_letter, is_space, is_upper and is_lower on a rune, in Unicode; the same five with _ascii on a rune and on a u8, with no table. In the book: Chapter 16 for a u8 and Chapter 22 for a rune.
 
 ### FEAT-102: The path of the running program, process.executable()
 - **Priority**: medium
@@ -569,13 +520,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.3.0 evaluation (time): print_heavy takes 0.224 s in Grizzly, 0.215 s in C and 0.183 s in Rust. Grizzly formats numbers with printf, as C does; Rust has its own formatting. Proposal: the runtime writes integer digits straight into its output buffer, without printf.
 
-### IMP-033: Split text into words, by a separator and into lines
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-15, v0.3.0-evaluation
-- **Plan**: grizzly_text_functions
-- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book. Extended by the owner on 2026-12-22, so that text stands level with Rust: the same way of walking the parts of a str serves a separator given by the program and the lines of a text; each part is a slice of the original, with no copy. Names decided with the owner on 2026-12-22: s.words() walks the words between spaces, s.split(sep) the parts between a separator and s.lines() the lines. In the book: Chapter 22, with the iterators.
-
 ### IMP-034: grizzly fmt breaks long lines
 - **Priority**: low
 - **Status**: open
@@ -652,13 +596,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
-
-### IMP-053: A block copy with one check in std.mem, used by Text and the arena
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: grizzly_text_functions
-- **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
 
 ### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
 - **Priority**: low
@@ -2092,3 +2029,75 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_performance_against_rust
 - **Closed**: 2026-12-24, plan grizzly_performance_against_rust
 - **Description**: The hash of a key is the same in every run, so whoever chooses the keys a program receives can make all of them fall in the same slot, and each lookup walks all the others. A secret number drawn when the program starts enters every hash, as in Rust. The walk of a Map stays in the order of insertion, so the output of a program does not change.
+
+### BUG-056: == between two str is refused, and a str is not Eq
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while planning the text functions of v0.6.0
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Chapters 15, 17, 27 and 31 compare texts with ==, and Chapter 17 says that texts are Eq. The compiler accepts it between two Text of one type and with a literal, and refuses a == b between two str, a Text with a str, and a str where T: Eq is asked, so a str is no key of a Map. Seen in v0.5.1 and in every version since the type exists.
+
+### FEAT-093: Trim, compare and change the case of text in ASCII
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request, 2026-12-22
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Eight functions of the standard library, decided with the owner on 2026-12-22, starting in Chapter 16 of the book; none of them returns an error, except the copies of a Text with an allocator. On str and Text, with no copy: trim, trim_start and trim_end return a slice of the text without the spaces, tabs and line breaks at its ends, and a.eq_nocase_ascii(b) compares two texts ignoring the case of A to Z. On Text only, in place: lower_ascii and upper_ascii, which change only A to Z or a to z. On Text only, returning a new Text and leaving the original as it is: to_lower_ascii and to_upper_ascii, with the capacity of the original, where the copy always fits, or with its allocator, where the copy asks for memory and returns mem.Error. The rule of the names, shared with FEAT-094: no prefix changes the text itself and to_ returns a copy; _ascii limits the function to A to Z and no mark means Unicode. A str only reads, so it has no lower or upper: it is stored in a Text with set first. Left out: mappings of one language, such as Turkish, and UTF-16, since a str is always UTF-8. Related: IMP-033. In the book: the Text section of Chapter 16, which may become a section of its own on working with text, with the rule of the names (to_, _ascii, _full); no new chapter, since the stages count by chapter.
+
+### FEAT-095: Search in text: find, contains, starts_with and ends_with
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033. Names decided with the owner on 2026-12-22: s.find(x) gives usize?, and s.contains(x), s.starts_with(x) and s.ends_with(x) give bool. In the book: Chapter 16; the starts written by hand in Chapter 33 becomes starts_with, and the count_words of Chapter 5 stays, since it teaches how to walk a text.
+
+### FEAT-097: Replace a text inside a text
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust, which has replace: a function of Text that replaces every occurrence of a text by another. The result may be longer than the original, so a Text<N> returns an error when it does not fit and a Text with an allocator grows. To decide in the book: the form in place, the form that returns a copy with to_, as in FEAT-093, and one that replaces only the first occurrence. Names decided with the owner on 2026-12-22: t.replace(from, to) replaces every occurrence and t.replace_first(from, to) the first, both in place on Text and returning an error when the result does not fit; no form with to_. In the book: Chapter 16.
+
+### FEAT-098: Order two texts with <, <=, > and >=
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and so is == (BUG-056). The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book. No new name: the four operators. In the book: the str section of Chapter 6, and Appendix B.
+
+### FEAT-099: Search from the end and take a prefix or a suffix off a text
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust (rfind, strip_prefix, strip_suffix), on str and Text with no copy: the position of the last occurrence of a text inside another, or none; and the text without a given beginning or end, or none when it does not begin or end with it. The names follow FEAT-095 and are decided in the book. Names decided with the owner on 2026-12-22: s.find_last(x) gives usize?; s.strip_prefix(x) and s.strip_suffix(x) give str?, none when the text does not begin or end with x, so that if (line.strip_prefix("write ") is some rest) reads a command. In the book: Chapter 16.
+
+### FEAT-100: Say what a letter is: digit, letter, space, upper or lower case
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book. Names decided with the owner on 2026-12-22: is_digit, is_letter, is_space, is_upper and is_lower on a rune, in Unicode; the same five with _ascii on a rune and on a u8, with no table. In the book: Chapter 16 for a u8 and Chapter 22 for a rune.
+
+### IMP-033: Split text into words, by a separator and into lines
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book. Extended by the owner on 2026-12-22, so that text stands level with Rust: the same way of walking the parts of a str serves a separator given by the program and the lines of a text; each part is a slice of the original, with no copy. Names decided with the owner on 2026-12-22: s.words() walks the words between spaces, s.split(sep) the parts between a separator and s.lines() the lines. In the book: Chapter 22, with the iterators.
+
+### IMP-053: A block copy with one check in std.mem, used by Text and the arena
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).

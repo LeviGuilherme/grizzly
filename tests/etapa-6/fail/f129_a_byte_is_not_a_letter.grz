@@ -1,0 +1,15 @@
+// A byte is only asked about ASCII, and a letter, not a text (rules 20 and 21
+// of specs/025-text-functions).
+// expect-error: E0207 @ 12
+// expect-error: E0201 @ 13
+// expect-error: E0207 @ 14
+// expect-errors: 3
+
+void main() {
+    str s = "ã";
+    u8 b = s[0];
+    u32 n = 65;
+    bool x = b.is_letter();
+    bool y = s.is_letter();
+    bool z = n.is_letter_ascii();
+}

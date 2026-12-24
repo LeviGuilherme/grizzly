@@ -924,7 +924,7 @@ msgstr "A un paso de la regla"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Crea el archivo `hailstone.grz` en tu carpeta de prácticas y comienza con un solo paso de regla:"
 
-#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch10-enums.md src/ch22-closures-iteradores.md src/ch23-task-graph.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md src/ch22-closures-iteradores.md src/ch23-task-graph.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -1428,7 +1428,7 @@ msgstr "Resto de la división: `7 % 2` es 1"
 msgid "`==` `!=`"
 msgstr "`==` `!=`"
 
-#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+#: src/ch04-conceitos-comuns.md
 msgid "Igual, diferente"
 msgstr "Igual, diferente"
 
@@ -1512,7 +1512,7 @@ msgstr "Atribuir no es comparar"
 msgid "`=` guarda um valor. `==` compara dois valores. Em C, trocar um pelo outro dentro de um `if` compila e cria um defeito clássico. Em Grizzly a atribuição é uma instrução, e não um valor, então ela não pode aparecer onde se espera uma condição."
 msgstr "`=` tiene un valor. `==` compara dos valores. En C, intercambiar uno por otro dentro de `if` compila y crea un defecto clásico. En Grizzly la asignación es una instrucción, no un valor, por lo que no puede aparecer donde se espera una condición."
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ch16-colecoes.md
 msgid "\"um\""
 msgstr "\"uno\""
 
@@ -1796,7 +1796,7 @@ msgstr "Tú eliges qué hacer y hay tres posibles respuestas:"
 msgid "Texto é diferente de um número em um ponto importante. Um número cabe numa variável e é copiado de um lado para outro sem custo. Um texto ocupa um trecho de memória, e o programa precisa saber, o tempo todo, quem é o responsável por esse trecho e quem está só olhando para ele. É esse o assunto escondido deste capítulo, e o Capítulo 6 vai tratá-lo pelo nome."
 msgstr "El texto se diferencia de un número en un aspecto importante. Un número cabe en una variable y se copia de un lado a otro sin coste alguno. Un texto ocupa una sección de memoria, y el programa necesita saber, en todo momento, quién es el responsable de esa sección y quién está simplemente mirándolo. Ése es el tema oculto de este capítulo, y el capítulo 6 lo abordará por su nombre."
 
-#: src/ch05-palavras.md src/ch16-colecoes.md
+#: src/ch05-palavras.md src/ch16-colecoes.md src/ch22-closures-iteradores.md
 msgid "\"{} palavras\""
 msgstr "\"{} palabras\""
 
@@ -2024,7 +2024,7 @@ msgstr "Se copian datos simples."
 msgid "Números, booleanos e os arrays feitos deles são **dados simples**: o valor é só o conjunto dos seus bytes. Atribuir um dado simples faz uma cópia, e as duas variáveis seguem independentes, cada uma dona da sua."
 msgstr "Los números, los valores booleanos y las matrices creadas a partir de ellos son **datos simples**: el valor es solo el conjunto de sus bytes. Asignar un simple dato hace una copia, y las dos variables siguen siendo independientes, cada una es dueña de lo suyo."
 
-#: src/ch06-dono-unico.md src/ch10-enums.md
+#: src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md
 msgid "\"{} {}\""
 msgstr "\"{} {}\""
 
@@ -2520,7 +2520,7 @@ msgstr "Mirando sin cambiar"
 msgid "\"[\""
 msgstr "\"[\""
 
-#: src/ch07-ring-buffer.md
+#: src/ch07-ring-buffer.md src/ch22-closures-iteradores.md
 msgid "\" {}\""
 msgstr "\" {}\""
 
@@ -13745,10 +13745,6 @@ msgid "Divisão e resto"
 msgstr "División y resto"
 
 #: src/ap-b-operadores.md
-msgid "Comparações de ordem"
-msgstr "Comparaciones de pedidos"
-
-#: src/ap-b-operadores.md
 msgid "Deslocamento de bits"
 msgstr "Cambio de bits"
 
@@ -21261,10 +21257,6 @@ msgstr ""
 "```"
 
 #: src/ch06-dono-unico.md
-msgid "Quando as posições só são conhecidas com o programa rodando, o mesmo corte é o trap `utf8`. A conferência olha um byte em cada ponta, e não o texto todo. Cortar numa posição que você encontrou procurando um espaço, uma vírgula ou um `=` está sempre certo, porque nenhum byte de uma letra acentuada é igual a uma letra sem acento."
-msgstr "Cuando las posiciones solo se conocen con el programa en ejecución, el mismo corte es el trap `utf8`. La comprobación mira un byte en cada extremo, y no todo el texto. Cortar en una posición que encontraste buscando un espacio, una coma o un `=` siempre es correcto, porque ningún byte de una letra acentuada es igual a una letra sin acento."
-
-#: src/ch06-dono-unico.md
 msgid "Todo `str` é aceito onde se espera um `const u8[]`: texto também são bytes. O contrário não vale, porque bytes podem ser qualquer coisa:"
 msgstr "Todo `str` se acepta donde se espera un `const u8[]`: el texto también son bytes. Lo contrario no vale, porque los bytes pueden ser cualquier cosa:"
 
@@ -21772,10 +21764,6 @@ msgstr "Con eso, un filtro de texto es un bucle. Este copia un texto y deja fuer
 msgid "O que uma pessoa chama de letra pode ser mais de uma `rune`. O `é` pode ser escrito como uma só, ou como um `e` seguido de um acento que se junta a ele, e a família de um emoji são várias pessoas unidas. `runes()` entrega cada parte."
 msgstr "Lo que una persona llama letra puede ser más de una `rune`. La `é` se puede escribir como una sola, o como una `e` seguida de un acento que se une a ella, y el emoji de la familia son varias personas unidas. `runes()` entrega cada parte."
 
-#: src/ch22-closures-iteradores.md
-msgid "`s.runes()` percorre as letras de um texto. Cada uma é uma `rune`, e `t.push(r)` a acrescenta a um `Text`."
-msgstr "`s.runes()` recorre las letras de un texto. Cada una es una `rune`, y `t.push(r)` la añade a un `Text`."
-
 #: src/ap-a-palavras.md src/ap-f-vindo-do-c.md
 msgid "`rune`"
 msgstr "`rune`"
@@ -21909,3 +21897,447 @@ msgstr "Las claves pueden venir de fuera del programa, como los nombres de los c
 #: src/ch18-generics.md
 msgid "Durante uma execução, dois valores iguais dão sempre o mesmo `hash()`. De uma execução para outra o número muda, porque depende do número secreto do Capítulo 16. Por isso, não guarde um `hash()` num arquivo nem o mande para outro programa."
 msgstr "Durante una ejecución, dos valores iguales dan siempre el mismo `hash()`. De una ejecución a otra el número cambia, porque depende del número secreto del Capítulo 16. Por eso, no guarde un `hash()` en un archivo ni lo envíe a otro programa."
+
+#: src/ch06-dono-unico.md
+msgid "Quando as posições só são conhecidas com o programa rodando, o mesmo corte é o trap `utf8`. A conferência olha um byte em cada ponta, e não o texto todo. Cortar numa posição que você encontrou procurando um espaço, uma vírgula ou um `=` está sempre certo, porque nenhum byte de uma letra acentuada é igual a uma letra sem acento. O Capítulo 16 traz funções prontas para essa busca."
+msgstr "Cuando las posiciones solo se conocen con el programa en marcha, el mismo corte es el trap `utf8`. La comprobación mira un byte en cada extremo, y no el texto entero. Cortar en una posición que se encontró buscando un espacio, una coma o un `=` siempre es correcto, porque ningún byte de una letra acentuada es igual a una letra sin acento. El Capítulo 16 trae funciones listas para esa búsqueda."
+
+#: src/ch16-colecoes.md
+msgid "Comparar textos"
+msgstr "Comparar textos"
+
+#: src/ch16-colecoes.md
+msgid "`==` e `!=` comparam dois textos pelos bytes, e aceitam qualquer par: dois `str`, dois `Text` de capacidades diferentes, ou um de cada. `<`, `<=`, `>` e `>=` aceitam os mesmos pares e dão a ordem:"
+msgstr "`==` y `!=` comparan dos textos por sus bytes, y aceptan cualquier par: dos `str`, dos `Text` de capacidades distintas, o uno de cada. `<`, `<=`, `>` y `>=` aceptan los mismos pares y dan el orden:"
+
+#: src/ch16-colecoes.md
+msgid "\"Ana\""
+msgstr "\"Ana\""
+
+#: src/ch16-colecoes.md
+msgid "\"Anabela\""
+msgstr "\"Anabela\""
+
+#: src/ch16-colecoes.md
+msgid "\"zebra\""
+msgstr "\"zorro\""
+
+#: src/ch16-colecoes.md
+msgid "\"água\""
+msgstr "\"árbol\""
+
+#: src/ch16-colecoes.md
+msgid "Um texto vem antes de outro que começa por ele. Entre letras diferentes, vale o número delas no Unicode, e por isso `\"água\"` fica depois de `\"zebra\"`: a letra `á` tem um número maior que o de qualquer letra sem acento. É a mesma ordem do C e do Rust, e serve para guardar e encontrar. A ordem do dicionário muda de um idioma para outro, e a biblioteca não a traz."
+msgstr "Un texto va antes que otro que empieza por él. Entre letras distintas, cuenta su número en Unicode, y por eso `\"árbol\"` queda después de `\"zorro\"`: la letra `á` tiene un número mayor que el de cualquier letra sin acento. Es el mismo orden de C y de Rust, y sirve para guardar y encontrar. El orden del diccionario cambia de un idioma a otro, y la biblioteca no lo trae."
+
+#: src/ch16-colecoes.md
+msgid "Procurar num texto"
+msgstr "Buscar en un texto"
+
+#: src/ch16-colecoes.md
+msgid "As funções de busca servem para um `str`, para um literal e para um `Text`, e nenhuma copia nada:"
+msgstr "Las funciones de búsqueda sirven para un `str`, para un literal y para un `Text`, y ninguna copia nada:"
+
+#: src/ch16-colecoes.md
+msgid "`s.contains(x)`"
+msgstr "`s.contains(x)`"
+
+#: src/ch16-colecoes.md
+msgid "Diz se `x` aparece em `s`"
+msgstr "Dice si `x` aparece en `s`"
+
+#: src/ch16-colecoes.md
+msgid "`s.starts_with(x)`"
+msgstr "`s.starts_with(x)`"
+
+#: src/ch16-colecoes.md
+msgid "Diz se `s` começa com `x`"
+msgstr "Dice si `s` empieza con `x`"
+
+#: src/ch16-colecoes.md
+msgid "`s.ends_with(x)`"
+msgstr "`s.ends_with(x)`"
+
+#: src/ch16-colecoes.md
+msgid "Diz se `s` termina com `x`"
+msgstr "Dice si `s` termina con `x`"
+
+#: src/ch16-colecoes.md
+msgid "`s.find(x)`"
+msgstr "`s.find(x)`"
+
+#: src/ch16-colecoes.md
+msgid "A posição do primeiro `x`, ou `none`"
+msgstr "La posición del primer `x`, o `none`"
+
+#: src/ch16-colecoes.md
+msgid "`usize?`"
+msgstr "`usize?`"
+
+#: src/ch16-colecoes.md
+msgid "`s.find_last(x)`"
+msgstr "`s.find_last(x)`"
+
+#: src/ch16-colecoes.md
+msgid "A posição do último `x`, ou `none`"
+msgstr "La posición del último `x`, o `none`"
+
+#: src/ch16-colecoes.md
+msgid "`s.strip_prefix(x)`"
+msgstr "`s.strip_prefix(x)`"
+
+#: src/ch16-colecoes.md
+msgid "O que vem depois de `x`, ou `none` se `s` não começa com ele"
+msgstr "Lo que viene después de `x`, o `none` si `s` no empieza con él"
+
+#: src/ch16-colecoes.md
+msgid "`str?`"
+msgstr "`str?`"
+
+#: src/ch16-colecoes.md
+msgid "`s.strip_suffix(x)`"
+msgstr "`s.strip_suffix(x)`"
+
+#: src/ch16-colecoes.md
+msgid "O que vem antes de `x`, ou `none` se `s` não termina com ele"
+msgstr "Lo que viene antes de `x`, o `none` si `s` no termina con él"
+
+#: src/ch16-colecoes.md
+msgid "A posição é contada em bytes, e é sempre o começo de uma letra. Cortar o texto ali nunca é um trap:"
+msgstr "La posición se cuenta en bytes, y siempre es el comienzo de una letra. Cortar el texto ahí nunca es un trap:"
+
+#: src/ch16-colecoes.md
+msgid "\"fotos/verão/praia.jpg\""
+msgstr "\"fotos/otoño/playa.jpg\""
+
+#: src/ch16-colecoes.md
+msgid "\"/\""
+msgstr "\"/\""
+
+#: src/ch16-colecoes.md
+msgid "\".jpg\""
+msgstr "\".jpg\""
+
+#: src/ch16-colecoes.md
+msgid "\"{name}\""
+msgstr "\"{name}\""
+
+#: src/ch16-colecoes.md
+msgid "O texto vazio está no começo e no fim de qualquer texto. `s.find(\"\")` é 0, e nenhuma dessas funções para o programa, seja qual for o texto procurado. O tempo de uma busca cresce com o tamanho do texto, mesmo quando alguém escolhe os dois textos para que ela demore."
+msgstr "El texto vacío está al principio y al final de cualquier texto. `s.find(\"\")` es 0, y ninguna de estas funciones detiene el programa, sea cual sea el texto buscado. El tiempo de una búsqueda crece con el tamaño del texto, incluso cuando alguien elige los dos textos para que tarde."
+
+#: src/ch16-colecoes.md
+msgid "Espaços, maiúsculas e trocas"
+msgstr "Espacios, mayúsculas y cambios"
+
+#: src/ch16-colecoes.md
+msgid "`trim` devolve um pedaço do texto, sem os espaços das pontas. As outras funções da tabela alteram um `Text` ou criam um novo:"
+msgstr "`trim` devuelve un trozo del texto, sin los espacios de los extremos. Las otras funciones de la tabla cambian un `Text` o crean uno nuevo:"
+
+#: src/ch16-colecoes.md
+msgid "`s.trim()`"
+msgstr "`s.trim()`"
+
+#: src/ch16-colecoes.md
+msgid "O texto sem os espaços das duas pontas"
+msgstr "El texto sin los espacios de los dos extremos"
+
+#: src/ch16-colecoes.md
+msgid "`s.trim_start()`, `s.trim_end()`"
+msgstr "`s.trim_start()`, `s.trim_end()`"
+
+#: src/ch16-colecoes.md
+msgid "O mesmo, só no começo ou só no fim"
+msgstr "Lo mismo, solo al principio o solo al final"
+
+#: src/ch16-colecoes.md
+msgid "`s.eq_nocase_ascii(x)`"
+msgstr "`s.eq_nocase_ascii(x)`"
+
+#: src/ch16-colecoes.md
+msgid "Compara sem distinguir `A` de `a`"
+msgstr "Compara sin distinguir `A` de `a`"
+
+#: src/ch16-colecoes.md
+msgid "`t.lower_ascii()`, `t.upper_ascii()`"
+msgstr "`t.lower_ascii()`, `t.upper_ascii()`"
+
+#: src/ch16-colecoes.md
+msgid "Troca maiúsculas por minúsculas, ou o contrário, no próprio texto"
+msgstr "Cambia mayúsculas por minúsculas, o al revés, en el propio texto"
+
+#: src/ch16-colecoes.md
+msgid "`t.to_lower_ascii()`, `t.to_upper_ascii()`"
+msgstr "`t.to_lower_ascii()`, `t.to_upper_ascii()`"
+
+#: src/ch16-colecoes.md
+msgid "O mesmo numa cópia, e `t` fica como está"
+msgstr "Lo mismo en una copia, y `t` queda como está"
+
+#: src/ch16-colecoes.md
+msgid "`t.replace(from, to)`"
+msgstr "`t.replace(from, to)`"
+
+#: src/ch16-colecoes.md
+msgid "Troca cada `from` por `to`"
+msgstr "Cambia cada `from` por `to`"
+
+#: src/ch16-colecoes.md
+msgid "`t.replace_first(from, to)`"
+msgstr "`t.replace_first(from, to)`"
+
+#: src/ch16-colecoes.md
+msgid "Troca só o primeiro"
+msgstr "Cambia solo el primero"
+
+#: src/ch16-colecoes.md
+msgid "O nome diz o que cada uma faz. `to_` no começo é uma cópia, e sem ele a função altera o próprio texto. `_ascii` no fim quer dizer que só as letras de `A` a `Z` contam, e que `Ã` fica como está. Uma função sem essa marca conhece todos os idiomas: para `trim`, a tabulação, a quebra de linha e o espaço largo do japonês são espaços."
+msgstr "El nombre dice qué hace cada una. `to_` al principio es una copia, y sin él la función cambia el propio texto. `_ascii` al final quiere decir que solo cuentan las letras de la `A` a la `Z`, y que `Ã` queda como está. Una función sin esa marca conoce todos los idiomas: para `trim`, la tabulación, el salto de línea y el espacio ancho del japonés son espacios."
+
+#: src/ch16-colecoes.md
+msgid "\"  Nome =  José da Silva \\n\""
+msgstr "\"  Nombre =  José da Silva \\n\""
+
+#: src/ch16-colecoes.md
+msgid "\"=\""
+msgstr "\"=\""
+
+#: src/ch16-colecoes.md
+msgid "\"[{key}] [{value}]\""
+msgstr "\"[{key}] [{value}]\""
+
+#: src/ch16-colecoes.md
+msgid "\"NOME\""
+msgstr "\"NOMBRE\""
+
+#: src/ch16-colecoes.md
+msgid "\"um dois um\""
+msgstr "\"uno dos uno\""
+
+#: src/ch16-colecoes.md
+msgid "\"três\""
+msgstr "\"café\""
+
+#: src/ch16-colecoes.md
+msgid "\"não coube\""
+msgstr "\"no cabe\""
+
+#: src/ch16-colecoes.md
+msgid "`replace` anda da esquerda para a direita e não olha de novo o que escreveu. Quando o resultado não cabe, ele devolve o erro antes de mudar qualquer coisa, e o texto fica como estava. Num `Text` com alocador, a memória que faltar é pedida uma vez só, e as cópias podem falhar: lá, `to_lower_ascii()` devolve `Text!mem.Error`."
+msgstr "`replace` va de izquierda a derecha y no vuelve a mirar lo que escribió. Cuando el resultado no cabe, devuelve el error antes de cambiar nada, y el texto queda como estaba. En un `Text` con asignador, la memoria que falte se pide una sola vez, y las copias pueden fallar: ahí, `to_lower_ascii()` devuelve `Text!mem.Error`."
+
+#: src/ch16-colecoes.md
+msgid "`find`, `trim`, `strip_prefix` e as outras funções de busca devolvem uma posição ou um pedaço do texto, sem copiar. `to_` no nome é uma cópia, e `_ascii` limita a função às letras de `A` a `Z`."
+msgstr "`find`, `trim`, `strip_prefix` y las otras funciones de búsqueda devuelven una posición o un trozo del texto, sin copiar. `to_` en el nombre es una copia, y `_ascii` limita la función a las letras de la `A` a la `Z`."
+
+#: src/ch22-closures-iteradores.md
+msgid "Para saber que tipo de letra é, pergunte a ela:"
+msgstr "Para saber qué tipo de letra es, pregúnteselo:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Em qualquer idioma"
+msgstr "En cualquier idioma"
+
+#: src/ch22-closures-iteradores.md
+msgid "Só no ASCII"
+msgstr "Solo en ASCII"
+
+#: src/ch22-closures-iteradores.md
+msgid "Verdadeiro para"
+msgstr "Verdadero para"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_letter()`"
+msgstr "`r.is_letter()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_letter_ascii()`"
+msgstr "`r.is_letter_ascii()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma letra: `a`, `ã`, `Ж`, `熊`"
+msgstr "Una letra: `a`, `ã`, `Ж`, `熊`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_upper()`"
+msgstr "`r.is_upper()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_upper_ascii()`"
+msgstr "`r.is_upper_ascii()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma maiúscula: `A`, `Ã`, `Ж`"
+msgstr "Una mayúscula: `A`, `Ã`, `Ж`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_lower()`"
+msgstr "`r.is_lower()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_lower_ascii()`"
+msgstr "`r.is_lower_ascii()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma minúscula: `a`, `ã`, `ж`"
+msgstr "Una minúscula: `a`, `ã`, `ж`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_digit()`"
+msgstr "`r.is_digit()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_digit_ascii()`"
+msgstr "`r.is_digit_ascii()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um algarismo de 0 a 9, na escrita de algum idioma: `7`, `٧`"
+msgstr "Una cifra del 0 al 9, en la escritura de algún idioma: `7`, `٧`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_space()`"
+msgstr "`r.is_space()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_space_ascii()`"
+msgstr "`r.is_space_ascii()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um espaço, uma tabulação, uma quebra de linha"
+msgstr "Un espacio, una tabulación, un salto de línea"
+
+#: src/ch22-closures-iteradores.md
+msgid "As da primeira coluna seguem a versão 17.0 do Unicode, e consultam uma tabela que só entra no programa que as chama. As da segunda não têm tabela, e servem também para um `u8`, como em `line[0].is_digit_ascii()`. Use a segunda para ler um formato, como um número ou um comando. O `٧` é um algarismo, mas `u32.parse` não o aceita."
+msgstr "Las de la primera columna siguen la versión 17.0 de Unicode, y consultan una tabla que solo entra en el programa que las llama. Las de la segunda no tienen tabla, y sirven también para un `u8`, como en `line[0].is_digit_ascii()`. Use la segunda para leer un formato, como un número o un comando. El `٧` es una cifra, pero `u32.parse` no lo acepta."
+
+#: src/ch22-closures-iteradores.md
+msgid "Palavras, partes e linhas"
+msgstr "Palabras, partes y líneas"
+
+#: src/ch22-closures-iteradores.md
+msgid "Três métodos percorrem um texto em pedaços maiores que uma letra. Cada item é um `str`, um pedaço do original, e nada é copiado:"
+msgstr "Tres métodos recorren un texto en trozos mayores que una letra. Cada elemento es un `str`, un trozo del original, y no se copia nada:"
+
+#: src/ch22-closures-iteradores.md
+msgid "Os itens"
+msgstr "Los elementos"
+
+#: src/ch22-closures-iteradores.md
+msgid "`s.words()`"
+msgstr "`s.words()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "As palavras, separadas por um ou mais espaços. Nenhuma é vazia"
+msgstr "Las palabras, separadas por uno o más espacios. Ninguna está vacía"
+
+#: src/ch22-closures-iteradores.md
+msgid "`s.split(sep)`"
+msgstr "`s.split(sep)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "As partes entre um separador e o seguinte, inclusive as vazias"
+msgstr "Las partes entre un separador y el siguiente, incluidas las vacías"
+
+#: src/ch22-closures-iteradores.md
+msgid "`s.lines()`"
+msgstr "`s.lines()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "As linhas, sem o `\\n` ou o `\\r\\n` do fim"
+msgstr "Las líneas, sin el `\\n` o el `\\r\\n` del final"
+
+#: src/ch22-closures-iteradores.md
+msgid "\"nome,cidade\\nAna,São Paulo\\nJosé,\\n\""
+msgstr "\"nombre,ciudad\\nAna,São Paulo\\nJosé,\\n\""
+
+#: src/ch22-closures-iteradores.md
+msgid "\",\""
+msgstr "\",\""
+
+#: src/ch22-closures-iteradores.md
+msgid "\"[{field}]\""
+msgstr "\"[{field}]\""
+
+#: src/ch22-closures-iteradores.md
+msgid "\"  a casa   é azul \""
+msgstr "\"  la casa   es azul \""
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma quebra de linha no fim do texto termina a última linha, e não começa outra. Com um separador vazio, `split` entrega o texto inteiro, uma vez. Os itens valem enquanto o texto original não mudar, mesmo depois do item seguinte."
+msgstr "Un salto de línea al final del texto termina la última línea, y no empieza otra. Con un separador vacío, `split` entrega el texto entero, una vez. Los elementos valen mientras el texto original no cambie, incluso después del elemento siguiente."
+
+#: src/ch22-closures-iteradores.md
+msgid "`s.runes()` percorre as letras de um texto. Cada uma é uma `rune`, e `t.push(r)` a acrescenta a um `Text`. `s.words()`, `s.split(sep)` e `s.lines()` percorrem pedaços maiores, sem copiar."
+msgstr "`s.runes()` recorre las letras de un texto. Cada una es una `rune`, y `t.push(r)` la añade a un `Text`. `s.words()`, `s.split(sep)` y `s.lines()` recorren trozos mayores, sin copiar."
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.is_letter()` e as parecidas dizem o que uma letra é, em qualquer idioma. Com `_ascii` no nome, só olham o ASCII e não têm tabela."
+msgstr "`r.is_letter()` y las parecidas dicen qué es una letra, en cualquier idioma. Con `_ascii` en el nombre, solo miran el ASCII y no tienen tabla."
+
+#: src/ap-b-operadores.md
+msgid "Igual, diferente; entre textos, comparam as letras"
+msgstr "Igual, distinto; entre textos, comparan las letras"
+
+#: src/ap-b-operadores.md
+msgid "4, 16"
+msgstr "4, 16"
+
+#: src/ap-b-operadores.md
+msgid "Comparações de ordem, também entre textos"
+msgstr "Comparaciones de orden, también entre textos"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`strcmp(a, b) == 0`, `strcmp(a, b) < 0`"
+msgstr "`strcmp(a, b) == 0`, `strcmp(a, b) < 0`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`a == b`, `a < b`"
+msgstr "`a == b`, `a < b`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`strstr(s, x)`, `strchr(s, ',')`"
+msgstr "`strstr(s, x)`, `strchr(s, ',')`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`s.find(x)`, `s.find(\",\")`"
+msgstr "`s.find(x)`, `s.find(\",\")`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "A posição, ou `none`"
+msgstr "La posición, o `none`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`strncmp(s, \"ler \", 4) == 0`"
+msgstr "`strncmp(s, \"leer \", 5) == 0`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`s.starts_with(\"ler \")`"
+msgstr "`s.starts_with(\"leer \")`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`s.strip_prefix(\"ler \")` dá o resto"
+msgstr "`s.strip_prefix(\"leer \")` da el resto"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`strtok(s, \",\")`"
+msgstr "`strtok(s, \",\")`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`s.split(\",\")`"
+msgstr "`s.split(\",\")`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Não altera o texto, e entrega as partes vazias"
+msgstr "No cambia el texto, y entrega las partes vacías"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`isdigit(c)`, `isalpha(c)`"
+msgstr "`isdigit(c)`, `isalpha(c)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`c.is_digit_ascii()`, `c.is_letter_ascii()`"
+msgstr "`c.is_digit_ascii()`, `c.is_letter_ascii()`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Sem `_ascii`, valem para qualquer idioma"
+msgstr "Sin `_ascii`, valen para cualquier idioma"

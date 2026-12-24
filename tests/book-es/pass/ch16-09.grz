@@ -1,0 +1,17 @@
+// Extracted from the es book, docs/src/ch16-colecoes.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// playa.jpg
+// fotos/otoño/playa
+
+import std.io;
+
+void main() {
+    str path = "fotos/otoño/playa.jpg";
+    if (path.find_last("/") is some at) {
+        io.println("{}", path[at + 1..path.len()]);
+    }
+    if (path.strip_suffix(".jpg") is some name) {
+        io.println("{name}");
+    }
+}

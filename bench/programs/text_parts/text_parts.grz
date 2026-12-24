@@ -1,0 +1,57 @@
+// The functions of Chapters 16 and 22 over a text of settings in several
+// languages: each round walks its lines, cuts each one at the `=`, takes the
+// spaces off both parts, looks for a word, counts the words and the parts of
+// the value and changes a word in a copy of it.
+import std.io;
+import std.mem;
+import std.text: Text;
+
+void main() {
+    u8[256] buffer = {};
+    u32 rounds = io.ask_u32("");
+    u32 lines = io.ask_u32("");
+    Text settings = text.new(mem.heap);
+    for (_ in 0..lines) {
+        try settings.append(io.read_line(&buffer)) else {
+            return;
+        }
+        try settings.append("\n") else {
+            return;
+        }
+    }
+
+    Text<256> copy = {};
+    usize names = 0;
+    usize found = 0;
+    usize words = 0;
+    usize parts = 0;
+    usize total = 0;
+    for (_ in 0..rounds) {
+        for (raw in settings.lines()) {
+            str line = raw.trim();
+            if (line.len() == 0 || line.starts_with("#")) {
+                continue;
+            }
+            if (line.find("=") is some at) {
+                str key = line[0..at].trim();
+                str value = line[at + 1..line.len()].trim();
+                names += key.len();
+                if (value.contains("cidade")) {
+                    found += 1;
+                }
+                words += value.words().count();
+                for (part in value.split(",")) {
+                    parts += part.trim().len();
+                }
+                try copy.set(value) else {
+                    return;
+                }
+                try copy.replace(" de ", " da antiga ") else {
+                    return;
+                }
+                total += copy.len();
+            }
+        }
+    }
+    io.println("{names} {found} {words} {parts} {total}");
+}

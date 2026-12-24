@@ -288,7 +288,7 @@ error[E0402]: position 2 is in the middle of a letter
   help: cut at 1, before the letter, or at 3, after it
 ```
 
-Quando as posições só são conhecidas com o programa rodando, o mesmo corte é o trap `utf8`. A conferência olha um byte em cada ponta, e não o texto todo. Cortar numa posição que você encontrou procurando um espaço, uma vírgula ou um `=` está sempre certo, porque nenhum byte de uma letra acentuada é igual a uma letra sem acento.
+Quando as posições só são conhecidas com o programa rodando, o mesmo corte é o trap `utf8`. A conferência olha um byte em cada ponta, e não o texto todo. Cortar numa posição que você encontrou procurando um espaço, uma vírgula ou um `=` está sempre certo, porque nenhum byte de uma letra acentuada é igual a uma letra sem acento. O Capítulo 16 traz funções prontas para essa busca.
 
 Todo `str` é aceito onde se espera um `const u8[]`: texto também são bytes. O contrário não vale, porque bytes podem ser qualquer coisa:
 

@@ -125,7 +125,7 @@ class Gen:
             kinds += [self.map_op, self.map_op, self.map_edit]
         if self.u32s:
             kinds += [self.closure, self.kept]
-        kinds += [self.chain, self.letters]
+        kinds += [self.chain, self.letters, self.text]
         if budget > 2:
             kinds += [self.block_defer, self.if_]
         self.r.choice(kinds)(budget)
@@ -403,6 +403,32 @@ class Gen:
         self.emit(f'    try {t}.push({r}) else {{ io.println("full"); }}')
         self.emit("}")
         self.emit(f'io.println("{{{t}}} {{}} {{}}", {t}.len(), {t}.runes().count());')
+
+    def text(self, budget):
+        """A text compared, searched, cut in parts and changed."""
+        def some(most):
+            return "".join(self.r.choice("aab, B=é語 ") for _ in range(self.r.randrange(0, most)))
+        t, p, q, w = (self.fresh(n) for n in "tpqw")
+        self.emit(f'Text<{self.r.choice([24, 40, 64])}> {t} = "{some(8)}";')
+        self.emit(f'str {p} = "{some(3)}";')
+        self.emit(f'io.println("{{}} {{}} {{}}", {t} == {p}, {t} < {p}, {t}.contains({p}));')
+        self.emit(f"if ({t}.{self.r.choice(['find', 'find_last'])}({p}) is some {q}) {{")
+        self.emit(f'    io.println("{{}}|{{}}", {t}[0..{q}], {t}[{q}..{t}.len()].trim());')
+        self.emit("}")
+        change = self.r.choice([
+            f"try {t}.replace({p}, \"{some(4)}\") else {{ io.println(\"full\"); }}",
+            f"try {t}.replace_first({p}, \"{some(4)}\") else {{ io.println(\"full\"); }}",
+            f"{t}.upper_ascii();",
+        ])
+        inside = self.r.random() < 0.1
+        if not inside:
+            self.emit(change)
+        parts = self.r.choice(["words()", "lines()", f"split({p})", f"split(\"{some(3)}\")"])
+        self.emit(f"for ({w} in {t}.{parts}{self.r.choice(['', '.skip(1)', '.limit(2)'])}) {{")
+        self.emit(f'    io.println("[{{}}] {{}}", {w}, {w}.eq_nocase_ascii({p}));')
+        if inside:
+            self.emit(f"    {change}")
+        self.emit("}")
 
     def block_defer(self, budget):
         self.emit("{")

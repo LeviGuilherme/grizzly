@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 511d0dca120ef31612e60966fc77b1241b53d7fe2c9fd56e706a9e70b06abce4
-content-sha256: 9de21d0631352a006b5b6954858e35004bbf2c3562e23965f60cb42bd07e926e
+sources-sha256: 61f713a3bbd820d1b52f94992515ae27a6318484bb97f9e6ae28586ab7878e2a
+content-sha256: 4aafe676b2a4925c7bae530c98d0dafe6e8a20f33de876f4db302adf9227bbf5
 -->
 # grizzly Constitution
 
@@ -214,6 +214,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0042: A reference holds inside one expression, and a value with no name lives until its block ends (`docs/adr/0042-a-reference-holds-inside-one-expression-and-a-value-with-no.md`)
 - ADR-0043: The sums of a loop check their room once for a block of turns (`docs/adr/0043-the-sums-of-a-loop-check-their-room-once-for-a-block-of-turn.md`)
 - ADR-0044: A map keeps the place of a key that left, and its hash has a secret (`docs/adr/0044-a-map-keeps-the-place-of-a-key-that-left-and-its-hash-has-a.md`)
+- ADR-0045: Texts are compared and searched by bytes, with a search that never takes more than linear time (`docs/adr/0045-texts-are-compared-and-searched-by-bytes-with-a-search-that.md`)
+- ADR-0046: What a letter is comes from tables of Unicode that only the programs that ask carry (`docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md`)
 
 ## Governance
 
@@ -221,4 +223,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.24.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
+**Version**: 1.25.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24

@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | `+` `-` `*` | Soma, subtração, multiplicação | 4 |
 | `/` `%` | Divisão e resto | 4 |
-| `==` `!=` | Igual, diferente | 4 |
-| `<` `<=` `>` `>=` | Comparações de ordem | 4 |
+| `==` `!=` | Igual, diferente; entre textos, comparam as letras | 4, 16 |
+| `<` `<=` `>` `>=` | Comparações de ordem, também entre textos | 4, 16 |
 | `&&` `\|\|` `!` | E, ou, não, entre valores `bool` | 4 |
 | `&` `\|` `^` `~` | E, ou, ou exclusivo e inversão, bit a bit | 4 |
 | `<<` `>>` | Deslocamento de bits | 4 |

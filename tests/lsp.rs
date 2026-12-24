@@ -376,6 +376,26 @@ fn completion_in_every_place() {
         ("/*1*/", "text.|", "len", "main"),
         ("/*2*/", "text.|", "len", "main"),
         ("/*1*/", "\"some text\".|", "len", "main"),
+        // What a text and a letter are asked (Chapters 16 and 22).
+        (
+            "/*1*/",
+            "text.|",
+            "find find_last contains starts_with ends_with strip_prefix strip_suffix trim \
+             trim_start trim_end eq_nocase_ascii words split lines runes hash",
+            "replace lower_ascii is_letter main",
+        ),
+        (
+            "/*2*/",
+            "inner.|",
+            "is_letter_ascii is_upper_ascii is_lower_ascii is_digit_ascii is_space_ascii",
+            "is_letter is_digit is_space main",
+        ),
+        (
+            "/*1*/",
+            "for (r in text.runes()) {\n        r.|\n    }",
+            "len is_letter is_upper is_lower is_digit is_space is_letter_ascii is_digit_ascii",
+            "main",
+        ),
         ("/*1*/", "ring.data.|", "len", "main"),
         ("/*1*/", "ring.data[0..2].|", "len", "main"),
         // Numbers and types.
@@ -556,6 +576,65 @@ fn completion_in_every_place() {
         cases.len(),
         failed.join("\n")
     );
+}
+
+/// The hover on a function the language gives a text or a letter says what it
+/// takes, what it gives and what it is for.
+#[test]
+fn hover_on_the_functions_of_a_text() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-text-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+import std.text: Text;
+
+void main() {
+    Text<16> t = \"a = b\";
+    if (t.find(\"=\") is some at) {
+        io.println(\"{at}\");
+    }
+    for (r in t.trim().runes()) {
+        io.println(\"{}\", r.is_letter());
+    }
+    t.lower_ascii();
+    io.println(\"{} {}\", t.words().count(), t[0].is_digit_ascii());
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert_eq!(c.diagnostics(&uri), vec![], "the program checks");
+    for (name, sig, doc) in [
+        ("find(", "usize? find(str what)", "The position"),
+        ("trim(", "str trim()", "without the spaces"),
+        ("runes(", "Iterator<rune> runes()", "The letters"),
+        ("is_letter(", "bool is_letter()", "in any language"),
+        (
+            "lower_ascii(",
+            "void lower_ascii(ref Text<16> text)",
+            "nothing else changes",
+        ),
+        ("words(", "Iterator<str> words()", "The words"),
+        ("is_digit_ascii(", "bool is_digit_ascii()", "`0` to `9`"),
+    ] {
+        let (line, column) = program
+            .lines()
+            .enumerate()
+            .find_map(|(l, text)| text.find(name).map(|at| (l, at)))
+            .unwrap();
+        let hover = c.request("textDocument/hover", at(&uri, line, column + 1));
+        let text = format!("{hover:?}");
+        assert!(text.contains(sig) && text.contains(doc), "{name}: {text}");
+    }
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// Completion with more than one file: only what is `pub` in the others,
@@ -774,5 +853,46 @@ fn a_file_the_program_does_not_import_is_answered() {
     );
     assert_eq!(got, ["apart"]);
     c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A name in the braces of a text with escapes is renamed where it is written:
+/// an escape is two letters in the source and one in the text.
+#[test]
+fn rename_in_a_text_with_escapes() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-escape-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+
+void main() {
+    u32 total = 1;
+    io.println(\"\\\"{total}\\\\r {{ã}} {total}\");
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert!(c.diagnostics(&uri).is_empty());
+    let mut params = at(&uri, 3, 9);
+    if let Json::Obj(m) = &mut params {
+        m.push(("newName".into(), Json::str("count")));
+    }
+    let edit = c.request("textDocument/rename", params);
+    let edits = edit
+        .get("result")
+        .and_then(|r| r.get("changes"))
+        .and_then(|c| c.get(&uri))
+        .and_then(Json::as_array)
+        .unwrap()
+        .len();
+    assert_eq!(edits, 3);
     let _ = std::fs::remove_dir_all(&dir);
 }

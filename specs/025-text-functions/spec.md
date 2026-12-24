@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The fourth of the five plans of stage 6 of the roadmap (`specs/roteiro.md`), release v0.6.0:
 
@@ -42,11 +42,11 @@ Not in this plan:
 - Q: What are the names? → A (owner): `find`, `contains`, `starts_with`, `ends_with`, `find_last`, `strip_prefix`, `strip_suffix`, `trim`, `trim_start`, `trim_end`, `eq_nocase_ascii`, `lower_ascii`, `upper_ascii`, `to_lower_ascii`, `to_upper_ascii`, `replace`, `replace_first`, `words`, `split`, `lines`, `is_digit`, `is_letter`, `is_space`, `is_upper`, `is_lower` and the same five with `_ascii`.
 - Q: What do the marks mean? → A (owner): `_ascii` limits the function to ASCII, and no mark means Unicode. `to_` gives a copy, and no prefix changes the text itself.
 
-### Session 2026-12-24 (to be confirmed by the owner with the approval of the plan)
+### Session 2026-12-24 (confirmed by the owner with the approval of the plan)
 
-- Q: Which texts does `==` compare? → Proposal: any two, `str` or `Text` of any form, by their bytes (rule 1).
-- Q: Which spaces do `trim` and `words` see? → Proposal: those of `is_space`, in any language, as the rule of the names says. The space of Japanese, U+3000, and the one that does not break a line, U+00A0, are among them (rule 9).
-- Q: What does a search for an empty text give? → Proposal: it never stops the program, because the text searched may come from outside (rules 7, 14 and 17).
+- Q: Which texts does `==` compare? → A: any two, `str` or `Text` of any form, by their bytes (rule 1).
+- Q: Which spaces do `trim` and `words` see? → A: those of `is_space`, in any language, as the rule of the names says. The space of Japanese, U+3000, and the one that does not break a line, U+00A0, are among them (rule 9).
+- Q: What does a search for an empty text give? → A: it never stops the program, because the text searched may come from outside (rules 7, 14 and 17).
 
 ## The rules
 

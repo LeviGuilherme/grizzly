@@ -59,6 +59,36 @@ pub fn emit_program(
     for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
         let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
     }
+    let bodies: Vec<String> = fns
+        .iter()
+        .map(|f| {
+            let mut text = function(sigs, f, fields, sources, &sites);
+            if let Some(c) = &f.contract {
+                text.push('\n');
+                text += &contract_fn(sigs, f, c, sources, &sites);
+            }
+            text
+        })
+        .collect();
+    let used = used(sigs, fns, &head, &bodies);
+    // What is left out has no prototype either: C compilers warn about one
+    // whose function never comes.
+    let left_out: HashSet<&str> = fns
+        .iter()
+        .filter(|f| !used.contains(&f.id))
+        .map(|f| sigs.fns[f.id].c_name.as_str())
+        .collect();
+    let mut head: String = head
+        .split_inclusive('\n')
+        .filter(|l| {
+            let name = l
+                .strip_prefix("GRZ_FN ")
+                .and_then(|l| c_words(l.split('(').next()?).last());
+            name.is_none_or(|n| {
+                !left_out.contains(n) && !left_out.contains(n.strip_suffix("_at").unwrap_or(n))
+            })
+        })
+        .collect();
     head += "\n#endif\n";
     files.push(CFile {
         name: PROGRAM_HEADER.into(),
@@ -132,12 +162,10 @@ pub fn emit_program(
                 );
             }
         }
-        for f in fns.iter().filter(|f| sigs.fns[f.id].module == mi) {
-            text.push('\n');
-            text += &function(sigs, f, fields, sources, &sites);
-            if let Some(c) = &f.contract {
+        for (f, body) in fns.iter().zip(&bodies) {
+            if sigs.fns[f.id].module == mi && used.contains(&f.id) {
                 text.push('\n');
-                text += &contract_fn(sigs, f, c, sources, &sites);
+                text += body;
             }
         }
         files.push(CFile {
@@ -146,6 +174,42 @@ pub fn emit_program(
         });
     }
     files
+}
+
+/// The functions that go into the C: every one of the program and of its
+/// packages, and those of the library that some of them reaches, so a program
+/// does not wait for the C compiler to read what it does not call. What
+/// reaches a function has its name in its own C, or in the header, where only
+/// the prototypes name the ones that nothing reaches.
+fn used(sigs: &Sigs, fns: &[TFn], header: &str, bodies: &[String]) -> HashSet<usize> {
+    let library: HashMap<&str, usize> = fns
+        .iter()
+        .enumerate()
+        .filter(|(_, f)| in_std(sigs, f.id))
+        .map(|(k, f)| (sigs.fns[f.id].c_name.as_str(), k))
+        .collect();
+    let mut used = HashSet::new();
+    let mut left: Vec<&str> = header
+        .lines()
+        .filter(|l| !l.starts_with("GRZ_FN "))
+        .collect();
+    for (f, body) in fns.iter().zip(bodies) {
+        if !in_std(sigs, f.id) {
+            used.insert(f.id);
+            left.push(body);
+        }
+    }
+    while let Some(text) = left.pop() {
+        for w in c_words(text) {
+            let name = w.strip_suffix("_at").unwrap_or(w);
+            let found = library.get(w).or_else(|| library.get(name));
+            if let Some(&k) = found.filter(|k| !used.contains(&fns[**k].id)) {
+                used.insert(fns[k].id);
+                left.push(&bodies[k]);
+            }
+        }
+    }
+    used
 }
 
 /// Which functions of the library receive the line of the program that calls
@@ -699,6 +763,20 @@ fn has_c_eq(sigs: &Sigs, ty: &Ty) -> bool {
     walk(sigs, ty, &mut Vec::new())
 }
 
+/// The bytes and the count of the text `v`, as C places, when `ty` is one of
+/// the two forms of `Text`.
+fn text_parts(sigs: &Sigs, ty: &Ty, v: &str) -> Option<(String, String)> {
+    let Ty::Struct(s) = ty else { return None };
+    let info = &sigs.structs[s.0];
+    let (d, c) = info.sequence.filter(|_| info.text)?;
+    let bytes = match info.fields[d].ty {
+        Ty::Array(..) => "data",
+        _ => "ptr",
+    };
+    let (d, c) = (c_ident(&info.fields[d].name), c_ident(&info.fields[c].name));
+    Some((format!("{v}.{d}.{bytes}"), format!("{v}.{c}")))
+}
+
 /// The `eq` a struct declares, or an `extend` gives it, for `Eq`.
 fn own_eq(sigs: &Sigs, ty: &Ty) -> Option<usize> {
     let eq = crate::ifaces::core_id(crate::ifaces::Core::Eq);
@@ -785,6 +863,10 @@ fn hash_fns(sigs: &Sigs, fns: &[TFn]) -> String {
             one(sigs, t, done, out);
         }
         let body = match ty {
+            _ if text_parts(sigs, ty, "v").is_some() => {
+                let (p, n) = text_parts(sigs, ty, "v").unwrap_or_default();
+                format!("h = grz_hash_bytes({p}, {n});")
+            }
             Ty::Struct(_) => parts
                 .iter()
                 .map(|(t, v)| format!("h = grz_hash_mix(h, {});", hash_expr(sigs, t, v)))
@@ -1221,6 +1303,10 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                 if let Some(f) = own_eq(sigs, ty) {
                     let _ = writeln!(out, "{};", prototype(sigs, &sigs.fns[f]));
                     body = format!("{}(&a, &b)", sigs.fns[f].c_name);
+                } else if let (Some((p, n)), Some((q, m))) =
+                    (text_parts(sigs, ty, "a"), text_parts(sigs, ty, "b"))
+                {
+                    body = format!("{n} == {m} && grz_same({p}, {q}, {n})");
                 }
                 let _ = writeln!(
                     out,
@@ -1290,8 +1376,12 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                     "typedef struct {name} {{ {e} *ptr; size_t len; }} {name};"
                 );
             }
-            // Resources are never compared.
-            if has_c_eq(sigs, elem) {
+            if name == "grz_sl_u8" {
+                let _ = writeln!(
+                    out,
+                    "static inline bool grz_eq_{name}({name} a, {name} b) {{ return a.len == b.len && grz_same(a.ptr, b.ptr, a.len); }}"
+                );
+            } else if has_c_eq(sigs, elem) {
                 let test = eq_expr(sigs, elem, "a.ptr[i]", "b.ptr[i]");
                 let _ = writeln!(
                     out,
@@ -3483,6 +3573,8 @@ impl FnEmitter<'_> {
                     }
                     Builtin::Hash => hash_expr(self.sigs, &args[0].ty, &vals[0]),
                     Builtin::MemAsText => vals[0].clone(),
+                    Builtin::MemFind => format!("grz_find({}, {})", vals[0], vals[1]),
+                    Builtin::MemFindLast => format!("grz_find_last({}, {})", vals[0], vals[1]),
                     Builtin::MemTextLen => {
                         let v = self.temp(&args[0].ty, &vals[0]);
                         format!("grz_utf8_len({v}.ptr, {v}.len)")
@@ -4641,6 +4733,9 @@ impl FnEmitter<'_> {
         let bv = self.expr(b);
         if op.is_comparison() {
             let r = match &a.ty {
+                Ty::Slice(..) if !matches!(op, BinOp::Eq | BinOp::Ne) => {
+                    format!("(grz_order({av}, {bv}) {} 0)", op.symbol())
+                }
                 Ty::Struct(_) | Ty::Enum(_) | Ty::Slice(..) => {
                     let eq = eq_expr(self.sigs, &a.ty, &av, &bv);
                     if op == BinOp::Ne {

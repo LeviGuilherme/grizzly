@@ -210,7 +210,12 @@ BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "wi
                    # The collections of Chapter 16.
                    "push", "pop", "insert", "remove", "clear", "cap", "sort", "set", "append",
                    "format", "get", "has", "put", "find", "edit",
+                   "contains", "starts_with", "ends_with", "find_last", "strip_prefix",
+                   "strip_suffix", "trim", "trim_start", "trim_end", "eq_nocase_ascii",
+                   "lower_ascii", "upper_ascii", "to_lower_ascii", "to_upper_ascii",
+                   "replace", "replace_first",
                    # The files of Chapter 21 and the iterators of Chapter 22.
+                   "words", "split", "lines", "is_letter", "is_digit_ascii",
                    "read", "next", "iter", "runes", "count", "any", "all", "filter", "map", "limit",
                    "skip", "add_all"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}

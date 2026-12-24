@@ -348,6 +348,8 @@ fn is_mem_builtin(name: &str) -> bool {
             | "next_rune"
             | "put_rune"
             | "copy"
+            | "find"
+            | "find_last"
             | "system_grow"
             | "system_free"
     )
@@ -384,6 +386,8 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::MemNextRune => "mem.next_rune",
         Builtin::MemPutRune => "mem.put_rune",
         Builtin::MemCopy => "mem.copy",
+        Builtin::MemFind => "mem.find",
+        Builtin::MemFindLast => "mem.find_last",
         Builtin::RuneFrom => "rune.from",
         Builtin::RuneLen => "len",
         Builtin::MemRenew => "mem.renew",
@@ -3576,13 +3580,9 @@ impl<'a> Checker<'a> {
                 return error_expr(span);
             }
         }
-        // `text == "caixa"`: a text against a `str` or a text of another
-        // capacity compares the bytes in use (Chapter 16).
-        if matches!(op, BinOp::Eq | BinOp::Ne)
-            && self.textual(&a.ty)
-            && self.textual(&b.ty)
-            && (self.is_text(&a.ty) || self.is_text(&b.ty))
-        {
+        // `text == "caixa"`: two texts of any kind compare the bytes in use,
+        // and their order is that of the bytes (Chapter 16).
+        if op.is_comparison() && self.textual(&a.ty) && self.textual(&b.ty) {
             let view = |me: &Self, x: TExpr| {
                 if me.is_text(&x.ty) {
                     me.seq_view(x, false)
@@ -5225,7 +5225,11 @@ impl<'a> Checker<'a> {
                                 self.mem_call(method, *mspan, args, span)
                             }
                             Some(ItemRef::Fn(f)) => {
-                                if !self.sigs.fns[f].is_pub {
+                                // The library calls its own functions.
+                                let std =
+                                    |m: usize| crate::modules::is_std(&self.sigs.modules[m].key);
+                                let own = std(self.module) && std(self.sigs.fns[f].module);
+                                if !self.sigs.fns[f].is_pub && !own {
                                     self.private_fn(f, method, &alias, span);
                                 }
                                 self.call_fn(f, None, args, span)
@@ -5296,25 +5300,21 @@ impl<'a> Checker<'a> {
                     crate::names::record(*mspan, word);
                     return self.read_block(base, args, *mspan, span);
                 }
-                if method == "runes" && args.is_empty() && self.textual(&b.ty) {
-                    let m = self.sigs.modules.iter().position(|m| m.key == "std.rune");
-                    let Some(ItemRef::Fn(f)) = m.and_then(|m| self.sigs.lookup(m, "runes")) else {
-                        unreachable!("the loader brings `std.rune` in for a call of `runes`")
-                    };
-                    return self.call_fn(f, None, std::slice::from_ref(base), span);
-                }
                 let has = self.sigs.has_method(&b.ty, method, &self.env);
                 if !has && !matches!(b.ty, Ty::Dyn(..)) {
                     let word = crate::names::Def::Member(b.ty.clone(), true, method.clone());
                     crate::names::record(*mspan, word);
                 }
-                if method == "fit" && self.textual(&b.ty) {
-                    if let Some(f) = self.text_fn("fit") {
-                        let s = self.coerce(b, &Ty::str(), base.span);
-                        return self.call_fn(f, Some(s), args, span);
-                    }
-                    self.args_only(args);
-                    return error_expr(span);
+                // A function a program gives the type comes first.
+                if let (false, Some(f)) = (has, self.letters_fn(&b.ty, method)) {
+                    let to = self.sigs.fns[f].params[0].ty.clone();
+                    let b = if b.ty == Ty::Rune {
+                        let number = TExprKind::EnumNumber(Box::new(b));
+                        texpr(number, to, base.span)
+                    } else {
+                        self.coerce(b, &to, base.span)
+                    };
+                    return self.call_fn(f, Some(b), args, span);
                 }
                 if method == "len" && matches!(b.ty, Ty::Array(..) | Ty::Slice(..) | Ty::Error) {
                     if !args.is_empty() {
@@ -5870,6 +5870,25 @@ impl<'a> Checker<'a> {
             self.private_fn(f, name, &sname, span);
         }
         self.call_fn(f, None, args, span)
+    }
+
+    /// The function of the library behind `value.name(...)`, on a text, a
+    /// letter or a byte (Chapters 16 and 22). The loader brings its module in.
+    fn letters_fn(&self, ty: &Ty, name: &str) -> Option<usize> {
+        use crate::modules::On;
+        let on = match ty {
+            Ty::Rune => On::Letter,
+            Ty::Int(IntTy::U8) => On::Byte,
+            t if self.textual(t) => On::Text,
+            _ => return None,
+        };
+        let (module, _) = crate::modules::letters_fn(on, name)?;
+        let key = format!("std.{module}");
+        let m = self.sigs.modules.iter().position(|m| m.key == key)?;
+        match self.sigs.lookup(m, name) {
+            Some(ItemRef::Fn(f)) => Some(f),
+            _ => None,
+        }
     }
 
     /// A private function of `std.text`, which the loader brings in for the
@@ -7350,6 +7369,18 @@ impl<'a> Checker<'a> {
                 ],
                 Ty::Void,
             ),
+            "find" | "find_last" => (
+                if name == "find" {
+                    Builtin::MemFind
+                } else {
+                    Builtin::MemFindLast
+                },
+                vec![
+                    param("text", Ty::str(), ParamMode::Value),
+                    param("what", Ty::str(), ParamMode::Value),
+                ],
+                usize_ty,
+            ),
             "system_alloc" => (
                 Builtin::SysAlloc,
                 vec![
@@ -7513,13 +7544,9 @@ impl<'a> Checker<'a> {
                     break;
                 };
                 let inside = String::from_utf8_lossy(&fmt[i + 1..i + close]).to_string();
-                // The literal holds no escapes when its length matches, and then a
-                // position in the text is a position in the source.
-                let hole = if (fspan.hi - fspan.lo) as usize == fmt.len() + 2 {
-                    let lo = fspan.lo as usize + 1 + i;
-                    Span::new(fspan.file, lo, lo + close + 1)
-                } else {
-                    fspan
+                let hole = match self.in_literal(fspan, fmt.len(), i) {
+                    Some(lo) => Span::new(fspan.file, lo, lo + close + 1),
+                    None => fspan,
                 };
                 // `{b:02x}`: how the value is written comes after the `:`.
                 let (inside, form) = match inside.split_once(':') {
@@ -7703,6 +7730,22 @@ impl<'a> Checker<'a> {
             texpr(TExprKind::Borrow(Box::new(out)), writer, span),
         ];
         texpr(TExprKind::Call(f, args), Ty::Void, span)
+    }
+
+    /// Where the byte `at` of a text of `len` bytes is in the source, whose
+    /// literal is at `span`: an escape is two bytes there and one in the text.
+    /// `None` when the literal is not written there.
+    fn in_literal(&self, span: Span, len: usize, at: usize) -> Option<usize> {
+        let source = self.sources.file(span.file).text.as_bytes();
+        let mut lo = span.lo as usize + 1;
+        let mut found = None;
+        for n in 0..len {
+            if n == at {
+                found = Some(lo);
+            }
+            lo += 1 + usize::from(source.get(lo) == Some(&b'\\'));
+        }
+        found.filter(|_| lo + 1 == span.hi as usize)
     }
 
     /// `{name}` or `{name.field.field}` inside a format (FR-073). `hole` covers the

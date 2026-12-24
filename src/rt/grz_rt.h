@@ -508,6 +508,175 @@ static inline void grz_copy(grz_sl_u8 to, grz_sl_u8 from, const char *f, int l) 
     if (from.len > 0) memmove(to.ptr, from.ptr, from.len);
 }
 
+/* Whether `n` bytes are the same. Most texts that are compared are short, and
+ * up to 16 bytes two reads, which may share bytes, cost less than the call. */
+static inline bool grz_same(const uint8_t *a, const uint8_t *b, size_t n) {
+    if (n > 16) return a[0] == b[0] && memcmp(a, b, n) == 0;
+    if (n >= 8) {
+        uint64_t p, q, r, s;
+        memcpy(&p, a, 8);
+        memcpy(&q, b, 8);
+        memcpy(&r, a + n - 8, 8);
+        memcpy(&s, b + n - 8, 8);
+        return ((p ^ q) | (r ^ s)) == 0;
+    }
+    if (n >= 4) {
+        uint32_t p, q, r, s;
+        memcpy(&p, a, 4);
+        memcpy(&q, b, 4);
+        memcpy(&r, a + n - 4, 4);
+        memcpy(&s, b + n - 4, 4);
+        return ((p ^ q) | (r ^ s)) == 0;
+    }
+    return n == 0 || (a[0] == b[0] && a[n / 2] == b[n / 2] && a[n - 1] == b[n - 1]);
+}
+
+/* The order of two texts, which in UTF-8 is that of the numbers of their
+ * letters: below 0 when `a` comes first. */
+static inline int grz_order(grz_sl_u8 a, grz_sl_u8 b) {
+    size_t n = a.len < b.len ? a.len : b.len;
+    int r = n == 0 ? 0 : memcmp(a.ptr, b.ptr, n);
+    return r != 0 ? r : (a.len > b.len) - (a.len < b.len);
+}
+
+/* Two-Way (Crochemore and Perrin): the search whose time grows with the text
+ * whatever is searched, with no memory. From the end when `rev`. */
+static size_t grz_two_way(const uint8_t *s, size_t n, const uint8_t *x, size_t m, bool rev) {
+#define GRZ_S(i) s[rev ? n - 1 - (i) : (i)]
+#define GRZ_X(i) x[rev ? m - 1 - (i) : (i)]
+    size_t cut = 0, period = 1;
+    for (int order = 0; order < 2; order++) {
+        /* `at` is one past the beginning of the largest end of `x` so far. */
+        size_t at = 0, next = 1, k = 0, p = 1;
+        while (next + k < m) {
+            uint8_t a = GRZ_X(at + k), b = GRZ_X(next + k);
+            if (a == b) {
+                if (++k == p) {
+                    next += p;
+                    k = 0;
+                }
+            } else if (order == 0 ? a > b : a < b) {
+                next += k + 1;
+                k = 0;
+                p = next - at;
+            } else {
+                at = next++;
+                k = 0;
+                p = 1;
+            }
+        }
+        if (order == 0 || at > cut) {
+            cut = at;
+            period = p;
+        }
+    }
+    bool repeats = cut + period <= m;
+    for (size_t i = 0; repeats && i < cut; i++) repeats = GRZ_X(i) == GRZ_X(i + period);
+    if (!repeats) period = (cut > m - cut ? cut : m - cut) + 1;
+    size_t known = 0;
+    for (size_t at = 0; at <= n - m;) {
+        size_t k = cut > known ? cut : known;
+        while (k < m && GRZ_X(k) == GRZ_S(at + k)) k++;
+        if (k < m) {
+            at += k - cut + 1;
+            known = 0;
+        } else {
+            k = cut;
+            while (k > known && GRZ_X(k - 1) == GRZ_S(at + k - 1)) k--;
+            if (k <= known) return at;
+            at += period;
+            known = repeats ? m - period : 0;
+        }
+    }
+    return SIZE_MAX;
+#undef GRZ_S
+#undef GRZ_X
+}
+/* Whether some of the 8 bytes of `v` is 0. */
+static inline bool grz_some_zero(uint64_t v) {
+    return ((v - UINT64_C(0x0101010101010101)) & ~v & UINT64_C(0x8080808080808080)) != 0;
+}
+/* The first of 8 positions from `s` on, or the last when `rev`, where `x` is,
+ * or 8. `cost` grows with the bytes compared in vain. */
+static inline size_t grz_among_8(const uint8_t *s, const uint8_t *x, size_t last, bool rev,
+                                 size_t *cost) {
+    uint64_t ones = UINT64_C(0x0101010101010101), low = ones * 0x7F, u, v;
+    memcpy(&u, s, 8);
+    memcpy(&v, s + last, 8);
+    /* A byte of `v` is 0 where the first and the last byte of `x` both are,
+     * and only the high bit of that byte is 1 in `hits`. */
+    v = (u ^ x[0] * ones) | (v ^ x[last] * ones);
+    uint64_t hits = ~(((v & low) + low) | v | low);
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    bool up = rev;
+#else
+    bool up = !rev;
+#endif
+    while (hits != 0) {
+        int bit = up ? __builtin_ctzll(hits) : 63 - __builtin_clzll(hits);
+        size_t at = (size_t)(up == rev ? 7 - bit / 8 : bit / 8), k = 1;
+        while (k + 8 <= last && memcmp(s + at + k, x + k, 8) == 0) k += 8;
+        while (k < last && s[at + k] == x[k]) k++;
+        if (k >= last) return at;
+        *cost += k;
+        hits &= ~(UINT64_C(1) << bit);
+    }
+    return 8;
+}
+/* The position of the first `x` in `s`, or of the last when `rev`, and
+ * SIZE_MAX when there is none. The first and the last byte of `x` are
+ * compared at 32 positions at a time, in a loop the C compiler turns into
+ * vectors, then at 8, and the others only where both are there. When these
+ * comparisons cost more than the walk, `grz_two_way` goes on. */
+static inline size_t grz_search(const uint8_t *s, size_t n, const uint8_t *x, size_t m, bool rev) {
+    if (m > n) return SIZE_MAX;
+    if (m == 0) return rev ? n : 0;
+    size_t last = m - 1, places = n - last, done = 0, cost = 0;
+    if (places < 8) {
+        for (; done < places; done++) {
+            size_t at = rev ? places - 1 - done : done;
+            if (s[at] == x[0] && s[at + last] == x[last] && memcmp(s + at, x, m) == 0) return at;
+        }
+        return SIZE_MAX;
+    }
+    while (done < places) {
+        size_t left = places - done, width = left >= 32 ? 32 : 8;
+        if (width == 32) {
+            const uint8_t *p = s + (rev ? left - 32 : done);
+            uint8_t any = 0;
+            for (size_t i = 0; i < 32; i++) any |= (uint8_t)((p[i] == x[0]) & (p[last + i] == x[last]));
+            if (!any) {
+                done += 32;
+                continue;
+            }
+        }
+        for (size_t end = done + width; done < end; done += 8) {
+            /* The last 8 positions may have some already seen. */
+            size_t seen = places - done < 8 ? places - 8 : done;
+            size_t from = rev ? places - 8 - seen : seen;
+            size_t at = grz_among_8(s + from, x, last, rev, &cost);
+            if (at < 8) return from + at;
+        }
+        if (cost > 4096 && cost / 8 > done && done < places) {
+            size_t at = grz_two_way(rev ? s : s + done, n - done, x, m, rev);
+            if (at == SIZE_MAX) return at;
+            return rev ? n - done - at - m : done + at;
+        }
+    }
+    return SIZE_MAX;
+}
+static size_t grz_find_text(const uint8_t *s, size_t n, const uint8_t *x, size_t m) {
+    return grz_search(s, n, x, m, false);
+}
+static size_t grz_find_last(grz_sl_u8 s, grz_sl_u8 x) {
+    return grz_search(s.ptr, s.len, x.ptr, x.len, true);
+}
+static inline size_t grz_find(grz_sl_u8 s, grz_sl_u8 x) {
+    if (x.len != 1) return grz_find_text(s.ptr, s.len, x.ptr, x.len);
+    const uint8_t *p = s.len == 0 ? NULL : (const uint8_t *)memchr(s.ptr, x.ptr[0], s.len);
+    return p == NULL ? SIZE_MAX : (size_t)(p - s.ptr);
+}
+
 /* The bytes at the start of `p` that begin one letter of UTF-8 (RFC 3629), as
  * far as they go: the whole letter when `*whole`, else the piece that U+FFFD
  * takes the place of, one byte at least. `n` is not 0. */

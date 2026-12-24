@@ -298,6 +298,10 @@ pub enum Builtin {
     /// The bytes of one block over the beginning of another, with one check
     /// of the lengths.
     MemCopy,
+    /// `mem.find(text, what)` and `mem.find_last(text, what)`: the position of
+    /// the first or the last `what`, or one past any text when there is none.
+    MemFind,
+    MemFindLast,
     /// `rune.from(n)`: the letter of a number, or `none`.
     RuneFrom,
     /// `r.len()`: how many bytes a letter takes in UTF-8.

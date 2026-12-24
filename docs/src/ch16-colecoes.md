@@ -235,6 +235,115 @@ Olá, ação!
 
 O segundo bloco termina no meio do `ç`, e o terceiro, depois do `ã`. Nenhuma letra aparece partida. Sobram no máximo 3 bytes a cada bloco; se `utf8_prefix` deixar mais do que isso, os dados não são texto, e esperar pelo bloco seguinte não vai consertá-los.
 
+### Comparar textos
+
+`==` e `!=` comparam dois textos pelos bytes, e aceitam qualquer par: dois `str`, dois `Text` de capacidades diferentes, ou um de cada. `<`, `<=`, `>` e `>=` aceitam os mesmos pares e dão a ordem:
+
+```c,grizzly
+import std.io;
+import std.text: Text;
+
+void main() {
+    Text<16> name = "Ana";
+    str other = "Anabela";
+    io.println("{} {}", name == "Ana", name == other);
+    io.println("{} {}", name < other, "zebra" < "água");
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+true false
+true true
+```
+
+Um texto vem antes de outro que começa por ele. Entre letras diferentes, vale o número delas no Unicode, e por isso `"água"` fica depois de `"zebra"`: a letra `á` tem um número maior que o de qualquer letra sem acento. É a mesma ordem do C e do Rust, e serve para guardar e encontrar. A ordem do dicionário muda de um idioma para outro, e a biblioteca não a traz.
+
+### Procurar num texto
+
+As funções de busca servem para um `str`, para um literal e para um `Text`, e nenhuma copia nada:
+
+| Função | O que faz | Devolve |
+| --- | --- | --- |
+| `s.contains(x)` | Diz se `x` aparece em `s` | `bool` |
+| `s.starts_with(x)` | Diz se `s` começa com `x` | `bool` |
+| `s.ends_with(x)` | Diz se `s` termina com `x` | `bool` |
+| `s.find(x)` | A posição do primeiro `x`, ou `none` | `usize?` |
+| `s.find_last(x)` | A posição do último `x`, ou `none` | `usize?` |
+| `s.strip_prefix(x)` | O que vem depois de `x`, ou `none` se `s` não começa com ele | `str?` |
+| `s.strip_suffix(x)` | O que vem antes de `x`, ou `none` se `s` não termina com ele | `str?` |
+
+A posição é contada em bytes, e é sempre o começo de uma letra. Cortar o texto ali nunca é um trap:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    str path = "fotos/verão/praia.jpg";
+    if (path.find_last("/") is some at) {
+        io.println("{}", path[at + 1..path.len()]);
+    }
+    if (path.strip_suffix(".jpg") is some name) {
+        io.println("{name}");
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+praia.jpg
+fotos/verão/praia
+```
+
+O texto vazio está no começo e no fim de qualquer texto. `s.find("")` é 0, e nenhuma dessas funções para o programa, seja qual for o texto procurado. O tempo de uma busca cresce com o tamanho do texto, mesmo quando alguém escolhe os dois textos para que ela demore.
+
+### Espaços, maiúsculas e trocas
+
+`trim` devolve um pedaço do texto, sem os espaços das pontas. As outras funções da tabela alteram um `Text` ou criam um novo:
+
+| Função | O que faz | Devolve |
+| --- | --- | --- |
+| `s.trim()` | O texto sem os espaços das duas pontas | `str` |
+| `s.trim_start()`, `s.trim_end()` | O mesmo, só no começo ou só no fim | `str` |
+| `s.eq_nocase_ascii(x)` | Compara sem distinguir `A` de `a` | `bool` |
+| `t.lower_ascii()`, `t.upper_ascii()` | Troca maiúsculas por minúsculas, ou o contrário, no próprio texto | |
+| `t.to_lower_ascii()`, `t.to_upper_ascii()` | O mesmo numa cópia, e `t` fica como está | `Text<N>` |
+| `t.replace(from, to)` | Troca cada `from` por `to` | `void!text.Error` |
+| `t.replace_first(from, to)` | Troca só o primeiro | `void!text.Error` |
+
+O nome diz o que cada uma faz. `to_` no começo é uma cópia, e sem ele a função altera o próprio texto. `_ascii` no fim quer dizer que só as letras de `A` a `Z` contam, e que `Ã` fica como está. Uma função sem essa marca conhece todos os idiomas: para `trim`, a tabulação, a quebra de linha e o espaço largo do japonês são espaços.
+
+```c,grizzly
+import std.io;
+import std.text: Text;
+
+void main() {
+    str line = "  Nome =  José da Silva \n";
+    if (line.find("=") is some at) {
+        str key = line[0..at].trim();
+        str value = line[at + 1..line.len()].trim();
+        io.println("[{key}] [{value}]");
+        io.println("{}", key.eq_nocase_ascii("NOME"));
+    }
+
+    Text<32> text = "um dois um";
+    try text.replace("um", "três") else {
+        io.println("não coube");
+        return;
+    }
+    io.println("{} {}", text, text.to_upper_ascii());
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+[Nome] [José da Silva]
+true
+três dois três TRêS DOIS TRêS
+```
+
+`replace` anda da esquerda para a direita e não olha de novo o que escreveu. Quando o resultado não cabe, ele devolve o erro antes de mudar qualquer coisa, e o texto fica como estava. Num `Text` com alocador, a memória que faltar é pedida uma vez só, e as cópias podem falhar: lá, `to_lower_ascii()` devolve `Text!mem.Error`.
+
 ### Texto que vira número
 
 No Capítulo 11 você escreveu `parse_number` à mão, para ver como os erros funcionam. Num programa de verdade, use o que a biblioteca traz. Todo tipo numérico tem a função `parse`, chamada no tipo:
@@ -562,6 +671,7 @@ A verificação de que uma coleção não vive mais que o seu alocador, e de que
 - Uma coleção fica congelada enquanto é percorrida ou enquanto um slice ou uma referência para dentro dela está em uso.
 - `Map.get` copia o valor. `find` e `edit` devolvem uma referência para ele, que trava o mapa enquanto está em uso.
 - `str` é uma referência para um texto, e `Text` é o lugar onde o texto mora. Funções recebem `str`.
+- `find`, `trim`, `strip_prefix` e as outras funções de busca devolvem uma posição ou um pedaço do texto, sem copiar. `to_` no nome é uma cópia, e `_ascii` limita a função às letras de `A` a `Z`.
 - `T.parse(text)` converte um texto em número, e devolve um erro quando o texto não é um número ou não cabe no tipo.
 - Um alocador é um valor entregue como argumento. Nenhuma memória é alocada às escondidas.
 - A arena entrega pedaços em sequência e devolve tudo de uma vez. Pedir memória não exige `&`, e reiniciar exige.

@@ -256,17 +256,22 @@ impl Sigs {
             _ => false,
         };
         let text = |t: &Ty| *t == Ty::str();
+        // Both forms of `Text` compare by their letters, as a `str` does.
+        let textual = |t: &Ty| text(t) || matches!(t, Ty::Struct(s) if self.structs[s.0].text);
         match core {
             Core::Eq | Core::Hash => match ty {
                 Ty::Int(_) | Ty::Ranged(_) | Ty::Bool | Ty::Rune => true,
                 Ty::Float(_) => core == Core::Eq,
                 Ty::Array(t, _) | Ty::Opt(t) => self.implements_in(t, iface, env, depth + 1),
+                // A struct that owns a `Text` with an allocator is a
+                // resource, and those are never compared.
+                t if textual(t) && (depth == 0 || !self.is_resource(t)) => true,
                 Ty::Struct(_) | Ty::Enum(_) => all_fields(self, iface),
-                // `==` on a `str` comes with `Text` (M3); inside a struct,
-                // the derived comparison already compares the bytes.
-                t => text(t) && depth > 0,
+                _ => false,
             },
-            Core::Ord => matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Rune),
+            Core::Ord => {
+                matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Rune) || textual(ty)
+            }
             Core::Show => {
                 matches!(
                     ty,

@@ -1,0 +1,160 @@
+// Two texts of any kind compare by their bytes, are ordered by them, and are
+// keys and elements of a list that is sorted (rules 1 to 3 of
+// specs/025-text-functions).
+// expect-exit: 0
+// expect-stdout:
+// true false true false
+// true true true true
+// true false true
+// false true false true
+// true false true
+// false true true
+// a ab b z é
+// a ab é 🐻 
+// 7 none 9
+// 5 none
+// true true false
+// b 2
+// 2 1
+
+import std.io;
+import std.list: List;
+import std.map;
+import std.mem;
+import std.text;
+
+struct Person {
+    text.Text<8> name;
+    u32 age;
+}
+
+ref struct Pair {
+    str key;
+    str value;
+}
+
+T largest<T: Ord + Copy>(const T[] xs) {
+    T best = xs[0];
+    for (x in xs) {
+        if (best < x) {
+            best = x;
+        }
+    }
+    return best;
+}
+
+usize count_of<T: Eq>(const T[] xs, const ref T value) {
+    usize n = 0;
+    for (i in 0..xs.len()) {
+        if (xs[i] == value) {
+            n += 1;
+        }
+    }
+    return n;
+}
+
+void main() {
+    str all = "casa, casa, caso";
+    str a = all[0..4];
+    str b = all[6..10];
+    str c = all[12..16];
+    io.println("{} {} {} {}", a == b, a == c, a != c, a != b);
+
+    u8[64] space = {};
+    mem.Arena arena = mem.arena(&space);
+    text.Text large = text.new(arena);
+    text.Text again = text.new(arena);
+    try large.set("casa") else {
+        return;
+    }
+    try again.set("casa") else {
+        return;
+    }
+    text.Text<8> small = "casa";
+    text.Text<32> wide = "casa";
+    io.println("{} {} {} {}", small == wide, wide == large, large == again, a == large);
+    try again.append("s") else {
+        return;
+    }
+    io.println("{} {} {}", large != again, large > again, large <= again);
+
+    // The beginning comes first, and a letter with an accent after `z`.
+    io.println("{} {} {} {}", "ab" < "a", "a" < "ab", "água" < "zebra", "" < "a");
+    io.println("{} {} {}", a <= b, a < b, small < c);
+    io.println("{} {} {}", "" != "", "" >= "", "é" > "é");
+
+    List<str, 8> names = {};
+    str[5] found = { "b", "a", "é", "ab", "z" };
+    for (name in found) {
+        try names.push(name) else {
+            return;
+        }
+    }
+    names.sort();
+    show(names);
+    List<text.Text<4>, 8> words = {};
+    text.Text<4>[4] some = { "🐻", "ab", "é", "a" };
+    for (word in some) {
+        try words.push(word) else {
+            return;
+        }
+    }
+    words.sort();
+    for (i in 0..words.len()) {
+        io.print("{} ", words[i]);
+    }
+    io.println("");
+
+    map.Map<str, u32, 8> ages = {};
+    try ages.put(a, 7) else {
+        return;
+    }
+    try ages.put(c, 9) else {
+        return;
+    }
+    show_age(ages.get(b));
+    io.print(" ");
+    show_age(ages.get("cas"));
+    io.print(" ");
+    show_age(ages.get(all[12..16]));
+    io.println("");
+
+    map.Map<str, u32> many = map.new(mem.heap);
+    try many.put(b, 5) else {
+        return;
+    }
+    show_age(many.get(a));
+    io.print(" ");
+    show_age(many.get(c));
+    io.println("");
+
+    Person ana = { .name = "Ana", .age = 30 };
+    Person same = ana;
+    Pair left = { .key = a, .value = b };
+    Pair right = { .key = b, .value = c };
+    io.println("{} {} {}", ana == same, a.hash() == b.hash(), left == right);
+
+    str[4] few = { "a", "b", "ab", "a" };
+    u32[3] numbers = { 1, 2, 2 };
+    str top = largest(few);
+    io.println("{top} {}", count_of(numbers, 2));
+    io.println("{} {}", count_of(few, "a"), count_of(few, "ab"));
+}
+
+void show_age(u32? age) {
+    if (age is some n) {
+        io.print("{n}");
+    } else {
+        io.print("none");
+    }
+}
+
+void show(const str[] names) {
+    for (i in 0..names.len()) {
+        if (i > 0) {
+            io.print(" ");
+        }
+        io.print("{}", names[i]);
+    }
+    io.println("");
+}

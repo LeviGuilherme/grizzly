@@ -6,7 +6,7 @@ use crate::ast::{Owner, ParamMode};
 use crate::cursor::{Cursor, Place};
 use crate::ifaces::{core_id, Core, IfaceFn};
 use crate::lexer::{Tok, Token};
-use crate::modules::{plain_name, Target};
+use crate::modules::{plain_name, On, Target};
 use crate::names::CURSOR;
 use crate::sigs::{abstract_args, Env, FnInfo, ItemRef, ParamInfo, Sigs, WRITER};
 use crate::tast::BitOp;
@@ -328,10 +328,17 @@ pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
             list.push(i);
         }
     }
-    let letters = item("runes", kind::METHOD, "Iterator<rune> runes()");
-    if *ty == Ty::str() || matches!(ty, Ty::Struct(s) if sigs.structs[s.0].text) {
-        list.push(item("fit", kind::METHOD, "str fit(usize max)"));
-        list.push(letters);
+    let on = match ty {
+        Ty::Rune => Some(On::Letter),
+        Ty::Int(IntTy::U8) => Some(On::Byte),
+        Ty::Struct(s) if sigs.structs[s.0].text => Some(On::Text),
+        t if *t == Ty::str() => Some(On::Text),
+        _ => None,
+    };
+    for (_, name, _, sig) in on.into_iter().flat_map(crate::modules::letters_fns) {
+        if !list.iter().any(|x| x.label == *name) {
+            list.push(item(*name, kind::METHOD, *sig));
+        }
     }
     match ty {
         // A value that may be missing has nothing until it is unwrapped.

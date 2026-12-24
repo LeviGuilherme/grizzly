@@ -530,6 +530,52 @@ void!text.Error keep_ascii(ref text.Text<64> out, str source) {
 
 O que uma pessoa chama de letra pode ser mais de uma `rune`. O `é` pode ser escrito como uma só, ou como um `e` seguido de um acento que se junta a ele, e a família de um emoji são várias pessoas unidas. `runes()` entrega cada parte.
 
+Para saber que tipo de letra é, pergunte a ela:
+
+| Em qualquer idioma | Só no ASCII | Verdadeiro para |
+| --- | --- | --- |
+| `r.is_letter()` | `r.is_letter_ascii()` | Uma letra: `a`, `ã`, `Ж`, `熊` |
+| `r.is_upper()` | `r.is_upper_ascii()` | Uma maiúscula: `A`, `Ã`, `Ж` |
+| `r.is_lower()` | `r.is_lower_ascii()` | Uma minúscula: `a`, `ã`, `ж` |
+| `r.is_digit()` | `r.is_digit_ascii()` | Um algarismo de 0 a 9, na escrita de algum idioma: `7`, `٧` |
+| `r.is_space()` | `r.is_space_ascii()` | Um espaço, uma tabulação, uma quebra de linha |
+
+As da primeira coluna seguem a versão 17.0 do Unicode, e consultam uma tabela que só entra no programa que as chama. As da segunda não têm tabela, e servem também para um `u8`, como em `line[0].is_digit_ascii()`. Use a segunda para ler um formato, como um número ou um comando. O `٧` é um algarismo, mas `u32.parse` não o aceita.
+
+### Palavras, partes e linhas
+
+Três métodos percorrem um texto em pedaços maiores que uma letra. Cada item é um `str`, um pedaço do original, e nada é copiado:
+
+| Método | Os itens |
+| --- | --- |
+| `s.words()` | As palavras, separadas por um ou mais espaços. Nenhuma é vazia |
+| `s.split(sep)` | As partes entre um separador e o seguinte, inclusive as vazias |
+| `s.lines()` | As linhas, sem o `\n` ou o `\r\n` do fim |
+
+```c,grizzly
+import std.io;
+
+void main() {
+    str table = "nome,cidade\nAna,São Paulo\nJosé,\n";
+    for (line in table.lines().skip(1)) {
+        for (field in line.split(",")) {
+            io.print("[{field}]");
+        }
+        io.println(" {}", line.split(",").count());
+    }
+    io.println("{} palavras", "  a casa   é azul ".words().count());
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+[Ana][São Paulo] 2
+[José][] 2
+4 palavras
+```
+
+Uma quebra de linha no fim do texto termina a última linha, e não começa outra. Com um separador vazio, `split` entrega o texto inteiro, uma vez. Os itens valem enquanto o texto original não mudar, mesmo depois do item seguinte.
+
 ### De onde vêm os itens
 
 Quando os itens de um iterador são valores, como os `u64` da `Hailstone`, não há mais nada a dizer: cada um é uma cópia, e é seu.
@@ -609,7 +655,8 @@ Não há alocação, nem tabela de funções, nem chamada indireta. É por isso 
 - `fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: bool fn(u8)` dá uma versão por closure e nenhum salto.
 - Um iterador é um tipo que satisfaz `Iterator<T>`, com um método `next`. O `for` percorre faixas, slices e iteradores.
 - Uma interface pode trazer métodos prontos. Os de `Iterator` se encadeiam, são preguiçosos e não criam coleções intermediárias.
-- `s.runes()` percorre as letras de um texto. Cada uma é uma `rune`, e `t.push(r)` a acrescenta a um `Text`.
+- `s.runes()` percorre as letras de um texto. Cada uma é uma `rune`, e `t.push(r)` a acrescenta a um `Text`. `s.words()`, `s.split(sep)` e `s.lines()` percorrem pedaços maiores, sem copiar.
+- `r.is_letter()` e as parecidas dizem o que uma letra é, em qualquer idioma. Com `_ascii` no nome, só olham o ASCII e não têm tabela.
 - Um item que é referência vale até o `next` seguinte, a menos que `from(it.campo)` diga que ele vem de outro lugar.
 
 Até aqui, toda estrutura de dados do livro era uma fila ou uma tabela: valores lado a lado. No Capítulo 23 você vai escrever o `task-graph`, uma lista de tarefas em que uma depende da outra, e descobrir que valores que apontam uns para os outros pedem uma ideia nova.

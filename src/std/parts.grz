@@ -1,0 +1,97 @@
+//! The words, the parts and the lines of a text (Chapter 22).
+//!
+//! The language brings this module in by itself, for `words()`, `split()` and
+//! `lines()`. Each item is a part of the text that is walked, and nothing is
+//! copied.
+
+import std.mem;
+import std.text;
+
+/// What `words()` gives: the parts between spaces, none of them empty.
+pub ref struct Words : Copy, Iterator<str> {
+    str rest;
+
+    pub str? next(ref Self it) from(it.rest) {
+        str rest = it.rest.trim_start();
+        if (rest.len() == 0) {
+            it.rest = "";
+            return none;
+        }
+        usize end = 0;
+        usize size = 0;
+        while (end < rest.len()) {
+            // Most letters are seen here not to be a space.
+            if (rest[end] <= ' ' || rest[end] >= 0xc2) {
+                size = text.space_at(rest, end);
+                if (size > 0) {
+                    break;
+                }
+            }
+            end += 1;
+        }
+        it.rest = rest[end + size..rest.len()];
+        return rest[0..end];
+    }
+}
+
+/// What `split(sep)` gives: the parts between one `sep` and the next, the
+/// empty ones included.
+pub ref struct Split : Copy, Iterator<str> {
+    str rest;
+    str sep;
+    bool ended;
+
+    pub str? next(ref Self it) from(it.rest) {
+        if (it.ended) {
+            return none;
+        }
+        str rest = it.rest;
+        usize at = rest.len() + 1;
+        if (it.sep.len() > 0) {
+            at = mem.find(rest, it.sep);
+        }
+        if (at > rest.len()) {
+            it.ended = true;
+            return rest;
+        }
+        it.rest = rest[at + it.sep.len()..rest.len()];
+        return rest[0..at];
+    }
+}
+
+/// What `lines()` gives: each line, without the `\n` or the `\r\n` at its end.
+pub ref struct Lines : Copy, Iterator<str> {
+    str rest;
+
+    pub str? next(ref Self it) from(it.rest) {
+        str rest = it.rest;
+        if (rest.len() == 0) {
+            return none;
+        }
+        usize at = mem.find(rest, "\n");
+        if (at > rest.len()) {
+            it.rest = "";
+            return rest;
+        }
+        it.rest = rest[at + 1..rest.len()];
+        if (at > 0 && rest[at - 1] == '\r') {
+            at -= 1;
+        }
+        return rest[0..at];
+    }
+}
+
+/// `text.words()`: the words of a text, in order.
+pub Words words(str text) {
+    return { .rest = text };
+}
+
+/// `text.split(sep)`: the parts of a text, in order.
+pub Split split(str text, str sep) {
+    return { .rest = text, .sep = sep, .ended = false };
+}
+
+/// `text.lines()`: the lines of a text, in order.
+pub Lines lines(str text) {
+    return { .rest = text };
+}
