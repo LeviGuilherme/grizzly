@@ -2655,6 +2655,66 @@ impl<'a> Checker<'a> {
         inside(self.sigs, ty, &mut Vec::new())
     }
 
+    /// A part of a value of the type that has no zero value, as a file: its
+    /// type, and the field it is in, if any (Chapter 8). A struct that
+    /// declares `Zero` promises that its own is valid, so the search stops
+    /// there.
+    fn no_zero(&self, ty: &Ty) -> Option<(Option<String>, Ty)> {
+        fn inside(sigs: &Sigs, ty: &Ty, seen: &mut Vec<Ty>) -> Option<(Option<String>, Ty)> {
+            let (owner, fields) = match ty {
+                Ty::File | Ty::Dyn(..) | Ty::Ref(..) | Ty::Res(..) => {
+                    return Some((None, ty.clone()))
+                }
+                Ty::Array(t, _) => return inside(sigs, t, seen),
+                Ty::Struct(s) if !sigs.structs[s.0].zero => {
+                    (&sigs.structs[s.0].name, &sigs.structs[s.0].fields)
+                }
+                Ty::Enum(e) => {
+                    let info = &sigs.enums[e.0];
+                    (&info.name, &info.variants.first()?.fields)
+                }
+                _ => return None,
+            };
+            if seen.contains(ty) {
+                return None;
+            }
+            seen.push(ty.clone());
+            fields.iter().find_map(|f| {
+                let (at, held) = inside(sigs, &f.ty, seen)?;
+                let own = matches!(ty, Ty::Struct(_)).then(|| format!("{owner}.{}", f.name));
+                Some((at.or(own), held))
+            })
+        }
+        inside(self.sigs, ty, &mut Vec::new())
+    }
+
+    /// `E0212` for `{}`, or for the field `left` when it is left out, that
+    /// would make a file or a reference out of zeros.
+    fn refuse_no_zero(&mut self, ty: &Ty, left: Option<&str>, span: Span) -> bool {
+        let Some((at, held)) = self.no_zero(ty) else {
+            return false;
+        };
+        let (tn, held) = (self.tyname(ty), self.tyname(&held));
+        let mut d = match left {
+            Some(f) => Diagnostic::new(
+                "E0212",
+                span,
+                format!("field `{f}` needs a value: `{tn}` has no zero value"),
+            )
+            .label(format!("`{f}` is left out")),
+            None => Diagnostic::new("E0212", span, format!("`{tn}` has no zero value"))
+                .label("must be given a value"),
+        };
+        if tn != held {
+            d = d.note(match at {
+                Some(at) => format!("`{at}` is a `{held}`, which has no zero value"),
+                None => format!("it holds a `{held}`, which has no zero value"),
+            });
+        }
+        self.diags.push(d);
+        true
+    }
+
     /// The simplest value a variable of the type can start with, as it is
     /// written in the program; `None` when the type has none, as a file or a
     /// type only its own module can create.
@@ -6873,6 +6933,9 @@ impl<'a> Checker<'a> {
                 self.diags.push(d);
                 return error_expr(span);
             }
+            if self.refuse_no_zero(&target, None, span) {
+                return error_expr(span);
+            }
             return match target {
                 Ty::Int(_) | Ty::Ranged(_) => {
                     let mut z = texpr(TExprKind::Zero, target, span);
@@ -7023,6 +7086,9 @@ impl<'a> Checker<'a> {
                             )
                             .label(format!("`{}` is left out", f.name)),
                         );
+                        return error_expr(span);
+                    }
+                    if self.refuse_no_zero(&f.ty, Some(&f.name), span) {
                         return error_expr(span);
                     }
                 }
