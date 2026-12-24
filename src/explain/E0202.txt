@@ -1,6 +1,6 @@
-E0202: A conversion that needs to be written
+E0202: A conversion that must be written, also from bytes to text
 
-The Grizzly Language, Chapter 4, and Appendix C.
+The Grizzly Language, Chapters 4 and 6, and Appendix C.
 
 An example of the error:
 
