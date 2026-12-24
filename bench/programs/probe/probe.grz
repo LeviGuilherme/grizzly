@@ -46,7 +46,7 @@ void main() {
             break;
         }
         if (line.len() == 1 && line[0] == '!') {
-            line = last[0..last_len];
+            line = str.utf8_prefix(last[0..last_len]);
         } else {
             last_len = keep(&last, line);
         }
