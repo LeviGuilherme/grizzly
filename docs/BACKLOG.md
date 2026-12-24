@@ -487,7 +487,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-23, owner's question
 - **Plan**: -
-- **Description**: Proposed to the owner on 2026-12-23, name and form not decided yet: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. Proposal: str!process.Error executable(), always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
+- **Description**: Decided with the owner on 2026-12-23: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. The form is str!process.Error executable(): the path is always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
 
 ## Improvements
 
