@@ -13,7 +13,7 @@
 
 - **Rationale**: it is ahead of Rust in the three, and does not depend on how rare the first letter is. With GCC the first one took 34.1 ms.
 - **Alternatives**: `memmem`, which is not in C11, nor on Windows or on a board; `memchr` alone, four times slower when the first letter is common; Two-Way alone, which is what makes Rust slower on common text.
-- **Not measured yet**: the change to Two-Way, which SC-003 measures.
+- **After the implementation** (Clang 23, 100 MB): a common word 17 ms, against 87 of Rust; a phrase in Portuguese 23 to 27, against 56; a word in Chinese 18, against 27 (SC-002). Twice the text takes twice the time also in the texts made to be slow (SC-003). 12 million random searches, small alphabets included, gave the position of a search byte by byte.
 
 ## R2. Comparing
 
@@ -47,8 +47,14 @@
 ## R6. Copying a block
 
 - **Decision**: `mem.copy(to, from)`, private to the library as the other operations of raw memory: two slices of equal length, compared once, and one `memmove`. It is used in `set`, `append`, `replace`, the arena and the lists.
-- **Evidence to get**: `text_build` and `list_ops` before and after (IMP-053, IMP-037).
+- **What happened**: the third plan needed it before and brought it (IMP-037), with its measures in `specs/026-performance/research.md`. This one uses it in `replace`.
 
 ## R7. Codes
 
 No new code. `E0201` for texts that are compared goes away.
+
+## R8. What the functions cost
+
+- **Size** (SC-005): a program that calls none of them generates the same machine code as before. The five functions of rule 20 that need tables, together, add 4.6 KB.
+- **Time** (SC-006): `text_parts` takes 0.82 of the time of Rust (402 ms against 488). Function by function, as a ratio to Rust: `split` 0.53, `lines` 0.52, `trim` 0.69, `contains` 0.85, `words` 0.96, `lower` 0.84, `eq_nocase` 0.52, `is_letter` 0.35, `find_last` 0.28, `replace` by a shorter text 0.61. Behind it is only `replace` by a longer text in a large one, 1.14, which writes in the same space instead of a new one.
+- **What is not called** does not reach the C compiler: the library grew, and a function of it that nothing reaches is left out of the C. A development build of a program with text takes about 20% less time than before this plan.

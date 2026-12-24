@@ -3,10 +3,10 @@ plan_id: grizzly_text_functions
 project: grizzly
 title: Text functions
 version: v0.6.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T09:16:50'
-updated_at: '2026-12-24T09:16:50'
+updated_at: '2026-12-24T17:58:36'
 session_id: null
 tags: []
 supersedes: null
@@ -24,19 +24,33 @@ backlog_items:
 spec_dir: specs/025-text-functions
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Comparing
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Searching
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Spaces and case
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Replacing
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Walking
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Letters
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -44,6 +58,27 @@ status_log:
   by: LeviGuilherme
   status: planned
   note: Plan created
+- at: '2026-12-24T17:58:27'
+  by: LeviGuilherme
+  note: Milestone 'Book' completed
+- at: '2026-12-24T17:58:33'
+  by: LeviGuilherme
+  note: Milestone 'Comparing' completed
+- at: '2026-12-24T17:58:33'
+  by: LeviGuilherme
+  note: Milestone 'Searching' completed
+- at: '2026-12-24T17:58:34'
+  by: LeviGuilherme
+  note: Milestone 'Spaces and case' completed
+- at: '2026-12-24T17:58:34'
+  by: LeviGuilherme
+  note: Milestone 'Replacing' completed
+- at: '2026-12-24T17:58:35'
+  by: LeviGuilherme
+  note: Milestone 'Walking' completed
+- at: '2026-12-24T17:58:36'
+  by: LeviGuilherme
+  note: Milestone 'Letters' completed
 ---
 
 The complete detail lives in `specs/025-text-functions/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
