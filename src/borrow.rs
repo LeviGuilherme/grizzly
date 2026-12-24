@@ -19,11 +19,12 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::ast::ParamMode;
+use crate::changes::{Changes, Level, Set};
 use crate::diag::{Diagnostic, Diags};
 use crate::sigs::Sigs;
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
-use crate::types::{Ty, View};
+use crate::types::{StructId, Ty, View};
 
 /// Checks the functions of the program. The body of a template is checked on
 /// its own, and a concrete instance is not checked again, unless what it
@@ -31,12 +32,21 @@ use crate::types::{Ty, View};
 /// `Iterator<T>` may refer to the iterator, and only the instance, where `T`
 /// is a slice, shows it (ADR-0040).
 pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
+    let changes = Changes::find(sigs, fns);
+    let with = with_pools(sigs, fns, &changes);
+    let fns = with.as_deref().unwrap_or(fns);
     let given = Given {
         fns: fns
             .iter()
             .filter(|f| sigs.concrete_inst(f.id) && sigs.takes_from_unknown(f.id))
             .map(|f| (f.id, f))
             .collect(),
+        pooled: fns
+            .iter()
+            .filter(|f| !changes.of(f.id).is_empty() && sigs.holds_refs(&sigs.fns[f.id].ret))
+            .map(|f| (f.id, f))
+            .collect(),
+        changes,
         origins: RefCell::default(),
     };
     let mut diags = Diags::default();
@@ -66,10 +76,42 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     diags
 }
 
+/// The functions with a variable for each pool of the program they or the
+/// functions they call use, when the program has pools: what refers to a pool
+/// and what changes it meet there.
+fn with_pools(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Option<Vec<TFn>> {
+    if changes.none() {
+        return None;
+    }
+    let mut out = fns.to_vec();
+    for f in &mut out {
+        for s in changes.of(f.id).into_keys() {
+            if !f.locals.iter().any(|l| l.pool && l.ty == Ty::Struct(s)) {
+                f.locals.push(Local {
+                    name: sigs.structs[s.0].name.clone(),
+                    ty: Ty::Struct(s),
+                    mutable: true,
+                    c_name: String::new(),
+                    by_ref: true,
+                    read_only: false,
+                    span: sigs.structs[s.0].span,
+                    pool: true,
+                });
+            }
+        }
+    }
+    Some(out)
+}
+
 /// The concrete instances whose bodies are checked, and what the result of
 /// each one refers to: the parameters it comes from, as a `from` would say.
 struct Given<'a> {
     fns: HashMap<usize, &'a TFn>,
+    /// The functions that use pools and give references, which may refer
+    /// into them.
+    pooled: HashMap<usize, &'a TFn>,
+    /// What each function does to the pools.
+    changes: Changes,
     origins: RefCell<HashMap<usize, Option<Origins>>>,
 }
 
@@ -80,13 +122,15 @@ struct Origins {
     gone: bool,
     /// So does what the function stores in a parameter.
     kept: bool,
+    /// The pools the result may refer into.
+    pools: BTreeSet<StructId>,
 }
 
 impl Given<'_> {
     /// None for a function that is not one of these, or that calls itself:
     /// its result may come from anything it received.
     fn origins(&self, sigs: &Sigs, f: usize, sources: &SourceMap) -> Option<Origins> {
-        let body = self.fns.get(&f)?;
+        let body = self.fns.get(&f).or_else(|| self.pooled.get(&f))?;
         if let Some(known) = self.origins.borrow().get(&f) {
             return known.clone();
         }
@@ -765,6 +809,10 @@ struct Checker<'a> {
     /// from.
     given: &'a Given<'a>,
     origins: Origins,
+    /// What the next call checked does to the pools, and where it is.
+    does: (Set, Span),
+    /// The variable whose end is being checked.
+    ending: Option<LocalId>,
 }
 
 fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags, Origins) {
@@ -778,7 +826,10 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
             .locals
             .iter()
             .enumerate()
-            .filter(|(_, l)| sigs.drops_through_refs(&l.ty))
+            .filter(|(_, l)| {
+                let ends = |t: &Ty| !given.changes.of_end(sigs, t).is_empty();
+                !l.pool && (sigs.drops_through_refs(&l.ty) || !l.by_ref && ends(&l.ty))
+            })
             .map(|(i, _)| i)
             .collect(),
         linear: f
@@ -883,6 +934,8 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         failed: None,
         given,
         origins: Origins::default(),
+        does: Default::default(),
+        ending: None,
     };
 
     // Forward: origins of references and moves.
@@ -955,6 +1008,10 @@ impl Checker<'_> {
         for &i in &p.path {
             if let Ty::Struct(sid) = ty {
                 let field = &self.sigs.structs[sid.0].fields[i];
+                // A part of a pool, which the program knows as the pool.
+                if field.name.starts_with('#') {
+                    break;
+                }
                 s += ".";
                 s += &field.name;
                 ty = field.ty.clone();
@@ -1038,6 +1095,68 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether a variable stands for a pool, and its type.
+    fn pool_root(&self, id: LocalId) -> (bool, &Ty) {
+        let l = &self.f.locals[id];
+        (l.pool, &l.ty)
+    }
+
+    /// The variable that stands for a pool here.
+    fn pool_var(&self, s: StructId) -> Option<LocalId> {
+        let mut all = self.f.locals.iter();
+        all.position(|l| l.pool && l.ty == Ty::Struct(s))
+    }
+
+    /// The accesses to pools of a call or of the end of a value: the place,
+    /// and whether it changes.
+    fn pool_places(&self, set: &Set) -> Vec<(Place, bool)> {
+        let one = |(s, level): (&StructId, &Level)| {
+            let root = self.pool_var(*s)?;
+            let fields = &self.sigs.structs[s.0].fields;
+            let values = fields.iter().position(|f| f.name == crate::pools::VALUES)?;
+            let path = match level {
+                Level::Edits => vec![values],
+                _ => Vec::new(),
+            };
+            Some((Place { root, path }, *level != Level::Reads))
+        };
+        set.iter().filter_map(one).collect()
+    }
+
+    /// A value ends here: its `drop` reaches the pools it changes, while no
+    /// reference to them is in use.
+    fn ends(&mut self, st: &State, ty: &Ty, span: Span) {
+        let set = self.given.changes.of_end(self.sigs, ty);
+        for (p, write) in self.pool_places(&set) {
+            self.access(st, &p, write, span, false);
+            if write {
+                self.change_within(st, &p, span, span.hi, false);
+            }
+        }
+    }
+
+    /// `ends` for the value a place of `root` had: when `root` is a pool,
+    /// the `drop` cannot change that pool.
+    fn ends_in(&mut self, st: &State, root: LocalId, ty: &Ty, span: Span) {
+        self.ends(st, ty, span);
+        let (true, Ty::Struct(s)) = self.pool_root(root) else {
+            return;
+        };
+        let set = self.given.changes.of_end(self.sigs, ty);
+        if set.get(s).is_some_and(|l| *l > Level::Reads) {
+            let name = self.name(root).to_string();
+            self.push(
+                Diagnostic::new(
+                    "E0501",
+                    span,
+                    format!("the `drop` of the old value changes `{name}`, where it is"),
+                )
+                .label("the old value ends here")
+                .help("take the old value out first, and let it end in a statement of its own"),
+            );
+        }
+    }
+
     /// The parameter a local is, by its position.
     fn param_pos(&self, id: LocalId) -> Option<usize> {
         self.f.params.iter().position(|&p| p == id)
@@ -1061,6 +1180,10 @@ impl Checker<'_> {
     /// Keeps where the result comes from, for the callers of an instance.
     fn note_origins(&mut self, held: &Held) {
         for (_, l) in held {
+            if let (true, Ty::Struct(s)) = self.pool_root(l.place.root) {
+                self.origins.pools.insert(*s);
+                continue;
+            }
             match self.param_pos(l.place.root) {
                 Some(k) if l.external => {
                     self.origins.from.insert((k, l.place.path.clone()));
@@ -1117,6 +1240,11 @@ impl Checker<'_> {
     /// `E0508`: a reference to one parameter stored where the caller sees
     /// it, in another, without `from(dest: origin)` in the signature.
     fn declared_store(&mut self, dest: LocalId, held: &Held, span: Span) {
+        // What `add` receives was held to `stored_in_pool` where the program
+        // calls it.
+        if self.sigs.of_pool(self.f.id) || self.stored_in_pool(dest, held, span) {
+            return;
+        }
         let Some(d) = self.param_pos(dest) else {
             return;
         };
@@ -1132,6 +1260,22 @@ impl Checker<'_> {
             .map(|f| f.stores.clone())
             .unwrap_or_default();
         for (_, l) in held {
+            if self.pool_root(l.place.root).0 {
+                let (dn, on) = (self.name(dest).to_string(), self.place_name(&l.place));
+                self.push(
+                    Diagnostic::new(
+                        "E0508",
+                        span,
+                        format!("a reference into the pool `{on}` is stored in `{dn}`"),
+                    )
+                    .label(format!("this refers to a value of `{on}`"))
+                    .note(format!(
+                        "the caller would not know that `{dn}` keeps `{on}` from changing"
+                    ))
+                    .help("store the handle, and reach the value by it"),
+                );
+                return;
+            }
             let Some(o) = self.param_pos(l.place.root) else {
                 // A variable of this function, stored where the caller sees
                 // it, would be gone when the caller looks (`E0504`).
@@ -1194,6 +1338,32 @@ impl Checker<'_> {
             );
             return;
         }
+    }
+
+    /// `E0504`: a value stored in a pool, which lasts the whole program,
+    /// refers to something that may not.
+    fn stored_in_pool(&mut self, dest: LocalId, held: &Held, span: Span) -> bool {
+        let Some((_, l)) = held.iter().next().filter(|_| self.pool_root(dest).0) else {
+            return false;
+        };
+        let pool = self.name(dest).to_string();
+        let origin = self.place_name(&l.place);
+        let short = !l.external && !self.f.locals[l.place.root].by_ref;
+        let ends = if short {
+            format!("`{origin}`, which ends with the function")
+        } else {
+            format!("`{origin}`, which may end before the program does")
+        };
+        self.push(
+            Diagnostic::new(
+                "E0504",
+                span,
+                format!("a value stored in the pool `{pool}` holds a reference to {ends}"),
+            )
+            .label(format!("this refers to `{origin}`"))
+            .help("keep the text itself in the value, in a `Text<N>` field, or a handle"),
+        );
+        true
     }
 
     /// The place of a slice field of a struct that owns its block
@@ -1389,7 +1559,17 @@ impl Checker<'_> {
         }
         match s {
             Step::Nop => {}
-            Step::Drop(ids, all) => self.end_order(&st, ids, all),
+            Step::Drop(ids, all) => {
+                self.end_order(&st, ids, all);
+                for (id, span) in ids {
+                    if !st.moved.contains_key(id) && !self.f.locals[*id].by_ref {
+                        let ty = self.f.locals[*id].ty.clone();
+                        self.ending = Some(*id);
+                        self.ends(&st, &ty, *span);
+                        self.ending = None;
+                    }
+                }
+            }
             Step::End(ids, end) => {
                 self.still_owed(&st, Some(ids), Leaving::End, *end);
                 self.end_block(&mut st, ids, *end);
@@ -1459,6 +1639,7 @@ impl Checker<'_> {
                         }
                         self.access(&st, t, true, p.span, false);
                         if !*compound {
+                            self.ends_in(&st, t.root, &p.ty, p.span);
                             if let Some(own) = held
                                 .iter()
                                 .find(|(_, l)| l.place.root == t.root && !l.external)
@@ -2036,12 +2217,20 @@ impl Checker<'_> {
     fn changed(&self, p: &Place, span: Span, moved: bool) -> Diagnostic {
         let what = if moved { "moved" } else { "changed" };
         let pn = self.place_name(p);
-        Diagnostic::new(
+        let d = Diagnostic::new(
             "E0501",
             span,
             format!("`{pn}` is {what} while a reference to it is still in use"),
-        )
-        .label(format!("`{pn}` is {what} here"))
+        );
+        match self.ending {
+            Some(id) => {
+                let ends = self.name(id);
+                d.label(format!(
+                    "`{ends}` ends after this, and its `drop` changes `{pn}`"
+                ))
+            }
+            None => d.label(format!("`{pn}` is {what} here")),
+        }
     }
 
     /// Evaluates the values an expression takes one after the other, each
@@ -2363,7 +2552,12 @@ impl Checker<'_> {
                 let ret = f.ret.clone();
                 let mut all = vec![first];
                 all.extend(args.iter().cloned());
-                self.call(&fname, None, &modes, &all, &ret, st)
+                self.does = self.of_call(e);
+                let held = self.call(&fname, None, &modes, &all, &ret, st);
+                if moved.is_none() {
+                    self.ends(st, &e.ty, e.span);
+                }
+                held
             }
             // What a closure captured is what its value refers to.
             TExprKind::ToFn(inner) => {
@@ -2431,7 +2625,11 @@ impl Checker<'_> {
                 };
                 let modes: Vec<ParamMode> = sig.params.iter().map(|p| p.0).collect();
                 self.pending.push(held);
+                self.does = self.of_call(e);
                 let given = self.call(&fname, Some(Callee::Value), &modes, args, &sig.ret, st);
+                if moved.is_none() {
+                    self.ends(st, &e.ty, e.span);
+                }
                 let mut held = self.pending.pop().unwrap_or_default();
                 if !self.holds_refs(&sig.ret) {
                     return Held::new();
@@ -2453,7 +2651,15 @@ impl Checker<'_> {
                 let modes: Vec<ParamMode> = info.params.iter().map(|p| p.mode).collect();
                 let ret = info.ret.clone();
                 self.gone_with_call(*f, &fname, e.span);
-                self.call(&fname, Some(Callee::Fn(*f)), &modes, args, &ret, st)
+                self.does = self.of_call(e);
+                let held = self.call(&fname, Some(Callee::Fn(*f)), &modes, args, &ret, st);
+                if self.sigs.of_pool(*f) && fname == "add" {
+                    self.added(st, args);
+                }
+                if moved.is_none() {
+                    self.ends(st, &e.ty, e.span);
+                }
+                held
             }
             TExprKind::Builtin(b, args) => {
                 let (name, modes): (&str, Vec<ParamMode>) = match b {
@@ -2474,6 +2680,7 @@ impl Checker<'_> {
                     Builtin::MemCopy => ("copy", vec![ParamMode::Ref]),
                     Builtin::MemFind => ("find", Vec::new()),
                     Builtin::MemFindLast => ("find_last", Vec::new()),
+                    Builtin::PoolPlace => ("[]", Vec::new()),
                     Builtin::RuneFrom => ("from", Vec::new()),
                     Builtin::RuneLen => ("len", Vec::new()),
                     Builtin::MemRenew => ("renew", Vec::new()),
@@ -2598,6 +2805,28 @@ impl Checker<'_> {
         }
     }
 
+    /// What a call does to the pools, and where it is.
+    fn of_call(&self, e: &TExpr) -> (Set, Span) {
+        (self.given.changes.of_call(self.sigs, e), e.span)
+    }
+
+    /// What `Tasks.add` stores: it lasts as long as the pool, and one that
+    /// does not fit ends in the call.
+    fn added(&mut self, st: &mut State, args: &[TExpr]) {
+        let Some(root) = args.first().and_then(Self::dest_root) else {
+            return;
+        };
+        for a in args.iter().skip(1) {
+            let mut set = self.given.changes.of_end(self.sigs, &a.ty);
+            if let (true, Ty::Struct(s)) = self.pool_root(root) {
+                set.remove(s);
+            }
+            for (p, write) in self.pool_places(&set) {
+                self.access(st, &p, write, a.span, false);
+            }
+        }
+    }
+
     /// The positions inside a place expression are read.
     fn index_parts(&mut self, e: &TExpr, st: &mut State) {
         match &e.kind {
@@ -2634,6 +2863,7 @@ impl Checker<'_> {
         ret: &Ty,
         st: &mut State,
     ) -> Held {
+        let (set, at) = std::mem::take(&mut self.does);
         let mut accesses: Vec<Access> = Vec::new();
         let mut result = Held::new();
         // What each argument refers to, and the places lent for writing.
@@ -2791,6 +3021,35 @@ impl Checker<'_> {
         for a in accesses.iter().filter(|a| a.write && !a.held) {
             self.change_within(st, &a.place, a.span, end, false);
         }
+        for (p, write) in self.pool_places(&set) {
+            self.access(st, &p, write, at, false);
+            if write {
+                self.change_within(st, &p, at, end, false);
+            }
+            let lent = accesses
+                .iter()
+                .find(|a| a.place.overlaps(&p) && (write || a.write));
+            if let Some(a) = lent {
+                let pool = self.place_name(&p);
+                let does = if write { "changes" } else { "reads" };
+                let d = Diagnostic::new(
+                    "E0501",
+                    a.span,
+                    format!("`{pool}` is lent to `{fname}`, which {does} it by its name"),
+                )
+                .label(format!("a reference into `{pool}`"))
+                .help("give it the handle, or a copy of what it needs");
+                self.push(d);
+            }
+        }
+        if let Some(Callee::Fn(f)) = callee {
+            let root = args.first().and_then(Self::dest_root);
+            if let Some(root) = root.filter(|_| self.sigs.of_pool(f) && fname == "add") {
+                for (held, a) in given.iter().zip(args).skip(1) {
+                    self.stored_in_pool(root, held, a.span);
+                }
+            }
+        }
         let from = declared.and_then(|f| self.sigs.fns[f].from.clone());
         let mut origins = from.as_ref().and_then(|f| f.result.clone());
         if let (Some(Callee::Fn(f)), None) = (callee, declared) {
@@ -2903,6 +3162,33 @@ impl Checker<'_> {
             return Held::new();
         }
         let write = gives_write(ret);
+        // The result of a function that uses pools may refer into them.
+        if !set.is_empty() {
+            let known = match callee {
+                Some(Callee::Fn(f)) => self.given.origins(self.sigs, f, self.sources),
+                _ => None,
+            };
+            for (mut p, _) in self.pool_places(&set) {
+                let Ty::Struct(s) = self.pool_root(p.root).1 else {
+                    continue;
+                };
+                let may = match &known {
+                    Some(o) => o.pools.contains(s),
+                    None => self.sigs.can_point_into(ret, &Ty::Struct(*s)),
+                };
+                if may {
+                    p.path.clear();
+                    let since = (at.lo, at.hi);
+                    let loan = Loan {
+                        place: p,
+                        write,
+                        external: false,
+                        since,
+                    };
+                    result.insert((Vec::new(), loan));
+                }
+            }
+        }
         result
             .into_iter()
             .map(|(_, mut l)| {

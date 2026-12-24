@@ -1,0 +1,18 @@
+// A handle is of one pool, although the two keep the same type (rule 3 of
+// specs/027-pools-and-drop).
+// expect-error: E0205 @ 17
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+pool Later : Task[4];
+
+void!Tasks.Error main() {
+    Tasks.Id id = try Tasks.add({ .n = 1 });
+    Later[id].n = 2;
+}

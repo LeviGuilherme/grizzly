@@ -1,0 +1,135 @@
+// What `pool Name : T[N];` declares (Chapter 24). This is not a module: the
+// compiler writes it once for each pool, in the module that declares it, with
+// `Pool`, `Value` and `CAP` replaced by the name, the type and the length of
+// the declaration, `PoolId` and the others by `Name.Id` and the others, and
+// each name that starts with `hid_` by one that no program can write.
+//
+// A place counts its uses: 0 before the first value, odd while it has one and
+// even after it leaves. A handle is the number of its place, in the low 16
+// bits, and the use it was made for, in the other 48. The places that were
+// left are a list through `hid_next`, and `hid_fresh` is the first one never
+// used, so a pool of zeros is an empty pool.
+
+pub enum PoolError {
+    Full,
+}
+
+@handle
+pub struct PoolId {
+    u64 hid_bits;
+}
+
+// The handles of the values that are there, in the order of the places.
+pub ref struct PoolIds : Iterator<PoolId> {
+    const u64[] hid_uses;
+    usize hid_at;
+
+    PoolId? next(ref Self it) {
+        while (it.hid_at < it.hid_uses.len()) {
+            usize at = it.hid_at;
+            it.hid_at += 1;
+            u64 turn = it.hid_uses[at];
+            if ((turn & 1) == 1) {
+                return { .hid_bits = (turn << 16) | u64(at) };
+            }
+        }
+        return none;
+    }
+}
+
+@places
+pub struct Pool {
+    Value[CAP] hid_values;
+    u64[CAP] hid_uses;
+    u16[CAP] hid_next;
+    usize hid_free;
+    usize hid_left;
+    usize hid_fresh;
+    usize hid_count;
+
+    pub PoolId!PoolError add(ref Self all, Value value) {
+        usize at = all.hid_fresh;
+        if (all.hid_left > 0) {
+            at = all.hid_free;
+            all.hid_free = usize(all.hid_next[at]);
+            all.hid_left -= 1;
+        } else {
+            if (at == all.hid_uses.len()) {
+                return PoolError.Full;
+            }
+            all.hid_fresh += 1;
+        }
+        u64 turn = all.hid_uses[at] + 1;
+        all.hid_uses[at] = turn;
+        all.hid_values[at] = value;
+        all.hid_count += 1;
+        return { .hid_bits = (turn << 16) | u64(at) };
+    }
+
+    pub bool has(const ref Self all, PoolId id) {
+        return all.hid_uses[usize(id.hid_bits & 0xffff)] == id.hid_bits >> 16;
+    }
+
+    pub const ref? Value find(const ref Self all, PoolId id) from(all) {
+        usize at = usize(id.hid_bits & 0xffff);
+        if (all.hid_uses[at] != id.hid_bits >> 16) {
+            return none;
+        }
+        return all.hid_values[at];
+    }
+
+    pub Value? remove(ref Self all, PoolId id) {
+        usize at = usize(id.hid_bits & 0xffff);
+        if (all.hid_uses[at] != id.hid_bits >> 16) {
+            return none;
+        }
+        return all.hid_out(at);
+    }
+
+    pub usize len(const ref Self all) {
+        return all.hid_count;
+    }
+
+    pub usize cap(const ref Self all) {
+        return all.hid_uses.len();
+    }
+
+    // The value of a place that has one. A place at its last use is not used
+    // again, so that an old handle is never good again.
+    Value hid_out(ref Self all, usize at) {
+        u64 turn = all.hid_uses[at];
+        all.hid_uses[at] = turn + 1;
+        if (turn < 0xffff_ffff_ffff) {
+            all.hid_next[at] = u16(all.hid_free);
+            all.hid_free = at;
+            all.hid_left += 1;
+        }
+        all.hid_count -= 1;
+        return take(all.hid_values[at]);
+    }
+
+    // `edit`, `ids` and `clear` are called with the parts of the pool they
+    // use: a loop over `ids()` keeps only `hid_uses`, so the values may
+    // change in it, and each value `clear` takes out ends when nothing
+    // holds the pool.
+    pub ref? Value hid_edit(ref Value[] values, const u64[] uses, PoolId id) from(values) {
+        usize at = usize(id.hid_bits & 0xffff);
+        if (uses[at] != id.hid_bits >> 16) {
+            return none;
+        }
+        return &values[at];
+    }
+
+    pub PoolIds hid_ids(const u64[] uses) {
+        return { .hid_uses = uses, .hid_at = 0 };
+    }
+
+    pub void hid_clear() {
+        usize end = Pool.hid_fresh;
+        for (at in 0..end) {
+            if ((Pool.hid_uses[at] & 1) == 1) {
+                Value gone = Pool.hid_out(at);
+            }
+        }
+    }
+}

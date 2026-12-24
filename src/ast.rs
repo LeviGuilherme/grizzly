@@ -1,5 +1,6 @@
 //! The untyped syntax tree that the parser produces, one per module.
 
+use crate::lexer::Token;
 use crate::span::Span;
 
 #[derive(Debug, Clone)]
@@ -40,6 +41,21 @@ pub enum Item {
     Range(RangeDecl),
     Interface(InterfaceDecl),
     Extend(ExtendDecl),
+    /// The declaration itself: the types it makes come after it, as items
+    /// of the same module (`src/pools.rs`).
+    Pool(PoolDecl),
+}
+
+/// `pool Name : T[N];` (Chapter 24). The type and the length are kept as
+/// written, for the text of `src/std/pool.grz`.
+#[derive(Debug, Clone)]
+pub struct PoolDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    pub value: Vec<Token>,
+    pub len: Vec<Token>,
+    pub span: Span,
 }
 
 /// `interface Name { functions }` (Chapter 18): the functions a type needs,

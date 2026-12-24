@@ -1,0 +1,16 @@
+// A pool has 1 to 65,536 places (rule 1 of
+// specs/027-pools-and-drop).
+// expect-error: E0201 @ 13
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+pool Later : u8[65537];
+
+void main() {
+}

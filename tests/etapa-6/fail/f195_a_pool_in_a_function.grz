@@ -1,0 +1,15 @@
+// A pool is of the module or of a struct (rule 1 of
+// specs/027-pools-and-drop).
+// expect-error: E0002 @ 14
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void main() {
+    pool Later : Task[4];
+}

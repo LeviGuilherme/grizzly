@@ -16,7 +16,7 @@ use crate::sigs::{ConstVal, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
 use crate::temps;
-use crate::types::{FloatTy, FnTy, IntTy, RangeId, Ty};
+use crate::types::{FloatTy, FnTy, IntTy, RangeId, StructId, Ty};
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
 /// The search of `grizzly test --fuzz`, in the test program of a package
@@ -57,6 +57,7 @@ pub fn emit_program(
     let mut head = header(sigs, fns);
     let mut sites = sites(sigs, fns, fields, sources, &head);
     sites.empties = empties(sigs, fns);
+    sites.leaves = leaves(sigs, fns);
     for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
         let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
     }
@@ -71,7 +72,8 @@ pub fn emit_program(
             text
         })
         .collect();
-    let used = used(sigs, fns, &head, &bodies);
+    let ends = pool_ends(sigs);
+    let used = used(sigs, fns, &head, &bodies, &ends);
     // What is left out has no prototype either: C compilers warn about one
     // whose function never comes.
     let left_out: HashSet<&str> = fns
@@ -113,7 +115,7 @@ pub fn emit_program(
             text += &gdb_script();
         }
         if mi == sigs.entry && tests {
-            text += &test_main(sigs);
+            text += &test_main(sigs, &ends);
         } else if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
                 let info = &sigs.fns[main];
@@ -136,7 +138,7 @@ pub fn emit_program(
                     Ty::Res(_, err) => {
                         let _ = write!(
                             text,
-                            "\nint main({takes}) {{\n    grz_start();\n{read}    {} r = {}({args});\n    if (r.is_err) {{\n        fflush(stdout);\n        fputs(\"error: \", stderr);\n        grz_eprint_{}(r.as.err);\n        fputc('\\n', stderr);\n        grz_err_report();\n        fflush(stderr);\n        return 1;\n    }}\n    return 0;\n}}\n",
+                            "\nint main({takes}) {{\n    grz_start();\n{read}    {} r = {}({args});\n    if (r.is_err) {{\n        fflush(stdout);\n        fputs(\"error: \", stderr);\n        grz_eprint_{}(r.as.err);\n        fputc('\\n', stderr);\n        grz_err_report();\n        fflush(stderr);\n    {ends}    return 1;\n    }}\n{ends}    return 0;\n}}\n",
                             c_type(sigs, &info.ret),
                             info.c_name,
                             c_type(sigs, err)
@@ -145,7 +147,7 @@ pub fn emit_program(
                     _ => {
                         let _ = write!(
                             text,
-                            "\nint main({takes}) {{\n    grz_start();\n{read}    {}({args});\n    return 0;\n}}\n",
+                            "\nint main({takes}) {{\n    grz_start();\n{read}    {}({args});\n{ends}    return 0;\n}}\n",
                             info.c_name
                         );
                     }
@@ -163,6 +165,12 @@ pub fn emit_program(
                 );
             }
         }
+        for (s, info) in sigs.structs.iter().enumerate() {
+            if info.pool && info.module == mi {
+                let name = sigs.pool_c_name(StructId(s));
+                let _ = writeln!(text, "\n{} {name};", info.c_name);
+            }
+        }
         for (f, body) in fns.iter().zip(&bodies) {
             if sigs.fns[f.id].module == mi && used.contains(&f.id) {
                 text.push('\n');
@@ -177,12 +185,48 @@ pub fn emit_program(
     files
 }
 
+/// The end of the values still in the pools, when `main` ends: the pools of a
+/// module before the ones of the modules it imports, and in a module the last
+/// one declared first (Chapter 24).
+fn pool_ends(sigs: &Sigs) -> String {
+    fn visit(sigs: &Sigs, m: usize, seen: &mut HashSet<usize>, out: &mut Vec<usize>) {
+        if !seen.insert(m) {
+            return;
+        }
+        for t in sigs.modules[m].imports.values() {
+            if let crate::modules::Target::Module(t) = t {
+                visit(sigs, *t, seen, out);
+            }
+        }
+        out.push(m);
+    }
+    if !sigs.structs.iter().any(|s| s.pool) {
+        return String::new();
+    }
+    let (mut seen, mut order) = (HashSet::new(), Vec::new());
+    visit(sigs, sigs.entry, &mut seen, &mut order);
+    (0..sigs.modules.len()).for_each(|m| visit(sigs, m, &mut seen, &mut order));
+    let mut out = String::new();
+    for m in order.into_iter().rev() {
+        let pools: Vec<_> = sigs.structs.iter().collect();
+        for s in pools.into_iter().rev().filter(|s| s.pool && s.module == m) {
+            let values = s.fields.iter().find(|f| f.name == crate::pools::VALUES);
+            if values.is_some_and(|f| sigs.is_resource(&f.ty)) {
+                if let Some(f) = s.fns.get(crate::pools::CLEAR) {
+                    let _ = writeln!(out, "    {}();", sigs.fns[*f].c_name);
+                }
+            }
+        }
+    }
+    out
+}
+
 /// The functions that go into the C: every one of the program and of its
 /// packages, and those of the library that some of them reaches, so a program
 /// does not wait for the C compiler to read what it does not call. What
 /// reaches a function has its name in its own C, or in the header, where only
 /// the prototypes name the ones that nothing reaches.
-fn used(sigs: &Sigs, fns: &[TFn], header: &str, bodies: &[String]) -> HashSet<usize> {
+fn used(sigs: &Sigs, fns: &[TFn], header: &str, bodies: &[String], ends: &str) -> HashSet<usize> {
     let library: HashMap<&str, usize> = fns
         .iter()
         .enumerate()
@@ -194,6 +238,7 @@ fn used(sigs: &Sigs, fns: &[TFn], header: &str, bodies: &[String]) -> HashSet<us
         .lines()
         .filter(|l| !l.starts_with("GRZ_FN "))
         .collect();
+    left.push(ends);
     for (f, body) in fns.iter().zip(bodies) {
         if !in_std(sigs, f.id) {
             used.insert(f.id);
@@ -230,6 +275,9 @@ struct Sites {
     /// The structs with `Drop` of which the program may leave an empty
     /// place: each use of a place of theirs is checked (Chapter 24).
     empties: HashSet<usize>,
+    /// The pools whose values the program takes out: a handle of any other
+    /// is good for the whole program, and is not checked.
+    leaves: HashSet<usize>,
 }
 
 impl Sites {
@@ -287,6 +335,26 @@ fn empties(sigs: &Sigs, fns: &[TFn]) -> HashSet<usize> {
                 }
             }
             _ => {}
+        });
+    }
+    out
+}
+
+/// The pools a function of the program calls `remove` or `clear` of.
+fn leaves(sigs: &Sigs, fns: &[TFn]) -> HashSet<usize> {
+    let mut out = HashSet::new();
+    if !sigs.structs.iter().any(|s| s.pool) {
+        return out;
+    }
+    for f in fns.iter().filter(|f| !sigs.of_pool(f.id)) {
+        each_expr(&f.body, &mut |e| {
+            if let TExprKind::Call(g, _) = &e.kind {
+                let info = &sigs.fns[*g];
+                let takes = info.name == "remove" || info.name == crate::pools::CLEAR;
+                if let (true, Some(Ty::Struct(s))) = (takes && sigs.of_pool(*g), &info.owner) {
+                    out.insert(s.0);
+                }
+            }
         });
     }
     out
@@ -379,7 +447,7 @@ fn sites(
 
 /// Whether a function belongs to the standard library written in Grizzly.
 fn in_std(sigs: &Sigs, f: usize) -> bool {
-    crate::modules::is_std(&sigs.modules[sigs.fns[f].module].key)
+    sigs.in_library(f)
 }
 
 /// The script of `src/rt/debug/grizzly_gdb.py` in the program's
@@ -1241,6 +1309,12 @@ fn header(sigs: &Sigs, fns: &[TFn]) -> String {
             );
         }
     }
+    for (s, info) in sigs.structs.iter().enumerate() {
+        if info.pool {
+            let name = sigs.pool_c_name(StructId(s));
+            let _ = writeln!(out, "extern {} {name};", info.c_name);
+        }
+    }
     for (id, f) in sigs.fns.all() {
         if left_out(id) {
             continue;
@@ -1840,7 +1914,7 @@ fn print_call_to(sigs: &Sigs, ty: &Ty, s: &str, w: &str) -> String {
 /// 1; a trap or a false `assert` exits with 101 on its own. A test that
 /// receives bytes runs through a function of one slice, with the input of the
 /// file named after it, or under the search of `--fuzz` (Chapter 20).
-fn test_main(sigs: &Sigs) -> String {
+fn test_main(sigs: &Sigs, ends: &str) -> String {
     let tests = sigs.tests();
     let is_bytes = |id: usize| sigs.fns[id].test.as_ref().is_some_and(|t| t.bytes);
     let mut out = String::new();
@@ -1885,6 +1959,7 @@ fn test_main(sigs: &Sigs) -> String {
         } else {
             out += &test_call(sigs, *id, "", "return 1;");
         }
+        out += ends;
         out += "        return 0;\n    }\n";
     }
     out += "    fprintf(stderr, \"no test named `%s`\\n\", argv[1]);\n    return 2;\n}\n";
@@ -1910,144 +1985,6 @@ fn test_call(sigs: &Sigs, id: usize, arg: &str, fail: &str) -> String {
 /// `a[i..j]` makes.
 fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
     each_expr(stmts, &mut |e| out.push(e.ty.clone()));
-}
-
-/// Every expression of a body, each before its parts.
-fn each_expr(stmts: &[TStmt], out: &mut dyn FnMut(&TExpr)) {
-    fn expr(e: &TExpr, out: &mut dyn FnMut(&TExpr)) {
-        out(e);
-        match &e.kind {
-            TExprKind::Call(_, a)
-            | TExprKind::CallSwap(_, a)
-            | TExprKind::Builtin(_, a)
-            | TExprKind::InitArray(a) => a.iter().for_each(|x| expr(x, out)),
-            TExprKind::BitMethod(_, r, a)
-            | TExprKind::DynCall(_, _, r, a)
-            | TExprKind::CallFn(r, a) => {
-                expr(r, out);
-                a.iter().for_each(|x| expr(x, out));
-            }
-            TExprKind::FormatInto(t, p, f) => {
-                expr(t, out);
-                expr(p, out);
-                expr(f, out);
-            }
-            TExprKind::Field(b, _)
-            | TExprKind::Len(b)
-            | TExprKind::Borrow(b)
-            | TExprKind::Deref(b)
-            | TExprKind::Take(b)
-            | TExprKind::ToDyn(b)
-            | TExprKind::ToFn(b)
-            | TExprKind::Keep(b)
-            | TExprKind::Stored(_, b)
-            | TExprKind::Unary(_, b, _)
-            | TExprKind::Widen(b)
-            | TExprKind::Shared(_, b)
-            | TExprKind::ParseNum(b, _)
-            | TExprKind::ParseRange(_, b, _)
-            | TExprKind::Convert(_, b) => expr(b, out),
-            TExprKind::Index { base, idx, .. } => {
-                expr(base, out);
-                expr(idx, out);
-            }
-            TExprKind::SliceOf { base, range, .. } => {
-                expr(base, out);
-                if let Some((l, h)) = range {
-                    expr(l, out);
-                    expr(h, out);
-                }
-            }
-            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
-                expr(a, out);
-                expr(b, out);
-            }
-            TExprKind::InitStruct(_, f) => f.iter().for_each(|(_, x)| expr(x, out)),
-            TExprKind::Print { parts, .. } => {
-                for p in parts {
-                    if let FmtPart::Value(v, _) = p {
-                        expr(v, out);
-                    }
-                }
-            }
-            TExprKind::Assert { cond, msg, .. } => {
-                expr(cond, out);
-                for p in msg {
-                    if let FmtPart::Value(v, _) = p {
-                        expr(v, out);
-                    }
-                }
-            }
-            TExprKind::EnumValue(_, _, a) => a.iter().for_each(|x| expr(x, out)),
-            TExprKind::EnumNumber(b)
-            | TExprKind::EnumFrom(_, b)
-            | TExprKind::WrapSome(b)
-            | TExprKind::WrapOk(b)
-            | TExprKind::WrapErr(b)
-            | TExprKind::Try(b)
-            | TExprKind::Unwrap(b, _)
-            | TExprKind::Checked(b)
-            | TExprKind::Panic(b)
-            | TExprKind::Is(b, _) => expr(b, out),
-            TExprKind::TryElse(a, b) => {
-                expr(a, out);
-                expr(b, out);
-            }
-            TExprKind::TryElseBlock(a, body) => {
-                expr(a, out);
-                each_expr(body, out);
-            }
-            TExprKind::OrElse(a, b) => {
-                expr(a, out);
-                expr(b, out);
-            }
-            TExprKind::OrElseBlock(a, body) => {
-                expr(a, out);
-                each_expr(body, out);
-            }
-            _ => {}
-        }
-    }
-    for s in stmts {
-        match s {
-            TStmt::Let(_, e, _) | TStmt::Expr(e, _) | TStmt::Discard(e, _) => expr(e, out),
-            TStmt::Assign(p, _, v, _) => {
-                expr(p, out);
-                expr(v, out);
-            }
-            TStmt::If(c, t, e, _) => {
-                expr(c, out);
-                each_expr(t, out);
-                each_expr(e, out);
-            }
-            TStmt::While(c, b, _) => {
-                expr(c, out);
-                each_expr(b, out);
-            }
-            TStmt::For {
-                start, end, body, ..
-            } => {
-                expr(start, out);
-                expr(end, out);
-                each_expr(body, out);
-            }
-            TStmt::ForEach { iter, body, .. } => {
-                expr(iter, out);
-                each_expr(body, out);
-            }
-            TStmt::Return(Some(e), _) => expr(e, out),
-            TStmt::Block(b, _) => each_expr(b, out),
-            TStmt::Switch {
-                scrutinee, cases, ..
-            } => {
-                expr(scrutinee, out);
-                for c in cases {
-                    each_expr(&c.body, out);
-                }
-            }
-            _ => {}
-        }
-    }
 }
 
 fn prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
@@ -3690,6 +3627,24 @@ impl FnEmitter<'_> {
                 self.line(&format!("memset(&{0}, 0, sizeof {0});", l.c_name));
                 t
             }
+            TExprKind::Builtin(Builtin::PoolPlace, args) => {
+                let uses = self.place(&args[0]);
+                let id = self.expr(&args[1]);
+                let id = self.temp(&args[1].ty, &id);
+                let bits = format!("{id}.{}", c_ident(crate::pools::BITS));
+                let pool = match &args[0].kind {
+                    TExprKind::Field(p, _) => &p.ty,
+                    _ => unreachable!("the uses are a field of the pool"),
+                };
+                if !matches!(pool, Ty::Struct(s) if self.sites.leaves.contains(&s.0)) {
+                    return self.temp(&e.ty, &format!("(size_t)({bits} & 0xffff)"));
+                }
+                let loc = self.loc(e.span);
+                self.temp(
+                    &e.ty,
+                    &format!("grz_pool_place({uses}.data, {bits}, {loc})"),
+                )
+            }
             TExprKind::Builtin(b, args) => {
                 let vals = self.in_order(&args.iter().collect::<Vec<_>>());
                 let loc = self.loc(e.span);
@@ -3742,6 +3697,7 @@ impl FnEmitter<'_> {
                         let t = c_type(self.sigs, &e.ty);
                         format!("(({t}){{ .some = grz_is_rune({n}), .value = grz_is_rune({n}) ? {n} : 0 }})")
                     }
+                    Builtin::PoolPlace => unreachable!("written above"),
                     Builtin::RuneLen => format!("grz_rune_len({})", vals[0]),
                     Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
                     Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),

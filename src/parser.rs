@@ -136,6 +136,7 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Defer => "defer",
         Tok::Type => "type",
         Tok::Interface => "interface",
+        Tok::Pool => "pool",
         Tok::Extend => "extend",
         Tok::Dyn => "dyn",
         Tok::Fn => "fn",
@@ -484,6 +485,7 @@ impl Parser<'_> {
                     required,
                 }))
             }
+            Tok::Pool => Ok(Item::Pool(self.pool_decl(is_pub)?)),
             Tok::Extend => {
                 let start = self.bump().span;
                 let ty = self.type_expr()?;
@@ -662,6 +664,49 @@ impl Parser<'_> {
             return Ok(self.prev_span());
         }
         self.expect(Tok::RBrace)
+    }
+
+    /// `pool Name : T[N];`: the last brackets are the length.
+    fn pool_decl(&mut self, is_pub: bool) -> PResult<PoolDecl> {
+        let start = self.bump().span;
+        let (name, name_span) = self.ident("a pool name")?;
+        self.expect(Tok::Colon)?;
+        let first = self.pos;
+        self.type_expr()?;
+        let last = self.pos;
+        let mut open = last;
+        let mut depth = 0;
+        for k in (first..last).rev() {
+            match self.toks[k].tok {
+                Tok::RBracket => depth += 1,
+                Tok::LBracket => depth -= 1,
+                _ => {}
+            }
+            if depth == 0 {
+                open = k;
+                break;
+            }
+        }
+        if self.toks[open].tok != Tok::LBracket {
+            let span = self.toks[first].span.to(self.prev_span());
+            self.diags.push(
+                Diagnostic::new("E0002", span, "a pool needs its number of places")
+                    .label("no length after the type")
+                    .help(format!(
+                        "write it in brackets, as in `pool {name} : Task[16];`"
+                    )),
+            );
+            return Err(Bail);
+        }
+        let end = self.expect(Tok::Semi)?;
+        Ok(PoolDecl {
+            is_pub,
+            name,
+            name_span,
+            value: self.toks[first..open].to_vec(),
+            len: self.toks[open + 1..last - 1].to_vec(),
+            span: start.to(end),
+        })
     }
 
     fn enum_decl(&mut self, is_pub: bool) -> PResult<Item> {
@@ -1293,7 +1338,14 @@ impl Parser<'_> {
             let (module, name, span) = if self.peek() == &Tok::Dot {
                 self.bump();
                 let (second, sp2) = self.ident("a type name")?;
-                (Some(first), second, sp.to(sp2))
+                // `sched.Tasks.Id`: the handle of a pool of a module.
+                if self.peek() == &Tok::Dot && matches!(self.peek_at(1), Tok::Ident(_)) {
+                    self.bump();
+                    let (third, sp3) = self.ident("a type name")?;
+                    (Some(first), format!("{second}.{third}"), sp.to(sp3))
+                } else {
+                    (Some(first), second, sp.to(sp2))
+                }
             } else {
                 (None, first, sp)
             };
@@ -1519,8 +1571,10 @@ impl Parser<'_> {
             Tok::Ident(_) => i += 1,
             _ => return None,
         }
-        if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
-            i += 2;
+        for _ in 0..2 {
+            if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
+                i += 2;
+            }
         }
         if let Some(end) = self.angle_args_end(i) {
             i = end;
@@ -1535,8 +1589,11 @@ impl Parser<'_> {
             } else if self.peek_at(i) == &Tok::Bang && matches!(self.peek_at(i + 1), Tok::Ident(_))
             {
                 i += 2;
-                if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
-                    i += 2;
+                for _ in 0..2 {
+                    if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_))
+                    {
+                        i += 2;
+                    }
                 }
             } else if self.peek_at(i) == &Tok::Fn && self.peek_at(i + 1) == &Tok::LParen {
                 i = self.group_end(i + 1)?;

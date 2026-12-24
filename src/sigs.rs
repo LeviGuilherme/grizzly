@@ -73,6 +73,17 @@ pub struct StructInfo {
     pub closure: Option<ClosureOf>,
     /// `@closure`, only in the standard library: a `Closure<F, N>`.
     pub kept: Option<Kept>,
+    /// The struct of a pool, whose one value the program reaches by its
+    /// name, and the struct of its handles, which only `add` makes (Chapter
+    /// 24).
+    pub pool: bool,
+    pub handle: bool,
+}
+
+/// The part of a C name that a name of the compiler gives: `List#1` is
+/// `List_f1` and `Tasks.Id` is `Tasks__Id`.
+fn c_part(name: &str) -> String {
+    name.replace('#', "_f").replace('.', "__")
 }
 
 /// What a closure, or a function given by its name, is made of.
@@ -124,6 +135,8 @@ pub fn closure_struct(
         release: None,
         closure: Some(of),
         kept: None,
+        pool: false,
+        handle: false,
     }
 }
 
@@ -424,8 +437,8 @@ pub struct TestInfo {
 }
 
 /// The traps a test of this stage can expect with `@trap` (Appendix C).
-pub const TRAP_KINDS: [&str; 9] = [
-    "overflow", "bounds", "convert", "div", "shift", "empty", "contract", "panic", "utf8",
+pub const TRAP_KINDS: [&str; 10] = [
+    "overflow", "bounds", "convert", "div", "shift", "empty", "contract", "panic", "utf8", "handle",
 ];
 
 impl FnInfo {
@@ -639,6 +652,8 @@ fn io_writer() -> StructInfo {
         release: None,
         closure: None,
         kept: None,
+        pool: false,
+        handle: false,
     }
 }
 
@@ -741,6 +756,10 @@ pub struct Sigs {
     pub fns: Table<FnInfo>,
     pub consts: Vec<ConstInfo>,
     pub entry: usize,
+    /// The file the types of the pools come from ([`crate::pools`]).
+    pub pool_file: Option<crate::span::FileId>,
+    /// The type of the values of each pool, where the program wrote it.
+    pub pool_values: Vec<Span>,
     /// The entry point, `void main()` of the entry module.
     pub main_fn: Option<usize>,
 }
@@ -749,7 +768,9 @@ impl Sigs {
     pub fn lookup(&self, module: usize, name: &str) -> Option<ItemRef> {
         let m = &self.modules[module];
         m.items.get(name).copied().or_else(|| {
-            let other = *m.named.get(plain_name(name))?;
+            // `import sched: Tasks;` brings `Tasks.Id` and `Tasks.Error` too.
+            let first = plain_name(name).split('.').next()?;
+            let other = *m.named.get(first)?;
             self.modules.get(other)?.items.get(name).copied()
         })
     }
@@ -768,6 +789,23 @@ impl Sigs {
         }
         self.lookup(module, &crate::modules::form_name(name, arity))
             .or(first)
+    }
+
+    /// Whether a function belongs to the library written in Grizzly: to a
+    /// module of `std`, or to the types of a pool.
+    pub fn in_library(&self, f: usize) -> bool {
+        let info = &self.fns[f];
+        self.of_pool(f) || is_std(&self.modules[info.module].key)
+    }
+
+    /// The C variable of a pool of a module.
+    pub fn pool_c_name(&self, s: StructId) -> String {
+        format!("{}_pool", self.structs[s.0].c_name)
+    }
+
+    /// Whether a function belongs to the types of a pool.
+    pub fn of_pool(&self, f: usize) -> bool {
+        crate::pools::is_text(self.fns[f].span, self.pool_file)
     }
 
     pub fn item_is_pub(&self, item: ItemRef) -> bool {
@@ -1191,6 +1229,14 @@ impl Sigs {
         }
     }
 
+    /// The type and those of every place a value of it owns: the ones whose
+    /// `drop`, `eq`, `hash` or `show` run for it.
+    pub fn owned_parts(&self, ty: &Ty) -> Vec<Ty> {
+        let mut parts = vec![ty.clone()];
+        self.owned_places(ty, &mut parts);
+        parts
+    }
+
     /// The types of the places a value of type `ty` holds in its own
     /// storage: its fields and elements, at any depth, and the elements of the
     /// blocks it owns (the slices of a `@release` struct). What its other
@@ -1433,6 +1479,12 @@ impl Sigs {
     fn linear_kept(&self, ty: &Ty, what: &str, span: Span) -> Option<Diagnostic> {
         self.is_linear(ty).then(|| {
             let name = self.type_name(ty);
+            // The text of a pool writes the type of its values many times.
+            let of_pool = |v: &&Span| v.file == span.file && v.lo == span.lo;
+            let (what, span) = match self.pool_values.iter().find(of_pool) {
+                Some(v) => ("a pool", *v),
+                None => (what, span),
+            };
             Diagnostic::new("E0510", span, format!("a `{name}` is not kept in {what}"))
                 .label(format!("`{name}` declares `Linear`"))
                 .help("keep it in a variable, or in a field of a struct that declares `Linear`")
@@ -1549,6 +1601,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         fns: Table::default(),
         consts: Vec::new(),
         entry: prog.entry,
+        pool_file: prog.pool_file,
+        pool_values: crate::pools::values(prog.modules.iter().map(|m| &m.ast)),
         main_fn: None,
     };
     for (key, info) in &known.closures {
@@ -1570,7 +1624,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 ast::Item::Const(c) => (&c.name, c.name_span),
                 ast::Item::Range(r) => (&r.name, r.name_span),
                 ast::Item::Interface(i) => (&i.name, i.name_span),
-                ast::Item::Extend(_) => continue,
+                ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
             };
             // A method with parameters of its own shares its name with none
             // of the others.
@@ -1630,7 +1684,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                     method_bounds: Vec::new(),
                     kept: is_std(&m.key)
                         && matches!(item, ast::Item::Struct(s) if s.attrs.iter().any(|a| a.name == "closure")),
-                    c_base: format!("{}_{}", m.c_prefix, name.replace('#', "_f")),
+                    c_base: format!("{}_{}", m.c_prefix, c_part(name)),
                     param_types: match item {
                         ast::Item::Fn(f) => f.params.iter().map(|p| p.ty.clone()).collect(),
                         _ => Vec::new(),
@@ -1674,7 +1728,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 }
                 ast::Item::Struct(s) => {
                     let sid = StructId(sigs.structs.len());
-                    let struct_c = format!("{}_{}", m.c_prefix, s.name.replace('#', "_f"));
+                    let struct_c = format!("{}_{}", m.c_prefix, c_part(&s.name));
                     let mut fns = HashMap::new();
                     for f in &s.fns {
                         if fns.contains_key(&f.name) {
@@ -1696,7 +1750,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             decl: f.ret.span,
                             params: Vec::new(),
                             ret: Ty::Void,
-                            c_name: format!("{struct_c}_{}", f.name),
+                            c_name: format!("{struct_c}_{}", f.name.replace('#', "_q")),
                             owner: Some(Ty::Struct(sid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
@@ -1729,12 +1783,14 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         release: None,
                         closure: None,
                         kept: None,
+                        pool: crate::pools::has_attr(s, "places", prog.pool_file),
+                        handle: crate::pools::has_attr(s, "handle", prog.pool_file),
                     });
                     ItemRef::Struct(sid)
                 }
                 ast::Item::Enum(e) => {
                     let eid = EnumId(sigs.enums.len());
-                    let enum_c = format!("{}_{}", m.c_prefix, e.name);
+                    let enum_c = format!("{}_{}", m.c_prefix, c_part(&e.name));
                     let mut fns = HashMap::new();
                     for f in &e.fns {
                         if fns.contains_key(&f.name) {
@@ -1796,7 +1852,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                     });
                     ItemRef::Iface(sigs.ifaces.len() - 1)
                 }
-                ast::Item::Extend(_) => continue,
+                ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
                 ast::Item::Const(c) => {
                     sigs.consts.push(ConstInfo {
                         module: mi,
@@ -2087,6 +2143,9 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             );
                         }
                     }
+                    if sigs.structs[id.0].pool {
+                        pool_places(&fields, s, diags);
+                    }
                     let attrs = struct_attrs(&sigs, mi, s, &fields, diags);
                     attrs.keep_in(&mut sigs.structs[id.0]);
                     sigs.structs[id.0].fields = fields;
@@ -2127,7 +2186,10 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         sigs.fns[fid].ret = ret;
                     }
                 }
-                ast::Item::Range(_) | ast::Item::Interface(_) | ast::Item::Extend(_) => {}
+                ast::Item::Range(_)
+                | ast::Item::Interface(_)
+                | ast::Item::Extend(_)
+                | ast::Item::Pool(_) => {}
 
                 ast::Item::Const(c) => {
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {
@@ -2659,6 +2721,10 @@ fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
                 _ => continue,
             };
             let info = &sigs.structs[sid.0];
+            // A pool holds only references that last the whole program.
+            if info.pool {
+                continue;
+            }
             let Some(i) = info
                 .fields
                 .iter()
@@ -3302,6 +3368,13 @@ pub fn resolve_type(
             }
         }
         TypeKind::Named(Some(m), name) => {
+            // `Tasks.Id` and `Tasks.Error`, of a pool of the module or one
+            // brought by its name.
+            match sigs.lookup(module, &format!("{m}.{name}")) {
+                Some(ItemRef::Struct(s)) => return Ty::Struct(s),
+                Some(ItemRef::Enum(e)) => return Ty::Enum(e),
+                _ => {}
+            }
             let target = sigs.modules[module].imports.get(m).copied();
             if target == Some(Target::StdFs) && name == "File" {
                 return Ty::File;
@@ -4580,6 +4653,30 @@ impl StructAttrs {
     }
 }
 
+/// `E0201` for a pool with more places than its handles can number.
+fn pool_places(fields: &[FieldInfo], s: &ast::StructDecl, diags: &mut Diags) {
+    for (info, f) in fields.iter().zip(&s.fields) {
+        match info.ty {
+            Ty::Array(_, n)
+                if f.name == crate::pools::VALUES
+                    && n > crate::pools::PLACES
+                    && !crate::types::is_unknown_len(n) =>
+            {
+                diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        f.ty.span,
+                        format!("a pool has at most {} places", crate::pools::PLACES),
+                    )
+                    .label(format!("{n} places"))
+                    .help("the place of a handle has 16 bits"),
+                );
+            }
+            _ => {}
+        }
+    }
+}
+
 /// The attributes of a struct: `@sequence(data, count)`, `@walk`, `@text`
 /// and `@release(f)` in the standard library, and `E0217` for any other, or
 /// anywhere else.
@@ -4594,6 +4691,9 @@ fn struct_attrs(
     let std = crate::modules::is_std(&sigs.modules[module].key);
     for a in &sd.attrs {
         let found = |n: &str| fields.iter().position(|f| f.name == n);
+        if crate::pools::is_text(a.span, sigs.pool_file) {
+            continue;
+        }
         if a.name == "text" && std && !a.has_args {
             out.text = true;
             continue;
@@ -4803,6 +4903,8 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 release: None,
                 closure: None,
                 kept: sigs.kept_args(t, &args),
+                pool: false,
+                handle: false,
             });
             instance.sid = Some(sid);
         }

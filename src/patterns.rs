@@ -278,6 +278,8 @@ mod tests {
             value: 0,
         };
         Sigs {
+            pool_file: None,
+            pool_values: Vec::new(),
             ifaces: Default::default(),
             iface_index: Default::default(),
             ifaces_known: Default::default(),

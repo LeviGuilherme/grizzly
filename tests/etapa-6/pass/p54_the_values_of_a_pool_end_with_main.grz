@@ -1,0 +1,55 @@
+// The values of the pools end when `main` does: the last pool declared first,
+// each by place, and a value replaced or taken out ends there (rule 20 of
+// specs/027-pools-and-drop). A type with `Drop` owns a value of another pool.
+// expect-stdout:
+// 1
+// - job
+// 0 false
+// - 1
+// - 5
+// end
+// - 3
+// - 4
+// - 6
+// - 2
+// - job
+import std.io;
+
+struct Task { u32 n; }
+pool Tasks : Task[4];
+struct Job : Drop {
+    Tasks.Id id;
+    void drop(ref Self job) {
+        io.println("- job");
+        _ = Tasks.remove(job.id);
+    }
+}
+pool Jobs : Job[2];
+struct Guard : Drop {
+    u32 id;
+    void drop(ref Self g) { io.println("- {g.id}"); }
+}
+pool Early : Guard[3];
+pool Late : Guard[3];
+
+void!Tasks.Error work() {
+    Tasks.Id a = try Tasks.add({ .n = 1 });
+    {
+        Job j = { .id = a };
+        io.println("{}", Tasks.len());
+    }
+    io.println("{} {}", Tasks.len(), Tasks.has(a));
+}
+enum E { T(Tasks.Error e), J(Jobs.Error e), A(Early.Error e), L(Late.Error e) }
+void!E main() {
+    try work();
+    Early.Id a = try Early.add({ .id = 1 });
+    _ = try Early.add({ .id = 2 });
+    _ = try Late.add({ .id = 3 });
+    _ = Early.remove(a);
+    _ = try Late.add({ .id = 4 });
+    Early[try Early.add({ .id = 5 })] = { .id = 6 };
+    Tasks.Id t = try Tasks.add({ .n = 1 });
+    _ = try Jobs.add({ .id = t });
+    io.println("end");
+}

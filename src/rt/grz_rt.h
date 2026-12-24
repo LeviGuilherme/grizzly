@@ -412,6 +412,14 @@ static inline void grz_here_is(bool live, const char *f, int l) {
     if (!live) grz_trap("empty", f, l);
 }
 
+/* The place of a handle in a pool, whose use must be the one the place has now
+ * (trap `handle`). */
+static inline size_t grz_pool_place(const uint64_t *uses, uint64_t bits, const char *f, int l) {
+    size_t at = (size_t)(bits & 0xffff);
+    if (uses[at] != bits >> 16) grz_trap("handle", f, l);
+    return at;
+}
+
 /* A slice: a pointer to the first element and the number of elements. `str`
  * is a slice of bytes. */
 typedef struct grz_sl_u8 {

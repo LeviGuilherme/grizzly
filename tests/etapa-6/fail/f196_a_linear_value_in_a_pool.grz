@@ -1,0 +1,18 @@
+// A pool ends its values by itself, and a value that must be consumed cannot
+// be left to it (rule 27 of specs/027-pools-and-drop).
+// expect-error: E0510 @ 13
+import std.io;
+
+struct Transfer : Linear {
+    u32 id;
+
+    void close(Self transfer) {
+        io.println("{transfer.id}");
+    }
+}
+pool Transfers : Transfer[4];
+
+void main() {
+    Transfer t = { .id = 1 };
+    t.close();
+}

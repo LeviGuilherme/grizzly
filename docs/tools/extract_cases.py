@@ -52,6 +52,8 @@ CHAPTERS = [
     "ch18-generics",
     "ch21-hex-dump",
     "ch22-closures-iteradores",
+    "ch23-task-graph",
+    "ch24-pools",
 ]
 
 # A chapter the compiler knows only in part: its cases stop before the

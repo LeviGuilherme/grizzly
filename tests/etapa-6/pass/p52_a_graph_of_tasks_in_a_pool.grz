@@ -1,0 +1,73 @@
+// The program of Chapter 23: tasks that point to one another by handles, one
+// of them taken out before the others run (rules 1 to 5 of
+// specs/027-pools-and-drop).
+// expect-stdout:
+// ligar a fonte
+// medir a tensão
+// anotar o resultado
+// guardar as pontas
+import std.io;
+import std.list: List;
+
+pool Tasks : Task[16];
+
+enum Error {
+    Pool(Tasks.Error cause),
+    List(list.Error cause),
+}
+
+struct Task {
+    str name;
+    List<Tasks.Id, 4> needs;
+    bool done;
+}
+
+bool ready(Tasks.Id id) {
+    for (need in Tasks[id].needs) {
+        if (Tasks.has(need) && !Tasks[need].done) {
+            return false;
+        }
+    }
+    return true;
+}
+
+Tasks.Id? next_ready() {
+    for (id in Tasks.ids()) {
+        if (!Tasks[id].done && ready(id)) {
+            return id;
+        }
+    }
+    return none;
+}
+
+void run() {
+    usize left = Tasks.len();
+    while (next_ready() is some id) {
+        io.println("{}", Tasks[id].name);
+        Tasks[id].done = true;
+        left -= 1;
+    }
+    if (left > 0) {
+        io.println("{left} tarefas presas num ciclo");
+    }
+}
+
+void!list.Error link(Tasks.Id task, Tasks.Id need) {
+    try Tasks[task].needs.push(need);
+}
+
+void!Error main() {
+    Tasks.Id power = try Tasks.add({ .name = "ligar a fonte" });
+    Tasks.Id solder = try Tasks.add({ .name = "soldar o resistor" });
+    Tasks.Id measure = try Tasks.add({ .name = "medir a tensão" });
+    Tasks.Id record = try Tasks.add({ .name = "anotar o resultado" });
+    _ = try Tasks.add({ .name = "guardar as pontas" });
+
+    try link(measure, power);
+    try link(measure, solder);
+    try link(record, measure);
+
+    _ = Tasks.remove(solder);
+
+    run();
+}

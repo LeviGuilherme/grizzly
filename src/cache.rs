@@ -111,7 +111,7 @@ pub fn write(path: &Path, text: &str) -> Result<(), String> {
 fn interface_text(m: &crate::modules::LoadedModule, sources: &SourceMap) -> String {
     let mut bodies: Vec<Span> = Vec::new();
     let mut add = |f: &crate::ast::FnDecl, generic: bool| {
-        if !generic && f.generics.is_empty() {
+        if !generic && f.generics.is_empty() && f.body.span.file == m.file {
             bodies.push(f.body.span);
         }
     };

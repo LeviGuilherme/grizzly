@@ -1,0 +1,32 @@
+// A reference into a pool is stored for the caller (rule 12 of
+// specs/027-pools-and-drop).
+// expect-error: E0508 @ 24
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+struct View {
+    const u32[] xs;
+}
+
+struct Row {
+    u32[4] xs;
+}
+
+pool Rows : Row[4];
+
+void look(ref View view, Rows.Id id) {
+    view.xs = Rows[id].xs;
+}
+
+void!Rows.Error main() {
+    Rows.Id id = try Rows.add({});
+    View view = {};
+    look(&view, id);
+    io.println("{}", view.xs.len());
+}

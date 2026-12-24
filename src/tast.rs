@@ -20,6 +20,9 @@ pub struct Local {
     pub read_only: bool,
     /// Where the variable is declared, for the notes of the borrow checker.
     pub span: Span,
+    /// Stands for a pool of a module (Chapter 24): one variable of the
+    /// program, which every function that uses it has under its name.
+    pub pool: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -302,6 +305,10 @@ pub enum Builtin {
     /// the first or the last `what`, or one past any text when there is none.
     MemFind,
     MemFindLast,
+    /// `Tasks[id]`: the place of a handle, from the uses of the places of the
+    /// pool and the handle; a handle of a value that left is a trap `handle`
+    /// (Chapter 24).
+    PoolPlace,
     /// `rune.from(n)`: the letter of a number, or `none`.
     RuneFrom,
     /// `r.len()`: how many bytes a letter takes in UTF-8.
@@ -456,4 +463,143 @@ pub struct TFn {
     pub fn_uses: Vec<Ty>,
     /// The types whose `hash` the language gives that this function asks.
     pub hashed: Vec<Ty>,
+}
+
+/// Every expression of a list of statements, each one before its parts.
+pub fn each_expr(stmts: &[TStmt], out: &mut dyn FnMut(&TExpr)) {
+    fn expr(e: &TExpr, out: &mut dyn FnMut(&TExpr)) {
+        out(e);
+        match &e.kind {
+            TExprKind::Call(_, a)
+            | TExprKind::CallSwap(_, a)
+            | TExprKind::Builtin(_, a)
+            | TExprKind::InitArray(a) => a.iter().for_each(|x| expr(x, out)),
+            TExprKind::BitMethod(_, r, a)
+            | TExprKind::DynCall(_, _, r, a)
+            | TExprKind::CallFn(r, a) => {
+                expr(r, out);
+                a.iter().for_each(|x| expr(x, out));
+            }
+            TExprKind::FormatInto(t, p, f) => {
+                expr(t, out);
+                expr(p, out);
+                expr(f, out);
+            }
+            TExprKind::Field(b, _)
+            | TExprKind::Len(b)
+            | TExprKind::Borrow(b)
+            | TExprKind::Deref(b)
+            | TExprKind::Take(b)
+            | TExprKind::ToDyn(b)
+            | TExprKind::ToFn(b)
+            | TExprKind::Keep(b)
+            | TExprKind::Stored(_, b)
+            | TExprKind::Unary(_, b, _)
+            | TExprKind::Widen(b)
+            | TExprKind::Shared(_, b)
+            | TExprKind::ParseNum(b, _)
+            | TExprKind::ParseRange(_, b, _)
+            | TExprKind::Convert(_, b) => expr(b, out),
+            TExprKind::Index { base, idx, .. } => {
+                expr(base, out);
+                expr(idx, out);
+            }
+            TExprKind::SliceOf { base, range, .. } => {
+                expr(base, out);
+                if let Some((l, h)) = range {
+                    expr(l, out);
+                    expr(h, out);
+                }
+            }
+            TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
+                expr(a, out);
+                expr(b, out);
+            }
+            TExprKind::InitStruct(_, f) => f.iter().for_each(|(_, x)| expr(x, out)),
+            TExprKind::Print { parts, .. } => {
+                for p in parts {
+                    if let FmtPart::Value(v, _) = p {
+                        expr(v, out);
+                    }
+                }
+            }
+            TExprKind::Assert { cond, msg, .. } => {
+                expr(cond, out);
+                for p in msg {
+                    if let FmtPart::Value(v, _) = p {
+                        expr(v, out);
+                    }
+                }
+            }
+            TExprKind::EnumValue(_, _, a) => a.iter().for_each(|x| expr(x, out)),
+            TExprKind::EnumNumber(b)
+            | TExprKind::EnumFrom(_, b)
+            | TExprKind::WrapSome(b)
+            | TExprKind::WrapOk(b)
+            | TExprKind::WrapErr(b)
+            | TExprKind::Try(b)
+            | TExprKind::Unwrap(b, _)
+            | TExprKind::Checked(b)
+            | TExprKind::Panic(b)
+            | TExprKind::Is(b, _) => expr(b, out),
+            TExprKind::TryElse(a, b) => {
+                expr(a, out);
+                expr(b, out);
+            }
+            TExprKind::TryElseBlock(a, body) => {
+                expr(a, out);
+                each_expr(body, out);
+            }
+            TExprKind::OrElse(a, b) => {
+                expr(a, out);
+                expr(b, out);
+            }
+            TExprKind::OrElseBlock(a, body) => {
+                expr(a, out);
+                each_expr(body, out);
+            }
+            _ => {}
+        }
+    }
+    for s in stmts {
+        match s {
+            TStmt::Let(_, e, _) | TStmt::Expr(e, _) | TStmt::Discard(e, _) => expr(e, out),
+            TStmt::Assign(p, _, v, _) => {
+                expr(p, out);
+                expr(v, out);
+            }
+            TStmt::If(c, t, e, _) => {
+                expr(c, out);
+                each_expr(t, out);
+                each_expr(e, out);
+            }
+            TStmt::While(c, b, _) => {
+                expr(c, out);
+                each_expr(b, out);
+            }
+            TStmt::For {
+                start, end, body, ..
+            } => {
+                expr(start, out);
+                expr(end, out);
+                each_expr(body, out);
+            }
+            TStmt::ForEach { iter, body, .. } => {
+                expr(iter, out);
+                each_expr(body, out);
+            }
+            TStmt::Return(Some(e), _) => expr(e, out),
+            TStmt::Defer(s, _) => each_expr(std::slice::from_ref(s), out),
+            TStmt::Block(b, _) => each_expr(b, out),
+            TStmt::Switch {
+                scrutinee, cases, ..
+            } => {
+                expr(scrutinee, out);
+                for c in cases {
+                    each_expr(&c.body, out);
+                }
+            }
+            _ => {}
+        }
+    }
 }

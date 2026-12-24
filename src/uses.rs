@@ -286,6 +286,7 @@ impl Walker<'_> {
                     }
                 }
             }
+            Item::Pool(_) => {}
             Item::Extend(x) => {
                 self.ty(&x.ty);
                 self.declared_iface(&x.iface);

@@ -1,0 +1,27 @@
+// What a function changes is known where it is called, through the ones it
+// calls (rules 12 and 13 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 25
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void wipe() {
+    Tasks.clear();
+}
+
+void deep() {
+    wipe();
+}
+
+void main() {
+    for (id in Tasks.ids()) {
+        io.println("{}", Tasks[id].n);
+        deep();
+    }
+}

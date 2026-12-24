@@ -1,0 +1,11 @@
+import std.io;
+
+pub pool Tasks : Task[2];
+
+pub ref struct Task : Drop {
+    pub str name;
+
+    void drop(ref Self task) {
+        io.println("- {task.name}");
+    }
+}

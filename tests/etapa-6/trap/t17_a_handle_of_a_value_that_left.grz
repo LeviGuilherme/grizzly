@@ -1,0 +1,25 @@
+// The handle of a value taken out is never good again, even after another
+// value takes the place (rule 4 of specs/027-pools-and-drop).
+// expect-trap: handle
+// expect-stdout:
+// 2
+// false
+import std.io;
+
+struct Task {
+    u32 n;
+}
+
+pool Tasks : Task[1];
+
+void!Tasks.Error main() {
+    Tasks.Id a = try Tasks.add({ .n = 1 });
+    _ = Tasks.remove(a);
+    Tasks.Id b = try Tasks.add({ .n = 2 });
+    io.println("{}", Tasks[b].n);
+    io.println("{}", Tasks.has(a));
+    // Written through the old handle, the new value would change.
+    ref u32 n = &Tasks[b].n;
+    n = 3;
+    Tasks[a].n = 4;
+}

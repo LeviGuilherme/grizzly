@@ -728,6 +728,7 @@ impl Checker<'_> {
                 by_ref: false,
                 read_only: false,
                 span,
+                pool: false,
             });
             self.held.push(k);
             texpr(TExprKind::Stored(k, Box::new(t)), ty, span)
