@@ -23,19 +23,19 @@
 - [x] T011 `src/borrow.rs`, `src/check.rs` (R5)
 
 ## Phase 5: Module pools (M5)
-- [ ] T012 Cases of rules 1 to 7 and 20, seen failing; `task-graph` in the suite
-- [ ] T013 `src/parser.rs`, `src/sigs.rs`, `src/check.rs`, `src/modules.rs`: the declaration, the types and the operations
-- [ ] T014 `src/emit.rs`, `src/rt/grz_rt.h`: the places, the uses and the end of the program (R1)
-- [ ] T015 `src/bounds.rs`, `src/emit.rs`: the checks that are not made (R2), SC-003
+- [x] T012 Cases of rules 1 to 7 and 20, seen failing; `task-graph` in the suite
+- [x] T013 `src/parser.rs`, `src/sigs.rs`, `src/check.rs`, `src/modules.rs`: the declaration, the types and the operations
+- [x] T014 `src/emit.rs`, `src/rt/grz_rt.h`: the places, the uses and the end of the program (R1)
+- [x] T015 `src/bounds.rs`, `src/emit.rs`: the checks that are not made (R2), SC-003
 
 ## Phase 6: What a function changes (M6)
-- [ ] T016 Cases of rules 12 to 15, seen failing
-- [ ] T017 `src/changes.rs`, `src/borrow.rs`, the summary of a module, `src/doc.rs`, `src/lsp.rs` (R3)
-- [ ] T018 `@pure` and `@changes`
+- [x] T016 Cases of rules 12 to 15, seen failing
+- [x] T017 `src/changes.rs`, `src/borrow.rs`, the summary of a module, `src/doc.rs`, `src/lsp.rs` (R3)
+- [x] T018 `@pure` and `@changes`
 
 ## Phase 7: Growing pools and pools in a struct (M7)
-- [ ] T019 Cases of rules 8 to 11, seen failing
-- [ ] T020 `src/std/pool.grz`, `src/check.rs`, `src/emit.rs` (R6)
+- [x] T019 Cases of rules 8 to 11, seen failing
+- [x] T020 `src/std/pool.grz`, `src/check.rs`, `src/emit.rs` (R6)
 
 ## Phase 8: Speed (M8)
 - [ ] T021 `list_ops`, `probe`, `ring_buffer` and `iter_chain`, each change measured alone (R7), SC-004

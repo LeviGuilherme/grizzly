@@ -38,7 +38,10 @@
 
 ## R6. Pools in a struct
 
-- **Decision**: a field of a type of the library, a template over `T`, with the number of the pool drawn from a counter of 64 bits when the first value is added. The handle has the number and the 64 bits of a growing pool. Module pools do not use it.
+- **Decision**: a field of a type of its own, `Document.Nodes`, written from the same text as the pool of a module, with the number of the pool drawn from a counter of 64 bits when the first value is added. The handle has the number and the 64 bits of a growing pool. Module pools do not use the number.
+- **Rationale**: a type for each pool, and not a template over `T`, keeps the handles of two pools of one struct apart when the program is compiled.
+- **The free places of these pools**: the number of the next one is in the high half of the uses of an empty place, so there is no third array.
+- **An allocator that is a constant** is not kept in the pool, and the struct refers to nothing outside it. One that is a field is copied into the pool.
 
 ## R7. The three programs behind Rust (IMP-075)
 

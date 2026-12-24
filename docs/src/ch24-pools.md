@@ -43,7 +43,7 @@ A árvore de um documento, o grafo lido de um arquivo, os nós que um compilador
 pool Nodes : Node[] in mem.heap;
 ```
 
-Tudo o mais é igual: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. O `add` só falha quando a memória acaba.
+Tudo o mais é igual: `Nodes.add`, `Nodes[id]`, `Nodes.remove`. O `add` só falha quando a memória acaba, com `Nodes.Error.OutOfMemory`.
 
 Aqui aparece uma vantagem dos handles sobre os ponteiros. Quando o pool cresce, os valores mudam de lugar na memória, e os handles continuam valendo, porque guardam a casa e não o endereço. Em C e em C++, crescer um vetor invalida todo ponteiro para dentro dele, e esse é um defeito clássico. Uma referência obtida com `Nodes[id]` não sobrevive a um `add`, e isso o compilador já recusa, pela regra do Capítulo 6.
 
@@ -68,6 +68,18 @@ struct Document {
 ```
 
 Cada `Document` tem o seu pool, que nasce e acaba com ele. O acesso passa pelo valor, `doc.Nodes[id]`, e as funções que mexem nos nós recebem o documento. Fora da struct, o tipo do handle se escreve `Document.Nodes.Id`.
+
+O alocador depois do `in` é uma constante, como o `mem.heap`, ou um campo da própria struct. Com um campo, quem cria o valor escolhe de onde vem a memória:
+
+```c,grizzly
+struct Session {
+    const ref dyn mem.Allocator memory;
+    pool Messages : Message[] in memory;
+    pool Files : File[8];
+}
+```
+
+Ao criar uma `Session`, dê o alocador e deixe os pools de fora: `{ .memory = arena }`. Um pool sempre nasce vazio. O pool de struct também pode ter capacidade fixa, como `Files`, e então os valores moram dentro da struct. Só uma struct com parâmetros de tipo, do Capítulo 17, não pode ter um pool.
 
 A garantia dos handles muda de natureza, e convém saber como. Dois documentos têm handles do mesmo tipo, e o compilador não distingue um do outro. Por isso o handle de um pool de struct carrega também o número do pool de onde saiu, e ocupa dezesseis bytes. Usar num documento o handle de outro é um trap `handle`: o engano não passa, mas é pego ao rodar, e não na compilação.
 

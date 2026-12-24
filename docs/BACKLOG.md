@@ -41,6 +41,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_pools_and_drop
 - **Description**: keep(guard); try fails() else { io.println("{guard.id}"); } compiles, and the block uses a value that moved. When the try is a statement with no value, the block is never walked: moves, changes under a reference and references that outlive their value pass.
 
+### BUG-063: A list received as const ref can have its elements changed
+- **Severity**: critical
+- **Status**: in_progress
+- **Found**: 2026-12-24, 2026-12-24, v0.5.1, while writing the pools of a struct
+- **Plan**: grizzly_pools_and_drop
+- **Description**: void f(const ref List<List<u32>> all, const ref List<u32> first) { all[0] = other; first[0] } compiles: the block of a list with an allocator is taken for a slice that points elsewhere, so replacing an element frees memory that another reference still reads.
+
 ## Features
 
 ### FEAT-033: Module, growing and struct pools with handles

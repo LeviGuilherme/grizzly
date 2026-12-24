@@ -41,7 +41,7 @@ attr: ATTR ("(" [value ("," value)*] ")")?
 
 import_decl: "import" (NAME STRING "as" NAME | path ("as" NAME)?) (":" NAME ("," NAME)*)? ";"
 type_decl: "type" NAME "=" type "in" range ";"
-pool_decl: "pool" NAME ":" type_name "[" expr? "]" ("in" expr)? ";"
+pool_decl: "pool" NAME ":" type_name "[" (expr "]" | "]" "in" NAME ("." NAME)*) ";"
 
 struct_decl: REF? "struct" NAME generic_params? implements? where? "{" member* "}"
 implements: ":" type_name ("," type_name)* ("if" constraint)?

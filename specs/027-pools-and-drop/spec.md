@@ -64,7 +64,7 @@ Not in this plan:
 
 ### Pools in a struct
 
-9. A `pool` inside a struct is one per value, with a fixed capacity or growing, and the allocator is any expression that a field may keep. Outside, the handle is `Document.Nodes.Id`.
+9. A `pool` inside a struct is one per value, with a fixed capacity or growing, and the allocator is a constant or a field of the struct, `const ref dyn mem.Allocator`. Outside, the handle is `Document.Nodes.Id`. A struct with parameters has no pool.
 10. A handle has 16 bytes and the number of the pool it came from. With another value of the struct it is the trap `handle`.
 11. A struct with a pool is moved, never copied.
 
@@ -101,6 +101,7 @@ Not in this plan:
 31. What a deferred statement or a `drop` reads does not change before a `return`, a `break`, a `continue` or a `try` that leaves the block (BUG-060).
 32. A value moved out by `take` keeps what it refers to, and `take` changes the place (BUG-061).
 33. The block of an `else` after a `try` with no value follows the rules of any other block (BUG-062).
+34. Who only reads a list or a pool, by a `const ref`, does not change its elements (BUG-063).
 
 ## User Scenarios & Testing *(mandatory)*
 
