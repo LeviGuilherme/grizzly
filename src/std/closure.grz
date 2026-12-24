@@ -1,0 +1,14 @@
+//! A closure that is kept (`import std.closure;`, Chapter 22).
+//!
+//! A closure written as `x => ...` refers to the variables around it, and
+//! lives at most as long as they do. One with names in brackets, as in
+//! `[n] x => x + n`, carries them, and a `Closure` holds it with no memory
+//! asked for.
+
+/// A function of type `F` and up to `N` bytes of what it carries.
+///
+/// The value is called as any function, and is lent where an `F` is
+/// expected. It is moved and never copied, because it may carry what is not
+/// copied, as an open file, which closes with it.
+@closure
+pub struct Closure<F, usize N> {}

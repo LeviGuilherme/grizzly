@@ -427,7 +427,8 @@ impl Checker<'_> {
         let t = texpr(kind, Ty::Struct(sid), e.span);
         // Where a template takes any function, the function itself; a `fn`
         // otherwise.
-        if matches!(expected, Some(Ty::Struct(_))) && expected == Some(&t.ty) {
+        let itself = expected == Some(&t.ty);
+        if itself || expected.is_some_and(|t| self.sigs.kept(t).is_some()) {
             return Some(t);
         }
         Some(self.as_fn(t))
@@ -597,7 +598,13 @@ impl Checker<'_> {
                     TExprKind::ToFn(f) => Some(*f),
                     _ => None,
                 },
-                None => Some(self.expr(a, None)).filter(|v| !v.ty.is_error()),
+                None => Some(self.expr(a, None))
+                    .filter(|v| !v.ty.is_error())
+                    // A closure that is kept is lent, as to any function.
+                    .map(|v| match self.sigs.kept(&v.ty) {
+                        Some(_) => self.as_fn(v),
+                        None => v,
+                    }),
             }
         };
         let Some(given) = given else {
@@ -702,6 +709,175 @@ impl Checker<'_> {
             Ty::Fn(Box::new(sig)),
             span,
         )
+    }
+
+    /// A closure, or a function given by its name, where a `Closure<F, N>`
+    /// is expected. `None` when it is something else.
+    pub(super) fn keep(&mut self, e: &TExpr, target: &Ty, span: Span) -> Option<TExpr> {
+        let kept = self.sigs.kept(target)?.clone();
+        let Ty::Struct(s) = &e.ty else {
+            return None;
+        };
+        let of = self.sigs.structs[s.0].closure.as_ref()?;
+        if of.sig != kept.sig {
+            return None;
+        }
+        if let (Some(size), Some(room)) = (self.sigs.carried_size(&e.ty), kept.room) {
+            if size > room {
+                self.too_much(e, target, (size, room), span);
+                return Some(error_expr(span));
+            }
+        }
+        if !self.fn_uses.contains(&e.ty) {
+            self.fn_uses.push(e.ty.clone());
+        }
+        let kind = TExprKind::Keep(Box::new(e.clone()));
+        Some(texpr(kind, target.clone(), span))
+    }
+
+    /// `E0215`: a closure that carries more than its `Closure<F, N>` holds.
+    fn too_much(&mut self, e: &TExpr, target: &Ty, (size, room): (u64, u64), span: Span) {
+        let Ty::Struct(s) = &e.ty else { return };
+        let mut sizes = Vec::new();
+        for f in &self.sigs.structs[s.0].fields {
+            let n = self.sigs.layout(&f.ty).map_or(0, |(n, _)| n);
+            sizes.push((format!("`{}`", f.name), n));
+        }
+        let same = sizes.iter().all(|(_, n)| *n == sizes[0].1);
+        let bytes = |n: u64| format!("{n} byte{}", if n == 1 { "" } else { "s" });
+        let label = match sizes.as_slice() {
+            [(name, n)] => format!("{name} is {}", bytes(*n)),
+            [(a, n), (b, _)] if same => format!("{a} and {b} are {} each", bytes(*n)),
+            _ => sizes
+                .iter()
+                .map(|(name, n)| format!("{name} is {}", bytes(*n)))
+                .collect::<Vec<_>>()
+                .join(", "),
+        };
+        let shown = self.tyname(target);
+        let sig = self.sigs.callable(target).cloned();
+        let sig = sig.map(|s| self.tyname(&Ty::Fn(Box::new(s))));
+        self.diags.push(
+            Diagnostic::new(
+                "E0215",
+                span,
+                format!(
+                    "this closure carries {}, and a `{shown}` holds {room}",
+                    bytes(size)
+                ),
+            )
+            .label(label)
+            .help(format!(
+                "use a `Closure<{}, {size}>` or larger",
+                sig.unwrap_or_default()
+            )),
+        );
+    }
+
+    /// `Closure<F, auto> f = ...;`: the closure in a `Closure` of the size
+    /// it needs. `None` for any other declaration.
+    pub(super) fn counted_closure(
+        &mut self,
+        te: &ast::TypeExpr,
+        init: &Expr,
+        els: Option<&OrElse>,
+    ) -> Option<TExpr> {
+        let (t, at) = self.sigs.auto_kept(self.module, te)?;
+        if at.span != te.span {
+            return None;
+        }
+        let f = self.auto_fn(te)?;
+        let v = match els {
+            Some(els) => self.or_else(init, els, None),
+            None => self.expr(init, Some(&f)),
+        };
+        let v = self.unlent(v);
+        if v.ty.is_error() {
+            return Some(v);
+        }
+        if self.sigs.kept(&v.ty).is_some() && self.sigs.callable(&v.ty) == self.sigs.callable(&f) {
+            return Some(v);
+        }
+        let closure = matches!(&v.ty, Ty::Struct(s) if self.sigs.structs[s.0].closure.is_some());
+        if !closure || self.sigs.callable(&v.ty) != self.sigs.callable(&f) {
+            let (want, got) = (self.tyname(&f), self.tyname(&v.ty));
+            self.diags.push(
+                Diagnostic::new(
+                    "E0205",
+                    init.span,
+                    format!("a `Closure` keeps a closure `{want}`, found `{got}`"),
+                )
+                .label("not a closure written here"),
+            );
+            return Some(error_expr(init.span));
+        }
+        let size = self.sigs.carried_size(&v.ty).map(i128::from);
+        let made = self
+            .sigs
+            .instance(t, &[GenArg::Ty(f), GenArg::Val(size)], te.span);
+        let Some(sid) = made.and_then(|i| self.sigs.instances[i].sid) else {
+            return Some(error_expr(init.span));
+        };
+        self.keep(&v, &Ty::Struct(sid), init.span)
+    }
+
+    /// A function given by its name, before it became a `fn`.
+    fn unlent(&self, v: TExpr) -> TExpr {
+        match v.kind {
+            TExprKind::ToFn(inner) if !matches!(inner.kind, TExprKind::Stored(..)) => *inner,
+            _ => v,
+        }
+    }
+
+    /// The `F` of a `Closure<F, auto>`.
+    fn auto_fn(&mut self, te: &ast::TypeExpr) -> Option<Ty> {
+        let ast::TypeKind::Generic(_, _, args) = &te.kind else {
+            return None;
+        };
+        let f = crate::sigs::resolve_type(
+            self.sigs,
+            self.module,
+            self.owner.as_ref(),
+            &self.env,
+            &args[0],
+            false,
+            &mut self.diags,
+        );
+        matches!(f, Ty::Fn(_)).then_some(f)
+    }
+
+    /// What a function whose result is a `Closure<F, auto>` counts, while
+    /// nothing was counted yet.
+    pub(super) fn what_counts(
+        &mut self,
+        ret: &ast::TypeExpr,
+    ) -> Option<(Ty, crate::sigs::AutoKey)> {
+        let (_, te) = self.sigs.auto_kept(self.module, ret)?;
+        if !self.sigs.fns[self.fn_id].ret.is_error() {
+            return None;
+        }
+        let f = self.auto_fn(te)?;
+        Some((f, (ret.span, self.env.args.clone())))
+    }
+
+    /// `return` in a function whose `Closure<F, auto>` is being counted. The
+    /// result has no type yet, and the next round checks it again.
+    pub(super) fn count_returned(&mut self, e: &Expr) -> TExpr {
+        let Some((f, key)) = self.counts.clone() else {
+            return error_expr(e.span);
+        };
+        let v = self.expr(e, Some(&f));
+        let v = self.unlent(v);
+        let inner = match &v.ty {
+            Ty::Opt(t) | Ty::Res(t, _) => (**t).clone(),
+            t => t.clone(),
+        };
+        if let Some(k) = self.sigs.kept(&inner) {
+            self.sigs.count_auto(&key, k.room);
+        } else if matches!(&inner, Ty::Struct(s) if self.sigs.structs[s.0].closure.is_some()) {
+            self.sigs.count_auto(&key, self.sigs.carried_size(&inner));
+        }
+        error_expr(e.span)
     }
 
     /// A call of a value that is a function.

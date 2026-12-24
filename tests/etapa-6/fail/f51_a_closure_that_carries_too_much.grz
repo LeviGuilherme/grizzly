@@ -1,0 +1,10 @@
+// expect-error: E0215 @ 7
+
+import std.closure: Closure;
+import std.io;
+
+Closure<u32 fn(u32), 4> scaler(u32 a, u32 b) {
+    return [a, b] x => x * a + b;
+}
+
+void main() { io.println("{}", scaler(2, 1)(3)); }

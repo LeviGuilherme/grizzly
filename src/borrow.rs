@@ -348,6 +348,7 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         | TExprKind::Deref(b)
         | TExprKind::ToDyn(b)
         | TExprKind::ToFn(b)
+        | TExprKind::Keep(b)
         | TExprKind::Stored(_, b)
         | TExprKind::Unary(_, b, _)
         | TExprKind::Widen(b)
@@ -1612,6 +1613,23 @@ impl Checker<'_> {
                 out
             }
             TExprKind::Stored(_, inner) => self.eval(inner, st, None),
+            // It lives as long as the program lets it: what it refers to
+            // lasts as much, which only the whole program does.
+            TExprKind::Keep(inner) => {
+                if let Some((_, l)) = self.eval(inner, st, None).into_iter().next() {
+                    let origin = self.place_name(&l.place);
+                    self.push(
+                        Diagnostic::new(
+                            "E0504",
+                            e.span,
+                            format!("this closure is kept, and refers to `{origin}`"),
+                        )
+                        .label(format!("`{origin}` may end before it"))
+                        .help("put in the brackets a copy of the data, as a `Text`, and not a reference to it"),
+                    );
+                }
+                Held::new()
+            }
             // A call reads the function, and changes it when it may be
             // called again from inside: two paths to what it captured are
             // then never used in turns.

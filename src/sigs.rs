@@ -2,14 +2,18 @@
 //! of every module with their types. It is the only global phase; the table
 //! is immutable afterwards and is all that checking a function body sees.
 
+mod kept;
+
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 
 use crate::ast::{self, ArithMode, BinOp, ExprKind, InitItem, ParamMode, TypeExpr, TypeKind, UnOp};
 use crate::diag::{Diagnostic, Diags};
-use crate::modules::{Program, Target};
+use crate::modules::{is_std, Program, Target};
 use crate::span::{FileId, Span};
 use crate::types::{EnumId, FnTy, IntTy, RangeId, StructId, Ty, View};
+
+pub use kept::{AutoKey, Autos, Kept};
 
 #[derive(Debug, Clone)]
 pub struct FieldInfo {
@@ -57,6 +61,8 @@ pub struct StructInfo {
     /// Set for what a closure is: a struct with what it captured, that is
     /// called (Chapter 22).
     pub closure: Option<ClosureOf>,
+    /// `@closure`, only in the standard library: a `Closure<F, N>`.
+    pub kept: Option<Kept>,
 }
 
 /// What a closure, or a function given by its name, is made of.
@@ -104,6 +110,7 @@ pub fn closure_struct(
         walk_only: false,
         release: None,
         closure: Some(of),
+        kept: None,
     }
 }
 
@@ -503,6 +510,8 @@ pub struct TemplateInfo {
     /// For each function of a struct template, the `where T: I` of the
     /// function alone, as (parameter, interface) (Chapter 17).
     pub method_bounds: Vec<Vec<(usize, usize)>>,
+    /// `@closure`, only in the standard library: `Closure<F, N>`.
+    pub kept: bool,
     /// For a function template, the types of its parameters as written, so
     /// that a value parameter can be deduced from an argument (Chapter 18).
     pub param_types: Vec<ast::TypeExpr>,
@@ -609,6 +618,7 @@ fn io_writer() -> StructInfo {
         walk_only: false,
         release: None,
         closure: None,
+        kept: None,
     }
 }
 
@@ -660,6 +670,7 @@ type ClosureBody = (StructInfo, Option<FnInfo>);
 pub struct Known {
     pub instances: Vec<InstKey>,
     closures: Vec<(ClosureKey, Option<ClosureBody>)>,
+    autos: HashMap<AutoKey, Option<u64>>,
 }
 
 /// A closure in the value of a module constant, checked with the bodies.
@@ -689,6 +700,8 @@ pub struct Sigs {
     /// The numbers of the closures, by what each one is.
     pub closures: RefCell<HashMap<ClosureKey, usize>>,
     pub const_closures: Vec<ConstClosure>,
+    /// What was counted for the `Closure<F, auto>` of the results.
+    pub autos: RefCell<Autos>,
     /// The parameters of templates that are `Copy` in the function being
     /// checked, by its own `where` (see [`Sigs::enter`]).
     pub copies: RefCell<Vec<(usize, usize)>>,
@@ -792,8 +805,14 @@ impl Sigs {
         id
     }
 
+    /// Whether the bodies counted an `auto` the rounds before did not know.
+    pub fn counted_more(&self, known: &Known) -> bool {
+        self.autos.borrow().counted != known.autos
+    }
+
     /// What this round adds to what the ones before it found.
     pub fn found(&self, known: &mut Known) {
+        known.autos = self.autos.borrow().counted.clone();
         let mut keys: Vec<_> = self.closures.borrow().clone().into_iter().collect();
         keys.sort_by_key(|(_, id)| *id);
         known.closures = keys
@@ -815,7 +834,11 @@ impl Sigs {
     pub fn callable<'a>(&'a self, ty: &'a Ty) -> Option<&'a FnTy> {
         match ty {
             Ty::Fn(f) => Some(f),
-            Ty::Struct(s) => self.structs[s.0].closure.as_ref().map(|c| &c.sig),
+            Ty::Struct(s) => {
+                let info = &self.structs[s.0];
+                let kept = info.kept.as_ref().map(|k| &k.sig);
+                info.closure.as_ref().map(|c| &c.sig).or(kept)
+            }
             Ty::Param(t, i) => self.templates.get(*t)?.params.get(*i)?.func.as_ref(),
             _ => None,
         }
@@ -1355,6 +1378,7 @@ impl Sigs {
             Ty::Array(t, _) => self.is_resource(t),
             Ty::Struct(s) => {
                 self.structs[s.0].release.is_some()
+                    || self.structs[s.0].kept.is_some()
                     || self.structs[s.0]
                         .fields
                         .iter()
@@ -1403,6 +1427,10 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         missed: Cell::new(0),
         closures: RefCell::new(HashMap::new()),
         const_closures: Vec::new(),
+        autos: RefCell::new(Autos {
+            counted: known.autos.clone(),
+            missing: Vec::new(),
+        }),
         copies: RefCell::new(Vec::new()),
         modules: Vec::new(),
         structs: vec![io_writer()].into(),
@@ -1469,6 +1497,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         Vec::new()
                     },
                     method_bounds: Vec::new(),
+                    kept: is_std(&m.key)
+                        && matches!(item, ast::Item::Struct(s) if s.attrs.iter().any(|a| a.name == "closure")),
                     c_base: format!("{}_{}", m.c_prefix, name.replace('#', "_f")),
                     param_types: match item {
                         ast::Item::Fn(f) => f.params.iter().map(|p| p.ty.clone()).collect(),
@@ -1561,6 +1591,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         walk_only: false,
                         release: None,
                         closure: None,
+                        kept: None,
                     });
                     ItemRef::Struct(sid)
                 }
@@ -2669,7 +2700,8 @@ fn fn_signature(
     f: &ast::FnDecl,
     diags: &mut Diags,
 ) -> (Vec<ParamInfo>, Ty) {
-    let ret = resolve_held_type(sigs, module, owner, env, &f.ret, true, diags);
+    let ret = kept::counted_result(sigs, (module, owner, env), f, diags)
+        .unwrap_or_else(|| resolve_held_type(sigs, module, owner, env, &f.ret, true, diags));
     let mut params: Vec<ParamInfo> = Vec::new();
     for p in &f.params {
         let ty = match &p.ty.kind {
@@ -4183,6 +4215,9 @@ fn struct_attrs(
             text = true;
             continue;
         }
+        if a.name == "closure" && std && !a.has_args {
+            continue;
+        }
         if let ("release", Some((f, _)), true) = (a.name.as_str(), &a.arg, std) {
             if sd.fns.iter().any(|x| &x.name == f) {
                 release = Some(f.clone());
@@ -4382,6 +4417,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 walk_only: false,
                 release: None,
                 closure: None,
+                kept: sigs.kept_args(t, &args),
             });
             instance.sid = Some(sid);
         }
@@ -4860,6 +4896,20 @@ fn resolve_generic(
     }
     if !conds_hold(sigs, t, &out, te.span, diags) {
         return Ty::Error;
+    }
+    if let (true, Some(GenArg::Ty(ty))) = (tinfo.kept, out.first()) {
+        if !matches!(ty, Ty::Fn(_) | Ty::Param(..)) {
+            let tn = sigs.type_name(ty);
+            diags.push(
+                Diagnostic::new(
+                    "E0702",
+                    args[0].span,
+                    format!("`{tn}` is not the type of a function"),
+                )
+                .label("a function is expected here, as in `u32 fn(u32)`"),
+            );
+            return Ty::Error;
+        }
     }
     // Each type must be what its parameter is bound by (E0702).
     for (i, a) in out.iter().enumerate() {

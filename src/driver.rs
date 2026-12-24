@@ -1158,7 +1158,8 @@ fn compile_saving(
             .filter(|(k, _)| !known.instances.contains(k))
             .cloned()
             .collect();
-        if new.is_empty() || rounds > MAX_INSTANCE_DEPTH {
+        let more = !new.is_empty() || table.counted_more(&known);
+        if !more || rounds > MAX_INSTANCE_DEPTH {
             if !new.is_empty() {
                 diags.push(crate::diag::Diagnostic::new(
                     "E0707",
@@ -1168,6 +1169,21 @@ fn compile_saving(
                         table.templates[new[0].0 .0].name
                     ),
                 ));
+            }
+            // A `Closure<F, auto>` with nothing to count, as in two functions
+            // that give what the other one does.
+            if diags.is_empty() {
+                for span in table.autos.borrow().missing.iter() {
+                    diags.push(
+                        crate::diag::Diagnostic::new(
+                            "E0216",
+                            *span,
+                            "the size of this closure cannot be counted here",
+                        )
+                        .label("no closure is given in the body")
+                        .help("write the number"),
+                    );
+                }
             }
             break (table, fns, diags);
         }

@@ -42,6 +42,7 @@ pub struct Program {
 /// The modules of the standard library written in Grizzly, embedded in the
 /// compiler (R9 of `specs/015-generics-and-collections`): `std.<name>`.
 pub const STD_MODULES: &[(&str, &str)] = &[
+    ("closure", include_str!("std/closure.grz")),
     ("list", include_str!("std/list.grz")),
     ("text", include_str!("std/text.grz")),
     ("map", include_str!("std/map.grz")),

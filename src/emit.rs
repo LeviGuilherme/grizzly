@@ -888,6 +888,14 @@ fn fn_thunks(sigs: &Sigs, fns: &[TFn]) -> String {
             fn_thunk(sigs, id),
             fn_params(sigs, &c.sig)
         );
+        // For a `Closure<F, N>`, which does not know what it carries.
+        if sigs.is_resource(&Ty::Struct(crate::types::StructId(id))) {
+            let _ = writeln!(
+                out,
+                "static inline void {0}_end(void *env) {{ grz_drop_{0}(({0} *)env); }}",
+                info.c_name
+            );
+        }
     }
     out
 }
@@ -1028,6 +1036,11 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                 out,
                 "typedef struct {name} {{ void *self; const struct {vt} *vt; }} {name};"
             );
+        }
+        Ty::Struct(s) if sigs.structs[s.0].kept.is_some() => {
+            if done.insert(name.clone()) {
+                define_kept(sigs, &sigs.structs[s.0], done, out);
+            }
         }
         Ty::Struct(s) => {
             if !done.insert(name.clone()) {
@@ -1239,6 +1252,35 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
         },
         _ => {}
     }
+}
+
+/// The C of a `Closure<F, N>` (ADR-0039): the function to call, the one that
+/// cleans up what is carried, or none, and the bytes, which start where any
+/// type may.
+fn define_kept(
+    sigs: &Sigs,
+    info: &crate::sigs::StructInfo,
+    done: &mut HashSet<String>,
+    out: &mut String,
+) {
+    let Some(k) = &info.kept else { return };
+    let name = &info.c_name;
+    define(sigs, &Ty::Fn(Box::new(k.sig.clone())), done, out);
+    let _ = writeln!(
+        out,
+        "struct {name} {{\n    {} (*call)({});\n    void (*drop)(void *);\n    _Alignas(8) unsigned char data[{}];\n}};",
+        c_type(sigs, &k.sig.ret),
+        fn_params(sigs, &k.sig),
+        k.room.unwrap_or(0).max(1)
+    );
+    let _ = writeln!(
+        out,
+        "static inline {name} grz_zero_{name}(void) {{ {name} z; memset(&z, 0, sizeof z); return z; }}"
+    );
+    let _ = writeln!(
+        out,
+        "static inline void grz_drop_{name}({name} *x) {{ if (x->drop) x->drop(x->data); }}"
+    );
 }
 
 /// The C type of an enum (FR-010): a small integer when no variant carries
@@ -1545,6 +1587,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             | TExprKind::Deref(b)
             | TExprKind::ToDyn(b)
             | TExprKind::ToFn(b)
+            | TExprKind::Keep(b)
             | TExprKind::Stored(_, b)
             | TExprKind::Unary(_, b, _)
             | TExprKind::Widen(b)
@@ -2459,8 +2502,14 @@ impl FnEmitter<'_> {
                 for id in ids {
                     let l = self.local(*id);
                     let t = c_type(self.sigs, &l.ty);
-                    let name = l.c_name.clone();
-                    self.line(&format!("{t} {name};"));
+                    let (name, ty) = (l.c_name.clone(), l.ty.clone());
+                    if !self.sigs.is_resource(&ty) {
+                        self.line(&format!("{t} {name};"));
+                        continue;
+                    }
+                    self.line(&format!("{t} {name} = grz_zero_{t}();"));
+                    let last = self.scopes.len() - 1;
+                    self.scopes[last].1.push(Exit::Drop(name, ty));
                 }
             }
             TStmt::Break(span) => {
@@ -2554,7 +2603,12 @@ impl FnEmitter<'_> {
     /// A call of a function that is a value: through its address for a `fn`,
     /// and straight to the function for a closure whose type says which.
     fn call_value(&mut self, f: &TExpr, args: &[TExpr], e: &TExpr) -> String {
+        let kept = self.sigs.kept(&f.ty).is_some();
         let (name, mut vals) = match &f.ty {
+            Ty::Struct(_) if kept => {
+                let me = self.lvalue(f);
+                (format!("{me}.call"), vec![format!("(void *){me}.data")])
+            }
             Ty::Struct(s) => {
                 let info = &self.sigs.structs[s.0];
                 let c = info.closure.as_ref().expect("a closure");
@@ -2579,7 +2633,7 @@ impl FnEmitter<'_> {
         }
         // It may be a function of the library.
         let std = match &f.ty {
-            Ty::Struct(s) => self.sigs.structs[s.0]
+            Ty::Struct(s) if !kept => self.sigs.structs[s.0]
                 .closure
                 .as_ref()
                 .is_some_and(|c| self.in_std(c.f)),
@@ -2986,9 +3040,44 @@ impl FnEmitter<'_> {
             }
             TExprKind::Stored(id, value) => {
                 let v = self.expr(value);
-                let name = self.local(*id).c_name.clone();
-                self.line(&format!("{name} = {v};"));
-                name
+                let l = self.local(*id).clone();
+                // Again in the condition of a loop: the one before ends.
+                if self.sigs.is_resource(&l.ty) {
+                    let t = c_type(self.sigs, &l.ty);
+                    self.line(&format!("grz_drop_{t}(&{});", l.c_name));
+                }
+                self.line(&format!("{} = {v};", l.c_name));
+                l.c_name
+            }
+            TExprKind::Keep(value) => {
+                let Ty::Struct(s) = &value.ty else {
+                    unreachable!("a closure is a struct")
+                };
+                let empty = self.sigs.structs[s.0].fields.is_empty();
+                let v = (!empty).then(|| self.expr(value));
+                let t = c_type(self.sigs, &e.ty);
+                let k = self.temp(&e.ty, &format!("grz_zero_{t}()"));
+                self.line(&format!("{k}.call = {};", fn_thunk(self.sigs, s.0)));
+                if let Some(v) = v {
+                    let c = self.sigs.structs[s.0].c_name.clone();
+                    let v = self.temp(&value.ty, &v);
+                    self.line(&format!(
+                        "_Static_assert(sizeof {v} <= sizeof {k}.data, \"a closure that fits\");"
+                    ));
+                    self.line(&format!("memcpy({k}.data, &{v}, sizeof {v});"));
+                    if self.sigs.is_resource(&value.ty) {
+                        self.line(&format!("{k}.drop = {c}_end;"));
+                    }
+                }
+                k
+            }
+            TExprKind::ToFn(value) if self.sigs.kept(&value.ty).is_some() => {
+                let t = c_type(self.sigs, &e.ty);
+                let v = match value.kind {
+                    TExprKind::Stored(..) => self.expr(value),
+                    _ => self.lvalue(value),
+                };
+                format!("(({t}){{ {v}.call, (void *){v}.data }})")
             }
             TExprKind::ToFn(value) => {
                 let t = c_type(self.sigs, &e.ty);

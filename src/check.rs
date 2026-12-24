@@ -281,6 +281,7 @@ fn check_fn(
     let mut c = Checker::new(sigs, sources, contracts, module, id);
     c.env = env.clone();
     let params = c.declare_params();
+    c.counts = c.what_counts(&f.ret);
     let body = c.block(&f.body, false);
     c.report_literal_cuts();
     closures.extend(std::mem::take(&mut c.closures));
@@ -426,6 +427,9 @@ struct Checker<'a> {
     held: Vec<LocalId>,
     /// For the body of a closure: what it is.
     closure: Option<InClosure>,
+    /// For a function that gives a `Closure<F, auto>` not counted yet: the
+    /// `F`, and what the count is kept by.
+    counts: Option<(Ty, crate::sigs::AutoKey)>,
     /// The bodies of the closures of this function, by their numbers.
     closures: HashMap<usize, TFn>,
     /// The types whose language-given `hash` is called.
@@ -572,6 +576,7 @@ impl<'a> Checker<'a> {
             fn_uses: Vec::new(),
             held: Vec::new(),
             closure: None,
+            counts: None,
             closures: HashMap::new(),
             hashed: Vec::new(),
             shared: std::cell::Cell::new(0),
@@ -792,6 +797,13 @@ impl<'a> Checker<'a> {
                 els,
                 span,
             } => {
+                let kept = ty.as_ref().zip(init.as_ref());
+                let kept = kept.and_then(|(t, e)| self.counted_closure(t, e, els.as_ref()));
+                if let Some(v) = kept {
+                    let v = self.consume(v);
+                    let id = self.declare_checked(name, *name_span, v.ty.clone(), !*is_const);
+                    return Some(TStmt::Let(id, v, *span));
+                }
                 let counted = ty.as_ref().map(|t| auto_counted(t, init.as_ref()));
                 let declared = counted.as_ref().map(|t| {
                     let r = crate::sigs::resolve_held_type(
@@ -1188,6 +1200,10 @@ impl<'a> Checker<'a> {
                         }
                         self.ret = t.ty.clone();
                         let t = self.consume(t);
+                        TStmt::Return(Some(t), *sp)
+                    }
+                    Some(v) if self.counts.is_some() => {
+                        let t = self.count_returned(v);
                         TStmt::Return(Some(t), *sp)
                     }
                     Some(v) => {
@@ -2424,6 +2440,9 @@ impl<'a> Checker<'a> {
                 return self.as_fn(e);
             }
         }
+        if let Some(t) = self.keep(&e, target, span) {
+            return t;
+        }
         // A value or an error where an error union is expected.
         if let Ty::Res(ok, err) = target {
             if !matches!(e.ty, Ty::Res(..)) {
@@ -2830,6 +2849,9 @@ impl<'a> Checker<'a> {
         fn inside(sigs: &Sigs, ty: &Ty, seen: &mut Vec<Ty>) -> Option<(Option<String>, Ty)> {
             let (owner, fields) = match ty {
                 Ty::File | Ty::Dyn(..) | Ty::Ref(..) | Ty::Res(..) | Ty::Fn(_) => {
+                    return Some((None, ty.clone()))
+                }
+                Ty::Struct(s) if sigs.structs[s.0].kept.is_some() => {
                     return Some((None, ty.clone()))
                 }
                 Ty::Array(t, _) => return inside(sigs, t, seen),
@@ -4977,7 +4999,8 @@ impl<'a> Checker<'a> {
         // values of a list, whose places are never read again.
         let std = crate::modules::is_std(&self.sigs.modules[self.module].key);
         let part = self.no_zero(&p.ty).map(|(_, held)| held);
-        if let (false, Some(held @ Ty::Fn(_))) = (std, part) {
+        let part = part.filter(|held| self.sigs.callable(held).is_some());
+        if let (false, Some(held)) = (std, part) {
             let held = self.tyname(&held);
             self.diags.push(
                 Diagnostic::new(
@@ -6059,7 +6082,12 @@ impl<'a> Checker<'a> {
                 || (p.ty == Ty::str() && (self.is_text(&t.ty) || self.is_bytes(&t.ty)))
                 || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, View::Const)) if a == **b)
                 || (matches!(t.kind, TExprKind::Str(_)) && self.is_text(&p.ty))
-                || matches!(&p.ty, Ty::Fn(f) if self.sigs.callable(&t.ty) == Some(f));
+                || self.sigs.callable(&p.ty).is_some_and(|f| {
+                    let takes = matches!(p.ty, Ty::Fn(_)) || self.sigs.kept(&p.ty).is_some();
+                    let kept = self.sigs.kept(&p.ty).and(self.sigs.kept(&t.ty)).is_some();
+                    let lent = matches!(t.ty, Ty::Fn(_));
+                    takes && !kept && !lent && self.sigs.callable(&t.ty) == Some(f)
+                });
             if !ok {
                 let mut d = Diagnostic::new(
                     "E0205",

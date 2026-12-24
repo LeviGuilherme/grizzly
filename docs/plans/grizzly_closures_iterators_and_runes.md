@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T03:41:58'
-updated_at: '2026-12-24T04:11:49'
+updated_at: '2026-12-24T04:19:29'
 session_id: null
 tags: []
 supersedes: null
@@ -31,7 +31,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Closures that are kept
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Interfaces
   done: false
 - name: Iterators
@@ -56,6 +58,9 @@ status_log:
 - at: '2026-12-24T04:11:49'
   by: LeviGuilherme
   note: Milestone 'Closures' completed
+- at: '2026-12-24T04:19:29'
+  by: LeviGuilherme
+  note: Milestone 'Closures that are kept' completed
 ---
 
 # Closures, iterators and runes

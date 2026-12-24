@@ -131,6 +131,8 @@ pub enum TExprKind {
     /// A closure kept in a variable of its own, with no name, while a `fn`
     /// refers to it.
     Stored(LocalId, Box<TExpr>),
+    /// A closure put in a `Closure<F, N>`, with what it carries.
+    Keep(Box<TExpr>),
     /// A read of a resource that moves it out of a variable: the variable is
     /// no longer cleaned up at the end of its scope.
     Move(LocalId),

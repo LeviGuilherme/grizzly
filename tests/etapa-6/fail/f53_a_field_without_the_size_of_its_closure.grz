@@ -1,0 +1,11 @@
+// expect-error: E0216 @ 8
+
+import std.closure: Closure;
+import std.io;
+
+struct Button {
+    str name;
+    Closure<void fn(), auto> press;
+}
+
+void main() { io.println("button"); }

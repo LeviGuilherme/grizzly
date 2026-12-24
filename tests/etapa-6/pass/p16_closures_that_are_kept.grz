@@ -1,0 +1,126 @@
+// expect-stdout:
+// 15 8
+// 21
+// 7 3
+// 6 9
+// 6 10
+// 8
+// 13
+// 12
+// up 5
+// 0
+// 100
+// 102
+// 104
+// 105
+// ab
+// 3.5 true
+// lent
+// kept
+// kept
+// 9 4
+// 3
+// both
+// none
+
+import std.closure: Closure;
+import std.fs;
+import std.io;
+import std.list: List;
+import std.mem;
+import std.text: Text;
+
+Closure<u32 fn(u32), 4> adder(u32 n) { return [n] x => x + n; }
+Closure<u32 fn(u32), auto> scaler(u32 a, u8 b) { return [a, b] x => x * a + b; }
+Closure<u32 fn(u32), auto> pick(bool big) {
+    if (big) { return scaler(3, 1); }
+    return scaler(1, 1);
+}
+
+Closure<u32 fn(u32), auto>!fs.Error maybe(bool ok) {
+    if (!ok) { return fs.Error.Other; }
+    u8 k = 9;
+    return [k] x => x + k;
+}
+
+u32 double(u32 n) { return n * 2; }
+u32 apply(u32 fn(u32) f, u32 x) { return f(x); }
+u32 with<F: u32 fn(u32)>(F f, u32 x) { return f(x); }
+
+struct Button {
+    Text<8> name;
+    Closure<void fn(ref u32), 16> press;
+}
+/// A closure of a size its user chooses.
+struct Timer<usize N> {
+    u32 left;
+    Closure<void fn(u32), N> act;
+
+    void tick(ref Self t) {
+        if (t.left > 0) { t.left -= 1; }
+        if (t.left == 0) { t.act(9); }
+    }
+}
+
+bool more(bool fn(u32) test, u32 n) { return test(n); }
+
+void run(void fn() f) { f(); }
+Closure<T fn(), auto> always<T>(T v) where T: Copy { return [v]() => v; }
+
+void main() {
+    Closure<u32 fn(u32), 4> add5 = adder(5);
+    io.println("{} {}", add5(10), adder(7)(1));
+    auto s = scaler(2, 1);
+    io.println("{}", s(10));
+    io.println("{} {}", pick(true)(2), pick(false)(2));
+    io.println("{} {}", apply(add5, 1), apply(adder(8), 1));
+    io.println("{} {}", with(add5, 1), with(adder(9), 1));
+    Closure<u32 fn(u32), 0> d = double;
+    io.println("{}", d(4));
+    Closure<u32 fn(u32), auto> m = try maybe(true) else { return; }
+    io.println("{}", m(4));
+    u32 k = 3;
+    Closure<u32 fn(u32), auto> loc = [k] x => x * k;
+    k = 100;
+    io.println("{}", loc(4));
+    u32 step = 2;
+    Button b = { .name = "up", .press = [step] n => { n += step; } };
+    u32 at = 1;
+    b.press(&at);
+    b.press(&at);
+    io.println("{} {at}", b.name);
+    b.press = n => { n = 0; };
+    b.press(&at);
+    io.println("{at}");
+    List<Closure<u32 fn(u32), 8>> all = list.new(mem.heap);
+    for (i in u32(0)..3) { try all.push([i, k] x => x * i + k) else panic("mem"); }
+    for (i in 0..all.len()) { io.println("{}", all[i](2)); }
+    io.println("{}", all[1](5));
+    Text<8> t = "abc";
+    Closure<str fn(), auto> say = [t]() => t[0..2];
+    io.println("{}", say());
+    io.println("{} {}", always(3.5)(), always(true)());
+    fs.File file = try fs.create("target/grz_etapa6_a.txt") else { return; }
+    run([file]() => { io.println("lent"); });
+    fs.File g = try fs.create("target/grz_etapa6_b.txt") else { return; }
+    Closure<void fn(), auto> w = [g]() => { io.println("kept"); };
+    run(w);
+    Closure<void fn(), auto> z = w;
+    z();
+
+    u8 mark = 4;
+    Timer<1> t1 = { .left = 2, .act = [mark] n => io.println("{n} {mark}") };
+    t1.tick();
+    t1.tick();
+    // Made again at each turn of the condition.
+    u32 turns = 0;
+    Text<8> bound = "abc";
+    while (more([bound] n => n < bound.len(), turns)) { turns += 1; }
+    io.println("{turns}");
+    fs.File lent = try fs.create("target/grz_etapa6_c.txt") else { return; }
+    fs.File last = try fs.create("target/grz_etapa6_d.txt") else { return; }
+    Closure<void fn(), auto> both = [lent, last]() => { io.println("both"); };
+    both();
+    both = () => { io.println("none"); };
+    both();
+}

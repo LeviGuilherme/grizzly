@@ -289,6 +289,7 @@ mod tests {
             missed: Default::default(),
             closures: Default::default(),
             const_closures: Vec::new(),
+            autos: Default::default(),
             copies: Default::default(),
             modules: Vec::new(),
             ranges: Vec::new(),
