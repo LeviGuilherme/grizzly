@@ -37,7 +37,7 @@
 - [ ] T020 `src/std/pool.grz`, `src/check.rs`, `src/emit.rs` (R6)
 
 ## Phase 8: Speed (M8)
-- [ ] T021 `probe`, `ring_buffer` and `iter_chain`, each change measured alone (R7), SC-004
+- [ ] T021 `list_ops`, `probe`, `ring_buffer` and `iter_chain`, each change measured alone (R7), SC-004
 - [ ] T022 The new program of `bench/` in the five languages (SC-002)
 
 ## Phase 9: Docs and close (M9)

@@ -60,7 +60,7 @@ No violation to justify.
 
 ### Backlog items and release
 
-FEAT-033, FEAT-034, ADJ-002, IMP-006, IMP-075, BUG-058 and BUG-059, in release v0.6.0, "Closures and pools".
+FEAT-033, FEAT-034, ADJ-002, IMP-006, IMP-075, IMP-076, BUG-058 and BUG-059, in release v0.6.0, "Closures and pools".
 
 ### Tests (quality-assurance)
 
@@ -92,5 +92,5 @@ FEAT-033, FEAT-034, ADJ-002, IMP-006, IMP-075, BUG-058 and BUG-059, in release v
 5. **Module pools**: rules 1 to 7 and 20, `task-graph`.
 6. **What a function changes**: rules 12 to 15, `@pure` and `@changes`.
 7. **Growing pools and pools in a struct**: rules 8 to 11.
-8. **Speed**: IMP-075, the program of `bench/`, SC-002 to SC-005.
+8. **Speed**: IMP-075, IMP-076, the program of `bench/`, SC-002 to SC-005.
 9. **Docs and close**: editor, translations, ADRs, protocol checks, pull request.

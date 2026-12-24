@@ -4,14 +4,14 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft, waits for the owner
+**Status**: Approved
 
 **Input**: The last of the five plans of stage 6 of the roadmap (`specs/roteiro.md`), release v0.6.0:
 
 - **FEAT-033**: module, growing and struct pools with handles.
 - **FEAT-034**: `Drop` and `Linear`.
 - **ADJ-002** and **IMP-006**: what the compiler knows about the pools a function changes, `@pure` and `@changes`.
-- **BUG-058**, **BUG-059** and **IMP-075**: what the plans before this one left for the release.
+- **BUG-058**, **BUG-059**, **IMP-075** and **IMP-076**: what the plans before this one left for the release.
 
 The book in `docs/src/` stays the source of truth (ADR-0004) and changes first. Chapters 23 and 24 already describe the feature.
 
@@ -36,11 +36,11 @@ Not in this plan:
 
 ## Clarifications
 
-### To confirm with the approval of the plan
+### Session 2026-12-24 (confirmed by the owner with the approval of the plan)
 
-- Q: May a program change the values of a pool inside `for (id in Tasks.ids())`? → Proposed: yes. Only `add`, `remove` and `clear` are refused there, because only they change which handles exist (rule 12). The book says that the pool cannot change during the loop, and does not tell the two apart.
-- Q: What happens to the values still in a module pool when the program ends? → Proposed: when `main` ends, their `drop` runs, as for a variable of `main`. A trap runs none (rule 20). The book does not say.
-- Q: Where can a `Linear` value be kept? → Proposed: in a variable, a parameter, a result and a field of another `Linear` type. A list, a map, a pool, an array and an optional refuse it in this release, because the compiler could not prove that each one is consumed (rule 27).
+- Q: May a program change the values of a pool inside `for (id in Tasks.ids())`? → A: yes. Only `add`, `remove` and `clear` are refused there, because only they change which handles exist (rule 12).
+- Q: What happens to the values still in a module pool when the program ends? → A: when `main` ends, their `drop` runs, as for a variable of `main`. A trap runs none (rule 20).
+- Q: Where can a `Linear` value be kept? → A: in a variable, a parameter, a result and a field of another `Linear` type. A list, a map, a pool, an array and an optional refuse it in this release, because the compiler could not prove that each one is consumed (rule 27).
 
 ### Decided before
 
@@ -146,14 +146,14 @@ Not in this plan:
 - **FR-006**: `Drop` follows rules 16 to 21. **FR-007**: `Linear` follows rules 22 to 28.
 - **FR-008**: Rules 29 and 30.
 - **FR-009**: Each rule has a case in `pass/`, and one in `fail/` where it refuses something.
-- **FR-010**: `probe`, `ring_buffer` and `iter_chain` are measured, changed and measured again, with every check in place (IMP-075).
+- **FR-010**: `probe`, `ring_buffer` and `iter_chain` are measured, changed and measured again, with every check in place (IMP-075), and so is `list_ops` on the processors where it is slow (IMP-076).
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: `task-graph` and the programs of Chapter 24, except the one of `std.json`, run on the three systems, under the sanitizers on Linux and macOS.
 - **SC-002**: A new program of `bench/`, a graph that is built, walked and loses nodes, takes at most 5% longer than the same handles written by hand in Rust.
 - **SC-003**: Reading by handle in a pool that never loses a value generates the same machine code as reading an array with a proven position.
-- **SC-004**: `probe`, `ring_buffer` and `iter_chain` take at most 5% longer than Rust in its release mode, on a GitHub runner. What does not get there goes to the owner before the release candidate, with the cause.
+- **SC-004**: `list_ops`, `probe`, `ring_buffer` and `iter_chain` take at most 5% longer than Rust in its release mode, on a GitHub runner. What does not get there goes to the owner before the release candidate, with the cause.
 - **SC-005**: No other program of `bench/` takes more than 3% longer than in `dev`, and a program with no pool and no `Drop` has the same machine code.
 - **SC-006**: 10,000 generated programs of moves, `take` and early exits run each `drop` exactly once, against a count by hand.
 

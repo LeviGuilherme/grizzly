@@ -8,16 +8,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-058: A struct with a slice of itself does not compile
 - **Severity**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24, v0.5.1, while testing BUG-049
-- **Plan**: -
+- **Plan**: grizzly_pools_and_drop
 - **Description**: ref struct Tree { u32 value; const Tree[] kids; } is accepted by the checks. Until the performance plan of v0.6.0 the compiler ended with a stack overflow; now it gets to the C compiler, which refuses the header: the struct of the slice is written after the struct that has it, and its comparison is not declared. Trees and lists of nodes that borrow each other need it. To do: write the struct of a slice, which has only a pointer and a length, before what it points to, declare the comparisons before their bodies, and add cases that build, walk and compare a tree, in optionals and enums too.
 
 ### BUG-059: The editor does not offer the parameter of a closure before a line that goes on with the chain
 - **Severity**: low
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24, v0.5.1, editor tests of PR #149
-- **Plan**: -
+- **Plan**: grizzly_pools_and_drop
 - **Description**: With .filter(x => x still being written at the end of a line, and .map<u32>(x => { on the next one, the list of names does not have x: the next line is read as a part of the closure. Offer the names of the closure where the cursor is, whatever comes after.
 
 ## Features
@@ -25,17 +25,17 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-033: Module, growing and struct pools with handles
 - **Priority**: medium
 - **Epic**: EPIC-006
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_pools_and_drop
 - **Description**: Module, growing and struct pools with handles.
 
 ### FEAT-034: Drop and Linear
 - **Priority**: medium
 - **Epic**: EPIC-006
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_pools_and_drop
 - **Description**: Drop and Linear.
 
 ### FEAT-035: Task groups with spawn and start
@@ -622,9 +622,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-006: Module interfaces carry pool sets
 - **Priority**: medium
 - **Epic**: EPIC-005
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
+- **Plan**: grizzly_pools_and_drop
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone. Stage 5 (FEAT-030) left the place for it: every module summary has a `changes` set, empty until stage 6 fills it.
 
 ### IMP-058: A precompiled runtime header in the build cache
@@ -664,16 +664,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-075: The last three programs behind Rust: probe, ring_buffer and iter_chain
 - **Priority**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24, v0.6.0, plan 3
-- **Plan**: -
+- **Plan**: grizzly_pools_and_drop
 - **Description**: Measured on a GitHub runner with 30 runs, with Clang 18 and with the Clang 23 of the installer: probe 1.23 times Rust, ring_buffer 1.15 and iter_chain 1.09, all of them faster than C with the same Clang. probe reads its lines one byte at a time, and Rust looks for the line break by blocks: to try, a buffer of the runtime for the input. In ring_buffer, removing the two overflow checks changes nothing: to find out what Rust writes in another way. In iter_chain, the test of limit is made at each turn.
 
 ### IMP-076: list_ops takes 2.3 times Rust on some processors
 - **Priority**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24, 2026-12-24, PR #150
-- **Plan**: -
+- **Plan**: grizzly_pools_and_drop
 - **Description**: On two GitHub runners of the same day, with the same machine code, list_ops takes 0.129 s on one and 0.445 s on the other, where C goes from 0.104 to 0.128 and Rust from 0.154 to 0.190. The branch and dev give the same. Hypothesis, not measured: push writes the count of the list in memory at each turn and reads it back in the next, and the processors differ in how much that costs; or the read by vectors of numbers written one by one. To do: write the name of the processor in the report of bench/, reproduce it, and keep the count in a register in the loop. With IMP-075.
 
 ## Adjustments
@@ -681,9 +681,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
 - **Priority**: medium
 - **Epic**: EPIC-006
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
+- **Plan**: grizzly_pools_and_drop
 - **Description**: Replaces change 4 of the risk prototype report (specs/008-risk-prototype/report.md), which counted the pools of every function the program stores in a fn type or implements for an interface: a library would compile or not depending on what the whole program stores there, and the error would appear in code its user cannot change. The rule stays local, as Chapter 26 already says: a call through a stored fn value or a dyn is taken to change any pool; @pure on the fn type or on the function of the interface promises none; and the new attribute @changes(Jobs, Stats), written in the same two places, promises only those pools. The compiler asks the promise of every function stored there or written for the interface, and a caller counts only the pools named. @changes speaks of pools only; locks and waiting stay with @pure. There is no inference for private fn types for now; it can be added later, since it only accepts more programs. The stack rule of ADJ-003 still looks at the whole program, because it runs at the final build. Chapter 33 says that @pure and @changes are part of a public interface (adding @pure breaks who implements it, removing it breaks who calls it) and advises a library to choose on purpose for its public interfaces and fn parameters; Appendix D lists @changes. Decided by the owner on 2026-12-20; the decision record is written with the plan.
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
