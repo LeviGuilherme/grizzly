@@ -1,0 +1,15 @@
+// Extracted from the fr book, docs/src/ch16-colecoes.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// true false
+// true true
+
+import std.io;
+import std.text: Text;
+
+void main() {
+    Text<16> name = "Ana";
+    str other = "Anabela";
+    io.println("{} {}", name == "Ana", name == other);
+    io.println("{} {}", name < other, "zèbre" < "été");
+}

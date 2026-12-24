@@ -1,0 +1,26 @@
+// Extracted from docs/src/ch16-colecoes.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// [Nome] [José da Silva]
+// true
+// três dois três TRêS DOIS TRêS
+
+import std.io;
+import std.text: Text;
+
+void main() {
+    str line = "  Nome =  José da Silva \n";
+    if (line.find("=") is some at) {
+        str key = line[0..at].trim();
+        str value = line[at + 1..line.len()].trim();
+        io.println("[{key}] [{value}]");
+        io.println("{}", key.eq_nocase_ascii("NOME"));
+    }
+
+    Text<32> text = "um dois um";
+    try text.replace("um", "três") else {
+        io.println("não coube");
+        return;
+    }
+    io.println("{} {}", text, text.to_upper_ascii());
+}

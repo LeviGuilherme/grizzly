@@ -1,0 +1,19 @@
+// Extracted from the en book, docs/src/ch22-closures-iteradores.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// [Ana][São Paulo] 2
+// [José][] 2
+// 4 words
+
+import std.io;
+
+void main() {
+    str table = "name,city\nAna,São Paulo\nJosé,\n";
+    for (line in table.lines().skip(1)) {
+        for (field in line.split(",")) {
+            io.print("[{field}]");
+        }
+        io.println(" {}", line.split(",").count());
+    }
+    io.println("{} words", "  the sky   is blue ".words().count());
+}

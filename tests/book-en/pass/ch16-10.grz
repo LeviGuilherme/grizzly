@@ -1,28 +1,26 @@
 // Extracted from the en book, docs/src/ch16-colecoes.md. Do not edit: run docs/tools/book.py cases.
 // expect-exit: 0
 // expect-stdout:
-// read: 1 calls, 1 times
+// [Name] [José da Silva]
+// true
+// café two café CAFé TWO CAFé
 
 import std.io;
-import std.list: List;
-import std.map: Map;
 import std.text: Text;
 
-struct Stats {
-    u32 calls;
-    List<u32, 8> times;
-}
-
 void main() {
-    Map<Text<16>, Stats, 8> tools = {};
-    try tools.put("read", {}) else { return; }
-
-    if (tools.edit("read") is some stats) {
-        stats.calls += 1;
-        try stats.times.push(12) else { return; }
+    str line = "  Name =  José da Silva \n";
+    if (line.find("=") is some at) {
+        str key = line[0..at].trim();
+        str value = line[at + 1..line.len()].trim();
+        io.println("[{key}] [{value}]");
+        io.println("{}", key.eq_nocase_ascii("NAME"));
     }
 
-    if (tools.find("read") is some stats) {
-        io.println("read: {} calls, {} times", stats.calls, stats.times.len());
+    Text<32> text = "one two one";
+    try text.replace("one", "café") else {
+        io.println("it did not fit");
+        return;
     }
+    io.println("{} {}", text, text.to_upper_ascii());
 }
