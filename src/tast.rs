@@ -309,6 +309,8 @@ pub enum Builtin {
     /// pool and the handle; a handle of a value that left is a trap `handle`
     /// (Chapter 24).
     PoolPlace,
+    /// The same for a handle known to be good (`bounds`).
+    PoolHeld,
     /// `rune.from(n)`: the letter of a number, or `none`.
     RuneFrom,
     /// `r.len()`: how many bytes a letter takes in UTF-8.

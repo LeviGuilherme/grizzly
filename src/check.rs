@@ -393,7 +393,7 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::MemCopy => "mem.copy",
         Builtin::MemFind => "mem.find",
         Builtin::MemFindLast => "mem.find_last",
-        Builtin::PoolPlace => "[]",
+        Builtin::PoolPlace | Builtin::PoolHeld => "[]",
         Builtin::RuneFrom => "rune.from",
         Builtin::RuneLen => "len",
         Builtin::MemRenew => "mem.renew",

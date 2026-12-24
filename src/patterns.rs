@@ -273,6 +273,7 @@ mod tests {
                     is_pub: true,
                     span,
                     cell: false,
+                    promise: None,
                 })
                 .collect(),
             value: 0,

@@ -24,11 +24,13 @@ struct Job : Drop {
         _ = Tasks.remove(job.id);
     }
 }
+
 pool Jobs : Job[2];
 struct Guard : Drop {
     u32 id;
     void drop(ref Self g) { io.println("- {g.id}"); }
 }
+
 pool Early : Guard[3];
 pool Late : Guard[3];
 
@@ -40,6 +42,7 @@ void!Tasks.Error work() {
     }
     io.println("{} {}", Tasks.len(), Tasks.has(a));
 }
+
 enum E { T(Tasks.Error e), J(Jobs.Error e), A(Early.Error e), L(Late.Error e) }
 void!E main() {
     try work();

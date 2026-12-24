@@ -19,7 +19,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::ast::ParamMode;
-use crate::changes::{Changes, Level, Set};
+use crate::changes::{Changes, Level, Set, Unseen};
 use crate::diag::{Diagnostic, Diags};
 use crate::sigs::Sigs;
 use crate::span::{SourceMap, Span};
@@ -49,7 +49,7 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
         changes,
         origins: RefCell::default(),
     };
-    let mut diags = Diags::default();
+    let mut diags = crate::changes::broken(sigs, fns, &given.changes);
     for f in fns {
         let again = given.fns.contains_key(&f.id);
         if sigs.concrete_inst(f.id) && !again {
@@ -810,7 +810,9 @@ struct Checker<'a> {
     given: &'a Given<'a>,
     origins: Origins,
     /// What the next call checked does to the pools, and where it is.
-    does: (Set, Span),
+    does: Does,
+    /// The function whose call changes or reads the pools being checked.
+    calling: Option<(String, Option<Unseen>)>,
     /// The variable whose end is being checked.
     ending: Option<LocalId>,
 }
@@ -934,7 +936,8 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         failed: None,
         given,
         origins: Origins::default(),
-        does: Default::default(),
+        does: Does::default(),
+        calling: None,
         ending: None,
     };
 
@@ -974,6 +977,15 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         }
     }
     (c.diags, c.origins)
+}
+
+/// What a call does to the pools, where it is, and whether its function is
+/// known only when the program runs.
+#[derive(Default)]
+struct Does {
+    set: Set,
+    at: Span,
+    unseen: Option<Unseen>,
 }
 
 /// Who an access is made by, for the words of `E0501`.
@@ -2144,7 +2156,10 @@ impl Checker<'_> {
                         span,
                         format!("`{pn}` is read while a reference that changes it is still in use"),
                     )
-                    .label(format!("`{pn}` is read here"))
+                    .label(match &self.calling {
+                        Some((f, _)) => format!("`{f}` reads `{pn}`"),
+                        None => format!("`{pn}` is read here"),
+                    })
                 };
                 // The hidden view a `for` over a collection walks.
                 let d = if hn == "#for" {
@@ -2217,11 +2232,33 @@ impl Checker<'_> {
     fn changed(&self, p: &Place, span: Span, moved: bool) -> Diagnostic {
         let what = if moved { "moved" } else { "changed" };
         let pn = self.place_name(p);
+        if let Some((f, Some(unseen))) = &self.calling {
+            let (label, help) = match unseen {
+                Unseen::Stored => (
+                    "a stored function, which the compiler cannot see",
+                    "a field that keeps the function may promise `@pure`",
+                ),
+                Unseen::Dyn => (
+                    "a function of any type, which the compiler cannot see",
+                    "the interface may declare the function `@pure`",
+                ),
+            };
+            return Diagnostic::new(
+                "E0501",
+                span,
+                format!("`{f}` may change `{pn}` while a reference to it is still in use"),
+            )
+            .label(label)
+            .help(help);
+        }
         let d = Diagnostic::new(
             "E0501",
             span,
             format!("`{pn}` is {what} while a reference to it is still in use"),
         );
+        if let Some((f, None)) = &self.calling {
+            return d.label(format!("`{f}` changes `{pn}`"));
+        }
         match self.ending {
             Some(id) => {
                 let ends = self.name(id);
@@ -2611,7 +2648,13 @@ impl Checker<'_> {
                 };
                 let fname = match place_of(f) {
                     Some(p) => self.place_name(&p),
-                    None => "this function".into(),
+                    None => match &f.kind {
+                        TExprKind::Field(b, k) => match &b.ty {
+                            Ty::Struct(s) => self.sigs.structs[s.0].fields[*k].name.clone(),
+                            _ => "this function".into(),
+                        },
+                        _ => "this function".into(),
+                    },
                 };
                 let again = self.sigs.may_reenter(&sig);
                 let held = match place_of(f) {
@@ -2680,7 +2723,7 @@ impl Checker<'_> {
                     Builtin::MemCopy => ("copy", vec![ParamMode::Ref]),
                     Builtin::MemFind => ("find", Vec::new()),
                     Builtin::MemFindLast => ("find_last", Vec::new()),
-                    Builtin::PoolPlace => ("[]", Vec::new()),
+                    Builtin::PoolPlace | Builtin::PoolHeld => ("[]", Vec::new()),
                     Builtin::RuneFrom => ("from", Vec::new()),
                     Builtin::RuneLen => ("len", Vec::new()),
                     Builtin::MemRenew => ("renew", Vec::new()),
@@ -2806,8 +2849,12 @@ impl Checker<'_> {
     }
 
     /// What a call does to the pools, and where it is.
-    fn of_call(&self, e: &TExpr) -> (Set, Span) {
-        (self.given.changes.of_call(self.sigs, e), e.span)
+    fn of_call(&self, e: &TExpr) -> Does {
+        Does {
+            set: self.given.changes.of_call(self.sigs, e),
+            at: e.span,
+            unseen: crate::changes::unseen(self.sigs, e),
+        }
     }
 
     /// What `Tasks.add` stores: it lasts as long as the pool, and one that
@@ -2863,7 +2910,7 @@ impl Checker<'_> {
         ret: &Ty,
         st: &mut State,
     ) -> Held {
-        let (set, at) = std::mem::take(&mut self.does);
+        let Does { set, at, unseen } = std::mem::take(&mut self.does);
         let mut accesses: Vec<Access> = Vec::new();
         let mut result = Held::new();
         // What each argument refers to, and the places lent for writing.
@@ -3022,10 +3069,12 @@ impl Checker<'_> {
             self.change_within(st, &a.place, a.span, end, false);
         }
         for (p, write) in self.pool_places(&set) {
+            self.calling = Some((fname.to_string(), unseen));
             self.access(st, &p, write, at, false);
             if write {
                 self.change_within(st, &p, at, end, false);
             }
+            self.calling = None;
             let lent = accesses
                 .iter()
                 .find(|a| a.place.overlaps(&p) && (write || a.write));

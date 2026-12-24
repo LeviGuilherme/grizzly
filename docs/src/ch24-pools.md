@@ -502,7 +502,7 @@ static inline app_Task *app_Tasks_at(app_Tasks_Id id) {
 }
 ```
 
-Os números de ocupação começam em 1. Um número ímpar é uma casa vazia, e um número par, uma casa com um valor. É por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos.
+Os números de ocupação começam em 0. Um número ímpar é uma casa com um valor, e um número par, uma casa vazia. É por isso que um handle zerado nunca combina. Uma chamada a `drop` é uma chamada de função comum, posta pelo compilador no fim do bloco. Não há coletor de lixo, contador de referências nem tabela de objetos vivos.
 
 ## Resumo
 

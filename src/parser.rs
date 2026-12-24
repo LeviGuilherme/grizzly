@@ -469,9 +469,11 @@ impl Parser<'_> {
                 let mut fns = Vec::new();
                 let mut required = Vec::new();
                 while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+                    let attrs = self.attrs()?;
                     let ret = self.type_expr()?;
                     let (fname, span) = self.ident("a function name")?;
-                    let (f, has_body) = self.fn_rest_or_decl(false, ret, fname, span, true)?;
+                    let (mut f, has_body) = self.fn_rest_or_decl(false, ret, fname, span, true)?;
+                    f.attrs = attrs;
                     fns.push(f);
                     required.push(!has_body);
                 }
@@ -1228,16 +1230,7 @@ impl Parser<'_> {
                         arg = Some((n.clone(), self.toks[first].span));
                     }
                 }
-                for (k, t) in self.toks[first..self.pos - 1].iter().enumerate() {
-                    match (&t.tok, k % 2) {
-                        (Tok::Ident(n), 0) => names.push((n.clone(), t.span)),
-                        (Tok::Comma, 1) => {}
-                        _ => {
-                            names.clear();
-                            break;
-                        }
-                    }
-                }
+                names = attr_names(&self.toks[first..self.pos - 1]);
             }
             attrs.push(Attr {
                 name,
@@ -2550,6 +2543,29 @@ fn slice_at_top(t: &TypeExpr) -> bool {
         TypeKind::Fn(f) => slice_at_top(&f.ret),
         _ => false,
     }
+}
+
+/// The names between the parentheses of an attribute, separated by commas,
+/// each with its module if it has one (`sched.Tasks`). Empty for anything
+/// else.
+fn attr_names(toks: &[Token]) -> Vec<(String, Span)> {
+    let mut names = Vec::new();
+    for one in toks.split(|t| t.tok == Tok::Comma) {
+        match one {
+            [a] => match &a.tok {
+                Tok::Ident(n) => names.push((n.clone(), a.span)),
+                _ => return Vec::new(),
+            },
+            [m, dot, a] => match (&m.tok, &dot.tok, &a.tok) {
+                (Tok::Ident(m1), Tok::Dot, Tok::Ident(n)) => {
+                    names.push((format!("{m1}.{n}"), m.span.to(a.span)));
+                }
+                _ => return Vec::new(),
+            },
+            _ => return Vec::new(),
+        }
+    }
+    names
 }
 
 #[cfg(test)]

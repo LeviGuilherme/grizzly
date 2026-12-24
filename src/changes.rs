@@ -8,8 +8,10 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::ast::ParamMode;
+use crate::diag::{Diagnostic, Diags};
 use crate::pools::{CLEAR, VALUES};
-use crate::sigs::Sigs;
+use crate::sigs::{ConstVal, Sigs};
+use crate::span::Span;
 use crate::tast::*;
 use crate::types::{StructId, Ty};
 
@@ -29,6 +31,8 @@ pub struct Changes {
     /// Every pool of the program: what a function no one knows may change.
     all: Vec<StructId>,
     fns: HashMap<usize, Set>,
+    /// What the ends of values inside each function do, a part of the above.
+    ends: HashMap<usize, Set>,
 }
 
 fn join(into: &mut Set, from: &Set) -> bool {
@@ -48,6 +52,8 @@ enum Runs {
     Fn(usize),
     /// A function known only when the program runs.
     Unknown,
+    /// One like that, which promises to change only these pools.
+    Promised(Vec<StructId>),
     Nothing,
 }
 
@@ -57,21 +63,27 @@ impl Changes {
         let mut out = Changes {
             all: pools.map(|(i, _)| StructId(i)).collect(),
             fns: HashMap::new(),
+            ends: HashMap::new(),
         };
         if out.all.is_empty() {
             return out;
         }
+        let mut ended = Vec::new();
         let mut callers: HashMap<usize, Vec<usize>> = HashMap::new();
         for f in fns {
             let mut found = Found::default();
             found.function(sigs, f);
-            if found.unknown {
+            if found.unknown || found.end_unknown {
                 join(&mut found.set, &out.unknown());
+            }
+            for pools in &found.promised {
+                join(&mut found.set, &out.promised(pools));
             }
             for g in found.calls {
                 callers.entry(g).or_default().push(f.id);
             }
             out.fns.insert(f.id, found.set);
+            ended.push((f.id, found.ended, found.end_unknown));
         }
         let mut work: Vec<usize> = fns.iter().map(|f| f.id).collect();
         while let Some(g) = work.pop() {
@@ -84,6 +96,13 @@ impl Changes {
                     work.push(*f);
                 }
             }
+        }
+        for (f, drops, unknown) in ended {
+            let mut set = if unknown { out.unknown() } else { Set::new() };
+            for g in drops {
+                join(&mut set, &out.of(g));
+            }
+            out.ends.insert(f, set);
         }
         out
     }
@@ -98,8 +117,22 @@ impl Changes {
         self.all.iter().map(|p| (*p, Level::Changes)).collect()
     }
 
+    /// Every pool read, and the ones of a promise changed.
+    fn promised(&self, pools: &[StructId]) -> Set {
+        let level = |p| match pools.contains(p) {
+            true => Level::Changes,
+            false => Level::Reads,
+        };
+        self.all.iter().map(|p| (*p, level(p))).collect()
+    }
+
     pub fn of(&self, f: usize) -> Set {
         self.fns.get(&f).cloned().unwrap_or_default()
+    }
+
+    /// What the values that end inside a function do to the pools.
+    pub fn of_ends(&self, f: usize) -> Set {
+        self.ends.get(&f).cloned().unwrap_or_default()
     }
 
     /// What a call does to the pools.
@@ -110,6 +143,7 @@ impl Changes {
         match runs(sigs, e) {
             Runs::Fn(f) => self.of(f),
             Runs::Unknown => self.unknown(),
+            Runs::Promised(pools) => self.promised(&pools),
             Runs::Nothing => Set::new(),
         }
     }
@@ -125,7 +159,7 @@ impl Changes {
         for f in found.calls {
             join(&mut out, &self.of(f));
         }
-        if found.unknown {
+        if found.unknown || found.end_unknown {
             join(&mut out, &self.unknown());
         }
         out
@@ -133,24 +167,57 @@ impl Changes {
 }
 
 fn runs(sigs: &Sigs, e: &TExpr) -> Runs {
+    let promised = |p: Option<Vec<StructId>>| p.map_or(Runs::Unknown, Runs::Promised);
     match &e.kind {
         // The function a bound asks of a `T`: the template is checked before
         // it is known.
         TExprKind::Call(f, _) | TExprKind::CallSwap(f, _) => match sigs.fns[*f].iface {
-            Some(i) if !std_iface(sigs, i) => Runs::Unknown,
+            Some(i) if !std_iface(sigs, i) => {
+                let name = &sigs.fns[*f].name;
+                let asked = sigs.iface_fns(i).iter().find(|x| x.name == *name);
+                promised(asked.and_then(|x| x.promise.clone()))
+            }
             _ => Runs::Fn(*f),
         },
         TExprKind::DynCall(i, ..) if std_iface(sigs, *i) => Runs::Nothing,
-        TExprKind::DynCall(..) => Runs::Unknown,
-        TExprKind::CallFn(f, _) => match &f.ty {
-            Ty::Struct(s) => match &sigs.structs[s.0].closure {
-                Some(c) => Runs::Fn(c.f),
-                None => Runs::Unknown,
-            },
-            _ => Runs::Unknown,
-        },
+        TExprKind::DynCall(i, k, ..) => promised(sigs.table_fns(*i)[*k].promise.clone()),
+        TExprKind::CallFn(f, _) => {
+            if let Ty::Struct(s) = &f.ty {
+                if let Some(c) = &sigs.structs[s.0].closure {
+                    return Runs::Fn(c.f);
+                }
+            }
+            promised(field_promise(sigs, f).map(|(_, p)| p.to_vec()))
+        }
         _ => Runs::Nothing,
     }
+}
+
+/// Why nobody knows what a call runs, and nothing was promised.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unseen {
+    /// A function kept as a value.
+    Stored,
+    /// A function of an interface, on a `dyn` or a `T`.
+    Dyn,
+}
+
+pub fn unseen(sigs: &Sigs, e: &TExpr) -> Option<Unseen> {
+    match (runs(sigs, e), &e.kind) {
+        (Runs::Unknown, TExprKind::CallFn(..)) => Some(Unseen::Stored),
+        (Runs::Unknown, _) => Some(Unseen::Dyn),
+        _ => None,
+    }
+}
+
+/// The name and the promise of the field an expression names.
+fn field_promise<'a>(sigs: &'a Sigs, e: &TExpr) -> Option<(&'a str, &'a [StructId])> {
+    let TExprKind::Field(b, k) = &e.kind else {
+        return None;
+    };
+    let Ty::Struct(s) = &b.ty else { return None };
+    let field = &sigs.structs[s.0].fields[*k];
+    Some((&field.name, field.promise.as_deref()?))
 }
 
 /// An interface of `std.mem`, whose functions give and take memory.
@@ -165,6 +232,10 @@ struct Found {
     set: Set,
     calls: HashSet<usize>,
     unknown: bool,
+    promised: Vec<Vec<StructId>>,
+    /// The `drop` functions among `calls` that run where a value ends.
+    ended: HashSet<usize>,
+    end_unknown: bool,
 }
 
 impl Found {
@@ -187,10 +258,11 @@ impl Found {
             match &part {
                 Ty::Struct(s) if sigs.structs[s.0].drops => {
                     self.calls.extend(sigs.structs[s.0].fns.get("drop"));
+                    self.ended.extend(sigs.structs[s.0].fns.get("drop"));
                 }
                 // What a closure of a `Closure<F, N>` carries.
-                Ty::Struct(s) if sigs.structs[s.0].kept.is_some() => self.unknown = true,
-                Ty::Param(..) if sigs.is_resource(&part) => self.unknown = true,
+                Ty::Struct(s) if sigs.structs[s.0].kept.is_some() => self.end_unknown = true,
+                Ty::Param(..) if sigs.is_resource(&part) => self.end_unknown = true,
                 _ => {}
             }
         }
@@ -266,6 +338,7 @@ impl Found {
                 self.calls.insert(g);
             }
             Runs::Unknown => self.unknown = true,
+            Runs::Promised(pools) => self.promised.push(pools),
             Runs::Nothing => {}
         }
         match &e.kind {
@@ -348,6 +421,238 @@ impl Found {
                     self.ends(sigs, t);
                 }
             }
+        }
+    }
+}
+
+/// `E0205` and `E0704`: a function that does not keep the promise of the
+/// field it goes to, or of the interface that asks for it.
+pub fn broken(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Diags {
+    let mut diags = Diags::default();
+    if changes.none() {
+        return diags;
+    }
+    for f in fns {
+        let mut stored = |field: (&str, &[StructId]), v: &TExpr| {
+            if let Some(d) = not_kept(sigs, changes, field, v) {
+                diags.push(d);
+            }
+        };
+        let assigned = |list: &[TStmt], stored: &mut dyn FnMut((&str, &[StructId]), &TExpr)| {
+            for_each_store(list, &mut |p, v| {
+                if let Some(field) = field_promise(sigs, p) {
+                    stored(field, v);
+                }
+            });
+        };
+        assigned(&f.body, &mut stored);
+        each_expr(&f.body, &mut |e| match &e.kind {
+            TExprKind::OrElseBlock(_, body) | TExprKind::TryElseBlock(_, body) => {
+                assigned(body, &mut stored);
+            }
+            TExprKind::InitStruct(s, values) => {
+                for (k, v) in values {
+                    let field = &sigs.structs[s.0].fields[*k];
+                    if let Some(p) = &field.promise {
+                        stored((&field.name, p), v);
+                    }
+                }
+            }
+            // What a `ref` to the field may keep there is not known.
+            TExprKind::Call(g, args) | TExprKind::CallSwap(g, args) => {
+                for (a, p) in args.iter().zip(&sigs.fns[*g].params) {
+                    if let (ParamMode::Ref, TExprKind::Borrow(b)) = (p.mode, &a.kind) {
+                        if let Some(field) = field_promise(sigs, b) {
+                            stored(field, a);
+                        }
+                    }
+                }
+            }
+            TExprKind::CallFn(_, args) | TExprKind::DynCall(_, _, _, args) => {
+                for a in args {
+                    if let TExprKind::Borrow(b) = &a.kind {
+                        if let Some(field) = field_promise(sigs, b) {
+                            stored(field, a);
+                        }
+                    }
+                }
+            }
+            TExprKind::Borrow(b) if matches!(e.ty, Ty::Ref(_, true)) => {
+                if let Some(field) = field_promise(sigs, b) {
+                    stored(field, e);
+                }
+            }
+            _ => {}
+        });
+    }
+    for c in &sigs.consts {
+        in_const(sigs, changes, &c.ty, &c.value, c.span, &mut diags);
+    }
+    for (ty, iface) in implemented(sigs) {
+        for asked in sigs.table_fns(iface) {
+            let Some(promise) = &asked.promise else {
+                continue;
+            };
+            let Some(f) = sigs.table_fn(&ty, iface, asked) else {
+                continue;
+            };
+            if let Some(pool) = more_than(&changes.of(f), promise) {
+                let (name, pool) = (&asked.name, &sigs.structs[pool.0].name);
+                diags.push(
+                    Diagnostic::new(
+                        "E0704",
+                        sigs.fns[f].span,
+                        format!(
+                            "`{name}` is {} in `{}`, and this one changes the pool `{pool}`",
+                            shown(sigs, promise),
+                            sigs.ifaces[iface].name
+                        ),
+                    )
+                    .label(format!("changes `{pool}`")),
+                );
+            }
+        }
+    }
+    diags
+}
+
+/// Each type of the program with each interface it declares.
+fn implemented(sigs: &Sigs) -> Vec<(Ty, usize)> {
+    let mut out: Vec<(Ty, usize)> = Vec::new();
+    for (i, s) in sigs.structs.iter().enumerate() {
+        out.extend(s.ifaces.iter().map(|d| (Ty::Struct(StructId(i)), d.iface)));
+    }
+    out.extend(sigs.extends.iter().map(|x| (x.ty.clone(), x.iface)));
+    out
+}
+
+/// The first pool that a set changes, its values included, and a promise
+/// leaves out.
+fn more_than(set: &Set, promise: &[StructId]) -> Option<StructId> {
+    set.iter()
+        .find(|(p, level)| **level > Level::Reads && !promise.contains(p))
+        .map(|(p, _)| *p)
+}
+
+/// A promise as the program writes it.
+fn shown(sigs: &Sigs, promise: &[StructId]) -> String {
+    if promise.is_empty() {
+        return "`@pure`".into();
+    }
+    let names: Vec<&str> = promise
+        .iter()
+        .map(|p| sigs.structs[p.0].name.as_str())
+        .collect();
+    format!("`@changes({})`", names.join(", "))
+}
+
+fn not_kept(
+    sigs: &Sigs,
+    changes: &Changes,
+    (field, promise): (&str, &[StructId]),
+    v: &TExpr,
+) -> Option<Diagnostic> {
+    let says = shown(sigs, promise);
+    let given = match &v.kind {
+        TExprKind::Zero => return None,
+        TExprKind::ToFn(x) | TExprKind::Keep(x) => match &x.ty {
+            Ty::Struct(s) => sigs.structs[s.0].closure.as_ref().map(|c| c.f),
+            _ => None,
+        },
+        // The function of a field that promises the same, or less.
+        TExprKind::Field(..) => {
+            let (_, other) = field_promise(sigs, v).unwrap_or(("", &[]));
+            if field_promise(sigs, v).is_some() && other.iter().all(|p| promise.contains(p)) {
+                return None;
+            }
+            None
+        }
+        _ => None,
+    };
+    let Some(f) = given else {
+        return Some(
+            Diagnostic::new(
+                "E0205",
+                v.span,
+                format!("`{field}` is {says}, and what this function changes is not known"),
+            )
+            .label("a function that the compiler cannot see")
+            .help("give the name of a function or a closure, or a field with the same promise"),
+        );
+    };
+    let pool = more_than(&changes.of(f), promise)?;
+    let pool = &sigs.structs[pool.0].name;
+    Some(
+        Diagnostic::new(
+            "E0205",
+            v.span,
+            format!("`{field}` is {says}, and this function changes the pool `{pool}`"),
+        )
+        .label(format!("changes `{pool}`")),
+    )
+}
+
+/// The functions kept in the value of a constant.
+fn in_const(
+    sigs: &Sigs,
+    changes: &Changes,
+    ty: &Ty,
+    value: &ConstVal,
+    span: Span,
+    diags: &mut Diags,
+) {
+    match (ty, value) {
+        (Ty::Struct(s), ConstVal::Struct(values)) => {
+            for (field, v) in sigs.structs[s.0].fields.iter().zip(values) {
+                let Some(v) = v else { continue };
+                if let (Some(promise), ConstVal::Fn(id)) = (&field.promise, v) {
+                    // The struct a function is as a value.
+                    let Some(c) = &sigs.structs[*id].closure else {
+                        continue;
+                    };
+                    let f = &c.f;
+                    if let Some(pool) = more_than(&changes.of(*f), promise) {
+                        let (says, pool) = (shown(sigs, promise), &sigs.structs[pool.0].name);
+                        let message = format!(
+                            "`{}` is {says}, and `{}` changes the pool `{pool}`",
+                            field.name, sigs.fns[*f].name
+                        );
+                        diags.push(
+                            Diagnostic::new("E0205", span, message)
+                                .label(format!("changes `{pool}`")),
+                        );
+                    }
+                }
+                in_const(sigs, changes, &field.ty, v, span, diags);
+            }
+        }
+        (Ty::Array(t, _), ConstVal::Array(items)) => {
+            for v in items {
+                in_const(sigs, changes, t, v, span, diags);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Every assignment of a value to a place, inside any statement.
+fn for_each_store(stmts: &[TStmt], f: &mut dyn FnMut(&TExpr, &TExpr)) {
+    for s in stmts {
+        match s {
+            TStmt::Assign(p, None, v, _) => f(p, v),
+            TStmt::If(_, a, b, _) => {
+                for_each_store(a, f);
+                for_each_store(b, f);
+            }
+            TStmt::While(_, b, _)
+            | TStmt::For { body: b, .. }
+            | TStmt::ForEach { body: b, .. }
+            | TStmt::Block(b, _) => for_each_store(b, f),
+            TStmt::Defer(s, _) => for_each_store(std::slice::from_ref(s), f),
+            TStmt::Switch { cases, .. } => {
+                cases.iter().for_each(|c| for_each_store(&c.body, f));
+            }
+            _ => {}
         }
     }
 }

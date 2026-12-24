@@ -27,6 +27,9 @@ pub struct FieldInfo {
     /// module change it also through a `const ref`, and every other module
     /// only reads it (the mark of `mem.Arena`, Chapter 16).
     pub cell: bool,
+    /// The pools that the function kept in the field may change, by `@pure`
+    /// or `@changes(A, B)` (Chapter 24).
+    pub promise: Option<Vec<StructId>>,
 }
 
 #[derive(Debug, Clone)]
@@ -636,6 +639,7 @@ fn io_writer() -> StructInfo {
             is_pub: false,
             span: Span::new(FileId(0), 0, 0),
             cell: false,
+            promise: None,
         }],
         c_name: "grz_io_Writer".into(),
         fns: HashMap::new(),
@@ -798,9 +802,36 @@ impl Sigs {
         self.of_pool(f) || is_std(&self.modules[info.module].key)
     }
 
+    /// The pool that `Tasks` or `sched.Tasks` names in a module.
+    pub fn pool_named(&self, module: usize, name: &str) -> Option<StructId> {
+        let (at, name) = match name.split_once('.') {
+            Some((m, n)) => match self.modules[module].imports.get(m)? {
+                Target::Module(m) => (*m, n),
+                _ => return None,
+            },
+            None => (module, name),
+        };
+        let Some(ItemRef::Struct(s)) = self.lookup(at, name) else {
+            return None;
+        };
+        let info = &self.structs[s.0];
+        (info.pool && (info.is_pub || info.module == module)).then_some(s)
+    }
+
     /// The C variable of a pool of a module.
     pub fn pool_c_name(&self, s: StructId) -> String {
         format!("{}_pool", self.structs[s.0].c_name)
+    }
+
+    /// The pool that a type of handle belongs to.
+    pub fn pool_of_handle(&self, ty: &Ty) -> Option<StructId> {
+        let Ty::Struct(s) = ty else { return None };
+        let info = &self.structs[s.0];
+        let name = info.name.strip_suffix(".Id").filter(|_| info.handle)?;
+        match self.lookup(info.module, name) {
+            Some(ItemRef::Struct(pool)) => Some(pool),
+            _ => None,
+        }
     }
 
     /// Whether a function belongs to the types of a pool.
@@ -2376,8 +2407,18 @@ fn test_info(
                 }
                 trap = Some(a);
             }
-            "at" | "packed" | "align" | "as" | "bits" | "export" | "pure" | "deprecated"
-            | "bench" => {
+            "pure" | "changes" => {
+                diags.push(
+                    Diagnostic::new(
+                        "E0217",
+                        a.span,
+                        format!("`@{}` is not allowed here", a.name),
+                    )
+                    .label("what a function changes is found by the compiler")
+                    .help("it goes on a field that keeps a function, or in an interface"),
+                );
+            }
+            "at" | "packed" | "align" | "as" | "bits" | "export" | "deprecated" | "bench" => {
                 diags.push(
                     Diagnostic::new(
                         "E0217",
@@ -2901,6 +2942,7 @@ fn enum_variants(sigs: &mut Sigs, module: usize, id: EnumId, e: &ast::EnumDecl, 
                 is_pub: true,
                 span: f.span,
                 cell: false,
+                promise: None,
             });
         }
         let mut value = next;
@@ -4150,14 +4192,29 @@ fn iface_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                 }
                 // One with a body is a template, checked on its own.
                 if !required {
+                    for a in &f.attrs {
+                        diags.push(
+                            Diagnostic::new(
+                                "E0217",
+                                a.span,
+                                format!("`@{}` is not allowed here", a.name),
+                            )
+                            .label("only a function that each type writes makes a promise"),
+                        );
+                    }
                     continue;
                 }
                 let (params, ret) = fn_signature(sigs, mi, Some(&me), &env, f, diags);
+                let promise = f
+                    .attrs
+                    .iter()
+                    .fold(None, |p, a| promise(sigs, mi, a, p.is_some(), diags).or(p));
                 fns.push(crate::ifaces::IfaceFn {
                     name: f.name.clone(),
                     params,
                     ret,
                     given: None,
+                    promise,
                 });
             }
             sigs.ifaces[id].fns = fns;
@@ -4610,9 +4667,26 @@ fn field_info(
     };
     let std = crate::modules::is_std(&sigs.modules[module].key);
     let mut cell = false;
+    let mut promised = None;
     for a in &f.attrs {
         if a.name == "cell" && std && !a.has_args && !cell {
             cell = true;
+            continue;
+        }
+        if matches!(a.name.as_str(), "pure" | "changes") {
+            let stored = matches!(ty, Ty::Fn(_) | Ty::Error) || sigs.kept(&ty).is_some();
+            if !stored {
+                diags.push(
+                    Diagnostic::new(
+                        "E0217",
+                        a.span,
+                        format!("`@{}` is not allowed here", a.name),
+                    )
+                    .label("only a field that keeps a function makes a promise"),
+                );
+                continue;
+            }
+            promised = promise(sigs, module, a, promised.is_some(), diags).or(promised);
             continue;
         }
         diags.push(
@@ -4621,7 +4695,7 @@ fn field_info(
                 a.span,
                 format!("`@{}` is not allowed here", a.name),
             )
-            .label("a field takes no attributes"),
+            .label("a field takes only `@pure` and `@changes`"),
         );
     }
     FieldInfo {
@@ -4630,6 +4704,61 @@ fn field_info(
         is_pub: f.is_pub,
         span: f.span,
         cell,
+        promise: promised,
+    }
+}
+
+/// The pools of `@pure`, none, and of `@changes(A, B)`.
+fn promise(
+    sigs: &Sigs,
+    module: usize,
+    a: &ast::Attr,
+    second: bool,
+    diags: &mut Diags,
+) -> Option<Vec<StructId>> {
+    let mut wrong = |span: Span, message: String, label: &str| {
+        diags.push(Diagnostic::new("E0217", span, message).label(label.to_string()));
+        None
+    };
+    if second {
+        let message = format!("`@{}` after another promise", a.name);
+        return wrong(a.span, message, "one says it all");
+    }
+    match a.name.as_str() {
+        "pure" if a.has_args => {
+            let message = "`@pure` takes no arguments".into();
+            wrong(a.span, message, "write `@pure` alone")
+        }
+        "pure" => Some(Vec::new()),
+        "changes" if a.names.is_empty() => {
+            let message = "`@changes` needs the names of pools, as in `@changes(Tasks)`".into();
+            wrong(a.span, message, "which pools the function may change")
+        }
+        "changes" => {
+            let mut pools = Vec::new();
+            for (name, span) in &a.names {
+                match sigs.pool_named(module, name) {
+                    Some(p) => pools.push(p),
+                    None => {
+                        let message = format!("`{name}` is not a pool");
+                        return wrong(
+                            *span,
+                            message,
+                            "not a pool of this module or an imported one",
+                        );
+                    }
+                }
+            }
+            Some(pools)
+        }
+        other => {
+            let message = format!("`@{other}` is not allowed here");
+            wrong(
+                a.span,
+                message,
+                "a function of an interface takes only `@pure` and `@changes`",
+            )
+        }
     }
 }
 

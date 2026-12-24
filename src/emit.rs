@@ -12,6 +12,7 @@ use crate::ast::ParamMode;
 use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::check::c_ident;
 use crate::fields::FieldRanges;
+use crate::pools::USES;
 use crate::sigs::{ConstVal, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
@@ -340,7 +341,9 @@ fn empties(sigs: &Sigs, fns: &[TFn]) -> HashSet<usize> {
     out
 }
 
-/// The pools a function of the program calls `remove` or `clear` of.
+/// The pools that may be asked for a value they do not have: a function of
+/// the program calls `remove` or `clear` of them, or leaves zeros in the
+/// place of a handle.
 fn leaves(sigs: &Sigs, fns: &[TFn]) -> HashSet<usize> {
     let mut out = HashSet::new();
     if !sigs.structs.iter().any(|s| s.pool) {
@@ -355,9 +358,29 @@ fn leaves(sigs: &Sigs, fns: &[TFn]) -> HashSet<usize> {
                     out.insert(s.0);
                 }
             }
+            if let (TExprKind::Take(_), false) = (&e.kind, sigs.in_library(f.id)) {
+                let parts = sigs.owned_parts(&e.ty);
+                out.extend(
+                    parts
+                        .iter()
+                        .filter_map(|t| sigs.pool_of_handle(t))
+                        .map(|s| s.0),
+                );
+            }
         });
     }
     out
+}
+
+/// The field of a pool that an expression names.
+fn pool_field<'a>(sigs: &'a Sigs, e: &TExpr) -> Option<&'a str> {
+    let TExprKind::Field(b, i) = &e.kind else {
+        return None;
+    };
+    match &b.ty {
+        Ty::Struct(s) if sigs.structs[s.0].pool => Some(&sigs.structs[s.0].fields[*i].name),
+        _ => None,
+    }
 }
 
 /// Looks for the functions of `Sites` in the C of the library, written once
@@ -3379,6 +3402,8 @@ impl FnEmitter<'_> {
                             (lo.cval, hi.cval, known),
                             (Some(a), Some(b), Some(k)) if a <= b && b <= k as i128
                         );
+                        // The places of a pool that were ever used.
+                        let fine = fine || pool_field(self.sigs, base) == Some(USES);
                         if !fine {
                             let loc = self.loc(e.span);
                             self.line(&format!(
@@ -3627,7 +3652,7 @@ impl FnEmitter<'_> {
                 self.line(&format!("memset(&{0}, 0, sizeof {0});", l.c_name));
                 t
             }
-            TExprKind::Builtin(Builtin::PoolPlace, args) => {
+            TExprKind::Builtin(b @ (Builtin::PoolPlace | Builtin::PoolHeld), args) => {
                 let uses = self.place(&args[0]);
                 let id = self.expr(&args[1]);
                 let id = self.temp(&args[1].ty, &id);
@@ -3636,7 +3661,8 @@ impl FnEmitter<'_> {
                     TExprKind::Field(p, _) => &p.ty,
                     _ => unreachable!("the uses are a field of the pool"),
                 };
-                if !matches!(pool, Ty::Struct(s) if self.sites.leaves.contains(&s.0)) {
+                let leaves = matches!(pool, Ty::Struct(s) if self.sites.leaves.contains(&s.0));
+                if *b == Builtin::PoolHeld || !leaves {
                     return self.temp(&e.ty, &format!("(size_t)({bits} & 0xffff)"));
                 }
                 let loc = self.loc(e.span);
@@ -3697,7 +3723,7 @@ impl FnEmitter<'_> {
                         let t = c_type(self.sigs, &e.ty);
                         format!("(({t}){{ .some = grz_is_rune({n}), .value = grz_is_rune({n}) ? {n} : 0 }})")
                     }
-                    Builtin::PoolPlace => unreachable!("written above"),
+                    Builtin::PoolPlace | Builtin::PoolHeld => unreachable!("written above"),
                     Builtin::RuneLen => format!("grz_rune_len({})", vals[0]),
                     Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
                     Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),

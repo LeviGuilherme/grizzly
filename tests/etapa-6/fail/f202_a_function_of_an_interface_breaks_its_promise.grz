@@ -1,0 +1,40 @@
+// Each type keeps the promise of the interface (rule 14 of
+// specs/027-pools-and-drop).
+// expect-error: E0704 @ 34
+import std.io;
+
+pool Tasks : u32[4];
+pool Later : u32[4];
+
+struct Rule {
+    @pure bool fn(Tasks.Id) test;
+    @changes(Later) void fn(Tasks.Id) act;
+}
+
+bool first(Tasks.Id id) {
+    return Tasks[id] == 1;
+}
+
+bool bad(Tasks.Id id) {
+    Tasks[id] = 1;
+    return true;
+}
+
+void act(Tasks.Id id) {
+    Later.clear();
+}
+
+interface Policy {
+    @pure bool ready(const ref Self policy, Tasks.Id id);
+}
+
+struct Eager : Policy {
+    u32 n;
+
+    bool ready(const ref Self policy, Tasks.Id id) {
+        return bad(id);
+    }
+}
+
+void main() {
+}

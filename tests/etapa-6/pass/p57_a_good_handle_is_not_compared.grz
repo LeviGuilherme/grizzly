@@ -1,0 +1,105 @@
+// Where a handle is known to be good, `Tasks[id]` compares nothing: from
+// `ids()`, after `has`, and in a pool that never loses a value (R2 of
+// specs/027-pools-and-drop). A call that removes and another value of the
+// variable end what is known.
+// expect-no-check: handle @ 46
+// expect-no-check: handle @ 55
+// expect-no-check: handle @ 63
+// expect-no-check: handle @ 72
+// expect-no-check: handle @ 73
+// expect-no-check: handle @ 82
+// expect-check: handle @ 95
+// expect-check: handle @ 102
+// expect-stdout:
+// 6 3 3
+// 3
+// 1
+// 7 8
+import std.io;
+
+struct Task {
+    u32 n;
+    Tasks.Id? next;
+}
+
+pool Tasks : Task[8];
+
+// Fixed at the start: nothing takes a value out of it.
+pool Rates : u32[2];
+
+void main() {
+    if (run() is err e) {
+        io.println("{e}");
+    }
+}
+
+enum Error {
+    Tasks(Tasks.Error cause),
+    Rates(Rates.Error cause),
+}
+
+void!Error run() {
+    Tasks.Id a = try Tasks.add({ .n = 1 });
+    Tasks.Id b = try Tasks.add({ .n = 2, .next = a });
+    Rates.Id r = try Rates.add(3);
+    io.println("{} {} {}", total(), big(), walk(b));
+    io.println("{}", Rates[r]);
+    io.println("{}", out(a));
+    io.println("{} {}", kept(b), other(b, b));
+}
+
+u32 total() {
+    u32 sum = 0;
+    for (id in Tasks.ids()) {
+        Tasks.Id same = id;
+        sum += Tasks[id].n + Tasks[same].n;
+    }
+    return sum;
+}
+
+u32 big() {
+    u32 sum = 0;
+    for (id in Tasks.ids().filter(id => id == id)) {
+        sum += Tasks[id].n;
+    }
+    return sum;
+}
+
+u32 walk(Tasks.Id first) {
+    Tasks.Id? at = first;
+    u32 sum = 0;
+    while (at is some id && Tasks.has(id)) {
+        sum += Tasks[id].n;
+        at = Tasks[id].next;
+    }
+    return sum;
+}
+
+u32 out(Tasks.Id id) {
+    if (!Tasks.has(id)) {
+        return 0;
+    }
+    u32 n = Tasks[id].n;
+    _ = Tasks.remove(id);
+    return n;
+}
+
+u32 kept(Tasks.Id id) {
+    if (!Tasks.has(id)) {
+        return 0;
+    }
+    _ = out(id);
+    if (Tasks.len() == 0) {
+        return 7;
+    }
+    return Tasks[id].n;
+}
+
+u32 other(Tasks.Id a, Tasks.Id b) {
+    Tasks.Id id = a;
+    if (Tasks.has(id)) {
+        id = b;
+        return Tasks[id].n;
+    }
+    return 8;
+}

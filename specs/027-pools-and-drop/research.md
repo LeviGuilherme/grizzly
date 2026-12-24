@@ -2,7 +2,7 @@
 
 ## R1. The places and the uses
 
-- **Decision**: two arrays, as in the C of Chapter 24: the values and the number of uses. An even number is a place with a value and an odd one an empty place. It begins at 1, `add` and `remove` add 1 each, so a handle of zeros is never good and "is there a value here" needs no other array. The empty places make a list, with their numbers in a third array of 16 or 32 bits.
+- **Decision**: two arrays, as in the C of Chapter 24: the values and the number of uses. An odd number is a place with a value and an even one an empty place. It begins at 0, so that a pool of zeros is an empty pool; `add` and `remove` add 1 each, so a handle of zeros is never good and "is there a value here" needs no other array. The empty places make a list, with their numbers in a third array of 16 or 32 bits.
 - **Evidence** (Clang 23, 60,000 values of 48 bytes, a chain of 40 million handles; ms):
 
 | Order of the chain | Two arrays | One array of pairs | No check |

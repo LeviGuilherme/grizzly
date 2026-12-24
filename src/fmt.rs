@@ -404,8 +404,13 @@ impl<'a> Printer<'a> {
             (Tok::LParen | Tok::LBracket, _) | (_, Tok::RParen | Tok::RBracket) => return false,
             // `enum Baud : u32`, unlike `case X:`.
             (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Enum => return true,
-            // `struct Ring : Zero`, `struct Queue<T, usize N> : Zero`.
-            (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Struct => return true,
+            // `struct Ring : Zero`, `struct Queue<T, usize N> : Zero`,
+            // `pool Tasks : Task[16]`.
+            (Tok::Ident(_), Tok::Colon)
+                if p > 0 && matches!(self.tok(p - 1), Tok::Struct | Tok::Pool) =>
+            {
+                return true
+            }
             (Tok::Gt, Tok::Colon) if self.angle[p] => return true,
             // `extend u32 : Sensor`, `extend clock.Tick : Sensor`.
             (_, Tok::Colon) if self.in_extend(p) => return true,

@@ -28,17 +28,24 @@
 //! ranges and checks the writes against them. `x op= v` whose result always
 //! fits loses its overflow check, and a position `check` built already checked
 //! (`list[i]`, checked against the count) stays so.
+//!
+//! A handle that came from `ids()` in this turn of the loop, or that `has`
+//! found good, is good while the variable and who is in the pool do not
+//! change (Chapter 24): `Tasks[id]` then compares nothing. What a call does
+//! to the pools comes from `changes`.
 
 use crate::ast::{ArithMode, BinOp};
+use crate::changes::{Changes as Pools, Level, Set};
 use crate::fields::{FieldKey, FieldRanges};
 use crate::sigs::{ConstVal, Sigs};
 use crate::tast::*;
-use crate::types::{IntTy, ParamMode, Ty};
+use crate::types::{IntTy, ParamMode, StructId, Ty};
 use std::cell::RefCell;
 
 /// Marks the checks that cannot fail, knowing the proven ranges of fields.
 pub fn prove(sigs: &Sigs, fns: &mut [TFn], fields: &FieldRanges) {
-    run(sigs, fns, fields, None);
+    let pools = Pools::find(sigs, fns);
+    run(sigs, fns, fields, &pools, None);
 }
 
 /// The ranges fields may have: for each private field compared with a
@@ -48,7 +55,13 @@ pub fn candidates(sigs: &Sigs, fns: &[TFn]) -> FieldRanges {
         collecting: true,
         ..Audit::default()
     });
-    run(sigs, &mut fns.to_vec(), &FieldRanges::new(), Some(&audit));
+    run(
+        sigs,
+        &mut fns.to_vec(),
+        &FieldRanges::new(),
+        &Pools::default(),
+        Some(&audit),
+    );
     audit
         .into_inner()
         .seen
@@ -63,7 +76,8 @@ pub fn candidates(sigs: &Sigs, fns: &[TFn]) -> FieldRanges {
 /// every field is assumed inside its range wherever it is read.
 pub fn audit(sigs: &Sigs, fns: &[TFn], ranges: &FieldRanges) -> Vec<FieldKey> {
     let audit = RefCell::new(Audit::default());
-    run(sigs, &mut fns.to_vec(), ranges, Some(&audit));
+    let pools = Pools::default();
+    run(sigs, &mut fns.to_vec(), ranges, &pools, Some(&audit));
     let mut failed = audit.into_inner().failed;
     // A module constant is a value made without a write in any function.
     for c in &sigs.consts {
@@ -119,11 +133,17 @@ struct Audit {
     failed: Vec<FieldKey>,
 }
 
-fn run(sigs: &Sigs, fns: &mut [TFn], fields: &FieldRanges, audit: Option<&RefCell<Audit>>) {
+fn run(
+    sigs: &Sigs,
+    fns: &mut [TFn],
+    fields: &FieldRanges,
+    pools: &Pools,
+    audit: Option<&RefCell<Audit>>,
+) {
     for f in fns {
         let mut known: Vec<Option<(i128, i128)>> = vec![None; f.locals.len()];
         if let Some(c) = &f.contract {
-            let changed = Changes::of(sigs, &f.body);
+            let changed = Changes::of(sigs, pools, &f.body);
             let mut facts = Vec::new();
             contract_facts(c, &mut facts);
             for (id, lo, hi) in facts {
@@ -141,6 +161,9 @@ fn run(sigs: &Sigs, fns: &mut [TFn], fields: &FieldRanges, audit: Option<&RefCel
             sigs,
             known,
             fields,
+            pools,
+            ended: pools.of_ends(f.id),
+            of_pool: sigs.of_pool(f.id),
             audit,
         };
         p.stmts(&mut f.body, &[]);
@@ -242,30 +265,40 @@ enum Fact {
     /// `x < xs.len()` for a collection of the library: the field that counts
     /// its elements.
     BelowCount(Subject, Subject),
+    /// The handle is of a value that is in the pool.
+    Holds(Subject, StructId),
 }
 
 /// What a list of statements may change.
 struct Changes<'a> {
     sigs: &'a Sigs,
+    pools: &'a Pools,
+    /// The pools that lost or received values.
+    moved: Vec<StructId>,
     /// Assigned, lent to a `ref` parameter, taken or declared again.
     places: Vec<Subject>,
     /// Given to a call in any way. A field changes through a `const ref`
     /// only when it is a `@cell`, which never has a fact, but a fact about a
     /// field is dropped anyway.
     passed: Vec<LocalId>,
+    /// Whether the variables of a pattern count as changed.
+    bound: bool,
 }
 
 impl<'a> Changes<'a> {
-    fn none(sigs: &'a Sigs) -> Changes<'a> {
+    fn none(sigs: &'a Sigs, pools: &'a Pools) -> Changes<'a> {
         Changes {
             sigs,
+            pools,
+            moved: Vec::new(),
             places: Vec::new(),
             passed: Vec::new(),
+            bound: true,
         }
     }
 
-    fn of(sigs: &'a Sigs, stmts: &[TStmt]) -> Changes<'a> {
-        let mut c = Changes::none(sigs);
+    fn of(sigs: &'a Sigs, pools: &'a Pools, stmts: &[TStmt]) -> Changes<'a> {
+        let mut c = Changes::none(sigs, pools);
         c.stmts(stmts);
         c
     }
@@ -282,6 +315,7 @@ impl<'a> Changes<'a> {
             // A call that only reads the collection does not change its
             // count, which is never a `@cell`.
             Fact::BelowCount(s, n) => self.hits(s) || self.places.iter().any(|p| p.overlaps(n)),
+            Fact::Holds(s, pool) => self.hits(s) || self.moved.contains(pool),
         }
     }
 
@@ -316,8 +350,26 @@ impl<'a> Changes<'a> {
         self.places.extend(binds.into_iter().map(Subject::local));
     }
 
+    /// The pools a call adds to or removes from: what the function does, and
+    /// a pool lent to one of its own functions.
+    fn call(&mut self, e: &TExpr) {
+        if self.pools.none() {
+            return;
+        }
+        let set = self.pools.of_call(self.sigs, e);
+        self.moved.extend(moved_in(&set));
+        if let TExprKind::Call(f, args) = &e.kind {
+            for (x, p) in args.iter().zip(&self.sigs.fns[*f].params) {
+                if p.mode == ParamMode::Ref {
+                    self.moved.extend(pool_of(self.sigs, x));
+                }
+            }
+        }
+    }
+
     fn expr(&mut self, e: &TExpr) {
         use TExprKind as K;
+        self.call(e);
         match &e.kind {
             K::Borrow(b) | K::ToDyn(b) | K::Take(b) => {
                 self.place(b);
@@ -381,7 +433,9 @@ impl<'a> Changes<'a> {
             }
             K::Is(a, p) => {
                 self.expr(a);
-                self.pat(p);
+                if self.bound {
+                    self.pat(p);
+                }
             }
             K::Index { base, idx, .. } => {
                 self.expr(base);
@@ -487,6 +541,25 @@ impl<'a> Changes<'a> {
     }
 }
 
+/// The pools of a set whose values are not the same ones after it.
+fn moved_in(set: &Set) -> impl Iterator<Item = StructId> + '_ {
+    set.iter()
+        .filter(|(_, level)| **level == Level::Changes)
+        .map(|(pool, _)| *pool)
+}
+
+/// The pool an argument lends, when it is a whole one.
+fn pool_of(sigs: &Sigs, e: &TExpr) -> Option<StructId> {
+    let e = match &e.kind {
+        TExprKind::Borrow(b) => b,
+        _ => e,
+    };
+    match (&e.kind, &e.ty) {
+        (TExprKind::Local(_), Ty::Struct(s)) if sigs.structs[s.0].pool => Some(*s),
+        _ => None,
+    }
+}
+
 /// Every variable an expression names.
 fn locals_in(e: &TExpr, f: &mut dyn FnMut(LocalId)) {
     match &e.kind {
@@ -523,7 +596,8 @@ pub fn sums(sigs: &Sigs, body: &[TStmt]) -> Vec<Sum> {
     if !find_adds(sigs, body, &mut adds, &mut size) || size > LONGEST {
         return Vec::new();
     }
-    let places = Changes::of(sigs, body).places;
+    let pools = Pools::default();
+    let places = Changes::of(sigs, &pools, body).places;
     let mut out: Vec<Sum> = Vec::new();
     for (var, _, ty) in &adds {
         if out.iter().any(|s| s.var == *var) {
@@ -582,7 +656,9 @@ fn find_adds(
 /// The variable a fact is about.
 fn fact_root(f: &Fact) -> LocalId {
     match f {
-        Fact::Range(s, ..) | Fact::BelowLen(s, _) | Fact::BelowCount(s, _) => s.root,
+        Fact::Range(s, ..) | Fact::BelowLen(s, _) | Fact::BelowCount(s, _) | Fact::Holds(s, _) => {
+            s.root
+        }
     }
 }
 
@@ -603,6 +679,13 @@ struct Prover<'a> {
     known: Vec<Option<(i128, i128)>>,
     /// The range of each field, proven or assumed.
     fields: &'a FieldRanges,
+    pools: &'a Pools,
+    /// What the values that end in the function do to the pools, wherever
+    /// that is: nothing is known of who is in a pool they change.
+    ended: Set,
+    /// A function of the text of a pool, whose places are all in the pool:
+    /// they come from its handles, which only `add` makes, and its list.
+    of_pool: bool,
     /// Set when the pass looks for candidates or checks the writes of fields.
     audit: Option<&'a RefCell<Audit>>,
 }
@@ -630,6 +713,15 @@ impl Prover<'_> {
             if let Some((x, (lo, hi))) = given {
                 facts.push(Fact::Range(x, lo, hi));
             }
+            if let TStmt::Let(id, v, _) = s {
+                // A copy of a good handle is one too.
+                let same = self.subject(v);
+                let good = facts.iter().find_map(|f| match f {
+                    Fact::Holds(h, pool) if Some(h) == same.as_ref() => Some(*pool),
+                    _ => None,
+                });
+                facts.extend(good.map(|pool| Fact::Holds(Subject::local(*id), pool)));
+            }
             // After `if (c) { return; }` the rest runs only when `c` is false,
             // and after `if (c) { ... } else { return; }` only when it is true.
             if let TStmt::If(c, t, e, _) = s {
@@ -646,7 +738,7 @@ impl Prover<'_> {
     /// Facts that still hold inside `body`: the ones about subjects the body
     /// never changes.
     fn kept(&self, body: &[TStmt], facts: &[Fact]) -> Vec<Fact> {
-        let changes = Changes::of(self.sigs, body);
+        let changes = Changes::of(self.sigs, self.pools, body);
         facts
             .iter()
             .filter(|f| !changes.kills(f))
@@ -656,7 +748,7 @@ impl Prover<'_> {
 
     /// Facts that still hold once some expressions ran.
     fn kept_in(&self, exprs: &[&TExpr], facts: &[Fact]) -> Vec<Fact> {
-        let mut changes = Changes::none(self.sigs);
+        let mut changes = Changes::none(self.sigs, self.pools);
         exprs.iter().for_each(|e| changes.expr(e));
         facts
             .iter()
@@ -889,7 +981,10 @@ impl Prover<'_> {
     /// The facts of a condition that still hold once all of it ran: a later
     /// part of it may change what an earlier one compared (`i < 8 && f(&i)`).
     fn after(&self, c: &TExpr, facts: Vec<Fact>) -> Vec<Fact> {
-        let mut changes = Changes::none(self.sigs);
+        let mut changes = Changes::none(self.sigs, self.pools);
+        // A variable of a pattern gets its value before the condition can
+        // say anything about it.
+        changes.bound = false;
         changes.expr(c);
         facts.into_iter().filter(|f| !changes.kills(f)).collect()
     }
@@ -916,6 +1011,8 @@ impl Prover<'_> {
         let TExprKind::Binary(op, a, b, _) = &c.kind else {
             if let TExprKind::Unary(crate::ast::UnOp::Not, x, _) = &c.kind {
                 self.when(x, !holds, facts, out);
+            } else if holds {
+                out.extend(self.good_handle(c));
             }
             return;
         };
@@ -963,6 +1060,37 @@ impl Prover<'_> {
         } else if let (Some(n), BinOp::Lt) = (self.count_of(other), op) {
             out.push(Fact::BelowCount(x, n));
         }
+    }
+
+    /// The handle that a true condition says is good: `Tasks.has(id)`, and
+    /// the next one of `Tasks.ids()`.
+    fn good_handle(&self, c: &TExpr) -> Option<Fact> {
+        let (call, bind) = match &c.kind {
+            TExprKind::Is(x, TPat::Some(p)) => match **p {
+                TPat::Bind(id) => (&**x, Some(id)),
+                _ => return None,
+            },
+            _ => (c, None),
+        };
+        let TExprKind::Call(f, args) = &call.kind else {
+            return None;
+        };
+        let info = &self.sigs.fns[*f];
+        if !self.sigs.of_pool(*f) {
+            return None;
+        }
+        let (subject, pool) = match (bind, info.name.as_str(), args.as_slice()) {
+            (Some(id), "next", _) => {
+                let Ty::Opt(handle) = &call.ty else {
+                    return None;
+                };
+                (Subject::local(id), self.sigs.pool_of_handle(handle)?)
+            }
+            (None, "has", [pool, id]) => (self.subject(id)?, pool_of(self.sigs, pool)?),
+            _ => return None,
+        };
+        let steady = self.ended.get(&pool) != Some(&Level::Changes);
+        steady.then_some(Fact::Holds(subject, pool))
     }
 
     /// Whether `x < e` says something: a constant or a length.
@@ -1045,13 +1173,23 @@ impl Prover<'_> {
                 self.expr(base, facts);
                 self.expr(idx, facts);
                 // `check` marks the positions it built already checked.
-                *proven = *proven || self.in_range(base, idx, *len, facts);
+                *proven = *proven || self.of_pool || self.in_range(base, idx, *len, facts);
             }
-            K::Call(_, a)
-            | K::CallSwap(_, a)
-            | K::Builtin(_, a)
-            | K::InitArray(a)
-            | K::EnumValue(_, _, a) => a.iter_mut().for_each(|x| self.expr(x, facts)),
+            K::Builtin(b, a) => {
+                a.iter_mut().for_each(|x| self.expr(x, facts));
+                if let (Builtin::PoolPlace, [_, id]) = (&*b, a.as_slice()) {
+                    let good = |s: Subject| {
+                        let of = |f: &Fact| matches!(f, Fact::Holds(h, _) if *h == s);
+                        facts.iter().any(of)
+                    };
+                    if self.subject(id).is_some_and(good) {
+                        *b = Builtin::PoolHeld;
+                    }
+                }
+            }
+            K::Call(_, a) | K::CallSwap(_, a) | K::InitArray(a) | K::EnumValue(_, _, a) => {
+                a.iter_mut().for_each(|x| self.expr(x, facts))
+            }
             K::BitMethod(_, r, a) | K::DynCall(_, _, r, a) | K::CallFn(r, a) => {
                 self.expr(r, facts);
                 a.iter_mut().for_each(|x| self.expr(x, facts));

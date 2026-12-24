@@ -284,6 +284,7 @@ impl Checker<'_> {
                 is_pub: true,
                 span: s.at,
                 cell: false,
+                promise: None,
             });
             captured.push(ParamInfo {
                 name: format!("c{}", captured.len()),

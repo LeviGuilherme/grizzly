@@ -32,7 +32,6 @@ enum Error {
     Map(map.Error cause),
 }
 
-
 void!Error main() {
     io.println("{} of {}", Tasks.len(), Tasks.cap());
     Tasks.Id a = try Tasks.add({ .n = 1 });
@@ -71,7 +70,7 @@ void!Error main() {
     if (Tasks.add({}) is err e) {
         switch (e) {
             case Tasks.Error.Full:
-                io.println("full");
+            io.println("full");
         }
     }
     Tasks.clear();

@@ -7,7 +7,7 @@ use std::cell::OnceCell;
 use crate::ast::ParamMode;
 use crate::sigs::{Env, GenArg, ParamInfo, Sigs};
 use crate::span::Span;
-use crate::types::{IntTy, Ty};
+use crate::types::{IntTy, StructId, Ty};
 
 /// The template number that stands for `Self` in the signatures of an
 /// interface: `Ty::Param(SELF_T, interface)`.
@@ -79,6 +79,8 @@ pub struct IfaceFn {
     pub ret: Ty,
     /// The template of one with a body.
     pub given: Option<usize>,
+    /// The pools it may change, by `@pure` or `@changes(A, B)`.
+    pub promise: Option<Vec<StructId>>,
 }
 
 /// An interface a struct declares after `:`, with the condition of
@@ -123,6 +125,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 params: vec![p("a", mode), p("b", mode)],
                 ret,
                 given: None,
+                promise: None,
             };
             let fns = match c {
                 Core::Eq => vec![two("eq", ParamMode::ConstRef, Ty::Bool)],
@@ -132,6 +135,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                     params: vec![p("value", ParamMode::ConstRef)],
                     ret: Ty::Int(IntTy::U64),
                     given: None,
+                    promise: None,
                 }],
                 Core::Add => vec![two("add", ParamMode::Value, me.clone())],
                 Core::Sub => vec![two("sub", ParamMode::Value, me.clone())],
@@ -151,12 +155,14 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                     ],
                     ret: Ty::Void,
                     given: None,
+                    promise: None,
                 }],
                 Core::Drop => vec![IfaceFn {
                     name: "drop".into(),
                     params: vec![p("value", ParamMode::Ref)],
                     ret: Ty::Void,
                     given: None,
+                    promise: None,
                 }],
                 Core::Copy | Core::Zero | Core::Linear => Vec::new(),
             };

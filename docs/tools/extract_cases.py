@@ -130,7 +130,7 @@ def fenced_blocks(text):
 
 BUILTIN_CALLS = {"if", "while", "for", "return", "wrap", "sat", "switch", "checked", "panic", "i8", "i16", "i32", "i64",
                  "u8", "u16", "u32", "u64", "usize", "f32", "f64", "main", "take", "fn"}
-BUILTIN_TYPES = {"Self", "Zero", "Eq", "Ord", "Hash", "Show", "Add", "Sub", "Mul", "Copy", "Linear", "Iterator", "Closure"}
+BUILTIN_TYPES = {"Self", "Zero", "Eq", "Ord", "Hash", "Show", "Add", "Sub", "Mul", "Copy", "Drop", "Linear", "Iterator", "Closure"}
 
 
 def top_level(body):
@@ -142,7 +142,8 @@ def top_level(body):
         line = body[i]
         m = (re.match(r"^(?:pub (?:ref )?)?(?:struct|enum) (\w+)[^{]*\{", line)
              or re.match(r"^(?:pub )?(?:const )?(?:Closure<.*>|[\w!?][\w.!?\[\]<>]*)\s+(\w+)(?:<[^(]*>)?\(.*\{\s*$", line))
-        t = re.match(r"^type (\w+) = .*;\s*$", line)
+        t = (re.match(r"^type (\w+) = .*;\s*$", line)
+             or re.match(r"^(?:pub )?pool (\w+) : .*;\s*$", line))
         if t:
             found[t.group(1)] = [line]
             i += 1
@@ -189,8 +190,8 @@ def missing(code):
     does not define."""
     code = re.sub(r'"(?:[^"\\]|\\.)*"' + r"|'(?:[^'\\]|\\.)*'|//[^\n]*", '""', code)
     defined = set(re.findall(r"^(?:pub )?(?:const )?(?:ref\?? )?(?:Closure<.*>|\w[\w.!?\[\]<>]*)\s+(\w+)(?:<[^(]*>)?\(", code, re.M))
-    defined |= set(re.findall(r"^(?:pub (?:ref )?)?(?:struct|enum|type) (\w+)", code, re.M))
-    defined |= set(re.findall(r"^    (?:pub )?(?:const )?(?:ref\?? )?\w[\w.!?\[\]<>]*\s+(\w+)\(", code, re.M))
+    defined |= set(re.findall(r"^(?:pub (?:ref )?)?(?:struct|enum|type|pool) (\w+)", code, re.M))
+    defined |= set(re.findall(r"^    (?!try |return )(?:pub )?(?:const )?(?:ref\?? )?\w[\w.!?\[\]<>]*\s+(\w+)\(", code, re.M))
     # `import queue: Queue;` names what another file defines.
     for names in re.findall(r"^import [\w.]+: ([\w, ]+);", code, re.M):
         defined |= {n.strip() for n in names.split(",")}
@@ -219,7 +220,9 @@ BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "wi
                    # The files of Chapter 21 and the iterators of Chapter 22.
                    "words", "split", "lines", "is_letter", "is_digit_ascii",
                    "read", "next", "iter", "runes", "count", "any", "all", "filter", "map", "limit",
-                   "skip", "add_all"} | {
+                   "skip", "add_all",
+                   # The pools of Chapter 24.
+                   "add", "ids"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
 
 
@@ -281,6 +284,13 @@ def as_program(body, earlier=None):
     head = []
     if "io." in "\n".join(added + body) and "import std.io;" not in code:
         head = ["import std.io;", ""]
+    # The modules of the library that the earlier program imports.
+    text = "\n".join(added + body)
+    for key, lines in (earlier or {}).items():
+        if key.startswith("import ") and lines[0] not in body and lines[0] not in head:
+            names = re.findall(r"\w+", lines[0].split("std.")[1])
+            if any(re.search(rf"\b{name}[.<]", text) for name in names):
+                head = [lines[0]] + (head or [""])
     if not added and not head:
         return body
     rest = [line for line in body if line.strip() != "import std.io;"] if head else body
@@ -429,6 +439,9 @@ def extract():
                     skipped.append(where + " (cases added to the earlier switch)")
                     continue
                 pieces = top_level(body)
+                for line in body:
+                    if re.match(r"^import std\.\w+", line) and line != "import std.io;":
+                        earlier["import " + line.split(":")[0].rstrip(";")] = [line]
                 replaces = bool(pieces) and all(name in earlier for name in pieces)
                 earlier.update(pieces)
                 # A piece that rewrites part of the program of a practice

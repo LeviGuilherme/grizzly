@@ -1,0 +1,34 @@
+// A `@pure` field keeps only a function that changes no pool, not even its
+// values, also by the ones it calls (rule 14 of
+// specs/027-pools-and-drop).
+// expect-error: E0205 @ 33
+import std.io;
+
+pool Tasks : u32[4];
+pool Later : u32[4];
+
+struct Rule {
+    @pure bool fn(Tasks.Id) test;
+    @changes(Later) void fn(Tasks.Id) act;
+}
+
+bool first(Tasks.Id id) {
+    return Tasks[id] == 1;
+}
+
+bool bad(Tasks.Id id) {
+    Tasks[id] = 1;
+    return true;
+}
+
+void act(Tasks.Id id) {
+    Later.clear();
+}
+
+bool deep(Tasks.Id id) {
+    return bad(id);
+}
+
+void main() {
+    Rule rule = { .test = deep, .act = act };
+}

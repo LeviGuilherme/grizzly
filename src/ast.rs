@@ -180,7 +180,8 @@ pub struct Attr {
     /// The argument when it is one name, as `bounds` in `@trap(bounds)`.
     pub arg: Option<(String, Span)>,
     /// The arguments when they are names separated by commas, as
-    /// `data, count` in `@sequence(data, count)`.
+    /// `data, count` in `@sequence(data, count)`. A name of another module
+    /// has its module, `sched.Tasks`.
     pub names: Vec<(String, Span)>,
     /// Whether it was written with parentheses at all.
     pub has_args: bool,

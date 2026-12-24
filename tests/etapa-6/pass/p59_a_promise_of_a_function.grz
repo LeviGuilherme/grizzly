@@ -1,0 +1,96 @@
+// `@pure` and `@changes` on a field that keeps a function and on a function
+// of an interface: a loop over `ids()` calls them (rule 14 of
+// specs/027-pools-and-drop).
+// expect-stdout:
+// first: 1
+// even: 2
+// even: 1
+// Later.Error.Full
+// 4
+import std.io;
+
+struct Task {
+    u32 n;
+    bool done;
+}
+
+pool Tasks : Task[4];
+pool Later : u32[4];
+
+struct Rule {
+    str name;
+    @pure bool fn(Tasks.Id) test;
+    @changes(Later) void fn(Tasks.Id) act;
+}
+
+interface Policy {
+    @pure bool ready(const ref Self policy, Tasks.Id id);
+    @changes(Later) void act(ref Self policy, Tasks.Id id);
+}
+
+struct Small : Policy {
+    u32 limit;
+
+    bool ready(const ref Self policy, Tasks.Id id) {
+        return Tasks[id].n < policy.limit;
+    }
+
+    void act(ref Self policy, Tasks.Id id) {
+        if (Later.add(Tasks[id].n) is err e) {
+            io.println("{e}");
+        }
+        policy.limit += 1;
+    }
+}
+
+const Rule FIRST = { .name = "first", .test = is_first, .act = later };
+
+bool is_first(Tasks.Id id) {
+    return Tasks[id].n == 1;
+}
+
+void later(Tasks.Id id) {
+    if (Later.add(Tasks[id].n) is err e) {
+        io.println("{e}");
+    }
+}
+
+void apply(Rule rule) {
+    for (id in Tasks.ids()) {
+        if (rule.test(id)) {
+            rule.act(id);
+            io.println("{rule.name}: {}", Tasks[id].n);
+        }
+    }
+}
+
+void each(ref dyn Policy policy) {
+    for (id in Tasks.ids()) {
+        if (policy.ready(id)) {
+            policy.act(id);
+        }
+    }
+}
+
+void each_of<T: Policy>(ref T policy) {
+    for (id in Tasks.ids()) {
+        if (policy.ready(id)) {
+            policy.act(id);
+        }
+    }
+}
+
+void!Tasks.Error main() {
+    _ = try Tasks.add({ .n = 1 });
+    _ = try Tasks.add({ .n = 2 });
+    apply(FIRST);
+    Rule rule = { .name = "even", .test = id => Tasks[id].n % 2 == 0, .act = later };
+    apply(rule);
+    rule.test = FIRST.test;
+    apply(rule);
+    Small small = { .limit = 1 };
+    each(&small);
+    small.limit = 2;
+    each_of(&small);
+    io.println("{}", Later.len());
+}
