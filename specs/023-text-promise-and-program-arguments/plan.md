@@ -6,7 +6,7 @@
 
 ## Summary
 
-The first of the five plans of stage 6. The book says what a `str` really promises and gains `is_utf8` (R1, R2); a value that holds a file is no longer created empty (R3); `main` receives the arguments (R4), which `grizzly run` hands over (R5); and the command stops panicking on a closed pipe and on an argument that is not UTF-8 (R5, R6), while files with accents open on Windows (R7).
+The first of the five plans of stage 6. A `str` becomes a type of its own, always valid UTF-8, with the functions to make one from bytes and to cut one by size (R1, R2), and the readings of a line keep the promise (R2a); a value that holds a file is no longer created empty (R3); `main` receives the arguments (R4), which `grizzly run` hands over (R5); and the command stops panicking on a closed pipe and on an argument that is not UTF-8 (R5, R6), while files with accents open on Windows (R7).
 
 ## Technical Context
 
@@ -22,22 +22,22 @@ The first of the five plans of stage 6. The book says what a `str` really promis
 
 **Project Type**: compiler
 
-**Performance Goals**: the C of a program without arguments does not change; no program of `bench/` is slower than in `dev`
+**Performance Goals**: no program of `bench/` more than 3% slower than in `dev` (SC-005)
 
 **Constraints**: one crate, no dependencies, no `unsafe`; tests check codes and lines, never the text; the book first
 
-**Scale/Scope**: `main.rs`, `bin/grz.rs`, `driver`, `watch`, `fuzz`, `manage`, a new `out`, `sigs`, `check`, `emit`, `std/text.grz`, `std/decl/`, `rt/grz_rt.h`; Chapters 6, 8, 16, 21 and 34 and Appendix F, with translations
+**Scale/Scope**: `types`, `sigs`, `check`, `borrow`, `bounds`, `ifaces`, `emit`, `traps`, `lsp`, `main.rs`, `bin/grz.rs`, `driver`, `watch`, `fuzz`, `manage`, a new `out`, `std/text.grz`, `std/decl/`, `rt/grz_rt.h`; Chapters 5, 6, 8, 12, 16, 20, 21 and 34 and Appendices B, C and F, with translations
 
 ## Constitution Check
 
 | Principle | How the plan meets it |
 | --- | --- |
 | I. Design | Writing to the terminal gets one place (`out`); the split at `--` happens once, before any option is read. |
-| II. Simplicity First | No new type, code or trap. A program without arguments pays nothing. |
+| II. Simplicity First | One new type, one code and one trap, each for a rule of the book. The functions share one walk. A program without arguments pays nothing for them. |
 | III. Architecture Style: pipeline | `sigs` checks the form of `main`, `check` the empty values, `emit` writes the entry point, the runtime talks to the system. |
 | IV. Development Cycle | Bugs first; the book, then failing cases, then code; one regression case per bug. |
 | Product requirements (TECH_SPEC) | No undefined behaviour from any bytes; three systems. |
-| Architecture decisions | Follows ADR-0001 to ADR-0036. Adds ADR-0037 (what a `str` promises) and ADR-0038 (the arguments of `main` and of `grizzly run`). |
+| Architecture decisions | Follows ADR-0001 to ADR-0036. Adds ADR-0037 (a `str` is always valid UTF-8) and ADR-0038 (the arguments of `main` and of `grizzly run`). |
 
 ## Project Structure
 
@@ -58,8 +58,9 @@ specs/023-text-promise-and-program-arguments/
 src/main.rs, src/bin/grz.rs, src/driver.rs, src/watch.rs   # the arguments of the command
 src/out.rs                                                 # standard output and error of the command
 src/sigs.rs, src/check.rs, src/emit.rs                     # main, empty values, the entry point
-src/std/text.grz, src/std/decl/language.grz                # is_utf8
-src/rt/grz_rt.h                                            # grz_args, paths on Windows
+src/types.rs, src/borrow.rs, src/bounds.rs, src/traps.rs   # the type `str` and the trap `utf8`
+src/std/text.grz, src/std/decl/                            # from_utf8, utf8_prefix, set_lossy, fit, NotText
+src/rt/grz_rt.h                                            # the check of a cut and of a line, grz_args, paths on Windows
 tests/etapa-6/, tests/args.rs, tests/pipe.rs, tests/suite.rs
 docs/src/ and docs/po/                                     # the book and its translations
 ```
@@ -78,6 +79,7 @@ BUG-040, BUG-041, BUG-028, BUG-030, BUG-042 and FEAT-101, in release v0.6.0, "Cl
 
 ### Tests (quality-assurance)
 
+- **Text**: a `pass/`, a `fail/` or a `trap/` case for each of rules 1 to 9, and `from_utf8` held against Rust's `str::from_utf8` over every sequence of one to three bytes and the boundaries of four, in a test of the crate.
 - **Regression**: one case per bug, seen failing first; the one of BUG-041 on Windows in CI.
 - **Acceptance**: the scenarios of the four stories, under the sanitizers on Linux and macOS.
 - **Performance**: the C of `bench/` compared with `dev`, and the table of `bench/run.py` in the pull request.
@@ -85,24 +87,25 @@ BUG-040, BUG-041, BUG-028, BUG-030, BUG-042 and FEAT-101, in release v0.6.0, "Cl
 
 ### Documentation (architecture-docs, user-docs)
 
-- ADR-0037 and ADR-0038; `docs/architecture/compiler.md` (the entry point, `out`), `runtime.md` (`grz_args`, paths) and `acceptance.md` (`// args:`); `tests/README.md`.
+- ADR-0037 and ADR-0038; `docs/architecture/compiler.md` (the entry point, `out`), `runtime.md` (`grz_args`, lines, paths) and `acceptance.md` (`// args:`); `tests/README.md`.
 - README: the arguments in the example of use. `grizzly help run`.
-- The book: Chapters 6, 8, 16, 21 and 34 and Appendix F, with the three translations.
+- The book: Chapters 5, 6, 8, 12, 16, 20, 21 and 34 and Appendices B, C and F, with the three translations.
 
 ### CI, release and observability (devops-release)
 
-- No new job. Version impact: minor, inside v0.6.0. The release notes say that `{}` is refused for a type that holds a file.
+- No new job. Version impact: minor, inside v0.6.0. The release notes list what stops compiling: a `str` made from bytes, `{}` for a type that holds a file, and a `switch` over `fs.Error` without the new case.
 
 ### Security, migration and rollback
 
 - An argument is untrusted input: its length and count are whatever the system gives, and the runtime computes the sizes of its blocks with an overflow check.
-- Migration: a program that created a file empty gives it a value, uses `fs.File?`, or declares `Zero`.
+- Migration: a `str` made from bytes calls `str.from_utf8`, or the variable becomes a `const u8[]`; `E0202` names both. A program that created a file empty gives it a value, uses `fs.File?`, or declares `Zero`.
 - Rollback: revert the merge.
 
 ## Milestones
 
-1. **Book**: the rules in Chapters 6, 8, 16, 21 and 34 and Appendix F.
-2. **Text and empty values**: `is_utf8`, the messages, `E0212` (BUG-040, BUG-028).
-3. **The command**: `out`, the arguments it reads (BUG-030, BUG-042).
-4. **Arguments**: `main`, the runtime, `grizzly run`, the paths on Windows (FEAT-101, BUG-041).
-5. **Docs and close**: translations, ADRs, architecture pages, README, protocol checks, pull request.
+1. **Book**: the rules in the chapters and appendices above.
+2. **Text**: the type, the cut, the functions, the lines, and the measurement (BUG-040).
+3. **Empty values**: `E0212` (BUG-028).
+4. **The command**: `out`, the arguments it reads (BUG-030, BUG-042).
+5. **Arguments**: `main`, the runtime, `grizzly run`, the paths on Windows (FEAT-101, BUG-041).
+6. **Docs and close**: translations, ADRs, architecture pages, README, protocol checks, pull request.

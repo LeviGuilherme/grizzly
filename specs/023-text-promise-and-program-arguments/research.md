@@ -2,20 +2,33 @@
 
 ## R1. What a `str` promises (BUG-040)
 
-- **Decision**: a `str` is a `const u8[]` meant as UTF-8 and not checked (rules 1 to 4). ADR-0037.
+- **Decision**: a `str` is a type of its own whose bytes are always valid UTF-8 (rules 1 to 3). ADR-0037.
 - **Rationale**:
-  - In the compiler `str` and `const u8[]` are one type (`Ty::str()` is `Slice(u8)`), and the book uses it so: Chapter 6 makes a `str` from a `u8[]` buffer, and a test receives bytes as `const u8[]`.
-  - Nothing unsafe follows from bytes that are not text. The runtime never decodes them without checking.
-  - The input of a real program is not always UTF-8: a log in Latin-1, a file name on Linux. A program that copies or searches it should not stop.
-  - No check is paid at a slice or a read, which keeps `probe` and `text_build` where they are.
+  - The owner wants Grizzly to serve programs that handle a lot of text in many languages. Those programs cut text by size and join it from blocks, and a cut letter does not show in English, where each letter has one byte.
+  - The defect shows where it is made, and not later in a file or a message already sent.
+  - The later chapters of the book already keep bytes (`const u8[]` from a port, a process or a network) and text apart.
+  - It is the choice that is easier to undo: accepting more later breaks fewer programs than refusing more.
+- **Cost**: two comparisons of one byte at a cut, a walk over each line read, and none for literals, copies and `Text`. Measured by SC-005.
 - **Alternatives**:
-  - **Always valid, checked, as in Rust**: `str` becomes a type of its own; a slice that cuts a letter is a new trap, one comparison at each end; bytes become a `str` through a function that returns an error; `io.read_line` and `fs.read_line` check what they read and need an error for it; an argument or a path that is not UTF-8 needs an answer of its own. The guarantee is real, and the price is paid by every program that reads input. Chapters 5, 6, 8, 9, 11 and 20 would change. If the owner chooses it, this plan is written again.
-  - **Checked only at the slice**: bytes that never were text would still pass, so the promise would still be false.
+  - **Meant as UTF-8 and not checked, as in Go**: no cost and no trap, and the first version of this plan. Text may be spoiled in silence, and each program has to remember to check.
+  - **Checked only at the cut**: bytes that never were text would still pass.
+  - **A cut that moves to the letter by itself**: `s[a..b]` would give another length than `b - a`, without saying it. `fit` does it with a name.
 
-## R2. `is_utf8`
+## R2. The type and its functions
 
-- **Decision**: a function of `src/std/text.grz`, written in Grizzly (ADR-0026) and reached as `s.is_utf8()` on a `str` by the way `parse` is reached, and on both forms of `Text`. It walks the bytes with the table of well-formed sequences of the Unicode standard (table 3-7): the first byte gives the length and the range of the second byte, and the others go from `80` to `bf`.
-- **Alternatives**: a function of the runtime in C, faster to write and against ADR-0026; a function `text.valid(s)`, which hides from the completion of a `str`.
+- **Decision**:
+  - `Ty` gains the case `Str`. `Ty::str()` returns it, and what reads a slice (length, position, cut, `for`, comparison, hash, the loans of `borrow`, the C type `grz_sl_u8`) goes through one function that gives the element and the permission of either. About 90 places name `Ty::Slice` today; each is visited.
+  - `coerce` turns `Str` into a slice of `u8` with no code, and gives `E0202` the other way, with the function to call in its help.
+  - A cut of a `Str` emits the check of `bounds` and then the one of `utf8`, which is left out at a position known to be 0 or the length.
+  - `from_utf8`, `utf8_prefix` and `fit` are functions of `src/std/text.grz` (ADR-0026), reached through the type as `u32.parse` is, over one function that measures the valid beginning with the table of well-formed sequences of the Unicode standard (table 3-7). Making the `str` at the end is an operation only the library's own module can write.
+  - `from_utf8` reuses `text.ParseError`, so no new error type is born.
+- **Alternatives**: a struct `str` in the library, which would lose the literals and the views; `unsafe` in the library, which does not exist before stage 8.
+
+## R2a. Reading a line
+
+- **Decision**: the runtime validates the line in the buffer. `fs.read_line` returns `NotText`; `io.read_line` and `io.ask_str` write `?` over each invalid byte, which has the same size and stays in the buffer.
+- **Rationale**: Chapters 5 to 11 read lines before the reader learns errors. What a person types is already UTF-8 on the three systems (BUG-024), so `?` shows only for a file sent through a pipe, and a program that needs the exact bytes reads bytes.
+- **Alternatives**: `io.read_line` with an error, which every program of those chapters would treat before Chapter 11; U+FFFD, which has 3 bytes and may not fit.
 
 ## R3. Empty values (BUG-028)
 
@@ -27,7 +40,8 @@
 
 - **Decision**: only a program whose `main` has the parameter emits `int main(int argc, char **argv)` and calls `grz_args(argc, argv)` of the runtime, which returns the slice of slices. The other programs keep `int main(void)`.
   - Linux and macOS: one block of `argc - 1` slices from `malloc`, each pointing into `argv`. The block is kept in a static pointer, so the leak check of the sanitizers sees it.
-  - Windows: `GetCommandLineW` and `CommandLineToArgvW`, declared in the runtime as the console functions are, then `WideCharToMultiByte` into one block. `argv` of `main` is in the ANSI code page and loses letters. The first task confirms that the pinned toolchain links `shell32` without a flag; if not, the driver adds it.
+  - Windows: `GetCommandLineW` and `CommandLineToArgvW`, declared in the runtime as the console functions are, then `WideCharToMultiByte`, with the flag that refuses half of a pair, into one block. `argv` of `main` is in the ANSI code page and loses letters. The first task confirms that the pinned toolchain links `shell32` without a flag; if not, the driver adds it.
+  - Each argument is validated by the function of the lines (R2a) before `main`; the message names its position and not its bytes.
   - No memory at the start: a message on standard error and exit code 1, since no program line is to blame.
 - **Checks**: `sigs` accepts the parameter when its type is the slice of `str`, `const` and by value; anything else is `E0205`. `borrow` treats it as any parameter.
 - **Alternatives**: `wmain`, which asks LLVM-MinGW for `-municode`; a function `process.args()`, declined by the owner.
@@ -50,4 +64,4 @@
 
 ## R8. Codes
 
-No new error code and no new trap. `E0205` covers the forms of `main`, and `E0212` the empty values.
+One new error, `E0402` (a constant cut in the middle of a letter), in the family of positions known when compiling, and one new trap, `utf8`. `E0202` covers bytes where a `str` is expected, `E0205` the forms of `main`, and `E0212` the empty values. `fs.Error` gains `NotText`, so a `switch` over it without `else` needs the new case.
