@@ -3,10 +3,10 @@ plan_id: grizzly_text_promise_and_program_arguments
 project: grizzly
 title: Text promise and program arguments
 version: v0.6.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T01:20:17'
-updated_at: '2026-12-24T01:30:55'
+updated_at: '2026-12-24T01:37:49'
 session_id: null
 tags: []
 supersedes: null
@@ -42,6 +42,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-24T01:37:49'
+  by: LeviGuilherme
+  status: in_progress
+  note: 'Approved by the owner on 2026-12-24: a str is always valid UTF-8, checked where it is cut, and a constant text cut in the middle of a letter is refused by the compiler'
 ---
 
 # The promise of text, and the arguments of a program

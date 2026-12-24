@@ -8,35 +8,35 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-028: An empty literal is accepted for a struct or an array that holds a file
 - **Severity**: low
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
 - **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
 
 ### BUG-030: grizzly panics when the reader of its output closes the pipe
 - **Severity**: low
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
 - **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
 
 ### BUG-040: A str can hold text that is not valid UTF-8
 - **Severity**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-22, v0.5.1-rc.1, while designing the text functions
 - **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: Chapter 6 promises that the bytes of a str form text in UTF-8, and two programs break it with no error and no trap. A slice that cuts a letter: str s = "ação"; str cut = s[0..2]; gives 2 bytes that print as a followed by an invalid character. Bytes that never were text: u8[2] raw = { 0xff, 0xfe }; str s = raw[0..2]; is accepted. To decide in the book: where the promise is checked (Rust traps on a slice that cuts a letter and converts bytes with a function that returns an error) or how the promise is worded. Walking a text by letters (FEAT-096) and the Unicode functions (FEAT-094) rely on it. In the book: the str section of Chapter 6.
 
 ### BUG-041: On Windows, a file whose path has an accent is not found
 - **Severity**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
 - **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: Read in the code, to be confirmed on Windows by the first task of its plan: grz_fs_open (src/rt/grz_rt.h) gives the UTF-8 bytes of the path to fopen, which on Windows reads them in the ANSI code page, so fs.open("ação.txt") looks for another name and fs.create writes a file with the wrong one. Fix: on Windows, turn the path into UTF-16 and open it with _wfopen, as the console already does for its text (BUG-024). FEAT-101 needs it, since a path arrives as an argument.
 
 ### BUG-042: grizzly panics on an argument that is not valid UTF-8
 - **Severity**: low
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
 - **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: On Linux, grizzly run a.grz followed by an argument with the byte 0xff stops with a panic of the Rust library (called Result::unwrap() on an Err value), because src/main.rs and src/bin/grz.rs read std::env::args. Fix: read the arguments as the system gives them (args_os), hand the ones of the program over untouched, and refuse with a usage error one that grizzly itself must read.
@@ -490,7 +490,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-101: Command line arguments as a parameter of main
 - **Priority**: high
 - **Epic**: EPIC-006
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-23, owner's request
 - **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: Decided with the owner on 2026-12-23. main may take the command line arguments as void main(const str[] args) or void!E main(const str[] args); void main() stays valid. The list holds what was typed after the name of the program, and the name is not in it, so args[0] is the first argument, as Chapter 21 says and as C# does. The parameter is const, by the rule of Chapter 6. Today main with a parameter stops with E0205 and grizzly run refuses anything after the file with 'unexpected argument'. To write in the spec: what happens to an argument that is not valid UTF-8 (Windows gives UTF-16, Linux and macOS give bytes), which depends on BUG-040; the separator -- of grizzly run, which Chapter 27 shows for a package; targets with no operating system. hex-dump (Chapter 21) needs it. In the book: Chapters 21 and 27, and Appendix F for argc and argv.

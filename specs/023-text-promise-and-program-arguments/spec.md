@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The first of the five plans of stage 6 of the roadmap (`specs/roteiro.md`), release v0.6.0. It takes the open bugs of the release first, and the feature that depends on one of them:
 
@@ -42,15 +42,15 @@ Not in this plan:
 
 ### Session 2026-12-24
 
-Proposed answers, waiting for the owner:
+Answers proposed in the plan and approved by the owner on 2026-12-24:
 
-- Q: What does a `str` promise about its bytes? → Proposed: always valid UTF-8, checked (rules 1 to 9). Asked with a decision card; the owner wants the language to serve programs that handle text in many languages.
-- Q: What are the names of the functions that make a `str` from bytes and cut one by size? → Proposed: `str.from_utf8(bytes)`, `str.utf8_prefix(bytes)`, `t.set_lossy(bytes)` and `s.fit(n)` (rules 4 to 6).
-- Q: What do the two `read_line` do with a line that is not text? → Proposed: `fs.read_line` returns the new `fs.Error.NotText`; `io.read_line` puts `?` in the place of each invalid byte, so that Chapter 5 stays free of errors (rule 7).
-- Q: What happens to an argument of the program that is not valid UTF-8? → Proposed: the program stops before `main` with a message and exit code 1 (rule 13).
-- Q: Is an empty literal refused for a type that holds a file? → Proposed: yes, `E0212`, except where a type declares `Zero` (rule 10).
-- Q: What does `grizzly run` hand to the program? → Proposed: what comes after the file or folder and is not an option of `grizzly`, and everything after `--` (rules 14 and 15).
-- Q: What does `grizzly` do when the reader of its output goes away? → Proposed: it ends at once, in silence, with exit code 141 (rule 17).
+- Q: What does a `str` promise about its bytes? → A (owner): always valid UTF-8, checked (rules 1 to 9). Asked with a decision card; the owner wants the language to serve programs that handle text in many languages.
+- Q: What are the names of the functions that make a `str` from bytes and cut one by size? → A (owner): `str.from_utf8(bytes)`, `str.utf8_prefix(bytes)`, `t.set_lossy(bytes)` and `s.fit(n)` (rules 4 to 6).
+- Q: What do the two `read_line` do with a line that is not text? → A (owner): `fs.read_line` returns the new `fs.Error.NotText`; `io.read_line` puts `?` in the place of each invalid byte, so that Chapter 5 stays free of errors (rule 7).
+- Q: What happens to an argument of the program that is not valid UTF-8? → A (owner): the program stops before `main` with a message and exit code 1 (rule 13).
+- Q: Is an empty literal refused for a type that holds a file? → A (owner): yes, `E0212`, except where a type declares `Zero` (rule 10).
+- Q: What does `grizzly run` hand to the program? → A (owner): what comes after the file or folder and is not an option of `grizzly`, and everything after `--` (rules 14 and 15).
+- Q: What does `grizzly` do when the reader of its output goes away? → A (owner): it ends at once, in silence, with exit code 141 (rule 17).
 
 ## The rules
 
