@@ -1,6 +1,13 @@
 //! The Grizzly compiler: reads `.grz` files, checks them in four phases and
 //! emits C11 that an existing C compiler turns into an executable.
 
+// They panic when a pipe is closed: the command writes through `out`.
+#![deny(clippy::print_stdout, clippy::print_stderr)]
+
+// First: its macros are used by the modules below.
+#[macro_use]
+pub mod out;
+
 pub mod ast;
 pub mod borrow;
 pub mod bounds;

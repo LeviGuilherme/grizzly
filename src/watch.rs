@@ -75,7 +75,7 @@ pub fn run(roots: impl Fn() -> Vec<PathBuf>, mut command: impl FnMut() -> i32) -
     loop {
         let before = stamps(&roots());
         command();
-        eprintln!("watching for changes (Ctrl+C ends)");
+        errln!("watching for changes (Ctrl+C ends)");
         wait(&before, || stamps(&roots()), std::thread::sleep);
     }
 }

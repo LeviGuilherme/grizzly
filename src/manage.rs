@@ -24,12 +24,12 @@ pub fn run(command: &str, args: &[String]) -> i32 {
 }
 
 fn usage(msg: &str) -> i32 {
-    eprintln!("error: {msg}");
+    errln!("error: {msg}");
     2
 }
 
 fn fail(msg: impl std::fmt::Display) -> i32 {
-    eprintln!("error: {msg}");
+    errln!("error: {msg}");
     1
 }
 
@@ -137,7 +137,7 @@ fn create(folder: &Path, name: &str, lib: bool, container: bool) -> Result<(), S
         .current_dir(folder)
         .output();
     match inside {
-        Err(_) => eprintln!("warning: `git` was not found; the package has no repository"),
+        Err(_) => errln!("warning: `git` was not found; the package has no repository"),
         Ok(o) if o.status.success() => {}
         Ok(_) => {
             let init = Command::new("git")
@@ -145,7 +145,7 @@ fn create(folder: &Path, name: &str, lib: bool, container: bool) -> Result<(), S
                 .current_dir(folder)
                 .status();
             if !init.is_ok_and(|s| s.success()) {
-                eprintln!("warning: `git init` failed; the package has no repository");
+                errln!("warning: `git init` failed; the package has no repository");
             }
         }
     }
@@ -269,12 +269,12 @@ fn resolve_and_lock(root: &Path, opts: &Options) -> Result<Graph, i32> {
     match result {
         Ok(g) if diags.is_empty() => Ok(g),
         Ok(_) => {
-            eprint!("{}", diags.render(&sources));
+            err!("{}", diags.render(&sources));
             Err(1)
         }
         Err(e) => {
-            eprint!("{}", diags.render(&sources));
-            eprintln!("error: {e}");
+            err!("{}", diags.render(&sources));
+            errln!("error: {e}");
             Err(1)
         }
     }
@@ -302,7 +302,7 @@ fn edit(change: impl FnOnce(&str) -> Result<Option<String>, String>) -> i32 {
     }
     if resolve_and_lock(&root, &Options::default()).is_err() {
         let _ = std::fs::write(&path, &before);
-        eprintln!("error: `{PROJECT_FILE}` was left as it was");
+        errln!("error: `{PROJECT_FILE}` was left as it was");
         return 1;
     }
     0
