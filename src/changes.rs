@@ -210,8 +210,11 @@ pub fn unseen(sigs: &Sigs, e: &TExpr) -> Option<Unseen> {
     }
 }
 
+/// A field and the pools that the function it keeps may change.
+type Promise<'a> = (&'a str, &'a [StructId]);
+
 /// The name and the promise of the field an expression names.
-fn field_promise<'a>(sigs: &'a Sigs, e: &TExpr) -> Option<(&'a str, &'a [StructId])> {
+fn field_promise<'a>(sigs: &'a Sigs, e: &TExpr) -> Option<Promise<'a>> {
     let TExprKind::Field(b, k) = &e.kind else {
         return None;
     };
@@ -425,6 +428,75 @@ impl Found {
     }
 }
 
+/// What each function does to pools, by the place of its name: a line
+/// `changes Tasks` and a line `edits Later`, as `grizzly doc` and the editor
+/// show them.
+pub type Notes = HashMap<Span, String>;
+
+thread_local! {
+    static KEPT: std::cell::RefCell<Notes> = Default::default();
+}
+
+/// Keeps the notes of a check for `grizzly doc`.
+pub fn keep(notes: Notes) {
+    KEPT.with(|k| k.replace(notes));
+}
+
+/// The notes of the check that just ran.
+pub fn take_kept() -> Notes {
+    KEPT.with(|k| k.take())
+}
+
+pub fn notes(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Notes {
+    let mut sets: HashMap<Span, Set> = HashMap::new();
+    if changes.none() {
+        return Notes::new();
+    }
+    // The versions of a template are one function for who reads it.
+    for f in fns.iter().filter(|f| !sigs.of_pool(f.id)) {
+        join(
+            sets.entry(sigs.fns[f.id].span).or_default(),
+            &changes.of(f.id),
+        );
+    }
+    let written = |module: usize, set: &Set| {
+        let names = |level: Level| -> Vec<String> {
+            set.iter()
+                .filter(|(_, l)| **l == level)
+                .map(|(p, _)| {
+                    let info = &sigs.structs[p.0];
+                    match info.module == module {
+                        true => info.name.clone(),
+                        false => {
+                            let key = &sigs.modules[info.module].key;
+                            format!("{}.{}", key.rsplit('.').next().unwrap_or(key), info.name)
+                        }
+                    }
+                })
+                .collect()
+        };
+        let mut lines = Vec::new();
+        for (word, level) in [("changes", Level::Changes), ("edits", Level::Edits)] {
+            let names = names(level);
+            if !names.is_empty() {
+                lines.push(format!("{word} {}", names.join(", ")));
+            }
+        }
+        lines.join("\n")
+    };
+    let mut out = Notes::new();
+    for f in fns {
+        let info = &sigs.fns[f.id];
+        if let Some(set) = sets.remove(&info.span) {
+            let text = written(info.module, &set);
+            if !text.is_empty() {
+                out.insert(info.span, text);
+            }
+        }
+    }
+    out
+}
+
 /// `E0205` and `E0704`: a function that does not keep the promise of the
 /// field it goes to, or of the interface that asks for it.
 pub fn broken(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Diags {
@@ -433,12 +505,12 @@ pub fn broken(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Diags {
         return diags;
     }
     for f in fns {
-        let mut stored = |field: (&str, &[StructId]), v: &TExpr| {
+        let mut stored = |field: Promise, v: &TExpr| {
             if let Some(d) = not_kept(sigs, changes, field, v) {
                 diags.push(d);
             }
         };
-        let assigned = |list: &[TStmt], stored: &mut dyn FnMut((&str, &[StructId]), &TExpr)| {
+        let assigned = |list: &[TStmt], stored: &mut dyn FnMut(Promise, &TExpr)| {
             for_each_store(list, &mut |p, v| {
                 if let Some(field) = field_promise(sigs, p) {
                     stored(field, v);
@@ -549,7 +621,7 @@ fn shown(sigs: &Sigs, promise: &[StructId]) -> String {
 fn not_kept(
     sigs: &Sigs,
     changes: &Changes,
-    (field, promise): (&str, &[StructId]),
+    (field, promise): Promise,
     v: &TExpr,
 ) -> Option<Diagnostic> {
     let says = shown(sigs, promise);

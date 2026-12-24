@@ -909,3 +909,111 @@ void main() {
     assert_eq!(edits, 3);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// What the editor says of a pool and of a function that changes one
+/// (Chapter 24), and a rename of the pool.
+#[test]
+fn a_pool_in_the_editor() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-pool-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+
+struct Task {
+    u32 n;
+}
+
+/// What is left to do.
+pool Tasks : Task[4];
+
+/// Takes the small ones out.
+void sweep(u32 low) {
+    if (first() is some id && Tasks[id].n < low) {
+        _ = Tasks.remove(id);
+    }
+}
+
+void raise(Tasks.Id id) {
+    Tasks[id].n += 1;
+}
+
+Tasks.Id? first() {
+    for (id in Tasks.ids()) {
+        return id;
+    }
+    return none;
+}
+
+void main() {
+    sweep(3);
+    if (first() is some id) {
+        raise(id);
+        io.println(\"{}\", Tasks.has(id));
+    }
+    /*1*/
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert_eq!(c.diagnostics(&uri), vec![], "the program checks");
+    let place = |name: &str| {
+        program
+            .lines()
+            .enumerate()
+            .find_map(|(l, text)| text.find(name).map(|at| (l, at)))
+            .unwrap()
+    };
+    for (name, says, not) in [
+        ("sweep(3", "void sweep(u32 low)\\n  changes Tasks", "edits"),
+        ("raise(id", "raise(Tasks.Id id)\\n  edits Tasks", "changes"),
+        ("first() is", "Tasks.Id? first()", "changes"),
+        (
+            "Tasks.remove",
+            "pool Tasks : Task[4]\\n```\\n\\nWhat is left",
+            "struct",
+        ),
+        ("Task[4]", "struct Task", "pool"),
+    ] {
+        let (line, column) = place(name);
+        let hover = c.request("textDocument/hover", at(&uri, line, column + 1));
+        let text = format!("{hover:?}");
+        assert!(text.contains(says) && !text.contains(not), "{name}: {text}");
+    }
+    let edited = program.replace("/*1*/", "Tasks.|");
+    let list = complete(&mut c, &uri, program, &edited);
+    for name in [
+        "Id", "Error", "add", "has", "find", "edit", "remove", "ids", "len", "cap", "clear",
+    ] {
+        assert!(list.iter().any(|x| x == name), "{name}: {list:?}");
+    }
+    assert!(!list.iter().any(|x| x.starts_with('#')), "{list:?}");
+    let edited = program.replace("/*1*/", "Tas|");
+    let list = complete(&mut c, &uri, program, &edited);
+    assert!(list.iter().any(|x| x == "Tasks"), "{list:?}");
+    assert!(!list.iter().any(|x| x.contains('.')), "{list:?}");
+    c.change(&uri, program);
+    let (line, column) = place("Tasks.remove");
+    let mut params = at(&uri, line, column + 1);
+    if let Json::Obj(m) = &mut params {
+        m.push(("newName".into(), Json::str("Jobs")));
+    }
+    let answer = c.request("textDocument/rename", params);
+    let edits = answer
+        .get("result")
+        .and_then(|r| r.get("changes"))
+        .and_then(|c| c.get(&uri))
+        .and_then(Json::as_array)
+        .map(|e| e.len());
+    let written = program.matches("Tasks").count();
+    assert_eq!(edits, Some(written), "{answer:?}");
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}

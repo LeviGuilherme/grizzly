@@ -198,7 +198,13 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
         }
         Def::Struct(s) => {
             let info = &sigs.structs[s.0];
-            let text = format!("struct {}", info.name);
+            let text = if info.pool {
+                let values = info.fields.iter().find(|f| f.name == crate::pools::VALUES);
+                let ty = values.map(|f| sigs.type_name(&f.ty)).unwrap_or_default();
+                format!("pool {} : {ty}", info.name)
+            } else {
+                format!("struct {}", info.name)
+            };
             if *s == crate::sigs::WRITER {
                 given("io", "Writer", text)
             } else {
@@ -409,9 +415,24 @@ fn shared_decls(sigs: &Sigs, prog: &Program) -> HashMap<Span, Span> {
     out
 }
 
+/// Whether a name is one that every pool has: `Tasks.Id`, `Tasks.Error`.
+fn of_pool(sigs: &Sigs, def: &Def) -> bool {
+    match def {
+        Def::Struct(s) => sigs.structs[s.0].name.contains('.'),
+        Def::Enum(e) => sigs.enums[e.0].name.contains('.'),
+        _ => false,
+    }
+}
+
 /// Called by the checks when names are recorded: keeps what the requests
 /// need from the signatures and the names.
-pub fn keep(sigs: &Sigs, prog: &Program, sources: &SourceMap, records: Vec<(Span, Def)>) {
+pub fn keep(
+    sigs: &Sigs,
+    prog: &Program,
+    sources: &SourceMap,
+    notes: &crate::changes::Notes,
+    records: Vec<(Span, Def)>,
+) {
     let mut ix = Index {
         cursor: crate::cursor::take().map(|c| complete::at(sigs, &c)),
         ..Index::default()
@@ -468,7 +489,13 @@ pub fn keep(sigs: &Sigs, prog: &Program, sources: &SourceMap, records: Vec<(Span
                 doc = crate::docs::comment_before(&ix.texts[f], lo);
             }
         }
-        let mut hover = format!("```grizzly\n{}\n```", told.text);
+        let mut hover = format!("```grizzly\n{}", told.text);
+        if let (Def::Fn(_) | Def::Template(_), Some(d)) = (&def, told.decl) {
+            for line in notes.get(&d).into_iter().flat_map(|n| n.lines()) {
+                hover.push_str(&format!("\n  {line}"));
+            }
+        }
+        hover.push_str("\n```");
         if let Some(d) = doc {
             hover.push_str("\n\n");
             hover.push_str(&d);
@@ -479,6 +506,8 @@ pub fn keep(sigs: &Sigs, prog: &Program, sources: &SourceMap, records: Vec<(Span
         let key = shared
             .filter(|d| *d != Span::default())
             .map(|d| (d.file.0 as usize, d.lo as usize, d.hi as usize))
+            // `Id` and `Error` of a pool have the place of the pool.
+            .filter(|_| !of_pool(sigs, &def))
             .filter(|(f, ..)| !ix.library[*f] && ix.paths[*f].is_some());
         let members = told.value.and_then(|ty| {
             let m = *module_in.get(&span.file)?;

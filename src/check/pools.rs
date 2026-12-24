@@ -29,21 +29,37 @@ impl Checker<'_> {
         }
     }
 
+    /// Notes, for the editor, the names of a pool and of its module.
+    pub(super) fn pool_name(&mut self, e: &Expr, s: StructId) {
+        let at = match &e.kind {
+            ExprKind::Field(m, _, at) => {
+                self.module_alias(m);
+                *at
+            }
+            _ => e.span,
+        };
+        crate::names::record(at, crate::names::Def::Struct(s));
+    }
+
     /// The pool an expression names, as a place.
     pub(super) fn pool_place(&mut self, e: &Expr) -> Option<TExpr> {
         let (module, s) = self.pool_named(e)?;
         let info = &self.sigs.structs[s.0];
-        if let ExprKind::Field(m, n, nspan) = &e.kind {
+        if let ExprKind::Field(m, n, _) = &e.kind {
             let alias = self.module_alias(m).map(|(a, _)| a).unwrap_or_default();
             if !info.is_pub {
                 self.private(n, &alias, e.span);
             }
-            crate::names::record(*nspan, crate::names::Def::Struct(s));
-        } else {
-            crate::names::record(e.span, crate::names::Def::Struct(s));
         }
+        self.pool_name(e, s);
         debug_assert_eq!(module, info.module);
         Some(self.pool_local(s, e.span))
+    }
+
+    /// Forgets the locals from `count` on, of an expression only tried.
+    pub(super) fn forget_locals(&mut self, count: usize) {
+        self.locals.truncate(count);
+        self.pools.retain(|_, id| *id < count);
     }
 
     fn pool_local(&mut self, s: StructId, span: Span) -> TExpr {

@@ -52,6 +52,77 @@ fn the_list_is_the_book_s() {
     );
 }
 
+/// A public pool, and under each function the pools it changes (Chapter 24).
+#[test]
+fn the_list_says_what_a_function_changes() {
+    let dir = std::env::temp_dir().join(format!("grizzly-doc-pool-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    std::fs::write(&main, POOLS).unwrap();
+    let out = Command::new(bin())
+        .args(["doc", "--list"])
+        .arg(&main)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n"),
+        "main
+  pool Tasks : Task[16]
+  ref struct Task
+    str name
+    bool done
+    void end(Tasks.Id)
+      changes Later
+      edits Tasks
+  void!list.Error clear_done()
+    changes Tasks
+  usize count()
+"
+    );
+}
+
+const POOLS: &str = r#"import std.io;
+import std.list: List;
+
+/// The tasks of a test.
+pub pool Tasks : Task[16];
+
+pool Later : u32[4];
+
+/// One task.
+pub ref struct Task {
+    /// Its name.
+    pub str name;
+    pub bool done;
+
+    /// Ends the task.
+    pub void end(Tasks.Id id) {
+        Tasks[id].done = true;
+        Later.clear();
+    }
+}
+
+/// Takes out the tasks that ended.
+pub void!list.Error clear_done() {
+    List<Tasks.Id, 16> done = {};
+    try done.add_all(Tasks.ids().filter(id => Tasks[id].done));
+    for (id in done) {
+        _ = Tasks.remove(id);
+    }
+}
+
+/// How many.
+pub usize count() {
+    return Tasks.len();
+}
+
+void main() {
+    io.println("{}", count());
+}
+"#;
+
 #[test]
 fn the_pages_are_written_in_build_doc() {
     let dir = std::env::temp_dir().join(format!("grizzly-doc-{}", std::process::id()));

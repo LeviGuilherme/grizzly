@@ -319,8 +319,42 @@ fn fields(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
         .collect()
 }
 
+/// What goes after the `.` of a pool (Chapter 24).
+fn of_pool(sigs: &Sigs, pool: &Ty) -> Option<Vec<Item>> {
+    let info = match pool {
+        Ty::Struct(s) if sigs.structs[s.0].pool => &sigs.structs[s.0],
+        _ => return None,
+    };
+    let values = &info
+        .fields
+        .iter()
+        .find(|f| f.name == crate::pools::VALUES)?
+        .ty;
+    let (name, value) = (&info.name, sigs.type_name(values.elem()?));
+    let fns = [
+        ("add", format!("{name}.Id!{name}.Error add({value} value)")),
+        ("cap", "usize cap()".into()),
+        ("clear", "void clear()".into()),
+        ("edit", format!("ref? {value} edit({name}.Id id)")),
+        ("find", format!("const ref? {value} find({name}.Id id)")),
+        ("has", format!("bool has({name}.Id id)")),
+        ("ids", format!("Iterator<{name}.Id> ids()")),
+        ("len", "usize len()".into()),
+        ("remove", format!("{value}? remove({name}.Id id)")),
+    ];
+    let mut list = vec![
+        item("Id", kind::STRUCT, format!("struct {name}.Id")),
+        item("Error", kind::ENUM, format!("enum {name}.Error")),
+    ];
+    list.extend(fns.map(|(n, sig)| item(n, kind::METHOD, sig)));
+    Some(list)
+}
+
 /// What goes after the `.` of a value.
 pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
+    if let Some(list) = of_pool(sigs, ty) {
+        return list;
+    }
     let mut list = fields(sigs, module, ty);
     list.extend(fns(sigs, module, ty, env, true));
     for i in generated(sigs, module, ty, env, true) {
@@ -400,6 +434,9 @@ fn bit_methods(it: IntTy) -> impl Iterator<Item = Item> {
 
 /// What goes after the `.` of the name of a type.
 pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
+    if let Some(list) = of_pool(sigs, ty) {
+        return list;
+    }
     let name = sigs.type_name(ty);
     let mut list = Vec::new();
     if matches!(ty, Ty::Int(_) | Ty::Float(_)) {
@@ -534,7 +571,8 @@ fn declared(sigs: &Sigs, m: usize, only_pub: bool) -> Vec<Item> {
     let mut list: Vec<Item> = sigs.modules[m]
         .items
         .iter()
-        .filter(|(_, i)| !only_pub || sigs.item_is_pub(**i))
+        // `Tasks.Id` goes after the name of its pool.
+        .filter(|(name, i)| !name.contains('.') && (!only_pub || sigs.item_is_pub(**i)))
         .map(|(name, i)| of_item(sigs, name, *i))
         .collect();
     // A type with two forms, as `List`, is one name.
@@ -547,6 +585,7 @@ fn of_item(sigs: &Sigs, name: &str, i: ItemRef) -> Item {
     let name = crate::modules::plain_name(name);
     let (k, detail) = match i {
         ItemRef::Fn(f) => (kind::FUNCTION, fn_sig(sigs, &sigs.fns[f])),
+        ItemRef::Struct(s) if sigs.structs[s.0].pool => (kind::STRUCT, format!("pool {name}")),
         ItemRef::Struct(_) => (kind::STRUCT, format!("struct {name}")),
         ItemRef::Enum(_) => (kind::ENUM, format!("enum {name}")),
         ItemRef::Const(c) => {

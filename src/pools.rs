@@ -95,6 +95,34 @@ pub fn types(pool: &ast::PoolDecl, text: &[Token], diags: &mut Diags) -> Vec<ast
     module.items
 }
 
+/// The items of a module that its file has, without the types of its pools.
+pub fn written(m: &ast::Module) -> impl Iterator<Item = &ast::Item> {
+    let pools: Vec<Span> = m
+        .items
+        .iter()
+        .filter_map(|i| match i {
+            ast::Item::Pool(p) => Some(p.name_span),
+            _ => None,
+        })
+        .collect();
+    m.items.iter().filter(move |i| match i {
+        ast::Item::Struct(s) => !pools.contains(&s.name_span),
+        ast::Item::Enum(e) => !pools.contains(&e.name_span),
+        _ => true,
+    })
+}
+
+/// The type of the values of each pool of a module, with its length.
+pub fn value_types(m: &ast::Module) -> impl Iterator<Item = &ast::TypeExpr> {
+    m.items.iter().filter_map(|i| match i {
+        ast::Item::Struct(s) => {
+            let values = s.fields.iter().find(|f| f.name == VALUES)?;
+            Some(&values.ty)
+        }
+        _ => None,
+    })
+}
+
 /// The type of the values of each pool of some modules, where it is written.
 pub fn values<'a>(modules: impl Iterator<Item = &'a ast::Module>) -> Vec<Span> {
     modules

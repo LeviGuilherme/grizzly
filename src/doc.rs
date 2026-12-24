@@ -6,6 +6,7 @@
 use std::path::Path;
 
 use crate::ast::{EnumDecl, FnDecl, Item, ParamMode, StructDecl};
+use crate::changes::Notes;
 use crate::diag::{Diagnostic, Diags};
 use crate::docs;
 use crate::markdown::{escape, inline, to_html};
@@ -26,13 +27,19 @@ struct Entry {
 
 /// The modules of the package being built, the entry first, with their
 /// public items.
-fn modules<'a>(prog: &'a Program, sources: &SourceMap) -> Vec<(&'a LoadedModule, Vec<Entry>)> {
+fn modules<'a>(
+    prog: &'a Program,
+    sources: &SourceMap,
+    notes: &Notes,
+) -> Vec<(&'a LoadedModule, Vec<Entry>)> {
     let mut list: Vec<&LoadedModule> = prog.modules.iter().filter(|m| m.package == 0).collect();
     list.sort_by_key(|m| m.key != prog.modules[prog.entry].key);
-    list.into_iter().map(|m| (m, entries(m, sources))).collect()
+    list.into_iter()
+        .map(|m| (m, entries(m, sources, notes)))
+        .collect()
 }
 
-fn entries(m: &LoadedModule, sources: &SourceMap) -> Vec<Entry> {
+fn entries(m: &LoadedModule, sources: &SourceMap, notes: &Notes) -> Vec<Entry> {
     let src = &sources.file(m.file).text;
     let text = |s: Span| norm(&src[s.lo as usize..(s.hi as usize).min(src.len())]);
     let found = docs::items(src, &m.ast);
@@ -56,8 +63,15 @@ fn entries(m: &LoadedModule, sources: &SourceMap) -> Vec<Entry> {
             });
         }
     };
-    for item in &m.ast.items {
+    for item in crate::pools::written(&m.ast) {
         match item {
+            Item::Pool(p) if p.is_pub => out.push(Entry {
+                path: p.name.clone(),
+                sig: text(p.span).trim_end_matches(';').to_string(),
+                member: false,
+                text: doc_of(&p.name),
+                span: p.name_span,
+            }),
             Item::Fn(f) if f.is_pub && f.attrs.iter().all(|a| a.name != "test") => {
                 out.push(Entry {
                     path: f.name.clone(),
@@ -146,6 +160,13 @@ fn entries(m: &LoadedModule, sources: &SourceMap) -> Vec<Entry> {
                 fns(&mut out, &owner, &x.fns, true);
             }
             _ => {}
+        }
+    }
+    // What a function does to pools goes under it (Chapter 24).
+    for e in &mut out {
+        for line in notes.get(&e.span).into_iter().flat_map(|n| n.lines()) {
+            e.sig.push_str("\n  ");
+            e.sig.push_str(line);
         }
     }
     out
@@ -244,27 +265,29 @@ fn enum_sig(src: &str, e: &EnumDecl) -> String {
 
 /// `grizzly doc --list`: each module, then its public items, members under
 /// their type.
-pub fn list(prog: &Program, sources: &SourceMap) -> String {
+pub fn list(prog: &Program, sources: &SourceMap, notes: &Notes) -> String {
     let mut out = String::new();
-    for (m, entries) in modules(prog, sources) {
+    for (m, entries) in modules(prog, sources, notes) {
         if entries.is_empty() {
             continue;
         }
         out.push_str(&m.key);
         out.push('\n');
         for e in entries {
-            out.push_str(if e.member { "    " } else { "  " });
-            out.push_str(&e.sig);
-            out.push('\n');
+            for line in e.sig.lines() {
+                out.push_str(if e.member { "    " } else { "  " });
+                out.push_str(line);
+                out.push('\n');
+            }
         }
     }
     out
 }
 
 /// `W0001` for each public item of the package without documentation.
-pub fn missing(prog: &Program, sources: &SourceMap) -> Diags {
+pub fn missing(prog: &Program, sources: &SourceMap, notes: &Notes) -> Diags {
     let mut diags = Diags::default();
-    for (_, entries) in modules(prog, sources) {
+    for (_, entries) in modules(prog, sources, notes) {
         for e in entries {
             if e.text.trim().is_empty() && !e.path.contains(" : ") {
                 diags.push(
@@ -301,13 +324,14 @@ fn page(title: &str, body: &str) -> String {
 pub fn write_pages(
     prog: &Program,
     sources: &SourceMap,
+    notes: &Notes,
     name: &str,
     dir: &Path,
 ) -> std::io::Result<Vec<std::path::PathBuf>> {
     std::fs::create_dir_all(dir)?;
     let mut written = Vec::new();
     let mut index = format!("<h1>{}</h1>\n<ul>\n", escape(name));
-    for (m, entries) in modules(prog, sources) {
+    for (m, entries) in modules(prog, sources, notes) {
         let src = &sources.file(m.file).text;
         let about = docs::module_doc(src);
         index.push_str(&format!(

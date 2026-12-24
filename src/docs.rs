@@ -105,7 +105,7 @@ pub fn items(src: &str, m: &Module) -> Vec<ItemDoc> {
                 );
             }
         };
-    for item in &m.items {
+    for item in crate::pools::written(m) {
         match item {
             Item::Fn(f) => push(f.name.clone(), f.is_pub, f.ret.span.lo as usize),
             Item::Struct(s) => {
@@ -142,7 +142,7 @@ pub fn items(src: &str, m: &Module) -> Vec<ItemDoc> {
             }
             Item::Const(c) => push(c.name.clone(), c.is_pub, c.ty.span.lo as usize),
             Item::Range(r) => push(r.name.clone(), r.is_pub, r.name_span.lo as usize),
-            Item::Pool(_) => {}
+            Item::Pool(p) => push(p.name.clone(), p.is_pub, p.name_span.lo as usize),
             Item::Extend(x) => {
                 let owner = src[x.ty.span.lo as usize..x.ty.span.hi as usize].to_string();
                 fns(&mut push, &owner, true, &x.fns);

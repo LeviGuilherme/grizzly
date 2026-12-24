@@ -3765,6 +3765,7 @@ impl<'a> Checker<'a> {
             // `Tasks.Error` and `sched.Tasks.Error`, of a pool.
             ExprKind::Field(m, name, nspan) if self.pool_named(m).is_some() => {
                 let (owner, pool) = self.pool_named(m)?;
+                self.pool_name(m, pool);
                 let pool = self.sigs.structs[pool.0].name.clone();
                 match self.sigs.lookup(owner, &format!("{pool}.{name}")) {
                     Some(ItemRef::Enum(e)) => {
@@ -5693,7 +5694,7 @@ impl<'a> Checker<'a> {
                 let held = self.held.len();
                 if let Some(pi) = self.fn_bound(t, &p.ty) {
                     let found_one = self.deduce_fn(t, pi, a, &mut found, span);
-                    self.locals.truncate(locals);
+                    self.forget_locals(locals);
                     self.held.truncate(held);
                     std::mem::swap(&mut scratch, &mut self.diags);
                     if !found_one {
@@ -5714,7 +5715,7 @@ impl<'a> Checker<'a> {
                     _ => a,
                 };
                 let ta = self.expr(a, None);
-                self.locals.truncate(locals);
+                self.forget_locals(locals);
                 self.held.truncate(held);
                 std::mem::swap(&mut scratch, &mut self.diags);
                 if ta.ty.is_error() {
