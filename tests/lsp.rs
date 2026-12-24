@@ -911,6 +911,102 @@ void main() {
 }
 
 /// What the editor says of a pool and of a function that changes one
+/// A pool of a struct: hover, what goes after its name and after a value, and
+/// a new name for it in all the types that have it.
+#[test]
+fn a_pool_of_a_struct_in_the_editor() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-inner-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+import std.mem;
+
+struct Doc {
+    const ref dyn mem.Allocator memory;
+    /// The nodes of the tree.
+    pool Nodes : u32[] in memory;
+    Nodes.Id? root;
+
+    void!Nodes.Error plant(ref Self doc, u32 n) {
+        doc.root = try doc.Nodes.add(n);
+    }
+}
+
+bool full(Doc.Nodes.Error e) {
+    return e == Doc.Nodes.Error.OutOfMemory;
+}
+
+void main() {
+    Doc doc = { .memory = mem.heap };
+    _ = doc.plant(3);
+    if (doc.root is some id) {
+        io.println(\"{}\", doc.Nodes[id]);
+    }
+    /*1*/
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert_eq!(c.diagnostics(&uri), vec![], "the program checks");
+    let place = |name: &str| {
+        program
+            .lines()
+            .enumerate()
+            .find_map(|(l, text)| text.find(name).map(|at| (l, at)))
+            .unwrap()
+    };
+    let (line, column) = place("Nodes[id]");
+    let hover = c.request("textDocument/hover", at(&uri, line, column + 1));
+    let text = format!("{hover:?}");
+    assert!(
+        text.contains("pool Nodes : u32[]\\n```\\n\\nThe nodes"),
+        "{text}"
+    );
+    for (after, has, not) in [
+        ("doc.|", "Nodes", "Id"),
+        ("doc.Nodes.|", "add", "Id"),
+        ("Doc.|", "Nodes", "root"),
+        ("Doc.Nodes.|", "Id", "add"),
+        ("Doc other = { .|", "memory", "Nodes"),
+    ] {
+        let edited = program.replace("/*1*/", after);
+        let list = complete(&mut c, &uri, program, &edited);
+        assert!(list.iter().any(|x| x == has), "{after}: {list:?}");
+        assert!(
+            !list.iter().any(|x| x == not || x.contains('#')),
+            "{after}: {list:?}"
+        );
+    }
+    c.change(&uri, program);
+    for (name, new) in [("Nodes[id]", "Parts"), ("memory;", "source")] {
+        let (line, column) = place(name);
+        let mut params = at(&uri, line, column + 1);
+        if let Json::Obj(m) = &mut params {
+            m.push(("newName".into(), Json::str(new)));
+        }
+        let answer = c.request("textDocument/rename", params);
+        let edits = answer
+            .get("result")
+            .and_then(|r| r.get("changes"))
+            .and_then(|c| c.get(&uri))
+            .and_then(Json::as_array)
+            .map(|e| e.len());
+        let old: String = name.chars().take_while(|c| c.is_alphabetic()).collect();
+        let written = program.matches(&old).count();
+        assert_eq!(edits, Some(written), "{name}: {answer:?}");
+    }
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// (Chapter 24), and a rename of the pool.
 #[test]
 fn a_pool_in_the_editor() {

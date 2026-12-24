@@ -283,6 +283,8 @@ pub enum Builtin {
     /// (R9, R11). `mem.pad(const u8[] bytes, usize align)`: the bytes to skip
     /// to an address that is a multiple of `align`.
     MemPad,
+    /// `mem.pool_number()`: the next number of a pool of a struct.
+    MemPoolNumber,
     /// `mem.as_text(bytes)`: bytes the library checked, or copied from a
     /// text, as a `str`. For the standard library only.
     MemAsText,

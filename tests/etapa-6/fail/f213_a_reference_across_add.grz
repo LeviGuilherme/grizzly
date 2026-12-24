@@ -1,0 +1,22 @@
+// `add` may move the values, so no reference into the pool goes through it
+// (rule 12 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 20
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    pool Marks : u32[8];
+}
+
+void!Document.Nodes.Error main() {
+    Document a = {};
+    Document.Nodes.Id x = try a.Nodes.add({ .value = 1 });
+    ref Node node = &a.Nodes[x];
+    _ = try a.Nodes.add({ .value = 2 });
+    node.value = 3;
+}

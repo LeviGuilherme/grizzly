@@ -70,6 +70,8 @@ fn the_list_says_what_a_function_changes() {
         String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n"),
         "main
   pool Tasks : Task[16]
+  struct Report
+    pool Lines : u32[] in mem.heap
   ref struct Task
     str name
     bool done
@@ -85,11 +87,19 @@ fn the_list_says_what_a_function_changes() {
 
 const POOLS: &str = r#"import std.io;
 import std.list: List;
+import std.mem;
 
 /// The tasks of a test.
 pub pool Tasks : Task[16];
 
 pool Later : u32[4];
+
+/// What was found.
+pub struct Report {
+    /// One number for each task.
+    pub pool Lines : u32[] in mem.heap;
+    pool Seen : u32[2];
+}
 
 /// One task.
 pub ref struct Task {

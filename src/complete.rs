@@ -315,16 +315,26 @@ fn fields(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     info.fields
         .iter()
         .filter(|f| *s != WRITER && (info.module == module || f.is_pub))
-        .map(|f| item(f.name.clone(), kind::FIELD, sigs.type_name(&f.ty)))
+        .map(|f| item(f.name.clone(), kind::FIELD, sigs.field_type(f)))
         .collect()
+}
+
+/// Whether an item is a pool of a struct, which goes after its name too.
+fn is_pool(sigs: &Sigs, ty: &Ty, i: &Item) -> bool {
+    let Ty::Struct(s) = ty else { return false };
+    let mut fields = sigs.structs[s.0].fields.iter();
+    fields.any(|f| f.name == i.label && matches!(f.ty, Ty::Struct(p) if sigs.structs[p.0].inner))
 }
 
 /// What goes after the `.` of a pool (Chapter 24).
 fn of_pool(sigs: &Sigs, pool: &Ty) -> Option<Vec<Item>> {
     let info = match pool {
-        Ty::Struct(s) if sigs.structs[s.0].pool => &sigs.structs[s.0],
+        Ty::Struct(s) => &sigs.structs[s.0],
         _ => return None,
     };
+    if !(info.pool || info.inner) {
+        return None;
+    }
     let values = &info
         .fields
         .iter()
@@ -342,12 +352,20 @@ fn of_pool(sigs: &Sigs, pool: &Ty) -> Option<Vec<Item>> {
         ("len", "usize len()".into()),
         ("remove", format!("{value}? remove({name}.Id id)")),
     ];
-    let mut list = vec![
-        item("Id", kind::STRUCT, format!("struct {name}.Id")),
-        item("Error", kind::ENUM, format!("enum {name}.Error")),
-    ];
+    // The types go after the name of the pool, and not after a value.
+    let mut list = match info.pool {
+        true => types_of_pool(name),
+        false => Vec::new(),
+    };
     list.extend(fns.map(|(n, sig)| item(n, kind::METHOD, sig)));
     Some(list)
+}
+
+fn types_of_pool(name: &str) -> Vec<Item> {
+    vec![
+        item("Id", kind::STRUCT, format!("struct {name}.Id")),
+        item("Error", kind::ENUM, format!("enum {name}.Error")),
+    ]
 }
 
 /// What goes after the `.` of a value.
@@ -434,11 +452,17 @@ fn bit_methods(it: IntTy) -> impl Iterator<Item = Item> {
 
 /// What goes after the `.` of the name of a type.
 pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
+    if let Ty::Struct(s) = ty {
+        if sigs.structs[s.0].inner {
+            return types_of_pool(&sigs.structs[s.0].name);
+        }
+    }
     if let Some(list) = of_pool(sigs, ty) {
         return list;
     }
     let name = sigs.type_name(ty);
-    let mut list = Vec::new();
+    let mut list = fields(sigs, module, ty);
+    list.retain(|i| is_pool(sigs, ty, i));
     if matches!(ty, Ty::Int(_) | Ty::Float(_)) {
         list.push(item("min", kind::CONSTANT, name.clone()));
         list.push(item("max", kind::CONSTANT, name.clone()));
@@ -701,7 +725,7 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
         Place::FormatField(ty) => fields(sigs, m, ty),
         Place::Field(ty, given) => fields(sigs, m, ty)
             .into_iter()
-            .filter(|i| !given.contains(&i.label))
+            .filter(|i| !given.contains(&i.label) && !is_pool(sigs, ty, i))
             .collect(),
         Place::Param(names) => variables(sigs, names),
         Place::Pattern(ty) => {

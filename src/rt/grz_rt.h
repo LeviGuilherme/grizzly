@@ -420,6 +420,27 @@ static inline size_t grz_pool_place(const uint64_t *uses, uint64_t bits, const c
     return at;
 }
 
+/* The same for a pool that grows, whose handle has 32 bits for each part. */
+static inline size_t grz_pool_place_wide(const uint64_t *uses, uint64_t bits, const char *f, int l) {
+    size_t at = (size_t)(bits & 0xffffffff);
+    if (uses[at] != bits >> 32) grz_trap("handle", f, l);
+    return at;
+}
+
+/* The same for a pool of a struct, whose number the handle has. A pool with no
+ * number never had a value. */
+static inline size_t grz_pool_place_of(const uint64_t *uses, uint64_t pool, uint64_t of,
+                                       uint64_t bits, const char *f, int l) {
+    if (pool != of || of == 0) grz_trap("handle", f, l);
+    return grz_pool_place_wide(uses, bits, f, l);
+}
+
+/* The number of a pool of a struct, never the same twice in a program. */
+static inline uint64_t grz_pool_number(void) {
+    static uint64_t last;
+    return ++last;
+}
+
 /* A slice: a pointer to the first element and the number of elements. `str`
  * is a slice of bytes. */
 typedef struct grz_sl_u8 {

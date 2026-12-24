@@ -191,17 +191,21 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
         }
         Def::Field(s, i) => {
             let fi = &sigs.structs[s.0].fields[*i];
+            let text = match fi.ty {
+                Ty::Struct(p) if sigs.structs[p.0].inner => {
+                    format!("pool {} : {}", fi.name, sigs.pool_type(p))
+                }
+                _ => format!("{} {}", sigs.type_name(&fi.ty), fi.name),
+            };
             Told {
                 value: Some(fi.ty.clone()),
-                ..told(fi.span, format!("{} {}", sigs.type_name(&fi.ty), fi.name))
+                ..told(fi.span, text)
             }
         }
         Def::Struct(s) => {
             let info = &sigs.structs[s.0];
             let text = if info.pool {
-                let values = info.fields.iter().find(|f| f.name == crate::pools::VALUES);
-                let ty = values.map(|f| sigs.type_name(&f.ty)).unwrap_or_default();
-                format!("pool {} : {ty}", info.name)
+                format!("pool {} : {}", info.name, sigs.pool_type(*s))
             } else {
                 format!("struct {}", info.name)
             };

@@ -560,10 +560,45 @@ impl Loader<'_> {
         id
     }
 
-    /// Adds the types of each pool of a module after its declaration.
+    /// Adds the types of each pool of a module after its declaration, or
+    /// after the struct it is in.
     fn pool_types(&mut self, ast: &mut ast::Module) {
-        if !ast.items.iter().any(|i| matches!(i, ast::Item::Pool(_))) {
+        let mut asks = None;
+        let mut found = false;
+        for item in &mut ast.items {
+            let (pools, inner) = match item {
+                ast::Item::Pool(p) => (std::slice::from_ref(p), false),
+                ast::Item::Struct(s) => {
+                    if let (Some(p), false) = (s.pools.first(), s.generics.is_empty()) {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0201",
+                                p.span,
+                                "a struct with parameters has no pool of its own",
+                            )
+                            .label(format!("`{}` has parameters", s.name))
+                            .help("declare the pool in a struct without them"),
+                        );
+                        let gone = std::mem::take(&mut s.pools);
+                        let names: Vec<_> = gone.iter().map(|p| &p.name).collect();
+                        s.fields.retain(|f| !names.contains(&&f.name));
+                    }
+                    (s.pools.as_slice(), true)
+                }
+                _ => continue,
+            };
+            for p in pools {
+                found = true;
+                if inner || matches!(p.size, ast::PoolSize::Grows(_)) {
+                    asks = asks.or(Some(p.span));
+                }
+            }
+        }
+        if !found {
             return;
+        }
+        if let Some(span) = asks {
+            ast.imports.push(crate::pools::import(span));
         }
         self.iter_used = true;
         if self.pool.is_none() {
@@ -574,7 +609,13 @@ impl Loader<'_> {
         let Some((_, text)) = &self.pool else { return };
         for item in std::mem::take(&mut ast.items) {
             let types = match &item {
-                ast::Item::Pool(p) => crate::pools::types(p, text, self.diags),
+                ast::Item::Pool(p) => crate::pools::types(p, None, text, self.diags),
+                ast::Item::Struct(s) => {
+                    let pools = s.pools.iter();
+                    pools
+                        .flat_map(|p| crate::pools::types(p, Some(s), text, self.diags))
+                        .collect()
+                }
                 _ => Vec::new(),
             };
             ast.items.push(item);

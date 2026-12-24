@@ -91,8 +91,12 @@ fn entries(m: &LoadedModule, sources: &SourceMap, notes: &Notes) -> Vec<Entry> {
                 });
                 for fd in s.fields.iter().filter(|f| f.is_pub) {
                     let path = format!("{}.{}", s.name, fd.name);
+                    let pool = s.pools.iter().find(|p| p.name_span == fd.span);
                     out.push(Entry {
-                        sig: format!("{} {}", text(fd.ty.span), fd.name),
+                        sig: match pool {
+                            Some(p) => text(p.span).trim_end_matches(';').to_string(),
+                            None => format!("{} {}", text(fd.ty.span), fd.name),
+                        },
                         text: doc_of(&path),
                         path,
                         member: true,

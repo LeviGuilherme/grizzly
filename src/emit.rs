@@ -212,7 +212,7 @@ fn pool_ends(sigs: &Sigs) -> String {
         let pools: Vec<_> = sigs.structs.iter().collect();
         for s in pools.into_iter().rev().filter(|s| s.pool && s.module == m) {
             let values = s.fields.iter().find(|f| f.name == crate::pools::VALUES);
-            if values.is_some_and(|f| sigs.is_resource(&f.ty)) {
+            if values.is_some_and(|f| sigs.is_resource(s.held(f))) {
                 if let Some(f) = s.fns.get(crate::pools::CLEAR) {
                     let _ = writeln!(out, "    {}();", sigs.fns[*f].c_name);
                 }
@@ -3653,23 +3653,43 @@ impl FnEmitter<'_> {
                 t
             }
             TExprKind::Builtin(b @ (Builtin::PoolPlace | Builtin::PoolHeld), args) => {
-                let uses = self.place(&args[0]);
+                let TExprKind::Field(pool, _) = &args[0].kind else {
+                    unreachable!("the uses are a field of the pool");
+                };
+                let place = self.place(pool);
                 let id = self.expr(&args[1]);
                 let id = self.temp(&args[1].ty, &id);
                 let bits = format!("{id}.{}", c_ident(crate::pools::BITS));
-                let pool = match &args[0].kind {
-                    TExprKind::Field(p, _) => &p.ty,
-                    _ => unreachable!("the uses are a field of the pool"),
+                let data = match &args[0].ty {
+                    Ty::Slice(..) => "ptr",
+                    _ => "data",
                 };
+                let uses = format!("{place}.{}.{data}", c_ident(crate::pools::USES));
+                let pool = &pool.ty;
+                let tight = matches!(pool, Ty::Struct(s) if !self.sigs.structs[s.0].inner)
+                    && data == "data";
+                if matches!(pool, Ty::Struct(s) if self.sigs.structs[s.0].inner) {
+                    let number = c_ident(crate::pools::NUMBER);
+                    let loc = self.loc(e.span);
+                    return self.temp(
+                        &e.ty,
+                        &format!(
+                            "grz_pool_place_of({uses}, {place}.{number}, {id}.{number}, {bits}, {loc})"
+                        ),
+                    );
+                }
                 let leaves = matches!(pool, Ty::Struct(s) if self.sites.leaves.contains(&s.0));
                 if *b == Builtin::PoolHeld || !leaves {
-                    return self.temp(&e.ty, &format!("(size_t)({bits} & 0xffff)"));
+                    let mask = if tight { "0xffff" } else { "0xffffffff" };
+                    return self.temp(&e.ty, &format!("(size_t)({bits} & {mask})"));
                 }
                 let loc = self.loc(e.span);
-                self.temp(
-                    &e.ty,
-                    &format!("grz_pool_place({uses}.data, {bits}, {loc})"),
-                )
+                let test = if tight {
+                    "grz_pool_place"
+                } else {
+                    "grz_pool_place_wide"
+                };
+                self.temp(&e.ty, &format!("{test}({uses}, {bits}, {loc})"))
             }
             TExprKind::Builtin(b, args) => {
                 let vals = self.in_order(&args.iter().collect::<Vec<_>>());
@@ -3725,6 +3745,7 @@ impl FnEmitter<'_> {
                     }
                     Builtin::PoolPlace | Builtin::PoolHeld => unreachable!("written above"),
                     Builtin::RuneLen => format!("grz_rune_len({})", vals[0]),
+                    Builtin::MemPoolNumber => "grz_pool_number()".into(),
                     Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
                     Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),
                     Builtin::SysGrow => {

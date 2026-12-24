@@ -1,0 +1,21 @@
+// Who is in a pool does not change in a loop over its handles (rule 12 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 19
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    pool Marks : u32[8];
+}
+
+void!Document.Nodes.Error main() {
+    Document a = {};
+    for (id in a.Nodes.ids()) {
+        a.Nodes[id].value += 1;
+        _ = try a.Nodes.add({ .value = 2 });
+    }
+}

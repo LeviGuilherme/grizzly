@@ -81,6 +81,14 @@ pub struct StructInfo {
     /// 24).
     pub pool: bool,
     pub handle: bool,
+    /// The struct of a pool declared inside another, `Document.Nodes`: a
+    /// field, with one value for each value of the struct.
+    pub inner: bool,
+    /// The field of its struct that gives such a pool its memory.
+    pub lender: Option<String>,
+    /// Its slices are blocks it asked for itself, of an allocator that is a
+    /// constant: a value of the type refers to nothing outside it.
+    pub own_blocks: bool,
 }
 
 /// The part of a C name that a name of the compiler gives: `List#1` is
@@ -140,6 +148,9 @@ pub fn closure_struct(
         kept: None,
         pool: false,
         handle: false,
+        inner: false,
+        lender: None,
+        own_blocks: false,
     }
 }
 
@@ -243,6 +254,15 @@ impl<T> std::ops::IndexMut<usize> for Table<T> {
 }
 
 impl StructInfo {
+    /// What a field keeps, for whoever asks what the struct refers to: a
+    /// block it owns is a part of it, as an array would be.
+    pub fn held<'a>(&self, f: &'a FieldInfo) -> &'a Ty {
+        match &f.ty {
+            Ty::Slice(e, _) if self.own_blocks => e,
+            ty => ty,
+        }
+    }
+
     /// E0207 for a field that the struct does not have, naming the ones it has.
     pub fn no_field(&self, field: &str, span: Span) -> Diagnostic {
         let names: Vec<String> = self
@@ -658,6 +678,9 @@ fn io_writer() -> StructInfo {
         kept: None,
         pool: false,
         handle: false,
+        inner: false,
+        lender: None,
+        own_blocks: false,
     }
 }
 
@@ -816,6 +839,31 @@ impl Sigs {
         };
         let info = &self.structs[s.0];
         (info.pool && (info.is_pub || info.module == module)).then_some(s)
+    }
+
+    /// A type of a pool of a struct by the names of its path, `Document`,
+    /// `Nodes` and `Id`, with the name of a module before them or not: how
+    /// many names come before the struct, the struct, the field and the type.
+    pub fn inner_type(
+        &self,
+        module: usize,
+        path: &[&str],
+    ) -> Option<(usize, StructId, usize, ItemRef)> {
+        let (before, at, owner, pool, ty) = match path {
+            [owner, pool, ty] => (0, module, owner, pool, ty),
+            [m, owner, pool, ty] => match self.modules[module].imports.get(*m)? {
+                Target::Module(at) => (1, *at, owner, pool, ty),
+                _ => return None,
+            },
+            _ => return None,
+        };
+        let ItemRef::Struct(s) = self.lookup(at, owner)? else {
+            return None;
+        };
+        let mut fields = self.structs[s.0].fields.iter();
+        let k = fields.position(|f| f.name == **pool)?;
+        let item = self.lookup(at, &format!("{owner}.{pool}.{ty}"))?;
+        Some((before, s, k, item))
     }
 
     /// The C variable of a pool of a module.
@@ -1122,6 +1170,22 @@ impl Sigs {
         }
     }
 
+    /// How the type of a pool is said: `Task[16]`, or `Task[]` of one that
+    /// grows.
+    pub fn pool_type(&self, s: StructId) -> String {
+        let mut fields = self.structs[s.0].fields.iter();
+        let values = fields.find(|f| f.name == crate::pools::VALUES);
+        values.map(|f| self.type_name(&f.ty)).unwrap_or_default()
+    }
+
+    /// How the type of a field is said, for the editor.
+    pub fn field_type(&self, f: &FieldInfo) -> String {
+        match f.ty {
+            Ty::Struct(s) if self.structs[s.0].inner => format!("pool {}", self.pool_type(s)),
+            _ => self.type_name(&f.ty),
+        }
+    }
+
     pub fn type_name(&self, ty: &Ty) -> String {
         match ty {
             Ty::Fn(f) => self.fn_type_name(f),
@@ -1211,8 +1275,9 @@ impl Sigs {
             Ty::Struct(_) | Ty::Enum(_) if seen.contains(ty) => false,
             Ty::Struct(s) => {
                 seen.push(ty.clone());
-                let mut fields = self.structs[s.0].fields.iter();
-                fields.any(|f| self.any_part(&f.ty, seen, test))
+                let info = &self.structs[s.0];
+                let mut fields = info.fields.iter();
+                fields.any(|f| self.any_part(info.held(f), seen, test))
             }
             Ty::Enum(e) => {
                 seen.push(ty.clone());
@@ -1243,8 +1308,9 @@ impl Sigs {
                 self.ref_atoms(e, out, seen);
             }
             Ty::Struct(s) => {
-                for f in &self.structs[s.0].fields {
-                    self.ref_atoms(&f.ty, out, seen);
+                let info = &self.structs[s.0];
+                for f in &info.fields {
+                    self.ref_atoms(info.held(f), out, seen);
                 }
             }
             Ty::Enum(e) => {
@@ -1793,6 +1859,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         });
                         fns.insert(f.name.clone(), sigs.fns.len() - 1);
                     }
+                    let places = crate::pools::has_attr(s, "places", prog.pool_file);
                     sigs.structs.push(StructInfo {
                         module: mi,
                         name: plain_name(&s.name).to_string(),
@@ -1814,7 +1881,17 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         release: None,
                         closure: None,
                         kept: None,
-                        pool: crate::pools::has_attr(s, "places", prog.pool_file),
+                        pool: places && !s.name.contains('.'),
+                        lender: m.ast.items.iter().find_map(|i| match i {
+                            ast::Item::Struct(o) => o.pools.iter().find_map(|p| {
+                                let own = places && s.name == format!("{}.{}", o.name, p.name);
+                                own.then(|| crate::pools::lender(p, o).map(String::from))?
+                            }),
+                            _ => None,
+                        }),
+                        inner: places && s.name.contains('.'),
+                        own_blocks: places
+                            && !s.fields.iter().any(|f| f.name == crate::pools::ALLOC),
                         handle: crate::pools::has_attr(s, "handle", prog.pool_file),
                     });
                     ItemRef::Struct(sid)
@@ -2174,12 +2251,20 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             );
                         }
                     }
-                    if sigs.structs[id.0].pool {
+                    if sigs.structs[id.0].pool || sigs.structs[id.0].inner {
                         pool_places(&fields, s, diags);
                     }
+                    pool_lenders(&sigs, mi, &fields, s, diags);
                     let attrs = struct_attrs(&sigs, mi, s, &fields, diags);
                     attrs.keep_in(&mut sigs.structs[id.0]);
-                    sigs.structs[id.0].fields = fields;
+                    let info = &mut sigs.structs[id.0];
+                    let grows = |f: &FieldInfo| {
+                        f.name == crate::pools::VALUES && matches!(f.ty, Ty::Slice(..))
+                    };
+                    if info.inner || info.pool && fields.iter().any(grows) {
+                        info.release = Some(crate::pools::END.into());
+                    }
+                    info.fields = fields;
                     for f in &s.fns {
                         let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
                             continue;
@@ -2726,10 +2811,9 @@ fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
                     return false;
                 }
                 seen.push(s.0);
-                sigs.structs[s.0]
-                    .fields
-                    .iter()
-                    .any(|f| refs(sigs, &f.ty, seen))
+                let info = &sigs.structs[s.0];
+                let mut fields = info.fields.iter();
+                fields.any(|f| refs(sigs, info.held(f), seen))
             }
             Ty::Enum(e) => sigs.enums[e.0]
                 .variants
@@ -2769,7 +2853,7 @@ fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
             let Some(i) = info
                 .fields
                 .iter()
-                .position(|f| refs(sigs, &f.ty, &mut Vec::new()))
+                .position(|f| refs(sigs, info.held(f), &mut Vec::new()))
             else {
                 continue;
             };
@@ -3397,6 +3481,9 @@ pub fn resolve_type(
                 return t;
             }
             match sigs.lookup_form(module, name, 0) {
+                Some(ItemRef::Struct(s)) if sigs.structs[s.0].pool => {
+                    pool_as_type(sigs, s, te.span, diags)
+                }
                 Some(ItemRef::Struct(s)) => Ty::Struct(s),
                 Some(ItemRef::Enum(e)) => Ty::Enum(e),
                 Some(ItemRef::Range(r)) => Ty::Ranged(r),
@@ -3413,7 +3500,7 @@ pub fn resolve_type(
             // `Tasks.Id` and `Tasks.Error`, of a pool of the module or one
             // brought by its name.
             match sigs.lookup(module, &format!("{m}.{name}")) {
-                Some(ItemRef::Struct(s)) => return Ty::Struct(s),
+                Some(ItemRef::Struct(s)) => return pool_as_type(sigs, s, te.span, diags),
                 Some(ItemRef::Enum(e)) => return Ty::Enum(e),
                 _ => {}
             }
@@ -3447,7 +3534,7 @@ pub fn resolve_type(
                             .help(format!("mark it `pub` in `{m}` to use it here")),
                         );
                     }
-                    Ty::Struct(s)
+                    pool_as_type(sigs, s, te.span, diags)
                 }
                 Some(ItemRef::Enum(e)) => {
                     if !sigs.enums[e.0].is_pub {
@@ -4782,6 +4869,70 @@ impl StructAttrs {
     }
 }
 
+/// The struct a program names as a type, or `E0201` when it is a pool: only
+/// the declaration makes one.
+fn pool_as_type(sigs: &Sigs, s: StructId, span: Span, diags: &mut Diags) -> Ty {
+    let info = &sigs.structs[s.0];
+    if !(info.pool || info.inner) || crate::pools::is_text(span, sigs.pool_file) {
+        return Ty::Struct(s);
+    }
+    let name = &info.name;
+    let help = if info.inner {
+        "take the value that has the pool"
+    } else {
+        "every function reaches the pool by its name"
+    };
+    diags.push(
+        Diagnostic::new("E0201", span, format!("`{name}` is a pool, not a type"))
+            .label("used as a type")
+            .help(format!("{help}; its handle is `{name}.Id`")),
+    );
+    Ty::Error
+}
+
+/// `E0205` for a pool whose memory comes from a field that is not a
+/// `const ref dyn mem.Allocator`.
+fn pool_lenders(
+    sigs: &Sigs,
+    module: usize,
+    fields: &[FieldInfo],
+    s: &ast::StructDecl,
+    diags: &mut Diags,
+) {
+    let mem = sigs.modules[module].imports.get(crate::pools::MEM);
+    let iface = mem.and_then(|t| match t {
+        Target::Module(m) => match sigs.lookup(*m, "Allocator")? {
+            ItemRef::Iface(i) => Some(i),
+            _ => None,
+        },
+        _ => None,
+    });
+    for p in &s.pools {
+        let Some(lender) = crate::pools::lender(p, s) else {
+            continue;
+        };
+        let Some(f) = fields.iter().find(|f| f.name == lender) else {
+            continue;
+        };
+        let good = matches!(f.ty, Ty::Dyn(i, false) if Some(i) == iface);
+        if good || f.ty.is_error() {
+            continue;
+        }
+        diags.push(
+            Diagnostic::new(
+                "E0205",
+                p.span,
+                format!(
+                    "the pool `{}` cannot take its memory from `{lender}`",
+                    p.name
+                ),
+            )
+            .label(format!("`{lender}` is a `{}`", sigs.type_name(&f.ty)))
+            .help("declare the field as `const ref dyn mem.Allocator`"),
+        );
+    }
+}
+
 /// `E0201` for a pool with more places than its handles can number.
 fn pool_places(fields: &[FieldInfo], s: &ast::StructDecl, diags: &mut Diags) {
     for (info, f) in fields.iter().zip(&s.fields) {
@@ -5034,6 +5185,9 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 kept: sigs.kept_args(t, &args),
                 pool: false,
                 handle: false,
+                inner: false,
+                lender: None,
+                own_blocks: false,
             });
             instance.sid = Some(sid);
         }

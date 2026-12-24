@@ -23,6 +23,7 @@ pub fn parse_with_angles(tokens: Vec<Token>, diags: &mut Diags) -> (Module, Vec<
         forgive: false,
         passed: false,
         no_fn_type: false,
+        inner: None,
     };
     let m = p.module();
     (m, p.angles)
@@ -46,6 +47,8 @@ struct Parser<'d> {
     /// Inside the error of a `T!E`, where `fn` starts the type of a function
     /// that gives the `T!E` and not one the error is.
     no_fn_type: bool,
+    /// The struct being read and the names of the pools declared in it.
+    inner: Option<(String, Vec<String>)>,
 }
 
 /// A syntax error already reported; the caller recovers.
@@ -434,13 +437,35 @@ impl Parser<'_> {
                 self.expect(Tok::LBrace)?;
                 let mut fields = Vec::new();
                 let mut fns = Vec::new();
+                let mut pools = Vec::new();
+                self.inner = Some((name.clone(), self.pools_ahead()));
                 while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+                    if self.peek() == &Tok::Pool
+                        || self.peek() == &Tok::Pub && self.peek_at(1) == &Tok::Pool
+                    {
+                        let is_pub = self.eat(&Tok::Pub);
+                        let pool = self.pool_decl(is_pub)?;
+                        fields.push(FieldDecl {
+                            is_pub,
+                            ty: TypeExpr {
+                                kind: TypeKind::Named(None, format!("{name}.{}", pool.name)),
+                                span: pool.name_span,
+                            },
+                            name: pool.name.clone(),
+                            span: pool.name_span,
+                            mode: ParamMode::Value,
+                            attrs: Vec::new(),
+                        });
+                        pools.push(pool);
+                        continue;
+                    }
                     match self.struct_member(&mut fields, &mut fns) {
                         Ok(()) => {}
                         Err(Bail) if self.passed => break,
                         Err(Bail) => return Err(Bail),
                     }
                 }
+                self.inner = None;
                 self.end_of_members()?;
                 Ok(Item::Struct(StructDecl {
                     is_pub,
@@ -452,6 +477,7 @@ impl Parser<'_> {
                     conds,
                     bounds,
                     fields,
+                    pools,
                     fns,
                     attrs,
                 }))
@@ -668,7 +694,8 @@ impl Parser<'_> {
         self.expect(Tok::RBrace)
     }
 
-    /// `pool Name : T[N];`: the last brackets are the length.
+    /// `pool Name : T[N];` or `pool Name : T[] in mem.heap;`: the last
+    /// brackets are the length.
     fn pool_decl(&mut self, is_pub: bool) -> PResult<PoolDecl> {
         let start = self.bump().span;
         let (name, name_span) = self.ident("a pool name")?;
@@ -700,15 +727,84 @@ impl Parser<'_> {
             );
             return Err(Bail);
         }
+        let brackets = self.toks[open].span.to(self.toks[last - 1].span);
+        let len = self.toks[open + 1..last - 1].to_vec();
+        let size = match (len.is_empty(), self.eat(&Tok::In)) {
+            (false, false) => PoolSize::Fixed(len),
+            (true, true) => PoolSize::Grows(self.allocator()?),
+            (true, false) => {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0002",
+                        brackets,
+                        "a pool that grows says where its memory comes from",
+                    )
+                    .label("no number of places")
+                    .help(format!(
+                        "write `pool {name} : Task[] in mem.heap;`, or a number in the brackets"
+                    )),
+                );
+                return Err(Bail);
+            }
+            (false, true) => {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0002",
+                        self.prev_span(),
+                        "a pool with a number of places asks for no memory",
+                    )
+                    .label("only a pool that grows has an allocator")
+                    .help("leave out the number, or the allocator"),
+                );
+                return Err(Bail);
+            }
+        };
         let end = self.expect(Tok::Semi)?;
         Ok(PoolDecl {
             is_pub,
             name,
             name_span,
             value: self.toks[first..open].to_vec(),
-            len: self.toks[open + 1..last - 1].to_vec(),
+            size,
             span: start.to(end),
         })
+    }
+
+    /// The allocator of a pool that grows, by its name: `alloc` or
+    /// `mem.heap`.
+    fn allocator(&mut self) -> PResult<Vec<Token>> {
+        let first = self.pos;
+        self.ident("the name of an allocator")?;
+        while self.eat(&Tok::Dot) {
+            self.ident("the name of an allocator")?;
+        }
+        Ok(self.toks[first..self.pos].to_vec())
+    }
+
+    /// The names of the pools declared in the struct whose fields begin here.
+    fn pools_ahead(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut depth = 0;
+        for w in self.toks[self.pos..].windows(2) {
+            match (&w[0].tok, &w[1].tok) {
+                (Tok::LBrace, _) => depth += 1,
+                (Tok::RBrace, _) if depth == 0 => break,
+                (Tok::RBrace, _) => depth -= 1,
+                (Tok::Pool, Tok::Ident(n)) if depth == 0 => out.push(n.clone()),
+                _ => {}
+            }
+        }
+        out
+    }
+
+    /// The struct whose pool a name is, where the name is followed by the
+    /// one of a type of the pool: `Nodes.Id` inside `struct Document` is
+    /// `Document.Nodes.Id`.
+    fn owner_of_pool(&self, name: &str) -> Option<String> {
+        let (owner, pools) = self.inner.as_ref()?;
+        let of_type = matches!((self.peek(), self.peek_at(1)),
+            (Tok::Dot, Tok::Ident(t)) if crate::pools::is_type(t));
+        (of_type && pools.iter().any(|p| p == name)).then(|| owner.clone())
     }
 
     fn enum_decl(&mut self, is_pub: bool) -> PResult<Item> {
@@ -1328,16 +1424,21 @@ impl Parser<'_> {
             }
         } else {
             let (first, sp) = self.ident("a type")?;
+            let owner = self.owner_of_pool(&first);
             let (module, name, span) = if self.peek() == &Tok::Dot {
                 self.bump();
-                let (second, sp2) = self.ident("a type name")?;
-                // `sched.Tasks.Id`: the handle of a pool of a module.
-                if self.peek() == &Tok::Dot && matches!(self.peek_at(1), Tok::Ident(_)) {
+                let (mut name, mut end) = self.ident("a type name")?;
+                // `sched.Tasks.Id`, the handle of a pool of a module, and
+                // `doc.Document.Nodes.Id`, of one of a struct.
+                while self.peek() == &Tok::Dot && matches!(self.peek_at(1), Tok::Ident(_)) {
                     self.bump();
-                    let (third, sp3) = self.ident("a type name")?;
-                    (Some(first), format!("{second}.{third}"), sp.to(sp3))
-                } else {
-                    (Some(first), second, sp.to(sp2))
+                    let (next, at) = self.ident("a type name")?;
+                    name = format!("{name}.{next}");
+                    end = at;
+                }
+                match owner {
+                    Some(owner) => (Some(owner), format!("{first}.{name}"), sp.to(end)),
+                    None => (Some(first), name, sp.to(end)),
                 }
             } else {
                 (None, first, sp)
@@ -1564,7 +1665,7 @@ impl Parser<'_> {
             Tok::Ident(_) => i += 1,
             _ => return None,
         }
-        for _ in 0..2 {
+        for _ in 0..3 {
             if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
                 i += 2;
             }
@@ -2068,7 +2169,9 @@ impl Parser<'_> {
                 PatKind::Some(inner)
             }
             Tok::Ident(_) => {
-                let mut path = vec![self.ident("a name")?.0];
+                let first = self.ident("a name")?.0;
+                let mut path: Vec<String> = self.owner_of_pool(&first).into_iter().collect();
+                path.push(first);
                 while self.peek() == &Tok::Dot {
                     self.bump();
                     path.push(self.ident("a variant name")?.0);
@@ -2488,7 +2591,18 @@ impl Parser<'_> {
                         paren: false,
                     });
                 }
-                ExprKind::Name(name)
+                match self.owner_of_pool(&name) {
+                    // `Nodes.Error.OutOfMemory`, in the struct of the pool.
+                    Some(owner) => {
+                        let owner = Expr {
+                            kind: ExprKind::Name(owner),
+                            span,
+                            paren: false,
+                        };
+                        ExprKind::Field(Box::new(owner), name, span)
+                    }
+                    None => ExprKind::Name(name),
+                }
             }
             Tok::LParen => {
                 self.bump();

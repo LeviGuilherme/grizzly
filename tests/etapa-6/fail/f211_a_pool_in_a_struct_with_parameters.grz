@@ -1,0 +1,11 @@
+// A struct with parameters has no pool of its own (rule 9 of
+// specs/027-pools-and-drop).
+// expect-error: E0201 @ 7
+import std.mem;
+
+struct Graph<T> {
+    pool Nodes : T[] in mem.heap;
+}
+
+void main() {
+}

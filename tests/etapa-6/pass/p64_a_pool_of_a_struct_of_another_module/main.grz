@@ -1,0 +1,39 @@
+// The types of a pool of a struct have the name of the struct before theirs, in
+// any module (rule 9 of specs/027-pools-and-drop).
+// expect-stdout:
+// 4
+// 4 6
+// no memory: false
+import std.io;
+import std.map: Map;
+import tree: Tree;
+import tree as wood;
+
+Tree.Nodes.Id? kept(const ref Tree t) {
+    return t.root;
+}
+
+void!wood.Tree.Nodes.Error main() {
+    Tree t = wood.one(4);
+    if (kept(t) is some id) {
+        io.println("{}", t.Nodes[id]);
+    }
+    wood.Tree.Nodes.Id second = try t.plant(6);
+    Map<Tree.Nodes.Id, u32, 4> keys = {};
+    for (id in t.Nodes.ids()) {
+        _ = keys.put(id, t.Nodes[id]);
+    }
+    if (t.root is some root) {
+        if (keys.get(root) is some k) {
+            io.println("{} {}", 4, k);
+        }
+    }
+    bool none_left = false;
+    if (t.Nodes.add(1) is err e) {
+        switch (e) {
+            case Tree.Nodes.Error.OutOfMemory: none_left = true;
+        }
+    }
+    io.println("no memory: {none_left}");
+    _ = second;
+}

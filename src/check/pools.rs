@@ -1,8 +1,9 @@
-//! Pools of a module (Chapter 24): how a function reaches the one value of
-//! `pool Tasks : Task[16];`, by a variable of its own that stands for it.
+//! Pools (Chapter 24): how a function reaches the one value of
+//! `pool Tasks : Task[16];`, by a variable of its own that stands for it, and
+//! how a pool of a struct, a field as any other, is indexed and called.
 
 use super::*;
-use crate::pools::{hidden_fn, FRESH, USES, VALUES};
+use crate::pools::{hidden_fn, FRESH, NUMBER, USES, VALUES};
 
 impl Checker<'_> {
     /// The pool an expression names, `Tasks` or `sched.Tasks`, and the
@@ -54,6 +55,64 @@ impl Checker<'_> {
         self.pool_name(e, s);
         debug_assert_eq!(module, info.module);
         Some(self.pool_local(s, e.span))
+    }
+
+    /// The pool of a struct that `Document.Nodes` names, or `Nodes` inside
+    /// `Document`.
+    pub(super) fn inner_named(&self, e: &Expr) -> Option<StructId> {
+        let find = |module: usize, name: String| match self.sigs.lookup(module, &name)? {
+            ItemRef::Struct(s) if self.sigs.structs[s.0].inner => Some(s),
+            _ => None,
+        };
+        let name = |e: &Expr| match &e.kind {
+            ExprKind::Name(n) if self.find_local(n).is_none() => Some(n.clone()),
+            _ => None,
+        };
+        let ExprKind::Field(b, pool, _) = &e.kind else {
+            let owner = self.sigs.type_name(self.owner.as_ref()?);
+            return find(self.module, format!("{owner}.{}", name(e)?));
+        };
+        if let ExprKind::Field(m, owner, _) = &b.kind {
+            return match self.sigs.modules[self.module].imports.get(&name(m)?)? {
+                Target::Module(m) => find(*m, format!("{owner}.{pool}")),
+                _ => None,
+            };
+        }
+        find(self.module, format!("{}.{pool}", name(b)?))
+    }
+
+    /// `Document.Nodes.Error`, of a pool of a struct.
+    pub(super) fn inner_error(&self, e: &Expr) -> Option<EnumId> {
+        let (mut names, mut spans) = (Vec::new(), Vec::new());
+        let mut at = e;
+        loop {
+            match &at.kind {
+                ExprKind::Field(b, n, span) => {
+                    names.push(n.as_str());
+                    spans.push(*span);
+                    at = b;
+                }
+                ExprKind::Name(n) if self.find_local(n).is_none() => {
+                    names.push(n);
+                    spans.push(at.span);
+                    break;
+                }
+                _ => return None,
+            }
+        }
+        names.reverse();
+        spans.reverse();
+        let (first, owner, k, item) = self.sigs.inner_type(self.module, &names)?;
+        let ItemRef::Enum(found) = item else {
+            return None;
+        };
+        // Inside the struct, its name is not written.
+        if spans[first] != spans[first + 1] {
+            crate::names::record(spans[first], crate::names::Def::Struct(owner));
+        }
+        crate::names::record(spans[first + 1], crate::names::Def::Field(owner, k));
+        crate::names::record(spans[first + 2], crate::names::Def::Enum(found));
+        Some(found)
     }
 
     /// Forgets the locals from `count` on, of an expression only tried.
@@ -109,12 +168,54 @@ impl Checker<'_> {
         }
     }
 
+    fn takes_self(&self, ty: &Ty, name: &str) -> bool {
+        let f = self.sigs.method_of(ty, name);
+        f.is_some_and(|f| self.sigs.fns[f].is_method())
+    }
+
+    /// Whether a type is the one of the pools of a struct.
+    pub(super) fn inner_pool(&self, ty: &Ty) -> bool {
+        matches!(ty, Ty::Struct(s) if self.sigs.structs[s.0].inner)
+    }
+
+    /// `E0201`: the parts of a pool are read one by one, so what comes before
+    /// its name cannot be something that runs again for each one.
+    fn pool_twice(&mut self, pool: &TExpr) -> bool {
+        fn plain(e: &TExpr) -> bool {
+            match &e.kind {
+                TExprKind::Local(_) => true,
+                TExprKind::Field(b, _) => plain(b),
+                TExprKind::Index { base, idx, .. } => {
+                    plain(base) && (idx.cval.is_some() || plain(idx))
+                }
+                _ => false,
+            }
+        }
+        let twice = !plain(pool);
+        if twice {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0201",
+                    pool.span,
+                    "the pool is reached through an expression that has no name",
+                )
+                .label("not a variable, a field or an element")
+                .help("give the value that has the pool a name first, as in `ref Document doc = ...;`"),
+            );
+        }
+        twice
+    }
+
     /// `Tasks[id]`: the place of the value, after its handle was compared
     /// with the use of the place.
     pub(super) fn pool_index(&mut self, pool: TExpr, idx: &Expr, span: Span) -> TExpr {
         let Ty::Struct(s) = pool.ty else {
             return error_expr(span);
         };
+        if self.pool_twice(&pool) {
+            self.args_only(std::slice::from_ref(idx));
+            return error_expr(span);
+        }
         let info = &self.sigs.structs[s.0];
         let want = self.sigs.lookup(info.module, &format!("{}.Id", info.name));
         let Some(ItemRef::Struct(id)) = want else {
@@ -178,10 +279,18 @@ impl Checker<'_> {
         span: Span,
     ) -> TExpr {
         let ty = pool.ty.clone();
+        let inner = self.inner_pool(&ty);
         // The library names the hidden functions themselves.
-        let hidden = match hidden_fn(name) {
+        let hidden = match hidden_fn(name).filter(|_| !inner || name != "clear") {
+            Some(_) if self.pool_twice(&pool) => {
+                self.args_only(args);
+                return error_expr(span);
+            }
             Some(f) => f,
-            None if name == "#clear" => name,
+            // And the ones that do not take the pool.
+            None if name.starts_with('#') && !self.takes_self(&ty, name) => {
+                return self.type_call(&ty, (name, at), None, args, span);
+            }
             None => return self.method_call(pool, name, at, args, span),
         };
         let node = |kind| Expr {
@@ -199,7 +308,49 @@ impl Checker<'_> {
             ))],
             _ => Vec::new(),
         };
+        if inner {
+            given.push(part(NUMBER));
+        }
         given.extend(args.iter().cloned());
         self.type_call(&ty, (hidden, at), None, &given, span)
+    }
+
+    /// `E0201`: a pool of a struct begins empty, and is not given.
+    pub(super) fn pool_given(&mut self, name: &str, span: Span) {
+        self.diags.push(
+            Diagnostic::new("E0201", span, format!("`{name}` is a pool, not a value"))
+                .label("a pool begins empty")
+                .help(format!("leave `.{name}` out")),
+        );
+    }
+
+    /// The pool of a value of `owner` that is being made: empty, with the
+    /// allocator that one of the fields was given, when it keeps one.
+    pub(super) fn lent_pool(
+        &mut self,
+        owner: StructId,
+        ty: &Ty,
+        given: &mut [(usize, TExpr)],
+        span: Span,
+    ) -> Option<TExpr> {
+        let Ty::Struct(pool) = ty else { return None };
+        let info = &self.sigs.structs[pool.0];
+        let at = |n: &str| info.fields.iter().position(|f| f.name == n);
+        let (Some(slot), Some(lender)) = (at(crate::pools::ALLOC), &info.lender) else {
+            return Some(texpr(TExprKind::Zero, ty.clone(), span));
+        };
+        let fields = &self.sigs.structs[owner.0].fields;
+        let from = fields.iter().position(|f| f.name == *lender)?;
+        // Without a value, the field has an error of its own.
+        let Some((_, alloc)) = given.iter_mut().find(|(k, _)| *k == from) else {
+            return Some(texpr(TExprKind::Zero, ty.clone(), span));
+        };
+        let n = self.shared.get();
+        self.shared.set(n + 1);
+        let first = alloc.clone();
+        let again = texpr(TExprKind::SharedAgain(n), first.ty.clone(), first.span);
+        alloc.kind = TExprKind::Shared(n, Box::new(first));
+        let init = TExprKind::InitStruct(*pool, vec![(slot, again)]);
+        Some(texpr(init, ty.clone(), span))
     }
 }

@@ -1,0 +1,19 @@
+// Each pool of a struct has handles of its own (rule 9 of
+// specs/027-pools-and-drop).
+// expect-error: E0205 @ 18
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    pool Marks : u32[8];
+}
+
+void!Document.Marks.Error main() {
+    Document a = {};
+    Document.Marks.Id x = try a.Marks.add(1);
+    a.Nodes[x].value = 3;
+}

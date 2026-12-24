@@ -2715,6 +2715,7 @@ impl Checker<'_> {
                     Builtin::FsRead => ("read", vec![ParamMode::Ref, ParamMode::Ref]),
                     Builtin::Hash => ("hash", vec![ParamMode::Value]),
                     Builtin::MemPad => ("pad", Vec::new()),
+                    Builtin::MemPoolNumber => ("pool_number", Vec::new()),
                     Builtin::MemAsText => ("as_text", vec![ParamMode::Value]),
                     Builtin::MemTextLen => ("text_len", Vec::new()),
                     Builtin::MemTextBad => ("text_bad", Vec::new()),

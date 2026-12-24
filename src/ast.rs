@@ -54,8 +54,18 @@ pub struct PoolDecl {
     pub name: String,
     pub name_span: Span,
     pub value: Vec<Token>,
-    pub len: Vec<Token>,
+    pub size: PoolSize,
     pub span: Span,
+}
+
+/// How many values a pool may have.
+#[derive(Debug, Clone)]
+pub enum PoolSize {
+    /// The number between the brackets.
+    Fixed(Vec<Token>),
+    /// As many as fit in the memory the allocator after `in` gives: a
+    /// constant, or a field of the struct the pool is in.
+    Grows(Vec<Token>),
 }
 
 /// `interface Name { functions }` (Chapter 18): the functions a type needs,
@@ -219,6 +229,9 @@ pub struct StructDecl {
     /// The `where T: I` conditions on its type parameters.
     pub bounds: Vec<Bound>,
     pub fields: Vec<FieldDecl>,
+    /// The pools declared inside the struct, one for each value of it. Each
+    /// one is a field too, of the type `Struct.Pool`.
+    pub pools: Vec<PoolDecl>,
     /// The functions written inside the struct, after the fields.
     pub fns: Vec<FnDecl>,
     /// The attributes written before it; only the standard library has

@@ -340,6 +340,7 @@ fn is_mem_builtin(name: &str) -> bool {
     matches!(
         name,
         "pad"
+            | "pool_number"
             | "renew"
             | "discard"
             | "drop_each"
@@ -385,6 +386,7 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::FsRead => "read",
         Builtin::Hash => "hash",
         Builtin::MemPad => "mem.pad",
+        Builtin::MemPoolNumber => "mem.pool_number",
         Builtin::MemAsText => "mem.as_text",
         Builtin::MemTextLen => "mem.text_len",
         Builtin::MemTextBad => "mem.text_bad",
@@ -778,6 +780,9 @@ impl<'a> Checker<'a> {
         let place = if held { Place::Held } else { Place::Type };
         if let Some(e) = self.enum_path(base) {
             return self.at_cursor(place(Ty::Enum(e)), span);
+        }
+        if let Some(pool) = self.inner_named(base) {
+            return self.at_cursor(place(Ty::Struct(pool)), span);
         }
         if let ExprKind::Name(n) = &base.kind {
             if self.find_local(n).is_none() {
@@ -2287,6 +2292,11 @@ impl<'a> Checker<'a> {
             {
                 false
             }
+            // The block a collection owns is a part of it: who can only read
+            // the collection cannot change its elements.
+            TExprKind::Index { base, .. } if self.block_owner(base).is_some() => {
+                self.block_owner(base).is_none_or(|b| self.writable_part(b))
+            }
             TExprKind::Index { base, .. } => match &base.ty {
                 Ty::Slice(_, View::Mut) => {
                     self.changed_through(base);
@@ -2336,6 +2346,16 @@ impl<'a> Checker<'a> {
                 false
             }
         }
+    }
+
+    /// The collection or the pool that owns the block a slice is of.
+    fn block_owner<'t>(&self, slice: &'t TExpr) -> Option<&'t TExpr> {
+        let TExprKind::Field(owner, _) = &slice.kind else {
+            return None;
+        };
+        let owns = |s: &StructId| self.sigs.structs[s.0].release.is_some();
+        let block = matches!(slice.ty, Ty::Slice(_, View::Mut));
+        matches!(&owner.ty, Ty::Struct(s) if block && owns(s)).then_some(&**owner)
     }
 
     /// For a `@cell` field: whether this module may change it, which its own
@@ -3776,6 +3796,9 @@ impl<'a> Checker<'a> {
                 }
             }
             ExprKind::Field(m, name, nspan) => {
+                if let Some(e) = self.inner_error(base) {
+                    return Some(e);
+                }
                 let (alias, target) = self.module_alias(m)?;
                 let mi = match target {
                     Target::Module(mi) => mi,
@@ -4276,8 +4299,9 @@ impl<'a> Checker<'a> {
             Ty::Struct(_) | Ty::Enum(_) if seen.contains(ty) => true,
             Ty::Struct(s) => {
                 seen.push(ty.clone());
-                let mut fields = self.sigs.structs[s.0].fields.iter();
-                fields.all(|f| self.compares(&f.ty, seen))
+                let info = &self.sigs.structs[s.0];
+                let mut fields = info.fields.iter();
+                !info.inner && fields.all(|f| self.compares(&f.ty, seen))
             }
             Ty::Enum(e) => {
                 seen.push(ty.clone());
@@ -4294,7 +4318,7 @@ impl<'a> Checker<'a> {
             Some(pool) => pool,
             None => self.expr(base, None),
         };
-        if matches!(&b.ty, Ty::Struct(s) if self.sigs.structs[s.0].pool) {
+        if matches!(&b.ty, Ty::Struct(s) if self.sigs.structs[s.0].pool) || self.inner_pool(&b.ty) {
             return self.pool_index(b, idx, span);
         }
         let i = self.expr(idx, Some(&Ty::Int(IntTy::Usize)));
@@ -5381,6 +5405,9 @@ impl<'a> Checker<'a> {
                     }
                 }
                 let b = self.expr(base, None);
+                if self.inner_pool(&b.ty) {
+                    return self.pool_call(b, base, (method, *mspan), args, span);
+                }
                 // A field that is a function: `op.run(3)`.
                 if let Ty::Struct(s) = &b.ty {
                     let field = self.sigs.structs[s.0].fields.iter();
@@ -7458,6 +7485,7 @@ impl<'a> Checker<'a> {
                 ],
                 usize_ty,
             ),
+            "pool_number" => (Builtin::MemPoolNumber, Vec::new(), Ty::Int(IntTy::U64)),
             "as_text" => (
                 Builtin::MemAsText,
                 vec![param("bytes", Ty::bytes(), ParamMode::Value)],
@@ -7569,6 +7597,10 @@ impl<'a> Checker<'a> {
                     return error_expr(span);
                 }
                 let alloc = self.expr(&args[0], None);
+                let alloc = match alloc.ty {
+                    Ty::Dyn(..) | Ty::Error => alloc,
+                    _ => self.as_dyn(alloc, alloc_iface, false, args[0].span),
+                };
                 let block = self.expr(&args[1], None);
                 let mut targs = vec![alloc, block];
                 if name == "renew" {
@@ -8133,6 +8165,11 @@ impl<'a> Checker<'a> {
                                 continue;
                             };
                             crate::names::record(*nspan, crate::names::Def::Field(sid, idx));
+                            if self.inner_pool(&info.fields[idx].ty) {
+                                self.pool_given(name, *nspan);
+                                self.expr(e, None);
+                                continue;
+                            }
                             if out.iter().any(|(i, _)| *i == idx) {
                                 self.diags.error(
                                     "E0102",
@@ -8172,8 +8209,16 @@ impl<'a> Checker<'a> {
                     }
                 }
                 // A field left out is zero, which a range without zero lacks.
+                let mut pools = Vec::new();
                 for (i, f) in info.fields.iter().enumerate() {
                     if out.iter().any(|(k, _)| *k == i) {
+                        continue;
+                    }
+                    if self.inner_pool(&f.ty) {
+                        match self.lent_pool(sid, &f.ty, &mut out, span) {
+                            Some(pool) => pools.push((i, pool)),
+                            None => return error_expr(span),
+                        }
                         continue;
                     }
                     if let Some(p) = self.zero_private(&f.ty) {
@@ -8216,6 +8261,7 @@ impl<'a> Checker<'a> {
                         return error_expr(span);
                     }
                 }
+                out.extend(pools);
                 texpr(TExprKind::InitStruct(sid, out), target, span)
             }
             Ty::Array(elem, n) => {
