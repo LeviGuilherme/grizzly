@@ -1,0 +1,62 @@
+---
+plan_id: grizzly_performance_against_rust
+project: grizzly
+title: Performance against Rust
+version: v0.6.0
+status: planned
+author: LeviGuilherme
+created_at: '2026-12-24T10:01:09'
+updated_at: '2026-12-24T10:01:09'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- BUG-049
+- BUG-057
+- IMP-036
+- IMP-037
+- IMP-053
+- IMP-063
+- IMP-066
+- IMP-068
+- IMP-069
+- IMP-070
+- IMP-071
+- IMP-072
+- IMP-073
+spec_dir: specs/026-performance
+milestones:
+- name: Numbers and texts
+  done: false
+- name: Library traps
+  done: false
+- name: Map
+  done: false
+- name: Sums and positions
+  done: false
+- name: Chains
+  done: false
+- name: Alignment
+  done: false
+- name: Docs and close
+  done: false
+status_log:
+- at: '2026-12-24T10:01:09'
+  by: LeviGuilherme
+  status: planned
+  note: Plan created
+---
+
+The complete detail lives in `specs/026-performance/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
+
+## Goal and decisions
+
+The third of the five plans of stage 6 (v0.6.0), brought forward by the owner on 2026-12-24: no program of `bench/` takes more than 1.05 times the version in Rust in its release mode, and no check is lost. The text functions come next.
+
+The language does not change. A check may wait for the end of a loop only when the program cannot tell the difference. A map keeps the order of insertion after a key is taken out, in constant time on average.
+
+## Detail
+
+Seven milestones: numbers and texts, library traps, the map, sums and positions, chains, alignment, and the documents. Each cause was tried by hand on the generated C before the plan, and `research.md` has the measures.

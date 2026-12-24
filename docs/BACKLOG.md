@@ -8,9 +8,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-049: A type that holds itself nested twice takes exponential time to refuse
 - **Severity**: low
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
-- **Plan**: -
+- **Plan**: grizzly_performance_against_rust
 - **Description**: struct Node<T> { T a; T b; } used inside itself by a recursive template reaches the limit of E0707, but each level doubles the time of every walk over the type (copy, drop, zero, size). Remember the answer of each type, instead of walking it again.
 
 ### BUG-056: == between two str is refused, and a str is not Eq
@@ -19,6 +19,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-24, v0.5.1, while planning the text functions of v0.6.0
 - **Plan**: grizzly_text_functions
 - **Description**: Chapters 15, 17, 27 and 31 compare texts with ==, and Chapter 17 says that texts are Eq. The compiler accepts it between two Text of one type and with a literal, and refuses a == b between two str, a Text with a str, and a str where T: Eq is asked, so a str is no key of a Map. Seen in v0.5.1 and in every version since the type exists.
+
+### BUG-057: Taking a key out of a Map costs the size of the map
+- **Severity**: high
+- **Status**: planned
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Description**: remove moves every pair after the key and walks every slot, in both forms of Map. Taking the keys out one by one, 5,000 keys take 0.05 s, 10,000 take 0.28 s and 20,000 take 1.80 s in a release build: twice the keys, more than six times the time. The book promises the order of insertion, which must stay.
 
 ## Features
 
@@ -585,16 +592,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-036: A for over a collection's len proves the position
 - **Priority**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-18, v0.4.0-evaluation
-- **Plan**: -
+- **Plan**: grizzly_performance_against_rust
 - **Description**: Weak point of the v0.4.0 evaluation (over the target): list_ops runs at 1.81 times C; sum += list[i] inside for (i in 0..list.len()) still checks i against the count each round, since the for proves i < s.len() only for slices. Rust with checks is at 1.78, so the cost is in the checks. Proposal: the for over 0..xs.len() of a collection gives the fact i < xs.count while the collection does not change, so the Within of list[i] needs no check there.
 
 ### IMP-037: Find where text_build spends its time
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-18, v0.4.0-evaluation
-- **Plan**: -
+- **Plan**: grizzly_performance_against_rust
 - **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change. A candidate found on 2026-12-20: the byte-by-byte copies of set and append (IMP-053).
 
 ### IMP-038: One write for the constant parts of a println
@@ -713,9 +720,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-063: Decide whether grizzly build --release aligns loops by default
 - **Priority**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24, v0.5.1, PR #147
-- **Plan**: -
+- **Plan**: grizzly_performance_against_rust
 - **Description**: Asked by the owner on 2026-12-23, for the performance plan of v0.6.0. In the first plan of v0.6.0 the program probe of the performance suite measured 16% slower than dev with the flags of grizzly build --release, and 1.3% with -falign-loops=64 -falign-functions=64 in both builds: the difference found was where Clang places a short loop, not added work. The owner accepted it until this item. To do: measure every program of bench/ with no alignment, 32 and 64 bytes, on x86_64 and arm64, with the time, its spread and the size of the executable; check that Clang and GCC take the flags on the three systems; and make it the default of the release build if it pays, or write why not.
 
 ### IMP-064: panic as the fallback of a try in a declaration
@@ -734,9 +741,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-066: A chain with limit leaves the loop as soon as it has enough
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24
-- **Plan**: -
+- **Plan**: grizzly_performance_against_rust
 - **Description**: Measured in stage 6, plan 2: a for over a chain with limit takes about 10% more than a loop by hand that leaves with break, because limit asks once more and answers none. Proposal for the performance plan of the stage: read the C and find a form in which Clang joins the two tests.
 
 ### IMP-067: The compiler fuzzer writes programs that mix owners and references
@@ -748,10 +755,45 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-068: Walking the letters of a text that mixes languages costs what it costs in Rust
 - **Priority**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24
-- **Plan**: -
+- **Plan**: grizzly_performance_against_rust
 - **Description**: The program letters of the performance suite, with five languages in one line, takes 1.57 times the C version and about 1.45 times chars() of Rust (0.302 s, 0.193 s and 0.209 s). With one language at a time the walk is level with Rust. Compare the machine code of mem.next_rune with the decoding of Rust, where the kind of letter changes at each step, and bring it to the same cost.
+
+### IMP-069: The slot of a key without a division
+- **Priority**: high
+- **Status**: planned
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Description**: The Map with an allocator finds the slot with the remainder of a division, and goes to the next slot with another. Its number of slots is always a power of two, so a mask gives the same slot.
+
+### IMP-070: A number is written without snprintf
+- **Priority**: high
+- **Status**: planned
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Description**: print, println, show and Text.format write an integer through snprintf, which reads its format at each number: about 65% of text_build. Two digits at a time from a table give the same text.
+
+### IMP-071: The line a library trap reports travels as a parameter
+- **Priority**: high
+- **Status**: planned
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Description**: Before each call into the library, the program writes the file and the line to a global variable, and the library reads them if a check fails. Two writes to memory in each turn of a loop, which also keep the C compiler from simplifying it: list_ops takes about 25% less without them.
+
+### IMP-072: One overflow check for a whole sum
+- **Priority**: high
+- **Status**: planned
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Description**: A loop that only adds to an unsigned variable checks the overflow at each turn, with a jump. An unsigned sum only grows, so one check at the end finds the same overflow at the same line. The walk of letters goes from 1.24 to 0.8 times the time of Rust.
+
+### IMP-073: A for over a chain of the library's iterators is one loop
+- **Priority**: high
+- **Status**: planned
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Description**: The for asks next through each step of the chain, and tests at each item whether skip is over and whether limit asks again. Written as one loop, iter_chain goes from 1.35 to 0.91 times the time of Rust. It answers IMP-066.
 
 ## Adjustments
 

@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: The third of the five plans of stage 6 of the roadmap (`specs/roteiro.md`), release v0.6.0:
+**Input**: The fourth of the five plans of stage 6 of the roadmap (`specs/roteiro.md`), release v0.6.0:
 
 - **BUG-056** and **FEAT-098**: compare and order two texts.
 - **FEAT-095** and **FEAT-099**: search in a text, from the beginning and from the end, and take a prefix or a suffix off it.
@@ -14,7 +14,7 @@
 - **FEAT-097**: replace a text inside a text.
 - **IMP-033**: walk the words, the parts and the lines of a text.
 - **FEAT-100**: say what a letter is.
-- **IMP-053**: copy a block with one check, which the functions above need.
+- The copy of a block with one check, which the functions above need, comes with the plan of the performance (IMP-053).
 
 The names were decided with the owner on 2026-12-22 and are in the backlog. The owner asked for text that stands level with Rust, because texts in many languages are the main use he has in mind. The book in `docs/src/` stays the source of truth (ADR-0004) and changes first.
 

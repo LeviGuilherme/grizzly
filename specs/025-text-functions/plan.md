@@ -6,7 +6,7 @@
 
 ## Summary
 
-The third of the five plans of stage 6. Two texts are compared and ordered (R2). A text is searched (R1), trimmed, changed (R4) and walked by words, parts and lines, with functions written in the library (R3). A letter says what it is, by tables that enter only the programs that ask (R5). A copy with one check serves them all (R6).
+The fourth of the five plans of stage 6. Two texts are compared and ordered (R2). A text is searched (R1), trimmed, changed (R4) and walked by words, parts and lines, with functions written in the library (R3). A letter says what it is, by tables that enter only the programs that ask (R5). A copy with one check serves them all (R6).
 
 ## Technical Context
 
@@ -62,7 +62,7 @@ No violation to justify.
 
 ### Backlog items and release
 
-BUG-056, FEAT-093, FEAT-095, FEAT-097, FEAT-098, FEAT-099, FEAT-100, IMP-033 and IMP-053, in release v0.6.0, "Closures and pools".
+BUG-056, FEAT-093, FEAT-095, FEAT-097, FEAT-098, FEAT-099, FEAT-100 and IMP-033, in release v0.6.0, "Closures and pools".
 
 ### Tests (quality-assurance)
 
