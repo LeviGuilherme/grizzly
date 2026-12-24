@@ -133,7 +133,8 @@ fn run_debugger(debugger: Debugger, script: &Path, exe: &Path) -> String {
 /// What a debugger wrote. GDB on Windows writes in the code page of the
 /// system, whose letters of Western Europe have the numbers of Unicode.
 fn text_of(bytes: Vec<u8>) -> String {
-    String::from_utf8(bytes).unwrap_or_else(|e| e.as_bytes().iter().map(|&b| b.into()).collect())
+    String::from_utf8(bytes)
+        .unwrap_or_else(|e| e.as_bytes().iter().map(|&b| char::from(b)).collect())
 }
 
 /// Builds a program of `tests/debugger` for the debugger, runs `commands`
