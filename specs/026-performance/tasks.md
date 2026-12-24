@@ -32,5 +32,5 @@
 
 ## Phase 7: Docs and close (M7)
 - [x] T015 ADR-0043 and ADR-0044, the constitution, architecture pages
-- [ ] T016 `bench/` against `dev` and Rust (SC-001 to SC-005); the fuzzer against `dev`
-- [ ] T017 `cargo test`, protocol checks, pull request into `dev`
+- [x] T016 `bench/` against `dev` and Rust (SC-001 to SC-005); the fuzzer against `dev`
+- [x] T017 `cargo test`, protocol checks, pull request into `dev`

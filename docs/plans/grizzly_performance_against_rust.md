@@ -3,10 +3,10 @@ plan_id: grizzly_performance_against_rust
 project: grizzly
 title: Performance against Rust
 version: v0.6.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-24T10:01:09'
-updated_at: '2026-12-24T11:28:19'
+updated_at: '2026-12-24T11:43:11'
 session_id: null
 tags: []
 supersedes: null
@@ -54,7 +54,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-24T10:01:09'
   by: LeviGuilherme
@@ -78,6 +80,13 @@ status_log:
 - at: '2026-12-24T11:28:19'
   by: LeviGuilherme
   note: Milestone 'Alignment' completed
+- at: '2026-12-24T11:43:11'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: Pull request 149'
+- at: '2026-12-24T11:43:11'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/026-performance/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
