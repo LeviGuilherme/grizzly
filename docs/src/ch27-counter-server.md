@@ -446,7 +446,7 @@ import std.time;
 
 const u32 MAX_STEPS = 8;
 
-void!Error main(str[] args) {
+void!Error main(const str[] args) {
     if (args.len() != 2) {
         return Error.Usage;
     }
@@ -668,7 +668,7 @@ Uma recusa agora também é um resultado. O modelo recebe `comando recusado` com
 A `main` escolhe o modelo pela linha de comando e entrega o resto a `drive`:
 
 ```c,grizzly
-void!Error main(str[] args) {
+void!Error main(const str[] args) {
     if (args.len() != 3) {
         return Error.Usage;
     }
@@ -735,7 +735,7 @@ struct Done {
     List<u8, 2048> output;
 }
 
-i32!process.Error run_tool(str[] command, ref List<u8, 2048> output) {
+i32!process.Error run_tool(const str[] command, ref List<u8, 2048> output) {
     process.Limits limits = {
         .dir = "work",
         .read = { "work" },

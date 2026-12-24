@@ -15,13 +15,13 @@ Olá, mundo!
 
 ## Lendo o arquivo
 
-O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa:
+O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa. A `main` só lê esses textos, e por isso o slice é `const`, como no Capítulo 6:
 
 ```c,grizzly
 import std.fs;
 import std.io;
 
-void!fs.Error main(str[] args) {
+void!fs.Error main(const str[] args) {
     if (args.len() != 1) {
         io.println("uso: hex-dump <arquivo>");
         return;
@@ -47,7 +47,7 @@ $ grizzly run hex-dump.grz sample.txt
 31 bytes
 ```
 
-O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `"sample.txt"`.
+O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `"sample.txt"`. O nome do próprio programa não faz parte da lista: `args[0]` é o primeiro argumento.
 
 O método `read` enche o array com os próximos bytes do arquivo e devolve quantos leu. Quando devolve zero, o arquivo acabou. Um arquivo grande é lido em vários blocos de 4096 bytes, e o programa nunca precisa de mais memória do que isso.
 
@@ -249,7 +249,7 @@ error[E0205]: `count` expects a `bool fn(u8)` here, and this closure returns a `
 import std.fs;
 import std.io;
 
-void!fs.Error main(str[] args) {
+void!fs.Error main(const str[] args) {
     if (args.len() != 1) {
         io.println("uso: hex-dump <arquivo>");
         return;

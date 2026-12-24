@@ -298,7 +298,7 @@ A leitura da saída e a espera são funções comuns, que cedem a thread enquant
 import std.process;
 import std.time;
 
-process.Exit!process.Error run_tool(str[] command) {
+process.Exit!process.Error run_tool(const str[] command) {
     process.Limits limits = {
         .dir = "work",
         .read = { "work", "tools" },
