@@ -47,9 +47,80 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("rune", include_str!("std/rune.grz")),
     ("list", include_str!("std/list.grz")),
     ("text", include_str!("std/text.grz")),
+    ("parts", include_str!("std/parts.grz")),
+    ("letters", include_str!("std/letters.grz")),
     ("map", include_str!("std/map.grz")),
     ("mem", include_str!("std/mem.grz")),
 ];
+
+/// What a function of `LETTERS_FNS` is called on.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum On {
+    /// A `str` or a `Text`.
+    Text,
+    /// A `rune`.
+    Letter,
+    /// A `u8`, for the functions that know only ASCII.
+    Byte,
+}
+
+/// The functions the language gives a text, a letter and a byte, each with
+/// the module of the library that has it and its signature (Chapters 16 and
+/// 22). Their modules come in by themselves, for the programs that call them.
+pub const LETTERS_FNS: &[(On, &str, &str, &str)] = &[
+    (On::Text, "fit", "text", "str fit(usize max)"),
+    (On::Text, "find", "text", "usize? find(str what)"),
+    (On::Text, "find_last", "text", "usize? find_last(str what)"),
+    (On::Text, "contains", "text", "bool contains(str what)"),
+    (On::Text, "starts_with", "text", "bool starts_with(str what)"),
+    (On::Text, "ends_with", "text", "bool ends_with(str what)"),
+    (On::Text, "strip_prefix", "text", "str? strip_prefix(str what)"),
+    (On::Text, "strip_suffix", "text", "str? strip_suffix(str what)"),
+    (On::Text, "trim", "text", "str trim()"),
+    (On::Text, "trim_start", "text", "str trim_start()"),
+    (On::Text, "trim_end", "text", "str trim_end()"),
+    (
+        On::Text,
+        "eq_nocase_ascii",
+        "text",
+        "bool eq_nocase_ascii(str other)",
+    ),
+    (On::Text, "runes", "rune", "Iterator<rune> runes()"),
+    (On::Text, "words", "parts", "Iterator<str> words()"),
+    (On::Text, "split", "parts", "Iterator<str> split(str sep)"),
+    (On::Text, "lines", "parts", "Iterator<str> lines()"),
+    (On::Letter, "is_letter", "letters", "bool is_letter()"),
+    (On::Letter, "is_upper", "letters", "bool is_upper()"),
+    (On::Letter, "is_lower", "letters", "bool is_lower()"),
+    (On::Letter, "is_digit", "letters", "bool is_digit()"),
+    (On::Letter, "is_space", "rune", "bool is_space()"),
+    (
+        On::Byte,
+        "is_letter_ascii",
+        "rune",
+        "bool is_letter_ascii()",
+    ),
+    (On::Byte, "is_upper_ascii", "rune", "bool is_upper_ascii()"),
+    (On::Byte, "is_lower_ascii", "rune", "bool is_lower_ascii()"),
+    (On::Byte, "is_digit_ascii", "rune", "bool is_digit_ascii()"),
+    (On::Byte, "is_space_ascii", "rune", "bool is_space_ascii()"),
+];
+
+/// The functions of `LETTERS_FNS` for a value: a letter also has the ones of
+/// a byte.
+pub fn letters_fns(on: On) -> impl Iterator<Item = &'static (On, &'static str, &'static str, &'static str)>
+{
+    LETTERS_FNS
+        .iter()
+        .filter(move |f| f.0 == on || (on, f.0) == (On::Letter, On::Byte))
+}
+
+/// The module and the signature of one of them.
+pub fn letters_fn(on: On, name: &str) -> Option<(&'static str, &'static str)> {
+    letters_fns(on)
+        .find(|f| f.1 == name)
+        .map(|f| (f.2, f.3))
+}
 
 /// The name a second declaration of a struct takes inside the compiler: its
 /// own name, `#` and its number of parameters, as `List#1` for `List<T>`
@@ -278,7 +349,7 @@ pub fn load_package(
         parse_on: Default::default(),
         text_used: false,
         iter_used: false,
-        runes_used: false,
+        letters_used: Default::default(),
     };
     let display = entry.display().to_string();
     let first = loader.add(0, name.clone(), name.clone(), name, display, text);
@@ -300,10 +371,12 @@ pub fn load_package(
             "iter"
         } else if loader.wants_text() && missing(&loader, "text") {
             "text"
-        } else if loader.runes_used && missing(&loader, "rune") {
-            "rune"
         } else {
-            break;
+            let letters = loader.letters_used.iter();
+            match letters.copied().find(|m| missing(&loader, m)) {
+                Some(m) => m,
+                None => break,
+            }
         };
         let (_, text) = STD_MODULES
             .iter()
@@ -384,9 +457,8 @@ struct Loader<'a> {
     /// Whether a module names `Iterator` or asks for one with `iter()`, both
     /// of `std.iter`, imported or not.
     iter_used: bool,
-    /// Whether a module asks for the letters of a text with `runes()`, of
-    /// `std.rune`.
-    runes_used: bool,
+    /// The modules behind the functions of `LETTERS_FNS` that are called.
+    letters_used: std::collections::BTreeSet<&'static str>,
 }
 
 impl Loader<'_> {
@@ -436,19 +508,17 @@ impl Loader<'_> {
                 self.text_used |= t == "str" && (n == "from_utf8" || n == "utf8_prefix");
             }
         }
-        // So does `s.fit(n)`, on a text of any expression.
-        self.text_used |= toks.windows(3).any(|w| {
-            matches!((&w[0].tok, &w[1].tok, &w[2].tok),
-                (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "fit")
-        });
+        // So do `s.fit(n)` and the others, on an expression of any kind.
+        for w in toks.windows(3) {
+            if let (Tok::Dot, Tok::Ident(n), Tok::LParen) = (&w[0].tok, &w[1].tok, &w[2].tok) {
+                let found = LETTERS_FNS.iter().find(|f| f.1 == n);
+                self.letters_used.extend(found.map(|f| f.2));
+            }
+        }
         self.iter_used |= toks.windows(3).any(|w| {
             matches!(&w[0].tok, Tok::Ident(n) if n == "Iterator")
                 || matches!((&w[0].tok, &w[1].tok, &w[2].tok),
                     (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "iter")
-        });
-        self.runes_used |= toks.windows(3).any(|w| {
-            matches!((&w[0].tok, &w[1].tok, &w[2].tok),
-                (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "runes")
         });
         let mut ast = parse(toks, self.diags);
         if key.starts_with("std.") {

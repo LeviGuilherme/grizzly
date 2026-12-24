@@ -2094,6 +2094,8 @@ impl Checker<'_> {
                     Builtin::MemNextRune => ("next_rune", vec![ParamMode::Value, ParamMode::Ref]),
                     Builtin::MemPutRune => ("put_rune", vec![ParamMode::Ref]),
                     Builtin::MemCopy => ("copy", vec![ParamMode::Ref]),
+                    Builtin::MemFind => ("find", Vec::new()),
+                    Builtin::MemFindLast => ("find_last", Vec::new()),
                     Builtin::RuneFrom => ("from", Vec::new()),
                     Builtin::RuneLen => ("len", Vec::new()),
                     Builtin::MemRenew => ("renew", Vec::new()),

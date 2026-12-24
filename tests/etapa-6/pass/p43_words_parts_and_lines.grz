@@ -1,0 +1,106 @@
+// The words, the parts and the lines of a text, each a part of it that is
+// used for as long as the text (rules 16 to 19 of specs/025-text-functions).
+// expect-exit: 0
+// expect-stdout:
+// [a][casa][é][azul]
+// [][b]
+// [a][][b]
+// [a][]
+// []
+// [a,b]
+// [][a]
+// [um][dois][três]
+// [a][b]
+// [][][c]
+// [a\r][b]
+// 0 0 1 0
+// casa é azul
+// [Ana][São Paulo] 2
+// [José][] 2
+// 3 bb
+// a=1 b=2
+// [x][y]
+
+import std.io;
+import std.list: List;
+import std.text: Text;
+
+void show<I: Iterator<str>>(I parts) {
+    for (p in parts) {
+        if (p.strip_suffix("\r") is some start) {
+            io.print("[{start}\\r]");
+        } else {
+            io.print("[{p}]");
+        }
+    }
+    io.println("");
+}
+
+str longest(str s) {
+    str best = "";
+    for (w in s.words()) {
+        if (w.len() > best.len()) {
+            best = w;
+        }
+    }
+    return best;
+}
+
+void main() {
+    show(" \ta  casa　é azul\n".words());
+    show(",b".split(","));
+    show("a,,b".split(","));
+    show("a,".split(","));
+    show("".split(","));
+    show("a,b".split(""));
+    // A separator that crosses itself is taken from the left.
+    show("aaa".split("aa"));
+    show("um - dois - três".split(" - "));
+    show("a\nb\n".lines());
+    show("\n\r\nc".lines());
+    show("a\r\r\nb".lines());
+    usize a = "".words().count();
+    usize b = " 　 ".words().count();
+    usize c = "".split("a").count();
+    io.println("{a} {b} {c} {}", "".lines().count());
+
+    // An item is kept after the next one, and given to who called.
+    str text = "a casa é azul";
+    List<str, 8> kept = {};
+    for (w in text.words().skip(1)) {
+        try kept.push(w) else {
+            return;
+        }
+    }
+    io.println("{} {} {}", kept[0], kept[1], kept[2]);
+
+    str table = "nome,cidade\nAna,São Paulo\nJosé,\n";
+    for (line in table.lines().skip(1)) {
+        for (field in line.split(",")) {
+            io.print("[{field}]");
+        }
+        io.println(" {}", line.split(",").count());
+    }
+    usize small = text.words().filter((w) => w.len() < 3).count();
+    io.println("{} {}", small + 1, longest("a bb c"));
+
+    Text<16> settings = "a = 1\nb = 2\n";
+    for (line in settings.lines()) {
+        if (line.find("=") is some at) {
+            io.print("{}={} ", line[0..at].trim(), line[at + 1..line.len()].trim());
+        }
+    }
+    io.println("");
+    let_two("x y");
+}
+
+void let_two(str s) {
+    auto walk = s.words();
+    str? first = walk.next();
+    str? second = walk.next();
+    if (first is some x) {
+        if (second is some y) {
+            io.println("[{x}][{y}]");
+        }
+    }
+}

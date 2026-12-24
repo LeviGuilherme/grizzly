@@ -1,0 +1,27 @@
+// What a search gives is a part of the text, and ends when it changes (rule 8
+// of specs/025-text-functions).
+// expect-error: E0501 @ 13
+// expect-error: E0501 @ 18
+// expect-error: E0501 @ 23
+// expect-errors: 3
+
+import std.io;
+import std.text: Text;
+
+void main() {
+    Text<16> t = "write 4";
+    str? rest = t.strip_prefix("write "); t.clear();
+    if (rest is some r) {
+        io.println("{r}");
+    }
+    str clean = t.trim();
+    t.upper_ascii();
+    io.println("{clean}");
+
+    auto words = t.words();
+    str? first = words.next();
+    t.lower_ascii();
+    if (first is some w) {
+        io.println("{w}");
+    }
+}

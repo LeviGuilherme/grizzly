@@ -80,6 +80,56 @@ pub struct Text<usize N> : Zero, Show {
         return N;
     }
 
+    // `A` to `Z` become `a` to `z`, here, and nothing else changes.
+    pub void lower_ascii(ref Self text) {
+        for (i in 0..text.count) {
+            text.bytes[i] = lower_byte(text.bytes[i]);
+        }
+    }
+
+    // `a` to `z` become `A` to `Z`, here, and nothing else changes.
+    pub void upper_ascii(ref Self text) {
+        for (i in 0..text.count) {
+            text.bytes[i] = upper_byte(text.bytes[i]);
+        }
+    }
+
+    // A copy with `A` to `Z` as `a` to `z`.
+    pub Text<N> to_lower_ascii(const ref Self text) {
+        Text<N> copy = text;
+        copy.lower_ascii();
+        return copy;
+    }
+
+    // A copy with `a` to `z` as `A` to `Z`.
+    pub Text<N> to_upper_ascii(const ref Self text) {
+        Text<N> copy = text;
+        copy.upper_ascii();
+        return copy;
+    }
+
+    // `to` in the place of every `from`, from left to right, without looking
+    // again at what it wrote. Nothing changes when the result does not fit.
+    pub void!Error replace(ref Self text, str from, str to) {
+        usize size = try text.room(from, to, text.count);
+        text.count = change(&text.bytes, text.count, size, from, to, text.count);
+    }
+
+    // The same, only for the first `from`.
+    pub void!Error replace_first(ref Self text, str from, str to) {
+        usize size = try text.room(from, to, 1);
+        text.count = change(&text.bytes, text.count, size, from, to, 1);
+    }
+
+    // The size with `to` in the place of the first `most` of `from`, or the
+    // size there is when the text does not grow.
+    usize!Error room(const ref Self text, str from, str to, usize most) {
+        usize more = growth(text, from, to, most, N - text.count) else {
+            return Error.Full;
+        }
+        return text.count + more;
+    }
+
     void show(const ref Self text, ref io.Writer out) {
         str s = text;
         out.print("{s}");
@@ -164,6 +214,64 @@ pub ref struct Text : Show {
         }
     }
 
+    // `A` to `Z` become `a` to `z`, here, and nothing else changes.
+    pub void lower_ascii(ref Self text) {
+        for (i in 0..text.count) {
+            text.bytes[i] = lower_byte(text.bytes[i]);
+        }
+    }
+
+    // `a` to `z` become `A` to `Z`, here, and nothing else changes.
+    pub void upper_ascii(ref Self text) {
+        for (i in 0..text.count) {
+            text.bytes[i] = upper_byte(text.bytes[i]);
+        }
+    }
+
+    // A copy with `A` to `Z` as `a` to `z`, from the same allocator.
+    pub Text!mem.Error to_lower_ascii(const ref Self text) {
+        Text copy = try text.copied();
+        copy.lower_ascii();
+        return copy;
+    }
+
+    // A copy with `a` to `z` as `A` to `Z`, from the same allocator.
+    pub Text!mem.Error to_upper_ascii(const ref Self text) {
+        Text copy = try text.copied();
+        copy.upper_ascii();
+        return copy;
+    }
+
+    Text!mem.Error copied(const ref Self text) {
+        Text copy = new(text.alloc);
+        try copy.reserve(text.count);
+        try copy.set(text);
+        return copy;
+    }
+
+    // `to` in the place of every `from`, from left to right, without looking
+    // again at what it wrote. The memory is asked once, before any change.
+    pub void!mem.Error replace(ref Self text, str from, str to) {
+        usize size = try text.room(from, to, text.count);
+        text.count = change(&text.bytes, text.count, size, from, to, text.count);
+    }
+
+    // The same, only for the first `from`.
+    pub void!mem.Error replace_first(ref Self text, str from, str to) {
+        usize size = try text.room(from, to, 1);
+        text.count = change(&text.bytes, text.count, size, from, to, 1);
+    }
+
+    // The size with `to` in the place of the first `most` of `from`, or the
+    // size there is when the text does not grow, with room for it.
+    usize!mem.Error room(ref Self text, str from, str to, usize most) {
+        usize more = growth(text, from, to, most, usize.max - text.count) else {
+            return mem.Error.OutOfMemory;
+        }
+        try text.reserve(more);
+        return text.count + more;
+    }
+
     // A block with room for at least `need` bytes: twice the one there is.
     void!mem.Error grow(ref Self text, usize need) {
         usize cap = text.bytes.len() * 2;
@@ -236,6 +344,224 @@ str fit(str s, usize max) {
         end -= 1;
     }
     return s[0..end];
+}
+
+// How many bytes a text grows with `to` in the place of the first `most` of
+// `from`: 0 when it does not grow, and none when it is more than `room`.
+usize? growth(str text, str from, str to, usize most, usize room) {
+    if (from.len() == 0 || to.len() <= from.len()) {
+        return 0;
+    }
+    usize each = to.len() - from.len();
+    usize more = 0;
+    str rest = text;
+    usize done = 0;
+    while (done < most) {
+        usize at = mem.find(rest, from);
+        if (at > rest.len()) {
+            break;
+        }
+        if (each > room - more) {
+            return none;
+        }
+        more += each;
+        done += 1;
+        rest = rest[at + from.len()..rest.len()];
+    }
+    return more;
+}
+
+// Puts `to` in the place of the first `most` of `from` in the first `count`
+// bytes, and gives the new count. `size` is the count after the change when
+// the text grows: what it holds goes first to the end of that space, so what
+// is written never passes what is still to be read.
+usize change(ref u8[] bytes, usize count, usize size, str from, str to, usize most) {
+    if (from.len() == 0) {
+        return count;
+    }
+    usize end = size;
+    usize read = size - count;
+    if (read > 0) {
+        mem.copy(&bytes[read..end], bytes[0..count]);
+    }
+    usize written = 0;
+    usize done = 0;
+    while (done < most) {
+        usize at = mem.find(mem.as_text(bytes[read..end]), from);
+        if (at > end - read) {
+            break;
+        }
+        if (at > 0 && written != read) {
+            mem.copy(&bytes[written..written + at], bytes[read..read + at]);
+        }
+        written += at;
+        mem.copy(&bytes[written..written + to.len()], to);
+        written += to.len();
+        read += at + from.len();
+        done += 1;
+    }
+    if (written != read) {
+        mem.copy(&bytes[written..written + (end - read)], bytes[read..end]);
+        written += end - read;
+        // What comes after the content is always zero.
+        for (i in written..end) {
+            bytes[i] = 0;
+        }
+        return written;
+    }
+    return end;
+}
+
+u8 lower_byte(u8 c) {
+    if (c >= 'A' && c <= 'Z') {
+        return c | 0x20;
+    }
+    return c;
+}
+
+u8 upper_byte(u8 c) {
+    if (c >= 'a' && c <= 'z') {
+        return c & 0xdf;
+    }
+    return c;
+}
+
+// The functions of any text, `str` or `Text` (Chapter 16): the compiler calls
+// them for `s.find(x)` and the others, and they are private for the same
+// reason as the ones of numbers. None copies, and none stops the program.
+
+// The position of the first `x`.
+usize? find(str s, str x) {
+    usize at = mem.find(s, x);
+    if (at > s.len()) {
+        return none;
+    }
+    return at;
+}
+
+// The position of the last `x`.
+usize? find_last(str s, str x) {
+    usize at = mem.find_last(s, x);
+    if (at > s.len()) {
+        return none;
+    }
+    return at;
+}
+
+bool contains(str s, str x) {
+    return mem.find(s, x) <= s.len();
+}
+
+bool starts_with(str s, str x) {
+    const u8[] bytes = s;
+    return x.len() <= s.len() && mem.as_text(bytes[0..x.len()]) == x;
+}
+
+bool ends_with(str s, str x) {
+    const u8[] bytes = s;
+    return x.len() <= s.len() && mem.as_text(bytes[s.len() - x.len()..s.len()]) == x;
+}
+
+// What comes after `x`, when `s` starts with it.
+str? strip_prefix(str s, str x) from(s) {
+    if (!starts_with(s, x)) {
+        return none;
+    }
+    return s[x.len()..s.len()];
+}
+
+// What comes before `x`, when `s` ends with it.
+str? strip_suffix(str s, str x) from(s) {
+    if (!ends_with(s, x)) {
+        return none;
+    }
+    return s[0..s.len() - x.len()];
+}
+
+// The text without the spaces of any language at both ends.
+str trim(str s) {
+    return trim_end(trim_start(s));
+}
+
+str trim_start(str s) {
+    usize at = 0;
+    // Most letters are seen here not to be a space.
+    while (at < s.len() && (s[at] <= ' ' || s[at] >= 0x80)) {
+        usize size = space_at(s, at);
+        if (size == 0) {
+            break;
+        }
+        at += size;
+    }
+    return s[at..s.len()];
+}
+
+str trim_end(str s) {
+    usize end = s.len();
+    while (end > 0 && (s[end - 1] <= ' ' || s[end - 1] >= 0x80)) {
+        usize size = space_before(s, end);
+        if (size == 0) {
+            break;
+        }
+        end -= size;
+    }
+    return s[0..end];
+}
+
+// How many bytes the space that starts at `at` has, or 0 when none does. The
+// spaces are the 25 letters of the property White_Space of Unicode.
+usize space_at(str s, usize at) {
+    u8 c = s[at];
+    if (c == ' ' || (c >= 0x09 && c <= 0x0d)) {
+        return 1;
+    }
+    if (c < 0xc2 || c > 0xe3) {
+        return 0;
+    }
+    return wide_space(s, at);
+}
+
+// The same, for a letter that is not of ASCII.
+usize wide_space(str s, usize at) {
+    u8 c = s[at];
+    // What comes after it is there, because the text is valid.
+    u8 b = s[at + 1];
+    if (c == 0xc2 && (b == 0x85 || b == 0xa0)) {
+        return 2;
+    }
+    if (c < 0xe1) {
+        return 0;
+    }
+    u8 a = s[at + 2];
+    if ((c == 0xe1 && b == 0x9a && a == 0x80)
+        || (c == 0xe2 && b == 0x80 && (a <= 0x8a || a == 0xa8 || a == 0xa9 || a == 0xaf))
+        || (c == 0xe2 && b == 0x81 && a == 0x9f)
+        || (c == 0xe3 && b == 0x80 && a == 0x80)) {
+        return 3;
+    }
+    return 0;
+}
+
+// How many bytes the space that ends at `end` has, or 0 when none does.
+usize space_before(str s, usize end) {
+    usize at = end - 1;
+    while (at > 0 && s[at] >= 0x80 && s[at] < 0xc0) {
+        at -= 1;
+    }
+    return space_at(s, at);
+}
+
+// The same letters, with `A` to `Z` as `a` to `z`.
+bool eq_nocase_ascii(str a, str b) {
+    if (a.len() != b.len()) {
+        return false;
+    }
+    for (i in 0..a.len()) {
+        if (lower_byte(a[i]) != lower_byte(b[i])) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // Text that becomes a number (Chapter 16). `u32.parse(s)` and the others are
@@ -392,23 +718,11 @@ bool!ParseError parse_bool(str s) {
     if (s.len() == 0) {
         return ParseError.Empty;
     }
-    if (same(s, "true")) {
+    if (s == "true") {
         return true;
     }
-    if (same(s, "false")) {
+    if (s == "false") {
         return false;
     }
     return ParseError.Invalid;
-}
-
-bool same(str a, str b) {
-    if (a.len() != b.len()) {
-        return false;
-    }
-    for (i in 0..a.len()) {
-        if (a[i] != b[i]) {
-            return false;
-        }
-    }
-    return true;
 }

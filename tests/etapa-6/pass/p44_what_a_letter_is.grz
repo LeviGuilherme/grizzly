@@ -1,0 +1,99 @@
+// What a letter is, in any language and in ASCII (rules 20 to 22 of
+// specs/025-text-functions). `tests/text_functions.rs` asks every letter.
+// expect-exit: 0
+// expect-stdout:
+// ã letter lower | -
+// Ж letter upper | -
+// 熊 letter | -
+// ب letter | -
+// 7 digit | digit
+// ٣ digit | -
+// a letter lower | letter lower
+// Z letter upper | letter upper
+// 　 space | -
+// ª letter lower | -
+// ½ | -
+// 🐻 | -
+// 2 3 1 1 1 0
+// 2026
+
+import std.io;
+
+void ask(rune r) {
+    io.print("{r}");
+    if (r.is_letter()) {
+        io.print(" letter");
+    }
+    if (r.is_upper()) {
+        io.print(" upper");
+    }
+    if (r.is_lower()) {
+        io.print(" lower");
+    }
+    if (r.is_digit()) {
+        io.print(" digit");
+    }
+    if (r.is_space()) {
+        io.print(" space");
+    }
+    io.print(" |");
+    bool some = false;
+    if (r.is_letter_ascii()) {
+        io.print(" letter");
+        some = true;
+    }
+    if (r.is_upper_ascii()) {
+        io.print(" upper");
+    }
+    if (r.is_lower_ascii()) {
+        io.print(" lower");
+    }
+    if (r.is_digit_ascii()) {
+        io.print(" digit");
+        some = true;
+    }
+    if (r.is_space_ascii()) {
+        io.print(" space");
+        some = true;
+    }
+    if (!some) {
+        io.print(" -");
+    }
+    io.println("");
+}
+
+void main() {
+    for (r in "ãЖ熊ب7٣aZ　ª½🐻".runes()) {
+        ask(r);
+    }
+    // The ones of ASCII are asked to a byte as well. No byte of `ã` is one.
+    str line = "aB \t7ãc;";
+    u32 letters = 0;
+    u32 spaces = 0;
+    u32 digits = 0;
+    u32 upper = 0;
+    u32 lower = 0;
+    u32 year = 0;
+    for (b in line) {
+        if (b.is_letter_ascii()) {
+            letters += 1;
+        }
+        if (b.is_space_ascii()) {
+            spaces += 1;
+        }
+        if (b.is_digit_ascii()) {
+            digits += 1;
+        }
+        if (b.is_upper_ascii()) {
+            upper += 1;
+        }
+        if (b.is_lower_ascii()) {
+            lower += 1;
+        }
+    }
+    io.println("{spaces} {letters} {digits} {upper} {} {year}", lower - 1);
+    for (r in "ano 2026!".runes().filter(r => r.is_digit())) {
+        year = year * 10 + (u32(r) - u32('0'));
+    }
+    io.println("{year}");
+}

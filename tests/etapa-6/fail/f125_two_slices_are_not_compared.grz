@@ -1,0 +1,16 @@
+// Only texts are compared by what they hold (rule 4 of
+// specs/025-text-functions).
+// expect-error: E0201 @ 13
+// expect-error: E0201 @ 14
+// expect-error: E0201 @ 15
+// expect-errors: 3
+
+void main() {
+    str text = "ab";
+    const u8[] bytes = text;
+    u32[2] some = { 1, 2 };
+    const u32[] numbers = some;
+    bool a = bytes == text;
+    bool b = numbers == numbers;
+    bool c = bytes < bytes;
+}

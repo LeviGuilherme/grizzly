@@ -699,6 +699,20 @@ fn has_c_eq(sigs: &Sigs, ty: &Ty) -> bool {
     walk(sigs, ty, &mut Vec::new())
 }
 
+/// The bytes and the count of the text `v`, as C places, when `ty` is one of
+/// the two forms of `Text`.
+fn text_parts(sigs: &Sigs, ty: &Ty, v: &str) -> Option<(String, String)> {
+    let Ty::Struct(s) = ty else { return None };
+    let info = &sigs.structs[s.0];
+    let (d, c) = info.sequence.filter(|_| info.text)?;
+    let bytes = match info.fields[d].ty {
+        Ty::Array(..) => "data",
+        _ => "ptr",
+    };
+    let (d, c) = (c_ident(&info.fields[d].name), c_ident(&info.fields[c].name));
+    Some((format!("{v}.{d}.{bytes}"), format!("{v}.{c}")))
+}
+
 /// The `eq` a struct declares, or an `extend` gives it, for `Eq`.
 fn own_eq(sigs: &Sigs, ty: &Ty) -> Option<usize> {
     let eq = crate::ifaces::core_id(crate::ifaces::Core::Eq);
@@ -785,6 +799,10 @@ fn hash_fns(sigs: &Sigs, fns: &[TFn]) -> String {
             one(sigs, t, done, out);
         }
         let body = match ty {
+            _ if text_parts(sigs, ty, "v").is_some() => {
+                let (p, n) = text_parts(sigs, ty, "v").unwrap_or_default();
+                format!("h = grz_hash_bytes({p}, {n});")
+            }
             Ty::Struct(_) => parts
                 .iter()
                 .map(|(t, v)| format!("h = grz_hash_mix(h, {});", hash_expr(sigs, t, v)))
@@ -1221,6 +1239,10 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                 if let Some(f) = own_eq(sigs, ty) {
                     let _ = writeln!(out, "{};", prototype(sigs, &sigs.fns[f]));
                     body = format!("{}(&a, &b)", sigs.fns[f].c_name);
+                } else if let (Some((p, n)), Some((q, m))) =
+                    (text_parts(sigs, ty, "a"), text_parts(sigs, ty, "b"))
+                {
+                    body = format!("{n} == {m} && ({n} == 0 || memcmp({p}, {q}, {n}) == 0)");
                 }
                 let _ = writeln!(
                     out,
@@ -1290,8 +1312,12 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                     "typedef struct {name} {{ {e} *ptr; size_t len; }} {name};"
                 );
             }
-            // Resources are never compared.
-            if has_c_eq(sigs, elem) {
+            if name == "grz_sl_u8" {
+                let _ = writeln!(
+                    out,
+                    "static inline bool grz_eq_{name}({name} a, {name} b) {{ return a.len == b.len && (a.len == 0 || memcmp(a.ptr, b.ptr, a.len) == 0); }}"
+                );
+            } else if has_c_eq(sigs, elem) {
                 let test = eq_expr(sigs, elem, "a.ptr[i]", "b.ptr[i]");
                 let _ = writeln!(
                     out,
@@ -3483,6 +3509,8 @@ impl FnEmitter<'_> {
                     }
                     Builtin::Hash => hash_expr(self.sigs, &args[0].ty, &vals[0]),
                     Builtin::MemAsText => vals[0].clone(),
+                    Builtin::MemFind => format!("grz_find({}, {})", vals[0], vals[1]),
+                    Builtin::MemFindLast => format!("grz_find_last({}, {})", vals[0], vals[1]),
                     Builtin::MemTextLen => {
                         let v = self.temp(&args[0].ty, &vals[0]);
                         format!("grz_utf8_len({v}.ptr, {v}.len)")
@@ -4641,6 +4669,9 @@ impl FnEmitter<'_> {
         let bv = self.expr(b);
         if op.is_comparison() {
             let r = match &a.ty {
+                Ty::Slice(..) if !matches!(op, BinOp::Eq | BinOp::Ne) => {
+                    format!("(grz_order({av}, {bv}) {} 0)", op.symbol())
+                }
                 Ty::Struct(_) | Ty::Enum(_) | Ty::Slice(..) => {
                     let eq = eq_expr(self.sigs, &a.ty, &av, &bv);
                     if op == BinOp::Ne {
