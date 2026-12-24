@@ -331,6 +331,7 @@ fn is_mem_builtin(name: &str) -> bool {
             | "text_bad"
             | "next_rune"
             | "put_rune"
+            | "copy"
             | "system_grow"
             | "system_free"
     )
@@ -366,6 +367,7 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::MemTextBad => "mem.text_bad",
         Builtin::MemNextRune => "mem.next_rune",
         Builtin::MemPutRune => "mem.put_rune",
+        Builtin::MemCopy => "mem.copy",
         Builtin::RuneFrom => "rune.from",
         Builtin::RuneLen => "len",
         Builtin::MemRenew => "mem.renew",
@@ -7201,6 +7203,14 @@ impl<'a> Checker<'a> {
                 vec![
                     param("bytes", u8s(), ParamMode::Ref),
                     param("letter", Ty::Rune, ParamMode::Value),
+                ],
+                Ty::Void,
+            ),
+            "copy" => (
+                Builtin::MemCopy,
+                vec![
+                    param("to", u8s(), ParamMode::Ref),
+                    param("from", Ty::bytes(), ParamMode::Value),
                 ],
                 Ty::Void,
             ),

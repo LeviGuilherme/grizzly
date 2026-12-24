@@ -3,10 +3,10 @@ plan_id: grizzly_performance_against_rust
 project: grizzly
 title: Performance against Rust
 version: v0.6.0
-status: planned
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T10:01:09'
-updated_at: '2026-12-24T10:01:09'
+updated_at: '2026-12-24T10:17:42'
 session_id: null
 tags: []
 supersedes: null
@@ -30,7 +30,9 @@ backlog_items:
 spec_dir: specs/026-performance
 milestones:
 - name: Numbers and texts
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Library traps
   done: false
 - name: Map
@@ -48,6 +50,9 @@ status_log:
   by: LeviGuilherme
   status: planned
   note: Plan created
+- at: '2026-12-24T10:17:42'
+  by: LeviGuilherme
+  note: 'Milestone ''Numbers and texts'' completed: text_build from 2.19 to at most 1.1 times Rust, print_heavy tied.'
 ---
 
 The complete detail lives in `specs/026-performance/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

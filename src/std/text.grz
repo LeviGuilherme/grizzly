@@ -23,9 +23,7 @@ pub struct Text<usize N> : Zero, Show {
             return Error.Full;
         }
         text.clear();
-        for (i in 0..s.len()) {
-            text.bytes[i] = s[i];
-        }
+        mem.copy(&text.bytes, s);
         text.count = s.len();
     }
 
@@ -33,9 +31,7 @@ pub struct Text<usize N> : Zero, Show {
         if (s.len() > N - text.count) {
             return Error.Full;
         }
-        for (i in 0..s.len()) {
-            text.bytes[text.count + i] = s[i];
-        }
+        mem.copy(&text.bytes[text.count..text.bytes.len()], s);
         text.count += s.len();
     }
 
@@ -106,9 +102,7 @@ pub ref struct Text : Show {
             try text.grow(s.len());
         }
         text.clear();
-        for (i in 0..s.len()) {
-            text.bytes[i] = s[i];
-        }
+        mem.copy(&text.bytes, s);
         text.count = s.len();
     }
 
@@ -116,9 +110,7 @@ pub ref struct Text : Show {
         if (s.len() > text.bytes.len() - text.count) {
             try text.grow(text.count + s.len());
         }
-        for (i in 0..s.len()) {
-            text.bytes[text.count + i] = s[i];
-        }
+        mem.copy(&text.bytes[text.count..text.bytes.len()], s);
         text.count += s.len();
     }
 
@@ -154,9 +146,6 @@ pub ref struct Text : Show {
     }
 
     pub void clear(ref Self text) {
-        for (i in 0..text.count) {
-            text.bytes[i] = 0;
-        }
         text.count = 0;
     }
 

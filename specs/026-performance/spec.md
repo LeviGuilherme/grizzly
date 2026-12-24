@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The owner asked on 2026-12-24 for the performance plan of stage 6 to come before the text functions, because Rust was ahead of Grizzly in half of the programs of `bench/`. It is the third of the five plans of release v0.6.0, and joins:
 

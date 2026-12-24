@@ -3,9 +3,9 @@
 **Input**: `specs/026-performance/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: Numbers and texts (M1)
-- [ ] T001 Cases of the limits of every integer type, in `println`, `eprintln`, `show` and `Text.format`
-- [ ] T002 `src/rt/grz_rt.h`: the digits (R5)
-- [ ] T003 `mem.copy` in `src/std/mem.grz`, `text.grz` and the arena (R5)
+- [x] T001 Cases of the limits of every integer type, in `println`, `eprintln`, `show` and `Text.format`
+- [x] T002 `src/rt/grz_rt.h`: the digits (R5)
+- [x] T003 `mem.copy` in `src/std/mem.grz`, `text.grz` and the arena (R5)
 
 ## Phase 2: Library traps (M2)
 - [ ] T004 Cases of the line of a trap from the program, a closure, an interface, a drop and a derived `==` (rule 4)

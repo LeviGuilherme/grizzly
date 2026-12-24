@@ -449,6 +449,13 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
     if (lo > hi || hi > n) grz_trap("bounds", f, l);
 }
 
+/* The bytes of `from` over the beginning of `to` (trap `bounds` when they do
+ * not fit). */
+static inline void grz_copy(grz_sl_u8 to, grz_sl_u8 from, const char *f, int l) {
+    if (from.len > to.len) grz_trap("bounds", f, l);
+    if (from.len > 0) memmove(to.ptr, from.ptr, from.len);
+}
+
 /* The bytes at the start of `p` that begin one letter of UTF-8 (RFC 3629), as
  * far as they go: the whole letter when `*whole`, else the piece that U+FFFD
  * takes the place of, one byte at least. `n` is not 0. */
@@ -670,15 +677,39 @@ static inline void grz_out(const void *p, size_t n) {
     grz_out_pending = true;
     if (n > 0) fwrite(p, 1, n, stdout);
 }
-static inline void grz_print_s(int64_t v) {
-    char b[32];
-    int n = snprintf(b, sizeof b, "%lld", (long long)v);
-    grz_out(b, (size_t)n);
+/* The decimal digits of a number, two at a time, at the end of `b`, and
+ * where they start. */
+static inline size_t grz_digits(char b[20], uint64_t v) {
+    static const char two[201] =
+        "0001020304050607080910111213141516171819"
+        "2021222324252627282930313233343536373839"
+        "4041424344454647484950515253545556575859"
+        "6061626364656667686970717273747576777879"
+        "8081828384858687888990919293949596979899";
+    size_t at = 20;
+    while (v >= 100) {
+        at -= 2;
+        memcpy(b + at, two + v % 100 * 2, 2);
+        v /= 100;
+    }
+    if (v >= 10) {
+        at -= 2;
+        memcpy(b + at, two + v * 2, 2);
+    } else {
+        b[--at] = (char)('0' + v);
+    }
+    return at;
 }
 static inline void grz_print_u(uint64_t v) {
-    char b[32];
-    int n = snprintf(b, sizeof b, "%llu", (unsigned long long)v);
-    grz_out(b, (size_t)n);
+    char b[20];
+    size_t at = grz_digits(b, v);
+    grz_out(b + at, 20 - at);
+}
+static inline void grz_print_s(int64_t v) {
+    char b[21];
+    size_t at = 1 + grz_digits(b + 1, v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
+    if (v < 0) b[--at] = '-';
+    grz_out(b + at, 21 - at);
 }
 static inline void grz_print_bool(bool v) {
     if (v) grz_out("true", 4); else grz_out("false", 5);
@@ -714,8 +745,15 @@ static inline void grz_print_text(const char *s, size_t n) { grz_out(s, n); }
 static inline void grz_print_nl(void) { grz_out("\n", 1); }
 static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
 /* The same writers for standard error, used when `main` returns an error. */
-static inline void grz_eprint_s(int64_t v) { fprintf(stderr, "%lld", (long long)v); }
-static inline void grz_eprint_u(uint64_t v) { fprintf(stderr, "%llu", (unsigned long long)v); }
+static inline void grz_eprint_u(uint64_t v) {
+    char b[20];
+    size_t at = grz_digits(b, v);
+    fwrite(b + at, 1, 20 - at, stderr);
+}
+static inline void grz_eprint_s(int64_t v) {
+    if (v < 0) fputc('-', stderr);
+    grz_eprint_u(v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
+}
 static inline void grz_eprint_bool(bool v) { fputs(v ? "true" : "false", stderr); }
 static inline void grz_eprint_rune(grz_rune r) {
     uint8_t b[4];

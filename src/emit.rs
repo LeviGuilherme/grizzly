@@ -3263,6 +3263,13 @@ impl FnEmitter<'_> {
                         let v = self.temp(&args[0].ty, &vals[0]);
                         format!("grz_next_rune({v}.ptr, {})", vals[1])
                     }
+                    Builtin::MemCopy => {
+                        let to = self.temp(&args[0].ty, &vals[0]);
+                        let from = self.temp(&args[1].ty, &vals[1]);
+                        let at = self.loc(e.span);
+                        self.line(&format!("grz_copy({to}, {from}, {at});"));
+                        return String::new();
+                    }
                     Builtin::MemPutRune => {
                         let v = self.temp(&args[0].ty, &vals[0]);
                         self.line(&format!("grz_put_rune({v}.ptr, {});", vals[1]));

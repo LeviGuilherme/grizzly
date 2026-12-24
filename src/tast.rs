@@ -295,6 +295,9 @@ pub enum Builtin {
     /// `mem.put_rune(bytes, letter)`: the letter in UTF-8 at the start of the
     /// bytes, trusted to have room for it.
     MemPutRune,
+    /// The bytes of one block over the beginning of another, with one check
+    /// of the lengths.
+    MemCopy,
     /// `rune.from(n)`: the letter of a number, or `none`.
     RuneFrom,
     /// `r.len()`: how many bytes a letter takes in UTF-8.

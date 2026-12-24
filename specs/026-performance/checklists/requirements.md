@@ -7,4 +7,4 @@
 - [x] Edge cases and what is out of the plan are listed
 - [x] Success criteria can be measured
 - [x] Dependencies and assumptions are written
-- [ ] The plan is approved by the owner
+- [x] The plan is approved by the owner
