@@ -79,13 +79,26 @@ pub fn emit_program(
         } else if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
                 let info = &sigs.fns[main];
+                // Only a program whose `main` takes the arguments reads
+                // them (Chapter 21).
+                let (takes, read, args) = match info.params.first() {
+                    Some(p) => (
+                        "int argc, char **argv",
+                        format!(
+                            "    size_t n;\n    grz_sl_u8 *all = grz_args(argc, argv, &n);\n    {} args = {{all, n}};\n",
+                            c_type(sigs, &p.ty)
+                        ),
+                        "args",
+                    ),
+                    None => ("void", String::new(), ""),
+                };
                 match &info.ret {
                     // An error that reaches `main`: written to standard
                     // error with its path, and exit code 1 (Chapter 12).
                     Ty::Res(_, err) => {
                         let _ = write!(
                             text,
-                            "\nint main(void) {{\n    grz_start();\n    {} r = {}();\n    if (r.is_err) {{\n        fflush(stdout);\n        fputs(\"error: \", stderr);\n        grz_eprint_{}(r.as.err);\n        fputc('\\n', stderr);\n        grz_err_report();\n        fflush(stderr);\n        return 1;\n    }}\n    return 0;\n}}\n",
+                            "\nint main({takes}) {{\n    grz_start();\n{read}    {} r = {}({args});\n    if (r.is_err) {{\n        fflush(stdout);\n        fputs(\"error: \", stderr);\n        grz_eprint_{}(r.as.err);\n        fputc('\\n', stderr);\n        grz_err_report();\n        fflush(stderr);\n        return 1;\n    }}\n    return 0;\n}}\n",
                             c_type(sigs, &info.ret),
                             info.c_name,
                             c_type(sigs, err)
@@ -94,7 +107,7 @@ pub fn emit_program(
                     _ => {
                         let _ = write!(
                             text,
-                            "\nint main(void) {{\n    grz_start();\n    {}();\n    return 0;\n}}\n",
+                            "\nint main({takes}) {{\n    grz_start();\n{read}    {}({args});\n    return 0;\n}}\n",
                             info.c_name
                         );
                     }

@@ -1,0 +1,5 @@
+// Not one of the four forms of `main` (rule 11).
+// expect-error: E0205 @ 4
+
+void main(const str[] args, i32 n) {
+}

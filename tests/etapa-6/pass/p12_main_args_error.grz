@@ -1,0 +1,16 @@
+// `main` with the arguments and an error, under another name (rule 11).
+// args: no-such-file.txt
+// expect-exit: 1
+// expect-stderr:
+// error: fs.Error.NotFound
+//   at p12_main_args_error.grz:14 in main
+
+import std.fs;
+import std.io;
+
+void!fs.Error main(const str[] names) {
+    // The texts live until the program ends.
+    str first = names[0];
+    fs.File f = try fs.open(first);
+    io.println("found");
+}

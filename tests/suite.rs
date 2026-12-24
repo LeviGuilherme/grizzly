@@ -25,6 +25,9 @@ struct Expect {
     error_count: Option<usize>,
     only_on: Option<String>,
     args: Vec<String>,
+    /// `args`: what the program receives, one argument per word; `""` is an
+    /// empty one.
+    program_args: Vec<String>,
     /// `expect-no-check` and `expect-check`: a kind of check, a file (empty
     /// for the case's own) and a line, and whether the check must be there.
     checks: Vec<(String, String, usize, bool)>,
@@ -45,6 +48,11 @@ fn parse_directives(src: &str) -> Expect {
             e.exit = v.trim().parse().ok();
         } else if let Some(v) = rest.strip_prefix("test-args:") {
             e.args = v.split_whitespace().map(String::from).collect();
+        } else if let Some(v) = rest.strip_prefix("args:") {
+            e.program_args = v
+                .split_whitespace()
+                .map(|a| if a == "\"\"" { "" } else { a }.to_string())
+                .collect();
         } else if let Some(v) = rest.strip_prefix("only-on:") {
             e.only_on = Some(v.trim().to_string());
         } else if let Some(v) = rest.strip_prefix("expect-trap:") {
@@ -285,6 +293,7 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             continue;
         }
         let mut child = Command::new(&exe)
+            .args(&exp.program_args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

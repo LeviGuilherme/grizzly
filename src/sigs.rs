@@ -1617,11 +1617,27 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                 Ty::Res(t, _) => **t == Ty::Void,
                 _ => false,
             };
-            if !void || !info.params.is_empty() {
-                diags.push(
-                    Diagnostic::new("E0205", info.span, "`main` must be `void main()`")
-                        .label("no parameters and no value returned"),
+            // The arguments of the program are the only parameter.
+            let args = Ty::Slice(Box::new(Ty::str()), View::Const);
+            let takes = match &info.params[..] {
+                [] => true,
+                [p] => p.ty == args && p.mode == ParamMode::Value,
+                _ => false,
+            };
+            if !void || !takes {
+                let mut d = Diagnostic::new(
+                    "E0205",
+                    info.span,
+                    "`main` must be `void main()` or `void main(const str[] args)`",
                 );
+                d = if void {
+                    d.label("the only parameter is the arguments of the program")
+                } else {
+                    d.label("`main` returns no value, only an error: `void!E`")
+                };
+                diags.push(d.help(
+                    "write `void main(const str[] args)`: `args[0]` is the first argument typed after the name of the program",
+                ));
             }
             sigs.main_fn = Some(f);
         }

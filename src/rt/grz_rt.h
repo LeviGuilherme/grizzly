@@ -718,6 +718,15 @@ __declspec(dllimport) int GRZ_WINAPI WideCharToMultiByte(unsigned page, unsigned
                                                          const wchar_t *wide, int wide_n,
                                                          char *out, int out_n,
                                                          const char *fallback, int *used);
+__declspec(dllimport) int GRZ_WINAPI MultiByteToWideChar(unsigned page, unsigned long flags,
+                                                         const char *text, int text_n,
+                                                         wchar_t *wide, int wide_n);
+__declspec(dllimport) wchar_t *GRZ_WINAPI GetCommandLineW(void);
+__declspec(dllimport) wchar_t **GRZ_WINAPI CommandLineToArgvW(const wchar_t *line, int *n);
+__declspec(dllimport) void *GRZ_WINAPI LocalFree(void *block);
+#if defined(_MSC_VER)
+#pragma comment(lib, "shell32")
+#endif
 /* The state of the console, defined once, next to the C `main`: the code
  * page to put back (0 when nothing was changed), and the console's standard
  * input with the UTF-8 of the text read from it and not yet used. */
@@ -796,6 +805,60 @@ static void grz_start(void) {
 #if defined(GRZ_CONSOLE)
     grz_console_start();
 #endif
+}
+/* The arguments of a `main` that takes them (Chapter 21): what was typed
+ * after the name of the program, each a valid text. They live until the
+ * program ends, and the block is kept in a static, so that it is never
+ * reported as a leak. An argument that is not valid text stops the program
+ * before its `main`. */
+static inline void grz_args_stop(const char *what, size_t at) {
+    fflush(stdout);
+    if (at > 0) {
+        fprintf(stderr, "error: argument %zu of the program %s\n", at, what);
+    } else {
+        fprintf(stderr, "error: %s\n", what);
+    }
+    fflush(stderr);
+    exit(1);
+}
+static inline grz_sl_u8 *grz_args(int argc, char **argv, size_t *n) {
+    static grz_sl_u8 *args = NULL;
+    *n = 0;
+#if defined(GRZ_CONSOLE)
+    /* `argv` is in the code page of the system, which has no place for most
+     * letters: the line is read in UTF-16. */
+    (void)argv;
+    wchar_t **wide = CommandLineToArgvW(GetCommandLineW(), &argc);
+    if (!wide) grz_args_stop("no memory for the arguments of the program", 0);
+#endif
+    if (argc > 1) {
+        size_t count = (size_t)argc - 1;
+        args = (grz_sl_u8 *)malloc(count * sizeof *args);
+        if (!args) grz_args_stop("no memory for the arguments of the program", 0);
+        for (size_t i = 0; i < count; i++) {
+#if defined(GRZ_CONSOLE)
+            /* 0x80: half of a surrogate pair is an error. The size counts
+             * the zero at the end, so only an error gives 0. */
+            int size = WideCharToMultiByte(GRZ_CP_UTF8, 0x80, wide[i + 1], -1, NULL, 0, NULL, NULL);
+            if (size <= 0) grz_args_stop("is not valid text", i + 1);
+            char *text = (char *)malloc((size_t)size);
+            if (!text) grz_args_stop("no memory for the arguments of the program", 0);
+            WideCharToMultiByte(GRZ_CP_UTF8, 0x80, wide[i + 1], -1, text, size, NULL, NULL);
+#else
+            char *text = argv[i + 1];
+#endif
+            args[i].ptr = (uint8_t *)text;
+            args[i].len = strlen(text);
+            if (grz_utf8_len(args[i].ptr, args[i].len) != args[i].len) {
+                grz_args_stop("is not valid UTF-8", i + 1);
+            }
+        }
+        *n = count;
+    }
+#if defined(GRZ_CONSOLE)
+    LocalFree(wide);
+#endif
+    return args;
 }
 static inline void grz_flush_pending(void) {
     if (grz_out_pending) {
