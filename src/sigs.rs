@@ -57,6 +57,10 @@ pub struct StructInfo {
     /// `@walk(data, count)` instead of `@sequence`: only `for` goes through
     /// the elements, as the pairs of a `Map`.
     pub walk_only: bool,
+    /// `@walk(data, count, table, homes)`: the field whose first `homes`
+    /// numbers have a bit for each element that is not there, and the one
+    /// that says how many they are.
+    pub holes: Option<(usize, usize)>,
     /// `@release(f)`, only in the standard library: the struct is a resource,
     /// and its function `f` runs when its owner ends (R11).
     pub release: Option<String>,
@@ -110,6 +114,7 @@ pub fn closure_struct(
         sequence: None,
         text: false,
         walk_only: false,
+        holes: None,
         release: None,
         closure: Some(of),
         kept: None,
@@ -622,6 +627,7 @@ fn io_writer() -> StructInfo {
         sequence: None,
         text: false,
         walk_only: false,
+        holes: None,
         release: None,
         closure: None,
         kept: None,
@@ -1109,19 +1115,33 @@ impl Sigs {
     /// Whether a value of the type holds a reference: a slice, or a struct or
     /// array with one inside (Chapter 8).
     pub fn holds_refs(&self, ty: &Ty) -> bool {
+        self.any_part(ty, &mut Vec::new(), &|t| {
+            matches!(t, Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_))
+        })
+    }
+
+    /// Whether some type a value of type `ty` holds in its own storage, or
+    /// `ty` itself, passes the test. `seen` has the structs and enums already
+    /// walked: a type nested in itself many times has each of them in many
+    /// places (BUG-049).
+    fn any_part(&self, ty: &Ty, seen: &mut Vec<Ty>, test: &dyn Fn(&Ty) -> bool) -> bool {
+        if test(ty) {
+            return true;
+        }
         match ty {
-            Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_) => true,
-            Ty::Array(t, _) => self.holds_refs(t),
-            Ty::Struct(s) => self.structs[s.0]
-                .fields
-                .iter()
-                .any(|f| self.holds_refs(&f.ty)),
-            Ty::Enum(e) => self.enums[e.0]
-                .variants
-                .iter()
-                .any(|v| v.fields.iter().any(|f| self.holds_refs(&f.ty))),
-            Ty::Opt(t) => self.holds_refs(t),
-            Ty::Res(t, e) => self.holds_refs(t) || self.holds_refs(e),
+            Ty::Array(t, _) | Ty::Opt(t) => self.any_part(t, seen, test),
+            Ty::Res(t, e) => self.any_part(t, seen, test) || self.any_part(e, seen, test),
+            Ty::Struct(_) | Ty::Enum(_) if seen.contains(ty) => false,
+            Ty::Struct(s) => {
+                seen.push(ty.clone());
+                let mut fields = self.structs[s.0].fields.iter();
+                fields.any(|f| self.any_part(&f.ty, seen, test))
+            }
+            Ty::Enum(e) => {
+                seen.push(ty.clone());
+                let mut fields = self.enums[e.0].variants.iter().flat_map(|v| &v.fields);
+                fields.any(|f| self.any_part(&f.ty, seen, test))
+            }
             _ => false,
         }
     }
@@ -1402,7 +1422,7 @@ impl Sigs {
 
     /// Whether the type is a resource, moved and never copied (Chapter 6).
     pub fn is_resource(&self, ty: &Ty) -> bool {
-        match ty {
+        self.any_part(ty, &mut Vec::new(), &|t| match t {
             // Inside a template, a `T` may be a resource (Chapter 18),
             // unless it is bound by `Copy`.
             Ty::Param(t, i) => !self.templates.get(*t).is_some_and(|tp| {
@@ -1412,23 +1432,11 @@ impl Sigs {
                 }) || self.copies.borrow().contains(&(*t, *i))
             }),
             Ty::File => true,
-            Ty::Array(t, _) => self.is_resource(t),
             Ty::Struct(s) => {
-                self.structs[s.0].release.is_some()
-                    || self.structs[s.0].kept.is_some()
-                    || self.structs[s.0]
-                        .fields
-                        .iter()
-                        .any(|f| self.is_resource(&f.ty))
+                self.structs[s.0].release.is_some() || self.structs[s.0].kept.is_some()
             }
-            Ty::Enum(e) => self.enums[e.0]
-                .variants
-                .iter()
-                .any(|v| v.fields.iter().any(|f| self.is_resource(&f.ty))),
-            Ty::Opt(t) => self.is_resource(t),
-            Ty::Res(t, e) => self.is_resource(t) || self.is_resource(e),
             _ => false,
-        }
+        })
     }
 }
 
@@ -1655,6 +1663,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         sequence: None,
                         text: false,
                         walk_only: false,
+                        holes: None,
                         release: None,
                         closure: None,
                         kept: None,
@@ -2016,11 +2025,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             );
                         }
                     }
-                    let (seq, text, walk, release) = struct_attrs(&sigs, mi, s, &fields, diags);
-                    sigs.structs[id.0].sequence = seq;
-                    sigs.structs[id.0].text = text;
-                    sigs.structs[id.0].walk_only = walk;
-                    sigs.structs[id.0].release = release;
+                    let attrs = struct_attrs(&sigs, mi, s, &fields, diags);
+                    attrs.keep_in(&mut sigs.structs[id.0]);
                     sigs.structs[id.0].fields = fields;
                     for f in &s.fns {
                         let Some(&fid) = sigs.structs[id.0].fns.get(&f.name) else {
@@ -4426,6 +4432,26 @@ fn field_info(
     }
 }
 
+/// What the attributes of a struct say, as the fields of `StructInfo`.
+#[derive(Default)]
+struct StructAttrs {
+    sequence: Option<(usize, usize)>,
+    text: bool,
+    walk_only: bool,
+    holes: Option<(usize, usize)>,
+    release: Option<String>,
+}
+
+impl StructAttrs {
+    fn keep_in(self, info: &mut StructInfo) {
+        info.sequence = self.sequence;
+        info.text = self.text;
+        info.walk_only = self.walk_only;
+        info.holes = self.holes;
+        info.release = self.release;
+    }
+}
+
 /// The attributes of a struct: `@sequence(data, count)`, `@walk`, `@text`
 /// and `@release(f)` in the standard library, and `E0217` for any other, or
 /// anywhere else.
@@ -4435,16 +4461,13 @@ fn struct_attrs(
     sd: &ast::StructDecl,
     fields: &[FieldInfo],
     diags: &mut Diags,
-) -> (Option<(usize, usize)>, bool, bool, Option<String>) {
-    let mut sequence = None;
-    let mut text = false;
-    let mut walk = false;
-    let mut release = None;
+) -> StructAttrs {
+    let mut out = StructAttrs::default();
     let std = crate::modules::is_std(&sigs.modules[module].key);
     for a in &sd.attrs {
         let found = |n: &str| fields.iter().position(|f| f.name == n);
         if a.name == "text" && std && !a.has_args {
-            text = true;
+            out.text = true;
             continue;
         }
         if a.name == "closure" && std && !a.has_args {
@@ -4452,28 +4475,36 @@ fn struct_attrs(
         }
         if let ("release", Some((f, _)), true) = (a.name.as_str(), &a.arg, std) {
             if sd.fns.iter().any(|x| &x.name == f) {
-                release = Some(f.clone());
+                out.release = Some(f.clone());
                 continue;
             }
         }
+        if let ("walk", [_, _, (t, _), (h, _)]) = (a.name.as_str(), a.names.as_slice()) {
+            out.holes = found(t).zip(found(h));
+        }
         let got = match (a.name.as_str(), a.names.as_slice()) {
-            ("sequence" | "walk", [(d, _), (c, _)]) if std => match (found(d), found(c)) {
-                (Some(d), Some(c))
-                    if matches!(
-                        fields[d].ty,
-                        Ty::Array(..) | Ty::Slice(_, View::Mut) | Ty::Error
-                    ) && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
-                {
-                    Some((d, c))
+            ("sequence", [(d, _), (c, _)])
+            | ("walk", [(d, _), (c, _)] | [(d, _), (c, _), _, _])
+                if std =>
+            {
+                match (found(d), found(c)) {
+                    (Some(d), Some(c))
+                        if matches!(
+                            fields[d].ty,
+                            Ty::Array(..) | Ty::Slice(_, View::Mut) | Ty::Error
+                        ) && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
+                    {
+                        Some((d, c))
+                    }
+                    _ => None,
                 }
-                _ => None,
-            },
+            }
             _ => None,
         };
         match got {
             Some(s) => {
-                sequence = Some(s);
-                walk = a.name == "walk";
+                out.sequence = Some(s);
+                out.walk_only = a.name == "walk";
             }
             None => diags.push(
                 Diagnostic::new(
@@ -4485,7 +4516,7 @@ fn struct_attrs(
             ),
         }
     }
-    (sequence, text, walk, release)
+    out
 }
 
 /// The interfaces a struct declares after `:`, with their conditions.
@@ -4635,6 +4666,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 sequence: None,
                 text: false,
                 walk_only: false,
+                holes: None,
                 release: None,
                 closure: None,
                 kept: sigs.kept_args(t, &args),
@@ -4738,11 +4770,8 @@ fn instance_signature(
                     }
                     fields.push(info);
                 }
-                let (seq, text, walk, release) = struct_attrs(sigs, mi, sd, &fields, d);
-                sigs.structs[sid.0].sequence = seq;
-                sigs.structs[sid.0].text = text;
-                sigs.structs[sid.0].walk_only = walk;
-                sigs.structs[sid.0].release = release;
+                let attrs = struct_attrs(sigs, mi, sd, &fields, d);
+                attrs.keep_in(&mut sigs.structs[sid.0]);
                 sigs.structs[sid.0].fields = fields;
                 for f in &sd.fns {
                     let Some(&fid) = sigs.structs[sid.0].fns.get(&f.name) else {

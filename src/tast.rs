@@ -295,6 +295,9 @@ pub enum Builtin {
     /// `mem.put_rune(bytes, letter)`: the letter in UTF-8 at the start of the
     /// bytes, trusted to have room for it.
     MemPutRune,
+    /// The bytes of one block over the beginning of another, with one check
+    /// of the lengths.
+    MemCopy,
     /// `rune.from(n)`: the letter of a number, or `none`.
     RuneFrom,
     /// `r.len()`: how many bytes a letter takes in UTF-8.
@@ -404,10 +407,12 @@ pub enum TStmt {
         body: Vec<TStmt>,
         span: Span,
     },
-    /// `for (var in iter)`: `iter` is an array or a slice.
+    /// `for (var in iter)`: `iter` is an array or a slice. `holes` is the
+    /// variable with a bit for each element the walk goes over.
     ForEach {
         var: LocalId,
         iter: TExpr,
+        holes: Option<LocalId>,
         body: Vec<TStmt>,
         span: Span,
     },

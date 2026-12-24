@@ -12,6 +12,7 @@ pub mod ast;
 pub mod borrow;
 pub mod bounds;
 pub mod cache;
+pub mod chain;
 pub mod check;
 pub mod complete;
 pub mod cursor;

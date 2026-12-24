@@ -334,6 +334,7 @@ impl<'a> Graph<'a> {
                 iter,
                 body,
                 span,
+                ..
             } => {
                 let head = self.add(Step::Bind(*var, iter, *span), vec![]);
                 self.loops.push((cont, head));
@@ -2092,6 +2093,7 @@ impl Checker<'_> {
                     Builtin::MemTextBad => ("text_bad", Vec::new()),
                     Builtin::MemNextRune => ("next_rune", vec![ParamMode::Value, ParamMode::Ref]),
                     Builtin::MemPutRune => ("put_rune", vec![ParamMode::Ref]),
+                    Builtin::MemCopy => ("copy", vec![ParamMode::Ref]),
                     Builtin::RuneFrom => ("from", Vec::new()),
                     Builtin::RuneLen => ("len", Vec::new()),
                     Builtin::MemRenew => ("renew", Vec::new()),

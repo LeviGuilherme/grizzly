@@ -1,0 +1,63 @@
+// The positions of a `for`, a `while` and an `if` over `xs.len()`, in a list
+// that does not change there, one that is written, and one inside a struct
+// (specs/026-performance).
+// expect-exit: 0
+// expect-stdout:
+// 15 30 15 5
+// 4 nothing
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+struct Box {
+    List<u32, 8> items;
+    u32 extra;
+}
+
+u32 total(const ref List<u32> xs) {
+    u32 sum = 0;
+    for (i in 0..xs.len()) {
+        sum += xs[i] + u32(xs.len() - xs.len());
+    }
+    return sum;
+}
+
+void show(const ref List<u32> xs, usize at) {
+    if (at < xs.len()) {
+        io.print("{} ", xs[at]);
+    } else {
+        io.println("nothing");
+    }
+}
+
+void main() {
+    List<u32> xs = list.new(mem.heap);
+    for (i in 0..u32(6)) {
+        try xs.push(i) else {
+            return;
+        }
+    }
+    io.print("{} ", total(xs));
+    for (i in 0..xs.len()) {
+        xs[i] *= 2;
+    }
+    io.print("{} ", total(xs));
+
+    Box box = {};
+    for (i in 1..u32(6)) {
+        try box.items.push(i) else {
+            return;
+        }
+    }
+    u32 sum = 0;
+    usize i = 0;
+    while (i < box.items.len()) {
+        box.extra = box.items[i];
+        sum += box.extra;
+        i += 1;
+    }
+    io.println("{sum} {}", box.extra);
+    show(xs, 2);
+    show(xs, 6);
+}

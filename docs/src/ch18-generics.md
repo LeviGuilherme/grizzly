@@ -304,6 +304,8 @@ Estas interfaces vêm com a linguagem, e os operadores e as coleções se apoiam
 
 Os tipos primitivos satisfazem as que fazem sentido para eles. Três delas são a única exceção à declaração obrigatória, porque o compilador as deduz dos campos, pela regra que você viu no Capítulo 8 para o `==`: uma struct ou um enum é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. Elas não dependem de função nenhuma escrita por você, e portanto não há coincidência possível. É por isso que uma struct só de números já serve de chave num `Map`.
 
+Durante uma execução, dois valores iguais dão sempre o mesmo `hash()`. De uma execução para outra o número muda, porque depende do número secreto do Capítulo 16. Por isso, não guarde um `hash()` num arquivo nem o mande para outro programa.
+
 As outras você declara e escreve, e com isso os operadores passam a valer para o seu tipo:
 
 ```c,grizzly

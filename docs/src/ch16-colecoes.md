@@ -380,6 +380,8 @@ O `for` percorre os pares na ordem em que foram guardados. O resultado é o mesm
 
 Os números, `bool`, `Text` e os enums simples servem de chave. O Capítulo 18 mostra o que um tipo seu precisa oferecer para servir também.
 
+As chaves podem vir de fora do programa, como os nomes dos campos de um pedido que chega pela rede. Quem as escolhe não consegue deixar o mapa lento: o lugar de cada chave depende de um número secreto, que o programa sorteia ao começar. A ordem do `for` não depende dele. Numa placa sem uma fonte de números aleatórios, o número é sempre o mesmo, e essa proteção não existe.
+
 ## Alocadores
 
 As coleções com capacidade no tipo resolvem a maior parte dos programas. Elas têm dois limites. O primeiro é o desperdício: um `Text<64>` ocupa 64 bytes para guardar `"pá"`. O segundo é que a capacidade precisa ser escolhida na compilação, e há dados cujo tamanho só se conhece quando o programa roda, como o conteúdo de um arquivo.

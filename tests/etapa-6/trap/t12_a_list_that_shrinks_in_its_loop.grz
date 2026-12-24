@@ -1,0 +1,20 @@
+// The `for` over `xs.len()` proves nothing about a list that changes inside
+// it: the position is still checked (rule 1 of specs/026-performance).
+// expect-trap: bounds
+// expect-stderr:
+// trap: bounds at t12_a_list_that_shrinks_in_its_loop.grz:16
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+void main() {
+    List<u32> xs = list.new(mem.heap);
+    for (i in 0..u32(6)) { try xs.push(i) else { return; } }
+    u32 sum = 0;
+    for (i in 0..xs.len()) {
+        sum += xs[i];
+        _ = xs.pop();
+        io.println("{sum}");
+    }
+}

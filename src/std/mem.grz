@@ -7,7 +7,7 @@
 // arena serves several collections. Giving everything back at once, as
 // `reset` does, takes it as `ref`.
 //
-// `pad`, `system_alloc`, `system_grow` and `system_free` are the raw memory
+// `pad`, `copy`, `system_alloc`, `system_grow` and `system_free` are the raw memory
 // the compiler gives this library alone (R9 and R11 of
 // `specs/015-generics-and-collections`).
 
@@ -43,9 +43,7 @@ pub ref struct Arena : Allocator {
     // A new piece, and the old one stays where it is until `reset`.
     pub u8[]!Error grow(const ref Self arena, ref u8[] block, usize size, usize align) {
         u8[] more = try arena.allocate(size, align);
-        for (i in 0..block.len()) {
-            more[i] = block[i];
-        }
+        copy(&more, block);
         return more;
     }
 
@@ -55,9 +53,7 @@ pub ref struct Arena : Allocator {
     // A copy of `s` that lives as long as the arena.
     pub str!Error copy(const ref Self arena, str s) from(arena) {
         u8[] bytes = try arena.allocate(s.len(), 1);
-        for (i in 0..s.len()) {
-            bytes[i] = s[i];
-        }
+        copy(&bytes, s);
         return as_text(bytes);
     }
 

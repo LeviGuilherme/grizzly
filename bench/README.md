@@ -12,6 +12,7 @@ python3 bench/run.py --quick                 # build and check outputs only
 python3 bench/run.py --only probe --runs 10
 python3 bench/run.py --compare bench/results/v0.3.0-base.json
 python3 bench/run.py --save v0.3.0
+python3 bench/flags.py -- "-falign-loops=32"   # compare flags of the C compiler
 ```
 
 `--grizzly PATH` measures another build of the compiler; by default `target/release/grizzly` is used, and built when missing.

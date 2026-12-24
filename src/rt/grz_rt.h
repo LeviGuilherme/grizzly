@@ -55,28 +55,75 @@ typedef uint8_t grz_u8;
 /* A letter of Unicode. */
 typedef uint32_t grz_rune;
 typedef int8_t grz_i8;
+/* `rand_s`, the random numbers of Windows. */
+#if defined(_WIN32) && !defined(_CRT_RAND_S)
+#define _CRT_RAND_S
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-/* FNV-1a, the hash of `Hash` (Chapter 18): over the bytes of a value, and
-   over the hashes of the parts of a struct, one after another. */
-#define GRZ_FNV0 UINT64_C(14695981039346656037)
-static inline uint64_t grz_fnv(uint64_t h, const void *p, size_t n) {
-    const unsigned char *b = (const unsigned char *)p;
-    for (size_t i = 0; i < n; i++) {
-        h ^= b[i];
-        h *= UINT64_C(1099511628211);
-    }
-    return h;
+/* The hash of `Hash` (Chapter 18). Two secret numbers, drawn from the system
+ * when the program starts, enter every hash: whoever chooses the keys that a
+ * program receives cannot tell which ones fall in the same slot of a `Map`
+ * (ADR-0044). Without a system, as on a board, they stay the ones written in
+ * the program. */
+extern uint64_t grz_key[2];
+#define GRZ_KEY { UINT64_C(0x243F6A8885A308D3), UINT64_C(0x13198A2E03707345) }
+
+/* The product of two numbers, its high half folded into the low one. */
+static inline uint64_t grz_fold(uint64_t a, uint64_t b) {
+#if defined(__SIZEOF_INT128__)
+    __extension__ typedef unsigned __int128 grz_u128;
+    grz_u128 p = (grz_u128)a * b;
+    return (uint64_t)p ^ (uint64_t)(p >> 64);
+#else
+    uint64_t al = (uint32_t)a, ah = a >> 32, bl = (uint32_t)b, bh = b >> 32;
+    uint64_t ll = al * bl, lh = al * bh, hl = ah * bl;
+    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
+    uint64_t high = ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+    return (mid << 32 | (uint32_t)ll) ^ high;
+#endif
 }
-static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) { return grz_fnv(h, &x, sizeof x); }
-/* The hash of an integer, a `bool` or an enum without data: one multiply by
-   the golden ratio of SplitMix64, and the high half folded into the low one,
-   which the slot of a map keeps (IMP-052). */
-static inline uint64_t grz_hash_int(uint64_t x) {
-    x *= UINT64_C(0x9E3779B97F4A7C15);
-    return x ^ (x >> 32);
+/* The hash of an integer, a `bool`, a letter or an enum without data. */
+static inline uint64_t grz_hash_int(uint64_t x) { return grz_fold(x ^ grz_key[0], grz_key[1]); }
+/* The hash of the parts of a value: `h` has the ones before `x`. */
+#define GRZ_HASH0 UINT64_C(0xA4093822299F31D0)
+static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) {
+    return grz_hash_int((h << 23 | h >> 41) ^ x);
+}
+/* The hash of bytes: SipHash-1-3, made for keys that come from outside. */
+static uint64_t grz_hash_bytes(const void *p, size_t n) {
+#define GRZ_ROTL(x, b) ((x) << (b) | (x) >> (64 - (b)))
+#define GRZ_SIP_ROUND                                                         \
+    a += b; b = GRZ_ROTL(b, 13); b ^= a; a = GRZ_ROTL(a, 32);                 \
+    c += d; d = GRZ_ROTL(d, 16); d ^= c;                                      \
+    a += d; d = GRZ_ROTL(d, 21); d ^= a;                                      \
+    c += b; b = GRZ_ROTL(b, 17); b ^= c; c = GRZ_ROTL(c, 32)
+    const unsigned char *s = (const unsigned char *)p;
+    uint64_t a = grz_key[0] ^ UINT64_C(0x736F6D6570736575);
+    uint64_t b = grz_key[1] ^ UINT64_C(0x646F72616E646F6D);
+    uint64_t c = grz_key[0] ^ UINT64_C(0x6C7967656E657261);
+    uint64_t d = grz_key[1] ^ UINT64_C(0x7465646279746573);
+    uint64_t last = (uint64_t)n << 56;
+    for (; n >= 8; s += 8, n -= 8) {
+        uint64_t m;
+        memcpy(&m, s, 8);
+        d ^= m;
+        GRZ_SIP_ROUND;
+        a ^= m;
+    }
+    for (size_t i = 0; i < n; i++) last |= (uint64_t)s[i] << (8 * i);
+    d ^= last;
+    GRZ_SIP_ROUND;
+    a ^= last;
+    c ^= 0xFF;
+    GRZ_SIP_ROUND;
+    GRZ_SIP_ROUND;
+    GRZ_SIP_ROUND;
+    return a ^ b ^ c ^ d;
+#undef GRZ_SIP_ROUND
+#undef GRZ_ROTL
 }
 
 /* A trap ends the program: `noreturn` lets the C compiler drop everything
@@ -99,6 +146,11 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
  * saturating variants of +, -, * and unary -, plus division, remainder and
  * shifts, which trap the same way in every variant. */
 #define GRZ_INT_OPS(N, T, U, MIN, MAX, SIGNED, WIDTH)                                  \
+    /* Whether adding or taking `n` in all cannot overflow. */                         \
+    static inline bool grz_room_##N(T a, uint64_t n) {                                 \
+        return n <= (uint64_t)(MAX) / 2 && a <= (T)((MAX) - (T)n) &&                   \
+               (!(SIGNED) || a >= (T)((MIN) + (T)n));                                  \
+    }                                                                                  \
     static inline T grz_add_##N(T a, T b, const char *f, int l) {                      \
         T r;                                                                           \
         if (__builtin_add_overflow(a, b, &r)) grz_trap("overflow", f, l);              \
@@ -449,6 +501,13 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
     if (lo > hi || hi > n) grz_trap("bounds", f, l);
 }
 
+/* The bytes of `from` over the beginning of `to` (trap `bounds` when they do
+ * not fit). */
+static inline void grz_copy(grz_sl_u8 to, grz_sl_u8 from, const char *f, int l) {
+    if (from.len > to.len) grz_trap("bounds", f, l);
+    if (from.len > 0) memmove(to.ptr, from.ptr, from.len);
+}
+
 /* The bytes at the start of `p` that begin one letter of UTF-8 (RFC 3629), as
  * far as they go: the whole letter when `*whole`, else the piece that U+FFFD
  * takes the place of, one byte at least. `n` is not 0. */
@@ -648,9 +707,11 @@ static inline bool grz_parse_f32(grz_sl_u8 s, float *out) {
     *out = v;
     return (v - v) == (v - v);
 }
-/* The place in the program of the last call into the standard library: a
- * check that fails inside `std.list`, `std.text` or `std.map` reports the
- * line that called it, which is where the defect is (Chapter 16). */
+/* The place in the program of a call into the standard library: a check that
+ * fails inside `std.list`, `std.text` or `std.map` reports the line that called
+ * it, which is where the defect is (Chapter 16). A call that names its function
+ * gives the place as a parameter. The variable holds it for the others: a call
+ * through an address, a drop, and a derived `==` or hash. */
 typedef struct grz_site {
     const char *file;
     int line;
@@ -670,15 +731,39 @@ static inline void grz_out(const void *p, size_t n) {
     grz_out_pending = true;
     if (n > 0) fwrite(p, 1, n, stdout);
 }
-static inline void grz_print_s(int64_t v) {
-    char b[32];
-    int n = snprintf(b, sizeof b, "%lld", (long long)v);
-    grz_out(b, (size_t)n);
+/* The decimal digits of a number, two at a time, at the end of `b`, and
+ * where they start. */
+static inline size_t grz_digits(char b[20], uint64_t v) {
+    static const char two[201] =
+        "0001020304050607080910111213141516171819"
+        "2021222324252627282930313233343536373839"
+        "4041424344454647484950515253545556575859"
+        "6061626364656667686970717273747576777879"
+        "8081828384858687888990919293949596979899";
+    size_t at = 20;
+    while (v >= 100) {
+        at -= 2;
+        memcpy(b + at, two + v % 100 * 2, 2);
+        v /= 100;
+    }
+    if (v >= 10) {
+        at -= 2;
+        memcpy(b + at, two + v * 2, 2);
+    } else {
+        b[--at] = (char)('0' + v);
+    }
+    return at;
 }
 static inline void grz_print_u(uint64_t v) {
-    char b[32];
-    int n = snprintf(b, sizeof b, "%llu", (unsigned long long)v);
-    grz_out(b, (size_t)n);
+    char b[20];
+    size_t at = grz_digits(b, v);
+    grz_out(b + at, 20 - at);
+}
+static inline void grz_print_s(int64_t v) {
+    char b[21];
+    size_t at = 1 + grz_digits(b + 1, v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
+    if (v < 0) b[--at] = '-';
+    grz_out(b + at, 21 - at);
 }
 static inline void grz_print_bool(bool v) {
     if (v) grz_out("true", 4); else grz_out("false", 5);
@@ -714,8 +799,15 @@ static inline void grz_print_text(const char *s, size_t n) { grz_out(s, n); }
 static inline void grz_print_nl(void) { grz_out("\n", 1); }
 static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
 /* The same writers for standard error, used when `main` returns an error. */
-static inline void grz_eprint_s(int64_t v) { fprintf(stderr, "%lld", (long long)v); }
-static inline void grz_eprint_u(uint64_t v) { fprintf(stderr, "%llu", (unsigned long long)v); }
+static inline void grz_eprint_u(uint64_t v) {
+    char b[20];
+    size_t at = grz_digits(b, v);
+    fwrite(b + at, 1, 20 - at, stderr);
+}
+static inline void grz_eprint_s(int64_t v) {
+    if (v < 0) fputc('-', stderr);
+    grz_eprint_u(v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
+}
 static inline void grz_eprint_bool(bool v) { fputs(v ? "true" : "false", stderr); }
 static inline void grz_eprint_rune(grz_rune r) {
     uint8_t b[4];
@@ -881,11 +973,41 @@ static int grz_console_getc(void) {
 #define GRZ_CONSOLE_IN(f) ((f) == stdin && grz_console.in != NULL)
 #endif
 
+/* Draws the secret of the hashes (`grz_key`). The fuzzer keeps the ones of the
+ * program, so that an input always takes the same path. */
+#if defined(_WIN32)
+static bool grz_random(void *p, size_t n) {
+    unsigned char *b = (unsigned char *)p;
+    for (size_t i = 0; i < n; i += sizeof(unsigned)) {
+        unsigned v;
+        if (rand_s(&v) != 0) return false;
+        memcpy(b + i, &v, sizeof v);
+    }
+    return true;
+}
+#elif defined(__unix__) || defined(__APPLE__)
+/* In every C library of today, and hidden by strict POSIX. */
+extern int getentropy(void *, size_t);
+static bool grz_random(void *p, size_t n) { return getentropy(p, n) == 0; }
+#else
+static bool grz_random(void *p, size_t n) { return (void)p, (void)n, false; }
+#endif
+static void grz_draw_key(void) {
+#if !defined(GRZ_FUZZ)
+    uint64_t key[2];
+    if (!grz_random(key, sizeof key)) return;
+    grz_key[0] = key[0];
+    /* Odd, so that no product loses the low bits. */
+    grz_key[1] = key[1] | 1;
+#endif
+}
+
 /* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
  * of the C library's few KiB, so a program that reads a lot makes few read
  * calls; a read from a terminal or a pipe still returns what is there, so an
  * interactive program does not wait for the buffer to fill (IMP-017). */
 static void grz_start(void) {
+    grz_draw_key();
     static char in[1 << 16];
     setvbuf(stdin, in, _IOFBF, sizeof in);
 #if defined(GRZ_CONSOLE)

@@ -1,0 +1,40 @@
+// Keys that a program of v0.5.1 put all in one slot of the map, where each
+// one was compared with every other: they cost what any keys do, and the walk
+// is in the order they came (specs/026-performance, rule 5).
+// expect-exit: 0
+// expect-stdout:
+// 30000 30000 true
+
+import std.io;
+import std.map: Map;
+import std.mem;
+
+void main() {
+    Map<u64, u32> map = map.new(mem.heap);
+    u32 found = 0;
+    for (i in 1..u64(30001)) {
+        try map.put(chosen(i), u32(i)) else {
+            return;
+        }
+        if (map.has(chosen(i))) {
+            found += 1;
+        }
+    }
+    u32 last = 0;
+    bool in_order = true;
+    for (pair in map) {
+        if (pair.value != last + 1) {
+            in_order = false;
+        }
+        last = pair.value;
+    }
+    io.println("{found} {} {in_order}", map.len());
+}
+
+// The old hash was `y ^ (y >> 32)`, with `y` the key times a constant: here
+// its low 17 bits are always zero.
+u64 chosen(u64 i) {
+    u64 high = i << 17;
+    u64 y = (high << 32) | (high & 0xFFFFFFFF);
+    return wrap(y * 0xF1DE83E19937733D);
+}

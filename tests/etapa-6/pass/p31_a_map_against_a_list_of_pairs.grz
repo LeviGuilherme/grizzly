@@ -1,0 +1,177 @@
+// A map with an allocator does what a list of pairs in the order of insertion
+// does, whatever is put and taken out: the places left by the pairs are gone
+// over, used again and packed (rule 3 of specs/026-performance).
+// expect-exit: 0
+// expect-stdout:
+// queue 3000 ok
+// mixed ok
+// stack ok
+// a c d b
+// 5 5 1
+
+import std.io;
+import std.list: List;
+import std.map: Map;
+import std.mem;
+import std.text: Text;
+
+struct Pair {
+    u32 key;
+    u32 value;
+}
+
+struct Random {
+    u32 state;
+
+    u32 next(ref Self random, u32 below) {
+        random.state = wrap(random.state * 1664525 + 1013904223);
+        return (random.state >> 16) % below;
+    }
+}
+
+bool gives(u32? found, u32 value) {
+    if (found is some v) {
+        return v == value;
+    }
+    return false;
+}
+
+// The walk, the length and each lookup agree.
+void same(const ref Map<u32, u32> map, const ref List<Pair> pairs, u32 keys) {
+    assert(map.len() == pairs.len());
+    usize at = 0;
+    for (e in map) {
+        assert(e.key == pairs[at].key && e.value == pairs[at].value);
+        at += 1;
+    }
+    assert(at == pairs.len());
+    for (p in pairs) {
+        assert(gives(map.get(p.key), p.value));
+    }
+    usize found = 0;
+    for (k in 0..keys) {
+        if (map.has(k)) {
+            found += 1;
+        }
+    }
+    assert(found == pairs.len());
+}
+
+usize? position(const ref List<Pair> pairs, u32 key) {
+    for (i in 0..pairs.len()) {
+        if (pairs[i].key == key) {
+            return i;
+        }
+    }
+    return none;
+}
+
+void!mem.Error mixed(u32 seed, u32 keys, u32 puts) {
+    Map<u32, u32> map = map.new(mem.heap);
+    List<Pair> pairs = list.new(mem.heap);
+    Random random = { .state = seed };
+    for (turn in 0..u32(1200)) {
+        u32 key = random.next(keys);
+        if (random.next(10) < puts) {
+            try map.put(key, turn);
+            if (position(pairs, key) is some i) {
+                pairs[i].value = turn;
+            } else {
+                try pairs.push({ .key = key, .value = turn });
+            }
+        } else if (position(pairs, key) is some i) {
+            assert(gives(map.remove(key), pairs[i].value));
+            _ = pairs.remove(i);
+        } else {
+            assert(map.remove(key) == none);
+        }
+        if (random.next(200) == 0) {
+            try map.reserve(random.next(40));
+        }
+        if (turn % 40 == 0) {
+            same(map, pairs, keys);
+        }
+    }
+    same(map, pairs, keys);
+}
+
+// The first to enter is the first to leave.
+void!mem.Error queue() {
+    Map<u32, u32> map = map.new(mem.heap);
+    for (i in 0..u32(3000)) {
+        try map.put(i, i);
+        if (i >= 7) {
+            assert(gives(map.remove(i - 7), i - 7));
+        }
+    }
+    u32 next = 2993;
+    for (e in map) {
+        assert(e.key == next);
+        next += 1;
+    }
+    io.println("queue {next} ok");
+}
+
+void!mem.Error stack() {
+    Map<u32, u32> map = map.new(mem.heap);
+    for (turn in 0..5) {
+        for (i in 0..u32(100)) {
+            try map.put(i, i);
+        }
+        for (i in rev 0..u32(100)) {
+            assert(gives(map.remove(i), i));
+        }
+        assert(map.len() == 0);
+    }
+    io.println("stack ok");
+}
+
+// A key and a value that own memory leave with their pair.
+void!mem.Error owners() {
+    Map<u32, Text> map = map.new(mem.heap);
+    for (i in 0..u32(40)) {
+        Text text = text.new(mem.heap);
+        try text.format("text number {}", i);
+        try map.put(i, text);
+        if (i % 8 != 0) {
+            _ = map.remove(i);
+        }
+    }
+    io.print("{} ", map.len());
+    usize seen = 0;
+    for (i in 0..u32(40)) {
+        if (map.has(i)) {
+            seen += 1;
+        }
+    }
+    _ = map.remove(0);
+    io.println("{seen} {}", map.len() - 3);
+}
+
+void!mem.Error run() {
+    try queue();
+    for (i in 0..u32(4)) {
+        try mixed(i + 1, 12 + i * 60, 5);
+        try mixed(i + 9, 300, 3 + i * 2);
+    }
+    io.println("mixed ok");
+    try stack();
+
+    Map<rune, u8> order = map.new(mem.heap);
+    for (c in "abcd".runes()) {
+        try order.put(c, 0);
+    }
+    _ = order.remove('b');
+    try order.put('b', 0);
+    for (e in order) {
+        io.print("{} ", e.key);
+    }
+    io.println("");
+    try owners();
+}
+
+void main() {
+    try run() else {
+        io.println("no memory");
+    }
+}

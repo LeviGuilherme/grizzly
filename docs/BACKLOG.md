@@ -6,12 +6,26 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-049: A type that holds itself nested twice takes exponential time to refuse
+### BUG-056: == between two str is refused, and a str is not Eq
+- **Severity**: medium
+- **Status**: planned
+- **Found**: 2026-12-24, v0.5.1, while planning the text functions of v0.6.0
+- **Plan**: grizzly_text_functions
+- **Description**: Chapters 15, 17, 27 and 31 compare texts with ==, and Chapter 17 says that texts are Eq. The compiler accepts it between two Text of one type and with a literal, and refuses a == b between two str, a Text with a str, and a str where T: Eq is asked, so a str is no key of a Map. Seen in v0.5.1 and in every version since the type exists.
+
+### BUG-058: A struct with a slice of itself does not compile
+- **Severity**: high
+- **Status**: open
+- **Found**: 2026-12-24, v0.5.1, while testing BUG-049
+- **Plan**: -
+- **Description**: ref struct Tree { u32 value; const Tree[] kids; } is accepted by the checks. Until the performance plan of v0.6.0 the compiler ended with a stack overflow; now it gets to the C compiler, which refuses the header: the struct of the slice is written after the struct that has it, and its comparison is not declared. Trees and lists of nodes that borrow each other need it. To do: write the struct of a slice, which has only a pointer and a length, before what it points to, declare the comparisons before their bodies, and add cases that build, walk and compare a tree, in optionals and enums too.
+
+### BUG-059: The editor does not offer the parameter of a closure before a line that goes on with the chain
 - **Severity**: low
 - **Status**: open
-- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Found**: 2026-12-24, v0.5.1, editor tests of PR #149
 - **Plan**: -
-- **Description**: struct Node<T> { T a; T b; } used inside itself by a recursive template reaches the limit of E0707, but each level doubles the time of every walk over the type (copy, drop, zero, size). Remember the answer of each type, instead of walking it again.
+- **Description**: With .filter(x => x still being written at the end of a line, and .map<u32>(x => { on the next one, the list of names does not have x: the next line is read as a part of the closure. Offer the names of the closure where the cursor is, whatever comes after.
 
 ## Features
 
@@ -389,9 +403,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-093: Trim, compare and change the case of text in ASCII
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-22, owner's request, 2026-12-22
-- **Plan**: -
+- **Plan**: grizzly_text_functions
 - **Description**: Eight functions of the standard library, decided with the owner on 2026-12-22, starting in Chapter 16 of the book; none of them returns an error, except the copies of a Text with an allocator. On str and Text, with no copy: trim, trim_start and trim_end return a slice of the text without the spaces, tabs and line breaks at its ends, and a.eq_nocase_ascii(b) compares two texts ignoring the case of A to Z. On Text only, in place: lower_ascii and upper_ascii, which change only A to Z or a to z. On Text only, returning a new Text and leaving the original as it is: to_lower_ascii and to_upper_ascii, with the capacity of the original, where the copy always fits, or with its allocator, where the copy asks for memory and returns mem.Error. The rule of the names, shared with FEAT-094: no prefix changes the text itself and to_ returns a copy; _ascii limits the function to A to Z and no mark means Unicode. A str only reads, so it has no lower or upper: it is stored in a Text with set first. Left out: mappings of one language, such as Turkish, and UTF-16, since a str is always UTF-8. Related: IMP-033. In the book: the Text section of Chapter 16, which may become a section of its own on working with text, with the rule of the names (to_, _ascii, _full); no new chapter, since the stages count by chapter.
 
 ### FEAT-094: Compare and change the case of text in any language
@@ -403,37 +417,37 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-095: Search in text: find, contains, starts_with and ends_with
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-22, owner's request
-- **Plan**: -
+- **Plan**: grizzly_text_functions
 - **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033. Names decided with the owner on 2026-12-22: s.find(x) gives usize?, and s.contains(x), s.starts_with(x) and s.ends_with(x) give bool. In the book: Chapter 16; the starts written by hand in Chapter 33 becomes starts_with, and the count_words of Chapter 5 stays, since it teaches how to walk a text.
 
 ### FEAT-097: Replace a text inside a text
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-22, owner's request
-- **Plan**: -
+- **Plan**: grizzly_text_functions
 - **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust, which has replace: a function of Text that replaces every occurrence of a text by another. The result may be longer than the original, so a Text<N> returns an error when it does not fit and a Text with an allocator grows. To decide in the book: the form in place, the form that returns a copy with to_, as in FEAT-093, and one that replaces only the first occurrence. Names decided with the owner on 2026-12-22: t.replace(from, to) replaces every occurrence and t.replace_first(from, to) the first, both in place on Text and returning an error when the result does not fit; no form with to_. In the book: Chapter 16.
 
 ### FEAT-098: Order two texts with <, <=, > and >=
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-22, owner's request
-- **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and == is accepted. The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book. No new name: the four operators. In the book: the str section of Chapter 6, and Appendix B.
+- **Plan**: grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and so is == (BUG-056). The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book. No new name: the four operators. In the book: the str section of Chapter 6, and Appendix B.
 
 ### FEAT-099: Search from the end and take a prefix or a suffix off a text
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-22, owner's request
-- **Plan**: -
+- **Plan**: grizzly_text_functions
 - **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust (rfind, strip_prefix, strip_suffix), on str and Text with no copy: the position of the last occurrence of a text inside another, or none; and the text without a given beginning or end, or none when it does not begin or end with it. The names follow FEAT-095 and are decided in the book. Names decided with the owner on 2026-12-22: s.find_last(x) gives usize?; s.strip_prefix(x) and s.strip_suffix(x) give str?, none when the text does not begin or end with x, so that if (line.strip_prefix("write ") is some rest) reads a command. In the book: Chapter 16.
 
 ### FEAT-100: Say what a letter is: digit, letter, space, upper or lower case
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-22, owner's request
-- **Plan**: -
+- **Plan**: grizzly_text_functions
 - **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book. Names decided with the owner on 2026-12-22: is_digit, is_letter, is_space, is_upper and is_lower on a rune, in Unicode; the same five with _ascii on a rune and on a u8, with no table. In the book: Chapter 16 for a u8 and Chapter 22 for a rune.
 
 ### FEAT-102: The path of the running program, process.executable()
@@ -557,9 +571,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-033: Split text into words, by a separator and into lines
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-15, v0.3.0-evaluation
-- **Plan**: -
+- **Plan**: grizzly_text_functions
 - **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book. Extended by the owner on 2026-12-22, so that text stands level with Rust: the same way of walking the parts of a str serves a separator given by the program and the lines of a text; each part is a slice of the original, with no copy. Names decided with the owner on 2026-12-22: s.words() walks the words between spaces, s.split(sep) the parts between a separator and s.lines() the lines. In the book: Chapter 22, with the iterators.
 
 ### IMP-034: grizzly fmt breaks long lines
@@ -575,20 +589,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (over the target): map_lookup runs at 1.58 times C. std.map finds a slot with % by the number of slots (std/map.grz lines 28, 37, 111, 120), a division per lookup and per probe step, where the C version keeps a power of two and masks with & (cap - 1). Proposal: keep the slot count a power of two and probe with & (n - 1); extend the bounds proof of i & (N - 1) to a block whose length is a power of two by an invariant of its module, as the field ranges of IMP-013 do. No check is dropped. Measured on 2026-12-20: on this program remove, which builds the table again, costs more than the % (IMP-052).
-
-### IMP-036: A for over a collection's len proves the position
-- **Priority**: high
-- **Status**: open
-- **Found**: 2026-12-18, v0.4.0-evaluation
-- **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (over the target): list_ops runs at 1.81 times C; sum += list[i] inside for (i in 0..list.len()) still checks i against the count each round, since the for proves i < s.len() only for slices. Rust with checks is at 1.78, so the cost is in the checks. Proposal: the for over 0..xs.len() of a collection gives the fact i < xs.count while the collection does not change, so the Within of list[i] needs no check there.
-
-### IMP-037: Find where text_build spends its time
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-18, v0.4.0-evaluation
-- **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change. A candidate found on 2026-12-20: the byte-by-byte copies of set and append (IMP-053).
 
 ### IMP-038: One write for the constant parts of a println
 - **Priority**: low
@@ -655,9 +655,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-053: A block copy with one check in std.mem, used by Text and the arena
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
+- **Plan**: grizzly_text_functions
 - **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
 
 ### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
@@ -704,13 +704,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: MT-PERF-001 compares a candidate with a table saved on another day and asks two runs to agree within 5%. On v0.5.0-rc.4 it ended Blocked on that criterion alone: the C programs themselves varied by up to 18% between runs, and five Grizzly to C ratios moved by more than 5%. Timing the programs built by two compilers side by side is what settled BUG-029. Proposal: the performance test of a candidate builds each program with the new compiler and with the previous release's, runs them alternately on the same machine and judges the candidate by the ratio between the two, so the noise falls on both alike; MT-PERF-001 then follows it.
 
-### IMP-063: Decide whether grizzly build --release aligns loops by default
-- **Priority**: high
-- **Status**: open
-- **Found**: 2026-12-24, v0.5.1, PR #147
-- **Plan**: -
-- **Description**: Asked by the owner on 2026-12-23, for the performance plan of v0.6.0. In the first plan of v0.6.0 the program probe of the performance suite measured 16% slower than dev with the flags of grizzly build --release, and 1.3% with -falign-loops=64 -falign-functions=64 in both builds: the difference found was where Clang places a short loop, not added work. The owner accepted it until this item. To do: measure every program of bench/ with no alignment, 32 and 64 bytes, on x86_64 and arm64, with the time, its spread and the size of the executable; check that Clang and GCC take the flags on the three systems; and make it the default of the release build if it pays, or write why not.
-
 ### IMP-064: panic as the fallback of a try in a declaration
 - **Priority**: low
 - **Status**: open
@@ -725,13 +718,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: module.Type.function(...) is E0201 and needs the type imported by name; Box<u32>.make(...) has no way to be written. Both are the natural form of a constructor.
 
-### IMP-066: A chain with limit leaves the loop as soon as it has enough
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-24
-- **Plan**: -
-- **Description**: Measured in stage 6, plan 2: a for over a chain with limit takes about 10% more than a loop by hand that leaves with break, because limit asks once more and answers none. Proposal for the performance plan of the stage: read the C and find a form in which Clang joins the two tests.
-
 ### IMP-067: The compiler fuzzer writes programs that mix owners and references
 - **Priority**: medium
 - **Status**: open
@@ -739,12 +725,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
 
-### IMP-068: Walking the letters of a text that mixes languages costs what it costs in Rust
+### IMP-075: The last three programs behind Rust: probe, ring_buffer and iter_chain
 - **Priority**: high
 - **Status**: open
-- **Found**: 2026-12-24
+- **Found**: 2026-12-24, v0.6.0, plan 3
 - **Plan**: -
-- **Description**: The program letters of the performance suite, with five languages in one line, takes 1.57 times the C version and about 1.45 times chars() of Rust (0.302 s, 0.193 s and 0.209 s). With one language at a time the walk is level with Rust. Compare the machine code of mem.next_rune with the decoding of Rust, where the kind of letter changes at each step, and bring it to the same cost.
+- **Description**: Measured on a GitHub runner with 30 runs, with Clang 18 and with the Clang 23 of the installer: probe 1.23 times Rust, ring_buffer 1.15 and iter_chain 1.09, all of them faster than C with the same Clang. probe reads its lines one byte at a time, and Rust looks for the line break by blocks: to try, a buffer of the runtime for the input. In ring_buffer, removing the two overflow checks changes nothing: to find out what Rust writes in another way. In iter_chain, the test of limit is made at each turn.
 
 ## Adjustments
 
@@ -2002,3 +1988,107 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_closures_iterators_and_runes
 - **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
 - **Description**: The check looked at the byte after the last one of the text, which the text never wrote, so t[0..t.len()] of a text with an allocator could stop with 'trap: utf8' depending on what was in memory.
+
+### BUG-049: A type that holds itself nested twice takes exponential time to refuse
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: struct Node<T> { T a; T b; } used inside itself by a recursive template reaches the limit of E0707, but each level doubles the time of every walk over the type (copy, drop, zero, size). Remember the answer of each type, instead of walking it again.
+
+### BUG-057: Taking a key out of a Map costs the size of the map
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: remove moves every pair after the key and walks every slot, in both forms of Map. Taking the keys out one by one, 5,000 keys take 0.05 s, 10,000 take 0.28 s and 20,000 take 1.80 s in a release build: twice the keys, more than six times the time. The book promises the order of insertion, which must stay.
+
+### IMP-036: A for over a collection's len proves the position
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Weak point of the v0.4.0 evaluation (over the target): list_ops runs at 1.81 times C; sum += list[i] inside for (i in 0..list.len()) still checks i against the count each round, since the for proves i < s.len() only for slices. Rust with checks is at 1.78, so the cost is in the checks. Proposal: the for over 0..xs.len() of a collection gives the fact i < xs.count while the collection does not change, so the Within of list[i] needs no check there.
+
+### IMP-037: Find where text_build spends its time
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change. A candidate found on 2026-12-20: the byte-by-byte copies of set and append (IMP-053).
+
+### IMP-063: Decide whether grizzly build --release aligns loops by default
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, PR #147
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Asked by the owner on 2026-12-23, for the performance plan of v0.6.0. In the first plan of v0.6.0 the program probe of the performance suite measured 16% slower than dev with the flags of grizzly build --release, and 1.3% with -falign-loops=64 -falign-functions=64 in both builds: the difference found was where Clang places a short loop, not added work. The owner accepted it until this item. To do: measure every program of bench/ with no alignment, 32 and 64 bytes, on x86_64 and arm64, with the time, its spread and the size of the executable; check that Clang and GCC take the flags on the three systems; and make it the default of the release build if it pays, or write why not.
+
+### IMP-066: A chain with limit leaves the loop as soon as it has enough
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-24
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Measured in stage 6, plan 2: a for over a chain with limit takes about 10% more than a loop by hand that leaves with break, because limit asks once more and answers none. Proposal for the performance plan of the stage: read the C and find a form in which Clang joins the two tests.
+
+### IMP-068: Walking the letters of a text that mixes languages costs what it costs in Rust
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: The program letters of the performance suite, with five languages in one line, takes 1.57 times the C version and about 1.45 times chars() of Rust (0.302 s, 0.193 s and 0.209 s). With one language at a time the walk is level with Rust. Compare the machine code of mem.next_rune with the decoding of Rust, where the kind of letter changes at each step, and bring it to the same cost.
+
+### IMP-069: The slot of a key without a division
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: The Map with an allocator finds the slot with the remainder of a division, and goes to the next slot with another. Its number of slots is always a power of two, so a mask gives the same slot.
+
+### IMP-070: A number is written without snprintf
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: print, println, show and Text.format write an integer through snprintf, which reads its format at each number: about 65% of text_build. Two digits at a time from a table give the same text.
+
+### IMP-071: The line a library trap reports travels as a parameter
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Before each call into the library, the program writes the file and the line to a global variable, and the library reads them if a check fails. Two writes to memory in each turn of a loop, which also keep the C compiler from simplifying it: list_ops takes about 25% less without them.
+
+### IMP-072: One overflow check for a whole sum
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: A loop that only adds to an unsigned variable checks the overflow at each turn, with a jump. An unsigned sum only grows, so one check at the end finds the same overflow at the same line. The walk of letters goes from 1.24 to 0.8 times the time of Rust.
+
+### IMP-073: A for over a chain of the library's iterators is one loop
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: The for asks next through each step of the chain, and tests at each item whether skip is over and whether limit asks again. Written as one loop, iter_chain goes from 1.35 to 0.91 times the time of Rust. It answers IMP-066.
+
+### IMP-074: Keys chosen by an attacker do not make a Map slow
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, asked by the owner
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: The hash of a key is the same in every run, so whoever chooses the keys a program receives can make all of them fall in the same slot, and each lookup walks all the others. A secret number drawn when the program starts enters every hash, as in Rust. The walk of a Map stays in the order of insertion, so the output of a program does not change.

@@ -1,0 +1,22 @@
+// The sum stops at the turn that passes the limit, after what the turns
+// before it printed and before what comes next (specs/026-performance).
+// expect-trap: overflow
+// expect-stdout:
+// 0
+// 5000
+// expect-stderr:
+// trap: overflow at t13_a_sum_that_passes_its_limit_late.grz:19
+
+import std.io;
+
+void main() {
+    u64 sum = u64.max - 9000;
+    for (i in 0..u32(100000)) {
+        if (i % 5000 == 0) {
+            io.println("{i}");
+        }
+        // The turn 9000 is one too many.
+        sum += u8(1);
+    }
+    io.println("{sum}");
+}

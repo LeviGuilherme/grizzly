@@ -1,0 +1,97 @@
+// A chain in a `for` calls the same closures, in the same order and as many
+// times, as asking it for each value (specs/026-performance): the order
+// of the steps, and the ways out. Each line has
+// what the closures saw, and what the loop got after `=`.
+// expect-exit: 0
+// expect-stdout:
+// -- the order of the steps
+// n1 f1 =1 n2 f2 n3 f3 =3 .
+// n1 f1 =1 n2 f2 n3 f3 =3 n4 f4 .
+// n1 n2 n3 f3 n4 f4 n5 f5 =5 n6 f6 n7 f7 =7 .
+// n1 n2 n3 n4 =4 n5 =5 .
+// .
+// n1 n2 n3 end .
+// n1 n2 .
+// f1 m1 f2 f3 m3 =30 .
+// -- ways out, and names of the program
+// n1 f1 m1 =10 n2 f2 n3 f3 m3 n4 f4 n5 f5 m5 =50 n6 f6 n7 f7 m7 .
+// n1 n2 = n3 = end .
+// n1 m1 n2 m2 n3 m3 n4 m4 n5 m5 50
+
+import std.io;
+import std.iter: Iterator;
+
+// Gives 1 to `top`, says that it ended, and would start again if asked.
+struct Again : Iterator<u32> {
+    u32 at;
+    u32 top;
+
+    u32? next(ref Again it) {
+        if (it.at == it.top) {
+            it.at = 0;
+            io.print("end ");
+            return none;
+        }
+        it.at += 1;
+        io.print("n{it.at} ");
+        return it.at;
+    }
+}
+
+Again upto(u32 top) {
+    return { .at = 0, .top = top };
+}
+
+bool odd(u32 x) {
+    io.print("f{x} ");
+    return x % 2 == 1;
+}
+
+u32 tenfold(u32 x) {
+    io.print("m{x} ");
+    return x * 10;
+}
+
+void main() {
+    u32[6] data = { 1, 2, 3, 4, 5, 6 };
+
+    io.println("-- the order of the steps");
+    for (x in upto(9).filter(x => odd(x)).limit(2)) { io.print("={x} "); }
+    io.println(".");
+    for (x in upto(9).limit(4).filter(x => odd(x))) { io.print("={x} "); }
+    io.println(".");
+    for (x in upto(9).skip(2).filter(x => odd(x)).skip(1).limit(2)) { io.print("={x} "); }
+    io.println(".");
+    for (x in upto(9).limit(5).skip(3).limit(9)) { io.print("={x} "); }
+    io.println(".");
+    for (x in upto(9).skip(3).limit(0)) { io.print("={x} "); }
+    io.println(".");
+    for (x in upto(3).skip(5).skip(1)) { io.print("={x} "); }
+    io.println(".");
+    for (x in upto(3).limit(2).skip(2).map<u32>(x => tenfold(x))) { io.print("={x} "); }
+    io.println(".");
+    for (x in data.iter().filter(x => odd(x)).map<u32>(x => tenfold(x)).skip(1).limit(1)) {
+        io.print("={x} ");
+    }
+    io.println(".");
+
+    io.println("-- ways out, and names of the program");
+    for (x in upto(9).filter(x => odd(x)).map<u32>(x => tenfold(x))) {
+        if (x == 30) { continue; }
+        if (x == 70) { break; }
+        u32 value = x;
+        io.print("={value} ");
+        x += 1;
+    }
+    io.println(".");
+    for (_ in upto(3).skip(1)) { io.print("= "); }
+    io.println(".");
+    io.println("{}", first_over(40));
+}
+
+u32 first_over(u32 least) {
+    for (x in upto(20).map<u32>(x => tenfold(x)).skip(1)) {
+        if (x > least) { return x; }
+    }
+    return 0;
+}
