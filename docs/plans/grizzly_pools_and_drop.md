@@ -3,10 +3,10 @@ plan_id: grizzly_pools_and_drop
 project: grizzly
 title: Pools, Drop and Linear
 version: v0.6.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-24T19:26:11'
-updated_at: '2026-12-24T21:56:35'
+updated_at: '2026-12-24T22:38:59'
 session_id: null
 tags: []
 supersedes: null
@@ -57,9 +57,13 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Speed
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-24T19:26:11'
   by: LeviGuilherme
@@ -89,6 +93,16 @@ status_log:
 - at: '2026-12-24T21:56:35'
   by: LeviGuilherme
   note: 'Backlog items added: BUG-064'
+- at: '2026-12-24T22:38:50'
+  by: LeviGuilherme
+  note: Milestone 'Speed' completed
+- at: '2026-12-24T22:38:59'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
+- at: '2026-12-24T22:38:59'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/027-pools-and-drop/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

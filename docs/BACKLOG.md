@@ -6,72 +6,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-058: A struct with a slice of itself does not compile
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while testing BUG-049
-- **Plan**: grizzly_pools_and_drop
-- **Description**: ref struct Tree { u32 value; const Tree[] kids; } is accepted by the checks. Until the performance plan of v0.6.0 the compiler ended with a stack overflow; now it gets to the C compiler, which refuses the header: the struct of the slice is written after the struct that has it, and its comparison is not declared. Trees and lists of nodes that borrow each other need it. To do: write the struct of a slice, which has only a pointer and a length, before what it points to, declare the comparisons before their bodies, and add cases that build, walk and compare a tree, in optionals and enums too.
-
-### BUG-059: The editor does not offer the parameter of a closure before a line that goes on with the chain
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, editor tests of PR #149
-- **Plan**: grizzly_pools_and_drop
-- **Description**: With .filter(x => x still being written at the end of a line, and .map<u32>(x => { on the next one, the list of names does not have x: the next line is read as a part of the closure. Offer the names of the closure where the cursor is, whatever comes after.
-
-### BUG-060: A deferred statement reads what a return left changed
-- **Severity**: critical
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while writing Drop
-- **Plan**: grizzly_pools_and_drop
-- **Description**: const u32[] s = all[0..1]; defer show(s); if (stop) { all.clear(); return; } compiles, and show reads memory that was given back. The borrow checker runs the deferred statements only at the end of the block, not at a return, a break, a continue or a try that fails. The end of a list whose elements own memory has the same gap.
-
-### BUG-061: take loses what the value it moves refers to
-- **Severity**: critical
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while writing Drop
-- **Plan**: grizzly_pools_and_drop
-- **Description**: str[1] kept = { typed }; out = take(kept[0]); compiles when typed refers to a buffer of an inner block, and out is read after the buffer ends. take also changes a place while a reference to it is in use. The borrow checker does not look inside take.
-
-### BUG-062: The block of a try with else is not checked by the borrow checker
-- **Severity**: critical
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while writing Linear
-- **Plan**: grizzly_pools_and_drop
-- **Description**: keep(guard); try fails() else { io.println("{guard.id}"); } compiles, and the block uses a value that moved. When the try is a statement with no value, the block is never walked: moves, changes under a reference and references that outlive their value pass.
-
-### BUG-063: A list received as const ref can have its elements changed
-- **Severity**: critical
-- **Status**: in_progress
-- **Found**: 2026-12-24, 2026-12-24, v0.5.1, while writing the pools of a struct
-- **Plan**: grizzly_pools_and_drop
-- **Description**: void f(const ref List<List<u32>> all, const ref List<u32> first) { all[0] = other; first[0] } compiles: the block of a list with an allocator is taken for a slice that points elsewhere, so replacing an element frees memory that another reference still reads.
-
-### BUG-064: What was made for an expression is lost when a later try leaves it
-- **Severity**: high
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, by the generated programs of moves (SC-006)
-- **Plan**: grizzly_pools_and_drop
-- **Description**: f(make(1), try g()) with g failing never ends the value of make(1): the drop of a type with Drop does not run, and the memory of a list or a file is not given back. The same for the fields of a struct, the elements of an array and the value of an assignment whose place has a try.
-
 ## Features
-
-### FEAT-033: Module, growing and struct pools with handles
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_pools_and_drop
-- **Description**: Module, growing and struct pools with handles.
-
-### FEAT-034: Drop and Linear
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_pools_and_drop
-- **Description**: Drop and Linear.
 
 ### FEAT-035: Task groups with spawn and start
 - **Priority**: medium
@@ -654,14 +589,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 14 says the compiler checks each function on its own, on every core, and that a module whose summary is current is not checked again. The packages plan saves the build's time in the C compiler, which is 99% of it (research R7): the front end still checks the whole program, in one thread, on every build that is not up to date. Start from the interface summaries of build/cache, when large programs or the language server make the check matter.
 
-### IMP-006: Module interfaces carry pool sets
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: in_progress
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: grizzly_pools_and_drop
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone. Stage 5 (FEAT-030) left the place for it: every module summary has a `changes` set, empty until stage 6 fills it.
-
 ### IMP-058: A precompiled runtime header in the build cache
 - **Priority**: low
 - **Status**: open
@@ -697,20 +624,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
 
-### IMP-075: The last three programs behind Rust: probe, ring_buffer and iter_chain
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.6.0, plan 3
-- **Plan**: grizzly_pools_and_drop
-- **Description**: Measured on a GitHub runner with 30 runs, with Clang 18 and with the Clang 23 of the installer: probe 1.23 times Rust, ring_buffer 1.15 and iter_chain 1.09, all of them faster than C with the same Clang. probe reads its lines one byte at a time, and Rust looks for the line break by blocks: to try, a buffer of the runtime for the input. In ring_buffer, removing the two overflow checks changes nothing: to find out what Rust writes in another way. In iter_chain, the test of limit is made at each turn.
-
-### IMP-076: list_ops takes 2.3 times Rust on some processors
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-24, 2026-12-24, PR #150
-- **Plan**: grizzly_pools_and_drop
-- **Description**: On two GitHub runners of the same day, with the same machine code, list_ops takes 0.129 s on one and 0.445 s on the other, where C goes from 0.104 to 0.128 and Rust from 0.154 to 0.190. The branch and dev give the same. Hypothesis, not measured: push writes the count of the list in memory at each turn and reads it back in the next, and the processors differ in how much that costs; or the read by vectors of numbers written one by one. To do: write the name of the processor in the report of bench/, reproduce it, and keep the count in a register in the loop. With IMP-075.
-
 ### IMP-077: The time of letters and ring_buffer depends on where the code falls
 - **Priority**: high
 - **Status**: open
@@ -719,14 +632,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: The same C of letters takes 144 or 224 ms on one machine when only the order of the functions changes, and with the Clang of the installation letters is 1.08 and ring_buffer 1.23 of Rust on one runner while they are 0.77 and 0.92 on another. Find what the processor waits for (the place of the branches, as in list_ops) and give the inner loops a shape that does not depend on it, without slowing the others down.
 
 ## Adjustments
-
-### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: in_progress
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: grizzly_pools_and_drop
-- **Description**: Replaces change 4 of the risk prototype report (specs/008-risk-prototype/report.md), which counted the pools of every function the program stores in a fn type or implements for an interface: a library would compile or not depending on what the whole program stores there, and the error would appear in code its user cannot change. The rule stays local, as Chapter 26 already says: a call through a stored fn value or a dyn is taken to change any pool; @pure on the fn type or on the function of the interface promises none; and the new attribute @changes(Jobs, Stats), written in the same two places, promises only those pools. The compiler asks the promise of every function stored there or written for the interface, and a caller counts only the pools named. @changes speaks of pools only; locks and waiting stay with @pure. There is no inference for private fn types for now; it can be added later, since it only accepts more programs. The stack rule of ADJ-003 still looks at the whole program, because it runs at the final build. Chapter 33 says that @pure and @changes are part of a public interface (adding @pure breaks who implements it, removing it breaks who calls it) and advises a library to choose on purpose for its public interfaces and fn parameters; Appendix D lists @changes. Decided by the owner on 2026-12-20; the decision record is written with the plan.
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
 - **Priority**: medium
@@ -2150,3 +2055,111 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_text_functions
 - **Closed**: 2026-12-24, plan grizzly_text_functions
 - **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
+
+### FEAT-033: Module, growing and struct pools with handles
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: Module, growing and struct pools with handles.
+
+### FEAT-034: Drop and Linear
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: Drop and Linear.
+
+### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: Replaces change 4 of the risk prototype report (specs/008-risk-prototype/report.md), which counted the pools of every function the program stores in a fn type or implements for an interface: a library would compile or not depending on what the whole program stores there, and the error would appear in code its user cannot change. The rule stays local, as Chapter 26 already says: a call through a stored fn value or a dyn is taken to change any pool; @pure on the fn type or on the function of the interface promises none; and the new attribute @changes(Jobs, Stats), written in the same two places, promises only those pools. The compiler asks the promise of every function stored there or written for the interface, and a caller counts only the pools named. @changes speaks of pools only; locks and waiting stay with @pure. There is no inference for private fn types for now; it can be added later, since it only accepts more programs. The stack rule of ADJ-003 still looks at the whole program, because it runs at the final build. Chapter 33 says that @pure and @changes are part of a public interface (adding @pure breaks who implements it, removing it breaks who calls it) and advises a library to choose on purpose for its public interfaces and fn parameters; Appendix D lists @changes. Decided by the owner on 2026-12-20; the decision record is written with the plan.
+
+### IMP-006: Module interfaces carry pool sets
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone. Stage 5 (FEAT-030) left the place for it: every module summary has a `changes` set, empty until stage 6 fills it.
+
+### IMP-075: The last three programs behind Rust: probe, ring_buffer and iter_chain
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.6.0, plan 3
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: Measured on a GitHub runner with 30 runs, with Clang 18 and with the Clang 23 of the installer: probe 1.23 times Rust, ring_buffer 1.15 and iter_chain 1.09, all of them faster than C with the same Clang. probe reads its lines one byte at a time, and Rust looks for the line break by blocks: to try, a buffer of the runtime for the input. In ring_buffer, removing the two overflow checks changes nothing: to find out what Rust writes in another way. In iter_chain, the test of limit is made at each turn.
+
+### IMP-076: list_ops takes 2.3 times Rust on some processors
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, PR #150
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: On two GitHub runners of the same day, with the same machine code, list_ops takes 0.129 s on one and 0.445 s on the other, where C goes from 0.104 to 0.128 and Rust from 0.154 to 0.190. The branch and dev give the same. Hypothesis, not measured: push writes the count of the list in memory at each turn and reads it back in the next, and the processors differ in how much that costs; or the read by vectors of numbers written one by one. To do: write the name of the processor in the report of bench/, reproduce it, and keep the count in a register in the loop. With IMP-075.
+
+### BUG-058: A struct with a slice of itself does not compile
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing BUG-049
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: ref struct Tree { u32 value; const Tree[] kids; } is accepted by the checks. Until the performance plan of v0.6.0 the compiler ended with a stack overflow; now it gets to the C compiler, which refuses the header: the struct of the slice is written after the struct that has it, and its comparison is not declared. Trees and lists of nodes that borrow each other need it. To do: write the struct of a slice, which has only a pointer and a length, before what it points to, declare the comparisons before their bodies, and add cases that build, walk and compare a tree, in optionals and enums too.
+
+### BUG-059: The editor does not offer the parameter of a closure before a line that goes on with the chain
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, editor tests of PR #149
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: With .filter(x => x still being written at the end of a line, and .map<u32>(x => { on the next one, the list of names does not have x: the next line is read as a part of the closure. Offer the names of the closure where the cursor is, whatever comes after.
+
+### BUG-060: A deferred statement reads what a return left changed
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while writing Drop
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: const u32[] s = all[0..1]; defer show(s); if (stop) { all.clear(); return; } compiles, and show reads memory that was given back. The borrow checker runs the deferred statements only at the end of the block, not at a return, a break, a continue or a try that fails. The end of a list whose elements own memory has the same gap.
+
+### BUG-061: take loses what the value it moves refers to
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while writing Drop
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: str[1] kept = { typed }; out = take(kept[0]); compiles when typed refers to a buffer of an inner block, and out is read after the buffer ends. take also changes a place while a reference to it is in use. The borrow checker does not look inside take.
+
+### BUG-062: The block of a try with else is not checked by the borrow checker
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while writing Linear
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: keep(guard); try fails() else { io.println("{guard.id}"); } compiles, and the block uses a value that moved. When the try is a statement with no value, the block is never walked: moves, changes under a reference and references that outlive their value pass.
+
+### BUG-063: A list received as const ref can have its elements changed
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, v0.5.1, while writing the pools of a struct
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: void f(const ref List<List<u32>> all, const ref List<u32> first) { all[0] = other; first[0] } compiles: the block of a list with an allocator is taken for a slice that points elsewhere, so replacing an element frees memory that another reference still reads.
+
+### BUG-064: What was made for an expression is lost when a later try leaves it
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, by the generated programs of moves (SC-006)
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: f(make(1), try g()) with g failing never ends the value of make(1): the drop of a type with Drop does not run, and the memory of a list or a file is not given back. The same for the fields of a struct, the elements of an array and the value of an assignment whose place has a try.
