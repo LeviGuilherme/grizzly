@@ -20,6 +20,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: ref struct Tree { u32 value; const Tree[] kids; } is accepted by the checks. Until the performance plan of v0.6.0 the compiler ended with a stack overflow; now it gets to the C compiler, which refuses the header: the struct of the slice is written after the struct that has it, and its comparison is not declared. Trees and lists of nodes that borrow each other need it. To do: write the struct of a slice, which has only a pointer and a length, before what it points to, declare the comparisons before their bodies, and add cases that build, walk and compare a tree, in optionals and enums too.
 
+### BUG-059: The editor does not offer the parameter of a closure before a line that goes on with the chain
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-24, v0.5.1, editor tests of PR #149
+- **Plan**: -
+- **Description**: With .filter(x => x still being written at the end of a line, and .map<u32>(x => { on the next one, the list of names does not have x: the next line is read as a part of the closure. Offer the names of the closure where the cursor is, whatever comes after.
+
 ## Features
 
 ### FEAT-033: Module, growing and struct pools with handles
@@ -717,6 +724,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-24
 - **Plan**: -
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
+
+### IMP-075: The last three programs behind Rust: probe, ring_buffer and iter_chain
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-24, v0.6.0, plan 3
+- **Plan**: -
+- **Description**: Measured on a GitHub runner with 30 runs, with Clang 18 and with the Clang 23 of the installer: probe 1.23 times Rust, ring_buffer 1.15 and iter_chain 1.09, all of them faster than C with the same Clang. probe reads its lines one byte at a time, and Rust looks for the line break by blocks: to try, a buffer of the runtime for the input. In ring_buffer, removing the two overflow checks changes nothing: to find out what Rust writes in another way. In iter_chain, the test of limit is made at each turn.
 
 ## Adjustments
 
