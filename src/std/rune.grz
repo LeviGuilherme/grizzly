@@ -44,7 +44,7 @@ bool is_space(u32 c) {
         return is_space_ascii(c);
     }
     return c == 0x85 || c == 0xa0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200a)
-        || c == 0x2028 || c == 0x2029 || c == 0x202f || c == 0x205f || c == 0x3000;
+    || c == 0x2028 || c == 0x2029 || c == 0x202f || c == 0x205f || c == 0x3000;
 }
 
 /// Whether a letter is a space, a tab or an end of line, in ASCII.

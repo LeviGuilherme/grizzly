@@ -1,8 +1,8 @@
 // What a search gives is a part of the text, and ends when it changes (rule 8
 // of specs/025-text-functions).
-// expect-error: E0501 @ 13
-// expect-error: E0501 @ 18
-// expect-error: E0501 @ 23
+// expect-error: E0501 @ 14
+// expect-error: E0501 @ 19
+// expect-error: E0501 @ 24
 // expect-errors: 3
 
 import std.io;
@@ -10,7 +10,8 @@ import std.text: Text;
 
 void main() {
     Text<16> t = "write 4";
-    str? rest = t.strip_prefix("write "); t.clear();
+    str? rest = t.strip_prefix("write ");
+    t.clear();
     if (rest is some r) {
         io.println("{r}");
     }

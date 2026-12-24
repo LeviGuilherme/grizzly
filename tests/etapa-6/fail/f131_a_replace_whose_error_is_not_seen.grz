@@ -1,14 +1,15 @@
 // The result may not fit, so the error of `replace` is handled (rule 13 of
 // specs/025-text-functions).
-// expect-error: E0210 @ 11
-// expect-error: E0205 @ 12
+// expect-error: E0210 @ 12
 // expect-error: E0205 @ 13
+// expect-error: E0205 @ 14
 // expect-errors: 3
 
 import std.text: Text;
 
 void main() {
-    Text<8> t = "a b"; t.replace("a", "b");
+    Text<8> t = "a b";
+    t.replace("a", "b");
     bool x = t.contains();
     bool y = t.contains('a');
 }
