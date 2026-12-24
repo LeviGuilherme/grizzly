@@ -42,6 +42,11 @@ Most C has an equivalent form, and often the same.
 | `char *s` and `"texto"` | `str` | A `str` knows its size, does not end in zero and is always valid UTF-8 |
 | `char32_t` | `rune` | Always a letter that exists: `'ã'` |
 | `const char *` with arbitrary bytes | `const u8[]` | `str.from_utf8(bytes)` checks whether they are text |
+| `strcmp(a, b) == 0`, `strcmp(a, b) < 0` | `a == b`, `a < b` |  |
+| `strstr(s, x)`, `strchr(s, ',')` | `s.find(x)`, `s.find(",")` | The position, or `none` |
+| `strncmp(s, "read ", 5) == 0` | `s.starts_with("read ")` | `s.strip_prefix("read ")` gives the rest |
+| `strtok(s, ",")` | `s.split(",")` | Does not change the text, and gives the empty parts |
+| `isdigit(c)`, `isalpha(c)` | `c.is_digit_ascii()`, `c.is_letter_ascii()` | Without `_ascii`, they work for any language |
 | `s[n] = 0;` to cut a text | `s.fit(n)` | Does not split an accented letter |
 | `bool`, with `stdbool.h` | `bool` | A number does not serve as a condition: write `n != 0` |
 

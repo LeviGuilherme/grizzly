@@ -90,6 +90,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A collection is frozen while it is traversed or while a slice or reference to it is in use.
 - `Map.get` copies the value. `find` and `edit` return a reference to it, which locks the map while it is in use.
 - `str` is a reference to a text, and `Text` is where the text lives. Functions receive `str`.
+- `find`, `trim`, `strip_prefix` and the other search functions give a position or a part of the text, without copying. `to_` in the name is a copy, and `_ascii` limits the function to the letters from `A` to `Z`.
 - `T.parse(text)` converts text to a number, and returns an error when the text is not a number or does not fit the type.
 - An allocator is a value passed as an argument. No memory is secretly allocated.
 - The arena delivers pieces in sequence and returns everything at once. Requesting memory does not require `&`, and restarting does.
@@ -130,7 +131,8 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `fn` as the type of a parameter gives one version and an indirect jump. `F: bool fn(u8)` gives one version per closure and no jump.
 - An iterator is a type that satisfies `Iterator<T>`, with a method `next`. The `for` goes through ranges, slices and iterators.
 - An interface can bring methods that come ready. The ones of `Iterator` chain together, are lazy and do not create intermediate collections.
-- `s.runes()` goes through the letters of a text. Each one is a `rune`, and `t.push(r)` adds it to a `Text`.
+- `s.runes()` walks the letters of a text. Each one is a `rune`, and `t.push(r)` adds it to a `Text`. `s.words()`, `s.split(sep)` and `s.lines()` walk larger pieces, without copying.
+- `r.is_letter()` and the ones like it say what a letter is, in any language. With `_ascii` in the name, they only look at ASCII and have no table.
 - An item that is a reference is valid until the next `next`, unless `from(it.campo)` says it comes from elsewhere.
 
 ## Chapter 24: Pools, handles and features
