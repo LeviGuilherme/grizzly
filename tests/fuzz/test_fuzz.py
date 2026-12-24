@@ -138,7 +138,7 @@ class Programs(unittest.TestCase):
             accepted = 0
             for seed in range(20):
                 src = os.path.join(work, "p.grz")
-                with open(src, "w") as f:
+                with open(src, "w", encoding="utf-8") as f:
                     f.write(fuzz.Gen(seed).program())
                 p = subprocess.run([fuzz.grizzly_path(), "check", src], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 self.assertIn(p.returncode, (0, 1), p.stderr)

@@ -1142,6 +1142,7 @@ fn compile_saving(
     // make yet, until a round finds none (research.md R1).
     let mut known = sigs::Known::default();
     let mut rounds = 0;
+    let (mut rising, mut last) = (0, 0);
     let (table, mut fns, mut diags) = loop {
         rounds += 1;
         // The names of the language server come from the last round.
@@ -1159,13 +1160,26 @@ fn compile_saving(
             .cloned()
             .collect();
         let more = !new.is_empty() || table.counted_more(&known);
-        if !more || rounds > MAX_INSTANCE_DEPTH {
+        // A template that uses itself twice, each time with something new,
+        // doubles what is made at each level: it stops long before the last.
+        rising = if new.len() > last { rising + 1 } else { 0 };
+        last = new.len();
+        let doubles = rising > 3 && last > MAX_NEW_INSTANCES;
+        if !more || rounds > MAX_INSTANCE_DEPTH || doubles {
             if !new.is_empty() {
+                // What the call that was not made leads to is not an error.
+                let inside = |d: &crate::diag::Diagnostic| {
+                    let hides = |s: crate::span::Span| {
+                        s.file == d.span.file && s.lo <= d.span.lo && d.span.hi <= s.hi
+                    };
+                    new.iter().any(|(_, s)| hides(*s))
+                };
+                diags.list.retain(|d| !inside(d));
                 diags.push(crate::diag::Diagnostic::new(
                     "E0707",
                     new[0].1,
                     format!(
-                        "`{}` is used inside itself more than {MAX_INSTANCE_DEPTH} levels deep",
+                        "`{}` is used inside itself with other types, without end",
                         table.templates[new[0].0 .0].name
                     ),
                 ));
@@ -1256,6 +1270,10 @@ fn compile_saving(
 /// How many rounds of instances a program may need: a template used inside
 /// itself with ever larger arguments stops here (research.md R21).
 const MAX_INSTANCE_DEPTH: usize = 64;
+
+/// How many new instances a level may ask for, when each of the ones before
+/// it asked for more than the last.
+const MAX_NEW_INSTANCES: usize = 256;
 
 /// A test of the program: its full name and the trap it expects.
 struct TestCase {

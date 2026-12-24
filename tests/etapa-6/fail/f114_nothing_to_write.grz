@@ -1,0 +1,12 @@
+// expect-error: E0201 @ 10
+// expect-error: E0201 @ 11
+
+import std.io;
+
+void nothing() {}
+
+void main() {
+    // A call that gives no value has nothing for a `{}` to write.
+    io.println("{}", nothing());
+    assert(true, "{}", nothing());
+}

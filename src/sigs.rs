@@ -675,6 +675,8 @@ type ClosureBody = (StructInfo, Option<FnInfo>);
 #[derive(Default)]
 pub struct Known {
     pub instances: Vec<InstKey>,
+    /// Where each one was asked for first.
+    asked: HashMap<InstKey, Span>,
     closures: Vec<(ClosureKey, Option<ClosureBody>)>,
     autos: HashMap<AutoKey, Option<u64>>,
     /// The interfaces with arguments, in the order of their numbers, which
@@ -837,8 +839,9 @@ impl Sigs {
                 (k, got.map(|s| (s, self.fns.get(id).cloned())))
             })
             .collect();
-        for (k, _) in self.requests.borrow().iter() {
+        for (k, at) in self.requests.borrow().iter() {
             if !known.instances.contains(k) {
+                known.asked.insert(k.clone(), *at);
                 known.instances.push(k.clone());
             }
         }
@@ -2071,7 +2074,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
             }
         }
     }
-    instance_signatures(&mut sigs, prog, diags);
+    instance_signatures(&mut sigs, prog, known, diags);
     // The `where` of each method of an instance, told again now that every
     // struct has its fields: a struct that holds a file is not `Copy`, and
     // that was not known when the instance was made.
@@ -4676,7 +4679,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
 
 /// The fields of the struct instances and the signatures of the functions of
 /// every instance, with the template's parameters replaced by its arguments.
-fn instance_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
+fn instance_signatures(sigs: &mut Sigs, prog: &Program, known: &Known, diags: &mut Diags) {
     for i in 0..sigs.instances.len() {
         let inst = sigs.instances[i].clone();
         let tinfo = sigs.templates[inst.template].clone();
@@ -4694,7 +4697,14 @@ fn instance_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
             // What only a concrete instance shows, as a length that does
             // not fit, names the instance.
             let name = sigs.instance_name(i);
-            for e in scratch.list {
+            // Of a type of the library, the place is where it was written,
+            // as `Text<0>`.
+            let library = sigs.modules[tinfo.module].key.starts_with("std.");
+            let asked = known.asked.get(&(inst.template, inst.args.clone()));
+            for mut e in scratch.list {
+                if let (true, Some(at)) = (library, asked) {
+                    e.span = *at;
+                }
                 diags.push(e.note(format!("in the instance `{name}`")));
             }
         }

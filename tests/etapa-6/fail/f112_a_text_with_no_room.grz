@@ -1,0 +1,8 @@
+// expect-error: E0201 @ 6
+
+import std.text: Text;
+
+void main() {
+    Text<0> t = {};
+    _ = t;
+}

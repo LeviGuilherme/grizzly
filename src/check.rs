@@ -4396,9 +4396,11 @@ impl<'a> Checker<'a> {
             return Some(error_expr(e.span));
         }
         let u8_ty = Ty::Int(IntTy::U8);
-        let items: Vec<TExpr> = (0..n as usize)
-            .map(|i| {
-                let v = bytes.get(i).copied().unwrap_or(0) as i128;
+        // What comes after the text is zero, as in every new array.
+        let items: Vec<TExpr> = bytes
+            .iter()
+            .map(|b| {
+                let v = i128::from(*b);
                 let mut t = texpr(TExprKind::Int(v), u8_ty.clone(), e.span);
                 t.cval = Some(v);
                 t
@@ -4604,7 +4606,11 @@ impl<'a> Checker<'a> {
 
     /// The elements in use of a sequence, as a slice: `data[0..count]`.
     fn seq_view(&self, b: TExpr, mutable: bool) -> TExpr {
-        let elem = self.walk_elem(&b.ty).expect("a sequence");
+        // An instance with an error in the array, as `Text<0>`, has been
+        // refused where it was made.
+        let Some(elem) = self.walk_elem(&b.ty) else {
+            return error_expr(b.span);
+        };
         let view = if self.is_text(&b.ty) && !mutable {
             Ty::str()
         } else {
@@ -7431,6 +7437,11 @@ impl<'a> Checker<'a> {
         let parts: Vec<FmtPart> = parts
             .into_iter()
             .map(|p| match p {
+                FmtPart::Value(v, _) if v.ty == Ty::Void => {
+                    self.diags
+                        .error("E0201", v.span, "this expression has no value to write");
+                    FmtPart::Value(error_expr(v.span), Form::Plain)
+                }
                 FmtPart::Value(v, f) => FmtPart::Value(self.decay(v), f),
                 other => other,
             })
@@ -7449,6 +7460,7 @@ impl<'a> Checker<'a> {
                     self.takes_form(v, *form);
                     continue;
                 }
+                // The call of a `show`.
                 if v.ty == Ty::Void {
                     continue;
                 }
