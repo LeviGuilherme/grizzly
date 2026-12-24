@@ -1,0 +1,47 @@
+# Research: Pools, `Drop` and `Linear`
+
+## R1. The places and the uses
+
+- **Decision**: two arrays, as in the C of Chapter 24: the values and the number of uses. An even number is a place with a value and an odd one an empty place. It begins at 1, `add` and `remove` add 1 each, so a handle of zeros is never good and "is there a value here" needs no other array. The empty places make a list, with their numbers in a third array of 16 or 32 bits.
+- **Evidence** (Clang 23, 60,000 values of 48 bytes, a chain of 40 million handles; ms):
+
+| Order of the chain | Two arrays | One array of pairs | No check |
+| --- | --- | --- | --- |
+| In a row | 149 to 155 | 162 to 166 | 127 to 137 |
+| Shuffled | 1239 to 1338 | 1122 to 1350 | 1124 to 1284 |
+
+- **Rationale**: in a row the check costs 10 to 20%, less than with pairs; shuffled, the difference is noise. Two arrays also let the walk of `ids()` read only the numbers.
+- **Consequence**: 48 bits count adding and taking out, so a place reused a million times a second lasts four and a half years, and not nine as the book says. The book changes.
+
+## R2. Where the check is not made
+
+- **Decision**: three sources, all with what exists. The program never removes: `emit` sees the whole program, as `used` does. `ids()`: the walk is written as a loop over the places, as the chains are (ADR-0043), and `id` carries the proof. `has`: a fact of `src/bounds.rs`, forgotten when a function that changes the pool is called.
+- **Bound of the place**: a handle of a pool of capacity N always has a place below N, because it only comes from `add`, so there is no test for that.
+
+## R3. What a function changes
+
+- **Decision**: a set of pools per function, found over the graph of calls until nothing changes, before `borrow` runs. The change of the values and the change of who is there are two sets, because of rule 12. Every implicit `drop` counts as a call. A template has one set per version. The set goes to the summary of the module, in the place stage 5 left (IMP-006).
+- **Evidence**: the risk prototype (`specs/008-risk-prototype/report.md`), in time that grows with the program.
+- **Alternatives**: one set only, which refuses to change values in a loop over `ids()`, a loop every program of this kind has.
+
+## R4. `Drop` over what exists
+
+- **Decision**: the compiler already ends the resources of the library (`Text`, `List`, `Map`, files): moves, exits by any path, collections, enums and optionals. A type with `Drop` enters by the same door, `is_resource`, with its `drop` before the end of its fields.
+- **The mark of an empty place** (rule 21): a byte per value only in the programs that take a value of the type, found as in R2. Without `take`, a type with `Drop` is as large as its fields. The book says that every value has it, and changes.
+- **To find out first**: which moves out of a field are accepted today for the resources of the library, and whether each one is right for a type with `Drop` (task T008).
+
+## R5. `Linear`
+
+- **Decision**: a state per variable over the graph of `src/borrow.rs`, which already knows, at each point, what was moved. At each exit, a variable that may still have its value is `E0510`. A variable moved on one path only is refused where the paths meet.
+- **Alternatives**: a mark at run time and a trap, which finds the defect late.
+
+## R6. Pools in a struct
+
+- **Decision**: a field of a type of the library, a template over `T`, with the number of the pool drawn from a counter of 64 bits when the first value is added. The handle has the number and the 64 bits of a growing pool. Module pools do not use it.
+
+## R7. The three programs behind Rust (IMP-075)
+
+- `probe`: a buffer for the input and the end of the line by `memchr`. `io` reads one byte at a time today.
+- `ring_buffer`: the two assemblies side by side first; without the overflow checks the time is the same, so the cause is elsewhere.
+- `iter_chain`: the test of `limit` at the point where the last item is given, and not at the next turn.
+- **Not measured yet**: each change is measured alone, on a GitHub runner, before it stays.

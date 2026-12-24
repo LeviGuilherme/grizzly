@@ -669,6 +669,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Measured on a GitHub runner with 30 runs, with Clang 18 and with the Clang 23 of the installer: probe 1.23 times Rust, ring_buffer 1.15 and iter_chain 1.09, all of them faster than C with the same Clang. probe reads its lines one byte at a time, and Rust looks for the line break by blocks: to try, a buffer of the runtime for the input. In ring_buffer, removing the two overflow checks changes nothing: to find out what Rust writes in another way. In iter_chain, the test of limit is made at each turn.
 
+### IMP-076: list_ops takes 2.3 times Rust on some processors
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-24, 2026-12-24, PR #150
+- **Plan**: -
+- **Description**: On two GitHub runners of the same day, with the same machine code, list_ops takes 0.129 s on one and 0.445 s on the other, where C goes from 0.104 to 0.128 and Rust from 0.154 to 0.190. The branch and dev give the same. Hypothesis, not measured: push writes the count of the list in memory at each turn and reads it back in the next, and the processors differ in how much that costs; or the read by vectors of numbers written one by one. To do: write the name of the processor in the report of bench/, reproduce it, and keep the count in a register in the loop. With IMP-075.
+
 ## Adjustments
 
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
