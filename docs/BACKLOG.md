@@ -6,55 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-028: An empty literal is accepted for a struct or an array that holds a file
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
-
-### BUG-030: grizzly panics when the reader of its output closes the pipe
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
-
-### BUG-040: A str can hold text that is not valid UTF-8
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-22, v0.5.1-rc.1, while designing the text functions
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: Chapter 6 promises that the bytes of a str form text in UTF-8, and two programs break it with no error and no trap. A slice that cuts a letter: str s = "ação"; str cut = s[0..2]; gives 2 bytes that print as a followed by an invalid character. Bytes that never were text: u8[2] raw = { 0xff, 0xfe }; str s = raw[0..2]; is accepted. To decide in the book: where the promise is checked (Rust traps on a slice that cuts a letter and converts bytes with a function that returns an error) or how the promise is worded. Walking a text by letters (FEAT-096) and the Unicode functions (FEAT-094) rely on it. In the book: the str section of Chapter 6.
-
-### BUG-041: On Windows, a file whose path has an accent is not found
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: Read in the code, to be confirmed on Windows by the first task of its plan: grz_fs_open (src/rt/grz_rt.h) gives the UTF-8 bytes of the path to fopen, which on Windows reads them in the ANSI code page, so fs.open("ação.txt") looks for another name and fs.create writes a file with the wrong one. Fix: on Windows, turn the path into UTF-16 and open it with _wfopen, as the console already does for its text (BUG-024). FEAT-101 needs it, since a path arrives as an argument.
-
-### BUG-042: grizzly panics on an argument that is not valid UTF-8
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: On Linux, grizzly run a.grz followed by an argument with the byte 0xff stops with a panic of the Rust library (called Result::unwrap() on an Err value), because src/main.rs and src/bin/grz.rs read std::env::args. Fix: read the arguments as the system gives them (args_os), hand the ones of the program over untouched, and refuse with a usage error one that grizzly itself must read.
-
-### BUG-043: `try f() else panic(...)` on a function without a value stops at the C compiler
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: `try t.set("abc") else panic("full");`, where `set` returns `void!text.Error`, is accepted by the checks and the C compiler then refuses a variable of type `void`. The form with a block, `else { panic("full"); }`, works.
-
-### BUG-044: The variants of `fs.Error` cannot be named
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.
-
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -500,14 +451,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
 - **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book. Names decided with the owner on 2026-12-22: is_digit, is_letter, is_space, is_upper and is_lower on a rune, in Unicode; the same five with _ascii on a rune and on a u8, with no table. In the book: Chapter 16 for a u8 and Chapter 22 for a rune.
-
-### FEAT-101: Command line arguments as a parameter of main
-- **Priority**: high
-- **Epic**: EPIC-006
-- **Status**: in_progress
-- **Found**: 2026-12-23, owner's request
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: Decided with the owner on 2026-12-23. main may take the command line arguments as void main(const str[] args) or void!E main(const str[] args); void main() stays valid. The list holds what was typed after the name of the program, and the name is not in it, so args[0] is the first argument, as Chapter 21 says and as C# does. The parameter is const, by the rule of Chapter 6. Today main with a parameter stops with E0205 and grizzly run refuses anything after the file with 'unexpected argument'. To write in the spec: what happens to an argument that is not valid UTF-8 (Windows gives UTF-16, Linux and macOS give bytes), which depends on BUG-040; the separator -- of grizzly run, which Chapter 27 shows for a package; targets with no operating system. hex-dump (Chapter 21) needs it. In the book: Chapters 21 and 27, and Appendix F for argc and argv.
 
 ### FEAT-102: The path of the running program, process.executable()
 - **Priority**: medium
@@ -1869,3 +1812,68 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #141
 - **Description**: a_long_file_is_answered_in_time ran beside the tests that start a server on every core, and its median went over two seconds twice on a runner of two or four cores, while alone it takes about a third of a second for each answer. It is now in tests/editor_time.rs, which cargo test runs alone, with the same limit.
+
+### BUG-040: A str can hold text that is not valid UTF-8
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.1-rc.1, while designing the text functions
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Chapter 6 promises that the bytes of a str form text in UTF-8, and two programs break it with no error and no trap. A slice that cuts a letter: str s = "ação"; str cut = s[0..2]; gives 2 bytes that print as a followed by an invalid character. Bytes that never were text: u8[2] raw = { 0xff, 0xfe }; str s = raw[0..2]; is accepted. To decide in the book: where the promise is checked (Rust traps on a slice that cuts a letter and converts bytes with a function that returns an error) or how the promise is worded. Walking a text by letters (FEAT-096) and the Unicode functions (FEAT-094) rely on it. In the book: the str section of Chapter 6.
+
+### BUG-041: On Windows, a file whose path has an accent is not found
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Read in the code, to be confirmed on Windows by the first task of its plan: grz_fs_open (src/rt/grz_rt.h) gives the UTF-8 bytes of the path to fopen, which on Windows reads them in the ANSI code page, so fs.open("ação.txt") looks for another name and fs.create writes a file with the wrong one. Fix: on Windows, turn the path into UTF-16 and open it with _wfopen, as the console already does for its text (BUG-024). FEAT-101 needs it, since a path arrives as an argument.
+
+### BUG-028: An empty literal is accepted for a struct or an array that holds a file
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
+
+### BUG-030: grizzly panics when the reader of its output closes the pipe
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
+
+### BUG-042: grizzly panics on an argument that is not valid UTF-8
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: On Linux, grizzly run a.grz followed by an argument with the byte 0xff stops with a panic of the Rust library (called Result::unwrap() on an Err value), because src/main.rs and src/bin/grz.rs read std::env::args. Fix: read the arguments as the system gives them (args_os), hand the ones of the program over untouched, and refuse with a usage error one that grizzly itself must read.
+
+### FEAT-101: Command line arguments as a parameter of main
+- **Priority**: high
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-23, owner's request
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Decided with the owner on 2026-12-23. main may take the command line arguments as void main(const str[] args) or void!E main(const str[] args); void main() stays valid. The list holds what was typed after the name of the program, and the name is not in it, so args[0] is the first argument, as Chapter 21 says and as C# does. The parameter is const, by the rule of Chapter 6. Today main with a parameter stops with E0205 and grizzly run refuses anything after the file with 'unexpected argument'. To write in the spec: what happens to an argument that is not valid UTF-8 (Windows gives UTF-16, Linux and macOS give bytes), which depends on BUG-040; the separator -- of grizzly run, which Chapter 27 shows for a package; targets with no operating system. hex-dump (Chapter 21) needs it. In the book: Chapters 21 and 27, and Appendix F for argc and argv.
+
+### BUG-043: `try f() else panic(...)` on a function without a value stops at the C compiler
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: `try t.set("abc") else panic("full");`, where `set` returns `void!text.Error`, is accepted by the checks and the C compiler then refuses a variable of type `void`. The form with a block, `else { panic("full"); }`, works.
+
+### BUG-044: The variants of `fs.Error` cannot be named
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.
