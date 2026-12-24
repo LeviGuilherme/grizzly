@@ -16,6 +16,9 @@ pub enum Place {
     Value(Ty),
     /// After the `.` of the name of this type.
     Type(Ty),
+    /// After the `.` of the name of this type, where a function is expected:
+    /// a method can be held there too.
+    Held(Ty),
     /// After the `.` of a module, or in the names of its import.
     Module(Target),
     /// A name on its own: the variables in scope, the innermost first.

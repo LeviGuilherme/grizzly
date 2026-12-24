@@ -437,10 +437,6 @@ pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     }
     list.extend(fns(sigs, module, ty, &Env::default(), false));
     list.extend(generated(sigs, module, ty, &Env::default(), false));
-    // `Point.closer`, a method held as a function (Chapter 22).
-    if matches!(ty, Ty::Struct(_) | Ty::Enum(_)) {
-        list.extend(fns(sigs, module, ty, &Env::default(), true));
-    }
     list
 }
 
@@ -599,6 +595,12 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
     let mut list = match &cursor.place {
         Place::Value(ty) => of_value(sigs, m, ty, &cursor.env),
         Place::Type(ty) => of_type(sigs, m, ty),
+        // `Point.closer`, a method held as a function (Chapter 22).
+        Place::Held(ty) => {
+            let mut list = of_type(sigs, m, ty);
+            list.extend(fns(sigs, m, ty, &cursor.env, true));
+            list
+        }
         Place::Module(t) => of_module(sigs, *t),
         Place::Names(names) => {
             let mut list = variables(sigs, names);

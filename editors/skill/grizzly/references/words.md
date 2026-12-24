@@ -38,11 +38,11 @@ These words have their own meaning, and cannot be used as the name of a variable
 | `try` | Forward an error to the caller | 12 |
 | `defer` | Leave something for the end of the block | 12 |
 
-### Values ​​and standards
+### Values and standards
 
 | Word | What is it for | Chapter |
 | --- | --- | --- |
-| `true`, `false` | The two values ​​of `bool` | 4 |
+| `true`, `false` | The two values of `bool` | 4 |
 | `none`, `some` | An empty optional, or with value | 10 |
 | `ok`, `err` | A result that worked, or a mistake | 12 |
 | `is` | Ask for a pattern, or for an interface | 10 and 32 |
@@ -69,6 +69,7 @@ These words have their own meaning, and cannot be used as the name of a variable
 | `u8`, `u16`, `u32`, `u64` | Unsigned integers |
 | `usize` | A size or a position |
 | `f32`, `f64` | Numbers with fractional part |
+| `rune` | A Unicode letter |
 | `str` | A text, viewed by reference |
 
 ## Type shapes

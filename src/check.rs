@@ -731,10 +731,12 @@ impl<'a> Checker<'a> {
         out
     }
 
-    /// `base.` with the cursor after it: notes what `base` is.
-    fn cursor_after(&mut self, base: &Expr, span: Span) -> TExpr {
+    /// `base.` with the cursor after it: notes what `base` is, and whether a
+    /// function is expected there (`held`).
+    fn cursor_after(&mut self, base: &Expr, held: bool, span: Span) -> TExpr {
+        let place = if held { Place::Held } else { Place::Type };
         if let Some(e) = self.enum_path(base) {
-            return self.at_cursor(Place::Type(Ty::Enum(e)), span);
+            return self.at_cursor(place(Ty::Enum(e)), span);
         }
         if let ExprKind::Name(n) = &base.kind {
             if self.find_local(n).is_none() {
@@ -745,7 +747,7 @@ impl<'a> Checker<'a> {
                     _ => None,
                 });
                 if let Some(ty) = ty {
-                    return self.at_cursor(Place::Type(ty), span);
+                    return self.at_cursor(place(ty), span);
                 }
             }
         }
@@ -3196,6 +3198,9 @@ impl<'a> Checker<'a> {
             ExprKind::Binary(op, l, r, op_span) => {
                 self.binary(*op, l, r, expected, e.span, *op_span)
             }
+            ExprKind::Field(base, field, _) if crate::names::is_cursor(field) => {
+                self.cursor_after(base, matches!(expected, Some(Ty::Fn(_))), e.span)
+            }
             ExprKind::Field(base, field, fspan) => self.field(base, field, *fspan, e.span),
             ExprKind::Index(base, idx) => self.index(base, idx, e.span),
             ExprKind::Call(callee, args) => {
@@ -3854,9 +3859,6 @@ impl<'a> Checker<'a> {
     }
 
     fn field(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
-        if crate::names::is_cursor(field) {
-            return self.cursor_after(base, span);
-        }
         let t = self.field_of(base, field, fspan, span);
         match &t.kind {
             TExprKind::Field(b, idx) => {

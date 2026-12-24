@@ -1,0 +1,31 @@
+// Extracted from the es book, docs/src/ch21-hex-dump.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// args: sample.txt
+// file: sample.txt
+// ¡Hola, mundo!
+// 0123456789 abcdef
+// expect-stdout:
+// 31 bytes
+
+import std.fs;
+import std.io;
+
+void!fs.Error main(const str[] args) {
+    if (args.len() != 1) {
+        io.println("uso: hex-dump <archivo>");
+        return;
+    }
+    fs.File file = try fs.open(args[0]);
+    u8[4096] block = {};
+    usize offset = 0;
+
+    while (true) {
+        usize n = try file.read(&block);
+        if (n == 0) {
+            break;
+        }
+        offset += n;
+    }
+
+    io.println("{offset} bytes");
+}

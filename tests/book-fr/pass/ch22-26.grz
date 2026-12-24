@@ -1,0 +1,16 @@
+// Extracted from the fr book, docs/src/ch22-closures-iteradores.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// a occupe 1; ç occupe 2; ã occupe 2; o occupe 1;
+// 4 lettres en 6 octets
+
+import std.io;
+
+void main() {
+    str word = "ação";
+    for (r in word.runes()) {
+        io.print("{r} occupe {}; ", r.len());
+    }
+    io.println("");
+    io.println("{} lettres en {} octets", word.runes().count(), word.len());
+}
