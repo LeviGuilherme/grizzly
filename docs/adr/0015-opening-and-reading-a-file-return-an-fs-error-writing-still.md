@@ -8,7 +8,7 @@ subsystems: [runtime, compiler]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [37]
 ---
 
 # ADR-0015: Opening and reading a file return an fs.Error, writing still traps

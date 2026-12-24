@@ -71,7 +71,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: Iterators.
+- **Description**: Iterators. From plan 023, for the plan of this item: {b:c} of Chapter 21 must write only valid text for a byte from 128 up, so that Text.format keeps the promise of str (ADR-0037), and the first program of Chapter 21 that needs only the arguments becomes a case of the suite once files are read in blocks (FR-009 of the spec).
 
 ### FEAT-033: Module, growing and struct pools with handles
 - **Priority**: medium
@@ -229,7 +229,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then.
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then. Decided by plan 023 (ADR-0038): main has no arguments to receive on a target with no operating system; this item decides the error of a main that asks for them there, and what a trap utf8 does.
 
 ### FEAT-060: Trap handler: on_trap and std.trap
 - **Priority**: medium
@@ -471,7 +471,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune.
+- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune. Plan 023 (ADR-0037) settled the promise it depends on: a str is always valid UTF-8, so walking its letters needs no error.
 
 ### FEAT-097: Replace a text inside a text
 - **Priority**: medium

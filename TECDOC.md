@@ -37,6 +37,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0038](docs/adr/0038-the-arguments-of-a-program-are-a-const-slice-of-texts-given.md) | The arguments of a program are a const slice of texts given to main | accepted | v0.6.0 | 2026-12-24 |
+| [ADR-0037](docs/adr/0037-a-str-is-always-valid-utf-8-checked-where-a-text-is-cut.md) | A str is always valid UTF-8, checked where a text is cut | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0036](docs/adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md) | Integration tests are dependents of the package, and the fuzzing search is our own engine on Clang's coverage | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0035](docs/adr/0035-a-reference-to-one-value-is-a-result-or-a-local-and-a-map-re.md) | A reference to one value is a result or a local, and a map removes without rehashing | accepted | v0.5.0 | 2026-12-20 |
 | [ADR-0034](docs/adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md) | The language server is the compiler, and the debuggers show Grizzly through Python formatters | accepted | v0.5.0 | 2026-12-20 |

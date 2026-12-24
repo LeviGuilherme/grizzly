@@ -26,7 +26,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | Code | What points | Chapter |
 | --- | --- | --- |
 | `E0201` | A form the language does not accept in that place | 4 |
-| `E0202` | A conversion that needs to be written | 4 |
+| `E0202` | A conversion that must be written, also from bytes to text | 4 and 6 |
 | `E0203` | Signed and unsigned types on the same account | 4 |
 | `E0204` | A condition that is not `bool` | 4 |
 | `E0205` | A value of one type where another is expected | 4 |
@@ -36,7 +36,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0209` | A variable with no initial value | 4 |
 | `E0210` | A result that was not used | 7 |
 | `E0211` | A text that does not fit into the type capacity | 16 |
-| `E0212` | A `{}` for a zero-valued type | 22 |
+| `E0212` | A `{}` for a type with no zero value, or that holds such a value | 8 and 22 |
 | `E0213` | A case of `select` without the `else` of the closed channel | 25 |
 | `E0214` | A value that does not meet a contract or range | 12 |
 | `E0215` | A closure that carries more than its `Closure<F, N>` guard | 22 |
@@ -62,6 +62,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | Code | What points | Chapter |
 | --- | --- | --- |
 | `E0401` | A constant position outside the array | 4 |
+| `E0402` | A constant text cut in the middle of a letter | 6 |
 
 ### E05: owners, references and tasks
 
@@ -137,6 +138,7 @@ A trap stops the program at the point where a defect was detected. On a computer
 | --- | --- | --- |
 | `overflow` | An account whose result does not fit the type | 4 |
 | `bounds` | A position outside an array or slice | 4 |
+| `utf8` | A text cut in the middle of a letter | 6 |
 | `convert` | A conversion whose value does not fit the target type | 4 |
 | `div` | An integer division by zero | 4 |
 | `shift` | A bit offset greater than or equal to the size of the type | 4 |
