@@ -113,6 +113,36 @@ Este trecho escreve `9 10`. As duas variáveis são independentes, cada uma dona
 
 Uma struct que tenha entre os campos um recurso, como um arquivo aberto, passa a ser um recurso também. Ela é movida, e não copiada, pelos motivos que você já conhece.
 
+Uma struct assim também não pode nascer vazia. Um arquivo só existe depois de aberto, e zeros não são um arquivo:
+
+**Não compila**
+
+```c,grizzly
+import std.fs;
+import std.io;
+
+struct Log {
+    fs.File file;
+    u32 lines;
+}
+
+void main() {
+    Log log = {};
+    io.println("{log.lines}");
+}
+```
+
+```console
+error[E0212]: `Log` has no zero value
+ --> exemplo.grz:10:15
+   |
+10 |     Log log = {};
+   |               ^^ must be given a value
+  note: `Log.file` is a `fs.File`, which has no zero value
+```
+
+O mesmo vale para um array de arquivos criado com `{}`, e para o campo `file` deixado de fora em `{ .lines = 1 }`. Quando o arquivo pode faltar, o campo é um opcional, `fs.File?`, que nasce sem valor. O Capítulo 10 mostra como usá-lo.
+
 Duas structs do mesmo tipo podem ser comparadas com `==` e `!=`. Elas são iguais quando todos os campos são iguais:
 
 ```c,grizzly
@@ -253,7 +283,7 @@ void main() {
 
 struct Parser {
     u8[64] buffer;
-    str current;
+    const u8[] current;
 }
 ```
 
@@ -279,7 +309,7 @@ struct Parser {
 ```
 
 ```c,grizzly
-str current = p.buffer[p.start..p.start + p.len];
+const u8[] current = p.buffer[p.start..p.start + p.len];
 ```
 
 ## Structs e funções

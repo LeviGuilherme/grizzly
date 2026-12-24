@@ -26,7 +26,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
 | `E0201` | Uma forma que a linguagem não aceita naquele lugar | 4 |
-| `E0202` | Uma conversão que precisa ser escrita | 4 |
+| `E0202` | Uma conversão que precisa ser escrita, também de bytes para texto | 4 e 6 |
 | `E0203` | Tipos com e sem sinal na mesma conta | 4 |
 | `E0204` | Uma condição que não é `bool` | 4 |
 | `E0205` | Um valor de um tipo onde se espera outro | 4 |
@@ -36,7 +36,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0209` | Uma variável sem valor inicial | 4 |
 | `E0210` | Um resultado que não foi usado | 7 |
 | `E0211` | Um texto que não cabe na capacidade do tipo | 16 |
-| `E0212` | Um `{}` para um tipo sem valor zero | 22 |
+| `E0212` | Um `{}` para um tipo sem valor zero, ou que guarda um valor assim | 8 e 22 |
 | `E0213` | Um caso de `select` sem o `else` do canal fechado | 25 |
 | `E0214` | Um valor que não cumpre um contrato ou uma faixa | 12 |
 | `E0215` | Uma closure que carrega mais do que o seu `Closure<F, N>` guarda | 22 |
@@ -62,6 +62,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
 | `E0401` | Uma posição constante fora do array | 4 |
+| `E0402` | Um texto constante cortado no meio de uma letra | 6 |
 
 ### E05: donos, referências e tarefas
 
@@ -137,6 +138,7 @@ Um trap interrompe o programa no ponto em que um defeito foi detectado. Num comp
 | --- | --- | --- |
 | `overflow` | Uma conta cujo resultado não cabe no tipo | 4 |
 | `bounds` | Uma posição fora de um array ou slice | 4 |
+| `utf8` | Um texto cortado no meio de uma letra | 6 |
 | `convert` | Uma conversão cujo valor não cabe no tipo de destino | 4 |
 | `div` | Uma divisão inteira por zero | 4 |
 | `shift` | Um deslocamento de bits maior ou igual ao tamanho do tipo | 4 |

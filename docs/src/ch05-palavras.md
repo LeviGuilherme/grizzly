@@ -112,7 +112,7 @@ As duas funções também têm papéis diferentes:
 | | `io.ask_u32` e as outras `ask_` | `io.read_line` |
 | --- | --- | --- |
 | Escreve uma pergunta antes | Sim | Não |
-| Confere o que foi digitado | Sim, e pergunta de novo se for inválido | Não, devolve a linha como veio |
+| Confere o que foi digitado | Sim, e pergunta de novo se for inválido | Não, devolve a linha. Só um byte que não forma letra nenhuma vira `?` |
 | Devolve | O valor pronto | Um `str` que aponta para o `buffer` |
 
 `io.read_line` é a leitura básica: ela só lê. As funções `ask_` são feitas para conversar com uma pessoa, e existe uma para cada tipo, inclusive para texto. `io.ask_str` escreve a pergunta e lê a resposta, e como a resposta é um texto, ela também pede um `buffer`:
@@ -290,7 +290,7 @@ void main() {
             break;
         }
         if (line.len() == 1 && line[0] == '!') {
-            line = last[0..last_len];
+            line = str.utf8_prefix(last[0..last_len]);
         } else {
             last_len = keep(&last, line);
         }
@@ -316,6 +316,8 @@ write 5 1
 ```
 
 Agora existem dois lugares na memória, cada um com a sua função. O `buffer` guarda a linha da vez e é reescrito sem cerimônia. O `last` guarda as letras do último comando, e ninguém escreve nele a não ser a função `keep`. Depois de um `!`, a janela `line` aponta para o `last`, e só vive até o fim daquela volta do laço. O compilador não tem do que reclamar.
+
+Uma parte daquela linha é nova: `str.utf8_prefix`. O `last` guarda bytes, e um byte pode ser qualquer número. Um `str` promete mais, que os seus bytes formam letras. A função confere essa promessa e devolve, como texto, o começo dos bytes que a cumpre. O Capítulo 6 explica a diferença entre os dois tipos.
 
 A cópia custou um array a mais e uma função. Em troca, o programa diz com clareza onde cada dado mora.
 

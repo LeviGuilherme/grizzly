@@ -128,6 +128,7 @@ error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8
 | --- | --- | --- |
 | `t.set(s)` | Troca o conteúdo por `s` | `void!text.Error` |
 | `t.append(s)` | Acrescenta `s` no fim | `void!text.Error` |
+| `t.set_lossy(bytes)` | Troca o conteúdo por bytes que podem não ser texto, com `�` no lugar do que não for | `void!text.Error` |
 | `t.format("{a}-{b}")` | Troca o conteúdo por um texto montado, como em `io.println` | `void!text.Error` |
 | `t.clear()` | Esvazia | |
 | `t.len()` | Quantos bytes há | `usize` |
@@ -159,6 +160,79 @@ Os dois tipos de texto têm papéis diferentes, e a escolha é sempre a mesma:
 Um `Text` é aceito onde se espera um `str`. Por isso as funções recebem `str`, e servem para literais, para pedaços de um `buffer` e para um `Text` de qualquer capacidade.
 
 O caminho inverso é sempre explícito, com `set`. Guardar um `str` copia as letras, e a cópia aparece escrita no programa.
+
+### Cortar um texto pelo tamanho
+
+Todo limite de tamanho corta textos: o campo de um banco de dados, a linha de uma tela, o pedaço que cabe num pedido a um serviço. Contar bytes e cortar ali pode partir uma letra, e isso é um trap. `s.fit(n)` devolve o maior começo de `s` que cabe em `n` bytes sem partir nenhuma:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    str rest = "Olá, 世界! Até amanhã.";
+    while (rest.len() > 0) {
+        str piece = rest.fit(8);
+        io.println("[{piece}] {}", piece.len());
+        rest = rest[piece.len()..rest.len()];
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+[Olá, ] 6
+[世界! ] 8
+[Até am] 7
+[anhã.] 6
+```
+
+`fit` nunca para o programa. Quando nem a primeira letra cabe, o pedaço é vazio, e por isso um laço como este precisa de um limite de 4 bytes ou mais, o tamanho da maior letra.
+
+### Texto que chega de fora
+
+Os bytes que vêm de um arquivo, da rede ou de outro programa não prometem ser texto. O Capítulo 6 mostrou `str.from_utf8` e `str.utf8_prefix`, e um `Text` tem uma terceira saída:
+
+| Função | O que faz com bytes que não são texto | Devolve |
+| --- | --- | --- |
+| `str.from_utf8(bytes)` | Recusa tudo | `str!text.ParseError` |
+| `str.utf8_prefix(bytes)` | Para antes do primeiro problema | `str` |
+| `t.set_lossy(bytes)` | Põe `�` no lugar de cada um, e guarda o resto | O mesmo erro de `t.set` |
+
+`utf8_prefix` serve a um texto que chega em blocos, porque o fim de um bloco pode cair no meio de uma letra. O que sobra é guardado e juntado ao bloco seguinte:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    // "Olá, ação!", em blocos de tamanho 4.
+    u8[14] data = { 'O', 'l', 0xc3, 0xa1, ',', ' ', 'a', 0xc3, 0xa7, 0xc3, 0xa3, 'o', '!', '\n' };
+    u8[8] held = {};
+    usize kept = 0;
+
+    for (i in 0..data.len()) {
+        held[kept] = data[i];
+        kept += 1;
+        if (i % 4 != 3 && i != data.len() - 1) {
+            continue;
+        }
+        // O fim do bloco: escreve o que já é texto, e guarda o resto.
+        str ready = str.utf8_prefix(held[0..kept]);
+        usize n = ready.len();
+        io.print("{ready}");
+        for (j in n..kept) {
+            held[j - n] = held[j];
+        }
+        kept -= n;
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+Olá, ação!
+```
+
+O segundo bloco termina no meio do `ç`, e o terceiro, depois do `ã`. Nenhuma letra aparece partida. Sobram no máximo 3 bytes a cada bloco; se `utf8_prefix` deixar mais do que isso, os dados não são texto, e esperar pelo bloco seguinte não vai consertá-los.
 
 ### Texto que vira número
 

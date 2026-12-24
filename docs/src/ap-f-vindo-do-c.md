@@ -39,7 +39,9 @@ A maior parte do C tem uma forma equivalente, e muitas vezes igual.
 | `typedef` | `type` | |
 | `struct point p = { .x = 1 };` | `Point p = { .x = 1 };` | Sem a palavra `struct` no uso |
 | `enum` | `enum` | Os nomes ficam dentro do tipo: `Color.Red` |
-| `char *s` e `"texto"` | `str` | Um `str` sabe o seu tamanho, e não termina em zero |
+| `char *s` e `"texto"` | `str` | Um `str` sabe o seu tamanho, não termina em zero e é sempre UTF-8 válido |
+| `const char *` com bytes quaisquer | `const u8[]` | `str.from_utf8(bytes)` confere se são texto |
+| `s[n] = 0;` para cortar um texto | `s.fit(n)` | Não parte uma letra acentuada |
 | `bool`, com `stdbool.h` | `bool` | Um número não serve de condição: escreva `n != 0` |
 
 ### Comandos
@@ -66,6 +68,7 @@ A maior parte do C tem uma forma equivalente, e muitas vezes igual.
 | `static`, numa função ou variável global | Nada | Tudo é privado do arquivo, a não ser o que leva `pub` |
 | Uma função declarada no cabeçalho | `pub` | |
 | Makefile ou CMake | `grizzly.toml` | |
+| `int main(int argc, char **argv)` | `void main(const str[] args)` | `args.len()` no lugar de `argc`. O nome do programa não está na lista: `argv[1]` é `args[0]` |
 | `#ifdef` | `if` com condição constante | Os dois lados são conferidos, e um só entra no programa. Capítulo 32 |
 
 ## O que pede uma decisão
