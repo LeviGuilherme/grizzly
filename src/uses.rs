@@ -697,6 +697,10 @@ impl Walker<'_> {
                 };
                 let whole = at[0].to(*last);
                 let found = match owner {
+                    // `Document.Nodes.Error.Full`, of a pool of a struct.
+                    [_, _, ..] if self.sigs.inner_type(self.module, owner).is_some() => {
+                        self.of_inner(owner, whole)
+                    }
                     ["Self"] => {
                         self.named(None, "Self", 0, whole);
                         match self.owner {

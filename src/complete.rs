@@ -83,8 +83,13 @@ pub fn language() -> Vec<Item> {
 
 /// The attributes a program writes before a function (Appendix D).
 pub fn attributes() -> Vec<Item> {
-    [("test", "@test"), ("trap", "@trap(kind)")]
-        .iter()
+    let all = [
+        ("test", "@test"),
+        ("trap", "@trap(kind)"),
+        ("pure", "@pure"),
+        ("changes", "@changes(Pool)"),
+    ];
+    all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))
         .collect()
 }
@@ -324,6 +329,45 @@ fn is_pool(sigs: &Sigs, ty: &Ty, i: &Item) -> bool {
     let Ty::Struct(s) = ty else { return false };
     let mut fields = sigs.structs[s.0].fields.iter();
     fields.any(|f| f.name == i.label && matches!(f.ty, Ty::Struct(p) if sigs.structs[p.0].inner))
+}
+
+/// The pools of a struct, and its other fields.
+pub fn pools_and_fields(sigs: &Sigs, module: usize, ty: &Ty) -> (Vec<Item>, Vec<Item>) {
+    fields(sigs, module, ty)
+        .into_iter()
+        .partition(|i| is_pool(sigs, ty, i))
+}
+
+/// Whether the word at `i` is the allocator of a pool, after its `in`.
+pub fn is_allocator(toks: &[Token], i: usize) -> bool {
+    let ends = |t: &Token| matches!(t.tok, Tok::Semi | Tok::LBrace | Tok::RBrace);
+    let start = toks[..i].iter().rposition(ends).map_or(0, |p| p + 1);
+    let decl = &toks[start..i];
+    decl.iter().any(|t| t.tok == Tok::Pool) && decl.last().is_some_and(|t| t.tok == Tok::In)
+}
+
+/// The name of the struct whose body the word at `i` is in.
+pub fn struct_around(toks: &[Token], i: usize) -> Option<&str> {
+    let mut depth = 0;
+    for p in (0..i).rev() {
+        match &toks[p].tok {
+            Tok::RBrace => depth += 1,
+            Tok::LBrace if depth > 0 => depth -= 1,
+            Tok::LBrace => {
+                // The header: from the last `}` or `;` to this brace.
+                let start = (0..p)
+                    .rev()
+                    .find(|q| matches!(toks[*q].tok, Tok::Semi | Tok::LBrace | Tok::RBrace))
+                    .map_or(0, |q| q + 1);
+                let at = (start..p).find(|q| toks[*q].tok == Tok::Struct);
+                if let Some(Tok::Ident(n)) = at.map(|q| &toks[q + 1].tok) {
+                    return Some(n);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
 }
 
 /// What goes after the `.` of a pool (Chapter 24).
@@ -659,6 +703,13 @@ pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
     if next.tok != Tok::Dot || !between.contains('\n') {
         return String::new();
     }
+    // In `{ .hour`, the next line gives another field, and no chain goes on.
+    let field = i >= 2
+        && toks[i - 1].tok == Tok::Dot
+        && matches!(toks[i - 2].tok, Tok::LBrace | Tok::Comma);
+    if field {
+        return String::new();
+    }
     let step = |t: &Tok| match t {
         Tok::LParen | Tok::LBracket | Tok::LBrace => 1,
         Tok::RParen | Tok::RBracket | Tok::RBrace => -1,
@@ -692,8 +743,10 @@ fn variables(sigs: &Sigs, names: &[(String, Ty)]) -> Vec<Item> {
         .collect()
 }
 
-/// What goes at the cursor the checks found.
-pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
+/// What goes at the cursor the checks found. `None` where the names of the
+/// last check say more: a pattern of the error of a pool, whose type has a
+/// name of two or three words, of which the cursor may be at any.
+pub fn at(sigs: &Sigs, cursor: &Cursor) -> Option<Vec<Item>> {
     let m = cursor.module;
     let mut list = match &cursor.place {
         Place::Value(ty) => of_value(sigs, m, ty, &cursor.env),
@@ -709,8 +762,9 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
             let mut list = variables(sigs, names);
             let params = cursor.env.names.iter();
             list.extend(params.map(|n| item(n.clone(), kind::TYPE_PARAM, "")));
-            if cursor.owner.is_some() {
+            if let Some(owner) = &cursor.owner {
                 list.push(item("Self", kind::KEYWORD, ""));
+                list.extend(pools_and_fields(sigs, m, owner).0);
             }
             list.extend(of_file(sigs, m));
             list.extend(language());
@@ -736,7 +790,9 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
             };
             let mut list: Vec<Item> = words.iter().map(|w| item(*w, kind::KEYWORD, "")).collect();
             if let Ty::Enum(_) = ty {
-                list.push(item(sigs.type_name(ty), kind::ENUM, ""));
+                let name = sigs.type_name(ty);
+                let first = name.split('.').next().unwrap_or_default();
+                list.push(item(first, kind::ENUM, ""));
                 list.extend(
                     of_file(sigs, m)
                         .into_iter()
@@ -745,12 +801,13 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
             }
             list
         }
+        Place::Variant(Ty::Enum(e)) if sigs.pool_error(*e) => return None,
         Place::Variant(ty) => variants(sigs, ty),
     };
     // The innermost name hides the others.
     let mut seen = std::collections::HashSet::new();
     list.retain(|i| seen.insert(i.label.clone()));
-    list
+    Some(list)
 }
 
 /// Whether the word at `i` is the name of something being declared, which

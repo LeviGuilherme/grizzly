@@ -882,6 +882,11 @@ impl Sigs {
         }
     }
 
+    /// Whether an enum is the error of a pool.
+    pub fn pool_error(&self, e: EnumId) -> bool {
+        e != FS_ERROR && self.enums[e.0].name.contains('.')
+    }
+
     /// Whether a function belongs to the types of a pool.
     pub fn of_pool(&self, f: usize) -> bool {
         crate::pools::is_text(self.fns[f].span, self.pool_file)
@@ -3464,7 +3469,10 @@ pub fn resolve_type(
                 },
             };
             if n == 0 {
-                diags.error("E0201", te.span, "an array needs at least one element");
+                // A pool of no places: told once, at its declaration.
+                if !crate::pools::is_text(te.span, sigs.pool_file) {
+                    diags.error("E0201", te.span, "an array needs at least one element");
+                }
                 return Ty::Error;
             }
             if t.is_error() {

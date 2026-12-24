@@ -269,6 +269,11 @@ fn of_library(uri: &str) -> bool {
 
 const RIGHT: &[&str] = &["pass", "trap", "build", "test"];
 
+/// Whether the name at an offset is the one a pool is declared with.
+fn text_of_pool(text: &str, o: usize) -> bool {
+    text[..o].trim_end().ends_with("pool")
+}
+
 /// Each name has a hover, and a declaration with the same name.
 #[test]
 fn every_name_says_what_it_is() {
@@ -303,8 +308,10 @@ fn every_name_says_what_it_is() {
             let module = (lo, hi) == (0, 0);
             if !module && target[lo..hi] != name {
                 // An attribute's argument, or a module named with `as`.
+                // What every pool has is declared by the pool.
                 let line = line_of(&text, o);
-                if !line.starts_with("@trap") && !line.starts_with("import") {
+                let pool = text_of_pool(&target, lo);
+                if !line.starts_with("@trap") && !line.starts_with("import") && !pool {
                     wrong(&format!("goes to `{}`", &target[lo..hi]));
                 }
             }
@@ -322,7 +329,7 @@ fn every_rename_keeps_the_program_right() {
     #[rustfmt::skip]
     const FIXED: &[&str] = &[
         "main", "eq", "less", "hash", "show", "add", "sub", "mul", "allocate", "grow",
-        "release", "free", "next",
+        "release", "free", "next", "drop",
     ];
     each(&programs(RIGHT, true), |file, path| {
         let mut p = Program::open(path);
@@ -341,6 +348,15 @@ fn every_rename_keeps_the_program_right() {
             let uri = str_of(to, "uri").to_string();
             let r = to.get("range").unwrap();
             let module = r.get("start") == r.get("end");
+            // `Id`, `add` and the others are of every pool.
+            let target = match uri == p.uri {
+                true => text.clone(),
+                false => read(&path_of(&uri)),
+            };
+            let (lo, hi) = range(&target, r);
+            if text_of_pool(&target, lo) && target[lo..hi] != name {
+                continue;
+            }
             if of_library(&uri) || module || !done.insert(place) {
                 continue;
             }
