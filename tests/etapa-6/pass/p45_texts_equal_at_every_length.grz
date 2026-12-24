@@ -1,0 +1,38 @@
+// Two texts are the same only when every byte is, whatever their length and
+// wherever they differ (rule 1 of specs/025-text-functions).
+// expect-exit: 0
+// expect-stdout:
+// 41 lengths, 0 wrong
+import std.io;
+import std.text: Text;
+
+void main() {
+    str letters = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEF";
+    u32 wrong = 0;
+    for (n in 0..usize(41)) {
+        str whole = letters[0..n];
+        Text<48> same = {};
+        try same.set(whole) else {
+            return;
+        }
+        if (same != whole || !(whole == same)) {
+            wrong += 1;
+        }
+        for (k in 0..n) {
+            Text<48> other = {};
+            try other.set(whole[0..k]) else {
+                return;
+            }
+            try other.append("_") else {
+                return;
+            }
+            try other.append(whole[k + 1..n]) else {
+                return;
+            }
+            if (other == whole || other == same || whole == other) {
+                wrong += 1;
+            }
+        }
+    }
+    io.println("41 lengths, {wrong} wrong");
+}

@@ -17,7 +17,7 @@
 
 ## R2. Comparing
 
-- **Decision**: `==` is the length and `memcmp`. The order is `memcmp` over the shorter length, and then the lengths. `check` turns a `Text` into its `str` on each side, as it does for a parameter.
+- **Decision**: `==` is the length and `memcmp`. Up to 16 bytes the length is followed by two reads of 8 or 4 bytes instead: with the call, `registry`, which compares short names, took 20% longer than before. The order is `memcmp` over the shorter length, and then the lengths. `check` turns a `Text` into its `str` on each side, as it does for a parameter.
 - **Rationale**: in UTF-8, the order of the bytes is that of the code points.
 
 ## R3. Where the functions live
@@ -56,5 +56,5 @@ No new code. `E0201` for texts that are compared goes away.
 ## R8. What the functions cost
 
 - **Size** (SC-005): a program that calls none of them generates the same machine code as before. The five functions over every language of rule 20, together, add 4.6 KB.
-- **Time** (SC-006): `text_parts` takes 0.82 of the time of Rust (402 ms against 488). Function by function, as a ratio to Rust: `split` 0.53, `lines` 0.52, `trim` 0.69, `contains` 0.85, `words` 0.96, `lower` 0.84, `eq_nocase` 0.52, `is_letter` 0.35, `find_last` 0.28, `replace` by a shorter text 0.61. Behind it is only `replace` by a longer text in a large one, 1.14, which writes in the same space instead of a new one.
+- **Time** (SC-006): `text_parts` takes 0.89 of the time of Rust on a GitHub runner, with Clang 18 (0.281 s against 0.314). Function by function, as a ratio to Rust: `split` 0.53, `lines` 0.52, `trim` 0.69, `contains` 0.85, `words` 0.96, `lower` 0.84, `eq_nocase` 0.52, `is_letter` 0.35, `find_last` 0.28, `replace` by a shorter text 0.61. Behind it is only `replace` by a longer text in a large one, 1.14, which writes in the same space instead of a new one.
 - **What is not called** does not reach the C compiler: the library grew, and a function of it that nothing reaches is left out of the C. A development build of a program with text takes about 20% less time than before this plan.

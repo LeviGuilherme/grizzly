@@ -1306,7 +1306,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
                 } else if let (Some((p, n)), Some((q, m))) =
                     (text_parts(sigs, ty, "a"), text_parts(sigs, ty, "b"))
                 {
-                    body = format!("{n} == {m} && ({n} == 0 || memcmp({p}, {q}, {n}) == 0)");
+                    body = format!("{n} == {m} && grz_same({p}, {q}, {n})");
                 }
                 let _ = writeln!(
                     out,
@@ -1379,7 +1379,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
             if name == "grz_sl_u8" {
                 let _ = writeln!(
                     out,
-                    "static inline bool grz_eq_{name}({name} a, {name} b) {{ return a.len == b.len && (a.len == 0 || memcmp(a.ptr, b.ptr, a.len) == 0); }}"
+                    "static inline bool grz_eq_{name}({name} a, {name} b) {{ return a.len == b.len && grz_same(a.ptr, b.ptr, a.len); }}"
                 );
             } else if has_c_eq(sigs, elem) {
                 let test = eq_expr(sigs, elem, "a.ptr[i]", "b.ptr[i]");

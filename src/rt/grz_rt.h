@@ -508,6 +508,29 @@ static inline void grz_copy(grz_sl_u8 to, grz_sl_u8 from, const char *f, int l) 
     if (from.len > 0) memmove(to.ptr, from.ptr, from.len);
 }
 
+/* Whether `n` bytes are the same. Most texts that are compared are short, and
+ * up to 16 bytes two reads, which may share bytes, cost less than the call. */
+static inline bool grz_same(const uint8_t *a, const uint8_t *b, size_t n) {
+    if (n > 16) return a[0] == b[0] && memcmp(a, b, n) == 0;
+    if (n >= 8) {
+        uint64_t p, q, r, s;
+        memcpy(&p, a, 8);
+        memcpy(&q, b, 8);
+        memcpy(&r, a + n - 8, 8);
+        memcpy(&s, b + n - 8, 8);
+        return ((p ^ q) | (r ^ s)) == 0;
+    }
+    if (n >= 4) {
+        uint32_t p, q, r, s;
+        memcpy(&p, a, 4);
+        memcpy(&q, b, 4);
+        memcpy(&r, a + n - 4, 4);
+        memcpy(&s, b + n - 4, 4);
+        return ((p ^ q) | (r ^ s)) == 0;
+    }
+    return n == 0 || (a[0] == b[0] && a[n / 2] == b[n / 2] && a[n - 1] == b[n - 1]);
+}
+
 /* The order of two texts, which in UTF-8 is that of the numbers of their
  * letters: below 0 when `a` comes first. */
 static inline int grz_order(grz_sl_u8 a, grz_sl_u8 b) {

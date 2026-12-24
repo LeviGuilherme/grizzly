@@ -19,7 +19,7 @@ The language had `==` only between a `Text` and another text, and nothing to ord
 
 ## Decision
 
-- **Two texts, of any form, are compared by their bytes**: `==` is the length and `memcmp`, and the order is that of the bytes, which in UTF-8 is that of the code points. `str` and both forms of `Text` are `Eq`, `Ord` and `Hash`. Other slices are not compared.
+- **Two texts, of any form, are compared by their bytes**: `==` is the length and then the bytes, without a call up to 16 of them, and the order is that of the bytes, which in UTF-8 is that of the code points. `str` and both forms of `Text` are `Eq`, `Ord` and `Hash`. Other slices are not compared.
 - **The search is one function of the runtime, in portable C11** (`grz_search`). It compares the first and the last byte of what is searched at 32 positions at a time, in a loop the C compiler turns into vectors, then at 8, and the rest only where both match. The bytes compared in vain are counted; past a multiple of what was walked, the Two-Way algorithm goes on, which is linear and asks for no memory. The same function searches from the end, and one byte uses `memchr`.
 - **The other functions are Grizzly, in the library**, over a few operations of the runtime. `modules::LETTERS_FNS` is the one table of their names, which the loader, the checker and the completion read; a function the program gives a type wins over it.
 - `replace` works in place: it counts first, so an error comes before any change, and when the text grows its content goes to the end of the space before it is written again.
