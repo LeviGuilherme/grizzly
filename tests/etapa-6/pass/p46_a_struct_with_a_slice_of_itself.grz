@@ -1,0 +1,74 @@
+// A struct, an optional and an enum with a slice of what holds them: built,
+// walked and compared (BUG-058, rule 29 of specs/027-pools-and-drop).
+// expect-exit: 0
+// expect-stdout:
+// 10 true false
+// 2 leaves
+// 1 1
+import std.io;
+
+ref struct Tree {
+    u32 value;
+    const Tree[] kids;
+}
+
+ref struct Maybe {
+    u32 value;
+    const Maybe? [] kids;
+}
+
+ref struct Node {
+    Shape shape;
+}
+
+enum Shape {
+    Leaf,
+    Many(const Node[] nodes),
+}
+
+u32 sum(const ref Tree tree) {
+    u32 total = tree.value;
+    for (kid in tree.kids) {
+        total += sum(kid);
+    }
+    return total;
+}
+
+u32 leaves(const ref Shape shape) {
+    switch (shape) {
+        case Shape.Leaf:
+        return 1;
+        case Shape.Many(nodes):
+        return all_leaves(nodes);
+    }
+}
+
+u32 all_leaves(const Node[] nodes) {
+    u32 total = 0;
+    for (n in nodes) {
+        total += leaves(n.shape);
+    }
+    return total;
+}
+
+void main() {
+    Tree[2] low = { { .value = 3, .kids = {} }, { .value = 4, .kids = {} } };
+    Tree[2] mid = { { .value = 2, .kids = low }, { .value = 1, .kids = {} } };
+    Tree top = { .value = 0, .kids = mid };
+    Tree other = { .value = 0, .kids = low };
+    io.println("{} {} {}", sum(top), top == top, top == other);
+
+    Node[2] ends = { { .shape = Shape.Leaf }, { .shape = Shape.Leaf } };
+    Shape all = Shape.Many(ends);
+    io.println("{} leaves", leaves(all));
+
+    Maybe? [2] some = { { .value = 1, .kids = {} }, none };
+    Maybe first = { .value = 1, .kids = some };
+    u32 there = 0;
+    for (kid in first.kids) {
+        if (kid is some k) {
+            there += k.value;
+        }
+    }
+    io.println("{there} {first.value}");
+}
