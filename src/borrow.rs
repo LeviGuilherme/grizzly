@@ -392,6 +392,14 @@ fn condition_binds(e: &TExpr, out: &mut Vec<LocalId>) {
     }
 }
 
+/// The values of a format.
+fn values_of(parts: &[FmtPart]) -> impl Iterator<Item = &TExpr> {
+    parts.iter().filter_map(|p| match p {
+        FmtPart::Value(v, _) => Some(v),
+        FmtPart::Text(_) => None,
+    })
+}
+
 /// The hidden variables an expression gives values to (`Stored`).
 fn stored(e: &TExpr, out: &mut Vec<LocalId>) {
     if let TExprKind::Stored(id, _) = &e.kind {
@@ -601,6 +609,8 @@ struct Checker<'a> {
     /// where (start and end of the span).
     live_out: Vec<Live>,
     defs: Vec<Option<LocalId>>,
+    /// The names each step gives values to while it runs.
+    binds: Vec<Vec<LocalId>>,
     diags: Diags,
     reported: BTreeSet<(&'static str, u32, u32)>,
     report: bool,
@@ -644,6 +654,17 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
 
     // Backward: live variables.
     let ud: Vec<_> = g.steps.iter().map(|s| uses_defs(s, f)).collect();
+    // A hidden variable whose end reads what it refers to is still in use
+    // when the next turn gives it another value.
+    let binds: Vec<Vec<LocalId>> = g
+        .steps
+        .iter()
+        .map(|s| {
+            let mut ids = binds_of(s);
+            ids.retain(|id| f.locals[*id].name != crate::temps::NAME || !g.dropped.contains(id));
+            ids
+        })
+        .collect();
     let mut live_in: Vec<Live> = vec![Live::new(); n];
     let mut live_out: Vec<Live> = vec![Live::new(); n];
     let mut changed = true;
@@ -661,7 +682,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
                 inn.remove(&d);
             }
             // The names of `x is some v` take a new value before any use.
-            let taken = binds_of(&g.steps[i]);
+            let taken = &binds[i];
             inn.retain(|id, _| !taken.contains(id));
             for (id, sp) in ud[i].0.iter().filter(|u| !taken.contains(&u.0)) {
                 inn.entry(*id).or_default().insert((sp.lo, sp.hi));
@@ -680,6 +701,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         sources,
         live_out,
         defs: ud.iter().map(|x| x.1).collect(),
+        binds,
         diags: Diags::default(),
         reported: BTreeSet::new(),
         report: false,
@@ -1185,6 +1207,9 @@ impl Checker<'_> {
         if self.report {
             self.step_reads = step_reads(s, self.f);
         }
+        for id in &self.binds[self.step] {
+            st.loans.remove(id);
+        }
         match s {
             Step::Nop | Step::Drop(_) => {}
             Step::End(ids, end) => self.end_block(&mut st, ids, *end),
@@ -1214,9 +1239,6 @@ impl Checker<'_> {
                 }
             }
             Step::Eval(es) => {
-                for id in binds_of(s) {
-                    st.loans.remove(&id);
-                }
                 for e in es {
                     self.eval(e, &mut st, None);
                 }
@@ -1602,6 +1624,12 @@ impl Checker<'_> {
                         self.line((whole.lo, whole.lo)),
                         self.line((whole.hi, whole.hi))
                     ))
+                } else if hn == crate::temps::NAME {
+                    d.note(format!(
+                        "a value with no name, made on line {}, refers to `{origin}` until its block ends",
+                        self.line(l.since)
+                    ))
+                    .help("give it a name in a block of its own")
                 } else {
                     let what = match origin.as_str() {
                         "#for" => "the item",
@@ -1642,16 +1670,14 @@ impl Checker<'_> {
                     .is_some_and(|h| h.iter().any(|(_, l)| touches(l)))
         });
         let note = match later {
-            Some((id, at, _)) => format!(
+            Some((id, at, _)) if self.name(*id) != crate::temps::NAME => format!(
                 "`{}`, a reference to `{}`, is used after it, on line {}",
                 self.name(*id),
                 self.name(p.root),
                 self.line((at.lo, at.hi))
             ),
-            None if self.pending.iter().flatten().any(|(_, l)| touches(l)) => {
-                "the reference was taken before it, in the same expression".to_string()
-            }
-            None => return,
+            None if !self.pending.iter().flatten().any(|(_, l)| touches(l)) => return,
+            _ => "the reference was taken before it, in the same expression".to_string(),
         };
         self.push(self.changed(p, span, moved).note(note));
     }
@@ -1910,7 +1936,22 @@ impl Checker<'_> {
                 // The values are taken first, then the text changes: the
                 // output goes through a buffer of its own, so the text may
                 // appear among its own values (`t.format("{t}!")`).
+                // Where the text itself is comes before them.
+                let mut at = &**target;
+                let mut of = Held::default();
+                loop {
+                    at = match &at.kind {
+                        TExprKind::Borrow(p) | TExprKind::Field(p, _) => p,
+                        TExprKind::Index { base, .. } => {
+                            of.extend(self.memory_of(base, st));
+                            base
+                        }
+                        _ => break,
+                    };
+                }
+                self.pending.push(of);
                 self.eval(print, st, None);
+                self.pending.pop();
                 let mut taken = Vec::new();
                 reads(print, &mut taken);
                 self.step_reads
@@ -2109,21 +2150,14 @@ impl Checker<'_> {
                 }
                 Held::new()
             }
+            // Every value is taken before anything is written.
             TExprKind::Print { parts, .. } => {
-                for p in parts {
-                    if let FmtPart::Value(v, _) = p {
-                        self.eval(v, st, None);
-                    }
-                }
+                self.in_turn(values_of(parts), st, None);
                 Held::new()
             }
             TExprKind::Assert { cond, msg, .. } => {
                 self.eval(cond, st, None);
-                for p in msg {
-                    if let FmtPart::Value(v, _) = p {
-                        self.eval(v, st, None);
-                    }
-                }
+                self.in_turn(values_of(msg), st, None);
                 Held::new()
             }
             TExprKind::EnumValue(_, _, args) => {

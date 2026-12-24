@@ -30,7 +30,8 @@ extend Task : Ord {
 }
 
 void log<S: Sensor>(ref S sensor) {
-    io.println("{}: {}", sensor.name(), sensor.read());
+    i32 value = sensor.read();
+    io.println("{}: {value}", sensor.name());
 }
 
 void main() {

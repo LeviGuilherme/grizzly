@@ -52,7 +52,7 @@ fn is_place(e: &TExpr) -> bool {
 
 /// Turns a value into its second reading: what the first one kept is there,
 /// and the positions it checked are not checked again.
-fn read_again(e: &mut TExpr) {
+pub(crate) fn read_again(e: &mut TExpr) {
     match &mut e.kind {
         TExprKind::Stored(id, _) => e.kind = TExprKind::Local(*id),
         TExprKind::Field(b, _) | TExprKind::Deref(b) | TExprKind::Widen(b) => read_again(b),

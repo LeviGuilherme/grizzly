@@ -1,0 +1,43 @@
+// expect-exit: 0
+// expect-stdout:
+// ab 2
+// lit-1
+// héhé 3
+// 1
+// 0
+
+import std.io;
+import std.list: List;
+import std.mem;
+import std.text: Text;
+
+Text made(str s) {
+    Text t = text.new(mem.heap);
+    try t.append(s) else { return t; }
+    return t;
+}
+usize grow(ref Text t) {
+    for (_ in 0..40) { try t.append("xyz") else { return 0; } }
+    return 1;
+}
+void main() {
+    // The text grows while a part of it is still to be written.
+    Text v = made("abc");
+    try v.format("{} {}", v[0..2], v[1..3].len()) else { return; }
+    io.println("{v}");
+    // A value changes the text before anything is written.
+    try v.format("{}-{}", "lit", grow(&v)) else { return; }
+    io.println("{v}");
+    // A cut at the end of the text looks only at what the text has.
+    Text h = made("héhé");
+    try h.format("{} {}", h[0..h.len()], h[3..6].len()) else { return; }
+    io.println("{h}");
+    // A closure that only reads a list whose elements are known later.
+    List<u32> n = list.new(mem.heap);
+    try n.push(7) else { return; }
+    void fn() count = () => { io.println("{}", n.len()); };
+    count();
+    List<Text>[1] w = { list.new(mem.heap) };
+    void fn() first = () => { io.println("{}", w[0].len()); };
+    first();
+}

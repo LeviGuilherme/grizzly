@@ -15,6 +15,7 @@ use crate::fields::FieldRanges;
 use crate::sigs::{ConstVal, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
+use crate::temps;
 use crate::types::{FloatTy, FnTy, IntTy, RangeId, Ty};
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
@@ -1886,6 +1887,7 @@ fn function(
         spec: None,
         shared: HashMap::new(),
         sink_on: None,
+        sink_own: None,
     };
     for (&p, info) in f.params.iter().zip(&info.params) {
         let l = &f.locals[p];
@@ -1954,6 +1956,7 @@ fn contract_fn(
         spec: None,
         shared: HashMap::new(),
         sink_on: None,
+        sink_own: None,
     };
     for &p in &f.params {
         let name = f.locals[p].c_name.clone();
@@ -2018,6 +2021,9 @@ struct FnEmitter<'a> {
     /// buffer, written once the values of the format are taken, so that what
     /// computing them prints still reaches standard output.
     sink_on: Option<String>,
+    /// For the text being written into: the C variable that says whether a
+    /// value is a part of it, and its block.
+    sink_own: Option<(String, String)>,
 }
 
 /// Where a choice without a jump puts its value.
@@ -2876,6 +2882,25 @@ impl FnEmitter<'_> {
         }
     }
 
+    /// How many bytes the text that keeps the block `base` has: what comes
+    /// after them in the block was never written.
+    fn text_end(&mut self, base: &TExpr) -> Option<String> {
+        let TExprKind::Field(text, field) = &base.kind else {
+            return None;
+        };
+        let Ty::Struct(s) = text.ty else {
+            return None;
+        };
+        let (_, count) = self.sigs.structs[s.0]
+            .sequence
+            .filter(|(block, _)| block == field)?;
+        let count = self.field_name(&text.ty, count);
+        // The block was read before, and with it the value it is in.
+        let mut again = (**text).clone();
+        temps::read_again(&mut again);
+        Some(format!("(uint64_t){}.{count}", self.expr(&again)))
+    }
+
     /// Emits the statements an expression needs and returns a C expression
     /// for its value (empty for `void`).
     fn expr(&mut self, e: &TExpr) -> String {
@@ -2966,6 +2991,7 @@ impl FnEmitter<'_> {
                             ));
                         }
                         if *cut {
+                            let n = self.text_end(base).unwrap_or(n);
                             for (at, c) in [(lo, &l), (hi, &h)] {
                                 if self.whole_letter(base, at) {
                                     continue;
@@ -3427,6 +3453,18 @@ impl FnEmitter<'_> {
                     };
                     vals.push((v.ty.clone(), s));
                 }
+                if let Some((own, block)) = self.sink_own.take() {
+                    for (v, (ty, s)) in values.iter().zip(&vals) {
+                        match ty {
+                            Ty::Int(_) | Ty::Ranged(_) | Ty::Bool | Ty::Rune | Ty::Float(_) => {}
+                            Ty::Slice(..) if matches!(v.kind, TExprKind::Str(_)) => {}
+                            Ty::Slice(..) => self.line(&format!(
+                                "if ((uintptr_t){s}.ptr - (uintptr_t){block}.ptr < {block}.len) {own} = true;"
+                            )),
+                            _ => self.line(&format!("{own} = true;")),
+                        }
+                    }
+                }
                 if let Some(on) = self.sink_on.take() {
                     self.line(&on);
                 }
@@ -3849,15 +3887,24 @@ impl FnEmitter<'_> {
         let pass = self.fresh("grz_fn");
         let first = self.fresh("grz_fw");
         let failed = self.fresh("grz_ff");
-        self.line(&format!("size_t {start} = {p}.{cn};"));
-        self.line(&format!(
-            "grz_sink_t {sink} = {{ {p}.{dn}.ptr ? {p}.{dn}.ptr + {start} : NULL, {p}.{dn}.len - {start}, 0, false, 0 }};"
-        ));
+        self.line(&format!("size_t {start} = 0;"));
+        self.line(&format!("grz_sink_t {sink} = {{0}};"));
         self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
         self.line(&format!("int {pass} = 0;"));
         self.line(&format!("size_t {first} = 0;"));
         self.line(&format!("bool {failed} = false;"));
-        self.sink_on = Some(format!("for (;;) {{ grz_sink = &{sink};"));
+        // A value may be a part of the text itself. The block it is in then
+        // stays until the second pass has read it.
+        let own = self.fresh("grz_fo");
+        let old = self.fresh("grz_fb");
+        self.line(&format!("bool {own} = false;"));
+        self.line(&format!("grz_sl_u8 {old} = {{0}};"));
+        // Taking the values may change the text, so where it ends is read
+        // after them.
+        self.sink_on = Some(format!(
+            "{start} = {p}.{cn}; {sink} = (grz_sink_t){{ {p}.{dn}.ptr ? {p}.{dn}.ptr + {start} : NULL, {p}.{dn}.len - {start}, 0, false, 0 }}; for (;;) {{ grz_sink = &{sink};"
+        ));
+        self.sink_own = Some((own.clone(), format!("{p}.{dn}")));
         self.expr(print);
         self.line(&format!("grz_sink = {prev};"));
         self.line(&format!("if (!{sink}.full || {pass} == 1) break;"));
@@ -3868,7 +3915,7 @@ impl FnEmitter<'_> {
             "size_t {want} = {sink}.need > SIZE_MAX - {start} ? SIZE_MAX : {start} + {sink}.need;"
         ));
         let call = format!(
-            "{p}.{dn}.len == 0 || !{p}.{an}.vt->grz_std ? {p}.{an}.vt->{al}({p}.{an}.self, {want}, 1) : {p}.{an}.vt->{gr}({p}.{an}.self, {p}.{dn}, {want}, 1)",
+            "{p}.{dn}.len == 0 || {own} || !{p}.{an}.vt->grz_std ? {p}.{an}.vt->{al}({p}.{an}.self, {want}, 1) : {p}.{an}.vt->{gr}({p}.{an}.self, {p}.{dn}, {want}, 1)",
             al = c_ident("allocate"),
             gr = c_ident("grow")
         );
@@ -3879,14 +3926,11 @@ impl FnEmitter<'_> {
             c_text("the allocator gave a block smaller than asked or not aligned")
         ));
         self.line(&format!(
-            "if ({p}.{dn}.len > 0 && !{p}.{an}.vt->grz_std) {{"
+            "if ({p}.{dn}.len > 0 && ({own} || !{p}.{an}.vt->grz_std)) {{"
         ));
         self.indent += 1;
         self.line(&format!("memmove({g}.as.ok.ptr, {p}.{dn}.ptr, {start});"));
-        self.line(&format!(
-            "{p}.{an}.vt->{}({p}.{an}.self, {p}.{dn});",
-            c_ident("free")
-        ));
+        self.line(&format!("{old} = {p}.{dn};"));
         self.indent -= 1;
         self.line("}");
         self.line(&format!(
@@ -3897,6 +3941,10 @@ impl FnEmitter<'_> {
             "{sink} = (grz_sink_t){{ {p}.{dn}.ptr + {start}, {p}.{dn}.len - {start}, 0, false, 0 }};"
         ));
         self.line("}");
+        self.line(&format!(
+            "if ({old}.len > 0) {p}.{an}.vt->{}({p}.{an}.self, {old});",
+            c_ident("free")
+        ));
         let r = self.temp(ty, &format!("grz_zero_{}()", c_type(self.sigs, ty)));
         let used = format!("({first} > {sink}.len ? {first} : {sink}.len)");
         self.line(&format!("if ({failed} || {sink}.full) {{"));

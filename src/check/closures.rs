@@ -258,6 +258,13 @@ impl Checker<'_> {
         if !self.diags.is_empty() || self.sigs.missed.get() != missed {
             return false;
         }
+        // A variable whose type is not known yet, as the first list of a new
+        // element: the closure is checked again when it is.
+        let unknown = |k: usize| self.locals[k].ty.is_error();
+        let mut seen = self.closure.iter().flat_map(|c| &c.seen).enumerate();
+        if seen.any(|(k, s)| s.used && unknown(k)) {
+            return false;
+        }
         let mut fields = Vec::new();
         let mut captured = Vec::new();
         let mut first = Vec::new();

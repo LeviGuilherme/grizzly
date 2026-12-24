@@ -30,7 +30,8 @@ ref struct Logger {
 }
 
 void log(ref Logger l) {
-    io.println("{}: {}", l.sensor.name(), l.sensor.read());
+    i32 value = l.sensor.read();
+    io.println("{}: {value}", l.sensor.name());
     l.count += 1;
 }
 

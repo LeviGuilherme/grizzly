@@ -1,7 +1,7 @@
 // expect-error: E0501 @ 29
 // expect-error: E0501 @ 33
 // expect-error: E0501 @ 38
-// expect-error: E0501 @ 43
+// expect-error: E0501 @ 44
 
 import std.list: List;
 import std.mem;
@@ -40,7 +40,8 @@ usize moved(List<u32> xs) {
 }
 
 usize called(List<u32> xs) {
-    usize fn(usize) f = n => xs.len() + n; return f(end(xs));
+    usize fn(usize) f = n => xs.len() + n;
+    return f(end(xs));
 }
 
 void main() {}

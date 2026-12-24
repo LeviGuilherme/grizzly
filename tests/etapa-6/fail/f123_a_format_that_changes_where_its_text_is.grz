@@ -1,0 +1,26 @@
+// expect-error: E0501 @ 19
+// expect-error: E0501 @ 20
+
+import std.io;
+import std.list: List;
+import std.mem;
+import std.text: Text;
+
+usize more(ref List<Text> l) {
+    try l.push(text.new(mem.heap)) else { return 0; }
+    return 1;
+}
+usize grow(ref Text t) {
+    try t.append("xyz") else { return 0; }
+    return 1;
+}
+void change(ref List<Text> l, ref Text t) {
+    // The text is in the list, and the values are taken before it is written.
+    _ = l[0].format("{} {}", 1, more(&l));
+    io.println("{} {}", t[0..1], grow(&t));
+}
+void main() {
+    List<Text> l = list.new(mem.heap);
+    Text t = text.new(mem.heap);
+    change(&l, &t);
+}
