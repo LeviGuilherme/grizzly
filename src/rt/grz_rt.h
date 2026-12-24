@@ -467,7 +467,12 @@ static inline size_t grz_utf8_letter(const uint8_t *p, size_t n, bool *whole) {
     return i;
 }
 /* The length of the longest beginning of the bytes that is valid UTF-8.
- * Eight bytes of ASCII are looked at together. */
+ * Eight bytes of ASCII are looked at together. GCC, when it copies this into
+ * a caller with a short constant text, warns about a read past the text in
+ * the branch that never runs, so there it stays a function. */
+#if defined(__GNUC__) && !defined(__clang__)
+__attribute__((noinline, noclone))
+#endif
 static size_t grz_utf8_len(const uint8_t *p, size_t n) {
     size_t i = 0;
     while (i < n) {
