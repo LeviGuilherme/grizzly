@@ -141,6 +141,8 @@ Capturar é pedir emprestado, e quem pede emprestado não dá o que não é seu.
 
 O tipo `fn` também não diz se a função que está ali guarda referências. Por isso, quando uma chamada por um valor `fn` devolve uma referência, o compilador supõe que ela pode vir de qualquer referência entregue na chamada, ou do que a closure capturou. É o que ele já faz com uma função sem `from`, no Capítulo 18.
 
+Pela mesma razão, uma closure que altera uma variável não devolve uma referência para ela, porque a chamada seguinte a alteraria com a referência ainda em uso. E nenhuma closure guarda, numa variável capturada, uma referência que recebeu: quem a chama não teria como saber que ela ficou lá.
+
 ### Quanto tempo vive uma closure
 
 A segunda regra das referências diz que uma referência não vive mais que a origem. Uma closure que capturou uma variável não pode sair da função em que a variável mora:
@@ -159,7 +161,7 @@ error[E0504]: the returned closure captures `n`, which ends with the function
   |
 2 |     return x => x + n;
   |            ^^^^^^^^^^ captures `n`
-  help: return a struct that holds `n` and has a method
+  help: return a struct that holds the value and has a method, or a `Closure<F, N>`, with the value in brackets
 ```
 
 Em outras linguagens esse código funciona, porque a closure leva `n` consigo para um bloco de memória alocado às escondidas. Grizzly não aloca às escondidas, e por isso a regra é simples: **uma closure vive, no máximo, até o fim do bloco em que foi escrita.** Ela serve para ser entregue a uma função que a usa e retorna.
@@ -284,7 +286,7 @@ error[E0208]: `n` was copied into the closure, and is read-only there
 
 Um comportamento com um estado que muda é uma struct com um método, como a `Adder` desta seção.
 
- Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool.
+Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool.
 
 | | Closure comum | Com colchetes |
 | --- | --- | --- |

@@ -15,7 +15,7 @@
 ## R3. The loans of a closure
 
 - **Decision**: a closure is a reference whose origins are the variables it captured, with writing for those it changes. `borrow` treats its creation as taking those references, and its call as rule 6 says. A template instance is checked with the captures of each closure given.
-- **Rationale**: Chapter 22 promises the same rules and the same errors as for any reference. A parameter of a `fn` type does not say whether it writes, so its call counts as a change when the result is a reference; a call whose result is a value restricts nothing.
+- **Rationale**: Chapter 22 promises the same rules and the same errors as for any reference. A parameter of a `fn` type does not say whether it writes. Counting every call as a change would refuse two results in use at once, as in `longer(pick(a), pick(b))`, and a constant table of functions that return slices. So the one closure that needs it is refused where it is written: it changes a variable and gives a reference to the same variable.
 - **Alternatives**: two types, one that reads and one that writes, as `Fn` and `FnMut` in Rust: more to learn, and the book has one.
 
 ## R4. `Closure<F, N>`

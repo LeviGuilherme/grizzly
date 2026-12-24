@@ -1,0 +1,8 @@
+// expect-error: E0201 @ 6
+
+import std.io;
+
+void main() {
+    auto next = x => x + 1;
+    io.println("next");
+}

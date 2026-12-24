@@ -1,0 +1,10 @@
+// expect-error: E0201 @ 9
+
+import std.io;
+
+bool nul(u8 b) { return b == 0; }
+
+void main() {
+    bool fn(u8) a = nul;
+    io.println("{a}");
+}

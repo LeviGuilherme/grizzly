@@ -47,7 +47,7 @@ fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item 
 /// The words of the language that start or continue a statement or an item.
 #[rustfmt::skip]
 const KEYWORDS: &[&str] = &[
-    "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum",
+    "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum", "fn",
     "extend", "false", "for", "if", "import", "in", "interface", "is", "none", "pub", "ref",
     "return", "rev", "struct", "switch", "true", "try", "type", "void", "where", "while",
 ];

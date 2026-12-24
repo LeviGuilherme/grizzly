@@ -1,0 +1,14 @@
+// expect-error: E0201 @ 13
+
+import std.io;
+
+u32 sum<T: Copy, F: u32 fn(T)>(const T[] items, F f) {
+    u32 total = 0;
+    for (x in items) { total += f(x); }
+    return total;
+}
+
+void main() {
+    u32[2] items = { 1, 2 };
+    io.println("{}", sum(items, x => x == 1));
+}

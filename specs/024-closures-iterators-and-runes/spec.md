@@ -55,9 +55,9 @@ Not in this plan:
 1. `R fn(A, B)` is a type, with the modes `ref` and `const ref` of a parameter, and `R!E` as a result. It is accepted for a variable, a parameter, a field, the element of an array, a slice or a list, and the argument of a template. As it may hold a closure, a struct with a `fn` field is a struct with references: a public one is declared `pub ref struct` (`E0507`, Chapter 14).
 2. The name of a function without parentheses is a value of that type, also with its module (`crc.update`) and with its type (`Time.advance`). The parameters, their modes and the result must be equal; otherwise it is `E0205`. The name of a template is accepted when the expected type decides its parameters.
 3. A function with a contract (`where`), or with `from(a: b)`, which stores one parameter in another, is not a value of a `fn` type, which promises neither: `E0205`. A closure that calls it is.
-4. A `fn` value is called as a function, by a variable, a field or an element. It is never null, has no zero value (`E0212`), and is not compared, ordered, hashed or printed.
+4. A `fn` value is called as a function, by a variable, a field or an element. It is never null, has no zero value (`E0212`), and is not compared, ordered or printed (`E0201`).
 5. A constant table may hold functions and closures that capture nothing.
-6. The result of a call through a `fn` value, when it is a reference, may come from any reference the call received, or from what the closure captured. The call counts as a use of the closure, and as a change of it when the closure writes to what it captured or when that is not known, as in a parameter.
+6. The result of a call through a `fn` value, when it is a reference, may come from any reference the call received, or from what the closure captured. The call counts as a use of the closure, and never as a change of what holds it. What makes this safe is refused where the closure is written: one that changes a captured variable does not return a reference to it (`E0501`), and none stores in a captured variable a reference from its parameters or from another capture (`E0508`). Only when a parameter of the type may itself hold a function or a `dyn`, through which the call could reach the closure again, does the call count as a change.
 
 ### Closures
 

@@ -1,0 +1,13 @@
+// expect-trap: overflow
+
+import std.io;
+
+void each(const u8[] bytes, void fn(u8) f) {
+    for (b in bytes) { f(b); }
+}
+
+void main() {
+    u8 sum = 0;
+    each("zzz", b => { sum += b; });
+    io.println("{sum}");
+}

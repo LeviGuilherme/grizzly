@@ -122,6 +122,15 @@ pub enum TExprKind {
     /// `value.name(args)` on a `dyn I`: the function at position `k` of the
     /// interface, called through the table.
     DynCall(usize, usize, Box<TExpr>, Vec<TExpr>),
+    /// A call of a value that is a function: a `fn`, a closure, or a
+    /// parameter bound by a `fn` type (Chapter 22).
+    CallFn(Box<TExpr>, Vec<TExpr>),
+    /// A closure as a `fn`: the address of what it captured and its function.
+    /// What captures nothing needs no place.
+    ToFn(Box<TExpr>),
+    /// A closure kept in a variable of its own, with no name, while a `fn`
+    /// refers to it.
+    Stored(LocalId, Box<TExpr>),
     /// A read of a resource that moves it out of a variable: the variable is
     /// no longer cleaned up at the end of its scope.
     Move(LocalId),
@@ -376,6 +385,8 @@ pub enum TStmt {
         body: Vec<TStmt>,
         span: Span,
     },
+    /// The variables with no name of the closures of a block (`Stored`).
+    Hold(Vec<LocalId>, Span),
     Break(Span),
     Continue(Span),
     Return(Option<TExpr>, Span),
@@ -405,6 +416,9 @@ pub struct TFn {
     /// The types this function turns into a `dyn` of an interface: each
     /// pair has a table of functions in the program.
     pub dyn_uses: Vec<(Ty, usize)>,
+    /// The closures it turns into a `fn`: each has a function that takes the
+    /// address of what it captured.
+    pub fn_uses: Vec<Ty>,
     /// The types whose `hash` the language gives that this function asks.
     pub hashed: Vec<Ty>,
 }

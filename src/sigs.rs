@@ -2,13 +2,14 @@
 //! of every module with their types. It is the only global phase; the table
 //! is immutable afterwards and is all that checking a function body sees.
 
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 
 use crate::ast::{self, ArithMode, BinOp, ExprKind, InitItem, ParamMode, TypeExpr, TypeKind, UnOp};
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
 use crate::span::{FileId, Span};
-use crate::types::{EnumId, IntTy, RangeId, StructId, Ty, View};
+use crate::types::{EnumId, FnTy, IntTy, RangeId, StructId, Ty, View};
 
 #[derive(Debug, Clone)]
 pub struct FieldInfo {
@@ -53,6 +54,156 @@ pub struct StructInfo {
     /// `@release(f)`, only in the standard library: the struct is a resource,
     /// and its function `f` runs when its owner ends (R11).
     pub release: Option<String>,
+    /// Set for what a closure is: a struct with what it captured, that is
+    /// called (Chapter 22).
+    pub closure: Option<ClosureOf>,
+}
+
+/// What a closure, or a function given by its name, is made of.
+#[derive(Debug, Clone)]
+pub struct ClosureOf {
+    /// The function with its body. Its first parameters are the fields of
+    /// the struct, in order; the others are the ones of `sig`.
+    pub f: usize,
+    pub sig: FnTy,
+    /// The function the closure is written in.
+    pub home: Option<usize>,
+}
+
+/// The type of a function, as a value.
+pub fn fn_sig(info: &FnInfo) -> FnTy {
+    FnTy {
+        params: info.params.iter().map(|p| (p.mode, p.ty.clone())).collect(),
+        ret: info.ret.clone(),
+    }
+}
+
+/// The struct of a closure, or of a function given by its name.
+pub fn closure_struct(
+    module: usize,
+    sigs: &Sigs,
+    of: ClosureOf,
+    fields: Vec<FieldInfo>,
+    c_name: &str,
+    span: Span,
+) -> StructInfo {
+    StructInfo {
+        module,
+        name: sigs.type_name(&Ty::Fn(Box::new(of.sig.clone()))),
+        is_pub: false,
+        span,
+        fields,
+        c_name: format!("{c_name}_env"),
+        fns: HashMap::new(),
+        zero: false,
+        is_ref: true,
+        inst: None,
+        ifaces: Vec::new(),
+        sequence: None,
+        text: false,
+        walk_only: false,
+        release: None,
+        closure: Some(of),
+    }
+}
+
+/// The first number of the structs and functions made while bodies are
+/// checked: those of the closures.
+const LATE: usize = 1 << 40;
+
+/// A list that also grows while it is only read: the closures are found
+/// while the bodies are checked, and their types are used at once.
+pub struct Table<T> {
+    first: Vec<T>,
+    /// Blocks of 64, 128, 256... places, so what is in them never moves.
+    late: Vec<OnceCell<Vec<OnceCell<T>>>>,
+    used: Cell<usize>,
+}
+
+impl<T> Default for Table<T> {
+    fn default() -> Table<T> {
+        Table {
+            first: Vec::new(),
+            late: (0..24).map(|_| OnceCell::new()).collect(),
+            used: Cell::new(0),
+        }
+    }
+}
+
+impl<T> From<Vec<T>> for Table<T> {
+    fn from(first: Vec<T>) -> Table<T> {
+        Table {
+            first,
+            ..Table::default()
+        }
+    }
+}
+
+impl<T> Table<T> {
+    fn place(k: usize) -> (usize, usize) {
+        let block = ((k + 64) / 64).ilog2() as usize;
+        (block, k + 64 - (64 << block))
+    }
+
+    pub fn push(&mut self, v: T) {
+        self.first.push(v);
+    }
+
+    /// How many are known before the bodies are checked.
+    pub fn len(&self) -> usize {
+        self.first.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.first.is_empty()
+    }
+
+    /// The number of a new place, filled later with [`Table::fill`].
+    fn reserve(&self) -> usize {
+        let k = self.used.get();
+        self.used.set(k + 1);
+        LATE + k
+    }
+
+    fn cell(&self, id: usize) -> &OnceCell<T> {
+        let (block, i) = Self::place(id - LATE);
+        &self.late[block].get_or_init(|| (0..64 << block).map(|_| OnceCell::new()).collect())[i]
+    }
+
+    fn fill(&self, id: usize, v: T) {
+        let _ = self.cell(id).set(v);
+    }
+
+    pub fn get(&self, id: usize) -> Option<&T> {
+        if id < LATE {
+            return self.first.get(id);
+        }
+        self.cell(id).get()
+    }
+
+    /// Every one with its number, the closures last.
+    pub fn all(&self) -> impl Iterator<Item = (usize, &T)> {
+        let late = (LATE..LATE + self.used.get()).filter_map(|i| Some((i, self.get(i)?)));
+        self.first.iter().enumerate().chain(late)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.all().map(|(_, x)| x)
+    }
+}
+
+impl<T> std::ops::Index<usize> for Table<T> {
+    type Output = T;
+
+    fn index(&self, id: usize) -> &T {
+        self.get(id).expect("a declared item")
+    }
+}
+
+impl<T> std::ops::IndexMut<usize> for Table<T> {
+    fn index_mut(&mut self, id: usize) -> &mut T {
+        &mut self.first[id]
+    }
 }
 
 impl StructInfo {
@@ -155,6 +306,9 @@ pub struct ParamInfo {
     pub span: Span,
     /// Where `const ref` is written, when it is.
     pub mode_span: Option<Span>,
+    /// What a closure captured: always the address of the variable, also
+    /// when it is a slice.
+    pub captured: bool,
 }
 
 impl ParamInfo {
@@ -167,7 +321,34 @@ impl ParamInfo {
     /// Whether the parameter is a C pointer to the caller's value. A slice is
     /// already a reference and is passed as it is.
     pub fn by_pointer(&self) -> bool {
-        self.mode != ParamMode::Value && !self.ty.is_slice() && !matches!(self.ty, Ty::Dyn(..))
+        self.captured
+            || self.mode != ParamMode::Value
+                && !self.ty.is_slice()
+                && !matches!(self.ty, Ty::Dyn(..))
+    }
+}
+
+impl FnInfo {
+    /// `E0205` for a function used as a value that a call through a `fn`
+    /// could not hold to what its signature says (Chapter 22).
+    pub fn not_a_value(&self, span: Span) -> Option<Diagnostic> {
+        let why = if !self.contract.is_empty() {
+            "a `where`, which only a direct call checks"
+        } else if self.from.as_ref().is_some_and(|f| !f.stores.is_empty()) {
+            "a `from(a: b)`, which only a direct call follows"
+        } else {
+            return None;
+        };
+        let name = &self.name;
+        Some(
+            Diagnostic::new(
+                "E0205",
+                span,
+                format!("`{name}` is not a value: it has {why}"),
+            )
+            .label("used as a value")
+            .help(format!("write a closure that calls it: `x => {name}(x)`")),
+        )
     }
 }
 
@@ -247,6 +428,8 @@ pub enum ConstVal {
     /// The fields of a struct, in declaration order; `None` for zero.
     Struct(Vec<Option<ConstVal>>),
     Array(Vec<ConstVal>),
+    /// A function, or a closure that captures nothing.
+    Fn(usize),
     /// The value could not be computed; an error was reported.
     Error,
 }
@@ -291,6 +474,9 @@ pub struct TParam {
     pub val_ty: Option<Ty>,
     /// The interfaces it must be, from `T: I` and `where T: I`.
     pub bounds: Vec<usize>,
+    /// The function it must be, from `F: bool fn(u8)` (Chapter 22), with the
+    /// parameters of the template that checks itself.
+    pub func: Option<FnTy>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -422,6 +608,7 @@ fn io_writer() -> StructInfo {
         text: false,
         walk_only: false,
         release: None,
+        closure: None,
     }
 }
 
@@ -454,6 +641,35 @@ fn fs_error() -> EnumInfo {
 
 pub type InstKey = (usize, Vec<GenArg>);
 
+/// What a closure is told apart by: where it is written, and the function
+/// that is checked, since each instance of a template has its own; none for
+/// the value of a constant.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum ClosureKey {
+    Written(Span, Option<usize>),
+    /// A function given by its name to a template.
+    Named(usize),
+}
+
+/// The struct of a closure, and its function when it is written there.
+type ClosureBody = (StructInfo, Option<FnInfo>);
+
+/// What the rounds before this one found (research.md R1): the uses of
+/// templates, and the closures those uses may name.
+#[derive(Default)]
+pub struct Known {
+    pub instances: Vec<InstKey>,
+    closures: Vec<(ClosureKey, Option<ClosureBody>)>,
+}
+
+/// A closure in the value of a module constant, checked with the bodies.
+pub struct ConstClosure {
+    pub module: usize,
+    pub e: ast::Expr,
+    pub sig: FnTy,
+    pub id: usize,
+}
+
 pub struct Sigs {
     /// The library interfaces first, in the order of `ifaces::CORE`.
     pub ifaces: Vec<crate::ifaces::IfaceInfo>,
@@ -467,15 +683,20 @@ pub struct Sigs {
     pub inst_fns: Vec<InstFn>,
     /// Uses of templates whose instance does not exist yet, in the order
     /// they were met (research.md R1).
-    pub requests: std::cell::RefCell<Vec<(InstKey, Span)>>,
+    pub requests: RefCell<Vec<(InstKey, Span)>>,
+    /// How many times a use of a template had no instance yet.
+    pub missed: Cell<usize>,
+    /// The numbers of the closures, by what each one is.
+    pub closures: RefCell<HashMap<ClosureKey, usize>>,
+    pub const_closures: Vec<ConstClosure>,
     /// The parameters of templates that are `Copy` in the function being
     /// checked, by its own `where` (see [`Sigs::enter`]).
-    pub copies: std::cell::RefCell<Vec<(usize, usize)>>,
+    pub copies: RefCell<Vec<(usize, usize)>>,
     pub modules: Vec<ModSigs>,
-    pub structs: Vec<StructInfo>,
+    pub structs: Table<StructInfo>,
     pub enums: Vec<EnumInfo>,
     pub ranges: Vec<RangeInfo>,
-    pub fns: Vec<FnInfo>,
+    pub fns: Table<FnInfo>,
     pub consts: Vec<ConstInfo>,
     pub entry: usize,
     /// The entry point, `void main()` of the entry module.
@@ -526,11 +747,130 @@ impl Sigs {
         if let Some(&i) = self.inst_index.get(&key) {
             return Some(i);
         }
+        self.missed.set(self.missed.get() + 1);
         let mut req = self.requests.borrow_mut();
         if !req.iter().any(|(k, _)| *k == key) {
             req.push((key, span));
         }
         None
+    }
+
+    /// The number of a closure, the same for its struct and its function.
+    pub fn closure_id(&self, key: ClosureKey) -> usize {
+        *self.closures.borrow_mut().entry(key).or_insert_with(|| {
+            self.fns.reserve();
+            self.structs.reserve()
+        })
+    }
+
+    /// The place of a closure among them all, for its C name.
+    pub fn closure_number(&self, id: usize) -> usize {
+        id - LATE
+    }
+
+    /// Gives a closure its struct and its function, once they are known. A
+    /// function given by its name has its own already.
+    pub fn keep_closure(&self, id: usize, s: StructInfo, f: Option<FnInfo>) {
+        self.structs.fill(id, s);
+        if let Some(f) = f {
+            self.fns.fill(id, f);
+        }
+    }
+
+    /// The struct, with nothing in it, of a function given by its name.
+    pub fn fn_struct(&self, f: usize, span: Span) -> usize {
+        let id = self.closure_id(ClosureKey::Named(f));
+        let info = &self.fns[f];
+        let of = ClosureOf {
+            f,
+            sig: fn_sig(info),
+            home: Some(f),
+        };
+        let name = format!("{}_value", info.c_name);
+        let st = closure_struct(info.module, self, of, Vec::new(), &name, span);
+        self.keep_closure(id, st, None);
+        id
+    }
+
+    /// What this round adds to what the ones before it found.
+    pub fn found(&self, known: &mut Known) {
+        let mut keys: Vec<_> = self.closures.borrow().clone().into_iter().collect();
+        keys.sort_by_key(|(_, id)| *id);
+        known.closures = keys
+            .into_iter()
+            .map(|(k, id)| {
+                let got = self.structs.get(id).cloned();
+                (k, got.map(|s| (s, self.fns.get(id).cloned())))
+            })
+            .collect();
+        for (k, _) in self.requests.borrow().iter() {
+            if !known.instances.contains(k) {
+                known.instances.push(k.clone());
+            }
+        }
+    }
+
+    /// What a type is as a function: a `fn`, a closure, a `Closure<F, N>`,
+    /// or a parameter bound by a `fn` type.
+    pub fn callable<'a>(&'a self, ty: &'a Ty) -> Option<&'a FnTy> {
+        match ty {
+            Ty::Fn(f) => Some(f),
+            Ty::Struct(s) => self.structs[s.0].closure.as_ref().map(|c| &c.sig),
+            Ty::Param(t, i) => self.templates.get(*t)?.params.get(*i)?.func.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// A type written with the parameters of template `t`, with the arguments
+    /// found so far in their place. `None` when one is not found, or when an
+    /// instance it needs is not made yet.
+    pub fn subst(&self, ty: &Ty, t: usize, found: &[Option<GenArg>], at: Span) -> Option<Ty> {
+        let one = |x: &Ty| self.subst(x, t, found, at);
+        Some(match ty {
+            Ty::Param(tt, i) if *tt == t => match found.get(*i)? {
+                Some(GenArg::Ty(x)) => x.clone(),
+                _ => return None,
+            },
+            Ty::Array(x, n) if crate::types::is_unknown_len(*n) => {
+                let _ = x;
+                return None;
+            }
+            Ty::Array(x, n) => Ty::Array(Box::new(one(x)?), *n),
+            Ty::Slice(x, v) => Ty::Slice(Box::new(one(x)?), *v),
+            Ty::Opt(x) => Ty::Opt(Box::new(one(x)?)),
+            Ty::Ref(x, w) => Ty::Ref(Box::new(one(x)?), *w),
+            Ty::Res(a, b) => Ty::Res(Box::new(one(a)?), Box::new(one(b)?)),
+            Ty::Fn(f) => {
+                let mut params = Vec::new();
+                for (m, p) in &f.params {
+                    params.push((*m, one(p)?));
+                }
+                Ty::Fn(Box::new(FnTy {
+                    params,
+                    ret: one(&f.ret)?,
+                }))
+            }
+            Ty::Struct(s) => {
+                let Some(i) = self.structs[s.0].inst else {
+                    return Some(ty.clone());
+                };
+                let inst = &self.instances[i];
+                let mut args = Vec::new();
+                for a in &inst.args {
+                    args.push(match a {
+                        GenArg::Ty(x) => GenArg::Ty(one(x)?),
+                        GenArg::Val(None) => return None,
+                        v => v.clone(),
+                    });
+                }
+                if args == inst.args {
+                    return Some(ty.clone());
+                }
+                let made = self.instance(inst.template, &args, at)?;
+                Ty::Struct(self.instances[made].sid?)
+            }
+            _ => ty.clone(),
+        })
     }
 
     /// The instance as the book writes it: `Queue<u8, 4>`.
@@ -565,6 +905,12 @@ impl Sigs {
     /// have a `where` of its own, as `T? get(...) where T: Copy`, and there
     /// the parameter is what it says (Chapter 18).
     pub fn enter(&self, f: usize) {
+        // A closure follows the function it is written in.
+        let closure = self.structs.get(f).filter(|_| f >= LATE);
+        let home = closure.and_then(|s| s.closure.as_ref()?.home);
+        if let Some(home) = home {
+            return self.enter(home);
+        }
         let mut copies = self.copies.borrow_mut();
         copies.clear();
         if self.fns[f].unmet.is_none() || !self.abstract_inst(f) {
@@ -636,6 +982,7 @@ impl Sigs {
 
     pub fn type_name(&self, ty: &Ty) -> String {
         match ty {
+            Ty::Fn(f) => self.fn_type_name(f),
             Ty::Int(i) => i.name().to_string(),
             Ty::Float(crate::types::FloatTy::F32) => "f32".into(),
             Ty::Float(crate::types::FloatTy::F64) => "f64".into(),
@@ -686,11 +1033,24 @@ impl Sigs {
         }
     }
 
+    fn fn_type_name(&self, f: &FnTy) -> String {
+        let ps: Vec<String> = f
+            .params
+            .iter()
+            .map(|(m, t)| match m {
+                ParamMode::Ref => format!("ref {}", self.type_name(t)),
+                ParamMode::ConstRef => format!("const ref {}", self.type_name(t)),
+                ParamMode::Value => self.type_name(t),
+            })
+            .collect();
+        format!("{} fn({})", self.type_name(&f.ret), ps.join(", "))
+    }
+
     /// Whether a value of the type holds a reference: a slice, or a struct or
     /// array with one inside (Chapter 8).
     pub fn holds_refs(&self, ty: &Ty) -> bool {
         match ty {
-            Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) => true,
+            Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_) => true,
             Ty::Array(t, _) => self.holds_refs(t),
             Ty::Struct(s) => self.structs[s.0]
                 .fields
@@ -719,7 +1079,7 @@ impl Sigs {
                 out.push(ty.clone());
                 self.ref_atoms(e, out, seen);
             }
-            Ty::Dyn(..) => out.push(ty.clone()),
+            Ty::Dyn(..) | Ty::Fn(_) => out.push(ty.clone()),
             Ty::Array(t, _) | Ty::Opt(t) => self.ref_atoms(t, out, seen),
             Ty::Res(t, e) => {
                 self.ref_atoms(t, out, seen);
@@ -793,6 +1153,8 @@ impl Sigs {
                 out.push(ty.clone());
                 self.outward_refs(e, out, seen);
             }
+            // What a closure captured may be of any type.
+            Ty::Fn(_) => out.push(Ty::Error),
             Ty::Dyn(..) => out.push(ty.clone()),
             Ty::Array(t, _) | Ty::Opt(t) => self.outward_refs(t, out, seen),
             Ty::Res(t, e) => {
@@ -874,6 +1236,7 @@ impl Sigs {
                     View::Mut | View::Text => a == b && m == n,
                 },
                 (Ty::Dyn(i, m), Ty::Dyn(j, n)) => i == j && (!m || *n),
+                (Ty::Fn(a), Ty::Fn(b)) => a == b,
                 _ => false,
             })
         })
@@ -887,8 +1250,34 @@ impl Sigs {
     pub fn copy_reborrows(&self, ty: &Ty) -> bool {
         let mut atoms = Vec::new();
         self.ref_atoms(ty, &mut atoms, &mut Vec::new());
-        atoms.iter().any(|t| matches!(t, Ty::Dyn(_, true))) && !self.is_resource(ty)
+        atoms.iter().any(|t| match t {
+            Ty::Dyn(_, true) => true,
+            Ty::Fn(f) => self.may_reenter(f),
+            _ => false,
+        }) && !self.is_resource(ty)
             || self.has_cell(ty, &mut Vec::new())
+    }
+
+    /// Whether something may be changed through a value of the type: it holds
+    /// a slice or a `dyn` that changes what it points to, or a `@cell`.
+    pub fn changes_through(&self, ty: &Ty) -> bool {
+        let mut atoms = Vec::new();
+        self.ref_atoms(ty, &mut atoms, &mut Vec::new());
+        let slice = |t: &Ty| matches!(t, Ty::Slice(_, View::Mut));
+        atoms.iter().any(slice) || self.copy_reborrows(ty)
+    }
+
+    /// Whether a call may receive the function that is called again, inside
+    /// another function or behind a `dyn`: only one path to it is used at a
+    /// time then, as the closure may change what it captured.
+    pub fn may_reenter(&self, f: &FnTy) -> bool {
+        let mut atoms = Vec::new();
+        for (_, t) in &f.params {
+            self.ref_atoms(t, &mut atoms, &mut Vec::new());
+        }
+        atoms
+            .iter()
+            .any(|t| matches!(t, Ty::Fn(_) | Ty::Dyn(..) | Ty::Error))
     }
 
     fn has_cell(&self, ty: &Ty, seen: &mut Vec<Ty>) -> bool {
@@ -987,8 +1376,7 @@ impl Sigs {
     /// full name: the module's, a dot and the function's (Chapter 20).
     pub fn tests(&self) -> Vec<(usize, String)> {
         self.fns
-            .iter()
-            .enumerate()
+            .all()
             .filter(|(_, f)| {
                 f.test.is_some() && crate::modules::is_own(self.modules[f.module].package)
             })
@@ -1002,7 +1390,7 @@ impl Sigs {
 
 /// Builds the signature table of a loaded program.
 /// `for_tests` builds the program of `grizzly test`, which needs no `main`.
-pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: bool) -> Sigs {
+pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool) -> Sigs {
     let mut sigs = Sigs {
         ifaces: crate::ifaces::core_ifaces(),
         param_fns: HashMap::new(),
@@ -1011,17 +1399,26 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
         instances: Vec::new(),
         inst_index: HashMap::new(),
         inst_fns: Vec::new(),
-        requests: std::cell::RefCell::new(Vec::new()),
-        copies: std::cell::RefCell::new(Vec::new()),
+        requests: RefCell::new(Vec::new()),
+        missed: Cell::new(0),
+        closures: RefCell::new(HashMap::new()),
+        const_closures: Vec::new(),
+        copies: RefCell::new(Vec::new()),
         modules: Vec::new(),
-        structs: vec![io_writer()],
+        structs: vec![io_writer()].into(),
         enums: vec![fs_error()],
         ranges: Vec::new(),
-        fns: Vec::new(),
+        fns: Table::default(),
         consts: Vec::new(),
         entry: prog.entry,
         main_fn: None,
     };
+    for (key, info) in &known.closures {
+        let id = sigs.closure_id(key.clone());
+        if let Some((s, f)) = info {
+            sigs.keep_closure(id, s.clone(), f.clone());
+        }
+    }
     // Names first, so that types and constants can refer to items declared
     // anywhere, in any module.
     for (mi, m) in prog.modules.iter().enumerate() {
@@ -1063,6 +1460,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                             span: p.span,
                             val_ty: None,
                             bounds: Vec::new(),
+                            func: None,
                         })
                         .collect(),
                     conds: if kind == TemplKind::Struct {
@@ -1162,6 +1560,7 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
                         text: false,
                         walk_only: false,
                         release: None,
+                        closure: None,
                     });
                     ItemRef::Struct(sid)
                 }
@@ -1416,18 +1815,10 @@ pub fn collect(prog: &Program, known: &[InstKey], diags: &mut Diags, for_tests: 
     // then every use found by the earlier rounds, in the order they were
     // found, so that their numbers do not change from one round to the next.
     for t in 0..sigs.templates.len() {
-        let args = sigs.templates[t]
-            .params
-            .iter()
-            .enumerate()
-            .map(|(i, p)| match p.val_ty {
-                Some(_) => GenArg::Val(None),
-                None => GenArg::Ty(Ty::Param(t, i)),
-            })
-            .collect();
+        let args = abstract_args(&sigs.templates[t], t);
         make_instance(&mut sigs, prog, t, args, true);
     }
-    for (t, args) in known {
+    for (t, args) in &known.instances {
         if !sigs.inst_index.contains_key(&(*t, args.clone())) && *t < sigs.templates.len() {
             make_instance(&mut sigs, prog, *t, args.clone(), false);
         }
@@ -1792,7 +2183,7 @@ fn test_info(
 /// (Chapter 18). A template is checked through its abstract instance.
 fn check_decl_ifaces(sigs: &Sigs, diags: &mut Diags) {
     use crate::ifaces::{subst_self, Core};
-    for (si, info) in sigs.structs.iter().enumerate() {
+    for (si, info) in sigs.structs.all() {
         if info.inst.is_some_and(|i| !sigs.instances[i].is_abstract) {
             continue;
         }
@@ -1973,7 +2364,7 @@ fn check_extends(sigs: &Sigs, diags: &mut Diags) {
 fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
     fn refs(sigs: &Sigs, ty: &Ty, seen: &mut Vec<usize>) -> bool {
         match ty {
-            Ty::Slice(..) => true,
+            Ty::Slice(..) | Ty::Fn(_) => true,
             Ty::Array(t, _) | Ty::Opt(t) => refs(sigs, t, seen),
             Ty::Res(t, e) => refs(sigs, t, seen) || refs(sigs, e, seen),
             Ty::Struct(s) => {
@@ -2282,7 +2673,7 @@ fn fn_signature(
     let mut params: Vec<ParamInfo> = Vec::new();
     for p in &f.params {
         let ty = match &p.ty.kind {
-            TypeKind::Dyn(m, n) => resolve_dyn(sigs, module, m.as_deref(), n, p.ty.span, diags),
+            TypeKind::Dyn(m, n, _) => resolve_dyn(sigs, module, m.as_deref(), n, p.ty.span, diags),
             _ => resolve_type(sigs, module, owner, env, &p.ty, false, diags),
         };
         if params.iter().any(|x| x.name == p.name) {
@@ -2299,6 +2690,7 @@ fn fn_signature(
             mode,
             span: p.span,
             mode_span: p.mode_span,
+            captured: false,
         });
     }
     (params, ret)
@@ -2447,7 +2839,33 @@ pub fn resolve_type(
             );
             Ty::Error
         }
-        TypeKind::Dyn(_, n) => {
+        TypeKind::Fn(f) => {
+            let ret = resolve_type(sigs, module, self_ty, env, &f.ret, true, diags);
+            let mut params = Vec::new();
+            for (mode, te) in &f.params {
+                let ty = match &te.kind {
+                    TypeKind::Dyn(m, n, _) => {
+                        resolve_dyn(sigs, module, m.as_deref(), n, te.span, diags)
+                    }
+                    _ => resolve_type(sigs, module, self_ty, env, te, false, diags),
+                };
+                let written = ast::Param {
+                    mode: *mode,
+                    is_const: false,
+                    ty: te.clone(),
+                    name: "x".into(),
+                    span: te.span,
+                    mode_span: None,
+                };
+                let (ty, mode) = param_type(sigs, ty, &written, diags);
+                params.push((mode, ty));
+            }
+            if ret.is_error() || params.iter().any(|(_, t)| t.is_error()) {
+                return Ty::Error;
+            }
+            Ty::Fn(Box::new(FnTy { params, ret }))
+        }
+        TypeKind::Dyn(_, n, _) => {
             diags.push(
                 Diagnostic::new(
                     "E0103",
@@ -2863,6 +3281,70 @@ impl ConstEval<'_, '_> {
         }
     }
 
+    /// A function, given by its name or as a closure, where a constant is
+    /// one (Chapter 22).
+    fn function(&mut self, sigs: &mut Sigs, e: &ast::Expr, sig: &FnTy) -> Option<ConstVal> {
+        let ty = Ty::Fn(Box::new(sig.clone()));
+        let module = &sigs.modules[self.module];
+        let found = match &e.kind {
+            ExprKind::Closure(_) => {
+                let id = sigs.closure_id(ClosureKey::Written(e.span, None));
+                sigs.const_closures.push(ConstClosure {
+                    module: self.module,
+                    e: e.clone(),
+                    sig: sig.clone(),
+                    id,
+                });
+                return Some(ConstVal::Fn(id));
+            }
+            ExprKind::Name(n) => sigs.lookup(self.module, n),
+            ExprKind::Field(b, n, _) => match &b.kind {
+                ExprKind::Name(b) => match module.imports.get(b) {
+                    Some(Target::Module(m)) => {
+                        let item = sigs.lookup(*m, n);
+                        if item.is_some_and(|i| !sigs.item_is_pub(i)) {
+                            let msg = format!("function `{n}` is private to module `{b}`");
+                            self.diags.error("E0302", e.span, msg);
+                            return None;
+                        }
+                        item
+                    }
+                    _ => match sigs.lookup(self.module, b) {
+                        Some(ItemRef::Struct(s)) => {
+                            sigs.structs[s.0].fns.get(n).copied().map(ItemRef::Fn)
+                        }
+                        Some(ItemRef::Enum(x)) => {
+                            sigs.enums[x.0].fns.get(n).copied().map(ItemRef::Fn)
+                        }
+                        _ => None,
+                    },
+                },
+                _ => None,
+            },
+            _ => None,
+        };
+        let f = match (found, &e.kind) {
+            (Some(ItemRef::Fn(f)), _) => f,
+            (Some(ItemRef::Const(c)), _) => return self.const_ref(sigs, c, &ty, e.span),
+            (None, ExprKind::Name(n)) => {
+                let msg = format!("cannot find `{n}` in this scope");
+                self.diags.error("E0101", e.span, msg);
+                return None;
+            }
+            _ => return self.not_const(e.span),
+        };
+        if let Some(d) = sigs.fns[f].not_a_value(e.span) {
+            self.diags.push(d);
+            return None;
+        }
+        let own = fn_sig(&sigs.fns[f]);
+        if own != *sig {
+            let own = sigs.type_name(&Ty::Fn(Box::new(own)));
+            return self.mismatch(sigs, e.span, &ty, &format!("`{own}`"));
+        }
+        Some(ConstVal::Fn(sigs.fn_struct(f, e.span)))
+    }
+
     fn eval(
         &mut self,
         sigs: &mut Sigs,
@@ -2870,6 +3352,9 @@ impl ConstEval<'_, '_> {
         ty: &Ty,
         mode: ArithMode,
     ) -> Option<ConstVal> {
+        if let Ty::Fn(sig) = ty {
+            return self.function(sigs, e, sig);
+        }
         // A type with a range: a value of its base type, inside the range.
         if let Ty::Ranged(r) = ty {
             let info = sigs.ranges[r.0].clone();
@@ -3147,6 +3632,12 @@ fn depends(sigs: &Sigs, ty: &Ty) -> bool {
         Ty::Array(t, n) => crate::types::is_unknown_len(*n) || depends(sigs, t),
         Ty::Slice(t, _) | Ty::Opt(t) | Ty::Ref(t, _) => depends(sigs, t),
         Ty::Res(a, b) => depends(sigs, a) || depends(sigs, b),
+        Ty::Fn(f) => depends(sigs, &f.ret) || f.params.iter().any(|(_, t)| depends(sigs, t)),
+        Ty::Struct(s) if sigs.structs[s.0].closure.is_some() => sigs.structs[s.0]
+            .closure
+            .as_ref()
+            .and_then(|c| c.home)
+            .is_some_and(|f| sigs.abstract_inst(f)),
         Ty::Struct(s) => sigs.structs[s.0]
             .inst
             .is_some_and(|i| sigs.instances[i].is_abstract || sigs.instances[i].dependent),
@@ -3163,6 +3654,15 @@ pub fn template_env(tinfo: &TemplateInfo, t: usize, args: &[GenArg]) -> Env {
         val_tys: tinfo.params.iter().map(|p| p.val_ty.clone()).collect(),
         bounds: tinfo.params.iter().map(|p| p.bounds.clone()).collect(),
     }
+}
+
+/// The parameters of template `t` as its own arguments.
+pub fn abstract_args(tinfo: &TemplateInfo, t: usize) -> Vec<GenArg> {
+    let arg = |(i, p): (usize, &TParam)| match p.val_ty {
+        Some(_) => GenArg::Val(None),
+        None => GenArg::Ty(Ty::Param(t, i)),
+    };
+    tinfo.params.iter().enumerate().map(arg).collect()
 }
 
 /// The interface a name in module `module` stands for: one of the module,
@@ -3217,6 +3717,7 @@ fn mentions_self(ty: &Ty) -> bool {
         Ty::Param(t, _) => *t == crate::ifaces::SELF_T,
         Ty::Array(t, _) | Ty::Slice(t, _) | Ty::Opt(t) | Ty::Ref(t, _) => mentions_self(t),
         Ty::Res(t, e) => mentions_self(t) || mentions_self(e),
+        Ty::Fn(f) => mentions_self(&f.ret) || f.params.iter().any(|(_, t)| mentions_self(t)),
         _ => false,
     }
 }
@@ -3330,8 +3831,8 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
         let param_of = |name: &str| generics.iter().position(|g| g.name == name);
         let mut all: Vec<(usize, usize)> = Vec::new();
         for (pi, g) in generics.iter().enumerate() {
-            for (n, sp) in &g.bounds {
-                if let Some(i) = resolve_iface(sigs, mi, n, *sp, diags) {
+            for b in g.bounds.iter().filter(|b| b.func.is_none()) {
+                if let Some(i) = resolve_iface(sigs, mi, &b.name, b.span, diags) {
                     all.push((pi, i));
                 }
             }
@@ -3350,7 +3851,8 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
             };
             b.ifaces
                 .iter()
-                .filter_map(|(n, sp)| resolve_iface(sigs, mi, n, *sp, diags))
+                .filter(|x| x.func.is_none())
+                .filter_map(|x| resolve_iface(sigs, mi, &x.name, x.span, diags))
                 .map(|i| (p, i))
                 .collect()
         };
@@ -3381,8 +3883,9 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                 let mut cond = Vec::new();
                 for b in &d.cond {
                     if let Some(p) = param_of(&b.param) {
-                        for (n, sp) in &b.ifaces {
-                            if let Some(i) = resolve_iface(sigs, mi, n, *sp, &mut Diags::default())
+                        for x in &b.ifaces {
+                            if let Some(i) =
+                                resolve_iface(sigs, mi, &x.name, x.span, &mut Diags::default())
                             {
                                 cond.push((p, i));
                             }
@@ -3393,6 +3896,46 @@ fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                     if sigs.ifaces[iface].fns.iter().any(|x| x.name == f.name) {
                         per_method[fi].extend(cond.iter().copied());
                     }
+                }
+            }
+        }
+        // The functions a parameter must be, as in `F: bool fn(T)`.
+        let mut funcs: Vec<(usize, &ast::TypeExpr)> = Vec::new();
+        for (pi, g) in generics.iter().enumerate() {
+            funcs.extend(
+                g.bounds
+                    .iter()
+                    .filter_map(|b| Some((pi, b.func.as_deref()?))),
+            );
+        }
+        for b in wheres {
+            if let Some(p) = param_of(&b.param) {
+                funcs.extend(
+                    b.ifaces
+                        .iter()
+                        .filter_map(|x| Some((p, x.func.as_deref()?))),
+                );
+            }
+        }
+        for b in methods.iter().flat_map(|m| m.iter()) {
+            if let Some(x) = b.ifaces.iter().find(|x| x.func.is_some()) {
+                diags.push(
+                    Diagnostic::new(
+                        "E0201",
+                        x.span,
+                        "a function type bounds a parameter where the parameter is declared",
+                    )
+                    .label("not in the `where` of one function"),
+                );
+            }
+        }
+        if !funcs.is_empty() {
+            let args: Vec<GenArg> = abstract_args(&sigs.templates[t], t);
+            let env = template_env(&sigs.templates[t], t, &args);
+            for (p, te) in funcs {
+                let ty = resolve_type(sigs, mi, None, &env, te, false, diags);
+                if let Ty::Fn(f) = ty {
+                    sigs.templates[t].params[p].func = Some(*f);
                 }
             }
         }
@@ -3574,7 +4117,7 @@ fn field_info(
     diags: &mut Diags,
 ) -> FieldInfo {
     let ty = match (&f.ty.kind, f.mode) {
-        (TypeKind::Dyn(m, n), ParamMode::Ref | ParamMode::ConstRef) => {
+        (TypeKind::Dyn(m, n, _), ParamMode::Ref | ParamMode::ConstRef) => {
             match resolve_dyn(sigs, module, m.as_deref(), n, f.ty.span, diags) {
                 Ty::Dyn(i, _) => Ty::Dyn(i, f.mode == ParamMode::Ref),
                 other => other,
@@ -3704,8 +4247,8 @@ fn decl_ifaces(
                 );
                 continue;
             };
-            for (n, sp) in &b.ifaces {
-                if let Some(i) = resolve_iface(sigs, module, n, *sp, diags) {
+            for x in &b.ifaces {
+                if let Some(i) = resolve_iface(sigs, module, &x.name, x.span, diags) {
                     cond.push((p, i));
                 }
             }
@@ -3838,6 +4381,7 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 text: false,
                 walk_only: false,
                 release: None,
+                closure: None,
             });
             instance.sid = Some(sid);
         }
@@ -3998,6 +4542,21 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
             Ty::Res(t, e) => format!("R{}E{}", ty(sigs, t), ty(sigs, e)),
             Ty::Param(_, i) => format!("P{i}"),
             Ty::Dyn(i, m) => format!("D{}{}", if *m { "m" } else { "" }, sigs.iface_c(*i)),
+            Ty::Fn(f) => {
+                let ps: String = f
+                    .params
+                    .iter()
+                    .map(|(m, t)| {
+                        let m = match m {
+                            ParamMode::Value => "",
+                            ParamMode::Ref => "r",
+                            ParamMode::ConstRef => "c",
+                        };
+                        format!("_{m}{}", ty(sigs, t))
+                    })
+                    .collect();
+                format!("fn{}{ps}_{}", f.params.len(), ty(sigs, &f.ret))
+            }
             Ty::Error => "err".into(),
         }
     }
@@ -4319,6 +4878,30 @@ fn resolve_generic(
                 );
                 return Ty::Error;
             }
+        }
+    }
+    for (i, a) in out.iter().enumerate() {
+        let GenArg::Ty(ty) = a else { continue };
+        let Some(f) = &sigs.templates[t].params[i].func else {
+            continue;
+        };
+        let found: Vec<Option<GenArg>> = out.iter().cloned().map(Some).collect();
+        let Some(want) = sigs.subst(&Ty::Fn(Box::new(f.clone())), t, &found, te.span) else {
+            return Ty::Error;
+        };
+        let fits = matches!(&want, Ty::Fn(w) if sigs.callable(ty) == Some(w));
+        if !fits {
+            let at = args.get(i).map_or(te.span, |x| x.span);
+            let (tn, wn) = (sigs.type_name(ty), sigs.type_name(&want));
+            diags.push(
+                Diagnostic::new("E0702", at, format!("`{tn}` is not a `{wn}`"))
+                    .label(format!("this is a `{tn}`"))
+                    .note(format!(
+                        "`{}` requires `{wn}`",
+                        sigs.templates[t].params[i].name
+                    )),
+            );
+            return Ty::Error;
         }
     }
     match sigs.instance(t, &out, te.span) {

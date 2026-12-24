@@ -11,7 +11,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-031: fn types, closures and Closure<F, N>
 - **Priority**: medium
 - **Epic**: EPIC-006
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_closures_iterators_and_runes
 - **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
@@ -19,7 +19,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-032: Iterators
 - **Priority**: medium
 - **Epic**: EPIC-006
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_closures_iterators_and_runes
 - **Description**: Iterators. From plan 023, for the plan of this item: {b:c} of Chapter 21 must write only valid text for a byte from 128 up, so that Text.format keeps the promise of str (ADR-0037), and the first program of Chapter 21 that needs only the arguments becomes a case of the suite once files are read in blocks (FR-009 of the spec).
@@ -419,7 +419,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-096: Walk a text letter by letter
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-22, owner's request
 - **Plan**: grizzly_closures_iterators_and_runes
 - **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune. Plan 023 (ADR-0037) settled the promise it depends on: a str is always valid UTF-8, so walking its letters needs no error.

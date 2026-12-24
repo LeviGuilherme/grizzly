@@ -99,6 +99,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 mode,
                 span: Span::default(),
                 mode_span: None,
+                captured: false,
             };
             let two = |f: &str, mode: ParamMode, ret: Ty| IfaceFn {
                 name: f.into(),
@@ -126,6 +127,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                             mode: ParamMode::Ref,
                             span: Span::default(),
                             mode_span: None,
+                            captured: false,
                         },
                     ],
                     ret: Ty::Void,
@@ -148,6 +150,14 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
 pub fn subst_self(ty: &Ty, iface: usize, with: &Ty) -> Ty {
     match ty {
         Ty::Param(SELF_T, i) if *i == iface => with.clone(),
+        Ty::Fn(f) => Ty::Fn(Box::new(crate::types::FnTy {
+            params: f
+                .params
+                .iter()
+                .map(|(m, t)| (*m, subst_self(t, iface, with)))
+                .collect(),
+            ret: subst_self(&f.ret, iface, with),
+        })),
         Ty::Array(t, n) => Ty::Array(Box::new(subst_self(t, iface, with)), *n),
         Ty::Slice(t, m) => Ty::Slice(Box::new(subst_self(t, iface, with)), *m),
         Ty::Opt(t) => Ty::Opt(Box::new(subst_self(t, iface, with))),
@@ -238,14 +248,19 @@ impl Sigs {
                 matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool) || text(ty)
             }
             Core::Add | Core::Sub | Core::Mul => matches!(ty, Ty::Int(_) | Ty::Float(_)),
-            Core::Copy => !self.is_resource(ty),
+            Core::Copy => {
+                // A closure that changes what it captured is only moved.
+                let changes = matches!(ty, Ty::Struct(s) if self.structs[s.0].closure.is_some()
+                    && self.structs[s.0].fields.iter().any(|f| matches!(f.ty, Ty::Ref(_, true))));
+                !self.is_resource(ty) && !changes
+            }
             Core::Zero => match ty {
                 Ty::Struct(s) => {
                     let info = &self.structs[s.0];
                     info.zero || info.fields.iter().all(|f| f.is_pub)
                 }
                 Ty::Ranged(r) => self.ranges[r.0].holds(0),
-                Ty::File => false,
+                Ty::File | Ty::Fn(_) => false,
                 _ => true,
             },
             Core::Linear => false,

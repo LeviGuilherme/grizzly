@@ -1,0 +1,12 @@
+// expect-error: E0504 @ 6
+
+import std.io;
+
+u32 fn(u32) adder(u32 n) {
+    return x => x + n;
+}
+
+void main() {
+    u32 fn(u32) add = adder(5);
+    io.println("{}", add(10));
+}

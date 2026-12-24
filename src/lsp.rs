@@ -239,7 +239,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
         }
         Def::Template(t) => {
             let info = &sigs.templates[*t];
-            let own = sigs.fns.iter().enumerate();
+            let own = sigs.fns.all();
             let on_its_own = own
                 .filter(|(i, f)| f.span == info.span && sigs.abstract_inst(*i))
                 .map(|(_, f)| f)
@@ -397,7 +397,7 @@ fn shared_decls(sigs: &Sigs, prog: &Program) -> HashMap<Span, Span> {
             }
         }
     };
-    for s in &sigs.structs {
+    for s in sigs.structs.iter() {
         for i in &s.ifaces {
             share(i.iface, &s.fns);
         }

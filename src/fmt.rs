@@ -436,7 +436,7 @@ impl<'a> Printer<'a> {
             Tok::LBracket if matches!(prev, Tok::Str(_)) => false,
             Tok::LParen | Tok::LBracket => !matches!(
                 prev,
-                Tok::Ident(_) | Tok::RParen | Tok::RBracket | Tok::Void
+                Tok::Ident(_) | Tok::RParen | Tok::RBracket | Tok::Void | Tok::Fn
             ),
             _ => true,
         }

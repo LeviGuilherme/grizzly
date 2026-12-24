@@ -1,5 +1,16 @@
 //! Types, and the rules for widening and conversion between them.
 
+/// How a parameter receives its argument (Chapter 6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ParamMode {
+    /// A copy, or the ownership of a resource.
+    Value,
+    /// `ref T`: the caller's variable, lent for reading and writing.
+    Ref,
+    /// `const ref T`: the caller's value, lent for reading.
+    ConstRef,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IntTy {
     I8,
@@ -182,6 +193,13 @@ impl View {
     }
 }
 
+/// `R fn(A, B)`: the parameters, each with its mode, and the result.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct FnTy {
+    pub params: Vec<(ParamMode, Ty)>,
+    pub ret: Ty,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Ty {
     Int(IntTy),
@@ -216,6 +234,9 @@ pub enum Ty {
     /// holds `T` behind a pointer, as a `ref` parameter does. `ref? T` is
     /// `Opt(Ref(..))`, whose `none` is the null address (Chapter 10).
     Ref(Box<Ty>, bool),
+    /// `R fn(A)`: a function, with what it captured when it is a closure
+    /// (Chapter 22). It holds a reference to that, as a slice does.
+    Fn(Box<FnTy>),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,

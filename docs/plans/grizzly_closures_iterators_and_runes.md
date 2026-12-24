@@ -3,10 +3,10 @@ plan_id: grizzly_closures_iterators_and_runes
 project: grizzly
 title: Closures, iterators and runes
 version: v0.6.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T03:41:58'
-updated_at: '2026-12-24T03:41:58'
+updated_at: '2026-12-24T04:11:49'
 session_id: null
 tags: []
 supersedes: null
@@ -19,11 +19,17 @@ backlog_items:
 spec_dir: specs/024-closures-iterators-and-runes
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Functions as values
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Closures
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Closures that are kept
   done: false
 - name: Interfaces
@@ -41,6 +47,15 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2026-12-24T04:11:48'
+  by: LeviGuilherme
+  note: 'Milestone ''Book'' completed: Approved by the owner on 2026-12-24 with the three proposals; chapters 21 and 22 written'
+- at: '2026-12-24T04:11:49'
+  by: LeviGuilherme
+  note: Milestone 'Functions as values' completed
+- at: '2026-12-24T04:11:49'
+  by: LeviGuilherme
+  note: Milestone 'Closures' completed
 ---
 
 # Closures, iterators and runes

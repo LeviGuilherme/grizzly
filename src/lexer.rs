@@ -44,6 +44,7 @@ pub enum Tok {
     Interface,
     Extend,
     Dyn,
+    Fn,
     // Punctuation.
     LParen,
     RParen,
@@ -55,6 +56,8 @@ pub enum Tok {
     Semi,
     Dot,
     DotDot,
+    /// `=>`, between the parameters of a closure and its body.
+    Arrow,
     Plus,
     Minus,
     Star,
@@ -134,6 +137,7 @@ fn keyword(s: &str) -> Option<Tok> {
         "interface" => Tok::Interface,
         "extend" => Tok::Extend,
         "dyn" => Tok::Dyn,
+        "fn" => Tok::Fn,
         "where" => Tok::Where,
         _ => return None,
     })
@@ -262,6 +266,7 @@ fn lex_mode(file: FileId, src: &str, diags: &mut Diags, comments: bool) -> Vec<T
                 "&&" => (Tok::AndAnd, 2),
                 "||" => (Tok::OrOr, 2),
                 "==" => (Tok::EqEq, 2),
+                "=>" => (Tok::Arrow, 2),
                 "!=" => (Tok::NotEq, 2),
                 "<=" => (Tok::Le, 2),
                 ">=" => (Tok::Ge, 2),

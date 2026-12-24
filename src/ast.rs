@@ -49,6 +49,9 @@ pub struct InterfaceDecl {
     pub is_pub: bool,
     pub name: String,
     pub name_span: Span,
+    /// The parameters between `<` and `>`, as `T` in `Iterator<T>`
+    /// (Chapter 22).
+    pub generics: Vec<GenericParam>,
     pub fns: Vec<FnDecl>,
     /// For each function: written without a body, so every type needs it.
     pub required: Vec<bool>,
@@ -167,16 +170,7 @@ pub struct Param {
     pub mode_span: Option<Span>,
 }
 
-/// How a parameter receives its argument (Chapter 6).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ParamMode {
-    /// A copy, or the ownership of a resource.
-    Value,
-    /// `ref T`: the caller's variable, lent for reading and writing.
-    Ref,
-    /// `const ref T`: the caller's value, lent for reading.
-    ConstRef,
-}
+pub use crate::types::ParamMode;
 
 #[derive(Debug, Clone)]
 pub struct StructDecl {
@@ -210,7 +204,19 @@ pub struct GenericParam {
     /// The type of a value parameter; `None` for a type parameter.
     pub value_ty: Option<TypeExpr>,
     /// `T: Eq + Show`, written in the list.
-    pub bounds: Vec<(String, Span)>,
+    pub bounds: Vec<BoundTy>,
+}
+
+/// What a type parameter must be: an interface, `Show` or `Iterator<T>`, or
+/// a function, `bool fn(u8)` (Chapters 18 and 22).
+#[derive(Debug, Clone)]
+pub struct BoundTy {
+    /// The interface, as `Show` or `mem.Allocator`; empty for a function.
+    pub name: String,
+    pub span: Span,
+    /// The arguments of an interface with parameters.
+    pub args: Vec<TypeExpr>,
+    pub func: Option<Box<TypeExpr>>,
 }
 
 /// `T: Eq + Show`, in a `where` or a conditional interface.
@@ -218,7 +224,7 @@ pub struct GenericParam {
 pub struct Bound {
     pub param: String,
     pub span: Span,
-    pub ifaces: Vec<(String, Span)>,
+    pub ifaces: Vec<BoundTy>,
 }
 
 /// An interface a struct declares: `Show`, or `Show if T: Show`.
@@ -227,6 +233,8 @@ pub struct IfaceDecl {
     pub module: Option<String>,
     pub name: String,
     pub span: Span,
+    /// The arguments of an interface with parameters.
+    pub args: Vec<TypeExpr>,
     pub cond: Vec<Bound>,
 }
 
@@ -273,11 +281,20 @@ pub enum TypeKind {
     Res(Box<TypeExpr>, Box<TypeExpr>),
     /// `dyn Sensor`: a value of any type that is a `Sensor`, behind a
     /// reference (Chapter 18).
-    Dyn(Option<String>, String),
+    Dyn(Option<String>, String, Vec<TypeExpr>),
+    /// `bool fn(u8)`: a function (Chapter 22).
+    Fn(Box<FnTypeExpr>),
     /// `ref T` (`true`: it writes) or `const ref T`, and `ref? T` and
     /// `const ref? T` (`true`: it may be `none`): a reference to one value,
     /// as a result or a local (Chapters 6 and 10).
     Ref(Box<TypeExpr>, bool, bool),
+}
+
+/// The type of a function: its result and the types of its parameters.
+#[derive(Debug, Clone)]
+pub struct FnTypeExpr {
+    pub ret: TypeExpr,
+    pub params: Vec<(ParamMode, TypeExpr)>,
 }
 
 /// The length of an array type: a number, or a constant expression over the
@@ -546,8 +563,25 @@ pub enum ExprKind {
     None,
     /// `try e`: every error union in `e` is unwrapped, and an error leaves.
     Try(Box<Expr>),
+    /// `b => b == 10`, `(a, b) => { ... }` or `[n] x => x + n`: a closure
+    /// (Chapter 22).
+    Closure(Box<Closure>),
     /// Stands in for an expression that failed to parse.
     Error,
+}
+
+#[derive(Debug, Clone)]
+pub struct Closure {
+    /// The names in brackets, copied into the closure.
+    pub carried: Option<Vec<(String, Span)>>,
+    pub params: Vec<(String, Span)>,
+    pub body: ClosureBody,
+}
+
+#[derive(Debug, Clone)]
+pub enum ClosureBody {
+    Expr(Expr),
+    Block(Block),
 }
 
 #[derive(Debug, Clone)]

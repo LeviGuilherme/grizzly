@@ -10,10 +10,15 @@ use crate::ast::{
 use crate::cursor::Place;
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
-use crate::sigs::{ConstVal, Env, GenArg, ItemRef, ParamInfo, Sigs};
+use crate::sigs::{
+    closure_struct, fn_sig, ClosureKey, ClosureOf, ConstVal, Env, FieldInfo, FnInfo, GenArg,
+    ItemRef, ParamInfo, Sigs,
+};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
-use crate::types::{EnumId, FloatTy, IntTy, RangeId, StructId, Ty, View};
+use crate::types::{EnumId, FloatTy, FnTy, IntTy, RangeId, StructId, Ty, View};
+
+mod closures;
 
 /// Checks every function of the program. Each body is checked independently.
 pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<TFn>, Diags) {
@@ -155,8 +160,26 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
         diags.extend(c.diags);
     }
     let mut fns = Vec::new();
+    let mut closures = HashMap::new();
+    for c in &sigs.const_closures {
+        let mut k = Checker::bare(sigs, sources, &contracts, c.module, c.id);
+        if let ExprKind::Closure(e) = &c.e.kind {
+            let params: Vec<_> = c.sig.params.clone();
+            k.closure_as(c.id, None, e, &params, Some(c.sig.ret.clone()), c.e.span);
+        }
+        closures.extend(k.closures);
+        diags.extend(k.diags);
+    }
     for (mi, id, f) in &decls {
-        let (mut tfn, d) = check_fn(sigs, sources, &contracts, *mi, *id, f, &Env::default());
+        let (mut tfn, d) = check_fn(
+            sigs,
+            sources,
+            &contracts,
+            (*mi, *id),
+            f,
+            &Env::default(),
+            &mut closures,
+        );
         tfn.contract = contracts[*id].clone();
         fns.push(tfn);
         diags.extend(d);
@@ -179,10 +202,10 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             sigs,
             sources,
             &contracts,
-            inst.module,
-            inst.fn_id,
+            (inst.module, inst.fn_id),
             f,
             &inst.env,
+            &mut closures,
         );
         let mut tfn = tfn;
         tfn.contract = contracts[inst.fn_id].clone();
@@ -203,6 +226,9 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             diags.push(e);
         }
     }
+    let mut closures: Vec<TFn> = closures.into_values().collect();
+    closures.sort_by_key(|f| f.id);
+    fns.extend(closures);
     (fns, diags)
 }
 
@@ -246,10 +272,10 @@ fn check_fn(
     sigs: &Sigs,
     sources: &SourceMap,
     contracts: &[Option<TExpr>],
-    module: usize,
-    id: usize,
+    (module, id): (usize, usize),
     f: &ast::FnDecl,
     env: &Env,
+    closures: &mut HashMap<usize, TFn>,
 ) -> (TFn, Diags) {
     let info = &sigs.fns[id];
     let mut c = Checker::new(sigs, sources, contracts, module, id);
@@ -257,6 +283,7 @@ fn check_fn(
     let params = c.declare_params();
     let body = c.block(&f.body, false);
     c.report_literal_cuts();
+    closures.extend(std::mem::take(&mut c.closures));
     let ends_ok = matches!(&info.ret, Ty::Res(t, _) if **t == Ty::Void);
     if info.ret != Ty::Void && !ends_ok && !info.ret.is_error() && !returns(&body) {
         c.diags.push(
@@ -279,6 +306,7 @@ fn check_fn(
             body,
             contract: None,
             dyn_uses: c.dyn_uses,
+            fn_uses: c.fn_uses,
             hashed: c.hashed,
         },
         c.diags,
@@ -391,6 +419,15 @@ struct Checker<'a> {
     const_refs: Vec<(LocalId, Span)>,
     /// The (type, interface) pairs turned into a `dyn`, for their tables.
     dyn_uses: Vec<(Ty, usize)>,
+    /// The closures turned into a `fn`, for the functions that call them.
+    fn_uses: Vec<Ty>,
+    /// The variables with no name of the closures, for the block being
+    /// checked (`TStmt::Hold`).
+    held: Vec<LocalId>,
+    /// For the body of a closure: what it is.
+    closure: Option<InClosure>,
+    /// The bodies of the closures of this function, by their numbers.
+    closures: HashMap<usize, TFn>,
     /// The types whose language-given `hash` is called.
     hashed: Vec<Ty>,
     /// The number of the next `Shared` value.
@@ -434,6 +471,28 @@ struct Checker<'a> {
     /// The `E0402` of cuts of those variables, reported at the end of the
     /// function for the ones it never changes.
     literal_cuts: Vec<(LocalId, Span, Diagnostic)>,
+}
+
+/// The closure whose body is checked. The variables of the function around it
+/// are its first ones, and those it uses are what it captures (Chapter 22).
+struct InClosure {
+    seen: Vec<Seen>,
+    /// The closure has names in brackets.
+    carries: bool,
+    /// The type of its value comes from the first one it gives.
+    infer: bool,
+}
+
+/// A variable of the function around a closure.
+struct Seen {
+    name: String,
+    used: bool,
+    /// The closure changes it.
+    written: bool,
+    /// Named in the brackets.
+    carried: bool,
+    /// The span of its first use.
+    at: Span,
 }
 
 /// What a `try` does with an error, and what it found so far.
@@ -493,18 +552,36 @@ impl<'a> Checker<'a> {
         id: usize,
     ) -> Checker<'a> {
         let info = &sigs.fns[id];
+        let mut c = Checker::bare(sigs, sources, contracts, module, id);
+        c.owner = info.owner.clone();
+        c.ret = info.ret.clone();
+        c
+    }
+
+    /// The checker of a value outside a function.
+    fn bare(
+        sigs: &'a Sigs,
+        sources: &'a SourceMap,
+        contracts: &'a [Option<TExpr>],
+        module: usize,
+        id: usize,
+    ) -> Checker<'a> {
         Checker {
             const_refs: Vec::new(),
             dyn_uses: Vec::new(),
+            fn_uses: Vec::new(),
+            held: Vec::new(),
+            closure: None,
+            closures: HashMap::new(),
             hashed: Vec::new(),
             shared: std::cell::Cell::new(0),
             sigs,
             contracts,
             sources,
             module,
-            owner: info.owner.clone(),
+            owner: None,
             allow_bind: false,
-            ret: info.ret.clone(),
+            ret: Ty::Void,
             locals: Vec::new(),
             scopes: vec![Vec::new()],
             loops: 0,
@@ -669,7 +746,12 @@ impl<'a> Checker<'a> {
         if new_scope {
             self.scopes.push(Vec::new());
         }
-        let out = b.stmts.iter().filter_map(|s| self.stmt(s)).collect();
+        let outer = std::mem::take(&mut self.held);
+        let mut out: Vec<TStmt> = b.stmts.iter().filter_map(|s| self.stmt(s)).collect();
+        let held = std::mem::replace(&mut self.held, outer);
+        if !held.is_empty() {
+            out.insert(0, TStmt::Hold(held, b.span));
+        }
         if new_scope {
             self.scopes.pop();
         }
@@ -1060,6 +1142,14 @@ impl<'a> Checker<'a> {
                     };
                     self.defer_leaves(what, *sp);
                 } else if self.loops == 0 {
+                    let what = if matches!(s, Stmt::Break(_)) {
+                        "break"
+                    } else {
+                        "continue"
+                    };
+                    if self.leaves_closure(what, *sp) {
+                        return None;
+                    }
                     self.diags
                         .error("E0002", *sp, "`break` and `continue` only go inside a loop");
                 }
@@ -1090,6 +1180,15 @@ impl<'a> Checker<'a> {
                             );
                         }
                         TStmt::Return(None, *sp)
+                    }
+                    Some(v) if self.closure.as_ref().is_some_and(|c| c.infer) => {
+                        let t = self.expr(v, None);
+                        if let Some(c) = &mut self.closure {
+                            c.infer = false;
+                        }
+                        self.ret = t.ty.clone();
+                        let t = self.consume(t);
+                        TStmt::Return(Some(t), *sp)
                     }
                     Some(v) => {
                         if ret == Ty::Void {
@@ -1984,6 +2083,10 @@ impl<'a> Checker<'a> {
                     self.diags.push(d);
                     return false;
                 }
+                if !l.mutable && self.carried(*id) {
+                    self.diags.push(self.carried_diag(&n, t.span));
+                    return false;
+                }
                 if !l.mutable {
                     let msg = if assign {
                         format!("cannot assign to `{n}`, which is a constant")
@@ -1995,8 +2098,7 @@ impl<'a> Checker<'a> {
                     );
                     return false;
                 }
-                // From here on it may hold another text than its first.
-                self.literals.remove(id);
+                self.changed(*id);
                 true
             }
             TExprKind::Global(c) => {
@@ -2035,7 +2137,10 @@ impl<'a> Checker<'a> {
                 false
             }
             TExprKind::Index { base, .. } => match &base.ty {
-                Ty::Slice(_, View::Mut) => true,
+                Ty::Slice(_, View::Mut) => {
+                    self.changed_through(base);
+                    true
+                }
                 Ty::Slice(..) => {
                     let what = self.root_name(base);
                     let mut d = Diagnostic::new(
@@ -2106,6 +2211,10 @@ impl<'a> Checker<'a> {
             let l = &self.locals[id];
             if !l.mutable && !l.read_only {
                 let n = l.name.clone();
+                if self.carried(id) {
+                    self.diags.push(self.carried_diag(&n, base.span));
+                    return false;
+                }
                 self.diags.push(
                     Diagnostic::new(
                         "E0208",
@@ -2118,6 +2227,43 @@ impl<'a> Checker<'a> {
             }
         }
         self.writable(base, true)
+    }
+
+    /// Notes that a variable is changed: it may hold another text than its
+    /// first, and a closure captures it to change it.
+    fn changed(&mut self, id: LocalId) {
+        self.literals.remove(&id);
+        if let Some(seen) = self.closure.as_mut().and_then(|c| c.seen.get_mut(id)) {
+            seen.written = true;
+        }
+    }
+
+    /// `changed` for the variable that holds the slice or `dyn` something is
+    /// changed through: a closure that does so is the only one to use it.
+    fn changed_through(&mut self, t: &TExpr) {
+        match &t.kind {
+            TExprKind::Local(id) if self.closure.is_some() && !self.carried(*id) => {
+                self.changed(*id)
+            }
+            TExprKind::Field(b, _) | TExprKind::Index { base: b, .. } => self.changed_through(b),
+            _ => {}
+        }
+    }
+
+    /// Whether a variable is in the brackets of the closure being checked.
+    fn carried(&self, id: LocalId) -> bool {
+        let seen = self.closure.as_ref().and_then(|c| c.seen.get(id));
+        seen.is_some_and(|s| s.carried)
+    }
+
+    fn carried_diag(&self, name: &str, span: Span) -> Diagnostic {
+        Diagnostic::new(
+            "E0208",
+            span,
+            format!("`{name}` was copied into the closure, and is read-only there"),
+        )
+        .label("changed here")
+        .help("keep a state that changes in a struct with a method")
     }
 
     fn root_name(&self, t: &TExpr) -> String {
@@ -2144,11 +2290,25 @@ impl<'a> Checker<'a> {
     /// a variable is moved out of it.
     fn consume(&mut self, t: TExpr) -> TExpr {
         if !self.sigs.is_resource(&t.ty) {
+            if self.closure.is_some() && self.sigs.changes_through(&t.ty) {
+                self.changed_through(&t);
+            }
             return t;
         }
         match &t.kind {
             TExprKind::Local(id) => {
                 let l = &self.locals[*id];
+                if self.closure.as_ref().is_some_and(|c| *id < c.seen.len()) {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0503",
+                            t.span,
+                            format!("a closure cannot move `{}`, which it captured", l.name),
+                        )
+                        .label("moved here"),
+                    );
+                    return error_expr(t.span);
+                }
                 if l.by_ref {
                     self.diags.push(
                         Diagnostic::new(
@@ -2210,6 +2370,7 @@ impl<'a> Checker<'a> {
     fn unused(&mut self, t: &TExpr, span: Span) {
         let name = match &t.kind {
             TExprKind::Call(f, _) => self.sigs.fns[*f].name.clone(),
+            TExprKind::CallFn(f, _) => self.root_name(f).trim_matches('`').to_string(),
             TExprKind::Builtin(b, _) => builtin_name(*b).into(),
             TExprKind::Ask(it, _) => format!("io.ask_{}", it.name()),
             _ => {
@@ -2256,6 +2417,12 @@ impl<'a> Checker<'a> {
         }
         if let Some(t) = self.text_literal(&e, target) {
             return t;
+        }
+        // A closure, or what a template receives as a function, as a `fn`.
+        if let Ty::Fn(want) = target {
+            if !matches!(e.ty, Ty::Fn(_)) && self.sigs.callable(&e.ty) == Some(want) {
+                return self.as_fn(e);
+            }
         }
         // A value or an error where an error union is expected.
         if let Ty::Res(ok, err) = target {
@@ -2662,7 +2829,7 @@ impl<'a> Checker<'a> {
     fn no_zero(&self, ty: &Ty) -> Option<(Option<String>, Ty)> {
         fn inside(sigs: &Sigs, ty: &Ty, seen: &mut Vec<Ty>) -> Option<(Option<String>, Ty)> {
             let (owner, fields) = match ty {
-                Ty::File | Ty::Dyn(..) | Ty::Ref(..) | Ty::Res(..) => {
+                Ty::File | Ty::Dyn(..) | Ty::Ref(..) | Ty::Res(..) | Ty::Fn(_) => {
                     return Some((None, ty.clone()))
                 }
                 Ty::Array(t, _) => return inside(sigs, t, seen),
@@ -2835,7 +3002,13 @@ impl<'a> Checker<'a> {
             }
             _ => expected,
         };
+        if let ExprKind::Name(_) | ExprKind::Field(..) | ExprKind::Generic(..) = &e.kind {
+            if let Some(t) = self.fn_named(e, expected) {
+                return t;
+            }
+        }
         match &e.kind {
+            ExprKind::Closure(c) => self.closure(c, expected, e.span),
             ExprKind::Error => error_expr(e.span),
             ExprKind::Is(x, p) => self.is_expr(x, p, false, e.span),
             ExprKind::None => match expected {
@@ -2969,15 +3142,7 @@ impl<'a> Checker<'a> {
             return self.at_cursor(Place::Names(names), span);
         }
         if let Some(id) = self.find_local(n) {
-            let l = &self.locals[id];
-            crate::names::record(
-                span,
-                crate::names::Def::Local {
-                    decl: l.span,
-                    ty: l.ty.clone(),
-                },
-            );
-            return texpr(TExprKind::Local(id), l.ty.clone(), span);
+            return self.local_value(id, span);
         }
         // A value parameter of the template: a constant of the instance, or
         // an unknown while the template is checked on its own (Chapter 17).
@@ -3027,6 +3192,46 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// A variable read by its name. In a closure, one of the function around
+    /// it is captured.
+    fn local_value(&mut self, id: LocalId, span: Span) -> TExpr {
+        let l = &self.locals[id];
+        let ty = l.ty.clone();
+        crate::names::record(
+            span,
+            crate::names::Def::Local {
+                decl: l.span,
+                ty: ty.clone(),
+            },
+        );
+        if let Some(c) = &mut self.closure {
+            if let Some(s) = c.seen.get_mut(id) {
+                if c.carries && !s.carried {
+                    if !ty.is_error() {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0504",
+                                span,
+                                format!("`{}` is not in the brackets of this closure", s.name),
+                            )
+                            .label("a variable of the function around it")
+                            .help(format!(
+                                "a closure with brackets uses only what it carries: add `{}` to them",
+                                s.name
+                            )),
+                        );
+                    }
+                    return error_expr(span);
+                }
+                if !s.used {
+                    s.at = span;
+                }
+                s.used = true;
+            }
+        }
+        texpr(TExprKind::Local(id), ty, span)
+    }
+
     fn const_value(&mut self, c: usize, span: Span) -> TExpr {
         let info = &self.sigs.consts[c];
         match &info.value {
@@ -3038,9 +3243,11 @@ impl<'a> Checker<'a> {
             ConstVal::Float(f) => texpr(TExprKind::Float(*f), info.ty.clone(), span),
             ConstVal::Bool(b) => texpr(TExprKind::Bool(*b), Ty::Bool, span),
             ConstVal::Error => error_expr(span),
-            ConstVal::Str(_) | ConstVal::Zero | ConstVal::Struct(_) | ConstVal::Array(_) => {
-                texpr(TExprKind::Global(c), info.ty.clone(), span)
-            }
+            ConstVal::Str(_)
+            | ConstVal::Zero
+            | ConstVal::Struct(_)
+            | ConstVal::Array(_)
+            | ConstVal::Fn(_) => texpr(TExprKind::Global(c), info.ty.clone(), span),
         }
     }
 
@@ -4466,6 +4673,10 @@ impl<'a> Checker<'a> {
                             _ => self.assert(args, span),
                         }
                     }
+                    Some(ItemRef::Const(_)) => {
+                        let f = self.expr(callee, None);
+                        self.call_value(f, args, span)
+                    }
                     Some(_) => {
                         self.diags
                             .error("E0201", callee.span, format!("`{n}` is not a function"));
@@ -4610,6 +4821,10 @@ impl<'a> Checker<'a> {
                                 }
                                 self.call_generic(t, None, args, *mspan, span)
                             }
+                            Some(ItemRef::Const(_)) => {
+                                let f = self.expr(callee, None);
+                                self.call_value(f, args, span)
+                            }
                             _ => {
                                 self.diags.error(
                                     "E0101",
@@ -4645,6 +4860,17 @@ impl<'a> Checker<'a> {
                     }
                 }
                 let b = self.expr(base, None);
+                // A field that is a function: `op.run(3)`.
+                if let Ty::Struct(s) = &b.ty {
+                    let field = self.sigs.structs[s.0].fields.iter();
+                    if field
+                        .clone()
+                        .any(|f| f.name == *method && self.sigs.callable(&f.ty).is_some())
+                    {
+                        let f = self.expr(callee, None);
+                        return self.call_value(f, args, span);
+                    }
+                }
                 if self.sigs.method_of(&b.ty, method).is_none() && !matches!(b.ty, Ty::Dyn(..)) {
                     let word = crate::names::Def::Member(b.ty.clone(), true, method.clone());
                     crate::names::record(*mspan, word);
@@ -4713,13 +4939,8 @@ impl<'a> Checker<'a> {
                 error_expr(span)
             }
             _ => {
-                let t = self.expr(callee, None);
-                if !t.ty.is_error() {
-                    self.diags
-                        .error("E0201", callee.span, "this is not a function");
-                }
-                self.args_only(args);
-                error_expr(span)
+                let f = self.expr(callee, None);
+                self.call_value(f, args, span)
             }
         }
     }
@@ -4749,6 +4970,22 @@ impl<'a> Checker<'a> {
                     format!("`take` leaves the zero value, and `{name}` has no zero"),
                 )
                 .label(format!("holds `{name}`")),
+            );
+            return error_expr(span);
+        }
+        // A function has nothing to leave behind. The library takes the
+        // values of a list, whose places are never read again.
+        let std = crate::modules::is_std(&self.sigs.modules[self.module].key);
+        let part = self.no_zero(&p.ty).map(|(_, held)| held);
+        if let (false, Some(held @ Ty::Fn(_))) = (std, part) {
+            let held = self.tyname(&held);
+            self.diags.push(
+                Diagnostic::new(
+                    "E0212",
+                    args[0].span,
+                    format!("`take` leaves the zero value, and `{held}` has no zero"),
+                )
+                .label(format!("holds `{held}`")),
             );
             return error_expr(span);
         }
@@ -4845,6 +5082,7 @@ impl<'a> Checker<'a> {
         };
         let aparams = self.sigs.fns[afid].params.clone();
         let mut broken = false;
+        let mut missing_fn = false;
         if found.iter().any(Option::is_none) {
             // Deduce: type the arguments on their own and match them
             // against the parameters, left to right.
@@ -4856,6 +5094,9 @@ impl<'a> Checker<'a> {
                 .collect();
             order.push(usize::MAX);
             order.extend((0..args.len().min(aparams.len())).filter(|&i| flexible(&args[i])));
+            // A function given for a parameter bound by a `fn` type comes last:
+            // the types of a closure's parameters come from the others.
+            order.sort_by_key(|&i| i != usize::MAX && self.fn_bound(t, &aparams[i].ty).is_some());
             for i in order {
                 if i == usize::MAX {
                     if let Some(want) = self.want.clone() {
@@ -4877,6 +5118,20 @@ impl<'a> Checker<'a> {
                 let mut scratch = Diags::default();
                 std::mem::swap(&mut scratch, &mut self.diags);
                 let locals = self.locals.len();
+                let held = self.held.len();
+                if let Some(pi) = self.fn_bound(t, &p.ty) {
+                    let found_one = self.deduce_fn(t, pi, a, &mut found, span);
+                    self.locals.truncate(locals);
+                    self.held.truncate(held);
+                    std::mem::swap(&mut scratch, &mut self.diags);
+                    if !found_one {
+                        // What is wrong with the function is told here: the
+                        // call may never be checked against it.
+                        self.diags.extend(scratch);
+                        missing_fn = true;
+                    }
+                    continue;
+                }
                 // `&x` for a `ref` parameter: the type is the one of `x`.
                 let a = match &a.kind {
                     ExprKind::NamedArg(_, _, v) => v.as_ref(),
@@ -4888,6 +5143,7 @@ impl<'a> Checker<'a> {
                 };
                 let ta = self.expr(a, None);
                 self.locals.truncate(locals);
+                self.held.truncate(held);
                 std::mem::swap(&mut scratch, &mut self.diags);
                 if ta.ty.is_error() {
                     broken = true;
@@ -4904,6 +5160,9 @@ impl<'a> Checker<'a> {
                     }
                 }
             }
+        }
+        if missing_fn {
+            return error_expr(span);
         }
         if broken && found.iter().any(Option::is_none) {
             // An argument with an error of its own was already reported.
@@ -4956,6 +5215,10 @@ impl<'a> Checker<'a> {
                 self.args_only(args);
                 return error_expr(span);
             }
+        }
+        if !self.fn_args_fit(t, &targs, &aparams, args, nspan) {
+            self.args_only(args);
+            return error_expr(span);
         }
         match self.sigs.instance(t, &targs, span) {
             Some(i) => match self.sigs.instances[i].fid {
@@ -5713,7 +5976,10 @@ impl<'a> Checker<'a> {
                             span,
                         )
                     }
-                    Ty::Slice(e, View::Mut) if e == elem => t,
+                    Ty::Slice(e, View::Mut) if e == elem => {
+                        self.changed_through(&t);
+                        t
+                    }
                     other => {
                         self.diags.error(
                             "E0205",
@@ -5792,7 +6058,8 @@ impl<'a> Checker<'a> {
                 || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, View::Const)) if a == b)
                 || (p.ty == Ty::str() && (self.is_text(&t.ty) || self.is_bytes(&t.ty)))
                 || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, View::Const)) if a == **b)
-                || (matches!(t.kind, TExprKind::Str(_)) && self.is_text(&p.ty));
+                || (matches!(t.kind, TExprKind::Str(_)) && self.is_text(&p.ty))
+                || matches!(&p.ty, Ty::Fn(f) if self.sigs.callable(&t.ty) == Some(f));
             if !ok {
                 let mut d = Diagnostic::new(
                     "E0205",
@@ -5946,6 +6213,9 @@ impl<'a> Checker<'a> {
             );
             self.args_only(args);
             return error_expr(span);
+        }
+        if f.params[0].mode == ParamMode::Ref {
+            self.changed_through(&recv);
         }
         // A `ref dyn` kept in a field changes its value only when the field
         // itself can be changed.
@@ -6805,18 +7075,10 @@ impl<'a> Checker<'a> {
         let first = segs.next().unwrap_or("");
         let mut end = first.len();
         let mut cur = match self.find_local(first) {
+            Some(id) if exact => self.local_value(id, at(0, end)),
             Some(id) => {
-                let l = &self.locals[id];
-                if exact {
-                    crate::names::record(
-                        at(0, end),
-                        crate::names::Def::Local {
-                            decl: l.span,
-                            ty: l.ty.clone(),
-                        },
-                    );
-                }
-                texpr(TExprKind::Local(id), l.ty.clone(), at(0, end))
+                let t = self.local_value(id, at(0, end));
+                texpr(t.kind, t.ty, t.span)
             }
             None => match self.sigs.lookup(self.module, first) {
                 Some(ItemRef::Const(c)) => {
@@ -7356,6 +7618,7 @@ fn param(name: &str, ty: Ty, mode: ParamMode) -> ParamInfo {
         mode,
         span: Span::new(crate::span::FileId(0), 0, 0),
         mode_span: None,
+        captured: false,
     }
 }
 

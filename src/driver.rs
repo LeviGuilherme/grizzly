@@ -1140,7 +1140,7 @@ fn compile_saving(
         modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
     // Rounds: each one finds the uses of templates the one before did not
     // make yet, until a round finds none (research.md R1).
-    let mut known: Vec<sigs::InstKey> = Vec::new();
+    let mut known = sigs::Known::default();
     let mut rounds = 0;
     let (table, mut fns, mut diags) = loop {
         rounds += 1;
@@ -1155,7 +1155,7 @@ fn compile_saving(
             .requests
             .borrow()
             .iter()
-            .filter(|(k, _)| !known.contains(k))
+            .filter(|(k, _)| !known.instances.contains(k))
             .cloned()
             .collect();
         if new.is_empty() || rounds > MAX_INSTANCE_DEPTH {
@@ -1171,7 +1171,7 @@ fn compile_saving(
             }
             break (table, fns, diags);
         }
-        known.extend(new.into_iter().map(|(k, _)| k));
+        table.found(&mut known);
     };
     if crate::names::is_on() {
         crate::uses::note(&table, &program, sources);

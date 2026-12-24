@@ -309,9 +309,9 @@ impl Changes {
                 self.place(b);
                 self.expr(b);
             }
-            K::Deref(b) => self.expr(b),
+            K::Deref(b) | K::ToFn(b) | K::Stored(_, b) => self.expr(b),
             K::Call(_, a) | K::CallSwap(_, a) | K::Builtin(_, a) => self.args(a),
-            K::DynCall(_, _, r, a) | K::BitMethod(_, r, a) => {
+            K::DynCall(_, _, r, a) | K::BitMethod(_, r, a) | K::CallFn(r, a) => {
                 self.args(std::slice::from_ref(r));
                 self.args(a);
             }
@@ -453,7 +453,7 @@ impl Changes {
                     self.stmts(&c.body);
                 }
             }
-            TStmt::Break(_) | TStmt::Continue(_) | TStmt::Return(None, _) => {}
+            TStmt::Break(_) | TStmt::Continue(_) | TStmt::Return(None, _) | TStmt::Hold(..) => {}
         }
     }
 }
@@ -752,7 +752,7 @@ impl Prover<'_> {
                 let inner = self.kept(b, facts);
                 self.stmts(b, &inner);
             }
-            TStmt::Break(_) | TStmt::Continue(_) | TStmt::Return(None, _) => {}
+            TStmt::Break(_) | TStmt::Continue(_) | TStmt::Return(None, _) | TStmt::Hold(..) => {}
         }
     }
 
@@ -907,7 +907,7 @@ impl Prover<'_> {
             | K::Builtin(_, a)
             | K::InitArray(a)
             | K::EnumValue(_, _, a) => a.iter_mut().for_each(|x| self.expr(x, facts)),
-            K::BitMethod(_, r, a) | K::DynCall(_, _, r, a) => {
+            K::BitMethod(_, r, a) | K::DynCall(_, _, r, a) | K::CallFn(r, a) => {
                 self.expr(r, facts);
                 a.iter_mut().for_each(|x| self.expr(x, facts));
             }
@@ -941,6 +941,8 @@ impl Prover<'_> {
             | K::Panic(b)
             | K::Take(b)
             | K::Deref(b)
+            | K::ToFn(b)
+            | K::Stored(_, b)
             | K::Is(b, _) => self.expr(b, facts),
             K::ParseNum(a, Some(b))
             | K::ParseRange(_, a, b)

@@ -143,6 +143,7 @@ impl<'a> Graph<'a> {
         for s in stmts {
             match s {
                 TStmt::Let(id, _, _) => locals.push(*id),
+                TStmt::Hold(ids, _) => locals.extend(ids),
                 // The names a condition's patterns give values to are
                 // declared in the block that holds the `if` or `while`.
                 TStmt::If(c, ..) | TStmt::While(c, ..) => condition_binds(c, &mut locals),
@@ -276,7 +277,7 @@ impl<'a> Graph<'a> {
             }
             TStmt::Block(b, _) => self.list(b, cont),
             // Placed at the end of its block by `list`.
-            TStmt::Defer(..) => cont,
+            TStmt::Defer(..) | TStmt::Hold(..) => cont,
         }
     }
 
@@ -330,7 +331,9 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         | TExprKind::CallSwap(_, a)
         | TExprKind::Builtin(_, a)
         | TExprKind::InitArray(a) => a.iter().for_each(|x| reads(x, out)),
-        TExprKind::BitMethod(_, r, a) | TExprKind::DynCall(_, _, r, a) => {
+        TExprKind::BitMethod(_, r, a)
+        | TExprKind::DynCall(_, _, r, a)
+        | TExprKind::CallFn(r, a) => {
             reads(r, out);
             a.iter().for_each(|x| reads(x, out));
         }
@@ -344,6 +347,8 @@ fn reads(e: &TExpr, out: &mut Vec<(LocalId, Span)>) {
         | TExprKind::Borrow(b)
         | TExprKind::Deref(b)
         | TExprKind::ToDyn(b)
+        | TExprKind::ToFn(b)
+        | TExprKind::Stored(_, b)
         | TExprKind::Unary(_, b, _)
         | TExprKind::Widen(b)
         | TExprKind::Shared(_, b)
@@ -772,6 +777,28 @@ impl Checker<'_> {
                 }
                 continue;
             };
+            // What a closure stores in what it captured is never told to the
+            // function around it, not even for a `T`.
+            let closure = self.sigs.fns[self.f.id].params[d].captured;
+            if closure && o != d {
+                let (dn, on) = (
+                    self.name(dest).to_string(),
+                    self.name(l.place.root).to_string(),
+                );
+                self.push(
+                    Diagnostic::new(
+                        "E0508",
+                        span,
+                        format!("a closure cannot store a reference to `{on}` in `{dn}`"),
+                    )
+                    .label(format!("this refers to `{on}`"))
+                    .note(format!(
+                        "`{dn}` is outside the closure, where nothing says what it would refer to"
+                    ))
+                    .help("copy the data, or do it in a loop"),
+                );
+                return;
+            }
             if o == d || self.generic_param(o) || stores.contains(&(d, o)) {
                 continue;
             }
@@ -976,6 +1003,7 @@ impl Checker<'_> {
                 let name = format!("to `{}`", self.name(*id));
                 let held = self.eval(e, &mut st, Some(&name));
                 st.moved.remove(id);
+                self.move_changing(e, &held, &mut st, &name);
                 self.store(&mut st, *id, Vec::new(), held, *sp, true);
             }
             Step::Assign(p, compound, v, sp) => {
@@ -984,6 +1012,7 @@ impl Checker<'_> {
                     .as_ref()
                     .map(|t| format!("to `{}`", self.place_name(t)));
                 let held = self.eval(v, &mut st, desc.as_deref());
+                self.move_changing(v, &held, &mut st, desc.as_deref().unwrap_or("away"));
                 // A value that holds no references, as one read through a
                 // reference to a copied type, refers to nothing (BUG-020).
                 let held = if self.holds_refs(&v.ty) || self.sigs.copy_reborrows(&v.ty) {
@@ -1064,6 +1093,7 @@ impl Checker<'_> {
                 if let Some(e) = e {
                     let held = self.eval(e, &mut st, Some("out of the function"));
                     self.escape(e, &held);
+                    self.lent_twice(e, &held);
                     self.declared_origin(e, &held);
                 }
             }
@@ -1093,6 +1123,18 @@ impl Checker<'_> {
             }
         }
         st
+    }
+
+    /// A `fn` that changes what it captured is moved when it is assigned
+    /// (Chapter 22): the variable it was in is not used again.
+    fn move_changing(&mut self, e: &TExpr, held: &Held, st: &mut State, into: &str) {
+        let (TExprKind::Local(id), Ty::Fn(_)) = (&e.kind, &e.ty) else {
+            return;
+        };
+        if held.iter().any(|(_, l)| l.write && !l.external) {
+            let at = (e.span.lo, e.span.hi, into.to_string());
+            st.moved.insert(*id, at);
+        }
     }
 
     /// Gives a variable (or a field of it) the references of a value.
@@ -1191,6 +1233,10 @@ impl Checker<'_> {
         for (h, l, bottom, at) in found {
             let origin = self.name(bottom).to_string();
             let hn = self.name(h).to_string();
+            let origin = match origin.as_str() {
+                "#closure" => "the closure".to_string(),
+                _ => origin,
+            };
             let span = Span {
                 file: self.f_file(),
                 lo: l.since.0,
@@ -1531,12 +1577,84 @@ impl Checker<'_> {
                 all.extend(args.iter().cloned());
                 self.call(&fname, None, &modes, &all, &ret, st)
             }
+            // What a closure captured is what its value refers to.
+            TExprKind::ToFn(inner) => {
+                let (place, h) = match (&inner.kind, place_of(inner)) {
+                    (TExprKind::Stored(id, init), _) => {
+                        let h = self.eval(init, st, None);
+                        let hidden = Place {
+                            root: *id,
+                            path: Vec::new(),
+                        };
+                        (Some(hidden), h)
+                    }
+                    (_, Some(p)) => {
+                        self.use_root(st, p.root, root_span(inner));
+                        self.index_parts(inner, st);
+                        self.access(st, &p, false, e.span, None);
+                        let h = self.held_at(st, &p);
+                        (Some(p), h)
+                    }
+                    _ => (None, self.view(inner, st, false, e.span)),
+                };
+                let mut out: Held = h.into_iter().map(|(_, l)| (Vec::new(), l)).collect();
+                if let Some(place) = place {
+                    out.insert((
+                        Vec::new(),
+                        Loan {
+                            place,
+                            write: false,
+                            external: false,
+                            since: (e.span.lo, e.span.hi),
+                        },
+                    ));
+                }
+                out
+            }
+            TExprKind::Stored(_, inner) => self.eval(inner, st, None),
+            // A call reads the function, and changes it when it may be
+            // called again from inside: two paths to what it captured are
+            // then never used in turns.
+            TExprKind::CallFn(f, args) => {
+                let Some(sig) = self.sigs.callable(&f.ty).cloned() else {
+                    return Held::new();
+                };
+                let fname = match place_of(f) {
+                    Some(p) => self.place_name(&p),
+                    None => "this function".into(),
+                };
+                let again = self.sigs.may_reenter(&sig);
+                let mut held = match place_of(f) {
+                    Some(p) => {
+                        self.use_root(st, p.root, root_span(f));
+                        self.index_parts(f, st);
+                        self.access(st, &p, again, f.span, None);
+                        self.held_at(st, &p)
+                    }
+                    None => self.eval(f, st, None),
+                };
+                let modes: Vec<ParamMode> = sig.params.iter().map(|p| p.0).collect();
+                let given = self.call(&fname, Some(Callee::Value), &modes, args, &sig.ret, st);
+                if !self.holds_refs(&sig.ret) {
+                    return Held::new();
+                }
+                let write = gives_write(&sig.ret);
+                held = held
+                    .into_iter()
+                    .map(|(_, mut l)| {
+                        l.write = l.write && write;
+                        (Vec::new(), l)
+                    })
+                    .collect();
+                held.extend(given);
+                held
+            }
             TExprKind::Call(f, args) | TExprKind::CallSwap(f, args) => {
                 let info = &self.sigs.fns[*f];
                 let fname = info.name.clone();
                 let modes: Vec<ParamMode> = info.params.iter().map(|p| p.mode).collect();
                 let ret = info.ret.clone();
-                self.call(&fname, Some(*f), &modes, args, &ret, st)
+                self.call(&fname, Some(Callee::Fn(*f)), &modes, args, &ret, st)
             }
             TExprKind::Builtin(b, args) => {
                 let (name, modes): (&str, Vec<ParamMode>) = match b {
@@ -1685,7 +1803,7 @@ impl Checker<'_> {
     fn call(
         &mut self,
         fname: &str,
-        callee: Option<usize>,
+        callee: Option<Callee>,
         modes: &[ParamMode],
         args: &[TExpr],
         ret: &Ty,
@@ -1701,8 +1819,11 @@ impl Checker<'_> {
         // result refers to and what it stores (Chapter 18, R16). A template's
         // instance, a call through a table and the library's builtins follow
         // the cautious rule: any reference received, narrowed by type.
-        let declared =
-            callee.filter(|&f| self.sigs.fns[f].inst.is_none() && self.sigs.fns[f].iface.is_none());
+        let declared = match callee {
+            Some(Callee::Fn(f)) => Some(f)
+                .filter(|&f| self.sigs.fns[f].inst.is_none() && self.sigs.fns[f].iface.is_none()),
+            _ => None,
+        };
         for (k, a) in args.iter().enumerate() {
             // The place lent by `&place`, and whether the result may point
             // into it.
@@ -1858,6 +1979,11 @@ impl Checker<'_> {
             }
             written.clear();
         }
+        // A function given as a value stores nothing: one that does is not a
+        // value, and a closure is refused (`E0508`).
+        if callee == Some(Callee::Value) {
+            written.clear();
+        }
         // A place lent for writing whose type can hold references may keep
         // those of the other arguments, as `list.push(&tools, tool)` keeps
         // the references of `tool` (Chapter 15).
@@ -1919,11 +2045,7 @@ impl Checker<'_> {
         if !self.holds_refs(ret) {
             return Held::new();
         }
-        let write = match ret {
-            Ty::Slice(_, View::Mut) | Ty::Ref(_, true) => true,
-            Ty::Opt(r) => matches!(**r, Ty::Ref(_, true)),
-            _ => false,
-        };
+        let write = gives_write(ret);
         result
             .into_iter()
             .map(|(_, mut l)| {
@@ -1933,12 +2055,77 @@ impl Checker<'_> {
             .collect()
     }
 
+    /// `E0504` for a closure returned as a `fn`, which holds only the address
+    /// of what it captured (Chapter 22).
+    fn closure_escapes(&mut self, e: &TExpr, held: &[&(Vec<usize>, Loan)]) {
+        for (_, l) in held {
+            let root = &self.f.locals[l.place.root];
+            if l.external || root.by_ref {
+                continue;
+            }
+            let d = if root.name == "#closure" {
+                Diagnostic::new(
+                    "E0504",
+                    e.span,
+                    "the returned closure carries a value, and a `fn` only refers to it",
+                )
+                .label("what it carries ends when the function returns")
+            } else {
+                let origin = self.place_name(&l.place);
+                Diagnostic::new(
+                    "E0504",
+                    e.span,
+                    format!(
+                        "the returned closure captures `{origin}`, which ends with the function"
+                    ),
+                )
+                .label(format!("captures `{origin}`"))
+            };
+            self.push(d.help(
+                "return a struct that holds the value and has a method, or a `Closure<F, N>`, with the value in brackets",
+            ));
+            return;
+        }
+    }
+
+    /// `E0501` for a closure that gives a reference to a variable it changes:
+    /// the next call would change it while the reference is in use.
+    fn lent_twice(&mut self, e: &TExpr, held: &Held) {
+        for (_, l) in held {
+            let Some(k) = self.param_pos(l.place.root) else {
+                continue;
+            };
+            let p = &self.sigs.fns[self.f.id].params[k];
+            if !p.captured || p.mode != ParamMode::Ref || l.external && !p.ty.is_slice() {
+                continue;
+            }
+            let origin = self.place_name(&l.place);
+            self.push(
+                Diagnostic::new(
+                    "E0501",
+                    e.span,
+                    format!("this closure changes `{origin}` and gives a reference to it"),
+                )
+                .label(format!("refers to `{origin}`"))
+                .note("the next call would change it while the reference is still in use")
+                .help("copy the data, or do it in a loop"),
+            );
+            return;
+        }
+    }
+
     /// `E0504`: a returned value that refers to a variable of the function.
     fn escape(&mut self, e: &TExpr, held: &Held) {
         // The nearest origin first: a list from an arena over an array
         // refers to both, and the arena is the one it names.
         let mut held: Vec<_> = held.iter().collect();
         held.sort_by_key(|(_, l)| std::cmp::Reverse(l.place.root));
+        // Of a closure, what it captured is told before the closure itself.
+        held.sort_by_key(|(_, l)| self.name(l.place.root) == "#closure");
+        if let TExprKind::ToFn(_) = e.kind {
+            self.closure_escapes(e, &held);
+            return;
+        }
         for (path, l) in held {
             if l.external || self.is_dyn_place(&l.place) {
                 continue;
@@ -2004,6 +2191,23 @@ impl Checker<'_> {
     }
 }
 
+/// What a call runs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Callee {
+    Fn(usize),
+    /// A function that is a value.
+    Value,
+}
+
+/// Whether a result changes what it refers to.
+fn gives_write(ret: &Ty) -> bool {
+    match ret {
+        Ty::Slice(_, View::Mut) | Ty::Ref(_, true) => true,
+        Ty::Opt(r) => matches!(**r, Ty::Ref(_, true)),
+        _ => false,
+    }
+}
+
 /// A local that is a reference to one value: a pointer to a place, as a
 /// `ref` parameter is, that holds the loan of that place (Chapter 6).
 fn is_ref_local(f: &TFn, id: LocalId) -> bool {
@@ -2054,6 +2258,7 @@ fn stmt_span(s: &TStmt) -> Option<Span> {
         | TStmt::Continue(sp)
         | TStmt::Return(_, sp)
         | TStmt::Defer(_, sp)
+        | TStmt::Hold(_, sp)
         | TStmt::Block(_, sp) => Some(*sp),
         TStmt::For { span, .. } | TStmt::ForEach { span, .. } | TStmt::Switch { span, .. } => {
             Some(*span)
