@@ -33,7 +33,7 @@ use crate::ast::{ArithMode, BinOp};
 use crate::fields::{FieldKey, FieldRanges};
 use crate::sigs::{ConstVal, Sigs};
 use crate::tast::*;
-use crate::types::Ty;
+use crate::types::{IntTy, ParamMode, Ty};
 use std::cell::RefCell;
 
 /// Marks the checks that cannot fail, knowing the proven ranges of fields.
@@ -123,7 +123,7 @@ fn run(sigs: &Sigs, fns: &mut [TFn], fields: &FieldRanges, audit: Option<&RefCel
     for f in fns {
         let mut known: Vec<Option<(i128, i128)>> = vec![None; f.locals.len()];
         if let Some(c) = &f.contract {
-            let changed = Changes::of(&f.body);
+            let changed = Changes::of(sigs, &f.body);
             let mut facts = Vec::new();
             contract_facts(c, &mut facts);
             for (id, lo, hi) in facts {
@@ -239,11 +239,14 @@ enum Fact {
     Range(Subject, i128, i128),
     /// `x < s.len()`, the length of a slice variable.
     BelowLen(Subject, LocalId),
+    /// `x < xs.len()` for a collection of the library: the field that counts
+    /// its elements.
+    BelowCount(Subject, Subject),
 }
 
 /// What a list of statements may change.
-#[derive(Default)]
-struct Changes {
+struct Changes<'a> {
+    sigs: &'a Sigs,
     /// Assigned, lent to a `ref` parameter, taken or declared again.
     places: Vec<Subject>,
     /// Given to a call in any way. A field changes through a `const ref`
@@ -252,9 +255,17 @@ struct Changes {
     passed: Vec<LocalId>,
 }
 
-impl Changes {
-    fn of(stmts: &[TStmt]) -> Changes {
-        let mut c = Changes::default();
+impl<'a> Changes<'a> {
+    fn none(sigs: &'a Sigs) -> Changes<'a> {
+        Changes {
+            sigs,
+            places: Vec::new(),
+            passed: Vec::new(),
+        }
+    }
+
+    fn of(sigs: &'a Sigs, stmts: &[TStmt]) -> Changes<'a> {
+        let mut c = Changes::none(sigs);
         c.stmts(stmts);
         c
     }
@@ -268,6 +279,9 @@ impl Changes {
         match f {
             Fact::Range(s, ..) => self.hits(s),
             Fact::BelowLen(s, l) => self.hits(s) || self.hits(&Subject::local(*l)),
+            // A call that only reads the collection does not change its
+            // count, which is never a `@cell`.
+            Fact::BelowCount(s, n) => self.hits(s) || self.places.iter().any(|p| p.overlaps(n)),
         }
     }
 
@@ -314,7 +328,18 @@ impl Changes {
                 self.expr(b);
             }
             K::Deref(b) | K::ToFn(b) | K::Keep(b) => self.expr(b),
-            K::Call(_, a) | K::CallSwap(_, a) | K::Builtin(_, a) => self.args(a),
+            K::Call(f, a) => {
+                let params = &self.sigs.fns[*f].params;
+                for (i, x) in a.iter().enumerate() {
+                    // What a function takes by `const ref` it only reads.
+                    let read = params.get(i).is_some_and(|p| p.mode == ParamMode::ConstRef);
+                    match &x.kind {
+                        K::Borrow(b) if read => self.args(std::slice::from_ref(b)),
+                        _ => self.args(std::slice::from_ref(x)),
+                    }
+                }
+            }
+            K::CallSwap(_, a) | K::Builtin(_, a) => self.args(a),
             K::DynCall(_, _, r, a) | K::BitMethod(_, r, a) | K::CallFn(r, a) => {
                 self.args(std::slice::from_ref(r));
                 self.args(a);
@@ -478,7 +503,7 @@ fn locals_in(e: &TExpr, f: &mut dyn FnMut(LocalId)) {
 /// The variable a fact is about.
 fn fact_root(f: &Fact) -> LocalId {
     match f {
-        Fact::Range(s, ..) | Fact::BelowLen(s, _) => s.root,
+        Fact::Range(s, ..) | Fact::BelowLen(s, _) | Fact::BelowCount(s, _) => s.root,
     }
 }
 
@@ -542,7 +567,7 @@ impl Prover<'_> {
     /// Facts that still hold inside `body`: the ones about subjects the body
     /// never changes.
     fn kept(&self, body: &[TStmt], facts: &[Fact]) -> Vec<Fact> {
-        let changes = Changes::of(body);
+        let changes = Changes::of(self.sigs, body);
         facts
             .iter()
             .filter(|f| !changes.kills(f))
@@ -552,7 +577,7 @@ impl Prover<'_> {
 
     /// Facts that still hold once some expressions ran.
     fn kept_in(&self, exprs: &[&TExpr], facts: &[Fact]) -> Vec<Fact> {
-        let mut changes = Changes::default();
+        let mut changes = Changes::none(self.sigs);
         exprs.iter().for_each(|e| changes.expr(e));
         facts
             .iter()
@@ -714,10 +739,12 @@ impl Prover<'_> {
                 self.stmts(e, &outer);
             }
             TStmt::While(c, b, _) => {
-                self.expr(c, facts);
-                let mut inner = facts.to_vec();
-                inner.extend(self.guards(c, facts));
-                let inner = self.kept(b, &inner);
+                // The condition runs again before each turn, so what it says
+                // holds at the start of the body, whatever the body changes.
+                let kept = self.kept(b, facts);
+                self.expr(c, &kept);
+                let mut inner = kept.clone();
+                inner.extend(self.guards(c, &kept));
                 self.stmts(b, &inner);
             }
             TStmt::For {
@@ -739,6 +766,12 @@ impl Prover<'_> {
                             if let TExprKind::Local(s) = b.kind {
                                 inner.push(Fact::Range(x.clone(), lo, i128::MAX));
                                 inner.push(Fact::BelowLen(x, s));
+                            }
+                        }
+                        (TExprKind::Call(..), None) => {
+                            if let Some(n) = self.count_of(end) {
+                                inner.push(Fact::Range(x.clone(), lo, i128::MAX));
+                                inner.push(Fact::BelowCount(x, n));
                             }
                         }
                         _ => {}
@@ -777,7 +810,7 @@ impl Prover<'_> {
     /// The facts of a condition that still hold once all of it ran: a later
     /// part of it may change what an earlier one compared (`i < 8 && f(&i)`).
     fn after(&self, c: &TExpr, facts: Vec<Fact>) -> Vec<Fact> {
-        let mut changes = Changes::default();
+        let mut changes = Changes::none(self.sigs);
         changes.expr(c);
         facts.into_iter().filter(|f| !changes.kills(f)).collect()
     }
@@ -819,7 +852,7 @@ impl Prover<'_> {
         // The comparison that holds, with the subject on the left.
         let op = if holds { *op } else { negate(*op) };
         let (x, op, other) = match (self.subject(a), self.subject(b)) {
-            (Some(x), _) if self.is_int(a) && (b.cval.is_some() || self.len_of(b).is_some()) => {
+            (Some(x), _) if self.is_int(a) && self.is_limit(b) => {
                 (x, op, b)
             }
             (_, Some(x)) if self.is_int(b) && a.cval.is_some() => (x, flip(op), a),
@@ -850,7 +883,38 @@ impl Prover<'_> {
             }
         } else if let (Some(s), BinOp::Lt) = (self.len_of(other), op) {
             out.push(Fact::BelowLen(x, s));
+        } else if let (Some(n), BinOp::Lt) = (self.count_of(other), op) {
+            out.push(Fact::BelowCount(x, n));
         }
+    }
+
+    /// Whether `x < e` says something: a constant or a length.
+    fn is_limit(&self, e: &TExpr) -> bool {
+        e.cval.is_some() || self.len_of(e).is_some() || self.count_of(e).is_some()
+    }
+
+    /// The field whose value `xs.len()` gives, for a collection of the
+    /// library that is indexed.
+    fn count_of(&self, e: &TExpr) -> Option<Subject> {
+        let TExprKind::Call(f, args) = &strip(e).kind else {
+            return None;
+        };
+        let ([xs], info) = (args.as_slice(), &self.sigs.fns[*f]) else {
+            return None;
+        };
+        let xs = match &xs.kind {
+            TExprKind::Borrow(x) => strip(x),
+            _ => strip(xs),
+        };
+        let Ty::Struct(s) = &xs.ty else { return None };
+        let owner = &self.sigs.structs[s.0];
+        let (_, count) = owner.sequence.filter(|_| !owner.walk_only)?;
+        if info.module != owner.module || info.name != "len" {
+            return None;
+        }
+        let mut subject = self.subject(xs)?;
+        subject.path.push(count);
+        Some(subject)
     }
 
     fn is_int(&self, e: &TExpr) -> bool {
@@ -952,11 +1016,25 @@ impl Prover<'_> {
             K::ParseNum(a, Some(b))
             | K::ParseRange(_, a, b)
             | K::Binary(_, a, b, _)
-            | K::Within(a, b, _)
             | K::OrElse(a, b)
             | K::TryElse(a, b) => {
                 self.expr(a, facts);
                 self.expr(b, facts);
+            }
+            K::Within(a, b, inclusive) => {
+                self.expr(a, facts);
+                self.expr(b, facts);
+                let below = |x: Subject, n: Subject| facts.contains(&Fact::BelowCount(x, n));
+                if !*inclusive
+                    && a.ty == Ty::Int(IntTy::Usize)
+                    && self
+                        .subject(a)
+                        .zip(self.subject(b))
+                        .is_some_and(|(x, n)| below(x, n))
+                {
+                    let i = (**a).clone();
+                    *e = i;
+                }
             }
             K::OrElseBlock(a, body) | K::TryElseBlock(a, body) => {
                 self.expr(a, facts);
