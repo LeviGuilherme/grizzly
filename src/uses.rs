@@ -142,6 +142,10 @@ impl Walker<'_> {
                         .iter()
                         .position(|(_, n)| *n == name)
                         .map(ItemRef::Iface)
+                })
+                .or_else(|| {
+                    let known = self.sigs.iterator().filter(|_| name == "Iterator");
+                    known.map(ItemRef::Iface)
                 })?;
             self.item_name(at, item);
             return Some(item);
@@ -274,6 +278,7 @@ impl Walker<'_> {
             Item::Interface(d) => {
                 if let Some(i) = here(&d.name) {
                     self.item_name(d.name_span, i);
+                    self.generic_params(&d.generics);
                     if let ItemRef::Iface(k) = i {
                         for f in &d.fns {
                             self.function(f, Some(k));
@@ -303,6 +308,9 @@ impl Walker<'_> {
 
     fn declared_iface(&mut self, i: &ast::IfaceDecl) {
         self.named(i.module.as_deref(), &i.name, 0, i.span);
+        for a in &i.args {
+            self.ty(a);
+        }
         self.conditions(&[], &i.cond);
     }
 

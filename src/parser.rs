@@ -2114,7 +2114,22 @@ impl Parser<'_> {
                     break;
                 }
             }
+            let closed = self.peek() == &Tok::RBracket;
             self.expect(Tok::RBracket)?;
+            // `[k` with the cursor, and nothing written after it yet.
+            if self.forgive && !closed {
+                let span = start.to(self.prev_span());
+                let closure = Closure {
+                    carried: Some(names),
+                    params: Vec::new(),
+                    body: ClosureBody::Block(self.no_block()),
+                };
+                return Ok(Expr {
+                    kind: ExprKind::Closure(Box::new(closure)),
+                    span,
+                    paren: false,
+                });
+            }
             carried = Some(names);
         }
         let mut params = Vec::new();
@@ -2131,7 +2146,10 @@ impl Parser<'_> {
         }
         self.expect(Tok::Arrow)?;
         let (body, end) = if self.peek() == &Tok::LBrace {
+            let passed = self.passed;
             let b = self.block();
+            // The cursor is in the body: the call around may not be closed.
+            self.forgive |= self.passed && !passed;
             let end = b.span;
             (ClosureBody::Block(b), end)
         } else {

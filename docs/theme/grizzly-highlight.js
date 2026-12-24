@@ -15,7 +15,7 @@
             "some ok err is Self auto",
         control: "import as if else while for in by rev break continue return switch case default select try defer",
         literal: "true false none",
-        type: "void bool i8 i16 i32 i64 u8 u16 u32 u64 usize f32 f64 str",
+        type: "void bool i8 i16 i32 i64 u8 u16 u32 u64 usize f32 f64 rune str",
         built_in: "assert panic wrap sat checked"
     };
 

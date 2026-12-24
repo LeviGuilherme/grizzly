@@ -94,6 +94,11 @@ impl Checker<'_> {
             });
         }
         for (name, at) in c.carried.iter().flatten() {
+            if crate::names::is_cursor(name) {
+                let names = self.visible();
+                self.at_cursor(Place::Names(names), *at);
+                continue;
+            }
             match self.find_local(name) {
                 Some(vid) => {
                     let l = &self.locals[vid];
@@ -474,6 +479,7 @@ impl Checker<'_> {
                         _ => None,
                     };
                     if let Some(owner) = owner {
+                        self.type_name(base.span, &owner);
                         let f = self.sigs.method_of(&owner, name)?;
                         let module = self.sigs.module_of(&owner).unwrap_or(self.module);
                         if module != self.module && !self.sigs.fns[f].is_pub {

@@ -15,11 +15,11 @@
 ; match: the general patterns leave out the names the special ones take.
 ((type_name (path (identifier) @type.builtin))
   (#any-of? @type.builtin
-    "bool" "f32" "f64" "i8" "i16" "i32" "i64" "str" "u8" "u16" "u32" "u64" "usize"))
+    "bool" "f32" "f64" "i8" "i16" "i32" "i64" "rune" "str" "u8" "u16" "u32" "u64" "usize"))
 (type_identifier) @type
 ((type_name (path (identifier) @type .))
   (#not-any-of? @type
-    "bool" "f32" "f64" "i8" "i16" "i32" "i64" "str" "u8" "u16" "u32" "u64" "usize"))
+    "bool" "f32" "f64" "i8" "i16" "i32" "i64" "rune" "str" "u8" "u16" "u32" "u64" "usize"))
 (generic_param (identifier) @type)
 
 (function_declaration (signature name: (identifier) @function))

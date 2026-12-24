@@ -4828,8 +4828,26 @@ impl<'a> Checker<'a> {
         t
     }
 
+    /// Notes, for the editor, that a name is the one of a struct or an enum.
+    pub(crate) fn type_name(&self, at: Span, ty: &Ty) {
+        match ty {
+            Ty::Struct(s) => crate::names::record(at, crate::names::Def::Struct(*s)),
+            Ty::Enum(e) => crate::names::record(at, crate::names::Def::Enum(*e)),
+            _ => {}
+        }
+    }
+
     fn call_of(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
         if let ExprKind::Generic(inner, targs) = &callee.kind {
+            let word = match &inner.kind {
+                ExprKind::Name(n) | ExprKind::Field(_, n, _) => crate::names::is_cursor(n),
+                _ => false,
+            };
+            if word {
+                let t = self.expr(inner, None);
+                self.args_only(args);
+                return t;
+            }
             if let ExprKind::Name(n) = &inner.kind {
                 if let Some(ItemRef::Template(t)) = self.sigs.lookup(self.module, n) {
                     return self.call_generic(t, Some(targs), args, inner.span, span);
@@ -4850,6 +4868,7 @@ impl<'a> Checker<'a> {
                 };
                 if let Some(t) = of_type {
                     if self.sigs.own_template(&t, name).is_some() {
+                        self.type_name(base.span, &t);
                         return self.type_call(&t, (name, *mspan), Some(targs), args, span);
                     }
                 } else if self.named_item(inner).is_none() {

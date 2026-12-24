@@ -935,8 +935,11 @@ impl Sigs {
     /// the one that checks a template on its own, or one that depends on the
     /// parameters of another template.
     pub fn abstract_inst(&self, f: usize) -> bool {
-        self.fns[f]
-            .inst
+        // A closure has its number before its body is checked, and what it is
+        // only after.
+        self.fns
+            .get(f)
+            .and_then(|f| f.inst)
             .is_some_and(|i| !self.instances[i].emitted())
     }
 
