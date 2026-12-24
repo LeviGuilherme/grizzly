@@ -34,4 +34,4 @@ A `str` is always valid UTF-8 (ADR-0037), and a program could only walk its byte
 
 ## Consequences
 
-A program reads and writes text in any language with the same guarantee as Rust. Measured walking 100 MB of ASCII, Portuguese and Chinese: between 8% faster and 9% slower than `chars()` in Rust, inside the noise of the machine. Classes of letters (`is_letter`, `to_upper`) are a separate item, the next plan of the stage. Checked by `tests/etapa-6/` (`p22` to `p26`; `p23` walks every code point that exists) and by the fuzzer.
+A program reads and writes text in any language with the same guarantee as Rust. Measured walking 100 MB of ASCII, Portuguese and Chinese: between 8% faster and 9% slower than `chars()` in Rust, inside the noise of the machine. With five languages mixed in one line (`letters`, in `bench/`) it takes about 1.45 times the time of Rust, which IMP-068 is to bring down in the performance plan of the stage. Classes of letters (`is_letter`, `to_upper`) are a separate item, the next plan of the stage. Checked by `tests/etapa-6/` (`p22` to `p26`; `p23` walks every code point that exists) and by the fuzzer.

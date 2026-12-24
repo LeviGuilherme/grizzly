@@ -739,6 +739,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
 
+### IMP-068: Walking the letters of a text that mixes languages costs what it costs in Rust
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: The program letters of the performance suite, with five languages in one line, takes 1.57 times the C version and about 1.45 times chars() of Rust (0.302 s, 0.193 s and 0.209 s). With one language at a time the walk is level with Rust. Compare the machine code of mem.next_rune with the decoding of Rust, where the kind of letter changes at each step, and bring it to the same cost.
+
 ## Adjustments
 
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
