@@ -6,6 +6,41 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-045: grizzly panics on a Text with no room, as Text<0>
+- **Severity**: low
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: A collection of the library whose instance is refused (u8[0] is E0201) is used as a sequence by the check that follows, which panics. The error also named a line of the library instead of the line that writes the type.
+
+### BUG-046: A Text literal takes memory for its whole capacity while compiling
+- **Severity**: low
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: Text<N> t = "..." made one node per byte of N, so a large N ended the compiler for lack of memory and a common one wrote N assignments of zero in the C.
+
+### BUG-047: grizzly panics when {} receives a call that gives no value
+- **Severity**: medium
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: io.println("{}", f()) with a void f was accepted by the checks and panicked in the emission; it is E0201, as for the other uses of a void value.
+
+### BUG-048: A template that uses itself twice with new types never ends
+- **Severity**: low
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: The limit of 64 levels of E0707 is reached only after 2^64 instances when each level asks for two. Seen with two closures in a recursive template.
+
+### BUG-049: A type that holds itself nested twice takes exponential time to refuse
+- **Severity**: low
+- **Status**: open
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: -
+- **Description**: struct Node<T> { T a; T b; } used inside itself by a recursive template reaches the limit of E0707, but each level doubles the time of every walk over the type (copy, drop, zero, size). Remember the answer of each type, instead of walking it again.
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -726,6 +761,27 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-24, v0.5.1, PR #147
 - **Plan**: -
 - **Description**: Asked by the owner on 2026-12-23, for the performance plan of v0.6.0. In the first plan of v0.6.0 the program probe of the performance suite measured 16% slower than dev with the flags of grizzly build --release, and 1.3% with -falign-loops=64 -falign-functions=64 in both builds: the difference found was where Clang places a short loop, not added work. The owner accepted it until this item. To do: measure every program of bench/ with no alignment, 32 and 64 bytes, on x86_64 and arm64, with the time, its spread and the size of the executable; check that Clang and GCC take the flags on the three systems; and make it the default of the release build if it pays, or write why not.
+
+### IMP-064: panic as the fallback of a try in a declaration
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: u32 x = try f() else panic("no"); is E0201, because panic gives no value, while the form with a block, else { panic("no"); }, works. A call that never returns could stand for any type.
+
+### IMP-065: Call a function of a type through the name of its module, and of a type of a template
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: module.Type.function(...) is E0201 and needs the type imported by name; Box<u32>.make(...) has no way to be written. Both are the natural form of a constructor.
+
+### IMP-066: A chain with limit leaves the loop as soon as it has enough
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: Measured in stage 6, plan 2: a for over a chain with limit takes about 10% more than a loop by hand that leaves with break, because limit asks once more and answers none. Proposal for the performance plan of the stage: read the C and find a form in which Clang joins the two tests.
 
 ## Adjustments
 

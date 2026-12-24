@@ -1,0 +1,31 @@
+// The letters of a text in several languages (Chapter 22): a text of about
+// a megabyte is walked letter by letter in each round; the run prints how
+// many letters are outside ASCII and a sum of their numbers.
+import std.io;
+import std.mem;
+import std.text: Text;
+
+const str LINE = "The bear sleeps. O urso não dorme à noite. L’ours dort là. 熊在森林里睡觉。クマは眠る。 😀 ";
+
+void main() {
+    Text text = text.new(mem.heap);
+    for (i in 0..8000) {
+        try text.append(LINE) else {
+            return;
+        }
+    }
+
+    u64 sum = 0;
+    u64 others = 0;
+    u32 rounds = io.ask_u32("");
+    for (round in 0..rounds) {
+        for (r in text.runes()) {
+            if (r > '~') {
+                others += 1;
+            }
+            sum += u32(r) ^ round;
+        }
+    }
+
+    io.println("{others} {sum}");
+}

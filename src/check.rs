@@ -6023,27 +6023,26 @@ impl<'a> Checker<'a> {
     /// itself, or one it holds (Chapter 14). A struct that declares `Zero`
     /// answers for everything it holds.
     fn zero_private(&self, ty: &Ty) -> Option<StructId> {
-        self.zero_private_in(ty, 0)
+        self.zero_private_in(ty, &mut Vec::new())
     }
 
-    fn zero_private_in(&self, ty: &Ty, depth: usize) -> Option<StructId> {
-        // A struct that holds itself is refused on its own (E0201).
-        if depth > 64 {
-            return None;
-        }
+    /// `seen` holds the structs that gave no answer: one held twice is not
+    /// walked again, and one that holds itself is refused on its own (E0201).
+    fn zero_private_in(&self, ty: &Ty, seen: &mut Vec<StructId>) -> Option<StructId> {
         match ty {
-            Ty::Array(t, _) => self.zero_private_in(t, depth + 1),
+            Ty::Array(t, _) => self.zero_private_in(t, seen),
             Ty::Struct(sid) => {
                 let info = &self.sigs.structs[sid.0];
-                if info.zero {
+                if info.zero || seen.contains(sid) {
                     return None;
                 }
+                seen.push(*sid);
                 if info.module != self.module && info.fields.iter().any(|f| !f.is_pub) {
                     return Some(*sid);
                 }
                 info.fields
                     .iter()
-                    .find_map(|f| self.zero_private_in(&f.ty, depth + 1))
+                    .find_map(|f| self.zero_private_in(&f.ty, seen))
             }
             _ => None,
         }

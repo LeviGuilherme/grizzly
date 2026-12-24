@@ -5,7 +5,7 @@
 ## Phase 1: The book (M1)
 - [x] T001 `docs/src/ch22-closures-iteradores.md`: what rules 2, 3, 6, 9, 10, 11, 15, 16 and 18 add; a section on the letters of a text (FR-001)
 - [x] T002 `ch06-dono-unico.md`, `ch16-colecoes.md`, `ch18-generics.md`, `ch21-hex-dump.md` and Appendices A, B, C, D and F (FR-001)
-- [ ] T003 Appendix E, `docs/tools/check_grammar.py` and `extract_cases.py`: `rune`, the literals, the formats, methods with parameters; the cases that now run
+- [x] T003 Appendix E, `docs/tools/check_grammar.py` and `extract_cases.py`: `rune`, the literals, the formats, methods with parameters; the cases that now run
 
 ## Phase 2: Functions as values (M2)
 - [x] T004 Cases of rules 1 to 6 in `tests/etapa-6/`, seen failing
@@ -29,19 +29,19 @@
 ## Phase 6: Iterators (M6)
 - [x] T015 Cases of rules 17 to 19, seen failing
 - [x] T016 `src/check.rs`, `src/modules.rs`, `src/std/iter.grz`, `src/std/list.grz`: `for`, the methods, `iter`, `add_all` (R6)
-- [ ] T017 The chain against the loop written by hand in `bench/`, and its C read for indirect calls (SC-002)
+- [x] T017 The chain against the loop written by hand in `bench/`, and its C read for indirect calls (SC-002)
 
 ## Phase 7: Runes (M7)
 - [x] T018 Cases of rules 20 to 24, seen failing; the test over every number
 - [x] T019 `src/lexer.rs`, `src/types.rs`, `src/check.rs`, `src/emit.rs`, `src/std/text.grz`, `src/rt/grz_rt.h` (R7)
-- [ ] T020 `runes()` against `chars()` of Rust in `bench/` (SC-005)
+- [x] T020 `runes()` against `chars()` of Rust in `bench/` (SC-005)
 
 ## Phase 8: hex-dump (M8)
 - [x] T021 Cases of rules 25 to 27, seen failing; `src/check.rs`, `src/emit.rs`, `src/rt/grz_rt.h` (R8)
 - [x] T022 `hex-dump` as a case, with the sizes of story 4, on the three systems (SC-001)
 
 ## Phase 9: Docs and close (M9)
-- [ ] T023 `src/fmt.rs`, `src/uses.rs`, `src/complete.rs`, `src/docs.rs`, `src/std/decl/`, the debugger's scripts, `editors/` (FR-008)
-- [ ] T024 Translations; `tests/book-*/`; `src/explain/`
-- [ ] T025 ADR-0039 to ADR-0041, the constitution, architecture pages, README, `tests/fuzz/`
+- [x] T023 `src/fmt.rs`, `src/uses.rs`, `src/complete.rs`, `src/docs.rs`, `src/std/decl/`, the debugger's scripts, `editors/` (FR-008)
+- [x] T024 Translations; `tests/book-*/`; `src/explain/`
+- [x] T025 ADR-0039 to ADR-0041, the constitution, architecture pages, README, `tests/fuzz/`
 - [ ] T026 `bench/` against `dev` (SC-003), `cargo test`, protocol checks, pull request into `dev`
