@@ -35,7 +35,8 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-044, FEAT-082, FEAT-083, ADJ-012, IMP-046, FEAT-084, IMP-047, FEAT-089, IMP-052, FEAT-091, ADJ-014, BUG-020, BUG-021, BUG-022, BUG-023, IMP-059, BUG-024, BUG-025, BUG-026, BUG-027, BUG-029
 
 ## v0.5.1: The editor
-- **Status**: in_progress
+- **Status**: released
+- **Released**: 2026-12-23
 - **Goal**: The language server answers for every name of every program: completion, hover, definition and rename without a failure.
 - **Items**: BUG-031, BUG-032, BUG-033, BUG-034, BUG-035, BUG-036, BUG-037, BUG-038, BUG-039
 
