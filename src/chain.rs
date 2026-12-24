@@ -75,17 +75,17 @@ pub fn as_loop(
         .collect();
     let mut out = Vec::new();
 
-    // The values to skip leave before the loop, asked by what is around them.
+    // The values to skip leave before the loop, the innermost step first, and
+    // only when what is around them would ask for a value.
     let skips = steps.contains(&Step::Skip);
     if skips {
         out.push(w.set(ENDED, at, w.expr(ExprKind::Bool(false))));
     }
-    for i in (0..steps.len()).filter(|i| steps[*i] == Step::Skip) {
+    for i in (0..steps.len()).rev().filter(|i| steps[*i] == Step::Skip) {
         let mut cond = w.binary(BinOp::And, w.not(w.name(ENDED)), w.some_left(i));
         for l in limits.iter().filter(|l| **l < i) {
             cond = w.binary(BinOp::And, cond, w.some_left(*l));
         }
-        let none = w.expr(ExprKind::None);
         let end = Stmt::Assign {
             target: w.name(ENDED),
             op: None,
@@ -93,35 +93,27 @@ pub fn as_loop(
             els: None,
             span: at,
         };
-        let ended = w.binary(BinOp::Eq, w.next(i + 1), none);
-        let body = w.block(vec![w.take_one(i), w.when(ended, vec![end])]);
+        let mut all: Vec<Stmt> = limits
+            .iter()
+            .filter(|l| **l > i)
+            .map(|l| w.when(w.not(w.some_left(*l)), vec![end.clone(), Stmt::Break(at)]))
+            .collect();
+        let (mut turn, _) = w.turn(steps, i + 1);
+        turn.push(w.take_one(i));
+        all.push(Stmt::If {
+            cond: w.asked(steps.len()),
+            then: w.block(turn),
+            els: Some(Box::new(Stmt::Block(w.block(vec![end])))),
+            span: at,
+        });
         out.push(Stmt::While {
             cond,
-            body,
+            body: w.block(all),
             span: at,
         });
     }
 
-    // What one turn does with the value `#v0` of the source.
-    let mut turn = Vec::new();
-    let mut last = 0;
-    for (i, step) in steps.iter().enumerate().rev() {
-        let value = w.name(&format!("#v{last}"));
-        match step {
-            Step::Filter => {
-                let passes = w.call(w.field(w.level(i), "test"), vec![value]);
-                turn.push(w.when(w.not(passes), vec![Stmt::Continue(at)]));
-            }
-            Step::Map => {
-                let changed = w.call(w.field(w.level(i), "change"), vec![value]);
-                last += 1;
-                turn.push(w.set(&format!("#v{last}"), at, changed));
-            }
-            Step::Limit => turn.push(w.take_one(i)),
-            Step::Skip => {}
-        }
-    }
-    let value = w.name(&format!("#v{last}"));
+    let (mut turn, value) = w.turn(steps, 0);
     turn.push(match var {
         "_" => Stmt::Discard(value, var_span),
         _ => w.set(var, var_span, value),
@@ -130,9 +122,7 @@ pub fn as_loop(
 
     let level = w.level(steps.len());
     let walk = if source == Source::Asked {
-        let value = w.pattern(ast::PatKind::Bind("#v0".into()));
-        let some = w.pattern(ast::PatKind::Some(Some(Box::new(value))));
-        let mut cond = w.expr(ExprKind::Is(Box::new(w.next(steps.len())), Box::new(some)));
+        let mut cond = w.asked(steps.len());
         for l in &limits {
             cond = w.binary(BinOp::And, w.some_left(*l), cond);
         }
@@ -248,18 +238,51 @@ impl Writer {
         self.call(self.field(self.level(depth), "next"), Vec::new())
     }
 
+    /// `source.next() is some #v0`, with the source `depth` steps inside.
+    fn asked(&self, depth: usize) -> Expr {
+        let value = self.pattern(ast::PatKind::Bind("#v0".into()));
+        let some = self.pattern(ast::PatKind::Some(Some(Box::new(value))));
+        self.expr(ExprKind::Is(Box::new(self.next(depth)), Box::new(some)))
+    }
+
+    /// What one turn does with the value `#v0` of the source, in the steps
+    /// from the innermost out to `first`, and the value it ends with.
+    fn turn(&self, steps: &[Step], first: usize) -> (Vec<Stmt>, Expr) {
+        let mut turn = Vec::new();
+        let mut last = 0;
+        for i in (first..steps.len()).rev() {
+            let value = self.name(&format!("#v{last}"));
+            match steps[i] {
+                Step::Filter => {
+                    let passes = self.call(self.field(self.level(i), "test"), vec![value]);
+                    turn.push(self.when(self.not(passes), vec![Stmt::Continue(self.at)]));
+                }
+                Step::Map => {
+                    let changed = self.call(self.field(self.level(i), "change"), vec![value]);
+                    last += 1;
+                    turn.push(self.set(&format!("#v{last}"), self.at, changed));
+                }
+                Step::Limit => turn.push(self.take_one(i)),
+                Step::Skip => {}
+            }
+        }
+        (turn, self.name(&format!("#v{last}")))
+    }
+
     /// `left > 0`, of a `Limit` or a `Skip`.
     fn some_left(&self, depth: usize) -> Expr {
         let left = self.field(self.level(depth), "left");
         self.binary(BinOp::Gt, left, self.expr(ExprKind::Int(0)))
     }
 
-    /// `left -= 1;`
+    /// `left = wrap(left - 1);`, after `left > 0`.
     fn take_one(&self, depth: usize) -> Stmt {
+        let left = self.field(self.level(depth), "left");
+        let less = self.binary(BinOp::Sub, left.clone(), self.expr(ExprKind::Int(1)));
         Stmt::Assign {
-            target: self.field(self.level(depth), "left"),
-            op: Some(BinOp::Sub),
-            value: self.expr(ExprKind::Int(1)),
+            target: left,
+            op: None,
+            value: self.expr(ExprKind::Mode(ast::ArithMode::Wrap, Box::new(less))),
             els: None,
             span: self.at,
         }
