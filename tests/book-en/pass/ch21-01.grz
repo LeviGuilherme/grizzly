@@ -2,7 +2,7 @@
 // expect-exit: 0
 // args: sample.txt
 // file: sample.txt
-// Hello, world!
+// Olá, mundo!
 // 0123456789 abcdef
 // expect-stdout:
 // 31 bytes

@@ -2,7 +2,7 @@
 // expect-exit: 0
 // args: sample.txt
 // file: sample.txt
-// Bonjour, le monde !
+// Olá, mundo!
 // 0123456789 abcdef
 // expect-stdout:
 // 31 octets

@@ -2,7 +2,7 @@
 // expect-exit: 0
 // args: sample.txt
 // file: sample.txt
-// Bonjour, le monde !
+// Olá, mundo!
 // 0123456789 abcdef
 // expect-stdout:
 // 00000000  4f 6c c3 a1 2c 20 6d 75 6e 64 6f 21 0a 30 31 32  |Ol.., mundo!.012|
