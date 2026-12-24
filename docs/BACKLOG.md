@@ -48,6 +48,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_pools_and_drop
 - **Description**: void f(const ref List<List<u32>> all, const ref List<u32> first) { all[0] = other; first[0] } compiles: the block of a list with an allocator is taken for a slice that points elsewhere, so replacing an element frees memory that another reference still reads.
 
+### BUG-064: What was made for an expression is lost when a later try leaves it
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, by the generated programs of moves (SC-006)
+- **Plan**: grizzly_pools_and_drop
+- **Description**: f(make(1), try g()) with g failing never ends the value of make(1): the drop of a type with Drop does not run, and the memory of a list or a file is not given back. The same for the fields of a struct, the elements of an array and the value of an assignment whose place has a try.
+
 ## Features
 
 ### FEAT-033: Module, growing and struct pools with handles

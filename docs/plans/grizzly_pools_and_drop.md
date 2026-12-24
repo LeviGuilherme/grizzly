@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T19:26:11'
-updated_at: '2026-12-24T20:51:36'
+updated_at: '2026-12-24T21:56:35'
 session_id: null
 tags: []
 supersedes: null
@@ -25,6 +25,7 @@ backlog_items:
 - BUG-061
 - BUG-062
 - BUG-063
+- BUG-064
 spec_dir: specs/027-pools-and-drop
 milestones:
 - name: Book
@@ -85,6 +86,9 @@ status_log:
 - at: '2026-12-24T20:51:36'
   by: LeviGuilherme
   note: Milestone 'Growing pools and pools in a struct' completed
+- at: '2026-12-24T21:56:35'
+  by: LeviGuilherme
+  note: 'Backlog items added: BUG-064'
 ---
 
 The complete detail lives in `specs/027-pools-and-drop/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
@@ -98,3 +102,10 @@ Confirmed by the owner with the approval on 2026-12-24: a loop over `ids()` may 
 ## Detail
 
 Nine milestones: the book, what was left over, `Drop`, `Linear`, module pools, what a function changes, pools that grow and pools in a struct, the speed, and the documents.
+
+## Backlog items
+
+### BUG-064: What was made for an expression is lost when a later try leaves it
+- **Severity**: high
+- **Found**: 2026-12-24, v0.5.1, by the generated programs of moves (SC-006)
+- **Description**: f(make(1), try g()) with g failing never ends the value of make(1): the drop of a type with Drop does not run, and the memory of a list or a file is not given back. The same for the fields of a struct, the elements of an array and the value of an assignment whose place has a try.

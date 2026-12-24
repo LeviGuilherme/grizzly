@@ -15,6 +15,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drops  # noqa: E402
 import fuzz  # noqa: E402
 
 # A compiler that reads what to do from the program: `check` and `build`,
@@ -144,6 +145,36 @@ class Programs(unittest.TestCase):
                 self.assertIn(p.returncode, (0, 1), p.stderr)
                 accepted += p.returncode == 0
             self.assertGreaterEqual(accepted, 4)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+class Drops(unittest.TestCase):
+    def test_a_seed_makes_the_same_program(self):
+        self.assertEqual(drops.program(3, 4), drops.program(3, 4))
+        self.assertNotEqual(drops.program(3, 4)[0], drops.program(3, 5)[0])
+
+    def test_the_model_ends_each_value_once(self):
+        # What a program prints as made or refused, it prints once as ended.
+        w = drops.World(0)
+        w.block([
+            drops.Node("", lambda w: w.declare("a", drops.Guard(1))),
+            drops.Node("", lambda w: w.declare("b", drops.Many("pair", [drops.Guard(2), drops.Guard(3)]))),
+        ])
+        self.assertEqual(w.out, ["pair", "3", "2", "1"])
+
+    def test_the_places_of_the_pool_do_not_count(self):
+        self.assertEqual(drops.line_of("1/2: 7 5 ok 9 8"), "1/2: 7 5 ok 8 9")
+        self.assertNotEqual(drops.line_of("1/2: 7 5 ok"), drops.line_of("1/2: 5 7 ok"))
+
+    @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()) and os.name != "nt", "needs cargo build and the sanitizers")
+    def test_a_program_that_prints_something_else_is_found(self):
+        n, (text, lines) = 0, drops.program(1, 0)
+        work = tempfile.mkdtemp(prefix="grizzly-drops-test-")
+        try:
+            self.assertIsNone(drops.check(fuzz.grizzly_path(), [(n, text, lines)], work))
+            wrong = drops.check(fuzz.grizzly_path(), [(n, text, [lines[0] + " 99"] + lines[1:])], work)
+            self.assertIn("expected", wrong)
         finally:
             shutil.rmtree(work, ignore_errors=True)
 

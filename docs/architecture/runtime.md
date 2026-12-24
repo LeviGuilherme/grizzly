@@ -70,3 +70,5 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 - [ADR-0041](../adr/0041-a-letter-is-a-rune-a-basic-type-that-is-always-a-valid-code.md): the letters of a text.
 - [ADR-0045](../adr/0045-texts-are-compared-and-searched-by-bytes-with-a-search-that.md): the comparison and the search of texts.
 - [ADR-0046](../adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md): the tables of the letters, of which the runtime has none.
+- [ADR-0047](../adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md): the traps `handle` and `full`, and how the debuggers show an optional handle.
+- [ADR-0048](../adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md): the trap `empty`.

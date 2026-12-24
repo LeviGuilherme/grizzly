@@ -37,6 +37,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0048](docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md) | A type says how its values end and a place left empty says so | accepted | v0.6.0 | 2026-12-24 |
+| [ADR-0047](docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md) | A pool is written as a struct of the library and the compiler notes what each function changes | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0046](docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md) | What a letter is comes from tables of Unicode that only the programs that ask carry | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0045](docs/adr/0045-texts-are-compared-and-searched-by-bytes-with-a-search-that.md) | Texts are compared and searched by bytes, with a search that never takes more than linear time | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0044](docs/adr/0044-a-map-keeps-the-place-of-a-key-that-left-and-its-hash-has-a.md) | A map keeps the place of a key that left, and its hash has a secret | accepted | v0.6.0 | 2026-12-24 |

@@ -142,3 +142,5 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0044](../adr/0044-a-map-keeps-the-place-of-a-key-that-left-and-its-hash-has-a.md): the empty places of a map (`@walk` with four fields).
 - [ADR-0045](../adr/0045-texts-are-compared-and-searched-by-bytes-with-a-search-that.md): the comparison, the search and the change of texts, and the library left out of the C.
 - [ADR-0046](../adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md): what a letter is.
+- [ADR-0047](../adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md): how a pool becomes a struct, its handle and the pools each function changes.
+- [ADR-0048](../adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md): how the end of a value is written, the byte of a value with `Drop` and the check of `Linear`.

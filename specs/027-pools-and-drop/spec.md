@@ -102,6 +102,7 @@ Not in this plan:
 32. A value moved out by `take` keeps what it refers to, and `take` changes the place (BUG-061).
 33. The block of an `else` after a `try` with no value follows the rules of any other block (BUG-062).
 34. Who only reads a list or a pool, by a `const ref`, does not change its elements (BUG-063).
+35. A value made for an expression that a later `try` leaves ends there, as a variable does (BUG-064).
 
 ## User Scenarios & Testing *(mandatory)*
 

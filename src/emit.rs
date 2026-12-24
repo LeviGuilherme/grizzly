@@ -2292,7 +2292,16 @@ fn contract_fn(
 #[derive(Clone)]
 enum Exit {
     Drop(String, Ty),
+    /// A resource that an expression being computed has not taken yet.
+    Part(String, Ty),
     Defer(Box<TStmt>),
+}
+
+/// A `try` whose `else` handles the error: how many exits its block had when
+/// it began.
+#[derive(Clone)]
+struct Handled {
+    exits: usize,
 }
 
 struct FnEmitter<'a> {
@@ -2316,9 +2325,9 @@ struct FnEmitter<'a> {
     /// a loop, and the resources declared in it, cleaned up when it ends.
     scopes: Vec<(bool, Vec<Exit>)>,
     /// The `try` expressions open, innermost last: `None` when an error
-    /// returns from the function, otherwise the flag of the `else` that
-    /// handles it (the error leaves the `do { } while (0)` around it).
-    tries: Vec<Option<String>>,
+    /// returns from the function, otherwise the `else` that handles it (the
+    /// error leaves the `do { } while (0)` around it).
+    tries: Vec<Option<Handled>>,
     /// The overflow flags of the `checked(...)` open, innermost last.
     report: Vec<String>,
     /// While a side of a choice without a jump is written: the flag of each
@@ -2553,11 +2562,37 @@ impl FnEmitter<'_> {
     /// The values an expression takes one after the other, from left to right.
     fn in_order(&mut self, values: &[&TExpr]) -> Vec<String> {
         let mut out = Vec::new();
+        let mut parts = 0;
         for (k, a) in values.iter().enumerate() {
             let v = self.expr(a);
-            out.push(self.hold(v, a, values[k + 1..].iter().copied()));
+            let later = values[k + 1..].iter().copied();
+            let v = self.hold(v, a, later.clone());
+            if self.sigs.is_resource(&a.ty) && later.clone().any(may_leave) && !owns_nothing(a) {
+                self.part(&a.ty, &v);
+                parts += 1;
+            }
+            out.push(v);
         }
+        self.parts_given(parts);
         out
+    }
+
+    /// A resource made for an expression that a later `try` may leave: until
+    /// the expression takes it, every way out ends it as it does a variable.
+    fn part(&mut self, ty: &Ty, value: &str) {
+        let last = self.scopes.len() - 1;
+        let part = Exit::Part(value.to_string(), ty.clone());
+        self.scopes[last].1.push(part);
+    }
+
+    /// The last `n` parts have an owner now.
+    fn parts_given(&mut self, n: usize) {
+        let last = self.scopes.len() - 1;
+        let exits = &mut self.scopes[last].1;
+        for _ in 0..n {
+            let at = exits.iter().rposition(|e| matches!(e, Exit::Part(..)));
+            exits.remove(at.expect("a part given was made"));
+        }
     }
 
     fn fresh(&mut self, base: &str) -> String {
@@ -2834,7 +2869,7 @@ impl FnEmitter<'_> {
         let list = self.scopes[i].1.clone();
         for exit in list.iter().rev() {
             match exit {
-                Exit::Drop(name, ty) => {
+                Exit::Drop(name, ty) | Exit::Part(name, ty) => {
                     let t = c_type(self.sigs, ty);
                     self.line(&format!("grz_drop_{t}(&{name});"));
                 }
@@ -2874,6 +2909,13 @@ impl FnEmitter<'_> {
         }
     }
 
+    /// A `try` with an `else` that begins here.
+    fn handled(&self) -> Handled {
+        Handled {
+            exits: self.scopes[self.scopes.len() - 1].1.len(),
+        }
+    }
+
     /// An lvalue for the value of `e`: the place itself, or a temporary.
     fn lvalue(&mut self, e: &TExpr) -> String {
         if is_place(e) {
@@ -2903,7 +2945,14 @@ impl FnEmitter<'_> {
             TStmt::Assign(place, op, value, span) => {
                 self.directive(*span);
                 let v = self.expr(value);
+                let v = self.hold(v, value, [place]);
+                let part =
+                    self.sigs.is_resource(&value.ty) && may_leave(place) && !owns_nothing(value);
+                if part {
+                    self.part(&value.ty, &v);
+                }
                 let p = self.place(place);
+                self.parts_given(usize::from(part));
                 // A place given to itself keeps what it holds: the C does
                 // nothing, which Clang would otherwise report (BUG-021), and
                 // a resource is not dropped before it is given back.
@@ -4225,7 +4274,7 @@ impl FnEmitter<'_> {
                 self.line(&format!("bool {ok} = false;"));
                 self.line("do {");
                 self.indent += 1;
-                self.tries.push(Some(ok.clone()));
+                self.tries.push(Some(self.handled()));
                 let v = self.expr(x);
                 self.tries.pop();
                 if e.ty != Ty::Void {
@@ -4258,7 +4307,7 @@ impl FnEmitter<'_> {
                 self.line(&format!("bool {ok} = false;"));
                 self.line("do {");
                 self.indent += 1;
-                self.tries.push(Some(ok.clone()));
+                self.tries.push(Some(self.handled()));
                 let v = self.expr(x);
                 self.tries.pop();
                 if e.ty != Ty::Void {
@@ -4608,7 +4657,21 @@ impl FnEmitter<'_> {
         self.line(&format!("if ({t}.is_err) {{"));
         self.indent += 1;
         match self.tries.last().cloned().flatten() {
-            Some(_) => self.line("break;"),
+            Some(ok) => {
+                // The parts made since the `try` began end with it.
+                let exits = &self.scopes[self.scopes.len() - 1].1;
+                let parts: Vec<_> = exits[ok.exits..]
+                    .iter()
+                    .filter_map(|e| match e {
+                        Exit::Part(name, ty) => Some((name.clone(), c_type(self.sigs, ty))),
+                        _ => None,
+                    })
+                    .collect();
+                for (name, t) in parts.iter().rev() {
+                    self.line(&format!("grz_drop_{t}(&{name});"));
+                }
+                self.line("break;");
+            }
             None => {
                 let info = &self.sigs.fns[self.f.id];
                 let ret = info.ret.clone();
@@ -5119,6 +5182,28 @@ fn reads_only(e: &TExpr) -> bool {
 /// memory at each turn of a loop.
 const ASSUME_FIELDS: bool = false;
 const ASSUME_INDEXES: bool = true;
+
+/// Whether an expression gives nothing that has to end: `{}`, `none` or a
+/// value that is only lent.
+fn owns_nothing(e: &TExpr) -> bool {
+    matches!(
+        e.kind,
+        TExprKind::Zero | TExprKind::NoneValue | TExprKind::Borrow(_) | TExprKind::ToDyn(_)
+    )
+}
+
+/// Whether computing an expression may leave the statement it is in, by the
+/// error of a `try` or by the block of an `else`.
+fn may_leave(e: &TExpr) -> bool {
+    let mut found = false;
+    each_part(e, &mut |x| {
+        found |= matches!(
+            x.kind,
+            TExprKind::Unwrap(..) | TExprKind::TryElseBlock(..) | TExprKind::OrElseBlock(..)
+        );
+    });
+    found
+}
 
 /// Whether an expression changes no memory when it is computed: no call,
 /// no input or output, no early exit, no move, which leaves zeros behind.

@@ -1,0 +1,111 @@
+// Pools at the ends of what a capacity may be, of a type of size 0, and a
+// `drop` that adds to the pool being cleared (rules 2, 3 and 20 of
+// specs/027-pools-and-drop).
+// expect-exit: 0
+// expect-stdout:
+// one 7
+// full
+// again 8 false
+// all 65536
+// sum 2147450880
+// full
+// half 32768
+// filled 65536
+// marks 3 of 3
+// marks 2
+// - 1
+// - 2
+// left 1
+// - 9
+// left 0
+// end
+import std.io;
+
+pool One : u32[1];
+pool All : u32[65_536];
+
+struct Mark {
+}
+
+pool Marks : Mark[3];
+
+struct Echo : Drop {
+    u32 id;
+
+    void drop(ref Self echo) {
+        io.println("- {echo.id}");
+        if (echo.id == 2) {
+            _ = Echoes.add({ .id = 9 });
+        }
+    }
+}
+
+pool Echoes : Echo[4];
+
+enum Error {
+    One(One.Error error),
+    All(All.Error error),
+    Marks(Marks.Error error),
+    Echoes(Echoes.Error error),
+}
+
+void!Error smallest() {
+    One.Id only = try One.add(7);
+    io.println("one {}", One[only]);
+    if (One.add(1) is err _) {
+        io.println("full");
+    }
+    _ = One.remove(only);
+    One.Id next = try One.add(8);
+    io.println("again {} {}", One[next], One.has(only));
+}
+
+void!Error largest() {
+    for (i in 0..u32(65_536)) {
+        _ = try All.add(i);
+    }
+    io.println("all {}", All.len());
+    u64 sum = 0;
+    for (id in All.ids()) {
+        sum += All[id];
+    }
+    io.println("sum {sum}");
+    if (All.add(1) is err _) {
+        io.println("full");
+    }
+    All.clear();
+    for (i in 0..u32(32_768)) {
+        _ = try All.add(i);
+    }
+    io.println("half {}", All.len());
+    for (_ in 0..32_768) {
+        _ = try All.add(1);
+    }
+    io.println("filled {}", All.len());
+}
+
+void!Error nothing() {
+    Marks.Id first = try Marks.add({});
+    _ = try Marks.add({});
+    _ = try Marks.add({});
+    io.println("marks {} of {}", Marks.len(), Marks.cap());
+    _ = Marks.remove(first);
+    io.println("marks {}", Marks.len());
+}
+
+void!Error echoes() {
+    _ = try Echoes.add({ .id = 1 });
+    _ = try Echoes.add({ .id = 2 });
+    Echoes.clear();
+    io.println("left {}", Echoes.len());
+    Echoes.clear();
+    io.println("left {}", Echoes.len());
+}
+
+void!Error main() {
+    try smallest();
+    try largest();
+    try nothing();
+    try echoes();
+    io.println("end");
+}

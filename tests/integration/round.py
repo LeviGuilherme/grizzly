@@ -32,7 +32,8 @@ The fronts:
   fuzzing       the attack on the guarantees (IMP-044): programs generated
                 and mutated from the book's, held to the oracles of
                 tests/fuzz/fuzz.py for the budget of --fuzz-seconds, which
-                the report writes with the seed;
+                the report writes with the seed, and the programs of
+                tests/fuzz/drops.py against the model of when values end;
 and the fronts a later stage brings, listed as not covered yet.
 """
 
@@ -81,6 +82,9 @@ NOT_COVERED = [
 TRAP_INPUT = "add parafuso 120 25\nadd parafuso 900 25\n"
 TRAP_KIND = "convert"
 TRAP_MARKER = "// trap: convert"
+
+# How many programs of tests/fuzz/drops.py the fuzzing front runs.
+DROPS = 10000
 
 # The bytes test of the library that the packages front fuzzes, and for how
 # long; Clang only (ADR-0036).
@@ -569,6 +573,8 @@ def front_fuzzing(seconds, seed=None):
     for f in result["findings"]:
         evidence = f"seed {f['seed']} ({f['origin']})\n{f['program']}\n--- what went wrong\n{f['detail']}"
         rows.append(row("fuzzing", f"finding of the `{f['oracle']}` oracle: {fuzz.kind_of(f['oracle'], f['detail'])}", False, evidence))
+    code, out = sh([sys.executable, os.path.join(ROOT, "tests", "fuzz", "drops.py"), "--programs", str(DROPS), "--seed", str(seed)], cwd=ROOT)
+    rows.append(row("fuzzing", f"{DROPS} programs of moves, `take` and early exits end each value once, in the order of the model", code == 0, out))
     return rows
 
 
