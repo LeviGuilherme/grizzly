@@ -928,6 +928,24 @@ static int grz_fs_code(int e) {
     if (e == EACCES || e == EPERM || e == EROFS) return GRZ_FS_DENIED;
     return GRZ_FS_OTHER;
 }
+#if defined(GRZ_CONSOLE)
+/* `fopen` of Windows reads a path in the code page of the system: the text
+ * is turned into UTF-16 (BUG-041). */
+static FILE *grz_fopen(const char *name, const char *mode) {
+    wchar_t wide[4096], how[4];
+    size_t i = 0;
+    /* 0x08: bytes that are not UTF-8 are an error. */
+    if (MultiByteToWideChar(GRZ_CP_UTF8, 0x08, name, -1, wide, 4096) == 0) {
+        errno = ENOENT;
+        return NULL;
+    }
+    for (; mode[i] && i < 3; i++) how[i] = (wchar_t)mode[i];
+    how[i] = 0;
+    return _wfopen(wide, how);
+}
+#else
+#define grz_fopen fopen
+#endif
 static int grz_fs_open(grz_sl_u8 path, const char *mode, grz_file *out) {
     char name[4096];
     out->f = NULL;
@@ -935,7 +953,7 @@ static int grz_fs_open(grz_sl_u8 path, const char *mode, grz_file *out) {
     if (path.len > 0) memcpy(name, path.ptr, path.len);
     name[path.len] = '\0';
     errno = 0;
-    out->f = fopen(name, mode);
+    out->f = grz_fopen(name, mode);
     if (!out->f) return grz_fs_code(errno);
     /* A file written by the program has no buffer of its own: every
      * `fs.write` reaches the system at once, so a failure is reported at
