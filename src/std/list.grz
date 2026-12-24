@@ -99,7 +99,7 @@ pub ref struct List<T> {
     const ref dyn mem.Allocator alloc;
 
     pub void!mem.Error push(ref Self list, T value) {
-        if (list.count == list.data.len()) {
+        if (list.count >= list.data.len()) {
             try list.grow(list.count + 1);
         }
         list.data[list.count] = value;
@@ -125,7 +125,7 @@ pub ref struct List<T> {
         if (at > list.count) {
             panic("insert past the end of the list");
         }
-        if (list.count == list.data.len()) {
+        if (list.count >= list.data.len()) {
             try list.grow(list.count + 1);
         }
         mem.slide_up(&list.data[at..list.count + 1]);

@@ -1295,14 +1295,69 @@ static inline void grz_flush_pending(void) {
 #define GRZ_GETC(in) getc(in)
 #endif
 #else
-#define GRZ_LOCK(in) flockfile(in)
-#define GRZ_UNLOCK(in) funlockfile(in)
+/* The two calls cost as much as a short line, so a program that never had a
+ * second thread, which glibc tells, makes none (IMP-075). */
+#if defined(__GLIBC__) && defined(__has_include)
+#if __has_include(<sys/single_threaded.h>)
+#include <sys/single_threaded.h>
+#define GRZ_ALONE (__libc_single_threaded != 0)
+#endif
+#endif
+#if !defined(GRZ_ALONE)
+#define GRZ_ALONE false
+#endif
+#define GRZ_LOCK(in) const bool grz_alone = GRZ_ALONE; if (!grz_alone) flockfile(in)
+#define GRZ_UNLOCK(in) if (!grz_alone) funlockfile(in)
 #define GRZ_GETC(in) getc_unlocked(in)
+#endif
+/* The bytes a file already has in its buffer, where the C library shows them
+ * in its headers for its own `getc`. */
+#if defined(__GLIBC__)
+#define GRZ_AHEAD(in) ((size_t)((in)->_IO_read_end - (in)->_IO_read_ptr))
+#define GRZ_AHEAD_AT(in) ((const uint8_t *)(in)->_IO_read_ptr)
+#define GRZ_AHEAD_SKIP(in, n) ((in)->_IO_read_ptr += (n))
+#elif defined(__APPLE__)
+#define GRZ_AHEAD(in) ((size_t)((in)->_r > 0 ? (in)->_r : 0))
+#define GRZ_AHEAD_AT(in) ((const uint8_t *)(in)->_p)
+#define GRZ_AHEAD_SKIP(in, n) ((in)->_p += (n), (in)->_r -= (int)(n))
+#endif
+#if defined(GRZ_AHEAD)
+/* The start of a line that is in the buffer of the file, until the line, the
+ * buffer or the space ends: `getc` would change the file at each byte. The
+ * end of the line stays in the file. */
+static inline size_t grz_read_ahead(FILE *in, grz_sl_u8 buf, int *all) {
+    const uint8_t *from = GRZ_AHEAD_AT(in);
+    size_t n = 0, most = GRZ_AHEAD(in);
+    if (most > buf.len) most = buf.len;
+    /* An unread file has no buffer: no step from a null pointer. */
+    if (most == 0) return 0;
+    uint64_t seen = 0;
+    while (most - n >= 8) {
+        uint64_t w;
+        memcpy(&w, from + n, 8);
+        /* A byte of `x` is zero where `w` has the end of a line. */
+        uint64_t x = w ^ UINT64_C(0x0a0a0a0a0a0a0a0a);
+        if ((x - UINT64_C(0x0101010101010101)) & ~x & UINT64_C(0x8080808080808080)) break;
+        memcpy(buf.ptr + n, &w, 8);
+        seen |= w;
+        n += 8;
+    }
+    if (seen & UINT64_C(0x8080808080808080)) *all = 0x80;
+    for (; n < most && from[n] != '\n'; n++) {
+        *all |= from[n];
+        buf.ptr[n] = from[n];
+    }
+    GRZ_AHEAD_SKIP(in, n);
+    return n;
+}
 #endif
 static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *ascii) {
     size_t n = 0;
     int c, all = 0;
     GRZ_LOCK(in);
+#if defined(GRZ_AHEAD)
+    n = grz_read_ahead(in, buf, &all);
+#endif
     while ((c = GRZ_GETC(in)) != EOF && c != '\n') {
         all |= c;
         if (n < buf.len) buf.ptr[n++] = (uint8_t)c;

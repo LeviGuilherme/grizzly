@@ -640,8 +640,31 @@ fn variant_c(name: &str) -> String {
     c_ident(name)
 }
 
+/// Whether a type is the handle of a pool. No handle is made of zeros, since
+/// the uses of a place are counted from one, so its optional is the handle
+/// itself, with zeros for `none`.
+fn is_handle(sigs: &Sigs, ty: &Ty) -> bool {
+    matches!(ty, Ty::Struct(s) if sigs.structs[s.0].handle)
+}
+
+/// The C name of the field of a handle with its place and its use.
+fn handle_bits(sigs: &Sigs, ty: &Ty) -> String {
+    let Ty::Struct(s) = ty else {
+        unreachable!("a handle is a struct")
+    };
+    c_ident(&sigs.structs[s.0].fields[0].name)
+}
+
+/// The C of an optional with a value.
+fn some_value(sigs: &Sigs, inner: &Ty, opt: &str, v: &str) -> String {
+    match is_handle(sigs, inner) {
+        true => format!("(({opt}){{ .value = {v} }})"),
+        false => format!("(({opt}){{ .some = true, .value = {v} }})"),
+    }
+}
+
 /// Pure C tests and accesses for the patterns of the optionals.
-fn opt_test(ty: &Ty, v: &str, some: bool) -> String {
+fn opt_test(sigs: &Sigs, ty: &Ty, v: &str, some: bool) -> String {
     match ty {
         // `none` of a reference to one value is the null address.
         Ty::Opt(t) if matches!(**t, Ty::Ref(..)) => {
@@ -657,6 +680,10 @@ fn opt_test(ty: &Ty, v: &str, some: bool) -> String {
             } else {
                 format!("{v}.ptr == NULL")
             }
+        }
+        Ty::Opt(t) if is_handle(sigs, t) => {
+            let sign = if some { "!=" } else { "==" };
+            format!("{v}.value.{} {sign} 0", handle_bits(sigs, t))
         }
         _ => {
             if some {
@@ -714,7 +741,7 @@ fn pat_test(sigs: &Sigs, ty: &Ty, p: &TPat, v: &str) -> String {
             }
         }
         TPat::Some(inner) => {
-            parts.push(opt_test(ty, v, true));
+            parts.push(opt_test(sigs, ty, v, true));
             if let Ty::Opt(t) = ty {
                 let t = pat_test(sigs, t, inner, &opt_value(ty, v));
                 if t != "1" {
@@ -722,7 +749,7 @@ fn pat_test(sigs: &Sigs, ty: &Ty, p: &TPat, v: &str) -> String {
                 }
             }
         }
-        TPat::None => parts.push(opt_test(ty, v, false)),
+        TPat::None => parts.push(opt_test(sigs, ty, v, false)),
         TPat::Ok(inner) => {
             parts.push(format!("!{v}.is_err"));
             if let Ty::Res(t, _) = ty {
@@ -1043,8 +1070,8 @@ fn hash_fns(sigs: &Sigs, fns: &[TFn]) -> String {
             }
             Ty::Opt(t) => format!(
                 "h = grz_hash_mix(h, {}); if ({}) h = grz_hash_mix(h, {});",
-                opt_test(ty, "v", true),
-                opt_test(ty, "v", true),
+                opt_test(sigs, ty, "v", true),
+                opt_test(sigs, ty, "v", true),
                 hash_expr(sigs, t, &opt_value(ty, "v"))
             ),
             _ => String::new(),
@@ -1621,10 +1648,9 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut Defs) {
                 return;
             }
             let t = c_type(sigs, inner);
-            let _ = writeln!(
-                out,
-                "typedef struct {name} {{ bool some; {t} value; }} {name};"
-            );
+            let handle = is_handle(sigs, inner);
+            let some = if handle { "" } else { "bool some; " };
+            let _ = writeln!(out, "typedef struct {name} {{ {some}{t} value; }} {name};");
             let _ = writeln!(
                 out,
                 "static inline {name} grz_zero_{name}(void) {{ {name} z; memset(&z, 0, sizeof z); return z; }}"
@@ -1634,6 +1660,12 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut Defs) {
                     "static inline void grz_drop_{name}({name} *x) {{ if (x->some) grz_drop_{t}(&x->value); }}"));
             } else if has_c_eq(sigs, inner) {
                 let test = eq_expr(sigs, inner, "a.value", "b.value");
+                if handle {
+                    out.function(format!(
+                        "static inline bool grz_eq_{name}({name} a, {name} b) {{ return {test}; }}"
+                    ));
+                    return;
+                }
                 out.function(format!(
                     "static inline bool grz_eq_{name}({name} a, {name} b) {{ if (a.some != b.some) return false; return !a.some || {test}; }}"));
             }
@@ -2710,7 +2742,9 @@ impl FnEmitter<'_> {
     ///
     /// A loop with sums runs in blocks of turns. A block in which no sum can
     /// overflow has no check on them, so the C compiler sees plain additions;
-    /// the others, and the development build, check each one.
+    /// the others, and the development build, check each one. A block has no
+    /// more turns than the count of a `limit` lets it have, so that the count
+    /// is tested between blocks and not at each turn.
     fn turns(&mut self, walk: &Walk, body: &[TStmt], item: impl Fn(&mut Self, &str)) {
         let Walk {
             ty,
@@ -2725,11 +2759,19 @@ impl FnEmitter<'_> {
             None => format!("{k}++"),
         };
         let sums = crate::bounds::sums(self.sigs, body);
+        let left = match few || sums.is_empty() {
+            true => None,
+            false => crate::bounds::left(self.sigs, body),
+        };
+        let every = match left {
+            Some(_) => &body[1..],
+            None => body,
+        };
         let turn = |me: &mut Self, head: String| {
             me.line(&head);
             me.indent += 1;
             item(me, &k);
-            me.body(body, true);
+            me.body(every, true);
             me.indent -= 1;
             me.line("}");
         };
@@ -2744,6 +2786,13 @@ impl FnEmitter<'_> {
         self.line(&format!(
             "{ty} {stop} = {end} - {k} > {turns}u ? {k} + {turns}u : {end};"
         ));
+        if let Some(left) = left {
+            let left = self.expr(left);
+            self.line(&format!("if ({left} == 0) break;"));
+            self.line(&format!(
+                "if ({stop} - {k} > {left}) {stop} = {k} + ({ty}){left};"
+            ));
+        }
         let room: Vec<String> = sums
             .iter()
             .map(|s| {
@@ -2966,7 +3015,11 @@ impl FnEmitter<'_> {
                 self.directive(*span);
                 self.declare_binds(c);
                 let cv = self.expr(c);
-                self.line(&format!("if ({cv}) {{"));
+                if makes_room(c, then, els) {
+                    self.line(&format!("if (__builtin_expect({cv}, 0)) {{"));
+                } else {
+                    self.line(&format!("if ({cv}) {{"));
+                }
                 self.indent += 1;
                 self.body(then, false);
                 self.indent -= 1;
@@ -3145,13 +3198,13 @@ impl FnEmitter<'_> {
             } => match len {
                 Some(n) => {
                     let b = self.place(base);
-                    let i = self.index(idx, &n.to_string(), *proven, p.span);
+                    let i = self.index(idx, &n.to_string(), *proven, p.span, false);
                     format!("{b}.data[{i}]")
                 }
                 None => {
                     let v = self.expr(base);
                     let b = self.temp(&base.ty, &v);
-                    let i = self.index(idx, &format!("{b}.len"), *proven, p.span);
+                    let i = self.index(idx, &format!("{b}.len"), *proven, p.span, false);
                     format!("{b}.ptr[{i}]")
                 }
             },
@@ -3257,7 +3310,7 @@ impl FnEmitter<'_> {
 
     /// A checked position. `n` is the C expression of the length. A position
     /// known to be in range is not checked.
-    fn index(&mut self, i: &TExpr, n: &str, proven: bool, span: Span) -> String {
+    fn index(&mut self, i: &TExpr, n: &str, proven: bool, span: Span, read: bool) -> String {
         if let (Some(v), Ok(len)) = (i.cval, n.parse::<u64>()) {
             if v >= 0 && (v as u64) < len {
                 return format!("{v}");
@@ -3265,9 +3318,9 @@ impl FnEmitter<'_> {
         }
         let iv = self.expr(i);
         if proven {
-            // A position read from variables alone is given to the C
+            // A value read at a position that a field keeps is given to the C
             // compiler as inside its array.
-            if ASSUME_INDEXES && reads_only(i) {
+            if ASSUME_INDEXES && read && of_field(i) {
                 let len = if n.parse::<u64>().is_ok() {
                     format!("UINT64_C({n})")
                 } else {
@@ -3351,13 +3404,13 @@ impl FnEmitter<'_> {
             } => match len {
                 Some(n) => {
                     let b = self.expr(base);
-                    let i = self.index(idx, &n.to_string(), *proven, e.span);
+                    let i = self.index(idx, &n.to_string(), *proven, e.span, true);
                     format!("{b}.data[{i}]")
                 }
                 None => {
                     let v = self.expr(base);
                     let b = self.temp(&base.ty, &v);
-                    let i = self.index(idx, &format!("{b}.len"), *proven, e.span);
+                    let i = self.index(idx, &format!("{b}.len"), *proven, e.span, false);
                     format!("{b}.ptr[{i}]")
                 }
             },
@@ -3567,7 +3620,7 @@ impl FnEmitter<'_> {
             TExprKind::Within(i, count, inclusive) => {
                 let c = self.expr(count);
                 let n = if *inclusive { format!("({c} + 1)") } else { c };
-                self.index(i, &n, false, e.span)
+                self.index(i, &n, false, e.span, false)
             }
             TExprKind::ToDyn(p) => {
                 let Ty::Dyn(i, _) = e.ty else {
@@ -4079,7 +4132,7 @@ impl FnEmitter<'_> {
                     return v;
                 }
                 let t = c_type(self.sigs, &e.ty);
-                self.temp(&e.ty, &format!("(({t}){{ .some = true, .value = {v} }})"))
+                self.temp(&e.ty, &some_value(self.sigs, &x.ty, &t, &v))
             }
             TExprKind::Is(x, pat) => {
                 let v = self.expr(x);
@@ -4107,7 +4160,7 @@ impl FnEmitter<'_> {
                 let zero = self.zero_value(&e.ty);
                 let r = self.fresh("r");
                 self.line(&format!("{ty} {r} = {zero};"));
-                let test = opt_test(&opt.ty, &t, true);
+                let test = opt_test(self.sigs, &opt.ty, &t, true);
                 let value = opt_value(&opt.ty, &t);
                 self.line(&format!("if ({test}) {{"));
                 self.indent += 1;
@@ -4124,7 +4177,7 @@ impl FnEmitter<'_> {
             TExprKind::OrElseBlock(opt, body) => {
                 let v = self.expr(opt);
                 let t = self.temp(&opt.ty, &v);
-                let test = opt_test(&opt.ty, &t, false);
+                let test = opt_test(self.sigs, &opt.ty, &t, false);
                 self.line(&format!("if ({test}) {{"));
                 self.indent += 1;
                 self.body(body, false);
@@ -5014,6 +5067,38 @@ fn c_text(text: &str) -> String {
     )
 }
 
+/// Whether an `if` asks for more room when a slice is full, as in
+/// `if (count >= items.len()) { try grow(); }`: few turns of a loop do, and
+/// the C compiler is told so, to keep the others together.
+fn makes_room(test: &TExpr, then: &[TStmt], els: &[TStmt]) -> bool {
+    fn has_len(e: &TExpr) -> bool {
+        match &e.kind {
+            TExprKind::Len(_) => true,
+            TExprKind::Binary(_, a, b, _) => has_len(a) || has_len(b),
+            TExprKind::Widen(a) => has_len(a),
+            _ => false,
+        }
+    }
+    let compares = matches!(
+        &test.kind,
+        TExprKind::Binary(
+            BinOp::Eq | BinOp::Ge | BinOp::Gt | BinOp::Le | BinOp::Lt,
+            ..
+        )
+    );
+    let only_tries = matches!(then, [TStmt::Expr(e, _)] if matches!(e.kind, TExprKind::Try(_)));
+    compares && has_len(test) && only_tries && els.is_empty()
+}
+
+/// Whether a position is a field, whose range the C compiler cannot see.
+fn of_field(e: &TExpr) -> bool {
+    match &e.kind {
+        TExprKind::Field(b, _) => reads_only(b),
+        TExprKind::Widen(b) => of_field(b),
+        _ => false,
+    }
+}
+
 /// Whether the C of an expression reads variables only, so that it can be
 /// given to `GRZ_ASSUME`.
 fn reads_only(e: &TExpr) -> bool {
@@ -5025,11 +5110,15 @@ fn reads_only(e: &TExpr) -> bool {
 }
 
 /// The kinds of facts given to the C compiler (R5), each kept only while
-/// `bench/run.py` shows no program slower with it. Both are off: each made
-/// `ring_buffer` about 18% faster and `generic_queue` 25% to 45% slower
-/// (`specs/016-proofs-and-references/performance.md`).
+/// `bench/run.py` shows no program slower with it. The range of every field
+/// is off: it made `ring_buffer` about 18% faster and `generic_queue` 25% to
+/// 45% slower (`specs/016-proofs-and-references/performance.md`). A position
+/// is given where a value is read by the field that keeps it, as in
+/// `ring.data[ring.head]`, and nowhere else: without it, the C compiler takes
+/// the read for one of any part of the struct, and writes every field in
+/// memory at each turn of a loop.
 const ASSUME_FIELDS: bool = false;
-const ASSUME_INDEXES: bool = false;
+const ASSUME_INDEXES: bool = true;
 
 /// Whether an expression changes no memory when it is computed: no call,
 /// no input or output, no early exit, no move, which leaves zeros behind.

@@ -90,7 +90,7 @@ pub struct Pool {
             turn = all.hid_again(at);
             all.hid_left -= 1;
         } else {
-            if (at == all.hid_uses.len()) {
+            if (at >= all.hid_uses.len()) {
                 try all.hid_more();
             }
             all.hid_fresh += 1;

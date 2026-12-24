@@ -1,0 +1,66 @@
+// The optional of a handle is a handle with zeros for `none`: it takes no
+// more memory, and it behaves as any other optional (Chapter 24).
+// expect-stdout:
+// true false true
+// true
+// 3 6
+// true 2
+import std.io;
+
+struct Part {
+    u32 n;
+    Parts.Id? next;
+}
+
+pool Parts : Part[4];
+
+struct Links {
+    Parts.Id?[3] all;
+    Parts.Id? first;
+}
+
+Parts.Id? of(const Links links, u32 n) {
+    for (link in links.all) {
+        if (link is some id && Parts[id].n == n) {
+            return id;
+        }
+    }
+    return none;
+}
+
+void!Parts.Error main() {
+    Links links = {};
+    bool empty = links.first == none;
+    Parts.Id a = try Parts.add({ .n = 1, .next = none });
+    Parts.Id b = try Parts.add({ .n = 2, .next = a });
+    links.first = a;
+    bool gone = links.first == none;
+    Links copy = links;
+    copy.first = none;
+    bool cleared = copy.first == none;
+    io.println("{empty} {gone} {cleared}");
+    if (Parts[b].next is some next) {
+        bool is_a = next == a;
+        io.println("{is_a}");
+    }
+
+    links.all[1] = a;
+    links.all[2] = b;
+    usize n = 0;
+    u32 sum = 0;
+    for (link in links.all) {
+        n += 1;
+        switch (link) {
+            case some id:
+                sum += Parts[id].n * 2;
+            case none:
+                continue;
+        }
+    }
+    io.println("{n} {sum}");
+
+    bool third = of(links, 3) == none;
+    Parts.Id second = of(links, 2) else a;
+    u32 value = Parts[second].n;
+    io.println("{third} {value}");
+}

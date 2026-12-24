@@ -89,7 +89,10 @@ def show(val):
         n = data.type.strip_typedefs().range()[1] + 1
         return _list([data[i] for i in range(min(n, MAX_ELEMENTS))], n)
     if name.startswith("grz_opt_"):
-        return show(val["value"]) if bool(val["some"]) else "none"
+        # The optional of a handle is the handle, with zeros for `none`.
+        fields = [f.name for f in val.type.strip_typedefs().fields()]
+        there = val["some"] if "some" in fields else val["value"]["grz_bits"]
+        return show(val["value"]) if bool(there) else "none"
     if name.startswith("grz_res_"):
         if bool(val["is_err"]):
             return "error(" + show(val["as"]["err"]) + ")"

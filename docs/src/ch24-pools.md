@@ -179,6 +179,8 @@ error[E0212]: `Tasks.Id` has no zero value
 
 Esse último ponto é o que separa um handle de uma referência, e o que permite os ciclos. O preço é que a validade deixa de ser provada na compilação e passa a ser conferida ao rodar.
 
+O zero que nenhum handle usa tem uma serventia: ele é o `none`. `Tasks.Id?` ocupa os mesmos oito bytes de `Tasks.Id`, e um nó que aponta para dois vizinhos gasta dezesseis bytes com eles, haja vizinho ou não. Pelo mesmo motivo `take`, que deixa o valor zerado no lugar do que tirou, não aceita um handle.
+
 ### Quanto custa conferir
 
 Uma comparação entre dois números, a cada acesso. Em três situações nem isso:

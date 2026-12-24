@@ -34,7 +34,7 @@
 //! change (Chapter 24): `Tasks[id]` then compares nothing. What a call does
 //! to the pools comes from `changes`.
 
-use crate::ast::{ArithMode, BinOp};
+use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::changes::{Changes as Pools, Level, Set};
 use crate::fields::{FieldKey, FieldRanges};
 use crate::sigs::{ConstVal, Sigs};
@@ -613,6 +613,55 @@ pub fn sums(sigs: &Sigs, body: &[TStmt]) -> Vec<Sum> {
         }
     }
     out
+}
+
+/// The count of turns left that a body with sums tests first, as the loop over
+/// a chain with `limit` does: `if (!(left > 0)) { break; }`, where the only
+/// change of `left` in the body takes one from it. A block of at most `left`
+/// turns needs the test once.
+pub fn left<'a>(sigs: &Sigs, body: &'a [TStmt]) -> Option<&'a TExpr> {
+    let (first, rest) = body.split_first()?;
+    let TStmt::If(test, then, els, _) = first else {
+        return None;
+    };
+    let TExprKind::Unary(UnOp::Not, test, _) = &test.kind else {
+        return None;
+    };
+    let TExprKind::Binary(BinOp::Gt, left, zero, _) = &test.kind else {
+        return None;
+    };
+    let leaves = matches!(then[..], [TStmt::Break(_)]) && els.is_empty();
+    if !leaves || zero.cval != Some(0) || left.ty != Ty::Int(IntTy::Usize) || has_cell(sigs, left) {
+        return None;
+    }
+    let subject = subject_of(left)?;
+    let pools = Pools::default();
+    let changes = Changes::of(sigs, &pools, rest).places;
+    let once = changes.iter().filter(|p| p.overlaps(&subject)).count() == 1;
+    (once && takes_one(rest, &subject)).then_some(left)
+}
+
+/// Whether a field on the way to a place is a `@cell`.
+fn has_cell(sigs: &Sigs, e: &TExpr) -> bool {
+    match &strip(e).kind {
+        TExprKind::Field(b, i) => {
+            matches!(&b.ty, Ty::Struct(s) if sigs.structs[s.0].fields[*i].cell) || has_cell(sigs, b)
+        }
+        _ => false,
+    }
+}
+
+/// Whether some statement of a body is `x = wrap(x - 1);`.
+fn takes_one(body: &[TStmt], x: &Subject) -> bool {
+    body.iter().any(|s| match s {
+        TStmt::If(_, t, e, _) => takes_one(t, x) || takes_one(e, x),
+        TStmt::Block(b, _) => takes_one(b, x),
+        TStmt::Assign(p, None, v, _) if subject_of(p).as_ref() == Some(x) => {
+            matches!(&strip(v).kind, TExprKind::Binary(BinOp::Sub, a, b, _)
+                if subject_of(a).as_ref() == Some(x) && b.cval == Some(1))
+        }
+        _ => false,
+    })
 }
 
 /// The most statements of a body that `sums` looks at.

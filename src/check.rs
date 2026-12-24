@@ -5542,11 +5542,15 @@ impl<'a> Checker<'a> {
             );
             return error_expr(span);
         }
-        // A function has nothing to leave behind. The library takes the
+        // A function has nothing to leave behind, and neither has a handle:
+        // its zeros are the `none` of `Id?`. The library takes the
         // values of a list, whose places are never read again.
         let std = self.in_library();
         let part = self.no_zero(&p.ty).map(|(_, held)| held);
-        let part = part.filter(|held| self.sigs.callable(held).is_some());
+        let part = part.filter(|held| {
+            let handle = matches!(held, Ty::Struct(s) if self.sigs.structs[s.0].handle);
+            self.sigs.callable(held).is_some() || (handle && self.env.template.is_none())
+        });
         if let (false, Some(held)) = (std, part) {
             let held = self.tyname(&held);
             self.diags.push(
