@@ -869,7 +869,9 @@ static inline void grz_flush_pending(void) {
 
 /* One line of `in` into `buf`, without the line break. A line longer than the
  * buffer is cut to its size, with `*over` on; the rest of the line is skipped.
- * At the end of the input the line is empty. */
+ * At the end of the input the line is empty. `*ascii` says that no byte has
+ * its high bit: the line is then text, and is not looked at again, which a
+ * program that reads millions of short lines would pay for. */
 /* The stream is locked once per line, and its bytes are read without a lock
  * each, as fgets does inside the C library (IMP-011). Windows keeps getc. */
 #if defined(_WIN32)
@@ -885,23 +887,26 @@ static inline void grz_flush_pending(void) {
 #define GRZ_UNLOCK(in) funlockfile(in)
 #define GRZ_GETC(in) getc_unlocked(in)
 #endif
-static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over) {
+static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *ascii) {
     size_t n = 0;
-    int c;
+    int c, all = 0;
     GRZ_LOCK(in);
     while ((c = GRZ_GETC(in)) != EOF && c != '\n') {
+        all |= c;
         if (n < buf.len) buf.ptr[n++] = (uint8_t)c;
         else *over = true;
     }
     GRZ_UNLOCK(in);
+    *ascii = all < 0x80;
     if (n > 0 && buf.ptr[n - 1] == '\r') n--;
     grz_sl_u8 r = {buf.ptr, n};
     return r;
 }
 static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
     grz_flush_pending();
-    bool over = false;
-    grz_sl_u8 r = grz_read_line_from(stdin, buf, &over);
+    bool over = false, ascii;
+    grz_sl_u8 r = grz_read_line_from(stdin, buf, &over, &ascii);
+    if (ascii) return r;
     size_t i = 0;
     /* A `str` is always valid UTF-8: a byte that is not becomes `?`. */
     while ((i += grz_utf8_len(r.ptr + i, r.len - i)) < r.len) {
@@ -973,10 +978,10 @@ static int grz_fs_read_line(grz_file *file, grz_sl_u8 buf, grz_sl_u8 *out) {
     out->ptr = buf.ptr;
     out->len = 0;
     if (!file->f) return GRZ_FS_OTHER;
-    bool over = false;
-    grz_sl_u8 r = grz_read_line_from(file->f, buf, &over);
+    bool over = false, ascii;
+    grz_sl_u8 r = grz_read_line_from(file->f, buf, &over, &ascii);
     if (ferror(file->f)) return GRZ_FS_OTHER;
-    size_t n = grz_utf8_len(r.ptr, r.len);
+    size_t n = ascii ? r.len : grz_utf8_len(r.ptr, r.len);
     if (n < r.len) {
         if (!over || !grz_utf8_open(r.ptr + n, r.len - n)) return GRZ_FS_NOT_TEXT;
         r.len = n;
