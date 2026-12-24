@@ -1,0 +1,9 @@
+// expect-trap: utf8
+
+import std.io;
+import std.text;
+
+void main() {
+    text.Text<8> t = "olá";
+    io.println("{}", t[0..3]);
+}

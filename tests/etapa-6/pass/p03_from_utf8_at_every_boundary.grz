@@ -1,0 +1,91 @@
+// expect-stdout:
+// 34 right
+// ParseError.Invalid
+// ação
+// empty: 0
+
+import std.io;
+import std.text;
+
+struct Case {
+    u8[4] bytes;
+    usize n;
+    // The length of the longest beginning that is valid.
+    usize good;
+}
+
+const Case[34] CASES = {
+    { .bytes = { 0x00, 0, 0, 0 }, .n = 1, .good = 1 },
+    { .bytes = { 0x7f, 0, 0, 0 }, .n = 1, .good = 1 },
+    { .bytes = { 0x80, 0, 0, 0 }, .n = 1, .good = 0 },
+    { .bytes = { 0xbf, 0, 0, 0 }, .n = 1, .good = 0 },
+    { .bytes = { 0xc0, 0x80, 0, 0 }, .n = 2, .good = 0 },
+    { .bytes = { 0xc1, 0xbf, 0, 0 }, .n = 2, .good = 0 },
+    { .bytes = { 0xc2, 0x80, 0, 0 }, .n = 2, .good = 2 },
+    { .bytes = { 0xc2, 0x7f, 0, 0 }, .n = 2, .good = 0 },
+    { .bytes = { 0xc2, 0xc0, 0, 0 }, .n = 2, .good = 0 },
+    { .bytes = { 0xc2, 0, 0, 0 }, .n = 1, .good = 0 },
+    { .bytes = { 0xdf, 0xbf, 0, 0 }, .n = 2, .good = 2 },
+    { .bytes = { 0xe0, 0x9f, 0xbf, 0 }, .n = 3, .good = 0 },
+    { .bytes = { 0xe0, 0xa0, 0x80, 0 }, .n = 3, .good = 3 },
+    { .bytes = { 0xe0, 0xa0, 0, 0 }, .n = 2, .good = 0 },
+    { .bytes = { 0xe1, 0x80, 0x7f, 0 }, .n = 3, .good = 0 },
+    { .bytes = { 0xec, 0xbf, 0xbf, 0 }, .n = 3, .good = 3 },
+    { .bytes = { 0xed, 0x9f, 0xbf, 0 }, .n = 3, .good = 3 },
+    { .bytes = { 0xed, 0xa0, 0x80, 0 }, .n = 3, .good = 0 },
+    { .bytes = { 0xed, 0xbf, 0xbf, 0 }, .n = 3, .good = 0 },
+    { .bytes = { 0xee, 0x80, 0x80, 0 }, .n = 3, .good = 3 },
+    { .bytes = { 0xef, 0xbf, 0xbf, 0 }, .n = 3, .good = 3 },
+    { .bytes = { 0xf0, 0x8f, 0xbf, 0xbf }, .n = 4, .good = 0 },
+    { .bytes = { 0xf0, 0x90, 0x80, 0x80 }, .n = 4, .good = 4 },
+    { .bytes = { 0xf0, 0x90, 0x80, 0 }, .n = 3, .good = 0 },
+    { .bytes = { 0xf3, 0xbf, 0xbf, 0xbf }, .n = 4, .good = 4 },
+    { .bytes = { 0xf4, 0x8f, 0xbf, 0xbf }, .n = 4, .good = 4 },
+    { .bytes = { 0xf4, 0x90, 0x80, 0x80 }, .n = 4, .good = 0 },
+    { .bytes = { 0xf5, 0x80, 0x80, 0x80 }, .n = 4, .good = 0 },
+    { .bytes = { 0xff, 0, 0, 0 }, .n = 1, .good = 0 },
+    { .bytes = { 'a', 0xc3, 0xa7, 'b' }, .n = 4, .good = 4 },
+    { .bytes = { 'a', 0xc3, 0xa7, 0xc3 }, .n = 4, .good = 3 },
+    { .bytes = { 'a', 'b', 0x80, 'c' }, .n = 4, .good = 2 },
+    { .bytes = { 0xc3, 0xa7, 0xc3, 'c' }, .n = 4, .good = 2 },
+    { .bytes = { 'a', 'b', 'c', 'd' }, .n = 0, .good = 0 },
+};
+
+bool valid(const u8[] bytes) {
+    str s = try str.from_utf8(bytes) else {
+        return false;
+    }
+    return s.len() == bytes.len();
+}
+
+void main() {
+    usize right = 0;
+    for (c in CASES) {
+        const u8[] bytes = c.bytes[0..c.n];
+        if (valid(bytes) == (c.good == c.n) && str.utf8_prefix(bytes).len() == c.good) {
+            right += 1;
+        }
+        // The same after more ASCII than the check reads at once.
+        u8[24] far = {};
+        for (i in 0..24) {
+            far[i] = 'x';
+        }
+        for (i in 0..c.n) {
+            far[19 + i] = bytes[i];
+        }
+        usize want = 19 + c.good;
+        if (str.utf8_prefix(far[0..19 + c.n]).len() != want) {
+            io.println("wrong after ASCII: {}", c.bytes[0]);
+        }
+    }
+    io.println("{right} right");
+
+    u8[2] raw = { 0xff, 0xfe };
+    if (str.from_utf8(raw) is err e) {
+        io.println("{e}");
+    }
+    if (str.from_utf8("ação") is ok t) {
+        io.println("{t}");
+    }
+    io.println("empty: {}", str.utf8_prefix(raw).len());
+}

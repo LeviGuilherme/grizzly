@@ -1,0 +1,9 @@
+// expect-trap: utf8
+
+import std.io;
+
+void main() {
+    str s = "ação";
+    usize n = s.len() - 4;
+    io.println("{}", s[0..n]);
+}

@@ -1,0 +1,11 @@
+// expect-trap: utf8
+
+import std.io;
+
+str from(str s, usize at) {
+    return s[at..s.len()];
+}
+
+void main() {
+    io.println("{}", from("日本", 4));
+}

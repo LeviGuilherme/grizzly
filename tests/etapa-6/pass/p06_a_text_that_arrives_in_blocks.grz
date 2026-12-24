@@ -1,0 +1,49 @@
+// expect-stdout:
+// right
+// left over: 4
+
+import std.io;
+import std.text;
+
+const str WHOLE = "Olá, ação! 日本語 👋🏽 السلام fim";
+
+// Joins each block to what was left of the one before, and takes from the
+// two the text that is whole.
+void receive(const u8[] data, usize size) {
+    text.Text<128> all = {};
+    u8[16] held = {};
+    usize kept = 0;
+    usize at = 0;
+    while (at < data.len()) {
+        usize end = at + size;
+        if (end > data.len()) {
+            end = data.len();
+        }
+        for (b in data[at..end]) {
+            held[kept] = b;
+            kept += 1;
+        }
+        at = end;
+        str piece = str.utf8_prefix(held[0..kept]);
+        usize n = piece.len();
+        try all.append(piece) else { panic("full"); }
+        for (i in n..kept) {
+            held[i - n] = held[i];
+        }
+        kept -= n;
+        assert(kept <= 3);
+    }
+    assert(kept == 0);
+    assert(all == WHOLE);
+}
+
+void main() {
+    for (size in 1..8) {
+        receive(WHOLE, usize(size));
+    }
+    io.println("right");
+
+    // More than three bytes left over are not an unfinished letter.
+    u8[6] wrong = { 'a', 'b', 0xff, 'c', 'd', 'e' };
+    io.println("left over: {}", wrong.len() - str.utf8_prefix(wrong).len());
+}

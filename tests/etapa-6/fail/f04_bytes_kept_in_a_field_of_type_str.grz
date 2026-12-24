@@ -1,0 +1,12 @@
+// expect-error: E0202 @ 10
+
+struct Label {
+    str name;
+}
+
+void main() {
+    u8[4] raw = {};
+    const u8[] bytes = raw;
+    Label l = { .name = bytes };
+    _ = l.name.len();
+}

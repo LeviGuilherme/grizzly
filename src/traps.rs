@@ -22,6 +22,7 @@ const CALLS: &[(&str, &str)] = &[
     ("index_s", "bounds"),
     ("index_u", "bounds"),
     ("slice_check", "bounds"),
+    ("cut_check", "utf8"),
     ("bit_", "bounds"),
     ("field_", "bounds"),
     ("with_field_", "bounds"),

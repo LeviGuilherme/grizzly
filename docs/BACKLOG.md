@@ -41,6 +41,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: On Linux, grizzly run a.grz followed by an argument with the byte 0xff stops with a panic of the Rust library (called Result::unwrap() on an Err value), because src/main.rs and src/bin/grz.rs read std::env::args. Fix: read the arguments as the system gives them (args_os), hand the ones of the program over untouched, and refuse with a usage error one that grizzly itself must read.
 
+### BUG-043: `try f() else panic(...)` on a function without a value stops at the C compiler
+- **Severity**: low
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Description**: `try t.set("abc") else panic("full");`, where `set` returns `void!text.Error`, is accepted by the checks and the C compiler then refuses a variable of type `void`. The form with a block, `else { panic("full"); }`, works.
+
+### BUG-044: The variants of `fs.Error` cannot be named
+- **Severity**: medium
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>

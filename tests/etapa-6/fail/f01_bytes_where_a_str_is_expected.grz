@@ -1,0 +1,7 @@
+// expect-error: E0202 @ 5
+
+void main() {
+    u8[2] raw = { 0xff, 0xfe };
+    str s = raw[0..2];
+    _ = s.len();
+}

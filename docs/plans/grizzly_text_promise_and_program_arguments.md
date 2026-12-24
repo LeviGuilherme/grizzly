@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T01:20:17'
-updated_at: '2026-12-24T01:37:49'
+updated_at: '2026-12-24T01:45:26'
 session_id: null
 tags: []
 supersedes: null
@@ -19,6 +19,8 @@ backlog_items:
 - BUG-030
 - BUG-042
 - FEAT-101
+- BUG-043
+- BUG-044
 spec_dir: specs/023-text-promise-and-program-arguments
 milestones:
 - name: Book
@@ -46,6 +48,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: 'Approved by the owner on 2026-12-24: a str is always valid UTF-8, checked where it is cut, and a constant text cut in the middle of a letter is refused by the compiler'
+- at: '2026-12-24T01:45:26'
+  by: LeviGuilherme
+  note: 'Backlog items added: BUG-043, BUG-044'
 ---
 
 # The promise of text, and the arguments of a program
@@ -61,3 +66,15 @@ The other plans of the stage, in order: closures, iterators and runes; the funct
 ## Detail
 
 Specification, plan, research and tasks: `specs/023-text-promise-and-program-arguments/`.
+
+## Backlog items
+
+### BUG-043: `try f() else panic(...)` on a function without a value stops at the C compiler
+- **Severity**: low
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Description**: `try t.set("abc") else panic("full");`, where `set` returns `void!text.Error`, is accepted by the checks and the C compiler then refuses a variable of type `void`. The form with a block, `else { panic("full"); }`, works.
+
+### BUG-044: The variants of `fs.Error` cannot be named
+- **Severity**: medium
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.

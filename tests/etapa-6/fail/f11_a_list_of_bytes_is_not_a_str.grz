@@ -1,0 +1,10 @@
+// expect-error: E0202 @ 8
+
+import std.list;
+
+void main() {
+    list.List<u8, 4> bytes = {};
+    _ = bytes.push(1);
+    str s = bytes;
+    _ = s.len();
+}

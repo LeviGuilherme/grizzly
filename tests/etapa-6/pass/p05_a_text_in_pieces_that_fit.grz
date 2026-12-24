@@ -1,0 +1,40 @@
+// expect-stdout:
+// 0 1 1 3 3 5 6 6
+// right
+
+import std.io;
+import std.text;
+
+void check(str s) {
+    for (n in 4..12) {
+        usize max = usize(n);
+        text.Text<256> joined = {};
+        str rest = s;
+        while (rest.len() > 0) {
+            str piece = rest.fit(max);
+            assert(piece.len() <= max);
+            assert(piece.len() > 0);
+            try joined.append(piece) else { panic("full"); }
+            rest = rest[piece.len()..rest.len()];
+        }
+        assert(joined == s);
+    }
+}
+
+void main() {
+    str s = "ação";
+    io.println("{} {} {} {} {} {} {} {}", s.fit(0).len(), s.fit(1).len(), s.fit(2).len(),
+        s.fit(3).len(), s.fit(4).len(), s.fit(5).len(), s.fit(6).len(), s.fit(1000).len());
+
+    check("");
+    check("Uma ação só é boa quando o coração não tem pressa.");
+    check("السلام عليكم ورحمة الله وبركاته");
+    check("今日は世界。你好，世界！");
+    check("नमस्ते दुनिया");
+    check("Olá 👋🏽 família 👨‍👩‍👧 🇧🇷!");
+
+    text.Text<8> t = "日本";
+    assert(t.fit(5).len() == 3);
+    assert(t.fit(2).len() == 0);
+    io.println("right");
+}

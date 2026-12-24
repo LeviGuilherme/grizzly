@@ -1,0 +1,9 @@
+// expect-error: E0202 @ 4
+
+str text_of(const u8[] bytes) {
+    return bytes;
+}
+
+void main() {
+    _ = text_of("a").len();
+}

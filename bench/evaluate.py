@@ -70,10 +70,11 @@ CHECK_CALLS = [
     ("convert", r"grz_from_"),
     ("division", r"grz_(?:div|rem)_"),
     ("shift", r"grz_(?:shl|shr)_"),
+    ("utf8", r"grz_cut_check"),
 ]
 TRAP_KINDS = {"overflow": "overflow", "bounds": "bounds", "convert": "convert", "div": "division",
               "shift": "shift", "contract": "contract"}
-KINDS = ["overflow", "bounds", "convert", "division", "shift", "contract"]
+KINDS = ["overflow", "bounds", "convert", "division", "shift", "contract", "utf8"]
 
 
 # The incremental build: the program built again after a change to its second

@@ -200,6 +200,7 @@ pub fn load_package(
         by_key: HashMap::new(),
         prefixes: Default::default(),
         parse_on: Default::default(),
+        text_used: false,
     };
     let display = entry.display().to_string();
     let first = loader.add(0, name.clone(), name.clone(), name, display, text);
@@ -292,6 +293,8 @@ struct Loader<'a> {
     /// The names `parse` or `parse_base` is called on, as `u32` in
     /// `u32.parse(...)`.
     parse_on: std::collections::HashSet<String>,
+    /// Whether a module calls a function of `str` that `std.text` provides.
+    text_used: bool,
 }
 
 impl Loader<'_> {
@@ -338,8 +341,14 @@ impl Loader<'_> {
                 if n == "parse" || n == "parse_base" {
                     self.parse_on.insert(t.clone());
                 }
+                self.text_used |= t == "str" && (n == "from_utf8" || n == "utf8_prefix");
             }
         }
+        // So does `s.fit(n)`, on a text of any expression.
+        self.text_used |= toks.windows(3).any(|w| {
+            matches!((&w[0].tok, &w[1].tok, &w[2].tok),
+                (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "fit")
+        });
         let mut ast = parse(toks, self.diags);
         if key.starts_with("std.") {
             second_forms(&mut ast);
@@ -446,17 +455,19 @@ impl Loader<'_> {
     }
 
     /// Whether a module calls `parse` on a number type, primitive or with a
-    /// range, which `std.text` provides (Chapter 16).
+    /// range, or a function of `str`, which `std.text` provides (Chapters 6
+    /// and 16).
     fn wants_text(&self) -> bool {
-        self.parse_on.iter().any(|t| {
-            matches!(crate::types::Ty::from_primitive(t), Some(ty) if !ty.is_slice())
-                || self.modules.iter().any(|m| {
-                    m.ast
-                        .items
-                        .iter()
-                        .any(|i| matches!(i, crate::ast::Item::Range(r) if r.name == *t))
-                })
-        })
+        self.text_used
+            || self.parse_on.iter().any(|t| {
+                matches!(crate::types::Ty::from_primitive(t), Some(ty) if !ty.is_slice())
+                    || self.modules.iter().any(|m| {
+                        m.ast
+                            .items
+                            .iter()
+                            .any(|i| matches!(i, crate::ast::Item::Range(r) if r.name == *t))
+                    })
+            })
     }
 
     fn resolve_imports(&mut self, id: usize) {

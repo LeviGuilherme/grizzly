@@ -8,7 +8,7 @@ use crate::ast::{self, ArithMode, BinOp, ExprKind, InitItem, ParamMode, TypeExpr
 use crate::diag::{Diagnostic, Diags};
 use crate::modules::{Program, Target};
 use crate::span::{FileId, Span};
-use crate::types::{EnumId, IntTy, RangeId, StructId, Ty};
+use crate::types::{EnumId, IntTy, RangeId, StructId, Ty, View};
 
 #[derive(Debug, Clone)]
 pub struct FieldInfo {
@@ -223,8 +223,8 @@ pub struct TestInfo {
 }
 
 /// The traps a test of this stage can expect with `@trap` (Appendix C).
-pub const TRAP_KINDS: [&str; 7] = [
-    "overflow", "bounds", "convert", "div", "shift", "contract", "panic",
+pub const TRAP_KINDS: [&str; 8] = [
+    "overflow", "bounds", "convert", "div", "shift", "contract", "panic", "utf8",
 ];
 
 impl FnInfo {
@@ -427,7 +427,7 @@ fn io_writer() -> StructInfo {
 
 /// The variants of `fs.Error`, in the order of the numbers the runtime
 /// reports (0 is success).
-pub const FS_ERRORS: [&str; 3] = ["NotFound", "Denied", "Other"];
+pub const FS_ERRORS: [&str; 4] = ["NotFound", "Denied", "NotText", "Other"];
 
 fn fs_error() -> EnumInfo {
     let span = Span::new(FileId(0), 0, 0);
@@ -656,15 +656,9 @@ impl Sigs {
             // `Self` in the functions an interface requires.
             Ty::Param(crate::ifaces::SELF_T, _) => "Self".into(),
             Ty::Param(t, i) => self.templates[*t].params[*i].name.clone(),
-            Ty::Slice(t, mutable) => {
-                if !mutable && **t == Ty::Int(IntTy::U8) {
-                    "str".into()
-                } else if *mutable {
-                    format!("{}[]", self.type_name(t))
-                } else {
-                    format!("const {}[]", self.type_name(t))
-                }
-            }
+            Ty::Slice(_, View::Text) => "str".into(),
+            Ty::Slice(t, View::Mut) => format!("{}[]", self.type_name(t)),
+            Ty::Slice(t, View::Const) => format!("const {}[]", self.type_name(t)),
             Ty::File => "fs.File".into(),
             // An enum of the standard library is named with its module, as
             // the programs write it: `list.Error`.
@@ -875,7 +869,10 @@ impl Sigs {
                 (Ty::Error, _) | (_, Ty::Error) => true,
                 // A `ref dyn` may be any type, and keep anything.
                 (Ty::Dyn(_, true), _) => true,
-                (Ty::Slice(a, m), Ty::Slice(b, n)) => a == b && (!m || *n),
+                (Ty::Slice(a, m), Ty::Slice(b, n)) => match m {
+                    View::Const => a == b,
+                    View::Mut | View::Text => a == b && m == n,
+                },
                 (Ty::Dyn(i, m), Ty::Dyn(j, n)) => i == j && (!m || *n),
                 _ => false,
             })
@@ -917,7 +914,7 @@ impl Sigs {
         self.ref_atoms(ty, &mut atoms, &mut Vec::new());
         atoms
             .iter()
-            .any(|t| matches!(t, Ty::Slice(_, true) | Ty::Dyn(_, true)))
+            .any(|t| matches!(t, Ty::Slice(_, View::Mut) | Ty::Dyn(_, true)))
     }
 
     /// Whether the end of a value of the type reads memory it refers to: a
@@ -1747,7 +1744,7 @@ fn test_info(
         return None;
     }
     // The only parameter a test takes is the bytes of its input.
-    let bytes = matches!(params, [p] if p.ty == Ty::str() && p.mode == ParamMode::Value);
+    let bytes = matches!(params, [p] if p.ty == Ty::bytes() && p.mode == ParamMode::Value);
     if !(params.is_empty() || bytes) || !void {
         diags.push(
             Diagnostic::new("E0217", t.span, format!("`{}` cannot be a test", f.name))
@@ -2316,11 +2313,12 @@ fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, Pa
             }
         };
     }
-    let Ty::Slice(elem, mutable) = ty else {
+    let Ty::Slice(elem, view) = ty else {
         return (ty, p.mode);
     };
+    let mutable = view == View::Mut;
     match p.mode {
-        ParamMode::Ref if mutable => (Ty::Slice(elem, true), ParamMode::Ref),
+        ParamMode::Ref if mutable => (Ty::Slice(elem, View::Mut), ParamMode::Ref),
         ParamMode::Ref => {
             diags.push(
                 Diagnostic::new(
@@ -2332,8 +2330,10 @@ fn param_type(sigs: &Sigs, ty: Ty, p: &ast::Param, diags: &mut Diags) -> (Ty, Pa
             );
             (Ty::Error, ParamMode::Value)
         }
-        ParamMode::ConstRef => (Ty::Slice(elem, false), ParamMode::Value),
-        ParamMode::Value if p.is_const || !mutable => (Ty::Slice(elem, false), ParamMode::Value),
+        ParamMode::ConstRef => (Ty::Slice(elem, view.read_only()), ParamMode::Value),
+        ParamMode::Value if p.is_const || !mutable => {
+            (Ty::Slice(elem, view.read_only()), ParamMode::Value)
+        }
         ParamMode::Value => {
             let t = sigs.type_name(&elem);
             diags.push(
@@ -2460,12 +2460,12 @@ pub fn resolve_type(
             if t.is_error() {
                 return Ty::Error;
             }
-            Ty::Slice(Box::new(t), true)
+            Ty::Slice(Box::new(t), View::Mut)
         }
         TypeKind::Const(inner) => {
             fn read_only(t: Ty) -> Ty {
                 match t {
-                    Ty::Slice(e, _) => Ty::Slice(e, false),
+                    Ty::Slice(e, v) => Ty::Slice(e, v.read_only()),
                     Ty::Opt(x) => Ty::Opt(Box::new(read_only(*x))),
                     Ty::Res(x, e) => Ty::Res(Box::new(read_only(*x)), e),
                     other => other,
@@ -2878,7 +2878,9 @@ impl ConstEval<'_, '_> {
         }
         match &e.kind {
             ExprKind::Str(b) => match ty {
-                Ty::Slice(t, false) if **t == Ty::Int(IntTy::U8) => Some(ConstVal::Str(b.clone())),
+                Ty::Slice(t, View::Text | View::Const) if **t == Ty::Int(IntTy::U8) => {
+                    Some(ConstVal::Str(b.clone()))
+                }
                 _ => self.mismatch(sigs, e.span, ty, "a text literal"),
             },
             ExprKind::InitList(items) => self.init_list(sigs, items, ty, e.span),
@@ -3631,8 +3633,10 @@ fn struct_attrs(
         let got = match (a.name.as_str(), a.names.as_slice()) {
             ("sequence" | "walk", [(d, _), (c, _)]) if std => match (found(d), found(c)) {
                 (Some(d), Some(c))
-                    if matches!(fields[d].ty, Ty::Array(..) | Ty::Slice(_, true) | Ty::Error)
-                        && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
+                    if matches!(
+                        fields[d].ty,
+                        Ty::Array(..) | Ty::Slice(_, View::Mut) | Ty::Error
+                    ) && matches!(fields[c].ty, Ty::Int(IntTy::Usize)) =>
                 {
                     Some((d, c))
                 }
@@ -3968,7 +3972,11 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
             Ty::Ranged(r) => sigs.ranges[r.0].name.clone(),
             Ty::File => "File".into(),
             Ty::Array(t, n) => format!("A{n}{}", ty(sigs, t)),
-            Ty::Slice(t, m) => format!("S{}{}", if *m { "m" } else { "" }, ty(sigs, t)),
+            Ty::Slice(_, View::Text) => "str".into(),
+            Ty::Slice(t, v) => {
+                let m = if *v == View::Mut { "m" } else { "" };
+                format!("S{m}{}", ty(sigs, t))
+            }
             Ty::Opt(t) => format!("O{}", ty(sigs, t)),
             Ty::Ref(t, m) => format!("F{}{}", if *m { "m" } else { "" }, ty(sigs, t)),
             Ty::Res(t, e) => format!("R{}E{}", ty(sigs, t), ty(sigs, e)),

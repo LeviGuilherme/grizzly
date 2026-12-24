@@ -2090,6 +2090,19 @@ impl FnEmitter<'_> {
         }
     }
 
+    /// Whether `at` is known to be a place where `base`, a `str`, can be cut:
+    /// its start, its end, or a position of a constant the checker looked at.
+    fn whole_letter(&self, base: &TExpr, at: &TExpr) -> bool {
+        match (&at.kind, &base.kind) {
+            _ if at.cval == Some(0) => true,
+            (TExprKind::Len(b), TExprKind::Local(id)) => {
+                matches!(b.kind, TExprKind::Local(l) if l == *id)
+            }
+            (_, TExprKind::Str(_) | TExprKind::Global(_)) => at.cval.is_some(),
+            _ => false,
+        }
+    }
+
     /// An lvalue for the value of `e`: the place itself, or a temporary.
     fn lvalue(&mut self, e: &TExpr) -> String {
         if is_place(e) {
@@ -2516,6 +2529,7 @@ impl FnEmitter<'_> {
                 base,
                 range,
                 mutable: _,
+                cut,
             } => {
                 let elem = c_type(self.sigs, base.ty.elem().unwrap_or(&Ty::Error));
                 let (ptr, n, known) = match &base.ty {
@@ -2553,6 +2567,17 @@ impl FnEmitter<'_> {
                             self.line(&format!(
                                 "grz_slice_check((uint64_t){l}, (uint64_t){h}, {n}, {loc});"
                             ));
+                        }
+                        if *cut {
+                            for (at, c) in [(lo, &l), (hi, &h)] {
+                                if self.whole_letter(base, at) {
+                                    continue;
+                                }
+                                let loc = self.loc(e.span);
+                                self.line(&format!(
+                                    "grz_cut_check({ptr}, (uint64_t){c}, {n}, {loc});"
+                                ));
+                            }
                         }
                         // The empty block of a collection with an allocator
                         // has no address, and nothing is added to it: its
@@ -2747,6 +2772,15 @@ impl FnEmitter<'_> {
                         return String::new();
                     }
                     Builtin::Hash => hash_expr(self.sigs, &args[0].ty, &vals[0]),
+                    Builtin::MemAsText => vals[0].clone(),
+                    Builtin::MemTextLen => {
+                        let v = self.temp(&args[0].ty, &vals[0]);
+                        format!("grz_utf8_len({v}.ptr, {v}.len)")
+                    }
+                    Builtin::MemTextBad => {
+                        let v = self.temp(&args[0].ty, &vals[0]);
+                        format!("grz_utf8_bad({v}.ptr, {v}.len)")
+                    }
                     Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
                     Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),
                     Builtin::SysGrow => {
@@ -3151,7 +3185,9 @@ impl FnEmitter<'_> {
                 let zero = self.zero_value(&e.ty);
                 let r = self.fresh("r");
                 let ok = self.fresh("ok");
-                self.line(&format!("{ty} {r} = {zero};"));
+                if e.ty != Ty::Void {
+                    self.line(&format!("{ty} {r} = {zero};"));
+                }
                 self.line(&format!("bool {ok} = false;"));
                 self.line("do {");
                 self.indent += 1;
@@ -3172,6 +3208,9 @@ impl FnEmitter<'_> {
                 }
                 self.indent -= 1;
                 self.line("}");
+                if e.ty == Ty::Void {
+                    return String::new();
+                }
                 r
             }
             TExprKind::TryElseBlock(x, body) => {

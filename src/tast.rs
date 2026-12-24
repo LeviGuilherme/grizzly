@@ -81,6 +81,9 @@ pub enum TExprKind {
         base: Box<TExpr>,
         range: Option<(Box<TExpr>, Box<TExpr>)>,
         mutable: bool,
+        /// A `str` cut at positions the program gives: each one is checked
+        /// not to be in the middle of a letter (Chapter 6).
+        cut: bool,
     },
     /// A call whose two arguments are evaluated in the order written and
     /// passed in the other: `a > b` is `less(b, a)` with `a` first.
@@ -252,6 +255,15 @@ pub enum Builtin {
     /// (R9, R11). `mem.pad(const u8[] bytes, usize align)`: the bytes to skip
     /// to an address that is a multiple of `align`.
     MemPad,
+    /// `mem.as_text(bytes)`: bytes the library checked, or copied from a
+    /// text, as a `str`. For the standard library only.
+    MemAsText,
+    /// `mem.text_len(bytes)`: the length of the longest beginning that is
+    /// valid UTF-8.
+    MemTextLen,
+    /// `mem.text_bad(bytes)`: how many bytes at the start, one at least, are
+    /// the piece that `Text.set_lossy` replaces.
+    MemTextBad,
     /// `mem.renew(const ref dyn Allocator alloc, T[] block, usize count)`: a
     /// block of `count` elements from `alloc` that keeps the elements of
     /// `block` (taken with `allocate` when it is empty, `grow` otherwise), with

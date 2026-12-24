@@ -16,5 +16,5 @@ usize keep(ref u8[] dest, str text) {
 str make_greeting() {
     u8[16] local = {};
     usize n = keep(&local, "Olá");
-    return local[0..n];
+    return str.utf8_prefix(local[0..n]);
 }
