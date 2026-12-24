@@ -59,6 +59,18 @@ pub fn emit_program(
     for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
         let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
     }
+    let bodies: Vec<String> = fns
+        .iter()
+        .map(|f| {
+            let mut text = function(sigs, f, fields, sources, &sites);
+            if let Some(c) = &f.contract {
+                text.push('\n');
+                text += &contract_fn(sigs, f, c, sources, &sites);
+            }
+            text
+        })
+        .collect();
+    let used = used(sigs, fns, &head, &bodies);
     head += "\n#endif\n";
     files.push(CFile {
         name: PROGRAM_HEADER.into(),
@@ -132,12 +144,10 @@ pub fn emit_program(
                 );
             }
         }
-        for f in fns.iter().filter(|f| sigs.fns[f.id].module == mi) {
-            text.push('\n');
-            text += &function(sigs, f, fields, sources, &sites);
-            if let Some(c) = &f.contract {
+        for (f, body) in fns.iter().zip(&bodies) {
+            if sigs.fns[f.id].module == mi && used.contains(&f.id) {
                 text.push('\n');
-                text += &contract_fn(sigs, f, c, sources, &sites);
+                text += body;
             }
         }
         files.push(CFile {
@@ -146,6 +156,42 @@ pub fn emit_program(
         });
     }
     files
+}
+
+/// The functions that go into the C: every one of the program and of its
+/// packages, and those of the library that some of them reaches, so a program
+/// does not wait for the C compiler to read what it does not call. What
+/// reaches a function has its name in its own C, or in the header, where only
+/// the prototypes name the ones that nothing reaches.
+fn used(sigs: &Sigs, fns: &[TFn], header: &str, bodies: &[String]) -> HashSet<usize> {
+    let library: HashMap<&str, usize> = fns
+        .iter()
+        .enumerate()
+        .filter(|(_, f)| in_std(sigs, f.id))
+        .map(|(k, f)| (sigs.fns[f.id].c_name.as_str(), k))
+        .collect();
+    let mut used = HashSet::new();
+    let mut left: Vec<&str> = header
+        .lines()
+        .filter(|l| !l.starts_with("GRZ_FN "))
+        .collect();
+    for (f, body) in fns.iter().zip(bodies) {
+        if !in_std(sigs, f.id) {
+            used.insert(f.id);
+            left.push(body);
+        }
+    }
+    while let Some(text) = left.pop() {
+        for w in c_words(text) {
+            let name = w.strip_suffix("_at").unwrap_or(w);
+            let found = library.get(w).or_else(|| library.get(name));
+            if let Some(&k) = found.filter(|k| !used.contains(&fns[**k].id)) {
+                used.insert(fns[k].id);
+                left.push(&bodies[k]);
+            }
+        }
+    }
+    used
 }
 
 /// Which functions of the library receive the line of the program that calls

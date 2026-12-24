@@ -47,6 +47,7 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 | `iter_chain` | a chain of iterators over an array, with `filter`, `map`, `skip` and `limit`; C and Go write the loop by hand |
 | `letters` | walking the letters of a text in several languages; C and C++ read each one by hand |
 | `map_lookup` | a `Map<u32, u32>` on the heap: putting, looking up present and missing keys, and removing |
+| `text_parts` | a text of settings in several languages, cut in lines and parts, trimmed, searched and changed with the functions of the library; C and C++ write the ones they do not have |
 
 ## The evaluation of a stage
 
