@@ -57,4 +57,6 @@ What each one was waiting for, and what changed. The times are against Rust's re
 
 - **Rejected**: `-mbranches-within-32B-boundaries`, which also cures `list_ops`, because it makes `loop_runtime` 1.25 times and `map_lookup` 1.3 times slower.
 - **Rejected**: the same assumption after every check of an array. Only the read by a field gained from it.
-- **The other programs**: 15 of the 17 tie or beat Rust on the runner. `text_build` is 4% behind (1.04), inside the 5% of SC-004.
+- **The other programs**: 16 of the 17 tie or beat Rust on that runner. `text_build` is 4% behind (1.04).
+- **A second runner**, another processor and the Clang of the installation: `probe` 0.93, `iter_chain` 0.49, `list_ops` 1.00, `graph` 0.86, and two behind: `ring_buffer` 1.23 and `letters` 1.08. On the development machine `ring_buffer` is 0.95 with that same Clang, and the same C of `letters` takes 144 or 224 ms when only the order of its functions changes, so the time depends on where the code falls. It goes to the backlog, and to the owner before the release candidate (SC-004).
+- **Against `dev`** on one machine (SC-005; least time of 7 runs, interleaved): the differences of the others are the noise there, which moves the same machine code of `generic_queue` by 10%; `ring_buffer`, `iter_chain`, `list_ops`, `map_lookup` and `text_build` are faster.

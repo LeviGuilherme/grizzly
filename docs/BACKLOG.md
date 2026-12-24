@@ -711,6 +711,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_pools_and_drop
 - **Description**: On two GitHub runners of the same day, with the same machine code, list_ops takes 0.129 s on one and 0.445 s on the other, where C goes from 0.104 to 0.128 and Rust from 0.154 to 0.190. The branch and dev give the same. Hypothesis, not measured: push writes the count of the list in memory at each turn and reads it back in the next, and the processors differ in how much that costs; or the read by vectors of numbers written one by one. To do: write the name of the processor in the report of bench/, reproduce it, and keep the count in a register in the loop. With IMP-075.
 
+### IMP-077: The time of letters and ring_buffer depends on where the code falls
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-24, bench/ on two GitHub runners, v0.6.0
+- **Plan**: -
+- **Description**: The same C of letters takes 144 or 224 ms on one machine when only the order of the functions changes, and with the Clang of the installation letters is 1.08 and ring_buffer 1.23 of Rust on one runner while they are 0.77 and 0.92 on another. Find what the processor waits for (the place of the branches, as in list_ops) and give the inner loops a shape that does not depend on it, without slowing the others down.
+
 ## Adjustments
 
 ### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes

@@ -42,6 +42,6 @@
 - [x] T022 The new program of `bench/` in the five languages (SC-002)
 
 ## Phase 9: Docs and close (M9)
-- [ ] T023 Editors, `src/complete.rs`, `src/std/decl/`, `src/explain/`, `editors/skill/`; translations; `tests/book-*/`; `tests/fuzz/`
-- [ ] T024 ADR-0047 and ADR-0048, the constitution, architecture pages, README
-- [ ] T025 `bench/` against `dev` (SC-005), the checks of the `lint` job, `cargo test`, protocol checks, pull request into `dev`
+- [x] T023 Editors, `src/complete.rs`, `src/std/decl/`, `src/explain/`, `editors/skill/`; translations; `tests/book-*/`; `tests/fuzz/`
+- [x] T024 ADR-0047 and ADR-0048, the constitution, architecture pages, README
+- [x] T025 `bench/` against `dev` (SC-005), the checks of the `lint` job, `cargo test`, protocol checks, pull request into `dev`
