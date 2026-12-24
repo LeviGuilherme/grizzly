@@ -31,4 +31,4 @@ In the performance suite, the programs that add in a loop or walk a chain of ite
 
 ## Consequences
 
-`list_ops`, `letters` and `iter_chain` went from 1.4 times the time of Rust to about the same or less, with every check in place. The executables grew by 1%. Checked by `tests/etapa-6/`: `p34`, `p35` and `t13`.
+`list_ops`, `letters` and `iter_chain` went from 1.4 times the time of Rust to about the same or less, with every check in place. The executables grew by 1%. Checked by `tests/etapa-6/`: `p34`, `p35`, `p37`, `p38` and `t13`.

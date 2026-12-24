@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T10:01:09'
-updated_at: '2026-12-24T10:30:53'
+updated_at: '2026-12-24T11:28:19'
 session_id: null
 tags: []
 supersedes: null
@@ -42,11 +42,17 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Sums and positions
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Chains
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Alignment
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -63,6 +69,15 @@ status_log:
 - at: '2026-12-24T10:30:53'
   by: LeviGuilherme
   note: Milestone 'Map' completed
+- at: '2026-12-24T11:28:18'
+  by: LeviGuilherme
+  note: Milestone 'Sums and positions' completed
+- at: '2026-12-24T11:28:19'
+  by: LeviGuilherme
+  note: Milestone 'Chains' completed
+- at: '2026-12-24T11:28:19'
+  by: LeviGuilherme
+  note: Milestone 'Alignment' completed
 ---
 
 The complete detail lives in `specs/026-performance/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
