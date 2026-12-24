@@ -29,7 +29,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `ref` lends to read and change, and the call marks this with `&`. `const ref` lend it just to read.
 - Several can read at the same time, but whoever writes is alone.
 - A slice is a piece of an unrelated array, with the size attached. `str` is a slice of bytes that form text.
-- A reference points to data from another owner. It does not live longer than the origin, and the origin does not change from the outside while the reference will still be used.
+- A reference points to data from another owner. It does not live longer than the origin, and the origin does not change from the outside while the reference will still be used. This also holds inside a single line.
 - A function can return a `const ref` or a `ref`, and a variable can store one. The `&` marks whoever writes, and the variable points to the same place throughout life.
 
 ## Chapter 8: Structures and methods

@@ -2656,10 +2656,6 @@ msgstr "L'origine ne change pas tant qu'une référence à celle-ci est utilisé
 msgid "Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma referência é deduzida da assinatura da função."
 msgstr "Ceux qui connaissent Rust ont reconnu la plupart de ces idées et ont peut-être oublié une chose : les annotations à vie. Dans Grizzly le cas courant n'en a pas besoin, car l'origine d'une référence se déduit de la signature de la fonction."
 
-#: src/ch06-dono-unico.md
-msgid "Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada."
-msgstr "Une référence pointe vers les données d’un autre propriétaire. Il ne vit pas plus longtemps que l'origine, et l'origine ne change pas de l'extérieur tant que la référence sera toujours utilisée."
-
 #: src/SUMMARY.md src/ch08-structs.md
 msgid "Structs e métodos"
 msgstr "Structures et méthodes"
@@ -3696,10 +3692,6 @@ msgstr "Remplacez le champ `bits` de `Settings` par `u8`. Le compilateur refuser
 msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto com `checked`;"
 msgstr "j'ai vu un trap signaler un cas que le programme avait oublié et l'avoir transformé en une erreur prédite avec `checked` ;"
 
-#: src/ch04-conceitos-comuns.md
-msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
-msgstr "Il existe une deuxième différence, qui n’apparaît pas dans le texte du programme. Les parties d'un compte et les arguments d'un appel sont toujours calculés de gauche à droite. À `f(a(), b())`, la fonction `a` s'exécute avant `b`. En C, cet ordre est à la discrétion du compilateur, et un programme qui en dépend peut modifier les résultats d'une machine à l'autre."
-
 #: src/ch07-ring-buffer.md
 msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
 msgstr "Il y a deux erreurs, une pour chaque appel. Le compilateur rapporte tout ce qu'il trouve en même temps, vous n'avez donc pas besoin de corriger une erreur pour découvrir la suivante."
@@ -4665,10 +4657,6 @@ msgstr "La première version"
 #: src/ch15-registry.md
 msgid "Com isso dá para escrever o programa inteiro:"
 msgstr "Avec cela, vous pouvez écrire le programme entier :"
-
-#: src/ch18-generics.md
-msgid "\"{}: {}\""
-msgstr "\"{}: {}\""
 
 #: src/ch15-registry.md
 msgid "São dois erros, e os dois apontam defeitos de verdade."
@@ -21843,3 +21831,73 @@ msgstr "Il porte les variables qu'il utilise"
 #: src/ap-f-vindo-do-c.md
 msgid "**Um `char` não é um número pequeno.** Para letras do ASCII, `u8`. Para qualquer letra, `rune`. Para contas, o tipo do tamanho certo."
 msgstr "**Un `char` n'est pas un petit nombre.** Pour les lettres de l'ASCII, `u8`. Pour n'importe quelle lettre, `rune`. Pour les calculs, le type de la bonne taille."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta, os argumentos de uma chamada e os valores de um `println` são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
+msgstr "Il y a une deuxième différence, qui ne se voit pas dans le texte du programme. Les parties d'un calcul, les arguments d'un appel et les valeurs d'un `println` sont toujours calculés de gauche à droite. Dans `f(a(), b())`, la fonction `a` s'exécute avant `b`. En C, cet ordre est laissé au compilateur, et un programme qui en dépend peut changer de résultat d'une machine à l'autre."
+
+#: src/ch06-dono-unico.md
+msgid "Mover também conta como mudar. Quando um valor vai para outro dono, a variável antiga deixa de valer, e nenhuma referência a ela pode estar em uso nesse momento."
+msgstr "Déplacer compte aussi comme modifier. Quand une valeur passe à un autre propriétaire, l'ancienne variable n'est plus valable, et aucune référence à celle-ci ne peut être en cours d'utilisation à ce moment-là."
+
+#: src/ch06-dono-unico.md
+msgid "Dentro de uma linha"
+msgstr "À l'intérieur d'une ligne"
+
+#: src/ch06-dono-unico.md
+msgid "A regra vale também dentro de uma linha só. As partes de uma expressão são calculadas da esquerda para a direita, e cada uma espera as outras ficarem prontas. Este programa quer ler duas linhas e escrever as duas:"
+msgstr "La règle vaut aussi à l'intérieur d'une seule ligne. Les parties d'une expression sont calculées de gauche à droite, et chacune attend que les autres soient prêtes. Ce programme veut lire deux lignes et écrire les deux :"
+
+#: src/ch06-dono-unico.md
+msgid ""
+"```console\n"
+"$ grizzly run exemplo.grz\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> exemplo.grz:5:61\n"
+"  |\n"
+"5 |     io.println(\"{} {}\", io.read_line(&buffer), io.read_line(&buffer));\n"
+"  |                                                             ^^^^^^^ `buffer` is changed here\n"
+"  note: the reference was taken before it, in the same expression\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run exemplo.grz\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> exemplo.grz:5:61\n"
+"  |\n"
+"5 |     io.println(\"{} {}\", io.read_line(&buffer), io.read_line(&buffer));\n"
+"  |                                                             ^^^^^^^ `buffer` is changed here\n"
+"  note: the reference was taken before it, in the same expression\n"
+"```"
+
+#: src/ch06-dono-unico.md
+msgid "O primeiro texto é uma referência ao `buffer`, e ainda não foi escrito quando a segunda leitura ocupa o mesmo espaço. Em C, um programa assim escreve a mesma linha duas vezes. A saída é dar um espaço a cada texto, ou escrever o primeiro antes de ler o segundo."
+msgstr "Le premier texte est une référence à `buffer`, et il n'a pas encore été écrit quand la deuxième lecture occupe le même espace. En C, un programme comme celui-ci écrit deux fois la même ligne. La solution est de donner un espace à chaque texte, ou d'écrire le premier avant de lire le second."
+
+#: src/ch06-dono-unico.md
+msgid "Um valor sem nome"
+msgstr "Une valeur sans nom"
+
+#: src/ch06-dono-unico.md
+msgid "A origem pode ser um valor que nenhuma variável guarda, como o array que uma função acaba de devolver. O compilador guarda esse valor para você, até o fim do bloco:"
+msgstr "L'origine peut être une valeur qu'aucune variable ne garde, comme le tableau qu'une fonction vient de renvoyer. Le compilateur garde cette valeur pour vous, jusqu'à la fin du bloc :"
+
+#: src/ch06-dono-unico.md
+msgid "O array de `primes()` acaba com a `main`, como acabaria uma variável declarada naquela linha. Se ele fosse um recurso, seria liberado ali. A referência segue a regra de sempre e não vive mais que ele:"
+msgstr "Le tableau de `primes()` se termine avec `main`, comme le ferait une variable déclarée à cette ligne. Si c'était une ressource, elle serait libérée là. La référence suit la règle habituelle et ne vit pas plus longtemps que lui :"
+
+#: src/ch06-dono-unico.md
+msgid "Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada. Isso vale também dentro de uma linha só."
+msgstr "Une référence pointe vers les données d'un autre propriétaire. Elle ne vit pas plus longtemps que l'origine, et l'origine ne change pas de l'extérieur tant que la référence doit encore être utilisée. Cela vaut aussi à l'intérieur d'une seule ligne."
+
+#: src/ch08-structs.md
+msgid "Pelo mesmo motivo, o valor novo de uma struct não pode apontar para o que ele substitui. Em `p = { .buffer = {}, .current = p.buffer[0..4] };`, `current` apontaria para um `buffer` que acabou de ser trocado, e o erro é o mesmo `E0509`."
+msgstr "Pour la même raison, la nouvelle valeur d'une struct ne peut pas pointer vers ce qu'elle remplace. Dans `p = { .buffer = {}, .current = p.buffer[0..4] };`, `current` pointerait vers un `buffer` qui vient d'être remplacé, et l'erreur est la même, `E0509`."
+
+#: src/ch18-generics.md
+msgid "\"{}: {value}\""
+msgstr "\"{}: {value}\""
+
+#: src/ch18-generics.md
+msgid "A leitura tem uma linha só dela. O texto que `name` devolve pode ser uma parte do próprio sensor, e `read` altera o sensor. Com as duas chamadas no mesmo `println`, o texto ainda estaria esperando para ser escrito quando o sensor mudasse, e o compilador recusa isso (Capítulo 6)."
+msgstr "La lecture a sa propre ligne. Le texte que `name` renvoie peut être une partie du capteur lui-même, et `read` modifie le capteur. Avec les deux appels dans le même `println`, le texte attendrait encore d'être écrit quand le capteur changerait, et le compilateur refuse cela (Chapitre 6)."
