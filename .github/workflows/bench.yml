@@ -24,6 +24,11 @@ on:
         description: Compare these flags of the C compiler on every system instead (sets separated by `|`)
         required: false
         type: string
+      installed:
+        description: Use the Clang the installer brings, from the last release, instead of the runner's
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -84,6 +89,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: The Clang of the installer
+        if: ${{ inputs.installed }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern 'grizzly-toolchain-*-x86_64-linux.tar.xz' --output "$RUNNER_TEMP/toolchain.tar.xz"
+          mkdir "$RUNNER_TEMP/toolchain"
+          tar -xf "$RUNNER_TEMP/toolchain.tar.xz" -C "$RUNNER_TEMP/toolchain" --strip-components=1
+          echo "CC=$RUNNER_TEMP/toolchain/bin/clang" >> "$GITHUB_ENV"
       - name: Measure
         if: ${{ !inputs.evaluate }}
         run: python3 bench/run.py --save "ci-${REF//\//-}"
