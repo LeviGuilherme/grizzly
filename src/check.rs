@@ -7544,13 +7544,9 @@ impl<'a> Checker<'a> {
                     break;
                 };
                 let inside = String::from_utf8_lossy(&fmt[i + 1..i + close]).to_string();
-                // The literal holds no escapes when its length matches, and then a
-                // position in the text is a position in the source.
-                let hole = if (fspan.hi - fspan.lo) as usize == fmt.len() + 2 {
-                    let lo = fspan.lo as usize + 1 + i;
-                    Span::new(fspan.file, lo, lo + close + 1)
-                } else {
-                    fspan
+                let hole = match self.in_literal(fspan, fmt.len(), i) {
+                    Some(lo) => Span::new(fspan.file, lo, lo + close + 1),
+                    None => fspan,
                 };
                 // `{b:02x}`: how the value is written comes after the `:`.
                 let (inside, form) = match inside.split_once(':') {
@@ -7734,6 +7730,22 @@ impl<'a> Checker<'a> {
             texpr(TExprKind::Borrow(Box::new(out)), writer, span),
         ];
         texpr(TExprKind::Call(f, args), Ty::Void, span)
+    }
+
+    /// Where the byte `at` of a text of `len` bytes is in the source, whose
+    /// literal is at `span`: an escape is two bytes there and one in the text.
+    /// `None` when the literal is not written there.
+    fn in_literal(&self, span: Span, len: usize, at: usize) -> Option<usize> {
+        let source = self.sources.file(span.file).text.as_bytes();
+        let mut lo = span.lo as usize + 1;
+        let mut found = None;
+        for n in 0..len {
+            if n == at {
+                found = Some(lo);
+            }
+            lo += 1 + usize::from(source.get(lo) == Some(&b'\\'));
+        }
+        found.filter(|_| lo + 1 == span.hi as usize)
     }
 
     /// `{name}` or `{name.field.field}` inside a format (FR-073). `hole` covers the

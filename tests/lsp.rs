@@ -855,3 +855,44 @@ fn a_file_the_program_does_not_import_is_answered() {
     c.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A name in the braces of a text with escapes is renamed where it is written:
+/// an escape is two letters in the source and one in the text.
+#[test]
+fn rename_in_a_text_with_escapes() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-escape-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+
+void main() {
+    u32 total = 1;
+    io.println(\"\\\"{total}\\\\r {{ã}} {total}\");
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert!(c.diagnostics(&uri).is_empty());
+    let mut params = at(&uri, 3, 9);
+    if let Json::Obj(m) = &mut params {
+        m.push(("newName".into(), Json::str("count")));
+    }
+    let edit = c.request("textDocument/rename", params);
+    let edits = edit
+        .get("result")
+        .and_then(|r| r.get("changes"))
+        .and_then(|c| c.get(&uri))
+        .and_then(Json::as_array)
+        .unwrap()
+        .len();
+    assert_eq!(edits, 3);
+    let _ = std::fs::remove_dir_all(&dir);
+}
