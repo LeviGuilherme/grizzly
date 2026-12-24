@@ -621,6 +621,10 @@ def judged(text, grizzly, work, sanitizers=True):
         # A trap ends the program where it is, with what it holds: a leak
         # after it is no defect.
         leak = "LeakSanitizer" in err and not trap
+        # A recursion with no end fills the stack in any language.
+        if "AddressSanitizer: stack-overflow" in err:
+            ends.append(("hang", "", ""))
+            continue
         if "ERROR: AddressSanitizer" in err or "runtime error:" in err or leak:
             return ("sanitizer", err[-2000:]), True
         # The leak report after a trap would change the exit code.

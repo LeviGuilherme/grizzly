@@ -41,6 +41,48 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: struct Node<T> { T a; T b; } used inside itself by a recursive template reaches the limit of E0707, but each level doubles the time of every walk over the type (copy, drop, zero, size). Remember the answer of each type, instead of walking it again.
 
+### BUG-050: A value changes or moves while the same line still uses a reference to it
+- **Severity**: critical
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: The checker looked at the references used on later lines only. A value moved to another owner while a reference to it was in use, and a change made by a later part of the same expression ('{}, {}' with v[0..1] and grow(&v), or xs[f(&xs)]), were accepted, and the program read freed memory. Every part of an expression now waits for the next ones with its references held (E0501).
+
+### BUG-051: A reference to a value with no name reads memory that was released, or the value is never released
+- **Severity**: critical
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: A slice or a reference taken from the result of a call, as mk()[0..2] or word().runes(), pointed to a copy that ended before it, or to a resource nobody released. The value is now kept until the end of its block and released there, and a reference that would live longer is E0504. A switch over a call or over a moved variable also lost where its parts come from.
+
+### BUG-052: The new value of a variable refers to the value it replaces
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: w = { .l = {}, .s = w.l[0..1] } was accepted and left w.s pointing to the old field. It is E0509 now.
+
+### BUG-053: The order in which the parts of an expression are computed depends on the C compiler
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: Chapter 4 promises left to right. A plain variable was read after the calls that come later in the same line, so f(x, change(&x)) could give the new x. Every part is now stored before the next one is computed.
+
+### BUG-054: Formatting a text into itself reads memory that was released
+- **Severity**: high
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: t.format('{} {}', t[0..1], n) on a text with an allocator read the old block after the text grew. The old block now stays until everything is written, and the text's end is read after the values are computed.
+
+### BUG-055: A cut at the end of a text stops the program with the utf8 trap
+- **Severity**: medium
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Description**: The check looked at the byte after the last one of the text, which the text never wrote, so t[0..t.len()] of a text with an allocator could stop with 'trap: utf8' depending on what was in memory.
+
 ## Features
 
 ### FEAT-031: fn types, closures and Closure<F, N>
@@ -782,6 +824,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-24
 - **Plan**: -
 - **Description**: Measured in stage 6, plan 2: a for over a chain with limit takes about 10% more than a loop by hand that leaves with break, because limit asks once more and answers none. Proposal for the performance plan of the stage: read the C and find a form in which Clang joins the two tests.
+
+### IMP-067: The compiler fuzzer writes programs that mix owners and references
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
 
 ## Adjustments
 

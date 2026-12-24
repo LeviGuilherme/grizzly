@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: e0459a9b7639afafbf8c13d6c91d324269ba4c71d2d9c644d007212cf408318b
-content-sha256: 8adc4a4002a3a59a65b824098586c47075418a82a18c72b694180c6bcb93e48d
+sources-sha256: efba51d5270472f5493ce9cd045eabce846da573ca06e0e7fc254f28298d6a92
+content-sha256: 43e47a3547458f10fc87b9d600931af64465e2ff21f51094112dcfa5b91e926d
 -->
 # grizzly Constitution
 
@@ -211,6 +211,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0039: A function as a value is two addresses and a closure is a struct of its captures (`docs/adr/0039-a-function-as-a-value-is-two-addresses-and-a-closure-is-a-st.md`)
 - ADR-0040: Interfaces take parameters, their methods with a body are templates, and iterators are written in Grizzly (`docs/adr/0040-interfaces-take-parameters-their-methods-with-a-body-are-tem.md`)
 - ADR-0041: A letter is a rune, a basic type that is always a valid code point (`docs/adr/0041-a-letter-is-a-rune-a-basic-type-that-is-always-a-valid-code.md`)
+- ADR-0042: A reference holds inside one expression, and a value with no name lives until its block ends (`docs/adr/0042-a-reference-holds-inside-one-expression-and-a-value-with-no.md`)
 
 ## Governance
 
@@ -218,4 +219,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.22.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
+**Version**: 1.23.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
