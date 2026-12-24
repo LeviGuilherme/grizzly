@@ -42,6 +42,11 @@ A maior parte do C tem uma forma equivalente, e muitas vezes igual.
 | `char *s` e `"texto"` | `str` | Um `str` sabe o seu tamanho, não termina em zero e é sempre UTF-8 válido |
 | `char32_t` | `rune` | Sempre uma letra que existe: `'ã'` |
 | `const char *` com bytes quaisquer | `const u8[]` | `str.from_utf8(bytes)` confere se são texto |
+| `strcmp(a, b) == 0`, `strcmp(a, b) < 0` | `a == b`, `a < b` | |
+| `strstr(s, x)`, `strchr(s, ',')` | `s.find(x)`, `s.find(",")` | A posição, ou `none` |
+| `strncmp(s, "ler ", 4) == 0` | `s.starts_with("ler ")` | `s.strip_prefix("ler ")` dá o resto |
+| `strtok(s, ",")` | `s.split(",")` | Não altera o texto, e entrega as partes vazias |
+| `isdigit(c)`, `isalpha(c)` | `c.is_digit_ascii()`, `c.is_letter_ascii()` | Sem `_ascii`, valem para qualquer idioma |
 | `s[n] = 0;` para cortar um texto | `s.fit(n)` | Não parte uma letra acentuada |
 | `bool`, com `stdbool.h` | `bool` | Um número não serve de condição: escreva `n != 0` |
 

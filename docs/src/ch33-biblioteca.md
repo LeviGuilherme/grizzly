@@ -265,7 +265,7 @@ void main() {
     while (true) {
         if (serial.read_byte() is some byte) {
             if (byte == '\n') {
-                answer(&serial, &pins, line[0..used]);
+                answer(&serial, &pins, str.utf8_prefix(line[0..used]));
                 used = 0;
             } else if (used < line.len()) {
                 line[used] = byte;
@@ -275,9 +275,9 @@ void main() {
     }
 }
 
-void answer(ref Uart serial, ref Gpio pins, const u8[] line) {
-    if (starts(line, "read ")) {
-        if (free_pin(line[5..line.len()]) is some pin) {
+void answer(ref Uart serial, ref Gpio pins, str line) {
+    if (line.strip_prefix("read ") is some name) {
+        if (free_pin(name) is some pin) {
             pins.input(pin, Pull.Down);
             if (pins.get(pin)) {
                 serial.write("1\n");
@@ -287,30 +287,20 @@ void answer(ref Uart serial, ref Gpio pins, const u8[] line) {
             return;
         }
     }
-    if (starts(line, "write ") && line.len() == 9 && line[7] == ' ') {
-        if (free_pin(line[6..7]) is some pin) {
-            pins.output(pin);
-            pins.set(pin, line[8] == '1');
-            serial.write("ok\n");
-            return;
+    if (line.strip_prefix("write ") is some rest) {
+        if (rest.len() == 3 && rest[1] == ' ') {
+            if (free_pin(rest[0..1]) is some pin) {
+                pins.output(pin);
+                pins.set(pin, rest[2] == '1');
+                serial.write("ok\n");
+                return;
+            }
         }
     }
     serial.write("?\n");
 }
 
-bool starts(const u8[] line, str word) {
-    if (line.len() < word.len()) {
-        return false;
-    }
-    for (i in 0..word.len()) {
-        if (line[i] != word[i]) {
-            return false;
-        }
-    }
-    return true;
-}
-
-u8? free_pin(const u8[] text) {
+u8? free_pin(str text) {
     if (text.len() != 1) {
         return none;
     }

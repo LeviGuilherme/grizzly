@@ -3,7 +3,7 @@ plan_id: grizzly_text_functions
 project: grizzly
 title: Text functions
 version: v0.6.0
-status: planned
+status: active
 author: LeviGuilherme
 created_at: '2026-12-24T09:16:50'
 updated_at: '2026-12-24T09:16:50'
@@ -52,7 +52,7 @@ The complete detail lives in `specs/025-text-functions/`: the rules in `spec.md`
 
 The fourth of the five plans of stage 6 (v0.6.0): compare and order two texts, search, trim, replace and walk them, and say what a letter is, so that text stands level with Rust. The names were decided with the owner on 2026-12-22. No function copies or asks for memory, except the ones that say so, and none takes more than linear time.
 
-Proposed, for the owner to confirm with the approval: `==` compares any two texts, `str` or `Text`; `trim` and `words` see the spaces of every language; a search for an empty text never stops the program.
+Confirmed by the owner with the approval on 2026-12-24: `==` compares any two texts, `str` or `Text`; `trim` and `words` see the spaces of every language; a search for an empty text never stops the program.
 
 ## Detail
 
