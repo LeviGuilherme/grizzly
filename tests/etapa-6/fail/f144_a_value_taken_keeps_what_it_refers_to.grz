@@ -1,0 +1,15 @@
+// A value that `take` moves out of its place still refers to what it did
+// there, which ends first (BUG-061).
+// expect-error: E0504 @ 12
+import std.io;
+
+void main() {
+    str out = "";
+    {
+        u8[32] buffer = {};
+        str typed = io.ask_str("name: ", &buffer);
+        str[1] kept = { typed };
+        out = take(kept[0]);
+    }
+    io.println("{out}");
+}

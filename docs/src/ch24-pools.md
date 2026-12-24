@@ -368,11 +368,16 @@ O `drop` roda em todo lugar em que um valor acaba:
 - quando a variável recebe outro valor, para o valor antigo;
 - quando o valor é removido de uma lista ou de um pool e ninguém fica com ele, ou quando a coleção inteira acaba;
 - para cada campo de uma struct, depois do `drop` da própria struct, do último para o primeiro;
+- para cada elemento de um array ou de uma coleção, do primeiro para o último;
 - quando a `main` termina, para os valores que ainda estão nos pools de módulo.
 
 Um valor que mudou de dono não acaba ali. Quem o recebeu é que passa a responder por ele, e o `drop` roda uma vez só, no fim do último dono.
 
 Um tipo com `Drop` é um **recurso**. Ele é movido, e nunca copiado, pela razão do Capítulo 6: duas cópias seriam dois `drop` para a mesma coisa. Também não dá para tirar um campo de dentro dele, porque o `drop` ainda vai precisar do valor inteiro. Quem chama o `drop` é só o compilador.
+
+Como o `drop` pode ler tudo o que o valor alcança, uma referência guardada num valor com `Drop` conta como em uso até ele acabar. O que ela indica não pode mudar nem acabar antes, e por isso é declarado antes do valor.
+
+Um valor sem nome, como o `make()` de `show(make())`, acaba com o bloco em que foi criado, depois das variáveis.
 
 Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está.
 
@@ -384,10 +389,13 @@ Os dois servem para o mesmo fim, e a escolha depende de quem deve lembrar. O `de
 
 No Capítulo 18 você viu `take`, que retira um valor de um lugar e deixa o lugar zerado. Com recursos aparece uma pergunta: o que é um arquivo zerado, e o que acontece quando o array que o guardava acabar?
 
-Quando um programa usa `take` num tipo com `Drop`, cada valor desse tipo carrega um byte a mais, que diz se ele está vivo. Um programa que nunca faz isso não paga pelo byte. `take` o desliga no lugar de onde o valor saiu. A partir daí:
+Cada valor de um tipo com `Drop` carrega um byte a mais, que diz se ele está vivo. `take` o desliga no lugar de onde o valor saiu, e um lugar em que ninguém ainda pôs um valor, como os de um `Guard[4]` criado com `{}`, já nasce com ele desligado. Num lugar vazio:
 
 - o `drop` não roda para um lugar vazio, e portanto nada é liberado duas vezes;
-- usar um lugar vazio é um trap do tipo `empty`.
+- usar o lugar é um trap do tipo `empty`;
+- pôr um valor nele, com `=`, faz dele um lugar comum outra vez.
+
+A conferência antes de cada uso só existe nos programas que deixam algum lugar vazio. Nos outros, o compilador sabe que todo lugar tem um valor, e não gera nada.
 
 Os handles e os valores `fn` têm o mesmo comportamento sem precisar do byte. Um handle zerado nunca combina com casa nenhuma, e chamar um `fn` zerado é o trap `empty`. Por isso `take` serve para qualquer tipo, e a `Queue<T, N>` do Capítulo 17 pode guardar arquivos, handles e funções.
 

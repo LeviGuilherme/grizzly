@@ -1,0 +1,17 @@
+// Nor kept as a function (rule 19).
+// expect-error: E0704 @ 14
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+void main() {
+    void fn(ref Guard) f = Guard.drop;
+    Guard a = { .id = 1 };
+    f(&a);
+}

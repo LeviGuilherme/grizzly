@@ -1,0 +1,43 @@
+// Nor before a `try`, which leaves the function when the call fails, nor a
+// `break` (BUG-060).
+// expect-error: E0501 @ 24
+// expect-error: E0501 @ 34
+// expect-errors: 2
+import std.io;
+import std.list;
+import std.mem;
+
+void show(const u32[] some) {
+    io.println("{}", some[0]);
+}
+
+void!mem.Error change(ref list.List<u32> all) {
+    all = list.new(mem.heap);
+    try all.push(1);
+}
+
+void!mem.Error work() {
+    list.List<u32> all = list.new(mem.heap);
+    try all.push(7);
+    const u32[] some = all[0..1];
+    defer show(some);
+    try change(&all);
+}
+
+void!mem.Error turns() {
+    list.List<u32> all = list.new(mem.heap);
+    try all.push(7);
+    for (i in 0..3) {
+        const u32[] some = all[0..1];
+        defer show(some);
+        if (i == 1) {
+            all.clear();
+            break;
+        }
+    }
+}
+
+void main() {
+    _ = work();
+    _ = turns();
+}

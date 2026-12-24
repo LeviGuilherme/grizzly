@@ -55,7 +55,8 @@ pub fn emit_program(
         });
     }
     let mut head = header(sigs, fns);
-    let sites = sites(sigs, fns, fields, sources, &head);
+    let mut sites = sites(sigs, fns, fields, sources, &head);
+    sites.empties = empties(sigs, fns);
     for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
         let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
     }
@@ -226,6 +227,9 @@ struct Sites {
     helpers: HashSet<String>,
     /// Whether a call through an address may reach one of them.
     indirect: bool,
+    /// The structs with `Drop` of which the program may leave an empty
+    /// place: each use of a place of theirs is checked (Chapter 24).
+    empties: HashSet<usize>,
 }
 
 impl Sites {
@@ -240,6 +244,52 @@ impl Sites {
 fn c_words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
         .filter(|w| !w.is_empty())
+}
+
+/// The structs with `Drop` of which a zero may be left where the program can
+/// reach it: by `take`, or by a `{}` or a field left out of a value that
+/// holds one. The library never reads again a place it empties.
+fn empties(sigs: &Sigs, fns: &[TFn]) -> HashSet<usize> {
+    fn zero(sigs: &Sigs, ty: &Ty, out: &mut HashSet<usize>) {
+        match ty {
+            Ty::Array(t, _) => zero(sigs, t, out),
+            Ty::Struct(s) => {
+                let info = &sigs.structs[s.0];
+                if info.drops && !out.insert(s.0) {
+                    return;
+                }
+                if !crate::modules::is_std(&sigs.modules[info.module].key) {
+                    info.fields.iter().for_each(|f| zero(sigs, &f.ty, out));
+                }
+            }
+            Ty::Enum(e) => {
+                let first = sigs.enums[e.0].variants.iter().find(|v| v.value == 0);
+                for f in first.into_iter().flat_map(|v| &v.fields) {
+                    zero(sigs, &f.ty, out);
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut out = HashSet::new();
+    if !sigs.structs.all().any(|(_, s)| s.drops) {
+        return out;
+    }
+    for f in fns.iter().filter(|f| !in_std(sigs, f.id)) {
+        each_expr(&f.body, &mut |e| match &e.kind {
+            TExprKind::Take(_) | TExprKind::Zero => zero(sigs, &e.ty, &mut out),
+            TExprKind::InitStruct(s, given) => {
+                let info = &sigs.structs[s.0];
+                if !crate::modules::is_std(&sigs.modules[info.module].key) {
+                    let left = info.fields.iter().enumerate();
+                    left.filter(|(i, _)| given.iter().all(|(k, _)| k != i))
+                        .for_each(|(_, f)| zero(sigs, &f.ty, &mut out));
+                }
+            }
+            _ => {}
+        });
+    }
+    out
 }
 
 /// Looks for the functions of `Sites` in the C of the library, written once
@@ -1337,6 +1387,10 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut Defs) {
             if info.fields.is_empty() {
                 let _ = writeln!(out, "    char grz_none;");
             }
+            // Whether a value is here: `take` and a move leave zero.
+            if info.drops {
+                let _ = writeln!(out, "    bool grz_live;");
+            }
             let _ = writeln!(out, "}};");
             let mut fix = Vec::new();
             zero_fix(sigs, ty, "z", &mut fix);
@@ -1375,9 +1429,11 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut Defs) {
                 out.function(format!(
                     "static inline bool grz_eq_{name}({name} a, {name} b) {{ (void)a; (void)b; return {body}; }}"));
             } else {
+                // The fields end from the last to the first (Chapter 24).
                 let mut drops: Vec<String> = info
                     .fields
                     .iter()
+                    .rev()
                     .filter(|f| sigs.is_resource(&f.ty))
                     .map(|f| {
                         format!(
@@ -1391,6 +1447,14 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut Defs) {
                 if let Some(f) = info.release.as_ref().and_then(|n| info.fns.get(n)) {
                     out.prototype(&prototype(sigs, &sigs.fns[*f]));
                     drops.insert(0, format!("{}(x);", sigs.fns[*f].c_name));
+                }
+                if let Some(f) = info.fns.get("drop").filter(|_| info.drops) {
+                    out.prototype(&prototype(sigs, &sigs.fns[*f]));
+                    let own = format!(
+                        "if (x->grz_live) {{ {}(x); x->grz_live = false; }}",
+                        sigs.fns[*f].c_name
+                    );
+                    drops.insert(0, own);
                 }
                 out.function(format!(
                     "static inline void grz_drop_{name}({name} *x) {{ {} }}",
@@ -1632,6 +1696,7 @@ fn define_enum(
             let body: Vec<String> = v
                 .fields
                 .iter()
+                .rev()
                 .filter_map(|f| each(f, format!("{x}.as.{vn}.{}", c_ident(&f.name))))
                 .collect();
             if !body.is_empty() {
@@ -1840,8 +1905,13 @@ fn test_call(sigs: &Sigs, id: usize, arg: &str, fail: &str) -> String {
 /// The types that appear only inside expressions, such as the slices that
 /// `a[i..j]` makes.
 fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
-    fn expr(e: &TExpr, out: &mut Vec<Ty>) {
-        out.push(e.ty.clone());
+    each_expr(stmts, &mut |e| out.push(e.ty.clone()));
+}
+
+/// Every expression of a body, each before its parts.
+fn each_expr(stmts: &[TStmt], out: &mut dyn FnMut(&TExpr)) {
+    fn expr(e: &TExpr, out: &mut dyn FnMut(&TExpr)) {
+        out(e);
         match &e.kind {
             TExprKind::Call(_, a)
             | TExprKind::CallSwap(_, a)
@@ -1862,6 +1932,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             | TExprKind::Len(b)
             | TExprKind::Borrow(b)
             | TExprKind::Deref(b)
+            | TExprKind::Take(b)
             | TExprKind::ToDyn(b)
             | TExprKind::ToFn(b)
             | TExprKind::Keep(b)
@@ -1920,7 +1991,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             }
             TExprKind::TryElseBlock(a, body) => {
                 expr(a, out);
-                collect_types(body, out);
+                each_expr(body, out);
             }
             TExprKind::OrElse(a, b) => {
                 expr(a, out);
@@ -1928,7 +1999,7 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             }
             TExprKind::OrElseBlock(a, body) => {
                 expr(a, out);
-                collect_types(body, out);
+                each_expr(body, out);
             }
             _ => {}
         }
@@ -1942,32 +2013,32 @@ fn collect_types(stmts: &[TStmt], out: &mut Vec<Ty>) {
             }
             TStmt::If(c, t, e, _) => {
                 expr(c, out);
-                collect_types(t, out);
-                collect_types(e, out);
+                each_expr(t, out);
+                each_expr(e, out);
             }
             TStmt::While(c, b, _) => {
                 expr(c, out);
-                collect_types(b, out);
+                each_expr(b, out);
             }
             TStmt::For {
                 start, end, body, ..
             } => {
                 expr(start, out);
                 expr(end, out);
-                collect_types(body, out);
+                each_expr(body, out);
             }
             TStmt::ForEach { iter, body, .. } => {
                 expr(iter, out);
-                collect_types(body, out);
+                each_expr(body, out);
             }
             TStmt::Return(Some(e), _) => expr(e, out),
-            TStmt::Block(b, _) => collect_types(b, out),
+            TStmt::Block(b, _) => each_expr(b, out),
             TStmt::Switch {
                 scrutinee, cases, ..
             } => {
                 expr(scrutinee, out);
                 for c in cases {
-                    collect_types(&c.body, out);
+                    each_expr(&c.body, out);
                 }
             }
             _ => {}
@@ -3069,12 +3140,29 @@ impl FnEmitter<'_> {
     }
 
     /// The C lvalue of a place. Indices are checked into temporaries first.
+    /// A place whose value is used: the trap `empty` when `take` left
+    /// nothing in it (Chapter 24).
+    fn used(&self, place: String, p: &TExpr) -> String {
+        match &p.ty {
+            Ty::Struct(s)
+                if self.sites.empties.contains(&s.0)
+                    && is_place(p)
+                    && !in_std(self.sigs, self.f.id) =>
+            {
+                let loc = self.loc(p.span);
+                format!("(*(grz_here_is({place}.grz_live, {loc}), &{place}))")
+            }
+            _ => place,
+        }
+    }
+
     fn place(&mut self, p: &TExpr) -> String {
         match &p.kind {
             TExprKind::Local(id) => self.local_name(*id),
             TExprKind::Global(c) => const_c_name(self.sigs, *c),
             TExprKind::Field(b, idx) => {
                 let base = self.place(b);
+                let base = self.used(base, b);
                 let field = self.field_name(&b.ty, *idx);
                 match &b.ty {
                     // A `@cell` field is changed also through a `const ref`
@@ -3288,6 +3376,7 @@ impl FnEmitter<'_> {
             ),
             TExprKind::Field(b, idx) => {
                 let base = self.expr(b);
+                let base = self.used(base, b);
                 format!("{base}.{}", self.field_name(&b.ty, *idx))
             }
             TExprKind::Index {
@@ -3381,6 +3470,7 @@ impl FnEmitter<'_> {
             }
             TExprKind::Borrow(p) => {
                 let b = self.lvalue(p);
+                let b = self.used(b, p);
                 format!("(&{b})")
             }
             TExprKind::Deref(p) => format!("(*{})", self.expr(p)),
@@ -3518,6 +3608,7 @@ impl FnEmitter<'_> {
                     unreachable!("a `dyn` conversion has a `dyn` type")
                 };
                 let b = self.lvalue(p);
+                let b = self.used(b, p);
                 format!(
                     "(({}){{ (void *)&{b}, &{} }})",
                     c_type(self.sigs, &e.ty),
@@ -3775,6 +3866,9 @@ impl FnEmitter<'_> {
                 for ((i, _), v) in fields.iter().zip(vals) {
                     let f = c_ident(&self.sigs.structs[sid.0].fields[*i].name);
                     self.line(&format!("{name}.{f} = {v};"));
+                }
+                if self.sigs.structs[sid.0].drops {
+                    self.line(&format!("{name}.grz_live = true;"));
                 }
                 name
             }
@@ -4177,6 +4271,7 @@ impl FnEmitter<'_> {
             TExprKind::Error | TExprKind::ValueParam(_) => "0".into(),
             TExprKind::Take(place) => {
                 let p = self.place(place);
+                let p = self.used(p, place);
                 let v = self.temp(&e.ty, &p);
                 let z = self.zero_value(&e.ty);
                 self.line(&format!("{p} = {z};"));

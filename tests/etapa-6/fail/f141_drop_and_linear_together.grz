@@ -1,0 +1,28 @@
+// One says what happens to a forgotten value and the other that none is (rule 26).
+// expect-error: E0704 @ 13
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Both : Drop, Linear {
+    u32 id;
+
+    void drop(ref Self both) {
+        io.println("{both.id}");
+    }
+
+    void end(Self both) {
+        io.println("{both.id}");
+    }
+}
+
+void main() {
+    Both both = { .id = 1 };
+    both.end();
+}

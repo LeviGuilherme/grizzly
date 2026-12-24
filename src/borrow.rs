@@ -165,25 +165,37 @@ enum Step<'a> {
     /// The value of a `switch`, and the names of the patterns of its cases,
     /// which take parts of it.
     Switch(Vec<LocalId>, &'a TExpr, Span),
-    /// The end of a block, where a collection with an allocator whose
-    /// elements are resources drops them, which reads its block (R11).
-    Drop(Vec<(LocalId, Span)>),
+    /// The end of a block, where what reads something at its end runs its
+    /// `drop`, or drops the elements in the block of an allocator (R11). The
+    /// second list is every variable of the block, in the order they end.
+    Drop(Vec<(LocalId, Span)>, Vec<LocalId>),
     /// The variables of a block end with it: a reference into one of them
     /// that another variable still uses is `E0504` (BUG-008). The span is
     /// the last statement of the block.
     End(Vec<LocalId>, Span),
 }
 
+/// A block being built.
+struct Scope<'a> {
+    /// Its variables, and the span of its last statement.
+    locals: Vec<LocalId>,
+    end: Span,
+    stmts: &'a [TStmt],
+    /// How many of its statements have run at the one being built.
+    at: usize,
+}
+
 struct Graph<'a> {
     steps: Vec<Step<'a>>,
     succ: Vec<Vec<usize>>,
+    /// For a step with a `try`, what runs when it leaves the function.
+    fails: Vec<Option<usize>>,
     exit: usize,
     loops: Vec<(usize, usize)>,
     /// The variables whose end reads them: `Step::Drop`.
     dropped: BTreeSet<LocalId>,
-    /// The variables of each block being built, outermost first, and the
-    /// span of its last statement.
-    scopes: Vec<(Vec<LocalId>, Span)>,
+    /// The blocks being built, outermost first.
+    scopes: Vec<Scope<'a>>,
     /// How many blocks were open when each loop started.
     loop_scopes: Vec<usize>,
 }
@@ -192,6 +204,7 @@ impl<'a> Graph<'a> {
     fn add(&mut self, s: Step<'a>, succ: Vec<usize>) -> usize {
         self.steps.push(s);
         self.succ.push(succ);
+        self.fails.push(None);
         self.steps.len() - 1
     }
 
@@ -219,7 +232,12 @@ impl<'a> Graph<'a> {
         } else {
             self.add(Step::End(locals.clone(), end), vec![cont])
         };
-        self.scopes.push((locals, end));
+        self.scopes.push(Scope {
+            locals,
+            end,
+            stmts,
+            at: stmts.len(),
+        });
         let first = self.block_body(stmts, after);
         self.scopes.pop();
         first
@@ -228,16 +246,27 @@ impl<'a> Graph<'a> {
     /// The statements of a block, its deferred statements and the drops at
     /// its end, before `cont`.
     fn block_body(&mut self, stmts: &'a [TStmt], cont: usize) -> usize {
+        let mut cur = self.block_end(stmts, stmts, cont);
+        for (k, s) in stmts.iter().enumerate().rev() {
+            if let Some(scope) = self.scopes.last_mut() {
+                scope.at = k;
+            }
+            cur = self.stmt(s, cur);
+        }
+        cur
+    }
+
+    /// What a block runs when it ends after the statements `ran`: its
+    /// deferred statements, the first one registered last, and its drops.
+    fn block_end(&mut self, ran: &'a [TStmt], stmts: &'a [TStmt], cont: usize) -> usize {
         let mut cur = cont;
-        // The deferred statements run when the block ends, the first one
-        // registered last.
-        for s in stmts {
+        for s in ran {
             if let TStmt::Defer(inner, _) = s {
                 cur = self.stmt(inner, cur);
             }
         }
         let end = stmts.last().and_then(stmt_span).unwrap_or_default();
-        let ends: Vec<(LocalId, Span)> = stmts
+        let all: Vec<LocalId> = ran
             .iter()
             .filter_map(|s| match s {
                 TStmt::Let(id, _, _) => Some(std::slice::from_ref(id)),
@@ -245,26 +274,54 @@ impl<'a> Graph<'a> {
                 _ => None,
             })
             .flatten()
-            .filter(|id| self.dropped.contains(id))
-            .map(|id| (*id, end))
+            .rev()
+            .copied()
             .collect();
+        let ends = all.iter().filter(|id| self.dropped.contains(id));
+        let ends: Vec<(LocalId, Span)> = ends.map(|id| (*id, end)).collect();
         if !ends.is_empty() {
-            cur = self.add(Step::Drop(ends), vec![cur]);
-        }
-        for s in stmts.iter().rev() {
-            cur = self.stmt(s, cur);
+            cur = self.add(Step::Drop(ends, all), vec![cur]);
         }
         cur
+    }
+
+    /// The end of the blocks from the `depth`th one in, on the way to
+    /// `target`: a `return`, a `break` and a `try` run what they leave.
+    fn leave(&mut self, depth: usize, target: usize) -> usize {
+        let mut cur = target;
+        for k in depth..self.scopes.len() {
+            let (stmts, at) = (self.scopes[k].stmts, self.scopes[k].at);
+            cur = self.block_end(&stmts[..at], stmts, cur);
+        }
+        cur
+    }
+
+    /// A step that computes `e`, which leaves the function by a `try` in it.
+    fn may_fail(&mut self, step: usize, e: &TExpr) {
+        fn tries(e: &TExpr) -> bool {
+            let mut found = matches!(e.kind, TExprKind::Try(_));
+            each_part(e, &mut |p| found = found || tries(p));
+            found
+        }
+        if tries(e) {
+            let exit = self.leave(0, self.exit);
+            if exit != self.exit {
+                self.fails[step] = Some(exit);
+                self.succ[step].push(exit);
+            }
+        }
     }
 
     fn stmt(&mut self, s: &'a TStmt, cont: usize) -> usize {
         match s {
             TStmt::Let(id, e, sp) => {
                 let step = self.add(Step::Let(*id, e, *sp), vec![cont]);
+                self.may_fail(step, e);
                 self.or_else_block(e, step)
             }
             TStmt::Assign(p, op, v, sp) => {
                 let step = self.add(Step::Assign(p, op.is_some(), v, *sp), vec![cont]);
+                self.may_fail(step, v);
                 self.or_else_block(v, step)
             }
             TStmt::Switch {
@@ -281,11 +338,17 @@ impl<'a> Graph<'a> {
                     names.extend(b.iter().copied());
                     heads.push(self.scoped(&c.body, cont, b));
                 }
-                self.add(Step::Switch(names, scrutinee, *span), heads)
+                let step = self.add(Step::Switch(names, scrutinee, *span), heads);
+                self.may_fail(step, scrutinee);
+                step
             }
-            TStmt::Expr(e, _) | TStmt::Discard(e, _) => self.add(Step::Eval(vec![e]), vec![cont]),
+            TStmt::Expr(e, _) | TStmt::Discard(e, _) => {
+                let step = self.add(Step::Eval(vec![e]), vec![cont]);
+                self.may_fail(step, e);
+                step
+            }
             TStmt::Return(e, _) => {
-                let exit = self.exit;
+                let exit = self.leave(0, self.exit);
                 self.add(Step::Return(e.as_ref()), vec![exit])
             }
             TStmt::Break(_) => {
@@ -301,16 +364,19 @@ impl<'a> Graph<'a> {
             TStmt::If(c, t, e, _) => {
                 let te = self.list(t, cont);
                 let ee = self.list(e, cont);
-                self.add(Step::Eval(vec![c]), vec![te, ee])
+                let step = self.add(Step::Eval(vec![c]), vec![te, ee]);
+                self.may_fail(step, c);
+                step
             }
             TStmt::While(c, body, _) => {
                 let head = self.add(Step::Eval(vec![c]), vec![]);
+                self.may_fail(head, c);
                 self.loops.push((cont, head));
                 self.loop_scopes.push(self.scopes.len());
                 let be = self.list(body, head);
                 self.loop_scopes.pop();
                 self.loops.pop();
-                self.succ[head] = vec![be, cont];
+                self.succ[head].extend([be, cont]);
                 head
             }
             TStmt::For {
@@ -327,7 +393,10 @@ impl<'a> Graph<'a> {
                 self.loop_scopes.pop();
                 self.loops.pop();
                 self.succ[head] = vec![be, cont];
-                self.add(Step::Eval(vec![start, end]), vec![head])
+                let step = self.add(Step::Eval(vec![start, end]), vec![head]);
+                self.may_fail(step, start);
+                self.may_fail(step, end);
+                step
             }
             TStmt::ForEach {
                 var,
@@ -343,7 +412,9 @@ impl<'a> Graph<'a> {
                 self.loop_scopes.pop();
                 self.loops.pop();
                 self.succ[head] = vec![be, cont];
-                self.add(Step::Eval(vec![iter]), vec![head])
+                let step = self.add(Step::Eval(vec![iter]), vec![head]);
+                self.may_fail(step, iter);
+                step
             }
             TStmt::Block(b, _) => self.list(b, cont),
             // Placed at the end of its block by `list`.
@@ -359,14 +430,15 @@ impl<'a> Graph<'a> {
         };
         let mut locals = Vec::new();
         let mut end = Span::default();
-        for (ids, sp) in &self.scopes[depth..] {
-            locals.extend(ids.iter().copied());
-            end = *sp;
+        for s in &self.scopes[depth..] {
+            locals.extend(s.locals.iter().copied());
+            end = s.end;
         }
         if locals.is_empty() {
             return target;
         }
-        self.add(Step::End(locals, end), vec![target])
+        let target = self.add(Step::End(locals, end), vec![target]);
+        self.leave(depth, target)
     }
 
     /// A value given with `else { ... }`: the block may run before the
@@ -439,6 +511,7 @@ fn each_part(e: &TExpr, go: &mut impl FnMut(&TExpr)) {
         | TExprKind::Len(b)
         | TExprKind::Borrow(b)
         | TExprKind::Deref(b)
+        | TExprKind::Take(b)
         | TExprKind::ToDyn(b)
         | TExprKind::ToFn(b)
         | TExprKind::Keep(b)
@@ -536,7 +609,7 @@ fn uses_defs(s: &Step, f: &TFn) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
             Some(*id)
         }
         Step::Define(id) => Some(*id),
-        Step::Drop(ids) => {
+        Step::Drop(ids, _) => {
             u.extend(ids.iter().copied());
             None
         }
@@ -636,6 +709,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
     let mut g = Graph {
         steps: Vec::new(),
         succ: Vec::new(),
+        fails: Vec::new(),
         exit: 0,
         loops: Vec::new(),
         dropped: f
@@ -678,8 +752,22 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
                     out.entry(*k).or_default().extend(v.iter().copied());
                 }
             }
+            // What the end of the old value of a variable reads, and what a
+            // `try` that fails still does with it, come before the new one.
+            let old = ud[i].1.filter(|_| matches!(g.steps[i], Step::Assign(..)));
+            let failing = |d: &LocalId| g.fails[i].and_then(|s| live_in[s].get(d)).cloned();
+            let kept = old.and_then(|d| match (&g.steps[i], failing(&d)) {
+                (_, Some(uses)) => Some((d, uses)),
+                (Step::Assign(.., sp), _) if g.dropped.contains(&d) => {
+                    Some((d, BTreeSet::from([(sp.lo, sp.hi)])))
+                }
+                _ => None,
+            });
+            if let Some((d, uses)) = &kept {
+                out.entry(*d).or_default().extend(uses.iter().copied());
+            }
             let mut inn = out.clone();
-            if let Some(d) = ud[i].1 {
+            if let Some(d) = ud[i].1.filter(|_| kept.is_none()) {
                 inn.remove(&d);
             }
             // The names of `x is some v` take a new value before any use.
@@ -696,12 +784,20 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         }
     }
 
+    // A variable whose old value is still read by its step is not replaced
+    // before the step ends.
+    let still = |i: usize, d: LocalId| {
+        matches!(g.steps[i], Step::Assign(..))
+            && (g.dropped.contains(&d) || g.fails[i].is_some_and(|s| live_in[s].contains_key(&d)))
+    };
+    let defs = ud.iter().enumerate();
+    let defs = defs.map(|(i, x)| x.1.filter(|d| !still(i, *d))).collect();
     let mut c = Checker {
         sigs,
         f,
         sources,
         live_out,
-        defs: ud.iter().map(|x| x.1).collect(),
+        defs,
         binds,
         diags: Diags::default(),
         reported: BTreeSet::new(),
@@ -1212,7 +1308,8 @@ impl Checker<'_> {
             st.loans.remove(id);
         }
         match s {
-            Step::Nop | Step::Drop(_) => {}
+            Step::Nop => {}
+            Step::Drop(ids, all) => self.end_order(&st, ids, all),
             Step::End(ids, end) => self.end_block(&mut st, ids, *end),
             Step::Entry => {
                 for (k, &p) in self.f.params.iter().enumerate() {
@@ -1551,6 +1648,50 @@ impl Checker<'_> {
         }
     }
 
+    /// `E0504`: the end of a value reads what it refers to, and a variable
+    /// declared after it ends before it (Chapter 24).
+    fn end_order(&mut self, st: &State, ids: &[(LocalId, Span)], all: &[LocalId]) {
+        for (id, end) in ids {
+            let ty = &self.f.locals[*id].ty;
+            if st.moved.contains_key(id) || !self.sigs.drop_reads_refs(ty) {
+                continue;
+            }
+            let before: Vec<LocalId> = all.iter().take_while(|x| *x != id).copied().collect();
+            let (mut seen, mut next) = (vec![*id], vec![*id]);
+            while let Some(h) = next.pop() {
+                for (_, l) in st.loans.get(&h).into_iter().flatten() {
+                    let root = l.place.root;
+                    if l.external || seen.contains(&root) {
+                        continue;
+                    }
+                    if before.contains(&root) {
+                        let (origin, name) = (self.name(root), self.name(*id));
+                        let span = Span {
+                            file: self.f_file(),
+                            lo: l.since.0,
+                            hi: l.since.1,
+                        };
+                        let d = Diagnostic::new(
+                            "E0504",
+                            span,
+                            format!("`{origin}` ends before `{name}`, whose end may still read it"),
+                        )
+                        .label(format!("`{name}` takes a reference to `{origin}` here"))
+                        .note(format!(
+                            "the variables of a block end from the last to the first, after line {}",
+                            self.line((end.hi, end.hi))
+                        ))
+                        .help(format!("declare `{origin}` before `{name}`"));
+                        self.push(d);
+                        break;
+                    }
+                    seen.push(root);
+                    next.push(root);
+                }
+            }
+        }
+    }
+
     /// A variable whose value is read: it must not have been moved.
     fn use_root(&mut self, st: &State, id: LocalId, span: Span) {
         if let Some((lo, hi, desc)) = st.moved.get(&id) {
@@ -1796,6 +1937,31 @@ impl Checker<'_> {
                 self.change_within(st, &whole, e.span, e.span.hi, true);
                 let desc = moved.unwrap_or("away").to_string();
                 st.moved.insert(*id, (e.span.lo, e.span.hi, desc));
+                st.loans.remove(id);
+                held
+            }
+            // What the place holds leaves it with the value, and the place
+            // changes: a zero is left there, which refers to nothing.
+            TExprKind::Take(p) => {
+                let held = self.eval(p, st, None);
+                match place_of(p) {
+                    Some(place) => {
+                        self.access(st, &place, true, p.span, false);
+                        self.change_within(st, &place, p.span, e.span.hi, false);
+                        if is_whole_local(p) && !is_ref_local(self.f, place.root) {
+                            st.loans.remove(&place.root);
+                        }
+                    }
+                    // Through a slice: what it points into changes.
+                    None => {
+                        let into = self.view(p, st, true, e.span);
+                        self.through_caller = self.storage_owners(p).is_empty();
+                        for (_, l) in into {
+                            self.access(st, &l.place, true, p.span, false);
+                        }
+                        self.through_caller = false;
+                    }
+                }
                 held
             }
             TExprKind::Index { base, idx, .. } => {

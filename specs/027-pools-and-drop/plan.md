@@ -60,7 +60,7 @@ No violation to justify.
 
 ### Backlog items and release
 
-FEAT-033, FEAT-034, ADJ-002, IMP-006, IMP-075, IMP-076, BUG-058 and BUG-059, in release v0.6.0, "Closures and pools".
+FEAT-033, FEAT-034, ADJ-002, IMP-006, IMP-075, IMP-076, BUG-058, BUG-059, BUG-060 and BUG-061, in release v0.6.0, "Closures and pools".
 
 ### Tests (quality-assurance)
 
@@ -86,7 +86,7 @@ FEAT-033, FEAT-034, ADJ-002, IMP-006, IMP-075, IMP-076, BUG-058 and BUG-059, in 
 ## Milestones
 
 1. **Book**: rules 1 to 28 in the chapters and appendices.
-2. **Left over**: BUG-058 and BUG-059.
+2. **Left over**: BUG-058 and BUG-059. BUG-060 and BUG-061, found while writing `Drop`, come with it.
 3. **Drop**: rules 16 to 19 and 21.
 4. **Linear**: rules 22 to 28.
 5. **Module pools**: rules 1 to 7 and 20, `task-graph`.

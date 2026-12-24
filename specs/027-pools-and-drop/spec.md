@@ -82,7 +82,7 @@ Not in this plan:
 18. A value that moved does not end where it was. A field is not moved out of a type with `Drop`: `take` does it, and without it the move is refused.
 19. `drop` is not called by the program. It returns nothing, and has no other parameter.
 20. When `main` ends, also with an error, the values still in module pools end, the pools in the reverse order of their declaration, and those of a module before the ones of the modules it imports. A trap runs no `drop`.
-21. `take` leaves an empty place. Nothing runs for it, and using it is the trap `empty`. A type is only larger, by the mark that says so, in a program that takes one of its values.
+21. `take` leaves an empty place. Nothing runs for it, and using it is the trap `empty`. So is a place that no value was put in: an element or a field that a `{}` or a value left out. Each value of a type with `Drop` has a byte that says so; the check before a use is only made in a program that leaves such a place.
 
 ### `Linear`
 
@@ -98,6 +98,8 @@ Not in this plan:
 
 29. A struct with a slice of itself compiles, in fields, optionals and enums, and is built, walked and compared (BUG-058).
 30. The editor offers the parameter of a closure before a line that goes on with the chain (BUG-059).
+31. What a deferred statement or a `drop` reads does not change before a `return`, a `break`, a `continue` or a `try` that leaves the block (BUG-060).
+32. A value moved out by `take` keeps what it refers to, and `take` changes the place (BUG-061).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -144,7 +146,7 @@ Not in this plan:
 - **FR-002**: Module pools follow rules 1 to 7. **FR-003**: Growing pools, rule 8. **FR-004**: Pools in a struct, rules 9 to 11.
 - **FR-005**: References and what a function changes follow rules 12 to 15.
 - **FR-006**: `Drop` follows rules 16 to 21. **FR-007**: `Linear` follows rules 22 to 28.
-- **FR-008**: Rules 29 and 30.
+- **FR-008**: Rules 29 to 32.
 - **FR-009**: Each rule has a case in `pass/`, and one in `fail/` where it refuses something.
 - **FR-010**: `probe`, `ring_buffer` and `iter_chain` are measured, changed and measured again, with every check in place (IMP-075), and so is `list_ops` on the processors where it is slow (IMP-076).
 

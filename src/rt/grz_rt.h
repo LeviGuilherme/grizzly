@@ -406,6 +406,12 @@ static inline size_t grz_index_u(uint64_t i, uint64_t n, const char *f, int l) {
     return (size_t)i;
 }
 
+/* A value of a type with `Drop` that is used: `take` leaves an empty place
+ * (trap `empty`). */
+static inline void grz_here_is(bool live, const char *f, int l) {
+    if (!live) grz_trap("empty", f, l);
+}
+
 /* A slice: a pointer to the first element and the number of elements. `str`
  * is a slice of bytes. */
 typedef struct grz_sl_u8 {

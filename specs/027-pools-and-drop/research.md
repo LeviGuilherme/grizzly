@@ -27,8 +27,9 @@
 ## R4. `Drop` over what exists
 
 - **Decision**: the compiler already ends the resources of the library (`Text`, `List`, `Map`, files): moves, exits by any path, collections, enums and optionals. A type with `Drop` enters by the same door, `is_resource`, with its `drop` before the end of its fields.
-- **The mark of an empty place** (rule 21): a byte per value only in the programs that take a value of the type, found as in R2. Without `take`, a type with `Drop` is as large as its fields. The book says that every value has it, and changes.
-- **To find out first**: which moves out of a field are accepted today for the resources of the library, and whether each one is right for a type with `Drop` (task T008).
+- **The mark of an empty place** (rule 21): a byte in every value of a type with `Drop`, which also says, at the end of a variable, whether its value moved away. The first idea, a byte only in the programs that use `take`, needs a second mark for each variable, optional and collection whose value may have moved: two mechanisms for one answer. A variable costs nothing for it, because the C compiler knows the byte; an array of small values does. The check before a use is what a program may be spared, and is: it is made only for the types of which the program leaves an empty place.
+- **What the end reads** (rules 17 and 18): a `drop` is a use of the variable at every way out of its block, `return`, `break` and `try` included. The graph of `src/borrow.rs` had only the end of the block, also for `defer` (BUG-060), and did not see that a value taken by `take` keeps what it refers to (BUG-061). Both were in v0.5.1 and are fixed here.
+- **Moves out of a field** (task T008): the ones the library refuses (`E0503`) are the ones a type with `Drop` refuses.
 
 ## R5. `Linear`
 

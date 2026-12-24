@@ -27,9 +27,10 @@ pub enum Core {
     Copy,
     Zero,
     Linear,
+    Drop,
 }
 
-pub const CORE: [(Core, &str); 10] = [
+pub const CORE: [(Core, &str); 11] = [
     (Core::Eq, "Eq"),
     (Core::Ord, "Ord"),
     (Core::Hash, "Hash"),
@@ -40,6 +41,7 @@ pub const CORE: [(Core, &str); 10] = [
     (Core::Copy, "Copy"),
     (Core::Zero, "Zero"),
     (Core::Linear, "Linear"),
+    (Core::Drop, "Drop"),
 ];
 
 /// The number of a library interface in `Sigs::ifaces`.
@@ -147,6 +149,12 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                             captured: false,
                         },
                     ],
+                    ret: Ty::Void,
+                    given: None,
+                }],
+                Core::Drop => vec![IfaceFn {
+                    name: "drop".into(),
+                    params: vec![p("value", ParamMode::Ref)],
                     ret: Ty::Void,
                     given: None,
                 }],
@@ -294,7 +302,7 @@ impl Sigs {
                 Ty::File | Ty::Fn(_) => false,
                 _ => true,
             },
-            Core::Linear => false,
+            Core::Linear | Core::Drop => false,
         }
     }
 

@@ -1,0 +1,44 @@
+// The `drop` reads what the value refers to: at the end of the block, by a
+// `return` and when the variable gets another value (rule 17 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 23
+// expect-error: E0501 @ 30
+// expect-error: E0501 @ 37
+// expect-errors: 3
+import std.io;
+import std.list;
+import std.mem;
+
+ref struct Note : Drop {
+    const u32[] some;
+
+    void drop(ref Self note) {
+        io.println("- {}", note.some[0]);
+    }
+}
+
+void!mem.Error ends(ref list.List<u32> all) {
+    try all.push(7);
+    Note note = { .some = all[0..1] };
+    all.clear();
+}
+
+void!mem.Error replaced() {
+    list.List<u32> all = list.new(mem.heap);
+    try all.push(7);
+    Note note = { .some = all[0..1] };
+    all.clear();
+    note = { .some = {} };
+}
+
+void returns(ref list.List<u32> all, bool stop) {
+    Note note = { .some = all[0..1] };
+    if (stop) {
+        all.clear();
+        return;
+    }
+}
+
+void main() {
+    _ = replaced();
+}

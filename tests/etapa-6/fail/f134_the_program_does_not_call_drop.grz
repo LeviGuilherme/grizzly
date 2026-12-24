@@ -1,0 +1,16 @@
+// Only the compiler calls `drop` (rule 19).
+// expect-error: E0704 @ 15
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+void main() {
+    Guard a = { .id = 1 };
+    a.drop();
+}

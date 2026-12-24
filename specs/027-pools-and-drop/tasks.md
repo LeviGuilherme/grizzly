@@ -3,18 +3,19 @@
 **Input**: `specs/027-pools-and-drop/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: The book (M1)
-- [ ] T001 `docs/src/ch24-pools.md` and `ch23-task-graph.md`: the answers of the clarifications, the life of a place (R1), the mark of an empty place (R4) (FR-001)
-- [ ] T002 `ch18-generics.md`, `ch26-concorrencia.md`, `ch33-biblioteca.md` and Appendices A, C, D and E: `@changes` (ADJ-002), the codes and the grammar (FR-001)
+- [x] T001 `docs/src/ch24-pools.md` and `ch23-task-graph.md`: the answers of the clarifications, the life of a place (R1), the mark of an empty place (R4) (FR-001)
+- [x] T002 `ch18-generics.md`, `ch26-concorrencia.md`, `ch33-biblioteca.md` and Appendices A, C, D and E: `@changes` (ADJ-002), the codes and the grammar (FR-001)
 
 ## Phase 2: Left over (M2)
-- [ ] T003 Cases of rule 29, seen failing; the order of the declarations in `src/emit.rs` (BUG-058)
-- [ ] T004 A test of rule 30, seen failing; `src/complete.rs` (BUG-059)
+- [x] T003 Cases of rule 29, seen failing; the order of the declarations in `src/emit.rs` (BUG-058)
+- [x] T004 A test of rule 30, seen failing; `src/complete.rs` (BUG-059)
 
 ## Phase 3: Drop (M3)
-- [ ] T005 Cases of rules 16 to 19, seen failing
-- [ ] T006 `src/ifaces.rs`, `src/sigs.rs`, `src/check.rs`, `src/emit.rs`: the interface and the call at the end of a value (R4)
-- [ ] T007 The empty place: `take`, the mark and the trap `empty` (rule 21)
-- [ ] T008 The moves out of a type with `Drop` (rule 18), in `src/borrow.rs`
+- [x] T005 Cases of rules 16 to 19, seen failing
+- [x] T006 `src/ifaces.rs`, `src/sigs.rs`, `src/check.rs`, `src/emit.rs`: the interface and the call at the end of a value (R4)
+- [x] T007 The empty place: `take`, the mark and the trap `empty` (rule 21)
+- [x] T008 The moves out of a type with `Drop` (rule 18), in `src/borrow.rs`
+- [x] T008a Rules 31 and 32, with cases seen failing; `src/borrow.rs` (BUG-060, BUG-061)
 - [ ] T009 The generated programs that count each `drop` (SC-006)
 
 ## Phase 4: Linear (M4)

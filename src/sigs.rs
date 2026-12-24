@@ -41,6 +41,10 @@ pub struct StructInfo {
     pub fns: HashMap<String, usize>,
     /// Declares `Zero`: other modules may create it with `{}` (Chapter 14).
     pub zero: bool,
+    /// Declares `Drop`: a resource whose `drop` runs when a value ends, and
+    /// `Linear`: one that a program cannot leave behind (Chapter 24).
+    pub drops: bool,
+    pub linear: bool,
     /// `pub ref struct` (Chapter 14).
     pub is_ref: bool,
     /// The instance of a template this struct is, as `Queue<u8, 4>`.
@@ -108,6 +112,8 @@ pub fn closure_struct(
         c_name: format!("{c_name}_env"),
         fns: HashMap::new(),
         zero: false,
+        drops: false,
+        linear: false,
         is_ref: true,
         inst: None,
         ifaces: Vec::new(),
@@ -418,8 +424,8 @@ pub struct TestInfo {
 }
 
 /// The traps a test of this stage can expect with `@trap` (Appendix C).
-pub const TRAP_KINDS: [&str; 8] = [
-    "overflow", "bounds", "convert", "div", "shift", "contract", "panic", "utf8",
+pub const TRAP_KINDS: [&str; 9] = [
+    "overflow", "bounds", "convert", "div", "shift", "empty", "contract", "panic", "utf8",
 ];
 
 impl FnInfo {
@@ -621,6 +627,8 @@ fn io_writer() -> StructInfo {
         c_name: "grz_io_Writer".into(),
         fns: HashMap::new(),
         zero: true,
+        drops: false,
+        linear: false,
         is_ref: false,
         inst: None,
         ifaces: Vec::new(),
@@ -1395,6 +1403,23 @@ impl Sigs {
         self.drops_through(ty, &mut Vec::new())
     }
 
+    /// Whether a `drop` of the program runs at the end of a value of the type
+    /// and may read what the value refers to.
+    pub fn drop_reads_refs(&self, ty: &Ty) -> bool {
+        let mut parts = vec![ty.clone()];
+        self.owned_places(ty, &mut parts);
+        parts
+            .iter()
+            .any(|t| matches!(t, Ty::Struct(s) if self.structs[s.0].drops) && self.refers(t))
+    }
+
+    /// Whether a value of the type may refer to something outside it.
+    fn refers(&self, ty: &Ty) -> bool {
+        let mut refs = Vec::new();
+        self.outward_refs(ty, &mut refs, &mut Vec::new());
+        !refs.is_empty()
+    }
+
     fn drops_through(&self, ty: &Ty, seen: &mut Vec<Ty>) -> bool {
         if seen.contains(ty) {
             return false;
@@ -1410,6 +1435,7 @@ impl Sigs {
                         .fields
                         .iter()
                         .any(|f| matches!(&f.ty, Ty::Slice(e, _) if self.is_resource(e)))
+                    || info.drops && self.refers(ty)
                     || info.fields.iter().any(|f| self.drops_through(&f.ty, seen))
             }
             Ty::Enum(e) => self.enums[e.0]
@@ -1433,7 +1459,8 @@ impl Sigs {
             }),
             Ty::File => true,
             Ty::Struct(s) => {
-                self.structs[s.0].release.is_some() || self.structs[s.0].kept.is_some()
+                let info = &self.structs[s.0];
+                info.release.is_some() || info.kept.is_some() || info.drops || info.linear
             }
             _ => false,
         })
@@ -1653,10 +1680,9 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         fields: Vec::new(),
                         c_name: struct_c,
                         fns,
-                        zero: s
-                            .ifaces
-                            .iter()
-                            .any(|i| i.module.is_none() && i.name == "Zero"),
+                        zero: names(s, "Zero"),
+                        drops: names(s, "Drop"),
+                        linear: names(s, "Linear"),
                         is_ref: s.is_ref,
                         inst: None,
                         ifaces: Vec::new(),
@@ -2345,6 +2371,26 @@ fn check_decl_ifaces(sigs: &Sigs, diags: &mut Diags) {
             let derived = matches!(iface.core, Some(Core::Eq | Core::Hash))
                 && iface.fns.iter().all(|f| !info.fns.contains_key(&f.name));
             let (iname, required) = (sigs.iface_name(d.iface), sigs.iface_fns(d.iface));
+            if matches!(iface.core, Some(Core::Drop | Core::Linear)) {
+                let why = if !d.cond.is_empty() {
+                    Some("for every value of the type, with no condition")
+                } else if iface.core == Some(Core::Linear) && info.drops {
+                    Some("alone: `Drop` says what happens when a value is forgotten, and `Linear` that it cannot be")
+                } else {
+                    None
+                };
+                if let Some(why) = why {
+                    diags.push(
+                        Diagnostic::new(
+                            "E0704",
+                            d.span,
+                            format!("`{}` cannot declare `{iname}` here", info.name),
+                        )
+                        .label(format!("`{iname}` is declared {why}")),
+                    );
+                    continue;
+                }
+            }
             for (j, other) in info.ifaces.iter().enumerate().take(k) {
                 let _ = j;
                 let shared = sigs
@@ -4277,6 +4323,21 @@ fn collect_extends(
             if ty.is_error() {
                 continue;
             }
+            // Whether a value is a resource is read where the type is.
+            use crate::ifaces::Core;
+            if matches!(sigs.ifaces[iface].core, Some(Core::Drop | Core::Linear)) {
+                let iname = sigs.iface_name(iface);
+                diags.push(
+                    Diagnostic::new(
+                        "E0704",
+                        decl.iface.span,
+                        format!("an `extend` cannot give `{iname}` to a type"),
+                    )
+                    .label(format!("`{iname}` changes what a value of the type is"))
+                    .help(format!("declare it on the struct: `struct Name : {iname}`")),
+                );
+                continue;
+            }
             let own_iface = sigs.ifaces[iface].module == Some(mi);
             let own_type = sigs.module_of(&ty) == Some(mi);
             if !own_iface && !own_type {
@@ -4520,6 +4581,12 @@ fn struct_attrs(
 }
 
 /// The interfaces a struct declares after `:`, with their conditions.
+/// Whether a struct declares this interface of the language.
+fn names(sd: &ast::StructDecl, iface: &str) -> bool {
+    let mut all = sd.ifaces.iter();
+    all.any(|i| i.module.is_none() && i.name == iface)
+}
+
 fn decl_ifaces(
     sigs: &Sigs,
     module: usize,
@@ -4656,10 +4723,9 @@ fn make_instance(sigs: &mut Sigs, prog: &Program, t: usize, args: Vec<GenArg>, i
                 fields: Vec::new(),
                 c_name,
                 fns,
-                zero: sd
-                    .ifaces
-                    .iter()
-                    .any(|i| i.module.is_none() && i.name == "Zero"),
+                zero: names(sd, "Zero"),
+                drops: names(sd, "Drop"),
+                linear: names(sd, "Linear"),
                 is_ref: sd.is_ref,
                 inst: Some(inst),
                 ifaces: Vec::new(),

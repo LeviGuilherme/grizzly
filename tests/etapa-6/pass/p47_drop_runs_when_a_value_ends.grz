@@ -1,0 +1,152 @@
+// `drop` runs once for each value: at the end of its block by any way out,
+// for the old value of a variable, and for the fields after their struct,
+// from the last to the first (rules 16 to 18 of specs/027-pools-and-drop).
+// expect-exit: 0
+// expect-stdout:
+// block
+// - b
+// - a
+// after
+// early 1
+// - e
+// early 2
+// - f
+// - e
+// - t
+// failed
+// - t
+// loop
+// - 0
+// - 1
+// - 2
+// assign
+// - old
+// - new
+// moved on one path
+// kept x
+// - x
+// end of the function
+// moved on one path
+// end of the function
+// - x
+// pair
+// pair ends
+// - right
+// - left
+// defer
+// second
+// - m
+// first
+// done
+import std.io;
+
+struct Guard : Drop {
+    str name;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.name}");
+    }
+}
+
+struct Pair : Drop {
+    Guard left;
+    Guard right;
+
+    void drop(ref Self pair) {
+        assert(pair.left.name.len() > 0);
+        io.println("pair ends");
+    }
+}
+
+enum Error {
+    Bad,
+}
+
+void early(bool soon) {
+    Guard e = { .name = "e" };
+    if (soon) {
+        return;
+    }
+    Guard f = { .name = "f" };
+    assert(f.name.len() > 0);
+    if (e.name.len() > 0) {
+        return;
+    }
+    io.println("never");
+}
+
+void!Error fails() {
+    return Error.Bad;
+}
+
+void!Error tries() {
+    Guard t = { .name = "t" };
+    assert(t.name.len() == 1);
+    try fails();
+    io.println("never");
+}
+
+void keep(Guard guard) {
+    io.println("kept {guard.name}");
+}
+
+void maybe(bool give) {
+    io.println("moved on one path");
+    Guard x = { .name = "x" };
+    if (give) {
+        keep(x);
+    }
+    io.println("end of the function");
+}
+
+void ordered() {
+    defer io.println("first");
+    Guard m = { .name = "m" };
+    defer io.println("second");
+    assert(m.name.len() == 1);
+}
+
+void main() {
+    {
+        Guard a = { .name = "a" };
+        Guard b = { .name = "b" };
+        assert(a.name != b.name);
+        io.println("block");
+    }
+    io.println("after");
+    io.println("early 1");
+    early(true);
+    io.println("early 2");
+    early(false);
+    if (tries() is err _) {
+    }
+    io.println("failed");
+    {
+        Guard again = { .name = "t" };
+        assert(again.name.len() == 1);
+    }
+    io.println("loop");
+    str[3] names = { "0", "1", "2" };
+    for (name in names) {
+        Guard each = { .name = name };
+        if (each.name == "1") {
+            continue;
+        }
+    }
+    io.println("assign");
+    {
+        Guard g = { .name = "old" };
+        g = { .name = "new" };
+        assert(g.name == "new");
+    }
+    maybe(true);
+    maybe(false);
+    io.println("pair");
+    {
+        Pair p = { .left = { .name = "left" }, .right = { .name = "right" } };
+        assert(p.left.name.len() == 4);
+    }
+    io.println("defer");
+    ordered();
+    io.println("done");
+}

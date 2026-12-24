@@ -1,0 +1,24 @@
+// `drop` returns nothing (rule 19).
+// expect-error: E0704 @ 13
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Bad : Drop {
+    u32 id;
+
+    bool drop(ref Self bad) {
+        return bad.id == 0;
+    }
+}
+
+void main() {
+    Bad bad = { .id = 1 };
+    io.println("{bad.id}");
+}

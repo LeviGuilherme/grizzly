@@ -6149,6 +6149,26 @@ impl<'a> Checker<'a> {
         );
     }
 
+    /// E0704 for the `drop` of a type: when a value ends is the compiler's to
+    /// choose (Chapter 24).
+    fn refuse_drop(&mut self, f: usize, span: Span) -> bool {
+        let info = &self.sigs.fns[f];
+        let ends = match (&info.owner, info.iface) {
+            (Some(Ty::Struct(s)), _) => self.sigs.structs[s.0].drops,
+            (_, Some(i)) => self.sigs.ifaces[i].core == Some(crate::ifaces::Core::Drop),
+            _ => false,
+        };
+        if !ends || info.name != "drop" {
+            return false;
+        }
+        self.diags.push(
+            Diagnostic::new("E0704", span, "`drop` is not called by the program")
+                .label("runs by itself when the value ends")
+                .help("to end a value before its block does, write `_ = take(value);`"),
+        );
+        true
+    }
+
     fn call_fn(&mut self, f: usize, recv: Option<TExpr>, args: &[Expr], span: Span) -> TExpr {
         let info = self.sigs.fns[f].clone();
         if let Some(Ty::Struct(s)) = &info.owner {
@@ -6159,6 +6179,10 @@ impl<'a> Checker<'a> {
                     return error_expr(span);
                 }
             }
+        }
+        if self.refuse_drop(f, span) {
+            self.args_only(args);
+            return error_expr(span);
         }
         let ret = info.ret.clone();
         let notes = match &recv {
@@ -7932,6 +7956,11 @@ impl<'a> Checker<'a> {
                     let mut z = texpr(TExprKind::Zero, target, span);
                     z.cval = Some(0);
                     z
+                }
+                // A value written as `{}` is one, and the zero `take` leaves
+                // is an empty place (Chapter 24).
+                Ty::Struct(sid) if self.sigs.structs[sid.0].drops => {
+                    texpr(TExprKind::InitStruct(sid, Vec::new()), target, span)
                 }
                 Ty::Struct(_)
                 | Ty::Array(..)
