@@ -246,7 +246,12 @@ const LINE_OF_CALLS: u32 = 13;
 fn functions_and_letters_are_shown_as_grizzly() {
     let Some((debugger, text)) = debug("functions", |d| {
         match d {
-        Debugger::Gdb => format!("break functions.grz:{LINE_OF_CALLS}\nrun\nbt full\n"),
+        Debugger::Gdb => {
+            // On Windows GDB writes in the code page of the console, and the
+            // test reads UTF-8.
+            let charset = if cfg!(windows) { "set host-charset UTF-8\n" } else { "" };
+            format!("{charset}break functions.grz:{LINE_OF_CALLS}\nrun\nbt full\n")
+        }
         Debugger::Lldb => format!(
             "breakpoint set --file functions.grz --line {LINE_OF_CALLS}\nrun\nframe variable\nkill\nquit\n"
         ),
