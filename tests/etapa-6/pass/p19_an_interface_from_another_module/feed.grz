@@ -1,0 +1,12 @@
+/// A source of values, whose types keep `next` to themselves.
+pub interface Feed<T> {
+    T? next(ref Self it);
+
+    usize count(Self it) {
+        usize n = 0;
+        while (it.next() is some _) {
+            n += 1;
+        }
+        return n;
+    }
+}

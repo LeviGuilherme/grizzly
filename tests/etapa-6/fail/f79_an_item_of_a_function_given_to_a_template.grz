@@ -1,0 +1,15 @@
+// expect-error: E0504 @ 9
+
+import std.io;
+
+struct Buf { u8[4] bytes; }
+
+T with_buffer<T, F: T fn(const ref Buf)>(F f) {
+    Buf b = {};
+    return f(b);
+}
+
+void main() {
+    const u8[] s = with_buffer(b => b.bytes[0..2]);
+    io.println("{}", s.len());
+}

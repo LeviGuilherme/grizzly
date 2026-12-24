@@ -124,6 +124,19 @@ pub struct FnDecl {
     /// result come from, and what the function stores in a parameter
     /// (Chapter 18).
     pub from: Option<Origins>,
+    /// For a function made a template by the loader: what it was written in.
+    pub owner: Option<Owner>,
+}
+
+/// Where a function that the loader made a template was written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Owner {
+    /// With a body, in the interface of this name: `Self` is its first
+    /// parameter, and those of the interface follow.
+    Given(String),
+    /// A method with parameters of its own, in the struct or the enum of this
+    /// name and this number of parameters, which come first.
+    Method(String, usize),
 }
 
 /// A parameter, or a field reached from it, named in `from`: `text`,

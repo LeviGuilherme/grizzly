@@ -349,7 +349,7 @@ impl Walker<'_> {
         }
         let params = match iface {
             Some(i) => {
-                let fns = &self.sigs.ifaces[i].fns;
+                let fns = self.sigs.iface_fns(i);
                 let k = fns.iter().position(|x| x.name == f.name);
                 if let Some(k) = k {
                     record(f.name_span, Def::IfaceFn(i, k));

@@ -435,7 +435,7 @@ impl Checker<'_> {
     }
 
     /// The function or template a name stands for, and where the name is.
-    fn named_item(&mut self, e: &Expr) -> Option<(ItemRef, Span)> {
+    pub(super) fn named_item(&mut self, e: &Expr) -> Option<(ItemRef, Span)> {
         let item = match &e.kind {
             ExprKind::Name(n) => {
                 if self.find_local(n).is_some() || self.env.get(n).is_some() {
@@ -514,7 +514,7 @@ impl Checker<'_> {
             }
             unify(self.sigs, &own.ret, &sig.ret, t, &mut found);
         }
-        let name = self.sigs.templates[t].name.clone();
+        let name = crate::modules::plain_name(&self.sigs.templates[t].name).to_string();
         if found.iter().any(Option::is_none) {
             self.diags.push(
                 Diagnostic::new(

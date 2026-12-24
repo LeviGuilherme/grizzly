@@ -745,7 +745,7 @@ fn vtables(sigs: &Sigs, fns: &[TFn]) -> String {
         let ct = c_type(sigs, ty);
         let table = vtable_name(sigs, ty, *i);
         let mut entries = Vec::new();
-        for g in &sigs.ifaces[*i].fns {
+        for g in sigs.table_fns(*i) {
             let thunk = format!(
                 "grz_th_{}__{}_{}",
                 sigs.iface_c(*i),
@@ -759,7 +759,7 @@ fn vtables(sigs: &Sigs, fns: &[TFn]) -> String {
             };
             let me = format!("(({konst}{ct} *)self)");
             let rest: Vec<String> = g.params[1..].iter().map(|p| c_ident(&p.name)).collect();
-            let body = match sigs.method_of(ty, &g.name) {
+            let body = match sigs.table_fn(ty, *i, g) {
                 Some(m) => {
                     let mine = &sigs.fns[m].params[0];
                     let mut args = vec![if mine.by_pointer() {
@@ -1010,8 +1010,8 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
             if !done.insert(name.clone()) {
                 return;
             }
-            let f = &sigs.ifaces[*i];
-            for g in &f.fns {
+            let fns = sigs.table_fns(*i);
+            for g in fns {
                 define(sigs, &g.ret, done, out);
                 for p in &g.params[1..] {
                     define(sigs, &p.ty, done, out);
@@ -1019,7 +1019,7 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut String) {
             }
             let vt = format!("grz_vt_{}", sigs.iface_c(*i));
             let _ = writeln!(out, "struct {vt} {{");
-            for g in &f.fns {
+            for g in fns {
                 let _ = writeln!(
                     out,
                     "    {} (*{})({});",
@@ -3029,7 +3029,7 @@ impl FnEmitter<'_> {
                 let r = self.temp(&recv.ty, &v);
                 let mut vals = vec![format!("{r}.self")];
                 vals.extend(args.iter().map(|a| self.expr(a)));
-                let name = c_ident(&self.sigs.ifaces[*i].fns[*k].name);
+                let name = c_ident(&self.sigs.table_fns(*i)[*k].name);
                 let call = format!("{r}.vt->{name}({})", vals.join(", "));
                 if e.ty == Ty::Void {
                     self.line(&format!("{call};"));
@@ -3669,7 +3669,7 @@ impl FnEmitter<'_> {
                 let s = self.expr(recv);
                 let r = self.temp(&recv.ty, &s);
                 let out = self.expr(&args[0]);
-                let name = c_ident(&self.sigs.ifaces[*i].fns[*k].name);
+                let name = c_ident(&self.sigs.table_fns(*i)[*k].name);
                 format!("{r}.vt->{name}({r}.self, {out})")
             }
             _ => unreachable!("a value with no type in a format is a `show`"),

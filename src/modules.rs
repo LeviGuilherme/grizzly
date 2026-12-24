@@ -62,6 +62,79 @@ pub fn plain_name(name: &str) -> &str {
     name.split('#').next().unwrap_or(name)
 }
 
+/// The name inside the compiler of a function written in a struct or an
+/// interface that is a template of its own: `count#Iterator`.
+pub fn owned_name(name: &str, owner: &str) -> String {
+    format!("{name}#{owner}")
+}
+
+/// Makes a template of each function with a body in an interface, whose
+/// first parameter is `Self`, and of each method with parameters of its own,
+/// which start with those of the struct (ADR-0040).
+fn owned_templates(ast: &mut ast::Module) {
+    let named = |g: &ast::GenericParam| ast::TypeExpr {
+        kind: ast::TypeKind::Named(None, g.name.clone()),
+        span: g.span,
+    };
+    // Takes the methods with parameters of their own out of the others.
+    let with_own = |fns: &mut Vec<ast::FnDecl>| -> Vec<ast::FnDecl> {
+        let every = std::mem::take(fns);
+        let (own, others) = every.into_iter().partition(|f| !f.generics.is_empty());
+        *fns = others;
+        own
+    };
+    let mut made = Vec::new();
+    for item in &mut ast.items {
+        match item {
+            ast::Item::Interface(i) => {
+                let given = i.fns.iter().zip(&i.required).filter(|(_, r)| !**r);
+                for (f, _) in given {
+                    let mut f = f.clone();
+                    let me = ast::GenericParam {
+                        name: "Self".into(),
+                        span: i.name_span,
+                        value_ty: None,
+                        bounds: vec![ast::BoundTy {
+                            name: i.name.clone(),
+                            span: i.name_span,
+                            args: i.generics.iter().map(named).collect(),
+                            func: None,
+                        }],
+                    };
+                    let own = std::mem::take(&mut f.generics);
+                    f.generics.push(me);
+                    f.generics.extend(i.generics.iter().cloned());
+                    f.generics.extend(own);
+                    f.name = owned_name(&f.name, &i.name);
+                    f.is_pub = true;
+                    f.owner = Some(ast::Owner::Given(i.name.clone()));
+                    made.push(f);
+                }
+            }
+            ast::Item::Struct(s) => {
+                for mut f in with_own(&mut s.fns) {
+                    let own = std::mem::take(&mut f.generics);
+                    f.generics.extend(s.generics.iter().cloned());
+                    f.generics.extend(own);
+                    f.bounds.extend(s.bounds.iter().cloned());
+                    f.name = owned_name(&f.name, &s.name);
+                    f.owner = Some(ast::Owner::Method(s.name.clone(), s.generics.len()));
+                    made.push(f);
+                }
+            }
+            ast::Item::Enum(e) => {
+                for mut f in with_own(&mut e.fns) {
+                    f.name = owned_name(&f.name, &e.name);
+                    f.owner = Some(ast::Owner::Method(e.name.clone(), 0));
+                    made.push(f);
+                }
+            }
+            _ => {}
+        }
+    }
+    ast.items.extend(made.into_iter().map(ast::Item::Fn));
+}
+
 /// Gives a struct declared a second time, with another number of
 /// parameters, its `form_name`.
 fn second_forms(ast: &mut ast::Module) {
@@ -354,6 +427,7 @@ impl Loader<'_> {
         if key.starts_with("std.") {
             second_forms(&mut ast);
         }
+        owned_templates(&mut ast);
         self.modules.push(LoadedModule {
             key,
             c_prefix,

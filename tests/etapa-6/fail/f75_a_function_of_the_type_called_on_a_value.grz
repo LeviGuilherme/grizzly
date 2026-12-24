@@ -1,0 +1,12 @@
+// expect-error: E0201 @ 11
+
+struct Cell {
+    u8 value;
+
+    T same<T: Copy>(T x) { return x; }
+}
+
+void main() {
+    Cell c = {};
+    _ = c.same(3);
+}

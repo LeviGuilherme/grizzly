@@ -608,7 +608,8 @@ impl Parser<'_> {
         let ty = self.type_expr()?;
         let (fname, span) = self.ident("a field name")?;
         // `ref T name(...)`: a function that returns a reference.
-        if self.peek() == &Tok::LParen && (mode != ParamMode::Value) {
+        let is_fn = matches!(self.peek(), Tok::LParen | Tok::Lt);
+        if is_fn && mode != ParamMode::Value {
             let rspan = mstart.to(ty.span);
             let ret = TypeExpr {
                 kind: TypeKind::Ref(Box::new(ty), mode == ParamMode::Ref, optional),
@@ -629,7 +630,7 @@ impl Parser<'_> {
                 .label("`ref?` is only a result or a local"),
             );
         }
-        if self.peek() == &Tok::LParen && mode == ParamMode::Value {
+        if is_fn {
             let mut f = self.fn_rest(fpub, ty, fname, span)?;
             f.attrs = fattrs;
             fns.push(f);
@@ -812,6 +813,7 @@ impl Parser<'_> {
         if decl_only && self.peek() == &Tok::Semi {
             let end = self.bump().span;
             let f = FnDecl {
+                owner: None,
                 is_pub,
                 ret,
                 name,
@@ -835,6 +837,7 @@ impl Parser<'_> {
         let body = self.block();
         Ok((
             FnDecl {
+                owner: None,
                 is_pub,
                 ret,
                 name,

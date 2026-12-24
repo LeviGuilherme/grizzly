@@ -243,6 +243,17 @@ pub enum Ty {
 }
 
 impl Ty {
+    /// The type with its slice, alone or under `?` or `!E`, read only:
+    /// `const u8[]?`.
+    pub fn read_only(self) -> Ty {
+        match self {
+            Ty::Slice(e, v) => Ty::Slice(e, v.read_only()),
+            Ty::Opt(x) => Ty::Opt(Box::new(x.read_only())),
+            Ty::Res(x, e) => Ty::Res(Box::new(x.read_only()), e),
+            other => other,
+        }
+    }
+
     pub fn is_error(&self) -> bool {
         matches!(self, Ty::Error)
     }

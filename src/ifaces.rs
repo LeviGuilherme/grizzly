@@ -2,6 +2,8 @@
 //! it is, and the question every phase asks, "is this type an `I`?". Part of
 //! the signature phase: it reads the tables of `sigs` and changes nothing.
 
+use std::cell::OnceCell;
+
 use crate::ast::ParamMode;
 use crate::sigs::{Env, GenArg, ParamInfo, Sigs};
 use crate::span::Span;
@@ -54,7 +56,18 @@ pub struct IfaceInfo {
     pub span: Span,
     pub core: Option<Core>,
     /// The functions a type needs, with `Self` as `Ty::Param(SELF_T, id)`.
+    /// Empty for an `Iterator<u64>`: see `Sigs::iface_fns`.
     pub fns: Vec<IfaceFn>,
+    /// For an interface with parameters, the template that has their names.
+    pub template: Option<usize>,
+    /// For an `Iterator<u64>`, the interface and its arguments, and the
+    /// functions with these in their place.
+    pub of: Option<(usize, Vec<GenArg>)>,
+    pub made: OnceCell<Vec<IfaceFn>>,
+    /// The functions with a body that a `dyn` can call, and all the ones of
+    /// its table.
+    pub given: Vec<IfaceFn>,
+    pub table: OnceCell<Vec<IfaceFn>>,
 }
 
 #[derive(Debug, Clone)]
@@ -62,6 +75,8 @@ pub struct IfaceFn {
     pub name: String,
     pub params: Vec<ParamInfo>,
     pub ret: Ty,
+    /// The template of one with a body.
+    pub given: Option<usize>,
 }
 
 /// An interface a struct declares after `:`, with the condition of
@@ -105,6 +120,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 name: f.into(),
                 params: vec![p("a", mode), p("b", mode)],
                 ret,
+                given: None,
             };
             let fns = match c {
                 Core::Eq => vec![two("eq", ParamMode::ConstRef, Ty::Bool)],
@@ -113,6 +129,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                     name: "hash".into(),
                     params: vec![p("value", ParamMode::ConstRef)],
                     ret: Ty::Int(IntTy::U64),
+                    given: None,
                 }],
                 Core::Add => vec![two("add", ParamMode::Value, me.clone())],
                 Core::Sub => vec![two("sub", ParamMode::Value, me.clone())],
@@ -131,6 +148,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                         },
                     ],
                     ret: Ty::Void,
+                    given: None,
                 }],
                 Core::Copy | Core::Zero | Core::Linear => Vec::new(),
             };
@@ -141,6 +159,11 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 span: Span::default(),
                 core: Some(*c),
                 fns,
+                template: None,
+                of: None,
+                made: OnceCell::new(),
+                given: Vec::new(),
+                table: OnceCell::new(),
             }
         })
         .collect()

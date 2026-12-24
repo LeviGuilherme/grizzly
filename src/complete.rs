@@ -282,7 +282,7 @@ pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
         Ty::Int(it) => list.extend(bit_methods(*it)),
         // The library alone calls an allocator.
         Ty::Dyn(i, _) if !sigs.is_mem_allocator(*i) => {
-            let fns = sigs.ifaces[*i].fns.iter();
+            let fns = sigs.table_fns(*i).iter();
             list.extend(fns.map(|f| item(f.name.clone(), kind::METHOD, iface_fn_sig(sigs, f))));
         }
         Ty::Struct(s) if *s == WRITER => {
@@ -472,6 +472,7 @@ fn of_item(sigs: &Sigs, name: &str, i: ItemRef) -> Item {
             let k = match sigs.templates[t].kind {
                 crate::sigs::TemplKind::Struct => kind::STRUCT,
                 crate::sigs::TemplKind::Fn => kind::FUNCTION,
+                crate::sigs::TemplKind::Iface => kind::INTERFACE,
             };
             (k, name.to_string())
         }

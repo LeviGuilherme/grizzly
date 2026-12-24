@@ -3,28 +3,28 @@
 **Input**: `specs/024-closures-iterators-and-runes/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: The book (M1)
-- [ ] T001 `docs/src/ch22-closures-iteradores.md`: what rules 2, 3, 6, 9, 10, 11, 15, 16 and 18 add; a section on the letters of a text (FR-001)
-- [ ] T002 `ch06-dono-unico.md`, `ch16-colecoes.md`, `ch18-generics.md`, `ch21-hex-dump.md` and Appendices A, B, C, D and F (FR-001)
+- [x] T001 `docs/src/ch22-closures-iteradores.md`: what rules 2, 3, 6, 9, 10, 11, 15, 16 and 18 add; a section on the letters of a text (FR-001)
+- [x] T002 `ch06-dono-unico.md`, `ch16-colecoes.md`, `ch18-generics.md`, `ch21-hex-dump.md` and Appendices A, B, C, D and F (FR-001)
 - [ ] T003 Appendix E, `docs/tools/check_grammar.py` and `extract_cases.py`: `rune`, the literals, the formats, methods with parameters; the cases that now run
 
 ## Phase 2: Functions as values (M2)
-- [ ] T004 Cases of rules 1 to 6 in `tests/etapa-6/`, seen failing
-- [ ] T005 `src/parser.rs`, `src/ast.rs`, `src/types.rs`, `src/sigs.rs`: the type and the compatibility of a function (FR-002)
-- [ ] T006 `src/check.rs`, `src/borrow.rs`, `src/emit.rs`: the value, the call, constant tables (R1)
+- [x] T004 Cases of rules 1 to 6 in `tests/etapa-6/`, seen failing
+- [x] T005 `src/parser.rs`, `src/ast.rs`, `src/types.rs`, `src/sigs.rs`: the type and the compatibility of a function (FR-002)
+- [x] T006 `src/check.rs`, `src/borrow.rs`, `src/emit.rs`: the value, the call, constant tables (R1)
 
 ## Phase 3: Closures (M3)
-- [ ] T007 Cases of rules 7 to 9 and 13 and the attack cases, seen failing
-- [ ] T008 `src/parser.rs`, `src/check.rs`, `src/tast.rs`: the forms, the types from the place, the captures (R2)
-- [ ] T009 `src/borrow.rs`: the loans of a closure and of its call (R3)
-- [ ] T010 `src/emit.rs`: the function and the struct, with the lines for the debugger
-- [ ] T011 `src/sigs.rs`, `src/check.rs`: the bound by a `fn` type and the deduction (rule 13)
+- [x] T007 Cases of rules 7 to 9 and 13 and the attack cases, seen failing
+- [x] T008 `src/parser.rs`, `src/check.rs`, `src/tast.rs`: the forms, the types from the place, the captures (R2)
+- [x] T009 `src/borrow.rs`: the loans of a closure and of its call (R3)
+- [x] T010 `src/emit.rs`: the function and the struct, with the lines for the debugger
+- [x] T011 `src/sigs.rs`, `src/check.rs`: the bound by a `fn` type and the deduction (rule 13)
 
 ## Phase 4: Closures that are kept (M4)
-- [ ] T012 Cases of rules 10 to 12, seen failing; `src/std/closure.grz`, `src/check.rs`, `src/emit.rs`, `src/rt/grz_rt.h` (R4)
+- [x] T012 Cases of rules 10 to 12, seen failing; `src/std/closure.grz`, `src/check.rs`, `src/emit.rs`, `src/rt/grz_rt.h` (R4)
 
 ## Phase 5: Interfaces (M5)
-- [ ] T013 Cases of rules 14 to 16, seen failing
-- [ ] T014 `src/parser.rs`, `src/sigs.rs`, `src/ifaces.rs`, `src/check.rs`: methods with parameters, interfaces with parameters, functions with a body, `dyn` (R5)
+- [x] T013 Cases of rules 14 to 16, seen failing
+- [x] T014 `src/parser.rs`, `src/sigs.rs`, `src/ifaces.rs`, `src/check.rs`: methods with parameters, interfaces with parameters, functions with a body, `dyn` (R5)
 
 ## Phase 6: Iterators (M6)
 - [ ] T015 Cases of rules 17 to 19, seen failing

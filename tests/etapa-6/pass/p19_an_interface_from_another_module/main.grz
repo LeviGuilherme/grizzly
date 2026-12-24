@@ -1,0 +1,33 @@
+// expect-stdout:
+// 3 2 1
+
+import feed: Feed;
+import std.io;
+
+struct Down : Copy, Feed<u8> {
+    u8 n;
+
+    u8? next(ref Self it) {
+        if (it.n == 0) {
+            return none;
+        }
+        it.n -= 1;
+        return it.n;
+    }
+}
+
+u8 through(ref dyn Feed<u8> x) {
+    if (x.next() is some y) {
+        return y;
+    }
+    return 0;
+}
+
+u8 one<I: Feed<u8>>(I x) {
+    return through(&x);
+}
+
+void main() {
+    Down d = { .n = 3 };
+    io.println("{} {} {}", d.count(), through(&d), one(d));
+}

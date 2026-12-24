@@ -278,7 +278,9 @@ mod tests {
             value: 0,
         };
         Sigs {
-            ifaces: Vec::new(),
+            ifaces: Default::default(),
+            iface_index: Default::default(),
+            ifaces_known: Default::default(),
             param_fns: HashMap::new(),
             extends: Vec::new(),
             templates: Vec::new(),

@@ -1203,14 +1203,7 @@ fn compile_saving(
         return Err(Failure::Diagnostics(diags));
     }
     // The rules of ownership and references, on bodies whose types are right.
-    // A concrete instance of a template is not checked again: its template
-    // was, on its own (research.md R1).
-    let own: Vec<_> = fns
-        .iter()
-        .filter(|f| !table.concrete_inst(f.id))
-        .cloned()
-        .collect();
-    let rules = borrow::check_program(&table, &own, sources);
+    let rules = borrow::check_program(&table, &fns, sources);
     // The instance that checks a template on its own is never emitted.
     fns.retain(|f| !table.abstract_inst(f.id));
     if !rules.is_empty() || !diags.is_empty() {

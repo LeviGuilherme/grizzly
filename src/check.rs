@@ -816,9 +816,10 @@ impl<'a> Checker<'a> {
                         &mut self.diags,
                     );
                     // `const T[] x`: a slice that only reads.
-                    match r {
-                        Ty::Slice(elem, v) if *is_const => Ty::Slice(elem, v.read_only()),
-                        other => other,
+                    if *is_const {
+                        r.read_only()
+                    } else {
+                        r
                     }
                 });
                 let Some(init) = init else {
@@ -3733,7 +3734,7 @@ impl<'a> Checker<'a> {
             self.args_only(args);
             return error_expr(span);
         }
-        self.type_call(&Ty::Enum(e), name, nspan, args, span)
+        self.type_call(&Ty::Enum(e), (name, nspan), None, args, span)
     }
 
     /// `E0602`: an optional used as if it held a value.
@@ -3987,7 +3988,7 @@ impl<'a> Checker<'a> {
                 _ => ("combined", "combined"),
             };
             let tn = self.tyname(&ty);
-            let iname = self.sigs.ifaces[iface].name.clone();
+            let iname = self.sigs.iface_name(iface);
             self.diags.push(
                 Diagnostic::new(
                     "E0701",
@@ -4649,6 +4650,34 @@ impl<'a> Checker<'a> {
                     return self.call_generic(t, Some(targs), args, inner.span, span);
                 }
             }
+            // `value.name<u32>(...)`: a method with parameters of its own.
+            if let ExprKind::Field(base, name, mspan) = &inner.kind {
+                let of_type = match &base.kind {
+                    ExprKind::Name(b) if self.find_local(b).is_none() => {
+                        match self.sigs.lookup(self.module, b) {
+                            Some(ItemRef::Struct(s)) => Some(Ty::Struct(s)),
+                            Some(ItemRef::Enum(e)) => Some(Ty::Enum(e)),
+                            None if b == "Self" => self.owner.clone(),
+                            _ => None,
+                        }
+                    }
+                    _ => None,
+                };
+                if let Some(t) = of_type {
+                    if self.sigs.own_template(&t, name).is_some() {
+                        return self.type_call(&t, (name, *mspan), Some(targs), args, span);
+                    }
+                } else if self.named_item(inner).is_none() {
+                    let b = self.expr(base, None);
+                    if b.ty.is_error() {
+                        self.args_only(args);
+                        return b;
+                    }
+                    if let Some(t) = self.owned_call(&b, (name, *mspan), Some(targs), args, span) {
+                        return t;
+                    }
+                }
+            }
             self.diags.push(
                 Diagnostic::new(
                     "E0201",
@@ -4807,7 +4836,7 @@ impl<'a> Checker<'a> {
                                 if let Ty::Struct(s) = &t {
                                     crate::names::record(base.span, crate::names::Def::Struct(*s));
                                 }
-                                return self.type_call(&t, method, *mspan, args, span);
+                                return self.type_call(&t, (method, *mspan), None, args, span);
                             }
                             None => {}
                         }
@@ -4893,7 +4922,8 @@ impl<'a> Checker<'a> {
                         return self.call_value(f, args, span);
                     }
                 }
-                if self.sigs.method_of(&b.ty, method).is_none() && !matches!(b.ty, Ty::Dyn(..)) {
+                let has = self.sigs.has_method(&b.ty, method, &self.env);
+                if !has && !matches!(b.ty, Ty::Dyn(..)) {
                     let word = crate::names::Def::Member(b.ty.clone(), true, method.clone());
                     crate::names::record(*mspan, word);
                 }
@@ -4928,7 +4958,7 @@ impl<'a> Checker<'a> {
                         _ => error_expr(span),
                     };
                 }
-                if self.sigs.method_of(&b.ty, method).is_some()
+                if self.sigs.has_method(&b.ty, method, &self.env)
                     && !matches!(b.ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..))
                 {
                     return self.method_call(b, method, *mspan, args, span);
@@ -5050,6 +5080,21 @@ impl<'a> Checker<'a> {
         nspan: Span,
         span: Span,
     ) -> TExpr {
+        self.call_owned(t, (Vec::new(), None), written, args, nspan, span)
+    }
+
+    /// `call_generic` of a function written in a struct or an interface: its
+    /// first arguments are `known`, from the type of the value `recv` it is
+    /// called on.
+    fn call_owned(
+        &mut self,
+        t: usize,
+        (known, recv): (Vec<GenArg>, Option<TExpr>),
+        written: Option<&Vec<ast::TypeExpr>>,
+        args: &[Expr],
+        nspan: Span,
+        span: Span,
+    ) -> TExpr {
         let tinfo = &self.sigs.templates[t];
         if tinfo.kind != crate::sigs::TemplKind::Fn {
             self.diags.error(
@@ -5060,23 +5105,31 @@ impl<'a> Checker<'a> {
             self.args_only(args);
             return error_expr(span);
         }
-        let n = tinfo.params.len();
-        let mut found: Vec<Option<GenArg>> = vec![None; n];
+        let tname = crate::modules::plain_name(&tinfo.name).to_string();
+        let first = known.len();
+        let n = tinfo.params.len() - first;
+        let mut found: Vec<Option<GenArg>> = known.into_iter().map(Some).collect();
+        found.resize(first + n, None);
         if let Some(ws) = written {
-            if ws.len() != n {
+            // The type of a closure has no name: one bound by a `fn` type is
+            // left out, or every one is written.
+            let named: Vec<usize> = (first..first + n)
+                .filter(|&i| ws.len() == n || tinfo.params[i].func.is_none())
+                .collect();
+            if ws.len() != named.len() {
+                let n = named.len();
                 self.diags.error(
                     "E0205",
                     nspan,
                     format!(
-                        "`{}` takes {n} argument(s) before its call, and {} are written",
-                        tinfo.name,
+                        "`{tname}` takes {n} argument(s) before its call, and {} are written",
                         ws.len()
                     ),
                 );
                 self.args_only(args);
                 return error_expr(span);
             }
-            for (i, w) in ws.iter().enumerate() {
+            for (&i, w) in named.iter().zip(ws) {
                 let a = self.template_arg(t, i, w);
                 let Some(a) = a else {
                     self.args_only(args);
@@ -5103,9 +5156,18 @@ impl<'a> Checker<'a> {
             self.args_only(args);
             return error_expr(span);
         };
+        if recv.is_some() && !self.sigs.fns[afid].is_method() {
+            self.on_the_type(&tname, &recv, nspan);
+            self.args_only(args);
+            return error_expr(span);
+        }
+        // The value before the dot is already typed.
+        let on = usize::from(recv.is_some());
         let aparams = self.sigs.fns[afid].params.clone();
+        let aparams = aparams[on.min(aparams.len())..].to_vec();
         let mut broken = false;
         let mut missing_fn = false;
+        self.deduce_ifaces(t, &mut found);
         if found.iter().any(Option::is_none) {
             // Deduce: type the arguments on their own and match them
             // against the parameters, left to right.
@@ -5177,10 +5239,11 @@ impl<'a> Checker<'a> {
                     if let (Ty::Slice(x, _), Some(elem)) = (&p.ty, self.seq_elem(&ta.ty)) {
                         unify(self.sigs, x, &elem, t, &mut found);
                     }
-                    if let Some(written) = self.sigs.templates[t].param_types.get(i) {
+                    if let Some(written) = self.sigs.templates[t].param_types.get(on + i) {
                         let written = written.clone();
                         deduce_values(self.sigs, &written, &ta.ty, t, &mut found);
                     }
+                    self.deduce_ifaces(t, &mut found);
                 }
             }
         }
@@ -5194,7 +5257,7 @@ impl<'a> Checker<'a> {
         }
         if let Some(i) = found.iter().position(Option::is_none) {
             let pname = self.sigs.templates[t].params[i].name.clone();
-            let fname = self.sigs.templates[t].name.clone();
+            let fname = tname;
             self.diags.push(
                 Diagnostic::new(
                     "E0205",
@@ -5213,6 +5276,11 @@ impl<'a> Checker<'a> {
         for (i, ta) in targs.iter().enumerate() {
             let GenArg::Ty(ty) = ta else { continue };
             for &need in &self.sigs.templates[t].params[i].bounds.clone() {
+                let known: Vec<_> = targs.iter().cloned().map(Some).collect();
+                let Some(need) = self.sigs.subst_iface(need, t, &known) else {
+                    self.args_only(args);
+                    return error_expr(span);
+                };
                 if self.sigs.implements(ty, need, &self.env) {
                     continue;
                 }
@@ -5229,7 +5297,7 @@ impl<'a> Checker<'a> {
                     .position(|p| holds(&p.ty, t, i))
                     .and_then(|k| args.get(k))
                     .map_or(nspan, |a| a.span);
-                let (tn, iname) = (self.tyname(ty), self.sigs.ifaces[need].name.clone());
+                let (tn, iname) = (self.tyname(ty), self.sigs.iface_name(need));
                 self.diags.push(
                     Diagnostic::new("E0702", at, format!("`{tn}` is not a `{iname}`"))
                         .label(format!("this is a `{tn}`"))
@@ -5245,7 +5313,7 @@ impl<'a> Checker<'a> {
         }
         match self.sigs.instance(t, &targs, span) {
             Some(i) => match self.sigs.instances[i].fid {
-                Some(f) => self.call_fn(f, None, args, span),
+                Some(f) => self.call_fn(f, recv, args, span),
                 None => error_expr(span),
             },
             None => {
@@ -5254,6 +5322,65 @@ impl<'a> Checker<'a> {
                 error_expr(span)
             }
         }
+    }
+
+    /// What the interfaces of the arguments found say of the others: the `T`
+    /// of `I: Iterator<T>` is the one the type given for `I` declares.
+    fn deduce_ifaces(&self, t: usize, found: &mut [Option<GenArg>]) {
+        for (i, p) in self.sigs.templates[t].params.iter().enumerate() {
+            let Some(GenArg::Ty(ty)) = &found[i] else {
+                continue;
+            };
+            let ty = ty.clone();
+            for &need in &p.bounds {
+                let (base, args) = self.sigs.iface_parts(need);
+                if args.is_empty() {
+                    continue;
+                }
+                if let Some(given) = self.sigs.declared_args(&ty, base, &self.env) {
+                    unify_args(self.sigs, args, &given, t, found);
+                }
+            }
+        }
+    }
+
+    /// `E0201`: a function that does not take `Self` first, called on a
+    /// value.
+    fn on_the_type(&mut self, name: &str, recv: &Option<TExpr>, nspan: Span) {
+        let sname = recv
+            .as_ref()
+            .map(|r| self.tyname(&r.ty))
+            .unwrap_or_default();
+        self.diags.push(
+            Diagnostic::new(
+                "E0201",
+                nspan,
+                format!("`{name}` does not take a `{sname}` first: call it on the type"),
+            )
+            .help(format!("write `{sname}.{name}(...)`")),
+        );
+    }
+
+    /// A function that an interface gives the value's type, or a method with
+    /// parameters of its own (Chapter 22). `None` when there is none.
+    fn owned_call(
+        &mut self,
+        recv: &TExpr,
+        (name, nspan): (&str, Span),
+        written: Option<&Vec<ast::TypeExpr>>,
+        args: &[Expr],
+        span: Span,
+    ) -> Option<TExpr> {
+        let own = self.sigs.own_template(&recv.ty, name);
+        let (t, known) = own.or_else(|| self.sigs.given(&recv.ty, name, &self.env))?;
+        let info = &self.sigs.templates[t];
+        let instance = self.sigs.concrete_inst(self.fn_id);
+        if info.module != self.module && !info.is_pub && !instance {
+            let sname = self.tyname(&recv.ty);
+            self.private(name, &sname, nspan);
+        }
+        let known = (known, Some(recv.clone()));
+        Some(self.call_owned(t, known, written, args, nspan, span))
     }
 
     /// A written argument of a template, for its parameter `i`.
@@ -5305,8 +5432,8 @@ impl<'a> Checker<'a> {
     fn type_call(
         &mut self,
         owner: &Ty,
-        name: &str,
-        nspan: Span,
+        (name, nspan): (&str, Span),
+        written: Option<&Vec<ast::TypeExpr>>,
         args: &[Expr],
         span: Span,
     ) -> TExpr {
@@ -5320,6 +5447,12 @@ impl<'a> Checker<'a> {
         let sname = self.tyname(owner);
         let module = self.sigs.module_of(owner).unwrap_or(self.module);
         let Some(&f) = self.sigs.fns_of(owner).and_then(|t| t.get(name)) else {
+            if let Some((t, known)) = self.sigs.own_template(owner, name) {
+                if module != self.module && !self.sigs.templates[t].is_pub {
+                    self.private(name, &sname, nspan);
+                }
+                return self.call_owned(t, (known, None), written, args, nspan, span);
+            }
             self.diags.push(
                 Diagnostic::new(
                     "E0101",
@@ -5499,6 +5632,9 @@ impl<'a> Checker<'a> {
             if let Some(h) = self.builtin_hash(&recv, name, args, span) {
                 return h;
             }
+            if let Some(t) = self.owned_call(&recv, (name, nspan), None, args, span) {
+                return t;
+            }
             let field = match &owner {
                 Ty::Struct(s) => self.sigs.structs[s.0].fields.iter().any(|x| x.name == name),
                 _ => false,
@@ -5527,7 +5663,7 @@ impl<'a> Checker<'a> {
             return error_expr(span);
         };
         if let Some((arg, need)) = self.sigs.unmet_in(f, &self.env) {
-            let (an, iname) = (self.tyname(&arg), self.sigs.ifaces[need].name.clone());
+            let (an, iname) = (self.tyname(&arg), self.sigs.iface_name(need));
             self.diags.push(
                 Diagnostic::new("E0702", nspan, format!("`{an}` is not a `{iname}`"))
                     .label(format!("`{name}` exists only where it is a `{iname}`"))
@@ -5540,7 +5676,7 @@ impl<'a> Checker<'a> {
         }
         if let (Ty::Param(t, i), Some(iface)) = (&owner, self.sigs.fns[f].iface) {
             if !self.sigs.implements(&owner, iface, &self.env) {
-                let (pn, iname) = (self.tyname(&owner), self.sigs.ifaces[iface].name.clone());
+                let (pn, iname) = (self.tyname(&owner), self.sigs.iface_name(iface));
                 let _ = (t, i);
                 self.diags.push(
                     Diagnostic::new(
@@ -5556,18 +5692,14 @@ impl<'a> Checker<'a> {
             }
         }
         if !self.sigs.fns[f].is_method() {
-            self.diags.push(
-                Diagnostic::new(
-                    "E0201",
-                    nspan,
-                    format!("`{name}` does not take a `{sname}` first: call it on the type"),
-                )
-                .help(format!("write `{sname}.{name}(...)`")),
-            );
+            self.on_the_type(name, &Some(recv), nspan);
             self.args_only(args);
             return error_expr(span);
         }
-        if module != self.module && !self.sigs.fns[f].is_pub {
+        // In an instance, what the interface of a `T` requires is called on
+        // the type that has it: the template says what it may call.
+        let instance = self.sigs.concrete_inst(self.fn_id);
+        if module != self.module && !self.sigs.fns[f].is_pub && !instance {
             self.private_fn(f, name, &sname, span);
         }
         self.call_fn(f, Some(recv), args, span)
@@ -6127,7 +6259,7 @@ impl<'a> Checker<'a> {
             }
         }
         if t.ty == Ty::Dyn(iface, false) && mutable {
-            let iname = self.sigs.ifaces[iface].name.clone();
+            let iname = self.sigs.iface_name(iface);
             self.diags.push(
                 Diagnostic::new(
                     "E0505",
@@ -6139,7 +6271,7 @@ impl<'a> Checker<'a> {
             return error_expr(span);
         }
         if matches!(t.ty, Ty::Dyn(..)) || !self.sigs.implements(&t.ty, iface, &self.env) {
-            let (tn, iname) = (self.tyname(&t.ty), self.sigs.ifaces[iface].name.clone());
+            let (tn, iname) = (self.tyname(&t.ty), self.sigs.iface_name(iface));
             self.diags.push(
                 Diagnostic::new("E0702", span, format!("`{tn}` is not a `{iname}`"))
                     .label(format!("this is a `{tn}`"))
@@ -6163,8 +6295,9 @@ impl<'a> Checker<'a> {
         // Every function of the interface goes in the table: the type's
         // own, or for `Show` on a value the language writes, the writing.
         let show = crate::ifaces::core_id(crate::ifaces::Core::Show);
-        let missing = self.sigs.ifaces[iface]
-            .fns
+        let missing = self
+            .sigs
+            .iface_fns(iface)
             .iter()
             .find(|f| {
                 self.sigs.method_of(&t.ty, &f.name).is_none()
@@ -6172,7 +6305,7 @@ impl<'a> Checker<'a> {
             })
             .map(|f| f.name.clone());
         if let Some(fname) = missing {
-            let (tn, iname) = (self.tyname(&t.ty), self.sigs.ifaces[iface].name.clone());
+            let (tn, iname) = (self.tyname(&t.ty), self.sigs.iface_name(iface));
             self.diags.push(
                 Diagnostic::new("E0702", span, format!("`{tn}` is not a `dyn {iname}`"))
                     .label(format!("this is a `{tn}`"))
@@ -6184,6 +6317,10 @@ impl<'a> Checker<'a> {
         }
         if !matches!(t.ty, Ty::Param(..)) && !self.dyn_uses.contains(&(t.ty.clone(), iface)) {
             self.dyn_uses.push((t.ty.clone(), iface));
+            // The instances of the functions the interface gives.
+            for f in self.sigs.table_fns(iface) {
+                self.sigs.table_fn(&t.ty, iface, f);
+            }
         }
         texpr(TExprKind::ToDyn(Box::new(t)), want, span)
     }
@@ -6210,12 +6347,13 @@ impl<'a> Checker<'a> {
             self.heap_call("mem.Allocator", name, nspan);
             return error_expr(span);
         }
-        let Some(k) = self.sigs.ifaces[iface]
-            .fns
+        let Some(k) = self
+            .sigs
+            .table_fns(iface)
             .iter()
             .position(|f| f.name == name)
         else {
-            let iname = self.sigs.ifaces[iface].name.clone();
+            let iname = self.sigs.iface_name(iface);
             self.diags.push(
                 Diagnostic::new(
                     "E0207",
@@ -6228,9 +6366,9 @@ impl<'a> Checker<'a> {
             return error_expr(span);
         };
         crate::names::record(nspan, crate::names::Def::IfaceFn(iface, k));
-        let f = self.sigs.ifaces[iface].fns[k].clone();
+        let f = self.sigs.table_fns(iface)[k].clone();
         if f.params[0].mode == ParamMode::Ref && !mutable {
-            let iname = self.sigs.ifaces[iface].name.clone();
+            let iname = self.sigs.iface_name(iface);
             self.diags.push(
                 Diagnostic::new(
                     "E0502",
@@ -7700,6 +7838,14 @@ fn mentions_param(sigs: &Sigs, ty: &Ty, t: usize) -> bool {
         Ty::Param(tt, _) => *tt == t,
         Ty::Array(x, _) | Ty::Slice(x, _) | Ty::Opt(x) => mentions_param(sigs, x, t),
         Ty::Res(a, b) => mentions_param(sigs, a, t) || mentions_param(sigs, b, t),
+        Ty::Fn(f) => {
+            mentions_param(sigs, &f.ret, t)
+                || f.params.iter().any(|p| mentions_param(sigs, &p.1, t))
+        }
+        Ty::Dyn(i, _) => sigs.iface_parts(*i).1.iter().any(|a| match a {
+            GenArg::Ty(x) => mentions_param(sigs, x, t),
+            GenArg::Val(_) => false,
+        }),
         Ty::Struct(s) => sigs.structs[s.0].inst.is_some_and(|i| {
             sigs.instances[i].args.iter().any(|a| match a {
                 GenArg::Ty(x) => mentions_param(sigs, x, t),
@@ -7736,13 +7882,36 @@ fn unify(sigs: &Sigs, p: &Ty, a: &Ty, t: usize, found: &mut [Option<GenArg>]) {
             if pi.template != ai.template {
                 return;
             }
-            for (x, y) in pi.args.iter().zip(&ai.args) {
-                if let (GenArg::Ty(x), GenArg::Ty(y)) = (x, y) {
-                    unify(sigs, x, y, t, found);
-                }
+            unify_args(sigs, &pi.args, &ai.args, t, found);
+        }
+        (Ty::Dyn(p, _), Ty::Dyn(a, _)) => {
+            let ((pb, ps), (ab, as_)) = (sigs.iface_parts(*p), sigs.iface_parts(*a));
+            if pb == ab {
+                unify_args(sigs, ps, as_, t, found);
             }
         }
+        (Ty::Fn(p), Ty::Fn(a)) if p.params.len() == a.params.len() => {
+            for ((_, x), (_, y)) in p.params.iter().zip(&a.params) {
+                unify(sigs, x, y, t, found);
+            }
+            unify(sigs, &p.ret, &a.ret, t, found);
+        }
         _ => {}
+    }
+}
+
+/// The arguments of two uses of one template or interface, one by one.
+fn unify_args(
+    sigs: &Sigs,
+    ps: &[GenArg],
+    given: &[GenArg],
+    t: usize,
+    found: &mut [Option<GenArg>],
+) {
+    for (x, y) in ps.iter().zip(given) {
+        if let (GenArg::Ty(x), GenArg::Ty(y)) = (x, y) {
+            unify(sigs, x, y, t, found);
+        }
     }
 }
 

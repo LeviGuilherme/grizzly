@@ -15,7 +15,8 @@
 //! and the variables that may have been moved, until nothing changes; a
 //! last pass reports the errors.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::ast::ParamMode;
 use crate::diag::{Diagnostic, Diags};
@@ -24,13 +25,72 @@ use crate::span::{SourceMap, Span};
 use crate::tast::*;
 use crate::types::{Ty, View};
 
+/// Checks the functions of the program. The body of a template is checked on
+/// its own, and a concrete instance is not checked again, unless what it
+/// gives comes from a function the template does not know: the item of an
+/// `Iterator<T>` may refer to the iterator, and only the instance, where `T`
+/// is a slice, shows it (ADR-0040).
 pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
+    let given = Given {
+        fns: fns
+            .iter()
+            .filter(|f| sigs.concrete_inst(f.id) && sigs.takes_from_unknown(f.id))
+            .map(|f| (f.id, f))
+            .collect(),
+        origins: RefCell::default(),
+    };
     let mut diags = Diags::default();
     for f in fns {
+        let again = given.fns.contains_key(&f.id);
+        if sigs.concrete_inst(f.id) && !again {
+            continue;
+        }
         sigs.enter(f.id);
-        diags.extend(check_fn(sigs, f, sources));
+        let (mut found, _) = check_fn(sigs, f, sources, &given);
+        if again {
+            // One of the library is told where it is called.
+            let info = &sigs.fns[f.id];
+            if crate::modules::is_std(&sigs.modules[info.module].key) {
+                continue;
+            }
+            for d in &mut found.list {
+                let name = info.inst.map(|i| sigs.instance_name(i));
+                d.notes
+                    .push(format!("in the instance `{}`", name.unwrap_or_default()));
+            }
+        }
+        diags.extend(found);
     }
     diags
+}
+
+/// The concrete instances whose bodies are checked, and what the result of
+/// each one refers to: the parameters it comes from, as a `from` would say.
+struct Given<'a> {
+    fns: HashMap<usize, &'a TFn>,
+    origins: RefCell<HashMap<usize, Option<Origins>>>,
+}
+
+#[derive(Debug, Clone, Default)]
+struct Origins {
+    from: BTreeSet<(usize, Vec<usize>)>,
+    /// The result refers to a variable of the function itself.
+    gone: bool,
+}
+
+impl Given<'_> {
+    /// None for a function that is not one of these, or that calls itself:
+    /// its result may come from anything it received.
+    fn origins(&self, sigs: &Sigs, f: usize, sources: &SourceMap) -> Option<Origins> {
+        let body = self.fns.get(&f)?;
+        if let Some(known) = self.origins.borrow().get(&f) {
+            return known.clone();
+        }
+        self.origins.borrow_mut().insert(f, None);
+        let (_, found) = check_fn(sigs, body, sources, self);
+        self.origins.borrow_mut().insert(f, Some(found.clone()));
+        Some(found)
+    }
 }
 
 /// A place in memory: a variable and a path of fields. An element of an
@@ -470,9 +530,13 @@ struct Checker<'a> {
     /// caller's memory held.
     through_caller: bool,
     step: usize,
+    /// The instances checked again, and where the result of this one comes
+    /// from.
+    given: &'a Given<'a>,
+    origins: Origins,
 }
 
-fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> Diags {
+fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags, Origins) {
     let mut g = Graph {
         steps: Vec::new(),
         succ: Vec::new(),
@@ -533,6 +597,8 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> Diags {
         report: false,
         through_caller: false,
         step: 0,
+        given,
+        origins: Origins::default(),
     };
 
     // Forward: origins of references and moves.
@@ -565,7 +631,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap) -> Diags {
             c.transfer(&g.steps[i], st);
         }
     }
-    c.diags
+    (c.diags, c.origins)
 }
 
 /// Who an access is made by, for the words of `E0501`.
@@ -699,6 +765,21 @@ impl Checker<'_> {
             }
         }
         has(&self.sigs.fns[self.f.id].params[k].ty)
+    }
+
+    /// Keeps where the result comes from, for the callers of an instance.
+    fn note_origins(&mut self, held: &Held) {
+        for (_, l) in held {
+            match self.param_pos(l.place.root) {
+                Some(k) if l.external => {
+                    self.origins.from.insert((k, l.place.path.clone()));
+                }
+                Some(k) if self.f.locals[l.place.root].by_ref => {
+                    self.origins.from.insert((k, Vec::new()));
+                }
+                _ => self.origins.gone |= !l.external && !self.is_dyn_place(&l.place),
+            }
+        }
     }
 
     /// `E0506`: a returned value that refers to a parameter the function's
@@ -958,6 +1039,23 @@ impl Checker<'_> {
         is_ref_local(self.f, id) || self.holds_refs(&self.f.locals[id].ty)
     }
 
+    /// The fields of a value that refer to something, through the structs in
+    /// it, and whether each one changes what it refers to.
+    fn ref_parts(&self, ty: &Ty, path: &mut Vec<usize>, out: &mut Vec<(Vec<usize>, bool)>) {
+        match ty {
+            Ty::Struct(s) => {
+                for (i, f) in self.sigs.structs[s.0].fields.iter().enumerate() {
+                    if self.holds_refs(&f.ty) {
+                        path.push(i);
+                        self.ref_parts(&f.ty, path, out);
+                        path.pop();
+                    }
+                }
+            }
+            _ => out.push((path.clone(), matches!(ty, Ty::Slice(_, View::Mut)))),
+        }
+    }
+
     fn transfer(&mut self, s: &Step, mut st: State) -> State {
         match s {
             Step::Nop | Step::Drop(_) => {}
@@ -969,16 +1067,8 @@ impl Checker<'_> {
                     if self.holds_refs(&l.ty) {
                         // A struct's fields that refer to something are told
                         // apart, for `from(it.rest)`.
-                        let parts: Vec<(Vec<usize>, bool)> = match &l.ty {
-                            Ty::Struct(s) => self.sigs.structs[s.0]
-                                .fields
-                                .iter()
-                                .enumerate()
-                                .filter(|(_, f)| self.holds_refs(&f.ty))
-                                .map(|(i, f)| (vec![i], matches!(f.ty, Ty::Slice(_, View::Mut))))
-                                .collect(),
-                            _ => vec![(Vec::new(), matches!(l.ty, Ty::Slice(_, View::Mut)))],
-                        };
+                        let mut parts = Vec::new();
+                        self.ref_parts(&l.ty, &mut Vec::new(), &mut parts);
                         for (path, write) in parts {
                             let loan = Loan {
                                 place: Place {
@@ -1094,6 +1184,7 @@ impl Checker<'_> {
                 if let Some(e) = e {
                     let held = self.eval(e, &mut st, Some("out of the function"));
                     self.escape(e, &held);
+                    self.note_origins(&held);
                     self.lent_twice(e, &held);
                     self.declared_origin(e, &held);
                 }
@@ -1553,7 +1644,7 @@ impl Checker<'_> {
                 self.call("format", None, &[ParamMode::Ref], &target, &Ty::Void, st)
             }
             TExprKind::DynCall(i, k, recv, args) => {
-                let f = &self.sigs.ifaces[*i].fns[*k];
+                let f = &self.sigs.table_fns(*i)[*k];
                 let fname = f.name.clone();
                 // A receiver kept in a place (a variable, a field) lends
                 // that place as the function's `Self`: what the call gives
@@ -1672,6 +1763,7 @@ impl Checker<'_> {
                 let fname = info.name.clone();
                 let modes: Vec<ParamMode> = info.params.iter().map(|p| p.mode).collect();
                 let ret = info.ret.clone();
+                self.gone_with_call(*f, &fname, e.span);
                 self.call(&fname, Some(Callee::Fn(*f)), &modes, args, &ret, st)
             }
             TExprKind::Builtin(b, args) => {
@@ -1832,6 +1924,8 @@ impl Checker<'_> {
         // What each argument refers to, and the places lent for writing.
         let mut given: Vec<Held> = Vec::new();
         let mut full: Vec<Held> = Vec::new();
+        // For each argument, the place it lends itself.
+        let mut whole: Vec<Option<Place>> = Vec::new();
         let mut written: Vec<(usize, LocalId, Span)> = Vec::new();
         // A function whose body `borrow` checks says with `from` what its
         // result refers to and what it stores (Chapter 18, R16). A template's
@@ -1848,6 +1942,10 @@ impl Checker<'_> {
             let mut lent: Vec<Place> = Vec::new();
             let mode = modes.get(k).copied().unwrap_or(ParamMode::Value);
             let into = format!("into `{fname}`");
+            whole.push(match &a.kind {
+                TExprKind::Borrow(inner) | TExprKind::ToDyn(inner) => place_of(inner),
+                _ => None,
+            });
             let held = match (&a.kind, mode) {
                 (TExprKind::Borrow(inner) | TExprKind::ToDyn(inner), _) => {
                     let write = mode == ParamMode::Ref;
@@ -1966,14 +2064,27 @@ impl Checker<'_> {
             }
         }
         let from = declared.and_then(|f| self.sigs.fns[f].from.clone());
-        if let Some(list) = from.as_ref().and_then(|f| f.result.clone()) {
+        let mut origins = from.as_ref().and_then(|f| f.result.clone());
+        if let (Some(Callee::Fn(f)), None) = (callee, declared) {
+            if let Some(found) = self.given.origins(self.sigs, f, self.sources) {
+                origins = Some(found.from.into_iter().collect());
+            }
+        }
+        if let Some(list) = origins {
             result = Held::new();
             for (k, path) in list {
                 let Some(h) = full.get(k) else { continue };
                 for (p, l) in h {
+                    // What a value made by a call refers to is not told
+                    // apart by field: all of it but the value itself.
                     if path.is_empty() {
                         result.insert((p.clone(), l.clone()));
-                    } else if p.starts_with(&path) || l.place.path.starts_with(&path) {
+                    } else if whole[k].as_ref() == Some(&l.place) {
+                        continue;
+                    } else if path.starts_with(p)
+                        || p.starts_with(&path)
+                        || l.place.path.starts_with(&path)
+                    {
                         result.insert((Vec::new(), l.clone()));
                     }
                 }
@@ -2071,6 +2182,28 @@ impl Checker<'_> {
                 (Vec::new(), l)
             })
             .collect()
+    }
+
+    /// `E0504` for a function of the library whose result would refer to the
+    /// value it took: `find` on an iterator whose items are inside it.
+    fn gone_with_call(&mut self, f: usize, fname: &str, at: Span) {
+        let module = self.sigs.fns[f].module;
+        let origins = self.given.origins(self.sigs, f, self.sources);
+        if !crate::modules::is_std(&self.sigs.modules[module].key)
+            || !origins.is_some_and(|o| o.gone)
+        {
+            return;
+        }
+        self.push(
+            Diagnostic::new(
+                "E0504",
+                at,
+                format!("the result of `{fname}` refers to the value it is called on, which ends with the call"),
+            )
+            .label("the reference would outlive what it refers to")
+            .note("an item lasts until the next call of `next`, unless `next` says `from(it.field)`")
+            .help("walk through it with a `for`, and copy what must last"),
+        );
     }
 
     /// `E0504` for a closure returned as a `fn`, which holds only the address

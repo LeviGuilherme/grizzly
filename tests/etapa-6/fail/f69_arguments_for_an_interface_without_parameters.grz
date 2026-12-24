@@ -1,0 +1,7 @@
+// expect-error: E0205 @ 3
+
+u8 zero<T: Copy<u8>>(T x) { return 0; }
+
+void main() {
+    _ = zero(u8(1));
+}
