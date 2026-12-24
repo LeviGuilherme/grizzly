@@ -141,11 +141,12 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `pool Nome : Tipo[] in mem.heap;` declares a pool that grows. The handles remain valid when he grows up.
 - A pool declared within a struct exists once per value. The handle of another value is a trap `handle`. `json.Document`, which stores free-form JSON, is such a struct.
 - The handle `Nome.Id` belongs to the pool. It does not accept bills, has no zero value and is not used in any other pool.
-- One handle has the house and occupancy number. An expired handle is the trap `handle`, and `has` checks first.
+- One handle has the slot and occupancy number. An expired handle is the trap `handle`, and `has` checks first.
 - The conference is a comparison, dispensed with when pool never loses values or when handle comes from the iterator.
 - A pool follows the rules of references like a variable, and its values only store references that last the entire program.
 - Linked and looped structures use optional handles in place of pointers.
-- `Drop` gives a type a method called when the value runs out. The type becomes a resource, which is moved.
+- Inside a loop over `ids()`, the values can change, and only adding and removing are refused.
+- `Drop` gives a type a method called when the value ends. The type becomes a resource, which is moved. What is still in the pools ends with `main`.
 - A place emptied with `take` does not run `drop`, and using it is the trap `empty`.
 - A type that declares `Linear` cannot be forgotten: it needs to be handed to a method of the type that receives it by value.
 
@@ -162,7 +163,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `Atomic<T>` is good for a number, and `Mutex<T>` for any value, reached only within `lock`.
 - Locks taken in opposite orders do not compile.
 - The scheduler swaps tasks by time, and one task can take priority.
-- The compiler notes what each function does with pools, latches, waits, and the stack. In a call for `fn` guarded or for `dyn` he assumes the worst, unless the guy promises `@pure`.
+- The compiler notes what each function does with pools, locks, waits and the stack. In a call through a stored `fn` or a `dyn` it assumes the worst, unless the type promises `@pure` or `@changes`.
 - In a supervised group, the trap of a task ends only with it, and whoever created the group decides what to do.
 - A global is `const`, a type of `std.sync` or a pool.
 - Tasks that wait forever are the trap `deadlock`. Order errors are looked for with `grizzly test --schedules`.

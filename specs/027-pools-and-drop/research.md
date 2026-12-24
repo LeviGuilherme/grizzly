@@ -43,9 +43,18 @@
 - **The free places of these pools**: the number of the next one is in the high half of the uses of an empty place, so there is no third array.
 - **An allocator that is a constant** is not kept in the pool, and the struct refers to nothing outside it. One that is a field is copied into the pool.
 
-## R7. The three programs behind Rust (IMP-075)
+## R7. The four programs behind Rust (IMP-075, IMP-076)
 
-- `probe`: a buffer for the input and the end of the line by `memchr`. `io` reads one byte at a time today.
-- `ring_buffer`: the two assemblies side by side first; without the overflow checks the time is the same, so the cause is elsewhere.
-- `iter_chain`: the test of `limit` at the point where the last item is given, and not at the next turn.
-- **Not measured yet**: each change is measured alone, on a GitHub runner, before it stays.
+What each one was waiting for, and what changed. The times are against Rust's release mode, on a GitHub runner with its own Clang; the column "before" is `dev` before this plan, on the development machine.
+
+| Program | Cause | Change | Before | Now |
+| --- | --- | --- | --- | --- |
+| `ring_buffer` | The C compiler did not know, after the check, that the position kept in a field was still inside the array | An array read at a position that is a field states what the check proved | 1.11 | 0.92 |
+| `iter_chain` | The count of `limit` was tested at every turn, inside a block that already had a limit | A loop that only counts down is limited between blocks (`bounds::left`) | 1.19 | 0.55 |
+| `list_ops` | Where the growth of the list fell in the code: moving it 16 bytes changed the time by up to twice | The growth is marked as the rare path, and leaves the loop | unstable | 0.84 |
+| `probe` | One lock of the stream and one call for each byte read | No lock in a program of one thread, and the end of the line is searched in the buffer, 8 bytes at a time | 1.2 | 0.95 |
+| `graph` (new) | An optional handle took twelve bytes | The handle of zeros, which no slot has, is `none` | 1.20 to 1.32 | 0.95 |
+
+- **Rejected**: `-mbranches-within-32B-boundaries`, which also cures `list_ops`, because it makes `loop_runtime` 1.25 times and `map_lookup` 1.3 times slower.
+- **Rejected**: the same assumption after every check of an array. Only the read by a field gained from it.
+- **The other programs**: 15 of the 17 tie or beat Rust on the runner. `text_build` is 4% behind (1.04), inside the 5% of SC-004.

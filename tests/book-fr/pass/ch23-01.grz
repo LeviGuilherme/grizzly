@@ -1,0 +1,62 @@
+// Extracted from the fr book, docs/src/ch23-task-graph.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// allumer l'alimentation
+// souder la résistance
+// mesurer la tension
+// noter le résultat
+// ranger les pointes
+
+import std.io;
+import std.list: List;
+
+void!list.Error main() {
+    List<Task, 16> tasks = {};
+    try tasks.push({ .name = "allumer l'alimentation" });
+    try tasks.push({ .name = "souder la résistance" });
+    try tasks.push({ .name = "mesurer la tension" });
+    try tasks.push({ .name = "noter le résultat" });
+    try tasks.push({ .name = "ranger les pointes" });
+
+    try tasks[2].needs.push(0);
+    try tasks[2].needs.push(1);
+    try tasks[3].needs.push(2);
+
+    run(&tasks);
+}
+
+struct Task {
+    str name;
+    List<usize, 4> needs;
+    bool done;
+}
+
+void run(ref List<Task, 16> tasks) {
+    usize left = tasks.len();
+    while (next_ready(tasks) is some i) {
+        io.println("{}", tasks[i].name);
+        tasks[i].done = true;
+        left -= 1;
+    }
+    if (left > 0) {
+        io.println("{left} tâches bloquées dans un cycle");
+    }
+}
+
+usize? next_ready(const Task[] tasks) {
+    for (i in 0..tasks.len()) {
+        if (!tasks[i].done && ready(tasks, i)) {
+            return i;
+        }
+    }
+    return none;
+}
+
+bool ready(const Task[] tasks, usize i) {
+    for (need in tasks[i].needs) {
+        if (!tasks[need].done) {
+            return false;
+        }
+    }
+    return true;
+}
