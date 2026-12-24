@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The second of the five plans of stage 6 of the roadmap (`specs/roteiro.md`), release v0.6.0:
 
@@ -42,11 +42,11 @@ Not in this plan:
 
 - Q: What are the names of the type of a letter and of the walk? → A (owner): `rune`, 32 bits, and `s.runes()`.
 
-### Session 2026-12-24 (proposed, to be confirmed with the approval of the plan)
+### Session 2026-12-24 (confirmed by the owner with the approval of the plan)
 
-- Q: Is a `Closure<F, N>` copied, and does it change what it carries? → Proposed: it is moved, never copied, and what it carries is only read (rules 10 and 11).
-- Q: What does `{b:c}` write for a byte from 128 up, which is not a letter by itself? → Proposed: `�`, without a trap (rule 27).
-- Q: How is a letter written, made from a number and added to a text? → Proposed: `'ã'`, `rune.from(n)`, which gives `rune?`, and `t.push(r)` (rules 20 to 24).
+- Q: Is a `Closure<F, N>` copied, and does it change what it carries? → A: it is moved, never copied, and what it carries is only read (rules 10 and 11).
+- Q: What does `{b:c}` write for a byte from 128 up, which is not a letter by itself? → A: `�`, without a trap (rule 27).
+- Q: How is a letter written, made from a number and added to a text? → A: `'ã'`, `rune.from(n)`, which gives `rune?`, and `t.push(r)` (rules 20 to 24).
 
 ## The rules
 

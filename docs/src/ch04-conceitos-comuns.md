@@ -154,7 +154,7 @@ O tipo `bool` tem dois valores, `true` e `false`. É o tipo do resultado de uma 
 
 ### Caracteres e texto
 
-Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\n'` é a quebra de linha, `'\0'` é o byte zero, `'\\'` é a própria barra e `'\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas.
+Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\n'` é a quebra de linha, `'\0'` é o byte zero, `'\\'` é a própria barra e `'\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas. Uma letra que não cabe num byte, como `'ã'`, é uma `rune`, o tipo das letras, que o Capítulo 22 apresenta.
 
 Um texto entre aspas duplas tem o tipo `str`. Você tem usado `str` desde o primeiro programa, e ele ganha uma explicação completa no Capítulo 6, porque texto ocupa memória de um jeito diferente dos números.
 

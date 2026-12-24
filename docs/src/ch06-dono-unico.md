@@ -266,7 +266,7 @@ byte      61   c3   a7   c3   a3   6f
 letra     a    ç---------ã---------o
 ```
 
-O tamanho, as posições e o `for` de um `str` contam bytes, como em qualquer slice: `"ação".len()` é 6. Um pedaço de um `str` também é um `str`, e por isso não pode começar nem terminar no meio de uma letra. Quando o compilador conhece o texto e as posições, um corte assim não compila:
+O tamanho, as posições e o `for` de um `str` contam bytes, como em qualquer slice: `"ação".len()` é 6. Para andar de letra em letra existe `s.runes()`, que o Capítulo 22 mostra. Um pedaço de um `str` também é um `str`, e por isso não pode começar nem terminar no meio de uma letra. Quando o compilador conhece o texto e as posições, um corte assim não compila:
 
 **Não compila**
 

@@ -128,6 +128,7 @@ error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8
 | --- | --- | --- |
 | `t.set(s)` | Troca o conteúdo por `s` | `void!text.Error` |
 | `t.append(s)` | Acrescenta `s` no fim | `void!text.Error` |
+| `t.push(r)` | Acrescenta uma letra, uma `rune`, que o Capítulo 22 apresenta | `void!text.Error` |
 | `t.set_lossy(bytes)` | Troca o conteúdo por bytes que podem não ser texto, com `�` no lugar do que não for | `void!text.Error` |
 | `t.format("{a}-{b}")` | Troca o conteúdo por um texto montado, como em `io.println` | `void!text.Error` |
 | `t.clear()` | Esvazia | |

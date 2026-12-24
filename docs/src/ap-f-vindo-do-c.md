@@ -40,6 +40,7 @@ A maior parte do C tem uma forma equivalente, e muitas vezes igual.
 | `struct point p = { .x = 1 };` | `Point p = { .x = 1 };` | Sem a palavra `struct` no uso |
 | `enum` | `enum` | Os nomes ficam dentro do tipo: `Color.Red` |
 | `char *s` e `"texto"` | `str` | Um `str` sabe o seu tamanho, não termina em zero e é sempre UTF-8 válido |
+| `char32_t` | `rune` | Sempre uma letra que existe: `'ã'` |
 | `const char *` com bytes quaisquer | `const u8[]` | `str.from_utf8(bytes)` confere se são texto |
 | `s[n] = 0;` para cortar um texto | `s.fit(n)` | Não parte uma letra acentuada |
 | `bool`, com `stdbool.h` | `bool` | Um número não serve de condição: escreva `n != 0` |
@@ -56,6 +57,8 @@ A maior parte do C tem uma forma equivalente, e muitas vezes igual.
 | `while`, `if`, `break`, `continue`, `return` | Iguais | As chaves são obrigatórias |
 | `switch` com `break` em cada caso | `switch` sem `break` | Um caso nunca cai no seguinte, e nenhum caso pode faltar |
 | `x = a ? b : c;` | `if` e `else` comuns | Não há forma curta |
+| `int (*f)(int)` | `i32 fn(i32)` | O nome da variável vem depois do tipo |
+| Um ponteiro para função com um `void *ctx` | Uma closure | Ela leva as variáveis que usa |
 | `printf("%d\n", n)` | `io.println("{n}")` | O tipo vem do valor, e não do formato |
 
 ### Organização
@@ -186,6 +189,6 @@ Isso costuma acontecer numa migração. Código C que roda há anos tem defeitos
 - **Traduza o comportamento, e não as linhas.** Um laço com ponteiro que avança vira um `for` sobre um slice. Tentar manter o ponteiro leva ao `unsafe`, e perde o que a migração veio buscar.
 - **Não comece pelo `unsafe`.** Se a tradução de um módulo comum pede `unsafe`, a pergunta sobre o dono ainda não foi respondida.
 - **Contas que davam a volta de propósito precisam dizer isso.** Somas de verificação, geradores de números e contadores de tempo usam `wrap(...)`. As outras contas passam a ser conferidas.
-- **Um `char` não é um número pequeno.** Para letras, `u8`. Para contas, o tipo do tamanho certo.
+- **Um `char` não é um número pequeno.** Para letras do ASCII, `u8`. Para qualquer letra, `rune`. Para contas, o tipo do tamanho certo.
 - **Mantenha os testes antigos rodando.** Enquanto o módulo é chamado pelo C com os mesmos nomes, os testes do projeto continuam valendo, e comparam o módulo novo com o antigo.
 - **Use `grizzly check --unsafe` como medida.** O número de `unsafe` de um projeto migrado deve cair a cada módulo, e ficar concentrado nos drivers e na conversa com C.
