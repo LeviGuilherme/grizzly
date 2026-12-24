@@ -3,10 +3,10 @@ plan_id: grizzly_text_functions
 project: grizzly
 title: Text functions
 version: v0.6.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-24T09:16:50'
-updated_at: '2026-12-24T17:58:36'
+updated_at: '2026-12-24T18:14:10'
 session_id: null
 tags: []
 supersedes: null
@@ -52,7 +52,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-24T09:16:50'
   by: LeviGuilherme
@@ -79,6 +81,13 @@ status_log:
 - at: '2026-12-24T17:58:36'
   by: LeviGuilherme
   note: Milestone 'Letters' completed
+- at: '2026-12-24T18:14:10'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: Pull request 150'
+- at: '2026-12-24T18:14:10'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/025-text-functions/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
