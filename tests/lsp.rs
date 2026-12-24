@@ -396,6 +396,19 @@ fn completion_in_every_place() {
             "len is_letter is_upper is_lower is_digit is_space is_letter_ascii is_digit_ascii",
             "main",
         ),
+        // A closure still being written, before a line that goes on.
+        (
+            "/*1*/",
+            "for (y in text.runes()\n        .filter(big => b|\n        .map<u32>(z => {\n            return z.len();\n        })) {\n        total = 1;\n    }",
+            "big",
+            "len",
+        ),
+        (
+            "/*1*/",
+            "for (y in text.runes()\n        .filter(big => big.|\n        .map<u32>(z => {\n            return z.len();\n        })) {\n        total = 1;\n    }",
+            "is_letter",
+            "main",
+        ),
         ("/*1*/", "ring.data.|", "len", "main"),
         ("/*1*/", "ring.data[0..2].|", "len", "main"),
         // Numbers and types.

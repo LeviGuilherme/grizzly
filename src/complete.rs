@@ -587,6 +587,39 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
     list
 }
 
+/// What closes the brackets still open on the line of the cursor, the word
+/// `i`, when the next line goes on with a chain (`.filter(x => x|` before
+/// `.map(...)`): that line is not a part of the closure being written.
+pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
+    let next = &toks[i + 1];
+    let between = &text[toks[i].span.hi as usize..next.span.lo as usize];
+    if next.tok != Tok::Dot || !between.contains('\n') {
+        return String::new();
+    }
+    let step = |t: &Tok| match t {
+        Tok::LParen | Tok::LBracket | Tok::LBrace => 1,
+        Tok::RParen | Tok::RBracket | Tok::RBrace => -1,
+        _ => 0,
+    };
+    let start = text[..toks[i].span.lo as usize].rfind('\n').unwrap_or(0) as u32;
+    let mut open: Vec<char> = Vec::new();
+    for t in toks[..i].iter().filter(|t| t.span.lo >= start) {
+        match t.tok {
+            Tok::LParen => open.push(')'),
+            Tok::LBracket => open.push(']'),
+            Tok::LBrace => open.push('}'),
+            Tok::RParen | Tok::RBracket | Tok::RBrace => {
+                open.pop();
+            }
+            _ => {}
+        }
+    }
+    // The ones that a later line closes stay as they are.
+    let missing: i32 = toks.iter().map(|t| step(&t.tok)).sum();
+    let count = usize::try_from(missing).unwrap_or(0);
+    open.iter().rev().take(count).collect()
+}
+
 fn variables(sigs: &Sigs, names: &[(String, Ty)]) -> Vec<Item> {
     names
         .iter()

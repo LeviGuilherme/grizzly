@@ -1152,11 +1152,18 @@ impl Server {
         if text[lo..].starts_with(|c: char| c.is_ascii_digit()) {
             return None;
         }
-        let text = format!("{}{CURSOR}{}", &text[..lo], &text[hi..]);
-        let toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
+        let mut text = format!("{}{CURSOR}{}", &text[..lo], &text[hi..]);
+        let mut toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
         let word = toks
             .iter()
             .position(|t| matches!(&t.tok, Tok::Ident(n) if n == CURSOR));
+        if let Some(i) = word {
+            let closers = complete::closers(&toks, i, &text);
+            if !closers.is_empty() {
+                text.insert_str(lo + CURSOR.len(), &closers);
+                toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
+            }
+        }
         let (folder, entry, graph) = target_of(&path)?;
         match word {
             Some(i) => {
