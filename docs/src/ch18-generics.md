@@ -150,7 +150,8 @@ A declaração e os métodos ficam no mesmo lugar. Quem lê a struct vê o que e
 
 ```c,grizzly
 void log<S: Sensor>(ref S sensor) {
-    io.println("{}: {}", sensor.name(), sensor.read());
+    i32 value = sensor.read();
+    io.println("{}: {value}", sensor.name());
 }
 ```
 
@@ -158,6 +159,8 @@ void log<S: Sensor>(ref S sensor) {
 Thermometer probe = { .pin = 3 };
 log(&probe);
 ```
+
+A leitura tem uma linha só dela. O texto que `name` devolve pode ser uma parte do próprio sensor, e `read` altera o sensor. Com as duas chamadas no mesmo `println`, o texto ainda estaria esperando para ser escrito quando o sensor mudasse, e o compilador recusa isso (Capítulo 6).
 
 A declaração é obrigatória, por dois motivos.
 
@@ -380,7 +383,8 @@ Um molde gera uma cópia por tipo. Num programa com trinta tipos de sensor, `log
 
 ```c,grizzly
 void log(ref dyn Sensor sensor) {
-    io.println("{}: {}", sensor.name(), sensor.read());
+    i32 value = sensor.read();
+    io.println("{}: {value}", sensor.name());
 }
 ```
 

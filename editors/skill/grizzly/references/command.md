@@ -243,7 +243,7 @@ wire = { git = "https://example.com/voce/wire.git", version = "1.2", options = {
 | `path` | A folder on your computer |
 | `git` | The address of a repository |
 | `version` | The accepted version. `"1.2"` accepts any `1.x` from `1.2` |
-| `options` | Values ​​for dependency options |
+| `options` | Values for dependency options |
 
 ### `[mirror]`
 

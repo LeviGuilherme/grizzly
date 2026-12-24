@@ -26,7 +26,7 @@ The cases each stage of the roadmap must meet: programs that compile and run, pr
 - `tests/integration/`: the integration program (`pass/inventory/`, a case of the suite with several modules that uses everything from Chapter 1 to the stage's last chapter), `round.py`, the command of the integration round, and `results/`, one report per round (`<version>-round-<N>.md` and `.json`).
 - `tests/fuzz.rs`: `grizzly test --fuzz` finds and reduces the defect of the book's example of Chapter 20, ends at `--seconds` on a function without one, saves a hang, and refuses what it cannot do; the searches run only with Clang ([ADR-0036](../adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md)).
 - `tests/initial_value.rs`: the line `E0209` suggests compiles for each kind of type, and a type with no simple starting value gets no line; the same for the value `E0201` and `E0205` suggest for one of another type.
-- `tests/fuzz/`: `fuzz.py`, the compiler fuzzer of the round, and its tests (`test_fuzz.py`), which hold each oracle to a stand-in compiler that breaks it.
+- `tests/fuzz/`: `fuzz.py`, the compiler fuzzer of the round, which writes programs with references, collections, closures, iterators and letters and changes the ones of the book and of the suite, and its tests (`test_fuzz.py`), which hold each oracle to a stand-in compiler that breaks it.
 - `tests/candidate/`: the checks of the Candidate workflow (`.github/workflows/candidate.yml`): the installers driven on each system (`install-unix.sh`, `wizard.ps1`), the release archives (`archive.sh`), the command line (`cli_checks.py`), the VS Code extension (`vsix_checks.py`) and the rulesets of the repository (`rules_check.py`); `check.py` records one row per test with its evidence and `report.py` writes the report.
 - A case is a `.grz` file, or a folder with `main.grz` when it uses several modules. The format of the directives is in `tests/README.md`.
 
@@ -52,3 +52,4 @@ Runs the [compiler](compiler.md) binary and the executables it produces. Its cas
 - [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md): the `test/` cases and the style of every case.
 - [ADR-0030](../adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md): the session runs every test of a release candidate, and every stage ends with a cumulative integration round.
 - [ADR-0036](../adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md): the round's fuzzing of the compiler and of the programs it makes.
+- [ADR-0040](../adr/0040-interfaces-take-parameters-their-methods-with-a-body-are-tem.md) and [ADR-0041](../adr/0041-a-letter-is-a-rune-a-basic-type-that-is-always-a-valid-code.md): the cases that hold iterators and letters.

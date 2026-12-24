@@ -69,6 +69,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `u8`, `u16`, `u32`, `u64` | Inteiros sem sinal |
 | `usize` | Um tamanho ou uma posição |
 | `f32`, `f64` | Números com parte fracionária |
+| `rune` | Uma letra do Unicode |
 | `str` | Um texto, visto por referência |
 
 ## Formas de tipo

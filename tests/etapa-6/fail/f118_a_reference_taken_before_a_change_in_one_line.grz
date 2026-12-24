@@ -1,0 +1,47 @@
+// expect-error: E0501 @ 29
+// expect-error: E0501 @ 33
+// expect-error: E0501 @ 38
+// expect-error: E0501 @ 44
+
+import std.list: List;
+import std.mem;
+
+struct View {
+    const u32[] xs;
+    u32 n;
+}
+
+struct Both {
+    const u32[] view;
+    List<u32> xs;
+}
+
+u32 grow(ref List<u32> xs) {
+    try xs.push(1) else {}
+    return 1;
+}
+
+usize end(List<u32> xs) { return xs.len(); }
+
+u32 first(const u32[] xs, u32 n) { return xs[0] + n; }
+
+u32 given(List<u32> xs) {
+    return first(xs[0..1], grow(&xs));
+}
+
+u32 kept(List<u32> xs) {
+    View v = { .xs = xs[0..1], .n = grow(&xs) };
+    return v.xs[0];
+}
+
+usize moved(List<u32> xs) {
+    Both b = { .view = xs[0..1], .xs = xs };
+    return b.xs.len();
+}
+
+usize called(List<u32> xs) {
+    usize fn(usize) f = n => xs.len() + n;
+    return f(end(xs));
+}
+
+void main() {}

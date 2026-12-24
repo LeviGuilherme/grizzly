@@ -1,0 +1,30 @@
+// expect-error: E0704 @ 24
+
+import std.io;
+
+interface Source<T> {
+    T? next(ref Self it);
+
+    usize count(Self it) {
+        usize total = 0;
+        while (it.next() is some _) {
+            total += 1;
+        }
+        return total;
+    }
+
+    T? last(Self it) {
+        return it.next();
+    }
+}
+
+struct Empty : Source<u64> {
+    u64? next(ref Self it) { return none; }
+
+    u64 count(Self it) { return 0; }
+}
+
+void main() {
+    Empty e = {};
+    io.println("{}", e.count());
+}

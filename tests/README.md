@@ -22,7 +22,8 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | Directive | Meaning |
 | --- | --- |
 | `// expect-exit: N` | The process exits with code `N` |
-| `// expect-stdout:` | The following `// text` lines are the expected standard output, one per line. The block ends at the first blank line or line that is not a comment. Spaces and newlines at the very end of the output do not count, so a program that ends at a prompt matches the book's last line |
+| `// expect-stdout:` | The following `// text` lines are the expected standard output, one per line. The block ends at the first blank line or line that is not a comment. Spaces at the end of a line and newlines at the very end of the output do not count, so a program that ends at a prompt matches the book's last line |
+| `// file: name` | The following `// text` lines are a file of the folder the program runs in, as `sample.txt` of Chapter 21 |
 | `// args: a "" b` | The arguments the program receives, one per word; `""` is an empty one |
 | `// stdin:` | The following `// text` lines are written to standard input, one per line |
 | `// expect-stderr:` | The following `// text` lines are the expected standard error, as for `expect-stdout`. A place is written without the folder of the case (`p07.grz:12`). In the release build, which keeps no error path, the lines that start with `  at ` or `  ... ` do not count |

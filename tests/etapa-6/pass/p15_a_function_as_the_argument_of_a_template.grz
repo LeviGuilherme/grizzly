@@ -1,0 +1,72 @@
+// expect-stdout:
+// 1
+// 2
+// 2
+// 1 2 3 true
+// false true false
+// 16
+// 4
+
+import std.io;
+
+bool even(u32 n) { return n % 2 == 0; }
+
+usize count<T: Copy, F: bool fn(T)>(const T[] items, F test) {
+    usize n = 0;
+    for (x in items) {
+        if (test(x)) { n += 1; }
+    }
+    return n;
+}
+
+void sort<T: Copy, F: bool fn(T, T)>(ref T[] items, F less) {
+    for (i in 1..items.len()) {
+        usize j = i;
+        while (j > 0) {
+            if (!less(items[j], items[j - 1])) { break; }
+            T held = items[j];
+            items[j] = items[j - 1];
+            items[j - 1] = held;
+            j -= 1;
+        }
+    }
+}
+
+U[3] each<T: Copy, U: Copy, F: U fn(T)>(const T[3] items, F f) {
+    return { f(items[0]), f(items[1]), f(items[2]) };
+}
+
+struct Counter<F: bool fn(u8)> {
+    F test;
+    usize hits;
+
+    void feed(ref Self c, u8 b) {
+        if (c.test(b)) { c.hits += 1; }
+    }
+}
+
+u32 apply(u32 fn(u32) f, u32 x) { return f(x); }
+
+u32 twice<F: u32 fn(u32)>(F f, u32 x) { return apply(f, apply(f, x)); }
+
+void main() {
+    u32[3] items = { 3, 1, 2 };
+    io.println("{}", count(items, even));
+    io.println("{}", count(items, x => x > 1));
+    bool fn(u32) test = x => x < 3;
+    io.println("{}", count(items, test));
+    u32 calls = 0;
+    sort(&items, (a, b) => {
+            calls += 1;
+            return a < b;
+        });
+    io.println("{} {} {} {}", items[0], items[1], items[2], calls > 0);
+    bool[3] flags = each(items, x => x == 2);
+    io.println("{} {} {}", flags[0], flags[1], flags[2]);
+    u32 k = 7;
+    io.println("{}", twice(x => x + k, 2));
+    u8 limit = 9;
+    Counter<bool fn(u8)> c = { .test = b => b < limit, .hits = 0 };
+    for (b in u8(5)..15) { c.feed(b); }
+    io.println("{}", c.hits);
+}

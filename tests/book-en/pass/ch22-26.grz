@@ -1,0 +1,16 @@
+// Extracted from the en book, docs/src/ch22-closures-iteradores.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// a takes 1; ç takes 2; ã takes 2; o takes 1;
+// 4 letters in 6 bytes
+
+import std.io;
+
+void main() {
+    str word = "ação";
+    for (r in word.runes()) {
+        io.print("{r} takes {}; ", r.len());
+    }
+    io.println("");
+    io.println("{} letters in {} bytes", word.runes().count(), word.len());
+}

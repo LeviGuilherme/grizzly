@@ -1,0 +1,11 @@
+// expect-error: E0205 @ 8
+
+import std.io;
+
+bool one(bool fn(u8) test) { return test(1); }
+
+void main() {
+    if (one((a, b) => a == b)) {
+        io.println("one");
+    }
+}

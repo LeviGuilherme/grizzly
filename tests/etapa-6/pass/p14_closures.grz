@@ -1,0 +1,122 @@
+// expect-stdout:
+// 2
+// 2
+// 1 2
+// 9
+// 1
+// 6
+// 8
+// 36
+// 24
+// 10
+// stopped
+// 2 20
+// 7 7
+// 0 6
+// 6 100
+
+import std.io;
+import std.list;
+import std.mem;
+
+void each(const u32[] items, void fn(u32) f) {
+    for (x in items) { f(x); }
+}
+
+usize count(const u8[] bytes, bool fn(u8) test) {
+    usize n = 0;
+    for (b in bytes) {
+        if (test(b)) { n += 1; }
+    }
+    return n;
+}
+
+struct Machine {
+    u32 total;
+
+    void steps(const ref Self m, void fn(u32) f) {
+        for (i in 0..m.total) { f(i); }
+    }
+
+    u32 sum(const ref Self m) {
+        u32 s = 0;
+        m.steps(i => { s += i * m.total; });
+        return s;
+    }
+
+    void grow(ref Self m, const u32[] more) {
+        each(more, x => { m.total += x; });
+    }
+}
+
+/// Every value goes through `f` before it is kept.
+void!mem.Error keep(ref list.List<u32> out, const u32[] items, u32!mem.Error fn(u32) f) {
+    for (x in items) { try out.push(try f(x)); }
+}
+
+void main() {
+    // The four forms.
+    u32 calls = 0;
+    void fn() tick = () => { calls += 1; };
+    tick();
+    tick();
+    io.println("{calls}");
+    io.println("{}", count("a b c", b => b == ' '));
+    void fn(u32, u32) show = (a, b) => io.println("{a} {b}");
+    show(1, 2);
+    u32 fn(u32, u32) second = (_, b) => b;
+    io.println("{}", second(8, 9));
+
+    // Reads and changes what is around it.
+    u8 limit = 'b';
+    io.println("{}", count("abc", b => b < limit));
+    u32[3] items = { 1, 2, 3 };
+    u32 sum = 0;
+    each(items, x => { sum += x; });
+    io.println("{sum}");
+
+    // `return` leaves the closure alone.
+    u32 odd = 0;
+    each(items, x => {
+            if (x % 2 == 0) { return; }
+            for (i in 0..10) {
+                if (i == 2) { break; }
+                odd += x;
+            }
+        });
+    io.println("{odd}");
+
+    // A closure inside a closure, and through `ref Self`.
+    u32 outer = 0;
+    each(items, x => { each(items, y => { outer += x * y; }); });
+    io.println("{outer}");
+    Machine m = { .total = 4 };
+    io.println("{}", m.sum());
+    m.grow(items);
+    io.println("{}", m.total);
+
+    // `try` leaves with the error of the closure.
+    list.List<u32> out = list.new(mem.heap);
+    try keep(&out, items, x => {
+            if (x > 2) { return mem.Error.OutOfMemory; }
+            return x * 10;
+        }) else { io.println("stopped"); }
+    io.println("{} {}", out.len(), out[1]);
+
+    // Arrays, texts and structs are changed in place.
+    u8[4] buffer = {};
+    void fn(u8) fill = b => {
+        for (i in 0..buffer.len()) { buffer[i] = b; }
+    };
+    fill(7);
+    io.println("{} {}", buffer[0], buffer[3]);
+    Machine[2] ms = {};
+    each(items, x => { ms[1].total += x; });
+    io.println("{} {}", ms[0].total, ms[1].total);
+
+    // What is in the brackets is copied when the closure is made.
+    u32 step = 5;
+    u32 fn(u32) add = [step] x => x + step;
+    step = 100;
+    io.println("{} {step}", add(1));
+}

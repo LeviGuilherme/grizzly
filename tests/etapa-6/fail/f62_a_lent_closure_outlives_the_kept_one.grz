@@ -1,0 +1,11 @@
+// expect-error: E0504 @ 8
+
+import std.closure: Closure;
+import std.io;
+
+u32 fn(u32) lend(u32 n) {
+    Closure<u32 fn(u32), auto> add = [n] x => x + n;
+    return add;
+}
+
+void main() { io.println("{}", lend(1)(2)); }

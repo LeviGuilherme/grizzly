@@ -32,14 +32,14 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0205` | A value of one type where another is expected | 4 |
 | `E0206` | A function that does not return a value in all paths | 4 |
 | `E0207` | A field that doesn't exist | 8 |
-| `E0208` | An assignment to a constant | 4 |
+| `E0208` | An assignment to a constant, or to what a closure copied for itself | 4 and 22 |
 | `E0209` | A variable with no initial value | 4 |
 | `E0210` | A result that was not used | 7 |
 | `E0211` | A text that does not fit into the type capacity | 16 |
 | `E0212` | A `{}` for a type with no zero value, or that holds such a value | 8 and 22 |
 | `E0213` | A case of `select` without the `else` of the closed channel | 25 |
 | `E0214` | A value that does not meet a contract or range | 12 |
-| `E0215` | A closure that carries more than its `Closure<F, N>` guard | 22 |
+| `E0215` | A closure that carries more than its `Closure<F, N>` holds | 22 |
 | `E0216` | `auto` instead of a size, in a public item or in a field | 22 |
 | `E0217` | An attribute out of place, or a test with parameters or a result a test cannot have | 20 |
 
@@ -99,7 +99,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0702` | A type that doesn't fit the mold | 18 |
 | `E0703` | A value that does not meet `where` | 18 |
 | `E0704` | A declared and unfulfilled interface | 18 |
-| `E0705` | Two interfaces that request a function with the same name | 18 |
+| `E0705` | Two interfaces that request a function with the same name, or the same interface declared twice | 18 and 22 |
 | `E0706` | A `extend` outside the interface module and the type module | 18 |
 | `E0707` | A mold that asks for versions of yourself in over 64 levels | 18 |
 

@@ -266,7 +266,7 @@ byte      61   c3   a7   c3   a3   6f
 letra     a    ç---------ã---------o
 ```
 
-O tamanho, as posições e o `for` de um `str` contam bytes, como em qualquer slice: `"ação".len()` é 6. Um pedaço de um `str` também é um `str`, e por isso não pode começar nem terminar no meio de uma letra. Quando o compilador conhece o texto e as posições, um corte assim não compila:
+O tamanho, as posições e o `for` de um `str` contam bytes, como em qualquer slice: `"ação".len()` é 6. Para andar de letra em letra existe `s.runes()`, que o Capítulo 22 mostra. Um pedaço de um `str` também é um `str`, e por isso não pode começar nem terminar no meio de uma letra. Quando o compilador conhece o texto e as posições, um corte assim não compila:
 
 **Não compila**
 
@@ -457,6 +457,35 @@ error[E0501]: `buffer` is changed while a reference to it is still in use
 
 Cada parte tem nome agora. `last` era uma referência cuja origem era o `buffer`. Ela ainda ia ser usada, e portanto o `buffer` estava congelado. A chamada `io.read_line(&buffer)` pedia um empréstimo de escrita sobre uma origem congelada.
 
+Mover também conta como mudar. Quando um valor vai para outro dono, a variável antiga deixa de valer, e nenhuma referência a ela pode estar em uso nesse momento.
+
+### Dentro de uma linha
+
+A regra vale também dentro de uma linha só. As partes de uma expressão são calculadas da esquerda para a direita, e cada uma espera as outras ficarem prontas. Este programa quer ler duas linhas e escrever as duas:
+
+**Não compila**
+
+```c,grizzly
+import std.io;
+
+void main() {
+    u8[256] buffer = {};
+    io.println("{} {}", io.read_line(&buffer), io.read_line(&buffer));
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+error[E0501]: `buffer` is changed while a reference to it is still in use
+ --> exemplo.grz:5:61
+  |
+5 |     io.println("{} {}", io.read_line(&buffer), io.read_line(&buffer));
+  |                                                             ^^^^^^^ `buffer` is changed here
+  note: the reference was taken before it, in the same expression
+```
+
+O primeiro texto é uma referência ao `buffer`, e ainda não foi escrito quando a segunda leitura ocupa o mesmo espaço. Em C, um programa assim escreve a mesma linha duas vezes. A saída é dar um espaço a cada texto, ou escrever o primeiro antes de ler o segundo.
+
 ### De onde vem a referência que uma função devolve
 
 Quando uma função devolve uma referência, o compilador precisa saber qual é a origem dela sem olhar dentro da função. A regra é direta: a referência devolvida tem como origem as referências e os empréstimos que a função recebeu como parâmetros.
@@ -468,6 +497,51 @@ str first_word(str text) {
 O resultado de `first_word(line)` é tratado como uma referência a `line`, que por sua vez é uma referência ao `buffer`. É assim que a origem atravessa as chamadas de função sem que você anote nada.
 
 Quando a função recebe mais de um, o compilador supõe o caso mais cauteloso, em que o resultado pode vir de qualquer um deles. O Capítulo 18 mostra como dizer que ele vem de um só.
+
+### Um valor sem nome
+
+A origem pode ser um valor que nenhuma variável guarda, como o array que uma função acaba de devolver. O compilador guarda esse valor para você, até o fim do bloco:
+
+```c,grizzly
+import std.io;
+
+u32[4] primes() {
+    return { 2, 3, 5, 7 };
+}
+
+void main() {
+    const u32[] middle = primes()[1..3];
+    for (p in middle) {
+        io.println("{p}");
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+3
+5
+```
+
+O array de `primes()` acaba com a `main`, como acabaria uma variável declarada naquela linha. Se ele fosse um recurso, seria liberado ali. A referência segue a regra de sempre e não vive mais que ele:
+
+**Não compila**
+
+```c,grizzly
+const u32[] inner() {
+    return primes()[1..3];
+}
+```
+
+```console
+error[E0504]: the returned value refers to a value with no name, which ends when the function returns
+ --> exemplo.grz:2:12
+  |
+2 |     return primes()[1..3];
+  |            ^^^^^^^^^^^^^^ made here, only to be lent
+  note: the caller would get a reference to memory that no longer exists
+  help: return the value itself, and not a reference to it
+```
 
 ### Uma referência a um valor, fora dos parâmetros
 
@@ -591,7 +665,7 @@ Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido fal
 - `ref` empresta para ler e alterar, e a chamada marca isso com `&`. `const ref` empresta só para ler.
 - Vários podem ler ao mesmo tempo, mas quem escreve fica sozinho.
 - Um slice é um pedaço de um array alheio, com o tamanho junto. `str` é um slice de bytes que formam texto.
-- Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada.
+- Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada. Isso vale também dentro de uma linha só.
 - Uma função pode devolver um `const ref` ou um `ref`, e uma variável pode guardar um. O `&` marca quem escreve, e a variável aponta para o mesmo lugar a vida inteira.
 
 As regras parecem muitas na primeira leitura, e ficam naturais com o uso. Quase sempre o compilador só confirma o que você já ia fazer. Quando ele reclama, costuma estar apontando um defeito que em C você levaria uma tarde para achar.

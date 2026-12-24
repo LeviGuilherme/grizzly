@@ -1,0 +1,19 @@
+// expect-error: E0505 @ 12
+
+import std.io;
+
+struct Point {
+    u32 x;
+}
+
+void each(void fn(u32) f) { f(1); }
+
+void move(const ref Point p) {
+    each(x => { p.x = x; });
+}
+
+void main() {
+    Point p = {};
+    move(p);
+    io.println("{}", p.x);
+}

@@ -1,0 +1,59 @@
+// expect-stdout:
+// a 0a a 0000000a
+// 10 a beef {b:x}
+// c8 beef ffffffffffffffff ffffffffffffffff
+// 000000000000000000000000000000000000000000000000000000000000000a
+// 0 000
+// 1f90
+// az��
+// ã e3 00e3 😀 1f600
+// beefe3
+// Error.Full beefe3
+
+import std.io;
+import std.text;
+
+struct Point {
+    u8 x;
+    u16 y;
+}
+
+type Port = u16 in 1..65536;
+
+void main() {
+    u8 b = 10;
+    u64 big = u64.max;
+    Point p = { .x = 200, .y = 48879 };
+    io.println("{b:x} {b:02x} {b:01x} {b:08x}");
+    io.println("{} {:x} {:04x} {{b:x}}", b, b, p.y);
+    io.println("{p.x:x} {p.y:02x} {big:x} {big:01x}");
+    io.println("{b:064x}");
+
+    // Zero has one digit.
+    usize zero = 0;
+    io.println("{zero:x} {zero:03x}");
+
+    // A type with a range is written as its number.
+    Port port = 8080;
+    io.println("{port:x}");
+
+    // A byte as a letter; from 128 up it is none.
+    u8 letter = 'a';
+    u8 wide = 0xC3;
+    io.println("{letter:c}{:c}{wide:c}{p.x:c}", 'z');
+
+    // A letter, and its number.
+    rune r = 'ã';
+    rune smile = '😀';
+    io.println("{r:c} {r:x} {r:04x} {smile} {smile:x}");
+
+    // In a text too, with its size counted before.
+    text.Text<6> t = {};
+    if (t.format("{p.y:x}{r:x}") is ok _) {
+        io.println("{t}");
+    }
+    if (t.format("{p.y:x}{r:04x}") is err e) {
+        io.println("{e} {t}");
+    }
+    assert(b == 10, "{b:02x} {r:x}");
+}

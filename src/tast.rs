@@ -37,7 +37,19 @@ pub enum ConvKind {
 #[derive(Debug, Clone)]
 pub enum FmtPart {
     Text(Vec<u8>),
-    Value(TExpr),
+    Value(TExpr, Form),
+}
+
+/// How a value is written in a text: what goes after the `:` in the braces
+/// (Chapter 21).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Form {
+    /// `{x}`.
+    Plain,
+    /// `{x:x}` and `{x:02x}`: in hexadecimal, with at least so many digits.
+    Hex(u8),
+    /// `{x:c}`: as a letter.
+    Letter,
 }
 
 #[derive(Debug, Clone)]
@@ -122,6 +134,17 @@ pub enum TExprKind {
     /// `value.name(args)` on a `dyn I`: the function at position `k` of the
     /// interface, called through the table.
     DynCall(usize, usize, Box<TExpr>, Vec<TExpr>),
+    /// A call of a value that is a function: a `fn`, a closure, or a
+    /// parameter bound by a `fn` type (Chapter 22).
+    CallFn(Box<TExpr>, Vec<TExpr>),
+    /// A closure as a `fn`: the address of what it captured and its function.
+    /// What captures nothing needs no place.
+    ToFn(Box<TExpr>),
+    /// A closure kept in a variable of its own, with no name, while a `fn`
+    /// refers to it.
+    Stored(LocalId, Box<TExpr>),
+    /// A closure put in a `Closure<F, N>`, with what it carries.
+    Keep(Box<TExpr>),
     /// A read of a resource that moves it out of a variable: the variable is
     /// no longer cleaned up at the end of its scope.
     Move(LocalId),
@@ -248,6 +271,8 @@ pub enum Builtin {
     FsWrite,
     /// `fs.read_line(ref fs.File file, ref u8[] buffer)`.
     FsReadLine,
+    /// `file.read(&block)`: the next bytes of a file (Chapter 21).
+    FsRead,
     /// `value.hash()` of a type whose `Hash` the language gives: a number,
     /// `bool`, a simple enum, or a struct or array of such (Chapter 18).
     Hash,
@@ -264,6 +289,16 @@ pub enum Builtin {
     /// `mem.text_bad(bytes)`: how many bytes at the start, one at least, are
     /// the piece that `Text.set_lossy` replaces.
     MemTextBad,
+    /// `mem.next_rune(text, &at)`: the letter that starts at the byte `at` of
+    /// a text, trusted to be there and whole; `at` goes to the next one.
+    MemNextRune,
+    /// `mem.put_rune(bytes, letter)`: the letter in UTF-8 at the start of the
+    /// bytes, trusted to have room for it.
+    MemPutRune,
+    /// `rune.from(n)`: the letter of a number, or `none`.
+    RuneFrom,
+    /// `r.len()`: how many bytes a letter takes in UTF-8.
+    RuneLen,
     /// `mem.renew(const ref dyn Allocator alloc, T[] block, usize count)`: a
     /// block of `count` elements from `alloc` that keeps the elements of
     /// `block` (taken with `allocate` when it is empty, `grow` otherwise), with
@@ -376,6 +411,8 @@ pub enum TStmt {
         body: Vec<TStmt>,
         span: Span,
     },
+    /// The variables with no name of the closures of a block (`Stored`).
+    Hold(Vec<LocalId>, Span),
     Break(Span),
     Continue(Span),
     Return(Option<TExpr>, Span),
@@ -405,6 +442,9 @@ pub struct TFn {
     /// The types this function turns into a `dyn` of an interface: each
     /// pair has a table of functions in the program.
     pub dyn_uses: Vec<(Ty, usize)>,
+    /// The closures it turns into a `fn`: each has a function that takes the
+    /// address of what it captured.
+    pub fn_uses: Vec<Ty>,
     /// The types whose `hash` the language gives that this function asks.
     pub hashed: Vec<Ty>,
 }

@@ -1,0 +1,14 @@
+// expect-error: E0102 @ 8
+
+struct Cell {
+    u8 value;
+
+    u8 get(Self it) { return it.value; }
+
+    u8 get<T: Copy>(Self it, T other) { return it.value; }
+}
+
+void main() {
+    Cell c = {};
+    _ = c.get();
+}

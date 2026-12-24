@@ -1,6 +1,6 @@
 # Appendix E: the grammar
 
-This appendix is ​​for anyone who is going to write a tool that reads Grizzly, or wants to answer a question about what is accepted. It describes the form of the code, not its meaning: a program can follow the grammar and be rejected by a rule of types or references.
+This appendix is for anyone who is going to write a tool that reads Grizzly, or wants to answer a question about what is accepted. It describes the form of the code, not its meaning: a program can follow the grammar and be rejected by a rule of types or references.
 
 ## Six reading rules
 

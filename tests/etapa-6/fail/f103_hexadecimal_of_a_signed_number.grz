@@ -1,0 +1,8 @@
+// expect-error: E0205 @ 7
+
+import std.io;
+
+void main() {
+    i32 n = 3;
+    io.println("{n:x}");
+}

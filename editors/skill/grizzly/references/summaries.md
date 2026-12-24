@@ -29,7 +29,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `ref` lends to read and change, and the call marks this with `&`. `const ref` lend it just to read.
 - Several can read at the same time, but whoever writes is alone.
 - A slice is a piece of an unrelated array, with the size attached. `str` is a slice of bytes that form text.
-- A reference points to data from another owner. It does not live longer than the origin, and the origin does not change from the outside while the reference will still be used.
+- A reference points to data from another owner. It does not live longer than the origin, and the origin does not change from the outside while the reference will still be used. This also holds inside a single line.
 - A function can return a `const ref` or a `ref`, and a variable can store one. The `&` marks whoever writes, and the variable points to the same place throughout life.
 
 ## Chapter 8: Structures and methods
@@ -50,7 +50,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 
 - A `enum` is a type whose value is one of several variants. It is not a number unless you declare the type and values, as in `enum Baud : u32`.
 - A variant can carry data, which only exists when the value is that variant.
-- `switch` performs a single case, requires all values ​​to be handled, and delivers the variant data into variables.
+- `switch` performs a single case, requires all values to be handled, and delivers the variant data into variables.
 - A pattern can have names, fixed values, and `_`. The cases are tested in order.
 - `is` tests a value against a single pattern, in any condition.
 - An enum has methods, written inside the braces, after the variants.
@@ -122,14 +122,15 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 
 ## Chapter 22: Closures and iterators
 
-- A closure with square brackets, like `[n] x => x + n`, copies what it captures and can be saved in a `Closure<F, N>`. With `auto` in place of `N`, the compiler calculates the size.
+- A closure with square brackets, like `[n] x => x + n`, copies what it captures and can be kept in a `Closure<F, N>`. With `auto` in place of `N`, the compiler calculates the size.
 - `bool fn(u8)` is the type of a function. The name of a function, without parentheses, is a value of this type.
-- A closure is an unnamed function, written as `b => b + 1`. The types come from the expected `fn` instead.
+- A closure is a function without a name, written like `b => b + 1`. The types come from the `fn` expected in the place.
 - A closure captures variables by borrowing, for reading or writing, and follows the rules of references. The one captured for writing is not copied.
-- A closure lives at most until the end of the block in which it was written. None closure allocates memory. What needs to last longer becomes a struct with a method.
-- `fn` as a parameter type gives a version and an indirect jump. `F: bool fn(u8)` gives a version by closure and no jump.
-- An iterator is a type that satisfies `Iterator<T>`, with a method `next`. The `for` loops through ranges, slices and iterators.
-- An interface can bring ready-made methods. The ones from `Iterator` chain together, are lazy and don't create intermediate collections.
+- A closure lives at most until the end of the block in which it was written. No closure allocates memory. What needs to last longer becomes a struct with a method.
+- `fn` as the type of a parameter gives one version and an indirect jump. `F: bool fn(u8)` gives one version per closure and no jump.
+- An iterator is a type that satisfies `Iterator<T>`, with a method `next`. The `for` goes through ranges, slices and iterators.
+- An interface can bring methods that come ready. The ones of `Iterator` chain together, are lazy and do not create intermediate collections.
+- `s.runes()` goes through the letters of a text. Each one is a `rune`, and `t.push(r)` adds it to a `Text`.
 - An item that is a reference is valid until the next `next`, unless `from(it.campo)` says it comes from elsewhere.
 
 ## Chapter 24: Pools, handles and features
@@ -139,8 +140,8 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A pool declared within a struct exists once per value. The handle of another value is a trap `handle`. `json.Document`, which stores free-form JSON, is such a struct.
 - The handle `Nome.Id` belongs to the pool. It does not accept bills, has no zero value and is not used in any other pool.
 - One handle has the house and occupancy number. An expired handle is the trap `handle`, and `has` checks first.
-- The conference is a comparison, dispensed with when pool never loses values ​​or when handle comes from the iterator.
-- A pool follows the rules of references like a variable, and its values ​​only store references that last the entire program.
+- The conference is a comparison, dispensed with when pool never loses values or when handle comes from the iterator.
+- A pool follows the rules of references like a variable, and its values only store references that last the entire program.
 - Linked and looped structures use optional handles in place of pointers.
 - `Drop` gives a type a method called when the value runs out. The type becomes a resource, which is moved.
 - A place emptied with `take` does not run `drop`, and using it is the trap `empty`.

@@ -1,0 +1,15 @@
+// expect-stdout:
+// hello 5
+// 0 true
+
+import std.io;
+import std.text: Text;
+
+/// What comes after the text of a large `Text` is zero, and costs nothing to
+/// compile.
+void main() {
+    Text<100000> big = "hello";
+    io.println("{big} {}", big.len());
+    Text<200000> empty = "";
+    io.println("{} {}", empty.len(), empty == "");
+}

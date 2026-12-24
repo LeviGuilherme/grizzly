@@ -1,0 +1,14 @@
+// expect-error: E0501 @ 9
+
+import std.io;
+
+void main() {
+    u8[4] buf = {};
+    const u8[] fn(u8) put = b => {
+        buf[0] = b;
+        return buf[0..1];
+    };
+    const u8[] one = put(1);
+    const u8[] two = put(2);
+    io.println("{} {}", one[0], two[0]);
+}

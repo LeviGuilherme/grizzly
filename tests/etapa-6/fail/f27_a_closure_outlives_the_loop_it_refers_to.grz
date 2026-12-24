@@ -1,0 +1,13 @@
+// expect-error: E0504 @ 10
+
+import std.io;
+
+bool nul(u8 b) { return b == 0; }
+
+void main() {
+    bool fn(u8) test = nul;
+    for (i in u8(0)..3) {
+        test = b => b == i;
+    }
+    if (test(2)) { io.println("two"); }
+}

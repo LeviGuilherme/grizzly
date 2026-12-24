@@ -1,0 +1,20 @@
+// expect-error: E0501 @ 18
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+void end(List<u32> xs) {
+    io.println("{}", xs.len());
+}
+
+void main() {
+    List<u32> xs = list.new(mem.heap);
+    try xs.push(1) else {
+        return;
+    }
+    const u32[] first = xs[0..1];
+    // `end` frees the block, and `first` would point into it.
+    end(xs);
+    io.println("{}", first[0]);
+}

@@ -298,6 +298,8 @@ error[E0509]: `p.current` cannot refer to `p.buffer`, a field of the same struct
 
 O motivo é a cópia. Uma struct é copiada, devolvida e guardada em arrays, e a cada vez o `buffer` vai para um lugar novo enquanto `current` continuaria apontando para o antigo. Em C isso compila e falha longe dali. Rust também recusa, e as saídas que oferece são complicadas.
 
+Pelo mesmo motivo, o valor novo de uma struct não pode apontar para o que ele substitui. Em `p = { .buffer = {}, .current = p.buffer[0..4] };`, `current` apontaria para um `buffer` que acabou de ser trocado, e o erro é o mesmo `E0509`.
+
 A saída aqui é simples. Guarde a posição e o tamanho, que são números e acompanham qualquer cópia, e peça o trecho na hora de usar:
 
 ```c,grizzly

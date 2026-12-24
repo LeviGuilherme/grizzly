@@ -5,7 +5,8 @@
 //! breaking the program. No failure is accepted.
 //!
 //! `cargo test` asks about a part of the names of each program, always the
-//! same; with `GRIZZLY_EDITOR_ALL=1` it asks about all of them.
+//! same; with `GRIZZLY_EDITOR_ALL=1` it asks about all of them, and
+//! `GRIZZLY_EDITOR_ONLY=etapa-6/pass/p20` keeps the programs whose path has it.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -68,7 +69,11 @@ fn programs(kinds: &[&str], bench: bool) -> Vec<PathBuf> {
         files_in(&root().join("bench").join("programs"), &mut out);
     }
     let base = root();
+    let only = std::env::var("GRIZZLY_EDITOR_ONLY").unwrap_or_default();
     out.retain(|p| {
+        if !p.to_string_lossy().contains(&only) {
+            return false;
+        }
         let rel: Vec<String> = p
             .strip_prefix(&base)
             .unwrap()
@@ -89,7 +94,8 @@ fn programs(kinds: &[&str], bench: bool) -> Vec<PathBuf> {
 
 /// Runs `job` on each file, one server for each, on every core.
 fn each(files: &[PathBuf], job: impl Fn(usize, &Path) -> Vec<String> + Sync) {
-    assert!(files.len() > 20, "only {} programs", files.len());
+    let some = std::env::var_os("GRIZZLY_EDITOR_ONLY").is_some();
+    assert!(some || files.len() > 20, "only {} programs", files.len());
     let next = AtomicUsize::new(0);
     let failed: Mutex<Vec<String>> = Mutex::default();
     let threads = std::thread::available_parallelism().map_or(2, usize::from);
@@ -189,7 +195,7 @@ impl Program {
             let word = matches!(
                 n.as_str(),
                 "_" | "u8" | "u16" | "u32" | "u64" | "usize" | "i8" | "i16" | "i32" | "i64" | "f32"
-                    | "f64" | "bool" | "str" | "Self" | "some" | "ok" | "err" | "as" | "from"
+                    | "f64" | "bool" | "rune" | "str" | "Self" | "some" | "ok" | "err" | "as" | "from"
             );
             if after_dot || !word {
                 out.push((i, n.clone(), t.span.lo as usize));
@@ -316,7 +322,7 @@ fn every_rename_keeps_the_program_right() {
     #[rustfmt::skip]
     const FIXED: &[&str] = &[
         "main", "eq", "less", "hash", "show", "add", "sub", "mul", "allocate", "grow",
-        "release", "free",
+        "release", "free", "next",
     ];
     each(&programs(RIGHT, true), |file, path| {
         let mut p = Program::open(path);

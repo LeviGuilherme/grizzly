@@ -1,5 +1,16 @@
 //! Types, and the rules for widening and conversion between them.
 
+/// How a parameter receives its argument (Chapter 6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ParamMode {
+    /// A copy, or the ownership of a resource.
+    Value,
+    /// `ref T`: the caller's variable, lent for reading and writing.
+    Ref,
+    /// `const ref T`: the caller's value, lent for reading.
+    ConstRef,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IntTy {
     I8,
@@ -182,11 +193,20 @@ impl View {
     }
 }
 
+/// `R fn(A, B)`: the parameters, each with its mode, and the result.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct FnTy {
+    pub params: Vec<(ParamMode, Ty)>,
+    pub ret: Ty,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Ty {
     Int(IntTy),
     Float(FloatTy),
     Bool,
+    /// A letter: a code point of Unicode, never a surrogate.
+    Rune,
     Void,
     Struct(StructId),
     Array(Box<Ty>, u64),
@@ -216,12 +236,26 @@ pub enum Ty {
     /// holds `T` behind a pointer, as a `ref` parameter does. `ref? T` is
     /// `Opt(Ref(..))`, whose `none` is the null address (Chapter 10).
     Ref(Box<Ty>, bool),
+    /// `R fn(A)`: a function, with what it captured when it is a closure
+    /// (Chapter 22). It holds a reference to that, as a slice does.
+    Fn(Box<FnTy>),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,
 }
 
 impl Ty {
+    /// The type with its slice, alone or under `?` or `!E`, read only:
+    /// `const u8[]?`.
+    pub fn read_only(self) -> Ty {
+        match self {
+            Ty::Slice(e, v) => Ty::Slice(e, v.read_only()),
+            Ty::Opt(x) => Ty::Opt(Box::new(x.read_only())),
+            Ty::Res(x, e) => Ty::Res(Box::new(x.read_only()), e),
+            other => other,
+        }
+    }
+
     pub fn is_error(&self) -> bool {
         matches!(self, Ty::Error)
     }
@@ -267,6 +301,7 @@ impl Ty {
             "f32" => Ty::Float(FloatTy::F32),
             "f64" => Ty::Float(FloatTy::F64),
             "bool" => Ty::Bool,
+            "rune" => Ty::Rune,
             "str" => Ty::str(),
             _ => return None,
         })

@@ -286,19 +286,23 @@ def rewrite_console(lines: list[str], strings: dict[str, str], printed: list[Pri
 
 def rewrite_markdown(text: str, strings: dict[str, str], lines_of: dict[str, str] | None = None) -> str:
     """The chapter with the output blocks in the language of `strings`, and the
-    whole lines of `lines_of` replaced in any block."""
+    whole lines of `lines_of` replaced in any block. A `text` block after a
+    paragraph that names a `.txt` file is what the file holds, which the
+    programs of the page count byte by byte: it stays as written."""
     lines_of = lines_of or {}
     if not strings and not lines_of:
         return text
     printed = printed_strings(strings)
     lines = text.split("\n")
     out = []
+    said = ""  # The last paragraph before the block.
     i = 0
     while i < len(lines):
         m = FENCE.match(lines[i])
         out.append(lines[i])
         i += 1
         if not m:
+            said = lines[i - 1] or said
             continue
         mark, lang = m.group(2), m.group(3)
         body = []
@@ -306,7 +310,8 @@ def rewrite_markdown(text: str, strings: dict[str, str], lines_of: dict[str, str
             body.append(lines[i])
             i += 1
         body = [lines_of.get(line, line) for line in body]
-        if lang in OUTPUT_FENCES:
+        file = lang == "text" and re.search(r"`[\w-]+\.txt`", said)
+        if lang in OUTPUT_FENCES and not file:
             body = rewrite_console(body, strings, printed)
         out.extend(body)
         if i < len(lines):

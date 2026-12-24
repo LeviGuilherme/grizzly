@@ -37,6 +37,10 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0042](docs/adr/0042-a-reference-holds-inside-one-expression-and-a-value-with-no.md) | A reference holds inside one expression, and a value with no name lives until its block ends | accepted | v0.6.0 | 2026-12-24 |
+| [ADR-0041](docs/adr/0041-a-letter-is-a-rune-a-basic-type-that-is-always-a-valid-code.md) | A letter is a rune, a basic type that is always a valid code point | accepted | v0.6.0 | 2026-12-24 |
+| [ADR-0040](docs/adr/0040-interfaces-take-parameters-their-methods-with-a-body-are-tem.md) | Interfaces take parameters, their methods with a body are templates, and iterators are written in Grizzly | accepted | v0.6.0 | 2026-12-24 |
+| [ADR-0039](docs/adr/0039-a-function-as-a-value-is-two-addresses-and-a-closure-is-a-st.md) | A function as a value is two addresses and a closure is a struct of its captures | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0038](docs/adr/0038-the-arguments-of-a-program-are-a-const-slice-of-texts-given.md) | The arguments of a program are a const slice of texts given to main | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0037](docs/adr/0037-a-str-is-always-valid-utf-8-checked-where-a-text-is-cut.md) | A str is always valid UTF-8, checked where a text is cut | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0036](docs/adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md) | Integration tests are dependents of the package, and the fuzzing search is our own engine on Clang's coverage | accepted | v0.5.0 | 2026-12-20 |

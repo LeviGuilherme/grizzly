@@ -154,7 +154,7 @@ O tipo `bool` tem dois valores, `true` e `false`. É o tipo do resultado de uma 
 
 ### Caracteres e texto
 
-Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\n'` é a quebra de linha, `'\0'` é o byte zero, `'\\'` é a própria barra e `'\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas.
+Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\n'` é a quebra de linha, `'\0'` é o byte zero, `'\\'` é a própria barra e `'\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas. Uma letra que não cabe num byte, como `'ã'`, é uma `rune`, o tipo das letras, que o Capítulo 22 apresenta.
 
 Um texto entre aspas duplas tem o tipo `str`. Você tem usado `str` desde o primeiro programa, e ele ganha uma explicação completa no Capítulo 6, porque texto ocupa memória de um jeito diferente dos números.
 
@@ -619,7 +619,7 @@ if (n & 1 == 0) {
 
 quer dizer "se o último bit de `n` é zero", que é o que parece. Em C, a mesma linha compara 1 com 0 primeiro e exige parênteses para funcionar.
 
-Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra.
+Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta, os argumentos de uma chamada e os valores de um `println` são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra.
 
 ## Funções
 

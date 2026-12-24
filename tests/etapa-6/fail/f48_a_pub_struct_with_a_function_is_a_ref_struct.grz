@@ -1,0 +1,9 @@
+// expect-error: E0507 @ 6
+
+import std.io;
+
+pub struct Test {
+    bool fn(u8) run;
+}
+
+void main() { io.println("test"); }

@@ -1,0 +1,10 @@
+// expect-error: E0504 @ 7
+
+import std.closure: Closure;
+import std.io;
+
+Closure<u32 fn(u32), 8> adder(u32 n) {
+    return x => x + n;
+}
+
+void main() { io.println("{}", adder(1)(2)); }

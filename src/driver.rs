@@ -12,14 +12,14 @@ use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
 use crate::{
-    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, watch,
+    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, temps, watch,
 };
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch]
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
-       grizzly check [file.grz | folder] --traps
+       grizzly check [file.grz | folder] --temps, traps
        grizzly check [file.grz | folder] --docs [--deny-warnings]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
@@ -1140,8 +1140,9 @@ fn compile_saving(
         modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
     // Rounds: each one finds the uses of templates the one before did not
     // make yet, until a round finds none (research.md R1).
-    let mut known: Vec<sigs::InstKey> = Vec::new();
+    let mut known = sigs::Known::default();
     let mut rounds = 0;
+    let (mut rising, mut last) = (0, 0);
     let (table, mut fns, mut diags) = loop {
         rounds += 1;
         // The names of the language server come from the last round.
@@ -1155,23 +1156,52 @@ fn compile_saving(
             .requests
             .borrow()
             .iter()
-            .filter(|(k, _)| !known.contains(k))
+            .filter(|(k, _)| !known.instances.contains(k))
             .cloned()
             .collect();
-        if new.is_empty() || rounds > MAX_INSTANCE_DEPTH {
+        let more = !new.is_empty() || table.counted_more(&known);
+        // A template that uses itself twice, each time with something new,
+        // doubles what is made at each level: it stops long before the last.
+        rising = if new.len() > last { rising + 1 } else { 0 };
+        last = new.len();
+        let doubles = rising > 3 && last > MAX_NEW_INSTANCES;
+        if !more || rounds > MAX_INSTANCE_DEPTH || doubles {
             if !new.is_empty() {
+                // What the call that was not made leads to is not an error.
+                let inside = |d: &crate::diag::Diagnostic| {
+                    let hides = |s: crate::span::Span| {
+                        s.file == d.span.file && s.lo <= d.span.lo && d.span.hi <= s.hi
+                    };
+                    new.iter().any(|(_, s)| hides(*s))
+                };
+                diags.list.retain(|d| !inside(d));
                 diags.push(crate::diag::Diagnostic::new(
                     "E0707",
                     new[0].1,
                     format!(
-                        "`{}` is used inside itself more than {MAX_INSTANCE_DEPTH} levels deep",
+                        "`{}` is used inside itself with other types, without end",
                         table.templates[new[0].0 .0].name
                     ),
                 ));
             }
+            // A `Closure<F, auto>` with nothing to count, as in two functions
+            // that give what the other one does.
+            if diags.is_empty() {
+                for span in table.autos.borrow().missing.iter() {
+                    diags.push(
+                        crate::diag::Diagnostic::new(
+                            "E0216",
+                            *span,
+                            "the size of this closure cannot be counted here",
+                        )
+                        .label("no closure is given in the body")
+                        .help("write the number"),
+                    );
+                }
+            }
             break (table, fns, diags);
         }
-        known.extend(new.into_iter().map(|(k, _)| k));
+        table.found(&mut known);
     };
     if crate::names::is_on() {
         crate::uses::note(&table, &program, sources);
@@ -1187,14 +1217,8 @@ fn compile_saving(
         return Err(Failure::Diagnostics(diags));
     }
     // The rules of ownership and references, on bodies whose types are right.
-    // A concrete instance of a template is not checked again: its template
-    // was, on its own (research.md R1).
-    let own: Vec<_> = fns
-        .iter()
-        .filter(|f| !table.concrete_inst(f.id))
-        .cloned()
-        .collect();
-    let rules = borrow::check_program(&table, &own, sources);
+    temps::keep(&table, &mut fns);
+    let rules = borrow::check_program(&table, &fns, sources);
     // The instance that checks a template on its own is never emitted.
     fns.retain(|f| !table.abstract_inst(f.id));
     if !rules.is_empty() || !diags.is_empty() {
@@ -1247,6 +1271,10 @@ fn compile_saving(
 /// How many rounds of instances a program may need: a template used inside
 /// itself with ever larger arguments stops here (research.md R21).
 const MAX_INSTANCE_DEPTH: usize = 64;
+
+/// How many new instances a level may ask for, when each of the ones before
+/// it asked for more than the last.
+const MAX_NEW_INSTANCES: usize = 256;
 
 /// A test of the program: its full name and the trap it expects.
 struct TestCase {

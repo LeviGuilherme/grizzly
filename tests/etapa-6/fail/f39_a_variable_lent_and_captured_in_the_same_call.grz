@@ -1,0 +1,11 @@
+// expect-error: E0501 @ 9
+
+import std.io;
+
+void apply(ref u32 n, void fn(u32) f) { f(n); }
+
+void main() {
+    u32 total = 1;
+    apply(&total, x => { total += x; });
+    io.println("{total}");
+}

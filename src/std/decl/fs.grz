@@ -31,3 +31,7 @@ void write(ref File file, str text);
 /// returns the part of it with the text. A line longer than the buffer ends
 /// at the last whole letter that fits.
 str!fs.Error read_line(ref File file, ref u8[] buffer);
+
+/// Reads the next bytes of the file into `block`, as `file.read(&block)`,
+/// and returns how many it read. Zero is the end of the file (Chapter 21).
+usize!fs.Error read(ref File file, ref u8[] block);

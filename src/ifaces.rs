@@ -2,6 +2,8 @@
 //! it is, and the question every phase asks, "is this type an `I`?". Part of
 //! the signature phase: it reads the tables of `sigs` and changes nothing.
 
+use std::cell::OnceCell;
+
 use crate::ast::ParamMode;
 use crate::sigs::{Env, GenArg, ParamInfo, Sigs};
 use crate::span::Span;
@@ -54,7 +56,18 @@ pub struct IfaceInfo {
     pub span: Span,
     pub core: Option<Core>,
     /// The functions a type needs, with `Self` as `Ty::Param(SELF_T, id)`.
+    /// Empty for an `Iterator<u64>`: see `Sigs::iface_fns`.
     pub fns: Vec<IfaceFn>,
+    /// For an interface with parameters, the template that has their names.
+    pub template: Option<usize>,
+    /// For an `Iterator<u64>`, the interface and its arguments, and the
+    /// functions with these in their place.
+    pub of: Option<(usize, Vec<GenArg>)>,
+    pub made: OnceCell<Vec<IfaceFn>>,
+    /// The functions with a body that a `dyn` can call, and all the ones of
+    /// its table.
+    pub given: Vec<IfaceFn>,
+    pub table: OnceCell<Vec<IfaceFn>>,
 }
 
 #[derive(Debug, Clone)]
@@ -62,6 +75,8 @@ pub struct IfaceFn {
     pub name: String,
     pub params: Vec<ParamInfo>,
     pub ret: Ty,
+    /// The template of one with a body.
+    pub given: Option<usize>,
 }
 
 /// An interface a struct declares after `:`, with the condition of
@@ -99,11 +114,13 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 mode,
                 span: Span::default(),
                 mode_span: None,
+                captured: false,
             };
             let two = |f: &str, mode: ParamMode, ret: Ty| IfaceFn {
                 name: f.into(),
                 params: vec![p("a", mode), p("b", mode)],
                 ret,
+                given: None,
             };
             let fns = match c {
                 Core::Eq => vec![two("eq", ParamMode::ConstRef, Ty::Bool)],
@@ -112,6 +129,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                     name: "hash".into(),
                     params: vec![p("value", ParamMode::ConstRef)],
                     ret: Ty::Int(IntTy::U64),
+                    given: None,
                 }],
                 Core::Add => vec![two("add", ParamMode::Value, me.clone())],
                 Core::Sub => vec![two("sub", ParamMode::Value, me.clone())],
@@ -126,9 +144,11 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                             mode: ParamMode::Ref,
                             span: Span::default(),
                             mode_span: None,
+                            captured: false,
                         },
                     ],
                     ret: Ty::Void,
+                    given: None,
                 }],
                 Core::Copy | Core::Zero | Core::Linear => Vec::new(),
             };
@@ -139,6 +159,11 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 span: Span::default(),
                 core: Some(*c),
                 fns,
+                template: None,
+                of: None,
+                made: OnceCell::new(),
+                given: Vec::new(),
+                table: OnceCell::new(),
             }
         })
         .collect()
@@ -148,6 +173,14 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
 pub fn subst_self(ty: &Ty, iface: usize, with: &Ty) -> Ty {
     match ty {
         Ty::Param(SELF_T, i) if *i == iface => with.clone(),
+        Ty::Fn(f) => Ty::Fn(Box::new(crate::types::FnTy {
+            params: f
+                .params
+                .iter()
+                .map(|(m, t)| (*m, subst_self(t, iface, with)))
+                .collect(),
+            ret: subst_self(&f.ret, iface, with),
+        })),
         Ty::Array(t, n) => Ty::Array(Box::new(subst_self(t, iface, with)), *n),
         Ty::Slice(t, m) => Ty::Slice(Box::new(subst_self(t, iface, with)), *m),
         Ty::Opt(t) => Ty::Opt(Box::new(subst_self(t, iface, with))),
@@ -225,7 +258,7 @@ impl Sigs {
         let text = |t: &Ty| *t == Ty::str();
         match core {
             Core::Eq | Core::Hash => match ty {
-                Ty::Int(_) | Ty::Ranged(_) | Ty::Bool => true,
+                Ty::Int(_) | Ty::Ranged(_) | Ty::Bool | Ty::Rune => true,
                 Ty::Float(_) => core == Core::Eq,
                 Ty::Array(t, _) | Ty::Opt(t) => self.implements_in(t, iface, env, depth + 1),
                 Ty::Struct(_) | Ty::Enum(_) => all_fields(self, iface),
@@ -233,19 +266,27 @@ impl Sigs {
                 // the derived comparison already compares the bytes.
                 t => text(t) && depth > 0,
             },
-            Core::Ord => matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_)),
+            Core::Ord => matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Rune),
             Core::Show => {
-                matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool) || text(ty)
+                matches!(
+                    ty,
+                    Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool | Ty::Rune
+                ) || text(ty)
             }
             Core::Add | Core::Sub | Core::Mul => matches!(ty, Ty::Int(_) | Ty::Float(_)),
-            Core::Copy => !self.is_resource(ty),
+            Core::Copy => {
+                // A closure that changes what it captured is only moved.
+                let changes = matches!(ty, Ty::Struct(s) if self.structs[s.0].closure.is_some()
+                    && self.structs[s.0].fields.iter().any(|f| matches!(f.ty, Ty::Ref(_, true))));
+                !self.is_resource(ty) && !changes
+            }
             Core::Zero => match ty {
                 Ty::Struct(s) => {
                     let info = &self.structs[s.0];
                     info.zero || info.fields.iter().all(|f| f.is_pub)
                 }
                 Ty::Ranged(r) => self.ranges[r.0].holds(0),
-                Ty::File => false,
+                Ty::File | Ty::Fn(_) => false,
                 _ => true,
             },
             Core::Linear => false,

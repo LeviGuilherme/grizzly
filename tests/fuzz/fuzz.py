@@ -2,8 +2,8 @@
 
     python3 tests/fuzz/fuzz.py --seconds 600 [--seed N] [--save-findings DIR]
 
-Makes programs from a seed, and changes the book's programs, and holds the
-compiler to four oracles:
+Makes programs from a seed, and changes the programs of the book and of the
+suite, and holds the compiler to four oracles:
 
   crash      `grizzly build` ends with 0 or 1 within 10 s, never with a panic;
   c          a program it accepts builds with the C compiler's warnings as
@@ -34,6 +34,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BOOK = os.path.join(ROOT, "tests", "book")
+STAGES = os.path.join(ROOT, "tests", "etapa-*")
 COMPILE_LIMIT = 10
 RUN_LIMIT = 10
 SANITIZERS = "-fsanitize=address,undefined -fno-sanitize-recover=all"
@@ -122,6 +123,9 @@ class Gen:
             kinds += [self.list_op, self.list_op]
         if self.maps:
             kinds += [self.map_op, self.map_op, self.map_edit]
+        if self.u32s:
+            kinds += [self.closure, self.kept]
+        kinds += [self.chain, self.letters]
         if budget > 2:
             kinds += [self.block_defer, self.if_]
         self.r.choice(kinds)(budget)
@@ -307,6 +311,99 @@ class Gen:
             self.emit(f"try {name}.put({self.expr()} % 16, 1) else {{ return; }}")
         self.emit(f"{e} = {self.expr()};")
 
+    def pure(self, x):
+        """A number made from `x` and constants, which never stops."""
+        a = self.r.choice([x, f"wrap({x} + {self.const()})", f"({x} ^ {self.const()})"])
+        return self.r.choice([a, f"sat({a} * {self.r.randrange(1, 9)})", f"({a} % {self.r.randrange(1, 99)})"])
+
+    def test_of(self, x):
+        return f"{self.pure(x)} {self.r.choice(['<', '>=', '==', '!='])} {self.const()}"
+
+    def closure(self, budget):
+        """A closure that reads or changes a variable, called by its name and
+        handed over; sometimes the variable is touched in between."""
+        held, f = self.r.choice(self.u32s), self.fresh("f")
+        if self.r.random() < 0.5:
+            self.emit(f"u32 fn(u32) {f} = x => {self.r.choice(['wrap', 'sat'])}({self.pure('x')} + {held});")
+            uses = [f'io.println("{{}}", {f}({self.expr()}));', f'io.println("{{}}", twice({f}, {self.expr()}));']
+            uses.append(f'io.println("{{}}", inlined({f}, {self.expr()}));')
+        else:
+            self.emit(f"void fn(u32) {f} = x => {{ {held} = wrap({held} + {self.pure('x')}); }};")
+            uses = [f"{f}({self.r.randrange(9)});", f"each(3, {f});"]
+        for _ in range(self.r.randrange(1, 4)):
+            self.emit(self.r.choice(uses))
+            if self.r.random() < 0.08:
+                self.emit(f"{held} = {self.const()};")
+
+    def kept(self, budget):
+        """A closure that takes copies with it, moved and called later."""
+        held, c = self.r.choice(self.u32s), self.fresh("c")
+        size = self.r.choice(["auto", "auto", "auto", "auto", "4", "4", "8", "8", "2"])
+        self.emit(f"Closure<u32 fn(u32), {size}> {c} = [{held}] x => wrap({self.pure('x')} + {held});")
+        self.emit(f"{held} = {self.expr()};")
+        self.emit(f'io.println("{{}} {{}}", {c}({self.expr()}), twice({c}, 5));')
+        if self.r.random() < 0.3:
+            d = self.fresh("c")
+            self.emit(f"auto {d} = {c};")
+            self.emit(f'io.println("{{}}", {self.r.choice([d, d, d, c])}(1));')
+
+    def chain(self, budget):
+        """An iterator of a list, of a slice or of a struct, with a few
+        methods after it."""
+        first = [f"down({self.r.randrange(12)})"]
+        first += [f"{l}.iter()" for l in self.lists]
+        first += [f"{a}.iter().map<u32>(it => it.a)" for a, _ in self.arrays]
+        text = self.r.choice(first)
+        if self.r.random() < 0.3:
+            it = self.fresh("it")
+            self.emit(f"auto {it} = {text};")
+            text = it
+        for _ in range(self.r.randrange(0, 4)):
+            text += self.r.choice([
+                f".filter(x => {self.test_of('x')})",
+                f".map<u32>(x => {self.pure('x')})",
+                f".limit({self.r.randrange(6)})",
+                f".skip({self.r.randrange(6)})",
+            ])
+        k = self.r.randrange(5)
+        if k == 0:
+            self.emit(f'io.println("{{}}", {text}.count());')
+        elif k == 1:
+            self.emit(f"io.println(\"{{}}\", {text}.{self.r.choice(['any', 'all'])}(x => {self.test_of('x')}));")
+        elif k == 2:
+            v = self.fresh("v")
+            self.emit(f"if ({text}.find(x => {self.test_of('x')}) is some {v}) {{")
+            self.emit(f'    io.println("{{}}", {v});')
+            self.emit("}")
+        elif k == 3 and self.lists:
+            self.emit(f"try {self.r.choice(self.lists)}.add_all({text}) else {{")
+            self.emit('    io.println("full");')
+            self.emit("}")
+        else:
+            v = self.fresh("v")
+            self.emit(f"for ({v} in {text}) {{")
+            self.emit(f'    io.println("{{}}", {v});')
+            if self.u32s and self.r.random() < 0.4:
+                self.emit(f"    {self.r.choice(self.u32s)} = {v};")
+            if self.r.random() < 0.3:
+                self.emit(f"    if ({self.test_of(v)}) {{ {self.r.choice(['break', 'continue'])}; }}")
+            self.emit("}")
+
+    def letters(self, budget):
+        """The letters of a text, one by one, into another."""
+        text = "".join(self.r.choice("abz 09éãß界語😀\u0301") for _ in range(self.r.randrange(0, 12)))
+        t, r = self.fresh("t"), self.fresh("r")
+        size = self.r.choice([4, 16, 64])
+        self.emit(f'Text<{size}> {t} = "";')
+        self.emit(f'for ({r} in "{text}".runes()) {{')
+        edge = self.r.choice(["'z'", "'é'", "'語'"])
+        self.emit(f"    if ({r} {self.r.choice(['<', '>', '==', '!='])} {edge}) {{ continue; }}")
+        if self.r.random() < 0.5:
+            self.emit(f"    {r} = rune.from(wrap(u32({r}) + {self.r.choice(['1', '32', '55000', '4294967295'])})) else 'x';")
+        self.emit(f'    try {t}.push({r}) else {{ io.println("full"); }}')
+        self.emit("}")
+        self.emit(f'io.println("{{{t}}} {{}} {{}}", {t}.len(), {t}.runes().count());')
+
     def block_defer(self, budget):
         self.emit("{")
         self.depth += 1
@@ -332,6 +429,8 @@ class Gen:
             "import std.mem;",
             "import std.list: List;",
             "import std.map: Map;",
+            "import std.closure: Closure;",
+            "import std.text: Text;",
             "",
             "struct Item {",
             "    u32 a;",
@@ -360,6 +459,35 @@ class Gen:
             "",
             "void bump(ref Item it, u32 amount) {",
             "    it.b = wrap(it.b + amount);",
+            "}",
+            "",
+            "u32 twice(u32 fn(u32) f, u32 x) {",
+            "    return f(f(x));",
+            "}",
+            "",
+            "u32 inlined<F: u32 fn(u32)>(F f, u32 x) {",
+            "    return f(x) ^ f(1);",
+            "}",
+            "",
+            "void each(u32 n, void fn(u32) f) {",
+            "    for (i in 0..n) {",
+            "        f(i);",
+            "    }",
+            "}",
+            "",
+            "struct Down : Iterator<u32> {",
+            "    u32 left;",
+            "    u32? next(ref Self it) {",
+            "        if (it.left == 0) {",
+            "            return none;",
+            "        }",
+            "        it.left -= 1;",
+            "        return it.left;",
+            "    }",
+            "}",
+            "",
+            "Down down(u32 left) {",
+            "    return { .left = left };",
             "}",
             "",
             "void main() {",
@@ -398,14 +526,16 @@ LIMITS = ["0", "1", "255", "256", "65535", "4294967295", "4294967296", "18446744
 
 
 def book_programs():
+    """The programs of the book, and the ones of the suite of each stage."""
     files = []
-    for kind in ("pass", "trap"):
-        for path in sorted(glob.glob(os.path.join(BOOK, kind, "*.grz"))):
-            with open(path, encoding="utf-8") as f:
-                text = f.read()
-            # Programs that read the input would wait for it.
-            if "read_line" not in text and "stdin" not in text:
-                files.append(text)
+    for folder in [BOOK] + sorted(glob.glob(STAGES)):
+        for kind in ("pass", "trap"):
+            for path in sorted(glob.glob(os.path.join(folder, kind, "*.grz"))):
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                # Programs that read the input would wait for it.
+                if "read_line" not in text and "stdin" not in text:
+                    files.append(text)
     return files
 
 
@@ -491,6 +621,10 @@ def judged(text, grizzly, work, sanitizers=True):
         # A trap ends the program where it is, with what it holds: a leak
         # after it is no defect.
         leak = "LeakSanitizer" in err and not trap
+        # A recursion with no end fills the stack in any language.
+        if "AddressSanitizer: stack-overflow" in err:
+            ends.append(("hang", "", ""))
+            continue
         if "ERROR: AddressSanitizer" in err or "runtime error:" in err or leak:
             return ("sanitizer", err[-2000:]), True
         # The leak report after a trap would change the exit code.

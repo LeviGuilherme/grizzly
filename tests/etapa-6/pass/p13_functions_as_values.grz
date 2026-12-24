@@ -1,0 +1,118 @@
+// expect-stdout:
+// nul 1
+// digit 2
+// high 2
+// 20
+// true
+// 7
+// right 5
+// quatro
+// 120
+// fs.Error.NotFound
+// true
+// true
+// false true
+
+import std.io;
+import std.fs;
+
+struct Point {
+    i32 x;
+    i32 y;
+
+    i32 norm(const ref Self p) { return p.x * p.x + p.y * p.y; }
+
+    bool closer(const ref Self a, const ref Self b) { return a.norm() < b.norm(); }
+}
+
+struct Test {
+    str name;
+    bool fn(u8) run;
+}
+
+struct Button {
+    str name;
+    void fn(ref Point) press;
+
+    void click(const ref Self b, ref Point p) { b.press(&p); }
+}
+
+bool nul(u8 b) { return b == 0; }
+
+bool digit(u8 b) { return b >= '0' && b <= '9'; }
+
+void right(ref Point p) { p.x += 1; }
+
+const Test[3] TESTS = {
+    { .name = "nul", .run = nul },
+    { .name = "digit", .run = digit },
+    { .name = "high", .run = b => b >= 128 },
+};
+
+usize count(const u8[] bytes, bool fn(u8) test) {
+    usize n = 0;
+    for (b in bytes) {
+        if (test(b)) { n += 1; }
+    }
+    return n;
+}
+
+T largest<T>(T a, T b, bool fn(T, T) less) where T: Copy {
+    if (less(a, b)) { return b; }
+    return a;
+}
+
+str longest(const str[] words, str fn(str, str) pick) {
+    str best = "";
+    for (w in words) { best = pick(best, w); }
+    return best;
+}
+
+str longer(str a, str b) {
+    if (b.len() > a.len()) { return b; }
+    return a;
+}
+
+const u8[] first(const u8[] bytes) { return bytes[0..1]; }
+
+bool!fs.Error opens(str path) {
+    fs.File file = try fs.open(path);
+    return true;
+}
+
+bool!fs.Error asks(bool!fs.Error fn(str) open, str path) { return try open(path); }
+
+u32 again(u32 fn(u32) f, u32 x) { return f(f(x)); }
+
+u32 double(u32 n) { return n * 2; }
+
+void main() {
+    for (t in TESTS) { io.println("{} {}", t.name, count("a1b2\0é", t.run)); }
+    io.println("{}", again(double, 5));
+
+    // A name of a struct, of a module and of a template's argument.
+    Point[2] ps = { { .x = 3, .y = 4 }, { .x = 1, .y = 1 } };
+    bool fn(const ref Point, const ref Point) closer = Point.closer;
+    io.println("{}", closer(ps[1], ps[0]));
+    io.println("{}", largest(3, 7, (a, b) => a < b));
+
+    Button button = { .name = "right", .press = right };
+    button.press(&ps[0]);
+    button.click(&ps[0]);
+    io.println("{} {}", button.name, ps[0].x);
+
+    str[3] words = { "um", "quatro", "tres" };
+    io.println("{}", longest(words, longer));
+    const u8[] fn(const u8[]) cut = first;
+    io.println("{}", cut("xyz")[0]);
+
+    if (asks(opens, "/no/such/file") is err e) { io.println("{e}"); }
+
+    bool fn(u8)? maybe = none;
+    io.println("{}", maybe is none);
+    maybe = nul;
+    if (maybe is some f) { io.println("{}", f(0)); }
+    bool fn(u8)[2] both = { nul, digit };
+    both[0] = both[1];
+    io.println("{} {}", both[0](0), both[1]('7'));
+}

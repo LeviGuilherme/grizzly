@@ -37,4 +37,4 @@
 - [X] T022 Translations in `docs/po/`; the books build and `tests/book-*/` are current
 - [X] T023 ADR-0037 and ADR-0038, then the constitution; `docs/architecture/`; `tests/README.md`; README; `src/explain/`; the Candidate workflow
 - [X] T024 Backlog: FEAT-096 and the item of the targets with no system get what this plan decides for them; `{b:c}` and FR-009 go to plan 2
-- [ ] T025 `cargo test`, protocol checks, pull request into `dev`; the six items closed on merge
+- [X] T025 `cargo test`, protocol checks, pull request into `dev`; the six items closed on merge

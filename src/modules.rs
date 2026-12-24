@@ -42,6 +42,9 @@ pub struct Program {
 /// The modules of the standard library written in Grizzly, embedded in the
 /// compiler (R9 of `specs/015-generics-and-collections`): `std.<name>`.
 pub const STD_MODULES: &[(&str, &str)] = &[
+    ("closure", include_str!("std/closure.grz")),
+    ("iter", include_str!("std/iter.grz")),
+    ("rune", include_str!("std/rune.grz")),
     ("list", include_str!("std/list.grz")),
     ("text", include_str!("std/text.grz")),
     ("map", include_str!("std/map.grz")),
@@ -59,6 +62,79 @@ pub fn form_name(name: &str, arity: usize) -> String {
 /// The name a program writes for a struct: `List` for `List#1`.
 pub fn plain_name(name: &str) -> &str {
     name.split('#').next().unwrap_or(name)
+}
+
+/// The name inside the compiler of a function written in a struct or an
+/// interface that is a template of its own: `count#Iterator`.
+pub fn owned_name(name: &str, owner: &str) -> String {
+    format!("{name}#{owner}")
+}
+
+/// Makes a template of each function with a body in an interface, whose
+/// first parameter is `Self`, and of each method with parameters of its own,
+/// which start with those of the struct (ADR-0040).
+fn owned_templates(ast: &mut ast::Module) {
+    let named = |g: &ast::GenericParam| ast::TypeExpr {
+        kind: ast::TypeKind::Named(None, g.name.clone()),
+        span: g.span,
+    };
+    // Takes the methods with parameters of their own out of the others.
+    let with_own = |fns: &mut Vec<ast::FnDecl>| -> Vec<ast::FnDecl> {
+        let every = std::mem::take(fns);
+        let (own, others) = every.into_iter().partition(|f| !f.generics.is_empty());
+        *fns = others;
+        own
+    };
+    let mut made = Vec::new();
+    for item in &mut ast.items {
+        match item {
+            ast::Item::Interface(i) => {
+                let given = i.fns.iter().zip(&i.required).filter(|(_, r)| !**r);
+                for (f, _) in given {
+                    let mut f = f.clone();
+                    let me = ast::GenericParam {
+                        name: "Self".into(),
+                        span: i.name_span,
+                        value_ty: None,
+                        bounds: vec![ast::BoundTy {
+                            name: i.name.clone(),
+                            span: i.name_span,
+                            args: i.generics.iter().map(named).collect(),
+                            func: None,
+                        }],
+                    };
+                    let own = std::mem::take(&mut f.generics);
+                    f.generics.push(me);
+                    f.generics.extend(i.generics.iter().cloned());
+                    f.generics.extend(own);
+                    f.name = owned_name(&f.name, &i.name);
+                    f.is_pub = true;
+                    f.owner = Some(ast::Owner::Given(i.name.clone()));
+                    made.push(f);
+                }
+            }
+            ast::Item::Struct(s) => {
+                for mut f in with_own(&mut s.fns) {
+                    let own = std::mem::take(&mut f.generics);
+                    f.generics.extend(s.generics.iter().cloned());
+                    f.generics.extend(own);
+                    f.bounds.extend(s.bounds.iter().cloned());
+                    f.name = owned_name(&f.name, &s.name);
+                    f.owner = Some(ast::Owner::Method(s.name.clone(), s.generics.len()));
+                    made.push(f);
+                }
+            }
+            ast::Item::Enum(e) => {
+                for mut f in with_own(&mut e.fns) {
+                    f.name = owned_name(&f.name, &e.name);
+                    f.owner = Some(ast::Owner::Method(e.name.clone(), 0));
+                    made.push(f);
+                }
+            }
+            _ => {}
+        }
+    }
+    ast.items.extend(made.into_iter().map(ast::Item::Fn));
 }
 
 /// Gives a struct declared a second time, with another number of
@@ -201,6 +277,8 @@ pub fn load_package(
         prefixes: Default::default(),
         parse_on: Default::default(),
         text_used: false,
+        iter_used: false,
+        runes_used: false,
     };
     let display = entry.display().to_string();
     let first = loader.add(0, name.clone(), name.clone(), name, display, text);
@@ -216,19 +294,27 @@ pub fn load_package(
         if loader.add_also() {
             continue;
         }
-        if loader.by_key.contains_key(&(STD, "text".into())) || !loader.wants_text() {
+        // The modules the language brings in by itself.
+        let missing = |l: &Loader, m: &str| !l.by_key.contains_key(&(STD, m.into()));
+        let name = if loader.iter_used && missing(&loader, "iter") {
+            "iter"
+        } else if loader.wants_text() && missing(&loader, "text") {
+            "text"
+        } else if loader.runes_used && missing(&loader, "rune") {
+            "rune"
+        } else {
             break;
-        }
+        };
         let (_, text) = STD_MODULES
             .iter()
-            .find(|(m, _)| *m == "text")
-            .expect("std.text is embedded");
+            .find(|(m, _)| *m == name)
+            .expect("the module is embedded");
         loader.add(
             STD,
-            "text".into(),
-            "std.text".into(),
-            "grz_text".into(),
-            "std/text.grz".into(),
+            name.into(),
+            format!("std.{name}"),
+            format!("grz_{name}"),
+            format!("std/{name}.grz"),
             text.to_string(),
         );
     }
@@ -295,6 +381,12 @@ struct Loader<'a> {
     parse_on: std::collections::HashSet<String>,
     /// Whether a module calls a function of `str` that `std.text` provides.
     text_used: bool,
+    /// Whether a module names `Iterator` or asks for one with `iter()`, both
+    /// of `std.iter`, imported or not.
+    iter_used: bool,
+    /// Whether a module asks for the letters of a text with `runes()`, of
+    /// `std.rune`.
+    runes_used: bool,
 }
 
 impl Loader<'_> {
@@ -349,10 +441,20 @@ impl Loader<'_> {
             matches!((&w[0].tok, &w[1].tok, &w[2].tok),
                 (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "fit")
         });
+        self.iter_used |= toks.windows(3).any(|w| {
+            matches!(&w[0].tok, Tok::Ident(n) if n == "Iterator")
+                || matches!((&w[0].tok, &w[1].tok, &w[2].tok),
+                    (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "iter")
+        });
+        self.runes_used |= toks.windows(3).any(|w| {
+            matches!((&w[0].tok, &w[1].tok, &w[2].tok),
+                (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "runes")
+        });
         let mut ast = parse(toks, self.diags);
         if key.starts_with("std.") {
             second_forms(&mut ast);
         }
+        owned_templates(&mut ast);
         self.modules.push(LoadedModule {
             key,
             c_prefix,

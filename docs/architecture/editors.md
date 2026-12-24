@@ -44,3 +44,4 @@ The grammar's scope names follow TextMate conventions so every color theme color
 - The highlighting: no ADR; the plan is `docs/plans/editor-highlighting.md`, with the decisions in `specs/005-editor-highlighting/spec.md`.
 - [ADR-0034](../adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md): the extension's client starts the language server, which is the compiler.
 - The Tree-sitter grammar and the skill: R7 and R8 of `specs/020-diagnostics-and-tools/research.md`.
+- [ADR-0039](../adr/0039-a-function-as-a-value-is-two-addresses-and-a-closure-is-a-st.md) and [ADR-0041](../adr/0041-a-letter-is-a-rune-a-basic-type-that-is-always-a-valid-code.md): functions, closures and letters in the debuggers and in completion.

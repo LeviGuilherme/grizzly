@@ -1300,7 +1300,7 @@ msgstr "32 bits"
 msgid "`i32`"
 msgstr "`i32`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md
 msgid "`u32`"
 msgstr "`u32`"
 
@@ -1832,7 +1832,7 @@ msgstr "Au chapitre 4, vous avez vu qu'une fonction reçoit des copies et que la
 msgid "Repare também que o mesmo `buffer` é usado em todas as voltas do laço. Cada linha nova é escrita por cima da anterior."
 msgstr "Notez également que le même `buffer` est utilisé dans toutes les boucles de la boucle. Chaque nouvelle ligne est écrite par-dessus la précédente."
 
-#: src/ch05-palavras.md src/ch07-ring-buffer.md src/ch11-config-reader.md src/ch27-counter-server.md
+#: src/ch05-palavras.md src/ch07-ring-buffer.md src/ch11-config-reader.md src/ch22-closures-iteradores.md src/ch27-counter-server.md
 msgid "\"\""
 msgstr "\"\""
 
@@ -1916,7 +1916,7 @@ msgstr "Vérifiez ce qui a été tapé"
 msgid "Sim, e pergunta de novo se for inválido"
 msgstr "Oui, et demandez à nouveau s'il n'est pas valide"
 
-#: src/ch05-palavras.md src/ch16-colecoes.md
+#: src/ch05-palavras.md src/ch16-colecoes.md src/ch22-closures-iteradores.md
 msgid "Devolve"
 msgstr "Retour"
 
@@ -2596,7 +2596,7 @@ msgstr "'d'"
 msgid "'i'"
 msgstr "'i'"
 
-#: src/ch06-dono-unico.md src/ch16-colecoes.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch22-closures-iteradores.md
 msgid "'a'"
 msgstr "'a'"
 
@@ -2655,10 +2655,6 @@ msgstr "L'origine ne change pas tant qu'une référence à celle-ci est utilisé
 #: src/ch06-dono-unico.md
 msgid "Quem conhece Rust reconheceu a maior parte destas ideias, e pode ter sentido falta de uma coisa: as anotações de tempo de vida. Em Grizzly o caso comum não precisa delas, porque a origem de uma referência é deduzida da assinatura da função."
 msgstr "Ceux qui connaissent Rust ont reconnu la plupart de ces idées et ont peut-être oublié une chose : les annotations à vie. Dans Grizzly le cas courant n'en a pas besoin, car l'origine d'une référence se déduit de la signature de la fonction."
-
-#: src/ch06-dono-unico.md
-msgid "Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada."
-msgstr "Une référence pointe vers les données d’un autre propriétaire. Il ne vit pas plus longtemps que l'origine, et l'origine ne change pas de l'extérieur tant que la référence sera toujours utilisée."
 
 #: src/SUMMARY.md src/ch08-structs.md
 msgid "Structs e métodos"
@@ -3696,17 +3692,9 @@ msgstr "Remplacez le champ `bits` de `Settings` par `u8`. Le compilateur refuser
 msgid "viu um trap apontar um caso que o programa tinha esquecido, e o transformou num erro previsto com `checked`;"
 msgstr "j'ai vu un trap signaler un cas que le programme avait oublié et l'avoir transformé en une erreur prédite avec `checked` ;"
 
-#: src/ch04-conceitos-comuns.md
-msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta e os argumentos de uma chamada são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
-msgstr "Il existe une deuxième différence, qui n’apparaît pas dans le texte du programme. Les parties d'un compte et les arguments d'un appel sont toujours calculés de gauche à droite. À `f(a(), b())`, la fonction `a` s'exécute avant `b`. En C, cet ordre est à la discrétion du compilateur, et un programme qui en dépend peut modifier les résultats d'une machine à l'autre."
-
 #: src/ch07-ring-buffer.md
 msgid "São dois erros, um para cada chamada. O compilador relata de uma vez tudo o que encontra, para você não precisar consertar um erro para descobrir o próximo."
 msgstr "Il y a deux erreurs, une pour chaque appel. Le compilateur rapporte tout ce qu'il trouve en même temps, vous n'avez donc pas besoin de corriger une erreur pour découvrir la suivante."
-
-#: src/ch04-conceitos-comuns.md
-msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\\n'` é a quebra de linha, `'\\0'` é o byte zero, `'\\\\'` é a própria barra e `'\\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas."
-msgstr "Un caractère entouré de guillemets simples est un nombre : `'A'` est `u8` avec la valeur 65, le code de la lettre A. Certains caractères sont écrits avec une barre oblique inverse : `'\\n'` est le saut de ligne, `'\\0'` est l'octet zéro, `'\\\\'` est la barre oblique elle-même et `'\\''` est le guillemet simple. Les mêmes formes s'appliquent dans le texte entre guillemets doubles."
 
 #: src/ch04-conceitos-comuns.md
 msgid "Os deslocamentos de bits têm uma regra própria. Num deslocamento, os bits que saem pela ponta se perdem, e isso é o uso normal do operador, não um overflow: `0b1000_0001 << 1` num `u8` é `0b0000_0010`, sem trap. O que é conferido é a quantidade. Deslocar um `u32` em 32 posições ou mais é um trap, porque quase sempre é um defeito. Dentro de `wrap(...)` o resultado é zero, já que todos os bits saíram."
@@ -4670,10 +4658,6 @@ msgstr "La première version"
 msgid "Com isso dá para escrever o programa inteiro:"
 msgstr "Avec cela, vous pouvez écrire le programme entier :"
 
-#: src/ch18-generics.md
-msgid "\"{}: {}\""
-msgstr "\"{}: {}\""
-
 #: src/ch15-registry.md
 msgid "São dois erros, e os dois apontam defeitos de verdade."
 msgstr "Il y a deux erreurs, et toutes deux pointent vers de réels défauts."
@@ -4918,7 +4902,7 @@ msgstr "Un `List<T, N>` est un tableau d'éléments `N` et un compteur :"
 msgid "As posições além de `len` existem na memória, mas não existem para o programa: `xs[2]` é um trap `bounds`, embora o array tenha quatro lugares."
 msgstr "Les positions au-delà de `len` existent en mémoire, mais n'existent pas pour le programme : `xs[2]` est un trap `bounds`, même si le tableau comporte quatre places."
 
-#: src/ch12-erros.md src/ch16-colecoes.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch22-closures-iteradores.md src/ch24-pools.md src/ch26-concorrencia.md src/ch30-baixo-nivel.md
 msgid "Operação"
 msgstr "Opération"
 
@@ -4974,7 +4958,7 @@ msgstr "Vide"
 msgid "Quantos elementos há"
 msgstr "Combien y a-t-il d'éléments"
 
-#: src/ch04-conceitos-comuns.md src/ch16-colecoes.md src/ap-a-palavras.md
+#: src/ch04-conceitos-comuns.md src/ch16-colecoes.md src/ch22-closures-iteradores.md src/ap-a-palavras.md
 msgid "`usize`"
 msgstr "`usize`"
 
@@ -5050,7 +5034,7 @@ msgstr "`t.set(s)`"
 msgid "Troca o conteúdo por `s`"
 msgstr "Échanger du contenu contre `s`"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ch22-closures-iteradores.md
 msgid "`void!text.Error`"
 msgstr "`void!text.Error`"
 
@@ -7520,15 +7504,15 @@ msgstr "Une fonction qui"
 
 #: src/ch22-closures-iteradores.md
 msgid "Recebe um `u8` e devolve um `bool`"
-msgstr "Reçoit un `u8` et renvoie un `bool`"
+msgstr "Prend un `u8` et renvoie un `bool`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Recebe dois `u32` e devolve um `u32`"
-msgstr "Reçoit deux `u32` et renvoie un `u32`"
+msgstr "Prend deux `u32` et renvoie un `u32`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Não recebe nada e pode falhar"
-msgstr "Vous n'obtenez rien et vous risquez d'échouer"
+msgstr "Ne prend rien et peut échouer"
 
 #: src/ch22-closures-iteradores.md
 msgid "Um valor desses pode ser guardado numa variável, passado como argumento e guardado num campo de struct. Quem vem do C conhece a ideia como ponteiro para função, com uma escrita bem mais difícil de ler."
@@ -7577,10 +7561,6 @@ msgstr "`b => { total += b; }`"
 #: src/ch22-closures-iteradores.md
 msgid "Um bloco de instruções no lugar da expressão"
 msgstr "Un bloc d'instructions à la place de l'expression"
-
-#: src/ch22-closures-iteradores.md
-msgid "Na forma com bloco, o resultado é dado com `return`, como numa função."
-msgstr "Sous forme de bloc, le résultat est donné avec `return`, comme dans une fonction."
 
 #: src/ch22-closures-iteradores.md
 msgid "Os tipos não são escritos. Uma closure só pode aparecer onde se espera um `fn`, e é desse tipo que o compilador tira o tipo de cada parâmetro e o do resultado:"
@@ -7655,10 +7635,6 @@ msgid "Quando esse salto importa, o `fn` pode ser usado como exigência de um mo
 msgstr "Lorsque ce saut est important, `fn` peut être utilisé comme exigence pour un modèle, de la même manière qu'une interface :"
 
 #: src/ch22-closures-iteradores.md
-msgid "Agora o compilador gera uma versão de `count` para cada função ou closure entregue, com o corpo dela embutido no laço. O resultado é o laço escrito à mão. É a mesma escolha que o Capítulo 18 mostrou entre `S: Sensor` e `dyn Sensor`: uma cópia por uso e nenhuma chamada indireta, ou uma versão só e um salto por chamada."
-msgstr "Désormais, le compilateur génère une version de `count` pour chaque fonction ou closure livrée, avec son corps intégré dans la boucle. Le résultat est l’arc manuscrit. C'est le même choix que celui montré au chapitre 18 entre `S: Sensor` et `dyn Sensor` : une copie par utilisation et pas d'appels indirects, ou une seule version et un saut par appel."
-
-#: src/ch22-closures-iteradores.md
 msgid "Versões geradas"
 msgstr "Versions générées"
 
@@ -7672,7 +7648,7 @@ msgstr "Un saut indirect"
 
 #: src/ch22-closures-iteradores.md
 msgid "Uma por closure"
-msgstr "Un pour closure"
+msgstr "Un par closure"
 
 #: src/ch22-closures-iteradores.md
 msgid "A biblioteca padrão usa a segunda forma nos métodos de iterador, que rodam dentro de laços."
@@ -7685,10 +7661,6 @@ msgstr "Itérateurs"
 #: src/ch22-closures-iteradores.md
 msgid "Um **iterador** é um valor que entrega outros valores, um de cada vez. A interface vem com a linguagem:"
 msgstr "Un **itérateur** est une valeur qui fournit d'autres valeurs une par une. L'interface est livrée avec le langage :"
-
-#: src/ch22-closures-iteradores.md
-msgid "Uma interface pode ter parâmetros, como uma struct. `Iterator<u64>` é um iterador de números, e `Iterator<const u8[]>`, de slices de bytes. O método `next` devolve o próximo valor, ou `none` quando acabou."
-msgstr "Une interface peut avoir des paramètres, comme une structure. `Iterator<u64>` est un itérateur de nombres, et `Iterator<const u8[]>`, de slices d'octets. La méthode `next` renvoie la valeur suivante, ou `none` une fois terminée."
 
 #: src/ch22-closures-iteradores.md
 msgid "O `for` é escrito sobre essa interface. Estes dois trechos são o mesmo programa:"
@@ -7752,23 +7724,23 @@ msgstr "`count()`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Conta os valores"
-msgstr "Comptez les valeurs"
+msgstr "Compte les valeurs"
 
 #: src/ch22-closures-iteradores.md
 msgid "Diz se algum valor passa no teste, e para no primeiro"
-msgstr "Indique si une valeur réussit le test et s'arrête au premier"
+msgstr "Dit si une valeur passe le test, et s'arrête à la première qui passe"
 
 #: src/ch22-closures-iteradores.md
 msgid "Diz se todos passam, e para no primeiro que não passa"
-msgstr "Dis si tout le monde passe, et s'arrête au premier qui ne passe pas"
+msgstr "Dit si toutes passent, et s'arrête à la première qui ne passe pas"
 
 #: src/ch22-closures-iteradores.md
 msgid "Devolve o primeiro valor que passa, ou `none`"
-msgstr "Renvoie la première valeur passée, ou `none`"
+msgstr "Renvoie la première valeur qui passe, ou `none`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Devolve um iterador só com os valores que passam"
-msgstr "Renvoie un itérateur avec uniquement les valeurs transmises"
+msgstr "Renvoie un itérateur avec seulement les valeurs qui passent"
 
 #: src/ch22-closures-iteradores.md
 msgid "`map(change)`"
@@ -7801,10 +7773,6 @@ msgstr "Les quatre derniers renvoient un autre itérateur, et ainsi les appels s
 #: src/ch22-closures-iteradores.md
 msgid "`high` é `true`, e o laço escreve `27 41 31 47`, os quatro primeiros ímpares da sequência."
 msgstr "`high` vaut `true`, et la boucle écrit `27 41 31 47`, les quatre premiers nombres impairs de la séquence."
-
-#: src/ch22-closures-iteradores.md
-msgid "Para usar esses métodos sobre um array, um slice ou uma lista, peça o iterador com `iter()`:"
-msgstr "Pour utiliser ces méthodes sur un tableau, un slice ou une liste, demandez l'itérateur avec `iter()` :"
 
 #: src/ch22-closures-iteradores.md
 msgid "Uma cadeia dessas é **preguiçosa**. `filter` e `limit` não percorrem nada: só montam um iterador que guarda o anterior. O trabalho acontece quando alguém pede valores, com um `for` ou com um método como `count`, e cada valor atravessa a cadeia inteira antes de o seguinte ser pedido. Não existe lista intermediária, e o laço que usa `limit(4)` para de calcular a sequência no quarto ímpar."
@@ -7840,19 +7808,19 @@ msgstr "L'itérateur"
 
 #: src/ch22-closures-iteradores.md
 msgid "O item vale até"
-msgstr "L'article vaut jusqu'à"
+msgstr "L'élément vaut jusqu'à"
 
 #: src/ch22-closures-iteradores.md
 msgid "Entrega valores"
-msgstr "Offre des valeurs"
+msgstr "Livre des valeurs"
 
 #: src/ch22-closures-iteradores.md
 msgid "Quando você quiser"
-msgstr "Quand tu veux"
+msgstr "Quand vous voulez"
 
 #: src/ch22-closures-iteradores.md
 msgid "Entrega janelas para um buffer próprio"
-msgstr "Délivre les fenêtres dans son propre tampon"
+msgstr "Livre des fenêtres sur son propre tampon"
 
 #: src/ch22-closures-iteradores.md
 msgid "A chamada seguinte de `next`"
@@ -7860,7 +7828,7 @@ msgstr "Le prochain appel de `next`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Entrega partes de algo que ele só referencia"
-msgstr "Fournit des parties de quelque chose auxquelles il fait uniquement référence"
+msgstr "Livre des parties de quelque chose qu'il ne fait que référencer"
 
 #: src/ch22-closures-iteradores.md
 msgid "`from(it.campo)`"
@@ -7872,7 +7840,7 @@ msgstr "La fin de ce quelque chose"
 
 #: src/ch22-closures-iteradores.md
 msgid "Quem vem do Rust talvez reconheça na segunda linha os iteradores que emprestam, que lá pedem recursos avançados da linguagem. Aqui são o caso padrão."
-msgstr "Ceux qui viennent de Rust reconnaîtront peut-être dans la deuxième ligne les itérateurs emprunteurs, qui demandent des fonctionnalités avancées du langage. Voici le cas standard."
+msgstr "Ceux qui viennent de Rust reconnaîtront peut-être dans la deuxième ligne les itérateurs qui prêtent, qui demandent là-bas des fonctionnalités avancées du langage. Ici, c'est le cas par défaut."
 
 #: src/ch22-closures-iteradores.md
 msgid "`rev`"
@@ -7880,7 +7848,7 @@ msgstr "`rev`"
 
 #: src/ch22-closures-iteradores.md
 msgid "O `rev` do Capítulo 4 continua onde estava. `for (i in rev 0..n)` vale para faixas, que têm um fim conhecido de onde começar. Um iterador qualquer só sabe andar para a frente, e não aceita `rev`."
-msgstr "Le `rev` du chapitre 4 reste là où il était. `for (i in rev 0..n)` concerne les pistes qui ont une fin connue à partir de laquelle commencer. Tout itérateur sait seulement comment avancer et n'accepte pas `rev`."
+msgstr "Le `rev` du chapitre 4 reste là où il était. `for (i in rev 0..n)` vaut pour les intervalles, qui ont une fin connue d'où partir. Un itérateur quelconque ne sait qu'avancer, et n'accepte pas `rev`."
 
 #: src/ch22-closures-iteradores.md
 msgid "Quanto custa"
@@ -7888,7 +7856,7 @@ msgstr "Combien ça coûte"
 
 #: src/ch22-closures-iteradores.md
 msgid "Um iterador é uma struct, e os métodos prontos são moldes. Para cada cadeia usada no programa, o compilador gera as structs e os `next` com os tipos e as closures no lugar, e o compilador C junta tudo num laço só. O C gerado para a cadeia de `filter` e `limit` acima equivale a isto:"
-msgstr "Un itérateur est une structure et les méthodes prêtes à l'emploi sont des modèles. Pour chaque chaîne utilisée dans le programme, le compilateur génère les structures et `next` avec les types et closures en place, et le compilateur C rassemble le tout dans une seule boucle. Le C généré pour la chaîne de `filter` et `limit` ci-dessus revient à ceci :"
+msgstr "Un itérateur est une struct, et les méthodes prêtes sont des modèles. Pour chaque chaîne utilisée dans le programme, le compilateur génère les structs et les `next` avec les types et les closures en place, et le compilateur C réunit le tout dans une seule boucle. Le C généré pour la chaîne de `filter` et `limit` ci-dessus revient à ceci :"
 
 #: src/ch22-closures-iteradores.md
 msgid "Não há alocação, nem tabela de funções, nem chamada indireta. É por isso que os métodos de iterador podem ser usados num microcontrolador com a mesma tranquilidade que um `for`."
@@ -7896,11 +7864,11 @@ msgstr "Il n'y a pas d'allocation, pas de table de fonctions, pas d'appel indire
 
 #: src/ch22-closures-iteradores.md
 msgid "Uma closure é uma função sem nome, escrita como `b => b + 1`. Os tipos vêm do `fn` esperado no lugar."
-msgstr "Un closure est une fonction sans nom, écrite sous la forme `b => b + 1`. Les types proviennent plutôt du `fn` attendu."
+msgstr "Un closure est une fonction sans nom, écrite comme `b => b + 1`. Les types viennent du `fn` attendu à cet endroit."
 
 #: src/ch22-closures-iteradores.md
 msgid "Uma closure vive no máximo até o fim do bloco em que foi escrita. Nenhuma closure aloca memória. O que precisa durar mais vira uma struct com um método."
-msgstr "Un closure vit au maximum jusqu'à la fin du bloc dans lequel il a été écrit. Aucun closure alloue de la mémoire. Ce qui doit durer plus longtemps devient une structure avec une méthode."
+msgstr "Un closure vit au plus jusqu'à la fin du bloc dans lequel il a été écrit. Aucun closure n'alloue de mémoire. Ce qui doit durer plus longtemps devient une struct avec une méthode."
 
 #: src/ch22-closures-iteradores.md
 msgid "Um iterador é um tipo que satisfaz `Iterator<T>`, com um método `next`. O `for` percorre faixas, slices e iteradores."
@@ -14097,10 +14065,6 @@ msgid "`E0208`"
 msgstr "`E0208`"
 
 #: src/ap-c-erros.md
-msgid "Uma atribuição a uma constante"
-msgstr "Une affectation à une constante"
-
-#: src/ap-c-erros.md
 msgid "`E0209`"
 msgstr "`E0209`"
 
@@ -14387,10 +14351,6 @@ msgstr "Une interface déclarée et non réalisée"
 #: src/ap-c-erros.md
 msgid "`E0705`"
 msgstr "`E0705`"
-
-#: src/ap-c-erros.md
-msgid "Duas interfaces que pedem uma função com o mesmo nome"
-msgstr "Deux interfaces qui demandent une fonction du même nom"
 
 #: src/ap-c-erros.md
 msgid "E08: `unsafe` e hardware"
@@ -15422,11 +15382,11 @@ msgstr ""
 
 #: src/ch22-closures-iteradores.md
 msgid "Closures que são guardadas"
-msgstr "Closures enregistrés"
+msgstr "Les closures que l'on garde"
 
 #: src/ch22-closures-iteradores.md
 msgid "Há casos em que escrever uma struct para cada comportamento pesa: a ação de um botão, o que fazer quando um temporizador vence, uma tabela de comandos montada com o programa rodando. Para eles existe a closure que leva os seus dados consigo."
-msgstr "Il existe des cas dans lesquels l'écriture d'une structure pour chaque comportement est importante : l'action d'un bouton, que faire lorsqu'un timer expire, un tableau de commandes assemblé avec le programme en cours d'exécution. Pour eux, il y a closure qui emporte leurs données avec lui."
+msgstr "Il y a des cas où écrire une struct pour chaque comportement pèse : l'action d'un bouton, ce qu'il faut faire quand un délai expire, une table de commandes montée pendant l'exécution du programme. Pour eux, il y a le closure qui emporte ses données avec lui."
 
 #: src/ch22-closures-iteradores.md
 msgid "Uma lista entre colchetes, antes dos parâmetros, diz o que a closure **copia** para dentro de si:"
@@ -15434,7 +15394,7 @@ msgstr "Une liste entre crochets, avant les paramètres, indique ce que closure 
 
 #: src/ch22-closures-iteradores.md
 msgid "Este programa escreve 15. A closure não se refere mais ao `n` da função, que acabou. Ela tem a sua cópia."
-msgstr "Ce programme écrit 15. Le closure ne fait plus référence au `n` de la fonction, qui a disparu. Elle a votre copie."
+msgstr "Ce programme écrit 15. Le closure ne fait plus référence au `n` de la fonction, qui n'existe plus. Il a sa propre copie."
 
 #: src/ch22-closures-iteradores.md
 msgid "O tipo `Closure<F, N>` vem da biblioteca, e segue a ideia do `Text<N>` e da `List<T, N>`: guarda uma função do tipo `F` e até `N` bytes de dados copiados, dentro do próprio valor. Nada é alocado. O valor pode ser devolvido, guardado num campo, posto numa lista ou num pool, e é aceito onde se espera um `F`."
@@ -15443,10 +15403,6 @@ msgstr "Le type `Closure<F, N>` vient de la bibliothèque et suit l'idée de `Te
 #: src/ch22-closures-iteradores.md
 msgid "O que não cabe é recusado na compilação:"
 msgstr "Ce qui ne rentre pas est rejeté dans la compilation :"
-
-#: src/ch22-closures-iteradores.md
-msgid "As regras de sempre continuam valendo. O que vai nos colchetes é copiado, ou movido quando o tipo não é copiável. Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool."
-msgstr "Les règles habituelles s'appliquent toujours. Ce qui se trouve entre parenthèses est copié ou déplacé lorsque le type n'est pas copiable. Une référence ne peut être placée entre crochets que si elle pointe vers quelque chose qui dure tout le programme, comme une structure stockée dans pool."
 
 #: src/ch22-closures-iteradores.md
 msgid "Closure comum"
@@ -15486,11 +15442,11 @@ msgstr "`Closure<F, N>`"
 
 #: src/ch22-closures-iteradores.md
 msgid "Entregar a uma função que a usa e retorna"
-msgstr "Remettez-le à une fonction qui l'utilise et le renvoie"
+msgstr "Le donner à une fonction qui l'utilise et revient"
 
 #: src/ch22-closures-iteradores.md
 msgid "Guardar e chamar mais tarde"
-msgstr "Enregistrer et rappeler plus tard"
+msgstr "Le garder et l'appeler plus tard"
 
 #: src/ch24-pools.md
 msgid "Um **pool** é um conjunto de valores do mesmo tipo, em que cada valor tem um lugar que não muda. A forma mais comum tem capacidade fixa e é declarada fora das funções:"
@@ -15746,7 +15702,7 @@ msgstr "`E0215`"
 
 #: src/ap-c-erros.md
 msgid "Uma closure que carrega mais do que o seu `Closure<F, N>` guarda"
-msgstr "Un closure qui porte plus que sa garde `Closure<F, N>`"
+msgstr "Un closure qui porte plus que ce que son `Closure<F, N>` contient"
 
 #: src/ch01-hello-world.md
 msgid "Se quiser só experimentar a linguagem antes de instalar, a página **Experimentar**, no site de Grizzly, compila e roda programas no próprio navegador. Ela serve para os exemplos deste livro que não usam arquivos, rede nem hardware."
@@ -15786,11 +15742,11 @@ msgstr "S'exécute à nouveau chaque fois qu'un fichier est écrit"
 
 #: src/ch22-closures-iteradores.md
 msgid "Contar bytes à mão é um trabalho que o compilador faz melhor. No lugar do número, `auto` pede a ele o tamanho exato:"
-msgstr "Compter les octets à la main est un travail que le compilateur fait le mieux. A la place du numéro, `auto` lui demande la taille exacte :"
+msgstr "Compter les octets à la main est un travail que le compilateur fait mieux. À la place du nombre, `auto` lui demande la taille exacte :"
 
 #: src/ch22-closures-iteradores.md
 msgid "O tipo continua fixo e conhecido na compilação: aqui ele é `Closure<u32 fn(u32), 4>`, e é isso que o editor e o `grizzly doc` mostram. O `auto` vale numa variável local que já nasce com o valor e no retorno de uma função. Num campo de struct e num item `pub`, o número é escrito, porque ali ele é um compromisso com quem usa:"
-msgstr "Le type reste fixe et connu dans la compilation : ici c'est `Closure<u32 fn(u32), 4>`, et c'est ce que montrent l'éditeur et `grizzly doc`. Le `auto` est valable dans une variable locale qui a déjà la valeur et dans le retour d'une fonction. Dans un champ struct et dans un item `pub`, le numéro est écrit, car là c'est un engagement envers celui qui l'utilise :"
+msgstr "Le type reste fixe et connu à la compilation : ici c'est `Closure<u32 fn(u32), 4>`, et c'est ce que montrent l'éditeur et `grizzly doc`. `auto` vaut dans une variable locale qui reçoit déjà sa valeur et dans le retour d'une fonction. Dans un champ de struct et dans un élément `pub`, le nombre est écrit, car là c'est un engagement envers celui qui l'utilise :"
 
 #: src/ch22-closures-iteradores.md
 msgid "Uma closure com colchetes, como `[n] x => x + n`, copia o que captura e pode ser guardada num `Closure<F, N>`. Com `auto` no lugar de `N`, o compilador calcula o tamanho."
@@ -17307,10 +17263,6 @@ msgstr "**Ne commencez pas par `unsafe`.** Si la traduction d'un module commun d
 #: src/ap-f-vindo-do-c.md
 msgid "**Contas que davam a volta de propósito precisam dizer isso.** Somas de verificação, geradores de números e contadores de tempo usam `wrap(...)`. As outras contas passam a ser conferidas."
 msgstr "**Les comptes qui ont circulé volontairement doivent le dire.** Les sommes de contrôle, les générateurs de nombres et les compteurs de temps utilisent `wrap(...)`. Les autres comptes sont désormais vérifiés."
-
-#: src/ap-f-vindo-do-c.md
-msgid "**Um `char` não é um número pequeno.** Para letras, `u8`. Para contas, o tipo do tamanho certo."
-msgstr "**Un `char` n'est pas un petit nombre.** Pour les lettres, `u8`. Pour les perles, le bon type de taille."
 
 #: src/ap-f-vindo-do-c.md
 msgid "**Mantenha os testes antigos rodando.** Enquanto o módulo é chamado pelo C com os mesmos nomes, os testes do projeto continuam valendo, e comparam o módulo novo com o antigo."
@@ -21284,11 +21236,7 @@ msgstr "Le type `str` est un slice d'octets en lecture seule, avec une promesse 
 msgid "Em UTF-8, uma letra ocupa de um a quatro bytes. As letras sem acento ocupam um, `ç` e `ã` ocupam dois, e uma letra do japonês ocupa três. `\"ação\"` tem quatro letras e seis bytes:"
 msgstr "En UTF-8, une lettre occupe de un à quatre octets. Les lettres sans accent en occupent un, `ç` et `ã` en occupent deux, et une lettre japonaise en occupe trois. `\"ação\"`, le mot portugais pour « action », a quatre lettres et six octets :"
 
-#: src/ch06-dono-unico.md
-msgid "O tamanho, as posições e o `for` de um `str` contam bytes, como em qualquer slice: `\"ação\".len()` é 6. Um pedaço de um `str` também é um `str`, e por isso não pode começar nem terminar no meio de uma letra. Quando o compilador conhece o texto e as posições, um corte assim não compila:"
-msgstr "La taille, les positions et le `for` d'un `str` comptent des octets, comme dans tout slice : `\"ação\".len()` vaut 6. Un morceau d'un `str` est aussi un `str` ; il ne peut donc ni commencer ni finir au milieu d'une lettre. Quand le compilateur connaît le texte et les positions, une telle coupe ne compile pas :"
-
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch22-closures-iteradores.md
 msgid "\"ação\""
 msgstr "\"ação\""
 
@@ -21623,3 +21571,333 @@ msgstr "`void main(const str[] args)`"
 #: src/ap-f-vindo-do-c.md
 msgid "`args.len()` no lugar de `argc`. O nome do programa não está na lista: `argv[1]` é `args[0]`"
 msgstr "`args.len()` à la place de `argc`. Le nom du programme n'est pas dans la liste : `argv[1]` est `args[0]`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um caractere entre aspas simples é um número: `'A'` é o `u8` de valor 65, o código da letra A. Alguns caracteres se escrevem com uma barra invertida: `'\\n'` é a quebra de linha, `'\\0'` é o byte zero, `'\\\\'` é a própria barra e `'\\''` é a aspa simples. As mesmas formas valem dentro de um texto entre aspas duplas. Uma letra que não cabe num byte, como `'ã'`, é uma `rune`, o tipo das letras, que o Capítulo 22 apresenta."
+msgstr "Un caractère entre guillemets simples est un nombre : `'A'` est le `u8` de valeur 65, le code de la lettre A. Certains caractères s'écrivent avec une barre oblique inverse : `'\\n'` est le saut de ligne, `'\\0'` est l'octet zéro, `'\\\\'` est la barre oblique inverse elle-même et `'\\''` est le guillemet simple. Les mêmes formes valent dans un texte entre guillemets doubles. Une lettre qui ne tient pas dans un octet, comme `'ã'`, est une `rune`, le type des lettres, que le chapitre 22 présente."
+
+#: src/ch06-dono-unico.md
+msgid "O tamanho, as posições e o `for` de um `str` contam bytes, como em qualquer slice: `\"ação\".len()` é 6. Para andar de letra em letra existe `s.runes()`, que o Capítulo 22 mostra. Um pedaço de um `str` também é um `str`, e por isso não pode começar nem terminar no meio de uma letra. Quando o compilador conhece o texto e as posições, um corte assim não compila:"
+msgstr "La taille, les positions et le `for` d'un `str` comptent des octets, comme dans tout slice : `\"ação\".len()` vaut 6. Pour avancer lettre par lettre, il y a `s.runes()`, que montre le chapitre 22. Un morceau d'un `str` est aussi un `str`, et ne peut donc ni commencer ni finir au milieu d'une lettre. Quand le compilateur connaît le texte et les positions, une telle coupe ne compile pas :"
+
+#: src/ch16-colecoes.md src/ch22-closures-iteradores.md
+msgid "`t.push(r)`"
+msgstr "`t.push(r)`"
+
+#: src/ch16-colecoes.md
+msgid "Acrescenta uma letra, uma `rune`, que o Capítulo 22 apresenta"
+msgstr "Ajoute une lettre, une `rune`, que présente le chapitre 22"
+
+#: src/ch21-hex-dump.md
+msgid "O `x` serve a qualquer inteiro sem sinal, e o número de casas vai de 1 a 64. O `c` serve a um `u8`. De 128 para cima um byte sozinho não é letra nenhuma, e no lugar dele sai o sinal `�`, porque o que se escreve num texto formatado é sempre texto. As chaves vazias aceitam as mesmas escritas, como em `{:02x}`."
+msgstr "Le `x` sert à tout entier non signé, et le nombre de chiffres va de 1 à 64. Le `c` sert à un `u8`. À partir de 128, un octet seul n'est aucune lettre, et le signe `�` sort à sa place, parce que ce qui s'écrit dans un texte formaté est toujours du texte. Les accolades vides acceptent les mêmes formes, comme dans `{:02x}`."
+
+#: src/ch22-closures-iteradores.md
+msgid "O nome também pode vir de um módulo, como `crc.update`, ou de um tipo, como `Time.advance`. O formato tem de ser o mesmo: os mesmos parâmetros, com os mesmos `ref`, e o mesmo resultado. Uma função que exige algo com `where`, ou que guarda um parâmetro dentro de outro, com `from(a: b)`, não serve de valor, porque o tipo `fn` não teria como contar isso a quem chama. Nesses casos, entregue uma closure que a chame."
+msgstr "Le nom peut aussi venir d'un module, comme `crc.update`, ou d'un type, comme `Time.advance`. La forme doit être la même : les mêmes paramètres, avec les mêmes `ref`, et le même résultat. Une fonction qui exige quelque chose avec `where`, ou qui garde un paramètre dans un autre, avec `from(a: b)`, ne peut pas être une valeur, car le type `fn` n'aurait aucun moyen de le dire à celui qui appelle. Dans ces cas, donnez un closure qui l'appelle."
+
+#: src/ch22-closures-iteradores.md
+msgid "Funções também não são comparadas nem escritas num texto formatado. Quem precisa saber qual é a função guarda um nome ao lado dela, como em `Entry`."
+msgstr "Les fonctions ne sont pas non plus comparées ni écrites dans un texte formaté. Qui a besoin de savoir de quelle fonction il s'agit garde un nom à côté d'elle, comme dans `Entry`."
+
+#: src/ch22-closures-iteradores.md
+msgid "Na forma com bloco, o resultado é dado com `return`, como numa função. Um `return` ou um `try` dentro da closure sai da closure, e não da função em que ela foi escrita. Pela mesma razão, um `break` não alcança um laço de fora."
+msgstr "Dans la forme avec un bloc, le résultat est donné avec `return`, comme dans une fonction. Un `return` ou un `try` à l'intérieur du closure sort du closure, et non de la fonction dans laquelle il a été écrit. Pour la même raison, un `break` n'atteint pas une boucle extérieure."
+
+#: src/ch22-closures-iteradores.md
+msgid "Capturar é pedir emprestado, e quem pede emprestado não dá o que não é seu. Uma closure não pode mover para fora uma variável que capturou."
+msgstr "Capturer, c'est emprunter, et qui emprunte ne donne pas ce qui n'est pas à lui. Un closure ne peut pas déplacer vers l'extérieur une variable qu'il a capturée."
+
+#: src/ch22-closures-iteradores.md
+msgid "O tipo `fn` também não diz se a função que está ali guarda referências. Por isso, quando uma chamada por um valor `fn` devolve uma referência, o compilador supõe que ela pode vir de qualquer referência entregue na chamada, ou do que a closure capturou. É o que ele já faz com uma função sem `from`, no Capítulo 18."
+msgstr "Le type `fn` ne dit pas non plus si la fonction qui s'y trouve garde des références. C'est pourquoi, quand un appel par une valeur `fn` renvoie une référence, le compilateur suppose qu'elle peut venir de n'importe quelle référence donnée dans l'appel, ou de ce que le closure a capturé. C'est ce qu'il fait déjà avec une fonction sans `from`, au chapitre 18."
+
+#: src/ch22-closures-iteradores.md
+msgid "Pela mesma razão, uma closure que altera uma variável não devolve uma referência para ela, porque a chamada seguinte a alteraria com a referência ainda em uso. E nenhuma closure guarda, numa variável capturada, uma referência que recebeu: quem a chama não teria como saber que ela ficou lá."
+msgstr "Pour la même raison, un closure qui modifie une variable ne renvoie pas de référence vers elle, car l'appel suivant la modifierait alors que la référence est encore utilisée. Et aucun closure ne garde, dans une variable capturée, une référence qu'il a reçue : celui qui l'appelle n'aurait aucun moyen de savoir qu'elle y est restée."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma struct com um campo `fn` pode guardar uma closure que capturou algo, e então vive tanto quanto ela. É uma struct que guarda referências, e por isso, quando é pública, é declarada `pub ref struct`, como no Capítulo 14."
+msgstr "Une struct avec un champ `fn` peut garder un closure qui a capturé quelque chose, et vit alors aussi longtemps que lui. C'est une struct qui garde des références, et c'est pourquoi, quand elle est publique, elle est déclarée `pub ref struct`, comme au chapitre 14."
+
+#: src/ch22-closures-iteradores.md
+msgid "As regras de sempre continuam valendo. O que vai nos colchetes é copiado, ou movido quando o tipo não é copiável. O compilador só aceita no corpo as variáveis que estão nos colchetes: outra qualquer ficaria para trás quando a função terminasse."
+msgstr "Les règles habituelles restent valables. Ce qui va entre les crochets est copié, ou déplacé quand le type n'est pas copiable. Dans le corps, le compilateur n'accepte que les variables qui sont entre les crochets : toute autre serait laissée derrière à la fin de la fonction."
+
+#: src/ch22-closures-iteradores.md
+msgid "O valor inteiro segue a regra de um recurso: um `Closure<F, N>` é movido, e nunca copiado, porque pode levar dentro de si algo que não se copia, como um arquivo aberto. Quando ele acaba, o que carrega é liberado."
+msgstr "La valeur entière suit la règle d'une ressource : un `Closure<F, N>` est déplacé, et jamais copié, parce qu'il peut porter en lui quelque chose qui ne se copie pas, comme un fichier ouvert. Quand il prend fin, ce qu'il porte est libéré."
+
+#: src/ch22-closures-iteradores.md
+msgid "O que a closure carrega é só para leitura. Ela não consegue contar quantas vezes foi chamada, por exemplo:"
+msgstr "Ce que porte le closure est en lecture seule. Il ne peut pas compter combien de fois il a été appelé, par exemple :"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um comportamento com um estado que muda é uma struct com um método, como a `Adder` desta seção."
+msgstr "Un comportement avec un état qui change est une struct avec une méthode, comme l'`Adder` de cette section."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool."
+msgstr "Une référence ne peut aller entre les crochets que si elle pointe vers quelque chose qui dure tout le programme, comme dans une struct gardée dans un pool."
+
+#: src/ch22-closures-iteradores.md
+msgid "Na chamada nada muda: continua sendo `count(data, printable)` ou `count(data, b => b == newline)`. Agora o compilador gera uma versão de `count` para cada função ou closure entregue, com o corpo dela embutido no laço. O resultado é o laço escrito à mão. É a mesma escolha que o Capítulo 18 mostrou entre `S: Sensor` e `dyn Sensor`: uma cópia por uso e nenhuma chamada indireta, ou uma versão só e um salto por chamada."
+msgstr "Dans l'appel, rien ne change : c'est toujours `count(data, printable)` ou `count(data, b => b == newline)`. Le compilateur génère maintenant une version de `count` pour chaque fonction ou closure donné, avec son corps intégré à la boucle. Le résultat est la boucle écrite à la main. C'est le même choix que le chapitre 18 a montré entre `S: Sensor` et `dyn Sensor` : une copie par usage et aucun appel indirect, ou une seule version et un saut par appel."
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma interface pode ter parâmetros, como uma struct. `Iterator<u64>` é um iterador de números, e `Iterator<const u8[]>`, de slices de bytes. As interfaces que você escreve também podem. Um tipo declara cada interface uma vez só: não há como ser `Iterator<u64>` e `Iterator<str>` ao mesmo tempo, e por isso o compilador sempre sabe o que o tipo entrega. O método `next` devolve o próximo valor, ou `none` quando acabou."
+msgstr "Une interface peut avoir des paramètres, comme une struct. `Iterator<u64>` est un itérateur de nombres, et `Iterator<const u8[]>`, de slices d'octets. Les interfaces que vous écrivez le peuvent aussi. Un type déclare chaque interface une seule fois : il n'y a pas moyen d'être `Iterator<u64>` et `Iterator<str>` en même temps, et le compilateur sait donc toujours ce que le type livre. La méthode `next` renvoie la valeur suivante, ou `none` quand c'est fini."
+
+#: src/ch22-closures-iteradores.md
+msgid "O laço fica com o iterador, como a variável `rows` do segundo trecho. Se ele estava numa variável, é copiado para o laço, ou movido quando não é copiável, e a variável não anda."
+msgstr "La boucle garde l'itérateur, comme la variable `rows` du deuxième exemple. S'il était dans une variable, il est copié dans la boucle, ou déplacé quand il n'est pas copiable, et la variable n'avance pas."
+
+#: src/ch22-closures-iteradores.md
+msgid "Um tipo que sabe fazer melhor escreve a sua versão, com a mesma assinatura, e é ela que passa a valer para ele. Um iterador sobre um slice, por exemplo, sabe quantos valores faltam sem percorrer nenhum."
+msgstr "Un type qui sait faire mieux écrit sa propre version, avec la même signature, et c'est elle qui vaut pour lui. Un itérateur sur un slice, par exemple, sait combien de valeurs restent sans en parcourir aucune."
+
+#: src/ch22-closures-iteradores.md
+msgid "Por um `dyn`, só podem ser chamados os métodos que recebem o valor por referência e não têm parâmetros de molde. O `next` serve, e o `count`, que recebe uma cópia, não."
+msgstr "Par un `dyn`, seules peuvent être appelées les méthodes qui reçoivent la valeur par référence et n'ont pas de paramètres de modèle. `next` convient, et `count`, qui reçoit une copie, non."
+
+#: src/ch22-closures-iteradores.md
+msgid "Para usar esses métodos sobre um array, um slice ou uma lista, peça o iterador com `iter()`, que entrega uma cópia de cada elemento:"
+msgstr "Pour utiliser ces méthodes sur un tableau, un slice ou une liste, demandez l'itérateur avec `iter()`, qui livre une copie de chaque élément :"
+
+#: src/ch22-closures-iteradores.md
+msgid "Quando a capacidade acaba no meio, os valores que couberam ficam na lista."
+msgstr "Quand la capacité s'épuise au milieu, les valeurs qui ont tenu restent dans la liste."
+
+#: src/ch22-closures-iteradores.md
+msgid "O tipo de uma cadeia com closures não tem nome que se possa escrever, porque cada closure é diferente de todas as outras. Uma cadeia é usada onde foi montada, num `for`, num método ou como argumento de um molde. Ela também guarda as capturas das suas closures, e vive tanto quanto elas."
+msgstr "Le type d'une chaîne avec des closures n'a pas de nom que l'on puisse écrire, parce que chaque closure est différent de tous les autres. Une chaîne est utilisée là où elle a été montée, dans un `for`, dans une méthode ou comme argument d'un modèle. Elle garde aussi les captures de ses closures, et vit aussi longtemps qu'elles."
+
+#: src/ch22-closures-iteradores.md
+msgid "As letras de um texto"
+msgstr "Les lettres d'un texte"
+
+#: src/ch22-closures-iteradores.md
+msgid "O `for` sobre um `str` entrega bytes, e basta para procurar um espaço ou uma vírgula. Quando a pergunta é sobre letras, o texto entrega um iterador delas com `runes()`:"
+msgstr "Le `for` sur un `str` livre des octets, et cela suffit pour chercher un espace ou une virgule. Quand la question porte sur les lettres, le texte en livre un itérateur avec `runes()` :"
+
+#: src/ch22-closures-iteradores.md
+msgid "\"{r} ocupa {}; \""
+msgstr "\"{r} occupe {}; \""
+
+#: src/ch22-closures-iteradores.md
+msgid "\"{} letras em {} bytes\""
+msgstr "\"{} lettres en {} octets\""
+
+#: src/ch22-closures-iteradores.md
+msgid "Cada item é uma **`rune`**, o tipo básico que guarda uma letra: o seu número no Unicode, a tabela que dá um número a cada letra de cada idioma, e também aos sinais e aos emojis. São 32 bits. Uma `rune` é sempre um número que essa tabela permite, do mesmo jeito que um `str` é sempre texto."
+msgstr "Chaque élément est une **`rune`**, le type de base qui contient une lettre : son numéro dans Unicode, la table qui donne un numéro à chaque lettre de chaque langue, et aussi aux signes et aux emojis. Elle fait 32 bits. Une `rune` est toujours un numéro que cette table permet, de la même manière qu'un `str` est toujours du texte."
+
+#: src/ch22-closures-iteradores.md
+msgid "Entre aspas simples, uma letra fora do ASCII é uma `rune`. Uma letra do ASCII vale para os dois lados, e fica com o tipo que o lugar pede:"
+msgstr "Entre guillemets simples, une lettre hors de l'ASCII est une `rune`. Une lettre de l'ASCII vaut des deux côtés, et prend le type que l'endroit demande :"
+
+#: src/ch22-closures-iteradores.md
+msgid "'ã'"
+msgstr "'ã'"
+
+#: src/ch22-closures-iteradores.md
+msgid "'á'"
+msgstr "'á'"
+
+#: src/ch22-closures-iteradores.md
+msgid "'à'"
+msgstr "'à'"
+
+#: src/ch22-closures-iteradores.md
+msgid "'â'"
+msgstr "'â'"
+
+#: src/ch22-closures-iteradores.md
+msgid "As letras são comparadas e ordenadas pelo número, e por isso `r >= '0' && r <= '9'` pergunta se `r` é um algarismo. Contas não são aceitas: somar um a uma letra pode dar algo que não é letra. Para fazer uma conta, passe pelo número:"
+msgstr "Les lettres sont comparées et ordonnées par leur numéro, et `r >= '0' && r <= '9'` demande donc si `r` est un chiffre. Les calculs ne sont pas acceptés : ajouter un à une lettre peut donner quelque chose qui n'est pas une lettre. Pour faire un calcul, passez par le numéro :"
+
+#: src/ch22-closures-iteradores.md
+msgid "`s.runes()`"
+msgstr "`s.runes()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "As letras de um `str` ou de um `Text`, em ordem"
+msgstr "Les lettres d'un `str` ou d'un `Text`, dans l'ordre"
+
+#: src/ch22-closures-iteradores.md
+msgid "Um iterador de `rune`"
+msgstr "Un itérateur de `rune`"
+
+#: src/ch22-closures-iteradores.md
+msgid "`r.len()`"
+msgstr "`r.len()`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Quantos bytes a letra ocupa num texto, de 1 a 4"
+msgstr "Combien d'octets la lettre occupe dans un texte, de 1 à 4"
+
+#: src/ch22-closures-iteradores.md
+msgid "`u32(r)`"
+msgstr "`u32(r)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "O número da letra"
+msgstr "Le numéro de la lettre"
+
+#: src/ch22-closures-iteradores.md
+msgid "`rune.from(n)`"
+msgstr "`rune.from(n)`"
+
+#: src/ch22-closures-iteradores.md
+msgid "A letra de número `n`, ou `none` se não houver"
+msgstr "La lettre de numéro `n`, ou `none` s'il n'y en a pas"
+
+#: src/ch22-closures-iteradores.md
+msgid "`rune?`"
+msgstr "`rune?`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Acrescenta a letra a um `Text`"
+msgstr "Ajoute la lettre à un `Text`"
+
+#: src/ch22-closures-iteradores.md
+msgid "Uma `rune` escrita com `{r}` sai como a letra. Com `{r:x}` sai o número dela em hexadecimal, e `{r:04x}` é a forma usada nas tabelas do Unicode."
+msgstr "Une `rune` écrite avec `{r}` sort comme la lettre. Avec `{r:x}`, c'est son numéro en hexadécimal qui sort, et `{r:04x}` est la forme utilisée dans les tables d'Unicode."
+
+#: src/ch22-closures-iteradores.md
+msgid "Com isso, um filtro de texto é um laço. Este copia um texto e deixa de fora o que não é ASCII, que são as letras de um byte só:"
+msgstr "Avec cela, un filtre de texte est une boucle. Celui-ci copie un texte et laisse de côté ce qui n'est pas de l'ASCII, c'est-à-dire des lettres d'un seul octet :"
+
+#: src/ch22-closures-iteradores.md
+msgid "O que uma pessoa chama de letra pode ser mais de uma `rune`. O `é` pode ser escrito como uma só, ou como um `e` seguido de um acento que se junta a ele, e a família de um emoji são várias pessoas unidas. `runes()` entrega cada parte."
+msgstr "Ce qu'une personne appelle une lettre peut être plus d'une `rune`. Le `é` peut s'écrire comme une seule, ou comme un `e` suivi d'un accent qui se joint à lui, et l'emoji de la famille est fait de plusieurs personnes réunies. `runes()` livre chaque partie."
+
+#: src/ch22-closures-iteradores.md
+msgid "`s.runes()` percorre as letras de um texto. Cada uma é uma `rune`, e `t.push(r)` a acrescenta a um `Text`."
+msgstr "`s.runes()` parcourt les lettres d'un texte. Chacune est une `rune`, et `t.push(r)` l'ajoute à un `Text`."
+
+#: src/ap-a-palavras.md src/ap-f-vindo-do-c.md
+msgid "`rune`"
+msgstr "`rune`"
+
+#: src/ap-a-palavras.md
+msgid "Uma letra do Unicode"
+msgstr "Une lettre d'Unicode"
+
+#: src/ap-c-erros.md
+msgid "Uma atribuição a uma constante, ou ao que uma closure copiou para si"
+msgstr "Une affectation à une constante, ou à ce qu'un closure a copié pour lui"
+
+#: src/ap-c-erros.md
+msgid "4 e 22"
+msgstr "4 et 22"
+
+#: src/ap-c-erros.md
+msgid "Duas interfaces que pedem uma função com o mesmo nome, ou a mesma interface declarada duas vezes"
+msgstr "Deux interfaces qui demandent une fonction du même nom, ou la même interface déclarée deux fois"
+
+#: src/ap-c-erros.md
+msgid "18 e 22"
+msgstr "18 et 22"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`char32_t`"
+msgstr "`char32_t`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Sempre uma letra que existe: `'ã'`"
+msgstr "Toujours une lettre qui existe : `'ã'`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`int (*f)(int)`"
+msgstr "`int (*f)(int)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`i32 fn(i32)`"
+msgstr "`i32 fn(i32)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "O nome da variável vem depois do tipo"
+msgstr "Le nom de la variable vient après le type"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um ponteiro para função com um `void *ctx`"
+msgstr "Un pointeur de fonction avec un `void *ctx`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Ela leva as variáveis que usa"
+msgstr "Il porte les variables qu'il utilise"
+
+#: src/ap-f-vindo-do-c.md
+msgid "**Um `char` não é um número pequeno.** Para letras do ASCII, `u8`. Para qualquer letra, `rune`. Para contas, o tipo do tamanho certo."
+msgstr "**Un `char` n'est pas un petit nombre.** Pour les lettres de l'ASCII, `u8`. Pour n'importe quelle lettre, `rune`. Pour les calculs, le type de la bonne taille."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Há uma segunda diferença, que não se vê no texto do programa. As partes de uma conta, os argumentos de uma chamada e os valores de um `println` são calculados sempre da esquerda para a direita. Em `f(a(), b())`, a função `a` roda antes de `b`. Em C essa ordem fica a critério do compilador, e um programa que depende dela pode mudar de resultado de uma máquina para outra."
+msgstr "Il y a une deuxième différence, qui ne se voit pas dans le texte du programme. Les parties d'un calcul, les arguments d'un appel et les valeurs d'un `println` sont toujours calculés de gauche à droite. Dans `f(a(), b())`, la fonction `a` s'exécute avant `b`. En C, cet ordre est laissé au compilateur, et un programme qui en dépend peut changer de résultat d'une machine à l'autre."
+
+#: src/ch06-dono-unico.md
+msgid "Mover também conta como mudar. Quando um valor vai para outro dono, a variável antiga deixa de valer, e nenhuma referência a ela pode estar em uso nesse momento."
+msgstr "Déplacer compte aussi comme modifier. Quand une valeur passe à un autre propriétaire, l'ancienne variable n'est plus valable, et aucune référence à celle-ci ne peut être en cours d'utilisation à ce moment-là."
+
+#: src/ch06-dono-unico.md
+msgid "Dentro de uma linha"
+msgstr "À l'intérieur d'une ligne"
+
+#: src/ch06-dono-unico.md
+msgid "A regra vale também dentro de uma linha só. As partes de uma expressão são calculadas da esquerda para a direita, e cada uma espera as outras ficarem prontas. Este programa quer ler duas linhas e escrever as duas:"
+msgstr "La règle vaut aussi à l'intérieur d'une seule ligne. Les parties d'une expression sont calculées de gauche à droite, et chacune attend que les autres soient prêtes. Ce programme veut lire deux lignes et écrire les deux :"
+
+#: src/ch06-dono-unico.md
+msgid ""
+"```console\n"
+"$ grizzly run exemplo.grz\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> exemplo.grz:5:61\n"
+"  |\n"
+"5 |     io.println(\"{} {}\", io.read_line(&buffer), io.read_line(&buffer));\n"
+"  |                                                             ^^^^^^^ `buffer` is changed here\n"
+"  note: the reference was taken before it, in the same expression\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run exemplo.grz\n"
+"error[E0501]: `buffer` is changed while a reference to it is still in use\n"
+" --> exemplo.grz:5:61\n"
+"  |\n"
+"5 |     io.println(\"{} {}\", io.read_line(&buffer), io.read_line(&buffer));\n"
+"  |                                                             ^^^^^^^ `buffer` is changed here\n"
+"  note: the reference was taken before it, in the same expression\n"
+"```"
+
+#: src/ch06-dono-unico.md
+msgid "O primeiro texto é uma referência ao `buffer`, e ainda não foi escrito quando a segunda leitura ocupa o mesmo espaço. Em C, um programa assim escreve a mesma linha duas vezes. A saída é dar um espaço a cada texto, ou escrever o primeiro antes de ler o segundo."
+msgstr "Le premier texte est une référence à `buffer`, et il n'a pas encore été écrit quand la deuxième lecture occupe le même espace. En C, un programme comme celui-ci écrit deux fois la même ligne. La solution est de donner un espace à chaque texte, ou d'écrire le premier avant de lire le second."
+
+#: src/ch06-dono-unico.md
+msgid "Um valor sem nome"
+msgstr "Une valeur sans nom"
+
+#: src/ch06-dono-unico.md
+msgid "A origem pode ser um valor que nenhuma variável guarda, como o array que uma função acaba de devolver. O compilador guarda esse valor para você, até o fim do bloco:"
+msgstr "L'origine peut être une valeur qu'aucune variable ne garde, comme le tableau qu'une fonction vient de renvoyer. Le compilateur garde cette valeur pour vous, jusqu'à la fin du bloc :"
+
+#: src/ch06-dono-unico.md
+msgid "O array de `primes()` acaba com a `main`, como acabaria uma variável declarada naquela linha. Se ele fosse um recurso, seria liberado ali. A referência segue a regra de sempre e não vive mais que ele:"
+msgstr "Le tableau de `primes()` se termine avec `main`, comme le ferait une variable déclarée à cette ligne. Si c'était une ressource, elle serait libérée là. La référence suit la règle habituelle et ne vit pas plus longtemps que lui :"
+
+#: src/ch06-dono-unico.md
+msgid "Uma referência aponta para dados de outro dono. Ela não vive mais que a origem, e a origem não muda por fora enquanto a referência ainda vai ser usada. Isso vale também dentro de uma linha só."
+msgstr "Une référence pointe vers les données d'un autre propriétaire. Elle ne vit pas plus longtemps que l'origine, et l'origine ne change pas de l'extérieur tant que la référence doit encore être utilisée. Cela vaut aussi à l'intérieur d'une seule ligne."
+
+#: src/ch08-structs.md
+msgid "Pelo mesmo motivo, o valor novo de uma struct não pode apontar para o que ele substitui. Em `p = { .buffer = {}, .current = p.buffer[0..4] };`, `current` apontaria para um `buffer` que acabou de ser trocado, e o erro é o mesmo `E0509`."
+msgstr "Pour la même raison, la nouvelle valeur d'une struct ne peut pas pointer vers ce qu'elle remplace. Dans `p = { .buffer = {}, .current = p.buffer[0..4] };`, `current` pointerait vers un `buffer` qui vient d'être remplacé, et l'erreur est la même, `E0509`."
+
+#: src/ch18-generics.md
+msgid "\"{}: {value}\""
+msgstr "\"{}: {value}\""
+
+#: src/ch18-generics.md
+msgid "A leitura tem uma linha só dela. O texto que `name` devolve pode ser uma parte do próprio sensor, e `read` altera o sensor. Com as duas chamadas no mesmo `println`, o texto ainda estaria esperando para ser escrito quando o sensor mudasse, e o compilador recusa isso (Capítulo 6)."
+msgstr "La lecture a sa propre ligne. Le texte que `name` renvoie peut être une partie du capteur lui-même, et `read` modifie le capteur. Avec les deux appels dans le même `println`, le texte attendrait encore d'être écrit quand le capteur changerait, et le compilateur refuse cela (Chapitre 6)."

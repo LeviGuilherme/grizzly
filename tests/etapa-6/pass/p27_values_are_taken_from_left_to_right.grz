@@ -1,0 +1,102 @@
+// expect-exit: 0
+// expect-stdout:
+// 0 1
+// 2 3
+// 3 4 4
+// 4 5
+// 5 6
+// 112
+// 7 0
+// 7 0
+// 9 1
+// 1
+import std.io;
+import std.list: List;
+import std.mem;
+
+struct Pair {
+    u32 a;
+    u32 b;
+}
+
+struct Count {
+    u32 n;
+    u32[2] seen;
+}
+
+enum Two {
+    of(u32 a, u32 b),
+}
+
+struct Bag {
+    u32 mark;
+    List<u32> xs;
+}
+
+struct Marked {
+    u32 mark;
+    Bag bag;
+}
+
+u32 next(ref u32 n) {
+    n += 1;
+    return n;
+}
+
+u32 bump(ref Count c) {
+    c.n += 1;
+    c.seen[0] += 1;
+    return c.n;
+}
+
+u32 digits(Count c, u32 k) {
+    return c.n * 100 + c.seen[0] * 10 + k;
+}
+
+usize end(Bag b) {
+    return b.xs.len();
+}
+
+u32 grow(ref List<u32> xs) {
+    try xs.push(1) else {
+        return 0;
+    }
+    return 1;
+}
+
+void main() {
+    // A variable read before a call that changes it keeps the value it had,
+    // wherever the values are written one after the other.
+    u32 n = 0;
+    io.println("{} {}", n, next(&n));
+    io.println("{} {}", next(&n), next(&n));
+    u32[3] list3 = { n, next(&n), n };
+    io.println("{} {} {}", list3[0], list3[1], list3[2]);
+    Pair p = { .a = n, .b = next(&n) };
+    io.println("{} {}", p.a, p.b);
+    switch (Two.of(n, next(&n))) {
+        case Two.of(a, b): io.println("{a} {b}");
+    }
+    Count c = { .n = 1, .seen = { 1, 1 } };
+    io.println("{}", digits(c, bump(&c)));
+
+    // A move leaves the variable empty, after what was read of it.
+    Bag bag = { .mark = 7, .xs = list.new(mem.heap) };
+    io.println("{} {}", bag.mark, end(bag));
+    Bag other = { .mark = 7, .xs = list.new(mem.heap) };
+    Marked m = { .mark = other.mark, .bag = other };
+    io.println("{} {}", m.mark, m.bag.xs.len());
+
+    // What was read through a reference, before the change, is a copy.
+    List<u32> xs = list.new(mem.heap);
+    try xs.push(9) else {
+        return;
+    }
+    const u32[] first = xs[0..1];
+    io.println("{} {}", first[0], grow(&xs));
+
+    // The last use of a reference, and then the move.
+    Bag last = { .mark = 1, .xs = xs };
+    const u32[] view = last.xs[0..1];
+    io.println("{}", view.len() + end(last) - 2);
+}

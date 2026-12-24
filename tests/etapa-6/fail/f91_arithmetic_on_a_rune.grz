@@ -1,0 +1,6 @@
+// expect-error: E0201 @ 5
+
+void main() {
+    rune r = 'a';
+    rune next = r + 1;
+}

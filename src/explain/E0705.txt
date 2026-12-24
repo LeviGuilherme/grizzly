@@ -1,6 +1,6 @@
-E0705: Two interfaces that request a function with the same name
+E0705: Two interfaces that request a function with the same name, or the same interface declared twice
 
-The Grizzly Language, Chapter 18, and Appendix C.
+The Grizzly Language, Chapters 18 and 22, and Appendix C.
 
 An example of the error:
 

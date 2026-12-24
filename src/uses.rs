@@ -20,14 +20,14 @@ use crate::types::{EnumId, StructId, Ty};
 /// Records the names of every module that is not of the standard library.
 pub fn note(sigs: &Sigs, prog: &Program, sources: &SourceMap) {
     let mut fns: HashMap<Span, usize> = HashMap::new();
-    for (i, f) in sigs.fns.iter().enumerate() {
+    for (i, f) in sigs.fns.all() {
         // The function of a template on its own shows `T`, not one of its uses.
         if f.iface.is_none() && (!fns.contains_key(&f.span) || sigs.abstract_inst(i)) {
             fns.insert(f.span, i);
         }
     }
     let mut structs: HashMap<Span, usize> = HashMap::new();
-    for (i, s) in sigs.structs.iter().enumerate() {
+    for (i, s) in sigs.structs.all() {
         let on_its_own = s.inst.is_some_and(|n| sigs.instances[n].is_abstract);
         if on_its_own || !structs.contains_key(&s.span) {
             structs.insert(s.span, i);
@@ -142,6 +142,10 @@ impl Walker<'_> {
                         .iter()
                         .position(|(_, n)| *n == name)
                         .map(ItemRef::Iface)
+                })
+                .or_else(|| {
+                    let known = self.sigs.iterator().filter(|_| name == "Iterator");
+                    known.map(ItemRef::Iface)
                 })?;
             self.item_name(at, item);
             return Some(item);
@@ -274,6 +278,7 @@ impl Walker<'_> {
             Item::Interface(d) => {
                 if let Some(i) = here(&d.name) {
                     self.item_name(d.name_span, i);
+                    self.generic_params(&d.generics);
                     if let ItemRef::Iface(k) = i {
                         for f in &d.fns {
                             self.function(f, Some(k));
@@ -303,6 +308,9 @@ impl Walker<'_> {
 
     fn declared_iface(&mut self, i: &ast::IfaceDecl) {
         self.named(i.module.as_deref(), &i.name, 0, i.span);
+        for a in &i.args {
+            self.ty(a);
+        }
         self.conditions(&[], &i.cond);
     }
 
@@ -315,9 +323,7 @@ impl Walker<'_> {
             if let Some(t) = &g.value_ty {
                 self.ty(t);
             }
-            for (name, at) in &g.bounds {
-                self.iface(name, *at);
-            }
+            self.bounds(&g.bounds);
         }
     }
 
@@ -327,8 +333,18 @@ impl Walker<'_> {
         }
         for b in bounds {
             self.named(None, &b.param, 0, b.span);
-            for (name, at) in &b.ifaces {
-                self.iface(name, *at);
+            self.bounds(&b.ifaces);
+        }
+    }
+
+    fn bounds(&mut self, list: &[ast::BoundTy]) {
+        for b in list {
+            match &b.func {
+                Some(f) => self.ty(f),
+                None => self.iface(&b.name, b.span),
+            }
+            for a in &b.args {
+                self.ty(a);
             }
         }
     }
@@ -341,7 +357,7 @@ impl Walker<'_> {
         }
         let params = match iface {
             Some(i) => {
-                let fns = &self.sigs.ifaces[i].fns;
+                let fns = self.sigs.iface_fns(i);
                 let k = fns.iter().position(|x| x.name == f.name);
                 if let Some(k) = k {
                     record(f.name_span, Def::IfaceFn(i, k));
@@ -435,8 +451,17 @@ impl Walker<'_> {
                     self.ty(a);
                 }
             }
-            TypeKind::Dyn(m, n) => {
+            TypeKind::Dyn(m, n, args) => {
                 self.named(m.as_deref(), n, 0, t.span);
+                for a in args {
+                    self.ty(a);
+                }
+            }
+            TypeKind::Fn(f) => {
+                self.ty(&f.ret);
+                for (_, p) in &f.params {
+                    self.ty(p);
+                }
             }
             TypeKind::Value(e) => self.constant(e, None),
             TypeKind::Array(x, len) => {

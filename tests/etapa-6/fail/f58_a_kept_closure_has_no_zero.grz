@@ -1,0 +1,9 @@
+// expect-error: E0212 @ 7
+
+import std.closure: Closure;
+import std.io;
+
+void main() {
+    Closure<u32 fn(u32), 4> add = {};
+    io.println("{}", add(1));
+}

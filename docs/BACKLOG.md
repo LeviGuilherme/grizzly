@@ -6,72 +6,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-028: An empty literal is accepted for a struct or an array that holds a file
+### BUG-049: A type that holds itself nested twice takes exponential time to refuse
 - **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
-
-### BUG-030: grizzly panics when the reader of its output closes the pipe
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
-
-### BUG-040: A str can hold text that is not valid UTF-8
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-22, v0.5.1-rc.1, while designing the text functions
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: Chapter 6 promises that the bytes of a str form text in UTF-8, and two programs break it with no error and no trap. A slice that cuts a letter: str s = "ação"; str cut = s[0..2]; gives 2 bytes that print as a followed by an invalid character. Bytes that never were text: u8[2] raw = { 0xff, 0xfe }; str s = raw[0..2]; is accepted. To decide in the book: where the promise is checked (Rust traps on a slice that cuts a letter and converts bytes with a function that returns an error) or how the promise is worded. Walking a text by letters (FEAT-096) and the Unicode functions (FEAT-094) rely on it. In the book: the str section of Chapter 6.
-
-### BUG-041: On Windows, a file whose path has an accent is not found
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: Read in the code, to be confirmed on Windows by the first task of its plan: grz_fs_open (src/rt/grz_rt.h) gives the UTF-8 bytes of the path to fopen, which on Windows reads them in the ANSI code page, so fs.open("ação.txt") looks for another name and fs.create writes a file with the wrong one. Fix: on Windows, turn the path into UTF-16 and open it with _wfopen, as the console already does for its text (BUG-024). FEAT-101 needs it, since a path arrives as an argument.
-
-### BUG-042: grizzly panics on an argument that is not valid UTF-8
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: On Linux, grizzly run a.grz followed by an argument with the byte 0xff stops with a panic of the Rust library (called Result::unwrap() on an Err value), because src/main.rs and src/bin/grz.rs read std::env::args. Fix: read the arguments as the system gives them (args_os), hand the ones of the program over untouched, and refuse with a usage error one that grizzly itself must read.
-
-### BUG-043: `try f() else panic(...)` on a function without a value stops at the C compiler
-- **Severity**: low
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: `try t.set("abc") else panic("full");`, where `set` returns `void!text.Error`, is accepted by the checks and the C compiler then refuses a variable of type `void`. The form with a block, `else { panic("full"); }`, works.
-
-### BUG-044: The variants of `fs.Error` cannot be named
-- **Severity**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.
+- **Status**: open
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: -
+- **Description**: struct Node<T> { T a; T b; } used inside itself by a recursive template reaches the limit of E0707, but each level doubles the time of every walk over the type (copy, drop, zero, size). Remember the answer of each type, instead of walking it again.
 
 ## Features
-
-### FEAT-031: fn types, closures and Closure<F, N>
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
-
-### FEAT-032: Iterators
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Iterators. From plan 023, for the plan of this item: {b:c} of Chapter 21 must write only valid text for a byte from 128 up, so that Text.format keeps the promise of str (ADR-0037), and the first program of Chapter 21 that needs only the arguments becomes a case of the suite once files are read in blocks (FR-009 of the spec).
 
 ### FEAT-033: Module, growing and struct pools with handles
 - **Priority**: medium
@@ -466,13 +408,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033. Names decided with the owner on 2026-12-22: s.find(x) gives usize?, and s.contains(x), s.starts_with(x) and s.ends_with(x) give bool. In the book: Chapter 16; the starts written by hand in Chapter 33 becomes starts_with, and the count_words of Chapter 5 stays, since it teaches how to walk a text.
 
-### FEAT-096: Walk a text letter by letter
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-22, owner's request
-- **Plan**: -
-- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune. Plan 023 (ADR-0037) settled the promise it depends on: a str is always valid UTF-8, so walking its letters needs no error.
-
 ### FEAT-097: Replace a text inside a text
 - **Priority**: medium
 - **Status**: open
@@ -500,14 +435,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
 - **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book. Names decided with the owner on 2026-12-22: is_digit, is_letter, is_space, is_upper and is_lower on a rune, in Unicode; the same five with _ascii on a rune and on a u8, with no table. In the book: Chapter 16 for a u8 and Chapter 22 for a rune.
-
-### FEAT-101: Command line arguments as a parameter of main
-- **Priority**: high
-- **Epic**: EPIC-006
-- **Status**: in_progress
-- **Found**: 2026-12-23, owner's request
-- **Plan**: grizzly_text_promise_and_program_arguments
-- **Description**: Decided with the owner on 2026-12-23. main may take the command line arguments as void main(const str[] args) or void!E main(const str[] args); void main() stays valid. The list holds what was typed after the name of the program, and the name is not in it, so args[0] is the first argument, as Chapter 21 says and as C# does. The parameter is const, by the rule of Chapter 6. Today main with a parameter stops with E0205 and grizzly run refuses anything after the file with 'unexpected argument'. To write in the spec: what happens to an argument that is not valid UTF-8 (Windows gives UTF-16, Linux and macOS give bytes), which depends on BUG-040; the separator -- of grizzly run, which Chapter 27 shows for a package; targets with no operating system. hex-dump (Chapter 21) needs it. In the book: Chapters 21 and 27, and Appendix F for argc and argv.
 
 ### FEAT-102: The path of the running program, process.executable()
 - **Priority**: medium
@@ -776,6 +703,48 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-22, v0.5.0-rc.4, MT-PERF-001
 - **Plan**: -
 - **Description**: MT-PERF-001 compares a candidate with a table saved on another day and asks two runs to agree within 5%. On v0.5.0-rc.4 it ended Blocked on that criterion alone: the C programs themselves varied by up to 18% between runs, and five Grizzly to C ratios moved by more than 5%. Timing the programs built by two compilers side by side is what settled BUG-029. Proposal: the performance test of a candidate builds each program with the new compiler and with the previous release's, runs them alternately on the same machine and judges the candidate by the ratio between the two, so the noise falls on both alike; MT-PERF-001 then follows it.
+
+### IMP-063: Decide whether grizzly build --release aligns loops by default
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-24, v0.5.1, PR #147
+- **Plan**: -
+- **Description**: Asked by the owner on 2026-12-23, for the performance plan of v0.6.0. In the first plan of v0.6.0 the program probe of the performance suite measured 16% slower than dev with the flags of grizzly build --release, and 1.3% with -falign-loops=64 -falign-functions=64 in both builds: the difference found was where Clang places a short loop, not added work. The owner accepted it until this item. To do: measure every program of bench/ with no alignment, 32 and 64 bytes, on x86_64 and arm64, with the time, its spread and the size of the executable; check that Clang and GCC take the flags on the three systems; and make it the default of the release build if it pays, or write why not.
+
+### IMP-064: panic as the fallback of a try in a declaration
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: u32 x = try f() else panic("no"); is E0201, because panic gives no value, while the form with a block, else { panic("no"); }, works. A call that never returns could stand for any type.
+
+### IMP-065: Call a function of a type through the name of its module, and of a type of a template
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: module.Type.function(...) is E0201 and needs the type imported by name; Box<u32>.make(...) has no way to be written. Both are the natural form of a constructor.
+
+### IMP-066: A chain with limit leaves the loop as soon as it has enough
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: Measured in stage 6, plan 2: a for over a chain with limit takes about 10% more than a loop by hand that leaves with break, because limit asks once more and answers none. Proposal for the performance plan of the stage: read the C and find a form in which Clang joins the two tests.
+
+### IMP-067: The compiler fuzzer writes programs that mix owners and references
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
+
+### IMP-068: Walking the letters of a text that mixes languages costs what it costs in Rust
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: The program letters of the performance suite, with five languages in one line, takes 1.57 times the C version and about 1.45 times chars() of Rust (0.302 s, 0.193 s and 0.209 s). With one language at a time the walk is level with Rust. Compare the machine code of mem.next_rune with the decoding of Rust, where the kind of letter changes at each step, and bring it to the same cost.
 
 ## Adjustments
 
@@ -1862,3 +1831,174 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #141
 - **Description**: a_long_file_is_answered_in_time ran beside the tests that start a server on every core, and its median went over two seconds twice on a runner of two or four cores, while alone it takes about a third of a second for each answer. It is now in tests/editor_time.rs, which cargo test runs alone, with the same limit.
+
+### BUG-040: A str can hold text that is not valid UTF-8
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.1-rc.1, while designing the text functions
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Chapter 6 promises that the bytes of a str form text in UTF-8, and two programs break it with no error and no trap. A slice that cuts a letter: str s = "ação"; str cut = s[0..2]; gives 2 bytes that print as a followed by an invalid character. Bytes that never were text: u8[2] raw = { 0xff, 0xfe }; str s = raw[0..2]; is accepted. To decide in the book: where the promise is checked (Rust traps on a slice that cuts a letter and converts bytes with a function that returns an error) or how the promise is worded. Walking a text by letters (FEAT-096) and the Unicode functions (FEAT-094) rely on it. In the book: the str section of Chapter 6.
+
+### BUG-041: On Windows, a file whose path has an accent is not found
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Read in the code, to be confirmed on Windows by the first task of its plan: grz_fs_open (src/rt/grz_rt.h) gives the UTF-8 bytes of the path to fopen, which on Windows reads them in the ANSI code page, so fs.open("ação.txt") looks for another name and fs.create writes a file with the wrong one. Fix: on Windows, turn the path into UTF-16 and open it with _wfopen, as the console already does for its text (BUG-024). FEAT-101 needs it, since a path arrives as an argument.
+
+### BUG-028: An empty literal is accepted for a struct or an array that holds a file
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
+
+### BUG-030: grizzly panics when the reader of its output closes the pipe
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
+
+### BUG-042: grizzly panics on an argument that is not valid UTF-8
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: On Linux, grizzly run a.grz followed by an argument with the byte 0xff stops with a panic of the Rust library (called Result::unwrap() on an Err value), because src/main.rs and src/bin/grz.rs read std::env::args. Fix: read the arguments as the system gives them (args_os), hand the ones of the program over untouched, and refuse with a usage error one that grizzly itself must read.
+
+### FEAT-101: Command line arguments as a parameter of main
+- **Priority**: high
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-23, owner's request
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Decided with the owner on 2026-12-23. main may take the command line arguments as void main(const str[] args) or void!E main(const str[] args); void main() stays valid. The list holds what was typed after the name of the program, and the name is not in it, so args[0] is the first argument, as Chapter 21 says and as C# does. The parameter is const, by the rule of Chapter 6. Today main with a parameter stops with E0205 and grizzly run refuses anything after the file with 'unexpected argument'. To write in the spec: what happens to an argument that is not valid UTF-8 (Windows gives UTF-16, Linux and macOS give bytes), which depends on BUG-040; the separator -- of grizzly run, which Chapter 27 shows for a package; targets with no operating system. hex-dump (Chapter 21) needs it. In the book: Chapters 21 and 27, and Appendix F for argc and argv.
+
+### BUG-043: `try f() else panic(...)` on a function without a value stops at the C compiler
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: `try t.set("abc") else panic("full");`, where `set` returns `void!text.Error`, is accepted by the checks and the C compiler then refuses a variable of type `void`. The form with a block, `else { panic("full"); }`, works.
+
+### BUG-044: The variants of `fs.Error` cannot be named
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.
+
+### FEAT-031: fn types, closures and Closure<F, N>
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
+
+### FEAT-032: Iterators
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Iterators. From plan 023, for the plan of this item: {b:c} of Chapter 21 must write only valid text for a byte from 128 up, so that Text.format keeps the promise of str (ADR-0037), and the first program of Chapter 21 that needs only the arguments becomes a case of the suite once files are read in blocks (FR-009 of the spec).
+
+### FEAT-096: Walk a text letter by letter
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune. Plan 023 (ADR-0037) settled the promise it depends on: a str is always valid UTF-8, so walking its letters needs no error.
+
+### BUG-045: grizzly panics on a Text with no room, as Text<0>
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A collection of the library whose instance is refused (u8[0] is E0201) is used as a sequence by the check that follows, which panics. The error also named a line of the library instead of the line that writes the type.
+
+### BUG-046: A Text literal takes memory for its whole capacity while compiling
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Text<N> t = "..." made one node per byte of N, so a large N ended the compiler for lack of memory and a common one wrote N assignments of zero in the C.
+
+### BUG-047: grizzly panics when {} receives a call that gives no value
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: io.println("{}", f()) with a void f was accepted by the checks and panicked in the emission; it is E0201, as for the other uses of a void value.
+
+### BUG-048: A template that uses itself twice with new types never ends
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The limit of 64 levels of E0707 is reached only after 2^64 instances when each level asks for two. Seen with two closures in a recursive template.
+
+### BUG-050: A value changes or moves while the same line still uses a reference to it
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The checker looked at the references used on later lines only. A value moved to another owner while a reference to it was in use, and a change made by a later part of the same expression ('{}, {}' with v[0..1] and grow(&v), or xs[f(&xs)]), were accepted, and the program read freed memory. Every part of an expression now waits for the next ones with its references held (E0501).
+
+### BUG-051: A reference to a value with no name reads memory that was released, or the value is never released
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A slice or a reference taken from the result of a call, as mk()[0..2] or word().runes(), pointed to a copy that ended before it, or to a resource nobody released. The value is now kept until the end of its block and released there, and a reference that would live longer is E0504. A switch over a call or over a moved variable also lost where its parts come from.
+
+### BUG-052: The new value of a variable refers to the value it replaces
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: w = { .l = {}, .s = w.l[0..1] } was accepted and left w.s pointing to the old field. It is E0509 now.
+
+### BUG-053: The order in which the parts of an expression are computed depends on the C compiler
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Chapter 4 promises left to right. A plain variable was read after the calls that come later in the same line, so f(x, change(&x)) could give the new x. Every part is now stored before the next one is computed.
+
+### BUG-054: Formatting a text into itself reads memory that was released
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: t.format('{} {}', t[0..1], n) on a text with an allocator read the old block after the text grew. The old block now stays until everything is written, and the text's end is read after the values are computed.
+
+### BUG-055: A cut at the end of a text stops the program with the utf8 trap
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The check looked at the byte after the last one of the text, which the text never wrote, so t[0..t.len()] of a text with an allocator could stop with 'trap: utf8' depending on what was in memory.

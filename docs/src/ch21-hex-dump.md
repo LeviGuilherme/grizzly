@@ -108,6 +108,8 @@ Há uma novidade no texto formatado. Dentro das chaves, depois do nome, dois-pon
 | `{offset:08x}` | O mesmo, com 8 casas |
 | `{b:c}` | O byte como uma letra |
 
+O `x` serve a qualquer inteiro sem sinal, e o número de casas vai de 1 a 64. O `c` serve a um `u8`. De 128 para cima um byte sozinho não é letra nenhuma, e no lugar dele sai o sinal `�`, porque o que se escreve num texto formatado é sempre texto. As chaves vazias aceitam as mesmas escritas, como em `{:02x}`.
+
 O segundo `for` completa com espaços uma linha que tenha menos de dezesseis bytes, para a coluna das letras ficar alinhada. A faixa `row.len()..16` é vazia quando a linha está cheia.
 
 A função `printable` decide o que aparece na coluna das letras. Os bytes de 32 a 126 são as letras, os algarismos e os sinais do teclado. Os demais viram um ponto.
@@ -246,11 +248,11 @@ O tipo esperado é conferido, como tudo. Uma closure que devolve outra coisa nã
 ```
 
 ```console
-error[E0205]: `count` expects a `bool fn(u8)` here, and this closure returns a `u8`
+error[E0205]: this closure gives a `u8`, and a `bool` is expected
  --> hex-dump.grz:82:30
    |
 82 |         lines += count(data, b => b + 1);
-   |                              ^^^^^^^^^^ `b + 1` is a `u8`
+   |                              ^^^^^^^^^^ its value is a `u8`
 ```
 
 ## O programa completo

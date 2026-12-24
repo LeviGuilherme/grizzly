@@ -1,0 +1,28 @@
+// expect-error: E0705 @ 21
+
+import std.io;
+
+interface Source<T> {
+    T? next(ref Self it);
+
+    usize count(Self it) {
+        usize total = 0;
+        while (it.next() is some _) {
+            total += 1;
+        }
+        return total;
+    }
+
+    T? last(Self it) {
+        return it.next();
+    }
+}
+
+struct Empty : Source<u64>, Source<u8> {
+    u64? next(ref Self it) { return none; }
+}
+
+void main() {
+    Empty e = {};
+    io.println("{}", e.count());
+}

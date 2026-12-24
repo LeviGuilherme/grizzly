@@ -239,7 +239,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
         }
         Def::Template(t) => {
             let info = &sigs.templates[*t];
-            let own = sigs.fns.iter().enumerate();
+            let own = sigs.fns.all();
             let on_its_own = own
                 .filter(|(i, f)| f.span == info.span && sigs.abstract_inst(*i))
                 .map(|(_, f)| f)
@@ -279,7 +279,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
         }
         Def::Iface(i) => {
             let info = &sigs.ifaces[*i];
-            let text = format!("interface {}", info.name);
+            let text = format!("interface {}", sigs.iface_name(*i));
             if info.core.is_some() {
                 given("language", &info.name, text)
             } else {
@@ -287,7 +287,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             }
         }
         Def::IfaceFn(i, k) => {
-            let f = &sigs.ifaces[*i].fns[*k];
+            let f = &sigs.table_fns(*i)[*k];
             let decl = iface_fn(sigs, prog, *i, &f.name).unwrap_or_default();
             told(decl, complete::iface_fn_sig(sigs, f))
         }
@@ -329,6 +329,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             };
             let file = match ty {
                 Ty::Struct(s) if *s == crate::sigs::WRITER => "io",
+                Ty::File => "fs",
                 _ => "language",
             };
             listed(list, name, file, true)?
@@ -375,7 +376,7 @@ fn iface_fn(sigs: &Sigs, prog: &Program, iface: usize, name: &str) -> Option<Spa
 fn shared_decls(sigs: &Sigs, prog: &Program) -> HashMap<Span, Span> {
     let mut out: HashMap<Span, Span> = HashMap::new();
     let mut share = |iface: usize, fns: &HashMap<String, usize>| {
-        for f in &sigs.ifaces[iface].fns {
+        for f in sigs.iface_fns(iface) {
             let Some(id) = fns.get(&f.name) else {
                 continue;
             };
@@ -397,7 +398,7 @@ fn shared_decls(sigs: &Sigs, prog: &Program) -> HashMap<Span, Span> {
             }
         }
     };
-    for s in &sigs.structs {
+    for s in sigs.structs.iter() {
         for i in &s.ifaces {
             share(i.iface, &s.fns);
         }

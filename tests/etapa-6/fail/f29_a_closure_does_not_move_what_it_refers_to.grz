@@ -1,0 +1,16 @@
+// expect-error: E0503 @ 15
+
+import std.fs;
+import std.io;
+
+void finish(fs.File file) { _ = file; }
+
+void run(void fn() f) { f(); }
+
+void main() {
+    fs.File file = try fs.open("notes.txt") else {
+        io.println("missing");
+        return;
+    }
+    run(() => { finish(file); });
+}

@@ -32,7 +32,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0205` | Um valor de um tipo onde se espera outro | 4 |
 | `E0206` | Uma função que não devolve valor em todos os caminhos | 4 |
 | `E0207` | Um campo que não existe | 8 |
-| `E0208` | Uma atribuição a uma constante | 4 |
+| `E0208` | Uma atribuição a uma constante, ou ao que uma closure copiou para si | 4 e 22 |
 | `E0209` | Uma variável sem valor inicial | 4 |
 | `E0210` | Um resultado que não foi usado | 7 |
 | `E0211` | Um texto que não cabe na capacidade do tipo | 16 |
@@ -99,7 +99,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0702` | Um tipo que não serve ao molde | 18 |
 | `E0703` | Um valor que não atende ao `where` | 18 |
 | `E0704` | Uma interface declarada e não cumprida | 18 |
-| `E0705` | Duas interfaces que pedem uma função com o mesmo nome | 18 |
+| `E0705` | Duas interfaces que pedem uma função com o mesmo nome, ou a mesma interface declarada duas vezes | 18 e 22 |
 | `E0706` | Um `extend` fora do módulo da interface e do módulo do tipo | 18 |
 | `E0707` | Um molde que pede versões de si mesmo em mais de 64 níveis | 18 |
 

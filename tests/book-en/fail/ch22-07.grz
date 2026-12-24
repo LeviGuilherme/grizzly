@@ -1,0 +1,9 @@
+// Extracted from the en book, docs/src/ch22-closures-iteradores.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0501 @ 7
+
+void main() {
+    u32 sum = 0;
+    void fn(u8) add = b => { sum += b; };
+    sum = 10;
+    add(1);
+}

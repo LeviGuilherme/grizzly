@@ -3,10 +3,10 @@ plan_id: grizzly_text_promise_and_program_arguments
 project: grizzly
 title: Text promise and program arguments
 version: v0.6.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-24T01:20:17'
-updated_at: '2026-12-24T01:45:26'
+updated_at: '2026-12-24T03:38:43'
 session_id: null
 tags: []
 supersedes: null
@@ -24,17 +24,29 @@ backlog_items:
 spec_dir: specs/023-text-promise-and-program-arguments
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Text
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Empty values
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: The command
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Arguments
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-24T01:20:17'
   by: LeviGuilherme
@@ -51,6 +63,32 @@ status_log:
 - at: '2026-12-24T01:45:26'
   by: LeviGuilherme
   note: 'Backlog items added: BUG-043, BUG-044'
+- at: '2026-12-24T03:38:34'
+  by: LeviGuilherme
+  note: Milestone 'Book' completed
+- at: '2026-12-24T03:38:40'
+  by: LeviGuilherme
+  note: Milestone 'Text' completed
+- at: '2026-12-24T03:38:41'
+  by: LeviGuilherme
+  note: Milestone 'Empty values' completed
+- at: '2026-12-24T03:38:41'
+  by: LeviGuilherme
+  note: Milestone 'The command' completed
+- at: '2026-12-24T03:38:42'
+  by: LeviGuilherme
+  note: Milestone 'Arguments' completed
+- at: '2026-12-24T03:38:42'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
+- at: '2026-12-24T03:38:42'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
+- at: '2026-12-24T03:38:43'
+  by: LeviGuilherme
+  status: completed
+  note: 'Merged into dev on 2026-12-23 by the owner, with PR #147.'
 ---
 
 # The promise of text, and the arguments of a program

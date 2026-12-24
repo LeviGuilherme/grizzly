@@ -43,6 +43,8 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 | `generic_queue` | the generic queue of Chapter 17 with two element types: one copy of the code per type |
 | `list_ops` | a `List<u32>` on the heap: growing, reading every position and taking from the middle |
 | `text_build` | a `Text` on the heap built from words and numbers written with `format` |
+| `iter_chain` | a chain of iterators over an array, with `filter`, `map`, `skip` and `limit`; C and Go write the loop by hand |
+| `letters` | walking the letters of a text in several languages; C and C++ read each one by hand |
 | `map_lookup` | a `Map<u32, u32>` on the heap: putting, looking up present and missing keys, and removing |
 
 ## The evaluation of a stage

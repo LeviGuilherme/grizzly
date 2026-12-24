@@ -1,0 +1,12 @@
+// expect-error: E0503 @ 11
+
+import std.closure: Closure;
+import std.fs;
+import std.io;
+
+void main() {
+    fs.File file = try fs.open("notes.txt") else { return; }
+    Closure<void fn(), auto> close = [file]() => {};
+    close();
+    fs.write(&file, "again");
+}

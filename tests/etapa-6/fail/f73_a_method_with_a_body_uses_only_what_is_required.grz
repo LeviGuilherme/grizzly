@@ -1,0 +1,12 @@
+// expect-error: E0701 @ 7
+
+interface Sized {
+    usize len(const ref Self it);
+
+    bool empty(const ref Self it) {
+        return it.size() == 0;
+    }
+}
+
+void main() {
+}

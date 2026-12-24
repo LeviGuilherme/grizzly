@@ -1,0 +1,12 @@
+// expect-trap: overflow
+
+import std.closure: Closure;
+import std.io;
+
+Closure<u8 fn(u8), 1> adder(u8 n) { return [n] x => x + n; }
+
+void main() {
+    Closure<u8 fn(u8), 1> add = adder(200);
+    io.println("{}", add(50));
+    io.println("{}", add(100));
+}
